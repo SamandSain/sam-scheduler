@@ -1,0 +1,37 @@
+{
+  "family": "admin-company-activity-codes",
+  "source": "apps/server/src/api.rs admin_company_activity_codes_preview/commit/read -> apps/server/src/codes.rs (sam_commands::company_activity_codes::{Request, Change::SaveType, Scope::Global}); ActivityCode shape from crates/domain/src/activity_codes.rs and the tests in crates/commands/src/company_activity_codes.rs",
+  "scope": "global",
+  "projects": [],
+  "admin": true,
+  "lost_permission": "admin",
+  "setup": [],
+  "request": {
+    "namespace": "H5NS",
+    "changes": [
+      {
+        "command": "save_type",
+        "scope": {"kind": "global"},
+        "expected_revision": 0,
+        "definition": {
+          "kind": "sam_project_activity_code_v1",
+          "id": "H5TRADE",
+          "name": "H5 Trade",
+          "max_length": 20,
+          "values": [{"id": "EL", "name": "EL", "description": ""}]
+        }
+      }
+    ]
+  },
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/admin/company-activity-codes-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/admin/company-activity-codes",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "reopen": {"path": "/api/v1/admin/company-activity-codes?namespace=H5NS", "pointer": "", "preview": "/after"},
+  "notes": "Adds a Global activity code type to an empty namespace. Each type has its own revision; a new type expects 0, so expected_revision is the literal 0 and no revision read is needed. The route_need is Authenticated, but codes.rs dictionary_authority requires a SAM administrator (or an EPS manager grant on the namespace, which the writer does not hold), so admin and lost_permission admin apply. Preview {namespace, before, after, lines, preview_sha256}; the Commit returns the same Preview; GET ...?namespace=H5NS returns Directory {namespace, entries}, which must equal the Preview's after (entry revision 1, bound_projects 0). Commit-twice: the type now exists at revision 1 and the request still expects 0, so plan() refuses before any write. No standalone SQLite Preview/Commit pair in apps/cli/src."
+}

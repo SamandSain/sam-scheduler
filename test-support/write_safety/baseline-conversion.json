@@ -1,0 +1,28 @@
+{
+  "family": "baseline-conversion",
+  "source": "crates/commands/src/baseline_conversion.rs Request {expected_revision, sources: {project id: revision}}; CLI apps/cli/src/workspace.rs preview-baseline-conversion/commit-baseline-conversion; server api.rs preview_baseline_conversion/save_baseline_conversion -> store/baseline.rs",
+  "projects": ["H5", "H5S"],
+  "setup": [
+    {"command": "upsert_activity", "previous_id": null, "id": "A", "name": "A", "wbs": "ROOT", "duration_hours": 40}
+  ],
+  "request": {
+    "expected_revision": "$REVISION",
+    "sources": {"H5S": "$REVISION:1"}
+  },
+  "sqlite": {
+    "preview": ["preview-baseline-conversion", "$DB", "$ID", "$REQUEST_FILE"],
+    "commit": ["commit-baseline-conversion", "$DB", "$ID", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/baseline-conversion-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/baseline-conversion",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "retired_by_commit": ["H5S"],
+  "notes": "Owner is project 0 (H5); project 1 (H5S) is converted into a baseline capsule of H5. The sources map key is the literal second project id because placeholders are only substituted in values; keep it equal to projects[1]. Preview is baseline_conversion::Preview {owner_id, owner_revision, converted, preview_sha256} with no state; Commit returns the owner ProjectRevision. Commit also marks the source converted (SQLite save_baseline_conversion; PG sam_projects.converted_into and EPS placement retired), so zero-write checks must cover both projects. SQLite requires plan_project_delete of the source to have no refusals; PG commit requires edit_baselines and whole-project access on the source, and no lock."
+}

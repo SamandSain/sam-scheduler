@@ -1,0 +1,16 @@
+{
+  "family": "leveling",
+  "source": "CLI apps/cli/src/workspace.rs ~1641 prepare-leveling DB ID EXPECTED_REVISION REQUEST_JSON NEW_PROPOSAL_JSON and ~1654 accept-leveling DB ID EXPECTED_REVISION PROPOSAL_JSON NEW_BACKUP_DB",
+  "blocked": "the pair does not fit the harness: prepare-leveling prints plain text ('Prepared separate leveling scenario: ...'), not JSON, so there is no approval pointer; it writes the proposal with create-only write_new, so the harness's second identical Preview fails; and accept-leveling takes no approval argument (the proposal file itself is what is accepted), so result-mismatch has no approval to vary. Needs a JSON-printing prepare (with the proposal digest) and an accept that takes that digest.",
+  "projects": ["H5"],
+  "setup": [],
+  "request": {},
+  "sqlite": {
+    "preview": ["prepare-leveling", "$DB", "$ID", "$REVISION", "$REQUEST_FILE", "$TEMP/proposal.json"],
+    "commit": ["accept-leveling", "$DB", "$ID", "$REVISION", "$TEMP/proposal.json", "$TEMP/backup.db"],
+    "sha": null,
+    "state": null
+  },
+  "postgresql": null,
+  "notes": "prepare-leveling opens the workspace read-only (writes nothing to the database; the proposal file is outside it). The leveling request shape was not filled in because the family is blocked."
+}

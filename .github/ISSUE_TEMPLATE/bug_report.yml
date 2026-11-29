@@ -1,0 +1,36 @@
+name: Bug report
+description: Something in SAM Scheduler does not work
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: SAM Scheduler version
+      description: Help > About, for example 0.2.10
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Operating system
+      placeholder: Windows 11 23H2, or macOS 15
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. File > Import ...\n2. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Include the exact message if there was one. Screenshots of SAM are welcome.
+    validations:
+      required: true

@@ -1,0 +1,413 @@
+use crate::grid_role::CellWidth;
+use crate::app::{Action, App};
+use eframe::egui;
+use sam_commands::{Session, lan::PreviewCommit};
+use sam_domain::new_project::{Placement, Preview, Receipt, Request};
+use sam_lan_client::Client;
+use sam_storage::Workspace;
+use std::{path::PathBuf, sync::mpsc};
+
+/// One EPS node as the Select EPS tree shows it: its placement, ID, name and depth, in the EPS's own order.
+#[derive(Clone, Debug)]
+struct EpsRow {
+    placement: Placement,
+    id: String,
+    name: String,
+    depth: usize,
+}
+
+#[derive(Debug)]
+struct Choices {
+    eps: Vec<EpsRow>,
+    managers: Vec<(String, String)>,
+    rates: [String; 5],
+    /// Local workspaces can add an EPS node from the picker (the standard behaviour: an administrator adds one in the same tree).
+    can_add_eps: bool,
+}
+
+/// The standard Select EPS picker, opened by the EPS field's button: the tree, and the Add row when adding a node.
+#[derive(Debug, Default)]
+struct Picker {
+    selected: Option<Placement>,
+    adding: Option<(String, String)>,
+    error: Option<String>,
+}
+
+/// The pages of the standard Create a New Project wizard, in the standard order, then SAM's review of what Finish creates.
+const PAGES: [&str; 5] = ["Select EPS", "Project ID", "Project Start and End Dates", "Responsible Manager", "Assignment Rate Type"];
+
+#[derive(Clone, Debug)]
+enum Target { Local(PathBuf), Shared(String) }
+
+#[derive(Debug)]
+enum Reply { Choices(Choices), Review(Preview), Saved(Receipt) }
+
+#[derive(Debug)]
+pub(crate) struct Wizard {
+    target: Target,
+    request: Request,
+    step: usize,
+    finish: String,
+    choices: Option<Choices>,
+    review: Option<Preview>,
+    work: Option<mpsc::Receiver<Result<Reply, String>>>,
+    error: Option<String>,
+    picker: Option<Picker>,
+}
+
+/// The EPS tree in its saved sibling order, depth first (a shared server's namespaces are the top level).
+fn tree(nodes: &sam_domain::eps::Directory, namespace: Option<&str>) -> Vec<EpsRow> {
+    let base = usize::from(namespace.is_some());
+    let mut out = Vec::new();
+    let mut stack: Vec<(usize, String)> = nodes.children(None).into_iter().rev().map(|id| (base, id)).collect();
+    while let Some((depth, id)) = stack.pop() {
+        if out.len() > nodes.nodes.len() { break; }
+        stack.extend(nodes.children(Some(&id)).into_iter().rev().map(|child| (depth + 1, child)));
+        let name = nodes.nodes.get(&id).map(|n| n.name.clone()).unwrap_or_default();
+        out.push(EpsRow { placement: Placement { namespace: namespace.map(str::to_owned), node: id.clone() }, id, name, depth });
+    }
+    out
+}
+
+fn eps_label(choices: &Choices, placement: Option<&Placement>) -> String {
+    placement.and_then(|p| choices.eps.iter().find(|r| &r.placement == p))
+.map(|r| match &r.placement.namespace { Some(ns) => format!("{ns} / {} ({})", r.name, r.id), None => format!("{} ({})", r.name, r.id) })
+.unwrap_or_default()
+}
+
+fn load_choices(target: &Target) -> Result<Choices, String> {
+    let (eps, obs, preferences, can_add_eps) = match target {
+        Target::Local(path) => {
+            let db = Workspace::open(path)?;
+            (tree(&db.eps_directory()?, None), db.obs()?, db.admin_preferences()?, true)
+        }
+        Target::Shared(origin) => {
+            let client = Client::from_env(origin)?;
+            let mut eps = Vec::new();
+            for namespace in client.eps_namespaces().map_err(|e| e.to_string())? {
+                let directory = client.managed_eps(&namespace).map_err(|e| e.to_string())?.directory;
+                eps.extend(tree(&directory, Some(&namespace)));
+            }
+            (eps, client.obs().map_err(|e| e.to_string())?, client.project_creation_preferences().map_err(|e| e.to_string())?, false)
+        }
+    };
+    Ok(Choices {
+        eps,
+        managers: obs.nodes.into_iter().map(|(id, node)| (id.clone(), format!("{} ({id})", node.name))).collect(),
+        rates: preferences.settings.rate_types,
+        can_add_eps,
+    })
+}
+
+impl Wizard {
+    pub(crate) fn new(app: &App, ctx: &egui::Context) -> Self {
+        let origin = app.lan.target().0;
+        let target = if origin.is_empty() { Target::Local(app.workspace_path.clone()) } else { Target::Shared(origin) };
+        Self::for_target(target, ctx)
+    }
+
+    pub(crate) fn for_server(origin: String, ctx: &egui::Context) -> Self {
+        Self::for_target(Target::Shared(origin), ctx)
+    }
+
+    fn for_target(target: Target, ctx: &egui::Context) -> Self {
+        let mut wizard = Self {
+            target,
+            request: Request {
+                id: String::new(), name: String::new(),
+                planned_start: crate::file_picker::today_at_eight(), confirmed_start: String::new(),
+                must_finish_by: None, placement: None, manager: None, rate_type: 1,
+            },
+            step: 0, finish: String::new(), choices: None, review: None, work: None, error: None, picker: None,
+        };
+        wizard.start(ctx, |target| load_choices(&target).map(Reply::Choices));
+        wizard
+    }
+
+    fn start(&mut self, ctx: &egui::Context, run: impl FnOnce(Target) -> Result<Reply, String> + Send + 'static) {
+        let (sender, receiver) = mpsc::channel();
+        let target = self.target.clone();
+        let ctx = ctx.clone();
+        std::thread::spawn(move || {
+            let _ = sender.send(run(target));
+            ctx.request_repaint();
+        });
+        self.work = Some(receiver);
+        self.error = None;
+    }
+
+    pub(crate) fn busy(&self) -> bool { self.work.is_some() }
+
+    pub(crate) fn show(&mut self, app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context)
+        -> (bool, Option<Result<String, String>>, Option<Action>)
+    {
+        crate::theme::heading(ui, "New Project");
+        if let Some(work) = &self.work {
+            match work.try_recv() {
+                Ok(reply) => {
+                    self.work = None;
+                    match reply {
+                        Ok(Reply::Choices(choices)) => {
+                            // starts on an EPS node (the first one), never on none.
+                            if self.request.placement.is_none() {
+                                self.request.placement = choices.eps.first().map(|r| r.placement.clone());
+                            }
+                            self.choices = Some(choices);
+                        }
+                        Ok(Reply::Review(review)) => self.review = Some(review),
+                        Ok(Reply::Saved(receipt)) => {
+                            let note = Ok(format!("Created {}.", receipt.project));
+                            return match &self.target {
+                                Target::Shared(origin) => {
+                                    app.planner_profiles.refresh_if_idle(ctx);
+                                    (true, Some(note), Some(Action::OpenShared { origin: origin.clone(), id: receipt.project }))
+                                }
+                                Target::Local(_) => {
+                                    let opened = app.store.as_ref().ok_or("No workspace is open.".to_string())
+.and_then(|store| Session::open(store, &receipt.project));
+                                    match opened {
+                                        Ok(session) => {
+                                            app.open_projects = Default::default();
+                                            app.show_local_session(session);
+                                            let result = app.refresh_projects().map_or_else(
+                                                |e| Ok(format!("Created {}. Could not refresh the project list: {e}", receipt.project)),
+                                                |_| note,
+);
+                                            (true, Some(result), None)
+                                        }
+                                        Err(e) => (true, Some(Ok(format!("Created {}. Could not open it: {e}", receipt.project))), None),
+                                    }
+                                }
+                            };
+                        }
+                        Err(e) => self.error = Some(e),
+                    }
+                }
+                Err(mpsc::TryRecvError::Empty) => {
+                    ui.spinner();
+                    return (false, None, None);
+                }
+                Err(mpsc::TryRecvError::Disconnected) => {
+                    self.work = None;
+                    self.error = Some("The project request did not return a result.".into());
+                }
+            }
+        }
+        if let Some(error) = &self.error { ui.colored_label(crate::theme::CRITICAL, error); }
+        if self.choices.is_none() {
+            if ui.add(crate::kit::cmd("Reload project choices")).clicked() {
+                self.start(ctx, |target| load_choices(&target).map(Reply::Choices));
+            }
+            return (crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked(), None, None);
+        }
+        if self.picker.is_some() {
+            return self.show_picker(ui, ctx);
+        }
+        let Some(choices) = &self.choices else { return (false, None, None) };
+        let last = PAGES.len();
+        if self.step < last {
+            crate::theme::strong(ui, PAGES[self.step]);
+        } else {
+            crate::theme::strong(ui, "Review New Project");
+        }
+        ui.add_space(crate::layout::SP_SM);
+        let mut open_picker = false;
+        let mut finish = false;
+        crate::layout::form_grid(("new-project-page", self.step)).num_columns(2).show(ui, |ui| match self.step {
+            0 => {
+                let caption = ui.label("EPS");
+                ui.horizontal(|ui| {
+                    ui.add_enabled(false, egui::TextEdit::singleline(&mut eps_label(choices, self.request.placement.as_ref())).hint_text("No EPS chosen yet").cell_width(300.))
+.labelled_by(caption.id);
+                    open_picker = ui.add(crate::kit::cmd("Choose\u{2026}")).on_hover_text("Select EPS: the enterprise folder the project is created in").clicked();
+                });
+                ui.end_row();
+            }
+            1 => {
+                for (label, value) in [("Project ID", &mut self.request.id), ("Project Name", &mut self.request.name)] {
+                    let caption = ui.label(label);
+                    ui.add(egui::TextEdit::singleline(value).cell_width(300.)).labelled_by(caption.id);
+                    ui.end_row();
+                }
+            }
+            2 => {
+                // The standard dates page with the shared date field; a typed or picked day without a time starts at 08:00.
+                let caption = ui.label("Planned Start");
+                ui.add(crate::date_picker::DateEdit::new(&mut self.request.planned_start, crate::date_picker::Kind::DateTime).name("Planned Start").default_time(8, 0))
+.labelled_by(caption.id);
+                ui.end_row();
+                let caption = ui.label("Must Finish By");
+                ui.add(crate::date_picker::DateEdit::new(&mut self.finish, crate::date_picker::Kind::DateTime).name("Must Finish By"))
+.labelled_by(caption.id);
+                ui.end_row();
+            }
+            3 => {
+                let caption = ui.label("Responsible Manager");
+                let selected = choices.managers.iter().find(|(id, _)| Some(id) == self.request.manager.as_ref());
+                egui::ComboBox::from_id_salt("new-project-manager").selected_text(selected.map_or("", |(_, name)| name)).width(300.)
+.show_ui(ui, |ui| {
+                        ui.selectable_value(&mut self.request.manager, None, "");
+                        for (id, name) in &choices.managers { ui.selectable_value(&mut self.request.manager, Some(id.clone()), name); }
+                    }).response.labelled_by(caption.id);
+                ui.end_row();
+            }
+            4 => {
+                let caption = ui.label("Rate Type");
+                egui::ComboBox::from_id_salt("new-project-rate-type").selected_text(&choices.rates[usize::from(self.request.rate_type.clamp(1, 5) - 1)]).width(300.)
+.show_ui(ui, |ui| {
+                        for (index, name) in choices.rates.iter().enumerate() {
+                            ui.selectable_value(&mut self.request.rate_type, index as u8 + 1, name);
+                        }
+                    }).response.labelled_by(caption.id);
+                ui.end_row();
+            }
+            _ => {
+                if let Some(review) = &self.review {
+                    for line in &review.lines { ui.label(line); ui.end_row(); }
+                }
+            }
+        });
+        if open_picker {
+            self.picker = Some(Picker { selected: self.request.placement.clone(), ..Picker::default() });
+            return (false, None, None);
+        }
+        // SAM's review of what Finish creates, after the standard pages: nothing is saved until Create Project.
+        if self.step >= last {
+            if let Some(review) = &self.review {
+                if ui.add(crate::kit::cmd("Create Project")).clicked() {
+                    let approval = PreviewCommit { request: self.request.clone(), preview_sha256: review.preview_sha256.clone() };
+                    self.start(ctx, move |target| {
+                        let receipt = match target {
+                            Target::Local(path) => {
+                                let state = sam_commands::new_project::state(&approval.request)?;
+                                let receipt = Workspace::open(&path)?.commit_new_project(&approval.request, &state, &approval.preview_sha256)?;
+                                // The new project takes the enterprise default financial period calendar.
+                                sam_commands::finance_dictionary::seed_default_calendar(&path, &approval.request.id)?;
+                                receipt
+                            }
+                            Target::Shared(origin) => Client::from_env(&origin)?.commit_new_project(&approval).map_err(|e| e.to_string())?,
+                        };
+                        Ok(Reply::Saved(receipt))
+                    });
+                    self.review = None;
+                    return (false, None, None);
+                }
+            }
+        }
+        let ready = self.request.placement.is_some() && !self.request.id.trim().is_empty() && !self.request.name.trim().is_empty()
+            && !self.request.planned_start.trim().is_empty();
+        ui.add_space(crate::layout::SP_SM);
+        let clicks = crate::dialogs::wizard_footer(ui, ("Prev", self.step > 0), self.step + 1 < last, Some(("Finish", ready && self.step < last)), Some("Cancel"));
+        if clicks.back {
+            self.step -= 1;
+            self.review = None;
+            self.error = None;
+        }
+        if clicks.next {
+            self.step += 1;
+            self.error = None;
+        }
+        finish = clicks.finish;
+        let cancel = clicks.cancel;
+        if finish {
+            // The standard Finish: the project as the pages set it; the Planned Start is also the first Data Date.
+            self.request.confirmed_start.clone_from(&self.request.planned_start);
+            self.request.must_finish_by = (!self.finish.trim().is_empty()).then(|| self.finish.trim().to_owned());
+            self.step = last;
+            let request = self.request.clone();
+            self.start(ctx, move |target| {
+                let preview = match target {
+                    Target::Local(path) => {
+                        let state = sam_commands::new_project::state(&request)?;
+                        Workspace::open(&path)?.preview_new_project(&request, &state)?
+                    }
+                    Target::Shared(origin) => Client::from_env(&origin)?.preview_new_project(&request).map_err(|e| e.to_string())?,
+                };
+                Ok(Reply::Review(preview))
+            });
+        }
+        (cancel, None, None)
+    }
+
+    /// The standard Select EPS: the EPS tree; Select takes the highlighted node, Add puts a new node under it (local
+    /// workspaces, as Enterprise > Enterprise Project Structure does), Cancel leaves the choice as it was.
+    fn show_picker(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) -> (bool, Option<Result<String, String>>, Option<Action>) {
+        let (Some(choices), Some(picker)) = (&self.choices, &mut self.picker) else { return (false, None, None) };
+        crate::theme::strong(ui, "Select EPS");
+        if let Some(error) = &picker.error { ui.colored_label(crate::theme::CRITICAL, error); }
+        egui::ScrollArea::vertical().id_salt("select-eps-tree").max_height(280.).show(ui, |ui| {
+            crate::layout::table_grid("select-eps-rows").num_columns(2).show(ui, |ui| {
+                crate::theme::strong(ui, "EPS ID");
+                crate::theme::strong(ui, "EPS Name");
+                ui.end_row();
+                for row in &choices.eps {
+                    let chosen = picker.selected.as_ref() == Some(&row.placement);
+                    let id = match &row.placement.namespace { Some(ns) if row.depth == 1 => format!("{ns} / {}", row.id), _ => row.id.clone() };
+                    if crate::file_grid::cell(ui, chosen, format!("{}{id}", "    ".repeat(row.depth))).clicked() {
+                        picker.selected = Some(row.placement.clone());
+                    }
+                    ui.label(&row.name);
+                    ui.end_row();
+                }
+            });
+        });
+        let mut added = None;
+        if let Some((id, name)) = &mut picker.adding {
+            crate::layout::form_grid("select-eps-add").num_columns(2).show(ui, |ui| {
+                for (label, value) in [("EPS ID", id), ("EPS Name", name)] {
+                    let caption = ui.label(label);
+                    ui.add(egui::TextEdit::singleline(value).cell_width(240.)).labelled_by(caption.id);
+                    ui.end_row();
+                }
+            });
+            if ui.add_enabled(!picker.adding.as_ref().is_some_and(|(i, n)| i.trim().is_empty() || n.trim().is_empty()), crate::kit::cmd("Save")).clicked() {
+                added = picker.adding.clone();
+            }
+        }
+        let mut select = false;
+        let mut cancel = false;
+        ui.horizontal(|ui| {
+            select = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Select"), |ui: &mut eframe::egui::Ui| ui.add_enabled(picker.selected.is_some(), crate::kit::cmd("Select"))).clicked();
+            if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Add"), |ui: &mut eframe::egui::Ui| ui.add_enabled(choices.can_add_eps && picker.adding.is_none(), crate::kit::cmd("Add")))
+.on_disabled_hover_text("Add EPS nodes on the server in Enterprise > Enterprise Project Structure.").clicked()
+            {
+                picker.adding = Some((String::new(), String::new()));
+            }
+            cancel = crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked();
+        });
+        if let Some((id, name)) = added {
+            let parent = picker.selected.as_ref().map(|p| p.node.clone());
+            match self.add_eps_node(id.trim(), name.trim(), parent) {
+                Ok(()) => {
+                    self.request.placement = Some(Placement { namespace: None, node: id.trim().to_owned() });
+                    self.picker = None;
+                    self.start(ctx, |target| load_choices(&target).map(Reply::Choices));
+                }
+                Err(error) => { if let Some(p) = &mut self.picker { p.error = Some(error); } }
+            }
+            return (false, None, None);
+        }
+        if select {
+            self.request.placement = self.picker.take().and_then(|p| p.selected);
+        } else if cancel {
+            self.picker = None;
+        }
+        (false, None, None)
+    }
+
+    /// A new EPS node in the local workspace's EPS, under `parent` (the workspace root when none).
+    fn add_eps_node(&self, id: &str, name: &str, parent: Option<String>) -> Result<(), String> {
+        let Target::Local(path) = &self.target else { return Err("Add EPS nodes on the server in Enterprise > Enterprise Project Structure.".into()) };
+        let mut db = Workspace::open(path)?;
+        let saved = db.eps_directory()?;
+        if saved.nodes.contains_key(id) {
+            return Err(format!("EPS ID {id} already exists."));
+        }
+        let change = sam_domain::eps::Change {
+            expected_revision: saved.revision,
+            nodes: std::collections::BTreeMap::from([(id.to_owned(), sam_domain::eps::Node { name: name.to_owned(), parent_source_id: parent })]),
+            placements: Default::default(), remove_nodes: Vec::new(), remove_placements: Vec::new(), order: None,
+        };
+        db.apply_eps(change).map(|_| ())
+    }
+}

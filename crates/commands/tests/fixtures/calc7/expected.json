@@ -1,0 +1,418 @@
+{
+ "float_paths_total_float_max3": {
+  "case": "cov-mfp-tf-max3-01",
+  "input_sha256": "8E7C1DEEDBB69B9EAE62CF617EDB1A278B652F303DBCA9A64FE6CE5B6E44FCC5",
+  "compat_export_sha256": "41BC359C7575DC7BED46822519B19BE34DE5F19254A443F494C7B3061CEC78DC",
+  "tables": {
+   "TASK": {
+    "A1000": {
+     "float_path": "1",
+     "float_path_order": "1"
+    },
+    "A1010": {
+     "float_path": "1",
+     "float_path_order": "4"
+    },
+    "A1020": {
+     "float_path": "",
+     "float_path_order": ""
+    },
+    "A1030": {
+     "float_path": "",
+     "float_path_order": ""
+    },
+    "A1040": {
+     "float_path": "",
+     "float_path_order": ""
+    },
+    "A1050": {
+     "float_path": "",
+     "float_path_order": ""
+    },
+    "A1060": {
+     "float_path": "3",
+     "float_path_order": "1"
+    },
+    "A1070": {
+     "float_path": "3",
+     "float_path_order": "2"
+    },
+    "A1080": {
+     "float_path": "2",
+     "float_path_order": "1"
+    },
+    "A1090": {
+     "float_path": "2",
+     "float_path_order": "2"
+    },
+    "A1100": {
+     "float_path": "",
+     "float_path_order": ""
+    },
+    "A1110": {
+     "float_path": "",
+     "float_path_order": ""
+    },
+    "A1120": {
+     "float_path": "1",
+     "float_path_order": "2"
+    },
+    "A1130": {
+     "float_path": "1",
+     "float_path_order": "3"
+    },
+    "A1140": {
+     "float_path": "3",
+     "float_path_order": "3"
+    }
+   }
+  }
+ },
+ "float_paths_free_float_ten": {
+  "case": "cov-mfp-ff-10-01",
+  "input_sha256": "8DE77BF107930F40845058C2EC66A59EE9FB2F875B6DDA2F82CA45CD624DFBD4",
+  "compat_export_sha256": "A63BDD504234F8D7EC687F80720BFFCD6A3289F14B67A72907F7334147B6A827",
+  "tables": {
+   "TASK": {
+    "A1000": {
+     "float_path": "1",
+     "float_path_order": "1"
+    },
+    "A1010": {
+     "float_path": "1",
+     "float_path_order": "4"
+    },
+    "A1020": {
+     "float_path": "3",
+     "float_path_order": "1"
+    },
+    "A1030": {
+     "float_path": "3",
+     "float_path_order": "2"
+    },
+    "A1040": {
+     "float_path": "2",
+     "float_path_order": "1"
+    },
+    "A1050": {
+     "float_path": "2",
+     "float_path_order": "2"
+    },
+    "A1060": {
+     "float_path": "4",
+     "float_path_order": "1"
+    },
+    "A1070": {
+     "float_path": "4",
+     "float_path_order": "2"
+    },
+    "A1080": {
+     "float_path": "6",
+     "float_path_order": "1"
+    },
+    "A1090": {
+     "float_path": "6",
+     "float_path_order": "2"
+    },
+    "A1100": {
+     "float_path": "1",
+     "float_path_order": "2"
+    },
+    "A1110": {
+     "float_path": "1",
+     "float_path_order": "3"
+    },
+    "A1120": {
+     "float_path": "5",
+     "float_path_order": "1"
+    },
+    "A1130": {
+     "float_path": "5",
+     "float_path_order": "2"
+    },
+    "A1140": {
+     "float_path": "2",
+     "float_path_order": "3"
+    }
+   }
+  }
+ },
+ "float_paths_total_float_ties": {
+  "case": "cov-mfp-tf-key-01",
+  "input_sha256": "0F45E9E9DB8B63ACD9A07DA43F517C63036E0D46177E5619C3720BCE6F1D5D5B",
+  "compat_export_sha256": "0DFC79B2F4816A148528E3BCD229169B2C5711ABAAF9CDF42070694B4ECC3C98",
+  "tables": {
+   "TASK": {
+    "A1000": {
+     "float_path": "1",
+     "float_path_order": "1"
+    },
+    "A1010": {
+     "float_path": "1",
+     "float_path_order": "4"
+    },
+    "A1020": {
+     "float_path": "4",
+     "float_path_order": "1"
+    },
+    "A1030": {
+     "float_path": "4",
+     "float_path_order": "2"
+    },
+    "A1040": {
+     "float_path": "6",
+     "float_path_order": "1"
+    },
+    "A1050": {
+     "float_path": "6",
+     "float_path_order": "2"
+    },
+    "A1060": {
+     "float_path": "2",
+     "float_path_order": "1"
+    },
+    "A1070": {
+     "float_path": "2",
+     "float_path_order": "2"
+    },
+    "A1080": {
+     "float_path": "5",
+     "float_path_order": "1"
+    },
+    "A1090": {
+     "float_path": "7",
+     "float_path_order": "1"
+    },
+    "A1100": {
+     "float_path": "3",
+     "float_path_order": "1"
+    },
+    "A1110": {
+     "float_path": "8",
+     "float_path_order": "1"
+    },
+    "A1120": {
+     "float_path": "1",
+     "float_path_order": "2"
+    },
+    "A1130": {
+     "float_path": "1",
+     "float_path_order": "3"
+    },
+    "A1140": {
+     "float_path": "2",
+     "float_path_order": "3"
+    }
+   }
+  }
+ },
+ "expected_finish_finish_on_or_after": {
+  "case": "pub-compat-mcp-flt-type-start",
+  "input_sha256": "39DC12DCB2940AD6F05A4587938C808772C7264D79F9EB55333017DEE4455544",
+  "compat_export_sha256": "F9CAE816FECEFAB1DD13420059F94CE7D023C9237C2E66A4EC5E336160DC75FF",
+  "tables": {
+   "TASK": {
+    "X1": {
+     "early_start_date": "2026-03-05 08:00",
+     "early_end_date": "2026-03-12 17:00",
+     "total_float_hr_cnt": "72"
+    }
+   }
+  }
+ },
+ "same_name_calendars_01": {
+  "case": "cov-two-projects-01",
+  "input_sha256": "735F88EC5E0A235B72D77EAECC30FF3AA9C9201EB88F1D0A5FBAB44658548DF2",
+  "compat_export_sha256": "6C8A2FA85D517B850574E08CC7E8B991CCB4F667D91C3FD8D8E3068215D6AEE9",
+  "tables": {
+   "TASK": {
+    "MP2-1-B/A1000": {
+     "late_start_date": "2027-03-16 08:00",
+     "late_end_date": "2027-03-16 08:00",
+     "total_float_hr_cnt": "56"
+    },
+    "MP2-1-B/A1010": {
+     "total_float_hr_cnt": "56"
+    },
+    "MP2-1-B/A1030": {
+     "total_float_hr_cnt": "56"
+    },
+    "MP2-1-B/A1090": {
+     "total_float_hr_cnt": "72"
+    }
+   }
+  }
+ },
+ "same_name_calendars_02": {
+  "case": "cov-two-projects-02",
+  "input_sha256": "9D793B99E58A83B8FDDC3C4CED665D9C98C63F0CC66842F265EC3E9A25C9AC0E",
+  "compat_export_sha256": "AAF223EB37EB3FAE8B58328F7A134AA5F66FF605CDBB0FF24406070848AD0ED6",
+  "tables": {
+   "TASK": {
+    "MP2-2-B/A1050": {
+     "early_start_date": "2027-03-26 08:00",
+     "early_end_date": "2027-04-08 17:00",
+     "total_float_hr_cnt": "56"
+    },
+    "MP2-2-B/A1080": {
+     "early_start_date": "2027-03-26 08:00",
+     "early_end_date": "2027-04-05 17:00",
+     "total_float_hr_cnt": "80"
+    },
+    "MP2-2-B/A1090": {
+     "early_start_date": "2027-04-08 08:00",
+     "early_end_date": "2027-04-08 17:00",
+     "total_float_hr_cnt": "56"
+    },
+    "MP2-2-B/A1110": {
+     "early_start_date": "2027-04-08 17:00",
+     "early_end_date": "2027-04-08 17:00",
+     "total_float_hr_cnt": "56"
+    }
+   }
+  }
+ },
+ "curve_progress": {
+  "case": "cov-rs-curves-02",
+  "input_sha256": "DC8C5B3DC2CA4A244AAEC1D19D5D0AC761647DE902A285DAA889378CA83747DE",
+  "compat_export_sha256": "308A5C6C0CBD0C7E4804CA434023853AE61BFCD2AEB8BC22A342F32125E2E8E3",
+  "tables": {
+   "TASK": {
+    "A1020": {
+     "act_work_qty": "9.2",
+     "remain_work_qty": "2.8"
+    },
+    "A1050": {
+     "act_work_qty": "25.2",
+     "remain_work_qty": "2.8"
+    },
+    "A1080": {
+     "act_work_qty": "9.2",
+     "remain_work_qty": "2.8"
+    }
+   },
+   "TASKRSRC": {
+    "A1020|RES2": {
+     "act_reg_qty": "9.2",
+     "remain_qty": "2.8",
+     "remain_qty_per_hr": "0.35"
+    },
+    "A1050|RES2": {
+     "act_reg_qty": "25.2",
+     "remain_qty": "2.8",
+     "remain_qty_per_hr": "0.35"
+    },
+    "A1080|RES2": {
+     "act_reg_qty": "9.2",
+     "remain_qty": "2.8",
+     "remain_qty_per_hr": "0.35"
+    }
+   }
+  }
+ },
+ "repeated_assignments_wk2": {
+  "case": "pub-xernative-wk2",
+  "fixture": "coverage-covfix/pub-xernative-wk2.xer",
+  "input_sha256": "EAD9BB86613E55FC4992AD458852240EA06160191B342EEAB4FD453E7AFFB1DE",
+  "compat_export_sha256": "409ADD6EA586D696A978C28C167797AA7043DFAFA471791B22F4AB9975241C09",
+  "tables": {
+   "TASK": {
+    "110": {
+     "target_work_qty": "75",
+     "remain_work_qty": "75"
+    }
+   },
+   "TASKRSRC": {
+    "10|E02": {
+     "restart_date": "2013-09-19 08:00",
+     "reend_date": "2013-09-30 16:00",
+     "target_start_date": "2013-09-19 08:00",
+     "target_end_date": "2013-09-30 16:00"
+    },
+    "10|E03": {
+     "restart_date": "2013-09-21 10:00",
+     "reend_date": "2013-09-30 16:00",
+     "target_start_date": "2013-09-21 10:00",
+     "target_end_date": "2013-09-30 16:00"
+    }
+   }
+  }
+ },
+ "sf_from_completed_lag_from_actual": {
+  "case": "cov-so-pairwise-216-lag-from-actual",
+  "input_sha256": "4AF0CC2A8D60786181390A8B1335C6F947CF505847E81AA2417C8654D7E9ADBA",
+  "compat_export_sha256": "F14287A73384FF75B817D63A6CB3EA80313D3038D8256C81519D21268215C3BD",
+  "tables": {
+   "TASK": {
+    "A1130": {
+     "early_start_date": "2027-05-18 08:00",
+     "early_end_date": "2027-05-20 08:00"
+    }
+   }
+  }
+ },
+ "blank_overtime_units": {
+  "case": "pub-compat-mcp-typ-rd-lag-ss",
+  "input_sha256": "269985E8A3E18EDBC36513B1C53E02DFED211C696D5EF2FA11739006031D0270",
+  "compat_export_sha256": "CC5B0770E2B5031931E8B5EBF31EB6376971070A861506EEEADDA2915699C126",
+  "tables": {
+   "TASKRSRC": {
+    "R1|b4-086-R1": {
+     "act_ot_qty": "0",
+     "act_reg_qty": "0",
+     "remain_qty": "40"
+    },
+    "R1|b4-086-R2": {
+     "act_ot_qty": "0",
+     "act_reg_qty": "0",
+     "remain_qty": "40"
+    }
+   }
+  }
+ },
+ "longest_path_rd_at_data_date_01": {
+  "case": "cov-dur-fixedrate-rsrc-01",
+  "input_sha256": "45DC5E300BB6CF1278E1023E8C8A0CEC78DE49AF8408E17410AFE1C29978A423",
+  "compat_export_sha256": "250CAA6F356FC24134EC8C05AC9AAA12CF48BBEDFC3D4861AF9A247E6544393F",
+  "tables": {
+   "TASK": {
+    "A1000": {
+     "driving_path_flag": "Y"
+    },
+    "A1010": {
+     "driving_path_flag": "Y"
+    },
+    "A1040": {
+     "driving_path_flag": "Y"
+    },
+    "A1070": {
+     "driving_path_flag": "N"
+    },
+    "A1080": {
+     "driving_path_flag": "N"
+    },
+    "A1090": {
+     "driving_path_flag": "N"
+    }
+   }
+  }
+ },
+ "longest_path_rd_at_data_date_02": {
+  "case": "cov-rs-remaining-rate-02",
+  "input_sha256": "AE9240E72B36048F11579F3D77199FA87BBEA09D80C8786E1AA43BA9F9014EE1",
+  "compat_export_sha256": "3F2C1C35E1DD0F907E357CE6CF97EEE9CDBB76EEF00F49423B2A43B580B13D26",
+  "tables": {
+   "TASK": {
+    "A1030": {
+     "driving_path_flag": "Y"
+    },
+    "A1070": {
+     "driving_path_flag": "N"
+    },
+    "A1090": {
+     "driving_path_flag": "N"
+    }
+   }
+  }
+ }
+}

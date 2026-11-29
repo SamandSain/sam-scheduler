@@ -1,0 +1,38 @@
+ERMHDR	22.12	2026-11-24	Project	admin	admin	dbxDatabaseNoName	Project Management	USD
+%T	CURRTYPE
+%F	curr_id	decimal_digit_cnt	curr_symbol	decimal_symbol	digit_group_symbol	pos_curr_fmt_type	neg_curr_fmt_type	curr_type	curr_short_name	group_digit_cnt	base_exch_rate
+%R	1	2	$	.	,	#1.1	(#1.1)	US Dollar	USD	3	1
+%T	CALENDAR
+%F	clndr_id	default_flag	clndr_name	proj_id	base_clndr_id	clndr_type	day_hr_cnt	week_hr_cnt	month_hr_cnt	year_hr_cnt	rsrc_private	clndr_data
+%R	10	Y	rdalap-held15 W Mon-Fri 07:00-17:00			CA_Base	10	50	217	2600	N	(0||CalendarData()((0||DaysOfWeek()((0||1()())(0||2()((0||0(s|07:00|f|17:00)())))(0||3()((0||0(s|07:00|f|17:00)())))(0||4()((0||0(s|07:00|f|17:00)())))(0||5()((0||0(s|07:00|f|17:00)())))(0||6()((0||0(s|07:00|f|17:00)())))(0||7()())))(0||Exceptions()())))
+%R	11	N	rdalap-held15 E Every day 06:00-18:00			CA_Base	12	84	364	4368	N	(0||CalendarData()((0||DaysOfWeek()((0||1()((0||0(s|06:00|f|18:00)())))(0||2()((0||0(s|06:00|f|18:00)())))(0||3()((0||0(s|06:00|f|18:00)())))(0||4()((0||0(s|06:00|f|18:00)())))(0||5()((0||0(s|06:00|f|18:00)())))(0||6()((0||0(s|06:00|f|18:00)())))(0||7()((0||0(s|06:00|f|18:00)())))))(0||Exceptions()())))
+%R	12	N	rdalap-held15 X Mon-Thu 07:00-12:00 13:00-17:30 Fri 07:00-11:00			CA_Base	9.5	42	182	2184	N	(0||CalendarData()((0||DaysOfWeek()((0||1()())(0||2()((0||0(s|07:00|f|12:00)())(0||1(s|13:00|f|17:30)())))(0||3()((0||0(s|07:00|f|12:00)())(0||1(s|13:00|f|17:30)())))(0||4()((0||0(s|07:00|f|12:00)())(0||1(s|13:00|f|17:30)())))(0||5()((0||0(s|07:00|f|12:00)())(0||1(s|13:00|f|17:30)())))(0||6()((0||0(s|07:00|f|11:00)())))(0||7()())))(0||Exceptions()())))
+%R	14	N	rdalap-held15 RT Mon-Fri 08:00-16:00			CA_Base	8	40	173	2080	N	(0||CalendarData()((0||DaysOfWeek()((0||1()())(0||2()((0||0(s|08:00|f|16:00)())))(0||3()((0||0(s|08:00|f|16:00)())))(0||4()((0||0(s|08:00|f|16:00)())))(0||5()((0||0(s|08:00|f|16:00)())))(0||6()((0||0(s|08:00|f|16:00)())))(0||7()())))(0||Exceptions()())))
+%T	PROJECT
+%F	proj_id	project_flag	proj_short_name	clndr_id	critical_drtn_hr_cnt	last_recalc_date	plan_start_date	plan_end_date	fcst_start_date	critical_path_type	sum_only_flag
+%R	1	Y	rdalap-held15	10	0	2027-03-01 06:00	2027-03-01 06:00			CT_TotFloat	N
+%T	SCHEDOPTIONS
+%F	schedoptions_id	proj_id	sched_outer_depend_type	sched_open_critical_flag	sched_lag_early_start_flag	sched_retained_logic	sched_setplantoforecast	sched_float_type	sched_calendar_on_relationship_lag	sched_use_expect_end_flag	sched_progress_override	sched_use_project_end_date_for_float	enable_multiple_longest_path_calc	limit_multiple_longest_path_calc	max_multiple_longest_path	use_total_float_multiple_longest_paths	key_activity_for_multiple_longest_paths	LevelPriorityList
+%R	1	1	SD_Both	N	Y	Y	N	FT_FF	rcal_Predecessor	N	N	Y	N	Y	10	Y		priority_type,ASC
+%T	PROJWBS
+%F	wbs_id	proj_id	est_wt	proj_node_flag	wbs_short_name	wbs_name	parent_wbs_id	phase_id
+%R	100	1	1	Y	rdalap-held15	rdalap-held15 RD ALAP probe		
+%T	TASK
+%F	task_id	proj_id	wbs_id	clndr_id	est_wt	auto_compute_act_flag	complete_pct_type	task_type	duration_type	status_code	task_code	task_name	remain_drtn_hr_cnt	target_drtn_hr_cnt	cstr_date	act_start_date	act_end_date	expect_end_date	cstr_type	priority_type	cstr_date2	cstr_type2	external_early_start_date	external_late_end_date	resume_date	suspend_date
+%R	1000	1	100	10	1	N	CP_Drtn	TT_Task	DT_FixedDrtn	TK_NotStart	L	Long path	200	200						PT_Normal						
+%R	1001	1	100	10	1	N	CP_Drtn	TT_FinMile	DT_FixedDrtn	TK_NotStart	FIN	Finish	0	0						PT_Normal						
+%R	1002	1	100	11	1	N	CP_Drtn	TT_Rsrc	DT_FixedRate	TK_NotStart	F	Crew work	8	8					CS_ALAP	PT_Normal						
+%R	1003	1	100	12	1	N	CP_Drtn	TT_Task	DT_FixedDrtn	TK_NotStart	S	Held successor	4	4	2027-03-02 15:00				CS_MSOA	PT_Normal						
+%T	TASKPRED
+%F	task_pred_id	task_id	pred_task_id	proj_id	pred_proj_id	pred_type	lag_hr_cnt	comments	float_path	aref	arls
+%R	10	1001	1000	1	1	PR_FS	0				
+%R	11	1003	1002	1	1	PR_SS	0				
+%R	12	1001	1002	1	1	PR_FS	0				
+%R	13	1001	1003	1	1	PR_FS	0				
+%T	RSRC
+%F	rsrc_id	parent_rsrc_id	clndr_id	role_id	rsrc_seq_num	rsrc_name	rsrc_short_name	active_flag	def_qty_per_hr	cost_qty_type	ot_factor	rsrc_type	curr_id	auto_compute_act_flag	def_cost_qty_link_flag	ot_flag	timesheet_flag
+%R	300		14		0	Crew RT	CREW	Y	1	QT_Hour	1	RT_Labor	1	N	Y	N	N
+%T	TASKRSRC
+%F	taskrsrc_id	task_id	proj_id	cost_qty_link_flag	role_id	acct_id	rsrc_id	remain_qty	target_qty	remain_qty_per_hr	target_lag_drtn_hr_cnt	target_qty_per_hr	act_ot_qty	act_reg_qty	relag_drtn_hr_cnt	ot_factor	cost_per_qty	target_cost	act_reg_cost	act_ot_cost	remain_cost	act_start_date	act_end_date	target_start_date	rate_type	act_this_per_cost	act_this_per_qty	rsrc_type	cost_per_qty_source_type	rollup_dates_flag
+%R	7000	1002	1	Y			300	8	8	1	0	1	0	0	0	1	0	0	0	0	0			2027-03-01 06:00	COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	Y
+%E

@@ -1,0 +1,177 @@
+{
+ "retained_progress_all_links": {
+  "case": "/compat-cx-g1ew4-52610fc/gen1-06/case.json",
+  "input_sha256": "82EBB8854E9DCA9C3E929403CF7D42BFA029F4CC5DD96C1A3D61B8BD5927588D",
+  "output_sha256": "015CA065665CEDB9375366A09A888D32EDBC86E076F2507B65CE4DE093500D2D",
+  "activities": 5,
+  "longest": [
+   "A1020",
+   "A1040"
+  ],
+  "admitted": true
+ },
+ "override_expected_finish_lags_calendars": {
+  "case": "/compat-gen3-20261110/gen3-28/case.json",
+  "input_sha256": "A9ADD54ABD3D1D001942B8789D41E35FCFFE33172489088ACABEE13E42ADA083",
+  "output_sha256": "417E38A6D78658B4672E6D8777542E41057E0467E8EC08732821E6896E9E4632",
+  "activities": 5,
+  "longest": [
+   "A1020",
+   "A1030"
+  ],
+  "admitted": true
+ },
+ "actual_dates": {
+  "case": "/compat-gen4-20261110/gen4-03/case.json",
+  "input_sha256": "3E39CBFA7139CA730692B3510E797F77AA0B30E54E42A5C3EBBAD845B158EA49",
+  "output_sha256": "ADB4C7C22DDB68971F8F214FE3A051750086E5483EA9471FD058A4629C4730C3",
+  "activities": 7,
+  "longest": [
+   "A1010",
+   "A1040"
+  ],
+  "admitted": true
+ },
+ "wbs_summary_ss": {
+  "case": "/compat-gen8/gen8-27/case.json",
+  "input_sha256": "16CD1D706D78BE863B93B708E473E9D9D548F87B013238085E765DEB1076174F",
+  "output_sha256": "606FC5D20062CB28AC763517599B3E615780123C8A34BE2C0041B92F3D96ECDD",
+  "activities": 11,
+  "longest": [
+   "A1000",
+   "A1010",
+   "A1060"
+  ],
+  "admitted": true
+ },
+ "alap": {
+  "case": "/compat-gen4-20261110/gen4-17/case.json",
+  "input_sha256": "6E3F8FBEC18C9B85590CA965A53E74CFB9C52A08960EAC6F8C9772660A2D8597",
+  "output_sha256": "85A5BBB1A9DB211151470767434B512C60C37B62D6AB2AC2290BFBC92A12B1FC",
+  "activities": 31,
+  "longest": [
+   "A1070",
+   "A1090",
+   "A1140",
+   "A1150",
+   "A1160",
+   "A1260",
+   "A1270"
+  ],
+  "admitted": true
+ },
+ "unstarted_wbs": {
+  "case": "/compat-questions4/q4-wbs-actualdates/case.json",
+  "input_sha256": "E81DA3BD9011BD0C57D04067C4FB4D02556745300A8868B5D61E45ED4B1D1F67",
+  "output_sha256": "175C8BFF181B93340A101C268F73355247493D6E06D771BF6895C3719E54D7C2",
+  "activities": 14,
+  "longest": [
+   "A1130",
+   "A1150",
+   "A1180",
+   "A1190",
+   "A1310"
+  ],
+  "admitted": true
+ },
+ "start_on_after_constraints": {
+  "case": "/compat-gen2-20261110/gen2-24/case.json",
+  "input_sha256": "61D4A4BE4B0C9D7CD9378CFA5A5B7D367AEFD86166F1553FF1931BF68A7566BC",
+  "output_sha256": "F3FD698DB8C8087A823915E9965F759E385CA1B36F5096E300C869DA8FC1E8A4",
+  "activities": 20,
+  "longest": [
+   "A1040",
+   "A1060",
+   "A1090",
+   "A1150",
+   "S1190"
+  ],
+  "admitted": true
+ },
+ "not_admitted_loe": {
+  "case": "/compat-questions4/q4-g1-base/case.json",
+  "input_sha256": "892E84A6F667A44E3A70D29023236C24C6B70820BD1147B84EE5095A8B0864C8",
+  "output_sha256": "AA5CDC8E808BF09C167E438E0FF5781C53BE69D32815CCF1EAF888CD3504F5CB",
+  "activities": 3,
+  "longest": [],
+  "admitted": false
+ },
+ "not_admitted_mandatory": {
+  "case": "/compat-gen7/gen7-12/case.json",
+  "input_sha256": "065C492B6331FD9E076B304BFF3B79461727778438C9E74A477D383CDC0809C1",
+  "output_sha256": "0704EC403C64C0A1CB52F4F345864BC12DF206DF53D0529CE243067D468D03F6",
+  "activities": 5,
+  "longest": [
+   "A1010",
+   "A1030",
+   "A1040"
+  ],
+  "admitted": false
+ },
+ "actual_dates_fs_into_started": {
+  "case": "/compat-gen3-20261110/gen3-05/case.json",
+  "input_sha256": "65DAF6F480994AC2DA4E4BC61B890BCB5DCEA9064F7F1BBBC0786F4584576777",
+  "output_sha256": "E5874007D71E2E3465F648630D6CF358B853D2A4F39B83D5442CFDF982DA3624",
+  "activities": 27,
+  "longest": [
+   "A1040",
+   "A1120",
+   "A1130",
+   "A1140",
+   "A1150",
+   "A1160",
+   "A1250"
+  ],
+  "admitted": true
+ },
+ "alap_at_project_finish": {
+  "case": "/compat-gen3-20261110/gen3-25/case.json",
+  "input_sha256": "D2644ED50C14F099CFAC37771AE1086CCE56B14EA10987DF06B73445FC6E8EFF",
+  "output_sha256": "3B59C9A0B221E5E9A24CBDF7717C0111D2A57EBC7CB843CB7E14072320458590",
+  "activities": 30,
+  "longest": [
+   "A1060",
+   "A1110",
+   "A1130",
+   "A1140",
+   "S1290"
+  ],
+  "admitted": true
+ },
+ "completed_predecessor_remaining_lag": {
+  "case": "/compat-gen6/gen6-05/case.json",
+  "input_sha256": "572BB0BCE51D0384D349416199654AED39FFCB00D254313203EA83B219191A25",
+  "output_sha256": "741A2AD2723F7442FA8A1FC8160A2DF2DFAEE6B969EA46841845F8C4B5634AAC",
+  "activities": 44,
+  "longest": [
+   "A1010",
+   "A1030",
+   "A1050",
+   "A1060",
+   "A1070",
+   "A1400",
+   "A1410",
+   "A1420",
+   "S1430"
+  ],
+  "admitted": true
+ },
+ "progress_override_completed_predecessor": {
+  "case": "/compat-gen7/gen7-21/case.json",
+  "input_sha256": "E0F16242D2243CC29DB7667212B89B173FEE346CF56FA5A22FAED2DBDA278DA5",
+  "output_sha256": "EE3C90AD76D7E6922C23DCB95C9A83F09E98AFE4BD30CAE3BE62FF5C4B7104FB",
+  "activities": 34,
+  "longest": [
+   "A1020",
+   "A1060",
+   "A1070",
+   "A1080",
+   "A1140",
+   "A1200",
+   "A1230",
+   "A1270",
+   "A1330"
+  ],
+  "admitted": true
+ }
+}

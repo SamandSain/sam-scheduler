@@ -1,0 +1,10 @@
+/.local/
+/target/
+*.db
+*.db-shm
+*.db-wal
+__pycache__/
+*.stackdump
+*.msi
+.DS_Store
+Thumbs.db

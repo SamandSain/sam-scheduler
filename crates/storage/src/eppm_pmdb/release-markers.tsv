@@ -1,0 +1,37 @@
+# release	change	table	column (EPPM PMDB schema timeline 22.1 to 26.4)
+# releases	22.1 22.2 22.3 22.4 22.5 22.6 22.7 22.8 22.9 22.10 22.11 22.12 23.1 23.4 23.10 23.12 24.1 24.4 24.10 24.12 25.1 25.4 25.12 26.1 26.4
+22.5	column_added	CHGTASK	offset_val
+22.6	column_retyped	PROJECT	px_priority
+22.10	column_added	DISCUSSION	proj_id
+23.4	table_added	GTT_CPP_COUNTS	
+23.4	column_added	CHGTASK	last_approved_date
+23.4	column_added	CHGTASKACTV	last_approved_date
+23.4	column_added	CHGTASKPROC	last_approved_date
+23.4	column_added	CHGTRSRC	last_approved_date
+23.4	column_added	CHGUDFVALUE	last_approved_date
+23.4	column_retyped	DOCUMENT	private_loc
+23.4	column_retyped	DOCUMENT	public_loc
+23.10	column_added	PROJECTX	fintmpl_id
+23.10	column_added	PROJECTX	last_fin_dates_id
+23.10	column_added	USESSAUD	remote_client_ip
+23.10	column_added	USESSION	remote_client_ip
+24.4	column_added	TSAPPROVERS	create_date
+24.4	column_added	TSAPPROVERS	create_user
+24.4	column_added	TSAPPROVERS	delete_date
+24.4	column_added	TSAPPROVERS	delete_session_id
+24.4	column_added	TSAPPROVERS	update_date
+24.4	column_added	TSAPPROVERS	update_user
+24.4	column_added	USERS	global_usr_pref
+24.10	table_added	BODEFLABELS	
+24.10	column_added	PAUDITX	activity_id
+24.10	column_added	PAUDITX	activity_name
+24.10	column_added	PAUDITX	bo_field_name
+24.10	column_added	PAUDITX	bo_field_type
+24.10	column_added	PAUDITX	bo_name
+24.10	column_added	PAUDITX	proj_name
+24.10	column_added	PAUDITX	proj_short_name
+24.10	column_added	PAUDITX	ref_new_value_name
+24.10	column_added	PAUDITX	ref_old_value_name
+24.10	column_added	PAUDITX	ref_udf_code_type_label
+25.4	column_added	PREFER	deny_list
+25.4	column_added	PROJECT	checkout_module

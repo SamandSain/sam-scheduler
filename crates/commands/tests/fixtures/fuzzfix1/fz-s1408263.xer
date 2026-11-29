@@ -1,0 +1,73 @@
+ERMHDR	21.12	2026-11-21	Project	admin	H4	dbxDatabaseNoName	Project Management	USD
+%T	CURRTYPE
+%F	curr_id	decimal_digit_cnt	curr_symbol	decimal_symbol	digit_group_symbol	pos_curr_fmt_type	neg_curr_fmt_type	curr_type	curr_short_name	group_digit_cnt	base_exch_rate
+%R	1	2	$	.	,	#1.1	(#1.1)	US Dollar	USD	3	1
+%T	SHIFT
+%F	shift_id	shift_name
+%R	60	Day and evening
+%T	SHIFTPER
+%F	shift_period_id	shift_id	shift_start_hr_num
+%R	61	60	6
+%R	62	60	14
+%T	ROLES
+%F	role_id	parent_role_id	seq_num	role_name	role_short_name	def_cost_qty_link_flag	cost_qty_type
+%R	400		0	Engineer	ENGINEER	Y	QT_Hour
+%R	401		1	Technician	TECHNICIAN	Y	QT_Hour
+%T	PROJECT
+%F	proj_id	fy_start_month_num	allow_complete_flag	project_flag	rsrc_self_add_flag	allow_neg_act_flag	proj_short_name	clndr_id	plan_start_date	plan_end_date	scd_end_date	last_recalc_date	critical_path_type	critical_drtn_hr_cnt	def_duration_type	def_task_type	def_complete_pct_type	task_code_base	task_code_step	task_code_prefix	task_code_prefix_flag	sum_base_proj_id	add_act_remain_flag	act_this_per_link_flag	def_rate_type	def_qty_type	cost_qty_recalc_flag	rsrc_multi_assign_flag	act_pct_link_flag	rem_target_link_flag	reset_planned_flag	def_rollup_dates_flag	name_sep_char	def_cost_per_qty	loaded_scope_level	export_flag
+%R	1000	6	Y	Y	Y	N	FZ-S1408263	100	2027-09-20 08:00	2027-09-29 17:00		2027-09-20 08:00	CT_TotFloat	0	DT_FixedRate	TT_Task	CP_Phys	1000	10	T	Y		Y	Y	COST_PER_QTY	QT_Hour	N	Y	N	Y	N	N	/	0	7	Y
+%T	ROLERATE
+%F	role_rate_id	role_id	cost_per_qty	cost_per_qty2	cost_per_qty3	cost_per_qty4	cost_per_qty5
+%R	800	400	90				
+%R	801	401	90				
+%T	CALENDAR
+%F	clndr_id	default_flag	clndr_name	proj_id	base_clndr_id	last_chng_date	clndr_type	day_hr_cnt	week_hr_cnt	month_hr_cnt	year_hr_cnt	rsrc_private	clndr_data
+%R	100	N	C1 5x8			2026-11-01 00:00	CA_Base	8	40	160	2080	N	(0||CalendarData()((0||DaysOfWeek()((0||1()())(0||2()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||3()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||4()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||5()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||6()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||7()())))(0||Exceptions()((0||0(d|46683)())(0||1(d|46691)())(0||2(d|46728)())(0||3(d|46787)())(0||4(d|46788)((0||0(s|08:00|f|12:00)())))(0||5(d|46793)((0||0(s|08:00|f|12:00)())))))))
+%R	101	N	C2 6x9			2026-11-01 00:00	CA_Base	9	54	216	2808	N	(0||CalendarData()((0||DaysOfWeek()((0||1()())(0||2()((0||0(s|07:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||3()((0||0(s|07:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||4()((0||0(s|07:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||5()((0||0(s|07:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||6()((0||0(s|07:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||7()((0||0(s|07:00|f|12:00)())(0||1(s|13:00|f|17:00)())))))(0||Exceptions()())))
+%R	102	N	C3 4x10			2026-11-01 00:00	CA_Base	10	40	160	2080	N	(0||CalendarData()((0||DaysOfWeek()((0||1()())(0||2()((0||0(s|06:00|f|11:00)())(0||1(s|12:00|f|17:00)())))(0||3()((0||0(s|06:00|f|11:00)())(0||1(s|12:00|f|17:00)())))(0||4()((0||0(s|06:00|f|11:00)())(0||1(s|12:00|f|17:00)())))(0||5()((0||0(s|06:00|f|11:00)())(0||1(s|12:00|f|17:00)())))(0||6()())(0||7()())))(0||Exceptions()((0||0(d|46700)())(0||1(d|46735)())(0||2(d|46747)((0||0(s|06:00|f|10:00)())))))))
+%R	103	N	C4 7x8			2026-11-01 00:00	CA_Base	8	56	224	2912	N	(0||CalendarData()((0||DaysOfWeek()((0||1()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||2()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||3()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||4()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||5()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||6()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||7()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))))(0||Exceptions()((0||0(d|46653)())(0||1(d|46696)())(0||2(d|46697)())(0||3(d|46719)())(0||4(d|46792)())))))
+%T	SCHEDOPTIONS
+%F	schedoptions_id	proj_id	sched_outer_depend_type	sched_open_critical_flag	sched_lag_early_start_flag	sched_retained_logic	sched_setplantoforecast	sched_float_type	sched_calendar_on_relationship_lag	sched_use_expect_end_flag	sched_progress_override	level_float_thrs_cnt	level_outer_assign_flag	level_outer_assign_priority	level_over_alloc_pct	level_within_float_flag	level_keep_sched_date_flag	level_all_rsrc_flag	sched_use_project_end_date_for_float	enable_multiple_longest_path_calc	limit_multiple_longest_path_calc	max_multiple_longest_path	use_total_float_multiple_longest_paths	key_activity_for_multiple_longest_paths	LevelPriorityList
+%R	1	1000	SD_Both	N	Y	Y	N	FT_Min	rcal_24Hour	Y	N	0	N		0	N	Y	Y	Y	N	Y		Y		
+%T	PROJWBS
+%F	wbs_id	proj_id	obs_id	seq_num	est_wt	proj_node_flag	sum_data_flag	status_code	wbs_short_name	wbs_name	parent_wbs_id
+%R	200	1000		0	1	Y	N	WS_Open	FZ-S1408263	FZ-S1408263	
+%R	201	1000		1	1	N	N	WS_Open	W1	Area 1	200
+%T	RSRC
+%F	rsrc_id	parent_rsrc_id	clndr_id	role_id	rsrc_seq_num	rsrc_name	rsrc_short_name	active_flag	def_qty_per_hr	cost_qty_type	ot_factor	rsrc_type	curr_id	auto_compute_act_flag	def_cost_qty_link_flag	ot_flag	timesheet_flag	level_flag	shift_id
+%R	300		100		0	Res 1 Labor	RES1LABOR	Y	1	QT_Hour	1	RT_Labor	1	Y	Y	N	N	Y	60
+%R	301	300	100		1	Res 2 Labor	RES2LABOR	Y	1	QT_Hour	1	RT_Labor	1	Y	Y	N	N	Y	
+%T	RSRCRATE
+%F	rsrc_rate_id	rsrc_id	max_qty_per_hr	cost_per_qty	start_date	cost_per_qty2	cost_per_qty3	cost_per_qty4	cost_per_qty5
+%R	500	300	2	40					
+%R	501	301	2	70					
+%T	TASK
+%F	task_id	proj_id	wbs_id	clndr_id	phys_complete_pct	rev_fdbk_flag	est_wt	lock_plan_flag	auto_compute_act_flag	complete_pct_type	task_type	duration_type	status_code	task_code	task_name	rsrc_id	remain_drtn_hr_cnt	act_work_qty	remain_work_qty	target_work_qty	target_drtn_hr_cnt	target_equip_qty	act_equip_qty	remain_equip_qty	cstr_date	act_start_date	act_end_date	expect_end_date	cstr_type	priority_type	suspend_date	resume_date	cstr_date2	cstr_type2
+%R	1000	1000	200	100	0	N	1	N	N	CP_Drtn	TT_Mile	DT_FixedDUR2	TK_NotStart	X 1	Start		0	0	0	0	0	0	0	0						PT_Normal				
+%R	1001	1000	201	100	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedRate	TK_NotStart	a.2-b	Work 1		80	0	0	0	80	0	0	0						PT_Normal				
+%R	1002	1000	201	100	0	N	1	N	N	CP_Drtn	TT_Rsrc	DT_FixedDUR2	TK_NotStart	T/3	Work 2	300	8	0	0	0	8	0	0	0	2027-09-29 08:00				CS_MSOB	PT_Normal				
+%R	1003	1000	201	100	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedQty	TK_NotStart	A1030	Work 3		40	0	0	0	40	0	0	0						PT_Normal				
+%R	1004	1000	201	101	0	N	1	N	N	CP_Drtn	TT_Rsrc	DT_FixedQty	TK_NotStart	A1040	Work 4	300	16	0	0	0	16	0	0	0						PT_Normal				
+%R	1005	1000	201	100	0	N	1	N	N	CP_Drtn	TT_LOE	DT_FixedDUR2	TK_NotStart	000006	LOE 1		0	0	0	0	0	0	0	0						PT_Normal				
+%R	1006	1000	201	100	0	N	1	N	N	CP_Drtn	TT_LOE	DT_FixedDUR2	TK_NotStart	000007	LOE 2		0	0	0	0	0	0	0	0						PT_Normal				
+%R	1007	1000	201	101	0	N	1	N	N	CP_Drtn	TT_WBS	DT_FixedDUR2	TK_NotStart	T/8	WBS summary 1		0	0	0	0	0	0	0	0						PT_Normal				
+%T	TASKPRED
+%F	task_pred_id	task_id	pred_task_id	proj_id	pred_proj_id	pred_type	lag_hr_cnt
+%R	5000	1001	1000	1000	1000	PR_SS	0
+%R	5001	1002	1001	1000	1000	PR_SS	8
+%R	5002	1003	1000	1000	1000	PR_SS	12.25
+%R	5003	1003	1002	1000	1000	PR_FF	-16
+%R	5004	1004	1003	1000	1000	PR_FS	8
+%R	5005	1005	1002	1000	1000	PR_SF	-4
+%R	5006	1003	1005	1000	1000	PR_FF	0
+%R	5007	1006	1001	1000	1000	PR_SS	-4
+%R	5008	1004	1006	1000	1000	PR_FF	0
+%T	TASKRSRC
+%F	taskrsrc_id	task_id	proj_id	cost_qty_link_flag	role_id	acct_id	rsrc_id	remain_qty	target_qty	remain_qty_per_hr	target_lag_drtn_hr_cnt	target_qty_per_hr	act_ot_qty	act_reg_qty	relag_drtn_hr_cnt	ot_factor	cost_per_qty	target_cost	act_reg_cost	act_ot_cost	remain_cost	act_start_date	act_end_date	rate_type	act_this_per_cost	act_this_per_qty	rsrc_type	cost_per_qty_source_type	rollup_dates_flag	skill_level
+%R	7000	1002	1000	Y	400		300	8	8	1	0	1	0	0	0	1	40	320	0	0	320			COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	Y	3
+%R	7001	1004	1000	Y			300	4	4	0.25	0	0.25	0	0	0	1	40	160	0	0	160			COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	Y	
+%R	7002	1004	1000	Y			301	8	8	0.5	0	0.5	0	0	0	1	70	560	0	0	560			COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	N	
+%T	RSRCROLE
+%F	rsrc_id	role_id	skill_level	role_short_name	role_name	rsrc_short_name	rsrc_name	rsrc_type	rsrc_role_id
+%R	300	400	3	ENGINEER	Engineer	RES1LABOR	Res 1 Labor	RT_Labor	300400
+%E

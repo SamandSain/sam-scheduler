@@ -1,0 +1,779 @@
+{
+ "e5-relationship-shapes-01": {
+  "activities": {
+   "A1000": {
+    "early_end_date": "2027-03-12 08:00",
+    "early_start_date": "2027-03-12 08:00",
+    "late_end_date": "2027-03-15 16:00",
+    "late_start_date": "2027-03-15 16:00",
+    "total_float_hr_cnt": "15"
+   },
+   "A1030": {
+    "early_end_date": "2027-03-12 17:00",
+    "early_start_date": "2027-03-12 08:00",
+    "late_end_date": "2027-03-12 16:00",
+    "late_start_date": "2027-03-11 16:00",
+    "total_float_hr_cnt": "-1"
+   },
+   "A1040": {
+    "early_end_date": "2027-03-19 12:00",
+    "early_start_date": "2027-03-14 13:00",
+    "late_end_date": "2027-03-19 11:00",
+    "late_start_date": "2027-03-14 11:00",
+    "total_float_hr_cnt": "-1"
+   },
+   "A1050": {
+    "early_end_date": "2027-03-29 16:00",
+    "early_start_date": "2027-03-24 12:00",
+    "late_end_date": "2027-03-29 16:00",
+    "late_start_date": "2027-03-24 11:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1060": {
+    "early_end_date": "2027-03-27 16:00",
+    "early_start_date": "2027-03-22 16:00",
+    "late_end_date": "2027-03-27 16:00",
+    "late_start_date": "2027-03-22 16:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1070": {
+    "early_end_date": "2027-03-24 11:00",
+    "early_start_date": "2027-03-22 11:00",
+    "late_end_date": "2027-03-24 11:00",
+    "late_start_date": "2027-03-22 11:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1080": {
+    "early_end_date": "2027-03-24 11:00",
+    "early_start_date": "2027-03-22 11:00",
+    "late_end_date": "2027-03-24 11:00",
+    "late_start_date": "2027-03-22 11:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1090": {
+    "early_end_date": "2027-03-30 16:00",
+    "early_start_date": "2027-03-23 16:00",
+    "late_end_date": "2027-03-30 16:00",
+    "late_start_date": "2027-03-23 16:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1100": {
+    "early_end_date": "2027-04-05 09:00",
+    "early_start_date": "2027-03-30 16:00",
+    "late_end_date": "2027-04-05 09:00",
+    "late_start_date": "2027-03-30 16:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1110": {
+    "early_end_date": "2027-03-31 14:00",
+    "early_start_date": "2027-03-29 09:00",
+    "late_end_date": "2027-03-31 14:00",
+    "late_start_date": "2027-03-29 09:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1120": {
+    "early_end_date": "2027-03-31 09:00",
+    "early_start_date": "2027-03-25 16:00",
+    "late_end_date": "2027-03-31 09:00",
+    "late_start_date": "2027-03-25 16:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1130": {
+    "early_end_date": "2027-03-31 09:00",
+    "early_start_date": "2027-03-24 09:00",
+    "late_end_date": "2027-03-31 09:00",
+    "late_start_date": "2027-03-24 09:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1140": {
+    "early_end_date": "2027-04-01 11:00",
+    "early_start_date": "2027-03-30 16:00",
+    "late_end_date": "2027-04-01 11:00",
+    "late_start_date": "2027-03-30 16:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1150": {
+    "early_end_date": "2027-04-08 11:00",
+    "early_start_date": "2027-04-06 11:00",
+    "late_end_date": "2027-04-08 11:00",
+    "late_start_date": "2027-04-06 11:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1160": {
+    "early_end_date": "2027-04-02 11:00",
+    "early_start_date": "2027-03-30 11:00",
+    "late_end_date": "2027-04-08 11:00",
+    "late_start_date": "2027-04-05 11:00",
+    "total_float_hr_cnt": "32"
+   },
+   "A1170": {
+    "early_end_date": "2027-03-29 16:00",
+    "early_start_date": "2027-03-25 09:00",
+    "late_end_date": "2027-04-08 11:00",
+    "late_start_date": "2027-04-06 16:00",
+    "total_float_hr_cnt": "66"
+   },
+   "A1180": {
+    "early_end_date": "2027-03-25 09:00",
+    "early_start_date": "2027-03-22 16:00",
+    "late_end_date": "2027-04-08 11:00",
+    "late_start_date": "2027-04-06 07:00",
+    "total_float_hr_cnt": "82"
+   },
+   "A1190": {
+    "early_end_date": "2027-03-24 08:00",
+    "early_start_date": "2027-03-19 08:00",
+    "late_end_date": "2027-04-08 11:00",
+    "late_start_date": "2027-04-03 11:00",
+    "total_float_hr_cnt": "123"
+   },
+   "A1200": {
+    "early_end_date": "2027-03-23 17:00",
+    "early_start_date": "2027-03-18 13:00",
+    "late_end_date": "2027-04-08 11:00",
+    "late_start_date": "2027-04-06 07:00",
+    "total_float_hr_cnt": "95"
+   },
+   "A1210": {
+    "early_end_date": "2027-03-23 17:00",
+    "early_start_date": "2027-03-23 17:00",
+    "late_end_date": "2027-04-08 11:00",
+    "late_start_date": "2027-04-08 11:00",
+    "total_float_hr_cnt": "91"
+   }
+  },
+  "input_sha256": "DCFA4B4CE96D0EBD3DD19EC0BF9901274510386AE77C70325848FE86E2A87B2D",
+  "compat_export_sha256": "ACC3E4B15F57CCD2A7ED91C2B3204CA37DB78D6F6BC27732F885F4D63E78A84F",
+  "rules_release": "25.12"
+ },
+ "e5-relationship-shapes-03": {
+  "activities": {
+   "A1000": {
+    "early_end_date": "2027-04-02 08:00",
+    "early_start_date": "2027-04-02 08:00",
+    "late_end_date": "2027-04-01 17:00",
+    "late_start_date": "2027-04-01 17:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1040": {
+    "early_end_date": "2027-04-07 17:00",
+    "early_start_date": "2027-04-05 06:00",
+    "late_end_date": "2027-04-06 17:00",
+    "late_start_date": "2027-04-01 06:00",
+    "total_float_hr_cnt": "-10"
+   },
+   "A1050": {
+    "early_end_date": "2027-04-14 10:00",
+    "early_start_date": "2027-04-12 06:00",
+    "late_end_date": "2027-04-14 10:00",
+    "late_start_date": "2027-04-08 17:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1060": {
+    "early_end_date": "2027-04-14 10:00",
+    "early_start_date": "2027-04-12 06:00",
+    "late_end_date": "2027-04-14 10:00",
+    "late_start_date": "2027-04-08 17:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1070": {
+    "early_end_date": "2027-04-14 17:00",
+    "early_start_date": "2027-04-12 08:00",
+    "late_end_date": "2027-04-14 17:00",
+    "late_start_date": "2027-04-11 17:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1080": {
+    "early_end_date": "2027-04-14 17:00",
+    "early_start_date": "2027-04-12 08:00",
+    "late_end_date": "2027-04-14 17:00",
+    "late_start_date": "2027-04-11 17:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1090": {
+    "early_end_date": "2027-04-15 17:00",
+    "early_start_date": "2027-04-13 08:00",
+    "late_end_date": "2027-04-15 17:00",
+    "late_start_date": "2027-04-12 17:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1100": {
+    "early_end_date": "2027-04-20 10:00",
+    "early_start_date": "2027-04-15 06:00",
+    "late_end_date": "2027-04-20 09:00",
+    "late_start_date": "2027-04-14 16:00",
+    "total_float_hr_cnt": "-1"
+   },
+   "A1110": {
+    "early_end_date": "2027-04-20 08:00",
+    "early_start_date": "2027-04-13 08:00",
+    "late_end_date": "2027-04-19 17:00",
+    "late_start_date": "2027-04-13 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1120": {
+    "early_end_date": "2027-04-20 06:00",
+    "early_start_date": "2027-04-14 13:00",
+    "late_end_date": "2027-04-19 17:00",
+    "late_start_date": "2027-04-14 13:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1130": {
+    "early_end_date": "2027-04-20 08:00",
+    "early_start_date": "2027-04-17 08:00",
+    "late_end_date": "2027-04-19 17:00",
+    "late_start_date": "2027-04-17 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1140": {
+    "early_end_date": "2027-04-21 08:00",
+    "early_start_date": "2027-04-14 08:00",
+    "late_end_date": "2027-04-20 17:00",
+    "late_start_date": "2027-04-14 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1150": {
+    "early_end_date": "2027-04-23 08:00",
+    "early_start_date": "2027-04-16 08:00",
+    "late_end_date": "2027-04-22 17:00",
+    "late_start_date": "2027-04-16 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1160": {
+    "early_end_date": "2027-04-15 16:00",
+    "early_start_date": "2027-04-08 16:00",
+    "late_end_date": "2027-04-22 17:00",
+    "late_start_date": "2027-04-16 08:00",
+    "total_float_hr_cnt": "41"
+   },
+   "A1170": {
+    "early_end_date": "2027-04-08 12:00",
+    "early_start_date": "2027-04-05 13:00",
+    "late_end_date": "2027-04-22 17:00",
+    "late_start_date": "2027-04-20 08:00",
+    "total_float_hr_cnt": "116"
+   },
+   "A1180": {
+    "early_end_date": "2027-04-05 17:00",
+    "early_start_date": "2027-04-02 08:00",
+    "late_end_date": "2027-04-22 17:00",
+    "late_start_date": "2027-04-21 08:00",
+    "total_float_hr_cnt": "104"
+   },
+   "A1190": {
+    "early_end_date": "2027-04-08 17:00",
+    "early_start_date": "2027-04-02 08:00",
+    "late_end_date": "2027-04-22 17:00",
+    "late_start_date": "2027-04-16 08:00",
+    "total_float_hr_cnt": "80"
+   },
+   "A1200": {
+    "early_end_date": "2027-04-08 17:00",
+    "early_start_date": "2027-04-05 06:00",
+    "late_end_date": "2027-04-22 17:00",
+    "late_start_date": "2027-04-19 06:00",
+    "total_float_hr_cnt": "80"
+   },
+   "A1210": {
+    "early_end_date": "2027-04-08 17:00",
+    "early_start_date": "2027-04-08 17:00",
+    "late_end_date": "2027-04-22 17:00",
+    "late_start_date": "2027-04-22 17:00",
+    "total_float_hr_cnt": "80"
+   }
+  },
+  "input_sha256": "2DB8B778D23A092702936A46378E8625F022242488534BEB545D8D2EA0EE52BE",
+  "compat_export_sha256": "50FD6B0816273B1903116EE29028EFD7180EF7FB2195AF4B36A961AC653D52FB",
+  "rules_release": "25.12"
+ },
+ "e5-relationship-shapes-04": {
+  "activities": {
+   "A1000": {
+    "early_end_date": "2027-03-22 08:00",
+    "early_start_date": "2027-03-22 08:00",
+    "late_end_date": "2027-03-23 17:00",
+    "late_start_date": "2027-03-23 17:00",
+    "total_float_hr_cnt": "16"
+   },
+   "A1030": {
+    "early_end_date": "2027-03-24 17:00",
+    "early_start_date": "2027-03-22 08:00",
+    "late_end_date": "2027-03-24 17:00",
+    "late_start_date": "2027-03-22 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1040": {
+    "early_end_date": "2027-03-31 12:00",
+    "early_start_date": "2027-03-26 13:00",
+    "late_end_date": "2027-03-31 12:00",
+    "late_start_date": "2027-03-26 13:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1050": {
+    "early_end_date": "2027-04-09 12:00",
+    "early_start_date": "2027-04-07 13:00",
+    "late_end_date": "2027-04-09 12:00",
+    "late_start_date": "2027-04-07 12:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1060": {
+    "early_end_date": "2027-04-12 12:00",
+    "early_start_date": "2027-04-05 13:00",
+    "late_end_date": "2027-04-12 12:00",
+    "late_start_date": "2027-04-05 12:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1070": {
+    "early_end_date": "2027-04-07 17:00",
+    "early_start_date": "2027-04-05 08:00",
+    "late_end_date": "2027-04-07 17:00",
+    "late_start_date": "2027-04-05 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1080": {
+    "early_end_date": "2027-04-07 17:00",
+    "early_start_date": "2027-04-05 08:00",
+    "late_end_date": "2027-04-07 17:00",
+    "late_start_date": "2027-04-05 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1090": {
+    "early_end_date": "2027-04-13 12:00",
+    "early_start_date": "2027-04-06 13:00",
+    "late_end_date": "2027-04-13 12:00",
+    "late_start_date": "2027-04-06 13:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1100": {
+    "early_end_date": "2027-04-20 11:00",
+    "early_start_date": "2027-04-13 12:00",
+    "late_end_date": "2027-04-20 11:00",
+    "late_start_date": "2027-04-13 12:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1110": {
+    "early_end_date": "2027-04-16 11:00",
+    "early_start_date": "2027-04-14 11:00",
+    "late_end_date": "2027-04-16 11:00",
+    "late_start_date": "2027-04-14 11:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1120": {
+    "early_end_date": "2027-04-15 16:00",
+    "early_start_date": "2027-04-13 16:00",
+    "late_end_date": "2027-04-15 16:00",
+    "late_start_date": "2027-04-13 16:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1130": {
+    "early_end_date": "2027-04-15 16:00",
+    "early_start_date": "2027-04-10 16:00",
+    "late_end_date": "2027-04-15 16:00",
+    "late_start_date": "2027-04-10 16:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1140": {
+    "early_end_date": "2027-04-19 11:00",
+    "early_start_date": "2027-04-12 12:00",
+    "late_end_date": "2027-04-19 11:00",
+    "late_start_date": "2027-04-12 12:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1150": {
+    "early_end_date": "2027-04-26 11:00",
+    "early_start_date": "2027-04-23 11:00",
+    "late_end_date": "2027-04-26 11:00",
+    "late_start_date": "2027-04-23 11:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1160": {
+    "early_end_date": "2027-04-21 11:00",
+    "early_start_date": "2027-04-16 11:00",
+    "late_end_date": "2027-04-26 11:00",
+    "late_start_date": "2027-04-21 11:00",
+    "total_float_hr_cnt": "24"
+   },
+   "A1170": {
+    "early_end_date": "2027-04-15 16:00",
+    "early_start_date": "2027-04-08 16:00",
+    "late_end_date": "2027-04-26 11:00",
+    "late_start_date": "2027-04-19 12:00",
+    "total_float_hr_cnt": "46"
+   },
+   "A1180": {
+    "early_end_date": "2027-04-08 16:00",
+    "early_start_date": "2027-04-07 09:00",
+    "late_end_date": "2027-04-22 07:00",
+    "late_start_date": "2027-04-20 11:00",
+    "total_float_hr_cnt": "72"
+   },
+   "A1190": {
+    "early_end_date": "2027-04-08 14:00",
+    "early_start_date": "2027-04-06 09:00",
+    "late_end_date": "2027-04-21 16:00",
+    "late_start_date": "2027-04-19 11:00",
+    "total_float_hr_cnt": "72"
+   },
+   "A1200": {
+    "early_end_date": "2027-04-13 09:00",
+    "early_start_date": "2027-04-06 09:00",
+    "late_end_date": "2027-04-26 11:00",
+    "late_start_date": "2027-04-19 11:00",
+    "total_float_hr_cnt": "74"
+   },
+   "A1210": {
+    "early_end_date": "2027-04-13 09:00",
+    "early_start_date": "2027-04-13 09:00",
+    "late_end_date": "2027-04-26 11:00",
+    "late_start_date": "2027-04-26 11:00",
+    "total_float_hr_cnt": "74"
+   }
+  },
+  "input_sha256": "B0CF307E084B715486F7540DCDCE7A0C24E3B0C09994F88A61CBFC61167BD1D5",
+  "compat_export_sha256": "9F6A22C3603E46792E1A637DF2DD59AFA7CD6B77A15FF72E3E0F83F30CC451EA",
+  "rules_release": "25.12"
+ },
+ "e5-wbs-summary-constraint-01": {
+  "activities": {
+   "A1000": {
+    "early_end_date": "2027-02-22 08:00",
+    "early_start_date": "2027-02-22 08:00",
+    "late_end_date": "2027-02-22 08:00",
+    "late_start_date": "2027-02-22 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1010": {
+    "early_end_date": "2027-03-09 17:00",
+    "early_start_date": "2027-02-24 08:00",
+    "late_end_date": "2027-03-09 17:00",
+    "late_start_date": "2027-02-24 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1020": {
+    "early_end_date": "2027-02-24 17:00",
+    "early_start_date": "2027-02-23 08:00",
+    "late_end_date": "2027-03-19 17:00",
+    "late_start_date": "2027-03-17 17:00",
+    "total_float_hr_cnt": "136"
+   },
+   "A1030": {
+    "early_end_date": "2027-02-25 17:00",
+    "early_start_date": "2027-02-24 08:00",
+    "late_end_date": "2027-03-25 17:00",
+    "late_start_date": "2027-03-24 08:00",
+    "total_float_hr_cnt": "160"
+   },
+   "A1040": {
+    "early_end_date": "2027-03-23 17:00",
+    "early_start_date": "2027-03-10 08:00",
+    "late_end_date": "2027-03-25 17:00",
+    "late_start_date": "2027-03-12 08:00",
+    "total_float_hr_cnt": "16"
+   },
+   "A1050": {
+    "early_end_date": "2027-03-18 17:00",
+    "early_start_date": "2027-03-10 08:00",
+    "late_end_date": "2027-03-25 17:00",
+    "late_start_date": "2027-03-17 08:00",
+    "total_float_hr_cnt": "40"
+   },
+   "A1060": {
+    "early_end_date": "2027-02-26 17:00",
+    "early_start_date": "2027-02-24 08:00",
+    "late_end_date": "2027-03-25 17:00",
+    "late_start_date": "2027-03-23 08:00",
+    "total_float_hr_cnt": "152"
+   },
+   "A1070": {
+    "early_end_date": "2027-02-26 17:00",
+    "early_start_date": "2027-02-22 08:00",
+    "late_end_date": "2027-03-25 17:00",
+    "late_start_date": "2027-03-19 08:00",
+    "total_float_hr_cnt": "152"
+   },
+   "A1080": {
+    "early_end_date": "2027-03-02 17:00",
+    "early_start_date": "2027-02-22 08:00",
+    "late_end_date": "2027-03-25 17:00",
+    "late_start_date": "2027-03-17 08:00",
+    "total_float_hr_cnt": "136"
+   },
+   "A1090": {
+    "early_end_date": "2027-03-10 17:00",
+    "early_start_date": "2027-03-10 08:00",
+    "late_end_date": "2027-03-25 17:00",
+    "late_start_date": "2027-03-25 08:00",
+    "total_float_hr_cnt": "88"
+   },
+   "A1100": {
+    "early_end_date": "2027-02-23 17:00",
+    "early_start_date": "2027-02-22 08:00",
+    "late_end_date": "2027-03-25 17:00",
+    "late_start_date": "2027-03-24 08:00",
+    "total_float_hr_cnt": "176"
+   },
+   "A1110": {
+    "early_end_date": "2027-03-25 17:00",
+    "early_start_date": "2027-03-12 08:00",
+    "late_end_date": "2027-03-25 17:00",
+    "late_start_date": "2027-03-12 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1120": {
+    "early_end_date": "2027-03-25 17:00",
+    "early_start_date": "2027-03-25 17:00",
+    "late_end_date": "2027-03-25 17:00",
+    "late_start_date": "2027-03-25 17:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1130": {
+    "early_end_date": "2027-03-25 17:00",
+    "early_start_date": "2027-02-22 08:00",
+    "late_end_date": "2027-03-25 17:00",
+    "late_start_date": "2027-02-22 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1140": {
+    "early_end_date": "2027-02-24 17:00",
+    "early_start_date": "2027-02-22 08:00",
+    "late_end_date": "2027-03-25 17:00",
+    "late_start_date": "2027-03-23 08:00",
+    "total_float_hr_cnt": "168"
+   },
+   "A1150": {
+    "early_end_date": "2027-02-23 17:00",
+    "early_start_date": "2027-02-22 08:00",
+    "late_end_date": "2027-03-25 17:00",
+    "late_start_date": "2027-03-24 08:00",
+    "total_float_hr_cnt": "176"
+   }
+  },
+  "input_sha256": "7ED038D4EFAD261CFBC428DE3DDFA614F4D32AF3A5787B6F39EE4E74D134085C",
+  "compat_export_sha256": "7E8C9334B5271DD0C16EEACEF96D722D4A404FF751C6BC8C554D1211FE55F208",
+  "rules_release": "25.12"
+ },
+ "e5-wbs-summary-constraint-02": {
+  "activities": {
+   "A1000": {
+    "early_end_date": "2027-03-08 08:00",
+    "early_start_date": "2027-03-08 08:00",
+    "late_end_date": "2027-03-08 17:00",
+    "late_start_date": "2027-03-08 17:00",
+    "total_float_hr_cnt": "8"
+   },
+   "A1010": {
+    "early_end_date": "2027-03-16 17:00",
+    "early_start_date": "2027-03-08 08:00",
+    "late_end_date": "2027-03-16 17:00",
+    "late_start_date": "2027-03-08 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1020": {
+    "early_end_date": "2027-03-15 17:00",
+    "early_start_date": "2027-03-09 08:00",
+    "late_end_date": "2027-03-23 17:00",
+    "late_start_date": "2027-03-17 08:00",
+    "total_float_hr_cnt": "48"
+   },
+   "A1030": {
+    "early_end_date": "2027-03-19 17:00",
+    "early_start_date": "2027-03-08 08:00",
+    "late_end_date": "2027-04-01 17:00",
+    "late_start_date": "2027-03-19 08:00",
+    "total_float_hr_cnt": "72"
+   },
+   "A1040": {
+    "early_end_date": "2027-03-24 17:00",
+    "early_start_date": "2027-03-16 08:00",
+    "late_end_date": "2027-04-01 17:00",
+    "late_start_date": "2027-03-24 08:00",
+    "total_float_hr_cnt": "48"
+   },
+   "A1050": {
+    "early_end_date": "2027-03-30 17:00",
+    "early_start_date": "2027-03-17 08:00",
+    "late_end_date": "2027-03-30 17:00",
+    "late_start_date": "2027-03-17 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1060": {
+    "early_end_date": "2027-04-01 17:00",
+    "early_start_date": "2027-03-31 08:00",
+    "late_end_date": "2027-04-01 17:00",
+    "late_start_date": "2027-03-31 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1070": {
+    "early_end_date": "2027-04-15 17:00",
+    "early_start_date": "2027-04-02 08:00",
+    "late_end_date": "2027-04-15 17:00",
+    "late_start_date": "2027-04-02 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1080": {
+    "early_end_date": "2027-04-16 17:00",
+    "early_start_date": "2027-04-16 08:00",
+    "late_end_date": "2027-04-16 17:00",
+    "late_start_date": "2027-04-16 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1090": {
+    "early_end_date": "2027-04-08 17:00",
+    "early_start_date": "2027-04-02 08:00",
+    "late_end_date": "2027-04-16 17:00",
+    "late_start_date": "2027-04-12 08:00",
+    "total_float_hr_cnt": "48"
+   },
+   "A1100": {
+    "early_end_date": "2027-04-16 17:00",
+    "early_start_date": "2027-04-16 17:00",
+    "late_end_date": "2027-04-16 17:00",
+    "late_start_date": "2027-04-16 17:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1110": {
+    "early_end_date": "2027-04-16 17:00",
+    "early_start_date": "2027-03-08 08:00",
+    "late_end_date": "2027-04-16 17:00",
+    "late_start_date": "2027-03-08 17:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1120": {
+    "early_end_date": "2027-03-10 17:00",
+    "early_start_date": "2027-03-08 08:00",
+    "late_end_date": "2027-04-16 17:00",
+    "late_start_date": "2027-04-14 08:00",
+    "total_float_hr_cnt": "216"
+   },
+   "A1130": {
+    "early_end_date": "2027-03-09 17:00",
+    "early_start_date": "2027-03-08 08:00",
+    "late_end_date": "2027-04-16 17:00",
+    "late_start_date": "2027-04-15 08:00",
+    "total_float_hr_cnt": "224"
+   }
+  },
+  "input_sha256": "F85336EEE0FFA417D29AF4C0D2A8363848003B2B5F6A1A21C4A34E5147D87B40",
+  "compat_export_sha256": "8C3333442D558E2A6D1CCB06EA934DCEF70229CC5CB733DAF43421FAB0AA645A",
+  "rules_release": "25.12"
+ },
+ "e5-wbs-summary-constraint-03": {
+  "activities": {
+   "A1000": {
+    "early_end_date": "2027-01-25 08:00",
+    "early_start_date": "2027-01-25 08:00",
+    "late_end_date": "2027-01-25 08:00",
+    "late_start_date": "2027-01-25 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1010": {
+    "early_end_date": "2027-02-02 17:00",
+    "early_start_date": "2027-01-25 08:00",
+    "late_end_date": "2027-02-02 17:00",
+    "late_start_date": "2027-01-25 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1020": {
+    "early_end_date": "2027-02-02 17:00",
+    "early_start_date": "2027-01-27 08:00",
+    "late_end_date": "2027-02-23 17:00",
+    "late_start_date": "2027-02-17 08:00",
+    "total_float_hr_cnt": "112"
+   },
+   "A1030": {
+    "early_end_date": "2027-02-04 17:00",
+    "early_start_date": "2027-02-03 08:00",
+    "late_end_date": "2027-02-04 17:00",
+    "late_start_date": "2027-02-03 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1040": {
+    "early_end_date": "2027-02-05 17:00",
+    "early_start_date": "2027-02-04 08:00",
+    "late_end_date": "2027-02-16 17:00",
+    "late_start_date": "2027-02-15 08:00",
+    "total_float_hr_cnt": "48"
+   },
+   "A1050": {
+    "early_end_date": "2027-02-05 17:00",
+    "early_start_date": "2027-01-25 08:00",
+    "late_end_date": "2027-02-05 17:00",
+    "late_start_date": "2027-01-25 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1060": {
+    "early_end_date": "2027-02-09 17:00",
+    "early_start_date": "2027-02-05 08:00",
+    "late_end_date": "2027-02-09 17:00",
+    "late_start_date": "2027-02-05 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1070": {
+    "early_end_date": "2027-02-04 17:00",
+    "early_start_date": "2027-01-27 08:00",
+    "late_end_date": "2027-02-23 17:00",
+    "late_start_date": "2027-02-15 08:00",
+    "total_float_hr_cnt": "96"
+   },
+   "A1080": {
+    "early_end_date": "2027-02-15 17:00",
+    "early_start_date": "2027-02-09 08:00",
+    "late_end_date": "2027-02-23 17:00",
+    "late_start_date": "2027-02-17 08:00",
+    "total_float_hr_cnt": "48"
+   },
+   "A1090": {
+    "early_end_date": "2027-02-09 17:00",
+    "early_start_date": "2027-02-05 08:00",
+    "late_end_date": "2027-02-23 17:00",
+    "late_start_date": "2027-02-22 08:00",
+    "total_float_hr_cnt": "80"
+   },
+   "A1100": {
+    "early_end_date": "2027-02-23 17:00",
+    "early_start_date": "2027-02-10 08:00",
+    "late_end_date": "2027-02-23 17:00",
+    "late_start_date": "2027-02-10 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1110": {
+    "early_end_date": "2027-02-11 17:00",
+    "early_start_date": "2027-02-10 08:00",
+    "late_end_date": "2027-02-23 17:00",
+    "late_start_date": "2027-02-22 08:00",
+    "total_float_hr_cnt": "64"
+   },
+   "A1120": {
+    "early_end_date": "2027-02-23 17:00",
+    "early_start_date": "2027-02-23 17:00",
+    "late_end_date": "2027-02-23 17:00",
+    "late_start_date": "2027-02-23 17:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1130": {
+    "early_end_date": "2027-02-23 17:00",
+    "early_start_date": "2027-01-25 08:00",
+    "late_end_date": "2027-02-23 17:00",
+    "late_start_date": "2027-01-25 08:00",
+    "total_float_hr_cnt": "0"
+   },
+   "A1140": {
+    "early_end_date": "2027-01-27 17:00",
+    "early_start_date": "2027-01-25 08:00",
+    "late_end_date": "2027-02-23 17:00",
+    "late_start_date": "2027-02-19 08:00",
+    "total_float_hr_cnt": "144"
+   },
+   "A1150": {
+    "early_end_date": "2027-01-26 17:00",
+    "early_start_date": "2027-01-25 08:00",
+    "late_end_date": "2027-02-23 17:00",
+    "late_start_date": "2027-02-22 08:00",
+    "total_float_hr_cnt": "152"
+   }
+  },
+  "input_sha256": "8D54FACB0F5017DCA291A98361D8CE249DB53CCE8D1E72B5FA7B1C881DCE12C8",
+  "compat_export_sha256": "DAEA3FABBB2752FEA428EA51416EBFD509AED73321203D5A9421D27288658FCC",
+  "rules_release": "25.12"
+ }
+}

@@ -1,0 +1,84 @@
+{
+  "family": "user-preferences",
+  "source": "crates/domain/src/user_preferences.rs Change/Settings/Preview (default Settings); apps/server/src/api.rs user_preferences_preview/user_preferences_commit -> apps/server/src/user_preferences.rs preview_user_preferences/save_user_preferences; apps/cli/src/resource_performance.rs workspace user-preferences/preview-user-preferences/commit-user-preferences -> crates/commands/src/user_preferences.rs, crates/storage/src/user_preferences.rs commit_user_preferences",
+  "scope": "global",
+  "projects": [],
+  "setup": [],
+  "revision": {
+    "path": "/api/v1/me/preferences",
+    "argv": [
+      "user-preferences",
+      "$DB"
+    ],
+    "pointer": "/revision"
+  },
+  "request": {
+    "expected_revision": "$REVISION",
+    "settings": {
+      "time_units": {
+        "unit": "hour",
+        "decimal_places": 1,
+        "show_label": true
+      },
+      "dates": {
+        "order": "day_month_year",
+        "month_names": true,
+        "year_digits": 2,
+        "leading_zeros": true,
+        "separator": "-",
+        "clock_24_hour": true,
+        "show_minutes": true,
+        "show_time": false
+      },
+      "currency": {
+        "show_symbol": true,
+        "decimal_places": 2,
+        "group_thousands": true,
+        "decimal_comma": false,
+        "negative": "minus"
+      }
+    }
+  },
+  "reopen": {
+    "path": "/api/v1/me/preferences",
+    "argv": [
+      "user-preferences",
+      "$DB"
+    ],
+    "pointer": "",
+    "preview": "/preferences"
+  },
+  "project_unchanged": true,
+  "stale": "commit-twice",
+  "lost_permission": "disable",
+  "sqlite": {
+    "preview": [
+      "preview-user-preferences",
+      "$DB",
+      "$REQUEST_FILE"
+    ],
+    "commit": [
+      "commit-user-preferences",
+      "$DB",
+      "$REQUEST_FILE",
+      "$SHA"
+    ],
+    "sha": "/preview_sha256",
+    "state": null,
+    "not_applicable": {
+      "lost-permission": "standalone workspace-level data has no write right to lose (SAM rule)"
+    }
+  },
+  "postgresql": {
+    "preview": "/api/v1/me/preferences/preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/me/preferences/commit",
+    "commit_body": {
+      "request": "$REQUEST",
+      "preview_sha256": "$SHA"
+    },
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "notes": "The change is Time Units > Digits after decimal 0 -> 1 against the built-in defaults (revision 0, never stored). Settings is strict and needs time_units, dates and currency; the other groups default. $REVISION comes from the account's own read (GET /api/v1/me/preferences, or workspace user-preferences DB): Preferences {revision, settings}. Preview is deterministic ({preferences, lines, preview_sha256}, sha over before/after/lines), so it repeats. Reopen: the read prints the whole Preferences record, which must equal the Preview's /preferences (revision 1 plus the new settings). Commit returns {preferences, lines, saved:true} (server) or Saved {preferences, lines} (CLI). Stale commit-twice: the second Commit of the same approval carries expected_revision 0 against stored revision 1 and is refused (server PreferencesConflict before any write; SQLite Preferences::approved -> apply refuses inside the rolled-back IMMEDIATE transaction). Lost permission on PostgreSQL is 'disable' (the account's own data: losing the account is the only way to lose the right); save_user_preferences rechecks authorize_active_for_write under the transaction. The harness's lost-permission case asserts at least one project for SQLite, so that case is not_applicable there. CAUTION: h5_write_safety.py applies not_applicable to both stores, so this also drops the meaningful PostgreSQL lost-permission (disable) cell; a per-store not_applicable form is needed to keep it. The 'revision' and 'reopen' objects carry both 'path' (PostgreSQL) and 'argv' (SQLite); each harness reads only its own key."
+}

@@ -1,0 +1,40 @@
+{
+  "baseline":"1978467c2ffd8ea20a7e3b2393e2974036c8ce5c",
+  "basis":"Frozen before implementation: independent civil hour enumeration and hand arithmetic, not installed results.",
+  "source":"",
+  "documented":"Finish On can delay early finish or accelerate late finish to meet the imposed date.",
+  "candidate":"Combine early finish >= entered civil date and late finish <= date, retaining Data Date, global finish and network inequalities. Positive task finishes exclude shift start and include shift end. Gaps snap early forward and late backward; stored dates remain exact.",
+  "guards":"Unstarted task, one recognized primary, no progressed project; preserve opaque/secondary/milestone/source and all export refusals.",
+  "falsifiers":["wrong six-field result","forced equality or network override","lost source/opaque bytes","stale calculation/revision accepted"],
+  "development":"288 duration/boundary/type/signed-lag cases plus 288 task/milestone predecessor combinations with independent early/late/free endpoint enumeration and successor pressure. No engine helpers in database.",
+  "development_bounds":["2026-11-06 17:00","2026-11-08 12:00","2026-11-09 08:00","2026-11-09 12:00","2026-11-09 13:00","2026-11-10 08:00","2026-11-10 17:00","2026-11-11 08:00"],
+  "fields":["early_start_date","early_end_date","late_start_date","late_end_date","total_float_hr_cnt","free_float_hr_cnt"],
+  "selection":{
+    "constraint":"2026-11-09 12:00",
+    "expected":{
+      "A":["2026-11-09 08:00","2026-11-09 17:00","2026-11-05 13:00","2026-11-06 12:00","-12","0"],
+      "B":["2026-11-10 08:00","2026-11-10 17:00","2026-11-06 13:00","2026-11-09 12:00","-12","0"],
+      "D":["2026-11-09 08:00","2026-11-09 12:00","2026-11-10 13:00","2026-11-10 17:00","12","12"]
+    }
+  },
+  "successor_pressure":{
+    "chain":[["A",8],["B",4],["C",4]],"B_finish_on":"2026-11-10 12:00","C_finish_before":"2026-11-09 17:00",
+    "expected":{
+      "A":["2026-11-09 08:00","2026-11-09 17:00","2026-11-06 08:00","2026-11-06 17:00","-8","0"],
+      "B":["2026-11-10 08:00","2026-11-10 12:00","2026-11-09 08:00","2026-11-09 12:00","-8","0"],
+      "C":["2026-11-10 13:00","2026-11-10 17:00","2026-11-09 13:00","2026-11-09 17:00","-8","0"]
+    }
+  },
+  "reserved":{
+    "start":"2042-04-07 09:00","activities":[["A",7],["B",5],["D",2]],"links":[["A","B"]],"constraint_activity":"B","constraint":"2042-04-14 12:00",
+    "weekdays":[1,3,5],"intervals":[["06:00","10:00"],["14:00","18:00"]],
+    "overrides":[{"kind":"sam_dated_override_v1","date":"2042-04-09","work_intervals":[]},{"kind":"sam_dated_override_v1","date":"2042-04-07","work_intervals":[["09:00","11:00"],["15:00","17:00"]]}],
+    "expected":{
+      "A":["2042-04-07 09:00","2042-04-11 09:00","2042-04-11 06:00","2042-04-11 17:00","4","5"],
+      "B":["2042-04-14 06:00","2042-04-14 15:00","2042-04-11 17:00","2042-04-14 10:00","-1","0"],
+      "D":["2042-04-07 09:00","2042-04-07 11:00","2042-04-14 09:00","2042-04-14 15:00","15","15"]
+    },
+    "arithmetic":"Apr7 has four slots, Apr9 closed, Apr11 eight slots; Apr14 noon finish gap rounds early15 and late10. B early slots12..16 and late11..15; A early0..6 late4..10 free5..11. D latest15..16. Separate validation only."
+  },
+  "ui":"A8 -> B4 from Nov9 08. Finish On A Nov10 08: early A Nov9 09-Nov10 09, late A Nov9 08-Nov9 17, total -1/free0. Check warning, invalid input, undo/redo, schedule, commit/reopen, cancel and None in existing Status."
+}

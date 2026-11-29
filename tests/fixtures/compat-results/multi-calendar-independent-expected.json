@@ -1,0 +1,54 @@
+{
+  "development": {
+    "A": {
+      "early_start_date": "2026-11-09 08:00",
+      "early_end_date": "2026-11-10 10:00",
+      "late_start_date": "2026-11-09 08:00",
+      "late_end_date": "2026-11-10 10:00",
+      "total_float_hr_cnt": "0",
+      "free_float_hr_cnt": "0"
+    },
+    "B": {
+      "early_start_date": "2026-11-10 12:00",
+      "early_end_date": "2026-11-12 13:00",
+      "late_start_date": "2026-11-10 12:00",
+      "late_end_date": "2026-11-12 13:00",
+      "total_float_hr_cnt": "0",
+      "free_float_hr_cnt": "0"
+    },
+    "C": {
+      "early_start_date": "2026-11-09 08:00",
+      "early_end_date": "2026-11-11 17:00",
+      "late_start_date": "2026-11-09 13:00",
+      "late_end_date": "2026-11-12 12:00",
+      "total_float_hr_cnt": "4",
+      "free_float_hr_cnt": "4"
+    }
+  },
+  "reserved": {
+    "A": {
+      "early_start_date": "2062-06-05 07:00",
+      "early_end_date": "2062-06-07 09:00",
+      "late_start_date": "2062-06-05 16:00",
+      "late_end_date": "2062-06-09 08:00",
+      "total_float_hr_cnt": "6",
+      "free_float_hr_cnt": "6"
+    },
+    "B": {
+      "early_start_date": "2062-06-08 09:00",
+      "early_end_date": "2062-06-10 11:00",
+      "late_start_date": "2062-06-08 16:00",
+      "late_end_date": "2062-06-10 18:00",
+      "total_float_hr_cnt": "4",
+      "free_float_hr_cnt": "4"
+    },
+    "C": {
+      "early_start_date": "2062-06-05 07:00",
+      "early_end_date": "2062-06-12 16:00",
+      "late_start_date": "2062-06-05 07:00",
+      "late_end_date": "2062-06-12 16:00",
+      "total_float_hr_cnt": "0",
+      "free_float_hr_cnt": "0"
+    }
+  }
+}

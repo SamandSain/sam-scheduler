@@ -1,0 +1,23 @@
+{
+  "family": "obs-from-xml",
+  "source": "CLI apps/cli/src/workspace.rs ~151 obs-from-xml DB COMPAT_XML [PREVIEW_SHA256] -> sam_commands::obs_xer::change_from_xml, preview_import / commit_import",
+  "blocked": "no XML file exists in the repository to copy through \"files\", and the harness writes $REQUEST_FILE as serialized JSON, so it cannot carry the XML. Add a small the 22.12 release APIBusinessObjects XML with OBS rows (for example under tests/fixtures) and this family runs as written below.",
+  "scope": "global",
+  "projects": [],
+  "setup": [],
+  "files": {"obs.xml": "$REPO/tests/fixtures/obs/obs.xml"},
+  "request": {},
+  "project_unchanged": true,
+  "reopen": {"argv": ["obs", "$DB"], "pointer": "/revision"},
+  "not_applicable": {
+    "lost-permission": "the OBS is workspace-level data with no project lock, so a standalone write right cannot be lost (SAM rule)"
+  },
+  "sqlite": {
+    "preview": ["obs-from-xml", "$DB", "$TEMP/obs.xml"],
+    "commit": ["obs-from-xml", "$DB", "$TEMP/obs.xml", "$SHA"],
+    "sha": "/preview/preview_sha256",
+    "state": null
+  },
+  "postgresql": null,
+  "notes": "The file path tests/fixtures/obs/obs.xml is a placeholder; it does not exist. Preview prints {preview, notes} where preview is obs_xer::preview_import's result (the approval pointer /preview/preview_sha256 is unconfirmed); Commit prints {revision, added, notes}. RISK: this arm opens the workspace writable (Workspace::open) even for the Preview, which may touch the file; the 'Preview wrote nothing' check would then fail. The reopen pointer /revision on the obs listing is also unconfirmed."
+}

@@ -1,0 +1,28 @@
+{
+  "family": "controls-network",
+  "source": "apps/desktop/src/shared_records_headless.rs (controls_network::Request with save_issue, comparison_slot project); apps/cli/src/workspace.rs preview-controls/commit-controls; apps/server/src/api.rs preview_controls_network/save_controls_network",
+  "projects": ["H5"],
+  "setup": [],
+  "request": {
+    "expected_revision": "$REVISION",
+    "comparison_slot": "project",
+    "changes": [
+      {"command": "save_issue", "issue": {"id": "I1", "title": "Permit", "description": "", "status": "open"}, "replace": false}
+    ]
+  },
+  "sqlite": {
+    "preview": ["preview-controls", "$DB", "$ID", "$REQUEST_FILE"],
+    "commit": ["commit-controls", "$DB", "$ID", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/controls-network-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/controls-network",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "notes": "Issue editing is refused when the project has a retained source XER; new_document has none. Lost-permission on PostgreSQL: save_issue needs edit_activities (command_privileges::controls_request)."
+}

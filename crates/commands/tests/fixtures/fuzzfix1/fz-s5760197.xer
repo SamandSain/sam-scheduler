@@ -1,0 +1,245 @@
+ERMHDR	21.12	2026-11-21	Project	admin	H4	dbxDatabaseNoName	Project Management	USD
+%T	CURRTYPE
+%F	curr_id	decimal_digit_cnt	curr_symbol	decimal_symbol	digit_group_symbol	pos_curr_fmt_type	neg_curr_fmt_type	curr_type	curr_short_name	group_digit_cnt	base_exch_rate
+%R	1	2	$	.	,	#1.1	(#1.1)	US Dollar	USD	3	1
+%T	RSRCCURVDATA
+%F	curv_id	curv_name	default_flag	pct_usage_0	pct_usage_1	pct_usage_2	pct_usage_3	pct_usage_4	pct_usage_5	pct_usage_6	pct_usage_7	pct_usage_8	pct_usage_9	pct_usage_10	pct_usage_11	pct_usage_12	pct_usage_13	pct_usage_14	pct_usage_15	pct_usage_16	pct_usage_17	pct_usage_18	pct_usage_19	pct_usage_20
+%R	9501	FZ-S5760197 Back Loaded	N	0	3.5	3.5	3.5	3.5	3.5	3.5	3.5	3.5	3.5	3.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5
+%R	9502	FZ-S5760197 Front Loaded	N	0	6.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5	3.5	3.5	3.5	3.5	3.5	3.5	3.5	3.5	3.5	3.5
+%R	9503	FZ-S5760197 Bell Shaped	N	0	0.5	0.5	1.5	1.5	4	4	7.5	7.5	11.5	11.5	11.5	11.5	7.5	7.5	4	4	1.5	1.5	0.5	0.5
+%T	PROJECT
+%F	proj_id	fy_start_month_num	allow_complete_flag	project_flag	rsrc_self_add_flag	allow_neg_act_flag	proj_short_name	clndr_id	plan_start_date	plan_end_date	scd_end_date	last_recalc_date	critical_path_type	critical_drtn_hr_cnt	def_duration_type	def_task_type	def_complete_pct_type	task_code_base	task_code_step	task_code_prefix	task_code_prefix_flag	sum_base_proj_id	add_act_remain_flag	act_this_per_link_flag	def_rate_type	def_qty_type	cost_qty_recalc_flag	rsrc_multi_assign_flag	act_pct_link_flag	rem_target_link_flag	reset_planned_flag	def_rollup_dates_flag	name_sep_char	def_cost_per_qty	loaded_scope_level	export_flag
+%R	1000	2	Y	Y	Y	Y	FZ-S5760197	101	2027-06-21 08:00	2027-07-26 17:00		2027-06-28 08:00	CT_DrivPath	0	DT_FixedQty	TT_Rsrc	CP_Units	1000	10	T	Y	1777	N	Y	COST_PER_QTY	QT_Hour	Y	Y	N	N	N	Y	.	0	7	Y
+%T	CALENDAR
+%F	clndr_id	default_flag	clndr_name	proj_id	base_clndr_id	last_chng_date	clndr_type	day_hr_cnt	week_hr_cnt	month_hr_cnt	year_hr_cnt	rsrc_private	clndr_data
+%R	100	Y	Global 5x8			2026-11-01 00:00	CA_Base	8	40	160	2080	N	(0||CalendarData()((0||DaysOfWeek()((0||1()())(0||2()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||3()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||4()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||5()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||6()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||7()())))(0||Exceptions()((0||0(d|46670)())(0||1(d|46563)((0||0(s|08:00|f|12:00)())))(0||2(d|46653)((0||0(s|08:00|f|12:00)())))))))
+%R	101	N	Project 5x8	1000	100	2026-11-01 00:00	CA_Project	8	40	160	2080	N	(0||CalendarData()((0||DaysOfWeek()((0||1()())(0||2()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||3()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||4()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||5()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||6()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||7()())))(0||Exceptions()())))
+%R	102	N	C1 5 days two shifts			2026-11-01 00:00	CA_Base	16	80	320	4160	N	(0||CalendarData()((0||DaysOfWeek()((0||1()())(0||2()((0||0(s|06:00|f|14:00)())(0||1(s|14:30|f|22:30)())))(0||3()((0||0(s|06:00|f|14:00)())(0||1(s|14:30|f|22:30)())))(0||4()((0||0(s|06:00|f|14:00)())(0||1(s|14:30|f|22:30)())))(0||5()((0||0(s|06:00|f|14:00)())(0||1(s|14:30|f|22:30)())))(0||6()((0||0(s|06:00|f|14:00)())(0||1(s|14:30|f|22:30)())))(0||7()())))(0||Exceptions()())))
+%T	SCHEDOPTIONS
+%F	schedoptions_id	proj_id	sched_outer_depend_type	sched_open_critical_flag	sched_lag_early_start_flag	sched_retained_logic	sched_setplantoforecast	sched_float_type	sched_calendar_on_relationship_lag	sched_use_expect_end_flag	sched_progress_override	level_float_thrs_cnt	level_outer_assign_flag	level_outer_assign_priority	level_over_alloc_pct	level_within_float_flag	level_keep_sched_date_flag	level_all_rsrc_flag	sched_use_project_end_date_for_float	enable_multiple_longest_path_calc	limit_multiple_longest_path_calc	max_multiple_longest_path	use_total_float_multiple_longest_paths	key_activity_for_multiple_longest_paths	LevelPriorityList
+%R	1	1000	SD_Both	Y	Y	N	N	FT_FF	rcal_Successor	N	N	8	N		25	Y	Y	Y	Y	N	Y		Y		priority_type,ASC_BY_FIELD/ASC
+%T	PROJWBS
+%F	wbs_id	proj_id	obs_id	seq_num	est_wt	proj_node_flag	sum_data_flag	status_code	wbs_short_name	wbs_name	parent_wbs_id
+%R	200	1000		0	1	Y	N	WS_Open	FZ-S5760197	FZ-S5760197	
+%R	201	1000		1	1	N	N	WS_Open	W1	Area 1	200
+%R	202	1000		2	1	N	N	WS_Open	W2	Señal 100% /ok/	200
+%T	RSRC
+%F	rsrc_id	parent_rsrc_id	clndr_id	role_id	rsrc_seq_num	rsrc_name	rsrc_short_name	active_flag	def_qty_per_hr	cost_qty_type	ot_factor	rsrc_type	curr_id	auto_compute_act_flag	def_cost_qty_link_flag	ot_flag	timesheet_flag	level_flag
+%R	300		100		0	Res 1 Labor	RES1LABOR	Y	1	QT_Hour	1	RT_Labor	1	Y	Y	N	N	Y
+%R	301		100		1	Owner's review (phase 2)	RES2LABOR	Y	1	QT_Hour	1	RT_Labor	1	Y	Y	N	N	Y
+%R	302		100		2	Tab-free ~ tilde ^ caret	RES3EQUIP	Y	1	QT_Hour	1	RT_Equip	1	Y	Y	N	N	Y
+%T	RSRCRATE
+%F	rsrc_rate_id	rsrc_id	max_qty_per_hr	cost_per_qty	start_date	cost_per_qty2	cost_per_qty3	cost_per_qty4	cost_per_qty5
+%R	500	300	0.5000	95.0000					
+%R	501	301	1.0000	95.0000					
+%R	502	302	1.0000	55.0000					
+%R	503	300	2.0000	104.5000	2027-07-08 08:00				
+%R	504	301	1.0000	85.5000	2027-08-02 08:00				
+%R	505	302	2.0000	49.5000	2027-09-04 08:00				
+%T	TASK
+%F	task_id	proj_id	wbs_id	clndr_id	phys_complete_pct	rev_fdbk_flag	est_wt	lock_plan_flag	auto_compute_act_flag	complete_pct_type	task_type	duration_type	status_code	task_code	task_name	rsrc_id	remain_drtn_hr_cnt	act_work_qty	remain_work_qty	target_work_qty	target_drtn_hr_cnt	target_equip_qty	act_equip_qty	remain_equip_qty	cstr_date	act_start_date	act_end_date	expect_end_date	cstr_type	priority_type	suspend_date	resume_date	cstr_date2	cstr_type2
+%R	1000	1000	200	101	100	N	1.0000	N	N	CP_Drtn	TT_Mile	DT_FixedDUR2	TK_Complete	1	Tab-free ~ tilde ^ caret 1000		0.0000	0.0000	0.0000	0.0000	0.0000	0.0000	0.0000	0.0000		2027-06-21 08:00				PT_Normal				
+%R	1001	1000	201	101	71.43	N	1.0000	N	N	CP_Drtn	TT_Task	DT_FixedDrtn	TK_Active	A1010	Work 1		16.0000	0.0000	0.0000	0.0000	56.0000	0.0000	0.0000	0.0000		2027-06-21 08:00				PT_Low				
+%R	1002	1000	202	101	0	N	1.0000	N	N	CP_Units	TT_Task	DT_FixedQty	TK_NotStart	A1020	Work 2		16.0000	0.0000	0.0000	0.0000	16.0000	0.0000	0.0000	0.0000	2027-07-05 08:00				CS_MSO	PT_High				
+%R	1003	1000	201	101	100	N	1.0000	N	N	CP_Phys	TT_Rsrc	DT_FixedDrtn	TK_Complete	T/4	Work 3	301	0.0000	0.0000	0.0000	0.0000	8.0000	0.0000	0.0000	0.0000		2027-06-23 08:00	2027-06-23 17:00			PT_Normal				
+%R	1004	1000	201	101	100	N	1.0000	N	N	CP_Units	TT_Rsrc	DT_FixedDUR2	TK_Complete	a.5-b	Work 4	300	0.0000	0.0000	0.0000	0.0000	16.0000	0.0000	0.0000	0.0000		2027-06-21 08:00	2027-06-22 17:00			PT_High				
+%R	1005	1000	201	100	0	N	1.0000	N	N	CP_Units	TT_Task	DT_FixedDUR2	TK_NotStart	a.6-b	Work 5		8.0000	0.0000	0.0000	0.0000	8.0000	0.0000	0.0000	0.0000	2027-06-29 10:00				CS_MSOA	PT_High				
+%R	1006	1000	201	101	0	N	1.0000	N	N	CP_Phys	TT_Task	DT_FixedDUR2	TK_NotStart	A1060	Pour "slab" & cure 1006		24.0000	0.0000	0.0000	0.0000	24.0000	0.0000	0.0000	0.0000						PT_Lowest				
+%R	1007	1000	201	101	0	N	1.0000	N	N	CP_Phys	TT_Task	DT_FixedDUR2	TK_NotStart	A1070	Tab-free ~ tilde ^ caret 1007		56.0000	0.0000	0.0000	0.0000	56.0000	0.0000	0.0000	0.0000						PT_Top				
+%R	1008	1000	201	100	0	N	1.0000	N	N	CP_Phys	TT_Task	DT_FixedDrtn	TK_NotStart	A1080	Work 8		40.0000	0.0000	0.0000	0.0000	40.0000	0.0000	0.0000	0.0000						PT_High				
+%R	1009	1000	202	102	0	N	1.0000	N	N	CP_Phys	TT_Task	DT_FixedDUR2	TK_NotStart	A1090	Work 9		32.0000	0.0000	0.0000	0.0000	32.0000	0.0000	0.0000	0.0000	2027-07-02 22:30				CS_MEOA	PT_High				
+%R	1010	1000	202	100	0	N	1.0000	N	N	CP_Units	TT_Task	DT_FixedDUR2	TK_NotStart	A1100	Work 10		32.0000	0.0000	0.0000	0.0000	32.0000	0.0000	0.0000	0.0000	2027-07-09 17:00			2027-07-15 17:00	CS_MEOB	PT_Low				
+%R	1011	1000	201	101	90	N	1.0000	N	N	CP_Phys	TT_Task	DT_FixedQty	TK_Active	A1110	Work 11		24.0000	0.0000	0.0000	0.0000	40.0000	0.0000	0.0000	0.0000		2027-06-24 08:00				PT_Lowest				
+%R	1012	1000	201	101	0	N	1.0000	N	N	CP_Phys	TT_Rsrc	DT_FixedQty	TK_NotStart	T/13	Work 12	301	16.0000	0.0000	0.0000	0.0000	16.0000	0.0000	0.0000	0.0000						PT_Low				
+%R	1013	1000	202	101	0	N	1.0000	N	N	CP_Drtn	TT_Task	DT_FixedDrtn	TK_NotStart	A1130	Work 13		80.0000	0.0000	0.0000	0.0000	80.0000	0.0000	0.0000	0.0000						PT_Lowest				
+%R	1014	1000	202	102	0	N	1.0000	N	N	CP_Drtn	TT_Rsrc	DT_FixedQty	TK_NotStart	X 15	Café Übergabe – Ångström 1014	301	160.0000	0.0000	0.0000	0.0000	160.0000	0.0000	0.0000	0.0000				2027-07-30 22:30		PT_Normal				
+%R	1015	1000	202	101	0	N	1.0000	N	N	CP_Drtn	TT_WBS	DT_FixedDUR2	TK_NotStart	A1150	WBS summary 1		0.0000	0.0000	0.0000	0.0000	0.0000	0.0000	0.0000	0.0000	2027-07-07 08:00				CS_MSO	PT_Normal				
+%R	1016	1000	201	102	0	N	1.0000	N	N	CP_Drtn	TT_WBS	DT_FixedDUR2	TK_Active	A1160	WBS summary 2		0.0000	0.0000	0.0000	0.0000	0.0000	0.0000	0.0000	0.0000		2027-06-21 08:00				PT_Normal				
+%R	1017	1000	200	101	0	N	1.0000	N	N	CP_Drtn	TT_FinMile	DT_FixedDUR2	TK_NotStart	A1170	Finish		0.0000	0.0000	0.0000	0.0000	0.0000	0.0000	0.0000	0.0000						PT_Normal				
+%T	TASKPRED
+%F	task_pred_id	task_id	pred_task_id	proj_id	pred_proj_id	pred_type	lag_hr_cnt
+%R	5000	1001	1000	1000	1000	PR_FF	0.0000
+%R	5001	1002	1000	1000	1000	PR_SF	8.0000
+%R	5002	1002	1001	1000	1000	PR_FS	8.0000
+%R	5003	1003	1000	1000	1000	PR_FF	16.0000
+%R	5004	1004	1000	1000	1000	PR_FF	0.0000
+%R	5005	1005	1003	1000	1000	PR_FS	24.0000
+%R	5006	1006	1001	1000	1000	PR_FS	0.0000
+%R	5007	1007	1001	1000	1000	PR_FS	0.0000
+%R	5008	1008	1006	1000	1000	PR_SF	24.0000
+%R	5009	1009	1008	1000	1000	PR_FF	16.0000
+%R	5010	1010	1000	1000	1000	PR_SS	4.0000
+%R	5011	1010	1001	1000	1000	PR_FS	24.0000
+%R	5012	1010	1008	1000	1000	PR_FS	0.0000
+%R	5013	1011	1004	1000	1000	PR_FS	8.0000
+%R	5014	1012	1004	1000	1000	PR_FF	0.0000
+%R	5015	1012	1007	1000	1000	PR_FS	0.0000
+%R	5016	1013	1004	1000	1000	PR_FF	40.0000
+%R	5017	1014	1005	1000	1000	PR_FF	4.0000
+%R	5018	1014	1009	1000	1000	PR_FS	0.0000
+%R	5019	1014	1012	1000	1000	PR_FS	40.0000
+%R	5020	1017	1002	1000	1000	PR_FS	0.0000
+%R	5021	1017	1010	1000	1000	PR_FS	0.0000
+%R	5022	1017	1011	1000	1000	PR_FS	0.0000
+%R	5023	1017	1013	1000	1000	PR_FS	0.0000
+%R	5024	1017	1014	1000	1000	PR_FS	0.0000
+%T	TASKRSRC
+%F	taskrsrc_id	task_id	proj_id	cost_qty_link_flag	role_id	acct_id	rsrc_id	remain_qty	target_qty	remain_qty_per_hr	target_lag_drtn_hr_cnt	target_qty_per_hr	act_ot_qty	act_reg_qty	relag_drtn_hr_cnt	ot_factor	cost_per_qty	target_cost	act_reg_cost	act_ot_cost	remain_cost	act_start_date	act_end_date	rate_type	act_this_per_cost	act_this_per_qty	rsrc_type	cost_per_qty_source_type	rollup_dates_flag	curv_id
+%R	7000	1001	1000	Y			300	32.0000	112.0000	2.0000	0.0000	2.0000	0.0000	80.0000	0.0000	1	95.0000	10640.0000	7600.0000	0.0000	3040.0000	2027-06-21 08:00		COST_PER_QTY	0.0000	0.0000	RT_Labor	ST_Rsrc	Y	9501
+%R	7001	1002	1000	Y			301	4.0000	4.0000	0.2500	0.0000	0.2500	0.0000	0.0000	0.0000	1	95.0000	380.0000	0.0000	0.0000	380.0000			COST_PER_QTY	0.0000	0.0000	RT_Labor	ST_Rsrc	Y	9502
+%R	7002	1003	1000	Y			301	0.0000	16.0000	2.0000	0.0000	2.0000	0.0000	16.0000	0.0000	1	95.0000	1520.0000	1520.0000	0.0000	0.0000	2027-06-23 08:00	2027-06-23 17:00	COST_PER_QTY	0.0000	0.0000	RT_Labor	ST_Rsrc	Y	9503
+%R	7003	1003	1000	Y			300	0.0000	12.0000	1.5000	0.0000	1.5000	0.0000	12.0000	0.0000	1	95.0000	1140.0000	1140.0000	0.0000	0.0000	2027-06-23 08:00	2027-06-23 17:00	COST_PER_QTY	0.0000	0.0000	RT_Labor	ST_Rsrc	Y	9501
+%R	7004	1004	1000	Y			300	0.0000	24.0000	1.5000	0.0000	1.5000	0.0000	24.0000	0.0000	1	95.0000	2280.0000	2280.0000	0.0000	0.0000	2027-06-21 08:00	2027-06-22 17:00	COST_PER_QTY	0.0000	0.0000	RT_Labor	ST_Rsrc	Y	9502
+%R	7005	1006	1000	Y			301	36.0000	36.0000	1.5000	0.0000	1.5000	0.0000	0.0000	0.0000	1	95.0000	3420.0000	0.0000	0.0000	3420.0000			COST_PER_QTY	0.0000	0.0000	RT_Labor	ST_Rsrc	Y	9501
+%R	7006	1007	1000	Y			301	14.0000	14.0000	0.2500	0.0000	0.2500	0.0000	0.0000	0.0000	1	95.0000	1330.0000	0.0000	0.0000	1330.0000			COST_PER_QTY	0.0000	0.0000	RT_Labor	ST_Rsrc	Y	
+%R	7007	1007	1000	Y			300	84.0000	84.0000	1.5000	0.0000	1.5000	0.0000	0.0000	0.0000	1	95.0000	7980.0000	0.0000	0.0000	7980.0000			COST_PER_QTY	0.0000	0.0000	RT_Labor	ST_Rsrc	Y	9501
+%R	7008	1008	1000	Y			302	40.0000	40.0000	1.0000	0.0000	1.0000	0.0000	0.0000	0.0000	1	55.0000	2200.0000	0.0000	0.0000	2200.0000			COST_PER_QTY	0.0000	0.0000	RT_Equip	ST_Rsrc	Y	
+%R	7009	1008	1000	Y			301	10.0000	10.0000	0.2500	0.0000	0.2500	0.0000	0.0000	0.0000	1	95.0000	950.0000	0.0000	0.0000	950.0000			COST_PER_QTY	0.0000	0.0000	RT_Labor	ST_Rsrc	Y	
+%R	7010	1011	1000	Y			301	24.0000	40.0000	1.0000	0.0000	1.0000	0.0000	16.0000	0.0000	1	95.0000	3800.0000	1520.0000	0.0000	2280.0000	2027-06-24 08:00		COST_PER_QTY	0.0000	0.0000	RT_Labor	ST_Rsrc	Y	9501
+%R	7011	1012	1000	Y			301	32.0000	32.0000	2.0000	0.0000	2.0000	0.0000	0.0000	0.0000	1	95.0000	3040.0000	0.0000	0.0000	3040.0000			COST_PER_QTY	0.0000	0.0000	RT_Labor	ST_Rsrc	Y	
+%R	7012	1013	1000	Y			301	40.0000	40.0000	0.5000	0.0000	0.5000	0.0000	0.0000	0.0000	1	95.0000	3800.0000	0.0000	0.0000	3800.0000			COST_PER_QTY	0.0000	0.0000	RT_Labor	ST_Rsrc	Y	9503
+%R	7013	1014	1000	Y			301	40.0000	40.0000	0.2500	0.0000	0.2500	0.0000	0.0000	0.0000	1	95.0000	3800.0000	0.0000	0.0000	3800.0000			COST_PER_QTY	0.0000	0.0000	RT_Labor	ST_Rsrc	Y	9502
+%T	ACTVTYPE
+%F	actv_code_type_id	actv_short_len	seq_num	actv_code_type	proj_id	wbs_id	actv_code_type_scope
+%R	30000	10	0	Code 5760197 1	1000		AS_Project
+%R	30001	10	10	Code 5760197 2			AS_Global
+%R	30002	10	20	Code 5760197 3	1000		AS_Project
+%R	30003	10	30	Code 5760197 4	1000		AS_Project
+%T	ACTVCODE
+%F	actv_code_id	parent_actv_code_id	actv_code_type_id	actv_code_name	short_name	seq_num	color	total_assignments
+%R	30101		30000	Value 1 of type 1	V1.1	0		7
+%R	30102		30000	Value 2 of type 1	V1.2	1		4
+%R	30103		30001	Value 1 of type 2	V2.1	0		2
+%R	30104		30001	Value 2 of type 2	V2.2	1		1
+%R	30105		30001	Value 3 of type 2	V2.3	2		3
+%R	30106		30001	Value 4 of type 2	V2.4	3		3
+%R	30107		30001	Value 5 of type 2	V2.5	4		0
+%R	30108		30002	Value 1 of type 3	V3.1	0		0
+%R	30109		30002	Value 2 of type 3	V3.2	1		4
+%R	30110	30109	30002	Value 3 of type 3	V3.3	2		1
+%R	30111		30002	Value 4 of type 3	V3.4	3		1
+%R	30112		30003	Value 1 of type 4	V4.1	0		3
+%R	30113		30003	Value 2 of type 4	V4.2	1		2
+%R	30114		30003	Value 3 of type 4	V4.3	2		2
+%R	30115		30003	Value 4 of type 4	V4.4	3		2
+%T	TASKACTV
+%F	task_id	actv_code_type_id	actv_code_id	proj_id
+%R	1000	30000	30101	1000
+%R	1001	30000	30102	1000
+%R	1002	30000	30101	1000
+%R	1003	30000	30102	1000
+%R	1004	30000	30101	1000
+%R	1005	30000	30101	1000
+%R	1009	30000	30102	1000
+%R	1011	30000	30101	1000
+%R	1012	30000	30101	1000
+%R	1014	30000	30102	1000
+%R	1015	30000	30101	1000
+%R	1001	30001	30105	1000
+%R	1002	30001	30105	1000
+%R	1006	30001	30103	1000
+%R	1007	30001	30106	1000
+%R	1010	30001	30106	1000
+%R	1011	30001	30105	1000
+%R	1012	30001	30103	1000
+%R	1013	30001	30104	1000
+%R	1015	30001	30106	1000
+%R	1003	30002	30111	1000
+%R	1007	30002	30109	1000
+%R	1009	30002	30109	1000
+%R	1013	30002	30109	1000
+%R	1016	30002	30110	1000
+%R	1017	30002	30109	1000
+%R	1002	30003	30115	1000
+%R	1003	30003	30114	1000
+%R	1005	30003	30114	1000
+%R	1007	30003	30113	1000
+%R	1008	30003	30112	1000
+%R	1009	30003	30113	1000
+%R	1011	30003	30112	1000
+%R	1015	30003	30112	1000
+%R	1017	30003	30115	1000
+%T	PCATTYPE
+%F	proj_catg_type_id	seq_num	proj_catg_short_len	proj_catg_type
+%R	30900	1	10	Priority
+%T	PCATVAL
+%F	proj_catg_id	proj_catg_type_id	seq_num	proj_catg_short_name	parent_proj_catg_id	proj_catg_name
+%R	30901	30900	1	High		High priority
+%T	PROJPCAT
+%F	proj_id	proj_catg_type_id	proj_catg_id
+%R	1000	30900	30901
+%T	RCATTYPE
+%F	rsrc_catg_type_id	seq_num	rsrc_catg_short_len	rsrc_catg_type
+%R	30910	1	10	Location
+%T	RCATVAL
+%F	rsrc_catg_id	rsrc_catg_type_id	seq_num	rsrc_catg_short_name	rsrc_catg_name	parent_rsrc_catg_id
+%R	30911	30910	1	EU	Europe	
+%T	RSRCRCAT
+%F	rsrc_id	rsrc_catg_type_id	rsrc_catg_id
+%R	300	30910	30911
+%R	301	30910	30911
+%T	UDFTYPE
+%F	udf_type_id	table_name	udf_type_name	udf_type_label	logical_data_type	super_flag	indicator_expression	summary_indicator_expression
+%R	32000	TASK	user_field_32000	Field 5760197 1	FT_TEXT	N		
+%R	32001	TASK	user_field_32001	Field 5760197 2	FT_INT	N		
+%R	32002	TASK	user_field_32002	Field 5760197 3	FT_FLOAT	N		
+%R	32003	TASK	user_field_32003	Field 5760197 4	FT_START_DATE	N		
+%R	32004	TASK	user_field_32004	Field 5760197 5	FT_END_DATE	N		
+%R	32005	PROJWBS	user_field_32005	Field 5760197 6	FT_TEXT	N		
+%R	32006	PROJECT	user_field_32006	Field 5760197 7	FT_TEXT	N		
+%R	32007	RSRC	user_field_32007	Field 5760197 8	FT_TEXT	N		
+%T	UDFVALUE
+%F	udf_type_id	fk_id	proj_id	udf_date	udf_number	udf_text	udf_code_id
+%R	32000	1001	1000			alpha	
+%R	32000	1002	1000			xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx	
+%R	32000	1006	1000			alpha	
+%R	32000	1007	1000			Beta gamma	
+%R	32000	1009	1000			Beta gamma	
+%R	32000	1010	1000			alpha	
+%R	32000	1015	1000			xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx	
+%R	32001	1000	1000		100000		
+%R	32001	1002	1000		-3		
+%R	32001	1003	1000		7		
+%R	32001	1004	1000		-3		
+%R	32001	1007	1000		0		
+%R	32001	1008	1000		-3		
+%R	32001	1010	1000		100000		
+%R	32001	1012	1000		100000		
+%R	32001	1013	1000		7		
+%R	32001	1015	1000		7		
+%R	32002	1000	1000		1234.5678		
+%R	32002	1002	1000		1234.5678		
+%R	32002	1004	1000		0.5		
+%R	32002	1005	1000		0.5		
+%R	32002	1006	1000		1234.5678		
+%R	32002	1008	1000		-2.25		
+%R	32002	1011	1000		-2.25		
+%R	32002	1012	1000		0.5		
+%R	32002	1014	1000		-2.25		
+%R	32002	1016	1000		0.5		
+%R	32002	1017	1000		-2.25		
+%R	32003	1000	1000	2027-11-26 08:00			
+%R	32003	1001	1000	2027-06-22 08:00			
+%R	32003	1002	1000	2027-11-18 08:00			
+%R	32003	1003	1000	2027-08-31 08:00			
+%R	32003	1004	1000	2027-11-19 08:00			
+%R	32003	1005	1000	2027-08-02 08:00			
+%R	32003	1006	1000	2027-12-30 08:00			
+%R	32003	1009	1000	2027-10-26 08:00			
+%R	32003	1014	1000	2027-06-26 08:00			
+%R	32003	1016	1000	2027-11-29 08:00			
+%R	32004	1000	1000	2027-12-06 08:00			
+%R	32004	1001	1000	2027-08-16 08:00			
+%R	32004	1004	1000	2027-11-29 08:00			
+%R	32004	1006	1000	2027-07-05 08:00			
+%R	32004	1007	1000	2027-12-27 08:00			
+%R	32004	1008	1000	2027-11-22 08:00			
+%R	32004	1012	1000	2027-07-22 08:00			
+%R	32004	1013	1000	2027-09-16 08:00			
+%R	32004	1015	1000	2027-10-12 08:00			
+%R	32004	1016	1000	2027-09-24 08:00			
+%R	32005	202	1000			xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx	
+%R	32006	1000	1000			Beta gamma	
+%R	32007	300	1000			alpha	
+%R	32007	302	1000			alpha	
+%E

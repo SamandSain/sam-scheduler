@@ -1,0 +1,177 @@
+//! Passwords are sent over the normal SAM transport. Only a revocable session token is kept,
+//! encrypted by Windows DPAPI for the current OS user, in an origin-specific registry value.
+use super::{Client, RequestError, http_client, server_origin};
+use reqwest::Url;
+use serde::{Deserialize, Serialize, de::{DeserializeOwned, IgnoredAny}};
+
+#[derive(Serialize)]
+struct Login<'a> { username: &'a str, password: &'a str }
+
+#[derive(Deserialize)]
+struct Session { token: String, account_id: String }
+
+#[derive(Deserialize)]
+struct Refusal { message: String }
+
+#[derive(Serialize)]
+struct AdministrationPassword<'a, T> { request: &'a T, password: &'a str }
+
+#[derive(Serialize)]
+struct OwnPassword<'a> { current_password: &'a str, password: &'a str }
+
+impl Client {
+    pub fn from_saved_session(origin: &str) -> Result<Self, String> {
+        let url = server_origin(origin)?;
+        let token = saved(&url, "read", "")?.ok_or("Sign in with your SAM username and password, or set SAM_LAN_TOKEN.")?;
+        Self::with_token(url.as_str(), &token)
+    }
+
+    pub fn sign_in(origin: &str, username: &str, password: &str) -> Result<String, String> {
+        Self::sign_in_at(origin, "/api/v1/session/login", username, password)
+    }
+
+    /// Sign in with the company directory's password. The server checks it against LDAP and
+    /// issues the same SAM session as a password sign-in; that session is kept exactly as `sign_in` keeps it.
+    pub fn sign_in_ldap(origin: &str, username: &str, password: &str) -> Result<String, String> {
+        Self::sign_in_at(origin, "/api/v1/session/ldap-login", username, password)
+    }
+
+    fn sign_in_at(origin: &str, path: &str, username: &str, password: &str) -> Result<String, String> {
+        let ldap = path.ends_with("ldap-login");
+        let origin = server_origin(origin)?;
+        let previous = saved(&origin, "read", "")?;
+        let http = http_client()?;
+        let response = http.post(origin.join(path).map_err(|_| "Invalid SAM sign-in URL.")?)
+.json(&Login { username, password }).send()
+.map_err(|_| "Could not contact the SAM sign-in service.")?;
+        let status = response.status().as_u16();
+        let session: Session = match status {
+            200 => response.json().map_err(|_| "The SAM sign-in response was invalid.")?,
+            401 if ldap => return Err("The username or directory password is incorrect.".into()),
+            401 => return Err("The SAM username or password is incorrect.".into()),
+            429 | 503 => return Err("SAM is processing password requests. Wait a moment and retry.".into()),
+            // LDAP off, or no directory server could check the sign-in: the server's own sentence.
+            400 | 422 if ldap => {
+                let refusal: Option<Refusal> = response.json().ok();
+                return Err(refusal.map_or_else(|| format!("SAM directory sign-in failed with HTTP {status}."), |r| r.message));
+            }
+            _ => return Err(format!("SAM sign-in failed with HTTP {status}.")),
+        };
+        let client = Self::with_token(origin.as_str(), &session.token)?;
+        if let Err(error) = saved(&origin, "write", &session.token) {
+            let _ = client.end_session();
+            return Err(error);
+        }
+        if let Some(previous) = previous
+            && previous != session.token
+            && let Ok(previous) = Self::with_token(origin.as_str(), &previous) {
+            let _ = previous.end_session();
+        }
+        Ok(session.account_id)
+    }
+
+    fn end_session(&self) -> Result<(), RequestError> {
+        let url = self.origin.join("/api/v1/session/logout").map_err(|_| RequestError::new(None, None, "Invalid SAM sign-out URL."))?;
+        let response = self.send(self.http.post(url))?;
+        self.project_response::<IgnoredAny>(response).map(|_| ())
+    }
+
+    pub fn sign_out(origin: &str) -> Result<(), String> {
+        let client = Self::from_saved_session(origin)?;
+        match client.end_session() {
+            Ok(()) => {}
+            Err(error) if error.status == Some(401) => {}
+            Err(error) => return Err(error.to_string()),
+        }
+        saved(&client.origin, "delete-matching", &client.token)?;
+        Ok(())
+    }
+
+    pub fn preview_account_password<T: DeserializeOwned>(
+        &self, request: &impl Serialize, password: &str,
+) -> Result<T, RequestError> {
+        self.admin_post("/api/v1/admin/accounts/password-preview", &AdministrationPassword { request, password })
+    }
+
+    pub fn preview_own_password<T: DeserializeOwned>(&self, current_password: &str, password: &str) -> Result<T, RequestError> {
+        self.account_post("/api/v1/me/password-preview", &OwnPassword { current_password, password })
+    }
+
+    pub fn commit_own_password<T: DeserializeOwned>(&self, approval: &impl Serialize) -> Result<T, RequestError> {
+        let receipt = self.account_post("/api/v1/me/password", approval)?;
+        // Commit ended this session. An unrelated login may already have replaced the saved token.
+        let _ = saved(&self.origin, "delete-matching", &self.token);
+        Ok(receipt)
+    }
+}
+
+#[cfg(windows)]
+fn saved(origin: &Url, operation: &str, token: &str) -> Result<Option<String>, String> {
+    use std::{io::Write, os::windows::process::CommandExt, path::PathBuf, process::{Command, Stdio}};
+    const STORE: &str = r#"
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Security
+$entry = $env:SAM_CREDENTIAL_ENTRY
+$path = 'Software\SamScheduler\Sessions'
+$encoding = [Text.Encoding]::ASCII
+$entropy = $encoding.GetBytes($entry)
+$user = [Security.Cryptography.DataProtectionScope]::CurrentUser
+$mutex = [Threading.Mutex]::new($false, "Local\SamScheduler.Credential.$entry")
+try {
+    try { $locked = $mutex.WaitOne(5000) } catch [Threading.AbandonedMutexException] { $locked = $true }
+    if (-not $locked) { exit 1 }
+    try {
+        $operation = $env:SAM_CREDENTIAL_OPERATION
+        $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($path, $operation -eq 'delete-matching')
+        if ($operation -eq 'write') {
+            $token = [Console]::In.ReadToEnd()
+            if ($token -cnotmatch '\A[0-9a-f]{64}\z') { exit 1 }
+            $sealed = [Security.Cryptography.ProtectedData]::Protect($encoding.GetBytes($token), $entropy, $user)
+            $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($path)
+            $key.SetValue($entry, $sealed, [Microsoft.Win32.RegistryValueKind]::Binary)
+        } elseif ($null -ne $key -and $null -ne ($sealed = $key.GetValue($entry))) {
+            $token = $encoding.GetString([Security.Cryptography.ProtectedData]::Unprotect($sealed, $entropy, $user))
+            if ($operation -eq 'read') { [Console]::Write($token) }
+            elseif ($token -ceq [Console]::In.ReadToEnd()) { $key.DeleteValue($entry, $false) }
+        }
+    } finally { $mutex.ReleaseMutex() }
+} finally { $mutex.Dispose() }
+"#;
+    let error = || "Could not access the SAM session in the Windows credential store.".to_owned();
+    let windows = std::env::var_os("SystemRoot").ok_or_else(error)?;
+    let powershell = PathBuf::from(windows).join(r"System32\WindowsPowerShell\v1.0\powershell.exe");
+    let mut child = Command::new(powershell).args(["-NoProfile", "-NonInteractive", "-Command", STORE])
+.env("SAM_CREDENTIAL_ENTRY", sam_domain::sha256(origin.as_str().as_bytes()))
+.env("SAM_CREDENTIAL_OPERATION", operation)
+.creation_flags(0x08000000)
+.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().map_err(|_| error())?;
+    if !token.is_empty() {
+        child.stdin.take().ok_or_else(error)?.write_all(token.as_bytes()).map_err(|_| error())?;
+    }
+    let output = child.wait_with_output().map_err(|_| error())?;
+    if !output.status.success() { return Err(error()); }
+    if output.stdout.is_empty() { return Ok(None); }
+    let token = String::from_utf8(output.stdout).map_err(|_| error())?;
+    Ok(Some(token))
+}
+
+#[cfg(not(windows))]
+fn saved(_origin: &Url, operation: &str, _token: &str) -> Result<Option<String>, String> {
+    if operation == "delete-matching" { return Ok(None); }
+    Err("The saved SAM password session requires Windows. Set SAM_LAN_TOKEN on this platform.".into())
+}
+
+#[cfg(all(test, windows))]
+#[test]
+fn windows_session_storage_is_scoped_by_origin_and_compare_deletes() {
+    let pid = std::process::id();
+    let origin = server_origin(&format!("https://sam-credential-test-{pid}.invalid")).unwrap();
+    let other = server_origin(&format!("https://other-credential-test-{pid}.invalid")).unwrap();
+    let token = "a3".repeat(32);
+    saved(&origin, "write", &token).unwrap();
+    let isolated = saved(&other, "read", "").unwrap().is_none();
+    saved(&origin, "delete-matching", &"b3".repeat(32)).unwrap();
+    let kept = saved(&origin, "read", "").unwrap().as_deref() == Some(token.as_str());
+    saved(&origin, "delete-matching", &token).unwrap();
+    assert!(isolated && kept && saved(&origin, "read", "").unwrap().is_none());
+}

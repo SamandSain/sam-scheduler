@@ -1,0 +1,133 @@
+//! What a reader may see of a project (ADMINISTRATION-002 part 2, SAM-only).
+//!
+//! One layer in front of every project route removes from each successful JSON answer what the reader's access
+//! items and resource access roots do not allow (sam_domain::privileges::redact_value): prices, costs, expenses
+//! and finance without see costs; proficiency without see proficiency; the resource directory, assignments and
+//! resource details without see resources, or outside the grant's resource roots. A Preview and a Commit answer
+//! carry the whole project, so they are redacted exactly like a read. The reader's visibility is read from the
+//! database at the moment of the request (a profile or grant edit applies from the next request on). A route that
+//! spans several projects is redacted to the least any of the account's grants allows. A failure to look it up
+//! other than "no such account or grant" refuses the request: the layer never lets an answer through unredacted.
+use crate::{authz::Held, error::Failure, store::Store};
+use axum::{
+    body::{Body, to_bytes},
+    extract::{Request, State},
+    http::{HeaderValue, header},
+    middleware::Next,
+    response::{IntoResponse, Response},
+};
+use sam_domain::privileges::{Visibility, redact_value};
+
+/// The largest project answer this layer will rewrite.
+const MAX_REDACTED_BODY: usize = 256 * 1024 * 1024;
+
+/// The project a request path names, or the whole group family. None for a path with no project data.
+enum Scope {
+    Project(String),
+    Group,
+}
+
+fn scope_of(path: &str) -> Option<Scope> {
+    if let Some(rest) = path.strip_prefix("/api/v1/projects/") {
+        let id = rest.split('/').next().filter(|id| !id.is_empty())?;
+        return Some(Scope::Project(percent_decode(id)));
+    }
+    path.starts_with("/api/v1/project-groups/").then_some(Scope::Group)
+}
+
+fn percent_decode(raw: &str) -> String {
+    let bytes = raw.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' && i + 3 <= bytes.len()
+            && let Some(byte) = std::str::from_utf8(&bytes[i + 1..i + 3]).ok().and_then(|hex| u8::from_str_radix(hex, 16).ok())
+        {
+            out.push(byte);
+            i += 3;
+        } else {
+            out.push(bytes[i]);
+            i += 1;
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+impl Store {
+    /// What the account behind `digest` may see: of one project, or the least of all its grants for a group route.
+    /// An account with no grant on a named project is refused as the project routes refuse it (NotFound).
+    pub(crate) async fn visibility_for(&self, digest: [u8; 32], project: Option<&str>) -> Result<Visibility, Failure> {
+        let client = self.pool().get().await?;
+        let rows = client.query(
+            "SELECT sp.profile_name, sp.privileges, m.resource_roots
+             FROM sam_project_memberships m
+             JOIN sam_active_credentials a ON a.account_id = m.account_id
+             JOIN sam_security_profiles sp ON sp.profile_name = m.profile
+             WHERE a.token_digest = $1 AND ($2::text IS NULL OR m.project_id = $2)",
+            &[&digest.as_slice(), &project],
+).await?;
+        if rows.is_empty() {
+            return if project.is_some() { Err(Failure::NotFound) } else { Ok(Visibility::full()) };
+        }
+        let mut least = Visibility::full();
+        for row in rows {
+            let held = Held::from_row_with_roots(row.get(0), row.get(1), row.get(2))?;
+            least = least.intersect(&held.visibility());
+        }
+        Ok(least)
+    }
+}
+
+pub(crate) async fn redact_project_responses(State(store): State<Store>, request: Request, next: Next) -> Response {
+    let Some(scope) = scope_of(request.uri().path()) else { return next.run(request).await };
+    let Some(digest) = crate::api::credential(request.headers()) else { return next.run(request).await };
+    let project = match &scope {
+        Scope::Project(id) => Some(id.as_str()),
+        Scope::Group => None,
+    };
+    let visibility = match store.visibility_for(digest, project).await {
+        Ok(visibility) => visibility,
+        // The handler refuses these itself and sends no project data.
+        Err(Failure::NotFound | Failure::Unauthorized) => return next.run(request).await,
+        Err(error) => return error.into_response(),
+    };
+    let response = next.run(request).await;
+    if visibility.is_full() || !response.status().is_success() {
+        return response;
+    }
+    let is_json = response.headers().get(header::CONTENT_TYPE).and_then(|v| v.to_str().ok()).is_some_and(|v| v.contains("json"));
+    if !is_json {
+        return response;
+    }
+    let (mut parts, body) = response.into_parts();
+    let bytes = match to_bytes(body, MAX_REDACTED_BODY).await {
+        Ok(bytes) => bytes,
+        Err(error) => return Failure::internal(error).into_response(),
+    };
+    let Ok(mut value) = serde_json::from_slice::<serde_json::Value>(&bytes) else {
+        return Failure::internal(std::io::Error::other("A project answer was not valid JSON, so it was not sent to a restricted reader.")).into_response();
+    };
+    let removed = redact_value(&mut value, &visibility);
+    let Ok(out) = serde_json::to_vec(&value) else {
+        return Failure::internal(std::io::Error::other("A redacted project answer could not be written.")).into_response();
+    };
+    parts.headers.remove(header::CONTENT_LENGTH);
+    if let Ok(count) = HeaderValue::from_str(&removed.to_string()) {
+        parts.headers.insert("sam-redacted", count);
+    }
+    Response::from_parts(parts, Body::from(out))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn scope_reads_the_project_or_the_group_family() {
+        assert!(matches!(scope_of("/api/v1/projects/P1/wbs"), Some(Scope::Project(id)) if id == "P1"));
+        assert!(matches!(scope_of("/api/v1/projects/P%201"), Some(Scope::Project(id)) if id == "P 1"));
+        assert!(matches!(scope_of("/api/v1/project-groups/open"), Some(Scope::Group)));
+        assert!(scope_of("/api/v1/projects").is_none());
+        assert!(scope_of("/api/v1/admin/profiles").is_none());
+    }
+}

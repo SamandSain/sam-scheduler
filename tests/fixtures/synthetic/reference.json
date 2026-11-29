@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "producer": "synthetic",
+  "version": "authored-harness-self-check",
+  "calculation": "synthetic",
+  "input_sha256": "a3a7e11ddbc6eb8b685ffc82da3d90986421e2d32bec263f7f68640e9f2c904b",
+  "settings_sha256": "ae72277a4fad70f545c2cfe5f4f1c7b09f6098110e4d64ce065da0dc34f91350",
+  "source_sha256": null,
+  "activities": [
+    {
+      "key": {
+        "project": "SYNTHETIC",
+        "activity": "A1000"
+      },
+      "values": {
+        "early_start_date": "2026-11-09 08:00",
+        "early_end_date": "2026-11-10 17:00",
+        "late_start_date": "2026-11-09 08:00",
+        "late_end_date": "2026-11-10 17:00",
+        "total_float_hr_cnt": "0.000000",
+        "free_float_hr_cnt": "0.000000",
+        "remain_drtn_hr_cnt": "16.000000"
+      }
+    },
+    {
+      "key": {
+        "project": "SYNTHETIC",
+        "activity": "A1010"
+      },
+      "values": {
+        "early_start_date": "2026-11-11 08:00",
+        "early_end_date": "2026-11-13 17:00",
+        "late_start_date": "2026-11-11 08:00",
+        "late_end_date": "2026-11-13 17:00",
+        "total_float_hr_cnt": "0.000000",
+        "free_float_hr_cnt": "0.000000",
+        "remain_drtn_hr_cnt": "24.000000"
+      }
+    }
+  ]
+}

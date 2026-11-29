@@ -1,0 +1,34 @@
+{
+  "family": "admin-layout-scopes",
+  "source": "apps/server/src/api.rs admin_layout_scopes_preview/admin_layout_scopes_commit -> apps/server/src/layouts.rs Store::layout_scopes_preview/layout_scopes_commit; Request/Change::Save from crates/domain/src/layout_scopes.rs (tests save()/layout()); route need Administrator (authz.rs route_need)",
+  "scope": "global",
+  "projects": [],
+  "admin": true,
+  "setup": [],
+  "request": {
+    "scope": "global",
+    "account": "",
+    "change": {
+      "command": "save",
+      "view": "activities",
+      "name": "H5 global layout",
+      "expected_revision": 0,
+      "layout": {"version": 2, "columns": ["id", "name"], "grouping": "none", "filter": ""}
+    }
+  },
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/admin/layout-scopes-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/admin/layout-scopes",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "reopen": {"path": "/api/v1/layout-scopes", "pointer": "/records"},
+  "project_unchanged": true,
+  "stale": "commit-twice",
+  "lost_permission": "admin",
+  "not_applicable": {},
+  "notes": "Preview returns layout_scopes::Preview {lines, preview_sha256}; Commit returns Receipt {scope, account, names, writes}. expected_revision is the layout record's own revision (0 = create), not a project head. commit-twice: after the first create the layout is at revision 1, so plan() refuses the same create as Refusal::Stale (Failure::LayoutStale) before any write. Reopen: GET /api/v1/layout-scopes /records is [] before and holds the saved record after (no preview pointer: the Preview holds only lines and the digest). Lost permission: the writer leaves sam_admins; authorize_admin refuses the Commit. No standalone SQLite pair (no layout-scope command in apps/cli/src)."
+}

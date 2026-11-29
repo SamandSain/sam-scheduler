@@ -1,0 +1,379 @@
+//! File > Import and File > Export as expected: one wizard window with a format
+//! page (the radio choices, the standard PM version list, the Microsoft Project type list), a page for what is
+//! exchanged (Project, Resource Only, Role Only), for an export the page of projects (Export, Project ID, Project
+//! Name), and a page for the file. Prev, Next, Finish and Cancel behave as the standard: Prev is off on the first page and
+//! Finish is on only on the last page. Finish opens SAM's own page for the chosen format with the file name set, so
+//! the import and export engines underneath, their previews, options and refusals, are the ones SAM already has and
+//! no exported byte changes. Formats SAM builds that the standard list does not have (Sam project, the schedule table CSV and
+//! SDEF) follow the standard radios.
+
+use crate::{
+    app::App,
+    dialogs::{Dialog, FileAction},
+    exchange_formats_ui::{Format, Page},
+    import_export_wizards::Direction,
+};
+use eframe::egui;
+use sam_exchange::msp_xml::MspVersion;
+
+/// One radio choice of the format page.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Choice {
+    PmXer,
+    ContractorXer,
+    CompatXml,
+    Xlsx,
+    Msp,
+    Uncefact,
+    Ipmdar,
+    Cpp,
+    Sam,
+    Csv,
+    Sdef,
+}
+
+impl Choice {
+    /// The standard caption (SAM's own entries use SAM's names).
+    fn caption(self) -> &'static str {
+        match self {
+            Self::PmXer => "XER File",
+            Self::ContractorXer => "XER for older versions",
+            Self::CompatXml => "XML File",
+            Self::Xlsx => "Spreadsheet - (XLSX)",
+            Self::Msp => "Microsoft Project",
+            Self::Uncefact => "UN/CEFACT Format 6 - (XML)",
+            Self::Ipmdar => "IPMDAR Format",
+            Self::Cpp => "CPP Format",
+            Self::Sam => "SAM project (.sam.json)",
+            Self::Csv => "Schedule table (.csv)",
+            Self::Sdef => "SDEF (.sdef)",
+        }
+    }
+}
+
+/// What the second page asks to exchange.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Kind {
+    Project,
+    ResourceOnly,
+    RoleOnly,
+}
+
+/// The standard Contractor version list (its disabled drop-down beside the radio).
+const CONTRACTOR_VERSIONS: [&str; 2] = ["6.1 or later", "5.0"];
+
+#[derive(Debug)]
+pub(crate) struct Wizard {
+    direction: Direction,
+    /// 1-based page: 1 format, 2 type, then for an export 3 projects and 4 file, for an import 3 file.
+    page: u8,
+    choice: Choice,
+    /// The standard PM version (the standard first drop-down); the list is SAM's `xer_version::VERSIONS`.
+    xer_version: String,
+    contractor_version: String,
+    /// The Microsoft Project type: an index into `msp_types` of the direction.
+    msp_type: usize,
+    kind: Kind,
+    /// Whether the open project is ticked in the page of projects.
+    export_current: bool,
+    path: String,
+    /// The wizard's last refusal, shown under the page.
+    error: Option<String>,
+}
+
+impl Wizard {
+    /// Whether this wizard exports (the Help topic differs).
+    pub(crate) fn is_export(&self) -> bool {
+        self.direction == Direction::Export
+    }
+
+    pub(crate) fn new(direction: Direction, workspace: &std::path::Path) -> Self {
+        let file = match direction {
+            Direction::Import => FileAction::Import,
+            Direction::Export => FileAction::ExportSam,
+        };
+        let path = match Dialog::file(file, workspace) {
+            Dialog::File { path, .. } => path,
+            _ => String::new(),
+        };
+        Self {
+            direction,
+            page: 1,
+            choice: Choice::PmXer,
+            xer_version: sam_exchange::xer_version::DEFAULT.to_owned(),
+            contractor_version: CONTRACTOR_VERSIONS[0].to_owned(),
+            msp_type: 0,
+            kind: Kind::Project,
+            export_current: true,
+            path,
+            error: None,
+        }
+    }
+
+    pub(crate) fn direction(&self) -> Direction {
+        self.direction
+    }
+
+    fn last_page(&self) -> u8 {
+        match self.direction {
+            Direction::Import => 3,
+            Direction::Export => 4,
+        }
+    }
+
+    fn title(&self) -> &'static str {
+        match self.direction {
+            Direction::Import => "Import",
+            Direction::Export => "Export",
+        }
+    }
+
+    /// The choices of the format page in the standard order, then SAM's own.
+    fn choices(&self) -> &'static [Choice] {
+        match self.direction {
+            Direction::Import => &[Choice::PmXer, Choice::CompatXml, Choice::Xlsx, Choice::Msp, Choice::Sam, Choice::Sdef],
+            Direction::Export => &[
+                Choice::PmXer, Choice::ContractorXer, Choice::CompatXml, Choice::Xlsx, Choice::Msp, Choice::Uncefact, Choice::Ipmdar,
+                Choice::Cpp, Choice::Sam, Choice::Csv, Choice::Sdef,
+            ],
+        }
+    }
+
+    /// The refusal for a choice SAM does not build, in the words of the wizard table, or None.
+    fn refusal(&self) -> Option<String> {
+        if self.kind != Kind::Project {
+            let what = if self.kind == Kind::ResourceOnly { "resources" } else { "roles" };
+            return match self.direction {
+                // Export: the dictionary tables of the open project, as XER.
+                Direction::Export if self.choice == Choice::PmXer => None,
+                Direction::Export if self.choice == Choice::ContractorXer => Some(format!("SAM exports {what} only as XER File; the older-version XER takes Project here.")),
+                Direction::Export => Some(format!("SAM exports {what} only as XER File; choose that format or Project.")),
+                Direction::Import if self.choice == Choice::PmXer => None,
+                Direction::Import => Some(format!("SAM reads {what} only from XER File; choose that format or Project.")),
+            };
+        }
+        None
+    }
+
+    /// The SAM page this wizard hands over to on Finish.
+    fn target(&self, app: &mut App) -> Result<Dialog, String> {
+        if let Some(why) = self.refusal() {
+            return Err(why);
+        }
+        let path = self.path.trim().to_owned();
+        let direction = self.direction;
+        let page = |format: Format| Dialog::Formats(Box::new(Page::new(direction, format, &path)));
+        let with_path = |mut dialog: Dialog| {
+            if let Dialog::File { path: shown, .. } = &mut dialog {
+                if !path.is_empty() {
+                    *shown = path.clone();
+                }
+            }
+            dialog
+        };
+        Ok(match (direction, self.choice) {
+            (Direction::Import, Choice::PmXer) if self.kind != Kind::Project => {
+                let action = if self.kind == Kind::ResourceOnly { FileAction::ImportResourcesXer } else { FileAction::ImportRolesXer };
+                with_path(Dialog::file(action, &app.workspace_path))
+            }
+            (Direction::Import, Choice::PmXer) => Dialog::ImportXer {
+                path: path.clone(),
+                encoding: "windows1252".into(),
+                context: crate::exchange_formats_ui::default_context(),
+                manager_policy: None,
+                replace_shared: false,
+                globals: Default::default(),
+            },
+            (Direction::Import, Choice::CompatXml) => Dialog::ImportXml {
+                path: path.clone(),
+                context: crate::exchange_formats_ui::default_context(),
+                replace_shared: false,
+            },
+            (Direction::Import, Choice::Xlsx) => page(Format::Xlsx),
+            (Direction::Import, Choice::Msp) => match crate::exchange_formats_ui::msp_types(Direction::Import).get(self.msp_type) {
+                Some((_, format, _)) => page(*format),
+                None => page(Format::MspXml),
+            },
+            (Direction::Import, Choice::Sam) => with_path(Dialog::file(FileAction::Import, &app.workspace_path)),
+            (Direction::Import, Choice::Sdef) => page(Format::Sdef),
+            (Direction::Import, _) => return Err("SAM has no import for that choice.".into()),
+            (Direction::Export, Choice::PmXer) if self.kind != Kind::Project => {
+                let action = if self.kind == Kind::ResourceOnly { FileAction::ExportResourcesXer } else { FileAction::ExportRolesXer };
+                with_path(Dialog::file(action, &app.workspace_path))
+            }
+            (Direction::Export, Choice::PmXer) => {
+                app.xer_export_version = if self.xer_version == sam_exchange::xer_version::DEFAULT { String::new() } else { self.xer_version.clone() };
+                app.xer_version_notice = !app.xer_export_version.is_empty();
+                with_path(Dialog::file(FileAction::ExportXer, &app.workspace_path))
+            }
+            // The standard Contractor - (XER): The standard behaviour writes the XER of the same project with the chosen version
+            // in the header, so
+            // it takes the PM export page with the version list entry "6.1" (from "6.1 or later") or "5.0".
+            (Direction::Export, Choice::ContractorXer) => {
+                let version = if self.contractor_version == CONTRACTOR_VERSIONS[0] { "6.1" } else { self.contractor_version.as_str() };
+                app.xer_export_version = version.to_owned();
+                app.xer_version_notice = false;
+                with_path(Dialog::file(FileAction::ExportXer, &app.workspace_path))
+            }
+            (Direction::Export, Choice::CompatXml) => with_path(Dialog::file(FileAction::ExportXml, &app.workspace_path)),
+            (Direction::Export, Choice::Xlsx) => page(Format::Xlsx),
+            (Direction::Export, Choice::Msp) => match crate::exchange_formats_ui::msp_types(Direction::Export).get(self.msp_type) {
+                Some((_, format, version)) => Dialog::Formats(Box::new(Page::new(direction, *format, &path).with_msp_version(version.unwrap_or(MspVersion::Xml2002_3)))),
+                None => page(Format::MspXml),
+            },
+            (Direction::Export, Choice::Uncefact) => page(Format::Uncefact),
+            (Direction::Export, Choice::Ipmdar) => page(Format::IpmdarSpd),
+            (Direction::Export, Choice::Cpp) => page(Format::Cpp),
+            (Direction::Export, Choice::Sam) => with_path(Dialog::file(FileAction::ExportSam, &app.workspace_path)),
+            (Direction::Export, Choice::Csv) => with_path(Dialog::file(FileAction::ExportCsv, &app.workspace_path)),
+            (Direction::Export, Choice::Sdef) => page(Format::Sdef),
+        })
+    }
+
+    /// Draws the wizard. Returns whether to close, and the dialog to show in its place.
+    pub(crate) fn show(&mut self, app: &mut App, ui: &mut egui::Ui) -> (bool, Option<Dialog>) {
+        crate::theme::heading(ui, self.title());
+        crate::kit::rule(ui);
+        match self.page {
+            1 => self.format_page(ui),
+            2 => self.kind_page(ui),
+            3 if self.direction == Direction::Export => self.projects_page(app, ui),
+            _ => self.file_page(ui),
+        }
+        if let Some(error) = &self.error {
+            ui.colored_label(crate::theme::CRITICAL, error);
+        }
+        ui.add_space(crate::layout::SP_MD);
+        crate::kit::rule(ui);
+        let last = self.page == self.last_page();
+        let mut close = false;
+        let mut replacement = None;
+        let can_finish = last && (self.direction == Direction::Import || self.export_current) && !self.path.trim().is_empty();
+        let can_next = !last && !(self.direction == Direction::Export && self.page == 3 && !self.export_current);
+        let clicks = crate::dialogs::wizard_footer(ui, ("Prev", self.page > 1), can_next, Some(("Finish", can_finish)), Some("Cancel"));
+        if clicks.cancel {
+            close = true;
+        }
+        if clicks.back {
+            self.page -= 1;
+            self.error = None;
+        }
+        if clicks.next {
+            let refused = if self.page == 2 && self.kind != Kind::Project { self.refusal() } else { None };
+            if let Some(why) = refused {
+                self.error = Some(why);
+            } else {
+                self.page += 1;
+                self.error = None;
+            }
+        }
+        if clicks.finish {
+            match self.target(app) {
+                Ok(dialog) => replacement = Some(dialog),
+                Err(why) => self.error = Some(why),
+            }
+        }
+        // The standard Import and Export wizards have no Help.
+        (close, replacement)
+    }
+
+    fn format_page(&mut self, ui: &mut egui::Ui) {
+        let export = self.direction == Direction::Export;
+        // r18: the reference's page (r16-atlas captures\file-export): its title and sentence, then each format with its
+        // version or file type on the same line in one column beside the radios, live while that format is chosen. The
+        // boxes sat above or under their radio with their own "XER version" captions.
+        ui.label(egui::RichText::new(if export { "Export Format" } else { "Import Format" }).font(crate::theme::semibold(crate::theme::TITLE)));
+        ui.label(if export { "Select the export format." } else { "Select the import format." });
+        ui.add_space(crate::layout::SP_SM);
+        egui::Grid::new("file-wizard-formats").num_columns(2).spacing([24., 6.]).show(ui, |ui| {
+            for choice in self.choices().iter().copied() {
+                ui.radio_value(&mut self.choice, choice, choice.caption());
+                let on = self.choice == choice;
+                match choice {
+                    Choice::PmXer if export => {
+                        ui.add_enabled_ui(on, |ui| {
+                            egui::ComboBox::from_id_salt("file-wizard-xer-version").width(120.).selected_text(self.xer_version.clone()).show_ui(ui, |ui| {
+                                for version in sam_exchange::xer_version::VERSIONS {
+                                    ui.selectable_value(&mut self.xer_version, version.to_owned(), version);
+                                }
+                            }).response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "Project Manager version"));
+                        });
+                    }
+                    Choice::ContractorXer => {
+                        ui.add_enabled_ui(on, |ui| {
+                            egui::ComboBox::from_id_salt("file-wizard-contractor-version").width(120.).selected_text(self.contractor_version.clone()).show_ui(ui, |ui| {
+                                for version in CONTRACTOR_VERSIONS {
+                                    ui.selectable_value(&mut self.contractor_version, version.to_owned(), version);
+                                }
+                            }).response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "Older XER version"));
+                        });
+                    }
+                    Choice::Msp => {
+                        let types = crate::exchange_formats_ui::msp_types(self.direction);
+                        self.msp_type = self.msp_type.min(types.len().saturating_sub(1));
+                        ui.add_enabled_ui(on, |ui| {
+                            egui::ComboBox::from_id_salt("file-wizard-msp-type")
+.width(120.)
+.selected_text(types.get(self.msp_type).map_or("", |t| t.0))
+.show_ui(ui, |ui| {
+                                    for (i, (label, _, _)) in types.iter().enumerate() {
+                                        ui.selectable_value(&mut self.msp_type, i, *label);
+                                    }
+                                }).response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "Microsoft Project type"));
+                        });
+                    }
+                    _ => {
+                        ui.label("");
+                    }
+                }
+                ui.end_row();
+            }
+        });
+    }
+
+    fn kind_page(&mut self, ui: &mut egui::Ui) {
+        ui.radio_value(&mut self.kind, Kind::Project, "Project");
+        ui.radio_value(&mut self.kind, Kind::ResourceOnly, "Resource Only");
+        ui.radio_value(&mut self.kind, Kind::RoleOnly, "Role Only");
+    }
+
+    /// The standard grid of the projects an export can take: Export (a box), Project ID and Project Name.
+    fn projects_page(&mut self, app: &mut App, ui: &mut egui::Ui) {
+        let open: Vec<(String, String)> = app.session.iter().map(|s| (s.document().input.project.id.clone(), s.document().name.clone())).collect();
+        let frame = crate::layout::group_frame(ui).show(ui, |ui| {
+            ui.set_min_width(ui.available_width().min(520.));
+            crate::layout::table_grid("file-wizard-projects").striped(true).num_columns(3).show(ui, |ui| {
+                crate::theme::strong(ui, "Export");
+                crate::theme::strong(ui, "Project ID");
+                crate::theme::strong(ui, "Project Name");
+                ui.end_row();
+                for (id, name) in &open {
+                    ui.checkbox(&mut self.export_current, "").on_hover_text("SAM exports the open project");
+                    ui.label(id.as_str());
+                    ui.label(name.as_str());
+                    ui.end_row();
+                }
+            });
+        });
+        crate::file_grid::mark(ui, "file-wizard-projects", "Projects", frame.response.rect);
+        if open.is_empty() {
+            ui.label("Please open a project before performing this kind of export.");
+        }
+    }
+
+    fn file_page(&mut self, ui: &mut egui::Ui) {
+        let kind = match self.direction {
+            Direction::Import => crate::file_picker::Kind::Open,
+            Direction::Export => crate::file_picker::Kind::Save,
+        };
+        crate::dialogs::path_text(ui, &mut self.path, kind);
+    }
+}
+
+impl App {
+    /// File > Import and File > Export: The standard wizard.
+    pub(crate) fn open_file_wizard(&mut self, direction: Direction) {
+        let wizard = Wizard::new(direction, &self.workspace_path);
+        self.open_dialog(Dialog::FileWizard(Box::new(wizard)));
+    }
+}

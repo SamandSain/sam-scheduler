@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.xer -text
+*.xml -text
+tests/fixtures/** -text
+crates/*/tests/fixtures/** -text
+test-support/** -text
+*.jpg binary
+*.png binary
+*.bmp binary
+*.ico binary
+packaging/windows/** binary

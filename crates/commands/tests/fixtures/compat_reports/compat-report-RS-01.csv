@@ -1,0 +1,9 @@
+﻿RS-01  Resource Details
+Resource ID,Resource Name,Primary Role,Default Units / Time
+ RES1,Res 1,Site Engineer,8/d
+    RES4,Res 4 (child of Res 1),Project Manager,8/d
+ RES2,Res 2,Design Engineer,8/d
+ RES3,Res 3,Site Engineer,8/d
+ EXC,Excavator,,8/d
+ CONC,Concrete (m3),,8/d
+ Total,,,---

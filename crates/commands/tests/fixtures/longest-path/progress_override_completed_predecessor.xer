@@ -1,0 +1,128 @@
+ERMHDR	22.12.0	2027-01-12	Project	admin	Generator	dbxDatabaseNoName	Project Management	USD
+%T	CURRTYPE
+%F	curr_id	decimal_digit_cnt	curr_symbol	decimal_symbol	digit_group_symbol	pos_curr_fmt_type	neg_curr_fmt_type	curr_type	curr_short_name	group_digit_cnt	base_exch_rate
+%R	1	2	$	.	,	#1.1	(#1.1)	US Dollar	USD	3	1
+%T	FINTMPL
+%F	fintmpl_id	fintmpl_name	default_flag
+%R	1	Calendar	Y
+%T	OBS
+%F	obs_id	parent_obs_id	guid	seq_num	obs_name	obs_descr
+%R	551			0	Enterprise	
+%T	PROJECT
+%F	proj_id	fy_start_month_num	rsrc_self_add_flag	allow_complete_flag	rsrc_multi_assign_flag	checkout_flag	project_flag	step_complete_flag	cost_qty_recalc_flag	batch_sum_flag	name_sep_char	def_complete_pct_type	proj_short_name	acct_id	orig_proj_id	source_proj_id	base_type_id	clndr_id	sum_base_proj_id	task_code_base	task_code_step	priority_num	wbs_max_sum_level	strgy_priority_num	last_checksum	critical_drtn_hr_cnt	def_cost_per_qty	last_recalc_date	plan_start_date	plan_end_date	scd_end_date	add_date	last_tasksum_date	fcst_start_date	def_duration_type	task_code_prefix	guid	def_qty_type	add_by_name	web_local_root_path	proj_url	def_rate_type	add_act_remain_flag	act_this_per_link_flag	def_task_type	act_pct_link_flag	critical_path_type	task_code_prefix_flag	def_rollup_dates_flag	use_project_baseline_flag	rem_target_link_flag	reset_planned_flag	allow_neg_act_flag	sum_assign_level	last_fin_dates_id	fintmpl_id	last_baseline_update_date	cr_external_key	apply_actuals_date	location_id	last_schedule_date	loaded_scope_level	export_flag	new_fin_dates_id	baselines_to_export	baseline_names_to_export	next_data_date	close_period_flag	sum_refresh_date	trsrcsum_loaded	sumtask_loaded
+%R	4690	1	Y	Y	Y	N	Y	N	N	Y	,	CP_Drtn	GEN7-21					46901		1000	10	10				0	0.0000	2027-01-12 08:30	2027-01-11 08:30			2026-12-03 09:14			DT_FixedDUR2	A	1tCj9cUD3jDk0KKeKFPVeA	QT_Hour	admin			COST_PER_QTY	N	Y	TT_Task	Y	CT_DrivPath	Y	Y	Y	Y	N	N	SL_Taskrsrc		1						7	Y								
+%T	CALENDAR
+%F	clndr_id	default_flag	clndr_name	proj_id	base_clndr_id	last_chng_date	clndr_type	day_hr_cnt	week_hr_cnt	month_hr_cnt	year_hr_cnt	rsrc_private	clndr_data
+%R	46901	N	5D-7.5H	4690		2026-12-03 09:14	CA_Project	7.5	37.5	150	1800	N	(0||CalendarData()((0||DaysOfWeek()((0||1()())(0||2()((0||0(s|08:30|f|12:30)())(0||1(s|13:00|f|16:30)())))(0||3()((0||0(s|08:30|f|12:30)())(0||1(s|13:00|f|16:30)())))(0||4()((0||0(s|08:30|f|12:30)())(0||1(s|13:00|f|16:30)())))(0||5()((0||0(s|08:30|f|12:30)())(0||1(s|13:00|f|16:30)())))(0||6()((0||0(s|08:30|f|12:30)())(0||1(s|13:00|f|16:30)())))(0||7()())))(0||Exceptions()((0||0(d|46401)())(0||1(d|46429)())(0||2(d|46433)((0||0(s|08:30|f|12:30)())))(0||3(d|46487)((0||0(s|09:00|f|15:00)())))))))
+%R	46902	N	7D-24H	4690		2026-12-03 09:14	CA_Project	24	168	672	8064	N	(0||CalendarData()((0||DaysOfWeek()((0||1()((0||0(s|00:00|f|00:00)())))(0||2()((0||0(s|00:00|f|00:00)())))(0||3()((0||0(s|00:00|f|00:00)())))(0||4()((0||0(s|00:00|f|00:00)())))(0||5()((0||0(s|00:00|f|00:00)())))(0||6()((0||0(s|00:00|f|00:00)())))(0||7()((0||0(s|00:00|f|00:00)())))))(0||Exceptions()((0||0(d|46393)())(0||1(d|46406)())))))
+%R	46903	N	5D-10H	4690		2026-12-03 09:14	CA_Project	10	50	200	2400	N	(0||CalendarData()((0||DaysOfWeek()((0||1()())(0||2()((0||0(s|07:00|f|12:00)())(0||1(s|12:30|f|17:30)())))(0||3()((0||0(s|07:00|f|12:00)())(0||1(s|12:30|f|17:30)())))(0||4()((0||0(s|07:00|f|12:00)())(0||1(s|12:30|f|17:30)())))(0||5()((0||0(s|07:00|f|12:00)())(0||1(s|12:30|f|17:30)())))(0||6()((0||0(s|07:00|f|12:00)())(0||1(s|12:30|f|17:30)())))(0||7()())))(0||Exceptions()((0||0(d|46395)())(0||1(d|46414)())(0||2(d|46422)())(0||3(d|46454)())(0||4(d|46482)())(0||5(d|46489)())))))
+%T	SCHEDOPTIONS
+%F	schedoptions_id	proj_id	sched_outer_depend_type	sched_open_critical_flag	sched_lag_early_start_flag	sched_retained_logic	sched_setplantoforecast	sched_float_type	sched_calendar_on_relationship_lag	sched_use_expect_end_flag	sched_progress_override	level_float_thrs_cnt	level_outer_assign_flag	level_outer_assign_priority	level_over_alloc_pct	level_within_float_flag	level_keep_sched_date_flag	level_all_rsrc_flag	sched_use_project_end_date_for_float	enable_multiple_longest_path_calc	limit_multiple_longest_path_calc	max_multiple_longest_path	use_total_float_multiple_longest_paths	key_activity_for_multiple_longest_paths	LevelPriorityList
+%R	1	4690	SD_Both	Y	Y	N	N	FT_Min	rcal_Predecessor	N	Y	0	N		0	N	Y	Y	Y	N	Y		Y		
+%T	PROJWBS
+%F	wbs_id	proj_id	obs_id	seq_num	est_wt	proj_node_flag	sum_data_flag	status_code	wbs_short_name	wbs_name	phase_id	parent_wbs_id	ev_user_pct	ev_etc_user_value	orig_cost	indep_remain_total_cost	ann_dscnt_rate_pct	dscnt_period_type	indep_remain_work_qty	anticip_start_date	anticip_end_date	ev_compute_type	ev_etc_compute_type	guid	tmpl_guid	plan_open_state
+%R	14000	4690	551	0	1	Y	N	WS_Open	GEN7-21	Project GEN7-21					0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	qz2+BZmbJ0gA8HKTRFDiQw		
+%R	14001	4690	551	10	1	N	N	WS_Open	P1	Phase 1		14000			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	rNCnqRcIjUvEEOUU/YaZRw		
+%R	14002	4690	551	20	1	N	N	WS_Open	P2	Phase 2		14000			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	dtksuaPEx6PUoBYNVPNR0Q		
+%R	14003	4690	551	30	1	N	N	WS_Open	P3	Phase 3		14000			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	xr0ifnTBHaF6UVJ8Iw6Ftw		
+%R	14004	4690	551	40	1	N	N	WS_Open	P4	Phase 4		14000			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	M8UiwBzet6Xx8SNX8iLlvg		
+%R	14005	4690	551	10	1	N	N	WS_Open	A	Area A		14001			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	qG6TH74ZGIrjSq+QzYeYsw		
+%R	14006	4690	551	20	1	N	N	WS_Open	B	Area B		14001			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	aXuAcEiWBVevugT+F0ZxEg		
+%R	14007	4690	551	10	1	N	N	WS_Open	A	Area A		14003			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	XHdM+grbfDyl94mVooHWIQ		
+%R	14008	4690	551	20	1	N	N	WS_Open	B	Area B		14003			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	IVf1NYIKZ3TlvjB9UNHv/A		
+%R	14009	4690	551	10	1	N	N	WS_Open	1	Zone 1		14005			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	vPexYVY5w/fP490MPKholQ		
+%R	14010	4690	551	20	1	N	N	WS_Open	2	Zone 2		14005			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	Q48Ee86KB9Ue9q3UhWVTGg		
+%R	14011	4690	551	10	1	N	N	WS_Open	1	Zone 1		14006			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	45PDgDy7+nYr4NeACEWGQw		
+%R	14012	4690	551	20	1	N	N	WS_Open	2	Zone 2		14006			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	Dipdp0qouzxxqpf8nhmvOw		
+%R	14013	4690	551	10	1	N	N	WS_Open	1	Zone 1		14007			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	geP8ApqMhMwl+BOnOGsgkA		
+%R	14014	4690	551	20	1	N	N	WS_Open	2	Zone 2		14007			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	pqE8YKJUbo7n+ACAjAffYg		
+%R	14015	4690	551	30	1	N	N	WS_Open	3	Zone 3		14007			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	HSNundK595vvxxRsvkEQwA		
+%R	14016	4690	551	10	1	N	N	WS_Open	1	Zone 1		14008			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	iRAkU1NUaci4rGQ3UFTSIg		
+%R	14017	4690	551	20	1	N	N	WS_Open	2	Zone 2		14008			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	32XgthVQ0SyBDsxs2ajzng		
+%T	TASK
+%F	task_id	proj_id	wbs_id	clndr_id	phys_complete_pct	rev_fdbk_flag	est_wt	lock_plan_flag	auto_compute_act_flag	complete_pct_type	task_type	duration_type	status_code	task_code	task_name	rsrc_id	total_float_hr_cnt	free_float_hr_cnt	remain_drtn_hr_cnt	act_work_qty	remain_work_qty	target_work_qty	target_drtn_hr_cnt	target_equip_qty	act_equip_qty	remain_equip_qty	cstr_date	act_start_date	act_end_date	late_start_date	late_end_date	expect_end_date	early_start_date	early_end_date	restart_date	reend_date	target_start_date	target_end_date	rem_late_start_date	rem_late_end_date	cstr_type	priority_type	suspend_date	resume_date	float_path	float_path_order	guid	tmpl_guid	cstr_date2	cstr_type2	driving_path_flag	act_this_per_work_qty	act_this_per_equip_qty	external_early_start_date	external_late_end_date	create_date	update_date	create_user	update_user	location_id	crt_path_num
+%R	15000	4690	14002	46902	0	N	1	N	N	CP_Drtn	TT_Mile	DT_FixedDUR2	TK_Complete	A1000	Start - Phase 2				0	0	0	0	0	0	0	0		2027-01-11 08:30	2027-01-11 08:30								2027-01-11 08:30	2027-01-11 08:30				PT_Normal					+oCOLh51V7sSsNl1yv1wRw				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15001	4690	14002	46902	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Complete	A1010	Procure steel frame				0	0	0	0	24	0	0	0		2027-01-11 08:30	2027-01-12 08:30								2027-01-11 08:30	2027-01-12 08:30				PT_Normal					NK2TSKGGfHVMlbiZYOJZxg				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15002	4690	14000	46901	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1020	Inspect lifts				82.5	0	0	0	82.5	0	0	0											2027-01-12 08:30	2027-01-27 16:30				PT_Normal					mPYxyfBOAVqlc+nNpoL9/g				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15003	4690	14004	46902	0	N	1	N	N	CP_Drtn	TT_LOE	DT_FixedDUR2	TK_Active	A1030	Project management				24	0	0	0	24	0	0	0		2027-01-11 08:30									2027-01-11 08:30	2027-01-12 08:30				PT_Normal					yIur8qvRkwy6W4HYzeECug				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15004	4690	14017	46902	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Active	A1040	Wire foundations				168	0	0	0	192	0	0	0		2027-01-11 08:30									2027-01-11 08:30	2027-01-20 08:30				PT_Normal					BQxaV5huc41CenosGW3jnA				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15005	4690	14004	46902	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Active	A1050	Inspect steel frame				68	0	0	0	68.5	0	0	0	2027-03-14 00:00	2027-01-11 12:30									2027-01-11 12:30	2027-01-14 09:00			CS_MSOB	PT_Normal					nEQLF2kIujvrmp1BjqCADw				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15006	4690	14004	46902	0	N	1	N	N	CP_Drtn	TT_FinMile	DT_FixedDUR2	TK_NotStart	A1060	Complete - Phase 4				0	0	0	0	0	0	0	0											2027-01-27 19:00	2027-01-27 19:00				PT_Normal					jQJezxFQksZOZNLvwHpkrw				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15007	4690	14009	46901	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1070	Erect drainage				7.5	0	0	0	7.5	0	0	0											2027-01-28 08:30	2027-01-28 16:30				PT_Normal					mnZ8xwQULSoHb+Aznsb27g				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15008	4690	14009	46901	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1080	Review foundations				82.5	0	0	0	82.5	0	0	0											2027-01-29 08:30	2027-02-16 12:00				PT_Normal					+Nn+z2vx95DCADzdN8dFnw				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15009	4690	14009	46902	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1090	Pour lifts				17	0	0	0	17	0	0	0											2027-01-15 04:00	2027-01-15 21:00				PT_Normal					bMn78yYcslTGv/K6EZPhvA				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15010	4690	14009	46901	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1100	Inspect slab				37.5	0	0	0	37.5	0	0	0											2027-01-28 08:30	2027-02-03 16:30				PT_Normal					mXCM1JT4y5YJW3jANuakSg				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15011	4690	14010	46901	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1110	Pour switchgear				37.5	0	0	0	37.5	0	0	0											2027-01-12 08:30	2027-01-19 16:30				PT_Normal					iiIxqlb1z61DEB8Yw/ZZEg				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15012	4690	14010	46901	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1120	Survey permits				30	0	0	0	30	0	0	0											2027-01-25 08:30	2027-01-28 16:30				PT_Normal					Cgh22KonO/zhbTUihyCMhg				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15013	4690	14010	46901	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1130	Grade pumps				60	0	0	0	60	0	0	0											2027-01-12 08:30	2027-01-22 16:30				PT_Normal					A3PYcGnBrA07NsXA/O4MyQ				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15014	4690	14010	46901	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1140	Install pumps				18	0	0	0	18	0	0	0											2027-01-28 12:00	2027-02-01 15:30				PT_Normal					iU/MgIOR7O+JhT74V8Dh2Q				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15015	4690	14010	46901	0	N	1	N	N	CP_Drtn	TT_FinMile	DT_FixedDUR2	TK_NotStart	A1150	Complete - Zone 2				0	0	0	0	0	0	0	0											2027-01-29 08:30	2027-01-29 08:30				PT_Normal					CBy+QwgMjWZi/DEbXa0xtQ				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15016	4690	14010	46901	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Active	A1160	Procure site access				82.5	0	0	0	82.5	0	0	0		2027-01-11 07:00									2027-01-11 07:00	2027-01-26 16:30				PT_Normal					jCDmFDL69Ys8QoC7yXU7fA				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15017	4690	14010	46902	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1170	Pour fit-out				24	0	0	0	24	0	0	0											2027-01-11 08:30	2027-01-12 08:30				PT_Normal					aR/7ubkMbpDRk3w9q3d9eA				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15018	4690	14010	46901	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Active	A1180	Insulate roof				75	0	0	0	82.5	0	0	0		2027-01-11 08:30									2027-01-11 08:30	2027-01-26 16:30				PT_Normal					pXCbGV/z3IV/0q3taIDvEw				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15019	4690	14011	46901	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Active	A1190	Commission lifts				82.5	0	0	0	90	0	0	0		2027-01-11 08:30									2027-01-11 08:30	2027-01-27 16:30				PT_Normal					nsa6oNTR4AQXuyjQOLFnuA				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15020	4690	14012	46901	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1200	Insulate drainage				67.5	0	0	0	67.5	0	0	0											2027-02-01 15:30	2027-02-16 11:00				PT_Normal					b+XTL6Ups0zh1p30qnPxqQ				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15021	4690	14013	46901	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Active	A1210	Erect piping				3.5	0	0	0	15	0	0	0		2027-01-11 12:30									2027-01-11 12:30	2027-01-13 12:30				PT_Normal					XNXS8X8z1YXgaczRnAKgcg				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15022	4690	14013	46901	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1220	Commission roof				14	0	0	0	14	0	0	0											2027-01-13 08:30	2027-01-15 15:30				PT_Normal					Qj18f7h0LdCgtmT83idqHA				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15023	4690	14013	46901	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1230	Glaze slab				0	0	0	0	0	0	0	0											2027-02-16 11:30	2027-02-16 11:30				PT_Normal					UUHVQYdnorTDFFmdLzC2ew				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15024	4690	14014	46903	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Active	A1240	Excavate walls				125	0	0	0	110	0	0	0		2027-01-11 08:30									2027-01-11 08:30	2027-01-26 08:30				PT_Normal					23O5KZyzsU9jNq1JKFXXvg				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15025	4690	14015	46902	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1250	Grade drainage				288	0	0	0	288	0	0	0											2027-01-28 06:00	2027-02-09 06:00				PT_Normal					SpC4bCPLpd+zXnvjxOoE6w				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15026	4690	14016	46901	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1260	Wire switchgear				37.5	0	0	0	37.5	0	0	0											2027-01-11 08:30	2027-01-18 16:30				PT_Normal					OZfz+eYiL3tNZ2CXIe4SgQ				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15027	4690	14016	46901	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1270	Fabricate facade				90	0	0	0	90	0	0	0	2027-03-04 16:30										2027-02-16 11:30	2027-03-04 11:30			CS_MEOB	PT_Normal					nDTocq7qq7RplC2oV+1+EQ				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15028	4690	14017	46901	0	N	1	N	N	CP_Drtn	TT_FinMile	DT_FixedDUR2	TK_NotStart	A1280	Complete - Zone 2				0	0	0	0	0	0	0	0											2027-02-01 15:30	2027-02-01 15:30				PT_Normal					tchl9muoSKKF47XKSs4SIA				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15029	4690	14017	46901	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1290	Excavate foundations				75	0	0	0	75	0	0	0											2027-01-20 08:30	2027-02-02 16:30				PT_Normal					knnhmgX6NtNbX7pNCy6mhQ				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15030	4690	14017	46901	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Active	A1300	Install pumps				22	0	0	0	20	0	0	0		2027-01-11 07:00									2027-01-11 07:00	2027-01-13 14:00				PT_Normal					HOBOJAl74H305n8te8V5oQ				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15031	4690	14017	46901	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1310	Design drainage				18.5	0	0	0	18.5	0	0	0											2027-01-22 08:30	2027-01-26 12:00				PT_Normal					cO6HTqkY3BXC/3gnqdR41Q				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15032	4690	14017	46902	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1320	Excavate cladding				2	0	0	0	2	0	0	0											2027-01-13 14:00	2027-01-13 16:00				PT_Normal					zawFu4cFFlArW221whF4cQ				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%R	15033	4690	14017	46901	0	N	1	N	N	CP_Drtn	TT_FinMile	DT_FixedDUR2	TK_NotStart	A1330	Complete - Zone 2				0	0	0	0	0	0	0	0											2027-03-04 11:30	2027-03-04 11:30				PT_Normal					QByoFiGqvY8UAaFht28nyA				N	0	0			2026-12-03 09:14	2026-12-03 09:14				
+%T	TASKPRED
+%F	task_pred_id	task_id	pred_task_id	proj_id	pred_proj_id	pred_type	lag_hr_cnt	comments	float_path	aref	arls
+%R	19000	15002	15000	4690	4690	PR_SF	0.5				
+%R	19001	15002	15001	4690	4690	PR_FS	0				
+%R	19002	15004	15000	4690	4690	PR_SF	0				
+%R	19003	15006	15005	4690	4690	PR_FS	8				
+%R	19004	15006	15002	4690	4690	PR_FF	2.5				
+%R	19005	15007	15006	4690	4690	PR_FS	0				
+%R	19006	15008	15007	4690	4690	PR_FS	0				
+%R	19007	15009	15005	4690	4690	PR_FF	40				
+%R	19008	15010	15007	4690	4690	PR_SS	0				
+%R	19009	15011	15001	4690	4690	PR_FS	0				
+%R	19010	15012	15006	4690	4690	PR_FS	-24				
+%R	19011	15012	15009	4690	4690	PR_FS	-2.5				
+%R	19012	15012	15007	4690	4690	PR_FF	0				
+%R	19013	15013	15011	4690	4690	PR_SS	0				
+%R	19014	15014	15008	4690	4690	PR_SS	-4				
+%R	19015	15015	15007	4690	4690	PR_FS	0				
+%R	19016	15018	15001	4690	4690	PR_SF	0				
+%R	19017	15020	15014	4690	4690	PR_FS	0				
+%R	19018	15022	15017	4690	4690	PR_FF	0				
+%R	19019	15022	15021	4690	4690	PR_FS	0				
+%R	19020	15023	15020	4690	4690	PR_FS	0.5				
+%R	19021	15023	15022	4690	4690	PR_FS	0				
+%R	19022	15025	15010	4690	4690	PR_SS	-2.5				
+%R	19023	15025	15012	4690	4690	PR_SS	0				
+%R	19024	15027	15020	4690	4690	PR_FS	0				
+%R	19025	15027	15023	4690	4690	PR_FS	0				
+%R	19026	15028	15004	4690	4690	PR_FF	0				
+%R	19027	15028	15020	4690	4690	PR_SS	0				
+%R	19028	15029	15000	4690	4690	PR_FF	0				
+%R	19029	15029	15011	4690	4690	PR_FS	0				
+%R	19030	15031	15030	4690	4690	PR_FS	40				
+%R	19031	15032	15030	4690	4690	PR_FS	0				
+%R	19032	15032	15000	4690	4690	PR_FS	0				
+%R	19033	15033	15018	4690	4690	PR_FF	-8				
+%R	19034	15033	15016	4690	4690	PR_FS	0				
+%R	19035	15033	15032	4690	4690	PR_FF	0				
+%R	19036	15033	15019	4690	4690	PR_FS	0				
+%R	19037	15033	15026	4690	4690	PR_FS	0				
+%R	19038	15033	15024	4690	4690	PR_FS	0.5				
+%R	19039	15033	15028	4690	4690	PR_FS	0				
+%R	19040	15033	15013	4690	4690	PR_FS	0				
+%R	19041	15033	15027	4690	4690	PR_FS	0				
+%R	19042	15033	15015	4690	4690	PR_FS	24				
+%R	19043	15033	15031	4690	4690	PR_FF	0				
+%R	19044	15033	15025	4690	4690	PR_FF	6				
+%R	19045	15003	15000	4690	4690	PR_SS	0				
+%R	19046	15003	15002	4690	4690	PR_SS	0				
+%R	19047	15017	15003	4690	4690	PR_FF	0				
+%E

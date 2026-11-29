@@ -1,0 +1,56 @@
+{
+  "family": "summary",
+  "source": "crates/commands/tests/summaries_contract.rs summarize_preview_commit_reopen_values_and_staleness ({\"command\":\"summarize\"}); apps/server/src/store/command_privilege_tests/access.rs dd05_to_dd07 (\"summary\" with period totals)",
+  "projects": [
+    "H5"
+  ],
+  "setup": [
+    {
+      "command": "upsert_activity",
+      "previous_id": null,
+      "id": "A",
+      "name": "A",
+      "wbs": "ROOT",
+      "duration_hours": 8
+    }
+  ],
+  "request": {
+    "expected_revision": "$REVISION",
+    "changes": [
+      {
+        "command": "summarize",
+        "period": "totals"
+      }
+    ]
+  },
+  "sqlite": {
+    "preview": [
+      "preview-summary",
+      "$DB",
+      "$ID",
+      "$REQUEST_FILE"
+    ],
+    "commit": [
+      "commit-summary",
+      "$DB",
+      "$ID",
+      "$REQUEST_FILE",
+      "$SHA"
+    ],
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/summary-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/summary",
+    "commit_body": {
+      "request": "$REQUEST",
+      "preview_sha256": "$SHA"
+    },
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "notes": "The harness schedules the project after setup (\"schedule\": true), because Summarize reads the saved calculation ('Schedule and save before summarizing'). BLOCKED AS WRITTEN: summarize reads the saved calculation (summaries::compute_period refuses with 'Schedule and save before summarizing'), and there is no Session Command that schedules (Session::schedule() is a method, not a Command variant), so the generic setup cannot produce a scheduled project. The harness needs to call Session::schedule() after setup and before storing (both tests above do this). clear_summary is not an alternative: with no stored summary it would not change the state.",
+  "schedule": true
+}

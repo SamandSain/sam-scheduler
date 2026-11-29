@@ -1,0 +1,300 @@
+{
+  "completed_reset_milestone_tie": {
+    "case": "dd-mixed-calendars-01",
+    "split": "development",
+    "input_sha256": "6B9B805B5E3C0D20E0729479BB417F37D16742F1C9801512C528E5C06DE0B11A",
+    "output_sha256": "2FBFBF11344B3656C5EF991982623826D6D2556EFC88490C0FF197FD5D4DA912",
+    "tables": {
+      "TASK": {
+        "A1000": {
+          "driving_path_flag": "Y"
+        },
+        "A1010": {
+          "driving_path_flag": "Y"
+        },
+        "A1020": {
+          "driving_path_flag": "Y"
+        },
+        "A1030": {
+          "driving_path_flag": "N"
+        },
+        "A1040": {
+          "driving_path_flag": "Y"
+        },
+        "A1050": {
+          "driving_path_flag": "N"
+        },
+        "A1060": {
+          "driving_path_flag": "N"
+        },
+        "A1070": {
+          "driving_path_flag": "N"
+        },
+        "A1080": {
+          "driving_path_flag": "N"
+        },
+        "A1090": {
+          "driving_path_flag": "Y"
+        },
+        "A1100": {
+          "driving_path_flag": "Y"
+        },
+        "A1110": {
+          "driving_path_flag": "Y"
+        },
+        "A1120": {
+          "driving_path_flag": "Y"
+        }
+      }
+    },
+    "excluded_still_different": []
+  },
+  "completed_chain_retained_logic": {
+    "case": "f-lp1-nomand-compat-gen1-20261110-rx-gen1-30",
+    "split": "development",
+    "input_sha256": "082163729B08DB66E148A7287A1FD6A90E3EC294E6F30376EEEC476173A2CB92",
+    "output_sha256": "D69489EA970E7D9DED34C803E0895A6EDE5685C7264182B85BFAA2C7E9E11B6C",
+    "tables": {
+      "TASK": {
+        "A1000": {
+          "driving_path_flag": "Y"
+        },
+        "A1010": {
+          "driving_path_flag": "Y"
+        },
+        "A1020": {
+          "driving_path_flag": "Y"
+        },
+        "A1030": {
+          "driving_path_flag": "Y"
+        },
+        "A1050": {
+          "driving_path_flag": "Y"
+        },
+        "A1060": {
+          "driving_path_flag": "N"
+        },
+        "A1070": {
+          "driving_path_flag": "Y"
+        },
+        "A1080": {
+          "driving_path_flag": "Y"
+        },
+        "A1090": {
+          "driving_path_flag": "N"
+        },
+        "A1100": {
+          "driving_path_flag": "Y"
+        },
+        "A1110": {
+          "driving_path_flag": "Y"
+        },
+        "A1120": {
+          "driving_path_flag": "N"
+        },
+        "A1130": {
+          "driving_path_flag": "N"
+        },
+        "A1140": {
+          "driving_path_flag": "N"
+        },
+        "A1150": {
+          "driving_path_flag": "N"
+        },
+        "A1160": {
+          "driving_path_flag": "N"
+        },
+        "A1170": {
+          "driving_path_flag": "N"
+        },
+        "A1180": {
+          "driving_path_flag": "N"
+        },
+        "A1190": {
+          "driving_path_flag": "N"
+        },
+        "A1200": {
+          "driving_path_flag": "N"
+        },
+        "A1210": {
+          "driving_path_flag": "N"
+        },
+        "A1220": {
+          "driving_path_flag": "N"
+        },
+        "A1230": {
+          "driving_path_flag": "N"
+        },
+        "A1240": {
+          "driving_path_flag": "N"
+        },
+        "A1250": {
+          "driving_path_flag": "N"
+        },
+        "A1260": {
+          "driving_path_flag": "N"
+        },
+        "A1270": {
+          "driving_path_flag": "N"
+        },
+        "A1280": {
+          "driving_path_flag": "N"
+        },
+        "A1290": {
+          "driving_path_flag": "N"
+        },
+        "A1300": {
+          "driving_path_flag": "N"
+        },
+        "A1310": {
+          "driving_path_flag": "N"
+        },
+        "A1320": {
+          "driving_path_flag": "N"
+        },
+        "A1330": {
+          "driving_path_flag": "N"
+        },
+        "A1340": {
+          "driving_path_flag": "N"
+        },
+        "A1350": {
+          "driving_path_flag": "N"
+        },
+        "A1360": {
+          "driving_path_flag": "N"
+        },
+        "A1370": {
+          "driving_path_flag": "N"
+        },
+        "A1380": {
+          "driving_path_flag": "N"
+        },
+        "A1390": {
+          "driving_path_flag": "N"
+        },
+        "A1400": {
+          "driving_path_flag": "N"
+        },
+        "A1410": {
+          "driving_path_flag": "N"
+        },
+        "A1420": {
+          "driving_path_flag": "N"
+        },
+        "A1430": {
+          "driving_path_flag": "N"
+        },
+        "A1440": {
+          "driving_path_flag": "N"
+        },
+        "A1450": {
+          "driving_path_flag": "N"
+        },
+        "S1460": {
+          "driving_path_flag": "N"
+        },
+        "S1470": {
+          "driving_path_flag": "N"
+        },
+        "S1480": {
+          "driving_path_flag": "N"
+        }
+      }
+    },
+    "excluded_still_different": [
+      "TASK.A1040.driving_path_flag"
+    ]
+  },
+  "resource_dependent_with_mandatory_02": {
+    "case": "e5-rd-mandatory-02",
+    "split": "development",
+    "input_sha256": "9663BB860600BF57652B0B3BDF891BF428F24267C5E9FF58BCE8EA8C67AC46F3",
+    "output_sha256": "98882433DF40A66DE356C33443E42F34725D2E00316CDF552DF838B6628402B2",
+    "tables": {
+      "TASK": {
+        "A1000": {
+          "driving_path_flag": "Y"
+        },
+        "A1010": {
+          "driving_path_flag": "Y"
+        },
+        "A1020": {
+          "driving_path_flag": "N"
+        },
+        "A1030": {
+          "driving_path_flag": "Y"
+        },
+        "A1040": {
+          "driving_path_flag": "N"
+        },
+        "A1050": {
+          "driving_path_flag": "N"
+        },
+        "A1060": {
+          "driving_path_flag": "N"
+        },
+        "A1070": {
+          "driving_path_flag": "N"
+        },
+        "A1080": {
+          "driving_path_flag": "N"
+        },
+        "A1090": {
+          "driving_path_flag": "Y"
+        },
+        "A1100": {
+          "driving_path_flag": "N"
+        },
+        "A1110": {
+          "driving_path_flag": "Y"
+        },
+        "A1120": {
+          "driving_path_flag": "N"
+        }
+      }
+    },
+    "excluded_still_different": []
+  },
+  "resource_dependent_with_mandatory_03": {
+    "case": "e5-rd-mandatory-03",
+    "split": "development",
+    "input_sha256": "ABC857512B0B0EC6D1213EA4D32B147E89FD331FC44EAFC1B15A7F75A4A0F523",
+    "output_sha256": "B6AD1CD95A3DF88BDD79ACEA427576D8FA737AA982A355FEEC8A93BA6D571FD9",
+    "tables": {
+      "TASK": {
+        "A1000": {
+          "driving_path_flag": "Y"
+        },
+        "A1010": {
+          "driving_path_flag": "N"
+        },
+        "A1020": {
+          "driving_path_flag": "N"
+        },
+        "A1030": {
+          "driving_path_flag": "N"
+        },
+        "A1040": {
+          "driving_path_flag": "N"
+        },
+        "A1050": {
+          "driving_path_flag": "N"
+        },
+        "A1060": {
+          "driving_path_flag": "Y"
+        },
+        "A1070": {
+          "driving_path_flag": "N"
+        },
+        "A1080": {
+          "driving_path_flag": "Y"
+        },
+        "A1090": {
+          "driving_path_flag": "N"
+        }
+      }
+    },
+    "excluded_still_different": []
+  }
+}

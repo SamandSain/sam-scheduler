@@ -1,0 +1,438 @@
+{
+  "reports": {
+    "default": {
+      "summary": {
+        "Logic": {
+          "description": "Activities missing predecessors or successors",
+          "target": "< 5.00 %",
+          "actual": "100.00 %",
+          "findings": 3,
+          "population": 3
+        },
+        "Negative Lags": {
+          "description": "Relationships with a lag duration of less than 0",
+          "target": "< 1.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 1
+        },
+        "Positive Lags": {
+          "description": "Relationships with a positive lag duration",
+          "target": "< 5.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 1
+        },
+        "Long Lags": {
+          "description": "Relationships with a lag duration greater than 352 hours",
+          "target": "< 5.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 1
+        },
+        "Relationship Type": {
+          "description": "The majority of relationships should be Finish to Start",
+          "target": "> 90.00 %",
+          "actual": "100.00 %",
+          "findings": 1,
+          "population": 1
+        },
+        "Hard Constraints": {
+          "description": "Constraints that prevent activities being moved",
+          "target": "< 1.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        },
+        "Soft Constraints": {
+          "description": "Constraints that do not prevent activities being moved",
+          "target": "< 5.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        },
+        "Large Float": {
+          "description": "Activities with total float greater than 352 hours",
+          "target": "< 1.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        },
+        "Negative Float": {
+          "description": "Activities with a total float less than 0",
+          "target": "< 1.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        },
+        "Large Durations": {
+          "description": "Activities that have a remaining duration greater than 352 hours",
+          "target": "< 5.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        },
+        "Invalid Progress Before Data Date": {
+          "description": "Incomplete activities before the data date",
+          "target": "< 1.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        },
+        "Invalid Progress After Data Date": {
+          "description": "Activities with actual dates after the data date",
+          "target": "< 1.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        },
+        "Resources/Cost": {
+          "description": "Activities that do not have an expense or a resource assigned",
+          "target": "< 1.00 %",
+          "actual": "33.33 %",
+          "findings": 1,
+          "population": 3
+        },
+        "Late Activities": {
+          "description": "Activities scheduled to finish later than the project baseline",
+          "target": "< 5.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        }
+      },
+      "details": {
+        "Logic": [
+          [
+            "RLF1",
+            "A1010",
+            "Pour foundation",
+            "No",
+            "No"
+          ],
+          [
+            "RLF1",
+            "A1020",
+            "Frame walls",
+            "No",
+            "Yes"
+          ],
+          [
+            "RLF1",
+            "B2010",
+            "Inspect site",
+            "Yes",
+            "No"
+          ]
+        ],
+        "Resources/Cost": [
+          [
+            "RLF1",
+            "B2010",
+            "Inspect site"
+          ]
+        ]
+      }
+    },
+    "120": {
+      "summary": {
+        "Logic": {
+          "description": "Activities missing predecessors or successors",
+          "target": "< 5.00 %",
+          "actual": "100.00 %",
+          "findings": 3,
+          "population": 3
+        },
+        "Negative Lags": {
+          "description": "Relationships with a lag duration of less than 0",
+          "target": "< 1.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 1
+        },
+        "Positive Lags": {
+          "description": "Relationships with a positive lag duration",
+          "target": "< 5.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 1
+        },
+        "Long Lags": {
+          "description": "Relationships with a lag duration greater than 352 hours",
+          "target": "< 5.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 1
+        },
+        "Relationship Type": {
+          "description": "The majority of relationships should be Finish to Start",
+          "target": "> 90.00 %",
+          "actual": "100.00 %",
+          "findings": 1,
+          "population": 1
+        },
+        "Hard Constraints": {
+          "description": "Constraints that prevent activities being moved",
+          "target": "< 1.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        },
+        "Soft Constraints": {
+          "description": "Constraints that do not prevent activities being moved",
+          "target": "< 5.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        },
+        "Large Float": {
+          "description": "Activities with total float greater than 352 hours",
+          "target": "< 1.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        },
+        "Negative Float": {
+          "description": "Activities with a total float less than 0",
+          "target": "< 1.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        },
+        "Large Durations": {
+          "description": "Activities that have a remaining duration greater than 120 hours",
+          "target": "< 5.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        },
+        "Invalid Progress Before Data Date": {
+          "description": "Incomplete activities before the data date",
+          "target": "< 1.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        },
+        "Invalid Progress After Data Date": {
+          "description": "Activities with actual dates after the data date",
+          "target": "< 1.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        },
+        "Resources/Cost": {
+          "description": "Activities that do not have an expense or a resource assigned",
+          "target": "< 1.00 %",
+          "actual": "33.33 %",
+          "findings": 1,
+          "population": 3
+        },
+        "Late Activities": {
+          "description": "Activities scheduled to finish later than the project baseline",
+          "target": "< 5.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        }
+      },
+      "details": {
+        "Logic": [
+          [
+            "RLF1",
+            "A1010",
+            "Pour foundation",
+            "No",
+            "No"
+          ],
+          [
+            "RLF1",
+            "A1020",
+            "Frame walls",
+            "No",
+            "Yes"
+          ],
+          [
+            "RLF1",
+            "B2010",
+            "Inspect site",
+            "Yes",
+            "No"
+          ]
+        ],
+        "Resources/Cost": [
+          [
+            "RLF1",
+            "B2010",
+            "Inspect site"
+          ]
+        ]
+      }
+    },
+    "119": {
+      "summary": {
+        "Logic": {
+          "description": "Activities missing predecessors or successors",
+          "target": "< 5.00 %",
+          "actual": "100.00 %",
+          "findings": 3,
+          "population": 3
+        },
+        "Negative Lags": {
+          "description": "Relationships with a lag duration of less than 0",
+          "target": "< 1.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 1
+        },
+        "Positive Lags": {
+          "description": "Relationships with a positive lag duration",
+          "target": "< 5.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 1
+        },
+        "Long Lags": {
+          "description": "Relationships with a lag duration greater than 352 hours",
+          "target": "< 5.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 1
+        },
+        "Relationship Type": {
+          "description": "The majority of relationships should be Finish to Start",
+          "target": "> 90.00 %",
+          "actual": "100.00 %",
+          "findings": 1,
+          "population": 1
+        },
+        "Hard Constraints": {
+          "description": "Constraints that prevent activities being moved",
+          "target": "< 1.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        },
+        "Soft Constraints": {
+          "description": "Constraints that do not prevent activities being moved",
+          "target": "< 5.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        },
+        "Large Float": {
+          "description": "Activities with total float greater than 352 hours",
+          "target": "< 1.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        },
+        "Negative Float": {
+          "description": "Activities with a total float less than 0",
+          "target": "< 1.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        },
+        "Large Durations": {
+          "description": "Activities that have a remaining duration greater than 119 hours",
+          "target": "< 5.00 %",
+          "actual": "33.33 %",
+          "findings": 1,
+          "population": 3
+        },
+        "Invalid Progress Before Data Date": {
+          "description": "Incomplete activities before the data date",
+          "target": "< 1.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        },
+        "Invalid Progress After Data Date": {
+          "description": "Activities with actual dates after the data date",
+          "target": "< 1.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        },
+        "Resources/Cost": {
+          "description": "Activities that do not have an expense or a resource assigned",
+          "target": "< 1.00 %",
+          "actual": "33.33 %",
+          "findings": 1,
+          "population": 3
+        },
+        "Late Activities": {
+          "description": "Activities scheduled to finish later than the project baseline",
+          "target": "< 5.00 %",
+          "actual": "0.00 %",
+          "findings": 0,
+          "population": 3
+        }
+      },
+      "details": {
+        "Logic": [
+          [
+            "RLF1",
+            "A1010",
+            "Pour foundation",
+            "No",
+            "No"
+          ],
+          [
+            "RLF1",
+            "A1020",
+            "Frame walls",
+            "No",
+            "Yes"
+          ],
+          [
+            "RLF1",
+            "B2010",
+            "Inspect site",
+            "Yes",
+            "No"
+          ]
+        ],
+        "Large Durations": [
+          [
+            "RLF1",
+            "A1020",
+            "Frame walls",
+            "120.00"
+          ]
+        ],
+        "Resources/Cost": [
+          [
+            "RLF1",
+            "B2010",
+            "Inspect site"
+          ]
+        ]
+      }
+    }
+  },
+  "unchanged_export_tables": [
+    "ACTVTYPE",
+    "CALENDAR",
+    "CURRTYPE",
+    "FINTMPL",
+    "OBS",
+    "PROJECT",
+    "PROJWBS",
+    "RSRC",
+    "RSRCRATE",
+    "SCHEDOPTIONS",
+    "TASK",
+    "TASKPRED",
+    "TASKRSRC",
+    "UDFTYPE",
+    "UDFVALUE"
+  ],
+  "baseline_sha256": "5e71d6597fa8cce3a02ddaa04af8cd30fd52c86a46f4f998c6e6f559aa872f62",
+  "activities_filter_threshold": {
+    "initial": 352,
+    "test": 119,
+    "restored": 352
+  },
+  "reopened_report_threshold": 119
+}

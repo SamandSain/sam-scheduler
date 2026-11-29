@@ -1,0 +1,93 @@
+ERMHDR	25.12	2026-11-25	Project	SAMREF	samref	dbxDatabaseNoName	Project Management	USD
+%T	CURRTYPE
+%F	curr_id	decimal_digit_cnt	curr_symbol	decimal_symbol	digit_group_symbol	pos_curr_fmt_type	neg_curr_fmt_type	curr_type	curr_short_name	group_digit_cnt	base_exch_rate
+%R	1	2	$	.	,	#1.1	(#1.1)	Dollar	USD	3	1
+%R	10	2	$	.	,	#1.1	(#1.1)	Argentine Peso	ARS	3	3.077
+%R	11	2	A$	.	,	#1.1	(#1.1)	Australian Dollar	AUST	3	1.208
+%R	13	2	R$	.	,	#1.1	(#1.1)	Brazilian Real	BRL	3	2.014
+%R	14	2	£	.	,	#1.1	(#1.1)	British Pound	U.K.	3	0.501762
+%R	15	2	CA$	.	,	#1.1	(#1.1)	Canadian Dollar	CAD	3	1.10573
+%R	16	2	Y	.	,	#1.1	(#1.1)	Chinese Yuan	CNY	3	7.694
+%R	17	2	€	.	,	#1.1	(#1.1)	EURO	EUR	3	0.739088
+%R	20	2	HK$	.	,	#1.1	(#1.1)	Hong Kong Dollar	HKD	3	7.81967
+%R	21	2	Rs	.	,	#1.1	(#1.1)	Indian Rupee	INR	3	40.67
+%R	23	2	¥	.	,	#1.1	(#1.1)	Japanese Yen	JPY	3	120.167
+%R	24	2	K	.	,	#1.1	(#1.1)	Korean Won	KRW	3	924.743
+%R	25	2	N$	.	,	#1.1	(#1.1)	Mexican Peso	MXN	3	10.7938
+%R	26	2	R	.	,	#1.1	(#1.1)	Russian Rouble	RUB	3	25.8085
+%R	28	2	Sk	.	,	#1.1	(#1.1)	Swedish Krona	SEK	3	6.80579
+%R	29	2	kr	.	,	#1.1	(#1.1)	Swiss Franc	CHF	3	1.21864
+%R	30	2	NIS	.	,	#1.1	(#1.1)	Israel Shekel	ILS	3	3.96384
+%T	FINTMPL
+%F	fintmpl_id	fintmpl_name	default_flag
+%R	1	Calendar	Y
+%T	OBS
+%F	obs_id	parent_obs_id	guid	seq_num	obs_name	obs_descr
+%R	565			0	Enterprise	<HTML><BODY></BODY></HT
+%T	RSRCCURVDATA
+%F	curv_id	curv_name	default_flag	pct_usage_0	pct_usage_1	pct_usage_2	pct_usage_3	pct_usage_4	pct_usage_5	pct_usage_6	pct_usage_7	pct_usage_8	pct_usage_9	pct_usage_10	pct_usage_11	pct_usage_12	pct_usage_13	pct_usage_14	pct_usage_15	pct_usage_16	pct_usage_17	pct_usage_18	pct_usage_19	pct_usage_20
+%R	23	COV-RS-CURVES-02 Back Loaded	N	0	3.5	3.5	3.5	3.5	3.5	3.5	3.5	3.5	3.5	3.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5
+%R	24	COV-RS-CURVES-02 Front Loaded	N	0	6.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5	6.5	3.5	3.5	3.5	3.5	3.5	3.5	3.5	3.5	3.5	3.5
+%R	25	COV-RS-CURVES-02 Bell Shaped	N	0	0.5	0.5	1.5	1.5	4	4	7.5	7.5	11.5	11.5	11.5	11.5	7.5	7.5	4	4	1.5	1.5	0.5	0.5
+%T	PROJECT
+%F	proj_id	fy_start_month_num	rsrc_self_add_flag	allow_complete_flag	rsrc_multi_assign_flag	checkout_flag	project_flag	step_complete_flag	cost_qty_recalc_flag	batch_sum_flag	name_sep_char	def_complete_pct_type	proj_short_name	acct_id	orig_proj_id	source_proj_id	base_type_id	clndr_id	sum_base_proj_id	task_code_base	task_code_step	priority_num	wbs_max_sum_level	strgy_priority_num	last_checksum	critical_drtn_hr_cnt	def_cost_per_qty	last_recalc_date	plan_start_date	plan_end_date	scd_end_date	add_date	last_tasksum_date	fcst_start_date	def_duration_type	task_code_prefix	guid	def_qty_type	add_by_name	web_local_root_path	proj_url	def_rate_type	add_act_remain_flag	act_this_per_link_flag	def_task_type	act_pct_link_flag	critical_path_type	task_code_prefix_flag	def_rollup_dates_flag	use_project_baseline_flag	rem_target_link_flag	reset_planned_flag	allow_neg_act_flag	sum_assign_level	last_fin_dates_id	fintmpl_id	last_baseline_update_date	cr_external_key	apply_actuals_date	location_id	last_schedule_date	loaded_scope_level	export_flag	new_fin_dates_id	baselines_to_export	baseline_names_to_export	next_data_date	base_proj_id	base_proj_id1	base_proj_id2	close_period_flag	sum_refresh_date	trsrcsum_loaded	sumtask_loaded
+%R	368	1	Y	Y	Y	N	Y	N	N	Y	.	CP_Drtn	COV-RS-CURVES-02					638		1000	10	10				0	0.0000	2027-04-28 08:00	2027-04-19 08:00		2027-05-12 17:00	2026-11-25 09:07			DT_FixedDUR2	A	pxAvUOYwf06Va1XZ+U4lyA	QT_Hour	SAMREF			COST_PER_QTY	N	Y	TT_Task	Y	CT_DrivPath	Y	Y	Y	Y	N	N	SL_Taskrsrc		1					2026-11-25 09:08	7	Y											
+%T	CALENDAR
+%F	clndr_id	default_flag	clndr_name	proj_id	base_clndr_id	last_chng_date	clndr_type	day_hr_cnt	week_hr_cnt	month_hr_cnt	year_hr_cnt	rsrc_private	clndr_data
+%R	638	N	5 days, 8 hours			2026-11-01 00:00	CA_Base	8	40	160	2080	N	(0||CalendarData()((0||DaysOfWeek()((0||1()())(0||2()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||3()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||4()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||5()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||6()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||7()())))(0||Exceptions()((0||0(d|46525)())(0||1(d|46560)())))))
+%T	SCHEDOPTIONS
+%F	schedoptions_id	proj_id	sched_outer_depend_type	sched_open_critical_flag	sched_lag_early_start_flag	sched_retained_logic	sched_setplantoforecast	sched_float_type	sched_calendar_on_relationship_lag	sched_use_expect_end_flag	sched_progress_override	level_float_thrs_cnt	level_outer_assign_flag	level_outer_assign_priority	level_over_alloc_pct	level_within_float_flag	level_keep_sched_date_flag	level_all_rsrc_flag	sched_use_project_end_date_for_float	enable_multiple_longest_path_calc	limit_multiple_longest_path_calc	max_multiple_longest_path	use_total_float_multiple_longest_paths	key_activity_for_multiple_longest_paths	LevelPriorityList
+%R	1	368	SD_Both	N	Y	Y	N	FT_FF	rcal_Predecessor	Y	N	0	N		0	N	Y	Y	Y	N	Y		Y		
+%T	PROJWBS
+%F	wbs_id	proj_id	obs_id	seq_num	est_wt	proj_node_flag	sum_data_flag	status_code	wbs_short_name	wbs_name	phase_id	parent_wbs_id	ev_user_pct	ev_etc_user_value	orig_cost	indep_remain_total_cost	ann_dscnt_rate_pct	dscnt_period_type	indep_remain_work_qty	anticip_start_date	anticip_end_date	ev_compute_type	ev_etc_compute_type	guid	tmpl_guid	plan_open_state
+%R	3680	368	565	0	1	Y	N	WS_Open	COV-RS-CURVES-02	COV-RS-CURVES-02		3667			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	Er6lgHxWLUuqqAzmTd+jAg		
+%T	RSRC
+%F	rsrc_id	parent_rsrc_id	clndr_id	role_id	shift_id	user_id	pobs_id	guid	rsrc_seq_num	email_addr	employee_code	office_phone	other_phone	rsrc_name	rsrc_short_name	rsrc_title_name	def_qty_per_hr	cost_qty_type	ot_factor	active_flag	auto_compute_act_flag	def_cost_qty_link_flag	ot_flag	curr_id	unit_id	rsrc_type	location_id	rsrc_notes	load_tasks_flag	level_flag	last_checksum
+%R	1316		638					9yOg1xTG30itJaQjSq6sNg	0					Res 1	RES1		1	QT_Hour	1	Y	Y	Y	N	1		RT_Labor					
+%R	1317		638					X3NQEmgA7EmB4vybq0VIcQ	1					Res 2	RES2		1	QT_Hour	1	Y	Y	Y	N	1		RT_Labor					
+%R	1318		638					XzmgTYh6VU6abGb0u2KGyA	2					Res 3	RES3		1	QT_Hour	1	Y	Y	Y	N	1		RT_Labor					
+%T	RSRCRATE
+%F	rsrc_rate_id	rsrc_id	max_qty_per_hr	cost_per_qty	start_date	shift_period_id	cost_per_qty2	cost_per_qty3	cost_per_qty4	cost_per_qty5
+%R	1761	1316	1	80.0000	2026-11-25 09:07					
+%R	1762	1317	1	60.0000	2026-11-25 09:07					
+%R	1763	1318	1	45.0000	2026-11-25 09:07					
+%T	TASK
+%F	task_id	proj_id	wbs_id	clndr_id	phys_complete_pct	rev_fdbk_flag	est_wt	lock_plan_flag	auto_compute_act_flag	complete_pct_type	task_type	duration_type	status_code	task_code	task_name	rsrc_id	total_float_hr_cnt	free_float_hr_cnt	remain_drtn_hr_cnt	act_work_qty	remain_work_qty	target_work_qty	target_drtn_hr_cnt	target_equip_qty	act_equip_qty	remain_equip_qty	cstr_date	act_start_date	act_end_date	late_start_date	late_end_date	expect_end_date	early_start_date	early_end_date	restart_date	reend_date	target_start_date	target_end_date	rem_late_start_date	rem_late_end_date	cstr_type	priority_type	suspend_date	resume_date	float_path	float_path_order	guid	tmpl_guid	cstr_date2	cstr_type2	driving_path_flag	act_this_per_work_qty	act_this_per_equip_qty	external_early_start_date	external_late_end_date	create_date	update_date	create_user	update_user	location_id	crt_path_num
+%R	35845	368	3680	638	0	N	0	N	N	CP_Drtn	TT_Mile	DT_FixedDUR2	TK_NotStart	A1000	Start		0	0	0	0	0	0	0	0	0	0				2027-04-28 08:00	2027-04-28 08:00		2027-04-28 08:00	2027-04-28 08:00	2027-04-28 08:00	2027-04-28 08:00	2027-04-28 08:00	2027-04-28 08:00	2027-04-28 08:00	2027-04-28 08:00		PT_Normal					6ZEm1MGTNEK5PwCpMSCiWg				Y	0	0			2026-11-25 09:07	2026-11-25 09:07	NotPrmUser	NotPrmUser		
+%R	35846	368	3680	638	100	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Complete	A1010	Work 1				0	16	0	16	16	0	0	0		2027-04-20 08:00	2027-04-21 17:00	2027-04-28 08:00	2027-04-28 08:00		2027-04-28 08:00	2027-04-28 08:00			2027-04-20 08:00	2027-04-21 00:00				PT_Normal					XKGz4w7gLEuqsQqGTj3byg				Y	16	0			2026-11-25 09:07	2026-11-25 09:07	NotPrmUser	NotPrmUser		
+%R	35847	368	3680	638	66.67	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Active	A1020	Work 2		0	0	8	9.2	2.8	12	24	0	0	0		2027-04-26 08:00		2027-04-28 08:00	2027-04-28 17:00		2027-04-28 08:00	2027-04-28 17:00	2027-04-28 08:00	2027-04-28 17:00	2027-04-26 08:00	2027-04-28 17:00	2027-04-28 08:00	2027-04-28 17:00		PT_Normal					iGMy3wf8L06aRnIFwmPcWw				Y	9.2	0			2026-11-25 09:07	2026-11-25 09:07	NotPrmUser	NotPrmUser		
+%R	35848	368	3680	638	33.33	N	1	N	N	CP_Drtn	TT_Task	DT_FixedRate	TK_Active	A1030	Work 3		8	0	12	24	24	48	24	0	0	0		2027-04-26 08:00		2027-04-29 08:00	2027-04-30 17:00		2027-04-28 08:00	2027-04-29 17:00	2027-04-28 08:00	2027-04-29 12:00	2027-04-26 08:00	2027-04-28 17:00	2027-04-29 08:00	2027-04-30 17:00		PT_Normal					ezJ/EPwkLUKHfevmty5qtg				N	24	0			2026-11-25 09:07	2026-11-25 09:07	NotPrmUser	NotPrmUser		
+%R	35849	368	3680	638	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1040	Work 4		8	0	8	0	8	8	8	0	0	0				2027-04-29 08:00	2027-04-29 17:00		2027-04-28 08:00	2027-04-28 17:00	2027-04-28 08:00	2027-04-28 17:00	2027-04-28 08:00	2027-04-28 17:00	2027-04-29 08:00	2027-04-29 17:00		PT_Normal					jSKMIwg+WUOK+ZuSSLPVBQ				N	0	0			2026-11-25 09:07	2026-11-25 09:07	NotPrmUser	NotPrmUser		
+%R	35850	368	3680	638	85.71	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDrtn	TK_Active	A1050	Work 5		80	80	8	25.2	4	28	56	0	0	0		2027-04-20 08:00		2027-05-12 08:00	2027-05-12 17:00		2027-04-28 08:00	2027-04-28 17:00	2027-04-28 08:00	2027-04-28 17:00	2027-04-20 08:00	2027-04-28 17:00	2027-05-12 08:00	2027-05-12 17:00		PT_Normal					svAHt1o+IEWIeWrZ3kF9TQ				N	25.2	0			2026-11-25 09:07	2026-11-25 09:07	NotPrmUser	NotPrmUser		
+%R	35851	368	3680	638	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1060	Work 6		0	0	80	0	160	160	80	0	0	0				2027-04-29 08:00	2027-05-12 17:00		2027-04-29 08:00	2027-05-12 17:00	2027-04-29 08:00	2027-05-12 17:00	2027-04-29 08:00	2027-05-12 17:00	2027-04-29 08:00	2027-05-12 17:00		PT_Normal					QW7x1GQvNkS5cKseZk3uXg				Y	0	0			2026-11-25 09:07	2026-11-25 09:07	NotPrmUser	NotPrmUser		
+%R	35852	368	3680	638	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1070	Work 7		8	8	56	0	56	56	56	0	0	0				2027-05-04 08:00	2027-05-12 17:00		2027-05-03 08:00	2027-05-11 17:00	2027-05-03 08:00	2027-05-11 17:00	2027-05-03 08:00	2027-05-11 17:00	2027-05-04 08:00	2027-05-12 17:00		PT_Normal					kinJEOBDdEaD65DKbtiaQQ				N	0	0			2026-11-25 09:07	2026-11-25 09:07	NotPrmUser	NotPrmUser		
+%R	35853	368	3680	638	66.67	N	1	N	N	CP_Drtn	TT_Task	DT_FixedQty	TK_Active	A1080	Work 8		80	80	5.6	9.2	2.8	12	24	0	0	0		2027-04-26 08:00		2027-05-12 08:00	2027-05-12 17:00		2027-04-28 08:00	2027-04-28 17:00	2027-04-28 08:00	2027-04-28 14:36	2027-04-26 08:00	2027-04-28 17:00	2027-05-12 08:00	2027-05-12 17:00		PT_Normal					HMgZOAZmY0eX5spgXxc07g				N	9.2	0			2026-11-25 09:07	2026-11-25 09:07	NotPrmUser	NotPrmUser		
+%R	35854	368	3680	638	0	N	0	N	N	CP_Drtn	TT_FinMile	DT_FixedDUR2	TK_NotStart	A1090	Finish		0	0	0	0	0	0	0	0	0	0				2027-05-12 17:00	2027-05-12 17:00		2027-05-12 17:00	2027-05-12 17:00	2027-05-12 17:00	2027-05-12 17:00	2027-05-12 17:00	2027-05-12 17:00	2027-05-12 17:00	2027-05-12 17:00		PT_Normal					YJN01PM4ukGBn/AQaVxcfg				Y	0	0			2026-11-25 09:07	2026-11-25 09:07	NotPrmUser	NotPrmUser		
+%T	TASKPRED
+%F	task_pred_id	task_id	pred_task_id	proj_id	pred_proj_id	pred_type	lag_hr_cnt	comments	float_path	aref	arls
+%R	1231	35846	35845	368	368	PR_FS	0			2027-04-28 08:00	2027-04-28 08:00
+%R	1232	35847	35845	368	368	PR_FS	0			2027-04-28 08:00	2027-04-28 08:00
+%R	1233	35847	35846	368	368	PR_FS	16			2027-04-28 08:00	2027-04-28 08:00
+%R	1234	35848	35845	368	368	PR_FS	0			2027-04-28 08:00	2027-04-29 08:00
+%R	1235	35848	35847	368	368	PR_SS	16			2027-04-28 08:00	2027-04-28 08:00
+%R	1236	35849	35848	368	368	PR_SS	16			2027-04-28 08:00	2027-04-27 13:00
+%R	1237	35850	35846	368	368	PR_FF	0			2027-04-27 08:00	2027-05-12 17:00
+%R	1238	35851	35847	368	368	PR_FS	0			2027-04-28 17:00	2027-04-29 08:00
+%R	1239	35851	35850	368	368	PR_FF	0			2027-04-15 08:00	2027-05-12 17:00
+%R	1240	35852	35845	368	368	PR_FS	0			2027-04-28 08:00	2027-05-04 08:00
+%R	1241	35852	35849	368	368	PR_FS	16			2027-04-30 17:00	2027-04-30 08:00
+%R	1242	35853	35847	368	368	PR_FF	0			2027-04-28 10:24	2027-05-12 17:00
+%R	1243	35854	35851	368	368	PR_FS	0			2027-05-12 17:00	2027-05-12 17:00
+%R	1244	35854	35852	368	368	PR_FS	0			2027-05-11 17:00	2027-05-12 17:00
+%R	1245	35854	35853	368	368	PR_FS	0			2027-04-28 14:36	2027-05-12 17:00
+%T	TASKRSRC
+%F	taskrsrc_id	task_id	proj_id	cost_qty_link_flag	role_id	acct_id	rsrc_id	pobs_id	skill_level	remain_qty	target_qty	remain_qty_per_hr	target_lag_drtn_hr_cnt	target_qty_per_hr	act_ot_qty	act_reg_qty	relag_drtn_hr_cnt	ot_factor	cost_per_qty	target_cost	act_reg_cost	act_ot_cost	remain_cost	act_start_date	act_end_date	restart_date	reend_date	target_start_date	target_end_date	rem_late_start_date	rem_late_end_date	rollup_dates_flag	target_crv	remain_crv	actual_crv	ts_pend_act_end_flag	guid	rate_type	act_this_per_cost	act_this_per_qty	curv_id	rsrc_type	cost_per_qty_source_type	create_user	create_date	has_rsrchours	taskrsrc_sum_id
+%R	6639	35846	368	Y			1316			0	16	1	0	1	0	16	0	1	80.0000	1280.0000	1280.0000	0.0000	0.0000	2027-04-20 08:00	2027-04-21 17:00			2027-04-20 08:00	2027-04-21 00:00			Y				N	cB3i0VCuSE2bsniXjSMnSw	COST_PER_QTY	1280.0000	16	23	RT_Labor	ST_Rsrc	NotPrmUser	2026-11-25 09:07		
+%R	6640	35847	368	Y			1317			2.8	12	0.35	0	0.5	0	9.2	0	1	60.0000	720.0000	480.0000	0.0000	240.0000	2027-04-26 08:00		2027-04-28 08:00	2027-04-28 17:00	2027-04-26 08:00	2027-04-28 17:00	2027-04-28 08:00	2027-04-28 17:00	Y				N	5aD8pyFljkC56JeuDLC4pA	COST_PER_QTY	480.0000	9.2	24	RT_Labor	ST_Rsrc	NotPrmUser	2026-11-25 09:07		
+%R	6641	35848	368	Y			1318			24	48	2	0	2	0	24	0	1	45.0000	2160.0000	720.0000	0.0000	1440.0000	2027-04-26 08:00		2027-04-28 08:00	2027-04-29 12:00	2027-04-26 08:00	2027-04-28 17:00	2027-04-29 08:00	2027-04-30 17:00	Y				N	A/MTobe+TkuxgzA+Y3N0TA	COST_PER_QTY	720.0000	24	25	RT_Labor	ST_Rsrc	NotPrmUser	2026-11-25 09:07		
+%R	6642	35849	368	Y			1316			8	8	1	0	1	0	0	0	1	80.0000	640.0000	0.0000	0.0000	640.0000			2027-04-28 08:00	2027-04-28 17:00	2027-04-28 08:00	2027-04-28 17:00	2027-04-29 08:00	2027-04-29 17:00	Y				N	lCOIfhQT4k2wJjZ5XJowXw	COST_PER_QTY	0.0000	0	23	RT_Labor	ST_Rsrc	NotPrmUser	2026-11-25 09:07		
+%R	6643	35850	368	Y			1317			4	28	0.5	0	0.5	0	25.2	0	1	60.0000	1680.0000	1440.0000	0.0000	240.0000	2027-04-20 08:00		2027-04-28 08:00	2027-04-28 17:00	2027-04-20 08:00	2027-04-28 17:00	2027-05-12 08:00	2027-05-12 17:00	Y				N	srLDLxYAqEeH0zsAxXWjUQ	COST_PER_QTY	1440.0000	25.2	24	RT_Labor	ST_Rsrc	NotPrmUser	2026-11-25 09:07		
+%R	6644	35851	368	Y			1318			160	160	2	0	2	0	0	0	1	45.0000	7200.0000	0.0000	0.0000	7200.0000			2027-04-29 08:00	2027-05-12 17:00	2027-04-29 08:00	2027-05-12 17:00	2027-04-29 08:00	2027-05-12 17:00	Y				N	YsmslkCZSkWUjimNLFRrYw	COST_PER_QTY	0.0000	0	25	RT_Labor	ST_Rsrc	NotPrmUser	2026-11-25 09:07		
+%R	6645	35852	368	Y			1316			56	56	1	0	1	0	0	0	1	80.0000	4480.0000	0.0000	0.0000	4480.0000			2027-05-03 08:00	2027-05-11 17:00	2027-05-03 08:00	2027-05-11 17:00	2027-05-04 08:00	2027-05-12 17:00	Y				N	mLvTSf8JdUywDTZNakIvfA	COST_PER_QTY	0.0000	0	23	RT_Labor	ST_Rsrc	NotPrmUser	2026-11-25 09:07		
+%R	6646	35853	368	Y			1317			2.8	12	0.5	0	0.5	0	9.2	0	1	60.0000	720.0000	480.0000	0.0000	240.0000	2027-04-26 08:00		2027-04-28 08:00	2027-04-28 14:36	2027-04-26 08:00	2027-04-28 17:00	2027-05-12 08:00	2027-05-12 17:00	Y				N	sSL5nZewMUG6fwfJThNd2Q	COST_PER_QTY	480.0000	9.2	24	RT_Labor	ST_Rsrc	NotPrmUser	2026-11-25 09:07		
+%E

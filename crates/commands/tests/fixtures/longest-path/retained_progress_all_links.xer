@@ -1,0 +1,71 @@
+ERMHDR	22.12.0	2026-11-10	Project	SAMSCORE	samscore	dbxDatabaseNoName	Project Management	USD
+%T	CURRTYPE
+%F	curr_id	decimal_digit_cnt	curr_symbol	decimal_symbol	digit_group_symbol	pos_curr_fmt_type	neg_curr_fmt_type	curr_type	curr_short_name	group_digit_cnt	base_exch_rate
+%R	1	2	$	.	,	#1.1	(#1.1)	US Dollar	USD	3	1
+%R	10	2	$	.	,	#1.1	(#1.1)	Argentine Peso	ARS	3	3.077
+%R	11	2	A$	.	,	#1.1	(#1.1)	Australian Dollar	AUST	3	1.208
+%R	13	2	R$	.	,	#1.1	(#1.1)	Brazilian Real	BRL	3	2.014
+%R	14	2	£	.	,	#1.1	(#1.1)	British Pound	U.K.	3	0.501762
+%R	15	2	CA$	.	,	#1.1	(#1.1)	Canadian Dollar	CAD	3	1.10573
+%R	16	2	Y	.	,	#1.1	(#1.1)	Chinese Yuan	CNY	3	7.694
+%R	17	2	€	.	,	#1.1	(#1.1)	EURO	EUR	3	0.739088
+%R	20	2	HK$	.	,	#1.1	(#1.1)	Hong Kong Dollar	HKD	3	7.81967
+%R	21	2	Rs	.	,	#1.1	(#1.1)	Indian Rupee	INR	3	40.67
+%R	23	2	¥	.	,	#1.1	(#1.1)	Japanese Yen	JPY	3	120.167
+%R	24	2	K	.	,	#1.1	(#1.1)	Korean Won	KRW	3	924.743
+%R	25	2	N$	.	,	#1.1	(#1.1)	Mexican Peso	MXN	3	10.7938
+%R	26	2	R	.	,	#1.1	(#1.1)	Russian Rouble	RUB	3	25.8085
+%R	28	2	Sk	.	,	#1.1	(#1.1)	Swedish Krona	SEK	3	6.80579
+%R	29	2	kr	.	,	#1.1	(#1.1)	Swiss Franc	CHF	3	1.21864
+%R	30	2	NIS	.	,	#1.1	(#1.1)	Israel Shekel	ILS	3	3.96384
+%T	FINTMPL
+%F	fintmpl_id	fintmpl_name	default_flag
+%R	1	Calendar	Y
+%T	OBS
+%F	obs_id	parent_obs_id	guid	seq_num	obs_name	obs_descr
+%R	565			0	Enterprise	<HTML><BODY></BODY></HT
+%T	PROJECT
+%F	proj_id	fy_start_month_num	rsrc_self_add_flag	allow_complete_flag	rsrc_multi_assign_flag	checkout_flag	project_flag	step_complete_flag	cost_qty_recalc_flag	batch_sum_flag	name_sep_char	def_complete_pct_type	proj_short_name	acct_id	orig_proj_id	source_proj_id	base_type_id	clndr_id	sum_base_proj_id	task_code_base	task_code_step	priority_num	wbs_max_sum_level	strgy_priority_num	last_checksum	critical_drtn_hr_cnt	def_cost_per_qty	last_recalc_date	plan_start_date	plan_end_date	scd_end_date	add_date	last_tasksum_date	fcst_start_date	def_duration_type	task_code_prefix	guid	def_qty_type	add_by_name	web_local_root_path	proj_url	def_rate_type	add_act_remain_flag	act_this_per_link_flag	def_task_type	act_pct_link_flag	critical_path_type	task_code_prefix_flag	def_rollup_dates_flag	use_project_baseline_flag	rem_target_link_flag	reset_planned_flag	allow_neg_act_flag	sum_assign_level	last_fin_dates_id	fintmpl_id	last_baseline_update_date	cr_external_key	apply_actuals_date	location_id	last_schedule_date	loaded_scope_level	export_flag	new_fin_dates_id	baselines_to_export	baseline_names_to_export	next_data_date	close_period_flag	sum_refresh_date	trsrcsum_loaded	sumtask_loaded
+%R	368	1	Y	Y	Y	N	Y	N	N	Y	,	CP_Drtn	GEN1-06					638		1000	10	10				16	0.0000	2026-04-02 00:00	2026-04-01 08:00		2026-05-05 16:00	2026-11-10 18:50			DT_FixedDUR2	A	+IDiNb0Y4kOcbNUndl0e8w	QT_Hour	SAMSCORE			COST_PER_QTY	N	Y	TT_Task	Y	CT_DrivPath	Y	Y	Y	Y	N	N	SL_Taskrsrc		1					2026-11-10 18:50	7	Y								
+%T	CALENDAR
+%F	clndr_id	default_flag	clndr_name	proj_id	base_clndr_id	last_chng_date	clndr_type	day_hr_cnt	week_hr_cnt	month_hr_cnt	year_hr_cnt	rsrc_private	clndr_data
+%R	638	N	5D-8H-NOLUNCH	368		2026-03-20 09:16	CA_Project	8	40	160	1920	N	(0||CalendarData()((0||DaysOfWeek()((0||1()())(0||2()((0||0(s|08:00|f|16:00)())))(0||3()((0||0(s|08:00|f|16:00)())))(0||4()((0||0(s|08:00|f|16:00)())))(0||5()((0||0(s|08:00|f|16:00)())))(0||6()((0||0(s|08:00|f|16:00)())))(0||7()())))(0||Exceptions()((0||0(d|46178)())))))
+%T	SCHEDOPTIONS
+%F	schedoptions_id	proj_id	sched_outer_depend_type	sched_open_critical_flag	sched_lag_early_start_flag	sched_retained_logic	sched_setplantoforecast	sched_float_type	sched_calendar_on_relationship_lag	sched_use_expect_end_flag	sched_progress_override	level_float_thrs_cnt	level_outer_assign_flag	level_outer_assign_priority	level_over_alloc_pct	level_within_float_flag	level_keep_sched_date_flag	level_all_rsrc_flag	sched_use_project_end_date_for_float	enable_multiple_longest_path_calc	limit_multiple_longest_path_calc	max_multiple_longest_path	use_total_float_multiple_longest_paths	key_activity_for_multiple_longest_paths	LevelPriorityList
+%R	1	368	SD_Both	N	N	Y	N	FT_FF	rcal_Successor	N	N	0	N		0	N	Y	Y	Y	N	Y		Y		
+%T	PROJWBS
+%F	wbs_id	proj_id	obs_id	seq_num	est_wt	proj_node_flag	sum_data_flag	status_code	wbs_short_name	wbs_name	phase_id	parent_wbs_id	ev_user_pct	ev_etc_user_value	orig_cost	indep_remain_total_cost	ann_dscnt_rate_pct	dscnt_period_type	indep_remain_work_qty	anticip_start_date	anticip_end_date	ev_compute_type	ev_etc_compute_type	guid	tmpl_guid	plan_open_state
+%R	3680	368	565	0	1	Y	N	WS_Open	GEN1-06	Project GEN1-06		3667			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	ClPrmivAhky2QmW76FiC/Q		
+%R	3681	368	565	10	1	N	N	WS_Open	P1	Phase 1		3680			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	GdybYGpe4kaHN/+X4aBrCQ		
+%R	3682	368	565	20	1	N	N	WS_Open	P2	Phase 2		3680			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	cpc4TaciwUO1TtaaUZX8Lg		
+%R	3683	368	565	30	1	N	N	WS_Open	P3	Phase 3		3680			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	oj3bWdFl9E6zYD1VDQ27yg		
+%R	3684	368	565	10	1	N	N	WS_Open	A	Area A		3681			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	jAqx8sBEvkykZvrcuryhEw		
+%R	3685	368	565	20	1	N	N	WS_Open	B	Area B		3681			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	2ODneOVV806+KsS4ZyMHoA		
+%R	3686	368	565	30	1	N	N	WS_Open	C	Area C		3681			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	/i+lMu5WpEKt1gMrRxBdIA		
+%R	3687	368	565	10	1	N	N	WS_Open	A	Area A		3682			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	+fN+v6/wIkKIOck7tvY7RQ		
+%R	3688	368	565	20	1	N	N	WS_Open	B	Area B		3682			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	Syp0N+7kxECiPVFmSC+g9g		
+%R	3689	368	565	10	1	N	N	WS_Open	A	Area A		3683			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	zOOg5QSS4EqGJ4/+Wg/NEw		
+%R	3690	368	565	10	1	N	N	WS_Open	1	Zone 1		3684			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	/9fTQTHKskG0ZMK69AaTbg		
+%R	3691	368	565	10	1	N	N	WS_Open	1	Zone 1		3685			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	auBtP//st0WD8/vuZMqOzA		
+%R	3692	368	565	10	1	N	N	WS_Open	1	Zone 1		3686			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	dC0vpXUR90SzB3RUimJa3Q		
+%R	3693	368	565	20	1	N	N	WS_Open	2	Zone 2		3686			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	hJ8LIJj3SUSyTCoSuF7eKQ		
+%R	3694	368	565	30	1	N	N	WS_Open	3	Zone 3		3686			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	zMA7186eFUyUhc+KfJUOzw		
+%R	3695	368	565	10	1	N	N	WS_Open	1	Zone 1		3687			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	2d3HGltzmUOjV0x4wFwlCQ		
+%R	3696	368	565	20	1	N	N	WS_Open	2	Zone 2		3687			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	UM+t2hIPVkK2PIT1Ia+i4g		
+%R	3697	368	565	10	1	N	N	WS_Open	1	Zone 1		3688			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	msnakOxCpU+X5FCPVgZ3nQ		
+%R	3698	368	565	20	1	N	N	WS_Open	2	Zone 2		3688			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	IzaQia1h40GYPcXbKdEE/g		
+%R	3699	368	565	10	1	N	N	WS_Open	1	Zone 1		3689			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	XXiX+EBNykiQh77Lr4/sKA		
+%R	3700	368	565	20	1	N	N	WS_Open	2	Zone 2		3689			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	ZcsAOZH+PkOrzTxlaaS8qQ		
+%R	3701	368	565	30	1	N	N	WS_Open	3	Zone 3		3689			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	0plUvwPr+0uc85+t2x8y5A		
+%T	TASK
+%F	task_id	proj_id	wbs_id	clndr_id	phys_complete_pct	rev_fdbk_flag	est_wt	lock_plan_flag	auto_compute_act_flag	complete_pct_type	task_type	duration_type	status_code	task_code	task_name	rsrc_id	total_float_hr_cnt	free_float_hr_cnt	remain_drtn_hr_cnt	act_work_qty	remain_work_qty	target_work_qty	target_drtn_hr_cnt	target_equip_qty	act_equip_qty	remain_equip_qty	cstr_date	act_start_date	act_end_date	late_start_date	late_end_date	expect_end_date	early_start_date	early_end_date	restart_date	reend_date	target_start_date	target_end_date	rem_late_start_date	rem_late_end_date	cstr_type	priority_type	suspend_date	resume_date	float_path	float_path_order	guid	tmpl_guid	cstr_date2	cstr_type2	driving_path_flag	act_this_per_work_qty	act_this_per_equip_qty	external_early_start_date	external_late_end_date	create_date	update_date	create_user	update_user	location_id	crt_path_num
+%R	35845	368	3690	638	100	N	1	N	N	CP_Drtn	TT_Mile	DT_FixedDUR2	TK_Complete	A1000	Start - Zone 1				0	0	0	0	0	0	0	0		2026-04-01 08:00	2026-04-01 08:00	2026-05-07 16:00	2026-05-07 16:00		2026-04-02 00:00	2026-04-02 00:00			2026-04-01 08:00	2026-04-01 08:00				PT_Normal					U9TcmqQkmEChw9gXIW0DJA				N	0	0			2026-11-10 18:50	2026-11-10 18:50				
+%R	35846	368	3691	638	100	N	1	N	N	CP_Drtn	TT_FinMile	DT_FixedDUR2	TK_Complete	A1010	Complete - Zone 1				0	0	0	0	0	0	0	0	2026-04-06 08:00	2026-04-01 08:00	2026-04-01 08:00	2026-05-07 16:00	2026-05-07 16:00		2026-04-02 00:00	2026-04-02 00:00			2026-04-01 08:00	2026-04-01 08:00			CS_MSOB	PT_Normal					TejbLeewxkuapU2a5VsVCQ		2026-03-14 17:00	CS_MEOA	N	0	0			2026-11-10 18:50	2026-11-10 18:50				
+%R	35847	368	3692	638	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1020	Excavate walls		0	0	208	0	0	0	208	0	0	0				2026-04-02 08:00	2026-05-07 16:00		2026-04-02 08:00	2026-05-07 16:00	2026-04-02 08:00	2026-05-05 16:00	2026-04-02 08:00	2026-05-05 16:00	2026-04-02 08:00	2026-05-05 16:00		PT_Normal					eoJOV2dZ8UmTzSGtZdfrbg				Y	0	0			2026-11-10 18:50	2026-11-10 18:50				
+%R	35848	368	3693	638	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Active	A1030	Fabricate foundations		192	192	16	0	0	0	32	0	0	0		2026-04-01 07:30		2026-05-06 08:00	2026-05-07 16:00		2026-04-02 08:00	2026-04-03 16:00	2026-04-02 08:00	2026-04-03 16:00	2026-04-01 08:00	2026-04-06 16:00	2026-05-04 08:00	2026-05-05 16:00		PT_Normal					lYXhXwtxX0KuZ6fCWdTMlg				N	0	0			2026-11-10 18:50	2026-11-10 18:50				
+%R	35849	368	3697	638	0	N	1	N	N	CP_Drtn	TT_FinMile	DT_FixedDUR2	TK_NotStart	A1040	Complete - Zone 1		0	0	0	0	0	0	0	0	0	0				2026-05-07 16:00	2026-05-07 16:00		2026-05-07 16:00	2026-05-07 16:00	2026-05-05 16:00	2026-05-05 16:00	2026-05-05 16:00	2026-05-05 16:00	2026-05-05 16:00	2026-05-05 16:00		PT_Normal					zUX/5wAI0ECvphwTR6LlLw				Y	0	0			2026-11-10 18:50	2026-11-10 18:50				
+%T	TASKPRED
+%F	task_pred_id	task_id	pred_task_id	proj_id	pred_proj_id	pred_type	lag_hr_cnt	comments	float_path	aref	arls
+%R	1231	35848	35845	368	368	PR_SF	0			2026-03-31 08:00	2026-05-05 16:00
+%R	1233	35849	35847	368	368	PR_FF	0			2026-05-05 16:00	2026-05-05 16:00
+%E

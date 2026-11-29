@@ -1,0 +1,112 @@
+{
+  "wbs_summary_and_loe_start_moves": {
+    "case": "/compat-gen2-20261110/gen2-28/case.json",
+    "split": "development",
+    "input_sha256": "033C7B2991F5560BDA944B4D30FA9D47B85108FCF44F615580610D35CCF684B6",
+    "output_sha256": "D2C6E9D5ECFA33FDB163E6473DC7C40D4477CDED3E468679ED5404297EA57047",
+    "activities": {
+      "A1140": {
+        "task_type": "TT_LOE",
+        "target_start_date": "2026-01-12 06:00",
+        "target_end_date": "2026-03-09 13:30",
+        "target_drtn_hr_cnt": "327"
+      },
+      "A1170": {
+        "task_type": "TT_LOE",
+        "target_start_date": "2026-01-14 08:15",
+        "target_end_date": "2026-03-11 10:00",
+        "target_drtn_hr_cnt": "321.75"
+      },
+      "S1320": {
+        "task_type": "TT_WBS",
+        "target_start_date": "2026-01-12 08:00",
+        "target_end_date": "2026-03-26 13:30",
+        "target_drtn_hr_cnt": "429"
+      },
+      "S1330": {
+        "task_type": "TT_WBS",
+        "target_start_date": "2026-01-12 06:00",
+        "target_end_date": "2026-05-06 08:30",
+        "target_drtn_hr_cnt": "662.5"
+      },
+      "S1340": {
+        "task_type": "TT_WBS",
+        "target_start_date": "2026-01-12 06:00",
+        "target_end_date": "2026-05-06 08:30",
+        "target_drtn_hr_cnt": "662.5"
+      }
+    }
+  },
+  "wbs_summary_finish_from_members": {
+    "case": "/compat-gen8/gen8-04/case.json",
+    "split": "development",
+    "input_sha256": "8466DB386F4C6F29680C937E0610EEDC9CDDCA4FAD95B4AB7F92B9273414133B",
+    "output_sha256": "0D3CF2D0ABDB9D5CC3809C983EF5C97D8C63FA69738B6AEF7B7D5F4EB5CC886B",
+    "activities": {
+      "A1060": {
+        "task_type": "TT_LOE",
+        "target_start_date": "2026-06-09 15:30",
+        "target_end_date": "2026-06-09 15:30",
+        "target_drtn_hr_cnt": "0"
+      },
+      "S1110": {
+        "task_type": "TT_WBS",
+        "target_start_date": "2026-05-25 08:30",
+        "target_end_date": "2026-08-05 06:15",
+        "target_drtn_hr_cnt": "450"
+      }
+    }
+  },
+  "loe_completed_before_schedule": {
+    "case": "/compat-gen5/gen5-06/case.json",
+    "split": "development",
+    "input_sha256": "1A56790392EE2C594898598C05599BFD6CD784270662A24C1A563FCB4651901A",
+    "output_sha256": "CE0A2B82830DA002C764DDBD940057954360C9D2C13704FCBB2F056E05FBA7F3",
+    "activities": {
+      "A1050": {
+        "task_type": "TT_LOE",
+        "target_start_date": "2026-08-17 11:00",
+        "target_end_date": "2026-09-04 14:00",
+        "target_drtn_hr_cnt": "130"
+      },
+      "A1140": {
+        "task_type": "TT_LOE",
+        "target_start_date": "2026-08-19 15:30",
+        "target_end_date": "2026-08-20 14:00",
+        "target_drtn_hr_cnt": "6.5"
+      },
+      "S1260": {
+        "task_type": "TT_WBS",
+        "target_start_date": "2026-08-20 07:00",
+        "target_end_date": "2026-10-08 16:30",
+        "target_drtn_hr_cnt": "325"
+      }
+    }
+  },
+  "loe_in_progress_24_hour_calendar": {
+    "case": "/compat-gen1-20261110/gen1-20/case.json",
+    "split": "development",
+    "input_sha256": "A6928AFE1A8203611C4FD4109BF20E6FE77E64ED5D92B20C786BFB10E99273F4",
+    "output_sha256": "6EE1949B9378066782D6B0781D6F06795D239DB9E65F9B2ABED612315864583E",
+    "activities": {
+      "A1010": {
+        "task_type": "TT_LOE",
+        "target_start_date": "2026-03-13 04:00",
+        "target_end_date": "2026-03-18 13:00",
+        "target_drtn_hr_cnt": "129"
+      },
+      "S1190": {
+        "task_type": "TT_WBS",
+        "target_start_date": "2026-03-16 06:00",
+        "target_end_date": "2026-03-16 06:00",
+        "target_drtn_hr_cnt": "0"
+      },
+      "S1200": {
+        "task_type": "TT_WBS",
+        "target_start_date": "2026-03-16 06:00",
+        "target_end_date": "2026-05-11 06:30",
+        "target_drtn_hr_cnt": "360"
+      }
+    }
+  }
+}

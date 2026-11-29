@@ -1,0 +1,213 @@
+{
+  "basis": "Independent whole-hour endpoint inequalities, not calculation observations. Frozen before implementation.",
+  "selection": {
+    "start": "2026-11-09 08:00",
+    "weekdays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "shifts": [
+      [
+        "08:00",
+        "12:00"
+      ]
+    ],
+    "exceptions": [
+      {
+        "date": "2026-11-10",
+        "work_intervals": []
+      },
+      {
+        "date": "2026-11-14",
+        "work_intervals": [
+          [
+            "10:00",
+            "14:00"
+          ]
+        ]
+      }
+    ],
+    "durations": [
+      8,
+      4,
+      20
+    ],
+    "cases": {
+      "SS+2": {
+        "B_early": [
+          "2026-11-09 10:00",
+          "2026-11-11 10:00"
+        ],
+        "A_late": [
+          "2026-11-13 08:00",
+          "2026-11-14 14:00"
+        ],
+        "B_late": [
+          "2026-11-14 10:00",
+          "2026-11-14 14:00"
+        ],
+        "floats": {
+          "A": [
+            12,
+            0
+          ],
+          "B": [
+            14,
+            14
+          ],
+          "C": [
+            0,
+            0
+          ]
+        }
+      },
+      "FF+2": {
+        "B_early": [
+          "2026-11-11 10:00",
+          "2026-11-12 10:00"
+        ],
+        "A_late": [
+          "2026-11-12 10:00",
+          "2026-11-14 12:00"
+        ],
+        "B_late": [
+          "2026-11-14 10:00",
+          "2026-11-14 14:00"
+        ],
+        "floats": {
+          "A": [
+            10,
+            0
+          ],
+          "B": [
+            10,
+            10
+          ],
+          "C": [
+            0,
+            0
+          ]
+        }
+      },
+      "SF0": {
+        "B_early": [
+          "2026-11-09 08:00",
+          "2026-11-09 12:00"
+        ],
+        "A_late": [
+          "2026-11-13 08:00",
+          "2026-11-14 14:00"
+        ],
+        "B_late": [
+          "2026-11-14 10:00",
+          "2026-11-14 14:00"
+        ],
+        "floats": {
+          "A": [
+            12,
+            3
+          ],
+          "B": [
+            16,
+            16
+          ],
+          "C": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "compat_cases": {
+      "SS+2": {
+        "B_early": [
+          "2026-11-09 10:00",
+          "2026-11-11 10:00"
+        ],
+        "A_late": [
+          "2026-11-13 08:00",
+          "2026-11-14 14:00"
+        ],
+        "B_late": [
+          "2026-11-14 10:00",
+          "2026-11-14 14:00"
+        ],
+        "floats": {
+          "A": [
+            12,
+            0
+          ],
+          "B": [
+            14,
+            14
+          ],
+          "C": [
+            0,
+            0
+          ]
+        }
+      },
+      "FF+2": {
+        "B_early": [
+          "2026-11-11 10:00",
+          "2026-11-12 10:00"
+        ],
+        "A_late": [
+          "2026-11-12 10:00",
+          "2026-11-14 12:00"
+        ],
+        "B_late": [
+          "2026-11-14 10:00",
+          "2026-11-14 14:00"
+        ],
+        "floats": {
+          "A": [
+            10,
+            0
+          ],
+          "B": [
+            10,
+            10
+          ],
+          "C": [
+            0,
+            0
+          ]
+        }
+      },
+      "SF0": {
+        "B_early": [
+          "2026-11-09 08:00",
+          "2026-11-09 12:00"
+        ],
+        "A_late": [
+          "2026-11-13 08:00",
+          "2026-11-14 14:00"
+        ],
+        "B_late": [
+          "2026-11-14 10:00",
+          "2026-11-14 14:00"
+        ],
+        "floats": {
+          "A": [
+            12,
+            4
+          ],
+          "B": [
+            16,
+            16
+          ],
+          "C": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "compat_basis": "The 22.12 release rules, which replaced SAM's retired own rules for new projects. An event and a bound at the same work position satisfy each other: B's finish may show Wednesday 08:00 with its start Monday 08:00, so A has 4 h of free float under SF 0.",
+    "finish_boundary": "D=4 -> A=4 FS0; A -> B=4 SF0, same calendar: D Mon09 08-12, A Wed11 08-12, B Mon09 09-Wed11 09. B late Wed11 08-12, float3. A/D float0. A start Wed08 cannot be satisfied by a B finish Mon12 even though they share a work coordinate."
+  }
+}

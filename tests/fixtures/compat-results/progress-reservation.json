@@ -1,0 +1,258 @@
+{
+  "profile": "independent-task-progress-in-sequence-zero-lag-FS-v1",
+  "frozen_before_implementation": true,
+  "compat_verified": false,
+  "contract": [
+    "Original duration_hours remains immutable under progress edit; remaining_duration_hours is optional and omitted for old/unprogressed documents. Not Started uses original duration and no actuals; Started requires actual start and explicit positive remaining; Completed requires both ordered actuals and explicit zero remaining. Task-dependent only; duration mode duration/fixed_duration_and_units, no assignments/constraints/expected finish editing.",
+    "Progress actuals must be exact whole hours, not later than explicit data date. Start must precede finish for completed tasks. No automatic current date, implied earned value, costs or actual-duration estimate.",
+    "Calculation with any progressed activity accepts only task-dependent nodes, FS links with zero lag, and in-sequence actual starts: all incoming predecessors completed and actual finish <= successor actual start. Out-of-sequence progress and other link combinations stay rejected.",
+    "Completed nodes remain fixed actual records: early/late/float fields empty (not applicable), remain=0. Remove completed nodes/links only in temporary remaining-work graph; never mutate stored inputs. No completed task is called critical.",
+    "In-progress nodes schedule remaining duration from data date (early_start_date is REMAINING start); forward/backward/free float use remaining graph. Not-started tasks use original duration. Actuals are additional result fields and explicit CSV fields. Gantt Start/Finish use actual start/finish when present; Status explains remaining dates.",
+    "Data date >= planned start. Structural integrity keeps opaque unknown input; supported progress state checks run on explicit remaining fields, shared edits atomic; changing original duration/type on progressed activity refused. Reset requires an explicit not_started state with empty actuals and remaining=original.",
+    "Source-preserving exports compare all modeled input and refuse progress fields. Generated XER continues unprogressed only. Raw source bytes stay exact; no source date or reference changes."
+  ],
+  "selection": {
+    "planned_start": "2026-11-09 08:00",
+    "data_date": "2026-11-10 13:00",
+    "calendar": "standard 5d, 08-12/13-17",
+    "activities": [
+      [
+        "A",
+        8,
+        "completed",
+        "2026-11-09 08:00",
+        "2026-11-09 17:00",
+        0
+      ],
+      [
+        "B",
+        16,
+        "in_progress",
+        "2026-11-10 08:00",
+        null,
+        6
+      ],
+      [
+        "C",
+        4,
+        "not_started",
+        null,
+        null,
+        null
+      ],
+      [
+        "D",
+        2,
+        "not_started",
+        null,
+        null,
+        null
+      ]
+    ],
+    "links": [
+      [
+        "A",
+        "B"
+      ],
+      [
+        "B",
+        "C"
+      ]
+    ],
+    "expected": {
+      "A": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "B": [
+        "2026-11-10 13:00",
+        "2026-11-11 10:00",
+        "2026-11-10 13:00",
+        "2026-11-11 10:00",
+        "0",
+        "0"
+      ],
+      "C": [
+        "2026-11-11 10:00",
+        "2026-11-11 15:00",
+        "2026-11-11 10:00",
+        "2026-11-11 15:00",
+        "0",
+        "0"
+      ],
+      "D": [
+        "2026-11-10 13:00",
+        "2026-11-10 15:00",
+        "2026-11-11 13:00",
+        "2026-11-11 15:00",
+        "8",
+        "8"
+      ]
+    },
+    "compat_expected": {
+      "A": [
+        "2026-11-10 13:00",
+        "2026-11-10 13:00",
+        "2026-11-10 13:00",
+        "2026-11-10 13:00",
+        "",
+        ""
+      ],
+      "B": [
+        "2026-11-10 13:00",
+        "2026-11-11 10:00",
+        "2026-11-10 13:00",
+        "2026-11-11 10:00",
+        "0",
+        "0"
+      ],
+      "C": [
+        "2026-11-11 10:00",
+        "2026-11-11 15:00",
+        "2026-11-11 10:00",
+        "2026-11-11 15:00",
+        "0",
+        "0"
+      ],
+      "D": [
+        "2026-11-10 13:00",
+        "2026-11-10 15:00",
+        "2026-11-11 13:00",
+        "2026-11-11 15:00",
+        "8",
+        "8"
+      ]
+    },
+    "compat_basis": "The 22.12 release rules, which replaced SAM's retired own rules for new projects. Under Retained Logic a completed activity's early dates are its latest forward bound and its late dates its earliest backward bound, the data date here, with blank floats."
+  },
+  "reserved": {
+    "use": "Only after implementation; distinct leap-day closure, weekend work, dated shift",
+    "planned_start": "2028-02-26 06:00",
+    "data_date": "2028-02-29 09:00",
+    "weekdays": [
+      2,
+      6
+    ],
+    "intervals": [
+      [
+        "06:00",
+        "10:00"
+      ],
+      [
+        "12:00",
+        "16:00"
+      ]
+    ],
+    "overrides": [
+      {
+        "kind": "sam_dated_override_v1",
+        "date": "2028-02-29",
+        "work_intervals": []
+      },
+      {
+        "kind": "sam_dated_override_v1",
+        "date": "2028-03-03",
+        "work_intervals": [
+          [
+            "07:00",
+            "09:00"
+          ],
+          [
+            "10:00",
+            "13:00"
+          ]
+        ]
+      }
+    ],
+    "activities": [
+      [
+        "A",
+        4,
+        "completed",
+        "2028-02-26 06:00",
+        "2028-02-26 10:00",
+        0
+      ],
+      [
+        "B",
+        12,
+        "in_progress",
+        "2028-02-26 12:00",
+        null,
+        5
+      ],
+      [
+        "C",
+        3,
+        "not_started",
+        null,
+        null,
+        null
+      ],
+      [
+        "D",
+        2,
+        "not_started",
+        null,
+        null,
+        null
+      ]
+    ],
+    "links": [
+      [
+        "A",
+        "B"
+      ],
+      [
+        "B",
+        "C"
+      ]
+    ],
+    "expected": {
+      "A": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "B": [
+        "2028-03-03 07:00",
+        "2028-03-03 13:00",
+        "2028-03-03 07:00",
+        "2028-03-03 13:00",
+        "0",
+        "0"
+      ],
+      "C": [
+        "2028-03-04 06:00",
+        "2028-03-04 09:00",
+        "2028-03-04 06:00",
+        "2028-03-04 09:00",
+        "0",
+        "0"
+      ],
+      "D": [
+        "2028-03-03 07:00",
+        "2028-03-03 09:00",
+        "2028-03-04 07:00",
+        "2028-03-04 09:00",
+        "6",
+        "6"
+      ]
+    }
+  },
+  "fields": [
+    "early_start_date",
+    "early_end_date",
+    "late_start_date",
+    "late_end_date",
+    "total_float_hr_cnt",
+    "free_float_hr_cnt"
+  ]
+}

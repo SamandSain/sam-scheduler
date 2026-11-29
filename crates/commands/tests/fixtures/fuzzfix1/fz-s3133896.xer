@@ -1,0 +1,147 @@
+ERMHDR	24.12	2026-11-21	Project	admin	H4	dbxDatabaseNoName	Project Management	USD
+%T	ACCOUNT
+%F	acct_id	parent_acct_id	acct_seq_num	acct_name	acct_short_name	acct_descr
+%R	70		0	Construction	C	
+%R	71	70	1	Materials	C.M	
+%R	72	70	2	Labor	C.L	
+%R	73		3	Overhead	O	
+%T	CURRTYPE
+%F	curr_id	decimal_digit_cnt	curr_symbol	decimal_symbol	digit_group_symbol	pos_curr_fmt_type	neg_curr_fmt_type	curr_type	curr_short_name	group_digit_cnt	base_exch_rate
+%R	1	2	$	.	,	#1.1	(#1.1)	US Dollar	USD	3	1
+%T	PROJECT
+%F	proj_id	fy_start_month_num	allow_complete_flag	project_flag	rsrc_self_add_flag	allow_neg_act_flag	proj_short_name	clndr_id	plan_start_date	plan_end_date	scd_end_date	last_recalc_date	critical_path_type	critical_drtn_hr_cnt	def_duration_type	def_task_type	def_complete_pct_type	task_code_base	task_code_step	task_code_prefix	task_code_prefix_flag	sum_base_proj_id	add_act_remain_flag	act_this_per_link_flag	def_rate_type	def_qty_type	cost_qty_recalc_flag	rsrc_multi_assign_flag	act_pct_link_flag	rem_target_link_flag	reset_planned_flag	def_rollup_dates_flag	name_sep_char	def_cost_per_qty	loaded_scope_level	export_flag
+%R	1000	7	Y	Y	Y	Y	FZ-S3133896	100	2027-03-01 08:00			2027-03-10 10:30	CT_TotFloat	8	DT_FixedDrtn	TT_Task	CP_Drtn	1000	100	A	Y	1777	Y	N	COST_PER_QTY	QT_Hour	N	Y	Y	N	N	Y	-	0	7	Y
+%T	CALENDAR
+%F	clndr_id	default_flag	clndr_name	proj_id	base_clndr_id	last_chng_date	clndr_type	day_hr_cnt	week_hr_cnt	month_hr_cnt	year_hr_cnt	rsrc_private	clndr_data
+%R	100	N	C1 7x8			2026-11-01 00:00	CA_Base	8	56	224	2912	N	(0||CalendarData()((0||DaysOfWeek()((0||1()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||2()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||3()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||4()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||5()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||6()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||7()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))))(0||Exceptions()())))
+%T	SCHEDOPTIONS
+%F	schedoptions_id	proj_id	sched_outer_depend_type	sched_open_critical_flag	sched_lag_early_start_flag	sched_retained_logic	sched_setplantoforecast	sched_float_type	sched_calendar_on_relationship_lag	sched_use_expect_end_flag	sched_progress_override	level_float_thrs_cnt	level_outer_assign_flag	level_outer_assign_priority	level_over_alloc_pct	level_within_float_flag	level_keep_sched_date_flag	level_all_rsrc_flag	sched_use_project_end_date_for_float	enable_multiple_longest_path_calc	limit_multiple_longest_path_calc	max_multiple_longest_path	use_total_float_multiple_longest_paths	key_activity_for_multiple_longest_paths	LevelPriorityList
+%R	1	1000	SD_Both	Y	Y	N	N	FT_Min	rcal_Predecessor	Y	Y	16	Y	10	25	Y	Y	Y	Y	N	Y		Y		priority_type,ASC_BY_FIELD/ASC
+%T	PROJWBS
+%F	wbs_id	proj_id	obs_id	seq_num	est_wt	proj_node_flag	sum_data_flag	status_code	wbs_short_name	wbs_name	parent_wbs_id
+%R	200	1000		0	1	Y	N	WS_Open	FZ-S3133896	FZ-S3133896	
+%R	201	1000		1	1	N	N	WS_Open	W1	a;b,c | d	200
+%T	RSRC
+%F	rsrc_id	parent_rsrc_id	clndr_id	role_id	rsrc_seq_num	rsrc_name	rsrc_short_name	active_flag	def_qty_per_hr	cost_qty_type	ot_factor	rsrc_type	curr_id	auto_compute_act_flag	def_cost_qty_link_flag	ot_flag	timesheet_flag	level_flag
+%R	300		100		0	Res 1 Labor	RES1LABOR	Y	1	QT_Hour	1	RT_Labor	1	Y	Y	N	N	Y
+%R	301		100		1	Cost @ 5% <draft> [rev A]	RES2LABOR	Y	1	QT_Hour	1	RT_Labor	1	Y	Y	N	N	Y
+%R	302		100		2	Res 3 Equip	RES3EQUIP	Y	1	QT_Hour	1	RT_Equip	1	Y	Y	N	N	Y
+%R	303		100		3	Res 4 Labor	RES4LABOR	Y	1	QT_Hour	1	RT_Labor	1	Y	Y	N	N	Y
+%R	304		100		4	Señal 100% /ok/	RES5LABOR	Y	1	QT_Hour	1	RT_Labor	1	Y	Y	N	N	N
+%T	RSRCRATE
+%F	rsrc_rate_id	rsrc_id	max_qty_per_hr	cost_per_qty	start_date	cost_per_qty2	cost_per_qty3	cost_per_qty4	cost_per_qty5
+%R	500	300	1	120					
+%R	501	301	1	85					
+%R	502	302	1	55					
+%R	503	303	1	95					
+%R	504	304	2	150					
+%R	505	301	1	106.25	2027-04-30 08:00				
+%R	506	302	1	68.75	2027-03-29 08:00				
+%R	507	303	1.5	85.5	2027-03-12 08:00				
+%T	TASK
+%F	task_id	proj_id	wbs_id	clndr_id	phys_complete_pct	rev_fdbk_flag	est_wt	lock_plan_flag	auto_compute_act_flag	complete_pct_type	task_type	duration_type	status_code	task_code	task_name	rsrc_id	remain_drtn_hr_cnt	act_work_qty	remain_work_qty	target_work_qty	target_drtn_hr_cnt	target_equip_qty	act_equip_qty	remain_equip_qty	cstr_date	act_start_date	act_end_date	expect_end_date	cstr_type	priority_type	suspend_date	resume_date	cstr_date2	cstr_type2
+%R	1000	1000	200	100	100	N	1	N	N	CP_Drtn	TT_Mile	DT_FixedDUR2	TK_Complete	ACT-3133896-0001-ZZZZZZZZZZZZZZZZZZZZ	Start		0	0	0	0	0	0	0	0		2027-03-01 08:00				PT_Normal				
+%R	1001	1000	201	100	100	N	1	N	N	CP_Units	TT_Task	DT_FixedDUR2	TK_Complete	ACT-3133896-0002-ZZZZZZZZZZZZZZZZZZZZ	Café Übergabe – Ångström 1001		0	0	0	0	6.5	0	0	0		2027-03-02 08:00	2027-03-02 17:00			PT_Lowest				
+%R	1002	1000	201	100	100	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Complete	ACT-3133896-0003-ZZZZZZZZZZZZZZZZZZZZ	Señal 100% /ok/ 1002		0	0	0	0	16	0	0	0		2027-03-04 08:00	2027-03-05 17:00			PT_Lowest				
+%R	1003	1000	201	100	100	N	1	N	N	CP_Units	TT_Task	DT_FixedDUR2	TK_Complete	ACT-3133896-0004-ZZZZZZZZZZZZZZZZZZZZ	Work 3		0	0	0	0	12.25	0	0	0		2027-03-03 08:00	2027-03-04 17:00			PT_Top				
+%R	1004	1000	201	100	100	N	1	N	N	CP_Units	TT_Task	DT_FixedDUR2	TK_Complete	ACT-3133896-0005-ZZZZZZZZZZZZZZZZZZZZ	Cost @ 5% <draft> [rev A] 1004		0	0	0	0	40	0	0	0		2027-03-03 08:00	2027-03-07 17:00			PT_Lowest				
+%R	1005	1000	201	100	100	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Complete	ACT-3133896-0006-ZZZZZZZZZZZZZZZZZZZZ	Señal 100% /ok/ 1005		0	0	0	0	4	0	0	0		2027-03-03 08:00	2027-03-03 17:00			PT_High				
+%R	1006	1000	201	100	33.33	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Active	ACT-3133896-0007-ZZZZZZZZZZZZZZZZZZZZ	Señal 100% /ok/ 1006		80	0	0	0	120	0	0	0		2027-03-05 08:00				PT_Normal	2027-03-06 17:00	2027-03-08 08:00		
+%R	1007	1000	201	100	20	N	1	N	N	CP_Units	TT_Task	DT_FixedDUR2	TK_Active	ACT-3133896-0008-ZZZZZZZZZZZZZZZZZZZZ	Work 7		128	0	0	0	160	0	0	0		2027-03-06 08:00				PT_Lowest				
+%R	1008	1000	201	100	100	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Complete	ACT-3133896-0009-ZZZZZZZZZZZZZZZZZZZZ	Work 8		0	0	0	0	40	0	0	0		2027-03-01 08:00	2027-03-05 17:00			PT_Lowest				
+%R	1009	1000	201	100	100	N	1	N	N	CP_Phys	TT_Task	DT_FixedDUR2	TK_Complete	ACT-3133896-0010-ZZZZZZZZZZZZZZZZZZZZ	Work 9		0	0	0	0	40	0	0	0		2027-03-04 08:00	2027-03-08 17:00			PT_Lowest				
+%R	1010	1000	201	100	100	N	1	N	N	CP_Units	TT_Task	DT_FixedDUR2	TK_Complete	ACT-3133896-0011-ZZZZZZZZZZZZZZZZZZZZ	Work 10		0	0	0	0	24	0	0	0		2027-03-03 08:00	2027-03-05 17:00			PT_Normal				
+%R	1011	1000	201	100	100	N	1	N	N	CP_Phys	TT_Rsrc	DT_FixedQty	TK_Complete	ACT-3133896-0012-ZZZZZZZZZZZZZZZZZZZZ	Work 11	303	0	0	0	0	24	0	0	0		2027-03-06 08:00	2027-03-08 17:00			PT_Lowest				
+%R	1012	1000	201	100	100	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Complete	ACT-3133896-0013-ZZZZZZZZZZZZZZZZZZZZ	Pour "slab" & cure 1012		0	0	0	0	40	0	0	0		2027-03-05 08:00	2027-03-09 17:00			PT_High				
+%R	1013	1000	201	100	0	N	1	N	N	CP_Units	TT_Task	DT_FixedDUR2	TK_NotStart	ACT-3133896-0014-ZZZZZZZZZZZZZZZZZZZZ	Tab-free ~ tilde ^ caret 1013		80	0	0	0	80	0	0	0						PT_Low				
+%R	1014	1000	201	100	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	ACT-3133896-0015-ZZZZZZZZZZZZZZZZZZZZ	Work 14		16	0	0	0	16	0	0	0	2027-03-08 08:00				CS_MSO	PT_Low				
+%R	1015	1000	201	100	100	N	1	N	N	CP_Drtn	TT_Rsrc	DT_FixedDUR2	TK_Complete	ACT-3133896-0016-ZZZZZZZZZZZZZZZZZZZZ	Work 15	304	0	0	0	0	16	0	0	0		2027-03-03 08:00	2027-03-04 17:00			PT_Low				
+%R	1016	1000	201	100	100	N	1	N	N	CP_Units	TT_Rsrc	DT_FixedDUR2	TK_Complete	ACT-3133896-0017-ZZZZZZZZZZZZZZZZZZZZ	Work 16	300	0	0	0	0	40	0	0	0		2027-03-01 08:00	2027-03-05 17:00			PT_Lowest				
+%R	1017	1000	201	100	100	N	1	N	N	CP_Phys	TT_Rsrc	DT_FixedDUR2	TK_Complete	ACT-3133896-0018-ZZZZZZZZZZZZZZZZZZZZ	Work 17	304	0	0	0	0	8	0	0	0		2027-03-06 08:00	2027-03-06 17:00			PT_High				
+%R	1018	1000	201	100	0	N	1	N	N	CP_Units	TT_Task	DT_FixedDUR2	TK_NotStart	ACT-3133896-0019-ZZZZZZZZZZZZZZZZZZZZ	a;b,c | d 1018		24	0	0	0	24	0	0	0						PT_Lowest				
+%R	1019	1000	201	100	100	N	1	N	N	CP_Units	TT_Task	DT_FixedDUR2	TK_Complete	ACT-3133896-0020-ZZZZZZZZZZZZZZZZZZZZ	Work 19		0	0	0	0	12.25	0	0	0		2027-03-07 08:00	2027-03-08 17:00			PT_Top				
+%R	1020	1000	201	100	0	N	1	N	N	CP_Units	TT_Task	DT_FixedDUR2	TK_NotStart	ACT-3133896-0021-ZZZZZZZZZZZZZZZZZZZZ	Cost @ 5% <draft> [rev A] 1020		40	0	0	0	40	0	0	0						PT_High				
+%R	1021	1000	201	100	0	N	1	N	N	CP_Drtn	TT_Rsrc	DT_FixedDUR2	TK_NotStart	ACT-3133896-0022-ZZZZZZZZZZZZZZZZZZZZ	Work 21	303	80	0	0	0	80	0	0	0						PT_Normal				
+%R	1022	1000	201	100	0	N	1	N	N	CP_Phys	TT_Task	DT_FixedDUR2	TK_NotStart	ACT-3133896-0023-ZZZZZZZZZZZZZZZZZZZZ	Work 22		24	0	0	0	24	0	0	0					CS_ALAP	PT_Low				
+%R	1023	1000	201	100	0	N	1	N	N	CP_Phys	TT_Task	DT_FixedDUR2	TK_NotStart	ACT-3133896-0024-ZZZZZZZZZZZZZZZZZZZZ	Work 23		40	0	0	0	40	0	0	0						PT_Low				
+%R	1024	1000	201	100	0	N	1	N	N	CP_Drtn	TT_LOE	DT_FixedDUR2	TK_NotStart	ACT-3133896-0025-ZZZZZZZZZZZZZZZZZZZZ	LOE 1		0	0	0	0	0	0	0	0						PT_Normal				
+%R	1025	1000	201	100	0	N	1	N	N	CP_Drtn	TT_LOE	DT_FixedDUR2	TK_Active	ACT-3133896-0026-ZZZZZZZZZZZZZZZZZZZZ	LOE 2		0	0	0	0	0	0	0	0		2027-03-03 08:00				PT_Normal				
+%R	1026	1000	200	100	0	N	1	N	N	CP_Drtn	TT_FinMile	DT_FixedDUR2	TK_NotStart	ACT-3133896-0027-ZZZZZZZZZZZZZZZZZZZZ	Finish		0	0	0	0	0	0	0	0						PT_Normal				
+%T	PROJCOST
+%F	cost_item_id	acct_id	pobs_id	cost_type_id	proj_id	task_id	cost_name	po_number	vendor_name	act_cost	cost_per_qty	remain_cost	target_cost	cost_load_type	auto_compute_act_flag	target_qty	qty_name	cost_descr
+%R	7500	73			1000	1006	Expense 1	PO-100	B&B Supply	600	1200	600	1200	CL_End	N	1	each	
+%R	7501	73			1000	1019	Expense 2			1012.5	40.5	0	1012.5	CL_Start	N	25	each	
+%R	7502	72			1000	1014	Expense 3		B&B Supply	0	100	2500	2500	CL_Start	N	25	kg	
+%T	TASKPRED
+%F	task_pred_id	task_id	pred_task_id	proj_id	pred_proj_id	pred_type	lag_hr_cnt
+%R	5000	1001	1000	1000	1000	PR_FS	-4
+%R	5001	1002	1001	1000	1000	PR_FS	4.5
+%R	5002	1003	1001	1000	1000	PR_FS	0
+%R	5003	1004	1000	1000	1000	PR_FS	0
+%R	5004	1004	1003	1000	1000	PR_FS	-16
+%R	5005	1005	1001	1000	1000	PR_FF	4.5
+%R	5006	1006	1003	1000	1000	PR_FS	0
+%R	5007	1006	1005	1000	1000	PR_FS	0
+%R	5008	1007	1002	1000	1000	PR_SS	16
+%R	5009	1007	1003	1000	1000	PR_FS	0
+%R	5010	1009	1002	1000	1000	PR_SS	-2.5
+%R	5011	1009	1003	1000	1000	PR_FS	-8
+%R	5012	1009	1005	1000	1000	PR_FF	0
+%R	5013	1010	1000	1000	1000	PR_FS	8
+%R	5014	1010	1003	1000	1000	PR_SS	0
+%R	5015	1011	1007	1000	1000	PR_FF	0
+%R	5016	1012	1002	1000	1000	PR_FS	-8
+%R	5017	1012	1005	1000	1000	PR_SS	12.25
+%R	5018	1013	1007	1000	1000	PR_FS	-8
+%R	5019	1014	1012	1000	1000	PR_FS	-4
+%R	5020	1015	1003	1000	1000	PR_FS	-16
+%R	5021	1017	1010	1000	1000	PR_FS	-2.5
+%R	5022	1018	1006	1000	1000	PR_FS	-16
+%R	5023	1018	1014	1000	1000	PR_SS	0
+%R	5024	1019	1017	1000	1000	PR_FS	-4
+%R	5025	1020	1013	1000	1000	PR_FS	4.5
+%R	5026	1020	1015	1000	1000	PR_FS	0
+%R	5027	1021	1013	1000	1000	PR_FS	16
+%R	5028	1022	1018	1000	1000	PR_FF	40
+%R	5029	1023	1011	1000	1000	PR_FS	-2.5
+%R	5030	1023	1015	1000	1000	PR_FS	8
+%R	5031	1023	1021	1000	1000	PR_FS	-8
+%R	5032	1024	1021	1000	1000	PR_SS	-4
+%R	5033	1022	1024	1000	1000	PR_FF	0
+%R	5034	1025	1004	1000	1000	PR_SS	8
+%R	5035	1015	1025	1000	1000	PR_FF	0
+%R	5036	1025	1003	1000	1000	PR_SS	0
+%R	5037	1026	1008	1000	1000	PR_FS	0
+%R	5038	1026	1009	1000	1000	PR_FS	0
+%R	5039	1026	1016	1000	1000	PR_FS	0
+%R	5040	1026	1022	1000	1000	PR_FS	0
+%R	5041	1026	1023	1000	1000	PR_FS	0
+%T	TASKRSRC
+%F	taskrsrc_id	task_id	proj_id	cost_qty_link_flag	role_id	acct_id	rsrc_id	remain_qty	target_qty	remain_qty_per_hr	target_lag_drtn_hr_cnt	target_qty_per_hr	act_ot_qty	act_reg_qty	relag_drtn_hr_cnt	ot_factor	cost_per_qty	target_cost	act_reg_cost	act_ot_cost	remain_cost	act_start_date	act_end_date	rate_type	act_this_per_cost	act_this_per_qty	rsrc_type	cost_per_qty_source_type	rollup_dates_flag
+%R	7000	1001	1000	Y			301	0	6.5	1	0	1	0	6.5	0	1	85	552.5	552.5	0	0	2027-03-02 08:00	2027-03-02 17:00	COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	Y
+%R	7001	1002	1000	Y		70	303	0	16	1	0	1	0	16	0	1	95	1520	1520	0	0	2027-03-04 08:00	2027-03-05 17:00	COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	Y
+%R	7002	1002	1000	Y		70	304	0	24	1.5	0	1.5	0	24	0	1	150	3600	3600	0	0	2027-03-04 08:00	2027-03-05 17:00	COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	Y
+%R	7003	1003	1000	Y			302	0	12.25	1	0	1	0	12.25	0	1	55	673.75	673.75	0	0	2027-03-03 08:00	2027-03-04 17:00	COST_PER_QTY	0	0	RT_Equip	ST_Rsrc	Y
+%R	7004	1003	1000	N		72	303	0	18.38	1.5	0	1.5	0	18.38	0	1	95	2194.74	1745.62	0	0	2027-03-03 08:00	2027-03-04 17:00	COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	Y
+%R	7005	1004	1000	Y			301	0	40	1	0	1	0	40	0	1	85	3400	3400	0	0	2027-03-03 08:00	2027-03-07 17:00	COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	Y
+%R	7006	1005	1000	Y			304	0	4	1	0	1	0	4	0	1	150	600	600	0	0	2027-03-03 08:00	2027-03-03 17:00	COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	Y
+%R	7007	1006	1000	N			302	80	120	1	0	1	0	40	0	1	55	8020	2200	0	4400	2027-03-05 08:00		COST_PER_QTY	0	0	RT_Equip	ST_Rsrc	Y
+%R	7008	1008	1000	Y			302	0	40	1	0	1	0	40	0	1	55	2200	2200	0	0	2027-03-01 08:00	2027-03-05 17:00	COST_PER_QTY	0	0	RT_Equip	ST_Rsrc	Y
+%R	7009	1010	1000	Y			300	0	24	1	0	1	0	24	0	1	120	2880	2880	0	0	2027-03-03 08:00	2027-03-05 17:00	COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	Y
+%R	7010	1010	1000	N		71	304	0	24	1	0	1	0	24	0	1	150	4420	3600	0	0	2027-03-03 08:00	2027-03-05 17:00	COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	Y
+%R	7011	1011	1000	Y		71	303	0	12	0.5	0	0.5	0	12	0	1	95	1140	1140	0	0	2027-03-06 08:00	2027-03-08 17:00	COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	Y
+%R	7012	1011	1000	N		72	304	0	12	0.5	0	0.5	0	12	0	1	150	2260	1800	0	0	2027-03-06 08:00	2027-03-08 17:00	COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	Y
+%R	7013	1012	1000	Y		73	300	0	60	1.5	0	1.5	0	60	0	1	120	7200	7200	0	0	2027-03-05 08:00	2027-03-09 17:00	COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	Y
+%R	7014	1014	1000	Y		72	302	4	4	0.25	0	0.25	0	0	0	1	55	220	0	0	220			COST_PER_QTY	0	0	RT_Equip	ST_Rsrc	Y
+%R	7015	1014	1000	N			303	8	8	0.5	0	0.5	0	0	0	1	95	1012	0	0	760			COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	Y
+%R	7016	1015	1000	N		70	304	0	8	0.5	0	0.5	0	8	0	1	150	1540	1200	0	0	2027-03-03 08:00	2027-03-04 17:00	COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	Y
+%R	7017	1015	1000	Y			300	0	16	1	0	1	0	16	0	1	120	1920	1920	0	0	2027-03-03 08:00	2027-03-04 17:00	COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	N
+%R	7018	1015	1000	Y			302	0	16	1	0	1	0	16	0	1	55	880	880	0	0	2027-03-03 08:00	2027-03-04 17:00	COST_PER_QTY	0	0	RT_Equip	ST_Rsrc	Y
+%R	7019	1016	1000	N			300	0	20	0.5	0	0.5	0	20	0	1	120	2980	2400	0	0	2027-03-01 08:00	2027-03-05 17:00	COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	Y
+%R	7020	1017	1000	N			304	0	16	2	0	2	0	16	0	1	150	2980	2400	0	0	2027-03-06 08:00	2027-03-06 17:00	COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	Y
+%R	7021	1017	1000	N		73	301	0	8	1	0	1	0	8	0	1	85	916	680	0	0	2027-03-06 08:00	2027-03-06 17:00	COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	N
+%R	7022	1018	1000	Y			300	24	24	1	0	1	0	0	0	1	120	2880	0	0	2880			COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	Y
+%R	7023	1019	1000	N			300	0	18.38	1.5	0	1.5	0	18.38	0	1	120	2746	2205	0	0	2027-03-07 08:00	2027-03-08 17:00	COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	Y
+%R	7024	1021	1000	Y			303	80	80	1	0	1	0	0	0	1	95	7600	0	0	7600			COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	Y
+%R	7025	1023	1000	Y			304	40	40	1	0	1	0	0	0	1	150	6000	0	0	6000			COST_PER_QTY	0	0	RT_Labor	ST_Rsrc	Y
+%E

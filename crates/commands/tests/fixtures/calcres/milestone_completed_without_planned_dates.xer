@@ -1,0 +1,97 @@
+ERMHDR	25.12	2026-11-22	Project	SAMREF	samref	dbxDatabaseNoName	Project Management	USD
+%T	CURRTYPE
+%F	curr_id	decimal_digit_cnt	curr_symbol	decimal_symbol	digit_group_symbol	pos_curr_fmt_type	neg_curr_fmt_type	curr_type	curr_short_name	group_digit_cnt	base_exch_rate
+%R	1	2	$	.	,	#1.1	(#1.1)	Dollar	USD	3	1
+%R	10	2	$	.	,	#1.1	(#1.1)	Argentine Peso	ARS	3	3.077
+%R	11	2	A$	.	,	#1.1	(#1.1)	Australian Dollar	AUST	3	1.208
+%R	13	2	R$	.	,	#1.1	(#1.1)	Brazilian Real	BRL	3	2.014
+%R	14	2	£	.	,	#1.1	(#1.1)	British Pound	U.K.	3	0.501762
+%R	15	2	CA$	.	,	#1.1	(#1.1)	Canadian Dollar	CAD	3	1.10573
+%R	16	2	Y	.	,	#1.1	(#1.1)	Chinese Yuan	CNY	3	7.694
+%R	17	2	€	.	,	#1.1	(#1.1)	EURO	EUR	3	0.739088
+%R	20	2	HK$	.	,	#1.1	(#1.1)	Hong Kong Dollar	HKD	3	7.81967
+%R	21	2	Rs	.	,	#1.1	(#1.1)	Indian Rupee	INR	3	40.67
+%R	23	2	¥	.	,	#1.1	(#1.1)	Japanese Yen	JPY	3	120.167
+%R	24	2	K	.	,	#1.1	(#1.1)	Korean Won	KRW	3	924.743
+%R	25	2	N$	.	,	#1.1	(#1.1)	Mexican Peso	MXN	3	10.7938
+%R	26	2	R	.	,	#1.1	(#1.1)	Russian Rouble	RUB	3	25.8085
+%R	28	2	Sk	.	,	#1.1	(#1.1)	Swedish Krona	SEK	3	6.80579
+%R	29	2	kr	.	,	#1.1	(#1.1)	Swiss Franc	CHF	3	1.21864
+%R	30	2	NIS	.	,	#1.1	(#1.1)	Israel Shekel	ILS	3	3.96384
+%T	FINTMPL
+%F	fintmpl_id	fintmpl_name	default_flag
+%R	1	Calendar	Y
+%T	OBS
+%F	obs_id	parent_obs_id	guid	seq_num	obs_name	obs_descr
+%R	565			0	Enterprise	<HTML><BODY></BODY></HT
+%T	PROJECT
+%F	proj_id	fy_start_month_num	rsrc_self_add_flag	allow_complete_flag	rsrc_multi_assign_flag	checkout_flag	project_flag	step_complete_flag	cost_qty_recalc_flag	batch_sum_flag	name_sep_char	def_complete_pct_type	proj_short_name	acct_id	orig_proj_id	source_proj_id	base_type_id	clndr_id	sum_base_proj_id	task_code_base	task_code_step	priority_num	wbs_max_sum_level	strgy_priority_num	last_checksum	critical_drtn_hr_cnt	def_cost_per_qty	last_recalc_date	plan_start_date	plan_end_date	scd_end_date	add_date	last_tasksum_date	fcst_start_date	def_duration_type	task_code_prefix	guid	def_qty_type	add_by_name	web_local_root_path	proj_url	def_rate_type	add_act_remain_flag	act_this_per_link_flag	def_task_type	act_pct_link_flag	critical_path_type	task_code_prefix_flag	def_rollup_dates_flag	use_project_baseline_flag	rem_target_link_flag	reset_planned_flag	allow_neg_act_flag	sum_assign_level	last_fin_dates_id	fintmpl_id	last_baseline_update_date	cr_external_key	apply_actuals_date	location_id	last_schedule_date	loaded_scope_level	export_flag	new_fin_dates_id	baselines_to_export	baseline_names_to_export	next_data_date	base_proj_id	base_proj_id1	base_proj_id2	close_period_flag	sum_refresh_date	trsrcsum_loaded	sumtask_loaded
+%R	368	1	Y	Y	Y	N	Y	N	N	Y	.	CP_Drtn	CYC3-AD-P0					638		1000	10	10				0	0.0000	2027-03-29 08:00	2027-03-15 08:00		2027-05-03 08:00	2026-11-22 01:47			DT_FixedDUR2	A	bTOdU1XdWEa/x0a/wb/uhw	QT_Hour	SAMREF			COST_PER_QTY	N	Y	TT_Task	Y	CT_DrivPath	Y	Y	Y	Y	N	N	SL_Taskrsrc		1			2026-11-22 01:49		2026-11-22 01:49	7	Y											
+%T	APPLYACTOPTIONS
+%F	proj_id	respect_duration_type
+%R	368	N
+%T	CALENDAR
+%F	clndr_id	default_flag	clndr_name	proj_id	base_clndr_id	last_chng_date	clndr_type	day_hr_cnt	week_hr_cnt	month_hr_cnt	year_hr_cnt	rsrc_private	clndr_data
+%R	638	N	5 days, 8 hours			2026-11-01 00:00	CA_Base	8	40	160	2080	N	(0||CalendarData()((0||DaysOfWeek()((0||1()())(0||2()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||3()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||4()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||5()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||6()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||7()())))(0||Exceptions()((0||0(d|46565)())(0||1(d|46574)())))))
+%R	639	N	4 days, 10 hours			2026-11-01 00:00	CA_Base	10	40	160	2080	N	(0||CalendarData()((0||DaysOfWeek()((0||1()())(0||2()((0||0(s|06:00|f|11:00)())(0||1(s|12:00|f|17:00)())))(0||3()((0||0(s|06:00|f|11:00)())(0||1(s|12:00|f|17:00)())))(0||4()((0||0(s|06:00|f|11:00)())(0||1(s|12:00|f|17:00)())))(0||5()((0||0(s|06:00|f|11:00)())(0||1(s|12:00|f|17:00)())))(0||6()())(0||7()())))(0||Exceptions()())))
+%T	SCHEDOPTIONS
+%F	schedoptions_id	proj_id	sched_outer_depend_type	sched_open_critical_flag	sched_lag_early_start_flag	sched_retained_logic	sched_setplantoforecast	sched_float_type	sched_calendar_on_relationship_lag	sched_use_expect_end_flag	sched_progress_override	level_float_thrs_cnt	level_outer_assign_flag	level_outer_assign_priority	level_over_alloc_pct	level_within_float_flag	level_keep_sched_date_flag	level_all_rsrc_flag	sched_use_project_end_date_for_float	enable_multiple_longest_path_calc	limit_multiple_longest_path_calc	max_multiple_longest_path	use_total_float_multiple_longest_paths	key_activity_for_multiple_longest_paths	LevelPriorityList
+%R	1	368	SD_Both	N	Y	N	N	FT_FF	rcal_Predecessor	Y	N	0	N		0	N	Y	Y	Y	N	Y		Y		
+%T	PROJWBS
+%F	wbs_id	proj_id	obs_id	seq_num	est_wt	proj_node_flag	sum_data_flag	status_code	wbs_short_name	wbs_name	phase_id	parent_wbs_id	ev_user_pct	ev_etc_user_value	orig_cost	indep_remain_total_cost	ann_dscnt_rate_pct	dscnt_period_type	indep_remain_work_qty	anticip_start_date	anticip_end_date	ev_compute_type	ev_etc_compute_type	guid	tmpl_guid	plan_open_state
+%R	3680	368	565	0	1	Y	N	WS_Open	CYC3-AD-P0	CYC3-AD-P0		3667			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	rmtLSYo4jk2+FPm8VoK7nA		
+%R	3681	368	565	1	1	N	N	WS_Open	W1	Area 1		3680			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	6lcL23ZjC0KaFeoCyFRQsQ		
+%R	3682	368	565	2	1	N	N	WS_Open	W2	Area 2		3680			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	XzHYSbnpDkysP0bnxEf2UQ		
+%T	TASK
+%F	task_id	proj_id	wbs_id	clndr_id	phys_complete_pct	rev_fdbk_flag	est_wt	lock_plan_flag	auto_compute_act_flag	complete_pct_type	task_type	duration_type	status_code	task_code	task_name	rsrc_id	total_float_hr_cnt	free_float_hr_cnt	remain_drtn_hr_cnt	act_work_qty	remain_work_qty	target_work_qty	target_drtn_hr_cnt	target_equip_qty	act_equip_qty	remain_equip_qty	cstr_date	act_start_date	act_end_date	late_start_date	late_end_date	expect_end_date	early_start_date	early_end_date	restart_date	reend_date	target_start_date	target_end_date	rem_late_start_date	rem_late_end_date	cstr_type	priority_type	suspend_date	resume_date	float_path	float_path_order	guid	tmpl_guid	cstr_date2	cstr_type2	driving_path_flag	act_this_per_work_qty	act_this_per_equip_qty	external_early_start_date	external_late_end_date	create_date	update_date	create_user	update_user	location_id	crt_path_num
+%R	35845	368	3681	638	100	N	0	N	N	CP_Drtn	TT_Mile	DT_FixedDUR2	TK_Complete	A1000	Start				0	0	0	0	0	0	0	0		2027-03-15 08:00	2027-03-15 08:00													PT_Normal					hM+/nPzQ/kWp2ke7nop88Q				N	0	0			2026-11-22 01:47	2026-11-22 01:48	NotPrmUser	NotPrmUser		
+%R	35846	368	3682	639	100	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Complete	A1010	Work 1				0	0	0	0	40	0	0	0		2027-03-16 06:00	2027-03-22 17:00								2027-03-16 06:00	2027-03-22 17:00				PT_Normal					tEQ5hdEwDUCL6J7zbaudPA				N	0	0			2026-11-22 01:47	2026-11-22 01:48	NotPrmUser	NotPrmUser		
+%R	35847	368	3682	639	100	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Complete	A1020	Work 2				0	0	0	0	56	0	0	0		2027-03-16 06:00	2027-03-24 13:00								2027-03-16 06:00	2027-03-24 13:00				PT_Normal					HtyRR8QM106ClGlMEcKtkw				N	0	0			2026-11-22 01:47	2026-11-22 01:48	NotPrmUser	NotPrmUser		
+%R	35848	368	3681	638	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Active	A1030	Work 3		72	0	40	0	0	0	120	0	0	0		2027-03-15 08:00		2027-04-09 08:00	2027-04-15 17:00		2027-03-29 08:00	2027-04-02 17:00	2027-03-29 08:00	2027-04-02 17:00	2027-03-15 08:00	2027-04-02 17:00	2027-04-09 08:00	2027-04-15 17:00		PT_Normal					0m3XCxFQakegUOxxLuBQEw				N	0	0			2026-11-22 01:47	2026-11-22 01:48	NotPrmUser	NotPrmUser		
+%R	35849	368	3682	638	100	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Complete	A1040	Work 4				0	0	0	0	24	0	0	0		2027-03-15 08:00	2027-03-17 17:00								2027-03-15 08:00	2027-03-17 17:00				PT_Normal					yZ8Bc/P8JkyTBXelZiojXA				Y	0	0			2026-11-22 01:47	2026-11-22 01:48	NotPrmUser	NotPrmUser		
+%R	35850	368	3681	638	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Active	A1050	Work 5		-40	8	16	0	0	0	56	0	0	0		2027-03-22 08:00		2027-03-22 08:00	2027-03-23 17:00		2027-03-29 08:00	2027-03-30 17:00	2027-03-29 08:00	2027-03-30 17:00	2027-03-22 08:00	2027-03-30 17:00	2027-03-22 08:00	2027-03-23 17:00		PT_Normal					00UkBh66lUOdv1UuU4q8uw				N	0	0			2026-11-22 01:47	2026-11-22 01:48	NotPrmUser	NotPrmUser		
+%R	35851	368	3682	638	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Active	A1060	Work 6		-2	0	8	0	0	0	56	0	0	0		2027-03-19 08:00		2027-03-26 15:00	2027-03-29 15:00		2027-03-29 08:00	2027-03-29 17:00	2027-03-29 08:00	2027-03-29 17:00	2027-03-19 08:00	2027-03-29 17:00	2027-03-26 15:00	2027-03-29 15:00		PT_Normal					3KhOSYWDok+bVqLwQD9CVg				Y	0	0			2026-11-22 01:47	2026-11-22 01:48	NotPrmUser	NotPrmUser		
+%R	35852	368	3682	639	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1070	Work 7		70	72	80	0	0	0	80	0	0	0				2027-04-19 06:00	2027-04-29 17:00		2027-04-06 06:00	2027-04-19 17:00	2027-04-06 06:00	2027-04-19 17:00	2027-04-06 06:00	2027-04-19 17:00	2027-04-19 06:00	2027-04-29 17:00		PT_Normal					U/hyKAK/EU6Rrjnf1COW9g				N	0	0			2026-11-22 01:47	2026-11-22 01:48	NotPrmUser	NotPrmUser		
+%R	35853	368	3681	639	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1080	Work 8		-2	0	120	0	0	0	120	0	0	0				2027-03-29 15:00	2027-04-19 15:00		2027-03-30 06:00	2027-04-19 17:00	2027-03-30 06:00	2027-04-19 17:00	2027-03-30 06:00	2027-04-19 17:00	2027-03-29 15:00	2027-04-19 15:00		PT_Normal					VOVdnqO3aEi6ful6QejGTA				Y	0	0			2026-11-22 01:47	2026-11-22 01:48	NotPrmUser	NotPrmUser		
+%R	35854	368	3681	639	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Active	A1090	Work 9		158	160	40	0	0	0	120	0	0	0		2027-03-15 08:00		2027-04-26 06:00	2027-04-29 17:00		2027-03-29 08:00	2027-04-05 08:00	2027-03-29 08:00	2027-04-05 08:00	2027-03-15 08:00	2027-04-05 08:00	2027-04-26 06:00	2027-04-29 17:00		PT_Normal					y4fYV3IlkUWWj1AlrBYHvA				N	0	0			2026-11-22 01:47	2026-11-22 01:48	NotPrmUser	NotPrmUser		
+%R	35855	368	3682	639	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Active	A1100	Work 10		94	96	104	0	0	0	120	0	0	0		2027-03-24 13:00		2027-04-13 13:00	2027-04-29 17:00		2027-03-29 08:00	2027-04-14 13:00	2027-03-29 08:00	2027-04-14 13:00	2027-03-24 13:00	2027-04-14 13:00	2027-04-13 13:00	2027-04-29 17:00		PT_Normal					Kk+W7moIjE2Mec9m1yjhCw				N	0	0			2026-11-22 01:47	2026-11-22 01:48	NotPrmUser	NotPrmUser		
+%R	35856	368	3681	639	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1110	Work 11		90	0	56	0	0	0	56	0	0	0				2027-04-20 06:00	2027-04-28 13:00		2027-04-05 06:00	2027-04-13 13:00	2027-04-05 06:00	2027-04-13 13:00	2027-04-05 06:00	2027-04-13 13:00	2027-04-20 06:00	2027-04-28 13:00		PT_Normal					v/CCdpMXmEalnJ/bWlfb3g				N	0	0			2026-11-22 01:47	2026-11-22 01:48	NotPrmUser	NotPrmUser		
+%R	35857	368	3682	639	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Active	A1120	Work 12		158	160	40	0	0	0	120	0	0	0		2027-03-15 08:00		2027-04-26 06:00	2027-04-29 17:00		2027-03-29 08:00	2027-04-05 08:00	2027-03-29 08:00	2027-04-05 08:00	2027-03-15 08:00	2027-04-05 08:00	2027-04-26 06:00	2027-04-29 17:00		PT_Normal					ZyJ12g8i6E6RWZweEJYIxw				N	0	0			2026-11-22 01:47	2026-11-22 01:48	NotPrmUser	NotPrmUser		
+%R	35858	368	3682	638	100	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Complete	A1130	Work 13				0	0	0	0	40	0	0	0		2027-03-22 08:00	2027-03-26 17:00								2027-03-22 08:00	2027-03-26 17:00				PT_Normal					yWx5jLcp9UygciALkuMAnA				N	0	0			2026-11-22 01:47	2026-11-22 01:48	NotPrmUser	NotPrmUser		
+%R	35859	368	3681	639	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Active	A1140	Work 14		90	90	110	0	0	0	120	0	0	0		2027-03-25 08:00		2027-04-13 08:00	2027-05-03 08:00		2027-03-29 08:00	2027-04-15 08:00	2027-03-29 08:00	2027-04-15 08:00	2027-03-25 08:00	2027-04-15 08:00	2027-04-13 08:00	2027-05-03 08:00		PT_Normal					Z5Y5b+gUb0mYV3YIERICNA				N	0	0			2026-11-22 01:47	2026-11-22 01:48	NotPrmUser	NotPrmUser		
+%R	35860	368	3682	639	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1150	Work 15		-2	0	80	0	0	0	80	0	0	0				2027-04-19 06:00	2027-04-29 17:00		2027-04-19 08:00	2027-05-03 08:00	2027-04-19 08:00	2027-05-03 08:00	2027-04-19 08:00	2027-05-03 08:00	2027-04-19 06:00	2027-04-29 17:00		PT_Normal					qRyrMGQ3JkK/6p2siiDI1w				Y	0	0			2026-11-22 01:47	2026-11-22 01:48	NotPrmUser	NotPrmUser		
+%R	35861	368	3682	639	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1160	Work 16		136	138	56	0	0	0	56	0	0	0				2027-04-21 10:00	2027-04-29 17:00		2027-03-29 15:00	2027-04-07 10:00	2027-03-29 15:00	2027-04-07 10:00	2027-03-29 15:00	2027-04-07 10:00	2027-04-21 10:00	2027-04-29 17:00		PT_Normal					0DSWAzgwh0+k+DLd8ra+RQ				N	0	0			2026-11-22 01:47	2026-11-22 01:48	NotPrmUser	NotPrmUser		
+%R	35862	368	3681	638	0	N	0	N	N	CP_Drtn	TT_FinMile	DT_FixedDUR2	TK_NotStart	A1170	Finish		0	0	0	0	0	0	0	0	0	0				2027-04-30 17:00	2027-04-30 17:00		2027-05-03 08:00	2027-05-03 08:00	2027-05-03 08:00	2027-05-03 08:00	2027-05-03 08:00	2027-05-03 08:00	2027-04-30 17:00	2027-04-30 17:00		PT_Normal					oFl1MbztuUuHlcrfLDOXiQ				Y	0	0			2026-11-22 01:47	2026-11-22 01:48	NotPrmUser	NotPrmUser		
+%T	TASKPRED
+%F	task_pred_id	task_id	pred_task_id	proj_id	pred_proj_id	pred_type	lag_hr_cnt	comments	float_path	aref	arls
+%R	1231	35846	35845	368	368	PR_FS	8			2027-03-15 17:00	
+%R	1232	35847	35845	368	368	PR_FS	8			2027-03-15 17:00	
+%R	1233	35847	35846	368	368	PR_SS	0			2027-03-16 06:00	
+%R	1234	35848	35845	368	368	PR_FF	8			2027-03-09 08:00	2027-04-15 08:00
+%R	1235	35849	35845	368	368	PR_FS	-8			2027-03-12 08:00	
+%R	1236	35850	35845	368	368	PR_FS	8			2027-03-15 17:00	2027-03-19 08:00
+%R	1237	35850	35849	368	368	PR_FS	16			2027-03-19 17:00	2027-03-18 08:00
+%R	1238	35851	35845	368	368	PR_FS	-8			2027-03-12 08:00	2027-03-29 15:00
+%R	1239	35851	35849	368	368	PR_FS	8			2027-03-18 17:00	2027-03-25 15:00
+%R	1240	35852	35848	368	368	PR_FS	8			2027-04-05 17:00	2027-04-16 08:00
+%R	1241	35852	35850	368	368	PR_SS	-8			2027-03-19 08:00	2027-04-16 08:00
+%R	1242	35853	35851	368	368	PR_FS	0			2027-03-29 17:00	2027-03-29 15:00
+%R	1243	35854	35853	368	368	PR_SF	16			2027-03-24 13:00	2027-04-07 10:00
+%R	1244	35855	35845	368	368	PR_SS	8			2027-03-15 17:00	2027-04-12 13:00
+%R	1245	35855	35847	368	368	PR_FS	0			2027-03-24 13:00	2027-04-13 13:00
+%R	1246	35856	35850	368	368	PR_FS	16			2027-04-01 17:00	2027-04-16 08:00
+%R	1247	35857	35845	368	368	PR_FS	-8			2027-03-12 08:00	2027-04-26 17:00
+%R	1248	35858	35845	368	368	PR_FS	0			2027-03-15 08:00	
+%R	1249	35858	35850	368	368	PR_SS	0			2027-03-22 08:00	
+%R	1250	35859	35856	368	368	PR_FF	16			2027-03-29 08:00	2027-04-28 13:00
+%R	1251	35860	35850	368	368	PR_FS	8			2027-03-31 17:00	2027-04-16 08:00
+%R	1252	35860	35853	368	368	PR_FS	-8			2027-04-19 08:00	2027-04-19 15:00
+%R	1253	35861	35859	368	368	PR_SS	16			2027-03-29 15:00	2027-03-30 15:00
+%R	1254	35862	35852	368	368	PR_FS	0			2027-04-19 17:00	2027-04-30 17:00
+%R	1255	35862	35854	368	368	PR_FS	0			2027-04-05 08:00	2027-04-30 17:00
+%R	1256	35862	35855	368	368	PR_FS	0			2027-04-14 13:00	2027-04-30 17:00
+%R	1257	35862	35857	368	368	PR_FS	0			2027-04-05 08:00	2027-04-30 17:00
+%R	1258	35862	35858	368	368	PR_FS	0			2027-03-26 17:00	2027-04-30 17:00
+%R	1259	35862	35860	368	368	PR_FS	0			2027-05-03 08:00	2027-04-30 17:00
+%R	1260	35862	35861	368	368	PR_FS	0			2027-04-07 10:00	2027-04-30 17:00
+%E

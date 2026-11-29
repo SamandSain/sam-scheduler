@@ -1,0 +1,29 @@
+{
+  "family": "codes",
+  "source": "crates/commands/tests/structure_codes_contract.rs dictionary(\"project\") and every_subject_previews_commits_reopens_renames_and_undoes_by_identity (project subject; subject_id is the project id)",
+  "projects": ["H5"],
+  "setup": [],
+  "request": {
+    "expected_revision": "$REVISION",
+    "changes": [
+      {"command": "save_code_type", "subject": "project", "id": "REGION", "name": "Region", "max_length": 8, "replace": false},
+      {"command": "save_code_value", "subject": "project", "code_id": "REGION", "value": {"id": "N", "name": "North", "description": "Northern"}, "replace": false},
+      {"command": "assign_code", "subject": "project", "subject_id": "H5", "code_id": "REGION", "value_id": "N", "replace": false}
+    ]
+  },
+  "sqlite": {
+    "preview": ["preview-codes", "$DB", "$ID", "$REQUEST_FILE"],
+    "commit": ["commit-codes", "$DB", "$ID", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/codes-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/codes",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "notes": "subject_id \"H5\" is hard-coded to the default project id (only whole-string $ID placeholders are substituted). PostgreSQL needs edit_codes; the type is not secure, so edit_secure_codes is not involved."
+}

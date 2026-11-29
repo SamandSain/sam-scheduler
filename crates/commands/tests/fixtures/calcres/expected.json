@@ -1,0 +1,181 @@
+{
+ "finish_milestone_mandatory_start": {
+  "case": "compat-gen5_gen5-14",
+  "split": "development",
+  "input_sha256": "E91666B69AE96AEF72CA43AF8D2B18EDB3DB35E7FCFEABE0B4D5FA6EE70BE0E9",
+  "output_sha256": "D8D6A628E6D58E980EFFA741D1E262A998EBB55E7884155FEE5F1B2669AD65D9",
+  "tables": {
+   "TASK": {
+    "A1100": {
+     "early_start_date": "",
+     "early_end_date": "",
+     "late_start_date": "",
+     "late_end_date": "",
+     "restart_date": "",
+     "reend_date": "",
+     "total_float_hr_cnt": "",
+     "free_float_hr_cnt": "",
+     "target_start_date": "2027-03-19 00:00",
+     "target_end_date": "2027-03-19 00:00"
+    },
+    "A1110": {
+     "early_end_date": "2027-05-10 12:45",
+     "late_end_date": "2027-05-10 12:45",
+     "total_float_hr_cnt": "0"
+    }
+   }
+  }
+ },
+ "finish_milestone_mandatory_finish_counter": {
+  "case": "compat-gen5_gen5-23",
+  "split": "development",
+  "input_sha256": "2EC2CEA1A7A41DD4A4FF6425912DEC349EB5D2E0A5179BA1E18FFE4EF7C14FFD",
+  "output_sha256": "F6F7B521290781AA8D727107643E2A45E6847D63ABD59D71AFCF043A28299E15",
+  "tables": {
+   "TASK": {
+    "A1060": {
+     "status_code": "TK_NotStart",
+     "early_start_date": "2026-10-05 17:00",
+     "early_end_date": "2026-10-05 17:00",
+     "late_start_date": "2026-09-25 17:00",
+     "late_end_date": "2026-09-25 17:00",
+     "total_float_hr_cnt": "-48",
+     "free_float_hr_cnt": "0"
+    }
+   }
+  }
+ },
+ "finish_milestone_in_progress": {
+  "case": "cov-chain-e3-progressed-ff-sf-01-p1",
+  "split": "development",
+  "input_sha256": "30847C1159F61EE229B98B23E0619C1C2310F5FC7B672DF4C7B612645432E189",
+  "output_sha256": "049493D92CC08E0B95CAAE06D94F1CE6A1E00D2BA4BB8F45F5E5950B430473CD",
+  "tables": {
+   "TASK": {
+    "A1150": {
+     "status_code": "TK_NotStart",
+     "act_start_date": "",
+     "remain_drtn_hr_cnt": "0",
+     "early_start_date": "2027-03-25 08:00",
+     "early_end_date": "2027-03-25 08:00",
+     "target_start_date": "2027-03-25 08:00",
+     "target_end_date": "2027-03-25 08:00"
+    }
+   }
+  }
+ },
+ "loe_ff_predecessor_finish": {
+  "case": "c1-twins-same-wbs",
+  "split": "development",
+  "input_sha256": "18CD38364A163774A3721D6132A845A4D960CF6D1DA1A6A00A16991E089A177F",
+  "output_sha256": "980705BA39A06E47E0B3D23218ACB7C1EBA1B82A4CADA64ACA112371C602806C",
+  "tables": {
+   "TASK": {
+    "A1020": {
+     "act_start_date": "2027-03-01 08:00",
+     "act_end_date": "2027-03-12 17:00",
+     "status_code": "TK_Complete"
+    },
+    "A1021": {
+     "act_end_date": "2027-03-12 17:00"
+    }
+   }
+  }
+ },
+ "loe_ss_active_fs_complete": {
+  "case": "c2-loe-ss-active-fs-complete",
+  "split": "development",
+  "input_sha256": "60E4E19EABC81F78839A0367D6E55C13860B323F67E05A9E0CC342E4F43156E8",
+  "output_sha256": "752A6E1FB2B85F17528744E8507A36C8FB6DB3CE954BFBEAD14EEB02EB1C63F2",
+  "tables": {
+   "TASK": {
+    "A1020": {
+     "status_code": "TK_Complete",
+     "act_start_date": "2027-03-01 08:00",
+     "act_end_date": "2027-03-10 10:00"
+    }
+   }
+  }
+ },
+ "loe_only_start_predecessor_not_started": {
+  "case": "c5-loe-active-ss-notstarted",
+  "split": "development",
+  "input_sha256": "9C4F75F029154DCC5D96029BCE0CFDB7874CEE880FE77B0354BDCB09FA05916C",
+  "output_sha256": "88849C1509E91F495B6C4CDFE660E695E36601D5929CA555C2A9B897BDEA8D20",
+  "tables": {
+   "TASK": {
+    "A1020": {
+     "status_code": "TK_NotStart",
+     "act_start_date": "",
+     "remain_drtn_hr_cnt": "0",
+     "early_start_date": "2027-03-08 15:00"
+    }
+   }
+  }
+ },
+ "rd_expected_finish_on_resource_calendar": {
+  "case": "c3-rd-rsrc-cal-4x10",
+  "split": "capture",
+  "input_sha256": "2CB254B0B084EC7BDEC4193A72657C422A35520943EFA7369F0B479F463EDF86",
+  "output_sha256": "E84C3F68A8FC8B3143586C427310C7FA454D8F230BBDEA431B95862C2EA65FFE",
+  "tables": {
+   "TASK": {
+    "A1000": {
+     "status_code": "TK_Active",
+     "remain_drtn_hr_cnt": "32",
+     "early_start_date": "2027-03-08 08:00",
+     "early_end_date": "2027-03-11 19:00",
+     "late_end_date": "2027-03-11 17:00"
+    }
+   }
+  }
+ },
+ "loe_planned_finish_kept_under_actual_dates": {
+  "case": "compat-gen8.gen8-05",
+  "split": "development",
+  "input_sha256": "0C10AE240B2363B28A11324546AB3AD89A258F9D0FE4E61FA7FF929210254189",
+  "output_sha256": "5C28796A7712B32BFDC825CEA2854CD00CA7D104E788056801AA59A6E432029A",
+  "tables": {
+   "TASK": {
+    "A1120": {
+     "status_code": "TK_Complete",
+     "target_start_date": "2027-04-12 08:00",
+     "target_end_date": "2027-06-02 14:00",
+     "act_end_date": "2027-05-13 13:00"
+    }
+   }
+  }
+ },
+ "loe_planned_finish_elapsed_retained_logic": {
+  "case": "compat-questions5.q5-gfs-start",
+  "split": "development",
+  "input_sha256": "92FA5864D6EF47882A8F36F6335B2D917ADCD4EE61CE59FF30E2A054E3944E78",
+  "output_sha256": "24E58AFE1658F14AC2B99731F3B6F2E7800C0716B67E34224D54DD9B10610887",
+  "tables": {
+   "TASK": {
+    "A1200": {
+     "status_code": "TK_Complete",
+     "target_start_date": "2027-01-09 09:00",
+     "target_end_date": "2027-01-21 19:00",
+     "act_end_date": "2027-02-06 07:00"
+    }
+   }
+  }
+ },
+ "milestone_completed_without_planned_dates": {
+  "case": "steps-update-progress-cycle-ad compat-export-p1 (A1000 Planned dates blanked in the input)",
+  "split": "development",
+  "input_sha256": "97F3407A8C414DE3D4171CB0FB5DA4309B5754E737343113FF2564AF310F2296",
+  "output_sha256": "2CDFA346C165F5CD6383B4749416449C3BC6925065E1B91AEFB4B4C77A6438E7",
+  "tables": {
+   "TASK": {
+    "A1000": {
+     "status_code": "TK_Complete",
+     "act_start_date": "2027-03-15 08:00",
+     "target_start_date": "2027-03-15 08:00",
+     "target_end_date": "2027-03-15 08:00"
+    }
+   }
+  }
+ }
+}

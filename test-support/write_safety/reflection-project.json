@@ -1,0 +1,28 @@
+{
+  "family": "reflection-project",
+  "source": "crates/commands/src/reflection_project.rs Request; apps/server/src/api.rs reflection_project_preview/reflection_project_commit (PreviewCommit<reflection_project::Request>, request.source must equal the path id); store/project_copy.rs stage_copy/commit_staged_copy; apps/desktop/src/reflection_ui.rs PreviewPublish",
+  "blocked": "the source project must hold a reflection, and a reflection is created only by the reviewed reflections workflow (sam_commands::reflections::Change::CreateReflection via preview-reflection/commit-reflection or POST reflection-preview + reflection), not by any Session Command, so the setup (reviewed_seed::try_run, which parses a sam_commands::Command) cannot create one",
+  "projects": ["H5"],
+  "setup": [],
+  "project_unchanged": true,
+  "stale": "commit-twice",
+  "lost_permission": "viewer",
+  "reopen": {"path": "/api/v1/projects", "pointer": "/projects"},
+  "request": {
+    "source": "$ID",
+    "reflection": "RF1",
+    "new_id": "H5-REFLECTION",
+    "new_name": "H5 reflection",
+    "options": {}
+  },
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/reflection-project-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/reflection-project",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "notes": "Blocked: crates/commands/src/reflections.rs has CreateReflection only as a reflections::Change (applied by reflections::stage), and the Command enum in crates/commands/src/lib.rs has no reflection variant, so setup cannot hold one; as_copy_source refuses 'The project has no reflection'. Unblocking needs a setup form that stages reflections::Request {expected_revision, changes:[{command: create_reflection, id: RF1, name: ...}]} on the seeded state. Once it can run, it is shaped like project-copy (same commit_staged_copy): a NEW project, source unchanged (project_unchanged), reopen on the catalog, commit-twice refused by the taken new_id, Viewer refused by require_whole_project. Preview is a CopyPreview (preview_sha256, no state). SQLite: standalone is the top-level 'sam-scheduler reflection-project preview/commit' (apps/cli/src/reflection_project.rs), review-file based, not mapped."
+}

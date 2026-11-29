@@ -1,0 +1,205 @@
+ERMHDR	15.2	2026-11-22	Project	SAMREF	samref	dbxDatabaseNoName	Project Management	USD
+%T	CURRTYPE
+%F	curr_id	decimal_digit_cnt	curr_symbol	decimal_symbol	digit_group_symbol	pos_curr_fmt_type	neg_curr_fmt_type	curr_type	curr_short_name	group_digit_cnt	base_exch_rate
+%R	1	2	$	.	,	#1.1	(#1.1)	Dollar	USD	3	1
+%R	10	2	$	.	,	#1.1	(#1.1)	Argentine Peso	ARS	3	3.077
+%R	11	2	A$	.	,	#1.1	(#1.1)	Australian Dollar	AUST	3	1.208
+%R	13	2	R$	.	,	#1.1	(#1.1)	Brazilian Real	BRL	3	2.014
+%R	14	2	£	.	,	#1.1	(#1.1)	British Pound	U.K.	3	0.501762
+%R	15	2	CA$	.	,	#1.1	(#1.1)	Canadian Dollar	CAD	3	1.10573
+%R	16	2	Y	.	,	#1.1	(#1.1)	Chinese Yuan	CNY	3	7.694
+%R	17	2	€	.	,	#1.1	(#1.1)	EURO	EUR	3	0.739088
+%R	20	2	HK$	.	,	#1.1	(#1.1)	Hong Kong Dollar	HKD	3	7.81967
+%R	21	2	Rs	.	,	#1.1	(#1.1)	Indian Rupee	INR	3	40.67
+%R	23	2	¥	.	,	#1.1	(#1.1)	Japanese Yen	JPY	3	120.167
+%R	24	2	K	.	,	#1.1	(#1.1)	Korean Won	KRW	3	924.743
+%R	25	2	N$	.	,	#1.1	(#1.1)	Mexican Peso	MXN	3	10.7938
+%R	26	2	R	.	,	#1.1	(#1.1)	Russian Rouble	RUB	3	25.8085
+%R	28	2	Sk	.	,	#1.1	(#1.1)	Swedish Krona	SEK	3	6.80579
+%R	29	2	kr	.	,	#1.1	(#1.1)	Swiss Franc	CHF	3	1.21864
+%R	30	2	NIS	.	,	#1.1	(#1.1)	Israel Shekel	ILS	3	3.96384
+%T	FINTMPL
+%F	fintmpl_id	fintmpl_name	default_flag
+%R	1	Calendar	Y
+%T	OBS
+%F	obs_id	parent_obs_id	guid	seq_num	obs_name	obs_descr
+%R	565			0	Enterprise	<HTML><BODY></BODY></HT
+%T	UDFTYPE
+%F	udf_type_id	table_name	udf_type_name	udf_type_label	logical_data_type	super_flag	indicator_expression	summary_indicator_expression	export_flag
+%R	128	TASK	user_field_128	StartDistance	FT_FLOAT_2_DECIMALS	N			
+%R	129	TASK	user_field_129	FinishDistance	FT_FLOAT_2_DECIMALS	N			
+%R	130	TASK	user_field_130	Template	FT_TEXT	N			
+%T	PROJECT
+%F	proj_id	fy_start_month_num	rsrc_self_add_flag	allow_complete_flag	rsrc_multi_assign_flag	checkout_flag	project_flag	step_complete_flag	cost_qty_recalc_flag	batch_sum_flag	name_sep_char	def_complete_pct_type	proj_short_name	acct_id	orig_proj_id	source_proj_id	base_type_id	clndr_id	sum_base_proj_id	task_code_base	task_code_step	priority_num	wbs_max_sum_level	strgy_priority_num	last_checksum	critical_drtn_hr_cnt	def_cost_per_qty	last_recalc_date	plan_start_date	plan_end_date	scd_end_date	add_date	last_tasksum_date	fcst_start_date	def_duration_type	task_code_prefix	guid	def_qty_type	add_by_name	web_local_root_path	proj_url	def_rate_type	add_act_remain_flag	act_this_per_link_flag	def_task_type	act_pct_link_flag	critical_path_type	task_code_prefix_flag	def_rollup_dates_flag	use_project_baseline_flag	rem_target_link_flag	reset_planned_flag	allow_neg_act_flag	sum_assign_level	last_fin_dates_id	fintmpl_id	last_baseline_update_date	cr_external_key	apply_actuals_date	location_id	last_schedule_date	loaded_scope_level	export_flag	new_fin_dates_id	baselines_to_export	baseline_names_to_export	next_data_date	base_proj_id	base_proj_id1	base_proj_id2	close_period_flag	sum_refresh_date	trsrcsum_loaded	sumtask_loaded
+%R	368	1	Y	Y	Y	N	Y	N	N	Y	.	CP_Drtn	TAKT					597		1000	10	10	2	500		0	0.0000	2021-11-30 00:00	2021-11-30 00:00		2022-02-14 17:00	2026-11-22 14:56			DT_FixedDUR2	A	1Nj+oc1yVkG2xRTH12sAXw	QT_Hour	SAMREF			COST_PER_QTY	N	Y	TT_Task	Y	CT_TotFloat	Y	Y	Y	Y	N	N	SL_Taskrsrc		1					2026-11-22 14:56	7	Y											
+%T	CALENDAR
+%F	clndr_id	default_flag	clndr_name	proj_id	base_clndr_id	last_chng_date	clndr_type	day_hr_cnt	week_hr_cnt	month_hr_cnt	year_hr_cnt	rsrc_private	clndr_data
+%R	597	Y	Standard 5 Day Workweek			2000-04-26 14:11	CA_Base	8	40	172	2000	N	(0||CalendarData()(    (0||DaysOfWeek()(      (0||1()())      (0||2()(        (0||0(s|08:00|f|12:00)())        (0||1(s|13:00|f|17:00)())))      (0||3()(        (0||0(s|08:00|f|12:00)())        (0||1(s|13:00|f|17:00)())))      (0||4()(        (0||0(s|08:00|f|12:00)())        (0||1(s|13:00|f|17:00)())))      (0||5()(        (0||0(s|08:00|f|12:00)())        (0||1(s|13:00|f|17:00)())))      (0||6()(        (0||0(s|08:00|f|12:00)())        (0||1(s|13:00|f|17:00)())))      (0||7()())))    (0||Exceptions()())))
+%R	639	N	Van Haren				CA_Rsrc	8	40	172	2000	N	
+%T	SCHEDOPTIONS
+%F	schedoptions_id	proj_id	sched_outer_depend_type	sched_open_critical_flag	sched_lag_early_start_flag	sched_retained_logic	sched_setplantoforecast	sched_float_type	sched_calendar_on_relationship_lag	sched_use_expect_end_flag	sched_progress_override	level_float_thrs_cnt	level_outer_assign_flag	level_outer_assign_priority	level_over_alloc_pct	level_within_float_flag	level_keep_sched_date_flag	level_all_rsrc_flag	sched_use_project_end_date_for_float	enable_multiple_longest_path_calc	limit_multiple_longest_path_calc	max_multiple_longest_path	use_total_float_multiple_longest_paths	key_activity_for_multiple_longest_paths	LevelPriorityList
+%R	1	368	SD_Both	N	Y	Y	N	FT_FF	rcal_Predecessor	Y	N	0	N	5	25	N	Y	Y	Y	N	Y	10	Y		priority_type,ASC_BY_FIELD/ASC
+%T	PROJWBS
+%F	wbs_id	proj_id	obs_id	seq_num	est_wt	proj_node_flag	sum_data_flag	status_code	wbs_short_name	wbs_name	phase_id	parent_wbs_id	ev_user_pct	ev_etc_user_value	orig_cost	indep_remain_total_cost	ann_dscnt_rate_pct	dscnt_period_type	indep_remain_work_qty	anticip_start_date	anticip_end_date	ev_compute_type	ev_etc_compute_type	guid	tmpl_guid	plan_open_state
+%R	3680	368	565	200	1	Y	N	WS_Open	TAKT	TAKT Building Example		3667	6	0.88	0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	OCZYTUhVyEqJH9bvJGHYKQ		
+%R	3681	368	565	1	1	N	N	WS_Open	L1	Level 1		3680	6	0.88	0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	lvXyURJ+uUOeCe9ECiThmw		
+%R	3682	368	565	2	1	N	N	WS_Open	L2	Level 2		3680	6	0.88	0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	RomxN5cum0y7dAiODVzWHw		
+%R	3683	368	565	3	1	N	N	WS_Open	L3	Level 3		3680	6	0.88	0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	hUMLfI2xR0eejXrojP90vQ		
+%R	3684	368	565	103	1	N	N	WS_Open	L4	Level 4		3680	6	0.88	0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	NnfMz2l+L0WBeMOl50mVCA		
+%R	3685	368	565	203	1	N	N	WS_Open	L5	Level 5		3680	6	0.88	0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	huT7IP4x1kqoMHHttpPDog		
+%T	RSRC
+%F	rsrc_id	parent_rsrc_id	clndr_id	role_id	shift_id	user_id	pobs_id	guid	rsrc_seq_num	email_addr	employee_code	office_phone	other_phone	rsrc_name	rsrc_short_name	rsrc_title_name	def_qty_per_hr	cost_qty_type	ot_factor	active_flag	auto_compute_act_flag	def_cost_qty_link_flag	ot_flag	curr_id	unit_id	rsrc_type	location_id	rsrc_notes	load_tasks_flag	level_flag	last_checksum
+%R	1316		639					29psoEY0XkyBXpDbAajlJw	10					Van Haren	Van Haren		1	QT_Hour		Y	N	N	Y	17		RT_Labor					
+%T	RSRCRATE
+%F	rsrc_rate_id	rsrc_id	max_qty_per_hr	cost_per_qty	start_date	shift_period_id	cost_per_qty2	cost_per_qty3	cost_per_qty4	cost_per_qty5
+%R	1761	1316	1	0.0000	1984-01-01 00:00					
+%T	TASK
+%F	task_id	proj_id	wbs_id	clndr_id	phys_complete_pct	rev_fdbk_flag	est_wt	lock_plan_flag	auto_compute_act_flag	complete_pct_type	task_type	duration_type	status_code	task_code	task_name	rsrc_id	total_float_hr_cnt	free_float_hr_cnt	remain_drtn_hr_cnt	act_work_qty	remain_work_qty	target_work_qty	target_drtn_hr_cnt	target_equip_qty	act_equip_qty	remain_equip_qty	cstr_date	act_start_date	act_end_date	late_start_date	late_end_date	expect_end_date	early_start_date	early_end_date	restart_date	reend_date	target_start_date	target_end_date	rem_late_start_date	rem_late_end_date	cstr_type	priority_type	suspend_date	resume_date	float_path	float_path_order	guid	tmpl_guid	cstr_date2	cstr_type2	driving_path_flag	act_this_per_work_qty	act_this_per_equip_qty	external_early_start_date	external_late_end_date	create_date	update_date	create_user	update_user	location_id	crt_path_num
+%R	35845	368	3681	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1010	Studs		0	0	40	0	0	0	40	0	0	0				2021-11-30 08:00	2021-12-06 17:00		2021-11-30 08:00	2021-12-06 17:00	2021-11-30 08:00	2021-12-06 17:00	2021-11-30 08:00	2021-12-06 17:00	2021-11-30 08:00	2021-12-06 17:00		PT_Normal					aOQfKZvF50megJhZaDF7QQ				Y	0	0			2021-12-02 14:29	2021-12-02 14:31	admin	admin		
+%R	35846	368	3681	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1020	Gyp	1316	0	0	48	0	48	48	48	0	0	0				2021-12-07 08:00	2021-12-14 17:00		2021-12-07 08:00	2021-12-14 17:00	2021-12-07 08:00	2021-12-14 17:00	2021-12-07 08:00	2021-12-14 17:00	2021-12-07 08:00	2021-12-14 17:00		PT_Normal					uoeTanU5lEi/zbkNFgmg1g				Y	0	0			2021-12-02 14:30	2021-12-08 11:19	admin	Damon(bg)		
+%R	35847	368	3681	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1030	Paint		0	0	32	0	0	0	32	0	0	0				2021-12-15 08:00	2021-12-20 17:00		2021-12-15 08:00	2021-12-20 17:00	2021-12-15 08:00	2021-12-20 17:00	2021-12-15 08:00	2021-12-20 17:00	2021-12-15 08:00	2021-12-20 17:00		PT_Normal					yb+bgPR/D0C29sFmfXMcHA				Y	0	0			2021-12-02 14:30	2021-12-02 14:34	admin	admin		
+%R	35848	368	3681	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1040	Ceil		0	0	56	0	0	0	56	0	0	0				2021-12-21 08:00	2021-12-29 17:00		2021-12-21 08:00	2021-12-29 17:00	2021-12-21 08:00	2021-12-29 17:00	2021-12-21 08:00	2021-12-29 17:00	2021-12-21 08:00	2021-12-29 17:00		PT_Normal					wHlc9dmw3EqP/tbvc/vJ6A				Y	0	0			2021-12-02 14:30	2021-12-02 14:34	admin	admin		
+%R	35849	368	3681	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1050	Floor		64	16	40	0	0	0	40	0	0	0				2022-01-11 08:00	2022-01-17 17:00		2021-12-30 08:00	2022-01-05 17:00	2021-12-30 08:00	2022-01-05 17:00	2021-12-30 08:00	2022-01-05 17:00	2022-01-11 08:00	2022-01-17 17:00		PT_Normal					3uNWJ6HUZ0G1mEhiJRSsCA				N	0	0			2021-12-02 14:30	2021-12-02 14:34	admin	admin		
+%R	35850	368	3682	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1060	Studs		16	0	40	0	0	0	40	0	0	0				2021-12-09 08:00	2021-12-15 17:00		2021-12-07 08:00	2021-12-13 17:00	2021-12-07 08:00	2021-12-13 17:00	2021-12-07 08:00	2021-12-13 17:00	2021-12-09 08:00	2021-12-15 17:00		PT_Normal					kZdfe9sTIEGZsDKzh9Uf0g	IxXQeNAC60m/7x5b0em4zQ			N	0	0			2021-12-02 14:31	2021-12-02 14:34	admin	admin		
+%R	35851	368	3682	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1070	Gyp		8	0	48	0	0	0	48	0	0	0				2021-12-16 08:00	2021-12-23 17:00		2021-12-15 08:00	2021-12-22 17:00	2021-12-15 08:00	2021-12-22 17:00	2021-12-15 08:00	2021-12-22 17:00	2021-12-16 08:00	2021-12-23 17:00		PT_Normal					05cA3Gwdbki2qe4TLV8A1Q	c8EAha/smkq/6Ve9QoN+qg			N	0	0			2021-12-02 14:31	2021-12-02 14:34	admin	admin		
+%R	35852	368	3682	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1080	Paint		8	8	32	0	0	0	32	0	0	0				2021-12-24 08:00	2021-12-29 17:00		2021-12-23 08:00	2021-12-28 17:00	2021-12-23 08:00	2021-12-28 17:00	2021-12-23 08:00	2021-12-28 17:00	2021-12-24 08:00	2021-12-29 17:00		PT_Normal					Qq4AoHMdTkWaCfxsf0/Fjw	olqpmkLfE0q4ZvV0XY9rFA			N	0	0			2021-12-02 14:31	2021-12-02 14:34	admin	admin		
+%R	35853	368	3682	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1090	Ceil		0	0	56	0	0	0	56	0	0	0				2021-12-30 08:00	2022-01-07 17:00		2021-12-30 08:00	2022-01-07 17:00	2021-12-30 08:00	2022-01-07 17:00	2021-12-30 08:00	2022-01-07 17:00	2021-12-30 08:00	2022-01-07 17:00		PT_Normal					uNz9kOcnhkKvUYSIkujIWg	qFAB3o+980GbvEynRHvM7Q			Y	0	0			2021-12-02 14:31	2021-12-02 14:34	admin	admin		
+%R	35854	368	3682	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1100	Floor		48	16	40	0	0	0	40	0	0	0				2022-01-18 08:00	2022-01-24 17:00		2022-01-10 08:00	2022-01-14 17:00	2022-01-10 08:00	2022-01-14 17:00	2022-01-10 08:00	2022-01-14 17:00	2022-01-18 08:00	2022-01-24 17:00		PT_Normal					iVOheUUKk0ycKX11Zt9L1g	JJ9H3wR59USWguLthD8Jqw			N	0	0			2021-12-02 14:31	2021-12-02 14:34	admin	admin		
+%R	35855	368	3683	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1110	Studs		32	0	40	0	0	0	40	0	0	0				2021-12-20 08:00	2021-12-24 17:00		2021-12-14 08:00	2021-12-20 17:00	2021-12-14 08:00	2021-12-20 17:00	2021-12-14 08:00	2021-12-20 17:00	2021-12-20 08:00	2021-12-24 17:00		PT_Normal					pvQw+KoFxEK4Qo7VOEMPlg	IxXQeNAC60m/7x5b0em4zQ			N	0	0			2021-12-02 14:31	2021-12-02 14:34	admin	admin		
+%R	35856	368	3683	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1120	Gyp		16	0	48	0	0	0	48	0	0	0				2021-12-27 08:00	2022-01-03 17:00		2021-12-23 08:00	2021-12-30 17:00	2021-12-23 08:00	2021-12-30 17:00	2021-12-23 08:00	2021-12-30 17:00	2021-12-27 08:00	2022-01-03 17:00		PT_Normal					HCU2znwX40mRa/z2QZOxhA	c8EAha/smkq/6Ve9QoN+qg			N	0	0			2021-12-02 14:31	2021-12-02 14:34	admin	admin		
+%R	35857	368	3683	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1130	Paint		16	16	32	0	0	0	32	0	0	0				2022-01-04 08:00	2022-01-07 17:00		2021-12-31 08:00	2022-01-05 17:00	2021-12-31 08:00	2022-01-05 17:00	2021-12-31 08:00	2022-01-05 17:00	2022-01-04 08:00	2022-01-07 17:00		PT_Normal					1mDkmggS5Ue/z/gYhp0U9g	olqpmkLfE0q4ZvV0XY9rFA			N	0	0			2021-12-02 14:31	2021-12-02 14:34	admin	admin		
+%R	35858	368	3683	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1140	Ceil		0	0	56	0	0	0	56	0	0	0				2022-01-10 08:00	2022-01-18 17:00		2022-01-10 08:00	2022-01-18 17:00	2022-01-10 08:00	2022-01-18 17:00	2022-01-10 08:00	2022-01-18 17:00	2022-01-10 08:00	2022-01-18 17:00		PT_Normal					xY5GZ6L4KU6oz/SiRV23vw	qFAB3o+980GbvEynRHvM7Q			Y	0	0			2021-12-02 14:31	2021-12-02 14:34	admin	admin		
+%R	35859	368	3683	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1150	Floor		32	16	40	0	0	0	40	0	0	0				2022-01-25 08:00	2022-01-31 17:00		2022-01-19 08:00	2022-01-25 17:00	2022-01-19 08:00	2022-01-25 17:00	2022-01-19 08:00	2022-01-25 17:00	2022-01-25 08:00	2022-01-31 17:00		PT_Normal					owJJ8X0zJE2J2IkyeRm6zg	JJ9H3wR59USWguLthD8Jqw			N	0	0			2021-12-02 14:31	2021-12-02 14:34	admin	admin		
+%R	35860	368	3684	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1160	Studs		48	0	40	0	0	0	40	0	0	0				2021-12-29 08:00	2022-01-04 17:00		2021-12-21 08:00	2021-12-27 17:00	2021-12-21 08:00	2021-12-27 17:00	2021-12-21 08:00	2021-12-27 17:00	2021-12-29 08:00	2022-01-04 17:00		PT_Normal					tv3SXimQYEGyjx4f6RGGIg	IxXQeNAC60m/7x5b0em4zQ			N	0	0			2021-12-02 14:31	2021-12-02 14:34	admin	admin		
+%R	35861	368	3684	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1170	Gyp		24	0	48	0	0	0	48	0	0	0				2022-01-05 08:00	2022-01-12 17:00		2021-12-31 08:00	2022-01-07 17:00	2021-12-31 08:00	2022-01-07 17:00	2021-12-31 08:00	2022-01-07 17:00	2022-01-05 08:00	2022-01-12 17:00		PT_Normal					YNZs5gcRz02NRPEfneVn8g	c8EAha/smkq/6Ve9QoN+qg			N	0	0			2021-12-02 14:31	2021-12-02 14:34	admin	admin		
+%R	35862	368	3684	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1180	Paint		24	16	32	0	0	0	32	0	0	0				2022-01-13 08:00	2022-01-18 17:00		2022-01-10 08:00	2022-01-13 17:00	2022-01-10 08:00	2022-01-13 17:00	2022-01-10 08:00	2022-01-13 17:00	2022-01-13 08:00	2022-01-18 17:00		PT_Normal					pwodmB1AiE2amV8r3fY9Kw	olqpmkLfE0q4ZvV0XY9rFA			N	0	0			2021-12-02 14:31	2021-12-02 14:34	admin	admin		
+%R	35863	368	3684	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1190	Ceil		0	0	56	0	0	0	56	0	0	0				2022-01-19 08:00	2022-01-27 17:00		2022-01-19 08:00	2022-01-27 17:00	2022-01-19 08:00	2022-01-27 17:00	2022-01-19 08:00	2022-01-27 17:00	2022-01-19 08:00	2022-01-27 17:00		PT_Normal					MNy6MDqVn0akyoNL74CnLA	qFAB3o+980GbvEynRHvM7Q			Y	0	0			2021-12-02 14:31	2021-12-02 14:34	admin	admin		
+%R	35864	368	3684	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1200	Floor		16	16	40	0	0	0	40	0	0	0				2022-02-01 08:00	2022-02-07 17:00		2022-01-28 08:00	2022-02-03 17:00	2022-01-28 08:00	2022-02-03 17:00	2022-01-28 08:00	2022-02-03 17:00	2022-02-01 08:00	2022-02-07 17:00		PT_Normal					OCGkguZ5d0CFXKiTsfiTiQ	JJ9H3wR59USWguLthD8Jqw			N	0	0			2021-12-02 14:31	2021-12-02 14:34	admin	admin		
+%R	35865	368	3685	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1210	Studs		64	32	40	0	0	0	40	0	0	0				2022-01-07 08:00	2022-01-13 17:00		2021-12-28 08:00	2022-01-03 17:00	2021-12-28 08:00	2022-01-03 17:00	2021-12-28 08:00	2022-01-03 17:00	2022-01-07 08:00	2022-01-13 17:00		PT_Normal					xnpa060Kyk2pjVRvb8DC1g	IxXQeNAC60m/7x5b0em4zQ			N	0	0			2021-12-02 14:31	2021-12-02 14:34	admin	admin		
+%R	35866	368	3685	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1220	Gyp		32	0	48	0	0	0	48	0	0	0				2022-01-14 08:00	2022-01-21 17:00		2022-01-10 08:00	2022-01-17 17:00	2022-01-10 08:00	2022-01-17 17:00	2022-01-10 08:00	2022-01-17 17:00	2022-01-14 08:00	2022-01-21 17:00		PT_Normal					68XJmoImTU+QZpHjv/24rA	c8EAha/smkq/6Ve9QoN+qg			N	0	0			2021-12-02 14:31	2021-12-02 14:34	admin	admin		
+%R	35867	368	3685	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1230	Paint		32	32	32	0	0	0	32	0	0	0				2022-01-24 08:00	2022-01-27 17:00		2022-01-18 08:00	2022-01-21 17:00	2022-01-18 08:00	2022-01-21 17:00	2022-01-18 08:00	2022-01-21 17:00	2022-01-24 08:00	2022-01-27 17:00		PT_Normal					jabi25VrsE6j8NILIoRAZw	olqpmkLfE0q4ZvV0XY9rFA			N	0	0			2021-12-02 14:31	2021-12-02 14:34	admin	admin		
+%R	35868	368	3685	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1240	Ceil		0	0	56	0	0	0	56	0	0	0				2022-01-28 08:00	2022-02-07 17:00		2022-01-28 08:00	2022-02-07 17:00	2022-01-28 08:00	2022-02-07 17:00	2022-01-28 08:00	2022-02-07 17:00	2022-01-28 08:00	2022-02-07 17:00		PT_Normal					2Xw0Yrki1UWoGJM0JDi13A	qFAB3o+980GbvEynRHvM7Q			Y	0	0			2021-12-02 14:31	2021-12-02 14:34	admin	admin		
+%R	35869	368	3685	597	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1250	Floor		0	0	40	0	0	0	40	0	0	0				2022-02-08 08:00	2022-02-14 17:00		2022-02-08 08:00	2022-02-14 17:00	2022-02-08 08:00	2022-02-14 17:00	2022-02-08 08:00	2022-02-14 17:00	2022-02-08 08:00	2022-02-14 17:00		PT_Normal					0C3X3ww/pUGRaHd1ut6QAg	JJ9H3wR59USWguLthD8Jqw			Y	0	0			2021-12-02 14:31	2021-12-02 14:34	admin	admin		
+%T	TASKPRED
+%F	task_pred_id	task_id	pred_task_id	proj_id	pred_proj_id	pred_type	lag_hr_cnt	comments	float_path	aref	arls
+%R	1231	35846	35845	368	368	PR_FS	0			2021-12-06 17:00	2021-12-07 08:00
+%R	1232	35847	35846	368	368	PR_FS	0			2021-12-14 17:00	2021-12-15 08:00
+%R	1233	35848	35847	368	368	PR_FS	0			2021-12-20 17:00	2021-12-21 08:00
+%R	1234	35849	35848	368	368	PR_FS	0			2021-12-29 17:00	2022-01-11 08:00
+%R	1235	35851	35850	368	368	PR_FS	0			2021-12-13 17:00	2021-12-16 08:00
+%R	1236	35852	35851	368	368	PR_FS	0			2021-12-22 17:00	2021-12-24 08:00
+%R	1237	35853	35852	368	368	PR_FS	0			2021-12-28 17:00	2021-12-30 08:00
+%R	1238	35854	35853	368	368	PR_FS	0			2022-01-07 17:00	2022-01-18 08:00
+%R	1239	35856	35855	368	368	PR_FS	0			2021-12-20 17:00	2021-12-27 08:00
+%R	1240	35857	35856	368	368	PR_FS	0			2021-12-30 17:00	2022-01-04 08:00
+%R	1241	35858	35857	368	368	PR_FS	0			2022-01-05 17:00	2022-01-10 08:00
+%R	1242	35859	35858	368	368	PR_FS	0			2022-01-18 17:00	2022-01-25 08:00
+%R	1243	35861	35860	368	368	PR_FS	0			2021-12-27 17:00	2022-01-05 08:00
+%R	1244	35862	35861	368	368	PR_FS	0			2022-01-07 17:00	2022-01-13 08:00
+%R	1245	35863	35862	368	368	PR_FS	0			2022-01-13 17:00	2022-01-19 08:00
+%R	1246	35864	35863	368	368	PR_FS	0			2022-01-27 17:00	2022-02-01 08:00
+%R	1247	35866	35865	368	368	PR_FS	0			2022-01-03 17:00	2022-01-14 08:00
+%R	1248	35867	35866	368	368	PR_FS	0			2022-01-17 17:00	2022-01-24 08:00
+%R	1249	35868	35867	368	368	PR_FS	0			2022-01-21 17:00	2022-01-28 08:00
+%R	1250	35869	35868	368	368	PR_FS	0			2022-02-07 17:00	2022-02-08 08:00
+%R	1251	35850	35845	368	368	PR_FS	0			2021-12-06 17:00	2021-12-09 08:00
+%R	1252	35851	35846	368	368	PR_FS	0			2021-12-14 17:00	2021-12-16 08:00
+%R	1253	35852	35847	368	368	PR_FS	0			2021-12-20 17:00	2021-12-24 08:00
+%R	1254	35853	35848	368	368	PR_FS	0			2021-12-29 17:00	2021-12-30 08:00
+%R	1255	35854	35849	368	368	PR_FS	0			2022-01-05 17:00	2022-01-18 08:00
+%R	1256	35855	35850	368	368	PR_FS	0			2021-12-13 17:00	2021-12-20 08:00
+%R	1257	35856	35851	368	368	PR_FS	0			2021-12-22 17:00	2021-12-27 08:00
+%R	1258	35857	35852	368	368	PR_FS	0			2021-12-28 17:00	2022-01-04 08:00
+%R	1259	35858	35853	368	368	PR_FS	0			2022-01-07 17:00	2022-01-10 08:00
+%R	1260	35859	35854	368	368	PR_FS	0			2022-01-14 17:00	2022-01-25 08:00
+%R	1261	35860	35855	368	368	PR_FS	0			2021-12-20 17:00	2021-12-29 08:00
+%R	1262	35861	35856	368	368	PR_FS	0			2021-12-30 17:00	2022-01-05 08:00
+%R	1263	35862	35857	368	368	PR_FS	0			2022-01-05 17:00	2022-01-13 08:00
+%R	1264	35863	35858	368	368	PR_FS	0			2022-01-18 17:00	2022-01-19 08:00
+%R	1265	35864	35859	368	368	PR_FS	0			2022-01-25 17:00	2022-02-01 08:00
+%R	1266	35865	35860	368	368	PR_FS	0			2021-12-27 17:00	2022-01-07 08:00
+%R	1267	35866	35861	368	368	PR_FS	0			2022-01-07 17:00	2022-01-14 08:00
+%R	1268	35867	35862	368	368	PR_FS	0			2022-01-13 17:00	2022-01-24 08:00
+%R	1269	35868	35863	368	368	PR_FS	0			2022-01-27 17:00	2022-01-28 08:00
+%R	1270	35869	35864	368	368	PR_FS	0			2022-02-03 17:00	2022-02-08 08:00
+%T	TASKRSRC
+%F	taskrsrc_id	task_id	proj_id	cost_qty_link_flag	role_id	acct_id	rsrc_id	pobs_id	skill_level	remain_qty	target_qty	remain_qty_per_hr	target_lag_drtn_hr_cnt	target_qty_per_hr	act_ot_qty	act_reg_qty	relag_drtn_hr_cnt	ot_factor	cost_per_qty	target_cost	act_reg_cost	act_ot_cost	remain_cost	act_start_date	act_end_date	restart_date	reend_date	target_start_date	target_end_date	rem_late_start_date	rem_late_end_date	rollup_dates_flag	target_crv	remain_crv	actual_crv	ts_pend_act_end_flag	guid	rate_type	act_this_per_cost	act_this_per_qty	curv_id	rsrc_type	cost_per_qty_source_type	create_user	create_date	has_rsrchours	taskrsrc_sum_id
+%R	6639	35846	368	N			1316			48	48	1	0	1	0	0	0		0.0000	0.0000	0.0000	0.0000	0.0000			2021-12-07 08:00	2021-12-14 17:00	2021-12-07 08:00	2021-12-14 17:00	2021-12-07 08:00	2021-12-14 17:00	Y				N	UIE/sStJAUCva6bharaHRA	COST_PER_QTY	0.0000	0		RT_Labor	ST_Rsrc	Damon(bg)	2021-12-08 11:19		
+%T	UDFVALUE
+%F	udf_type_id	fk_id	proj_id	udf_date	udf_number	udf_text	udf_code_id
+%R	128	35845	368		0		
+%R	128	35846	368		0		
+%R	128	35847	368		0		
+%R	128	35848	368		0		
+%R	128	35849	368		0		
+%R	128	35850	368		3000		
+%R	128	35851	368		3000		
+%R	128	35852	368		3000		
+%R	128	35853	368		3000		
+%R	128	35854	368		3000		
+%R	128	35855	368		6000		
+%R	128	35856	368		6000		
+%R	128	35857	368		6000		
+%R	128	35858	368		6000		
+%R	128	35859	368		6000		
+%R	128	35860	368		9000		
+%R	128	35861	368		9000		
+%R	128	35862	368		9000		
+%R	128	35863	368		9000		
+%R	128	35864	368		9000		
+%R	128	35865	368		12000		
+%R	128	35866	368		12000		
+%R	128	35867	368		12000		
+%R	128	35868	368		12000		
+%R	128	35869	368		12000		
+%R	129	35845	368		3000		
+%R	129	35846	368		3000		
+%R	129	35847	368		3000		
+%R	129	35848	368		3000		
+%R	129	35849	368		3000		
+%R	129	35850	368		6000		
+%R	129	35851	368		6000		
+%R	129	35852	368		6000		
+%R	129	35853	368		6000		
+%R	129	35854	368		6000		
+%R	129	35855	368		9000		
+%R	129	35856	368		9000		
+%R	129	35857	368		9000		
+%R	129	35858	368		9000		
+%R	129	35859	368		9000		
+%R	129	35860	368		12000		
+%R	129	35861	368		12000		
+%R	129	35862	368		12000		
+%R	129	35863	368		12000		
+%R	129	35864	368		12000		
+%R	129	35865	368		15000		
+%R	129	35866	368		15000		
+%R	129	35867	368		15000		
+%R	129	35868	368		15000		
+%R	129	35869	368		15000		
+%R	130	35845	368			Studs	
+%R	130	35846	368			Gyp	
+%R	130	35847	368			Paint	
+%R	130	35848	368			Ceil	
+%R	130	35849	368			Floor	
+%R	130	35850	368			Studs	
+%R	130	35851	368			Gyp	
+%R	130	35852	368			Paint	
+%R	130	35853	368			Ceil	
+%R	130	35854	368			Floor	
+%R	130	35855	368			Studs	
+%R	130	35856	368			Gyp	
+%R	130	35857	368			Paint	
+%R	130	35858	368			Ceil	
+%R	130	35859	368			Floor	
+%R	130	35860	368			Studs	
+%R	130	35861	368			Gyp	
+%R	130	35862	368			Paint	
+%R	130	35863	368			Ceil	
+%R	130	35864	368			Floor	
+%R	130	35865	368			Studs	
+%R	130	35866	368			Gyp	
+%R	130	35867	368			Paint	
+%R	130	35868	368			Ceil	
+%R	130	35869	368			Floor	
+%E

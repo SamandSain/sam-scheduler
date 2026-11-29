@@ -1,0 +1,43 @@
+{
+  "zero_priced_resource_assignments": {
+    "case": "dd-zero-pv-02",
+    "split": "development",
+    "input_sha256": "361D950111C3E137C8B21498BFB14E0CF62BA7FC918EC4BFD98C695005EB97BD",
+    "output_sha256": "B64ED3501A12AC832EA67CD81DCDD9CB4A5C6E76B7E8E4A05FDBB9A06AF01084",
+    "tables": {
+      "TASKRSRC": {
+        "A1010|RESOURCE1": {
+          "target_cost": "4800.0000",
+          "remain_cost": "0.0000",
+          "act_reg_cost": "4800.0000"
+        },
+        "A1030|RESOURCE3": {
+          "target_cost": "9600.0000",
+          "remain_cost": "6720.0000",
+          "act_reg_cost": "2880.0000"
+        },
+        "A1050|RESOURCE2": {
+          "target_cost": "3400.0000",
+          "remain_cost": "3400.0000",
+          "act_reg_cost": "0.0000"
+        },
+        "A1070|RESOURCE1": {
+          "target_cost": "2400.0000",
+          "remain_cost": "2400.0000",
+          "act_reg_cost": "0.0000"
+        },
+        "A1090|RESOURCE3": {
+          "target_cost": "6720.0000",
+          "remain_cost": "6720.0000",
+          "act_reg_cost": "0.0000"
+        },
+        "A1110|RESOURCE2": {
+          "target_cost": "6800.0000",
+          "remain_cost": "6800.0000",
+          "act_reg_cost": "0.0000"
+        }
+      }
+    },
+    "excluded_still_different": []
+  }
+}

@@ -1,0 +1,117 @@
+//! Read-only classification of a replay-verified ordinary CPM calculation.
+use crate::{Session, Result, current, json, verify_saved_calculation};
+use sam_domain::{ActivityKey, work_time::parse_minutes};
+use serde::Serialize;
+use std::collections::BTreeMap;
+
+#[derive(Debug, Serialize)]
+pub struct Row {
+    pub key: ActivityKey,
+    pub status: String,
+    pub total_float_hours: Option<String>,
+    pub total_float_minutes: Option<i64>,
+    pub free_float_hours: Option<String>,
+    pub critical: Option<bool>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Report {
+    pub kind: &'static str,
+    pub revision: i64,
+    pub project_id: String,
+    pub state_sha256: String,
+    pub calculation_sha256: String,
+    pub engine_source_sha256: String,
+    pub total_float_method: String,
+    pub threshold_hours: i32,
+    pub make_open_ended_critical: bool,
+    pub scope: &'static str,
+    pub rows: Vec<Row>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct LongestRow {
+    pub key: ActivityKey,
+    pub member: bool,
+    pub total_float_hours: Option<String>,
+}
+#[derive(Debug, Serialize)]
+pub struct LongestReport {
+    pub kind: &'static str,
+    pub revision: i64,
+    pub state_sha256: String,
+    pub calculation_sha256: String,
+    pub engine_source_sha256: String,
+    pub profile: String,
+    pub rows: Vec<LongestRow>,
+}
+
+pub fn longest_path_report(session: &Session) -> Result<LongestReport> {
+    let doc=session.document();
+    // Membership is traced with multiple float paths on as well (B04); the paths are ranked separately.
+    if doc.settings.critical_method!="longest_path" {
+        return Err("Longest Path report requires a current Longest Path calculation".into());
+    }
+    let calc=session.state().calculation.as_ref().ok_or("Longest Path report requires Schedule first")?;
+    if !current(doc,calc)? || verify_saved_calculation(doc,calc)?!=Some(true) {
+        return Err("Longest Path report requires a current replay-verified calculation; run Schedule first".into());
+    }
+    let mut rows=Vec::with_capacity(calc.activities.len());
+    for r in &calc.activities {
+        if r.values.get("sam_longest_path_v1").map(String::as_str)==Some(sam_engine::compat::LONGEST_NOT_CALCULATED) {
+            return Err(r.values.get("sam_longest_path_reason_v1").cloned().unwrap_or_else(||sam_engine::compat::LONGEST_NOT_CALCULATED_REASON.into()).into());
+        }
+        let member=match r.values.get("sam_longest_path_v1").map(String::as_str) {
+            Some("Y")=>true,Some("N")=>false,_=>return Err("Longest Path calculation is missing qualified membership".into()),
+        };
+        rows.push(LongestRow{key:r.key.clone(),member,total_float_hours:r.values.get("total_float_hr_cnt").filter(|s|!s.is_empty()).cloned()});
+    }
+    rows.sort_by(|a,b|a.key.cmp(&b.key));
+    Ok(LongestReport{kind:"sam_longest_path_report_v1",revision:session.revision(),
+        state_sha256:sam_domain::sha256(&json(session.state())?),calculation_sha256:sam_domain::sha256(&json(calc)?),
+        engine_source_sha256:calc.engine_source_sha256.clone(),profile:calc.profile.clone(),rows})
+}
+
+pub fn report(session: &Session) -> Result<Report> {
+    let doc = session.document();
+    if doc.settings.critical_method != "total_float" || doc.settings.multiple_float_paths {
+        return Err("Criticality report requires Total Float with multiple float paths off; no path membership is inferred".into());
+    }
+    let calc = session.state().calculation.as_ref()
+.ok_or("Criticality report requires a current ordinary calculation; run Schedule first")?;
+    if !current(doc, calc)? || verify_saved_calculation(doc, calc)? != Some(true) {
+        return Err("Criticality report requires a current replay-verified ordinary calculation; run Schedule first".into());
+    }
+    let mut results = BTreeMap::new();
+    for row in &calc.activities {
+        if row.key.project != doc.input.project.id || results.insert(row.key.activity.as_str(), row).is_some() {
+            return Err("Criticality report calculation has duplicate or foreign activity identity".into());
+        }
+    }
+    let threshold = i64::from(doc.settings.critical_threshold_hours) * 60;
+    let mut rows = Vec::with_capacity(doc.input.activities.len());
+    for activity in &doc.input.activities {
+        let result = results.remove(activity.id.as_str()).ok_or("Criticality report calculation is missing an activity")?;
+        let total = result.values.get("total_float_hr_cnt").filter(|s| !s.is_empty()).cloned();
+        let minutes = total.as_deref().map(parse_minutes).transpose()?;
+        rows.push(Row {
+            key: result.key.clone(), status: activity.status.clone(),
+            critical: minutes.map(|m| m <= threshold), total_float_minutes: minutes,
+            total_float_hours: total,
+            free_float_hours: result.values.get("free_float_hr_cnt").filter(|s| !s.is_empty()).cloned(),
+        });
+    }
+    if !results.is_empty() { return Err("Criticality report calculation contains an unknown activity".into()); }
+    rows.sort_by(|a,b| a.key.cmp(&b.key));
+    Ok(Report {
+        kind: "sam_total_float_criticality_v1", revision: session.revision(),
+        project_id: doc.input.project.id.clone(),
+        state_sha256: sam_domain::sha256(&json(session.state())?),
+        calculation_sha256: sam_domain::sha256(&json(calc)?),
+        engine_source_sha256: calc.engine_source_sha256.clone(),
+        total_float_method: doc.settings.total_float_method.clone(),
+        threshold_hours: doc.settings.critical_threshold_hours,
+        make_open_ended_critical: doc.settings.make_open_ended_critical,
+        scope: "Read-only ordinary CPM Total Float <= configured whole-hour threshold, compared in exact minutes. Missing float is unavailable, not zero. Uses the saved Start/Finish/Smallest float policy; no new float calculation, Longest Path, multiple-path rank, driving-path flag, accepted leveling or native UI equivalence.", rows,
+    })
+}

@@ -1,0 +1,20 @@
+[package]
+name = "sam-agent"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# The operation registry for agents: one list of operations read by the command line
+# (`sam-scheduler call`, `help --json`) and the MCP server. Workspace crates only; no new external dependency.
+[dependencies]
+sam-domain.workspace = true
+sam-exchange.workspace = true
+sam-storage.workspace = true
+sam-commands.workspace = true
+sam-lan-client.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

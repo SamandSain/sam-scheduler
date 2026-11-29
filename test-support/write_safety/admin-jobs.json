@@ -1,0 +1,36 @@
+{
+  "family": "admin-jobs",
+  "source": "apps/server/src/api.rs admin_job_preview/admin_job_commit -> apps/server/src/jobs.rs Store::preview_job/commit_job (JobRequest, Definition; stage/validate); route need Administrator (authz.rs route_need); body shape as apps/cli/src/lan.rs preview-job/commit-job",
+  "scope": "global",
+  "projects": [],
+  "admin": true,
+  "setup": [],
+  "request": {
+    "action": "create",
+    "job_id": "h5-job",
+    "expected_revision": 0,
+    "definition": {
+      "name": "H5 job",
+      "kind": "shared-backup",
+      "interval_seconds": 3600,
+      "enabled": false,
+      "max_attempts": 1,
+      "retry_seconds": 60
+    }
+  },
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/admin/jobs-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/admin/jobs",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "reopen": {"path": "/api/v1/admin/jobs", "pointer": ""},
+  "project_unchanged": true,
+  "stale": "commit-twice",
+  "lost_permission": "admin",
+  "not_applicable": {},
+  "notes": "Create a disabled job so no runner can fire it during the test. The Preview digest covers the request, current/new revision, before/after definition, effects and next_due (null without a recurrence), so it is deterministic. commit-twice: the second Commit of the same create finds the job and stage refuses with Failure::JobConflict(1) before any write. Reopen: GET /api/v1/admin/jobs (whole list) is [] before and holds h5-job after; the list carries extra fields (next_due, updated_by), so no preview pointer. Lost permission: the writer leaves sam_admins; require_job_admin refuses. Risk: stage calls configured_zone for a new definition, which needs SAM_JOB_TIME_ZONE or the database TimeZone to be an IANA name in pg_timezone_names (UTC is); a non-IANA TimeZone setting on the test database makes the Preview fail. No standalone SQLite pair (preview-job/commit-job exist only in apps/cli/src/lan.rs)."
+}

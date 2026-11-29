@@ -1,0 +1,30 @@
+{
+  "family": "udfs",
+  "source": "crates/commands/tests/subject_udf_contract.rs project() and field_defaults_preview_exact_values_and_refuse_replacing_an_existing_value (save_field on the wbs subject, set_value on W1)",
+  "projects": ["H5"],
+  "setup": [
+    {"command": "add_wbs", "id": "W1", "name": "Civil", "parent": "ROOT"}
+  ],
+  "request": {
+    "expected_revision": "$REVISION",
+    "changes": [
+      {"command": "save_field", "subject": "wbs", "id": "REMARK", "name": "Remark", "data_type": "text", "replace": false},
+      {"command": "set_value", "subject": "wbs", "subject_id": "W1", "field_id": "REMARK", "value": "H5", "replace": false}
+    ]
+  },
+  "sqlite": {
+    "preview": ["preview-udfs", "$DB", "$ID", "$REQUEST_FILE"],
+    "commit": ["commit-udfs", "$DB", "$ID", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/udfs-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/udfs",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "notes": "PostgreSQL route needs edit_codes (authz.rs). A text field is not a Cost field, so see_costs is not involved."
+}

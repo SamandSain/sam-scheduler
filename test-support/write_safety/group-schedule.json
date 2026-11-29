@@ -1,0 +1,31 @@
+{
+  "family": "group-schedule",
+  "source": "apps/cli/src/workspace.rs preview-group-schedule/commit-group-schedule (sam_commands::group_schedule_review::preview_saved/commit_saved, project_group::Request); apps/server/src/api.rs preview_group_schedule/save_group_schedule (stage_group); members as in crates/commands/tests/group_shared_options_contract.rs draft()",
+  "projects": ["H5A", "H5B"],
+  "setup": [
+    {"command": "upsert_activity", "previous_id": null, "id": "A", "name": "Alpha", "wbs": "ROOT", "duration_hours": 8}
+  ],
+  "request": {
+    "projects": [
+      {"id": "$ID:0", "revision": "$REVISION:0"},
+      {"id": "$ID:1", "revision": "$REVISION:1"}
+    ],
+    "options_from": "$ID:0",
+    "data_date": null
+  },
+  "sqlite": {
+    "preview": ["preview-group-schedule", "$DB", "$REQUEST_FILE"],
+    "commit": ["commit-group-schedule", "$DB", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "postgresql": {
+    "preview": "/api/v1/project-groups/schedule-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/project-groups/schedule",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "",
+    "state": null
+  },
+  "notes": "The change is the group calculation (setup leaves both members unscheduled). SQLite Preview prints {projects, options_from, preview_sha256, lines}; Commit prints {projects:[{id,revision,data_date}]}. PostgreSQL schedule-preview returns the bare identity string (project_response(identity)), so the sha pointer is the whole document (\"\"); commit returns a list of SavedProject. Neither Preview prints full member states, so state is null: compare the reopened heads with a local schedule_reviewed of the same members if a state check is wanted. PostgreSQL routes are group routes (no $ID in the path); lost-permission needs the Schedule privilege removed on a member."
+}

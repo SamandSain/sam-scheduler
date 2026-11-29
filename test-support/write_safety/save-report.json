@@ -1,0 +1,19 @@
+{
+  "family": "save-report",
+  "source": "CLI apps/cli/src/workspace.rs ~1352 save-report DB ID EXPECTED_REVISION NAME create|replace REPORT_JSON [PREVIEW_SHA256]; review rule crates/domain/src/reports.rs uses_baseline_variables (a {bl_project|bl1|bl2|bl3.id|name|start|finish|data_date} header or footer token); ReportDefinition fields crates/domain/src/reports.rs:62",
+  "projects": ["H5"],
+  "setup": [],
+  "request": {
+    "title": "H5 report",
+    "layout": {"columns": ["id", "name"], "grouping": "none", "filter": ""},
+    "header": "{bl_project.name}"
+  },
+  "sqlite": {
+    "preview": ["save-report", "$DB", "$ID", "$REVISION", "H5 report", "create", "$REQUEST_FILE"],
+    "commit": ["save-report", "$DB", "$ID", "$REVISION", "H5 report", "create", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "postgresql": null,
+  "notes": "Reports are in project state (activity_layouts.reports). The definition must use a baseline page variable (header {bl_project.name}); without one, the command saves at once with no Preview. Preview opens read-only and prints {preview_sha256, baseline_header, baseline_footer, sheet}; Commit prints 'Saved revision N'. The hash covers the run sheet; if run_report_definition stamps the current date or time into the sheet, two Previews could differ (checked by the harness's repeat Preview)."
+}

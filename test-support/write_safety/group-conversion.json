@@ -1,0 +1,28 @@
+{
+  "family": "group-conversion",
+  "source": "apps/server/src/api.rs test group_conversion_rechecks_schedule_permission_before_publishing_any_member (compat_conversion::Request {projects:[ExpectedProject]}); apps/cli/src/workspace.rs preview-conversion/commit-conversion (compat_conversion::preview_workspace/commit_workspace); apps/server/src/api.rs preview_group_conversion/commit_group_conversion",
+  "projects": ["H5A", "H5B"],
+  "document": "legacy",
+  "setup": [],
+  "request": {
+    "projects": [
+      {"id": "$ID:0", "revision": "$REVISION:0"},
+      {"id": "$ID:1", "revision": "$REVISION:1"}
+    ]
+  },
+  "sqlite": {
+    "preview": ["preview-conversion", "$DB", "$REQUEST_FILE"],
+    "commit": ["commit-conversion", "$DB", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "postgresql": {
+    "preview": "/api/v1/project-groups/conversion-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/project-groups/conversion",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "notes": "HARNESS CHANGE NEEDED: conversion only accepts legacy native projects (compat_conversion::is_legacy: settings.calculation_rules None and no retained source). new_document makes a project already on the rules (native_compat Created, compat_conversion::new_settings), and no Session setup command can move it back. The harness must build each member as the api.rs test does: doc = new_document(id, name, start); doc.native_compat = None; doc.settings = sam_commands::default_settings(id); then Session::new(doc). The extra \"document\": \"legacy\" field is a suggested switch for that; the current parser ignores it. A single member also works (Request::ordered needs at least one). Preview prints {preview_sha256, projects:[{id,revision,report}]} with no state; Commit prints a SavedProject list. Commit on PostgreSQL rechecks the Schedule privilege on every member before publishing (lost-permission: drop one member to Viewer)."
+}

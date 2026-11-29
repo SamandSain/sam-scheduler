@@ -1,0 +1,28 @@
+{
+  "family": "calendars",
+  "source": "copy_calendar shape from apps/server/src/command_privileges.rs:624 (row \"calendars: copy_calendar\") and crates/commands/src/calendars.rs Change::CopyCalendar; CLI apps/cli/src/workspace.rs preview-calendars/commit-calendars; server api.rs preview_calendars/save_calendars",
+  "projects": ["H5"],
+  "setup": [],
+  "request": {
+    "expected_revision": "$REVISION",
+    "changes": [
+      {"command": "copy_calendar", "source_id": "STANDARD-5D", "new_id": "H5CAL"}
+    ],
+    "schedule": false
+  },
+  "sqlite": {
+    "preview": ["preview-calendars", "$DB", "$ID", "$REQUEST_FILE"],
+    "commit": ["commit-calendars", "$DB", "$ID", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/calendars-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/calendars",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "notes": "STANDARD-5D is the default calendar new_document creates. copy_calendar becomes AddCalendar of a copy named H5CAL. Preview is lan::SchedulePreview; identity is calendars::review_identity (plain preview_identity when there is no cross-project copy)."
+}

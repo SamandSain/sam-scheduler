@@ -1,0 +1,29 @@
+{
+  "family": "admin-profiles",
+  "source": "apps/server/src/api.rs admin_profile_preview/admin_profile_commit -> apps/server/src/profiles.rs Store::preview_profile/commit_profile (ProfileRequest; profiles.rs tests request()); route need Administrator (authz.rs route_need)",
+  "scope": "global",
+  "projects": [],
+  "admin": true,
+  "setup": [],
+  "request": {
+    "action": "create",
+    "profile_name": "H5 profile",
+    "expected_revision": 0,
+    "privileges": ["schedule", "view"]
+  },
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/admin/profiles-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/admin/profiles",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "reopen": {"path": "/api/v1/admin/profiles", "pointer": "/profiles"},
+  "project_unchanged": true,
+  "stale": "commit-twice",
+  "lost_permission": "admin",
+  "not_applicable": {},
+  "notes": "Creates a non-built-in security profile with privileges schedule and view (canonical sorted order, view required). commit-twice: the second create finds the profile and stage refuses (Failure::Invalid 'A profile named H5 profile already exists.') before any write. Reopen: GET /api/v1/admin/profiles /profiles gains H5 profile (no preview pointer: the listing also holds the built-in profiles). Lost permission: the writer leaves sam_admins; authorize_admin refuses. No standalone SQLite pair (preview-profile/commit-profile exist only in apps/cli/src/lan.rs)."
+}

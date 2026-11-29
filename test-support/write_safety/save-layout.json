@@ -1,0 +1,21 @@
+{
+  "family": "save-layout",
+  "source": "CLI apps/cli/src/workspace.rs ~1303 save-layout DB ID EXPECTED_REVISION NAME create|replace LAYOUT_JSON [PREVIEW_SHA256]; review rule crates/commands/src/layouts.rs layout_change_needs_review (Visualizer Gantt view or curtains, or estimate fields); layout JSON shape from crates/commands/tests/layout_visualizer.rs parse (version 5 with a visualizer block)",
+  "projects": ["H5"],
+  "setup": [],
+  "request": {
+    "version": 5,
+    "columns": ["id", "name"],
+    "grouping": "none",
+    "filter": "",
+    "visualizer": {"gantt_view": true}
+  },
+  "sqlite": {
+    "preview": ["save-layout", "$DB", "$ID", "$REVISION", "H5 layout", "create", "$REQUEST_FILE"],
+    "commit": ["save-layout", "$DB", "$ID", "$REVISION", "H5 layout", "create", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "postgresql": null,
+  "notes": "Layouts are in project state (activity_layouts), so the Commit moves the head by one. The layout must need review (gantt_view true here): an ordinary layout without the approval is SAVED at once, so it has no Preview. Preview prints LayoutReview {.., preview_sha256}; Commit prints 'Saved revision N'. RISK: this arm opens the workspace writable (Workspace::open) even for the Preview; if opening writable touches the file (journal mode), the harness's 'Preview wrote to the workspace' check fails and the arm should open read-only for the Preview."
+}

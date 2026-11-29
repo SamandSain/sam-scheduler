@@ -1,0 +1,30 @@
+{
+  "family": "exchange-templates",
+  "source": "apps/server/src/api.rs exchange_template_preview/exchange_template_commit -> apps/server/src/exchange_templates.rs review_exchange_template (sam_commands::exchange_templates::Catalog::stage); request shape from apps/server/src/store/authz_tests.rs xlsx_and_template_privileges_are_independent_and_rechecked_at_commit (reference_request)",
+  "scope": "global",
+  "projects": [],
+  "admin": true,
+  "lost_permission": "admin",
+  "setup": [],
+  "revision": {"path": "/api/v1/exchange-templates", "pointer": "/revision"},
+  "request": {
+    "expected_revision": "$REVISION",
+    "change": {
+      "operation": "create",
+      "key": {"family": "standard", "scope": "shared", "name": "H5 template"},
+      "definition": {"format": "standard", "settings": {}}
+    }
+  },
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/exchange-templates-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/exchange-templates",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "reopen": {"path": "/api/v1/exchange-templates", "pointer": "/entries/0", "preview": "/after"},
+  "stale": "commit-twice",
+  "notes": "route_need is Authenticated; the handler requires the family's global privilege (standard: Edit Project Templates) or Edit Legacy Templates through global_security::authorize_privilege, which goes through authorize_admin with that privilege, so a SAM administrator passes and lost-permission 'admin' (leaving sam_admins with no global profile) gets GlobalPrivilegeRequired at Commit (commit = true rechecks under lock). Body is exchange_templates::Request (deny_unknown_fields; Change tagged by 'operation', Definition by 'format' with 'settings'); Commit is PreviewCommit<Request> and returns the Preview {revision, before, after, preview_sha256}. A shared-scope entry has owner null both in the Preview's /after and in the catalog read, so GET /api/v1/exchange-templates /entries/0 (the only entry on a fresh schema) must equal /after. commit-twice is refused: the second Commit re-stages on catalog revision 1 and stage() refuses expected_revision 0 (Failure::Invalid); the authz test asserts exactly this (commit_exchange_template(&excel, &approval).is_err() after the first). The commit also writes a reviewed receipt (record_reviewed_receipt). No standalone SQLite pair: the only CLI words are lan preview-exchange-template/commit-exchange-template (lan.rs, a client of this route)."
+}

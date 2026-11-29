@@ -1,0 +1,41 @@
+{
+  "mandatory_finish_after_deadline": {
+    "case": "/compat-gen5/gen5-23/case.json",
+    "input_sha256": "2EC2CEA1A7A41DD4A4FF6425912DEC349EB5D2E0A5179BA1E18FFE4EF7C14FFD",
+    "output_sha256": "11DF7DDAD40A4860CCA257810C42D18BDA0A694E78257A86B3CE1096857CE005",
+    "activities": {
+      "A1010": {
+        "late_start_date": "2026-09-18 13:00",
+        "late_end_date": "2026-09-24 12:00",
+        "total_float_hr_cnt": "-24"
+      },
+      "A1030": {
+        "late_start_date": "2026-09-22 13:00",
+        "late_end_date": "2026-09-24 12:00",
+        "total_float_hr_cnt": "-24"
+      },
+      "A1060": {
+        "late_start_date": "2026-09-25 17:00",
+        "late_end_date": "2026-09-25 17:00",
+        "total_float_hr_cnt": "-48"
+      }
+    }
+  },
+  "wbs_summary_successor_not_open_ended": {
+    "case": "/compat-gen7/gen7-03/case.json",
+    "input_sha256": "A59F3F190CA503FA754DC85E7066C42DD0429D9E3653E4325B3CF4351851D6BC",
+    "output_sha256": "C9AEBC91AB4EFDEFC767B8A17E6E6D9A73708D48EB8E35C435CD05AEC320FCE4",
+    "activities": {
+      "A1120": {
+        "late_start_date": "2026-04-13 10:00",
+        "late_end_date": "2026-04-13 17:30",
+        "total_float_hr_cnt": "163"
+      },
+      "A1170": {
+        "late_start_date": "2026-04-13 17:30",
+        "late_end_date": "2026-04-13 17:30",
+        "total_float_hr_cnt": "140.5"
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "family": "finance-network",
+  "source": "crates/commands/tests/finance_network_contract.rs base() and records() (funding source save); shape also in crates/commands/tests/desktop_review_contract.rs wbs_calendar_funding_and_global_change_rules_review_and_confirm_in_the_desktop",
+  "projects": ["H5"],
+  "setup": [
+    {"command": "upsert_activity", "previous_id": null, "id": "A", "name": "Activity", "wbs": "ROOT", "duration_hours": 8}
+  ],
+  "request": {
+    "expected_revision": "$REVISION",
+    "changes": [
+      {"command": "edit_finance", "edit": {"operation": "save", "replace": false, "record": {"kind": "sam_funding_source_v1", "id": "F", "name": "Funding", "parent_id": null}}}
+    ]
+  },
+  "sqlite": {
+    "preview": ["preview-finance", "$DB", "$ID", "$REQUEST_FILE"],
+    "commit": ["commit-finance", "$DB", "$ID", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/finance-network-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/finance-network",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "notes": "PostgreSQL route needs edit_costs (authz.rs) plus finance_request privileges; the lost-permission case should drop edit_costs."
+}

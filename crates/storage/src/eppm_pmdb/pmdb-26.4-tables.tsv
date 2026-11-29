@@ -1,0 +1,348 @@
+# table	table_type	table_options	publication	in_professional_22_12	columns	primary_key (pmSchema.xml 26.4 PMDB; identifiers only)
+ACCOUNT	NORMAL	global	N	Y	12	acct_id
+ACTIVITYCODEHIERARCHY	NORMAL	none	Y	N	19	
+ACTIVITYCODETYPESECURITY	NORMAL	none	Y	N	2	
+ACTIVITYSPREAD	NORMAL	none	Y	N	80	
+ACTVCODE	NORMAL	project,global	N	Y	13	actv_code_id
+ACTVCODEX	NORMAL	none	Y	N	7	actv_code_id
+ACTVTYPE	NORMAL	project,global	N	Y	13	actv_code_type_id
+AC_PROJRSRCROLELIST	NORMAL	none	N	N	3	
+ADDTASKPROC	NORMAL	project	N	N	14	proc_id
+ADDTASKPROCX	NORMAL	none	Y	N	5	proc_id
+ADDTRSRC	NORMAL	global	N	N	20	addtrsrc_id
+ADMIN_CONFIG	NORMAL	global	N	Y	12	config_name
+ALERT	NORMAL	global	N	N	12	alert_id
+ALERTPARAM	NORMAL	global	N	N	10	alert_id setting_id
+ANNOUNCEMENT	NORMAL	none	N	N	13	announcement_id
+ANNOUNCEMENT_USER	NORMAL	none	N	N	10	user_id announcement_id
+ARBITER_COUNTER	NORMAL	none	N	N	4	
+ASGNMNTACAT	NORMAL	global	N	Y	10	taskrsrc_id asgnmnt_catg_type_id
+ASGNMNTACATX	NORMAL	none	Y	N	10	taskrsrc_id asgnmnt_catg_type_id
+ASGNMNTCATTYPE	NORMAL	global	N	Y	11	asgnmnt_catg_type_id
+ASGNMNTCATVAL	NORMAL	global	N	Y	12	asgnmnt_catg_id
+ASGNMNTCATVALX	NORMAL	none	Y	N	5	asgnmnt_catg_id
+ASSIGNMENTCODEHIERARCHY	NORMAL	none	Y	N	17	
+ATTR_MASTER	NORMAL	global	N	N	9	attr_id
+AUTOVUE_ATTR	NORMAL	none	N	N	13	property_id
+BASETYPE	NORMAL	global	N	Y	9	base_type_id
+BGPLOG	NORMAL	none	N	Y	4	
+BODEFLABELS	NORMAL	none	N	N	6	bodeflabels_id
+BRE_REGISTRY	NORMAL	none	N	Y	14	bre_registry_id
+BUDGCHNG	NORMAL	project	N	Y	15	budg_chng_id
+BUDGCHNGX	NORMAL	none	Y	N	8	budg_chng_id
+CALENDAR	NORMAL	global,project	N	Y	19	clndr_id
+CALENDARX	NORMAL	none	Y	N	10	clndr_id daydate
+CBS	NORMAL	project	N	N	12	cbs_id
+CHGHEAD	NORMAL	none	N	N	10	transaction_id
+CHGTASK	NORMAL	none	N	N	47	transaction_id task_id
+CHGTASKACTV	NORMAL	none	N	N	24	transaction_id task_id
+CHGTASKACTVX	NORMAL	none	Y	N	6	transaction_id task_id
+CHGTASKMEMO	NORMAL	none	N	N	10	transaction_id memo_id
+CHGTASKMEMOX	NORMAL	none	Y	N	7	transaction_id memo_id
+CHGTASKPROC	NORMAL	none	N	N	25	transaction_id proc_id
+CHGTASKPROCX	NORMAL	none	Y	N	9	transaction_id proc_id
+CHGTASKX	NORMAL	none	Y	N	7	transaction_id task_id
+CHGTRSRC	NORMAL	none	N	N	33	transaction_id taskrsrc_id
+CHGTRSRCX	NORMAL	none	Y	N	7	transaction_id taskrsrc_id
+CHGUDFVALUE	NORMAL	none	N	N	30	transaction_id fk_id
+CHGUDFVALUEX	NORMAL	none	Y	N	13	transaction_id udf_type_id
+COSTACCOUNTHIERARCHY	NORMAL	none	Y	N	13	
+COSTSECURITY	NORMAL	none	Y	N	3	
+COSTTYPE	NORMAL	global	N	Y	9	cost_type_id
+CURRTYPE	NORMAL	global	N	Y	17	curr_id
+CURRTYPEX	NORMAL	none	Y	N	4	curr_id
+DASHBOARD	NORMAL	global	N	Y	15	dashboard_id
+DASHUSER	NORMAL	global	N	Y	8	dashboard_id user_id
+DBERRLOG	NORMAL	none	N	N	8	log_id
+DELTASKPROC	NORMAL	project	N	N	11	transaction_id proc_id
+DELTASKPROCX	NORMAL	none	Y	N	5	proc_id transaction_id
+DISCUSSION	NORMAL	global	N	Y	16	discussion_id
+DISCUSSION_READ	NORMAL	global	N	Y	8	discussion_id user_id
+DLTACCT	SESSION	none	N	Y	2	
+DLTACTV	SESSION	none	N	Y	3	
+DLTOBS	SESSION	none	N	Y	2	
+DLTROLE	SESSION	none	N	Y	2	
+DLTRSRC	SESSION	none	N	Y	2	
+DLTRSRL	SESSION	none	N	Y	3	
+DLTUSER	SESSION	none	N	Y	2	
+DM_ATTR	NORMAL	global	N	N	10	dm_attr_id
+DOC	NORMAL	none	N	N	19	doc_id
+DOCCATG	NORMAL	global	N	Y	9	doc_catg_id
+DOCREVIEW	NORMAL	global	N	Y	14	doc_review_id
+DOCREVIEWTASK	NORMAL	global	N	Y	14	review_task_id
+DOCSTAT	NORMAL	global	N	Y	9	doc_status_id
+DOCUMENT	NORMAL	project	N	Y	27	doc_id
+DOCUMENTX	NORMAL	none	Y	N	8	doc_id
+DOCUMENT_MAPPER	NORMAL	none	N	N	8	doc_id
+DOC_FOLDER	NORMAL	none	N	N	10	doc_folder_id
+DOC_RECENT	NORMAL	none	N	N	10	doc_recent_id
+DOC_VERSION	NORMAL	none	N	N	14	doc_version_id
+EPSHIERARCHY	NORMAL	none	Y	N	16	
+EPSSPREAD	NORMAL	none	Y	N	46	
+EXPPROJ	NORMAL	global,project	N	Y	12	proj_id
+EXTAPP	NORMAL	global,project	N	Y	16	app_id
+FACTOR	NORMAL	global	N	Y	12	fact_id
+FACTVAL	NORMAL	global	N	Y	10	fact_val_id
+FILTPROP	NORMAL	global	N	Y	13	filter_id
+FINDATES	NORMAL	global	N	Y	11	fin_dates_id
+FINTMPL	NORMAL	global	N	Y	9	fintmpl_id
+FORMCATG	NORMAL	none	N	Y	8	form_catg_id
+FORMPROJ	NORMAL	none	N	Y	8	form_tmpl_id proj_id
+FORMTMPL	NORMAL	none	N	Y	11	form_tmpl_id
+FUNDSRC	NORMAL	global	N	Y	11	fund_id
+GATEWAYDEPLOYMENT	NORMAL	global	N	N	9	deplmnt_id
+GATEWAYPROVIDER	NORMAL	global	N	N	8	provider_id
+GATEWAYSYNCACTION	NORMAL	global	N	N	12	action_id
+GCHANGE	NORMAL	global	N	Y	11	gchange_id
+GLOBALSECURITY	NORMAL	none	Y	N	5	
+GREPLACE	NORMAL	global	N	N	12	greplace_id
+GTT_CPP_COUNTS	SESSION	none	N	N	3	
+GTT_PKLIST	SESSION	none	N	N	1	
+HQDATA	NORMAL	none	N	Y	4	session_id context_id fk_id value
+HQUERY	NORMAL	none	N	Y	5	session_id context_id fk_id
+IMAGEDATA	NORMAL	global	N	Y	14	image_id
+ISSUHIST	NORMAL	project	N	Y	9	issue_id
+ITERATION	NORMAL	none	N	Y	13	iteration_id
+ITERTASK	NORMAL	none	N	N	8	iteration_id task_id
+ITERTEAM	NORMAL	none	N	N	8	iteration_id rfolio_id
+JOBLOG	NORMAL	global	N	Y	8	job_id
+JOBPROJ_LKP	NORMAL		N	N	9	
+JOBRPT	NORMAL	global	N	Y	12	job_id rpt_id
+JOBSET	NORMAL	global	N	N	9	job_id setting_name
+JOBSVC	NORMAL	global	N	Y	25	job_id
+LEANTASK	NORMAL	project	N	N	25	lean_task_id
+LOCATION	NORMAL		N	Y	22	location_id
+MEMOTYPE	NORMAL	global	N	Y	13	memo_type_id
+MTXSCRTYP	NORMAL	none	N	N	8	matrix_id scoretype_id
+NEXTKEY	NORMAL	none	N	Y	2	key_name
+NONWORK	NORMAL	global	N	Y	10	nonwork_type_id
+NOTE	NORMAL	global	N	Y	13	note_id
+OBS	NORMAL	global	N	Y	12	obs_id
+OBSPROJ	NORMAL	none	N	Y	3	obs_id proj_id wbs_id
+PAUDIT	NORMAL	none	N	N	21	
+PAUDITX	NORMAL	none	N	N	21	
+PCATTYPE	NORMAL	global	N	Y	13	proj_catg_type_id
+PCATUSER	NORMAL	global	N	Y	8	proj_catg_id user_id
+PCATUSERX	NORMAL	none	Y	N	7	proj_catg_id user_id
+PCATVAL	NORMAL	global	N	Y	13	proj_catg_id
+PCATVALX	NORMAL	none	Y	N	5	proj_catg_id
+PC_KEY_XREF	NORMAL	none	N	N	5	
+PC_PROCESS_STAT	NORMAL	none	N	N	16	pc_process_stat_id
+PFOLIO	NORMAL	global	N	Y	15	pfolio_id
+PFOLIOUSER	NORMAL	global	N	Y	8	pfolio_id user_id
+PFOLIOX	NORMAL	none	Y	N	4	pfolio_id
+PHASE	NORMAL	global	N	Y	9	phase_id
+PKXREF	NORMAL	none	N	Y	9	
+PLPROJREF	NORMAL		N	N	3	proj_id
+POBS	NORMAL	global	N	Y	12	pobs_id
+PREFER	NORMAL	global	N	Y	83	prefer_id
+PRMQUEUE	NORMAL	none	N	Y	17	queue_name msg_key enqueue_date
+PROCGROUP	NORMAL	global	N	Y	9	proc_group_id
+PROCITEM	NORMAL	global	N	Y	12	proc_item_id
+PROFILE	NORMAL	global	N	Y	12	prof_id
+PROFPRIV	NORMAL	global	N	Y	9	prof_id priv_num
+PROFPRIVX	NORMAL	none	Y	N	5	prof_id priv_num
+PROJCOST	NORMAL	project	N	Y	25	cost_item_id
+PROJCOSTX	NORMAL	none	Y	N	16	cost_item_id
+PROJDEPLMENT	NORMAL	global	N	N	9	proj_deplmnt_id
+PROJECT	NORMAL	global,project	N	Y	105	proj_id
+PROJECTCODEHIERARCHY	NORMAL	none	Y	N	21	
+PROJECTCOSTCBSSPREAD	NORMAL	none	N	N	16	
+PROJECTSECURITY	NORMAL	none	Y	N	4	
+PROJECTSPREAD	NORMAL	none	Y	N	52	
+PROJECTX	NORMAL	none	Y	N	178	proj_id
+PROJECT_ETL_LIST	NORMAL	none	Y	N	3	etl_id
+PROJEST	NORMAL	project	N	Y	24	proj_est_id
+PROJFUND	NORMAL	project	N	Y	11	proj_fund_id
+PROJFUNDX	NORMAL	none	Y	N	7	proj_fund_id
+PROJISSU	NORMAL	project	N	Y	27	issue_id
+PROJISSUX	NORMAL	none	Y	N	12	issue_id
+PROJPCAT	NORMAL	global	N	Y	9	proj_id proj_catg_type_id
+PROJPCATX	NORMAL	none	Y	N	9	proj_id proj_catg_type_id
+PROJPROP	NORMAL	project	N	Y	9	proj_id prop_name
+PROJRISK	NORMAL	project	N	Y	23	risk_id
+PROJSET	NORMAL	none	N	N	9	proj_id setting_name
+PROJSHAR	NORMAL	none	N	Y	4	proj_id session_id
+PROJTHRS	NORMAL	project	N	Y	19	thresh_id
+PROJWBS	NORMAL	global,project	N	Y	39	wbs_id
+PROJWBSX	NORMAL	none	Y	N	157	wbs_id
+PROJWSRPT	NORMAL	project	N	Y	8	rpt_id proj_id
+PRPFOLIO	NORMAL	global	N	Y	8	pfolio_id wbs_id
+PUBUSER	NORMAL	none	N	Y	3	public_group_id
+PXJOBRUN	NORMAL	global	N	N	21	jobrun_id
+QUERYLIB	NORMAL	global	N	Y	12	query_lib_id
+RCATTYPE	NORMAL	global	N	Y	11	rsrc_catg_type_id
+RCATVAL	NORMAL	global	N	Y	12	rsrc_catg_id
+RCATVALX	NORMAL	none	Y	N	5	rsrc_catg_id
+REFRDEL	NORMAL	000	N	Y	7	
+REITTYPE	NORMAL	none	N	Y	9	related_item_type_id
+RELEASE	NORMAL	none	N	Y	10	release_id
+RELITEMS	NORMAL	none	N	Y	11	item_type_id fk_id related_item_type_id related_fk_id
+RELITER	NORMAL	none	N	N	9	release_id iteration_id
+RELPROJ	NORMAL	none	N	N	8	release_id proj_id
+REPORTDATE	NORMAL	none	Y	N	21	
+REPORTTIME	NORMAL	none	Y	N	7	
+RESOURCEASSIGNMENTCBSSPREAD	NORMAL	none	N	N	22	
+RESOURCEASSIGNMENTSPREAD	NORMAL	none	Y	N	32	
+RESOURCECODEHIERARCHY	NORMAL	none	Y	N	17	
+RESOURCEHIERARCHY	NORMAL	none	Y	N	14	
+RESOURCELIMIT	NORMAL	none	Y	N	5	rsrc_id startdate
+RFOLIO	NORMAL	global	N	Y	14	rfolio_id
+RFOLIOX	NORMAL	none	Y	N	4	rfolio_id
+RISK	NORMAL	none	N	N	21	risk_id
+RISKCTRL	NORMAL	project	N	Y	9	risk_id
+RISKIMPACT	NORMAL	none	N	N	10	risk_id scoretype_id
+RISKMIT	NORMAL	none	N	N	21	mitigation_id
+RISKMITIMP	NORMAL	none	N	N	10	mitigation_id scoretype_id
+RISKMITX	NORMAL	none	Y	N	13	mitigation_id
+RISKMTXSCR	NORMAL	none	N	N	27	score_id
+RISKRSPPLN	NORMAL	none	N	N	13	response_id
+RISKRSPPLNX	NORMAL	none	Y	N	13	response_id
+RISKSCRMTX	NORMAL	none	N	N	12	matrix_id
+RISKSCRTHR	NORMAL	none	N	N	17	threshold_id
+RISKSCRTYP	NORMAL	none	N	N	9	scoretype_id
+RISKTYPE	NORMAL	global	N	Y	10	risk_type_id
+RISKX	NORMAL	none	Y	N	11	risk_id
+RLFOLIO	NORMAL	global	N	Y	12	rlfolio_id
+RLFOLIOX	NORMAL	none	Y	N	4	rlfolio_id
+ROLECATTYPE	NORMAL	global	N	Y	11	role_catg_type_id
+ROLECATVAL	NORMAL	global	N	Y	12	role_catg_id
+ROLECATVALX	NORMAL	none	Y	N	5	role_catg_id
+ROLECODEHIERARCHY	NORMAL	none	Y	N	17	
+ROLELIMIT	NORMAL	global	N	Y	10	rolelimit_id
+ROLERATE	NORMAL	global	N	Y	15	role_rate_id
+ROLERATEX	NORMAL	none	Y	N	5	role_rate_id
+ROLERCAT	NORMAL	global	N	Y	9	role_id role_catg_type_id
+ROLERCATX	NORMAL	none	Y	N	10	role_id role_catg_type_id
+ROLES	NORMAL	global	N	Y	16	role_id
+ROLFOLIO	NORMAL	global	N	Y	8	rlfolio_id role_id
+RPT	NORMAL	global,project	N	Y	17	rpt_id
+RPTBATCH	NORMAL	global	N	Y	9	rpt_batch_id
+RPTGROUP	NORMAL	global	N	Y	10	rpt_group_id
+RPTLIST	NORMAL	global	N	Y	9	rpt_batch_id rpt_id
+RSRC	NORMAL	global	N	Y	41	rsrc_id
+RSRCANDASH	NORMAL	global	N	Y	9	dashboard_id rsrcan_view_id
+RSRCANVIEW	NORMAL	global	N	Y	11	rsrcan_view_id
+RSRCCURV	NORMAL	global	N	Y	10	curv_id
+RSRCCURVX	NORMAL	none	Y	N	24	curv_id
+RSRCHOUR	NORMAL	project	N	Y	19	rsrc_hr_id
+RSRCHOURX	NORMAL	none	Y	N	7	rsrc_hr_id
+RSRCLOC	NORMAL		N	N	11	rsrc_loc_id
+RSRCOVERALLOC	NORMAL	none	N	N	3	
+RSRCPROP	NORMAL	none	N	Y	9	rsrc_id prop_name
+RSRCRATE	NORMAL	global	N	Y	16	rsrc_rate_id
+RSRCRATEX	NORMAL	none	Y	N	5	rsrc_rate_id
+RSRCRCAT	NORMAL	global	N	Y	9	rsrc_id rsrc_catg_type_id
+RSRCRCATX	NORMAL	none	Y	N	10	rsrc_id rsrc_catg_type_id
+RSRCROLE	NORMAL	global	N	Y	9	rsrc_id role_id
+RSRCROLEASGNMENTSPREAD	NORMAL	none	N	N	38	
+RSRCROLEX	NORMAL	none	Y	N	9	rsrc_id role_id
+RSRCSEC	NORMAL	global	N	Y	9	user_id rsrc_id
+RSRCSECX	NORMAL	none	Y	N	7	user_id rsrc_id
+RSRCX	NORMAL	none	Y	N	11	rsrc_id
+RSRFOLIO	NORMAL	global	N	Y	8	rfolio_id rsrc_id
+SAFETYDATE	NORMAL	none	N	N	2	setting_name
+SCENARIO	NORMAL	global	N	Y	14	scenario_id
+SCENPROJ	NORMAL	global	N	Y	9	scenario_id proj_id
+SCENROLE	NORMAL	global	N	Y	9	scenario_id role_id
+SCENUSER	NORMAL	global	N	Y	8	scenario_id user_id
+SETTINGS	NORMAL	global	N	Y	11	namespace setting_name
+SHIFT	NORMAL	global	N	Y	8	shift_id
+SHIFTPER	NORMAL	global	N	Y	9	shift_period_id
+SNAPGROUP	NORMAL	none	N	N	10	snap_group_id
+SNAPPROJ	NORMAL	none	N	N	8	snap_group_id proj_id
+SNAPSHOT	NORMAL	none	N	N	10	snapshot_id
+SPIDMAP	NORMAL	none	N	Y	7	spid
+SUMPROJCOST	NORMAL	none	N	Y	10	
+SUMTASK	NORMAL	none	N	Y	70	
+SUMTASKSPREAD	NORMAL	none	N	Y	75	
+SUMTRSRC	NORMAL	none	N	Y	45	sumtrsrc_id
+TASK	NORMAL	project	N	Y	83	task_id
+TASKACTV	NORMAL	project	N	Y	10	task_id actv_code_type_id
+TASKACTVX	NORMAL	none	Y	N	11	task_id actv_code_type_id
+TASKCBSX	NORMAL	none	N	N	12	proj_id cbs_id
+TASKDOC	NORMAL	project	N	Y	12	taskdoc_id
+TASKDOCX	NORMAL	none	Y	N	9	taskdoc_id
+TASKFDBK	NORMAL	project	N	Y	9	task_id
+TASKFIN	NORMAL	project	N	Y	19	fin_dates_id task_id
+TASKFINX	NORMAL	none	Y	N	5	fin_dates_id task_id
+TASKMEMO	NORMAL	project	N	Y	11	memo_id
+TASKMEMOX	NORMAL	none	Y	N	9	memo_id
+TASKNOTE	NORMAL	project	N	Y	9	task_id
+TASKPRED	NORMAL	project	N	Y	14	task_pred_id
+TASKPREDX	NORMAL	none	Y	N	10	task_pred_id
+TASKPROC	NORMAL	project	N	Y	15	proc_id
+TASKPROCX	NORMAL	none	Y	N	8	proc_id
+TASKRISK	NORMAL	none	N	Y	9	risk_id task_id
+TASKRISKX	NORMAL	none	Y	N	9	task_id risk_id
+TASKRSRC	NORMAL	project	N	Y	59	taskrsrc_id
+TASKRSRCX	NORMAL	none	Y	N	39	taskrsrc_id
+TASKSUM	NORMAL	global,project	N	Y	56	task_sum_id
+TASKSUMFIN	NORMAL	global,project	N	Y	62	task_sum_fin_id
+TASKUSER	NORMAL	project	N	Y	10	task_id
+TASKWKSP	NORMAL	none	N	Y	10	workspace_id task_id
+TASKX	NORMAL	none	Y	N	125	task_id
+TEMPKEYS	SESSION	none	N	Y	2	
+THRSPARM	NORMAL	none	N	Y	15	thresh_parm_id
+TIMESHT	NORMAL	global	N	Y	14	ts_id rsrc_id
+TIMESHTX	NORMAL	none	Y	N	6	ts_id rsrc_id
+TMPLCATG	NORMAL	none	N	Y	10	tmplcatg_catg_id
+TPROJMAP	SESSION	none	N	Y	5	
+TRACKOFFLINEUSER	NORMAL	global	N	N	13	trackofflineuser_id
+TRAKVIEW	NORMAL	global	N	Y	12	track_view_id
+TRSRCFIN	NORMAL	project	N	Y	12	fin_dates_id taskrsrc_id
+TRSRCFINX	NORMAL	none	Y	N	6	fin_dates_id taskrsrc_id
+TRSRCSUM	NORMAL	global,project	N	Y	13	taskrsrc_sum_id
+TRSRCSUMFN	NORMAL	global,project	N	Y	34	trsrc_sum_fin_id
+TSAPPROVERS	NORMAL	global	N	N	10	ts_id rsrc_id user_id
+TSAUDIT	NORMAL	none	N	Y	23	ts_audit_id
+TSDATES	NORMAL	global	N	Y	9	ts_id
+TSDELEGATE	NORMAL	global	N	Y	11	ts_delegate_id
+UACCESS	NORMAL	none	N	Y	5	user_id proj_id
+UDFCODE	NORMAL	global	N	Y	12	udf_code_id
+UDFCODEX	NORMAL	none	Y	N	5	udf_code_id
+UDFTYPE	NORMAL	global	N	Y	19	udf_type_id
+UDFVALUE	NORMAL	global,project	N	Y	14	udf_type_id fk_id
+UDFVALUEX	NORMAL	none	Y	N	7	udf_type_id fk_id
+UEVNTREG	NORMAL	none	N	Y	7	user_id app_name operation_name action_name
+UMEASURE	NORMAL	global	N	Y	10	unit_id
+UPKLIST	NORMAL	none	N	Y	4	
+USERCOL	NORMAL	global	N	Y	11	user_col_id
+USERDATA	NORMAL	global	N	Y	10	user_data_id
+USERENG	NORMAL	global	N	Y	9	user_eng_id
+USEROBS	NORMAL	global	N	Y	9	user_id obs_id
+USEROBSX	NORMAL	none	Y	N	7	user_id obs_id
+USEROPEN	NORMAL	none	N	Y	9	user_open_id
+USERS	NORMAL	global	N	Y	31	user_id
+USERSET	NORMAL	none	N	Y	11	namespace setting_name user_id
+USERSX	NORMAL	none	Y	N	15	user_id
+USERWKSP	NORMAL	none	N	Y	9	user_id workspace_id
+USER_ACCEPTANCE_CONSENT	NORMAL	none	N	Y	10	user_id consent_type
+USESSAUD	NORMAL	none	N	Y	12	
+USESSION	NORMAL	none	N	Y	23	session_id
+USROPNVAL	NORMAL	none	N	Y	9	user_open_id pk_id usropn_type
+VIEWPREF	NORMAL	global	N	Y	10	view_pref_id
+VIEWPROP	NORMAL	global	N	Y	12	view_id
+VWPREFDASH	NORMAL	global	N	Y	9	dashboard_id view_pref_id
+VWPREFDATA	NORMAL	global	N	Y	10	view_pref_id view_pref_key
+VWPREFUSER	NORMAL	global	N	Y	8	view_pref_id user_id
+WBRSCAT	NORMAL	global	N	Y	8	wbrs_cat_id
+WBSBUDG	NORMAL	global,project	N	Y	12	wbs_budg_id
+WBSBUDGX	NORMAL	none	Y	N	9	wbs_budg_id
+WBSHIERARCHY	NORMAL	none	Y	N	16	
+WBSMEMO	NORMAL	project	N	Y	11	wbs_memo_id
+WBSMEMOX	NORMAL	none	Y	N	11	wbs_memo_id
+WBSREVIEWERS	NORMAL	none	N	N	9	wbsreviewers_id
+WBSREVIEWSTATUS	NORMAL	none	N	N	11	wbsreviewstatus_id
+WBSRSRC	NORMAL	project	N	Y	18	wbsrsrc_id
+WBSRSRCX	NORMAL	none	Y	N	8	wbsrsrc_id
+WBSRSRC_QTY	NORMAL	none	N	Y	14	wbsrsrc_id week_start month_start
+WBSRSRC_QTYX	NORMAL	none	Y	N	9	wbsrsrc_id week_start month_start
+WBSSPREAD	NORMAL	none	Y	N	53	
+WBSSTEP	NORMAL	project	N	Y	13	wbs_step_id
+WBSSTEPX	NORMAL	none	Y	N	6	wbs_step_id
+WKFLTMPL	NORMAL	none	N	Y	11	wkfl_tmpl_id
+WKFLUSER	NORMAL	none	N	Y	10	work_flow_id user_id stage_num
+WORKFLOW	NORMAL	none	N	Y	18	work_flow_id
+WORKSPACE	NORMAL	none	N	Y	12	workspace_id
+WRK_LOG_RESULTS	NORMAL	none	Y	N	3	

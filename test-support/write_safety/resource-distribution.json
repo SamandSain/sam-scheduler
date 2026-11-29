@@ -1,0 +1,32 @@
+{
+  "family": "resource-distribution",
+  "source": "crates/commands/tests/resource_distribution_contract.rs setup() and set_curve, using the standard curve COMPAT-BELL-SHAPED (crates/domain/src/resource_distribution.rs COMPAT_STANDARD_CURVES, standard_curve fallback in crates/commands/src/resource_distribution.rs) instead of a saved curve; apps/cli/src/workspace.rs preview-distribution/commit-distribution; apps/server/src/api.rs preview_resource_distribution/save_resource_distribution",
+  "projects": ["H5"],
+  "setup": [
+    {"command": "upsert_activity", "previous_id": null, "id": "A", "name": "Task", "wbs": "ROOT", "duration_hours": 8},
+    {"command": "add_resource", "id": "R", "name": "Crew", "resource_type": "labor"},
+    {"command": "add_resource_assignment", "activity_id": "A", "resource_id": "R", "planned_units_hours": "8", "remaining_units_hours": "8"}
+  ],
+  "request": {
+    "expected_revision": "$REVISION",
+    "schedule": false,
+    "changes": [
+      {"command": "edit_resource_distribution", "edit": {"operation": "set_curve", "activity_id": "A", "resource_id": "R", "curve_id": "COMPAT-BELL-SHAPED", "replace": false}}
+    ]
+  },
+  "sqlite": {
+    "preview": ["preview-distribution", "$DB", "$ID", "$REQUEST_FILE"],
+    "commit": ["commit-distribution", "$DB", "$ID", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/resource-distribution-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/resource-distribution",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "notes": "Staged with resource_network::stage_distribution. If the standard-curve fallback is refused, add a saved curve to setup ({\"command\":\"edit_resource_details\",\"edit\":{\"operation\":\"save\",\"record\":{\"kind\":\"sam_resource_curve_v1\",\"id\":\"RISE\",\"name\":\"Rise\",\"weights\":[0..20]},\"replace\":false}}) and use curve_id RISE as resource_distribution_contract.rs does."
+}

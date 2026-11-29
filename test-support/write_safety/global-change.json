@@ -1,0 +1,30 @@
+{
+  "family": "global-change",
+  "source": "apps/server/src/store/command_privilege_tests.rs global_change_name_only (save_rule then apply_rule appending to activity_name); setup activity as in crates/commands/tests/global_change_contract.rs task()",
+  "projects": ["H5"],
+  "setup": [
+    {"command": "upsert_activity", "previous_id": null, "id": "A", "name": "Pour A", "wbs": "ROOT", "duration_hours": 8}
+  ],
+  "request": {
+    "expected_revision": "$REVISION",
+    "changes": [
+      {"command": "save_rule", "rule": {"id": "RULE-N1", "name": "Rename", "match_mode": "all", "then": [{"field": "activity_name", "operator": "append", "value": " (revised)"}]}, "replace": false},
+      {"command": "apply_rule", "id": "RULE-N1"}
+    ]
+  },
+  "sqlite": {
+    "preview": ["preview-global-change", "$DB", "$ID", "$REQUEST_FILE"],
+    "commit": ["commit-global-change", "$DB", "$ID", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/global-change-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/global-change",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "notes": "No pinned specification, so the planner-profile check and save_with_specifications pins are empty. Privileges come from command_privileges::global_change_request (route-level authz in authz.rs line 95); a name-only rule needs no codes or cost access."
+}

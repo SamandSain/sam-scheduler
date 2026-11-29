@@ -1,0 +1,17 @@
+{
+  "family": "resource-copy",
+  "source": "CLI apps/cli/src/workspace.rs ~983 prepare-resource-copy DB ID MAPPING_JSON NEW_REVIEW_JSON and ~992 apply-resource-copy DB ID REVIEW_JSON REVIEW_SHA256; crates/commands/src/resource_copy.rs prepare/apply/build",
+  "blocked": "the source must be a project imported from an intact single-project retained XER (build refuses 'Open a project with a retained XER' and checks the archive SHA-256 and a fresh re-import), but the harness seeds every project with new_document; and prepare writes the review with create-only write_new, so the harness's second identical Preview fails on the existing file. Needs a seeded-from-XER project option and a Preview that prints the review instead of creating a file (or a fresh output name per run).",
+  "projects": ["H5"],
+  "project_unchanged": true,
+  "setup": [],
+  "request": {},
+  "sqlite": {
+    "preview": ["prepare-resource-copy", "$DB", "$ID", "$REQUEST_FILE", "$TEMP/review.json"],
+    "commit": ["apply-resource-copy", "$DB", "$ID", "$TEMP/review.json", "$SHA"],
+    "sha": "/review_sha256",
+    "state": null
+  },
+  "postgresql": null,
+  "notes": "If unblocked: prepare opens the workspace read-only and prints {review_sha256, target_writes: 0}; apply prints Receipt {source_revision, project_id, revision, review_sha256}, saving the unchanged source and a NEW destination project at revision 1 (so the 'first project moved by one revision' check does not hold: project_unchanged)."
+}

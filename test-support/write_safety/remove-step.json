@@ -1,0 +1,18 @@
+{
+  "family": "remove-step",
+  "source": "apps/cli/tests/explicit_save_preview_contract.rs (remove-step A S1); CLI apps/cli/src/workspace.rs ~1144 remove-step DB ID EXPECTED_REVISION ACTIVITY_ID STEP_ID [PREVIEW_SHA256] -> explicit_review",
+  "projects": ["H5"],
+  "setup": [
+    {"command": "upsert_activity", "previous_id": null, "id": "A", "name": "A", "wbs": "ROOT", "duration_hours": 8},
+    {"command": "save_step", "step": {"activity_id": "A", "id": "S1", "name": "Inspect", "completed": false}, "replace": false}
+  ],
+  "request": {},
+  "sqlite": {
+    "preview": ["remove-step", "$DB", "$ID", "$REVISION", "A", "S1"],
+    "commit": ["remove-step", "$DB", "$ID", "$REVISION", "A", "S1", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "postgresql": null,
+  "notes": "The step is seeded with Command::SaveStep through reviewed_seed (fallback: activity_network::stage owns SaveStep). The request is unused. Commit prints 'Saved revision N'."
+}

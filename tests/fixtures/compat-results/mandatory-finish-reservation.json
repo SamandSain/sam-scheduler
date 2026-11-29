@@ -1,0 +1,228 @@
+{
+  "fields": [
+    "early_start_date",
+    "early_end_date",
+    "late_start_date",
+    "late_end_date",
+    "total_float_hr_cnt",
+    "free_float_hr_cnt"
+  ],
+  "rules": "One unstarted mandatory task across start/finish; no mixed ALAP. Finish endpoints rounded independently, duration subtracted through working slots. Refuse forced early start before Data Date, allow late start before it. Network conflicts explicit, ordinary neighbors propagate. Existing source/export/progress/opaque guards unchanged.",
+  "selection": {
+    "start": "2026-11-09 08:00",
+    "activities": [
+      [
+        "A",
+        16
+      ],
+      [
+        "B",
+        4
+      ],
+      [
+        "C",
+        4
+      ]
+    ],
+    "links": [
+      [
+        "A",
+        "B"
+      ],
+      [
+        "B",
+        "C"
+      ]
+    ],
+    "constraint_activity": "B",
+    "constraint": "2026-11-09 12:00",
+    "weekdays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "intervals": [
+      [
+        "08:00",
+        "12:00"
+      ],
+      [
+        "13:00",
+        "17:00"
+      ]
+    ],
+    "overrides": [],
+    "expected": {
+      "A": [
+        "2026-11-09 08:00",
+        "2026-11-10 17:00",
+        "2026-11-05 08:00",
+        "2026-11-06 17:00",
+        "-16",
+        "-16"
+      ],
+      "B": [
+        "2026-11-09 08:00",
+        "2026-11-09 12:00",
+        "2026-11-09 08:00",
+        "2026-11-09 12:00",
+        "0",
+        "0"
+      ],
+      "C": [
+        "2026-11-09 13:00",
+        "2026-11-09 17:00",
+        "2026-11-10 13:00",
+        "2026-11-10 17:00",
+        "8",
+        "8"
+      ]
+    },
+    "compat_expected": {
+      "A": [
+        "2026-11-09 08:00",
+        "2026-11-10 17:00",
+        "2026-11-05 08:00",
+        "2026-11-06 17:00",
+        "-16",
+        "0"
+      ],
+      "B": [
+        "2026-11-09 08:00",
+        "2026-11-09 12:00",
+        "2026-11-09 08:00",
+        "2026-11-09 12:00",
+        "0",
+        "0"
+      ],
+      "C": [
+        "2026-11-09 13:00",
+        "2026-11-09 17:00",
+        "2026-11-10 13:00",
+        "2026-11-10 17:00",
+        "8",
+        "8"
+      ]
+    },
+    "compat_basis": "The 22.12 release rules, which replaced SAM's retired own rules for new projects. Free float is never below 0."
+  },
+  "reserved": {
+    "start": "2051-06-06 07:00",
+    "activities": [
+      [
+        "A",
+        13
+      ],
+      [
+        "B",
+        5
+      ],
+      [
+        "C",
+        3
+      ]
+    ],
+    "links": [
+      [
+        "A",
+        "B"
+      ],
+      [
+        "B",
+        "C"
+      ]
+    ],
+    "constraint_activity": "B",
+    "constraint": "2051-06-08 12:00",
+    "weekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "intervals": [
+      [
+        "07:00",
+        "10:00"
+      ],
+      [
+        "12:00",
+        "16:00"
+      ]
+    ],
+    "overrides": [
+      {
+        "kind": "sam_dated_override_v1",
+        "date": "2051-06-07",
+        "work_intervals": []
+      }
+    ],
+    "expected": {
+      "A": [
+        "2051-06-06 07:00",
+        "2051-06-08 15:00",
+        "2051-06-04 15:00",
+        "2051-06-06 14:00",
+        "-8",
+        "-7"
+      ],
+      "B": [
+        "2051-06-06 15:00",
+        "2051-06-08 13:00",
+        "2051-06-06 14:00",
+        "2051-06-08 10:00",
+        "-1",
+        "0"
+      ],
+      "C": [
+        "2051-06-08 13:00",
+        "2051-06-08 16:00",
+        "2051-06-08 13:00",
+        "2051-06-08 16:00",
+        "0",
+        "0"
+      ]
+    }
+  },
+  "selection_matrix": {
+    "targets": [
+      "2026-11-09 12:00",
+      "2026-11-09 13:00",
+      "2026-11-10 08:00"
+    ],
+    "predecessor_types": [
+      "task_dependent",
+      "start_milestone",
+      "finish_milestone"
+    ],
+    "relationships": [
+      "FS",
+      "SS",
+      "FF",
+      "SF"
+    ],
+    "lags": [
+      -3,
+      0,
+      3
+    ],
+    "mandatory_duration": 3,
+    "independent_terminal_duration": 20
+  },
+  "guard_cases": [
+    "target at Data Date but duration starts before it",
+    "duration edit causes forced start before Data Date",
+    "calendar edit causes forced start before Data Date",
+    "schedule_at advances Data Date beyond forced early start",
+    "one Mandatory Start plus one Mandatory Finish in either order",
+    "ALAP mixed in either order",
+    "individual None repair of imported unsupported combinations"
+  ],
+  "compat_proof": false,
+  "vendor_sha256": "8c319322fd6e915e9127f942e37e732c1f20656d95fb2d147ed8d7183c2d7497"
+}

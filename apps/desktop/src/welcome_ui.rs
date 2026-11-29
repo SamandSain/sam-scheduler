@@ -1,0 +1,75 @@
+//! The Welcome window: opened once when SAM starts with no project open, unless Edit > User
+//! Preferences > Application turns it off. It reuses the existing New Project, Open Project and Open Shared Project
+//! dialogs and writes nothing itself. From help (Welcome dialog box), to be confirmed by the
+//! interface inventory. SAM's own labels.
+//!
+//! Not built: The standard Open Last, which needs a record of the last project used; SAM keeps none yet.
+use eframe::egui;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Choice {
+    New,
+    Open,
+    OpenShared,
+    Close,
+}
+
+/// Whether the Welcome window opens at startup: no project open, no other window, and the preference on. A
+/// preference that cannot be read counts as the default (on).
+pub(crate) fn wanted(project_open: bool, other_window: bool, preference: Option<bool>) -> bool {
+    !project_open && !other_window && preference.unwrap_or(true)
+}
+
+pub(crate) fn show(ui: &mut egui::Ui, has_projects: bool) -> Option<Choice> {
+    crate::theme::heading(ui, "Welcome to SAM Scheduler");
+    crate::kit::rule(ui);
+    let mut choice = None;
+    // The three ways in are one width, stacked; Close and Help stand in the dialog's button column (r13-uiwalk: the choices
+    // were three different widths and Help stood alone far to the right).
+    let size = egui::vec2(280., 30.);
+    ui.add_space(crate::layout::SP_XS);
+    if ui.add_sized(size, crate::kit::cmd("Create a new project…")).clicked() {
+        choice = Some(Choice::New);
+    }
+    let open = ui.add_enabled_ui(has_projects, |ui| ui.add_sized(size, crate::kit::cmd("Open an existing project…"))).inner;
+    if open.on_disabled_hover_text("This workspace has no saved projects yet. Create one first.").clicked() {
+        choice = Some(Choice::Open);
+    }
+    // Shared-server windows are hidden in the first release (menus::SHARED_SERVER_UI).
+    if crate::menus::shown(crate::menus::Cmd::OpenShared) && ui.add_sized(size, crate::kit::cmd("Open a shared project…")).clicked() {
+        choice = Some(Choice::OpenShared);
+    }
+    ui.add_space(crate::layout::SP_XS);
+    ui.small("Turn this window off in Edit > User Preferences > Application.");
+    if crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked() {
+        choice = Some(Choice::Close);
+    }
+    choice
+}
+
+impl crate::app::App {
+    /// Called once by the real launch (renderer.rs), never by the headless harness, so scripted checks start as before.
+    /// The preference is the standalone workspace's; a shared account's preference is read only once connected.
+    pub(crate) fn open_welcome_at_startup(&mut self) {
+        let preference = self.store.as_ref()
+.and_then(|store| store.user_preferences().ok())
+.map(|saved| saved.settings.application.show_welcome);
+        if wanted(self.session.is_some(), self.dialog.is_some(), preference) {
+            self.open_dialog(crate::dialogs::Dialog::Welcome);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::wanted;
+
+    #[test]
+    fn opens_only_at_an_empty_start_with_the_preference_on() {
+        assert!(wanted(false, false, Some(true)));
+        assert!(wanted(false, false, None), "an unreadable preference counts as the default");
+        assert!(!wanted(false, false, Some(false)));
+        assert!(!wanted(true, false, Some(true)), "a project is already open");
+        assert!(!wanted(false, true, Some(true)), "another window is open");
+    }
+}

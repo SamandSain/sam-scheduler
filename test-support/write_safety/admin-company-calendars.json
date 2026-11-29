@@ -1,0 +1,41 @@
+{
+  "family": "admin-company-calendars",
+  "source": "apps/server/src/api.rs admin_company_calendars_preview/admin_company_calendars_commit (CompanyCalendarCommit {request, approval})/admin_company_calendars_read -> apps/server/src/store/company.rs review_calendar/review_company_object; request shape from apps/desktop/src/company_calendars_ui.rs; calendar from crates/commands/src/lib.rs STANDARD-5D with calendar_type global",
+  "scope": "global",
+  "projects": [],
+  "admin": true,
+  "lost_permission": "admin",
+  "setup": [],
+  "request": {
+    "source_namespace": "H5NS",
+    "batch_id": "h5-calendar-1",
+    "expected_revision": 0,
+    "object": {
+      "kind": "calendar",
+      "definition": {
+        "id": "H5CAL",
+        "working_weekdays": [1, 2, 3, 4, 5],
+        "work_intervals": [["08:00", "12:00"], ["13:00", "17:00"]],
+        "exceptions": [],
+        "hours_per_day": 8,
+        "hours_per_week": 40,
+        "hours_per_month": 160,
+        "hours_per_year": 1920,
+        "calendar_type": "global"
+      }
+    },
+    "projects": []
+  },
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/admin/company-calendars-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/admin/company-calendars",
+    "commit_body": {"request": "$REQUEST", "approval": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "reopen": {"path": "/api/v1/admin/company-calendars?namespace=H5NS", "pointer": ""},
+  "not_applicable": {"stale-revision": "a repeated Commit of the same reviewed request (same namespace, batch_id and bytes) is idempotent by design: review_company_object finds the recorded sam_migration_batches receipt and answers repeated:true with success instead of refusing (command_privilege_tests/company_workflows.rs asserts this), so the global commit-twice case cannot show a refusal; the stale guard is the object's expected_revision, which only a different batch can exercise"},
+  "notes": "IDEMPOTENT: commit-twice is not a refusal here (see not_applicable); the harness's stale-revision case would fail, so it is left out with that reason. Adds unbound catalog calendar H5CAL (no projects; validate_catalog_definition applies). The object and the batch carry their own revisions; a new object expects 0 (literal, no revision read). The approval binds the SHA-256 of the exact reviewed bytes: the Preview hashes the HTTP body, the Commit hashes serde_json::to_vec of the parsed request Value, which is byte-identical when the harness serializes the same Value (same serde_json build). Preview is CalendarPreview {result: {repeated, receipt}, preview_sha256}; the read returns a list of {calendar_id, revision, calendar, targets} with no Preview counterpart, so reopen has no preview pointer and checks that the list changed ([] before). result-mismatch: a wrong approval is refused (Invalid) and the transaction is dropped. Lost permission: authorize_company_actor -> authorize_admin(lock). The standalone preview-global-calendar/commit-global-calendar pair in apps/cli/src/workspace.rs takes a different request (sam_commands::calendars::CatalogRequest), so no shared sqlite section."
+}

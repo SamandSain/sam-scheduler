@@ -1,0 +1,28 @@
+{
+  "family": "wbs",
+  "source": "add_wbs shape from apps/desktop/src/clipboard_review_headless.rs:52 and crates/commands/src/wbs.rs Change::AddWbs; CLI apps/cli/src/workspace.rs preview-wbs/commit-wbs; server api.rs preview_wbs/save_wbs",
+  "projects": ["H5"],
+  "setup": [],
+  "request": {
+    "expected_revision": "$REVISION",
+    "changes": [
+      {"command": "add_wbs", "id": "H5W", "name": "H5 WBS", "parent": "ROOT"}
+    ],
+    "schedule": false
+  },
+  "sqlite": {
+    "preview": ["preview-wbs", "$DB", "$ID", "$REQUEST_FILE"],
+    "commit": ["commit-wbs", "$DB", "$ID", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/wbs-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/wbs",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "notes": "wbs::stage refuses projects with a retained source XER; new_document projects are native, so this applies. Preview is lan::SchedulePreview on both stores."
+}

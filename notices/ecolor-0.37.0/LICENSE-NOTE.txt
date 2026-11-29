@@ -1,0 +1,1 @@
+The upstream crate archive carries no top-level licence file. This is the standard text of the licence the crate declares in its Cargo metadata (see THIRD-PARTY-NOTICES.md); the copyright holder line follows the crate's published authors.

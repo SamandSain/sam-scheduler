@@ -1,0 +1,868 @@
+//! File > Import and File > Export pages for the formats first built for the command line only (X-a reference case, the
+//! desktop side of EXCHANGE-007 to EXCHANGE-010): the IPMDAR Schedule and Contract Performance Datasets, SDEF,
+//! UN/CEFACT XML and the XLSX workbook, and (X-a reference case, EXCHANGE-005 and EXCHANGE-006) Microsoft Project XML (both
+//! directions) and MPX (import only). Every page calls the same Session and exchange functions the command line
+//! calls (`export_ipmdar_spd`, `export_ipmdar_cpd`, `sdef_exchange::import_check` and `export_sdef`,
+//! `export_uncefact`, `xlsx_exchange`), so both refuse the same things. Imports preview first and stage the project
+//! like the expected result XML (Commit Changes saves it); outputs are create-only. An export of a shared project writes from the
+//! saved revision, as `lan export-*` does. SAM's own build for each format: no parity is claimed.
+use crate::{
+    app::{Action, App},
+    dialogs::{Dialog, FileAction},
+    import_export_wizards::{self as wizards, Direction},
+};
+use eframe::egui;
+use sam_domain::workspace::ProjectDocument;
+use sam_exchange::{
+    ipmdar::{Metadata, Units},
+    msp_xml::MspVersion,
+    project_import::{ImportContext, ImportReport},
+    uncefact::Template,
+    xlsx_template,
+};
+use std::path::{Path, PathBuf};
+
+/// The most a workbook or SDEF file read for a preview may hold, as on the command line.
+const MAX_INPUT_BYTES: u64 = 128 * 1024 * 1024;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Format {
+    IpmdarSpd,
+    IpmdarCpd,
+    Cpp,
+    Sdef,
+    Uncefact,
+    Xlsx,
+    WbsXlsx,
+    /// Microsoft Project XML (MSPDI): import and export.
+    MspXml,
+    /// MPX text format: import and export (C10, X11).
+    Mpx,
+}
+
+/// Each format's notes, as Help lists them under the import and export topic.
+pub(crate) fn help_lines() -> Vec<String> {
+    let mut lines = vec![
+        "XER import: preview the projects and check calculation support; SAM keeps the original XER with the project.".to_owned(),
+        "SAM project (.sam.json): keeps every editable input. First-scheduled planned finishes stay in the workspace, not in this document-only export.".to_owned(),
+        "CSV: the current calculated dates.".to_owned(),
+        "XER of a group: open, schedule and commit every project from the original packet first.".to_owned(),
+        format!("XML: {}", crate::xml_exchange_ui::EXPORT_HELP),
+        "Every export needs a new file name; an existing file is never replaced.".to_owned(),
+    ];
+    for format in EXPORT_FORMATS {
+        lines.push(format!("{} (export): {}", format.label(), format.help(Direction::Export)));
+    }
+    for format in IMPORT_FORMATS {
+        lines.push(format!("{} (import): {}", format.label(), format.help(Direction::Import)));
+    }
+    lines
+}
+
+pub(crate) const IMPORT_FORMATS: [Format; 5] = [Format::Sdef, Format::Xlsx, Format::WbsXlsx, Format::MspXml, Format::Mpx];
+pub(crate) const EXPORT_FORMATS: [Format; 9] = [Format::IpmdarSpd, Format::IpmdarCpd, Format::Cpp, Format::Sdef, Format::Uncefact, Format::Xlsx, Format::WbsXlsx, Format::MspXml, Format::Mpx];
+
+impl Format {
+    fn label(self) -> &'static str {
+        match self {
+            Self::IpmdarSpd => "IPMDAR Schedule Performance Dataset (.zip)",
+            Self::IpmdarCpd => "IPMDAR Contract Performance Dataset (.zip)",
+            Self::Cpp => "CPP (.zip)",
+            Self::Sdef => "SDEF (.sdef)",
+            Self::Uncefact => "UN/CEFACT XML (.xml)",
+            Self::Xlsx => "Spreadsheet (.xlsx)",
+            Self::WbsXlsx => "WBS Spreadsheet (.xlsx)",
+            Self::MspXml => "Microsoft Project XML (.xml)",
+            Self::Mpx => "Microsoft Project MPX (.mpx)",
+        }
+    }
+    /// The format's tab: The standard one "Microsoft Project" choice for both of its types.
+    fn tab_label(self) -> &'static str {
+        match self {
+            Self::MspXml | Self::Mpx => "Microsoft Project",
+            other => other.label(),
+        }
+    }
+    fn suffix(self) -> &'static str {
+        match self {
+            Self::IpmdarSpd | Self::IpmdarCpd | Self::Cpp => ".zip",
+            Self::Sdef => ".sdef",
+            Self::Uncefact => ".xml",
+            Self::Xlsx | Self::WbsXlsx => ".xlsx",
+            Self::MspXml => ".xml",
+            Self::Mpx => ".mpx",
+        }
+    }
+    fn stem(self) -> &'static str {
+        match self {
+            Self::WbsXlsx => "wbs",
+            Self::IpmdarSpd => "ipmdar-schedule",
+            Self::IpmdarCpd => "ipmdar-contract",
+            Self::Cpp => "cpp",
+            Self::MspXml | Self::Mpx => "msproject",
+            _ => "project",
+        }
+    }
+    /// The formats that read one project's activities, relationships and calendars into the staged import.
+    #[cfg(test)]
+    fn is_single_project_import(self) -> bool {
+        matches!(self, Self::Sdef | Self::MspXml | Self::Mpx)
+    }
+    fn help(self, direction: Direction) -> &'static str {
+        match (self, direction) {
+            (Self::WbsXlsx, Direction::Export) => "Writes the open project's WBS as a workbook. An existing file is never replaced.",
+            (Self::WbsXlsx, Direction::Import) => "Updates WBS names, parents and order in the open project. Keep the project ID and existing WBS codes as text. Rows left out stay as they are. Rows for another project or in the wrong shape are rejected. A shared project also needs permission to import workbooks and edit the WBS.",
+            (Self::Cpp, _) => "Exports the saved, scheduled and summarized project as a ZIP. Pick a template and check the counts first. Nothing is written if there are unsaved changes, if the schedule or summary is missing or out of date, if linked projects are not fully included, if the package is over 16 MiB, or if an activity value does not fit (for example an As Late As Possible constraint, a template field that is empty or over 50 characters, or more than three shifts a day).",
+            (Self::IpmdarSpd, _) => "Writes the saved schedule and the project baseline as an IPMDAR Schedule Performance Dataset 1.0 ZIP. Export only. Nothing is written if the project has not been scheduled, the schedule is out of date (schedule it first), a calendar has 24-hour lags, or the data does not fit the format.",
+            (Self::IpmdarCpd, _) => "Writes an IPMDAR Contract Performance Dataset 1.0 from the saved earned-value inputs, the baseline's planned value and the budget-rate estimate at completion. Export only. Nothing is written if the project has no saved or up-to-date performance inputs, no completed activity, or figures in more than one currency. An activity with unknown figures is left out and named in the result.",
+            (Self::Uncefact, _) => "Writes the saved schedule and the project baseline as a UN/CEFACT CostScheduleReportDocument XML file. Export only. The creation time is the time of the export (UTC). Nothing is written if the project has not been scheduled, the schedule is out of date, or the project has nothing the report can describe (for example no activities).",
+            (Self::Sdef, Direction::Export) => "Writes one project as SDEF (Standard Data Exchange Format), flat, without resources. Nothing is written if the project has resources or assignments, links to other projects, Level of Effort or WBS Summary activities, a constraint other than Start On or After and Finish On or Before (or more than one), Start to Finish links, a duration over 999 days, an activity ID over ten characters, text outside printable ASCII, dates outside 1950 to 2049, baselines kept only in this workspace, or accepted leveling.",
+            (Self::Sdef, Direction::Import) => "Previews an SDEF file as one new project without resources. Commit Changes (F10) saves it. Anything that cannot be taken is rejected with the reason, and the preview rejects exactly what the import rejects.",
+            (Self::Xlsx, Direction::Export) => "Writes the project as an Excel workbook: one worksheet per subject, or only a template's worksheets and columns. Nothing is written in the cases where an XER export would not write (baselines kept only in this workspace, accepted leveling, an out-of-date schedule, a project that came from SDEF or Microsoft Project). A SAM project also needs the export date and the currency code.",
+            (Self::MspXml, Direction::Export) => "Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.",
+            (Self::MspXml, Direction::Import) => "Previews a new project with its resources, assignment rate choices and dated or recurring exceptions. Import Project loads the approved file and Commit Changes saves it. The preview rejects exactly what the import rejects, and nothing is imported: a project scheduled from its finish, a second project or a foreign element, a calendar based on another and alternate work weeks, inactive tasks, links to another project, elapsed-time and percent lags, repeated or empty activity IDs, seconds in dates or durations, an assignment on a summary task, or a resource assigned twice to one task.",
+            // Run 7 C10 and X11: MPX is written as well as read, and the import reads resources,
+            // assignments, calendars, the header, numeric field models and notes, so the old "import only, no
+            // resources" help no longer described either page.
+            (Self::Mpx, Direction::Export) => "Writes the open project as MPX: activities, relationships, calendars with exceptions, resources and assignments. The result line counts the notes written and left out. Nothing is written if the project has accepted leveling or the output file already exists.",
+            (Self::Mpx, Direction::Import) => "Previews an MPX file as one new project with its header, calendars and exceptions, resources, assignments and the task and resource notes. Commit Changes (F10) saves it. Nothing is imported if the file has a recurring task, elapsed-time durations, a note that follows no task or resource, or repeated task IDs. A file with no base calendar gets a Standard calendar, and the result says so.",
+            (Self::Xlsx, Direction::Import) => "Previews an Excel workbook in SAM's own layout (tables or subjects; with a template, a workbook written from that template). The usual XER import rules apply to the data in the workbook; whatever cannot be taken is rejected, and the cell behind it is named. Review the projects and choose Commit Import to save them.",
+        }
+    }
+}
+
+/// The four calculation choices an import cannot establish from the file, as the XER and XML imports start them.
+pub(crate) fn default_context() -> ImportContext {
+    ImportContext {
+        automatic_scheduling: false,
+        level_during_scheduling: false,
+        recalculate_assignment_costs: false,
+        admin_use_assigned_calendar_conversions: true,
+    }
+}
+
+/// A tab of the Import dialog.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ImportTab {
+    Sam,
+    Xer,
+    Xml,
+    Other(Format),
+}
+
+/// The whole row of Import tabs; the one that was clicked, if it is not the current page, is the dialog to show next.
+pub(crate) fn import_tabs(ui: &mut egui::Ui, current: ImportTab, path: &str, shared: bool) -> Option<Dialog> {
+    let mut next = None;
+    ui.horizontal_wrapped(|ui| {
+        if !shared && ui.selectable_label(current == ImportTab::Sam, "SAM project (.sam.json)").clicked() && current != ImportTab::Sam {
+            next = Some(Dialog::File { action: FileAction::Import, path: path.to_owned(), export_date: String::new(), currency: String::new(), xer_inputs_only: false, xer_preview: None });
+        }
+        if ui.selectable_label(current == ImportTab::Xer, "Source project (.xer)").clicked() && current != ImportTab::Xer {
+            next = Some(Dialog::ImportXer { path: path.to_owned(), encoding: "windows1252".into(), context: default_context(), manager_policy: None, replace_shared: false, globals: Default::default() });
+        }
+        if ui.selectable_label(current == ImportTab::Xml, "XML (.xml, .zip)").clicked() && current != ImportTab::Xml {
+            next = Some(Dialog::ImportXml { path: path.to_owned(), context: default_context(), replace_shared: false });
+        }
+        for format in IMPORT_FORMATS.into_iter().filter(|format| (!shared || matches!(format, Format::Xlsx | Format::WbsXlsx)) && *format != Format::Mpx) {
+            // The standard behaviour offers one Microsoft Project choice and its XML or MPX type in a drop-down on the page.
+            let on = current == ImportTab::Other(format) || (format == Format::MspXml && current == ImportTab::Other(Format::Mpx));
+            if ui.selectable_label(on, format.tab_label()).clicked() && !on {
+                next = Some(Dialog::Formats(Box::new(Page::new(Direction::Import, format, path))));
+            }
+        }
+    });
+    next
+}
+
+/// The Export tabs of the formats on these pages. In the File dialog they sit beside the other export choices.
+pub(crate) fn export_tabs(ui: &mut egui::Ui, current: Option<Format>, path: &str) -> Option<Dialog> {
+    let mut next = None;
+    for format in EXPORT_FORMATS.into_iter().filter(|f| *f != Format::Mpx) {
+        let on = current == Some(format) || (format == Format::MspXml && current == Some(Format::Mpx));
+        if ui.selectable_label(on, format.tab_label()).clicked() && !on {
+            next = Some(Dialog::Formats(Box::new(Page::new(Direction::Export, format, path))));
+        }
+    }
+    next
+}
+
+/// The standard Microsoft Project type list: Import offers XML and MPX;
+/// version writes its own format, sam_exchange::msp_xml::MspVersion).
+pub(crate) fn msp_types(direction: Direction) -> Vec<(&'static str, Format, Option<MspVersion>)> {
+    match direction {
+        Direction::Import => vec![("XML", Format::MspXml, None), ("MPX", Format::Mpx, None)],
+        Direction::Export => MspVersion::ALL.iter().map(|v| (v.label(), Format::MspXml, Some(*v)))
+.chain(std::iter::once(("MPX", Format::Mpx, None))).collect(),
+    }
+}
+
+/// The Import page a chosen file name belongs to, when its extension names one of these formats.
+pub(crate) fn import_page_for(path: &str) -> Option<Dialog> {
+    let lower = path.trim().to_ascii_lowercase();
+    let format = if lower.ends_with(".xlsx") {
+        Format::Xlsx
+    } else if lower.ends_with(".sdef") {
+        Format::Sdef
+    } else if lower.ends_with(".mpx") {
+        Format::Mpx
+    } else {
+        return None;
+    };
+    Some(Dialog::Formats(Box::new(Page::new(Direction::Import, format, path))))
+}
+
+/// The file name with its extension replaced: an export keeps the folder and the base name the last page had.
+fn retarget(from: &str, suffix: &str, fallback_stem: &str) -> String {
+    // A folder (the path ends with a separator) takes the file inside it.
+    if from.ends_with(['/', '\\']) {
+        return PathBuf::from(from).join(format!("{fallback_stem}{suffix}")).display().to_string();
+    }
+    let old = PathBuf::from(from);
+    let name = old.file_name().and_then(|s| s.to_str()).unwrap_or("");
+    let base = [".sam.json", ".csv", ".xer", ".xml", ".zip", ".sdef", ".xlsx", ".mpx"].iter().find_map(|s| name.strip_suffix(s)).unwrap_or(name);
+    let base = if base.is_empty() { fallback_stem } else { base };
+    old.with_file_name(format!("{base}{suffix}")).display().to_string()
+}
+
+pub(crate) fn read_bounded(path: &Path, cap: u64) -> Result<Vec<u8>, String> {
+    use std::io::Read;
+    let mut bytes = Vec::new();
+    std::fs::File::open(path)
+.map_err(|e| read_error(path, &e))?
+.take(cap + 1)
+.read_to_end(&mut bytes)
+.map_err(|e| read_error(path, &e))?;
+    if bytes.len() as u64 > cap {
+        return Err(format!("{} is larger than {} MiB.", path.display(), cap / 1024 / 1024));
+    }
+    Ok(bytes)
+}
+
+/// Why a file could not be read, in words that name it (r19: an empty path said only ": The system cannot find the path
+/// specified." in the five Import windows).
+pub(crate) fn read_error(path: &Path, error: &std::io::Error) -> String {
+    if path.as_os_str().is_empty() {
+        "Choose the file to import first: type its path or use Browse.".into()
+    } else {
+        format!("Could not read {}: {error}", path.display())
+    }
+}
+
+/// A template argument: a template file, or `builtin:NAME`.
+fn load_template(spec: &str) -> Result<xlsx_template::Template, String> {
+    match spec.strip_prefix("builtin:") {
+        Some(name) => xlsx_template::builtin(name),
+        None => xlsx_template::Template::parse(&read_bounded(Path::new(spec), sam_commands::MAX_FILE_BYTES)?),
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Layout {
+    Tables,
+    Subjects,
+    Compat,
+    Template,
+}
+
+/// What an import preview found, kept until the planner imports or changes a setting.
+#[derive(Debug)]
+enum Preview {
+    /// One project from SDEF, Microsoft Project XML or MPX.
+    Single { document: Box<ProjectDocument>, lines: Vec<String> },
+    Xlsx {
+        projects: Vec<(ProjectDocument, ImportReport)>,
+        request: sam_commands::obs_import::FileRequest,
+        approval: String,
+        lines: Vec<String>,
+    },
+    Wbs { request: sam_commands::wbs_xlsx::Request, review: sam_commands::wbs_xlsx::Preview, origin: Option<String> },
+}
+
+#[derive(Debug)]
+pub(crate) struct Page {
+    direction: Direction,
+    format: Format,
+    path: String,
+    /// "days" or "hours" (IPMDAR Schedule Performance Dataset).
+    units: String,
+    /// An optional metadata JSON file (IPMDAR) or template JSON file (UN/CEFACT).
+    extra_file: String,
+    export_date: String,
+    currency: String,
+    layout: Layout,
+    /// A SAM XLSX template: a template file or `builtin:NAME`.
+    template: String,
+    context: ImportContext,
+    preview: Option<Preview>,
+    replace_shared: bool,
+    cpp: crate::cpp_export_ui::Page,
+    /// The Microsoft Project XML version an export writes (the standard Type list; XML 2002/3 by default as expected).
+    msp_version: MspVersion,
+}
+
+/// What the page asks the dialog loop to do.
+#[derive(Default)]
+pub(crate) struct Outcome {
+    pub(crate) close: bool,
+    pub(crate) result: Option<Result<String, String>>,
+    pub(crate) action: Option<Action>,
+    pub(crate) replacement: Option<Dialog>,
+}
+
+fn commit_wbs(
+    app: &mut App,
+    request: &sam_commands::wbs_xlsx::Request,
+    review: &sam_commands::wbs_xlsx::Preview,
+    origin: Option<&str>,
+    ctx: &egui::Context,
+) -> Result<String, String> {
+    if app.session.as_ref().is_none_or(|session| session.dirty() || session.revision() != review.revision
+        || session.document().input.project.id != review.project_id) || app.lan.dirty() || app.lan.busy()
+    {
+        return Err("The open project changed. Preview the workbook again.".into());
+    }
+    if let Some(origin) = origin {
+        let (current_origin, id) = app.lan.target();
+        if current_origin != origin || id != review.project_id || app.lan.group_active() {
+            return Err("The shared destination changed. Preview the workbook again.".into());
+        }
+        let client = sam_lan_client::Client::from_env(origin)?;
+        client.commit_wbs_xlsx(&id, &sam_commands::wbs_xlsx::approval(request.clone(), &review.preview_sha256))
+.map_err(|e| e.to_string())?;
+        if let Err(error) = app.start_shared_refresh(ctx) {
+            return Ok(format!("Committed WBS changes. Refresh the project to see them ({error})."));
+        }
+    } else {
+        let store = app.store.as_mut().ok_or("No workspace")?;
+        sam_commands::wbs_xlsx::local(store, &review.project_id, request, Some(&review.preview_sha256))?;
+        app.request(Action::Refresh, ctx);
+    }
+    Ok(format!("Committed {} WBS row changes.", review.changes.len()))
+}
+
+impl Page {
+    pub(crate) fn new(direction: Direction, format: Format, from_path: &str) -> Self {
+        let path = match direction {
+            Direction::Import => from_path.to_owned(),
+            Direction::Export => retarget(from_path, format.suffix(), format.stem()),
+        };
+        Self {
+            direction,
+            format,
+            path,
+            units: "days".into(),
+            extra_file: String::new(),
+            export_date: String::new(),
+            currency: String::new(),
+            layout: Layout::Compat,
+            template: String::new(),
+            context: default_context(),
+            preview: None,
+            replace_shared: false,
+            msp_version: MspVersion::Xml2002_3,
+            cpp: Default::default(),
+        }
+    }
+
+    /// The same page writing the Microsoft Project XML `version` (the wizard's Type list).
+    pub(crate) fn with_msp_version(mut self, version: MspVersion) -> Self {
+        self.msp_version = version;
+        self
+    }
+
+    /// The Export page that File > Export opens in a shared project, where the File dialog's own pages are not offered.
+    pub(crate) fn shared_export(workspace: &Path) -> Self {
+        let folder = workspace.parent().unwrap_or(Path::new("."));
+        Self::new(Direction::Export, Format::Xlsx, &folder.join("project.xlsx").display().to_string())
+    }
+
+    fn metadata(&self) -> Result<Metadata, String> {
+        match self.extra_file.trim() {
+            "" => Ok(Metadata::default()),
+            file => Metadata::from_json(&read_bounded(Path::new(file), sam_commands::MAX_FILE_BYTES)?),
+        }
+    }
+
+    fn uncefact_template(&self) -> Result<Template, String> {
+        match self.extra_file.trim() {
+            "" => Ok(Template::default()),
+            file => Template::from_json(&read_bounded(Path::new(file), sam_commands::MAX_FILE_BYTES)?),
+        }
+    }
+
+    fn export(&self, app: &App) -> Result<String, String> {
+        FileAction::ExportSam.check_issue_draft(app.issue_draft_changed())?;
+        let path = self.path.trim();
+        if path.is_empty() {
+            return Err("Choose a file name for the export.".into());
+        }
+        wizards::check_path(Direction::Export, path)?;
+        let shared;
+        let session = if app.lan.active() {
+            shared = app.lan.saved_session()?;
+            &shared
+        } else {
+            app.session.as_ref().ok_or("No open project")?
+        };
+        let target = Path::new(path);
+        let notes = |notices: &[String]| if notices.is_empty() { String::new() } else { format!(" {}", notices.join(" ")) };
+        Ok(match self.format {
+            Format::WbsXlsx => {
+                session.export_wbs_xlsx(target)?;
+                format!("Exported WBS workbook to {path}.")
+            }
+            Format::Cpp => return Err("Preview the CPP package before creating it.".into()),
+            Format::IpmdarSpd => {
+                let report = session.export_ipmdar_spd_with_obs(target, Units::parse(&self.units)?, &self.metadata()?, crate::obs_ui::load(app).ok().as_ref())?;
+                format!("Exported the IPMDAR Schedule Performance Dataset ({} bytes): {path}.{}", report.bytes, notes(&report.notices))
+            }
+            Format::IpmdarCpd => {
+                let report = session.export_ipmdar_cpd_with_obs(target, &self.metadata()?, crate::obs_ui::load(app).ok().as_ref())?;
+                let left_out = if report.excluded.is_empty() { String::new() } else { format!(" {} activities were left out: {}.", report.excluded.len(), report.excluded.join("; ")) };
+                format!("Exported the IPMDAR Contract Performance Dataset ({} work packages, {}, {} bytes): {path}.{left_out}{}", report.work_packages, report.currency, report.bytes, notes(&report.notices))
+            }
+            Format::Uncefact => {
+                let report = session.export_uncefact(target, &self.uncefact_template()?, &sam_commands::uncefact_exchange::now_stamp()?)?;
+                format!("Exported UN/CEFACT XML ({} bytes): {path}.{}", report.bytes, notes(&report.notices))
+            }
+            Format::Sdef => {
+                let report = session.export_sdef(target)?;
+                format!(
+                    "Exported SDEF ({} activities, {} relationships, {} calendars, {} bytes): {path}. {} values rounded to whole days, {} names shortened. {}",
+                    report.activities, report.relationships, report.calendars, report.bytes, report.rounded_values, report.names_shortened, report.note
+)
+            }
+            Format::MspXml => {
+                let report = session.export_msp_version(target, self.msp_version)?;
+                format!(
+                    "Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {path}. {}",
+                    self.msp_version.label(), report.activities, report.summary_tasks, report.relationships, report.calendars, report.notes_left_out, report.bytes, report.note
+)
+            }
+            Format::Mpx => {
+                let report = session.export_mpx(target, false)?;
+                format!(
+                    "Exported MPX ({} activities, {} relationships, {} calendars, {} notes written, {} notes left out, {} bytes): {path}. {}",
+                    report.activities, report.relationships, report.calendars, report.notes_written, report.notes_left_out, report.bytes, report.note
+)
+            }
+            Format::Xlsx => {
+                if let Some(source) = &session.document().source_xer {
+                    sam_exchange::xml_import::xer_export_guard(source)?;
+                }
+                let (date, currency) = (self.export_date.trim(), self.currency.trim());
+                let report = match self.layout {
+                    Layout::Tables => session.export_xlsx(target, date, currency)?,
+                    Layout::Subjects => session.export_xlsx_subjects(target, date, currency)?,
+                    Layout::Compat => session.export_xlsx_compat(target, date, currency)?,
+                    Layout::Template => session.export_xlsx_template(target, date, currency, &self.workbook_template(app)?.ok_or("Choose an Excel template.")?)?,
+                };
+                format!("Exported the workbook ({} worksheets, {} bytes): {path}.", report.sheets.len(), report.bytes)
+            }
+        })
+    }
+
+    /// The preview of the chosen file: nothing is written; refuses exactly what the import refuses.
+    fn check_import(&self, app: &App) -> Result<Preview, String> {
+        let path = self.path.trim();
+        if path.is_empty() {
+            return Err("Choose the file to import.".into());
+        }
+        wizards::check_path(Direction::Import, path)?;
+        let stored = || -> Result<std::collections::BTreeSet<String>, String> {
+            Ok(app.store.as_ref().ok_or("No workspace")?.list()?.into_iter().map(|p| p.id).collect())
+        };
+        let exists = "A project with that ID already exists. Import does not overwrite existing projects.";
+        let bytes = read_bounded(Path::new(path), MAX_INPUT_BYTES)?;
+        match self.format {
+            Format::Sdef | Format::MspXml | Format::Mpx => {
+                let (imported, _) = match self.format {
+                    Format::Sdef => sam_commands::sdef_exchange::import_check(bytes, self.context.clone())?,
+                    Format::Mpx => sam_commands::msp_exchange::import_check(sam_exchange::msp_xml::Format::Mpx, bytes, self.context.clone())?,
+                    _ => sam_commands::msp_exchange::import_check(sam_exchange::msp_xml::Format::Xml, bytes, self.context.clone())?,
+                };
+                if stored()?.contains(&imported.document.input.project.id) {
+                    return Err(exists.into());
+                }
+                let r = &imported.report;
+                let mut lines = vec![
+                    format!("{} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS", r.project_id, r.format, r.activities, r.relationships, r.calendars, r.summary_tasks_as_wbs),
+                    format!("{} bytes", r.source_bytes),
+                ];
+                if matches!(self.format, Format::MspXml) {
+                    lines.push(format!("{} resources, {} assignments, {} rate rows and {} recurring exceptions",
+                        r.resources, r.assignments, r.rate_rows, r.recurring_exceptions));
+                }
+                // X11: MPX resources and the notes kept from records 71 and 51.
+                if matches!(self.format, Format::Mpx) {
+                    lines.push(format!("{} resources and {} assignments; notes kept: {} activity notebook notes, {} resource notes",
+                        r.resources, r.assignments, r.activity_notes, r.resource_notes));
+                }
+                lines.extend(r.not_imported.iter().map(|(what, n)| format!("Not imported: {what} ({n})")));
+                if r.calculation_blockers.is_empty() {
+                    lines.push("The schedule can be calculated.".into());
+                } else {
+                    lines.extend(r.calculation_blockers.iter().map(|b| format!("Schedule blocked: {b}")));
+                }
+                lines.extend(r.notes.iter().cloned());
+                Ok(Preview::Single { document: Box::new(imported.document), lines })
+            }
+            Format::Xlsx => {
+                let template = self.workbook_template(app)?;
+                let (previews, report) = match &template {
+                    None => sam_commands::xlsx_exchange::preview_workspace_xlsx(&bytes, self.context.clone())?,
+                    Some(template) => sam_commands::xlsx_exchange::preview_workspace_xlsx_template(&bytes, template, self.context.clone())?,
+                };
+                if previews.is_empty() {
+                    return Err("The workbook holds no project. Nothing was imported.".into());
+                }
+                let stored = stored()?;
+                for p in &previews {
+                    if stored.contains(&p.document.input.project.id) {
+                        return Err(exists.into());
+                    }
+                    sam_commands::Session::new(p.document.clone()).map_err(|e| format!("Workbook: {e}. The workbook was not imported."))?;
+                }
+                let mut lines = vec![format!("{} bytes, {} worksheets, {} project(s)", report.workbook_bytes, report.sheets.len(), previews.len())];
+                lines.extend(report.notes.iter().cloned());
+                let request = sam_commands::obs_import::FileRequest {
+                    source: sam_commands::obs_import::FileSource::Xlsx { bytes, template },
+                    context: self.context.clone(),
+                    expected_revisions: Default::default(),
+                };
+                let review = request.preview_local_workbook(app.store.as_ref().ok_or("No workspace")?)?;
+                lines.extend(review.notes);
+                Ok(Preview::Xlsx {
+                    projects: previews.into_iter().map(|p| (p.document, p.report)).collect(),
+                    request, approval: review.preview_sha256, lines,
+                })
+            }
+            Format::WbsXlsx => {
+                let session = app.session.as_ref().ok_or("Open the destination project first.")?;
+                if session.dirty() || app.lan.dirty() {
+                    return Err("Commit or discard pending project changes before previewing a WBS workbook.".into());
+                }
+                let request = sam_commands::wbs_xlsx::Request { expected_revision: session.revision(), workbook: bytes };
+                let id = &session.document().input.project.id;
+                let (review, origin) = if app.lan.active() {
+                    let (origin, active_id) = app.lan.target();
+                    if id != &active_id || app.lan.group_active() { return Err("Open a single shared destination project.".into()); }
+                    let client = sam_lan_client::Client::from_env(&origin)?;
+                    (client.preview_wbs_xlsx(id, &request).map_err(|e| e.to_string())?, Some(origin))
+                } else {
+                    let current = sam_commands::lan::ProjectRevision { revision: session.revision(), state: session.state().clone() };
+                    (sam_commands::wbs_xlsx::stage(current, &request)?.1, None)
+                };
+                Ok(Preview::Wbs { request, review, origin })
+            }
+            _ => Err("This format has no import.".into()),
+        }
+    }
+
+    pub(crate) fn show(&mut self, app: &mut App, ui: &mut egui::Ui) -> Outcome {
+        let mut out = Outcome::default();
+        let exporting = self.direction == Direction::Export;
+        crate::theme::heading(ui, if exporting { "Export" } else { "Import" });
+        crate::kit::rule(ui);
+        wizards::show(ui, self.direction);
+        if exporting {
+            let shared = app.lan.active();
+            ui.horizontal_wrapped(|ui| {
+                if !shared && ui.add(crate::kit::cmd("SAM project, schedule table and source files...")).clicked() {
+                    out.replacement = Some(Dialog::File { action: FileAction::ExportSam, path: retarget(&self.path, ".sam.json", "project"), export_date: String::new(), currency: String::new(), xer_inputs_only: false, xer_preview: None });
+                }
+                if let Some(next) = export_tabs(ui, Some(self.format), &self.path) {
+                    out.replacement = Some(next);
+                }
+            });
+        } else if let Some(next) = import_tabs(ui, ImportTab::Other(self.format), &self.path, app.lan.active()) {
+            out.replacement = Some(next);
+        }
+        // The standard Microsoft Project type drop-down.
+        if matches!(self.format, Format::MspXml | Format::Mpx) {
+            let types = msp_types(self.direction);
+            let version = (self.direction == Direction::Export && self.format == Format::MspXml).then_some(self.msp_version);
+            let mut chosen = (self.format, version);
+            ui.horizontal(|ui| {
+                let caption = ui.label("Type");
+                let shown = types.iter().find(|(_, f, v)| (*f, *v) == chosen).map_or("", |(name, _, _)| *name);
+                egui::ComboBox::from_id_salt("msp-type").selected_text(shown).show_ui(ui, |ui| {
+                    for (name, format, v) in &types {
+                        ui.selectable_value(&mut chosen, (*format, *v), *name);
+                    }
+                }).response.labelled_by(caption.id);
+            });
+            if chosen.0 != self.format {
+                let mut next = Page::new(self.direction, chosen.0, &self.path);
+                if let Some(v) = chosen.1 { next.msp_version = v; }
+                out.replacement = Some(Dialog::Formats(Box::new(next)));
+            } else if let Some(v) = chosen.1 {
+                self.msp_version = v;
+            }
+        }
+        if self.format == Format::Cpp {
+            return self.cpp.show(app, ui, &mut self.path, out);
+        }
+        if exporting && app.lan.active() {
+            ui.small("This project is shared: the file is written from its saved version, not from edits you have not committed.");
+        }
+        if let Some(preview) = &self.preview {
+            let mut change = false;
+            match preview {
+                Preview::Single { lines, .. } => lines.iter().for_each(|l| {
+                    ui.label(l);
+                }),
+                Preview::Xlsx { projects, lines, .. } => {
+                    lines.iter().for_each(|l| {
+                        ui.label(l);
+                    });
+                    for (document, report) in projects {
+                        ui.collapsing(format!("{} - Data Date {}", report.project_id, crate::gantt::display_date_time(&document.input.project.data_date, false)), |ui| crate::dialogs::source_summary(ui, report));
+                    }
+                }
+                Preview::Wbs { review, .. } => {
+                    ui.label(format!("Project {} · revision {} · {} changed rows", review.project_id, review.revision, review.changes.len()));
+                    egui::ScrollArea::vertical().max_height(220.).show(ui, |ui| {
+                        for change in &review.changes {
+                            let label = |node: &sam_exchange::xlsx_wbs::Node| format!("{} · parent {} · position {}", node.name, node.parent.as_deref().unwrap_or("root"), node.position);
+                            ui.label(format!("{} · {}: {} to {}", change.workbook_row.map_or_else(|| "Row from the source file".into(), |row| format!("Row {row}")), change.after.code,
+                                change.before.as_ref().map_or_else(|| "New".into(), label), label(&change.after)));
+                        }
+                    });
+                }
+            }
+            if ui.add(crate::kit::cmd("Change the file or settings")).clicked() {
+                change = true;
+            }
+            let (ok, cancel) = crate::dialogs::footer(ui, "Import Project");
+            out.close = cancel;
+            if ok {
+                match preview {
+                    Preview::Single { document, .. } => out.action = Some(Action::ImportDocument(document.clone())),
+                    Preview::Xlsx { request, approval, .. } => out.action = Some(Action::CommitLocalWorkbook(Box::new(request.clone()), approval.clone())),
+                    Preview::Wbs { request, review, origin } => {
+                        out.result = Some(commit_wbs(app, request, review, origin.as_deref(), ui.ctx()));
+                        out.close = out.result.as_ref().is_some_and(Result::is_ok);
+                    }
+                }
+                out.close |= out.action.is_some();
+            }
+            if change {
+                self.preview = None;
+            }
+            return out;
+        }
+        self.fields(app, ui);
+        let (ok, cancel) = crate::dialogs::footer(ui, if exporting { "Save" } else { "Preview Import" });
+        out.close = cancel;
+        if ok {
+            if exporting {
+                out.result = Some(self.export(app));
+            } else if self.format == Format::Xlsx && app.lan.active() {
+                let result = (|| {
+                    let path = self.path.trim();
+                    wizards::check_path(Direction::Import, path)?;
+                    let bytes = read_bounded(Path::new(path), MAX_INPUT_BYTES)?;
+                    let template = self.workbook_template(app)?;
+                    app.preview_shared_compat_import(sam_commands::obs_import::FileRequest {
+                        source: sam_commands::obs_import::FileSource::Xlsx { bytes, template },
+                        context: self.context.clone(),
+                        expected_revisions: Default::default(),
+                    }, self.replace_shared)
+                })();
+                match result {
+                    Ok(dialog) => out.replacement = Some(dialog),
+                    Err(e) => out.result = Some(Err(e)),
+                }
+            } else {
+                match self.check_import(app) {
+                    Ok(preview) => self.preview = Some(preview),
+                    Err(e) => out.result = Some(Err(e)),
+                }
+            }
+        }
+        out
+    }
+
+    fn workbook_template(&self, app: &App) -> Result<Option<xlsx_template::Template>, String> {
+        let spec = self.template.trim();
+        if spec.is_empty() { return Ok(None); }
+        if spec.starts_with("shared:") || spec.starts_with("personal:") {
+            let (origin, _) = app.lan.target();
+            if origin.is_empty() { return Err("Choose a template file; catalog templates are not available.".into()); }
+            return sam_lan_client::Client::from_env(&origin)?.excel_template(spec).map(Some);
+        }
+        load_template(spec).map(Some)
+    }
+
+    fn fields(&mut self, app: &App, ui: &mut egui::Ui) {
+        let exporting = self.direction == Direction::Export;
+        let native = app.session.as_ref().is_none_or(|s| s.document().source_xer.is_none());
+        crate::layout::form_grid("exchange-format-fields").num_columns(2).show(ui, |ui| {
+            let label = ui.label("Full file path");
+            let kind = if exporting { crate::file_picker::Kind::Save } else { crate::file_picker::Kind::Open };
+            crate::file_picker::path_box(ui, &mut self.path, kind, self.format.label(), 420.).labelled_by(label.id);
+            ui.end_row();
+            match (self.format, exporting) {
+                (Format::IpmdarSpd, true) => {
+                    let label = ui.label("Duration units");
+                    egui::ComboBox::from_id_salt("ipmdar-units").selected_text(self.units.clone()).show_ui(ui, |ui| {
+                        ui.selectable_value(&mut self.units, "days".into(), "days");
+                        ui.selectable_value(&mut self.units, "hours".into(), "hours");
+                    }).response.labelled_by(label.id);
+                    ui.end_row();
+                    optional_file(ui, "Metadata file (optional)", &mut self.extra_file);
+                }
+                (Format::IpmdarCpd, true) => optional_file(ui, "Metadata file (optional)", &mut self.extra_file),
+                (Format::Uncefact, true) => optional_file(ui, "Template file (optional)", &mut self.extra_file),
+                (Format::Xlsx, true) => {
+                    if native {
+                        let label = ui.label("Export date");
+                        ui.add(crate::date_picker::DateEdit::new(&mut self.export_date, crate::date_picker::Kind::Date).name("Export date")).labelled_by(label.id);
+                        ui.end_row();
+                        let label = ui.label("Currency code");
+                        ui.add(egui::TextEdit::singleline(&mut self.currency).hint_text("CAD")).labelled_by(label.id);
+                        ui.end_row();
+                    }
+                    let label = ui.label("Layout");
+                    egui::ComboBox::from_id_salt("xlsx-layout")
+.selected_text(match self.layout {
+                            Layout::Tables => "XER tables, one worksheet each",
+                            Layout::Subjects => "One worksheet per subject",
+                            Layout::Compat => "Source default template (Activities, Relationships, Expenses, Resources, Assignments)",
+                            Layout::Template => "A SAM template",
+                        })
+.show_ui(ui, |ui| {
+                            ui.selectable_value(&mut self.layout, Layout::Compat, "Source default template (Activities, Relationships, Expenses, Resources, Assignments)");
+                            ui.selectable_value(&mut self.layout, Layout::Tables, "XER tables, one worksheet each");
+                            ui.selectable_value(&mut self.layout, Layout::Subjects, "One worksheet per subject");
+                            ui.selectable_value(&mut self.layout, Layout::Template, "A SAM template");
+                        })
+.response
+.labelled_by(label.id);
+                    ui.end_row();
+                    if self.layout == Layout::Template {
+                        template_field(ui, "Template (file or builtin:NAME)", &mut self.template);
+                    }
+                }
+                (Format::Xlsx, false) => {
+                    template_field(ui, "Template (optional)", &mut self.template);
+                    if app.lan.active() {
+                        ui.checkbox(&mut self.replace_shared, "Review replacements for matching shared projects");
+                        ui.end_row();
+                    }
+                }
+                _ => {}
+            }
+        });
+        if !exporting && self.format != Format::WbsXlsx {
+            ui.add_space(crate::layout::SP_SM);
+            crate::theme::strong(ui, "Local calculation choices");
+            ui.small("These choices are not established by the imported file.");
+            ui.checkbox(&mut self.context.automatic_scheduling, "Schedule automatically when a change affects dates");
+            ui.checkbox(&mut self.context.level_during_scheduling, "Level resources during scheduling");
+            ui.checkbox(&mut self.context.recalculate_assignment_costs, "Recalculate assignment costs after scheduling");
+            ui.checkbox(&mut self.context.admin_use_assigned_calendar_conversions, "Use assigned calendar conversion factors");
+        }
+    }
+}
+
+fn optional_file(ui: &mut egui::Ui, text: &str, value: &mut String) {
+    let label = ui.label(text);
+    crate::file_picker::path_box(ui, value, crate::file_picker::Kind::Open, text, 420.).labelled_by(label.id);
+    ui.end_row();
+}
+
+/// The template field: a typed path, a file picker beside it, and a choice of the built-in templates that fills the
+/// field with `builtin:NAME`.
+fn template_field(ui: &mut egui::Ui, text: &str, value: &mut String) {
+    optional_file(ui, text, value);
+    let label = ui.label("Built-in template");
+    let chosen = value.strip_prefix("builtin:").unwrap_or("").to_owned();
+    egui::ComboBox::from_id_salt("xlsx-builtin-template")
+.selected_text(if chosen.is_empty() { "(none chosen)".to_owned() } else { chosen.clone() })
+.show_ui(ui, |ui| {
+            for (name, _) in xlsx_template::BUILTIN.iter() {
+                if ui.selectable_label(chosen == *name, *name).clicked() {
+                    *value = format!("builtin:{name}");
+                }
+            }
+        })
+.response
+.labelled_by(label.id);
+    ui.end_row();
+    ui.small("Use a SAM template file.");
+    ui.end_row();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_export_keeps_the_folder_and_base_name_and_takes_the_formats_extension() {
+        assert_eq!(retarget("C:\\plans\\job.sam.json", ".xlsx", "project"), "C:\\plans\\job.xlsx");
+        // Compared as paths: on Windows the new name is joined with a backslash.
+        assert_eq!(Path::new(&retarget("/x/job.xer", ".zip", "project")), Path::new("/x/job.zip"));
+        assert!(retarget("/x/", ".sdef", "project").ends_with("project.sdef"));
+    }
+
+    #[test]
+    fn a_chosen_workbook_or_sdef_file_opens_its_own_import_page() {
+        assert!(matches!(import_page_for("a.XLSX"), Some(Dialog::Formats(p)) if p.format == Format::Xlsx));
+        assert!(matches!(import_page_for("a.sdef"), Some(Dialog::Formats(p)) if p.format == Format::Sdef));
+        assert!(import_page_for("a.xer").is_none());
+    }
+
+    #[test]
+    fn a_chosen_mpx_file_opens_the_mpx_page_and_xml_stays_with_compat_xml() {
+        assert!(matches!(import_page_for("plan.MPX"), Some(Dialog::Formats(p)) if p.format == Format::Mpx));
+        assert!(import_page_for("plan.xml").is_none());
+        assert_eq!(Path::new(&retarget("/plans/job.mpx", ".xml", "project")), Path::new("/plans/job.xml"));
+    }
+
+    #[test]
+    fn microsoft_project_is_an_import_and_export_page_and_mpx_is_import_only() {
+        // MPX is exported too since C10 MPX.
+        assert!(IMPORT_FORMATS.contains(&Format::MspXml) && IMPORT_FORMATS.contains(&Format::Mpx));
+        assert!(EXPORT_FORMATS.contains(&Format::MspXml) && EXPORT_FORMATS.contains(&Format::Mpx));
+        assert!(Format::MspXml.is_single_project_import() && Format::Mpx.is_single_project_import());
+        assert!(!Format::Xlsx.is_single_project_import());
+    }
+
+    #[test]
+    fn the_cli_refusals_reach_the_dialog_in_the_shared_checks_own_words() {
+        // The preview is the command line's own check (`sam_commands::msp_exchange::import_check`).
+        for (format, bytes) in [(sam_exchange::msp_xml::Format::Xml, "not xml at all"), (sam_exchange::msp_xml::Format::Mpx, "nothing like an mpx file")] {
+            let refused = sam_commands::msp_exchange::import_check(format, bytes.as_bytes().to_vec(), default_context());
+            assert!(matches!(refused, Err(e) if !e.is_empty()));
+        }
+        // X11: MPX resources are read now; the import page says so.
+        assert!(Format::Mpx.help(Direction::Import).contains("resources, assignments"));
+        assert!(Format::MspXml.help(Direction::Export).contains("Mandatory Start"));
+    }
+
+    #[test]
+    fn every_page_states_what_it_refuses() {
+        for format in EXPORT_FORMATS {
+            assert!(["nothing", "rejected", "never"].iter().any(|w| format.help(Direction::Export).to_lowercase().contains(w)), "{format:?}");
+        }
+        for format in IMPORT_FORMATS {
+            assert!(["nothing", "rejected", "never"].iter().any(|w| format.help(Direction::Import).to_lowercase().contains(w)), "{format:?}");
+        }
+    }
+
+    #[test]
+    fn a_missing_template_file_is_a_plain_refusal_and_a_built_in_name_loads() {
+        assert!(load_template("D:\\no\\such\\template.json").is_err());
+        let name = xlsx_template::BUILTIN[0].0;
+        assert!(load_template(&format!("builtin:{name}")).is_ok());
+        assert!(load_template("builtin:nothing-like-this").is_err());
+    }
+
+    #[test]
+    fn units_other_than_days_or_hours_are_refused_by_the_shared_parser() {
+        assert!(Units::parse("weeks").is_err());
+        assert!(Units::parse("hours").is_ok());
+    }
+}

@@ -1,0 +1,32 @@
+{
+  "baseline": "33ce9e8fab3d604ad426635009ed07c4a8375df1",
+  "basis": "Frozen before code. Independent hand arithmetic and civil work-slot enumeration, not calculations.",
+  "source": "",
+  "documented": "Restricts late start in backward pass; affects late dates only and may reduce total float.",
+  "candidate": "Cap existing latest_start by event_before(entered date, false). Whole-hour task start domain includes shift start and excludes shift end. Civil gaps snap backward to last working start. Retain successor inequalities and project finish cap.",
+  "guards": "No early/free change; preserve input date, opaque records and source bytes; no constrained progress, secondary, milestone constraints or export widening.",
+  "falsifiers": ["six-field mismatch", "early/free dates change", "later cap extends project finish", "lost source/opaque data", "stale calculation/revision admitted"],
+  "development_enumeration": "3 predecessor types x 4 relationship types x 3 signed lags x 8 bounds (weekend, shift start/end, lunch, before/after Data Date); enumerate independent slots, never engine calendar helpers.",
+  "development_bounds": ["2026-11-06 17:00","2026-11-08 12:00","2026-11-09 08:00","2026-11-09 12:00","2026-11-09 13:00","2026-11-10 08:00","2026-11-10 17:00","2026-11-20 17:00"],
+  "fields": ["early_start_date","early_end_date","late_start_date","late_end_date","total_float_hr_cnt","free_float_hr_cnt"],
+  "selection": {
+    "start": "2026-11-09 08:00", "activities": [["A",8],["B",8],["D",4]], "links": [["A","B"]], "constraint_activity": "B", "constraint": "2026-11-09 12:00",
+    "expected": {
+      "A": ["2026-11-09 08:00","2026-11-09 17:00","2026-11-06 11:00","2026-11-09 11:00","-5","0"],
+      "B": ["2026-11-10 08:00","2026-11-10 17:00","2026-11-09 11:00","2026-11-10 11:00","-5","0"],
+      "D": ["2026-11-09 08:00","2026-11-09 12:00","2026-11-10 13:00","2026-11-10 17:00","12","12"]
+    }, "compat_expected": {"A": ["2026-11-09 08:00", "2026-11-09 17:00", "2026-11-06 13:00", "2026-11-09 12:00", "-4", "0"], "B": ["2026-11-10 08:00", "2026-11-10 17:00", "2026-11-09 13:00", "2026-11-10 12:00", "-4", "0"], "D": ["2026-11-09 08:00", "2026-11-09 12:00", "2026-11-10 13:00", "2026-11-10 17:00", "12", "12"]}, "compat_basis": "The 22.12 release rules, which replaced SAM's retired own rules for new projects. Start On or Before at a gap caps the late start at the next working start."
+  },
+  "reserved": {
+    "start": "2038-04-10 09:00", "activities": [["A",7],["B",5],["D",2]], "links": [["A","B"]], "constraint_activity": "B", "constraint": "2038-04-08 14:00",
+    "weekdays": [2,4,6], "intervals": [["06:00","10:00"],["14:00","18:00"]],
+    "overrides": [{"kind":"sam_dated_override_v1","date":"2038-04-08","work_intervals":[]},{"kind":"sam_dated_override_v1","date":"2038-04-10","work_intervals":[["09:00","11:00"],["15:00","17:00"]]}],
+    "expected": {
+      "A": ["2038-04-10 09:00","2038-04-13 09:00","2038-04-06 06:00","2038-04-06 17:00","-8","0"],
+      "B": ["2038-04-13 09:00","2038-04-13 18:00","2038-04-06 17:00","2038-04-10 17:00","-8","0"],
+      "D": ["2038-04-10 09:00","2038-04-10 11:00","2038-04-13 16:00","2038-04-13 18:00","10","10"]
+    },
+    "arithmetic": "Thursday closure snaps B latest start back to Tuesday06 17. Seven preceding hours put A Tuesday06 06-17. B's five hours are Tuesday last hour and four split Saturday hours. Early chain starts Saturday and ends Tuesday13 18. Eight working hours separate early/late; unrelated D has ten hours float. Reserved for CLI validation only."
+  },
+  "ui": "A8 -> B4 from Monday09 08; cap A on Friday06 17 -> late A Friday06 16 to Monday09 16, total -1, free 0; early Monday08-17 unchanged. Existing Primary/Date/None, undo/redo, invalid input/cancel, commit/reopen."
+}

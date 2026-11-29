@@ -1,0 +1,17 @@
+//! Client calls for record-level merging of concurrent shared edits. SAM's own server
+//! only; the rules are `sam_commands::record_merge`. A Preview writes nothing; a Commit saves only the reviewed merge.
+use super::{Client, RequestError};
+use sam_commands::{lan::ProjectRevision, record_merge::{Commit, Preview, Request}};
+
+impl Client {
+    /// Merge an edit made at `request.base_revision` onto the project as it is now, and list its conflicts.
+    pub fn record_merge_preview(&self, id: &str, request: &Request) -> Result<Preview, RequestError> {
+        self.edit_request(id, "record-merge-preview", request)
+    }
+
+    /// Save the reviewed merge: refused (nothing saved) when the project moved since the Preview, the digest
+    /// differs, a conflict has no choice, or the account lost a privilege.
+    pub fn record_merge_commit(&self, id: &str, commit: &Commit) -> Result<ProjectRevision, RequestError> {
+        self.edit_request(id, "record-merge", commit)
+    }
+}

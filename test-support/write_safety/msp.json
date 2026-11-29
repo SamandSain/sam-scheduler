@@ -1,0 +1,28 @@
+{
+  "family": "msp",
+  "source": "CLI apps/cli/src/msp_exchange.rs preview-msp xml FILE CONTEXT.json (prints {import, preview_sha256}) and import-msp xml DB FILE CONTEXT.json PREVIEW_SHA256; routed from apps/cli/src/main.rs ~166",
+  "blocked": "no Microsoft Project XML (MSPDI) file exists in the repository to copy through \"files\", and the harness writes $REQUEST_FILE as serialized JSON, so it cannot carry an XML file. Add a small MSPDI fixture (for example under tests/fixtures) and this family runs as written below.",
+  "scope": "global",
+  "projects": [],
+  "setup": [],
+  "files": {"project.xml": "$REPO/tests/fixtures/msp/project.xml"},
+  "request": {
+    "automatic_scheduling": false,
+    "level_during_scheduling": false,
+    "recalculate_assignment_costs": false,
+    "admin_use_assigned_calendar_conversions": true
+  },
+  "project_unchanged": true,
+  "reopen": {"argv": ["conversion-inventory", "$DB"], "pointer": ""},
+  "not_applicable": {
+    "lost-permission": "a new project has no lock to take before it exists (SAM rule)"
+  },
+  "sqlite": {
+    "preview": ["preview-msp", "xml", "$TEMP/project.xml", "$REQUEST_FILE"],
+    "commit": ["import-msp", "xml", "$DB", "$TEMP/project.xml", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "postgresql": null,
+  "notes": "The file path tests/fixtures/msp/project.xml is a placeholder; it does not exist. Only the xml format has an approval; import-msp mpx saves with no approval (no Preview/Commit pair). Commit prints {revision, import}; a second Commit is refused by Session::save (the project exists)."
+}

@@ -1,0 +1,75 @@
+{
+  "family": "admin-preferences",
+  "source": "apps/server/src/api.rs admin_preferences_preview/admin_preferences_commit -> apps/server/src/admin_preferences.rs (sam_commands::admin_preferences::Request {change: sam_domain::admin_preferences::Change}); settings are Settings::default() from crates/domain/src/admin_preferences.rs with default_duration_days 5 -> 6 (the change used by its own stale test)",
+  "scope": "global",
+  "projects": [],
+  "admin": true,
+  "lost_permission": "admin",
+  "setup": [],
+  "revision": {"path": "/api/v1/admin/preferences", "pointer": "/revision"},
+  "request": {
+    "change": {
+      "expected_revision": "$REVISION",
+      "settings": {
+        "general": {
+          "code_separator": ".",
+          "first_day_of_week": "sunday",
+          "finish_date_filters_use_start_of_period": false,
+          "default_duration_days": 6,
+          "password_policy_enabled": false
+        },
+        "data_limits": {
+          "eps_wbs_levels": 10, "obs_levels": 10, "resource_levels": 10, "role_levels": 20,
+          "cost_account_levels": 10, "activity_code_levels": 10, "resource_code_levels": 20,
+          "project_code_levels": 10, "role_code_levels": 20, "assignment_code_levels": 20,
+          "activity_codes_per_project": 10, "baselines_per_project": 10,
+          "baselines_copied_with_project": 3, "financial_period_calendars": 10
+        },
+        "id_lengths": {"project": 20, "wbs_code": 20, "resource": 20, "activity": 20, "cost_account": 20, "role": 20},
+        "time_periods": {
+          "hours_per_day_tenths": 80, "hours_per_week_tenths": 400,
+          "hours_per_month_tenths": 1720, "hours_per_year_tenths": 20000,
+          "use_assigned_calendar": true,
+          "minutes_abbreviation": "n", "hours_abbreviation": "h", "days_abbreviation": "d",
+          "weeks_abbreviation": "w", "months_abbreviation": "m", "years_abbreviation": "y"
+        },
+        "earned_value": {
+          "percent_complete": "activity_percent_complete",
+          "custom_percent": 6,
+          "etc": "remaining_cost",
+          "performance_factor_hundredths": 88,
+          "baseline_calculation": "budgeted_planned_dates"
+        },
+        "reports": [
+          {"header": "Header 1", "footer": "Footer 1", "custom": "User Variable 1"},
+          {"header": "Header 2", "footer": "Footer 2", "custom": "User Variable 2"},
+          {"header": "Header 3", "footer": "Footer 3", "custom": "User Variable 3"}
+        ],
+        "options": {
+          "summarize_by_calendar": true,
+          "wbs_level_interval": "week",
+          "assignment_level_interval": "week",
+          "summarize_by_financial_period": false,
+          "online_help_url": "",
+          "always_launch_online_help": true,
+          "security_warning_extensions": ".exe,.com,.bat,.cmd,.vbs,.js,.msi",
+          "cost_spread": "linear"
+        },
+        "rate_types": ["Price / Unit", "Price / Unit2", "Price / Unit3", "Price / Unit4", "Price / Unit5"],
+        "industry": "engineering_and_construction",
+        "exception_sites": []
+      }
+    }
+  },
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/admin/preferences-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/admin/preferences",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "reopen": {"path": "/api/v1/admin/preferences", "pointer": "", "preview": "/after"},
+  "notes": "Only Default Duration changes (5 -> 6 days); project_checker_enabled and xer_responsible_manager are left out (serde defaults, skipped when default). Preview {before, after, lines, preview_sha256}; GET /api/v1/admin/preferences (or /api/v1/preferences, same reader) returns Preferences {revision, settings}, which must equal the Preview's after. Commit-twice: expected_revision 0 against revision 1 is refused by stage() with PreferencesConflict before any write. The values are Settings::default and pass Settings::validate (ranges, abbreviations, URL and extension checks read). No standalone SQLite Preview/Commit pair in apps/cli/src."
+}

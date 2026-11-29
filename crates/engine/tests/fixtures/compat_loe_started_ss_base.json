@@ -1,0 +1,565 @@
+{
+  "input": {
+    "activities": [
+      {
+        "actual_finish": "2026-10-15 17:00",
+        "actual_start": "2026-10-15 17:00",
+        "calendar": "calendar 638: 6D-8H",
+        "constraints": [],
+        "duration_hours": 0,
+        "duration_type": "fixed_duration_and_units",
+        "expected_finish": null,
+        "id": "A1000",
+        "percent_complete_type": "duration",
+        "remaining_duration_hours": 0,
+        "resources": [],
+        "status": "completed",
+        "type": "start_milestone",
+        "wbs": "P1.A"
+      },
+      {
+        "actual_finish": "2026-10-22 11:15",
+        "actual_start": "2026-10-15 12:00",
+        "calendar": "calendar 638: 6D-8H",
+        "constraints": [],
+        "duration_hours": 48,
+        "duration_type": "fixed_duration_and_units",
+        "expected_finish": null,
+        "id": "A1010",
+        "percent_complete_type": "duration",
+        "remaining_duration_hours": 0,
+        "resources": [],
+        "status": "completed",
+        "type": "task_dependent",
+        "wbs": "P2.A"
+      },
+      {
+        "actual_finish": null,
+        "actual_start": "2026-10-15 17:00",
+        "calendar": "calendar 638: 6D-8H",
+        "constraints": [],
+        "duration_hours": 205,
+        "duration_type": "fixed_duration_and_units",
+        "expected_finish": null,
+        "id": "A1020",
+        "percent_complete_type": "duration",
+        "remaining_duration_hours": 257,
+        "resources": [],
+        "status": "in_progress",
+        "type": "level_of_effort",
+        "wbs": "P3.B"
+      },
+      {
+        "actual_finish": null,
+        "actual_start": null,
+        "calendar": "calendar 638: 6D-8H",
+        "constraints": [],
+        "duration_hours": 96,
+        "duration_type": "fixed_duration_and_units",
+        "expected_finish": "2026-11-06 17:00",
+        "id": "A1030",
+        "percent_complete_type": "duration",
+        "resources": [],
+        "status": "not_started",
+        "type": "task_dependent",
+        "wbs": "P3"
+      },
+      {
+        "actual_finish": null,
+        "actual_start": "2026-10-15 17:00",
+        "calendar": "calendar 638: 6D-8H",
+        "constraints": [],
+        "duration_hours": 154.5,
+        "duration_type": "fixed_duration_and_units",
+        "expected_finish": null,
+        "id": "A1040",
+        "percent_complete_type": "duration",
+        "remaining_duration_hours": 0,
+        "resources": [],
+        "status": "in_progress",
+        "type": "level_of_effort",
+        "wbs": "P2.B"
+      },
+      {
+        "actual_finish": "2026-10-23 14:45",
+        "actual_start": "2026-10-22 11:15",
+        "calendar": "calendar 638: 6D-8H",
+        "constraints": [],
+        "duration_hours": 10.5,
+        "duration_type": "fixed_duration_and_units",
+        "expected_finish": null,
+        "id": "A1050",
+        "percent_complete_type": "duration",
+        "remaining_duration_hours": 0,
+        "resources": [],
+        "status": "completed",
+        "type": "task_dependent",
+        "wbs": "P2.B"
+      },
+      {
+        "actual_finish": null,
+        "actual_start": "2026-10-23 06:30",
+        "calendar": "calendar 638: 6D-8H",
+        "constraints": [
+          {
+            "date": "2026-11-04 17:00",
+            "kind": "sam_mandatory_finish_v1"
+          }
+        ],
+        "duration_hours": 72,
+        "duration_type": "fixed_duration_and_units",
+        "expected_finish": null,
+        "id": "A1060",
+        "percent_complete_type": "duration",
+        "remaining_duration_hours": 68.5,
+        "resources": [],
+        "status": "in_progress",
+        "type": "task_dependent",
+        "wbs": "P3.A"
+      },
+      {
+        "actual_finish": null,
+        "actual_start": "2026-10-23 14:45",
+        "calendar": "calendar 638: 6D-8H",
+        "constraints": [],
+        "duration_hours": 96,
+        "duration_type": "fixed_duration_and_units",
+        "expected_finish": null,
+        "id": "A1070",
+        "percent_complete_type": "duration",
+        "remaining_duration_hours": 128.5,
+        "resources": [],
+        "status": "in_progress",
+        "type": "task_dependent",
+        "wbs": "P3.A"
+      },
+      {
+        "actual_finish": null,
+        "actual_start": null,
+        "calendar": "calendar 638: 6D-8H",
+        "constraints": [],
+        "duration_hours": 2.75,
+        "duration_type": "fixed_duration_and_units",
+        "expected_finish": null,
+        "id": "A1080",
+        "percent_complete_type": "duration",
+        "resources": [],
+        "status": "not_started",
+        "type": "task_dependent",
+        "wbs": "P3.A"
+      },
+      {
+        "actual_finish": null,
+        "actual_start": "2026-10-23 19:00",
+        "calendar": "calendar 638: 6D-8H",
+        "constraints": [],
+        "duration_hours": 16,
+        "duration_type": "fixed_duration_and_units",
+        "expected_finish": null,
+        "id": "A1090",
+        "percent_complete_type": "duration",
+        "remaining_duration_hours": 146.5,
+        "resources": [],
+        "status": "in_progress",
+        "type": "task_dependent",
+        "wbs": "P3.B"
+      },
+      {
+        "actual_finish": null,
+        "actual_start": null,
+        "calendar": "calendar 638: 6D-8H",
+        "constraints": [],
+        "duration_hours": 0,
+        "duration_type": "fixed_duration_and_units",
+        "expected_finish": null,
+        "id": "A1100",
+        "percent_complete_type": "duration",
+        "resources": [],
+        "status": "not_started",
+        "type": "start_milestone",
+        "wbs": "P3.B"
+      },
+      {
+        "actual_finish": null,
+        "actual_start": null,
+        "calendar": "calendar 638: 6D-8H",
+        "constraints": [],
+        "duration_hours": 64,
+        "duration_type": "fixed_duration_and_units",
+        "expected_finish": null,
+        "id": "A1110",
+        "percent_complete_type": "duration",
+        "resources": [],
+        "status": "not_started",
+        "type": "task_dependent",
+        "wbs": "P3.B"
+      },
+      {
+        "actual_finish": null,
+        "actual_start": "2026-10-16 08:00",
+        "calendar": "calendar 638: 6D-8H",
+        "constraints": [],
+        "duration_hours": 96,
+        "duration_type": "fixed_duration_and_units",
+        "expected_finish": null,
+        "id": "A1120",
+        "percent_complete_type": "duration",
+        "remaining_duration_hours": 152.5,
+        "resources": [],
+        "status": "in_progress",
+        "type": "task_dependent",
+        "wbs": "P3.B"
+      },
+      {
+        "actual_finish": null,
+        "actual_start": "2026-10-24 06:30",
+        "calendar": "calendar 638: 6D-8H",
+        "constraints": [],
+        "duration_hours": 4.5,
+        "duration_type": "fixed_duration_and_units",
+        "expected_finish": "2026-11-22 17:00",
+        "id": "A1130",
+        "percent_complete_type": "duration",
+        "remaining_duration_hours": 0,
+        "resources": [],
+        "status": "in_progress",
+        "type": "task_dependent",
+        "wbs": "C"
+      },
+      {
+        "actual_finish": null,
+        "actual_start": null,
+        "calendar": "calendar 638: 6D-8H",
+        "constraints": [
+          {
+            "date": "2026-10-09 00:00",
+            "kind": "sam_finish_on_v1"
+          }
+        ],
+        "duration_hours": 0,
+        "duration_type": "fixed_duration_and_units",
+        "expected_finish": null,
+        "id": "A1140",
+        "percent_complete_type": "duration",
+        "resources": [],
+        "status": "not_started",
+        "type": "finish_milestone",
+        "wbs": "C"
+      }
+    ],
+    "calendar": {
+      "exceptions": [
+        {
+          "date": "2026-10-18",
+          "kind": "sam_dated_override_v1",
+          "work_intervals": [
+            [
+              "08:00",
+              "12:00"
+            ]
+          ]
+        },
+        {
+          "date": "2026-11-10",
+          "kind": "sam_dated_override_v1",
+          "work_intervals": []
+        },
+        {
+          "date": "2026-12-02",
+          "kind": "sam_dated_override_v1",
+          "work_intervals": []
+        },
+        {
+          "date": "2026-12-13",
+          "kind": "sam_dated_override_v1",
+          "work_intervals": [
+            [
+              "08:00",
+              "12:00"
+            ]
+          ]
+        },
+        {
+          "date": "2026-12-17",
+          "kind": "sam_dated_override_v1",
+          "work_intervals": []
+        },
+        {
+          "date": "2026-12-18",
+          "kind": "sam_dated_override_v1",
+          "work_intervals": []
+        }
+      ],
+      "hours_per_day": 8,
+      "hours_per_month": 192,
+      "hours_per_week": 48,
+      "hours_per_year": 2304,
+      "id": "calendar 638: 6D-8H",
+      "work_intervals": [
+        [
+          "08:00",
+          "12:00"
+        ],
+        [
+          "13:00",
+          "17:00"
+        ]
+      ],
+      "working_weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    "case_id": "XER-264fd088aa5186a5",
+    "origin": "Independent input projection from retained XER source",
+    "project": {
+      "data_date": "2026-10-24 08:00",
+      "id": "q8-g18l-base",
+      "must_finish_by": null,
+      "planned_start": "2026-10-15 08:00"
+    },
+    "relationships": [
+      {
+        "lag_hours": 16,
+        "predecessor": "A1000",
+        "successor": "A1030",
+        "type": "FS"
+      },
+      {
+        "lag_hours": 0,
+        "predecessor": "A1010",
+        "successor": "A1030",
+        "type": "FS"
+      },
+      {
+        "lag_hours": 0,
+        "predecessor": "A1010",
+        "successor": "A1050",
+        "type": "FS"
+      },
+      {
+        "lag_hours": 0,
+        "predecessor": "A1050",
+        "successor": "A1060",
+        "type": "FS"
+      },
+      {
+        "lag_hours": 0,
+        "predecessor": "A1050",
+        "successor": "A1070",
+        "type": "FS"
+      },
+      {
+        "lag_hours": -8,
+        "predecessor": "A1070",
+        "successor": "A1080",
+        "type": "FS"
+      },
+      {
+        "lag_hours": -4,
+        "predecessor": "A1010",
+        "successor": "A1080",
+        "type": "FF"
+      },
+      {
+        "lag_hours": -4,
+        "predecessor": "A1070",
+        "successor": "A1090",
+        "type": "FS"
+      },
+      {
+        "lag_hours": 0.5,
+        "predecessor": "A1030",
+        "successor": "A1100",
+        "type": "FF"
+      },
+      {
+        "lag_hours": 8,
+        "predecessor": "A1100",
+        "successor": "A1110",
+        "type": "FF"
+      },
+      {
+        "lag_hours": 0,
+        "predecessor": "A1110",
+        "successor": "A1120",
+        "type": "FS"
+      },
+      {
+        "lag_hours": 0,
+        "predecessor": "A1120",
+        "successor": "A1130",
+        "type": "FS"
+      },
+      {
+        "lag_hours": 2.5,
+        "predecessor": "A1110",
+        "successor": "A1130",
+        "type": "SF"
+      },
+      {
+        "lag_hours": 0,
+        "predecessor": "A1000",
+        "successor": "A1130",
+        "type": "FS"
+      },
+      {
+        "lag_hours": 0,
+        "predecessor": "A1030",
+        "successor": "A1130",
+        "type": "SS"
+      },
+      {
+        "lag_hours": 0,
+        "predecessor": "A1090",
+        "successor": "A1130",
+        "type": "FF"
+      },
+      {
+        "lag_hours": 0,
+        "predecessor": "A1080",
+        "successor": "A1130",
+        "type": "FS"
+      },
+      {
+        "lag_hours": 0,
+        "predecessor": "A1070",
+        "successor": "A1130",
+        "type": "SS"
+      },
+      {
+        "lag_hours": 0,
+        "predecessor": "A1100",
+        "successor": "A1130",
+        "type": "FF"
+      },
+      {
+        "lag_hours": 0,
+        "predecessor": "A1050",
+        "successor": "A1130",
+        "type": "FS"
+      },
+      {
+        "lag_hours": 4,
+        "predecessor": "A1130",
+        "successor": "A1140",
+        "type": "SS"
+      },
+      {
+        "lag_hours": 0,
+        "predecessor": "A1060",
+        "successor": "A1140",
+        "type": "FS"
+      },
+      {
+        "lag_hours": 6,
+        "predecessor": "A1010",
+        "successor": "A1020",
+        "type": "SS"
+      },
+      {
+        "lag_hours": 0,
+        "predecessor": "A1000",
+        "successor": "A1020",
+        "type": "SS"
+      },
+      {
+        "lag_hours": 0,
+        "predecessor": "A1020",
+        "successor": "A1120",
+        "type": "SS"
+      },
+      {
+        "lag_hours": 0,
+        "predecessor": "A1020",
+        "successor": "A1130",
+        "type": "FF"
+      },
+      {
+        "lag_hours": 0,
+        "predecessor": "A1000",
+        "successor": "A1040",
+        "type": "SS"
+      },
+      {
+        "lag_hours": 0,
+        "predecessor": "A1030",
+        "successor": "A1040",
+        "type": "SS"
+      },
+      {
+        "lag_hours": 12.25,
+        "predecessor": "A1040",
+        "successor": "A1070",
+        "type": "SS"
+      }
+    ],
+    "wbs": [
+      {
+        "id": "GEN2-18",
+        "parent": null
+      },
+      {
+        "id": "P1",
+        "parent": "GEN2-18"
+      },
+      {
+        "id": "P2",
+        "parent": "GEN2-18"
+      },
+      {
+        "id": "P3",
+        "parent": "GEN2-18"
+      },
+      {
+        "id": "P1.A",
+        "parent": "P1"
+      },
+      {
+        "id": "P2.A",
+        "parent": "P2"
+      },
+      {
+        "id": "P2.B",
+        "parent": "P2"
+      },
+      {
+        "id": "P3.A",
+        "parent": "P3"
+      },
+      {
+        "id": "P3.B",
+        "parent": "P3"
+      },
+      {
+        "id": "C",
+        "parent": "P3"
+      }
+    ]
+  },
+  "settings": {
+    "admin_use_assigned_calendar_conversions": true,
+    "automatic_scheduling": false,
+    "calculation_rules": "source_22_12",
+    "critical_method": "total_float",
+    "critical_threshold_hours": 0,
+    "default_project": "q8-g18l-base",
+    "float_end_date": "each_project",
+    "forecast_start_during_scheduling": false,
+    "ignore_external_relationships": false,
+    "lag_calendar": "predecessor",
+    "level_during_scheduling": false,
+    "make_open_ended_critical": true,
+    "multiple_float_paths": false,
+    "origin": "XER fields plus explicitly supplied local calculation context",
+    "progress_mode": "retained_logic",
+    "recalculate_assignment_costs": false,
+    "start_to_start_lag_from": "early_start",
+    "total_float_method": "start_float",
+    "use_expected_finish": true
+  }
+}

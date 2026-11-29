@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "name": "Sam XER exchange check",
+  "input": {
+    "case_id": "RVALID-008",
+    "origin": "Sam Scheduler project input",
+    "project": {
+      "id": "RVALID-008",
+      "planned_start": "2034-05-01 08:00",
+      "data_date": "2034-05-01 08:00",
+      "must_finish_by": null
+    },
+    "calendar": {
+      "id": "STANDARD-5D",
+      "working_weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "work_intervals": [
+        [
+          "08:00",
+          "12:00"
+        ],
+        [
+          "13:00",
+          "17:00"
+        ]
+      ],
+      "exceptions": [],
+      "hours_per_day": 8,
+      "hours_per_week": 40,
+      "hours_per_month": 160,
+      "hours_per_year": 1920
+    },
+    "wbs": [
+      {
+        "id": "ROOT",
+        "parent": null
+      },
+      {
+        "id": "WORK",
+        "parent": "ROOT"
+      },
+      {
+        "id": "FIELD",
+        "parent": "WORK"
+      }
+    ],
+    "activities": [
+      {
+        "id": "X",
+        "wbs": "WORK",
+        "type": "task_dependent",
+        "calendar": "STANDARD-5D",
+        "duration_hours": 8,
+        "status": "not_started",
+        "duration_type": "fixed_duration_and_units",
+        "percent_complete_type": "duration",
+        "actual_start": null,
+        "actual_finish": null,
+        "constraints": [],
+        "resources": [],
+        "expected_finish": null
+      },
+      {
+        "id": "Y",
+        "wbs": "FIELD",
+        "type": "task_dependent",
+        "calendar": "STANDARD-5D",
+        "duration_hours": 16,
+        "status": "not_started",
+        "duration_type": "fixed_duration_and_units",
+        "percent_complete_type": "duration",
+        "actual_start": null,
+        "actual_finish": null,
+        "constraints": [],
+        "resources": [],
+        "expected_finish": null
+      },
+      {
+        "id": "Z",
+        "wbs": "FIELD",
+        "type": "task_dependent",
+        "calendar": "STANDARD-5D",
+        "duration_hours": 4,
+        "status": "not_started",
+        "duration_type": "fixed_duration_and_units",
+        "percent_complete_type": "duration",
+        "actual_start": null,
+        "actual_finish": null,
+        "constraints": [],
+        "resources": [],
+        "expected_finish": null
+      }
+    ],
+    "relationships": [
+      {
+        "predecessor": "X",
+        "successor": "Y",
+        "type": "SS",
+        "lag_hours": -2
+      },
+      {
+        "predecessor": "Y",
+        "successor": "Z",
+        "type": "FF",
+        "lag_hours": 3
+      },
+      {
+        "predecessor": "X",
+        "successor": "Z",
+        "type": "SF",
+        "lag_hours": -1
+      }
+    ]
+  },
+  "settings": {
+    "origin": "Sam Scheduler explicit initial profile",
+    "ignore_external_relationships": false,
+    "make_open_ended_critical": false,
+    "use_expected_finish": true,
+    "automatic_scheduling": false,
+    "level_during_scheduling": false,
+    "recalculate_assignment_costs": false,
+    "progress_mode": "retained_logic",
+    "start_to_start_lag_from": "actual_start",
+    "critical_method": "total_float",
+    "critical_threshold_hours": 0,
+    "float_end_date": "each_project",
+    "total_float_method": "smallest_of_start_and_finish",
+    "lag_calendar": "predecessor",
+    "multiple_float_paths": false,
+    "default_project": "RVALID-008",
+    "admin_use_assigned_calendar_conversions": true,
+    "forecast_start_during_scheduling": false
+  },
+  "activity_names": {
+    "X": "Reserved X",
+    "Y": "Reserved Y",
+    "Z": "Reserved Z"
+  },
+  "wbs_names": {
+    "FIELD": "Field work",
+    "ROOT": "Sam XER exchange check",
+    "WORK": "Construction"
+  }
+}

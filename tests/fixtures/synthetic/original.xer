@@ -1,0 +1,12 @@
+ERMHDR	22.12	SYNTHETIC-HARNESS-ONLY
+%T	PROJECT
+%F	proj_id	proj_short_name	unused
+%R	101	SYNTHETIC	
+%T	TASK
+%F	proj_id	task_code	early_start_date	early_end_date	late_start_date	late_end_date	total_float_hr_cnt	free_float_hr_cnt	remain_drtn_hr_cnt
+%R	101	A1000	2026-11-09 08:00	2026-11-10 17:00	2026-11-09 08:00	2026-11-10 17:00	0.000000	0.000000	16.000000
+%R	101	A1010	2026-11-11 08:00	2026-11-13 17:00	2026-11-11 08:00	2026-11-13 17:00	0.000000	0.000000	24.000000
+%T	SAM_UNKNOWN
+%F	id	payload	empty
+%R	1	original fixture	
+%E

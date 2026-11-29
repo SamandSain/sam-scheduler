@@ -1,0 +1,179 @@
+{
+  "input": {
+    "activities": [
+      {
+        "actual_finish": "2026-05-21 07:00",
+        "actual_start": "2026-05-21 07:00",
+        "calendar": "calendar 638: H8-02 Mon-Fri 07:00-17:00",
+        "constraints": [],
+        "duration_hours": 0,
+        "duration_type": "fixed_duration",
+        "expected_finish": null,
+        "id": "A1080",
+        "percent_complete_type": "physical",
+        "remaining_duration_hours": 0,
+        "resources": [],
+        "status": "completed",
+        "type": "start_milestone",
+        "wbs": "H8-02"
+      },
+      {
+        "actual_finish": null,
+        "actual_start": "2026-05-21 07:00",
+        "calendar": "calendar 639: H8-02 Every day 06:00-18:00",
+        "constraints": [],
+        "duration_hours": 344,
+        "duration_type": "fixed_duration",
+        "expected_finish": null,
+        "id": "A1250",
+        "percent_complete_type": "physical",
+        "remaining_duration_hours": 431,
+        "resources": [],
+        "status": "in_progress",
+        "type": "level_of_effort",
+        "wbs": "H8-02"
+      }
+    ],
+    "additional_calendars": [
+      {
+        "exceptions": [
+          {
+            "date": "2026-06-28",
+            "kind": "sam_dated_override_v1",
+            "work_intervals": []
+          },
+          {
+            "date": "2026-07-06",
+            "kind": "sam_dated_override_v1",
+            "work_intervals": []
+          },
+          {
+            "date": "2026-07-21",
+            "kind": "sam_dated_override_v1",
+            "work_intervals": []
+          },
+          {
+            "date": "2026-08-24",
+            "kind": "sam_dated_override_v1",
+            "work_intervals": []
+          },
+          {
+            "date": "2026-11-26",
+            "kind": "sam_dated_override_v1",
+            "work_intervals": []
+          }
+        ],
+        "hours_per_day": 12,
+        "hours_per_month": 361,
+        "hours_per_week": 84,
+        "hours_per_year": 4368,
+        "id": "calendar 639: H8-02 Every day 06:00-18:00",
+        "work_intervals": [
+          [
+            "06:00",
+            "18:00"
+          ]
+        ],
+        "working_weekdays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      }
+    ],
+    "calendar": {
+      "exceptions": [
+        {
+          "date": "2026-06-03",
+          "kind": "sam_dated_override_v1",
+          "work_intervals": []
+        },
+        {
+          "date": "2026-06-18",
+          "kind": "sam_dated_override_v1",
+          "work_intervals": []
+        },
+        {
+          "date": "2026-09-09",
+          "kind": "sam_dated_override_v1",
+          "work_intervals": []
+        },
+        {
+          "date": "2026-07-05",
+          "kind": "sam_dated_override_v1",
+          "work_intervals": [
+            [
+              "08:00",
+              "12:00"
+            ]
+          ]
+        }
+      ],
+      "hours_per_day": 10,
+      "hours_per_month": 215,
+      "hours_per_week": 50,
+      "hours_per_year": 2600,
+      "id": "calendar 638: H8-02 Mon-Fri 07:00-17:00",
+      "work_intervals": [
+        [
+          "07:00",
+          "17:00"
+        ]
+      ],
+      "working_weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "case_id": "XER-5adc06af937b6063",
+    "origin": "Independent input projection from retained XER source",
+    "project": {
+      "data_date": "2026-05-25 06:00",
+      "id": "q5-pfs-start",
+      "must_finish_by": "2026-06-22 17:00",
+      "planned_start": "2026-05-13 07:00"
+    },
+    "relationships": [
+      {
+        "lag_hours": 0,
+        "predecessor": "A1080",
+        "successor": "A1250",
+        "type": "FS"
+      }
+    ],
+    "wbs": [
+      {
+        "id": "H8-02",
+        "parent": null
+      }
+    ]
+  },
+  "settings": {
+    "admin_use_assigned_calendar_conversions": true,
+    "automatic_scheduling": false,
+    "calculation_rules": "source_22_12",
+    "critical_method": "total_float",
+    "critical_threshold_hours": 0,
+    "default_project": "q5-pfs-start",
+    "float_end_date": "each_project",
+    "forecast_start_during_scheduling": false,
+    "ignore_external_relationships": true,
+    "lag_calendar": "project_default",
+    "level_during_scheduling": false,
+    "make_open_ended_critical": false,
+    "multiple_float_paths": false,
+    "origin": "XER fields plus explicitly supplied local calculation context",
+    "progress_mode": "retained_logic",
+    "recalculate_assignment_costs": false,
+    "start_to_start_lag_from": "early_start",
+    "total_float_method": "finish_float",
+    "use_expected_finish": false
+  }
+}

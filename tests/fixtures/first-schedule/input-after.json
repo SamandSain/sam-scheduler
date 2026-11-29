@@ -1,0 +1,84 @@
+{
+  "case_id": "REF-001",
+  "origin": "original planned reference input; not executed",
+  "project": {
+    "id": "SAMREF-001",
+    "planned_start": "2026-11-09 08:00",
+    "data_date": "2026-11-09 08:00"
+  },
+  "calendar": {
+    "id": "SAMREF-5D",
+    "working_weekdays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "work_intervals": [
+      [
+        "08:00",
+        "12:00"
+      ],
+      [
+        "13:00",
+        "17:00"
+      ]
+    ],
+    "exceptions": [],
+    "hours_per_day": 8,
+    "hours_per_week": 40,
+    "hours_per_month": 160,
+    "hours_per_year": 1920
+  },
+  "wbs": [
+    {
+      "id": "ROOT",
+      "parent": null
+    },
+    {
+      "id": "WORK",
+      "parent": "ROOT"
+    }
+  ],
+  "activities": [
+    {
+      "id": "A1000",
+      "wbs": "WORK",
+      "type": "task_dependent",
+      "calendar": "SAMREF-5D",
+      "duration_hours": 24,
+      "status": "not_started",
+      "duration_type": "fixed_duration_and_units",
+      "percent_complete_type": "duration",
+      "actual_start": null,
+      "actual_finish": null,
+      "constraints": [],
+      "resources": [],
+      "expected_finish": null
+    },
+    {
+      "id": "A1010",
+      "wbs": "WORK",
+      "type": "task_dependent",
+      "calendar": "SAMREF-5D",
+      "duration_hours": 24,
+      "status": "not_started",
+      "duration_type": "fixed_duration_and_units",
+      "percent_complete_type": "duration",
+      "actual_start": null,
+      "actual_finish": null,
+      "constraints": [],
+      "resources": [],
+      "expected_finish": null
+    }
+  ],
+  "relationships": [
+    {
+      "predecessor": "A1000",
+      "successor": "A1010",
+      "type": "FS",
+      "lag_hours": 0
+    }
+  ]
+}

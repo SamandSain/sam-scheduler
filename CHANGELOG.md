@@ -1,0 +1,48 @@
+# Changelog
+
+All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [0.2.10]
+
+### Changed
+- Every test of the program was run and the failures fixed; every window was opened and every button in it pressed by an automatic walk.
+- Fill Down (Ctrl+E) and range copy / paste (Shift+Ctrl+C / V) now work in the tables.
+- A plain Schedule after Apply Actuals keeps the prices Apply Actuals gave; a second Apply Actuals at the same date says there is nothing to apply.
+- Restoring one project keeps its responsible managers.
+- The Projects table no longer keeps redrawing while a cell is edited.
+- The small window's side column and Details tabs fit (the tabs scroll by arrows); tab pages are framed under their tabs; the Details pane can be dragged taller.
+- Check Schedule's Overwrite Existing works.
+- Clearer messages in the Import windows.
+- Many smaller fixes.
+
+## [0.2.9]
+
+### Changed
+- Windows laid out to one set of rules: sized to their contents, fields lined up, grouped in boxes, compact tables.
+- Bars, Timescale, Page Setup, Check Schedule, Find, Export, Filters, Columns and the code windows rebuilt.
+- Print Setup opens the computer's own printer box.
+- The Longest Path filter works after Schedule.
+- Many smaller fixes.
+
+## [0.2.8]
+
+### Changed
+- Windows rebuilt to one shared layout: sections, bands and forms line up the same way in every window.
+- Icons beside commands, stronger grid lines and clearer band colours.
+- Group and Sort options in layouts: group levels, alphabetical bands, group totals and grand totals in the layouts report.
+- Mac file picker and per-user folders (introduced in the 0.2.7 rebuild) carried forward.
+
+## [0.2.7] - first public release
+
+First release of the open-source project.
+
+### Added
+- Native desktop application for Windows and Apple Silicon Macs (`sam-desktop`) with Projects, Activities and Gantt, WBS, Resource Assignments, Resources, Tracking, Reports, Trace Logic, network view and usage views.
+- Scheduling engine: forward and backward pass, FS, SS, FF and SF relationships with lag, constraints, calendars, resource-dependent activities, Level of Effort, WBS summaries, progress, float and multiple float paths, resource leveling.
+- File exchange: XER and XML import and export with the original source retained, Microsoft Project XML, MPX and XLSX.
+- Local SQLite workspaces with backup, restore and checked revisions; optional shared server.
+- Command-line tool (`sam-scheduler`) including an MCP tool server for agents.
+- Windows installer (`SAM-Scheduler-0.2.7-x64.msi`) and macOS disk image for Apple Silicon (`SAM-Scheduler-0.2.7-macos-arm64.dmg`).
+
+### Known limits
+- See [docs/known-differences.md](docs/known-differences.md) for every known difference, with its cause.

@@ -1,0 +1,36 @@
+{
+  "family": "enterprise-codes",
+  "source": "apps/server/src/api.rs admin_enterprise_codes_preview/admin_enterprise_codes_commit -> apps/server/src/enterprise_codes.rs; apps/cli/src/workspace.rs enterprise-codes / preview-enterprise-codes / commit-enterprise-codes (sam_commands::structure_codes::enterprise::{Request, preview, commit}); CodeType shape from crates/domain/src/structure_codes.rs",
+  "scope": "global",
+  "projects": [],
+  "admin": true,
+  "lost_permission": "admin",
+  "setup": [],
+  "revision": {"path": "/api/v1/enterprise-codes", "argv": ["enterprise-codes", "$DB"], "pointer": "/revision"},
+  "request": {
+    "change": {
+      "expected_revision": "$REVISION",
+      "types": [
+        {"subject": "project", "id": "H5EC", "name": "H5 enterprise code", "max_length": 20,
+         "values": [{"id": "V1", "name": "Value one", "description": ""}]}
+      ]
+    }
+  },
+  "sqlite": {
+    "preview": ["preview-enterprise-codes", "$DB", "$REQUEST_FILE"],
+    "commit": ["commit-enterprise-codes", "$DB", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": null,
+    "not_applicable": {"lost-permission": "standalone workspace-level data has no write right to lose (SAM rule)"}
+  },
+  "postgresql": {
+    "preview": "/api/v1/admin/enterprise-codes-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/admin/enterprise-codes",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "reopen": {"path": "/api/v1/enterprise-codes", "argv": ["enterprise-codes", "$DB"], "pointer": "", "preview": "/after"},
+  "notes": "revision and reopen carry both path (PostgreSQL read_value uses spec.path) and argv (SQLite read_value uses spec.argv) with one pointer, so one top-level object serves both stores. lost-permission is not applicable on SQLite only: it is written inside the sqlite section because a top-level not_applicable (as h5_write_safety.py harness_lists reads it) would also drop the real PostgreSQL lost-permission cell; the tool needs a per-store not_applicable read, or the SQLite list must leave lost-permission out by hand (the SQLite harness asserts a project for lost-permission and would fail). Both stores: adds project code type H5EC with one value to the empty revision-0 dictionary; Preview {before, after, lines, preview_sha256}; the read returns Saved {revision, types}, which must equal the Preview's after (revision 1). SQLite Commit prints Saved; PostgreSQL Commit returns the Preview plus saved:true. Commit-twice: the second Commit carries expected_revision 0 against revision 1 and is refused before any write (PostgreSQL stage() Failure::Invalid; SQLite Saved::plan error inside enterprise::preview)."
+}

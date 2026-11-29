@@ -1,0 +1,39 @@
+{
+  "family": "admin-cpp-templates",
+  "source": "apps/server/src/api.rs cpp_templates_preview/cpp_templates_commit -> apps/server/src/cpp.rs preview_cpp_templates/commit_cpp_templates (body is sam_domain::cpp::Change itself, commit PreviewCommit<Change>); Template shape and required fields (Description, WbsId, Cam) from crates/domain/src/cpp.rs Template::validate",
+  "scope": "global",
+  "projects": [],
+  "admin": true,
+  "lost_permission": "admin",
+  "setup": [],
+  "revision": {"path": "/api/v1/cpp-templates", "pointer": "/revision"},
+  "request": {
+    "expected_revision": "$REVISION",
+    "edit": {
+      "action": "create",
+      "template": {
+        "version": 1,
+        "name": "H5 CPP",
+        "parsid": "H5PARS",
+        "status_date": "2027-01-04",
+        "export_revision": 1,
+        "fields": {
+          "Description": {"source": "activity_name"},
+          "WbsId": {"source": "wbs_id"},
+          "Cam": {"source": "constant", "value": "H5 CAM"}
+        }
+      }
+    }
+  },
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/admin/cpp-templates-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/admin/cpp-templates",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "reopen": {"path": "/api/v1/cpp-templates", "pointer": "", "preview": "/after"},
+  "notes": "Creates one template in the empty revision-0 library. The Preview body has no {change} wrapper: it is Change {expected_revision, edit}. Preview is Review {before, after, preview_sha256}; Commit returns the saved Library; GET /api/v1/cpp-templates (Authenticated) returns Library {revision, templates} keyed by the lowercased name, which must equal the Preview's after. Field map keys are the Field variant names (no serde rename). Commit-twice: expected_revision 0 against revision 1 is refused with PreferencesConflict (the module reuses that error) before any write. Lost permission: authorize_admin(lock) inside the Commit transaction. No standalone SQLite Preview/Commit pair in apps/cli/src."
+}

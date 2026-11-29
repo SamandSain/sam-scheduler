@@ -1,0 +1,34 @@
+# schema signatures: table and column names that differ between releases 22.12 and 25.12.
+# in-22.12-only: present in the 22.12.0.45756 release's sample database and absent from 25.12.0.54843's new database; in-25.12-only: the reverse.
+# kind	table	column
+in-25.12-only	NONWORK	
+in-25.12-only	RSRCHOUR	
+in-25.12-only	TIMESHT	
+in-25.12-only	TSAPPROVERS	
+in-25.12-only	TSDATES	
+in-25.12-only	TSDELEGATE	
+in-25.12-only	PREFER	deny_list
+in-25.12-only	PREFER	ts_approval_level
+in-25.12-only	PREFER	ts_approval_type
+in-25.12-only	PROJECT	hist_interval
+in-25.12-only	PROJECT	hist_level
+in-25.12-only	RSRC	ts_approve_user_id
+in-25.12-only	TASKRSRC	pend_complete_pct
+in-25.12-only	TASKRSRC	pend_remain_qty
+in-22.12-only	SUMTASKSPREAD	acwp
+in-22.12-only	SUMTASKSPREAD	eac_work
+in-22.12-only	SUMTASKSPREAD	fin_period_eac_work
+in-22.12-only	SUMTRSRC	act_cost
+in-22.12-only	SUMTRSRC	act_ot_cost
+in-22.12-only	SUMTRSRC	act_ot_qty
+in-22.12-only	SUMTRSRC	act_qty
+in-22.12-only	SUMTRSRC	act_reg_cost
+in-22.12-only	SUMTRSRC	act_reg_qty
+in-22.12-only	SUMTRSRC	late_remain_cost
+in-22.12-only	SUMTRSRC	late_remain_qty
+in-22.12-only	SUMTRSRC	remain_cost
+in-22.12-only	SUMTRSRC	remain_qty
+in-22.12-only	SUMTRSRC	target_cost
+in-22.12-only	SUMTRSRC	target_qty
+in-22.12-only	SUMTRSRC	total_cost
+in-22.12-only	SUMTRSRC	total_qty

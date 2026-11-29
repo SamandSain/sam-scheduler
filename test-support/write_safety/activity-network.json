@@ -1,0 +1,30 @@
+{
+  "family": "activity-network",
+  "source": "apps/server/src/store/command_privilege_tests.rs fn upsert (rename of activity A through upsert_activity_precise, schedule false); CLI apps/cli/src/workspace.rs preview-network/commit-network; server api.rs preview_activity_network/save_activity_network",
+  "projects": ["H5"],
+  "setup": [
+    {"command": "upsert_activity", "previous_id": null, "id": "A", "name": "A", "wbs": "ROOT", "duration_hours": 40}
+  ],
+  "request": {
+    "expected_revision": "$REVISION",
+    "schedule": false,
+    "changes": [
+      {"command": "upsert_activity_precise", "previous_id": "A", "id": "A", "name": "Alpha", "wbs": "ROOT", "duration_hours": 40, "activity_type": null}
+    ]
+  },
+  "sqlite": {
+    "preview": ["preview-network", "$DB", "$ID", "$REQUEST_FILE"],
+    "commit": ["commit-network", "$DB", "$ID", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/activity-network-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/activity-network",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "notes": "Preview prints lan::SchedulePreview {project: ProjectRevision, preview_sha256} on both stores; Commit prints/returns the saved ProjectRevision. activity_network::stage may schedule automatically (automatic_due), which only adds to the state change."
+}

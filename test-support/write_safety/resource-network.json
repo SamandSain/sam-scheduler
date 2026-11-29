@@ -1,0 +1,28 @@
+{
+  "family": "resource-network",
+  "source": "add_resource change as used in apps/desktop/src/*_headless.rs and crates/commands/tests/resource_availability_contract.rs; apps/cli/src/workspace.rs preview-resources/commit-resources; apps/server/src/api.rs preview_resource_network/save_resource_network",
+  "projects": ["H5"],
+  "setup": [],
+  "request": {
+    "expected_revision": "$REVISION",
+    "schedule": false,
+    "changes": [
+      {"command": "add_resource", "id": "CREW", "name": "Crew", "resource_type": "labor"}
+    ]
+  },
+  "sqlite": {
+    "preview": ["preview-resources", "$DB", "$ID", "$REQUEST_FILE"],
+    "commit": ["commit-resources", "$DB", "$ID", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/resource-network-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/resource-network",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "notes": "add_resource counts as date-affecting, so activity_network::automatic_due may schedule the staged copy; the Preview state is what Commit saves either way."
+}

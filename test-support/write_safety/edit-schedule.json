@@ -1,0 +1,23 @@
+{
+  "family": "edit-schedule",
+  "source": "apps/server/src/store/command_privilege_tests.rs:412-416 (legacy edit-schedule body); server api.rs preview_edit/save_edit with lan::EditScheduleRequest",
+  "projects": ["H5"],
+  "setup": [
+    {"command": "upsert_activity", "previous_id": null, "id": "A", "name": "A", "wbs": "ROOT", "duration_hours": 40}
+  ],
+  "request": {
+    "expected_revision": "$REVISION",
+    "activity_id": "A",
+    "duration_hours": 48
+  },
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/edit-schedule-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/edit-schedule",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "",
+    "state": null
+  },
+  "notes": "PG only: no standalone edit-schedule command exists (workspace preview-schedule has no duration edit; lan edit-schedule in apps/cli/src/lan.rs:868 is a LAN client). The Preview response body is the bare JSON string of the preview SHA (project_response(staged.preview.preview_sha256)), so the sha pointer is the empty pointer \"\" (whole document) and there is no previewed state. The route requires the schedule privilege as well as edit_activities (command_privileges::schedule_request)."
+}

@@ -1,0 +1,67 @@
+{
+  "family": "group-options",
+  "source": "apps/cli/src/workspace.rs preview-group-options/commit-group-options (project_group::OptionsRequest + CHOICE argv); apps/server/src/api.rs preview_group_options/save_group_options (project_group::SharedOptionsRequest with choice); crates/commands/tests/group_shared_options_contract.rs shared_options_default_choice_resets_the_source_options_for_every_member (float_end_date all_projects, choice default)",
+  "projects": ["H5A", "H5B"],
+  "setup": [
+    {"command": "save_schedule_options", "settings": {
+      "origin": "Sam Scheduler native project on the source rules",
+      "ignore_external_relationships": false,
+      "make_open_ended_critical": false,
+      "use_expected_finish": true,
+      "automatic_scheduling": false,
+      "level_during_scheduling": false,
+      "recalculate_assignment_costs": false,
+      "progress_mode": "retained_logic",
+      "start_to_start_lag_from": "early_start",
+      "critical_method": "total_float",
+      "critical_threshold_hours": 0,
+      "float_end_date": "all_projects",
+      "total_float_method": "finish_float",
+      "lag_calendar": "successor",
+      "multiple_float_paths": false,
+      "default_project": "$ID",
+      "admin_use_assigned_calendar_conversions": true,
+      "forecast_start_during_scheduling": false,
+      "calculation_rules": "source_22_12"
+    }}
+  ],
+  "request": {
+    "projects": [
+      {"id": "$ID:0", "revision": "$REVISION:0"},
+      {"id": "$ID:1", "revision": "$REVISION:1"}
+    ],
+    "options_from": "$ID:0"
+  },
+  "sqlite": {
+    "preview": ["preview-group-options", "$DB", "$REQUEST_FILE", "default"],
+    "commit": ["commit-group-options", "$DB", "$REQUEST_FILE", "default", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "postgresql": {
+    "preview": "/api/v1/project-groups/options-preview",
+    "preview_body": {
+      "projects": [
+        {"id": "$ID:0", "revision": "$REVISION:0"},
+        {"id": "$ID:1", "revision": "$REVISION:1"}
+      ],
+      "options_from": "$ID:0",
+      "choice": "default"
+    },
+    "commit": "/api/v1/project-groups/options",
+    "commit_body": {
+      "request": {
+        "projects": [
+          {"id": "$ID:0", "revision": "$REVISION:0"},
+          {"id": "$ID:1", "revision": "$REVISION:1"}
+        ],
+        "options_from": "$ID:0",
+        "choice": "default"
+      },
+      "preview_sha256": "$SHA"
+    },
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "notes": "HARNESS CHANGE NEEDED: new_document already holds the default options, so the members need non-default saved options for a real change, and save_schedule_options requires settings.default_project to equal the project's own id. The setup therefore uses \"$ID\" and only works if write_safety.rs seeded_states binds each setup command with that project's id (bind(command, &Bindings{ids: vec![id.clone()], ..Default::default()})); today setup is replayed unbound and this setup would be refused. The two stores take different request shapes: SQLite reads OptionsRequest {projects, options_from} (deny_unknown_fields, choice is an argv), PostgreSQL reads SharedOptionsRequest {projects, options_from, choice}, so preview_body/commit_body are spelled out instead of $REQUEST. Both Previews print OptionsPreview {preview_sha256, lines} with no member state. Lost-permission on PostgreSQL: Schedule privilege."
+}

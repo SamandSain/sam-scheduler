@@ -1,0 +1,25 @@
+[package]
+name = "sam-desktop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+[dependencies]
+mimalloc.workspace = true
+sam-domain.workspace = true
+sam-engine.workspace = true
+sam-storage.workspace = true
+sam-commands.workspace = true
+sam-lan-client.workspace = true
+sam-exchange.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+eframe.workspace = true
+log = { version = "0.4", features = ["std"] }
+egui_tiles.workspace = true
+pdf-writer.workspace = true
+spellbook.workspace = true
+[dev-dependencies]
+rusqlite.workspace = true
+[lints]
+workspace = true

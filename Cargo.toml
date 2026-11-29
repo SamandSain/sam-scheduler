@@ -1,0 +1,55 @@
+[workspace]
+members = ["crates/domain", "crates/exchange", "crates/compare", "crates/engine", "crates/storage", "crates/commands", "crates/lan-client", "crates/agent", "apps/cli", "apps/desktop", "apps/server"]
+resolver = "2"
+exclude = ["vendor"]
+
+[workspace.package]
+version = "0.2.10"
+edition = "2024"
+rust-version = "1.99"
+license = "GPL-3.0-only"
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0", features = ["raw_value"] }
+sha2 = "0.10"
+base64 = "0.22.1"
+encoding_rs = "0.8"
+# Faster small allocations than the Windows heap; the command line binary only.
+mimalloc = { version = "0.1", default-features = false }
+sam-domain = { path = "crates/domain" }
+sam-exchange = { path = "crates/exchange" }
+sam-compare = { path = "crates/compare" }
+sam-engine = { path = "crates/engine" }
+sam-storage = { path = "crates/storage" }
+sam-commands = { path = "crates/commands" }
+sam-lan-client = { path = "crates/lan-client" }
+sam-agent = { path = "crates/agent" }
+rusqlite = { version = "0.40.2", features = ["bundled", "backup"] }
+# "clipboard": copy and paste in every text box.
+eframe = { version = "0.37.0", default-features = false, features = ["default_fonts", "glow", "wgpu", "accesskit", "x11", "wayland", "clipboard"] }
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+# Added by DEPS-0-CRATES (the only bundle that edits the dependency lists). Each is used by the crate named.
+# zip: XER/XML/XLSX archives (sam-exchange); pure-Rust deflate only, no encryption or other codecs.
+zip = { version = "9.5.1", default-features = false, features = ["deflate"] }
+# calamine reads and rust_xlsxwriter writes.xlsx (sam-exchange).
+calamine = "0.38.0"
+rust_xlsxwriter = "0.102.0"
+# lettre: SMTP client for the SAM server mail (apps/server); rustls with bundled web roots, like reqwest.
+lettre = { version = "0.11.23", default-features = false, features = ["smtp-transport", "builder", "rustls-tls"] }
+# pdf-writer: low-level PDF output for printing (apps/desktop).
+pdf-writer = "0.15.0"
+# spellbook: Hunspell-compatible spell checking; the dictionary files are data, not part of this crate (apps/desktop).
+spellbook = "0.4.2"
+# egui_tiles: dockable, splittable panes. 0.18.0 is the release built for egui 0.37 (egui_dock stops at egui 0.36) (apps/desktop).
+egui_tiles = "0.18.0"
+# and stdio transport only, without the macros, because the tools are built from the agent registry at run time
+# (apps/cli, `sam-scheduler mcp`).
+rmcp = { version = "=3.9.0", default-features = false, features = ["server", "transport-io"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+# SAM's vendored copy of tiberius 0.12.3 (certificate pinning; see vendor/tiberius/README.md for origin and changes).
+[patch.crates-io]
+tiberius = { path = "vendor/tiberius" }

@@ -1,0 +1,22 @@
+{
+  "family": "project-delete",
+  "source": "apps/server/src/store/project_copy_tests.rs only_an_administrator_deletes_and_a_lock_refuses_until_released (DeleteRequest, administrator); apps/server/src/api.rs project_delete_preview/project_delete_commit (PreviewCommit<project_copy::DeleteRequest>, request.project must equal the path id); store/project_copy.rs stage_delete/commit_project_delete",
+  "projects": ["H5"],
+  "admin": true,
+  "setup": [],
+  "project_unchanged": true,
+  "stale": "move-head",
+  "lost_permission": "admin",
+  "reopen": {"path": "/api/v1/projects", "pointer": "/projects"},
+  "request": {"project": "$ID"},
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/delete-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/delete",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "notes": "Delete is administrator-only (authorize_admin in Preview and Commit), hence admin true and lost_permission admin (the writer leaves sam_admins; Commit refused AdminRequired, 403; the Editor profile does not carry it). project_unchanged: the project is gone, so the harness must not read its head. Reopen is the project catalog (GET /api/v1/projects /projects: H5 before, absent after). GET /api/v1/projects/$ID with status 404 was the intended read (a deleted project's GET is Failure::NotFound, 404 project_not_found), but with no preview pointer the harness also performs the reopen read before Commit and asserts the same status there, where the project still answers 200; that needs a harness change (skip read_before when status is not 200). Stale is move-head (confirmed): DeletePreview binds the revision and history count, so a moved head recomputes another preview_sha256 and Commit is refused preview_mismatch (409) with nothing deleted. SQLite: no workspace pair; the standalone 'sam-scheduler project-copy delete-preview/delete-commit' is review-file based and not mapped."
+}

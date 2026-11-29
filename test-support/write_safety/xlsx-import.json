@@ -1,0 +1,66 @@
+{
+  "family": "xlsx-import",
+  "source": "apps/server/src/api.rs xlsx_import_preview/xlsx_import_commit -> file_import_preview/file_import_commit (xlsx = true) -> apps/server/src/store/project_import.rs review_project_import; SQLite apps/cli/src/xlsx_exchange.rs preview-xlsx-import/import-xlsx (FileRequest::preview_local_workbook/commit_local_workbook); request shape from apps/server/src/store/authz_tests.rs xlsx_and_template_privileges_are_independent_and_rechecked_at_commit",
+  "scope": "global",
+  "projects": [],
+  "admin": true,
+  "lost_permission": "admin",
+  "setup": [],
+  "files": {
+    "h5.xlsx": "$REPO/tests/fixtures/xlsx/h5.xlsx"
+  },
+  "request": {
+    "automatic_scheduling": false,
+    "level_during_scheduling": false,
+    "recalculate_assignment_costs": false,
+    "admin_use_assigned_calendar_conversions": true
+  },
+  "sqlite": {
+    "preview": [
+      "preview-xlsx-import",
+      "$DB",
+      "$TEMP/h5.xlsx",
+      "$REQUEST_FILE"
+    ],
+    "commit": [
+      "import-xlsx",
+      "$DB",
+      "$TEMP/h5.xlsx",
+      "$REQUEST_FILE",
+      "$SHA"
+    ],
+    "sha": "/preview_sha256",
+    "state": null,
+    "not_applicable": {
+      "lost-permission": "SQLite: standalone workspace-level data has no write right to lose (SAM rule); the import creates a new project, so there is no project lock to take before Commit. PostgreSQL lost-permission (admin, or the Import XLSX global privilege) is meaningful and should run once the harness allows a per-store not_applicable."
+    }
+  },
+  "postgresql": {
+    "preview": "/api/v1/xlsx-import-preview",
+    "preview_body": {
+      "source": {
+        "format": "xlsx",
+        "bytes": [],
+        "template": null
+      },
+      "context": "$REQUEST"
+    },
+    "commit": "/api/v1/xlsx-import",
+    "commit_body": {
+      "request": {
+        "source": {
+          "format": "xlsx",
+          "bytes": [],
+          "template": null
+        },
+        "context": "$REQUEST"
+      },
+      "preview_sha256": "$SHA"
+    },
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "stale": "commit-twice",
+  "blocked": "Needs an XLSX workbook: the repository has no .xlsx fixture (tests/fixtures/xlsx/h5.xlsx in files is a placeholder for one to be added, e.g. made once by `sam-scheduler xer-to-xlsx` from a small XER), and the PostgreSQL body carries the workbook as source.bytes (a JSON array of byte numbers) that the fixture format cannot load from a file; the bodies above have empty bytes.",
+  "notes": "$REQUEST is the ImportContext only: the SQLite commands take it as CONTEXT.json ($REQUEST_FILE) next to the workbook path, and the PostgreSQL body wraps it as FileRequest.context. route_need is Authenticated; review_project_import requires the Import XLSX global privilege (authz_tests: an account with only Edit Excel Templates gets GlobalPrivilegeRequired), which a SAM administrator holds through authorize_admin, so lost_permission 'admin'. SQLite Preview and Commit both print obs_import::Preview (preview_sha256 replaced by the workbook approval); PostgreSQL returns SharedPreview with /preview_sha256. Without expected_revisions a workbook only creates new projects, so commit-twice is refused (the project now exists; authz_tests also shows a re-Preview of the same workbook refused). Reopen once a workbook exists: SQLite argv [show, $DB, <workbook project id>] pointer /state/document/input/project/id against Preview /projects/0/project; PostgreSQL GET /api/v1/projects/<id> with Preview /import/projects/0/project. One reopen spec serves both stores only if the pointers agree, which they do not here, so reopen is left out until the workbook is chosen."
+}

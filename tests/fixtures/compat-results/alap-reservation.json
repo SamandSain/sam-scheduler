@@ -1,0 +1,39 @@
+{
+  "baseline_revision": "30fdc866a87abd8f570d62d5db0bd8c7f63a013c",
+  "source": "",
+  "basis": "Independent whole-hour civil endpoints; no installed calculation. Frozen before implementation.",
+  "rule": "Calculate ordinary early and late dates first. In reverse topological order, move each ALAP task only if its original total float is positive. Choose the greatest working start no later than its original late start and satisfying all successor inequalities against their current early dates. Adjacent ALAP successors move first on their own constraint; no predecessor moves a successor. Original late dates and project finish remain fixed. Recompute all total/free floats after the pass. Zero/negative float does not move. Terminal tasks consume room to project finish. This order/deadline/calendar convention is independent and unverified in the standard behaviour.",
+  "storage": "Exactly {kind:sam_as_late_as_possible_v1}, no date. Command as_late_as_possible {id,enabled}; false removes recognized primary, including legacy progress recovery. Strict unknown/secondary/malformed guard.",
+  "rejected_candidate": "Assigning global late dates to ALAP. Selection A would move to Wednesday and delay unconstrained B's Tuesday early start.",
+  "fields": ["early_start_date","early_end_date","late_start_date","late_end_date","total_float_hr_cnt","free_float_hr_cnt"],
+  "selection": {
+    "start":"2026-11-09 08:00", "activities":[["A",4],["B",4],["D",24]], "links":[["A","B"]],
+    "B_start_after":"2026-11-10 13:00",
+    "expected":{
+      "A":["2026-11-10 08:00","2026-11-10 12:00","2026-11-11 08:00","2026-11-11 12:00","8","0"],
+      "B":["2026-11-10 13:00","2026-11-10 17:00","2026-11-11 13:00","2026-11-11 17:00","8","8"],
+      "D":["2026-11-09 08:00","2026-11-11 17:00","2026-11-09 08:00","2026-11-11 17:00","0","0"]
+    }
+  },
+  "reserved": {
+    "start":"2044-06-02 06:00","activities":[["A",6],["B",2],["D",21]],"links":[["A","B"]],
+    "weekdays":[2,4,6],"intervals":[["06:00","10:00"],["14:00","18:00"]],
+    "overrides":[{"kind":"sam_dated_override_v1","date":"2044-06-04","work_intervals":[]},{"kind":"sam_dated_override_v1","date":"2044-06-07","work_intervals":[["07:00","10:00"],["15:00","17:00"]]}],
+    "B_start_after":"2044-06-09 08:00",
+    "expected":{
+      "A":["2044-06-07 08:00","2044-06-09 08:00","2044-06-09 06:00","2044-06-09 16:00","4","0"],
+      "B":["2044-06-09 08:00","2044-06-09 10:00","2044-06-09 16:00","2044-06-09 18:00","6","6"],
+      "D":["2044-06-02 06:00","2044-06-09 18:00","2044-06-02 06:00","2044-06-09 18:00","0","0"]
+    },
+    "manual_arithmetic":"D uses Thu2 8h, Tue7 5h, Thu9 8h. B starts Thu9 08 and lasts 2h. A's last 6h before B are Tue7 08-10,15-17 and Thu9 06-08. Late A Thu9 06-10,14-16 ends before late B16. A retains 4h TF, B6h. Reserve until executable validation; do not tune implementation on this case."
+  },
+  "development_checks": [
+    "Adjacent A4 FS B4 FS C4 with C Tue13 and D32: B ALAP Tue08-12, A ALAP Mon13-17; both TF16 FF0; C unchanged. Reverse input order gives identical output.",
+    "Terminal A4 with D24 ends Wed17 and has TF/FF0. Critical ALAP unchanged.",
+    "A4 FS B8 with B Start On or Before Mon08: A late Fri13-17, TF-4, ALAP early remains Mon08-12; B early Mon13-Tue12 unchanged.",
+    "Enumerate FS/SS/FF/SF and signed lag via independent civil slots, task and milestone successors; compare maximum feasible ALAP, all six fields and unchanged successors/late dates.",
+    "Preserve opaque constraints/source, refuse progress/milestone edits; atomic errors, invalidation, undo/redo, save/reopen, conflict, backup/history and export refusals."
+  ],
+  "falsifier": "Any delayed non-ALAP successor, dependence on input order, violated edge, changed late/project finish, wrong float, data loss, stale result, or relaxed export/progress/opaque guard.",
+  "effort": "One coherent workflow, focused state/arithmetic checks, one in-process walkthrough and Studio review; no work time budget or speedup claim."
+}

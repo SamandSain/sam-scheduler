@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+.listitem {
+	display: none;
+	list-style-type: decimal;
+	padding-bottom: 1px;
+	type="01";
+}
+.show {
+	display: list-item;
+}
+.accordion {
+	background-color: #eee;
+	color: #444;
+	cursor: pointer;
+	padding: 18px;
+	width: 100%;
+	border: none;
+	text-align: left;
+	outline: none;
+	font-size: 15px;
+	transition: 0.4s;
+}
+.active,
+.accordion:hover {
+	background-color: #ccc;
+}
+.accordion:after {
+	content: '\002B';
+	color: #777;
+	font-weight: bold;
+	float: right;
+	margin-left: 5px;
+}
+.active:after {
+	content: "\2212";
+}
+.panel {
+	padding: 0 18px;
+	background-color: white;
+	max-height: 1;
+	overflow: auto;
+	transition: max-height 0.2s ease-out;
+}
+.btn {
+	border: none;
+	color: white;
+	padding: 14px 28px;
+	font-size: 16px;
+	cursor: pointer;
+}
+.all {
+	background-color: #2196F3;
+}
+.all:hover {
+	background: #0b7dda;
+}
+.warning {
+	background-color: #ff9800;
+}
+.warning:hover {
+	background: #e68a00;
+}
+.errors {
+	background-color: #f44336;
+}
+.errors:hover {
+	background: #da190b;
+}
+.exception {
+	background-color: #646464;
+}
+.exception:hover {
+	background: #4a4949;
+}
+.success {
+	color: green;
+}
+.sql {
+	color: black;
+	font-style: italic;
+	font-size: 15px;
+}
+body {
+	font-family: Calibri;
+}
+.checktable table {
+	border-collapse: collapse;
+	border-spacing: 0;
+	width: 50%;
+	border: 1px solid #ddd;
+}
+.checktable th,
+.checktable td {
+	text-align: left;
+	padding: 16px;
+}
+.checktable tr:nth-child(even) {
+	background-color: #f2f2f2;
+}
+.Dashboard table, .Dashboard th, .Dashboard td {
+  border: 1px solid black;
+  text-align: center;
+  font-family: arial, sans-serif;
+  padding: 1px;
+}
+.Dashboard table {
+	font-family: arial, sans-serif;
+	border-spacing: 3px;
+}
+.Dashboard th, .Dashboard td {
+	text-align: center;
+	padding: 10px;
+}
+.center {
+  margin: auto;
+  width: 80%;
+  padding: 0px 10px 00px 10px;
+}
+</style>
+</head>
+<body onload = "htmlOnLoadEvent(event)">
+<script type="text/javascript">
+function htmlOnLoadEvent(evt) {
+    var divByIdBRC = document.getElementById('accpanelBRC');
+	if (divByIdBRC !== null)
+		divByIdBRC.classList.add("active");
+	var divByIdFKC = document.getElementById('accpanelFKC');
+	if (divByIdFKC !== null)
+		divByIdFKC.classList.add("active");
+	var divByIdUKC = document.getElementById('accpanelUKC');
+	if (divByIdUKC !== null)
+		divByIdUKC.classList.add("active");
+}
+function setActiveToButton(evt, c) {
+    var i, tabbtns;
+    tabbtns = document.getElementsByClassName("btn");
+    for (i = 0; i < tabbtns.length; i++) {
+        tabbtns[i].className = tabbtns[i].className.replace("active", "");
+    }
+}
+function toggle(divId) {
+    var elemshowLink = document.getElementById(divId + '-show');
+    var elemhideLink = document.getElementById(divId + '-hide');
+    var elem = document.getElementById(divId);
+    if (elem.style.display != 'none') {
+        elem.style.display = 'none';
+        elemshowLink.style.display = '';
+        elemhideLink.style.display = 'none';
+    } else {
+        elem.style.display = '';
+        elemshowLink.style.display = 'none';
+        elemhideLink.style.display = '';
+    }
+}
+function toggleExpandCollapse(divId) {
+	const panelId = ["BRC", "FKC", "UKC"];
+    var elemshowLink = document.getElementById(divId + '-show');
+    var elemhideLink = document.getElementById(divId + '-hide');
+	var elemDataChecks = document.getElementById('DataChecks');
+    if (elemshowLink.style.display != 'none') {
+        elemhideLink.style.display = '';
+        elemshowLink.style.display = 'none';
+		for (let i = 0; i < panelId.length; i++) {
+			ExpandOrCollapseAll('panel' + panelId[i], 'checktable' + panelId[i]);
+		}
+    } else {
+        elemhideLink.style.display = 'none';
+        elemshowLink.style.display = '';
+		for (let i = 0; i < panelId.length; i++) {
+			ExpandOrCollapseAll('panel' + panelId[i], 'checktable' + panelId[i], 'Collapse');
+		}
+    }
+}
+function ExpandOrCollapseAll(divId, tableId, state = 'Expand')
+{
+	var divByAccId = document.getElementById('acc'+divId);
+	var divById = document.getElementById(divId);
+	if (state === 'Collapse'){
+		ExpandOrCollapseAllTables(divById, tableId, 'Collapse');
+		if(divByAccId !== null && divByAccId !== undefined){
+			divByAccId.classList.remove("active");
+			divById.style.display = 'none';
+		}
+	}else{
+		if(divByAccId !== null && divByAccId !== undefined){
+			if (!divByAccId.classList.contains("active"))
+				divByAccId.classList.add("active");
+			divById.style.display = '';
+		}
+		ExpandOrCollapseAllTables(divById, tableId);
+	}
+}
+function ExpandOrCollapseAllTables(panelElement, tableId, state = 'Expand')
+{
+	var licount = 0;
+	if(panelElement !== null && panelElement !== undefined)
+		licount = panelElement.getElementsByTagName('li').length;
+	else
+		licount = document.getElementById('DataChecks').getElementsByTagName('li').length;
+	for (let i = 0; i < licount; i++) {
+		var elemByTableId = document.getElementById(tableId + i);
+		if(elemByTableId !== null && elemByTableId !== undefined){
+			if (state === 'Collapse' && elemByTableId.style.display !== 'none') {
+				elemByTableId.style.display = 'none';
+				document.getElementById(tableId + i + '-show').style.display = '';
+				document.getElementById(tableId + i + '-hide').style.display = 'none';
+			}
+			else if (elemByTableId.style.display === 'none') {
+				elemByTableId.style.display = '';
+				document.getElementById(tableId + i + '-hide').style.display = '';
+				document.getElementById(tableId + i + '-show').style.display = 'none';
+			}
+		}
+	}
+}
+function togglepanel(divId) {
+    var div = document.getElementById(divId);
+	var divById = document.getElementById('acc'+divId);
+    if (div.style.display !== 'none') {
+        div.style.display = 'none';
+		divById.classList.remove("active");
+    } else {
+        div.style.display = 'block';
+		divById.classList.add("active");
+    }
+}
+function filterSelection(evt, c) {
+    var x, i;
+    x = document.getElementsByClassName("listitem");
+    if (c == "all") c = "";
+    for (i = 0; i < x.length; i++) {
+        w3RemoveClass(x[i], "show");
+        if (x[i].className.indexOf(c) > -1) w3AddClass(x[i], "show");
+    }
+    setActiveToButton(evt, c);
+}
+function w3AddClass(element, name) {
+    var i, arr1, arr2;
+    arr1 = element.className.split(" ");
+    arr2 = name.split(" ");
+    for (i = 0; i < arr2.length; i++) {
+        if (arr1.indexOf(arr2[i]) == -1) {
+            element.className += " " + arr2[i];
+        }
+    }
+}
+function w3RemoveClass(element, name) {
+    var i, arr1, arr2;
+    arr1 = element.className.split(" ");
+    arr2 = name.split(" ");
+    for (i = 0; i < arr2.length; i++) {
+        while (arr1.indexOf(arr2[i]) > -1) {
+            arr1.splice(arr1.indexOf(arr2[i]), 1);
+        }
+    }
+    element.className = arr1.join(" ");
+}
+function clickHere(divId) {
+	var x = document.getElementById(divId);
+	if (x.style.display === "none") {
+		x.style.display = "block";
+	} 	
+	filterSelection(event,'all');	
+	enableExpandAllLink();
+}
+function filterBySeverity(evt, c) {
+    filterSelection(evt, c)
+	var x = document.getElementById('DataChecks');
+	if (x.style.display === "none") {
+		x.style.display = "block";
+	}
+	enableExpandAllLink();
+}
+function enableExpandAllLink()
+{
+	var elemshowLink = document.getElementById('expandcollapse-show');
+    var elemhideLink = document.getElementById('expandcollapse-hide');
+    if (elemshowLink.style.display == 'none' && elemhideLink.style.display == 'none') {
+        elemshowLink.style.display = '';
+	}
+}
+</script>

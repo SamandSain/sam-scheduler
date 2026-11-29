@@ -1,0 +1,26 @@
+{
+  "family": "project-copy",
+  "source": "apps/server/src/store/project_copy_tests.rs a_full_access_account_copies_a_project_and_alone_holds_the_copy (CopyRequest, Editor profile); apps/server/src/api.rs project_copy_preview/project_copy_commit (PreviewCommit<project_copy::CopyRequest>, request.source must equal the path id); store/project_copy.rs commit_staged_copy",
+  "projects": ["H5"],
+  "setup": [],
+  "project_unchanged": true,
+  "stale": "commit-twice",
+  "lost_permission": "viewer",
+  "reopen": {"path": "/api/v1/projects", "pointer": "/projects"},
+  "request": {
+    "source": "$ID",
+    "new_id": "H5-COPY",
+    "new_name": "Copy of H5",
+    "options": {"baselines": true, "resources": true, "finance": true, "codes_and_fields": true, "notes_and_details": true, "issues": true}
+  },
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/copy-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/copy",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "notes": "A copy writes a NEW project (H5-COPY at revision 1) and leaves the source unchanged (project_unchanged). Reopen is the project catalog (GET /api/v1/projects /projects), which gains H5-COPY: GET /api/v1/projects/H5-COPY cannot be the reopen read because, with no preview pointer, the harness also reads it before Commit, where it is 404; CopyPreview {source_revision, parts, schedule, lines, preview_sha256} holds nothing the new project's GET returns. Stale is commit-twice (confirmed): the second Commit of the same approval restages with new_id taken and build_from refuses 'Project H5-COPY already exists' (422), nothing stored. move-head would also refuse (the Preview binds the source revision and digest: preview_mismatch). Lost permission: Commit runs require_whole_project (every project privilege, the extras, EditSecureCodes, full visibility); a Viewer fails it (403). SQLite: no workspace pair; the standalone 'sam-scheduler project-copy preview/commit' (apps/cli/src/project_copy.rs) writes a create-only review file instead of printing JSON, so it is not mapped."
+}

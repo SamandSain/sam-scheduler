@@ -1,0 +1,5606 @@
+{
+ "source": "built-in Activities layouts (VIEWPROP, empty-database seed); facts only; page settings (no header or footer text); bar styles and bar labels (StartPoint / MidRect / EndPoint shape, colour, pattern; label fields and positions) added from the same seed",
+ "layouts": [
+  {
+   "name": "2 Week Lookahead",
+   "columns": [
+    [
+     "task_code",
+     63
+    ],
+    [
+     "task_name",
+     151
+    ],
+    [
+     "start_date",
+     60
+    ],
+    [
+     "end_date",
+     60
+    ],
+    [
+     "resource_list",
+     150
+    ]
+   ],
+   "group_by": [],
+   "sorts": [
+    [
+     "start_date",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#000080",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#000080",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Primary Baseline",
+     "middle": {
+      "shape": 6,
+      "color": "#FFFF00",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#00FF00",
+     "name": "Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#00FF00"
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF"
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "Summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "secondary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Second Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 4
+     }
+    },
+    {
+     "kind": "tertiary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Third Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 4
+     }
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Classic EPS/WBS Layout",
+   "columns": [
+    [
+     "task_code",
+     97
+    ],
+    [
+     "task_name",
+     139
+    ],
+    [
+     "target_drtn_hr_cnt",
+     51
+    ],
+    [
+     "remain_drtn_hr_cnt",
+     56
+    ],
+    [
+     "sched_complete_pct",
+     66
+    ],
+    [
+     "early_start_date",
+     59
+    ],
+    [
+     "early_end_date",
+     64
+    ],
+    [
+     "total_float_hr_cnt",
+     46
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": "#0000FF",
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "early_start_date",
+     "desc"
+    ],
+    [
+     "total_float_hr_cnt",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": false,
+     "color": "#000080",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#000080",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Primary Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF"
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#80FF80",
+     "name": "Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#80FF80"
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000"
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "Summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "[caption]",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "secondary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Second Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 4
+     }
+    },
+    {
+     "kind": "tertiary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Third Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 4
+     }
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Classic Schedule Analysis",
+   "columns": [
+    [
+     "task_code",
+     92
+    ],
+    [
+     "task_name",
+     180
+    ],
+    [
+     "drtn_complete_pct",
+     68
+    ],
+    [
+     "cost_complete_pct",
+     68
+    ],
+    [
+     "effort_complete_pct",
+     56
+    ],
+    [
+     "perfm_complete_pct",
+     80
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": "#0000FF",
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "task_name",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#000080",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#000080",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#00FF80",
+     "name": "Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#00FF80",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "Summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Classic Schedule Layout",
+   "columns": [
+    [
+     "task_code",
+     90
+    ],
+    [
+     "task_name",
+     200
+    ],
+    [
+     "target_drtn_hr_cnt",
+     60
+    ],
+    [
+     "remain_drtn_hr_cnt",
+     60
+    ],
+    [
+     "drtn_complete_pct",
+     79
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": "#0000FF",
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "start_date",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#000080",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#000080",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#00FF00",
+     "name": "Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#00FF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "Summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "[caption]",
+       "R"
+      ]
+     ]
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Classic WBS Layout",
+   "columns": [
+    [
+     "task_code",
+     97
+    ],
+    [
+     "task_name",
+     139
+    ],
+    [
+     "target_drtn_hr_cnt",
+     51
+    ],
+    [
+     "remain_drtn_hr_cnt",
+     56
+    ],
+    [
+     "sched_complete_pct",
+     66
+    ],
+    [
+     "early_start_date",
+     59
+    ],
+    [
+     "early_end_date",
+     64
+    ],
+    [
+     "total_float_hr_cnt",
+     46
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": "#0000FF",
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "early_start_date",
+     "desc"
+    ],
+    [
+     "total_float_hr_cnt",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": false,
+     "color": "#000080",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#000080",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Primary Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF"
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#80FF80",
+     "name": "Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#80FF80"
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000"
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "Summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "[caption]",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "secondary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Second Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 4
+     }
+    },
+    {
+     "kind": "tertiary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Third Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 4
+     }
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Costs - Actual",
+   "columns": [
+    [
+     "task_code",
+     95
+    ],
+    [
+     "task_name",
+     204
+    ],
+    [
+     "act_cost",
+     77
+    ],
+    [
+     "act_work_cost",
+     71
+    ],
+    [
+     "act_equip_cost",
+     88
+    ],
+    [
+     "act_expense_cost",
+     73
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": "#0000FF",
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "start_date",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#000080",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#000080",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#00FF00",
+     "name": "Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#00FF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "act_start_date",
+       "L"
+      ]
+     ]
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "Summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "end_date",
+       "R"
+      ],
+      [
+       "caption",
+       "R"
+      ]
+     ]
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Costs - Budgeted",
+   "columns": [
+    [
+     "task_code",
+     84
+    ],
+    [
+     "task_name",
+     182
+    ],
+    [
+     "target_cost",
+     60
+    ],
+    [
+     "target_work_cost",
+     60
+    ],
+    [
+     "target_equip_cost",
+     83
+    ],
+    [
+     "target_expense_cost",
+     83
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": "#0000FF",
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "start_date",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#000080",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#000080",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#00FF00",
+     "name": "Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#00FF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "act_start_date",
+       "L"
+      ]
+     ]
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "Summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "end_date",
+       "R"
+      ],
+      [
+       "caption",
+       "R"
+      ]
+     ]
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Costs - Earned Value",
+   "columns": [
+    [
+     "task_code",
+     91
+    ],
+    [
+     "task_name",
+     200
+    ],
+    [
+     "bac",
+     109
+    ],
+    [
+     "acwp",
+     71
+    ],
+    [
+     "etc",
+     86
+    ],
+    [
+     "eac",
+     91
+    ],
+    [
+     "vac",
+     70
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": "#0000FF",
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "start_date",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#000080",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#000080",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#00FF00",
+     "name": "Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#00FF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "act_start_date",
+       "L"
+      ]
+     ]
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "Summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "end_date",
+       "R"
+      ],
+      [
+       "caption",
+       "R"
+      ]
+     ]
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Current vs Baseline Schedule Analysis",
+   "columns": [
+    [
+     "task_code",
+     95
+    ],
+    [
+     "task_name",
+     228
+    ],
+    [
+     "start_date",
+     60
+    ],
+    [
+     "primary_base_start_date",
+     59
+    ],
+    [
+     "end_date",
+     60
+    ],
+    [
+     "primary_base_end_date",
+     60
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": "#0000FF",
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "start_date",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#000080",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#000080",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#00FF00",
+     "name": "Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#00FF00"
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF"
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "act_start_date",
+       "L"
+      ]
+     ]
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "Summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "end_date",
+       "R"
+      ],
+      [
+       "[caption]",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "baseline",
+     "show": true,
+     "color": "#FFFF00",
+     "name": "Primary Baseline",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#FFFF00"
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "secondary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Second Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 4
+     }
+    },
+    {
+     "kind": "tertiary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Third Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 4
+     }
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Earned Value - Costs",
+   "columns": [
+    [
+     "task_code",
+     89
+    ],
+    [
+     "task_name",
+     163
+    ],
+    [
+     "bac",
+     89
+    ],
+    [
+     "acwp",
+     64
+    ],
+    [
+     "bcwp",
+     72
+    ],
+    [
+     "etc",
+     81
+    ],
+    [
+     "eac",
+     90
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": "#0000FF",
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "start_date",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#000080",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#000080",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#00FF00",
+     "name": "Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#00FF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "act_start_date",
+       "L"
+      ]
+     ]
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "Summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "end_date",
+       "R"
+      ],
+      [
+       "caption",
+       "R"
+      ]
+     ]
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Earned Value - Variances",
+   "columns": [
+    [
+     "task_code",
+     85
+    ],
+    [
+     "task_name",
+     200
+    ],
+    [
+     "cv",
+     83
+    ],
+    [
+     "sv",
+     84
+    ],
+    [
+     "av",
+     76
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": "#0000FF",
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "start_date",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#000080",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#000080",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#00FF00",
+     "name": "Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#00FF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "act_start_date",
+       "L"
+      ]
+     ]
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "Summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "end_date",
+       "R"
+      ],
+      [
+       "caption",
+       "R"
+      ]
+     ]
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Group By Status",
+   "columns": [
+    [
+     "task_code",
+     95
+    ],
+    [
+     "task_name",
+     165
+    ],
+    [
+     "start_date",
+     60
+    ],
+    [
+     "end_date",
+     60
+    ],
+    [
+     "resource_list",
+     150
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "status_code",
+     "descending": false,
+     "band": "#0000FF",
+     "title": "Activity Status"
+    }
+   ],
+   "sorts": [
+    [
+     "start_date",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#000080",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#000080",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Primary Baseline",
+     "middle": {
+      "shape": 6,
+      "color": "#FFFF00",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#00FF00",
+     "name": "Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#00FF00"
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF"
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "Summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "[caption]",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "secondary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Second Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 4
+     }
+    },
+    {
+     "kind": "tertiary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Third Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 4
+     }
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Group By Department, Responsibility",
+   "columns": [
+    [
+     "task_code",
+     78
+    ],
+    [
+     "task_name",
+     173
+    ],
+    [
+     "target_drtn_hr_cnt",
+     56
+    ],
+    [
+     "remain_drtn_hr_cnt",
+     57
+    ],
+    [
+     "drtn_complete_pct",
+     60
+    ],
+    [
+     "early_start_date",
+     60
+    ],
+    [
+     "early_end_date",
+     60
+    ],
+    [
+     "total_float_hr_cnt",
+     60
+    ],
+    [
+     "resource_list",
+     60
+    ],
+    [
+     "target_cost",
+     90
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "",
+     "descending": false,
+     "band": "#0000FF",
+     "title": "Department"
+    },
+    {
+     "field": "",
+     "descending": false,
+     "band": "#80FF80",
+     "title": "Responsibility"
+    }
+   ],
+   "sorts": [
+    [
+     "start_date",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#000080",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#000080",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Primary Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF"
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#00FF00",
+     "name": "Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#00FF00"
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "Summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "end_date",
+       "R"
+      ],
+      [
+       "[caption]",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "secondary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Second Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 4
+     }
+    },
+    {
+     "kind": "tertiary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Third Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 4
+     }
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Predecessor/Successor Analysis",
+   "columns": [
+    [
+     "task_code",
+     90
+    ],
+    [
+     "task_name",
+     200
+    ],
+    [
+     "target_drtn_hr_cnt",
+     60
+    ],
+    [
+     "remain_drtn_hr_cnt",
+     60
+    ],
+    [
+     "drtn_complete_pct",
+     79
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": "#0000FF",
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "start_date",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#000080",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#000080",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#00FF00",
+     "name": "Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#00FF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "act_start_date",
+       "L"
+      ]
+     ]
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "Summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "end_date",
+       "R"
+      ],
+      [
+       "caption",
+       "R"
+      ]
+     ]
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableOnly"
+   }
+  },
+  {
+   "name": "Resource Availability Spreadsheet",
+   "columns": [],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": null,
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "task_code",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#008000",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#008000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Primary Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "secondary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Second Baseline",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "tertiary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Third Baseline",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#80FF80",
+     "name": "Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#80FF80",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "end_date",
+       "R"
+      ],
+      [
+       "[caption]",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "total_float",
+     "show": false,
+     "color": "#000000",
+     "name": "Float bar",
+     "middle": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     }
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Resource Cost Profile",
+   "columns": [
+    [
+     "task_code",
+     96
+    ],
+    [
+     "task_name",
+     200
+    ],
+    [
+     "resource_list",
+     90
+    ],
+    [
+     "target_equip_qty",
+     86
+    ],
+    [
+     "target_equip_cost",
+     82
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": "#D0FFD0",
+     "title": null
+    }
+   ],
+   "sorts": [],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#008000",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#008000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Primary Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#80FF80",
+     "name": "Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#80FF80",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "end_date",
+       "R"
+      ],
+      [
+       "[caption]",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "total_float",
+     "show": false,
+     "color": "#000000",
+     "name": "Float bar",
+     "middle": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "secondary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Second Baseline",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "tertiary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Third Baseline",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Resource Cost Spreadsheet",
+   "columns": [],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": null,
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "task_code",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#008000",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#008000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Primary Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "secondary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Second Baseline",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#80FF80",
+     "name": "Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#80FF80",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "end_date",
+       "R"
+      ],
+      [
+       "[caption]",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "total_float",
+     "show": false,
+     "color": "#000000",
+     "name": "Float bar",
+     "middle": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "tertiary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Third Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 4
+     }
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Resource Overallocation Profile",
+   "columns": [
+    [
+     "task_code",
+     98
+    ],
+    [
+     "task_name",
+     200
+    ],
+    [
+     "resource_list",
+     88
+    ],
+    [
+     "target_work_qty",
+     70
+    ],
+    [
+     "target_work_cost",
+     60
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": "#D0FFD0",
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "task_code",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#008000",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#008000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Primary Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "secondary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Second Baseline",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "tertiary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Third Baseline",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#80FF80",
+     "name": "Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#80FF80",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "end_date",
+       "R"
+      ],
+      [
+       "[caption]",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "total_float",
+     "show": false,
+     "color": "#000000",
+     "name": "Float bar",
+     "middle": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     }
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Resource Overallocation Spreadsheet",
+   "columns": [],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": null,
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "task_code",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#008000",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#008000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Primary Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "secondary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Second Baseline",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "tertiary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Third Baseline",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#80FF80",
+     "name": "Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#80FF80",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "end_date",
+       "R"
+      ],
+      [
+       "[caption]",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "total_float",
+     "show": false,
+     "color": "#000000",
+     "name": "Float bar",
+     "middle": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     }
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Resource Units Profile",
+   "columns": [
+    [
+     "task_code",
+     98
+    ],
+    [
+     "task_name",
+     200
+    ],
+    [
+     "resource_list",
+     88
+    ],
+    [
+     "target_work_qty",
+     70
+    ],
+    [
+     "target_work_cost",
+     60
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": "#D0FFD0",
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "task_code",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#008000",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#008000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Primary Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "secondary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Second Baseline",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "tertiary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Third Baseline",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#80FF80",
+     "name": "Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#80FF80",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "end_date",
+       "R"
+      ],
+      [
+       "[caption]",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "total_float",
+     "show": false,
+     "color": "#000000",
+     "name": "Float bar",
+     "middle": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     }
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Resource Units Spreadsheet",
+   "columns": [],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": null,
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "task_code",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#008000",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#008000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Primary Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#80FF80",
+     "name": "Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#80FF80",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "end_date",
+       "R"
+      ],
+      [
+       "[caption]",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "total_float",
+     "show": false,
+     "color": "#000000",
+     "name": "Float bar",
+     "middle": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "secondary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Second Baseline",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "tertiary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Third Baseline",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Resources - Budgeted Labor",
+   "columns": [
+    [
+     "task_code",
+     91
+    ],
+    [
+     "resource_list",
+     157
+    ],
+    [
+     "target_work_qty",
+     76
+    ],
+    [
+     "target_work_cost",
+     60
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": "#0000FF",
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "target_work_qty",
+     "desc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#000080",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#000080",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#00FF00",
+     "name": "Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#00FF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "Summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Resources - Budgeted Nonlabor",
+   "columns": [
+    [
+     "task_code",
+     96
+    ],
+    [
+     "resource_list",
+     142
+    ],
+    [
+     "target_equip_qty",
+     94
+    ],
+    [
+     "target_equip_cost",
+     82
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": "#0000FF",
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "start_date",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#000080",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#000080",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#00FF00",
+     "name": "Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#00FF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "Summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Resources - Budgeted Total Units",
+   "columns": [
+    [
+     "task_code",
+     98
+    ],
+    [
+     "resource_list",
+     122
+    ],
+    [
+     "target_work_qty",
+     78
+    ],
+    [
+     "target_equip_qty",
+     88
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": "#0000FF",
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "start_date",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#000080",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#000080",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#00FF00",
+     "name": "Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#00FF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "act_start_date",
+       "L"
+      ]
+     ]
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "Summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "end_date",
+       "R"
+      ],
+      [
+       "caption",
+       "R"
+      ]
+     ]
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Standard Activity Status",
+   "columns": [
+    [
+     "task_code",
+     92
+    ],
+    [
+     "task_name",
+     174
+    ],
+    [
+     "status_code",
+     74
+    ],
+    [
+     "start_date",
+     60
+    ],
+    [
+     "end_date",
+     60
+    ],
+    [
+     "resource_list",
+     150
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": "#0000FF",
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "start_date",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#000080",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#000080",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#00FF00",
+     "name": "Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#00FF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "Summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "WBS - Detailed",
+   "columns": [
+    [
+     "task_code",
+     95
+    ],
+    [
+     "task_name",
+     165
+    ],
+    [
+     "start_date",
+     60
+    ],
+    [
+     "end_date",
+     60
+    ],
+    [
+     "resource_list",
+     150
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": "#0000FF",
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "start_date",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#000080",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#000080",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Primary Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF"
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#00FF00",
+     "name": "Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#00FF00"
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     }
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "Summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "end_date",
+       "R"
+      ],
+      [
+       "[caption]",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "secondary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Second Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 4
+     }
+    },
+    {
+     "kind": "tertiary_baseline",
+     "show": false,
+     "color": "#FFFF00",
+     "name": "Third Baseline",
+     "middle": {
+      "shape": 4,
+      "color": "#FFFF00",
+      "pattern": 4
+     }
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "WBS - Summary at Level 3",
+   "columns": [
+    [
+     "task_code",
+     105
+    ],
+    [
+     "task_name",
+     200
+    ],
+    [
+     "start_date",
+     60
+    ],
+    [
+     "end_date",
+     60
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": "#0000FF",
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "start_date",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#000080",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#000080",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#00FF00",
+     "name": "Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#00FF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "reend_date",
+       "R"
+      ],
+      [
+       "resource_list",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "act_start_date",
+       "L"
+      ]
+     ]
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "Summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "end_date",
+       "R"
+      ],
+      [
+       "caption",
+       "R"
+      ]
+     ]
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  },
+  {
+   "name": "Work Load Analysis",
+   "columns": [
+    [
+     "task_code",
+     96
+    ],
+    [
+     "resource_list",
+     108
+    ],
+    [
+     "target_work_qty",
+     78
+    ],
+    [
+     "target_equip_qty",
+     88
+    ]
+   ],
+   "group_by": [
+    {
+     "field": "wbs",
+     "descending": false,
+     "band": "#0000FF",
+     "title": null
+    }
+   ],
+   "sorts": [
+    [
+     "start_date",
+     "asc"
+    ]
+   ],
+   "bars": [
+    {
+     "kind": "level_of_effort",
+     "show": true,
+     "color": "#000080",
+     "name": "Remaining Level of Effort",
+     "middle": {
+      "shape": 5,
+      "color": "#000080",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": []
+    },
+    {
+     "kind": "planned",
+     "show": true,
+     "color": "#00FF00",
+     "name": "Remaining Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#00FF00",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "critical",
+     "show": true,
+     "color": "#FF0000",
+     "name": "Critical Remaining Work",
+     "middle": {
+      "shape": 1,
+      "color": "#FF0000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "actual",
+     "show": true,
+     "color": "#0000FF",
+     "name": "Actual Work",
+     "start": {
+      "color": "#FFFFFF"
+     },
+     "middle": {
+      "shape": 1,
+      "color": "#0000FF",
+      "pattern": 0
+     },
+     "end": {
+      "color": "#FFFFFF"
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "milestone",
+     "show": true,
+     "color": "#000000",
+     "name": "Milestone",
+     "start": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 4,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "task_name",
+       "R"
+      ]
+     ]
+    },
+    {
+     "kind": "wbs_summary",
+     "show": true,
+     "color": "#000000",
+     "name": "Summary",
+     "start": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "middle": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "end": {
+      "shape": 2,
+      "color": "#000000",
+      "pattern": 0
+     },
+     "labels_present": true,
+     "labels": [
+      [
+       "[caption]",
+       "R"
+      ]
+     ]
+    }
+   ],
+   "page": {
+    "paper": "Letter",
+    "landscape": true,
+    "margin_mm": 12.7,
+    "fit": {
+     "Timescale": {
+      "wide": 1
+     }
+    },
+    "part": "TableAndChart"
+   }
+  }
+ ]
+}

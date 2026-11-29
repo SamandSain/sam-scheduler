@@ -1,0 +1,56 @@
+ERMHDR	22.12.0	2027-05-03	Project	admin	Generator	dbxDatabaseNoName	Project Management	USD
+%T	CURRTYPE
+%F	curr_id	decimal_digit_cnt	curr_symbol	decimal_symbol	digit_group_symbol	pos_curr_fmt_type	neg_curr_fmt_type	curr_type	curr_short_name	group_digit_cnt	base_exch_rate
+%R	1	2	$	.	,	#1.1	(#1.1)	US Dollar	USD	3	1
+%T	FINTMPL
+%F	fintmpl_id	fintmpl_name	default_flag
+%R	1	Calendar	Y
+%T	OBS
+%F	obs_id	parent_obs_id	guid	seq_num	obs_name	obs_descr
+%R	440			0	Enterprise	
+%T	PROJECT
+%F	proj_id	fy_start_month_num	rsrc_self_add_flag	allow_complete_flag	rsrc_multi_assign_flag	checkout_flag	project_flag	step_complete_flag	cost_qty_recalc_flag	batch_sum_flag	name_sep_char	def_complete_pct_type	proj_short_name	acct_id	orig_proj_id	source_proj_id	base_type_id	clndr_id	sum_base_proj_id	task_code_base	task_code_step	priority_num	wbs_max_sum_level	strgy_priority_num	last_checksum	critical_drtn_hr_cnt	def_cost_per_qty	last_recalc_date	plan_start_date	plan_end_date	scd_end_date	add_date	last_tasksum_date	fcst_start_date	def_duration_type	task_code_prefix	guid	def_qty_type	add_by_name	web_local_root_path	proj_url	def_rate_type	add_act_remain_flag	act_this_per_link_flag	def_task_type	act_pct_link_flag	critical_path_type	task_code_prefix_flag	def_rollup_dates_flag	use_project_baseline_flag	rem_target_link_flag	reset_planned_flag	allow_neg_act_flag	sum_assign_level	last_fin_dates_id	fintmpl_id	last_baseline_update_date	cr_external_key	apply_actuals_date	location_id	last_schedule_date	loaded_scope_level	export_flag	new_fin_dates_id	baselines_to_export	baseline_names_to_export	next_data_date	close_period_flag	sum_refresh_date	trsrcsum_loaded	sumtask_loaded
+%R	3680	1	Y	Y	Y	N	Y	N	N	Y	,	CP_Drtn	GEN8-27					36801		1000	10	10				40	0.0000	2027-05-03 00:00	2027-04-14 06:00			2027-03-10 09:47			DT_FixedDUR2	A	Wy2eQBssh1w6AZv4Pl0XTg	QT_Hour	admin			COST_PER_QTY	N	Y	TT_Task	Y	CT_DrivPath	Y	Y	Y	Y	N	N	SL_Taskrsrc		1						7	Y								
+%T	CALENDAR
+%F	clndr_id	default_flag	clndr_name	proj_id	base_clndr_id	last_chng_date	clndr_type	day_hr_cnt	week_hr_cnt	month_hr_cnt	year_hr_cnt	rsrc_private	clndr_data
+%R	36801	N	5D-2SHIFT	3680		2027-03-10 09:47	CA_Project	16	80	320	3840	N	(0||CalendarData()((0||DaysOfWeek()((0||1()())(0||2()((0||0(s|06:00|f|14:00)())(0||1(s|14:30|f|22:30)())))(0||3()((0||0(s|06:00|f|14:00)())(0||1(s|14:30|f|22:30)())))(0||4()((0||0(s|06:00|f|14:00)())(0||1(s|14:30|f|22:30)())))(0||5()((0||0(s|06:00|f|14:00)())(0||1(s|14:30|f|22:30)())))(0||6()((0||0(s|06:00|f|14:00)())(0||1(s|14:30|f|22:30)())))(0||7()())))(0||Exceptions()((0||0(d|46505)())(0||1(d|46518)())(0||2(d|46519)((0||0(s|06:00|f|10:00)())))(0||3(d|46530)((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||4(d|46542)())))))
+%R	36802	N	4D-10H	3680		2027-03-10 09:47	CA_Project	10	40	160	1920	N	(0||CalendarData()((0||DaysOfWeek()((0||1()())(0||2()((0||0(s|06:00|f|11:00)())(0||1(s|11:30|f|16:30)())))(0||3()((0||0(s|06:00|f|11:00)())(0||1(s|11:30|f|16:30)())))(0||4()((0||0(s|06:00|f|11:00)())(0||1(s|11:30|f|16:30)())))(0||5()((0||0(s|06:00|f|11:00)())(0||1(s|11:30|f|16:30)())))(0||6()())(0||7()())))(0||Exceptions()((0||0(d|46511)())(0||1(d|46524)())))))
+%T	SCHEDOPTIONS
+%F	schedoptions_id	proj_id	sched_outer_depend_type	sched_open_critical_flag	sched_lag_early_start_flag	sched_retained_logic	sched_setplantoforecast	sched_float_type	sched_calendar_on_relationship_lag	sched_use_expect_end_flag	sched_progress_override	level_float_thrs_cnt	level_outer_assign_flag	level_outer_assign_priority	level_over_alloc_pct	level_within_float_flag	level_keep_sched_date_flag	level_all_rsrc_flag	sched_use_project_end_date_for_float	enable_multiple_longest_path_calc	limit_multiple_longest_path_calc	max_multiple_longest_path	use_total_float_multiple_longest_paths	key_activity_for_multiple_longest_paths	LevelPriorityList
+%R	1	3680	SD_Both	N	N	Y	N	FT_SS	rcal_Predecessor	Y	N	0	N		0	N	Y	Y	Y	N	Y		Y		
+%T	PROJWBS
+%F	wbs_id	proj_id	obs_id	seq_num	est_wt	proj_node_flag	sum_data_flag	status_code	wbs_short_name	wbs_name	phase_id	parent_wbs_id	ev_user_pct	ev_etc_user_value	orig_cost	indep_remain_total_cost	ann_dscnt_rate_pct	dscnt_period_type	indep_remain_work_qty	anticip_start_date	anticip_end_date	ev_compute_type	ev_etc_compute_type	guid	tmpl_guid	plan_open_state
+%R	58000	3680	440	0	1	Y	N	WS_Open	GEN8-27	Project GEN8-27					0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	KC6RJuvsI620s3N2U94Rjg		
+%R	58001	3680	440	10	1	N	N	WS_Open	P1	Phase 1		58000			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	NMbirS80m0kkXcSyapMl0Q		
+%R	58002	3680	440	20	1	N	N	WS_Open	P2	Phase 2		58000			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	qSTlkjzn7PrneSuqxn34JA		
+%T	TASK
+%F	task_id	proj_id	wbs_id	clndr_id	phys_complete_pct	rev_fdbk_flag	est_wt	lock_plan_flag	auto_compute_act_flag	complete_pct_type	task_type	duration_type	status_code	task_code	task_name	rsrc_id	total_float_hr_cnt	free_float_hr_cnt	remain_drtn_hr_cnt	act_work_qty	remain_work_qty	target_work_qty	target_drtn_hr_cnt	target_equip_qty	act_equip_qty	remain_equip_qty	cstr_date	act_start_date	act_end_date	late_start_date	late_end_date	expect_end_date	early_start_date	early_end_date	restart_date	reend_date	target_start_date	target_end_date	rem_late_start_date	rem_late_end_date	cstr_type	priority_type	suspend_date	resume_date	float_path	float_path_order	guid	tmpl_guid	cstr_date2	cstr_type2	driving_path_flag	act_this_per_work_qty	act_this_per_equip_qty	external_early_start_date	external_late_end_date	create_date	update_date	create_user	update_user	location_id	crt_path_num
+%R	59000	3680	58001	36801	0	N	1	N	N	CP_Drtn	TT_Mile	DT_FixedDUR2	TK_Complete	A1000	Start - Phase 1				0	0	0	0	0	0	0	0		2027-04-14 06:00	2027-04-14 06:00								2027-04-14 06:00	2027-04-14 06:00				PT_Normal					D05Jcq270MR7uVvNNp+QyQ				N	0	0			2027-03-10 09:47	2027-03-10 09:47				
+%R	59001	3680	58001	36801	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Active	A1010	Pour site access				6	0	0	0	160	0	0	0		2027-04-14 06:00									2027-04-14 06:00	2027-04-27 22:30				PT_Normal					OjzId8qPPPO1UrOSKKRRig				N	0	0			2027-03-10 09:47	2027-03-10 09:47				
+%R	59002	3680	58001	36801	0	N	1	N	N	CP_Drtn	TT_FinMile	DT_FixedDUR2	TK_NotStart	A1020	Complete - Phase 1				0	0	0	0	0	0	0	0											2027-04-29 06:00	2027-04-29 06:00				PT_Normal					+ceavg9eAXIzJcruL53bKg				N	0	0			2027-03-10 09:47	2027-03-10 09:47				
+%R	59003	3680	58001	36801	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Complete	A1030	Grade ducts				0	0	0	0	32.5	0	0	0		2027-04-14 06:00	2027-04-16 06:30								2027-04-14 06:00	2027-04-16 06:30				PT_Normal					E+kKgath4w4Hz5D3Ia8nUw				N	0	0			2027-03-10 09:47	2027-03-10 09:47				
+%R	59004	3680	58001	36802	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Complete	A1040	Review controls				0	0	0	0	10	0	0	0		2027-04-21 05:30	2027-04-21 16:30								2027-04-21 05:30	2027-04-21 16:30				PT_Normal					ClGdrNpnYKjPKnrRnmQGvA				N	0	0			2027-03-10 09:47	2027-03-10 09:47				
+%R	59005	3680	58001	36801	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Complete	A1050	Procure foundations				0	0	0	0	7.5	0	0	0		2027-04-14 04:30	2027-04-14 19:00								2027-04-14 04:30	2027-04-14 19:00				PT_Normal					LcQ6VymWZMLkc985DwP/Zg				N	0	0			2027-03-10 09:47	2027-03-10 09:47				
+%R	59006	3680	58001	36801	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1060	Paint switchgear				24	0	0	0	24	0	0	0											2027-04-29 06:00	2027-04-30 14:00				PT_Normal					6+jn1S6pOys1Uf0zhzKSEA				N	0	0			2027-03-10 09:47	2027-03-10 09:47				
+%R	59007	3680	58001	36801	0	N	1	N	N	CP_Drtn	TT_FinMile	DT_FixedDUR2	TK_Complete	A1070	Complete - Phase 1				0	0	0	0	0	0	0	0	2027-03-28 17:00	2027-04-15 10:30	2027-04-15 10:30								2027-04-15 10:30	2027-04-15 10:30			CS_MEO	PT_Normal					eM2KH4LNZLit1vyi7X0/Ow				N	0	0			2027-03-10 09:47	2027-03-10 09:47				
+%R	59008	3680	58002	36801	0	N	1	N	N	CP_Drtn	TT_FinMile	DT_FixedDUR2	TK_Complete	A1080	Complete - Phase 2				0	0	0	0	0	0	0	0		2027-04-15 09:30	2027-04-15 09:30								2027-04-15 09:30	2027-04-15 09:30				PT_Normal					FODET9uukpWBdRDGBF7InA				N	0	0			2027-03-10 09:47	2027-03-10 09:47				
+%R	59009	3680	58002	36801	0	N	1	N	N	CP_Drtn	TT_FinMile	DT_FixedDUR2	TK_NotStart	A1090	Complete - Phase 2				0	0	0	0	0	0	0	0											2027-04-29 16:30	2027-04-29 16:30				PT_Normal					JhzhxWHioa1FZcVrJMWCUg				N	0	0			2027-03-10 09:47	2027-03-10 09:47				
+%R	59010	3680	58002	36802	0	N	1	N	N	CP_Drtn	TT_WBS	DT_FixedDUR2	TK_Active	S1100	Summary - Phase 2				10	0	0	0	85.5	0	0	0		2027-04-15 09:30									2027-04-15 09:30	2027-04-29 16:30				PT_Normal					g79yaBGeaL4qE78kd46KBg				N	0	0			2027-03-10 09:47	2027-03-10 09:47				
+%T	TASKPRED
+%F	task_pred_id	task_id	pred_task_id	proj_id	pred_proj_id	pred_type	lag_hr_cnt	comments	float_path	aref	arls
+%R	63000	59001	59000	3680	3680	PR_FS	0				
+%R	63001	59002	59001	3680	3680	PR_FF	0				
+%R	63002	59004	59003	3680	3680	PR_FF	1				
+%R	63003	59004	59002	3680	3680	PR_FS	0				
+%R	63004	59004	59001	3680	3680	PR_SF	0				
+%R	63005	59005	59000	3680	3680	PR_FS	6				
+%R	63006	59006	59001	3680	3680	PR_FF	24				
+%R	63007	59007	59005	3680	3680	PR_FS	8				
+%R	63008	59008	59007	3680	3680	PR_FS	-1				
+%R	63009	59009	59008	3680	3680	PR_SS	0				
+%R	63010	59009	59001	3680	3680	PR_FS	0				
+%R	63011	59009	59000	3680	3680	PR_FF	2.5				
+%R	63012	59009	59005	3680	3680	PR_FS	0				
+%R	63013	59009	59004	3680	3680	PR_FF	0				
+%R	63014	59009	59003	3680	3680	PR_FS	0				
+%E

@@ -1,0 +1,30 @@
+{
+  "family": "wbs-xlsx",
+  "source": "crates/commands/tests/spreadsheet_exchange_contract.rs:151-169 (workbook = sam_exchange::xlsx_wbs::export of the document with one WBS node added); CLI apps/cli/src/xlsx_exchange.rs run: workspace preview-wbs-xlsx/commit-wbs-xlsx DB ID REVISION FILE [SHA]; crates/commands/src/wbs_xlsx.rs stage/local; server api.rs preview_wbs_xlsx/save_wbs_xlsx",
+  "blocked": "needs a workbook that does not exist: wbs_xlsx::stage reads it with xlsx_wbs::read(bytes, project id), so it must be the SAM WBS workbook of project H5 (an export of the seeded H5 document plus one new WBS row), and there is no .xlsx anywhere in the repository (tests/fixtures has none); PostgreSQL additionally needs the bytes inline in the JSON body (wbs_xlsx::Request.workbook is Vec<u8>), which a fixture cannot read from a file",
+  "projects": ["H5"],
+  "setup": [],
+  "files": {"h5-wbs.xlsx": "$REPO/tests/fixtures/h5-wbs.xlsx"},
+  "workbook_recipe": {
+    "from": "sam_exchange::xlsx_wbs::export(document of project H5 after setup), e.g. sam-scheduler workspace export-wbs-xlsx DB H5 OUT",
+    "add_wbs": {"id": "H5W", "parent": "ROOT", "name": "H5 WBS"}
+  },
+  "request": {
+    "expected_revision": "$REVISION"
+  },
+  "sqlite": {
+    "preview": ["preview-wbs-xlsx", "$DB", "$ID", "$REVISION", "$TEMP/h5-wbs.xlsx"],
+    "commit": ["commit-wbs-xlsx", "$DB", "$ID", "$REVISION", "$TEMP/h5-wbs.xlsx", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/wbs-xlsx-preview",
+    "preview_body": {"expected_revision": "$REVISION", "workbook": "<the workbook bytes as a JSON array of numbers>"},
+    "commit": "/api/v1/projects/$ID/wbs-xlsx",
+    "commit_body": {"request": {"expected_revision": "$REVISION", "workbook": "<the workbook bytes as a JSON array of numbers>"}, "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "notes": "Blocked (see blocked). SQLite is ready once tests/fixtures/h5-wbs.xlsx exists (built per workbook_recipe for a project with id H5 created by new_document(\"H5\", \"H5 write safety\", \"2027-01-04 08:00\")): files copies it into $TEMP and the argv takes the revision as a bare item and the workbook path (no request file; the request here only feeds $REQUEST_FILE, which this argv does not use). When unblocking SQLite alone, set postgresql to null: the PostgreSQL body must carry the bytes inline, which needs a harness placeholder (for example $FILE_BYTES:<name>). The PostgreSQL section is kept only so the blocked reason is reported for that cell. Preview is wbs_xlsx::Preview {project_id, revision, workbook_sha256, changes, preview_sha256} with no state; SQLite commit prints the same Preview, PostgreSQL commit returns the saved ProjectRevision. Finding to check: the SQLite preview path opens Workspace::open (read-write), not open_read_only, before staging (xlsx_exchange.rs:112), so the zero-write byte check on Preview is meaningful."
+}

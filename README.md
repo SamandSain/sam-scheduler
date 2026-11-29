@@ -1,0 +1,181 @@
+<p align="center">
+  <img src="docs/assets/banner.png" alt="SAM Scheduler. XER in. XER out. Open source." width="100%">
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: GPL-3.0" src="docs/assets/badges/license.svg"></a>
+  <a href="https://github.com/SamandSain/sam-scheduler/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/SamandSain/sam-scheduler?include_prereleases&style=flat-square&color=237AA8"></a>
+  <img alt="Platform: Windows and macOS" src="docs/assets/badges/platform.svg">
+  <img alt="Built with Rust" src="docs/assets/badges/rust.svg">
+</p>
+
+<p align="center">
+  <a href="https://discord.gg/kwKbaWAy7T"><img alt="Join us on Discord" src="docs/assets/badges/discord.svg"></a>
+  <a href="https://www.reddit.com/user/SamandSain"><img alt="Follow us on Reddit" src="docs/assets/badges/reddit.svg"></a>
+  <a href="https://x.com/SamandSain"><img alt="Follow us on X" src="docs/assets/badges/x.svg"></a>
+  <a href="https://github.com/SamandSain/sam-scheduler/discussions"><img alt="GitHub Discussions" src="docs/assets/badges/discussions.svg"></a>
+</p>
+
+<p align="center">
+  <b><a href="https://github.com/SamandSain/sam-scheduler/releases/latest">Download for Windows</a></b>
+  &nbsp;·&nbsp; <b><a href="https://github.com/SamandSain/sam-scheduler/releases/latest">Download for macOS</a></b>
+  &nbsp;·&nbsp; <a href="#build-from-source">Build from source</a>
+  &nbsp;·&nbsp; <a href="docs/known-differences.md">Known differences</a>
+  &nbsp;·&nbsp; <a href="CONTRIBUTING.md">Contribute</a>
+  &nbsp;·&nbsp; <a href="https://samandsain.com/software">samandsain.com</a>
+</p>
+
+# SAM Scheduler
+
+**A free, open-source project scheduler. It reads XER and XML schedules, calculates them, and writes them back out.**
+
+SAM Scheduler is a critical-path scheduler for planners. It runs on your own machine with a local database and needs no account. It is written in Rust, runs natively on Windows and on Apple Silicon Macs, and is released under GPL-3.0. Built by [Sam&Sain Software](https://samandsain.com/software).
+
+<p align="center">
+  <img src="docs/assets/screenshot-gantt.png" alt="SAM Scheduler: activities and Gantt chart for a footbridge project, with logic lines and the data date line" width="92%">
+</p>
+<p align="center"><sub>Activities and Gantt chart, Riverside Footbridge sample project.</sub></p>
+
+## Why SAM
+
+- **Your file, untouched.** SAM keeps the original bytes of every file it imports. Every export is a new file.
+- **Math you can check.** The scheduling engine is open code with published test results.
+- **On your machine.** Projects live in a local SQLite workspace. A shared server is optional.
+- **Open about what's left.** Every known difference is listed with its cause in [docs/known-differences.md](docs/known-differences.md).
+
+## What it does
+
+| | |
+|---|---|
+| **Schedule** | Forward and backward pass, all four relationship types with signed lag, constraints and mandatory dates, calendars and exceptions, resource calendars, Level of Effort and WBS summary activities, progress with retained logic or progress override, total and free float, longest path and multiple float paths |
+| **Resources and cost** | Resources and roles, assignments and spreads, rates and dated prices, expenses, cost accounts, baselines and planned value, earned value, resource leveling |
+| **Screens** | Projects, Activities with Gantt, WBS, Resource Assignments, Resources, Tracking, Reports, Trace Logic, network view, usage profile and spreadsheet, layouts, grouping and filters, Activity details tabs |
+| **Exchange** | Import and export XER and XML, Microsoft Project XML, MPX, XLSX. Unknown tables and columns are reported, not dropped silently |
+| **Output** | Print preview, page setup, PDF and report output |
+| **Data** | Local SQLite workspaces with backup and restore, checked revisions so a save never silently overwrites another person's edit, optional shared server (PostgreSQL) |
+| **Agents** | `sam-scheduler mcp` exposes SAM as an MCP tool server; every Commit is approved by a person |
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshot-wbs.png" alt="WBS view: one bar per phase"></td>
+    <td width="50%"><img src="docs/assets/screenshot-trace-logic.png" alt="Trace Logic from a selected activity"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>WBS</sub></td>
+    <td align="center"><sub>Trace Logic</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshot-resources.png" alt="Resources window with 13 crews and machines"></td>
+    <td width="50%"><img src="docs/assets/screenshot-projects.png" alt="Projects window"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Resources</sub></td>
+    <td align="center"><sub>Projects</sub></td>
+  </tr>
+</table>
+
+## Test results
+
+Every build is checked against test schedules with known expected results. A schedule passes only when every compared value matches. Final pass, 26 November 2026:
+
+| Test set | Schedules | Pass | Differ |
+|---|---:|---:|---:|
+| Real-world project files | 18 | **18** | 0 |
+| Schedule-calculation cases | 348 | **348** | 0 |
+| Coverage cases | 223 | **218** | 5 |
+| Public XER files | 558 | **479** | 79 |
+| Resource leveling cases | 56 | **32** | 24 |
+| Generated stress cases | 143 | **61** | 82 |
+
+- **557 of 558** public XER files get the expected project finish date.
+- **645,743** values in the real-world files came back unchanged after importing, scheduling and exporting them twice.
+- Every remaining difference has a known cause, mostly uncommon setups: crews on calendars different from the activity's, night shifts, Expected Finish dates, lags on resource assignments, and how near-critical float paths are numbered. See [docs/known-differences.md](docs/known-differences.md).
+
+## Install
+
+1. Open the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest).
+2. Download `SAM-Scheduler-0.2.10-x64.msi`.
+3. Check the SHA-256 against `SHA256SUMS.txt` on the same page.
+4. Run the installer. SAM Scheduler appears in the Start menu.
+
+Requirements: 64-bit Windows 10 or 11, and a graphics driver with OpenGL 2.0 or later. The Microsoft Visual C++ runtime SAM needs is included. The installer is not yet code-signed, so Windows SmartScreen may ask you to confirm.
+
+### macOS (Apple Silicon)
+
+1. Download `SAM-Scheduler-0.2.10-macos-arm64.dmg` from the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest) and check its SHA-256 against `SHA256SUMS.txt`.
+2. Open the disk image and drag **SAM Scheduler** onto **Applications**.
+3. The app is not yet signed or notarized by Apple, so the first time you open it macOS will refuse. Open **System Settings > Privacy & Security**, scroll to the message about SAM Scheduler, and choose **Open Anyway**.
+
+Requirements: a Mac with Apple Silicon (M1 or later). Intel Macs are not supported by this download. Shortcuts use the Command key (Cmd+N, Cmd+O and so on).
+
+Your first session: **File > Import** an XER, review it, press **F9** to schedule, press **F10** to commit, then **File > Export > XER**. More in [docs/getting-started.md](docs/getting-started.md).
+
+## Build from source
+
+Prerequisites: Rust 1.99.1 (pinned in `rust-toolchain.toml`; rustup picks it up) and, on Windows, the MSVC build tools.
+
+```powershell
+git clone https://github.com/SamandSain/sam-scheduler.git
+cd sam-scheduler
+cargo build --locked --release -p sam-scheduler -p sam-desktop
+```
+
+The desktop app is `target\release\sam-desktop.exe` and the command-line tool is `target\release\sam-scheduler.exe`. `tools\cargo.ps1` is an optional wrapper that keeps all caches and build output under `.local\` in the repository.
+
+The workspace is portable Rust; Windows and macOS on Apple Silicon are built and checked. Check that everything compiles with `cargo check --workspace --all-targets --locked`. The shared server (`sam-server`) needs PostgreSQL 17 only if you run it.
+
+Command-line examples:
+
+```powershell
+sam-scheduler inspect-xer FILE.xer utf8
+sam-scheduler workspace export-xer DB PROJECT_ID 2026-11-26 USD NEW.xer
+```
+
+Run `sam-scheduler help` for the full list. Code layout: crates `domain`, `engine`, `exchange`, `storage`, `commands`, `compare`, `agent`, `lan-client`; apps `desktop`, `cli`, `server`.
+
+## Documentation
+
+| | |
+|---|---|
+| [Getting started](docs/getting-started.md) | install, first import, schedule and export |
+| [Building from source](docs/building.md) | toolchain, build, check, installer |
+| [Architecture](docs/architecture.md) | crates, principles, the engine |
+| [XER and XML compatibility](docs/xer-xml-compatibility.md) | formats, what import and export do |
+| [Known differences](docs/known-differences.md) | where results still differ, by cause |
+
+## Roadmap
+
+- Close the largest remaining float-path and resource-date differences, in the order [docs/known-differences.md](docs/known-differences.md) lists them.
+- A signed installer.
+- Ship the test fixtures so every test runs from a clean clone.
+- Large-project performance.
+- Linux builds.
+
+Ideas are welcome in Discussions.
+
+## Community
+
+<p>
+  <a href="https://discord.gg/kwKbaWAy7T"><img alt="Join us on Discord" src="docs/assets/badges/discord.svg"></a>
+  <a href="https://www.reddit.com/user/SamandSain"><img alt="Follow us on Reddit" src="docs/assets/badges/reddit.svg"></a>
+  <a href="https://x.com/SamandSain"><img alt="Follow us on X" src="docs/assets/badges/x.svg"></a>
+  <a href="https://github.com/SamandSain/sam-scheduler/discussions"><img alt="GitHub Discussions" src="docs/assets/badges/discussions.svg"></a>
+</p>
+
+- **Discord:** [help, ideas and show-and-tell](https://discord.gg/kwKbaWAy7T).
+- **Reddit:** [u/SamandSain](https://www.reddit.com/user/SamandSain)
+- **X:** [@SamandSain](https://x.com/SamandSain) for updates.
+- **Discussions:** [questions and ideas](https://github.com/SamandSain/sam-scheduler/discussions).
+- **Security:** see [SECURITY.md](SECURITY.md).
+
+## Contributing
+
+Bug reports, calculation difference reports and pull requests are welcome. The most useful report is a small input file, the result you expected and the result SAM gave. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## License
+
+SAM Scheduler is free software under the [GNU General Public License, version 3](LICENSE). Dependencies keep their own licenses; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and the `notices/` folder.
+
+---
+
+<p align="center"><sub>Made in Toronto by <a href="https://samandsain.com/software">Sam&Sain Software</a>.</sub></p>

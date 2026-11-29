@@ -1,0 +1,36 @@
+{
+  "family": "admin-currencies",
+  "source": "apps/server/src/api.rs admin_currencies_preview/admin_currencies_commit -> apps/server/src/currencies.rs preview_currencies/commit_currencies (sam_commands::currencies::Request {change: sam_domain::currencies::Change}); dictionary shape from crates/domain/src/currencies.rs Dictionary::default and tests::sample",
+  "scope": "global",
+  "projects": [],
+  "admin": true,
+  "lost_permission": "admin",
+  "setup": [],
+  "revision": {"path": "/api/v1/currencies", "pointer": "/revision"},
+  "request": {
+    "change": {
+      "expected_revision": "$REVISION",
+      "dictionary": {
+        "base": "USD",
+        "currencies": [
+          {"id": "USD", "name": "US Dollar", "symbol": "$", "exchange_rate": "1",
+           "appearance": {"decimal_symbol": ".", "decimal_places": 2, "digit_grouping_symbol": ",", "positive_format": "$1.1", "negative_format": "($1.1)"}},
+          {"id": "EUR", "name": "Euro", "symbol": "E", "exchange_rate": "0.9",
+           "appearance": {"decimal_symbol": ".", "decimal_places": 2, "digit_grouping_symbol": ",", "positive_format": "$1.1", "negative_format": "($1.1)"}}
+        ],
+        "units": []
+      }
+    }
+  },
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/admin/currencies-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/admin/currencies",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "reopen": {"path": "/api/v1/currencies", "pointer": "", "preview": "/after"},
+  "notes": "Adds EUR to the built-in revision-0 dictionary (USD only). Preview is sam_commands::currencies::Preview {before, after, lines, preview_sha256}; GET /api/v1/currencies returns the saved Saved {revision, dictionary}, which must equal the Preview's after (revision 1). Commit-twice: the second Commit carries expected_revision 0 against saved revision 1, so stage() refuses with CurrencyConflict before any write. Lost permission: authorize_admin(lock) inside the Commit transaction. No standalone SQLite Preview/Commit pair for currencies in apps/cli/src."
+}

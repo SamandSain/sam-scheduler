@@ -1,0 +1,27 @@
+{
+  "family": "xer",
+  "source": "CLI apps/cli/src/workspace.rs ~1611 import-xer DB XER ENCODING CONTEXT_JSON [policy=POLICY] [PREVIEW_SHA256] -> reviewed_xer_import (review_with_policy / commit_reviewed_at_with_policy); ImportContext and Windows-1252 import of alap.xer as in crates/commands/tests/longest_path_widening_contract.rs imported_document",
+  "scope": "global",
+  "projects": [],
+  "setup": [],
+  "files": {"alap.xer": "$REPO/crates/commands/tests/fixtures/longest-path/alap.xer"},
+  "request": {
+    "automatic_scheduling": false,
+    "level_during_scheduling": false,
+    "recalculate_assignment_costs": false,
+    "admin_use_assigned_calendar_conversions": true
+  },
+  "project_unchanged": true,
+  "reopen": {"argv": ["conversion-inventory", "$DB"], "pointer": ""},
+  "not_applicable": {
+    "lost-permission": "a new project has no lock to take before it exists (SAM rule)"
+  },
+  "sqlite": {
+    "preview": ["import-xer", "$DB", "$TEMP/alap.xer", "windows1252", "$REQUEST_FILE"],
+    "commit": ["import-xer", "$DB", "$TEMP/alap.xer", "windows1252", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "postgresql": null,
+  "notes": "The Preview is import-xer without the approval, not preview-xer: preview-xer (no DB) prints only the import report with no approval, while import-xer without a SHA opens the workspace read-only and prints {preview_sha256, actions, responsible_manager_policy, obs_import, projects, written: false}. The request file is the ImportContext. The XER is the repo's retained 22.12 release fixture under crates/commands/tests/fixtures (tests/fixtures holds no importable XER: inspection.xer and synthetic/original.xer are partial synthetic tables). Stale is commit-twice: the second Commit is refused because the project now exists (create_new refuses; the review fails before the hash). reopen reads the project inventory (empty before, one row after)."
+}

@@ -1,0 +1,1707 @@
+<?xml version="1.0" encoding="utf-8"?>
+<APIBusinessObjects xmlns="@XMLNS@25.12/API/BusinessObjects" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="@XMLNS@25.12/API/BusinessObjects @XMLNS@25.12/API/@XSD@">
+  <ProjectList>
+    <Project ObjectId="368">
+      <Id>COV-RS-CURVES-02</Id>
+      <Name>COV-RS-CURVES-02</Name>
+      <TemplateId>1</TemplateId>
+      <TemplateName>Calendar</TemplateName>
+    </Project>
+  </ProjectList>
+  <DisplayCurrency>
+    <Currency>
+      <DecimalPlaces>2</DecimalPlaces>
+      <DecimalSymbol>Period</DecimalSymbol>
+      <DigitGroupingSymbol>Comma</DigitGroupingSymbol>
+      <ExchangeRate>1</ExchangeRate>
+      <Id>USD</Id>
+      <Name>Dollar</Name>
+      <NegativeSymbol>(#1.1)</NegativeSymbol>
+      <ObjectId>1</ObjectId>
+      <PositiveSymbol>#1.1</PositiveSymbol>
+      <Symbol>$</Symbol>
+    </Currency>
+  </DisplayCurrency>
+  <Currency>
+    <DecimalPlaces>2</DecimalPlaces>
+    <DecimalSymbol>Period</DecimalSymbol>
+    <DigitGroupingSymbol>Comma</DigitGroupingSymbol>
+    <ExchangeRate>1</ExchangeRate>
+    <Id>USD</Id>
+    <Name>Dollar</Name>
+    <NegativeSymbol>(#1.1)</NegativeSymbol>
+    <ObjectId>1</ObjectId>
+    <PositiveSymbol>#1.1</PositiveSymbol>
+    <Symbol>$</Symbol>
+  </Currency>
+  <OBS>
+    <Description>&lt;HTML&gt;&lt;BODY&gt;&lt;/BODY&gt;&lt;/HT</Description>
+    <GUID xsi:nil="true" />
+    <Name>Enterprise</Name>
+    <ObjectId>565</ObjectId>
+    <ParentObjectId xsi:nil="true" />
+    <SequenceNumber>0</SequenceNumber>
+  </OBS>
+  <Calendar>
+    <BaseCalendarObjectId xsi:nil="true" />
+    <HoursPerDay>8</HoursPerDay>
+    <HoursPerMonth>160</HoursPerMonth>
+    <HoursPerWeek>40</HoursPerWeek>
+    <HoursPerYear>2080</HoursPerYear>
+    <IsDefault>0</IsDefault>
+    <IsPersonal>0</IsPersonal>
+    <Name>5 days, 8 hours</Name>
+    <ObjectId>638</ObjectId>
+    <ProjectObjectId xsi:nil="true" />
+    <Type>Global</Type>
+    <StandardWorkWeek>
+      <StandardWorkHours>
+        <DayOfWeek>Sunday</DayOfWeek>
+        <WorkTime xsi:nil="true" />
+      </StandardWorkHours>
+      <StandardWorkHours>
+        <DayOfWeek>Monday</DayOfWeek>
+        <WorkTime>
+          <Start>08:00:00</Start>
+          <Finish>11:59:00</Finish>
+        </WorkTime>
+        <WorkTime>
+          <Start>13:00:00</Start>
+          <Finish>16:59:00</Finish>
+        </WorkTime>
+      </StandardWorkHours>
+      <StandardWorkHours>
+        <DayOfWeek>Tuesday</DayOfWeek>
+        <WorkTime>
+          <Start>08:00:00</Start>
+          <Finish>11:59:00</Finish>
+        </WorkTime>
+        <WorkTime>
+          <Start>13:00:00</Start>
+          <Finish>16:59:00</Finish>
+        </WorkTime>
+      </StandardWorkHours>
+      <StandardWorkHours>
+        <DayOfWeek>Wednesday</DayOfWeek>
+        <WorkTime>
+          <Start>08:00:00</Start>
+          <Finish>11:59:00</Finish>
+        </WorkTime>
+        <WorkTime>
+          <Start>13:00:00</Start>
+          <Finish>16:59:00</Finish>
+        </WorkTime>
+      </StandardWorkHours>
+      <StandardWorkHours>
+        <DayOfWeek>Thursday</DayOfWeek>
+        <WorkTime>
+          <Start>08:00:00</Start>
+          <Finish>11:59:00</Finish>
+        </WorkTime>
+        <WorkTime>
+          <Start>13:00:00</Start>
+          <Finish>16:59:00</Finish>
+        </WorkTime>
+      </StandardWorkHours>
+      <StandardWorkHours>
+        <DayOfWeek>Friday</DayOfWeek>
+        <WorkTime>
+          <Start>08:00:00</Start>
+          <Finish>11:59:00</Finish>
+        </WorkTime>
+        <WorkTime>
+          <Start>13:00:00</Start>
+          <Finish>16:59:00</Finish>
+        </WorkTime>
+      </StandardWorkHours>
+      <StandardWorkHours>
+        <DayOfWeek>Saturday</DayOfWeek>
+        <WorkTime xsi:nil="true" />
+      </StandardWorkHours>
+    </StandardWorkWeek>
+    <HolidayOrExceptions>
+      <HolidayOrException>
+        <Date>2027-05-18T00:00:00</Date>
+        <WorkTime xsi:nil="true" />
+      </HolidayOrException>
+      <HolidayOrException>
+        <Date>2027-06-22T00:00:00</Date>
+        <WorkTime xsi:nil="true" />
+      </HolidayOrException>
+    </HolidayOrExceptions>
+  </Calendar>
+  <ResourceCurve>
+    <Name>COV-RS-CURVES-02 Back Loaded</Name>
+    <ObjectId>23</ObjectId>
+    <Values>
+      <Value0>0</Value0>
+      <Value5>3.5</Value5>
+      <Value10>3.5</Value10>
+      <Value15>3.5</Value15>
+      <Value20>3.5</Value20>
+      <Value25>3.5</Value25>
+      <Value30>3.5</Value30>
+      <Value35>3.5</Value35>
+      <Value40>3.5</Value40>
+      <Value45>3.5</Value45>
+      <Value50>3.5</Value50>
+      <Value55>6.5</Value55>
+      <Value60>6.5</Value60>
+      <Value65>6.5</Value65>
+      <Value70>6.5</Value70>
+      <Value75>6.5</Value75>
+      <Value80>6.5</Value80>
+      <Value85>6.5</Value85>
+      <Value90>6.5</Value90>
+      <Value95>6.5</Value95>
+      <Value100>6.5</Value100>
+    </Values>
+  </ResourceCurve>
+  <ResourceCurve>
+    <Name>COV-RS-CURVES-02 Front Loaded</Name>
+    <ObjectId>24</ObjectId>
+    <Values>
+      <Value0>0</Value0>
+      <Value5>6.5</Value5>
+      <Value10>6.5</Value10>
+      <Value15>6.5</Value15>
+      <Value20>6.5</Value20>
+      <Value25>6.5</Value25>
+      <Value30>6.5</Value30>
+      <Value35>6.5</Value35>
+      <Value40>6.5</Value40>
+      <Value45>6.5</Value45>
+      <Value50>6.5</Value50>
+      <Value55>3.5</Value55>
+      <Value60>3.5</Value60>
+      <Value65>3.5</Value65>
+      <Value70>3.5</Value70>
+      <Value75>3.5</Value75>
+      <Value80>3.5</Value80>
+      <Value85>3.5</Value85>
+      <Value90>3.5</Value90>
+      <Value95>3.5</Value95>
+      <Value100>3.5</Value100>
+    </Values>
+  </ResourceCurve>
+  <ResourceCurve>
+    <Name>COV-RS-CURVES-02 Bell Shaped</Name>
+    <ObjectId>25</ObjectId>
+    <Values>
+      <Value0>0</Value0>
+      <Value5>0.5</Value5>
+      <Value10>0.5</Value10>
+      <Value15>1.5</Value15>
+      <Value20>1.5</Value20>
+      <Value25>4</Value25>
+      <Value30>4</Value30>
+      <Value35>7.5</Value35>
+      <Value40>7.5</Value40>
+      <Value45>11.5</Value45>
+      <Value50>11.5</Value50>
+      <Value55>11.5</Value55>
+      <Value60>11.5</Value60>
+      <Value65>7.5</Value65>
+      <Value70>7.5</Value70>
+      <Value75>4</Value75>
+      <Value80>4</Value80>
+      <Value85>1.5</Value85>
+      <Value90>1.5</Value90>
+      <Value95>0.5</Value95>
+      <Value100>0.5</Value100>
+    </Values>
+  </ResourceCurve>
+  <Resource>
+    <AutoComputeActuals>1</AutoComputeActuals>
+    <CalculateCostFromUnits>1</CalculateCostFromUnits>
+    <CalendarObjectId>638</CalendarObjectId>
+    <CurrencyObjectId>1</CurrencyObjectId>
+    <DefaultUnitsPerTime>1</DefaultUnitsPerTime>
+    <EmailAddress xsi:nil="true" />
+    <EmployeeId xsi:nil="true" />
+    <GUID>{2C33B818-7B60-4B9A-A00A-65CE9D36C139}</GUID>
+    <Id>RES1</Id>
+    <IsActive>1</IsActive>
+    <IsOverTimeAllowed>0</IsOverTimeAllowed>
+    <Name>Res 1</Name>
+    <ObjectId>1316</ObjectId>
+    <OfficePhone xsi:nil="true" />
+    <OtherPhone xsi:nil="true" />
+    <OvertimeFactor>1</OvertimeFactor>
+    <ParentObjectId xsi:nil="true" />
+    <PrimaryRoleObjectId xsi:nil="true" />
+    <ResourceNotes xsi:nil="true" />
+    <ResourceType>Labor</ResourceType>
+    <SequenceNumber>0</SequenceNumber>
+    <ShiftObjectId xsi:nil="true" />
+    <TimesheetApprovalManagerObjectId xsi:nil="true" />
+    <Title xsi:nil="true" />
+    <UnitOfMeasureObjectId xsi:nil="true" />
+    <UseTimesheets>0</UseTimesheets>
+    <UserObjectId xsi:nil="true" />
+  </Resource>
+  <Resource>
+    <AutoComputeActuals>1</AutoComputeActuals>
+    <CalculateCostFromUnits>1</CalculateCostFromUnits>
+    <CalendarObjectId>638</CalendarObjectId>
+    <CurrencyObjectId>1</CurrencyObjectId>
+    <DefaultUnitsPerTime>1</DefaultUnitsPerTime>
+    <EmailAddress xsi:nil="true" />
+    <EmployeeId xsi:nil="true" />
+    <GUID>{C5A588F1-D95D-45E3-ACF3-FFFAC38A73CB}</GUID>
+    <Id>RES2</Id>
+    <IsActive>1</IsActive>
+    <IsOverTimeAllowed>0</IsOverTimeAllowed>
+    <Name>Res 2</Name>
+    <ObjectId>1317</ObjectId>
+    <OfficePhone xsi:nil="true" />
+    <OtherPhone xsi:nil="true" />
+    <OvertimeFactor>1</OvertimeFactor>
+    <ParentObjectId xsi:nil="true" />
+    <PrimaryRoleObjectId xsi:nil="true" />
+    <ResourceNotes xsi:nil="true" />
+    <ResourceType>Labor</ResourceType>
+    <SequenceNumber>1</SequenceNumber>
+    <ShiftObjectId xsi:nil="true" />
+    <TimesheetApprovalManagerObjectId xsi:nil="true" />
+    <Title xsi:nil="true" />
+    <UnitOfMeasureObjectId xsi:nil="true" />
+    <UseTimesheets>0</UseTimesheets>
+    <UserObjectId xsi:nil="true" />
+  </Resource>
+  <Resource>
+    <AutoComputeActuals>1</AutoComputeActuals>
+    <CalculateCostFromUnits>1</CalculateCostFromUnits>
+    <CalendarObjectId>638</CalendarObjectId>
+    <CurrencyObjectId>1</CurrencyObjectId>
+    <DefaultUnitsPerTime>1</DefaultUnitsPerTime>
+    <EmailAddress xsi:nil="true" />
+    <EmployeeId xsi:nil="true" />
+    <GUID>{6645728A-961F-407C-A8A5-C33FD2CEAC22}</GUID>
+    <Id>RES3</Id>
+    <IsActive>1</IsActive>
+    <IsOverTimeAllowed>0</IsOverTimeAllowed>
+    <Name>Res 3</Name>
+    <ObjectId>1318</ObjectId>
+    <OfficePhone xsi:nil="true" />
+    <OtherPhone xsi:nil="true" />
+    <OvertimeFactor>1</OvertimeFactor>
+    <ParentObjectId xsi:nil="true" />
+    <PrimaryRoleObjectId xsi:nil="true" />
+    <ResourceNotes xsi:nil="true" />
+    <ResourceType>Labor</ResourceType>
+    <SequenceNumber>2</SequenceNumber>
+    <ShiftObjectId xsi:nil="true" />
+    <TimesheetApprovalManagerObjectId xsi:nil="true" />
+    <Title xsi:nil="true" />
+    <UnitOfMeasureObjectId xsi:nil="true" />
+    <UseTimesheets>0</UseTimesheets>
+    <UserObjectId xsi:nil="true" />
+  </Resource>
+  <ResourceRate>
+    <EffectiveDate>2026-11-22T15:32:44</EffectiveDate>
+    <MaxUnitsPerTime>1</MaxUnitsPerTime>
+    <ObjectId>1761</ObjectId>
+    <PricePerUnit>80</PricePerUnit>
+    <PricePerUnit2>0</PricePerUnit2>
+    <PricePerUnit3>0</PricePerUnit3>
+    <PricePerUnit4>0</PricePerUnit4>
+    <PricePerUnit5>0</PricePerUnit5>
+    <ResourceObjectId>1316</ResourceObjectId>
+    <ShiftPeriodObjectId xsi:nil="true" />
+  </ResourceRate>
+  <ResourceRate>
+    <EffectiveDate>2026-11-22T15:32:44</EffectiveDate>
+    <MaxUnitsPerTime>1</MaxUnitsPerTime>
+    <ObjectId>1762</ObjectId>
+    <PricePerUnit>60</PricePerUnit>
+    <PricePerUnit2>0</PricePerUnit2>
+    <PricePerUnit3>0</PricePerUnit3>
+    <PricePerUnit4>0</PricePerUnit4>
+    <PricePerUnit5>0</PricePerUnit5>
+    <ResourceObjectId>1317</ResourceObjectId>
+    <ShiftPeriodObjectId xsi:nil="true" />
+  </ResourceRate>
+  <ResourceRate>
+    <EffectiveDate>2026-11-22T15:32:44</EffectiveDate>
+    <MaxUnitsPerTime>1</MaxUnitsPerTime>
+    <ObjectId>1763</ObjectId>
+    <PricePerUnit>45</PricePerUnit>
+    <PricePerUnit2>0</PricePerUnit2>
+    <PricePerUnit3>0</PricePerUnit3>
+    <PricePerUnit4>0</PricePerUnit4>
+    <PricePerUnit5>0</PricePerUnit5>
+    <ResourceObjectId>1318</ResourceObjectId>
+    <ShiftPeriodObjectId xsi:nil="true" />
+  </ResourceRate>
+  <FinancialPeriodTemplate>
+    <FinancialPeriodTemplateName>Calendar</FinancialPeriodTemplateName>
+    <ObjectId>1</ObjectId>
+  </FinancialPeriodTemplate>
+  <Project>
+    <ActivityDefaultActivityType>Task Dependent</ActivityDefaultActivityType>
+    <ActivityDefaultCalendarObjectId>638</ActivityDefaultCalendarObjectId>
+    <ActivityDefaultCostAccountObjectId xsi:nil="true" />
+    <ActivityDefaultDurationType>Fixed Duration and Units</ActivityDefaultDurationType>
+    <ActivityDefaultPercentCompleteType>Duration</ActivityDefaultPercentCompleteType>
+    <ActivityDefaultPricePerUnit>0</ActivityDefaultPricePerUnit>
+    <ActivityIdBasedOnSelectedActivity>1</ActivityIdBasedOnSelectedActivity>
+    <ActivityIdIncrement>10</ActivityIdIncrement>
+    <ActivityIdPrefix>A</ActivityIdPrefix>
+    <ActivityIdSuffix>1000</ActivityIdSuffix>
+    <ActivityPercentCompleteBasedOnActivitySteps>0</ActivityPercentCompleteBasedOnActivitySteps>
+    <AddActualToRemaining>0</AddActualToRemaining>
+    <AddedBy>SAMREF</AddedBy>
+    <AllowNegativeActualUnitsFlag>0</AllowNegativeActualUnitsFlag>
+    <AllowStatusReview>0</AllowStatusReview>
+    <AnnualDiscountRate xsi:nil="true" />
+    <AnticipatedFinishDate xsi:nil="true" />
+    <AnticipatedStartDate xsi:nil="true" />
+    <AssignmentDefaultDrivingFlag>1</AssignmentDefaultDrivingFlag>
+    <AssignmentDefaultRateType>Price / Unit</AssignmentDefaultRateType>
+    <CheckOutStatus>0</CheckOutStatus>
+    <CostQuantityRecalculateFlag>0</CostQuantityRecalculateFlag>
+    <CriticalActivityFloatLimit>0</CriticalActivityFloatLimit>
+    <CriticalActivityPathType>Longest Path</CriticalActivityPathType>
+    <CurrentBaselineProjectObjectId xsi:nil="true" />
+    <DataDate>2027-04-28T08:00:00</DataDate>
+    <DateAdded>2026-11-22T15:32:44</DateAdded>
+    <DefaultPriceTimeUnits>Hour</DefaultPriceTimeUnits>
+    <DiscountApplicationPeriod xsi:nil="true" />
+    <EarnedValueComputeType>Activity Percent Complete</EarnedValueComputeType>
+    <EarnedValueETCComputeType>ETC = Remaining Cost for Activity</EarnedValueETCComputeType>
+    <EarnedValueETCUserValue>0</EarnedValueETCUserValue>
+    <EarnedValueUserPercent>0.0</EarnedValueUserPercent>
+    <EnableSummarization>1</EnableSummarization>
+    <FinancialPeriodTemplateId>1</FinancialPeriodTemplateId>
+    <FiscalYearStartMonth>1</FiscalYearStartMonth>
+    <GUID>{8BD9383D-1748-4B45-A19B-D4CEF10BFB5D}</GUID>
+    <Id><![CDATA[COV-RS-CURVES-02]]></Id>
+    <IndependentETCLaborUnits>0</IndependentETCLaborUnits>
+    <IndependentETCTotalCost>0</IndependentETCTotalCost>
+    <LastFinancialPeriodObjectId xsi:nil="true" />
+    <LevelingPriority>10</LevelingPriority>
+    <LinkActualToActualThisPeriod>1</LinkActualToActualThisPeriod>
+    <LinkPercentCompleteWithActual>1</LinkPercentCompleteWithActual>
+    <LinkPlannedAndAtCompletionFlag>1</LinkPlannedAndAtCompletionFlag>
+    <MustFinishByDate xsi:nil="true" />
+    <Name><![CDATA[COV-RS-CURVES-02]]></Name>
+    <OBSObjectId>565</OBSObjectId>
+    <ObjectId>368</ObjectId>
+    <OriginalBudget>0</OriginalBudget>
+    <ParentEPSObjectId>3667</ParentEPSObjectId>
+    <PlannedStartDate>2027-04-19T08:00:00</PlannedStartDate>
+    <PrimaryBaselineObjectId xsi:nil="true" />
+    <PrimaryResourcesCanMarkActivitiesAsCompleted>1</PrimaryResourcesCanMarkActivitiesAsCompleted>
+    <ProjectForecastStartDate xsi:nil="true" />
+    <ResetPlannedToRemainingFlag>0</ResetPlannedToRemainingFlag>
+    <ResourceCanBeAssignedToSameActivityMoreThanOnce>1</ResourceCanBeAssignedToSameActivityMoreThanOnce>
+    <ResourcesCanAssignThemselvesToActivities>1</ResourcesCanAssignThemselvesToActivities>
+    <ScheduledFinishDate>2027-05-13T17:00:00</ScheduledFinishDate>
+    <SecondaryBaselineObjectId xsi:nil="true" />
+    <Status>Active</Status>
+    <StrategicPriority />
+    <SummarizeToWBSLevel xsi:nil="true" />
+    <SummaryLevel>Assignment Level</SummaryLevel>
+    <TertiaryBaselineObjectId xsi:nil="true" />
+    <UseProjectBaselineForEarnedValue>1</UseProjectBaselineForEarnedValue>
+    <WBSCodeSeparator>.</WBSCodeSeparator>
+    <WBSObjectId>3680</WBSObjectId>
+    <WebSiteRootDirectory xsi:nil="true" />
+    <WebSiteURL xsi:nil="true" />
+    <Activity>
+      <ActualDuration>0</ActualDuration>
+      <ActualFinishDate xsi:nil="true" />
+      <ActualLaborCost>0</ActualLaborCost>
+      <ActualLaborUnits>0</ActualLaborUnits>
+      <ActualNonLaborCost>0</ActualNonLaborCost>
+      <ActualNonLaborUnits>0</ActualNonLaborUnits>
+      <ActualStartDate xsi:nil="true" />
+      <ActualThisPeriodLaborCost>0</ActualThisPeriodLaborCost>
+      <ActualThisPeriodLaborUnits>0</ActualThisPeriodLaborUnits>
+      <ActualThisPeriodNonLaborCost>0</ActualThisPeriodNonLaborCost>
+      <ActualThisPeriodNonLaborUnits>0</ActualThisPeriodNonLaborUnits>
+      <AtCompletionDuration>0</AtCompletionDuration>
+      <AtCompletionExpenseCost>0</AtCompletionExpenseCost>
+      <AtCompletionLaborCost>0</AtCompletionLaborCost>
+      <AtCompletionLaborUnits>0</AtCompletionLaborUnits>
+      <AtCompletionNonLaborCost>0</AtCompletionNonLaborCost>
+      <AtCompletionNonLaborUnits>0</AtCompletionNonLaborUnits>
+      <AutoComputeActuals>0</AutoComputeActuals>
+      <CalendarObjectId>638</CalendarObjectId>
+      <DurationPercentComplete>0</DurationPercentComplete>
+      <DurationType>Fixed Duration and Units</DurationType>
+      <EstimatedWeight>0</EstimatedWeight>
+      <ExpectedFinishDate xsi:nil="true" />
+      <ExternalEarlyStartDate xsi:nil="true" />
+      <ExternalLateFinishDate xsi:nil="true" />
+      <Feedback />
+      <FinishDate>2027-04-28T08:00:00</FinishDate>
+      <GUID>{5580CD37-BDD0-412C-9286-B045025C4715}</GUID>
+      <Id>A1000</Id>
+      <IsNewFeedback>0</IsNewFeedback>
+      <LevelingPriority>Normal</LevelingPriority>
+      <Name>Start</Name>
+      <NonLaborUnitsPercentComplete>0</NonLaborUnitsPercentComplete>
+      <NotesToResources />
+      <ObjectId>35845</ObjectId>
+      <PercentComplete>0</PercentComplete>
+      <PercentCompleteType>Duration</PercentCompleteType>
+      <PhysicalPercentComplete>0</PhysicalPercentComplete>
+      <PlannedDuration>0</PlannedDuration>
+      <PlannedFinishDate>2027-04-28T08:00:00</PlannedFinishDate>
+      <PlannedLaborCost>0</PlannedLaborCost>
+      <PlannedLaborUnits>0</PlannedLaborUnits>
+      <PlannedNonLaborCost>0</PlannedNonLaborCost>
+      <PlannedNonLaborUnits>0</PlannedNonLaborUnits>
+      <PlannedStartDate>2027-04-28T08:00:00</PlannedStartDate>
+      <PrimaryConstraintDate xsi:nil="true" />
+      <PrimaryConstraintType xsi:nil="true" />
+      <PrimaryResourceObjectId xsi:nil="true" />
+      <ProjectObjectId>368</ProjectObjectId>
+      <RemainingDuration>0</RemainingDuration>
+      <RemainingEarlyFinishDate>2027-04-28T08:00:00</RemainingEarlyFinishDate>
+      <RemainingEarlyStartDate>2027-04-28T08:00:00</RemainingEarlyStartDate>
+      <RemainingLaborCost>0</RemainingLaborCost>
+      <RemainingLaborUnits>0</RemainingLaborUnits>
+      <RemainingLateFinishDate>2027-04-28T08:00:00</RemainingLateFinishDate>
+      <RemainingLateStartDate>2027-04-28T08:00:00</RemainingLateStartDate>
+      <RemainingNonLaborCost>0</RemainingNonLaborCost>
+      <RemainingNonLaborUnits>0</RemainingNonLaborUnits>
+      <ResumeDate xsi:nil="true" />
+      <ReviewRequired>0</ReviewRequired>
+      <ScopePercentComplete>0</ScopePercentComplete>
+      <SecondaryConstraintDate xsi:nil="true" />
+      <SecondaryConstraintType xsi:nil="true" />
+      <StartDate>2027-04-28T08:00:00</StartDate>
+      <Status>Not Started</Status>
+      <SuspendDate xsi:nil="true" />
+      <Type>Start Milestone</Type>
+      <UnitsPercentComplete>0</UnitsPercentComplete>
+      <WBSObjectId xsi:nil="true" />
+    </Activity>
+    <Activity>
+      <ActualDuration>16</ActualDuration>
+      <ActualFinishDate>2027-04-21T17:00:00</ActualFinishDate>
+      <ActualLaborCost>1280</ActualLaborCost>
+      <ActualLaborUnits>16</ActualLaborUnits>
+      <ActualNonLaborCost>0</ActualNonLaborCost>
+      <ActualNonLaborUnits>0</ActualNonLaborUnits>
+      <ActualStartDate>2027-04-20T08:00:00</ActualStartDate>
+      <ActualThisPeriodLaborCost>1280</ActualThisPeriodLaborCost>
+      <ActualThisPeriodLaborUnits>16</ActualThisPeriodLaborUnits>
+      <ActualThisPeriodNonLaborCost>0</ActualThisPeriodNonLaborCost>
+      <ActualThisPeriodNonLaborUnits>0</ActualThisPeriodNonLaborUnits>
+      <AtCompletionDuration>16</AtCompletionDuration>
+      <AtCompletionExpenseCost>0</AtCompletionExpenseCost>
+      <AtCompletionLaborCost>1280</AtCompletionLaborCost>
+      <AtCompletionLaborUnits>16</AtCompletionLaborUnits>
+      <AtCompletionNonLaborCost>0</AtCompletionNonLaborCost>
+      <AtCompletionNonLaborUnits>0</AtCompletionNonLaborUnits>
+      <AutoComputeActuals>0</AutoComputeActuals>
+      <CalendarObjectId>638</CalendarObjectId>
+      <DurationPercentComplete>1</DurationPercentComplete>
+      <DurationType>Fixed Duration and Units</DurationType>
+      <EstimatedWeight>1</EstimatedWeight>
+      <ExpectedFinishDate xsi:nil="true" />
+      <ExternalEarlyStartDate xsi:nil="true" />
+      <ExternalLateFinishDate xsi:nil="true" />
+      <Feedback />
+      <FinishDate>2027-04-21T17:00:00</FinishDate>
+      <GUID>{ABEB9EC0-95A1-474D-8E35-724B1C31B673}</GUID>
+      <Id>A1010</Id>
+      <IsNewFeedback>0</IsNewFeedback>
+      <LevelingPriority>Normal</LevelingPriority>
+      <Name>Work 1</Name>
+      <NonLaborUnitsPercentComplete>0</NonLaborUnitsPercentComplete>
+      <NotesToResources />
+      <ObjectId>35846</ObjectId>
+      <PercentComplete>1</PercentComplete>
+      <PercentCompleteType>Duration</PercentCompleteType>
+      <PhysicalPercentComplete>1</PhysicalPercentComplete>
+      <PlannedDuration>16</PlannedDuration>
+      <PlannedFinishDate>2027-04-21T00:00:00</PlannedFinishDate>
+      <PlannedLaborCost>1280</PlannedLaborCost>
+      <PlannedLaborUnits>16</PlannedLaborUnits>
+      <PlannedNonLaborCost>0</PlannedNonLaborCost>
+      <PlannedNonLaborUnits>0</PlannedNonLaborUnits>
+      <PlannedStartDate>2027-04-20T08:00:00</PlannedStartDate>
+      <PrimaryConstraintDate xsi:nil="true" />
+      <PrimaryConstraintType xsi:nil="true" />
+      <PrimaryResourceObjectId xsi:nil="true" />
+      <ProjectObjectId>368</ProjectObjectId>
+      <RemainingDuration>0</RemainingDuration>
+      <RemainingEarlyFinishDate xsi:nil="true" />
+      <RemainingEarlyStartDate xsi:nil="true" />
+      <RemainingLaborCost>0</RemainingLaborCost>
+      <RemainingLaborUnits>0</RemainingLaborUnits>
+      <RemainingLateFinishDate xsi:nil="true" />
+      <RemainingLateStartDate xsi:nil="true" />
+      <RemainingNonLaborCost>0</RemainingNonLaborCost>
+      <RemainingNonLaborUnits>0</RemainingNonLaborUnits>
+      <ResumeDate xsi:nil="true" />
+      <ReviewRequired>0</ReviewRequired>
+      <ScopePercentComplete>0</ScopePercentComplete>
+      <SecondaryConstraintDate xsi:nil="true" />
+      <SecondaryConstraintType xsi:nil="true" />
+      <StartDate>2027-04-20T08:00:00</StartDate>
+      <Status>Completed</Status>
+      <SuspendDate xsi:nil="true" />
+      <Type>Task Dependent</Type>
+      <UnitsPercentComplete>1</UnitsPercentComplete>
+      <WBSObjectId xsi:nil="true" />
+    </Activity>
+    <Activity>
+      <ActualDuration>16</ActualDuration>
+      <ActualFinishDate xsi:nil="true" />
+      <ActualLaborCost>480</ActualLaborCost>
+      <ActualLaborUnits>9.2</ActualLaborUnits>
+      <ActualNonLaborCost>0</ActualNonLaborCost>
+      <ActualNonLaborUnits>0</ActualNonLaborUnits>
+      <ActualStartDate>2027-04-26T08:00:00</ActualStartDate>
+      <ActualThisPeriodLaborCost>480</ActualThisPeriodLaborCost>
+      <ActualThisPeriodLaborUnits>9.2</ActualThisPeriodLaborUnits>
+      <ActualThisPeriodNonLaborCost>0</ActualThisPeriodNonLaborCost>
+      <ActualThisPeriodNonLaborUnits>0</ActualThisPeriodNonLaborUnits>
+      <AtCompletionDuration>24</AtCompletionDuration>
+      <AtCompletionExpenseCost>0</AtCompletionExpenseCost>
+      <AtCompletionLaborCost>720</AtCompletionLaborCost>
+      <AtCompletionLaborUnits>12.0</AtCompletionLaborUnits>
+      <AtCompletionNonLaborCost>0</AtCompletionNonLaborCost>
+      <AtCompletionNonLaborUnits>0</AtCompletionNonLaborUnits>
+      <AutoComputeActuals>0</AutoComputeActuals>
+      <CalendarObjectId>638</CalendarObjectId>
+      <DurationPercentComplete>0.666666666666667</DurationPercentComplete>
+      <DurationType>Fixed Duration and Units</DurationType>
+      <EstimatedWeight>1</EstimatedWeight>
+      <ExpectedFinishDate xsi:nil="true" />
+      <ExternalEarlyStartDate xsi:nil="true" />
+      <ExternalLateFinishDate xsi:nil="true" />
+      <Feedback />
+      <FinishDate>2027-04-28T17:00:00</FinishDate>
+      <GUID>{7E38B94A-95B0-4327-B67F-C7BE4DFC5BB9}</GUID>
+      <Id>A1020</Id>
+      <IsNewFeedback>0</IsNewFeedback>
+      <LevelingPriority>Normal</LevelingPriority>
+      <Name>Work 2</Name>
+      <NonLaborUnitsPercentComplete>0</NonLaborUnitsPercentComplete>
+      <NotesToResources />
+      <ObjectId>35847</ObjectId>
+      <PercentComplete>0.666666666666667</PercentComplete>
+      <PercentCompleteType>Duration</PercentCompleteType>
+      <PhysicalPercentComplete>0.6667</PhysicalPercentComplete>
+      <PlannedDuration>24</PlannedDuration>
+      <PlannedFinishDate>2027-04-28T17:00:00</PlannedFinishDate>
+      <PlannedLaborCost>720</PlannedLaborCost>
+      <PlannedLaborUnits>12</PlannedLaborUnits>
+      <PlannedNonLaborCost>0</PlannedNonLaborCost>
+      <PlannedNonLaborUnits>0</PlannedNonLaborUnits>
+      <PlannedStartDate>2027-04-26T08:00:00</PlannedStartDate>
+      <PrimaryConstraintDate xsi:nil="true" />
+      <PrimaryConstraintType xsi:nil="true" />
+      <PrimaryResourceObjectId xsi:nil="true" />
+      <ProjectObjectId>368</ProjectObjectId>
+      <RemainingDuration>8</RemainingDuration>
+      <RemainingEarlyFinishDate>2027-04-28T17:00:00</RemainingEarlyFinishDate>
+      <RemainingEarlyStartDate>2027-04-28T08:00:00</RemainingEarlyStartDate>
+      <RemainingLaborCost>240</RemainingLaborCost>
+      <RemainingLaborUnits>2.8</RemainingLaborUnits>
+      <RemainingLateFinishDate>2027-04-28T17:00:00</RemainingLateFinishDate>
+      <RemainingLateStartDate>2027-04-28T08:00:00</RemainingLateStartDate>
+      <RemainingNonLaborCost>0</RemainingNonLaborCost>
+      <RemainingNonLaborUnits>0</RemainingNonLaborUnits>
+      <ResumeDate xsi:nil="true" />
+      <ReviewRequired>0</ReviewRequired>
+      <ScopePercentComplete>0</ScopePercentComplete>
+      <SecondaryConstraintDate xsi:nil="true" />
+      <SecondaryConstraintType xsi:nil="true" />
+      <StartDate>2027-04-26T08:00:00</StartDate>
+      <Status>In Progress</Status>
+      <SuspendDate xsi:nil="true" />
+      <Type>Task Dependent</Type>
+      <UnitsPercentComplete>0.766666666666667</UnitsPercentComplete>
+      <WBSObjectId xsi:nil="true" />
+    </Activity>
+    <Activity>
+      <ActualDuration>0</ActualDuration>
+      <ActualFinishDate xsi:nil="true" />
+      <ActualLaborCost>0</ActualLaborCost>
+      <ActualLaborUnits>0</ActualLaborUnits>
+      <ActualNonLaborCost>0</ActualNonLaborCost>
+      <ActualNonLaborUnits>0</ActualNonLaborUnits>
+      <ActualStartDate xsi:nil="true" />
+      <ActualThisPeriodLaborCost>0</ActualThisPeriodLaborCost>
+      <ActualThisPeriodLaborUnits>0</ActualThisPeriodLaborUnits>
+      <ActualThisPeriodNonLaborCost>0</ActualThisPeriodNonLaborCost>
+      <ActualThisPeriodNonLaborUnits>0</ActualThisPeriodNonLaborUnits>
+      <AtCompletionDuration>24</AtCompletionDuration>
+      <AtCompletionExpenseCost>0</AtCompletionExpenseCost>
+      <AtCompletionLaborCost>2160</AtCompletionLaborCost>
+      <AtCompletionLaborUnits>48</AtCompletionLaborUnits>
+      <AtCompletionNonLaborCost>0</AtCompletionNonLaborCost>
+      <AtCompletionNonLaborUnits>0</AtCompletionNonLaborUnits>
+      <AutoComputeActuals>0</AutoComputeActuals>
+      <CalendarObjectId>638</CalendarObjectId>
+      <DurationPercentComplete>0</DurationPercentComplete>
+      <DurationType>Fixed Duration and Units</DurationType>
+      <EstimatedWeight>1</EstimatedWeight>
+      <ExpectedFinishDate xsi:nil="true" />
+      <ExternalEarlyStartDate xsi:nil="true" />
+      <ExternalLateFinishDate xsi:nil="true" />
+      <Feedback />
+      <FinishDate>2027-04-30T17:00:00</FinishDate>
+      <GUID>{BEFDE5DE-3619-4359-A5EE-9E53B0781F9A}</GUID>
+      <Id>A1030</Id>
+      <IsNewFeedback>0</IsNewFeedback>
+      <LevelingPriority>Normal</LevelingPriority>
+      <Name>Work 3</Name>
+      <NonLaborUnitsPercentComplete>0</NonLaborUnitsPercentComplete>
+      <NotesToResources />
+      <ObjectId>35848</ObjectId>
+      <PercentComplete>0</PercentComplete>
+      <PercentCompleteType>Duration</PercentCompleteType>
+      <PhysicalPercentComplete>0</PhysicalPercentComplete>
+      <PlannedDuration>24</PlannedDuration>
+      <PlannedFinishDate>2027-04-30T17:00:00</PlannedFinishDate>
+      <PlannedLaborCost>2160</PlannedLaborCost>
+      <PlannedLaborUnits>48</PlannedLaborUnits>
+      <PlannedNonLaborCost>0</PlannedNonLaborCost>
+      <PlannedNonLaborUnits>0</PlannedNonLaborUnits>
+      <PlannedStartDate>2027-04-28T08:00:00</PlannedStartDate>
+      <PrimaryConstraintDate xsi:nil="true" />
+      <PrimaryConstraintType xsi:nil="true" />
+      <PrimaryResourceObjectId xsi:nil="true" />
+      <ProjectObjectId>368</ProjectObjectId>
+      <RemainingDuration>24</RemainingDuration>
+      <RemainingEarlyFinishDate>2027-04-30T17:00:00</RemainingEarlyFinishDate>
+      <RemainingEarlyStartDate>2027-04-28T08:00:00</RemainingEarlyStartDate>
+      <RemainingLaborCost>2160</RemainingLaborCost>
+      <RemainingLaborUnits>48</RemainingLaborUnits>
+      <RemainingLateFinishDate>2027-04-30T17:00:00</RemainingLateFinishDate>
+      <RemainingLateStartDate>2027-04-28T08:00:00</RemainingLateStartDate>
+      <RemainingNonLaborCost>0</RemainingNonLaborCost>
+      <RemainingNonLaborUnits>0</RemainingNonLaborUnits>
+      <ResumeDate xsi:nil="true" />
+      <ReviewRequired>0</ReviewRequired>
+      <ScopePercentComplete>0</ScopePercentComplete>
+      <SecondaryConstraintDate xsi:nil="true" />
+      <SecondaryConstraintType xsi:nil="true" />
+      <StartDate>2027-04-28T08:00:00</StartDate>
+      <Status>Not Started</Status>
+      <SuspendDate xsi:nil="true" />
+      <Type>Task Dependent</Type>
+      <UnitsPercentComplete>0</UnitsPercentComplete>
+      <WBSObjectId xsi:nil="true" />
+    </Activity>
+    <Activity>
+      <ActualDuration>0</ActualDuration>
+      <ActualFinishDate xsi:nil="true" />
+      <ActualLaborCost>0</ActualLaborCost>
+      <ActualLaborUnits>0</ActualLaborUnits>
+      <ActualNonLaborCost>0</ActualNonLaborCost>
+      <ActualNonLaborUnits>0</ActualNonLaborUnits>
+      <ActualStartDate xsi:nil="true" />
+      <ActualThisPeriodLaborCost>0</ActualThisPeriodLaborCost>
+      <ActualThisPeriodLaborUnits>0</ActualThisPeriodLaborUnits>
+      <ActualThisPeriodNonLaborCost>0</ActualThisPeriodNonLaborCost>
+      <ActualThisPeriodNonLaborUnits>0</ActualThisPeriodNonLaborUnits>
+      <AtCompletionDuration>8</AtCompletionDuration>
+      <AtCompletionExpenseCost>0</AtCompletionExpenseCost>
+      <AtCompletionLaborCost>640</AtCompletionLaborCost>
+      <AtCompletionLaborUnits>8</AtCompletionLaborUnits>
+      <AtCompletionNonLaborCost>0</AtCompletionNonLaborCost>
+      <AtCompletionNonLaborUnits>0</AtCompletionNonLaborUnits>
+      <AutoComputeActuals>0</AutoComputeActuals>
+      <CalendarObjectId>638</CalendarObjectId>
+      <DurationPercentComplete>0</DurationPercentComplete>
+      <DurationType>Fixed Duration and Units</DurationType>
+      <EstimatedWeight>1</EstimatedWeight>
+      <ExpectedFinishDate xsi:nil="true" />
+      <ExternalEarlyStartDate xsi:nil="true" />
+      <ExternalLateFinishDate xsi:nil="true" />
+      <Feedback />
+      <FinishDate>2027-04-30T17:00:00</FinishDate>
+      <GUID>{2B76FB5A-0F92-49C6-ACD3-DEF00AB3A250}</GUID>
+      <Id>A1040</Id>
+      <IsNewFeedback>0</IsNewFeedback>
+      <LevelingPriority>Normal</LevelingPriority>
+      <Name>Work 4</Name>
+      <NonLaborUnitsPercentComplete>0</NonLaborUnitsPercentComplete>
+      <NotesToResources />
+      <ObjectId>35849</ObjectId>
+      <PercentComplete>0</PercentComplete>
+      <PercentCompleteType>Duration</PercentCompleteType>
+      <PhysicalPercentComplete>0</PhysicalPercentComplete>
+      <PlannedDuration>8</PlannedDuration>
+      <PlannedFinishDate>2027-04-30T17:00:00</PlannedFinishDate>
+      <PlannedLaborCost>640</PlannedLaborCost>
+      <PlannedLaborUnits>8</PlannedLaborUnits>
+      <PlannedNonLaborCost>0</PlannedNonLaborCost>
+      <PlannedNonLaborUnits>0</PlannedNonLaborUnits>
+      <PlannedStartDate>2027-04-30T08:00:00</PlannedStartDate>
+      <PrimaryConstraintDate xsi:nil="true" />
+      <PrimaryConstraintType xsi:nil="true" />
+      <PrimaryResourceObjectId xsi:nil="true" />
+      <ProjectObjectId>368</ProjectObjectId>
+      <RemainingDuration>8</RemainingDuration>
+      <RemainingEarlyFinishDate>2027-04-30T17:00:00</RemainingEarlyFinishDate>
+      <RemainingEarlyStartDate>2027-04-30T08:00:00</RemainingEarlyStartDate>
+      <RemainingLaborCost>640</RemainingLaborCost>
+      <RemainingLaborUnits>8</RemainingLaborUnits>
+      <RemainingLateFinishDate>2027-04-30T17:00:00</RemainingLateFinishDate>
+      <RemainingLateStartDate>2027-04-30T08:00:00</RemainingLateStartDate>
+      <RemainingNonLaborCost>0</RemainingNonLaborCost>
+      <RemainingNonLaborUnits>0</RemainingNonLaborUnits>
+      <ResumeDate xsi:nil="true" />
+      <ReviewRequired>0</ReviewRequired>
+      <ScopePercentComplete>0</ScopePercentComplete>
+      <SecondaryConstraintDate xsi:nil="true" />
+      <SecondaryConstraintType xsi:nil="true" />
+      <StartDate>2027-04-30T08:00:00</StartDate>
+      <Status>Not Started</Status>
+      <SuspendDate xsi:nil="true" />
+      <Type>Task Dependent</Type>
+      <UnitsPercentComplete>0</UnitsPercentComplete>
+      <WBSObjectId xsi:nil="true" />
+    </Activity>
+    <Activity>
+      <ActualDuration>48</ActualDuration>
+      <ActualFinishDate xsi:nil="true" />
+      <ActualLaborCost>1440</ActualLaborCost>
+      <ActualLaborUnits>25.2</ActualLaborUnits>
+      <ActualNonLaborCost>0</ActualNonLaborCost>
+      <ActualNonLaborUnits>0</ActualNonLaborUnits>
+      <ActualStartDate>2027-04-20T08:00:00</ActualStartDate>
+      <ActualThisPeriodLaborCost>1440</ActualThisPeriodLaborCost>
+      <ActualThisPeriodLaborUnits>25.2</ActualThisPeriodLaborUnits>
+      <ActualThisPeriodNonLaborCost>0</ActualThisPeriodNonLaborCost>
+      <ActualThisPeriodNonLaborUnits>0</ActualThisPeriodNonLaborUnits>
+      <AtCompletionDuration>56</AtCompletionDuration>
+      <AtCompletionExpenseCost>0</AtCompletionExpenseCost>
+      <AtCompletionLaborCost>1680</AtCompletionLaborCost>
+      <AtCompletionLaborUnits>28.0</AtCompletionLaborUnits>
+      <AtCompletionNonLaborCost>0</AtCompletionNonLaborCost>
+      <AtCompletionNonLaborUnits>0</AtCompletionNonLaborUnits>
+      <AutoComputeActuals>0</AutoComputeActuals>
+      <CalendarObjectId>638</CalendarObjectId>
+      <DurationPercentComplete>0.857142857142857</DurationPercentComplete>
+      <DurationType>Fixed Duration and Units</DurationType>
+      <EstimatedWeight>1</EstimatedWeight>
+      <ExpectedFinishDate xsi:nil="true" />
+      <ExternalEarlyStartDate xsi:nil="true" />
+      <ExternalLateFinishDate xsi:nil="true" />
+      <Feedback />
+      <FinishDate>2027-04-28T17:00:00</FinishDate>
+      <GUID>{C4BD36A4-7B8E-43B1-B992-9C7AE91787EC}</GUID>
+      <Id>A1050</Id>
+      <IsNewFeedback>0</IsNewFeedback>
+      <LevelingPriority>Normal</LevelingPriority>
+      <Name>Work 5</Name>
+      <NonLaborUnitsPercentComplete>0</NonLaborUnitsPercentComplete>
+      <NotesToResources />
+      <ObjectId>35850</ObjectId>
+      <PercentComplete>0.857142857142857</PercentComplete>
+      <PercentCompleteType>Duration</PercentCompleteType>
+      <PhysicalPercentComplete>0.8571</PhysicalPercentComplete>
+      <PlannedDuration>56</PlannedDuration>
+      <PlannedFinishDate>2027-04-28T17:00:00</PlannedFinishDate>
+      <PlannedLaborCost>1680</PlannedLaborCost>
+      <PlannedLaborUnits>28</PlannedLaborUnits>
+      <PlannedNonLaborCost>0</PlannedNonLaborCost>
+      <PlannedNonLaborUnits>0</PlannedNonLaborUnits>
+      <PlannedStartDate>2027-04-20T08:00:00</PlannedStartDate>
+      <PrimaryConstraintDate xsi:nil="true" />
+      <PrimaryConstraintType xsi:nil="true" />
+      <PrimaryResourceObjectId xsi:nil="true" />
+      <ProjectObjectId>368</ProjectObjectId>
+      <RemainingDuration>8</RemainingDuration>
+      <RemainingEarlyFinishDate>2027-04-28T17:00:00</RemainingEarlyFinishDate>
+      <RemainingEarlyStartDate>2027-04-28T08:00:00</RemainingEarlyStartDate>
+      <RemainingLaborCost>240</RemainingLaborCost>
+      <RemainingLaborUnits>2.8</RemainingLaborUnits>
+      <RemainingLateFinishDate>2027-05-13T17:00:00</RemainingLateFinishDate>
+      <RemainingLateStartDate>2027-05-13T08:00:00</RemainingLateStartDate>
+      <RemainingNonLaborCost>0</RemainingNonLaborCost>
+      <RemainingNonLaborUnits>0</RemainingNonLaborUnits>
+      <ResumeDate xsi:nil="true" />
+      <ReviewRequired>0</ReviewRequired>
+      <ScopePercentComplete>0</ScopePercentComplete>
+      <SecondaryConstraintDate xsi:nil="true" />
+      <SecondaryConstraintType xsi:nil="true" />
+      <StartDate>2027-04-20T08:00:00</StartDate>
+      <Status>In Progress</Status>
+      <SuspendDate xsi:nil="true" />
+      <Type>Task Dependent</Type>
+      <UnitsPercentComplete>0.9</UnitsPercentComplete>
+      <WBSObjectId xsi:nil="true" />
+    </Activity>
+    <Activity>
+      <ActualDuration>0</ActualDuration>
+      <ActualFinishDate xsi:nil="true" />
+      <ActualLaborCost>0</ActualLaborCost>
+      <ActualLaborUnits>0</ActualLaborUnits>
+      <ActualNonLaborCost>0</ActualNonLaborCost>
+      <ActualNonLaborUnits>0</ActualNonLaborUnits>
+      <ActualStartDate xsi:nil="true" />
+      <ActualThisPeriodLaborCost>0</ActualThisPeriodLaborCost>
+      <ActualThisPeriodLaborUnits>0</ActualThisPeriodLaborUnits>
+      <ActualThisPeriodNonLaborCost>0</ActualThisPeriodNonLaborCost>
+      <ActualThisPeriodNonLaborUnits>0</ActualThisPeriodNonLaborUnits>
+      <AtCompletionDuration>80</AtCompletionDuration>
+      <AtCompletionExpenseCost>0</AtCompletionExpenseCost>
+      <AtCompletionLaborCost>7200</AtCompletionLaborCost>
+      <AtCompletionLaborUnits>160</AtCompletionLaborUnits>
+      <AtCompletionNonLaborCost>0</AtCompletionNonLaborCost>
+      <AtCompletionNonLaborUnits>0</AtCompletionNonLaborUnits>
+      <AutoComputeActuals>0</AutoComputeActuals>
+      <CalendarObjectId>638</CalendarObjectId>
+      <DurationPercentComplete>0</DurationPercentComplete>
+      <DurationType>Fixed Duration and Units</DurationType>
+      <EstimatedWeight>1</EstimatedWeight>
+      <ExpectedFinishDate xsi:nil="true" />
+      <ExternalEarlyStartDate xsi:nil="true" />
+      <ExternalLateFinishDate xsi:nil="true" />
+      <Feedback />
+      <FinishDate>2027-05-12T17:00:00</FinishDate>
+      <GUID>{E49840C3-69F8-468B-94A9-4045B31D4290}</GUID>
+      <Id>A1060</Id>
+      <IsNewFeedback>0</IsNewFeedback>
+      <LevelingPriority>Normal</LevelingPriority>
+      <Name>Work 6</Name>
+      <NonLaborUnitsPercentComplete>0</NonLaborUnitsPercentComplete>
+      <NotesToResources />
+      <ObjectId>35851</ObjectId>
+      <PercentComplete>0</PercentComplete>
+      <PercentCompleteType>Duration</PercentCompleteType>
+      <PhysicalPercentComplete>0</PhysicalPercentComplete>
+      <PlannedDuration>80</PlannedDuration>
+      <PlannedFinishDate>2027-05-12T17:00:00</PlannedFinishDate>
+      <PlannedLaborCost>7200</PlannedLaborCost>
+      <PlannedLaborUnits>160</PlannedLaborUnits>
+      <PlannedNonLaborCost>0</PlannedNonLaborCost>
+      <PlannedNonLaborUnits>0</PlannedNonLaborUnits>
+      <PlannedStartDate>2027-04-29T08:00:00</PlannedStartDate>
+      <PrimaryConstraintDate xsi:nil="true" />
+      <PrimaryConstraintType xsi:nil="true" />
+      <PrimaryResourceObjectId xsi:nil="true" />
+      <ProjectObjectId>368</ProjectObjectId>
+      <RemainingDuration>80</RemainingDuration>
+      <RemainingEarlyFinishDate>2027-05-12T17:00:00</RemainingEarlyFinishDate>
+      <RemainingEarlyStartDate>2027-04-29T08:00:00</RemainingEarlyStartDate>
+      <RemainingLaborCost>7200</RemainingLaborCost>
+      <RemainingLaborUnits>160</RemainingLaborUnits>
+      <RemainingLateFinishDate>2027-05-13T17:00:00</RemainingLateFinishDate>
+      <RemainingLateStartDate>2027-04-30T08:00:00</RemainingLateStartDate>
+      <RemainingNonLaborCost>0</RemainingNonLaborCost>
+      <RemainingNonLaborUnits>0</RemainingNonLaborUnits>
+      <ResumeDate xsi:nil="true" />
+      <ReviewRequired>0</ReviewRequired>
+      <ScopePercentComplete>0</ScopePercentComplete>
+      <SecondaryConstraintDate xsi:nil="true" />
+      <SecondaryConstraintType xsi:nil="true" />
+      <StartDate>2027-04-29T08:00:00</StartDate>
+      <Status>Not Started</Status>
+      <SuspendDate xsi:nil="true" />
+      <Type>Task Dependent</Type>
+      <UnitsPercentComplete>0</UnitsPercentComplete>
+      <WBSObjectId xsi:nil="true" />
+    </Activity>
+    <Activity>
+      <ActualDuration>0</ActualDuration>
+      <ActualFinishDate xsi:nil="true" />
+      <ActualLaborCost>0</ActualLaborCost>
+      <ActualLaborUnits>0</ActualLaborUnits>
+      <ActualNonLaborCost>0</ActualNonLaborCost>
+      <ActualNonLaborUnits>0</ActualNonLaborUnits>
+      <ActualStartDate xsi:nil="true" />
+      <ActualThisPeriodLaborCost>0</ActualThisPeriodLaborCost>
+      <ActualThisPeriodLaborUnits>0</ActualThisPeriodLaborUnits>
+      <ActualThisPeriodNonLaborCost>0</ActualThisPeriodNonLaborCost>
+      <ActualThisPeriodNonLaborUnits>0</ActualThisPeriodNonLaborUnits>
+      <AtCompletionDuration>56</AtCompletionDuration>
+      <AtCompletionExpenseCost>0</AtCompletionExpenseCost>
+      <AtCompletionLaborCost>4480</AtCompletionLaborCost>
+      <AtCompletionLaborUnits>56</AtCompletionLaborUnits>
+      <AtCompletionNonLaborCost>0</AtCompletionNonLaborCost>
+      <AtCompletionNonLaborUnits>0</AtCompletionNonLaborUnits>
+      <AutoComputeActuals>0</AutoComputeActuals>
+      <CalendarObjectId>638</CalendarObjectId>
+      <DurationPercentComplete>0</DurationPercentComplete>
+      <DurationType>Fixed Duration and Units</DurationType>
+      <EstimatedWeight>1</EstimatedWeight>
+      <ExpectedFinishDate xsi:nil="true" />
+      <ExternalEarlyStartDate xsi:nil="true" />
+      <ExternalLateFinishDate xsi:nil="true" />
+      <Feedback />
+      <FinishDate>2027-05-13T17:00:00</FinishDate>
+      <GUID>{7A33356F-E00B-4504-A558-54A0DC0C89FB}</GUID>
+      <Id>A1070</Id>
+      <IsNewFeedback>0</IsNewFeedback>
+      <LevelingPriority>Normal</LevelingPriority>
+      <Name>Work 7</Name>
+      <NonLaborUnitsPercentComplete>0</NonLaborUnitsPercentComplete>
+      <NotesToResources />
+      <ObjectId>35852</ObjectId>
+      <PercentComplete>0</PercentComplete>
+      <PercentCompleteType>Duration</PercentCompleteType>
+      <PhysicalPercentComplete>0</PhysicalPercentComplete>
+      <PlannedDuration>56</PlannedDuration>
+      <PlannedFinishDate>2027-05-13T17:00:00</PlannedFinishDate>
+      <PlannedLaborCost>4480</PlannedLaborCost>
+      <PlannedLaborUnits>56</PlannedLaborUnits>
+      <PlannedNonLaborCost>0</PlannedNonLaborCost>
+      <PlannedNonLaborUnits>0</PlannedNonLaborUnits>
+      <PlannedStartDate>2027-05-05T08:00:00</PlannedStartDate>
+      <PrimaryConstraintDate xsi:nil="true" />
+      <PrimaryConstraintType xsi:nil="true" />
+      <PrimaryResourceObjectId xsi:nil="true" />
+      <ProjectObjectId>368</ProjectObjectId>
+      <RemainingDuration>56</RemainingDuration>
+      <RemainingEarlyFinishDate>2027-05-13T17:00:00</RemainingEarlyFinishDate>
+      <RemainingEarlyStartDate>2027-05-05T08:00:00</RemainingEarlyStartDate>
+      <RemainingLaborCost>4480</RemainingLaborCost>
+      <RemainingLaborUnits>56</RemainingLaborUnits>
+      <RemainingLateFinishDate>2027-05-13T17:00:00</RemainingLateFinishDate>
+      <RemainingLateStartDate>2027-05-05T08:00:00</RemainingLateStartDate>
+      <RemainingNonLaborCost>0</RemainingNonLaborCost>
+      <RemainingNonLaborUnits>0</RemainingNonLaborUnits>
+      <ResumeDate xsi:nil="true" />
+      <ReviewRequired>0</ReviewRequired>
+      <ScopePercentComplete>0</ScopePercentComplete>
+      <SecondaryConstraintDate xsi:nil="true" />
+      <SecondaryConstraintType xsi:nil="true" />
+      <StartDate>2027-05-05T08:00:00</StartDate>
+      <Status>Not Started</Status>
+      <SuspendDate xsi:nil="true" />
+      <Type>Task Dependent</Type>
+      <UnitsPercentComplete>0</UnitsPercentComplete>
+      <WBSObjectId xsi:nil="true" />
+    </Activity>
+    <Activity>
+      <ActualDuration>16</ActualDuration>
+      <ActualFinishDate xsi:nil="true" />
+      <ActualLaborCost>480</ActualLaborCost>
+      <ActualLaborUnits>9.2</ActualLaborUnits>
+      <ActualNonLaborCost>0</ActualNonLaborCost>
+      <ActualNonLaborUnits>0</ActualNonLaborUnits>
+      <ActualStartDate>2027-04-26T08:00:00</ActualStartDate>
+      <ActualThisPeriodLaborCost>480</ActualThisPeriodLaborCost>
+      <ActualThisPeriodLaborUnits>9.2</ActualThisPeriodLaborUnits>
+      <ActualThisPeriodNonLaborCost>0</ActualThisPeriodNonLaborCost>
+      <ActualThisPeriodNonLaborUnits>0</ActualThisPeriodNonLaborUnits>
+      <AtCompletionDuration>24</AtCompletionDuration>
+      <AtCompletionExpenseCost>0</AtCompletionExpenseCost>
+      <AtCompletionLaborCost>720</AtCompletionLaborCost>
+      <AtCompletionLaborUnits>12.0</AtCompletionLaborUnits>
+      <AtCompletionNonLaborCost>0</AtCompletionNonLaborCost>
+      <AtCompletionNonLaborUnits>0</AtCompletionNonLaborUnits>
+      <AutoComputeActuals>0</AutoComputeActuals>
+      <CalendarObjectId>638</CalendarObjectId>
+      <DurationPercentComplete>0.666666666666667</DurationPercentComplete>
+      <DurationType>Fixed Duration and Units</DurationType>
+      <EstimatedWeight>1</EstimatedWeight>
+      <ExpectedFinishDate xsi:nil="true" />
+      <ExternalEarlyStartDate xsi:nil="true" />
+      <ExternalLateFinishDate xsi:nil="true" />
+      <Feedback />
+      <FinishDate>2027-04-28T17:00:00</FinishDate>
+      <GUID>{237B9482-4B6A-4AF0-ABA8-C1ABC914A96C}</GUID>
+      <Id>A1080</Id>
+      <IsNewFeedback>0</IsNewFeedback>
+      <LevelingPriority>Normal</LevelingPriority>
+      <Name>Work 8</Name>
+      <NonLaborUnitsPercentComplete>0</NonLaborUnitsPercentComplete>
+      <NotesToResources />
+      <ObjectId>35853</ObjectId>
+      <PercentComplete>0.666666666666667</PercentComplete>
+      <PercentCompleteType>Duration</PercentCompleteType>
+      <PhysicalPercentComplete>0.6667</PhysicalPercentComplete>
+      <PlannedDuration>24</PlannedDuration>
+      <PlannedFinishDate>2027-04-28T17:00:00</PlannedFinishDate>
+      <PlannedLaborCost>720</PlannedLaborCost>
+      <PlannedLaborUnits>12</PlannedLaborUnits>
+      <PlannedNonLaborCost>0</PlannedNonLaborCost>
+      <PlannedNonLaborUnits>0</PlannedNonLaborUnits>
+      <PlannedStartDate>2027-04-26T08:00:00</PlannedStartDate>
+      <PrimaryConstraintDate xsi:nil="true" />
+      <PrimaryConstraintType xsi:nil="true" />
+      <PrimaryResourceObjectId xsi:nil="true" />
+      <ProjectObjectId>368</ProjectObjectId>
+      <RemainingDuration>8</RemainingDuration>
+      <RemainingEarlyFinishDate>2027-04-28T17:00:00</RemainingEarlyFinishDate>
+      <RemainingEarlyStartDate>2027-04-28T08:00:00</RemainingEarlyStartDate>
+      <RemainingLaborCost>240</RemainingLaborCost>
+      <RemainingLaborUnits>2.8</RemainingLaborUnits>
+      <RemainingLateFinishDate>2027-05-13T17:00:00</RemainingLateFinishDate>
+      <RemainingLateStartDate>2027-05-13T08:00:00</RemainingLateStartDate>
+      <RemainingNonLaborCost>0</RemainingNonLaborCost>
+      <RemainingNonLaborUnits>0</RemainingNonLaborUnits>
+      <ResumeDate xsi:nil="true" />
+      <ReviewRequired>0</ReviewRequired>
+      <ScopePercentComplete>0</ScopePercentComplete>
+      <SecondaryConstraintDate xsi:nil="true" />
+      <SecondaryConstraintType xsi:nil="true" />
+      <StartDate>2027-04-26T08:00:00</StartDate>
+      <Status>In Progress</Status>
+      <SuspendDate xsi:nil="true" />
+      <Type>Task Dependent</Type>
+      <UnitsPercentComplete>0.766666666666667</UnitsPercentComplete>
+      <WBSObjectId xsi:nil="true" />
+    </Activity>
+    <Activity>
+      <ActualDuration>0</ActualDuration>
+      <ActualFinishDate xsi:nil="true" />
+      <ActualLaborCost>0</ActualLaborCost>
+      <ActualLaborUnits>0</ActualLaborUnits>
+      <ActualNonLaborCost>0</ActualNonLaborCost>
+      <ActualNonLaborUnits>0</ActualNonLaborUnits>
+      <ActualStartDate xsi:nil="true" />
+      <ActualThisPeriodLaborCost>0</ActualThisPeriodLaborCost>
+      <ActualThisPeriodLaborUnits>0</ActualThisPeriodLaborUnits>
+      <ActualThisPeriodNonLaborCost>0</ActualThisPeriodNonLaborCost>
+      <ActualThisPeriodNonLaborUnits>0</ActualThisPeriodNonLaborUnits>
+      <AtCompletionDuration>0</AtCompletionDuration>
+      <AtCompletionExpenseCost>0</AtCompletionExpenseCost>
+      <AtCompletionLaborCost>0</AtCompletionLaborCost>
+      <AtCompletionLaborUnits>0</AtCompletionLaborUnits>
+      <AtCompletionNonLaborCost>0</AtCompletionNonLaborCost>
+      <AtCompletionNonLaborUnits>0</AtCompletionNonLaborUnits>
+      <AutoComputeActuals>0</AutoComputeActuals>
+      <CalendarObjectId>638</CalendarObjectId>
+      <DurationPercentComplete>0</DurationPercentComplete>
+      <DurationType>Fixed Duration and Units</DurationType>
+      <EstimatedWeight>0</EstimatedWeight>
+      <ExpectedFinishDate xsi:nil="true" />
+      <ExternalEarlyStartDate xsi:nil="true" />
+      <ExternalLateFinishDate xsi:nil="true" />
+      <Feedback />
+      <FinishDate>2027-05-13T17:00:00</FinishDate>
+      <GUID>{544660AE-3CA9-4518-923B-B4C762788AC0}</GUID>
+      <Id>A1090</Id>
+      <IsNewFeedback>0</IsNewFeedback>
+      <LevelingPriority>Normal</LevelingPriority>
+      <Name>Finish</Name>
+      <NonLaborUnitsPercentComplete>0</NonLaborUnitsPercentComplete>
+      <NotesToResources />
+      <ObjectId>35854</ObjectId>
+      <PercentComplete>0</PercentComplete>
+      <PercentCompleteType>Duration</PercentCompleteType>
+      <PhysicalPercentComplete>0</PhysicalPercentComplete>
+      <PlannedDuration>0</PlannedDuration>
+      <PlannedFinishDate>2027-05-13T17:00:00</PlannedFinishDate>
+      <PlannedLaborCost>0</PlannedLaborCost>
+      <PlannedLaborUnits>0</PlannedLaborUnits>
+      <PlannedNonLaborCost>0</PlannedNonLaborCost>
+      <PlannedNonLaborUnits>0</PlannedNonLaborUnits>
+      <PlannedStartDate>2027-05-13T17:00:00</PlannedStartDate>
+      <PrimaryConstraintDate xsi:nil="true" />
+      <PrimaryConstraintType xsi:nil="true" />
+      <PrimaryResourceObjectId xsi:nil="true" />
+      <ProjectObjectId>368</ProjectObjectId>
+      <RemainingDuration>0</RemainingDuration>
+      <RemainingEarlyFinishDate>2027-05-13T17:00:00</RemainingEarlyFinishDate>
+      <RemainingEarlyStartDate>2027-05-13T17:00:00</RemainingEarlyStartDate>
+      <RemainingLaborCost>0</RemainingLaborCost>
+      <RemainingLaborUnits>0</RemainingLaborUnits>
+      <RemainingLateFinishDate>2027-05-13T17:00:00</RemainingLateFinishDate>
+      <RemainingLateStartDate>2027-05-13T17:00:00</RemainingLateStartDate>
+      <RemainingNonLaborCost>0</RemainingNonLaborCost>
+      <RemainingNonLaborUnits>0</RemainingNonLaborUnits>
+      <ResumeDate xsi:nil="true" />
+      <ReviewRequired>0</ReviewRequired>
+      <ScopePercentComplete>0</ScopePercentComplete>
+      <SecondaryConstraintDate xsi:nil="true" />
+      <SecondaryConstraintType xsi:nil="true" />
+      <StartDate>2027-05-13T17:00:00</StartDate>
+      <Status>Not Started</Status>
+      <SuspendDate xsi:nil="true" />
+      <Type>Finish Milestone</Type>
+      <UnitsPercentComplete>0</UnitsPercentComplete>
+      <WBSObjectId xsi:nil="true" />
+    </Activity>
+    <ResourceAssignment>
+      <ActivityObjectId>35846</ActivityObjectId>
+      <ActualCost>1280</ActualCost>
+      <ActualCurve xsi:nil="true" />
+      <ActualFinishDate>2027-04-21T17:00:00</ActualFinishDate>
+      <ActualOvertimeCost>0</ActualOvertimeCost>
+      <ActualOvertimeUnits>0</ActualOvertimeUnits>
+      <ActualRegularCost>1280</ActualRegularCost>
+      <ActualRegularUnits>16</ActualRegularUnits>
+      <ActualStartDate>2027-04-20T08:00:00</ActualStartDate>
+      <ActualThisPeriodCost>1280</ActualThisPeriodCost>
+      <ActualThisPeriodUnits>16</ActualThisPeriodUnits>
+      <ActualUnits>16</ActualUnits>
+      <AtCompletionCost>1280</AtCompletionCost>
+      <AtCompletionUnits>16</AtCompletionUnits>
+      <CostAccountObjectId xsi:nil="true" />
+      <DrivingActivityDatesFlag>1</DrivingActivityDatesFlag>
+      <FinishDate>2027-04-21T17:00:00</FinishDate>
+      <GUID>{2454CC81-6B87-48F3-BC35-8EFBBC59F4C0}</GUID>
+      <IsCostUnitsLinked>1</IsCostUnitsLinked>
+      <IsPrimaryResource>0</IsPrimaryResource>
+      <ObjectId>6639</ObjectId>
+      <OvertimeFactor>1</OvertimeFactor>
+      <PlannedCost>1280</PlannedCost>
+      <PlannedCurve xsi:nil="true" />
+      <PlannedFinishDate>2027-04-21T00:00:00</PlannedFinishDate>
+      <PlannedLag>0</PlannedLag>
+      <PlannedStartDate>2027-04-20T08:00:00</PlannedStartDate>
+      <PlannedUnits>16</PlannedUnits>
+      <PlannedUnitsPerTime>1</PlannedUnitsPerTime>
+      <PricePerUnit>80</PricePerUnit>
+      <Proficiency>3 - Skilled</Proficiency>
+      <ProjectObjectId>368</ProjectObjectId>
+      <RateSource>Resource</RateSource>
+      <RateType>Price / Unit</RateType>
+      <RemainingCost>0</RemainingCost>
+      <RemainingCurve xsi:nil="true" />
+      <RemainingDuration>0</RemainingDuration>
+      <RemainingFinishDate xsi:nil="true" />
+      <RemainingLag>0</RemainingLag>
+      <RemainingStartDate xsi:nil="true" />
+      <RemainingUnits>0</RemainingUnits>
+      <RemainingUnitsPerTime>1</RemainingUnitsPerTime>
+      <ResourceCurveObjectId>23</ResourceCurveObjectId>
+      <ResourceObjectId>1316</ResourceObjectId>
+      <ResourceType>Labor</ResourceType>
+      <RoleObjectId xsi:nil="true" />
+      <StartDate>2027-04-20T08:00:00</StartDate>
+      <UnitsPercentComplete>1</UnitsPercentComplete>
+      <WBSObjectId>3680</WBSObjectId>
+    </ResourceAssignment>
+    <ResourceAssignment>
+      <ActivityObjectId>35847</ActivityObjectId>
+      <ActualCost>480</ActualCost>
+      <ActualCurve xsi:nil="true" />
+      <ActualFinishDate xsi:nil="true" />
+      <ActualOvertimeCost>0</ActualOvertimeCost>
+      <ActualOvertimeUnits>0</ActualOvertimeUnits>
+      <ActualRegularCost>480</ActualRegularCost>
+      <ActualRegularUnits>9.2</ActualRegularUnits>
+      <ActualStartDate>2027-04-26T08:00:00</ActualStartDate>
+      <ActualThisPeriodCost>480</ActualThisPeriodCost>
+      <ActualThisPeriodUnits>9.2</ActualThisPeriodUnits>
+      <ActualUnits>9.2</ActualUnits>
+      <AtCompletionCost>720</AtCompletionCost>
+      <AtCompletionUnits>12.0</AtCompletionUnits>
+      <CostAccountObjectId xsi:nil="true" />
+      <DrivingActivityDatesFlag>1</DrivingActivityDatesFlag>
+      <FinishDate>2027-04-28T17:00:00</FinishDate>
+      <GUID>{4CDE7CF0-4E83-43A8-A3E2-3574D81C0598}</GUID>
+      <IsCostUnitsLinked>1</IsCostUnitsLinked>
+      <IsPrimaryResource>0</IsPrimaryResource>
+      <ObjectId>6640</ObjectId>
+      <OvertimeFactor>1</OvertimeFactor>
+      <PlannedCost>720</PlannedCost>
+      <PlannedCurve xsi:nil="true" />
+      <PlannedFinishDate>2027-04-28T17:00:00</PlannedFinishDate>
+      <PlannedLag>0</PlannedLag>
+      <PlannedStartDate>2027-04-26T08:00:00</PlannedStartDate>
+      <PlannedUnits>12</PlannedUnits>
+      <PlannedUnitsPerTime>0.5</PlannedUnitsPerTime>
+      <PricePerUnit>60</PricePerUnit>
+      <Proficiency>3 - Skilled</Proficiency>
+      <ProjectObjectId>368</ProjectObjectId>
+      <RateSource>Resource</RateSource>
+      <RateType>Price / Unit</RateType>
+      <RemainingCost>240</RemainingCost>
+      <RemainingCurve xsi:nil="true" />
+      <RemainingDuration>8</RemainingDuration>
+      <RemainingFinishDate>2027-04-28T17:00:00</RemainingFinishDate>
+      <RemainingLag>0</RemainingLag>
+      <RemainingStartDate>2027-04-28T08:00:00</RemainingStartDate>
+      <RemainingUnits>2.8</RemainingUnits>
+      <RemainingUnitsPerTime>0.35</RemainingUnitsPerTime>
+      <ResourceCurveObjectId>24</ResourceCurveObjectId>
+      <ResourceObjectId>1317</ResourceObjectId>
+      <ResourceType>Labor</ResourceType>
+      <RoleObjectId xsi:nil="true" />
+      <StartDate>2027-04-26T08:00:00</StartDate>
+      <UnitsPercentComplete>0.766666666666667</UnitsPercentComplete>
+      <WBSObjectId>3680</WBSObjectId>
+    </ResourceAssignment>
+    <ResourceAssignment>
+      <ActivityObjectId>35848</ActivityObjectId>
+      <ActualCost>0</ActualCost>
+      <ActualCurve xsi:nil="true" />
+      <ActualFinishDate xsi:nil="true" />
+      <ActualOvertimeCost>0</ActualOvertimeCost>
+      <ActualOvertimeUnits>0</ActualOvertimeUnits>
+      <ActualRegularCost>0</ActualRegularCost>
+      <ActualRegularUnits>0</ActualRegularUnits>
+      <ActualStartDate xsi:nil="true" />
+      <ActualThisPeriodCost>0</ActualThisPeriodCost>
+      <ActualThisPeriodUnits>0</ActualThisPeriodUnits>
+      <ActualUnits>0</ActualUnits>
+      <AtCompletionCost>2160</AtCompletionCost>
+      <AtCompletionUnits>48</AtCompletionUnits>
+      <CostAccountObjectId xsi:nil="true" />
+      <DrivingActivityDatesFlag>1</DrivingActivityDatesFlag>
+      <FinishDate>2027-04-30T17:00:00</FinishDate>
+      <GUID>{29E399E9-DCB4-4C12-9ECA-EAAAFB8CB3BE}</GUID>
+      <IsCostUnitsLinked>1</IsCostUnitsLinked>
+      <IsPrimaryResource>0</IsPrimaryResource>
+      <ObjectId>6641</ObjectId>
+      <OvertimeFactor>1</OvertimeFactor>
+      <PlannedCost>2160</PlannedCost>
+      <PlannedCurve xsi:nil="true" />
+      <PlannedFinishDate>2027-04-30T17:00:00</PlannedFinishDate>
+      <PlannedLag>0</PlannedLag>
+      <PlannedStartDate>2027-04-28T08:00:00</PlannedStartDate>
+      <PlannedUnits>48</PlannedUnits>
+      <PlannedUnitsPerTime>2</PlannedUnitsPerTime>
+      <PricePerUnit>45</PricePerUnit>
+      <Proficiency>3 - Skilled</Proficiency>
+      <ProjectObjectId>368</ProjectObjectId>
+      <RateSource>Resource</RateSource>
+      <RateType>Price / Unit</RateType>
+      <RemainingCost>2160</RemainingCost>
+      <RemainingCurve xsi:nil="true" />
+      <RemainingDuration>24</RemainingDuration>
+      <RemainingFinishDate>2027-04-30T17:00:00</RemainingFinishDate>
+      <RemainingLag>0</RemainingLag>
+      <RemainingStartDate>2027-04-28T08:00:00</RemainingStartDate>
+      <RemainingUnits>48</RemainingUnits>
+      <RemainingUnitsPerTime>2</RemainingUnitsPerTime>
+      <ResourceCurveObjectId>25</ResourceCurveObjectId>
+      <ResourceObjectId>1318</ResourceObjectId>
+      <ResourceType>Labor</ResourceType>
+      <RoleObjectId xsi:nil="true" />
+      <StartDate>2027-04-28T08:00:00</StartDate>
+      <UnitsPercentComplete>0</UnitsPercentComplete>
+      <WBSObjectId>3680</WBSObjectId>
+    </ResourceAssignment>
+    <ResourceAssignment>
+      <ActivityObjectId>35849</ActivityObjectId>
+      <ActualCost>0</ActualCost>
+      <ActualCurve xsi:nil="true" />
+      <ActualFinishDate xsi:nil="true" />
+      <ActualOvertimeCost>0</ActualOvertimeCost>
+      <ActualOvertimeUnits>0</ActualOvertimeUnits>
+      <ActualRegularCost>0</ActualRegularCost>
+      <ActualRegularUnits>0</ActualRegularUnits>
+      <ActualStartDate xsi:nil="true" />
+      <ActualThisPeriodCost>0</ActualThisPeriodCost>
+      <ActualThisPeriodUnits>0</ActualThisPeriodUnits>
+      <ActualUnits>0</ActualUnits>
+      <AtCompletionCost>640</AtCompletionCost>
+      <AtCompletionUnits>8</AtCompletionUnits>
+      <CostAccountObjectId xsi:nil="true" />
+      <DrivingActivityDatesFlag>1</DrivingActivityDatesFlag>
+      <FinishDate>2027-04-30T17:00:00</FinishDate>
+      <GUID>{2328CDF5-E78C-4911-A642-B05383A4B70F}</GUID>
+      <IsCostUnitsLinked>1</IsCostUnitsLinked>
+      <IsPrimaryResource>0</IsPrimaryResource>
+      <ObjectId>6642</ObjectId>
+      <OvertimeFactor>1</OvertimeFactor>
+      <PlannedCost>640</PlannedCost>
+      <PlannedCurve xsi:nil="true" />
+      <PlannedFinishDate>2027-04-30T17:00:00</PlannedFinishDate>
+      <PlannedLag>0</PlannedLag>
+      <PlannedStartDate>2027-04-30T08:00:00</PlannedStartDate>
+      <PlannedUnits>8</PlannedUnits>
+      <PlannedUnitsPerTime>1</PlannedUnitsPerTime>
+      <PricePerUnit>80</PricePerUnit>
+      <Proficiency>3 - Skilled</Proficiency>
+      <ProjectObjectId>368</ProjectObjectId>
+      <RateSource>Resource</RateSource>
+      <RateType>Price / Unit</RateType>
+      <RemainingCost>640</RemainingCost>
+      <RemainingCurve xsi:nil="true" />
+      <RemainingDuration>8</RemainingDuration>
+      <RemainingFinishDate>2027-04-30T17:00:00</RemainingFinishDate>
+      <RemainingLag>0</RemainingLag>
+      <RemainingStartDate>2027-04-30T08:00:00</RemainingStartDate>
+      <RemainingUnits>8</RemainingUnits>
+      <RemainingUnitsPerTime>1</RemainingUnitsPerTime>
+      <ResourceCurveObjectId>23</ResourceCurveObjectId>
+      <ResourceObjectId>1316</ResourceObjectId>
+      <ResourceType>Labor</ResourceType>
+      <RoleObjectId xsi:nil="true" />
+      <StartDate>2027-04-30T08:00:00</StartDate>
+      <UnitsPercentComplete>0</UnitsPercentComplete>
+      <WBSObjectId>3680</WBSObjectId>
+    </ResourceAssignment>
+    <ResourceAssignment>
+      <ActivityObjectId>35850</ActivityObjectId>
+      <ActualCost>1440</ActualCost>
+      <ActualCurve xsi:nil="true" />
+      <ActualFinishDate xsi:nil="true" />
+      <ActualOvertimeCost>0</ActualOvertimeCost>
+      <ActualOvertimeUnits>0</ActualOvertimeUnits>
+      <ActualRegularCost>1440</ActualRegularCost>
+      <ActualRegularUnits>25.2</ActualRegularUnits>
+      <ActualStartDate>2027-04-20T08:00:00</ActualStartDate>
+      <ActualThisPeriodCost>1440</ActualThisPeriodCost>
+      <ActualThisPeriodUnits>25.2</ActualThisPeriodUnits>
+      <ActualUnits>25.2</ActualUnits>
+      <AtCompletionCost>1680</AtCompletionCost>
+      <AtCompletionUnits>28.0</AtCompletionUnits>
+      <CostAccountObjectId xsi:nil="true" />
+      <DrivingActivityDatesFlag>1</DrivingActivityDatesFlag>
+      <FinishDate>2027-04-28T17:00:00</FinishDate>
+      <GUID>{DCDA22CF-6896-4CF7-BD11-F9DECF2C7B07}</GUID>
+      <IsCostUnitsLinked>1</IsCostUnitsLinked>
+      <IsPrimaryResource>0</IsPrimaryResource>
+      <ObjectId>6643</ObjectId>
+      <OvertimeFactor>1</OvertimeFactor>
+      <PlannedCost>1680</PlannedCost>
+      <PlannedCurve xsi:nil="true" />
+      <PlannedFinishDate>2027-04-28T17:00:00</PlannedFinishDate>
+      <PlannedLag>0</PlannedLag>
+      <PlannedStartDate>2027-04-20T08:00:00</PlannedStartDate>
+      <PlannedUnits>28</PlannedUnits>
+      <PlannedUnitsPerTime>0.5</PlannedUnitsPerTime>
+      <PricePerUnit>60</PricePerUnit>
+      <Proficiency>3 - Skilled</Proficiency>
+      <ProjectObjectId>368</ProjectObjectId>
+      <RateSource>Resource</RateSource>
+      <RateType>Price / Unit</RateType>
+      <RemainingCost>240</RemainingCost>
+      <RemainingCurve xsi:nil="true" />
+      <RemainingDuration>8</RemainingDuration>
+      <RemainingFinishDate>2027-04-28T17:00:00</RemainingFinishDate>
+      <RemainingLag>0</RemainingLag>
+      <RemainingStartDate>2027-04-28T08:00:00</RemainingStartDate>
+      <RemainingUnits>2.8</RemainingUnits>
+      <RemainingUnitsPerTime>0.35</RemainingUnitsPerTime>
+      <ResourceCurveObjectId>24</ResourceCurveObjectId>
+      <ResourceObjectId>1317</ResourceObjectId>
+      <ResourceType>Labor</ResourceType>
+      <RoleObjectId xsi:nil="true" />
+      <StartDate>2027-04-20T08:00:00</StartDate>
+      <UnitsPercentComplete>0.9</UnitsPercentComplete>
+      <WBSObjectId>3680</WBSObjectId>
+    </ResourceAssignment>
+    <ResourceAssignment>
+      <ActivityObjectId>35851</ActivityObjectId>
+      <ActualCost>0</ActualCost>
+      <ActualCurve xsi:nil="true" />
+      <ActualFinishDate xsi:nil="true" />
+      <ActualOvertimeCost>0</ActualOvertimeCost>
+      <ActualOvertimeUnits>0</ActualOvertimeUnits>
+      <ActualRegularCost>0</ActualRegularCost>
+      <ActualRegularUnits>0</ActualRegularUnits>
+      <ActualStartDate xsi:nil="true" />
+      <ActualThisPeriodCost>0</ActualThisPeriodCost>
+      <ActualThisPeriodUnits>0</ActualThisPeriodUnits>
+      <ActualUnits>0</ActualUnits>
+      <AtCompletionCost>7200</AtCompletionCost>
+      <AtCompletionUnits>160</AtCompletionUnits>
+      <CostAccountObjectId xsi:nil="true" />
+      <DrivingActivityDatesFlag>1</DrivingActivityDatesFlag>
+      <FinishDate>2027-05-12T17:00:00</FinishDate>
+      <GUID>{026E609B-5C08-47D7-BB2F-37CC72CF60DE}</GUID>
+      <IsCostUnitsLinked>1</IsCostUnitsLinked>
+      <IsPrimaryResource>0</IsPrimaryResource>
+      <ObjectId>6644</ObjectId>
+      <OvertimeFactor>1</OvertimeFactor>
+      <PlannedCost>7200</PlannedCost>
+      <PlannedCurve xsi:nil="true" />
+      <PlannedFinishDate>2027-05-12T17:00:00</PlannedFinishDate>
+      <PlannedLag>0</PlannedLag>
+      <PlannedStartDate>2027-04-29T08:00:00</PlannedStartDate>
+      <PlannedUnits>160</PlannedUnits>
+      <PlannedUnitsPerTime>2</PlannedUnitsPerTime>
+      <PricePerUnit>45</PricePerUnit>
+      <Proficiency>3 - Skilled</Proficiency>
+      <ProjectObjectId>368</ProjectObjectId>
+      <RateSource>Resource</RateSource>
+      <RateType>Price / Unit</RateType>
+      <RemainingCost>7200</RemainingCost>
+      <RemainingCurve xsi:nil="true" />
+      <RemainingDuration>80</RemainingDuration>
+      <RemainingFinishDate>2027-05-12T17:00:00</RemainingFinishDate>
+      <RemainingLag>0</RemainingLag>
+      <RemainingStartDate>2027-04-29T08:00:00</RemainingStartDate>
+      <RemainingUnits>160</RemainingUnits>
+      <RemainingUnitsPerTime>2</RemainingUnitsPerTime>
+      <ResourceCurveObjectId>25</ResourceCurveObjectId>
+      <ResourceObjectId>1318</ResourceObjectId>
+      <ResourceType>Labor</ResourceType>
+      <RoleObjectId xsi:nil="true" />
+      <StartDate>2027-04-29T08:00:00</StartDate>
+      <UnitsPercentComplete>0</UnitsPercentComplete>
+      <WBSObjectId>3680</WBSObjectId>
+    </ResourceAssignment>
+    <ResourceAssignment>
+      <ActivityObjectId>35852</ActivityObjectId>
+      <ActualCost>0</ActualCost>
+      <ActualCurve xsi:nil="true" />
+      <ActualFinishDate xsi:nil="true" />
+      <ActualOvertimeCost>0</ActualOvertimeCost>
+      <ActualOvertimeUnits>0</ActualOvertimeUnits>
+      <ActualRegularCost>0</ActualRegularCost>
+      <ActualRegularUnits>0</ActualRegularUnits>
+      <ActualStartDate xsi:nil="true" />
+      <ActualThisPeriodCost>0</ActualThisPeriodCost>
+      <ActualThisPeriodUnits>0</ActualThisPeriodUnits>
+      <ActualUnits>0</ActualUnits>
+      <AtCompletionCost>4480</AtCompletionCost>
+      <AtCompletionUnits>56</AtCompletionUnits>
+      <CostAccountObjectId xsi:nil="true" />
+      <DrivingActivityDatesFlag>1</DrivingActivityDatesFlag>
+      <FinishDate>2027-05-13T17:00:00</FinishDate>
+      <GUID>{7F9FDD77-9078-45EE-9001-5C7669BC1B77}</GUID>
+      <IsCostUnitsLinked>1</IsCostUnitsLinked>
+      <IsPrimaryResource>0</IsPrimaryResource>
+      <ObjectId>6645</ObjectId>
+      <OvertimeFactor>1</OvertimeFactor>
+      <PlannedCost>4480</PlannedCost>
+      <PlannedCurve xsi:nil="true" />
+      <PlannedFinishDate>2027-05-13T17:00:00</PlannedFinishDate>
+      <PlannedLag>0</PlannedLag>
+      <PlannedStartDate>2027-05-05T08:00:00</PlannedStartDate>
+      <PlannedUnits>56</PlannedUnits>
+      <PlannedUnitsPerTime>1</PlannedUnitsPerTime>
+      <PricePerUnit>80</PricePerUnit>
+      <Proficiency>3 - Skilled</Proficiency>
+      <ProjectObjectId>368</ProjectObjectId>
+      <RateSource>Resource</RateSource>
+      <RateType>Price / Unit</RateType>
+      <RemainingCost>4480</RemainingCost>
+      <RemainingCurve xsi:nil="true" />
+      <RemainingDuration>56</RemainingDuration>
+      <RemainingFinishDate>2027-05-13T17:00:00</RemainingFinishDate>
+      <RemainingLag>0</RemainingLag>
+      <RemainingStartDate>2027-05-05T08:00:00</RemainingStartDate>
+      <RemainingUnits>56</RemainingUnits>
+      <RemainingUnitsPerTime>1</RemainingUnitsPerTime>
+      <ResourceCurveObjectId>23</ResourceCurveObjectId>
+      <ResourceObjectId>1316</ResourceObjectId>
+      <ResourceType>Labor</ResourceType>
+      <RoleObjectId xsi:nil="true" />
+      <StartDate>2027-05-05T08:00:00</StartDate>
+      <UnitsPercentComplete>0</UnitsPercentComplete>
+      <WBSObjectId>3680</WBSObjectId>
+    </ResourceAssignment>
+    <ResourceAssignment>
+      <ActivityObjectId>35853</ActivityObjectId>
+      <ActualCost>480</ActualCost>
+      <ActualCurve xsi:nil="true" />
+      <ActualFinishDate xsi:nil="true" />
+      <ActualOvertimeCost>0</ActualOvertimeCost>
+      <ActualOvertimeUnits>0</ActualOvertimeUnits>
+      <ActualRegularCost>480</ActualRegularCost>
+      <ActualRegularUnits>9.2</ActualRegularUnits>
+      <ActualStartDate>2027-04-26T08:00:00</ActualStartDate>
+      <ActualThisPeriodCost>480</ActualThisPeriodCost>
+      <ActualThisPeriodUnits>9.2</ActualThisPeriodUnits>
+      <ActualUnits>9.2</ActualUnits>
+      <AtCompletionCost>720</AtCompletionCost>
+      <AtCompletionUnits>12.0</AtCompletionUnits>
+      <CostAccountObjectId xsi:nil="true" />
+      <DrivingActivityDatesFlag>1</DrivingActivityDatesFlag>
+      <FinishDate>2027-04-28T17:00:00</FinishDate>
+      <GUID>{A47D9408-BADE-41D3-A977-F2E644FE29B8}</GUID>
+      <IsCostUnitsLinked>1</IsCostUnitsLinked>
+      <IsPrimaryResource>0</IsPrimaryResource>
+      <ObjectId>6646</ObjectId>
+      <OvertimeFactor>1</OvertimeFactor>
+      <PlannedCost>720</PlannedCost>
+      <PlannedCurve xsi:nil="true" />
+      <PlannedFinishDate>2027-04-28T17:00:00</PlannedFinishDate>
+      <PlannedLag>0</PlannedLag>
+      <PlannedStartDate>2027-04-26T08:00:00</PlannedStartDate>
+      <PlannedUnits>12</PlannedUnits>
+      <PlannedUnitsPerTime>0.5</PlannedUnitsPerTime>
+      <PricePerUnit>60</PricePerUnit>
+      <Proficiency>3 - Skilled</Proficiency>
+      <ProjectObjectId>368</ProjectObjectId>
+      <RateSource>Resource</RateSource>
+      <RateType>Price / Unit</RateType>
+      <RemainingCost>240</RemainingCost>
+      <RemainingCurve xsi:nil="true" />
+      <RemainingDuration>8</RemainingDuration>
+      <RemainingFinishDate>2027-04-28T17:00:00</RemainingFinishDate>
+      <RemainingLag>0</RemainingLag>
+      <RemainingStartDate>2027-04-28T08:00:00</RemainingStartDate>
+      <RemainingUnits>2.8</RemainingUnits>
+      <RemainingUnitsPerTime>0.35</RemainingUnitsPerTime>
+      <ResourceCurveObjectId>24</ResourceCurveObjectId>
+      <ResourceObjectId>1317</ResourceObjectId>
+      <ResourceType>Labor</ResourceType>
+      <RoleObjectId xsi:nil="true" />
+      <StartDate>2027-04-26T08:00:00</StartDate>
+      <UnitsPercentComplete>0.766666666666667</UnitsPercentComplete>
+      <WBSObjectId>3680</WBSObjectId>
+    </ResourceAssignment>
+    <Relationship>
+      <Comments xsi:nil="true" />
+      <Lag>0</Lag>
+      <ObjectId>1240</ObjectId>
+      <PredecessorActivityObjectId>35845</PredecessorActivityObjectId>
+      <PredecessorProjectObjectId>368</PredecessorProjectObjectId>
+      <SuccessorActivityObjectId>35852</SuccessorActivityObjectId>
+      <SuccessorProjectObjectId>368</SuccessorProjectObjectId>
+      <Type>Finish to Start</Type>
+    </Relationship>
+    <Relationship>
+      <Comments xsi:nil="true" />
+      <Lag>16</Lag>
+      <ObjectId>1241</ObjectId>
+      <PredecessorActivityObjectId>35849</PredecessorActivityObjectId>
+      <PredecessorProjectObjectId>368</PredecessorProjectObjectId>
+      <SuccessorActivityObjectId>35852</SuccessorActivityObjectId>
+      <SuccessorProjectObjectId>368</SuccessorProjectObjectId>
+      <Type>Finish to Start</Type>
+    </Relationship>
+    <Relationship>
+      <Comments xsi:nil="true" />
+      <Lag>0</Lag>
+      <ObjectId>1242</ObjectId>
+      <PredecessorActivityObjectId>35847</PredecessorActivityObjectId>
+      <PredecessorProjectObjectId>368</PredecessorProjectObjectId>
+      <SuccessorActivityObjectId>35853</SuccessorActivityObjectId>
+      <SuccessorProjectObjectId>368</SuccessorProjectObjectId>
+      <Type>Finish to Finish</Type>
+    </Relationship>
+    <Relationship>
+      <Comments xsi:nil="true" />
+      <Lag>0</Lag>
+      <ObjectId>1243</ObjectId>
+      <PredecessorActivityObjectId>35851</PredecessorActivityObjectId>
+      <PredecessorProjectObjectId>368</PredecessorProjectObjectId>
+      <SuccessorActivityObjectId>35854</SuccessorActivityObjectId>
+      <SuccessorProjectObjectId>368</SuccessorProjectObjectId>
+      <Type>Finish to Start</Type>
+    </Relationship>
+    <Relationship>
+      <Comments xsi:nil="true" />
+      <Lag>0</Lag>
+      <ObjectId>1244</ObjectId>
+      <PredecessorActivityObjectId>35852</PredecessorActivityObjectId>
+      <PredecessorProjectObjectId>368</PredecessorProjectObjectId>
+      <SuccessorActivityObjectId>35854</SuccessorActivityObjectId>
+      <SuccessorProjectObjectId>368</SuccessorProjectObjectId>
+      <Type>Finish to Start</Type>
+    </Relationship>
+    <Relationship>
+      <Comments xsi:nil="true" />
+      <Lag>0</Lag>
+      <ObjectId>1245</ObjectId>
+      <PredecessorActivityObjectId>35853</PredecessorActivityObjectId>
+      <PredecessorProjectObjectId>368</PredecessorProjectObjectId>
+      <SuccessorActivityObjectId>35854</SuccessorActivityObjectId>
+      <SuccessorProjectObjectId>368</SuccessorProjectObjectId>
+      <Type>Finish to Start</Type>
+    </Relationship>
+    <Relationship>
+      <Comments xsi:nil="true" />
+      <Lag>0</Lag>
+      <ObjectId>1231</ObjectId>
+      <PredecessorActivityObjectId>35845</PredecessorActivityObjectId>
+      <PredecessorProjectObjectId>368</PredecessorProjectObjectId>
+      <SuccessorActivityObjectId>35846</SuccessorActivityObjectId>
+      <SuccessorProjectObjectId>368</SuccessorProjectObjectId>
+      <Type>Finish to Start</Type>
+    </Relationship>
+    <Relationship>
+      <Comments xsi:nil="true" />
+      <Lag>0</Lag>
+      <ObjectId>1232</ObjectId>
+      <PredecessorActivityObjectId>35845</PredecessorActivityObjectId>
+      <PredecessorProjectObjectId>368</PredecessorProjectObjectId>
+      <SuccessorActivityObjectId>35847</SuccessorActivityObjectId>
+      <SuccessorProjectObjectId>368</SuccessorProjectObjectId>
+      <Type>Finish to Start</Type>
+    </Relationship>
+    <Relationship>
+      <Comments xsi:nil="true" />
+      <Lag>16</Lag>
+      <ObjectId>1233</ObjectId>
+      <PredecessorActivityObjectId>35846</PredecessorActivityObjectId>
+      <PredecessorProjectObjectId>368</PredecessorProjectObjectId>
+      <SuccessorActivityObjectId>35847</SuccessorActivityObjectId>
+      <SuccessorProjectObjectId>368</SuccessorProjectObjectId>
+      <Type>Finish to Start</Type>
+    </Relationship>
+    <Relationship>
+      <Comments xsi:nil="true" />
+      <Lag>0</Lag>
+      <ObjectId>1234</ObjectId>
+      <PredecessorActivityObjectId>35845</PredecessorActivityObjectId>
+      <PredecessorProjectObjectId>368</PredecessorProjectObjectId>
+      <SuccessorActivityObjectId>35848</SuccessorActivityObjectId>
+      <SuccessorProjectObjectId>368</SuccessorProjectObjectId>
+      <Type>Finish to Start</Type>
+    </Relationship>
+    <Relationship>
+      <Comments xsi:nil="true" />
+      <Lag>16</Lag>
+      <ObjectId>1235</ObjectId>
+      <PredecessorActivityObjectId>35847</PredecessorActivityObjectId>
+      <PredecessorProjectObjectId>368</PredecessorProjectObjectId>
+      <SuccessorActivityObjectId>35848</SuccessorActivityObjectId>
+      <SuccessorProjectObjectId>368</SuccessorProjectObjectId>
+      <Type>Start to Start</Type>
+    </Relationship>
+    <Relationship>
+      <Comments xsi:nil="true" />
+      <Lag>16</Lag>
+      <ObjectId>1236</ObjectId>
+      <PredecessorActivityObjectId>35848</PredecessorActivityObjectId>
+      <PredecessorProjectObjectId>368</PredecessorProjectObjectId>
+      <SuccessorActivityObjectId>35849</SuccessorActivityObjectId>
+      <SuccessorProjectObjectId>368</SuccessorProjectObjectId>
+      <Type>Start to Start</Type>
+    </Relationship>
+    <Relationship>
+      <Comments xsi:nil="true" />
+      <Lag>0</Lag>
+      <ObjectId>1237</ObjectId>
+      <PredecessorActivityObjectId>35846</PredecessorActivityObjectId>
+      <PredecessorProjectObjectId>368</PredecessorProjectObjectId>
+      <SuccessorActivityObjectId>35850</SuccessorActivityObjectId>
+      <SuccessorProjectObjectId>368</SuccessorProjectObjectId>
+      <Type>Finish to Finish</Type>
+    </Relationship>
+    <Relationship>
+      <Comments xsi:nil="true" />
+      <Lag>0</Lag>
+      <ObjectId>1238</ObjectId>
+      <PredecessorActivityObjectId>35847</PredecessorActivityObjectId>
+      <PredecessorProjectObjectId>368</PredecessorProjectObjectId>
+      <SuccessorActivityObjectId>35851</SuccessorActivityObjectId>
+      <SuccessorProjectObjectId>368</SuccessorProjectObjectId>
+      <Type>Finish to Start</Type>
+    </Relationship>
+    <Relationship>
+      <Comments xsi:nil="true" />
+      <Lag>0</Lag>
+      <ObjectId>1239</ObjectId>
+      <PredecessorActivityObjectId>35850</PredecessorActivityObjectId>
+      <PredecessorProjectObjectId>368</PredecessorProjectObjectId>
+      <SuccessorActivityObjectId>35851</SuccessorActivityObjectId>
+      <SuccessorProjectObjectId>368</SuccessorProjectObjectId>
+      <Type>Finish to Finish</Type>
+    </Relationship>
+    <ScheduleOptions>
+      <CalculateFloatBasedOnFinishDate>1</CalculateFloatBasedOnFinishDate>
+      <ComputeTotalFloatType>Finish Float = Late Finish - Early Finish</ComputeTotalFloatType>
+      <CriticalActivityFloatThreshold>0</CriticalActivityFloatThreshold>
+      <CriticalActivityPathType>Longest Path</CriticalActivityPathType>
+      <ExternalProjectPriorityLimit>-99</ExternalProjectPriorityLimit>
+      <IgnoreOtherProjectRelationships>0</IgnoreOtherProjectRelationships>
+      <IncludeExternalResAss>0</IncludeExternalResAss>
+      <LevelAllResources>1</LevelAllResources>
+      <LevelWithinFloat>0</LevelWithinFloat>
+      <MakeOpenEndedActivitiesCritical>0</MakeOpenEndedActivitiesCritical>
+      <MaximumMultipleFloatPaths>-99</MaximumMultipleFloatPaths>
+      <MinFloatToPreserve>1</MinFloatToPreserve>
+      <MultipleFloatPathsEnabled>0</MultipleFloatPathsEnabled>
+      <MultipleFloatPathsEndingActivityObjectId />
+      <MultipleFloatPathsUseTotalFloat>1</MultipleFloatPathsUseTotalFloat>
+      <OutOfSequenceScheduleType>Retained Logic</OutOfSequenceScheduleType>
+      <OverAllocationPercentage>0</OverAllocationPercentage>
+      <PreserveScheduledEarlyAndLateDates>1</PreserveScheduledEarlyAndLateDates>
+      <PriorityList />
+      <ProjectObjectId>368</ProjectObjectId>
+      <RelationshipLagCalendar>Predecessor Activity Calendar</RelationshipLagCalendar>
+      <ResourceList />
+      <StartToStartLagCalculationType>1</StartToStartLagCalculationType>
+      <UseExpectedFinishDates>1</UseExpectedFinishDates>
+    </ScheduleOptions>
+  </Project>
+</APIBusinessObjects>

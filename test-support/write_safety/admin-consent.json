@@ -1,0 +1,26 @@
+{
+  "family": "admin-consent",
+  "source": "apps/server/src/api.rs admin_consent_preview/admin_consent_commit/admin_consent_read -> apps/server/src/identity/mod.rs preview_consent/commit_consent/admin_consent (identity::consent::Request {expected_revision, enabled, message}; rules in identity/consent.rs plan)",
+  "scope": "global",
+  "projects": [],
+  "admin": true,
+  "lost_permission": "admin",
+  "setup": [],
+  "revision": {"path": "/api/v1/admin/consent", "pointer": "/notice/version"},
+  "request": {
+    "expected_revision": "$REVISION",
+    "enabled": false,
+    "message": "H5 write safety consent notice."
+  },
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/admin/consent-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/admin/consent",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "reopen": {"path": "/api/v1/admin/consent", "pointer": "/notice", "preview": "/after"},
+  "notes": "Saves notice version 1 with a message and the switch OFF on purpose: an enabled notice makes require_consent refuse every later request of the writer (including GET /api/v1/admin/consent and the second Commit) until it acknowledges, which would make the reopen read fail and let commit-twice pass for the wrong reason. Preview is ConsentPreview {request, current_revision, new_revision, before, after, effects} plus preview_sha256; after is Notice {version, enabled, message}, equal to GET /api/v1/admin/consent /notice (latest_notice). Commit-twice: expected_revision 0 against version 1 is refused inside stage_consent (Invalid) before the INSERT. Lost permission: authorize_admin(lock) in stage_consent."
+}

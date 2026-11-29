@@ -1,0 +1,29 @@
+{
+  "family": "layouts",
+  "source": "crates/commands/src/shared_layouts.rs Request/Action::Save; minimal ActivityLayout from crates/domain/src/reports.rs:225; server api.rs preview_layouts/commit_layouts -> store/layouts.rs layouts_preview/layouts_commit (test scoped_catalog_and_external_layout_commits_recheck_access: a second commit of the same create is LayoutStale)",
+  "projects": ["H5"],
+  "setup": [],
+  "project_unchanged": true,
+  "stale": "commit-twice",
+  "lost_permission": "viewer",
+  "reopen": {"path": "/api/v1/projects/$ID/layouts", "pointer": "/records"},
+  "request": {
+    "scope": "project",
+    "name": "H5 layout",
+    "expected_revision": 0,
+    "action": {
+      "command": "save",
+      "layout": {"columns": ["id", "name"], "grouping": "none", "filter": ""}
+    }
+  },
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/layouts-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/layouts",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "notes": "expected_revision is the layout record's own revision (0 = create), not the project head, so it is the literal 0. Shared layouts live in sam_layouts, never in project state (project_unchanged). The Preview (shared_layouts::Preview) describes the layout in words only, so reopen has no preview pointer: GET /layouts /records must differ from the empty list read before Commit. Stale is commit-twice: the approval hashes the records the plan read, not the project head, so moving the head would not refuse; a second Commit of the same create plans against the now existing record and is refused with LayoutStale (409). Lost permission: project-scope Commit reauthorizes edit_layouts (authorize_project) and a Viewer is refused PrivilegeRequired (403). SQLite: the standalone save-layout DB ID REVISION NAME create|replace LAYOUT_FILE [SHA] (workspace.rs:1303) is a different family (layouts in project state, review only for curtain/estimate layouts), so it is not mapped here."
+}

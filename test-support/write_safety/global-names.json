@@ -1,0 +1,22 @@
+{
+  "family": "global-names",
+  "source": "CLI apps/cli/src/workspace.rs ~1691 preview-global-names DB ID EXPECTED_REVISION COMMAND_JSON and ~1706 apply-preview-global-names ... PREVIEW_TOKEN; Command::GlobalNames / GlobalNameChange {activity_id, old_name, new_name} in crates/commands/src/lib.rs",
+  "projects": ["H5"],
+  "setup": [
+    {"command": "upsert_activity", "previous_id": null, "id": "A", "name": "A", "wbs": "ROOT", "duration_hours": 40}
+  ],
+  "request": {
+    "command": "global_names",
+    "changes": [
+      {"activity_id": "A", "old_name": "A", "new_name": "Alpha"}
+    ]
+  },
+  "sqlite": {
+    "preview": ["preview-global-names", "$DB", "$ID", "$REVISION", "$REQUEST_FILE"],
+    "commit": ["apply-preview-global-names", "$DB", "$ID", "$REVISION", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_token",
+    "state": null
+  },
+  "postgresql": null,
+  "notes": "The approval is the 64-hex preview_token (global_preview_token over id, revision, state, pending leveling cleanup and rows). Preview opens the workspace read-only and prints {revision, changes, removes_accepted_leveling, preview_token, scope} with no state. Commit prints the plain text 'Saved revision N'. Stale: expected() refuses with 'Revision conflict'. Lost permission: Session::save goes through the save-time lock gate."
+}

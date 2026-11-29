@@ -1,0 +1,398 @@
+//! Help menu content and dialogs (INTERFACE-029): Local Help (F1), What's New, Online Help, Hint Help.
+//!
+//! The text is SAM's own wording and carries no the database manual text. Local Help works with no service.
+//! Online Help opens the location an administrator keeps in Admin Preferences > Options; the desktop
+//! learns it when those preferences have been read, and says so plainly until then.
+
+use eframe::egui;
+
+pub struct Topic {
+    pub id: &'static str,
+    pub title: &'static str,
+    pub keywords: &'static str,
+    pub body: &'static str,
+}
+
+pub const TOPICS: &[Topic] = &[
+    Topic { id: "start", title: "Getting started", keywords: "new open project workspace first",
+        body: "Shortcuts: Ctrl+N New, Ctrl+O Open, F9 Schedule, F10 Commit, Ctrl+W Close, Insert Add, Delete Remove, Ctrl+Z Undo, Ctrl+Y Redo.\n\nA workspace is a folder that holds your projects. Use File > New to create a project and File > Open to reopen one. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them. Everything works on this computer." },
+    Topic { id: "projects", title: "Projects view", keywords: "projects list eps default",
+        body: "The Projects view lists the projects in the workspace. Select a project and open it to work on its activities. Several projects can be open at once; Set Default Project chooses which one new work goes to." },
+    Topic { id: "activities", title: "Activities view", keywords: "activities table gantt bars columns add delete",
+        body: "The Activities view shows the activity table beside the Gantt chart. Press Insert to add an activity and Delete to remove the selected one. The detail panel under the table holds the General, Status, Relationships, Resources and other tabs of the selected activity. Columns and the bar layout come from View and Layout." },
+    Topic { id: "schedule", title: "Scheduling (F9)", keywords: "schedule f9 dates float critical calculate commit f10",
+        body: "Schedule (F9) calculates every activity's early and late dates, total float and free float from durations, relationships, calendars and constraints. Shift+F9 opens the Schedule options. Commit (F10) saves your changes. Dates are only as good as the options used, so check them before you rely on a result." },
+    Topic { id: "relationships", title: "Relationships and lag", keywords: "predecessor successor lag fs ss ff sf link",
+        body: "A relationship links two activities as Finish to Start, Start to Start, Finish to Finish or Start to Finish. Lag delays the successor and may be negative. Use Edit > Assign Predecessors or Assign Successors, or the Relationships tab of the details." },
+    Topic { id: "wbs", title: "WBS view", keywords: "wbs work breakdown structure move copy branch",
+        body: "The WBS view shows the work breakdown structure as a tree. Move a node up or down among its siblings, or copy a branch with or without its activities. Each activity belongs to exactly one WBS node." },
+    Topic { id: "resources", title: "Resources and costs", keywords: "resources assignments units prices cost expenses roles",
+        body: "The Resources view holds resources, their prices and calendars. Assign a resource to an activity from the Resources tab of the activity's details; its units and prices drive the cost. Expenses, cost accounts and roles are under Tools and Project." },
+    Topic { id: "review", title: "Reviewing a change before it is saved", keywords: "review preview confirm cancel undo",
+        body: "Some changes show a Review dialog first, listing what will be different. Confirm applies the change as one step you can undo with Ctrl+Z; Cancel leaves everything as it was." },
+    Topic { id: "shortcuts", title: "Keyboard shortcuts", keywords: "keys keyboard shortcut ctrl f1 f5 f7 f9 f10",
+        body: "Ctrl+N New, Ctrl+O Open, Ctrl+W Close, Ctrl+Z Undo, Ctrl+Y Redo, Ctrl+F Find, Insert Add, Delete Remove, F1 Help, F5 Refresh, F7 Spell Check, F9 Schedule, Shift+F9 Schedule options, F10 Commit. Menus show their own shortcuts beside each command." },
+    Topic { id: "hints", title: "Hint Help", keywords: "hint hover tooltip explain",
+        body: "Hint Help explains a control when you rest the pointer on it. Turn it on or off with View > Hint Help or the ? button on the toolbar. It affects every hint in the application at once." },
+    Topic { id: "display", title: "Text size and high contrast", keywords: "accessibility zoom text size scale contrast large font display",
+        body: "View > Text Size makes the whole interface larger or smaller in steps from 75% to 200%: Increase, Decrease and Standard Size. Ctrl+Plus, Ctrl+Minus and Ctrl+0 do the same from the keyboard. View > High Contrast darkens outlines and text; schedule colours keep their meaning. Both settings are saved with the workspace. This is separate from View > Zoom, which changes the Gantt time scale." },
+    Topic { id: "exchange", title: "Importing and exporting", keywords: "import export xer xml source file",
+        body: "File > Import brings in an XER or XML file after showing a summary of what it holds and what SAM cannot carry. Anything SAM does not support is listed, never dropped silently. File > Export writes a file back out." },
+    Topic { id: "online", title: "Online Help", keywords: "online help url website f1 administrator",
+        body: "Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help." },
+    // The topics a dialog's own Help button shows. Every dialog carries one.
+    Topic { id: "dlg-dictionaries", title: "Enterprise lists (EPS, OBS, codes, roles, accounts, curves, shifts)", keywords: "dialog eps obs portfolio codes roles cost accounts curves shifts udf user defined fields dictionary add delete",
+        body: "These dialogs keep lists that the projects of the workspace share. Add makes a new entry and Delete removes the selected one; an entry that something still uses is refused with the reason, never removed silently. Edits stay in the dialog as a draft until you review them: the review lists every difference and nothing is written until you confirm it. If someone else saved the same list in the meantime, the save is refused and you review again. Close asks before it discards unreviewed edits." },
+    Topic { id: "dlg-calendars", title: "Calendars dialogs", keywords: "dialog calendar calendars workweek work hours nonwork exceptions used by global company personal",
+        body: "A calendar is a work week (the hours worked on each weekday) plus dated exceptions that make a day nonwork or change its hours. Global calendars are shared by every project; a project calendar belongs to one project and a personal calendar to one resource. Used by lists the projects and resources that use a calendar, so you know what a change affects. Changes are reviewed before they are saved, and schedules use them the next time you schedule.\n\nWith several calendars in one project, SAM calculates unstarted Task Dependent activities with finish-to-start links and no constraints: lag uses the predecessor's calendar, and durations and float use each activity's own calendar. Other combinations with several calendars have not yet been verified." },
+    Topic { id: "dlg-admin", title: "Administration dialogs", keywords: "dialog admin preferences categories currencies funding financial periods",
+        body: "Administration dialogs keep settings and lists for the whole workspace: preferences, categories, currencies, funding sources and financial period calendars. They are saved in this workspace. Every change is listed in a review before it is saved, and a save made from an older copy is refused so nobody overwrites another change." },
+    Topic { id: "dlg-preferences", title: "User Preferences", keywords: "dialog user preferences time units dates currency display mail",
+        body: "User Preferences change how SAM shows things to you: time units, date and currency formats, and the start-up window. They change no project data and apply to you only. They are saved in this workspace.\n\nTime Units: the Units Format shows units, the Duration Format shows durations, lags and float, each in its unit with its decimals and label. A unit changes only how values are shown; stored durations and the schedule do not change. Preferences saved before the Duration Format existed keep one format for both until you change the Duration Format.\n\nDates are display settings, not a change to the dates the schedule uses. Currency amounts stay exact; only the display is rounded.\n\nFinancial Periods: leave a date blank for no limit. This only chooses which periods the Finance dialog lists; periods and stored performance outside the range stay in the project.\n\nApplication: the Welcome dialog opens when SAM starts with no project open and offers a new project or an existing project.\n\nAssistance: Use New Activity Wizard makes Edit > Add in the Activities window open the New Activity wizard instead of the single Add Activity dialog. It is on until you turn it off; the wizard's Do not show this wizard again turns it off too.\n\nCalculations: recalculation follows the activity Duration Type and never rounds; a result that is not an exact value is refused in plain words. Dissolving Activities > Retain Lag: Edit > Dissolve reconnects each predecessor to each successor; on, the new link carries the sum of the two lags it replaces, off, its lag is zero.\n\nStartup Filters: Large text data fields." },
+    Topic { id: "dlg-layouts", title: "Layouts, bars, timescale and table look", keywords: "dialog layout bars gantt timescale time scale table font row columns filter group sort print page setup collapse",
+        body: "A layout is how a window looks: its columns, grouping and sorting, filters, the Gantt chart's bars and timescale, and the table's row height and text size. Preview shows the layout in the window without saving it; Save new and Replace saved keep it, and a saved layout changes no project data. Printing uses the layout you see." },
+    Topic { id: "dlg-exchange", title: "Import and export dialogs", keywords: "dialog import export xer xml file wizard send",
+        body: "Import reads an XER or XML file and first shows what it holds and anything SAM cannot carry, which is listed, not dropped. Nothing is saved until you confirm the import. Export writes a new file and never replaces an existing one." },
+    Topic { id: "dlg-open", title: "Opening projects", keywords: "dialog open project portfolio multiple",
+        body: "Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once." },
+    Topic { id: "dlg-schedule", title: "Scheduling and leveling options", keywords: "dialog schedule options leveling data date calculate",
+        body: "Schedule calculates dates, float and resource allocations from the Data Date you give; the options decide how relationships, constraints and float are treated. A project made on SAM's earlier rules shows Convert to SAM Scheduling Rules, which lists how its options and dates change under the current rules before anything is saved. Leveling moves activities to keep resources within their limits. Results are shown for review before they replace the saved dates." },
+    // notes, so SAM's live in Help, one topic per dialog family).
+    Topic { id: "dlg-activity", title: "Adding and editing activities", keywords: "dialog add activity details new activity wizard duration type percent complete type milestone resource dependent calendar time units",
+        body: "Durations are typed as a number and a time unit, such as 5d, 40h, 2w or 1.5m (months); a number alone uses the unit chosen in User Preferences > Time Units. A day, week, month and year are the hours set in Admin Preferences > Time Periods, or the activity calendar's own hours when that option is on. A value you leave as shown keeps its exact stored minutes.\n\nActivity Type, Duration Type and % Complete Type list the standard choices. A milestone takes a zero duration; turning it back into a task needs a positive one. A change of activity type or duration type on an existing activity is listed for review before it is saved, and a pair SAM cannot calculate is refused with the reason. Progress (the Status tab) follows SAM's rules for tasks and milestones, constrained activities and dates to the minute; activities with resource assignments follow SAM's assignment progress rules. Resource Dependent activities keep their ID and duration in this version; their name and WBS can be changed in local projects, and a WBS change clears the calculated schedule.\n\nMilestone dates follow SAM's independent rule: a start milestone takes a working start and a finish milestone may sit on either shift boundary. These milestone calculations have not yet been verified, and milestones are not yet written to imported source files.\n\nUser Preferences > Assistance decides whether Add opens the New Activity wizard; the wizard's own check box changes it for that window only.\n\nActivity Details is edited in its tabs: a field takes effect when you press Enter, leave it or pick a value, and goes through the same review as any other change. A value SAM refuses is reported in the status bar and the field shows the saved value again.\n\nActivity Type and Duration Type: only the two types change; durations, planned and remaining units, saved rates and calendar references stay as they are, and calculated results are cleared until the next Schedule. Resource Dependent is calculated with Fixed Units/Time and Task Dependent with Fixed Duration & Units, Fixed Units or Fixed Duration and Units/Time; choosing Resource Dependent therefore also sets Fixed Units/Time, and choosing Task Dependent again keeps a Task Dependent duration type. Changing back needs the same supported state: later relationships or progress can block it, and nothing is discarded to allow it; remove those edits, or use Undo or Admin > Project Revision History.\n\nStatus tab: Started and Finished take the activity's shown start and finish as their dates, which you can then change. Suspend, Resume, Expected Finish and Actual Duration are entered for Task Dependent activities under SAM's rules; Actual Duration for activities without resource or material assignments. Activities with assignments take their actual and remaining units in the Resources tab. Physical % is typed; Duration % and Units % follow the durations and units.\n\nConstraints (Status tab): Tasks and milestones, started or not (a start milestone takes start constraints, a finish milestone finish constraints). Completed activities take none. A newly chosen constraint takes the activity's current start or finish as its date; type another in its Date box. A secondary constraint is an on-or-after or on-or-before bound on the other of start and finish, and only a primary of that kind takes one. Start constraints do not move an activity that has started. Applying None removes the primary constraint. Choosing < None > for the primary clears the secondary too. Unknown constraints are preserved and cannot be edited.\n\nStart On: Early start at/after and late start at/before the Constraint Date; relationships still apply. Finish On: Early finish at/after and late finish at/before the Constraint Date; relationships still apply. Start On or Before: Late start upper bound; a nonworking date is read as the next working start. Early dates stay fixed. Start On or After: Early start lower bound; calendar and relationships may move work later. Finish On or After: Early finish lower bound. A shift-start or nonworking date rounds to one hour into the next shift. Finish On or Before: Late finish upper bound. Early dates stay fixed; missed deadlines give negative float. Mandatory Start: Sets the early and late start under the Mandatory Start rules. Schedule reports supported relationship conflicts in Status. Mandatory Finish: Sets the early and late finish under the Mandatory Finish rules. Schedule reports supported relationship conflicts in Status. As Late As Possible: Moves early dates later only with positive total float, without delaying successors. Adjacent ALAP tasks move successor first; late dates stay fixed. No date required. A constraint date that is not a working start or finish is rounded to the nearest working time the rule needs, and this rounding alone can give negative total float." },
+    Topic { id: "dlg-relationship", title: "Relationships and lag", keywords: "dialog relationship predecessor successor lag type assign edit",
+        body: "Relationship Type is Finish to Start, Finish to Finish, Start to Start or Start to Finish. Lag is typed like a duration (2d, -4h, or a number in your time unit) and may be negative. It is counted on the relationship lag calendar chosen in Schedule Options. Assign Predecessors and Assign Successors give the same type and lag to every chosen activity and take whole hours. Run Schedule (F9) and Commit (F10) afterwards." },
+    Topic { id: "dlg-new-project", title: "Creating a project", keywords: "dialog new project wizard eps project id planned start must finish by responsible manager rate type",
+        body: "File > New walks through these steps: the EPS node the project sits under, Project ID and Project Name, Planned Start and Must Finish By, the Responsible Manager and the Assignment Rate Type. The EPS button shows the EPS tree, and an administrator can add an EPS node there, as Enterprise > Enterprise Project Structure does. The project's first Data Date is its Planned Start. Finish lists what will be created for review before anything is saved." },
+    Topic { id: "dlg-general", title: "Using a dialog", keywords: "dialog ok cancel close apply review help",
+        body: "A dialog works on a draft: nothing changes until you confirm. Changes that affect saved data are listed in a review first, and Cancel or Close leaves everything as it was. Help > Local Help lists every help topic." },
+    Topic { id: "dlg-print", title: "Printing", keywords: "dialog print pdf paper layout",
+        body: "Print writes the layout you see in the window to a PDF file. Choose what to include and a name for the new file; an existing file is never overwritten. Page Setup sets the paper, margins, headers and footers, and Print Preview shows the pages before you print. Printing changes nothing in the project." },
+    Topic { id: "dlg-page-setup", title: "Page Setup", keywords: "dialog page setup paper margins header footer orientation",
+        body: "Page Setup decides how a printed page looks: the paper size and orientation and how the chart is fitted to the page (Page), the margins (Margins), the text at the top and bottom of every page (Header and Footer) and what else is printed (Options). OK keeps the settings, Apply uses them without closing, and Default returns to the standard settings." },
+    Topic { id: "dlg-print-preview", title: "Print Preview", keywords: "dialog print preview pages zoom",
+        body: "Print Preview shows the pages as they will print. Use the arrows to move between pages and Zoom in or Zoom out to read the detail. Page Setup changes the paper and margins, and Print writes the PDF. Closing the preview prints nothing and changes nothing." },
+    Topic { id: "dlg-import", title: "Importing a project", keywords: "dialog import file wizard project resource role",
+        body: "Choose the kind of file, then what to bring in (projects, resources only or roles only), then the file itself. SAM shows what the file holds before anything is added, and anything it cannot carry is listed rather than dropped. Nothing changes until you confirm the import." },
+    Topic { id: "dlg-export", title: "Exporting a project", keywords: "dialog export file wizard project resource role",
+        body: "Choose the kind of file, then what to send out (projects, resources only or roles only), then the name of the new file. Export writes a new file and never replaces an existing one. The project itself is not changed." },
+    Topic { id: "dlg-export-source", title: "Exporting the original file", keywords: "dialog export original source file",
+        body: "Export Original File writes out, unchanged, the file this project was first read from, so you can keep or share it as it arrived. Choose a new file name; an existing file is never replaced." },
+    Topic { id: "dlg-import-part", title: "Importing codes, resources or roles", keywords: "dialog import codes thresholds obs resources roles file",
+        body: "This reads one kind of record from a file and adds it to the open project: its codes, thresholds, organization breakdown, resources or roles. SAM lists what is new, what changes and what stays the same, and nothing is changed until you confirm. Choose the file, then press the button at the foot of the window." },
+    Topic { id: "dlg-new-workspace", title: "New Workspace", keywords: "dialog new workspace file",
+        body: "A workspace is one file that holds your projects. New Workspace creates a new, empty one at the path you choose and switches to it. An existing file is never replaced." },
+    Topic { id: "dlg-open-workspace", title: "Open Workspace", keywords: "dialog open workspace file",
+        body: "Open Workspace switches to another workspace file. Choose the file, then press Open; the projects it holds are listed under File > Open." },
+    Topic { id: "dlg-backup", title: "Backing up the workspace", keywords: "dialog backup workspace copy file",
+        body: "Back up saves a complete copy of the workspace file, with all its projects, under a new name. An existing file is never replaced, and the workspace itself is not changed." },
+    Topic { id: "dlg-activity-report", title: "Activity Report", keywords: "dialog activity report export csv json file",
+        body: "Activity Report writes the activities of the open project, with their dates and progress, to a new file you can open in a spreadsheet. Choose the file name and the format. An existing file is never replaced." },
+    Topic { id: "dlg-source-report", title: "Source Report", keywords: "dialog source report import file",
+        body: "Source Report lists what was read from the file this project came from, and anything SAM could not carry. It is for reference only and changes nothing." },
+    Topic { id: "dlg-mail", title: "E-mail Settings", keywords: "dialog mail e-mail settings",
+        body: "E-mail Settings hold the details used to e-mail schedule updates from a shared SAM server. Without a shared server this version sends no e-mail, and the settings stay empty." },
+    Topic { id: "dlg-resources", title: "Resources and assignments", keywords: "dialog resource assignment role material capacity usage price curve",
+        body: "These windows show or change the resources, roles and materials on the open project: who is assigned to which activity, their units and prices, and how much of each is used over time. Changes are listed for you to confirm before they are applied, and Cancel leaves everything as it was." },
+    Topic { id: "dlg-costs", title: "Costs and earned value", keywords: "dialog cost expense earned value performance planned value summarize tracking",
+        body: "These windows show or change what the open project costs: expenses, planned and earned value, performance and the summarized figures for each level. Changes are listed for you to confirm before they are applied, and Cancel leaves everything as it was." },
+    Topic { id: "dlg-wbs", title: "Work breakdown structure", keywords: "dialog wbs work breakdown node move copy merge paste category",
+        body: "These windows work on the project's work breakdown structure: moving, copying, merging or deleting nodes, and choosing which node an activity belongs to. Changes are listed for you to confirm, and Cancel leaves everything as it was." },
+    Topic { id: "dlg-checks", title: "Checking the schedule", keywords: "dialog check schedule project checker duplicate ids spelling",
+        body: "These windows look for problems in the open project, such as open ends, duplicate activity IDs or misspelled names, and list what they find. Nothing is changed until you choose to fix an item." },
+    Topic { id: "dlg-reports", title: "Reports", keywords: "dialog report wizard batch",
+        body: "The report windows build a report from the open project: choose what it holds, how it looks and where it is saved. Nothing in the project changes." },
+    Topic { id: "dlg-baselines", title: "Baselines", keywords: "dialog baseline assign maintain compare",
+        body: "A baseline is a saved copy of the schedule to compare against later. Maintain Baselines adds, renames or removes baselines, Assign Baselines chooses which one the project is measured against, and the comparison shows where the schedule has moved." },
+    Topic { id: "dlg-progress", title: "Updating progress", keywords: "dialog progress actuals update percent complete data date",
+        body: "These windows record how much work has been done up to a date: actual start and finish dates, percent complete and remaining durations. Choose the date first; the changes are listed for you to confirm before they are applied." },
+    Topic { id: "dlg-global-change", title: "Global Change", keywords: "dialog global change rules",
+        body: "Global Change applies a rule to many activities at once, such as setting a value on every activity that matches a condition. Each change is listed for you to confirm before it is applied, and Cancel leaves everything as it was." },
+    Topic { id: "dlg-columns", title: "Columns", keywords: "dialog columns activity table choose order width",
+        body: "Columns chooses which columns the table shows and in what order. Pick a column and use Add or Remove, move it Up or Down, and set its width and alignment. OK applies the choice to the window; Cancel leaves the columns as they were." },
+    Topic { id: "dlg-timescale", title: "Time Scale", keywords: "dialog time scale timescale dates units format",
+        body: "Time Scale sets the dates along the top of the Gantt chart: the units shown (years down to hours), how the date labels read, and where the scale starts and finishes. OK applies the settings to the chart; Cancel leaves it as it was." },
+    Topic { id: "dlg-filters", title: "Filters", keywords: "dialog filters filter activities select show",
+        body: "A filter shows only the activities that match its tests. Choose the filters to apply and whether an activity must match all of them or any; New, Modify and Delete work on the saved filters. Filtering only hides rows, it never changes the project." },
+    Topic { id: "dlg-collapse", title: "Collapse To", keywords: "dialog collapse to grouping level bands",
+        body: "Collapse To closes the grouping bands of the table down to the level you choose, so only the bands up to that level show. It changes only what is on the screen." },
+    Topic { id: "dlg-bars", title: "Bars", keywords: "dialog bars gantt chart bar color pattern",
+        body: "Bars sets the bars the Gantt chart draws: which activities each bar stands for, its colour and pattern, and the order the bars are laid out. OK applies the settings to the chart; Cancel leaves it as it was." },
+    Topic { id: "dlg-table-font", title: "Table, Font and Row", keywords: "dialog table font row height text size",
+        body: "This sets the text size and font of the table and the height of its rows. OK applies the settings to the window; Cancel leaves it as it was." },
+    Topic { id: "dlg-details-layout", title: "Bottom Layout Options", keywords: "dialog bottom layout details tabs",
+        body: "Choose which tabs the details pane under the table shows. Tick a tab to show it and clear it to hide it. The choice lasts until the window is closed." },
+    Topic { id: "dlg-eps", title: "Enterprise Project Structure", keywords: "dialog eps enterprise project structure node responsible manager",
+        body: "The Enterprise Project Structure is the tree that groups your projects. Add makes a new node under the selected one, Delete removes the selected node when nothing sits under it, and Cut, Copy and Paste move nodes around. Changes are listed for you to confirm before they are saved." },
+    Topic { id: "dlg-obs", title: "Organizational Breakdown Structure", keywords: "dialog obs organization breakdown responsible managers",
+        body: "The Organizational Breakdown Structure is the tree of the people and groups who are responsible for projects and work. Add makes a new entry under the selected one and Delete removes one that nothing uses. Changes are listed for you to confirm before they are saved." },
+    Topic { id: "dlg-roles", title: "Roles", keywords: "dialog roles skills limits prices",
+        body: "Roles are the skills a project needs, such as Electrician or Planner, which resources can fill. Add makes a role, Delete removes one that nothing uses, and each role can have its own prices and limits. Changes are listed for you to confirm before they are saved." },
+    Topic { id: "dlg-codes", title: "Codes", keywords: "dialog codes activity codes project codes resource codes role codes values",
+        body: "Codes are labels you can attach to activities, projects, resources or roles so they can be grouped and filtered. A code has a name and a list of values; each item holds at most one value for a code. Changes are listed for you to confirm before they are saved." },
+    Topic { id: "dlg-fields", title: "User Defined Fields", keywords: "dialog user defined fields udf custom field",
+        body: "A user defined field is a column of your own: a name, a type such as text, number or date, and the kind of item it belongs to. Once added it can be shown in the table and filled in on each item." },
+    Topic { id: "dlg-portfolios", title: "Project Portfolios", keywords: "dialog portfolio portfolios projects group",
+        body: "A portfolio is a named group of projects chosen from the whole workspace, so File > Open can list only those. Add makes a portfolio and you tick the projects it holds; Delete removes the group but not its projects." },
+    Topic { id: "dlg-curves", title: "Resource Curves", keywords: "dialog resource curve curves distribution",
+        body: "A resource curve says how an assignment's work is spread across the activity's duration, for example evenly or weighted to the middle. Choose a curve on an assignment to use it." },
+    Topic { id: "dlg-shifts", title: "Resource Shifts", keywords: "dialog resource shifts hours",
+        body: "A shift is a named pattern of working hours, such as Day or Night, that resources can follow. Add makes a shift and Delete removes one that nothing uses." },
+    Topic { id: "dlg-expense-categories", title: "Expense Categories", keywords: "dialog expense categories",
+        body: "Expense categories group the costs entered on activities, such as Travel or Permits. Add makes a category and Delete removes one that nothing uses." },
+    Topic { id: "dlg-cost-accounts", title: "Cost Accounts", keywords: "dialog cost accounts chart of accounts",
+        body: "Cost accounts form the tree that costs are charged to. Add makes an account under the selected one and Delete removes one that nothing uses. Changes are listed for you to confirm before they are saved." },
+    Topic { id: "dlg-funding", title: "Funding Sources", keywords: "dialog funding sources",
+        body: "A funding source records where money for a project comes from, with its share. Add makes a source and Delete removes one that nothing uses." },
+    Topic { id: "dlg-finance", title: "Financial Periods", keywords: "dialog finance financial period calendar",
+        body: "Financial periods divide the year into the periods you report cost in. Add makes a period and Delete removes one that nothing uses. Periods are kept for the workspace or, with a shared server, on the server." },
+    Topic { id: "dlg-currencies", title: "Currencies", keywords: "dialog currencies exchange rate",
+        body: "Currencies lists the currencies costs can be entered in and their exchange rates against the base currency. Add makes a currency and Delete removes one that nothing uses." },
+    Topic { id: "dlg-admin-categories", title: "Administration Categories", keywords: "dialog admin categories",
+        body: "Administration categories are the lists that name things across the workspace, such as expense categories, units of measure and work types. Choose a list, then Add, Rename or Delete its entries." },
+    Topic { id: "dlg-accounts", title: "SAM Accounts", keywords: "dialog accounts users sign in",
+        body: "Accounts are the people who can sign in to a shared SAM server. Add makes an account, and each account's access is set under Users and Global Profiles." },
+    Topic { id: "dlg-admin-prefs", title: "Administration Preferences", keywords: "dialog admin preferences settings",
+        body: "Administration Preferences are settings for the whole workspace or shared server, such as the length of a day, week, month and year, the default currency and the password rules. With a shared project open they are kept on the server; otherwise in this workspace." },
+    Topic { id: "dlg-workspace-admin", title: "Workspace Status, Upgrade and Restore", keywords: "dialog workspace status upgrade restore",
+        body: "Workspace Status shows what this workspace file holds and whether it needs upgrading. Upgrade brings an older workspace up to date, and Restore returns it to an earlier saved copy. Make a backup first." },
+    Topic { id: "dlg-jobs", title: "Job Services", keywords: "dialog jobs services scheduled background",
+        body: "Job Services lists the background jobs the shared server runs for you, such as scheduling, and shows whether each has finished or failed." },
+    Topic { id: "dlg-timesheets", title: "Timesheets", keywords: "dialog timesheets resources hours",
+        body: "Timesheets collects the hours resources report against their assignments. Choose the period, check the hours entered and approve or return them." },
+    Topic { id: "dlg-users", title: "Users and Global Profiles", keywords: "dialog users global profiles security access",
+        body: "Users and Global Profiles decide who may do what on a shared SAM server. A profile is a set of permissions; give each user the profile that fits their job." },
+    Topic { id: "dlg-project-access", title: "Project Access", keywords: "dialog project access users",
+        body: "Project Access lists who may open and change a project. Add a user and choose their level of access, or remove them." },
+    Topic { id: "dlg-connections", title: "Connections", keywords: "dialog database connections server",
+        body: "Connections are the servers and databases SAM can reach. Enter the address and sign-in details, then test the connection before you rely on it." },
+    Topic { id: "dlg-copy-delete", title: "Copy and Delete Projects", keywords: "dialog copy delete projects",
+        body: "Copy makes a new project from one you choose, with a new ID, and Delete removes a project. Deleting cannot be undone, so SAM asks you to confirm." },
+    Topic { id: "dlg-offline", title: "Work Offline", keywords: "dialog work offline shared server",
+        body: "Work Offline takes a copy of a shared project so you can keep working without a connection, and sends your changes back when you reconnect." },
+    Topic { id: "dlg-merge", title: "Merging Records", keywords: "dialog merge records duplicates",
+        body: "Merge combines two records that mean the same thing, such as two roles or two codes, into one. Everything that used either one then uses the merged record." },
+    Topic { id: "dlg-status-updates", title: "Status Updates", keywords: "dialog status updates",
+        body: "Status Updates lists progress sent in by the people doing the work. Choose which to accept; accepted updates are applied to the project's activities." },
+    Topic { id: "dlg-schedule-comparison", title: "Schedule Comparison", keywords: "dialog schedule comparison compare projects",
+        body: "Schedule Comparison lines up two versions of a schedule and lists the activities whose dates, durations or relationships differ." },
+];
+
+/// The notes that left SAM's windows for Help, listed under their topic
+/// after its body. Kept beside the code that owns each rule, so a rule and its note change together.
+pub(crate) fn extra_lines(id: &str) -> Vec<String> {
+    let text = |s: &str| s.to_owned();
+    match id {
+        "start" => vec![
+            text("This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export."),
+            text("SAM Scheduler calculates schedules with its own rules."),
+        ],
+        "dlg-exchange" => crate::exchange_formats_ui::help_lines(),
+        "dlg-preferences" => vec![
+            text("Time Units: assignment units (Budgeted, Actual and Remaining Units) are shown and typed in the Units Format, durations and lags in the Duration Format, units per time in the Units/Time Format. A typed value with no unit is in that format's unit; SAM keeps every value exact and only the display rounds. Sub-unit writes whole units and then the rest in the next smaller unit (3d6h); it is off while the label is hidden."),
+            text("Application Startup Window: SAM shows that window when the first project of a session opens (it also shows with the projects SAM reopens). Labels on grouping bands apply to lists you cannot group yourself, such as Open Project's EPS bands. Codes: Description shows a code value's description in Activity Details > Codes. Columns: the financial periods offered as columns and listed in the Finance dialog."),
+            text("Resource Analysis: the role limit is the custom limit of each role or the calculated limit of its primary resources; Exclude inactive resources counts only active ones. SAM's resource spreadsheets and profiles read the open projects with remaining early dates; the other All Projects, Time-Distributed Data and interval choices are kept for compatibility and do not change SAM's spreadsheets yet."),
+        ],
+        "dlg-schedule" => vec![
+            format!("Use Expected Finish Dates: {}", crate::schedule_options_ui::EXPECTED_FINISH_WORDS),
+            text(crate::schedule_options_ui::EXPECTED_FINISH_SAM_WORDS),
+            text("Level resources during scheduling: Schedule also levels the project with its saved Level settings and keeps the result as its leveling scenario; the Schedule dates stay as calculated."),
+            format!("Update Progress: {}", sam_commands::update_progress::SCOPE),
+        ],
+        "dlg-layouts" => vec![
+            text("Layouts: columns, grouping and a literal ID or name filter. Preview does not change the project."),
+            text("Saving, replacing, selecting and deleting a layout are undoable; Commit keeps them on reopen. Layout names are case-sensitive."),
+        ],
+        "dlg-dictionaries" => vec![
+            text("Changes to these dictionaries go through Review Changes, project Undo/Redo and Commit; They can make performance figures stale and clear an accepted leveling."),
+            text("Project, resource and role codes are kept in the project and in SAM's enterprise dictionary for this workspace; each project, resource or role holds at most one value per code type. Project changes stage in the project (Commit saves, Undo/Redo restores); the enterprise dictionary saves when you choose Save dictionary."),
+            text("Expense categories here are the current project's; global categories and the other admin categories are in Admin > Admin Categories."),
+            format!("User Defined Fields: {} {}", crate::activity_udf_ui::SCOPE, crate::activity_udf_ui::SAVE),
+            format!("Resource curves: {}", crate::curve_dictionary::SCOPE),
+            text("A curve's preview on an assignment spreads Planned and Remaining units over the activity's working hours and sums them into calendar buckets; nothing is saved."),
+        ],
+        "activities" | "dlg-activity" => vec![
+            format!("Resources tab: {}", crate::assignments::SCOPE),
+            text("Steps tab: a local checklist; completing a step does not change the activity's progress or schedule, and local steps are not exchanged in XER or XML files."),
+            format!("Feedback tab: {}", crate::feedback_tab::FEEDBACK_NOTE),
+            text("Expenses tab: manual inputs, and a blank amount is unknown. Add and Replace make the edit; Undo, Redo and Commit are on the project toolbar."),
+            text("Codes tab: codes and their values are added in Enterprise > Activity Codes; Assign greys when no code has a value left to assign, and an activity with no codes shows an empty table."),
+            text("Steps tab: weighted steps and step templates sit under the checklist; the weighted percentage, like the checklist, does not change the activity's schedule progress."),
+            format!("Summary tab: {} A cost SAM cannot price leaves its cells empty. Remaining, Calculated and Current dates of an unstarted activity need a current schedule (run Schedule); Original dates need a project baseline that holds a calculation.", sam_commands::activity_summary::SCOPE),
+            text("User Defined Fields tab: the Activity fields are added in Enterprise > User Defined Fields; with none, the tab shows only its Manage button."),
+        ],
+        "dlg-calendars" => vec![
+            text("Global calendars serve activities and resources and can be a base; Project calendars serve activities only; Resource calendars serve resources only. Unclassified calendars keep their earlier use. Assign a Resource calendar in Resources > Details; Used By... shows the resource that holds a personal calendar."),
+            text("A Project or Resource calendar may inherit holidays and exceptions from a Global calendar: weekdays not set here, and the base's dated overrides on dates not overridden here, follow the base; hours per time period stay the calendar's own."),
+            text("Dated overrides: Work, Nonwork and Standard act on the selected dates (Ctrl or Shift selects several). Empty hours close a date; Standard removes the override and the date follows the workweek again. Hours are whole hours and a day keeps its start time; in Detailed work hours/day, shifts are HH:MM, in order, without overlap and not overnight."),
+            text("Calendar Weekly Hours takes whole hours from 0 to 24 for each day; a day set to 0 is nonworking. Hours per Time Period are conversions only: changing them does not rescale activity hours."),
+            text("OK clears calculated dates when a calendar input changes; F9 recalculates and F10 commits. A calendar of an imported source project keeps the source schedule unchanged; source name or Activity ID exports cannot carry calendar edits, so save a SAM project to keep them. Unrecognized exception records are kept unchanged and block scheduling."),
+        ],
+        "dlg-admin" => vec![
+            text("Admin Categories and Currencies start from the standard lists until a change is reviewed and confirmed; until then cost entries are not checked against the currency list. The Expense Categories here are the workspace-wide names; a project's own expense categories, with their IDs, are kept in the project."),
+            text("Units of Measure: listing unit names is optional; once the list has rows, a material's base unit and units must be on it."),
+            text("Options, SAM's own settings: Projects agents may save without approval lists the projects an agent connected through sam-scheduler mcp may commit without asking a person; agents always preview first, and an empty list means a person approves every agent commit."),
+        ],
+        _ => Vec::new(),
+    }
+}
+
+pub const WHATS_NEW: &[(&str, &str)] = &[
+    ("Help and display", "Help > Local Help (F1) with search, What's New, Online Help, and View > Text Size and High Contrast."),
+    ("Spelling", "Edit > Spell Check (F7) checks activity names; changes go through the Global Change preview."),
+    ("Printing", "The Visualizer prints to PDF from templates kept in their own files."),
+    ("Reviewing changes", "Changes that affect calculated dates show a Review dialog before they are saved."),
+    ("Frame", "Tab groups, tiling and a Status Bar that remembers whether you hid it."),
+];
+
+/// The topics matching every word of `query` in the title, keywords or body; all topics for an empty query.
+pub fn search(query: &str) -> Vec<&'static Topic> {
+    let words: Vec<String> = query.split_whitespace().map(str::to_lowercase).collect();
+    TOPICS.iter().filter(|t| {
+        let text = format!("{} {} {}", t.title, t.keywords, t.body).to_lowercase();
+        words.iter().all(|w| text.contains(w))
+    }).collect()
+}
+
+/// The topic F1 opens for the view the planner is in.
+pub fn context_topic(view: &str) -> &'static str {
+    match view {
+        "Projects" => "projects",
+        "Activities" => "activities",
+        "Wbs" => "wbs",
+        "Resources" => "resources",
+        _ => "start",
+    }
+}
+
+pub fn index_of(id: &str) -> usize {
+    TOPICS.iter().position(|t| t.id == id).unwrap_or(0)
+}
+
+/// Online Help target: the URL only when it is an http(s) address.
+pub fn online_target(url: &str) -> Option<&str> {
+    let url = url.trim();
+    (url.starts_with("https://") || url.starts_with("http://")).then_some(url)
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct HelpState {
+    pub query: String,
+    /// Index into TOPICS of the topic shown.
+    pub topic: usize,
+}
+
+impl HelpState {
+    pub fn for_view(view: &str) -> Self {
+        Self { query: String::new(), topic: index_of(context_topic(view)) }
+    }
+}
+
+const ONLINE: &str = "sam-online-help";
+
+/// Remembered when Admin Preferences have been read in this session.
+pub fn remember_online_help(ctx: &egui::Context, url: &str, always: bool) {
+    let value = (url.to_string(), always);
+    ctx.data_mut(|d| d.insert_temp(egui::Id::unique(ONLINE), value));
+}
+
+/// The Online Help URL (when it is valid) and whether F1 should open it.
+pub fn online_help(ctx: &egui::Context) -> Option<(String, bool)> {
+    let (url, always): (String, bool) = ctx.data(|d| d.get_temp(egui::Id::unique(ONLINE)))?;
+    online_target(&url).map(|u| (u.to_string(), always))
+}
+
+pub fn show(ui: &mut egui::Ui, state: &mut HelpState, close: &mut bool) {
+    crate::theme::heading(ui, "SAM Scheduler Help");
+    ui.horizontal(|ui| {
+        ui.add(egui::Label::new("Search").selectable(false));
+        ui.add(egui::TextEdit::singleline(&mut state.query).desired_width(crate::layout::W_LONG).hint_text("a word or two")).accessible_name("Search");
+    });
+    crate::kit::rule(ui);
+    let found = search(&state.query);
+    if !found.iter().any(|t| TOPICS[state.topic].id == t.id) {
+        if let Some(first) = found.first() { state.topic = index_of(first.id); }
+    }
+    // Both panes take the room the window leaves, and their scroll bars stay drawn, so no topic is cut off unseen.
+    let pane_height = (ui.ctx().content_rect().height() - 260.).clamp(300., 520.);
+    crate::dialog_help::solid_bars(ui);
+    ui.horizontal_top(|ui| {
+        ui.vertical(|ui| {
+            ui.set_width(190.);
+            egui::ScrollArea::vertical().id_salt("help-topics").max_height(pane_height).show(ui, |ui| {
+                if found.is_empty() { ui.label("No topic matches."); }
+                for t in &found {
+                    let i = index_of(t.id);
+                    if crate::file_grid::row_wrapped(ui, state.topic == i, t.title).clicked() { state.topic = i; }
+                }
+            });
+        });
+        crate::kit::rule(ui);
+        ui.vertical(|ui| {
+            ui.set_width(ui.available_width().max(380.));
+            egui::ScrollArea::vertical().id_salt("help-body").max_height(pane_height).show(ui, |ui| {
+                if !found.is_empty() {
+                    let t = &TOPICS[state.topic];
+                    ui.label(egui::RichText::new(t.title).font(crate::theme::semibold(crate::theme::HEADING)));
+                    ui.add_space(crate::layout::SP_XS);
+                    ui.label(crate::theme::paragraph(crate::menus::key_label(t.body)));
+                    for line in extra_lines(t.id) {
+                        ui.label(crate::theme::paragraph(line));
+                    }
+                }
+            });
+        });
+    });
+    crate::kit::rule(ui);
+    if ui.add(crate::kit::cmd("Close")).clicked() { *close = true; }
+}
+
+pub fn show_whats_new(ui: &mut egui::Ui, close: &mut bool) {
+    ui.set_width(460.);
+    crate::theme::heading(ui, "What's New");
+    ui.label(egui::RichText::new(format!("SAM Scheduler {}", env!("CARGO_PKG_VERSION"))).color(crate::theme::SECONDARY));
+    crate::kit::rule(ui);
+    for (title, text) in WHATS_NEW {
+        ui.label(egui::RichText::new(*title).family(crate::theme::semibold_family()).color(crate::theme::INK));
+        ui.add(egui::Label::new(crate::theme::paragraph(*text)).wrap());
+        ui.add_space(crate::layout::SP_SM);
+    }
+    crate::kit::rule(ui);
+    if ui.add(crate::kit::cmd("Close")).clicked() { *close = true; }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn topic_ids_are_unique_and_have_text() {
+        for (i, t) in TOPICS.iter().enumerate() {
+            assert!(!t.title.is_empty() && !t.body.is_empty());
+            assert_eq!(index_of(t.id), i, "duplicate id {}", t.id);
+        }
+    }
+
+    #[test]
+    fn search_needs_every_word_and_ignores_case() {
+        assert_eq!(search("").len(), TOPICS.len());
+        assert!(search("CONTRAST text").iter().any(|t| t.id == "display"));
+        assert!(search("contrast zzzzqq").is_empty());
+    }
+
+    #[test]
+    fn each_view_has_its_own_topic() {
+        for view in ["Projects", "Activities", "Wbs", "Resources"] {
+            assert_ne!(context_topic(view), "start");
+            assert!(TOPICS.iter().any(|t| t.id == context_topic(view)));
+        }
+        assert_eq!(context_topic("Other"), "start");
+    }
+
+    #[test]
+    fn online_help_needs_a_web_address() {
+        assert_eq!(online_target(" https://help.example/x "), Some("https://help.example/x"));
+        assert_eq!(online_target("ftp://x"), None);
+        assert_eq!(online_target(""), None);
+    }
+}

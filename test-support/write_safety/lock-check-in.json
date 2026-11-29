@@ -1,0 +1,25 @@
+{
+  "family": "lock-check-in",
+  "source": "apps/server/src/checkout.rs Store::preview_checkin/commit_checkin/stage_checkin/require_review (sam_storage::checkout_transfer::InRequest, PreviewCommit<InRequest>); apps/server/src/api.rs lock_check_in_preview/lock_check_in; crates/storage/src/checkout_transfer.rs",
+  "blocked": "a check-in needs a prior committed check-out by the writer (its lock at base_revision and the stored sam_checkout_generations id as 'generation'), which setup cannot take, plus the full checked-out ProjectState with one change as 'state'; and the check-in Preview is a bare Review whose approval is Review::digest(), computed client-side, with no response field equal to it",
+  "projects": ["H5"],
+  "setup": [],
+  "request": {
+    "origin": "h5-test",
+    "location": "h5-copy.json",
+    "base_revision": "$REVISION",
+    "generation": "<checkout_id from the check-out commit>",
+    "selection": "all",
+    "state": "<the checked-out ProjectState with one real change>"
+  },
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/lock-check-in-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/lock-check-in",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": null,
+    "state": null
+  },
+  "notes": "Blocked (the request is a template, not valid as is). Three gaps: (1) project_locks::check_in requires the writer's check-out lock at base_revision and Source::require_copy matches 'generation' to the stored check-out id with the same selection; setup cannot take locks or commit a check-out. (2) 'state' must be OutPreview.state from that check-out with a change applied (e.g. reviewed_seed upsert_activity). (3) No pointer finds the approval (Review::digest()). Suggested harness flow: POST lock-check-out-preview {origin, location, selection: all}, digest /review, POST lock-check-out with it, then build this request from OutPreview.state plus one change. Once runnable: Commit returns {checked_in: true, revision}, releases the lock and moves the head by one, so preview-commit-reopen fits without project_unchanged; lost-permission viewer. SQLite: standalone is the top-level 'sam-scheduler access check-in' (apps/cli/src/checkout.rs), outside the 'workspace' prefix; not mapped."
+}

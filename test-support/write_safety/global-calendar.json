@@ -1,0 +1,33 @@
+{
+  "family": "global-calendar",
+  "source": "CLI apps/cli/src/workspace.rs ~343 preview-global-calendar/commit-global-calendar (DB REQUEST.json [PREVIEW_SHA256]) -> sam_commands::calendars::stage_catalog/commit_catalog; copy request shape from crates/commands/tests/calendar_lifecycle_contract.rs project_calendar_copies_reopen_in_all_three_destinations_with_source_pinned (CatalogCopy into a new unbound Global calendar)",
+  "scope": "global",
+  "projects": ["H5"],
+  "setup": [],
+  "request": {
+    "calendar_id": "H5-GLOBAL",
+    "expected_catalog_revision": 0,
+    "calendar": null,
+    "copy": {
+      "source": {"project_id": "$ID", "expected_revision": "$REVISION", "calendar_id": "STANDARD-5D"},
+      "destination_type": "global"
+    },
+    "bindings": {},
+    "expected_revisions": {},
+    "schedule": false
+  },
+  "project_unchanged": true,
+  "stale": "move-head",
+  "reopen": {"argv": ["global-calendars", "$DB"], "pointer": ""},
+  "not_applicable": {
+    "lost-permission": "the catalog calendar is workspace-level data with no project lock; the copy source is pinned by revision only (save_global_calendar_pinned checks no lock), so a standalone write right cannot be lost (SAM rule)"
+  },
+  "sqlite": {
+    "preview": ["preview-global-calendar", "$DB", "$REQUEST_FILE"],
+    "commit": ["commit-global-calendar", "$DB", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "postgresql": null,
+  "notes": "A copy of the seeded project's own calendar (new_document's STANDARD-5D, calendar_type none, accepted as a Project source) into a new unbound Global catalog calendar, so no project is saved (project_unchanged). Preview prints {preview_sha256, preview}; Commit prints {catalog_revision, project_revisions, approved}. Stale is move-head: the copy pins source.expected_revision, so a moved source head refuses in copy_definition and again in save_global_calendar_pinned. reopen reads the catalog listing (empty before, one row after)."
+}

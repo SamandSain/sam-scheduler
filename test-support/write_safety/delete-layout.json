@@ -1,0 +1,16 @@
+{
+  "family": "delete-layout",
+  "source": "CLI apps/cli/src/workspace.rs ~1336 delete-layout DB ID EXPECTED_REVISION NAME [PREVIEW_SHA256]; review rule crates/commands/src/layouts.rs layout_change_needs_review (Delete needs review only when the saved layout uses Visualizer Gantt/curtains or estimates)",
+  "blocked": "setup cannot create the layout to delete: a delete is reviewed only when the saved layout is a reviewed one (Gantt/curtains/estimates), and saved layouts are written through LayoutChange (Session::apply_layout_change), which is not a sam_commands::Command, so reviewed_seed cannot add it. An ordinary layout's delete has no Preview (it is applied at once without approval). Needs a setup step that applies a reviewed LayoutChange (or a setup CLI call to save-layout with its approval).",
+  "projects": ["H5"],
+  "setup": [],
+  "request": {},
+  "sqlite": {
+    "preview": ["delete-layout", "$DB", "$ID", "$REVISION", "H5 layout"],
+    "commit": ["delete-layout", "$DB", "$ID", "$REVISION", "H5 layout", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "postgresql": null,
+  "notes": "If unblocked: seed the save-layout.json layout as 'H5 layout'. Same writable-open-on-Preview risk as save-layout."
+}

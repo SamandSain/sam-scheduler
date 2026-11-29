@@ -1,0 +1,55 @@
+{
+  "family": "new-project",
+  "source": "crates/domain/src/new_project.rs Request/preview; crates/commands/src/new_project.rs state; request shape from crates/commands/tests/u3_project_wizard_contract.rs (no placement, no manager, rate type 1); server apps/server/src/store/new_project.rs preview_new_project/commit_new_project; SQLite apps/cli/src/planner_profiles.rs `planner workspace DB preview-new-project/commit-new-project` -> crates/storage/src/new_project.rs",
+  "scope": "global",
+  "projects": [],
+  "setup": [],
+  "admin": true,
+  "request": {
+    "id": "H5NEW",
+    "name": "H5 new project",
+    "planned_start": "2027-01-04 08:00",
+    "confirmed_start": "2027-01-04 08:00",
+    "must_finish_by": null,
+    "placement": null,
+    "manager": null,
+    "rate_type": 1
+  },
+  "project_unchanged": true,
+  "stale": "commit-twice",
+  "lost_permission": "admin",
+  "sqlite": {
+    "prefix": [
+      "planner",
+      "workspace"
+    ],
+    "preview": [
+      "$DB",
+      "preview-new-project",
+      "$REQUEST_FILE"
+    ],
+    "commit": [
+      "$DB",
+      "commit-new-project",
+      "$REQUEST_FILE",
+      "$SHA"
+    ],
+    "sha": "/preview_sha256",
+    "state": null,
+    "not_applicable": {
+      "lost-permission": "standalone workspace-level data has no write right to lose (SAM rule): the new project does not exist before Commit, so there is no project lock to take. Note: not_applicable is shared by both stores, so this also drops the PostgreSQL cell, which would run as written (lost_permission admin: an unplaced new project needs a SAM administrator, authorize_admin in store/new_project.rs stage)"
+    }
+  },
+  "postgresql": {
+    "preview": "/api/v1/new-project-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/new-project",
+    "commit_body": {
+      "request": "$REQUEST",
+      "preview_sha256": "$SHA"
+    },
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "notes": "The project created by Commit (H5NEW) is not in `projects`, because the harness would seed it and the Commit would then refuse (Project ID already exists); so the head checks are skipped (projects empty, project_unchanged). Preview returns {lines, preview_sha256} on both stores; Commit returns Receipt {project, revision: 1}. Stale: commit-twice; the second Commit of the same approval is refused before writing because stage() finds the project id (PostgreSQL Failure::Invalid, SQLite Err 'Project ID already exists'). No reopen read: `reopen` is shared by both stores, and SQLite runs reads under the section's prefix where `planner workspace` has no project read (only `profiles`, unchanged by this Commit), so a reopen would panic or fail there. Both cells therefore check only that Commit wrote. With a per-store reopen, PostgreSQL could use {\"path\": \"/api/v1/projects\", \"pointer\": \"\"} (the catalog lists H5NEW after Commit, since Commit makes the writer an Editor member) and SQLite `workspace show $DB H5NEW` (needs a per-read prefix). The standalone `workspace new DB ID NAME START [SHA]` (apps/cli/src/workspace.rs) builds this exact request and is listed separately in h5-operations.json as `new`. With a placement the right would be EPS manager on a namespace instead of admin (not used here)."
+}

@@ -1,0 +1,85 @@
+{
+  "family": "planner-profiles",
+  "source": "crates/domain/src/planner_profiles.rs Request/Change::SaveLayout/preview; Layout fields as Layout::standard(View::Wbs); server apps/server/src/planner_profiles.rs preview_planner_profiles/commit_planner_profiles (test private_layout_is_account_owned_and_lost_publish_privilege_writes_nothing); SQLite apps/cli/src/planner_profiles.rs `planner workspace DB preview-layout-or-rule/commit-layout-or-rule/profiles` -> crates/storage/src/planner_profiles.rs",
+  "scope": "global",
+  "projects": [],
+  "setup": [],
+  "revision": {
+    "path": "/api/v1/planner-profiles",
+    "argv": [
+      "$DB",
+      "profiles"
+    ],
+    "pointer": "/personal/revision"
+  },
+  "request": {
+    "scope": "current_user",
+    "expected_revision": "$REVISION",
+    "change": {
+      "command": "save_layout",
+      "view": "wbs",
+      "name": "H5 layout",
+      "layout": {
+        "columns": [
+          "id",
+          "name"
+        ],
+        "sort": null,
+        "descending": false,
+        "group": null,
+        "filter_column": null,
+        "filter": "",
+        "page": {
+          "part": "TableOnly"
+        }
+      },
+      "replace": false
+    }
+  },
+  "reopen": {
+    "path": "/api/v1/planner-profiles",
+    "argv": [
+      "$DB",
+      "profiles"
+    ],
+    "pointer": "/personal",
+    "preview": "/after"
+  },
+  "project_unchanged": true,
+  "stale": "commit-twice",
+  "lost_permission": "disable",
+  "sqlite": {
+    "prefix": [
+      "planner",
+      "workspace"
+    ],
+    "preview": [
+      "$DB",
+      "preview-layout-or-rule",
+      "$REQUEST_FILE"
+    ],
+    "commit": [
+      "$DB",
+      "commit-layout-or-rule",
+      "$REQUEST_FILE",
+      "$SHA"
+    ],
+    "sha": "/preview_sha256",
+    "state": null,
+    "not_applicable": {
+      "lost-permission": "standalone workspace-level data has no write right to lose (SAM rule). Note: not_applicable is shared by both stores, so this also drops the PostgreSQL cell, which would run as written (lost_permission disable: the personal book is the account's own data, writable by any active account)"
+    }
+  },
+  "postgresql": {
+    "preview": "/api/v1/planner-profiles-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/planner-profiles",
+    "commit_body": {
+      "request": "$REQUEST",
+      "preview_sha256": "$SHA"
+    },
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "notes": "Personal (current_user) scope: on PostgreSQL any active account may write its own book (authorize_active_for_write), so admin is false and the only way to lose the right is losing the account (disable). Everyone scope would need admin plus the edit_global_layouts global privilege. Preview returns {scope, lines, after: Book, preview_sha256} on both stores and Commit returns the same Preview; the read (GET /api/v1/planner-profiles, or `planner workspace DB profiles`) returns Listing {personal, everyone}, so reopen compares /personal with the Preview's /after. Stale: the Book revision is checked in profiles::preview (expected_revision 0 against 1 after the first Commit), so a second Commit of the same approval is refused (Failure::Invalid on PostgreSQL, Err on SQLite) before writing. The revision and reopen reads carry both `path` (PostgreSQL) and `argv` (SQLite, run under the planner workspace prefix). page {\"part\":\"TableOnly\"} relies on PageSetup's serde(default) for the other fields; validate() requires TableOnly."
+}

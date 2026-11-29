@@ -1,0 +1,160 @@
+{
+  "baseline": "ad838297fb3361c644568015c443ca211e4fd030",
+  "fields": [
+    "early_start_date",
+    "early_end_date",
+    "late_start_date",
+    "late_end_date",
+    "total_float_hr_cnt",
+    "free_float_hr_cnt"
+  ],
+  "semantics": [
+    "One Sam-owned start_on_or_after_v1 object; exact kind/date only, opaque and duplicate records rejected without alteration.",
+    "Constraint editing on unstarted Task Dependent only. No constrained calculation in any progressed project. Remove recognized constraint is permitted to recover other progressed projects.",
+    "ES = next working start at max(data date, constraint date, every relationship start lower bound); no late-date equality or deadline is imposed.",
+    "Existing backward and free-float feasibility searches use new ES lower bound, existing link rules and resulting project finish. Float remains working hours; constraint can delay global finish.",
+    "Original date retained even in nonworking time. No source/XER export widening, unknown records or original duration lost; every change invalidates calculation.",
+    "Whole-hour explicit dates 1900..2200; calendar horizon unchanged. Milestone constraints and secondary constraints refused."
+  ],
+  "sources": [
+    "",
+    ""
+  ],
+  "selection": {
+    "start": "2026-11-09 08:00",
+    "activities": [
+      [
+        "A",
+        8
+      ],
+      [
+        "B",
+        4
+      ],
+      [
+        "D",
+        2
+      ]
+    ],
+    "links": [
+      [
+        "A",
+        "B"
+      ]
+    ],
+    "constraint": "2026-11-10 13:00",
+    "expected": {
+      "A": [
+        "2026-11-10 13:00",
+        "2026-11-11 12:00",
+        "2026-11-10 13:00",
+        "2026-11-11 12:00",
+        "0",
+        "0"
+      ],
+      "B": [
+        "2026-11-11 13:00",
+        "2026-11-11 17:00",
+        "2026-11-11 13:00",
+        "2026-11-11 17:00",
+        "0",
+        "0"
+      ],
+      "D": [
+        "2026-11-09 08:00",
+        "2026-11-09 10:00",
+        "2026-11-11 15:00",
+        "2026-11-11 17:00",
+        "22",
+        "22"
+      ]
+    }
+  },
+  "reserved": {
+    "start": "2028-02-29 06:00",
+    "activities": [
+      [
+        "A",
+        6
+      ],
+      [
+        "B",
+        2
+      ],
+      [
+        "D",
+        1
+      ]
+    ],
+    "links": [
+      [
+        "A",
+        "B"
+      ]
+    ],
+    "weekdays": [
+      2,
+      4,
+      6
+    ],
+    "intervals": [
+      [
+        "06:00",
+        "10:00"
+      ],
+      [
+        "12:00",
+        "16:00"
+      ]
+    ],
+    "overrides": [
+      {
+        "kind": "sam_dated_override_v1",
+        "date": "2028-02-29",
+        "work_intervals": []
+      },
+      {
+        "kind": "sam_dated_override_v1",
+        "date": "2028-03-02",
+        "work_intervals": [
+          [
+            "07:00",
+            "09:00"
+          ],
+          [
+            "13:00",
+            "16:00"
+          ]
+        ]
+      }
+    ],
+    "constraint": "2028-03-02 09:00",
+    "expected": {
+      "A": [
+        "2028-03-02 13:00",
+        "2028-03-04 09:00",
+        "2028-03-02 13:00",
+        "2028-03-04 09:00",
+        "0",
+        "0"
+      ],
+      "B": [
+        "2028-03-04 09:00",
+        "2028-03-04 13:00",
+        "2028-03-04 09:00",
+        "2028-03-04 13:00",
+        "0",
+        "0"
+      ],
+      "D": [
+        "2028-03-02 07:00",
+        "2028-03-02 08:00",
+        "2028-03-04 12:00",
+        "2028-03-04 13:00",
+        "9",
+        "9"
+      ]
+    }
+  },
+  "limits": "Hand-derived independent expectations, not calculation proof. Reserved case is not used to choose the algorithm."
+}

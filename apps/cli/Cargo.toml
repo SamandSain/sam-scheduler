@@ -1,0 +1,30 @@
+[package]
+name = "sam-scheduler"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+[dependencies]
+sam-domain.workspace = true
+sam-exchange.workspace = true
+sam-compare.workspace = true
+sam-engine.workspace = true
+sam-storage.workspace = true
+sam-commands.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+sam-lan-client.workspace = true
+sam-agent.workspace = true
+mimalloc.workspace = true
+# `sam-scheduler mcp`: the MCP server over standard input and output. tokio is the runtime rmcp runs
+# on (already locked at the version apps/server uses); every tool call runs on a blocking thread, then on the command
+# stack, because SAM's commands and the shared-server client are blocking.
+rmcp.workspace = true
+tokio = { version = "1", default-features = false, features = ["rt"] }
+[lints]
+workspace = true
+
+# Test-only. Adds the save failure points of sam-storage to this build; no normal build enables it.
+[features]
+fault-injection = ["sam-storage/fault-injection"]

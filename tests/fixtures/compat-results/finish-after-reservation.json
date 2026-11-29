@@ -1,0 +1,28 @@
+{
+  "baseline": "aeb2e6b7eb285356f5d1dd29cc6065e84f2dec2d",
+  "basis": "Frozen before implementation. Independent civil-hour slots and hand arithmetic; not calculations. Gregorian weekdays checked with datetime.",
+  "source": "",
+  "rule": "Early finish >= entered civil date. Reuse existing finish-endpoint domain: positive whole-hour tasks finish within (shift start, shift end], so a lower bound at a shift start/gap rounds to first next finish (one working hour into shift). Subtract duration to derive earliest possible start, then max with Data Date/start/network/release bounds. Store date verbatim. Backward/global finish/free float remain existing rules; a different task deadline may cause negative float. One primary, unprogressed tasks only, None recovery, opaque/secondary/milestone/source/export guards unchanged.",
+  "candidate": "Reuse existing calendar finish_at_or_after/subtract from finish-based relationship lower bounds; no new search or working-coordinate equivalence assumption.",
+  "falsifiers": ["six-field mismatch against independent slot enumeration", "natural later finish pulled earlier", "dependency ignored", "stored date or source bytes changed", "constrained progress or opaque removal admitted", "stale output or stale revision accepted"],
+  "fields": ["early_start_date","early_end_date","late_start_date","late_end_date","total_float_hr_cnt","free_float_hr_cnt"],
+  "selection": {
+    "start":"2026-11-09 08:00", "activities":[["A",8],["B",4],["D",4]], "links":[["A","B"]], "constraint":"2026-11-10 08:00",
+    "expected": {
+      "A":["2026-11-09 09:00","2026-11-10 09:00","2026-11-09 09:00","2026-11-10 09:00","0","0"],
+      "B":["2026-11-10 09:00","2026-11-10 14:00","2026-11-10 09:00","2026-11-10 14:00","0","0"],
+      "D":["2026-11-09 08:00","2026-11-09 12:00","2026-11-10 09:00","2026-11-10 14:00","9","9"]
+    }, "compat_expected": {"A": ["2026-11-09 08:00", "2026-11-09 17:00", "2026-11-09 08:00", "2026-11-09 17:00", "0", "0"], "B": ["2026-11-10 08:00", "2026-11-10 12:00", "2026-11-10 08:00", "2026-11-10 12:00", "0", "0"], "D": ["2026-11-09 08:00", "2026-11-09 12:00", "2026-11-10 08:00", "2026-11-10 12:00", "8", "8"]}, "compat_basis": "The 22.12 release rules, which replaced SAM's retired own rules for new projects. A task's finish constraint holds from the previous working finish of its date (Tuesday 08:00 is Monday 17:00's work position; gen3-08 A1550, gen3-09 A1380), so A ends Monday 17:00."
+  },
+  "reserved": {
+    "start":"2038-03-02 06:00", "activities":[["A",7],["B",5],["D",2]], "links":[["A","B"]], "constraint":"2038-03-06 15:00",
+    "weekdays":[2,4,6], "intervals":[["06:00","10:00"],["14:00","18:00"]],
+    "overrides":[{"kind":"sam_dated_override_v1","date":"2038-03-04","work_intervals":[]},{"kind":"sam_dated_override_v1","date":"2038-03-06","work_intervals":[["09:00","11:00"],["15:00","17:00"]]}],
+    "expected": {
+      "A":["2038-03-02 14:00","2038-03-06 16:00","2038-03-02 14:00","2038-03-06 16:00","0","0"],
+      "B":["2038-03-06 16:00","2038-03-09 10:00","2038-03-06 16:00","2038-03-09 10:00","0","0"],
+      "D":["2038-03-02 06:00","2038-03-02 08:00","2038-03-09 08:00","2038-03-09 10:00","14","14"]
+    },
+    "arithmetic":"A needs four Tue afternoon hours and three Sat hours to finish Sat16. Thu is closed. B takes one Sat hour plus four Tue9 morning hours. D latest takes Tue9 08-10; 14 work hours separate early/late starts. Reserved solely for validation, not candidate selection."
+  }
+}

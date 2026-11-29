@@ -1,0 +1,32 @@
+{
+  "family": "group-leveling",
+  "source": "apps/server/src/api.rs preview_group_leveling/accept_group_leveling/stage_group_leveling/save_leveling_options (sam_domain::leveling::GroupLevelingRequest; GroupLevelingReview::confirmation in crates/commands/src/lan.rs); crates/commands/src/leveling_group.rs prepare_from_heads; apps/cli/src/workspace.rs prepare-group-leveling/accept-group-leveling",
+  "blocked": "prepare_from_heads refuses 'Save open-project Level settings first.' unless every member's leveling_options is saved and equal, and those are set only by the separate reviewed group-leveling-options route (POST /api/v1/project-groups/leveling-options, workspace group-leveling-options), not by any Session Command, so setup cannot save them; also the PostgreSQL Preview (GroupLevelingReview) has no approval field (GroupLevelingReview::confirmation() hashes the whole review client-side) and the SQLite pair has no approval argument at all",
+  "projects": ["H5A", "H5B"],
+  "setup": [
+    {"command": "add_resource", "id": "R", "name": "Crew", "resource_type": "labor"},
+    {"command": "upsert_activity", "previous_id": null, "id": "A", "name": "Alpha", "wbs": "ROOT", "duration_hours": 8},
+    {"command": "add_resource_assignment", "activity_id": "A", "resource_id": "R", "planned_units_hours": "8", "remaining_units_hours": "8"}
+  ],
+  "request": {
+    "projects": [
+      {"project_id": "$ID:0", "revision": "$REVISION:0", "priorities": [], "shared_resource_ids": {"R": "R"}},
+      {"project_id": "$ID:1", "revision": "$REVISION:1", "priorities": [], "shared_resource_ids": {"R": "R"}}
+    ]
+  },
+  "sqlite": {
+    "preview": ["prepare-group-leveling", "$DB", "$REQUEST_FILE", "$TEMP/h5-leveling-proposal.json"],
+    "commit": ["accept-group-leveling", "$DB", "$TEMP/h5-leveling-proposal.json", "$TEMP/h5-leveling-backup"],
+    "sha": null,
+    "state": null
+  },
+  "postgresql": {
+    "preview": "/api/v1/project-groups/leveling-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/project-groups/leveling",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": null,
+    "state": null
+  },
+  "notes": "Blocked (see blocked). The Command enum (crates/commands/src/lib.rs) has no leveling-options variant; leveling_group::stage_options is reached only from save_leveling_options / the workspace group-leveling-options command. Unblocking needs (1) a setup step that runs leveling_group::stage_options on the seeded members (or a pre-step that calls the options route), and (2) on PostgreSQL an approval computed from the Preview (deserialize into sam_commands::lan::GroupLevelingReview and call confirmation()). SQLite: prepare-group-leveling DB REQUEST OUT writes a proposal file and accept-group-leveling DB PROPOSAL BACKUP accepts it, guarded by recomputation with no approval argv, so result-mismatch has no wrong approval to send; the argv here is for reference (the BACKUP argument shape was not verified). Group commits pin each member's revision (load_leveling_heads -> Conflict), so move-head would refuse. The shared_resource_ids shape and whether one 8-hour assignment overloads enough to move dates were not verified."
+}

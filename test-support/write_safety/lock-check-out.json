@@ -1,0 +1,20 @@
+{
+  "family": "lock-check-out",
+  "source": "apps/server/src/checkout.rs Store::preview_checkout/commit_checkout/require_review (sam_storage::checkout_transfer::OutRequest, PreviewCommit<OutRequest>); apps/server/src/api.rs lock_check_out_preview/lock_check_out; crates/storage/src/checkout_transfer.rs Review::digest; crates/lan-client/src/checkout.rs:107",
+  "blocked": "the check-out Preview (OutPreview {review, state}) carries no approval: the approval is Review::digest() = sha256(serde_json::to_vec(&review)), computed client-side (crates/lan-client/src/checkout.rs), and no field of the response equals it (review.payload_sha256 is the payload digest), so no JSON pointer can name it",
+  "projects": ["H5"],
+  "setup": [],
+  "project_unchanged": true,
+  "lost_permission": "viewer",
+  "request": {"origin": "h5-test", "location": "h5-copy.json", "selection": "all"},
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/lock-check-out-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/lock-check-out",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": null,
+    "state": null
+  },
+  "notes": "Blocked on the approval (see blocked). Unblocking needs a harness form that computes the approval from the Preview, e.g. a digest kind that deserializes /review into checkout_transfer::Review and calls digest(). Once the approval is available: Commit writes no project revision (it inserts sam_checkout_generations and an exclusive sam_project_locks row and returns {lock, checkout_id}), so project_unchanged; reopen would be GET /api/v1/projects/$ID/lock (lock_status), which changes from no lock to checked out. Stale: the default move-head should refuse (the Review binds the source revision and digest). Request: OutRequest {origin, location, selection} with deny_unknown_fields. SQLite: standalone is the top-level 'sam-scheduler access check-out' (apps/cli/src/checkout.rs), writes a copy file, outside the 'workspace' prefix; not mapped."
+}

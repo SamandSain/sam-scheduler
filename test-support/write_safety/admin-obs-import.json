@@ -1,0 +1,26 @@
+{
+  "family": "admin-obs-import",
+  "source": "apps/server/src/api.rs obs_import_preview/obs_import_commit -> apps/server/src/obs.rs preview_obs_import/commit_obs_import (sam_commands::obs_xer::preview_import over sam_domain::obs::Change); Change shape as in apps/server/src/store/authz_tests.rs (ObsChange with one upsert Node)",
+  "scope": "global",
+  "projects": [],
+  "admin": true,
+  "lost_permission": "admin",
+  "setup": [],
+  "revision": {"path": "/api/v1/obs", "pointer": "/revision"},
+  "request": {
+    "expected_revision": "$REVISION",
+    "upsert": {"H5-OBS": {"name": "H5 OBS element"}}
+  },
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/admin/obs-import-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/admin/obs-import",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "reopen": {"path": "/api/v1/obs", "pointer": "", "preview": "/after"},
+  "stale": "commit-twice",
+  "notes": "Both routes need Need::Administrator (authz.rs route_need) and the handlers call authorize_admin, so the writer is a SAM administrator and lost-permission removes it from sam_admins. The body is a bare sam_domain::obs::Change (deny_unknown_fields: expected_revision, upsert, remove, eps_managers); Commit is PreviewCommit<Change> and returns the saved Directory. Preview returns obs_xer::ImportPreview {after, preview_sha256}; GET /api/v1/obs returns the saved Directory as JSON, so the reopen read must equal the Preview's /after exactly. $REVISION is the OBS revision (0 on an empty schema, Directory::default). commit-twice is refused: the second Commit recomputes preview_import on the moved OBS, where Directory::apply refuses the old expected_revision (Failure::Invalid) and the element now exists ('An OBS import can only add new elements'). No sqlite section: the standalone counterparts are `workspace obs-from-xml|obs-from-xer DB FILE [SHA]` (apps/cli/src/workspace.rs:151), one command with an optional approval that reads the OBS from a file; h5-operations.json lists obs-from-xml as its own SQLite operation (reviewed_single), so it belongs in its own fixture (obs-from-xer is not listed there at all). A usable input for it is crates/commands/tests/fixtures/longest-path/alap.xer (one OBS row, 'Enterprise'); its Preview prints {preview:{after,preview_sha256},notes} and `workspace obs DB` reads the Directory back."
+}

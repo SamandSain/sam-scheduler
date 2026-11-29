@@ -1,0 +1,26 @@
+﻿'IS-01  Issues By OBS, WBS'
+User's Notes:,
+Responsible Manager,North Delivery Team
+WBS,CAPDB-RICH-01.BLD,Build
+Issue,Access road closed
+Responsible Manager,:,North Delivery Team,Tracking Layout,:,
+Status,:,,Resource,:,
+Priority,:,3 - Normal,WBS,:,CAPDB-RICH-01.BLD
+Identified By,:,capture user,Activity ID,:,
+Threshold Parameter,:,,Activity Name,:,
+Lower Threshold,:,,Upper Threshold,:,
+Actual Value,:,,,:,
+Issue Notes
+Responsible Manager,Capture Division North
+WBS,CAPDB-RICH-01.BLD.BLD.1,Build stage one
+Issue,Drawing revision outstanding
+Responsible Manager,:,Capture Division North,Tracking Layout,:,
+Status,:,,Resource,:,
+Priority,:,2 - High,WBS,:,CAPDB-RICH-01.BLD.BLD.1
+Identified By,:,capture user,Activity ID,:,A1060
+Threshold Parameter,:,,Activity Name,:,Work 6
+Lower Threshold,:,,Upper Threshold,:,
+Actual Value,:,,,:,
+Issue Notes
+Waiting for client
+Footer 1

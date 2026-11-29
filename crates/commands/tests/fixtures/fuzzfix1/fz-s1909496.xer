@@ -1,0 +1,101 @@
+ERMHDR	22.12	2026-11-21	Project	admin	H4	dbxDatabaseNoName	Project Management	USD
+%T	ACCOUNT
+%F	acct_id	parent_acct_id	acct_seq_num	acct_name	acct_short_name	acct_descr
+%R	70		0	Construction	C	
+%R	71	70	1	Materials	C.M	
+%R	72	70	2	Labor	C.L	
+%R	73		3	Overhead	O	
+%T	CURRTYPE
+%F	curr_id	decimal_digit_cnt	curr_symbol	decimal_symbol	digit_group_symbol	pos_curr_fmt_type	neg_curr_fmt_type	curr_type	curr_short_name	group_digit_cnt	base_exch_rate
+%R	1	2	$	.	,	#1.1	(#1.1)	US Dollar	USD	3	1
+%T	ROLES
+%F	role_id	parent_role_id	seq_num	role_name	role_short_name	def_cost_qty_link_flag	cost_qty_type
+%R	400		0	Engineer	ENGINEER	Y	QT_Hour
+%R	401		1	Technician	TECHNICIAN	Y	QT_Hour
+%T	PROJECT
+%F	proj_id	fy_start_month_num	allow_complete_flag	project_flag	rsrc_self_add_flag	allow_neg_act_flag	proj_short_name	clndr_id	plan_start_date	plan_end_date	scd_end_date	last_recalc_date	critical_path_type	critical_drtn_hr_cnt	def_duration_type	def_task_type	def_complete_pct_type	task_code_base	task_code_step	task_code_prefix	task_code_prefix_flag	sum_base_proj_id	add_act_remain_flag	act_this_per_link_flag	def_rate_type	def_qty_type	cost_qty_recalc_flag	rsrc_multi_assign_flag	step_complete_flag	loaded_scope_level	export_flag
+%R	1000	1	Y	Y	Y	N	FZ-S1909496	100	2027-05-03 08:00			2027-05-17 08:00	CT_TotFloat	0	DT_FixedDUR2	TT_Task	CP_Drtn	1000	10	A	Y		N	Y	COST_PER_QTY	QT_Hour	N	Y	N	7	Y
+%T	CALENDAR
+%F	clndr_id	default_flag	clndr_name	proj_id	base_clndr_id	last_chng_date	clndr_type	day_hr_cnt	week_hr_cnt	month_hr_cnt	year_hr_cnt	rsrc_private	clndr_data
+%R	100	N	C1 7x8			2026-11-01 00:00	CA_Base	8	56	224	2912	N	(0||CalendarData()((0||DaysOfWeek()((0||1()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||2()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||3()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||4()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||5()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||6()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||7()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))))(0||Exceptions()())))
+%T	SCHEDOPTIONS
+%F	schedoptions_id	proj_id	sched_outer_depend_type	sched_open_critical_flag	sched_lag_early_start_flag	sched_retained_logic	sched_setplantoforecast	sched_float_type	sched_calendar_on_relationship_lag	sched_use_expect_end_flag	sched_progress_override	level_float_thrs_cnt	level_outer_assign_flag	level_outer_assign_priority	level_over_alloc_pct	level_within_float_flag	level_keep_sched_date_flag	level_all_rsrc_flag	sched_use_project_end_date_for_float	enable_multiple_longest_path_calc	limit_multiple_longest_path_calc	max_multiple_longest_path	use_total_float_multiple_longest_paths	key_activity_for_multiple_longest_paths	LevelPriorityList
+%R	1	1000	SD_Both	N	N	N	N	FT_SS	rcal_24Hour	Y	N	0	N		0	N	Y	Y	Y	N	Y		Y		
+%T	PROJWBS
+%F	wbs_id	proj_id	obs_id	seq_num	est_wt	proj_node_flag	sum_data_flag	status_code	wbs_short_name	wbs_name	parent_wbs_id
+%R	200	1000		0	1	Y	N	WS_Open	FZ-S1909496	FZ-S1909496	
+%R	201	1000		1	1	N	N	WS_Open	W1	Area 1	200
+%T	RSRC
+%F	rsrc_id	parent_rsrc_id	clndr_id	role_id	rsrc_seq_num	rsrc_name	rsrc_short_name	active_flag	def_qty_per_hr	cost_qty_type	ot_factor	rsrc_type	curr_id	auto_compute_act_flag	def_cost_qty_link_flag	ot_flag	timesheet_flag	level_flag
+%R	300		100		0	Café Übergabe – Ångström	RES1LABOR	Y	1	QT_Hour	1	RT_Labor	1	Y	Y	N	N	Y
+%R	301		100		1	Tab-free ~ tilde ^ caret	RES2LABOR	Y	1	QT_Hour	1	RT_Labor	1	Y	Y	N	N	Y
+%R	302		100		2	Res 3 Labor	RES3LABOR	Y	1	QT_Hour	1	RT_Labor	1	Y	Y	N	N	Y
+%R	303		100		3	a;b,c | d	RES4EQUIP	Y	1	QT_Hour	1	RT_Equip	1	Y	Y	N	N	Y
+%R	304		100		4	Café Übergabe – Ångström	RES5LABOR	Y	1	QT_Hour	1	RT_Labor	1	Y	Y	N	N	Y
+%T	RSRCRATE
+%F	rsrc_rate_id	rsrc_id	max_qty_per_hr	cost_per_qty	start_date	cost_per_qty2	cost_per_qty3	cost_per_qty4	cost_per_qty5
+%R	500	300	1	95					
+%R	501	301	1	70					
+%R	502	302	2	120					
+%R	503	303	1	95					
+%R	504	304	1	95					
+%T	TASK
+%F	task_id	proj_id	wbs_id	clndr_id	phys_complete_pct	rev_fdbk_flag	est_wt	lock_plan_flag	auto_compute_act_flag	complete_pct_type	task_type	duration_type	status_code	task_code	task_name	rsrc_id	remain_drtn_hr_cnt	act_work_qty	remain_work_qty	target_work_qty	target_drtn_hr_cnt	target_equip_qty	act_equip_qty	remain_equip_qty	cstr_date	act_start_date	act_end_date	expect_end_date	cstr_type	priority_type	suspend_date	resume_date	cstr_date2	cstr_type2
+%R	1000	1000	200	100	0	N	1	N	N	CP_Drtn	TT_Mile	DT_FixedDUR2	TK_NotStart	A1000	Start		0				0	0	0	0						PT_Normal				
+%R	1001	1000	201	100	0	N	1	N	N	CP_Phys	TT_Task	DT_FixedDrtn	TK_NotStart	000002	Owner's review (phase 2) 1001		6.5				6.5	0	0	0	2027-04-28 08:00				CS_MSOB	PT_Normal				
+%R	1002	1000	201	100	0	N	1	N	N	CP_Drtn	TT_Rsrc	DT_FixedQty	TK_NotStart	A1020	Work 2	300	16				16	0	0	0				2027-05-18 17:00		PT_Normal				
+%R	1003	1000	201	100	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1030	Work 3		0				0	0	0	0						PT_Normal				
+%R	1004	1000	201	100	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDrtn	TK_NotStart	A1040	Work 4		56				56	0	0	0				2027-05-25 17:00		PT_Normal				
+%R	1005	1000	201	100	0	N	1	N	N	CP_Units	TT_Task	DT_FixedDrtn	TK_NotStart	000006	Work 5		16				16	0	0	0	2027-05-19 08:00				CS_MSOB	PT_Normal				
+%T	PROJCOST
+%F	cost_item_id	acct_id	pobs_id	cost_type_id	proj_id	task_id	cost_name	po_number	vendor_name	act_cost	cost_per_qty	remain_cost	target_cost	cost_load_type	auto_compute_act_flag	target_qty	qty_name	cost_descr
+%R	7500	70			1000	1005	Expense 1		B&B Supply	0	100	400	400	CL_Uniform	Y	4	kg	
+%R	7501	71			1000	1004	Expense 2	PO-101		0	1200	12000	12000	CL_End	N	10	each	
+%T	TASKPRED
+%F	task_pred_id	task_id	pred_task_id	proj_id	pred_proj_id	pred_type	lag_hr_cnt
+%R	5000	1001	1000	1000	1000	PR_FF	4.5
+%R	5001	1003	1000	1000	1000	PR_SS	0
+%R	5002	1005	1004	1000	1000	PR_FS	0
+%T	TASKPROC
+%F	proc_id	task_id	proj_id	seq_num	proc_name	complete_flag	proc_wt	complete_pct	proc_descr
+%R	9001	1001	1000	0	Prepare	N	1	0	
+%R	9002	1001	1000	10	Build	N	3	0	
+%R	9003	1001	1000	20	Check	N	2	0	
+%T	TASKRSRC
+%F	taskrsrc_id	task_id	proj_id	cost_qty_link_flag	role_id	acct_id	rsrc_id	remain_qty	target_qty	remain_qty_per_hr	target_lag_drtn_hr_cnt	target_qty_per_hr	act_ot_qty	act_reg_qty	relag_drtn_hr_cnt	ot_factor	cost_per_qty	target_cost	act_reg_cost	act_ot_cost	remain_cost	act_start_date	act_end_date	rate_type	act_this_per_cost	act_this_per_qty	rsrc_type	cost_per_qty_source_type	rollup_dates_flag
+%R	7000	1002	1000	Y			300	16	16	1		1		0		1	95	1520	0		1520			COST_PER_QTY			RT_Labor	ST_Rsrc	Y
+%R	7001	1002	1000	Y			301	24	24	1.5		1.5		0		1	70	1680	0		1680			COST_PER_QTY			RT_Labor	ST_Rsrc	Y
+%R	7002	1002	1000	Y			304	8	8	0.5		0.5		0		1	95	760	0		760			COST_PER_QTY			RT_Labor	ST_Rsrc	Y
+%R	7003	1003	1000	Y		70	300	0	0	0.5		0.5		0		1	95	0	0		0			COST_PER_QTY			RT_Labor	ST_Rsrc	Y
+%T	ACTVTYPE
+%F	actv_code_type_id	actv_short_len	seq_num	actv_code_type	proj_id	wbs_id	actv_code_type_scope
+%R	30000	10	0	Code 1909496 1			AS_Global
+%R	30001	10	10	Code 1909496 2	1000		AS_Project
+%T	ACTVCODE
+%F	actv_code_id	parent_actv_code_id	actv_code_type_id	actv_code_name	short_name	seq_num	color	total_assignments
+%R	30101		30000	Value 1 of type 1	V1.1	0		0
+%R	30102		30000	Value 2 of type 1	V1.2	1		0
+%R	30103	30101	30000	Value 3 of type 1	V1.3	2		4
+%R	30104		30000	Value 4 of type 1	V1.4	3		0
+%R	30105		30001	Value 1 of type 2	V2.1	0		0
+%R	30106		30001	Value 2 of type 2	V2.2	1		4
+%T	TASKACTV
+%F	task_id	actv_code_type_id	actv_code_id	proj_id
+%R	1000	30000	30103	1000
+%R	1001	30000	30103	1000
+%R	1004	30000	30103	1000
+%R	1005	30000	30103	1000
+%R	1000	30001	30106	1000
+%R	1001	30001	30106	1000
+%R	1002	30001	30106	1000
+%R	1005	30001	30106	1000
+%T	MEMOTYPE
+%F	memo_type_id	seq_num	eps_flag	proj_flag	wbs_flag	task_flag	memo_type
+%R	33000	1	Y	Y	Y	Y	Notes 1909496
+%T	TASKMEMO
+%F	memo_id	task_id	memo_type_id	proj_id	task_memo
+%R	33001	1001	33000	1000	<HTML><BODY>Check &amp; confirm with owner's rep, item 0</BODY></HTML>
+%R	33002	1004	33000	1000	<HTML><BODY>Check &amp; confirm with owner's rep, item 1</BODY></HTML>
+%R	33003	1002	33000	1000	<HTML><BODY>Check &amp; confirm with owner's rep, item 2</BODY></HTML>
+%R	33004	1003	33000	1000	<HTML><BODY>Check &amp; confirm with owner's rep, item 3</BODY></HTML>
+%E

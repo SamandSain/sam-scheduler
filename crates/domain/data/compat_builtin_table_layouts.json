@@ -1,0 +1,150 @@
+{
+ "source": "empty-database seed VIEWPROP rows 101-107 (facts only)",
+ "layouts": [
+  {
+   "name": "Assignment Status Grouped by Resource",
+   "view_type": "VP_ASSGN",
+   "columns": [
+    "task\\7ctask_code",
+    "task\\7ctask_name",
+    "start_date",
+    "end_date",
+    "target_qty",
+    "act_qty",
+    "remain_qty"
+   ],
+   "groups": [
+    {
+     "join_path": "RSRC"
+    }
+   ],
+   "sorts": [
+    [
+     "start_date",
+     "asc"
+    ],
+    [
+     "end_date",
+     "asc"
+    ]
+   ]
+  },
+  {
+   "name": "Quarterly Resource Cost View",
+   "view_type": "VP_ASSGN",
+   "columns": [
+    "task\\7ctask_name",
+    "start_date",
+    "end_date",
+    "target_cost",
+    "act_cost"
+   ],
+   "groups": [
+    {
+     "join_path": "RSRC"
+    }
+   ],
+   "sorts": [
+    [
+     "start_date",
+     "asc"
+    ]
+   ]
+  },
+  {
+   "name": "Quarterly Resource Units View",
+   "view_type": "VP_ASSGN",
+   "columns": [
+    "task\\7Ctask_name",
+    "start_date",
+    "end_date",
+    "target_qty",
+    "act_qty"
+   ],
+   "groups": [
+    {
+     "join_path": "RSRC"
+    }
+   ],
+   "sorts": [
+    [
+     "start_date",
+     "asc"
+    ]
+   ]
+  },
+  {
+   "name": "Default Project View",
+   "view_type": "VP_PROJ",
+   "columns": [
+    "PROJECT\\7Cproj_short_name",
+    "PROJECT\\7Cproj_name",
+    "start_date",
+    "end_date",
+    "PROJECT\\7Cdata_date"
+   ],
+   "groups": [
+    {
+     "join_path": "PROJWBS"
+    }
+   ],
+   "sorts": []
+  },
+  {
+   "name": "Projects Grouped by Status",
+   "view_type": "VP_PROJ",
+   "columns": [
+    "PROJECT\\7Cproj_short_name",
+    "PROJECT\\7Cproj_name",
+    "start_date",
+    "end_date",
+    "PROJECT\\7Cdata_date"
+   ],
+   "groups": [
+    {
+     "join_path": "PROJWBS",
+     "source_field": "status_code"
+    }
+   ],
+   "sorts": [
+    [
+     "start_date",
+     "asc"
+    ]
+   ]
+  },
+  {
+   "name": "Project Status",
+   "view_type": "VP_WBS",
+   "columns": [
+    "wbs_concat_name",
+    "wbs_name",
+    "PROJECT\\7cproj_short_name",
+    "status_code"
+   ],
+   "groups": [],
+   "sorts": [
+    [
+     "status_code",
+     "asc"
+    ]
+   ]
+  },
+  {
+   "name": "WBS Dates Grouped by Resp. Manager",
+   "view_type": "VP_WBS",
+   "columns": [
+    "wbs_concat_name",
+    "wbs_name",
+    "start_date",
+    "end_date"
+   ],
+   "groups": [
+    {
+     "join_path": "OBS"
+    }
+   ],
+   "sorts": []
+  }
+ ]
+}

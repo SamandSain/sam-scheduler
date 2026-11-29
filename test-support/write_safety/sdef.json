@@ -1,0 +1,25 @@
+{
+  "family": "sdef",
+  "source": "CLI apps/cli/src/sdef_exchange.rs preview-sdef FILE CONTEXT.json and import-sdef DB FILE CONTEXT.json; routed from apps/cli/src/main.rs ~163",
+  "blocked": "no Preview/Commit pair: import-sdef takes no approval and saves directly (preview-sdef prints only the import report, with no approval), so result-mismatch has nothing to vary; also no SDEF file exists in the repository to copy through \"files\".",
+  "scope": "global",
+  "projects": [],
+  "setup": [],
+  "request": {
+    "automatic_scheduling": false,
+    "level_during_scheduling": false,
+    "recalculate_assignment_costs": false,
+    "admin_use_assigned_calendar_conversions": true
+  },
+  "project_unchanged": true,
+  "not_applicable": {
+    "lost-permission": "a new project has no lock to take before it exists (SAM rule)"
+  },
+  "sqlite": {
+    "preview": ["preview-sdef", "$TEMP/project.sdef", "$REQUEST_FILE"],
+    "commit": ["import-sdef", "$DB", "$TEMP/project.sdef", "$REQUEST_FILE"],
+    "sha": null,
+    "state": null
+  },
+  "postgresql": null
+}

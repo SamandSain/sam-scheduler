@@ -1,0 +1,40 @@
+{
+  "baseline": "1153d48290c563614e542a6105eb6f74eb1855e8",
+  "basis": "Frozen before implementation. Independent hand arithmetic and civil work-slot enumeration; not installed calculations.",
+  "source": "",
+  "documented": "Start On can delay early start or accelerate late start while protecting network logic. It is not Mandatory Start.",
+  "candidate": "One recognized primary supplies an early-start lower bound and late-start upper bound. Earliest feasible working start is >= date and data/network bounds; latest working start is <= date and project/successor bounds. Starts include shift start, exclude shift end. Gaps snap early forward and late backward independently. Input date stays exact.",
+  "guards": "No secondary, constrained progress, milestone constraints, source reinterpretation or export expansion. Unknown records and source bytes stay intact.",
+  "falsifiers": ["wrong six-field result", "network override", "forced equality in a gap", "lost source/opaque data", "stale calculation or revision accepted"],
+  "development_enumeration": "3 predecessor types x 4 relationships x 3 signed lags x 8 bounds; enumerate civil work slots independently without engine helpers. D20 fixes project finish at Nov11 12 for these bounds.",
+  "development_bounds": ["2026-11-06 17:00","2026-11-08 12:00","2026-11-09 08:00","2026-11-09 12:00","2026-11-09 13:00","2026-11-10 08:00","2026-11-10 17:00","2026-11-11 08:00"],
+  "fields": ["early_start_date","early_end_date","late_start_date","late_end_date","total_float_hr_cnt","free_float_hr_cnt"],
+  "selection": {
+    "start": "2026-11-09 08:00", "activities": [["A",8],["B",8],["D",4]], "links": [["A","B"]], "constraint_activity": "B", "constraint": "2026-11-09 12:00",
+    "expected": {
+      "A": ["2026-11-09 08:00","2026-11-09 17:00","2026-11-06 11:00","2026-11-09 11:00","-5","0"],
+      "B": ["2026-11-10 08:00","2026-11-10 17:00","2026-11-09 11:00","2026-11-10 11:00","-5","0"],
+      "D": ["2026-11-09 08:00","2026-11-09 12:00","2026-11-10 13:00","2026-11-10 17:00","12","12"]
+    }, "compat_expected": {"A": ["2026-11-09 08:00", "2026-11-09 17:00", "2026-11-06 13:00", "2026-11-09 12:00", "-4", "0"], "B": ["2026-11-10 08:00", "2026-11-10 17:00", "2026-11-09 13:00", "2026-11-10 12:00", "-4", "0"], "D": ["2026-11-09 08:00", "2026-11-09 12:00", "2026-11-10 13:00", "2026-11-10 17:00", "12", "12"]}, "compat_basis": "The 22.12 release rules, which replaced SAM's retired own rules for new projects. Start On caps a task's late start at the next working start of its date (Monday 12:00 gives 13:00)."
+  },
+  "successor_pressure": {
+    "chain": [["A",8],["B",4],["C",4]], "B_start_on":"2026-11-10 08:00", "C_finish_before":"2026-11-09 17:00",
+    "expected": {
+      "A":["2026-11-09 08:00","2026-11-09 17:00","2026-11-06 08:00","2026-11-06 17:00","-8","0"],
+      "B":["2026-11-10 08:00","2026-11-10 12:00","2026-11-09 08:00","2026-11-09 12:00","-8","0"],
+      "C":["2026-11-10 13:00","2026-11-10 17:00","2026-11-09 13:00","2026-11-09 17:00","-8","0"]
+    }
+  },
+  "reserved": {
+    "start":"2040-03-03 09:00", "activities":[["A",7],["B",5],["D",2]], "links":[["A","B"]], "constraint_activity":"B", "constraint":"2040-03-10 12:00",
+    "weekdays":[2,4,6], "intervals":[["06:00","10:00"],["14:00","18:00"]],
+    "overrides":[{"kind":"sam_dated_override_v1","date":"2040-03-06","work_intervals":[]},{"kind":"sam_dated_override_v1","date":"2040-03-03","work_intervals":[["09:00","11:00"],["15:00","17:00"]]}],
+    "expected": {
+      "A":["2040-03-03 09:00","2040-03-08 09:00","2040-03-08 14:00","2040-03-10 09:00","8","9"],
+      "B":["2040-03-10 14:00","2040-03-13 07:00","2040-03-10 09:00","2040-03-10 18:00","-1","0"],
+      "D":["2040-03-03 09:00","2040-03-03 11:00","2040-03-10 17:00","2040-03-13 07:00","19","19"]
+    },
+    "arithmetic":"A uses four split Saturday hours plus three Thursday hours after Tuesday closure. Saturday noon bound moves B early start to 14 and late start back to 09, giving -1 working hour total float. Latest A7 ends Saturday09 from Thursday14; free A can end Saturday10 from Thursday15, yielding 8 total and 9 free. D latest two hours span Saturday17 and Tuesday06. Reserved for CLI/SQLite, not selection."
+  },
+  "ui":"A8 -> B4, Monday09 08. Start On A Monday12 gives early A Monday13-Tuesday12, late A Monday11-Tuesday11, total -1/free0; B Tuesday13-17, total/free0. Gap disclosure, invalid input, undo/redo, cancel, None, commit/reopen in existing Status."
+}

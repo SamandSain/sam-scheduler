@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question or share your work
+    url: https://github.com/SamandSain/sam-scheduler/discussions
+    about: Questions, ideas and showcases belong in Discussions.
+  - name: Chat on Discord
+    url: https://discord.gg/kwKbaWAy7T
+    about: Talk with other planners and the Sam&Sain team.
+  - name: Security vulnerability
+    url: https://github.com/SamandSain/sam-scheduler/security/advisories/new
+    about: Report security problems privately. Do not open a public issue.

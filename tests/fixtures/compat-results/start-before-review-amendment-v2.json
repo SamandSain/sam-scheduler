@@ -1,0 +1,108 @@
+{
+  "basis": "explicitly disclose shift-end snapping in the app. Existing reservation arithmetic is unchanged.",
+  "copy": "Shift-end and nonworking bounds use the last working hour's start (e.g. 17:00 to 16:00). Early dates stay fixed.",
+  "additional_check_frozen_before_code": {
+    "reason": "Reviewer SHOULD FIX: constrained activity with a tighter successor.",
+    "start": "2026-11-09 08:00",
+    "chain": [
+      [
+        "A",
+        8
+      ],
+      [
+        "B",
+        4
+      ],
+      [
+        "C",
+        8
+      ]
+    ],
+    "B_start_before": "2026-11-10 13:00",
+    "C_finish_before": "2026-11-10 17:00",
+    "early": [
+      [
+        "2026-11-09 08:00",
+        "2026-11-09 17:00"
+      ],
+      [
+        "2026-11-10 08:00",
+        "2026-11-10 12:00"
+      ],
+      [
+        "2026-11-10 13:00",
+        "2026-11-11 12:00"
+      ]
+    ],
+    "late": [
+      [
+        "2026-11-06 13:00",
+        "2026-11-09 12:00"
+      ],
+      [
+        "2026-11-09 13:00",
+        "2026-11-09 17:00"
+      ],
+      [
+        "2026-11-10 08:00",
+        "2026-11-10 17:00"
+      ]
+    ],
+    "total": [
+      "-4",
+      "-4",
+      "-4"
+    ],
+    "free": [
+      "0",
+      "0",
+      "0"
+    ],
+    "tighter_B_date": "2026-11-09 12:00",
+    "tighter_late": [
+      [
+        "2026-11-06 11:00",
+        "2026-11-09 11:00"
+      ],
+      [
+        "2026-11-09 11:00",
+        "2026-11-09 16:00"
+      ],
+      [
+        "2026-11-10 08:00",
+        "2026-11-10 17:00"
+      ]
+    ],
+    "tighter_total": [
+      "-5",
+      "-5",
+      "-4"
+    ],
+    "compat_tighter_late": [
+      [
+        "2026-11-06 13:00",
+        "2026-11-09 12:00"
+      ],
+      [
+        "2026-11-09 13:00",
+        "2026-11-09 17:00"
+      ],
+      [
+        "2026-11-10 08:00",
+        "2026-11-10 17:00"
+      ]
+    ],
+    "compat_tighter_total": [
+      "-4",
+      "-4",
+      "-4"
+    ],
+    "compat_basis": "The 22.12 release rules, which replaced SAM's retired own rules for new projects. Start On or Before Monday 12:00 caps B's late start at the next working start, 13:00 (gen3-21 A1240), the same cap C's Finish On or Before gives.",
+    "limit": "Independent authored expectations, not output. Frozen before new test; no algorithm change intended."
+  },
+  "correction": {
+    "blocked_original_expectation": "A late finish Monday13 in original amendment is outside the valid positive-task finish domain and cannot be met.",
+    "independent_arithmetic": "A starts Friday13, works Friday13-17 (4h), then Monday08-12 (4h). Eight hours finish Monday12, which satisfies successor B Monday13. There is no work between12 and13.",
+    "resolution": "Correct that single expected timestamp; original amendment and failed check retained. No algorithm or original reservation changes."
+  }
+}

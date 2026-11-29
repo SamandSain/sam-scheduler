@@ -1,0 +1,21 @@
+{
+  "baseline": "868b49d5a06355fc78af651596db84fe51e24e61",
+  "decision": "Task-only retained logic accepts nonnegative whole-hour FS lag. Completed finish plus working lag supplies a private engine lower-bound map, never a stored constraint. In-sequence started successors require completed predecessors and actual start >= lagged actual finish; no actual is moved. Remaining edges retain lag. Data Date and all release bounds take their maximum. Backward dates/float describe remaining graph at its global finish; completed fields remain blank. Negative lag, other types, user constraints with progress remain refused.",
+  "fields": ["early_start_date","early_end_date","late_start_date","late_end_date","total_float_hr_cnt","free_float_hr_cnt"],
+  "selection": {
+    "planned_start":"2026-11-09 08:00", "data_date":"2026-11-10 13:00",
+    "weekdays":[1,2,3,4,5],"intervals":[["08:00","12:00"],["13:00","17:00"]],"overrides":[],
+    "activities":[["A",8,"completed","2026-11-09 08:00","2026-11-09 17:00",0],["B",4,"not_started",null,null,4],["C",4,"not_started",null,null,4],["D",8,"in_progress","2026-11-10 08:00",null,2]],
+    "links":[["A","B",6],["B","C",2]],
+    "expected":{"A":["","","","","",""],"B":["2026-11-10 15:00","2026-11-11 10:00","2026-11-10 15:00","2026-11-11 10:00","0","0"],"C":["2026-11-11 13:00","2026-11-11 17:00","2026-11-11 13:00","2026-11-11 17:00","0","0"],"D":["2026-11-10 13:00","2026-11-10 15:00","2026-11-11 15:00","2026-11-11 17:00","10","10"]}, "compat_expected": {"A": ["2026-11-10 13:00", "2026-11-10 13:00", "2026-11-10 13:00", "2026-11-10 13:00", "", ""], "B": ["2026-11-10 15:00", "2026-11-11 10:00", "2026-11-10 15:00", "2026-11-11 10:00", "0", "0"], "C": ["2026-11-11 13:00", "2026-11-11 17:00", "2026-11-11 13:00", "2026-11-11 17:00", "0", "0"], "D": ["2026-11-10 13:00", "2026-11-10 15:00", "2026-11-11 15:00", "2026-11-11 17:00", "10", "10"]}, "compat_basis": "The 22.12 release rules, which replaced SAM's retired own rules for new projects. A completed activity's dates are its latest forward and earliest backward bound (the data date here: FS 6 less the 4 working hours since A's actual finish leaves 2 before B's 15:00 late start), with blank floats."
+  },
+  "reserved": {
+    "planned_start":"2028-02-27 06:00", "data_date":"2028-02-29 12:00",
+    "weekdays":[2,4,5],"intervals":[["06:00","10:00"],["12:00","16:00"]],"overrides":[{"kind":"sam_dated_override_v1","date":"2028-02-29","work_intervals":[]}],
+    "activities":[["A",8,"completed","2028-02-27 06:00","2028-02-27 16:00",0],["B",3,"not_started",null,null,3],["C",2,"not_started",null,null,2],["D",8,"in_progress","2028-02-27 12:00",null,1]],
+    "links":[["A","B",3],["B","C",2]],
+    "expected":{"A":["","","","","",""],"B":["2028-03-01 09:00","2028-03-01 14:00","2028-03-01 09:00","2028-03-01 14:00","0","0"],"C":["2028-03-05 06:00","2028-03-05 08:00","2028-03-05 06:00","2028-03-05 08:00","0","0"],"D":["2028-03-01 06:00","2028-03-01 07:00","2028-03-05 07:00","2028-03-05 08:00","9","9"]}
+  },
+  "validation": ["reserved expectations used only after implementation", "started successor before completed finish plus lag refuses atomically", "multiple completed bounds choose maximum", "Data Date dominates expired lag", "zero lag remains civil actual finish", "all completed still checks lag sequence", "unknown/secondary constraints retained", "recognized started-task constraint removal preserves actuals", "original/source bytes, stale outputs, conflicts, backups and exports unchanged"],
+  "limits":"Independent original arithmetic, not observed parity. No reference mutation or update-in-place proof. No work time budget."
+}

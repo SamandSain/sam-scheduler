@@ -1,0 +1,40 @@
+{
+  "completed_with_expected_finish_reopened": {
+    "case": "e5-rd-mandatory-01",
+    "split": "development",
+    "input_sha256": "3C7E5FF67B8CBBD314592B6D2173C09AD52F57F1B01F5203890425290A31A909",
+    "output_sha256": "92ACF02DC6CE0FCAC496BBA281A3B10B4A1D36B6AD46FA60C1643CA2C91AA433",
+    "tables": {
+      "TASK": {
+        "A1080": {
+          "status_code": "TK_Active",
+          "act_start_date": "2027-01-05 08:00",
+          "act_end_date": "",
+          "target_start_date": "2027-01-05 08:00",
+          "target_end_date": "2027-01-07 17:00",
+          "target_drtn_hr_cnt": "24"
+        }
+      }
+    },
+    "excluded_still_different": []
+  },
+  "started_without_planned_dates": {
+    "case": "e5-rd-mandatory-03",
+    "split": "development",
+    "input_sha256": "ABC857512B0B0EC6D1213EA4D32B147E89FD331FC44EAFC1B15A7F75A4A0F523",
+    "output_sha256": "B6AD1CD95A3DF88BDD79ACEA427576D8FA737AA982A355FEEC8A93BA6D571FD9",
+    "tables": {
+      "TASK": {
+        "A1080": {
+          "status_code": "TK_Active",
+          "act_start_date": "2027-03-16 08:00",
+          "act_end_date": "",
+          "target_start_date": "2027-03-16 08:00",
+          "target_end_date": "2027-03-22 17:00",
+          "target_drtn_hr_cnt": "40"
+        }
+      }
+    },
+    "excluded_still_different": []
+  }
+}

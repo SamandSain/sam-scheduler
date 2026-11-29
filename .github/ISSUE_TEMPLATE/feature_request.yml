@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest something SAM Scheduler should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the planning task, not the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like SAM to do?
+    validations:
+      required: true
+  - type: textarea
+    id: other
+    attributes:
+      label: How would it work?
+      description: The steps you would take, in words.

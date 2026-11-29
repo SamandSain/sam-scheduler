@@ -1,0 +1,26 @@
+{
+  "basis": "Frozen before code. Original hand arithmetic, not calculation proof. Weekdays checked using Python datetime.",
+  "rule": "Single Sam primary on an unstarted task. Early schedule and global early finish unchanged. Late finish capped by min(global early finish, entered deadline), rounded to prior valid finish. Successor inequalities still apply; late dates may precede data date and early lower bounds. Total float=min(signed working late-start minus early-start, late-finish minus early-finish). Free float uses early successors/global early finish and ignores late deadlines. Unknown/multiple/secondary constraints and constrained progress refused. Milestone predecessors propagate negative late dates but milestone constraint editing remains refused.",
+  "candidate": "Parse recognized primary type once; use existing positive backward search, adding a civil-hour backward bracketing fallback when early is infeasible or cap precedes early. Snap candidates backward into task-start or milestone-event domain. Preserve original endpoint inequalities and horizon guards. Compare to baseline and exhaustive independent standard-calendar enumeration.",
+  "falsifiers": ["early dates change under deadline", "any wrong six-field result", "backward bounds clamp at data date", "source bytes/actuals lost", "unsupported edit/export admitted", "stale output retained"],
+  "fields": ["early_start_date", "early_end_date", "late_start_date", "late_end_date", "total_float_hr_cnt", "free_float_hr_cnt"],
+  "selection": {
+    "start": "2026-11-09 08:00", "activities": [["A",8],["B",8],["D",4]], "links": [["A","B"]], "constraint": "2026-11-09 17:00",
+    "expected": {
+      "A": ["2026-11-09 08:00","2026-11-09 17:00","2026-11-06 08:00","2026-11-06 17:00","-8","0"],
+      "B": ["2026-11-10 08:00","2026-11-10 17:00","2026-11-09 08:00","2026-11-09 17:00","-8","0"],
+      "D": ["2026-11-09 08:00","2026-11-09 12:00","2026-11-10 13:00","2026-11-10 17:00","12","12"]
+    }
+  },
+  "reserved": {
+    "start": "2032-03-02 07:00", "activities": [["A",7],["B",5],["D",2]], "links": [["A","B"]], "constraint": "2032-03-06 14:00",
+    "weekdays": [2,4,6], "intervals": [["07:00","10:00"],["14:00","18:00"]],
+    "overrides": [{"kind":"sam_dated_override_v1","date":"2032-03-04","work_intervals":[]},{"kind":"sam_dated_override_v1","date":"2032-03-06","work_intervals":[["09:00","11:00"],["15:00","17:00"]]}],
+    "expected": {
+      "A": ["2032-03-02 07:00","2032-03-02 18:00","2032-02-28 15:00","2032-03-02 15:00","-3","0"],
+      "B": ["2032-03-06 09:00","2032-03-09 08:00","2032-03-02 15:00","2032-03-06 11:00","-3","0"],
+      "D": ["2032-03-02 07:00","2032-03-02 09:00","2032-03-06 16:00","2032-03-09 08:00","10","10"]
+    },
+    "arithmetic": "Tue 2 supplies 7h. Thu 4 is closed. Sat 6 supplies 4h, then Tue 9 supplies B's last hour. Deadline in Sat gap snaps to 11. B backward needs 2h Sat +3h Tue; A backward needs 4h Tue +3h Sat Feb28. D latest needs 1h Tue9 +1h Sat6. Reserved only, not for selecting algorithm."
+  }
+}

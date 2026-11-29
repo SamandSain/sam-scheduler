@@ -1,0 +1,33 @@
+[package]
+name = "sam-storage"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+[dependencies]
+sam-domain.workspace = true
+serde_json.workspace = true
+rusqlite.workspace = true
+serde.workspace = true
+chrono.workspace = true
+# Database Configuration: the standalone login's PBKDF2 verifier (the server's pinned ring) and
+# the base64 of a DPAPI-sealed public login password. Both are already in Cargo.lock.
+ring = "=0.17.14"
+base64.workspace = true
+# History rows of large projects are stored deflated; already in Cargo.lock.
+miniz_oxide = "0.8.9"
+tiberius = { version = "0.12.3", default-features = false, features = ["tds73", "rustls"] }
+tokio = { version = "1", features = ["net", "rt", "time"] }
+tokio-util = { version = "0.7", features = ["compat"] }
+# Read-only the database reader. ODPI-C loads the database Instant Client at run time only.
+
+[target.'cfg(windows)'.dependencies]
+tiberius = { version = "0.12.3", default-features = false, features = ["winauth"] }
+
+[lints]
+workspace = true
+
+# Test-only. A normal build never enables it: it adds named failure points to the save so a
+# test can stop or fail a save part way. See crates/storage/src/fault.rs.
+[features]
+fault-injection = []

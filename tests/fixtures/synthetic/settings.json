@@ -1,0 +1,27 @@
+{
+  "origin": "explicit toy settings; not observed defaults",
+  "calendar": {
+    "weekdays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "intervals": [
+      [
+        "08:00",
+        "12:00"
+      ],
+      [
+        "13:00",
+        "17:00"
+      ]
+    ],
+    "exceptions": {}
+  },
+  "lag_calendar": "predecessor",
+  "progress": "retained_logic",
+  "float": "smallest",
+  "auto_level": false
+}

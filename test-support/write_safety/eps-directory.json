@@ -1,0 +1,30 @@
+{
+  "family": "eps-directory",
+  "source": "apps/server/src/api.rs preview_managed_eps/commit_managed_eps (Query namespace, PreviewCommit<sam_commands::lan::EpsRequest>) -> apps/server/src/store/eps.rs preview_managed_eps/commit_managed_eps; request shape from store/eps.rs tests (request(json!({change})), EpsRequest {change: sam_domain::eps::Change, new_nodes}); grant model authz.rs authorize_eps_manager",
+  "scope": "global",
+  "projects": [],
+  "setup": [],
+  "revision": {"path": "/api/v1/eps/directory?namespace=H5", "pointer": "/directory/revision"},
+  "request": {
+    "change": {
+      "expected_revision": "$REVISION",
+      "nodes": {"H5-NODE": {"name": "H5 node", "parent_source_id": "ROOT"}}
+    },
+    "new_nodes": ["H5-NODE"]
+  },
+  "reopen": {"path": "/api/v1/eps/directory?namespace=H5", "pointer": "/directory", "preview": "/after"},
+  "project_unchanged": true,
+  "stale": "commit-twice",
+  "lost_permission": "disable",
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/eps/directory/preview?namespace=H5",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/eps/directory?namespace=H5",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "blocked": "The writer must be an EPS manager of an existing source namespace: authorize_eps_manager needs a sam_eps_managers row (namespace, account), and that row needs a sam_migration_eps_directories row (foreign key). Neither 'admin' nor a project profile grants it (SAM administrators are not EPS managers), and the only ways to create the grant are the `sam-server eps-manager grant` command (main.rs, Store::set_eps_manager) or SQL; a namespace with its ROOT node comes from a standard behaviour/OBS migration import. The fixture format has no server-side setup hook for this, so every call returns EpsForbidden. Needs a harness setup step: INSERT sam_migration_eps_directories ('H5', 1), sam_migration_eps_nodes ('H5','ROOT','ROOT',NULL), sam_eps_managers ('H5','h5-writer') (as store/eps.rs tests fixture()).",
+  "notes": "Once seeded as above: $REVISION is the namespace's EPS revision (GET /api/v1/eps/directory?namespace=H5 returns ManagedEps {directory: {revision, nodes, placements, order}, projects}); routes carry the namespace as a query string. Preview returns EpsPreview {namespace, before, after, lines, preview_sha256} (deterministic identity over namespace, request, before, after), so it repeats; Commit returns ManagedEps whose directory must equal preview.after (reopen compares GET /directory with /after). Stale commit-twice is refused: plan_change compares request.change.expected_revision with the current revision (now +1) and returns EpsConflict before any write. Lost permission: the right is a per-namespace grant; the harness options cannot revoke it (no 'viewer'/'admin' equivalent), so 'disable' (deleted_at) is used; credential_is_active/sam_active_credentials should refuse the deleted account, with EpsForbidden or Unauthorized. A grant-revocation option (DELETE FROM sam_eps_managers) would be the truer case. route_need is Need::EpsManager; the new node must be named in new_nodes or plan refuses it as an unknown node."
+}

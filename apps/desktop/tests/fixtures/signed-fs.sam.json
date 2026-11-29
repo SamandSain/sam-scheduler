@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "name": "SR-HOLD3",
+  "input": {
+    "case_id": "SR-HOLD3",
+    "origin": "Original local synthetic input; no results",
+    "project": {
+      "id": "SR-HOLD3",
+      "planned_start": "2033-06-06 08:00",
+      "data_date": "2033-06-06 08:00",
+      "must_finish_by": null
+    },
+    "calendar": {
+      "id": "STANDARD-5D",
+      "working_weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "work_intervals": [
+        [
+          "08:00",
+          "12:00"
+        ],
+        [
+          "13:00",
+          "17:00"
+        ]
+      ],
+      "exceptions": [],
+      "hours_per_day": 8,
+      "hours_per_week": 40,
+      "hours_per_month": 160,
+      "hours_per_year": 1920
+    },
+    "wbs": [
+      {
+        "id": "SR-HOLD3",
+        "parent": null
+      }
+    ],
+    "activities": [
+      {
+        "id": "A",
+        "wbs": "SR-HOLD3",
+        "type": "task_dependent",
+        "calendar": "STANDARD-5D",
+        "duration_hours": 10,
+        "status": "not_started",
+        "duration_type": "fixed_duration_and_units",
+        "percent_complete_type": "duration",
+        "actual_start": null,
+        "actual_finish": null,
+        "constraints": [],
+        "resources": [],
+        "expected_finish": null
+      },
+      {
+        "id": "B",
+        "wbs": "SR-HOLD3",
+        "type": "task_dependent",
+        "calendar": "STANDARD-5D",
+        "duration_hours": 6,
+        "status": "not_started",
+        "duration_type": "fixed_duration_and_units",
+        "percent_complete_type": "duration",
+        "actual_start": null,
+        "actual_finish": null,
+        "constraints": [],
+        "resources": [],
+        "expected_finish": null
+      }
+    ],
+    "relationships": [
+      {
+        "predecessor": "A",
+        "successor": "B",
+        "type": "FS",
+        "lag_hours": 3
+      }
+    ]
+  },
+  "settings": {
+    "origin": "Frozen explicit local choices; not observed settings",
+    "ignore_external_relationships": false,
+    "make_open_ended_critical": false,
+    "use_expected_finish": true,
+    "automatic_scheduling": false,
+    "level_during_scheduling": false,
+    "recalculate_assignment_costs": false,
+    "progress_mode": "retained_logic",
+    "start_to_start_lag_from": "actual_start",
+    "critical_method": "total_float",
+    "critical_threshold_hours": 0,
+    "float_end_date": "each_project",
+    "total_float_method": "smallest_of_start_and_finish",
+    "lag_calendar": "predecessor",
+    "multiple_float_paths": false,
+    "default_project": "SR-HOLD3",
+    "admin_use_assigned_calendar_conversions": true,
+    "forecast_start_during_scheduling": false
+  },
+  "activity_names": {
+    "A": "A",
+    "B": "B"
+  },
+  "wbs_names": {
+    "SR-HOLD3": "SR-HOLD3"
+  }
+}

@@ -1,0 +1,158 @@
+use super::{Account, LoadedProject, ProjectAccess, Store};
+use sam_commands::calendars::{self, Usage, UsageKind};
+use crate::authz;
+use crate::error::Failure;
+use sam_commands::lan::{CatalogDates, CatalogNode, CatalogNodeId, CatalogProject, ProjectCatalog};
+use serde::Deserialize;
+use tokio_postgres::IsolationLevel;
+
+#[derive(Deserialize)]
+struct SavedName {
+    document: DocumentName,
+}
+
+#[derive(Deserialize)]
+struct DocumentName {
+    name: String,
+    input: CatalogInput,
+    original_source_xer: Option<sam_domain::workspace::XerSource>,
+    source_xer: Option<sam_domain::workspace::XerSource>,
+    /// Status and responsible managers only; older documents omit the record.
+    #[serde(default)]
+    project_record: Option<CatalogRecord>,
+    /// The retained file's Project IDs of projects renamed since import.
+    #[serde(default)]
+    source_project_ids: std::collections::BTreeMap<String, String>,
+}
+
+#[derive(Deserialize)]
+struct CatalogRecord {
+    #[serde(default)]
+    status: sam_domain::project_record::ProjectStatus,
+    #[serde(default)]
+    responsible_managers: std::collections::BTreeMap<String, String>,
+}
+
+#[derive(Deserialize)]
+struct CatalogInput {
+    project: CatalogDates,
+}
+
+impl Store {
+    pub(crate) fn calendar_usage(loaded: &LoadedProject, id: &str) -> Result<Vec<Usage>, Failure> {
+        let doc = &loaded.project.state.document;
+        if doc.input.calendar_by_id(id).is_none() {
+            return Err(Failure::NotFound);
+        }
+        let visibility = loaded.held.visibility();
+        Ok(calendars::used_by(doc, id).into_iter()
+.filter(|row| row.kind != UsageKind::Resource || visibility.allows_resource(&row.id)).collect())
+    }
+
+    pub(crate) async fn company_calendar_usage(
+        &self, account: &Account, namespace: &str, id: &str,
+) -> Result<Vec<Usage>, Failure> {
+        let mut client = self.pool.get().await?;
+        let tx = client.build_transaction()
+.isolation_level(IsolationLevel::RepeatableRead).read_only(true).start().await?;
+        authz::authorize_active(&tx, account).await?;
+        let bindings = tx.query(
+            "SELECT b.project_id, b.local_id FROM sam_company_projections b
+             JOIN sam_project_memberships m ON m.project_id = b.project_id AND m.account_id = $3
+             WHERE b.source_namespace = $1 AND b.kind = 'calendar' AND b.source_id = $2
+             ORDER BY b.project_id",
+            &[&namespace, &id, &account.id],
+).await?;
+        let mut result = Vec::new();
+        for row in bindings {
+            let project: &str = row.get(0);
+            let local_id: &str = row.get(1);
+            match Self::load_in(&tx, project, account, ProjectAccess::FullRead).await {
+                Ok(loaded) => result.extend(Self::calendar_usage(&loaded, local_id)?),
+                Err(Failure::NotFound | Failure::PrivilegeRequired { .. }) => continue,
+                Err(error) => return Err(error),
+            }
+        }
+        tx.commit().await?;
+        Ok(result)
+    }
+
+    pub(crate) async fn project_catalog(&self, account: &Account) -> Result<ProjectCatalog, Failure> {
+        let mut client = self.pool.get().await?;
+        // Grants, saved heads, placement and ancestors share one snapshot.
+        let tx = client.build_transaction()
+.isolation_level(IsolationLevel::RepeatableRead)
+.read_only(true)
+.start().await?;
+        authz::authorize_active(&tx, account).await?;
+        let rows = tx.query(
+            "SELECT p.project_id, p.head_revision, cardinality(sp.privileges) > 1, r.state_payload,
+                    e.source_namespace, e.eps_source_id, creation_revision.editor_account_id,
+                    to_char(creation_revision.saved_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+             FROM sam_active_credentials a
+             JOIN sam_project_memberships m USING (account_id)
+             JOIN sam_security_profiles sp ON sp.profile_name = m.profile
+             JOIN sam_projects p USING (project_id)
+             JOIN sam_project_revisions r
+               ON (r.project_id, r.revision) = (p.project_id, p.head_revision)
+             LEFT JOIN sam_project_revisions creation_revision
+               ON (creation_revision.project_id, creation_revision.revision) = (p.project_id, 1)
+             LEFT JOIN sam_migration_projects mp ON mp.project_id = p.project_id
+             LEFT JOIN sam_migration_eps_placements e
+               ON (e.source_namespace, e.project_source_id) = (mp.source_namespace, mp.source_id)
+             WHERE a.account_id = $1 AND a.token_digest = $2
+               AND p.converted_into IS NULL AND 'view' = ANY(sp.privileges)
+             ORDER BY p.project_id",
+            &[&account.id, &account.token_digest.as_slice()],
+).await?;
+        let mut projects = Vec::with_capacity(rows.len());
+        for row in &rows {
+            // A retained XER is stored once in sam_xer_sources and the revision keeps only its digest, so the payload
+            // is materialized first, as every other typed read of a saved project does (xer_sources::materialize).
+            let payload = super::xer_sources::materialize(&*tx, row.get(3)).await?;
+            let document = serde_json::from_slice::<SavedName>(&payload)?.document;
+            let id: String = row.get(0);
+            // The original file names the project by the ID it had there.
+            let code = document.source_project_ids.iter().find(|(_, sam)| **sam == id).map_or(id.as_str(), |(file, _)| file.as_str());
+            let creation = sam_commands::lan::project_creation(code, document.original_source_xer.as_ref(), document.source_xer.as_ref())
+.or_else(|| {
+                    let creator: Option<&str> = row.get(6);
+                    creator.map(|creator| sam_domain::planner_profiles::ProjectCreation::from_source(Some(creator), row.get(7)))
+                });
+            let eps = row.get::<_, Option<String>>(4).map(|source_namespace| CatalogNodeId {
+                source_namespace,
+                source_id: row.get(5),
+            });
+            let status = Some(document.project_record.as_ref().map(|r| r.status).unwrap_or_default().label().to_owned());
+            let manager = document.project_record.as_ref().and_then(|r| r.responsible_managers.get("project").cloned());
+            projects.push(CatalogProject {
+                id, name: document.name, revision: row.get(1), editor_grant: row.get(2),
+                eps, dates: Some(document.input.project), creation, status, manager,
+            });
+        }
+        let (namespaces, ids): (Vec<_>, Vec<_>) = projects.iter().filter_map(|p| p.eps.as_ref())
+.map(|id| (id.source_namespace.as_str(), id.source_id.as_str())).unzip();
+        let eps_nodes = tx.query(
+            "WITH RECURSIVE ancestors AS (
+                SELECT n.source_namespace, n.source_id, n.name, n.parent_source_id, n.position
+                FROM sam_migration_eps_nodes n
+                JOIN unnest($1::text[], $2::text[]) AS e(source_namespace, source_id)
+                  USING (source_namespace, source_id)
+                UNION
+                SELECT p.source_namespace, p.source_id, p.name, p.parent_source_id, p.position
+                FROM sam_migration_eps_nodes p
+                JOIN ancestors a ON (p.source_namespace, p.source_id) = (a.source_namespace, a.parent_source_id)
+)
+             SELECT source_namespace, source_id, name, parent_source_id, position
+             FROM ancestors ORDER BY source_namespace, source_id",
+            &[&namespaces, &ids],
+).await?.into_iter().map(|row| CatalogNode {
+            id: CatalogNodeId { source_namespace: row.get(0), source_id: row.get(1) },
+            name: row.get(2),
+            parent_source_id: row.get(3),
+            position: row.get(4),
+        }).collect();
+        tx.commit().await?;
+        Ok(ProjectCatalog { projects, eps_nodes })
+    }
+}

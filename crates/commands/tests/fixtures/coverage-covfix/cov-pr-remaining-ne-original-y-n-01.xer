@@ -1,0 +1,50 @@
+ERMHDR	22.12	2026-11-21	Project	admin	H4	dbxDatabaseNoName	Project Management	USD
+%T	CURRTYPE
+%F	curr_id	decimal_digit_cnt	curr_symbol	decimal_symbol	digit_group_symbol	pos_curr_fmt_type	neg_curr_fmt_type	curr_type	curr_short_name	group_digit_cnt	base_exch_rate
+%R	1	2	$	.	,	#1.1	(#1.1)	US Dollar	USD	3	1
+%T	PROJECT
+%F	proj_id	fy_start_month_num	allow_complete_flag	project_flag	rsrc_self_add_flag	allow_neg_act_flag	proj_short_name	clndr_id	plan_start_date	plan_end_date	scd_end_date	last_recalc_date	critical_path_type	critical_drtn_hr_cnt	def_duration_type	def_task_type	def_complete_pct_type	task_code_base	task_code_step	task_code_prefix	task_code_prefix_flag	sum_base_proj_id	add_act_remain_flag	act_this_per_link_flag	def_rate_type	def_qty_type	cost_qty_recalc_flag	rsrc_multi_assign_flag	rem_target_link_flag	reset_planned_flag	loaded_scope_level	export_flag
+%R	1000	1	Y	Y	Y	N	COV-PR-REMAINING-NE-ORIGINAL-Y-N-01	100	2027-04-19 08:00			2027-05-10 08:00	CT_DrivPath	0	DT_FixedDUR2	TT_Task	CP_Drtn	1000	10	A	Y		N	Y	COST_PER_QTY	QT_Hour	N	Y	Y	N	7	Y
+%T	CALENDAR
+%F	clndr_id	default_flag	clndr_name	proj_id	base_clndr_id	last_chng_date	clndr_type	day_hr_cnt	week_hr_cnt	month_hr_cnt	year_hr_cnt	rsrc_private	clndr_data
+%R	100	N	5 days, 8 hours			2026-11-01 00:00	CA_Base	8	40	160	2080	N	(0||CalendarData()((0||DaysOfWeek()((0||1()())(0||2()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||3()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||4()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||5()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||6()((0||0(s|08:00|f|12:00)())(0||1(s|13:00|f|17:00)())))(0||7()())))(0||Exceptions()((0||0(d|46565)())(0||1(d|46570)())))))
+%T	SCHEDOPTIONS
+%F	schedoptions_id	proj_id	sched_outer_depend_type	sched_open_critical_flag	sched_lag_early_start_flag	sched_retained_logic	sched_setplantoforecast	sched_float_type	sched_calendar_on_relationship_lag	sched_use_expect_end_flag	sched_progress_override	level_float_thrs_cnt	level_outer_assign_flag	level_outer_assign_priority	level_over_alloc_pct	level_within_float_flag	level_keep_sched_date_flag	level_all_rsrc_flag	sched_use_project_end_date_for_float	enable_multiple_longest_path_calc	limit_multiple_longest_path_calc	max_multiple_longest_path	use_total_float_multiple_longest_paths	key_activity_for_multiple_longest_paths	LevelPriorityList
+%R	1	1000	SD_Both	N	Y	Y	N	FT_FF	rcal_Predecessor	Y	N	0	N		0	N	Y	Y	Y	N	Y		Y		
+%T	PROJWBS
+%F	wbs_id	proj_id	obs_id	seq_num	est_wt	proj_node_flag	sum_data_flag	status_code	wbs_short_name	wbs_name	parent_wbs_id
+%R	200	1000		0	1	Y	N	WS_Open	COV-PR-REMAINING-NE-ORIGINAL-Y-N-01	COV-PR-REMAINING-NE-ORIGINAL-Y-N-01	
+%T	TASK
+%F	task_id	proj_id	wbs_id	clndr_id	phys_complete_pct	rev_fdbk_flag	est_wt	lock_plan_flag	auto_compute_act_flag	complete_pct_type	task_type	duration_type	status_code	task_code	task_name	rsrc_id	remain_drtn_hr_cnt	act_work_qty	remain_work_qty	target_work_qty	target_drtn_hr_cnt	target_equip_qty	act_equip_qty	remain_equip_qty	cstr_date	act_start_date	act_end_date	expect_end_date	cstr_type	priority_type	suspend_date	resume_date	cstr_date2	cstr_type2
+%R	1000	1000	200	100	100	N	1	N	N	CP_Drtn	TT_Mile	DT_FixedDUR2	TK_Complete	A1000	Start		0	0	0	0	0	0	0	0		2027-04-19 08:00				PT_Normal				
+%R	1001	1000	200	100	100	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Complete	A1010	Work 1		0	0	0	0	80	0	0	0		2027-04-20 08:00	2027-05-03 17:00			PT_Normal				
+%R	1002	1000	200	100	57.14	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Active	A1020	Work 2		24	0	0	0	56	0	0	0		2027-05-04 08:00				PT_Normal				
+%R	1003	1000	200	100	100	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Complete	A1030	Work 3		0	0	0	0	56	0	0	0		2027-04-19 08:00	2027-04-27 17:00			PT_Normal				
+%R	1004	1000	200	100	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1040	Work 4		96	0	0	0	80	0	0	0						PT_Normal				
+%R	1005	1000	200	100	100	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Complete	A1050	Work 5		0	0	0	0	16	0	0	0		2027-04-20 08:00	2027-04-21 17:00			PT_Normal				
+%R	1006	1000	200	100	100	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Complete	A1060	Work 6		0	0	0	0	40	0	0	0		2027-04-28 08:00	2027-05-04 17:00			PT_Normal				
+%R	1007	1000	200	100	66.67	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Active	A1070	Work 7		8	0	0	0	24	0	0	0		2027-05-06 08:00				PT_Normal				
+%R	1008	1000	200	100	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1080	Work 8		8	0	0	0	8	0	0	0						PT_Normal				
+%R	1009	1000	200	100	0	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_NotStart	A1090	Work 9		56	0	0	0	40	0	0	0						PT_Normal				
+%R	1010	1000	200	100	14.29	N	1	N	N	CP_Drtn	TT_Task	DT_FixedDUR2	TK_Active	A1100	Work 10		48	0	0	0	56	0	0	0		2027-05-07 08:00				PT_Normal				
+%R	1011	1000	200	100	0	N	1	N	N	CP_Drtn	TT_FinMile	DT_FixedDUR2	TK_NotStart	A1110	Finish		0	0	0	0	0	0	0	0						PT_Normal				
+%T	TASKPRED
+%F	task_pred_id	task_id	pred_task_id	proj_id	pred_proj_id	pred_type	lag_hr_cnt
+%R	5000	1001	1000	1000	1000	PR_FS	0
+%R	5001	1002	1000	1000	1000	PR_FF	0
+%R	5002	1002	1001	1000	1000	PR_FS	0
+%R	5003	1003	1000	1000	1000	PR_FS	-8
+%R	5004	1004	1001	1000	1000	PR_FS	16
+%R	5005	1004	1002	1000	1000	PR_FS	8
+%R	5006	1005	1001	1000	1000	PR_SS	0
+%R	5007	1006	1000	1000	1000	PR_SS	-8
+%R	5008	1006	1003	1000	1000	PR_FS	0
+%R	5009	1007	1006	1000	1000	PR_FS	8
+%R	5010	1008	1007	1000	1000	PR_FS	0
+%R	5011	1009	1004	1000	1000	PR_FS	8
+%R	5012	1010	1006	1000	1000	PR_FS	16
+%R	5013	1011	1005	1000	1000	PR_FS	0
+%R	5014	1011	1008	1000	1000	PR_FS	0
+%R	5015	1011	1009	1000	1000	PR_FS	0
+%R	5016	1011	1010	1000	1000	PR_FS	0
+%E

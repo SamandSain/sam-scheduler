@@ -1,0 +1,3 @@
+GPL-3.0-only standard license text retrieved 2026-11-06 from https://raw.githubusercontent.com/spdx/license-list-data/main/text/GPL-3.0-only.txt
+Original Sam Scheduler source: GPL-3.0-only.
+For dual-licensed dependencies the MIT alternative is selected where offered; additional BSD/Unicode notices remain applicable. All source notices are retained.

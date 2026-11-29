@@ -1,0 +1,28 @@
+{
+  "family": "schedule",
+  "source": "CLI apps/cli/src/workspace.rs ~1931 preview-schedule/commit-schedule (DB ID REVISION [DATA_DATE]); server api.rs preview_project_schedule/save_project_schedule with lan::ScheduleRequest; request shape from apps/server/src/store/command_privilege_tests.rs:403",
+  "projects": ["H5"],
+  "setup": [
+    {"command": "upsert_activity", "previous_id": null, "id": "A", "name": "A", "wbs": "ROOT", "duration_hours": 40}
+  ],
+  "request": {
+    "expected_revision": "$REVISION",
+    "edit": null,
+    "data_date": "2027-01-05 08:00"
+  },
+  "sqlite": {
+    "preview": ["preview-schedule", "$DB", "$ID", "$REVISION", "2027-01-05 08:00"],
+    "commit": ["commit-schedule", "$DB", "$ID", "$REVISION", "$SHA", "2027-01-05 08:00"],
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/schedule-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/schedule",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "notes": "SQLite takes no request file: the revision is a bare argv item (the $REVISION placeholder must be written as its decimal string) and the optional last argument is the Data Date, used here so the state surely changes even if setup already left a current calculation. SQLite Preview prints {project, revision, preview_sha256, lines} (no state); commit-schedule prints the plain text line 'Scheduled and saved revision N', not JSON. 'edit' has no serde default so it must be present (null). The PG routes use axum Json extractors (content-type application/json required), not strict_json."
+}

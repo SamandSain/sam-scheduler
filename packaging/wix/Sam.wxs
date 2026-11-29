@@ -1,0 +1,147 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <!--
+    SAM Scheduler's installer: a setup wizard (SamUI.wxs), a feature tree
+    (Common Components with the application, Drivers and Tools), and a Start-menu folder with the application and a
+    Help & Tools folder holding Database Configuration. The shortcuts run sam-desktop.exe directly; SAM finds its
+    databases itself (%LOCALAPPDATA%\Sam Scheduler\databases.json, the Database Configuration aliases).
+    Upgrades: one UpgradeCode; a newer version replaces any older 0.x install in place.
+    While SAM runs (sam-desktop, sam-server or sam-scheduler), an install, upgrade, repair or removal is refused and
+    nothing changes: the full wizard asks to close SAM (Retry or
+    Cancel), and a silent run fails with a plain message in its log. WixToolset.Util.wixext (CloseApplication) is
+    needed to build: tools\build-msi.ps1 -UtilExtension.
+  -->
+  <Package Name="SAM Scheduler" Language="1033" Version="$(var.Version)" Manufacturer="Sam&amp;Sain"
+           UpgradeCode="C53332C3-DFC7-43AE-96CE-BD86C72A1460" Scope="perMachine" InstallerVersion="500">
+    <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="A newer version of SAM Scheduler is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Property Id="ARPCOMMENTS" Value="SAM Scheduler by Sam&amp;Sain. Uninstall keeps your databases and their Database Configuration aliases." />
+    <Icon Id="SamScheduler.ico" SourceFile="$(var.RepoRoot)\packaging\windows\sam-scheduler.ico" />
+    <Property Id="ARPPRODUCTICON" Value="SamScheduler.ico" />
+    <UIRef Id="SamUI" />
+
+    <!-- Refuse while SAM runs. In silent mode Windows' Restart Manager would otherwise try to shut the programs
+         down at InstallValidate and move their in-use files aside for deletion at the next restart (S10 step 11,
+         0.2.2): DisableShutdown keeps it to detecting them, so the full wizard shows its Files in Use page. -->
+    <Property Id="MSIRESTARTMANAGERCONTROL" Value="DisableShutdown" />
+    <util:CloseApplication Id="SamDesktopRuns" Target="sam-desktop.exe" Property="SAMRUNNING" Description="SAM Scheduler is running. Close SAM Scheduler, then click Retry."
+                           PromptToContinue="yes" RebootPrompt="no" CloseMessage="no" EndSessionMessage="no" />
+    <util:CloseApplication Id="SamServerRuns" Target="sam-server.exe" Property="SAMRUNNING" Description="The SAM LAN server (sam-server) is running. Stop it, then click Retry."
+                           PromptToContinue="yes" RebootPrompt="no" CloseMessage="no" EndSessionMessage="no" />
+    <util:CloseApplication Id="SamCliRuns" Target="sam-scheduler.exe" Property="SAMRUNNING" Description="The SAM command line (sam-scheduler) is running. Let it finish or stop it, then click Retry."
+                           PromptToContinue="yes" RebootPrompt="no" CloseMessage="no" EndSessionMessage="no" />
+    <CustomAction Id="RefuseWhileSamRuns" Error="SAM Scheduler is running (sam-desktop, sam-server or sam-scheduler). Close it and run Setup again. Nothing was changed." />
+    <!-- The check and the refusal run after InstallValidate (the Files in Use page) and before InstallInitialize, so
+         an upgrade refuses before the older version is touched and an uninstall or repair before anything is
+         scripted. With these attributes WiX's check schedules no deferred action, so it may run there (WiX 6.0.2
+         CloseApps.cpp). With no UI the prompt returns nothing, the check sets SAMRUNNING and the refusal ends the run
+         (1603) with the sentence above in the log. -->
+    <InstallExecuteSequence>
+      <Custom Action="override Wix4CloseApplications_X64" Before="RefuseWhileSamRuns" Condition="VersionNT &gt; 400" />
+      <Custom Action="RefuseWhileSamRuns" Before="InstallInitialize" Condition="SAMRUNNING" />
+    </InstallExecuteSequence>
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="SAM Scheduler">
+        <!-- One marker file per installed driver; Database Configuration offers only these driver types, as the standard
+             Drivers branch does (a missing folder, as in a developer build, means every driver). -->
+        <Directory Id="DRIVERSFOLDER" Name="drivers" />
+      </Directory>
+    </StandardDirectory>
+
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="Desktop" Bitness="always64">
+        <File Id="SamDesktop" Source="$(var.Desktop)" KeyPath="yes" />
+      </Component>
+      <Component Id="Cli" Bitness="always64">
+        <File Id="SamCli" Source="$(var.Cli)" KeyPath="yes" />
+      </Component>
+      <Component Id="Server" Bitness="always64">
+        <File Id="SamServer" Source="$(var.Server)" KeyPath="yes" />
+      </Component>
+      <Component Id="Runtime" Bitness="always64">
+        <File Id="VCRuntime" Source="$(var.Runtime)" KeyPath="yes" />
+      </Component>
+      <Component Id="Runtime1" Bitness="always64">
+        <File Id="VCRuntime1" Source="$(var.Runtime1)" KeyPath="yes" />
+      </Component>
+      <Component Id="License" Bitness="always64">
+        <File Id="LicenseFile" Source="$(var.RepoRoot)\LICENSE" KeyPath="yes" />
+      </Component>
+      <Component Id="CompatibilityReport" Bitness="always64">
+        <File Id="CompatibilityFile" Source="$(var.RepoRoot)\docs\known-differences.md" KeyPath="yes" />
+      </Component>
+      <Component Id="ZipGuide" Bitness="always64">
+        <File Id="ZipGuideFile" Source="$(var.RepoRoot)\tools\windows-install\INSTALL.md" KeyPath="yes" />
+      </Component>
+      <Component Id="CliPath" Guid="B16D5AC5-67A8-45EE-A239-FD9A48B6CED8" Bitness="always64">
+        <RegistryValue Root="HKLM" Key="Software\Sam CAD\SAM Scheduler" Name="CliOnPath" Type="integer" Value="1" KeyPath="yes" />
+        <Environment Id="SamSystemPath" Name="PATH" Action="set" Part="last" Permanent="no" System="yes" Value="[INSTALLFOLDER]" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="DRIVERSFOLDER">
+      <Component Id="DriverSqlite" Bitness="always64">
+        <File Id="DriverSqliteFile" Source="$(var.RepoRoot)\packaging\wix\drivers\sqlite.driver" KeyPath="yes" />
+      </Component>
+      <Component Id="DriverSqlServer" Bitness="always64">
+        <File Id="DriverSqlServerFile" Source="$(var.RepoRoot)\packaging\wix\drivers\sqlserver.driver" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <!-- Start menu: a SAM Scheduler folder with the application, and a Help &amp; Tools folder holding Database Configuration. -->
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="SamMenuFolder" Name="Sam&amp;Sain - SAM Scheduler">
+        <Directory Id="SamToolsMenuFolder" Name="SAM Scheduler Help &amp; Tools" />
+      </Directory>
+    </StandardDirectory>
+    <DirectoryRef Id="SamMenuFolder">
+      <Component Id="StartMenuApp" Guid="5B0C1F7E-3E4A-4F61-9B7A-2C9D7E51A0B3" Bitness="always64">
+        <Shortcut Id="SamStartMenuShortcut" Name="SAM Scheduler" Description="Open SAM Scheduler" Icon="SamScheduler.ico"
+                  Target="[INSTALLFOLDER]sam-desktop.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RemoveFolder Id="RemoveSamMenuFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\Sam CAD\SAM Scheduler" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+    <DirectoryRef Id="SamToolsMenuFolder">
+      <Component Id="StartMenuTools" Guid="8E2A6D43-71C5-4B0E-A3F9-6D14C8B2E957" Bitness="always64">
+        <Shortcut Id="SamDatabaseConfigurationShortcut" Name="Database Configuration" Description="Set up the databases SAM Scheduler opens"
+                  Icon="SamScheduler.ico" Target="[INSTALLFOLDER]sam-desktop.exe" Arguments="--database-configuration" WorkingDirectory="INSTALLFOLDER" />
+        <RemoveFolder Id="RemoveSamToolsMenuFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\Sam CAD\SAM Scheduler" Name="ToolsMenuShortcuts" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <!-- Feature tree: MainInstall, the Drivers branch with its drivers, and the optional tools. Typical installs level 3; level 10 parts are chosen in Advanced only. -->
+    <Feature Id="MainInstall" Title="SAM Scheduler Common Components" Description="SAM Scheduler and the parts it shares with its tools." Level="1" AllowAbsent="no" Display="expand" ConfigurableDirectory="INSTALLFOLDER">
+      <Feature Id="Application" Title="SAM Scheduler" Description="The SAM Scheduler desktop application, its Database Configuration and the Start-menu shortcuts." Level="1" AllowAbsent="no">
+        <ComponentRef Id="Desktop" />
+        <ComponentRef Id="Runtime" />
+        <ComponentRef Id="Runtime1" />
+        <ComponentRef Id="License" />
+        <ComponentRef Id="CompatibilityReport" />
+        <ComponentRef Id="ZipGuide" />
+        <ComponentRef Id="StartMenuApp" />
+        <ComponentRef Id="StartMenuTools" />
+      </Feature>
+      <Feature Id="Drivers" Title="Drivers" Description="The database types Database Configuration can connect to." Level="1" Display="expand">
+        <Feature Id="Driver_SQLServer" Title="Microsoft SQL Server/SQL Server Express" Description="Connect to an enterprise database on Microsoft SQL Server or SQL Server Express." Level="1">
+          <ComponentRef Id="DriverSqlServer" />
+        </Feature>
+        <Feature Id="Driver_SQLite" Title="SAM Standalone (SQLite)" Description="Create or connect to a standalone database kept in one file on this computer." Level="1">
+          <ComponentRef Id="DriverSqlite" />
+        </Feature>
+      </Feature>
+      <Feature Id="Tools" Title="Tools for SAM Scheduler" Description="Command-line and LAN server tools." Level="1" Display="expand">
+        <Feature Id="CommandLine" Title="Command line (sam-scheduler)" Description="Run SAM Scheduler's commands from scripts and the command prompt." Level="1">
+          <ComponentRef Id="Cli" />
+          <Feature Id="CliOnPath" Title="Add to the system PATH" Description="Lets any command prompt run sam-scheduler without its folder." Level="10">
+            <ComponentRef Id="CliPath" />
+          </Feature>
+        </Feature>
+        <Feature Id="LanServer" Title="LAN server (sam-server)" Description="Share projects with other SAM Scheduler users on your network." Level="1">
+          <ComponentRef Id="Server" />
+        </Feature>
+      </Feature>
+    </Feature>
+  </Package>
+</Wix>

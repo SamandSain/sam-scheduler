@@ -1,0 +1,3959 @@
+{
+ "default": {
+  "case": "cov-lev-default-01",
+  "split": "development",
+  "input_sha256": "43A91CD53CFF70CEEDF0F80143F65EED8FFDB690E10828E1185D1103F2733AAA",
+  "output_sha256": "43911FADD47B34B8024FEBC2B235ABDDB894F76163EB8E983DE7BD408772BB2A",
+  "import_context": null,
+  "request": {
+   "kind": "sam_serial_leveling_v1",
+   "priorities": [],
+   "preserve_scheduled_dates": true
+  },
+  "tables": {
+   "TASK": {
+    "A1000": {
+     "early_start_date": "2027-03-15 08:00",
+     "early_end_date": "2027-03-15 08:00",
+     "late_start_date": "2027-03-15 08:00",
+     "late_end_date": "2027-03-15 08:00",
+     "restart_date": "2027-03-15 08:00",
+     "reend_date": "2027-03-15 08:00",
+     "rem_late_start_date": "2027-03-15 08:00",
+     "rem_late_end_date": "2027-03-15 08:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-15 08:00",
+     "target_end_date": "2027-03-15 08:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1010": {
+     "early_start_date": "2027-03-24 17:00",
+     "early_end_date": "2027-03-24 17:00",
+     "late_start_date": "2027-03-24 17:00",
+     "late_end_date": "2027-03-24 17:00",
+     "restart_date": "2027-04-13 17:00",
+     "reend_date": "2027-04-13 17:00",
+     "rem_late_start_date": "2027-03-24 17:00",
+     "rem_late_end_date": "2027-03-24 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-13 17:00",
+     "target_end_date": "2027-04-13 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1020": {
+     "early_start_date": "2027-03-15 08:00",
+     "early_end_date": "2027-03-19 17:00",
+     "late_start_date": "2027-03-15 08:00",
+     "late_end_date": "2027-03-19 17:00",
+     "restart_date": "2027-03-15 08:00",
+     "reend_date": "2027-03-19 17:00",
+     "rem_late_start_date": "2027-03-15 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-15 08:00",
+     "target_end_date": "2027-03-19 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1030": {
+     "early_start_date": "2027-03-15 08:00",
+     "early_end_date": "2027-03-17 17:00",
+     "late_start_date": "2027-03-19 08:00",
+     "late_end_date": "2027-03-23 17:00",
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-24 17:00",
+     "rem_late_start_date": "2027-03-19 08:00",
+     "rem_late_end_date": "2027-03-23 17:00",
+     "total_float_hr_cnt": "32",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-24 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1040": {
+     "early_start_date": "2027-03-15 08:00",
+     "early_end_date": "2027-03-19 17:00",
+     "late_start_date": "2027-03-18 08:00",
+     "late_end_date": "2027-03-24 17:00",
+     "restart_date": "2027-03-15 08:00",
+     "reend_date": "2027-03-19 17:00",
+     "rem_late_start_date": "2027-03-18 08:00",
+     "rem_late_end_date": "2027-03-24 17:00",
+     "total_float_hr_cnt": "24",
+     "free_float_hr_cnt": "24",
+     "target_start_date": "2027-03-15 08:00",
+     "target_end_date": "2027-03-19 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1050": {
+     "early_start_date": "2027-03-15 08:00",
+     "early_end_date": "2027-03-17 17:00",
+     "late_start_date": "2027-03-22 08:00",
+     "late_end_date": "2027-03-24 17:00",
+     "restart_date": "2027-03-25 08:00",
+     "reend_date": "2027-03-29 17:00",
+     "rem_late_start_date": "2027-03-22 08:00",
+     "rem_late_end_date": "2027-03-24 17:00",
+     "total_float_hr_cnt": "40",
+     "free_float_hr_cnt": "40",
+     "target_start_date": "2027-03-25 08:00",
+     "target_end_date": "2027-03-29 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1060": {
+     "early_start_date": "2027-03-22 08:00",
+     "early_end_date": "2027-03-24 17:00",
+     "late_start_date": "2027-03-22 08:00",
+     "late_end_date": "2027-03-24 17:00",
+     "restart_date": "2027-03-30 08:00",
+     "reend_date": "2027-04-01 17:00",
+     "rem_late_start_date": "2027-03-22 08:00",
+     "rem_late_end_date": "2027-03-24 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-30 08:00",
+     "target_end_date": "2027-04-01 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1070": {
+     "early_start_date": "2027-03-16 08:00",
+     "early_end_date": "2027-03-18 17:00",
+     "late_start_date": "2027-03-22 08:00",
+     "late_end_date": "2027-03-24 17:00",
+     "restart_date": "2027-03-23 08:00",
+     "reend_date": "2027-03-25 17:00",
+     "rem_late_start_date": "2027-03-22 08:00",
+     "rem_late_end_date": "2027-03-24 17:00",
+     "total_float_hr_cnt": "32",
+     "free_float_hr_cnt": "32",
+     "target_start_date": "2027-03-23 08:00",
+     "target_end_date": "2027-03-25 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1080": {
+     "early_start_date": "2027-03-16 08:00",
+     "early_end_date": "2027-03-18 17:00",
+     "late_start_date": "2027-03-22 08:00",
+     "late_end_date": "2027-03-24 17:00",
+     "restart_date": "2027-04-02 08:00",
+     "reend_date": "2027-04-06 17:00",
+     "rem_late_start_date": "2027-03-22 08:00",
+     "rem_late_end_date": "2027-03-24 17:00",
+     "total_float_hr_cnt": "32",
+     "free_float_hr_cnt": "32",
+     "target_start_date": "2027-04-02 08:00",
+     "target_end_date": "2027-04-06 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1090": {
+     "early_start_date": "2027-03-16 08:00",
+     "early_end_date": "2027-03-22 17:00",
+     "late_start_date": "2027-03-18 08:00",
+     "late_end_date": "2027-03-24 17:00",
+     "restart_date": "2027-04-07 08:00",
+     "reend_date": "2027-04-13 17:00",
+     "rem_late_start_date": "2027-03-18 08:00",
+     "rem_late_end_date": "2027-03-24 17:00",
+     "total_float_hr_cnt": "16",
+     "free_float_hr_cnt": "16",
+     "target_start_date": "2027-04-07 08:00",
+     "target_end_date": "2027-04-13 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    }
+   },
+   "TASKRSRC": {
+    "A1020|CRANECREW": {
+     "restart_date": "2027-03-15 08:00",
+     "reend_date": "2027-03-19 17:00",
+     "rem_late_start_date": "2027-03-15 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "target_start_date": "2027-03-15 08:00",
+     "target_end_date": "2027-03-19 17:00"
+    },
+    "A1030|CRANECREW": {
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-24 17:00",
+     "rem_late_start_date": "2027-03-19 08:00",
+     "rem_late_end_date": "2027-03-23 17:00",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-24 17:00"
+    },
+    "A1040|WELDERS": {
+     "restart_date": "2027-03-15 08:00",
+     "reend_date": "2027-03-19 17:00",
+     "rem_late_start_date": "2027-03-18 08:00",
+     "rem_late_end_date": "2027-03-24 17:00",
+     "target_start_date": "2027-03-15 08:00",
+     "target_end_date": "2027-03-19 17:00"
+    },
+    "A1050|CRANECREW": {
+     "restart_date": "2027-03-25 08:00",
+     "reend_date": "2027-03-29 17:00",
+     "rem_late_start_date": "2027-03-22 08:00",
+     "rem_late_end_date": "2027-03-24 17:00",
+     "target_start_date": "2027-03-25 08:00",
+     "target_end_date": "2027-03-29 17:00"
+    },
+    "A1060|CRANECREW": {
+     "restart_date": "2027-03-30 08:00",
+     "reend_date": "2027-04-01 17:00",
+     "rem_late_start_date": "2027-03-22 08:00",
+     "rem_late_end_date": "2027-03-24 17:00",
+     "target_start_date": "2027-03-30 08:00",
+     "target_end_date": "2027-04-01 17:00"
+    },
+    "A1070|WELDERS": {
+     "restart_date": "2027-03-23 08:00",
+     "reend_date": "2027-03-25 17:00",
+     "rem_late_start_date": "2027-03-22 08:00",
+     "rem_late_end_date": "2027-03-24 17:00",
+     "target_start_date": "2027-03-23 08:00",
+     "target_end_date": "2027-03-25 17:00"
+    },
+    "A1080|CRANECREW": {
+     "restart_date": "2027-04-02 08:00",
+     "reend_date": "2027-04-06 17:00",
+     "rem_late_start_date": "2027-03-22 08:00",
+     "rem_late_end_date": "2027-03-24 17:00",
+     "target_start_date": "2027-04-02 08:00",
+     "target_end_date": "2027-04-06 17:00"
+    },
+    "A1090|CRANECREW": {
+     "restart_date": "2027-04-07 08:00",
+     "reend_date": "2027-04-13 17:00",
+     "rem_late_start_date": "2027-03-18 08:00",
+     "rem_late_end_date": "2027-03-24 17:00",
+     "target_start_date": "2027-04-07 08:00",
+     "target_end_date": "2027-04-13 17:00"
+    }
+   },
+   "PROJECT": {
+    "$project": {
+     "scd_end_date": "2027-03-24 17:00"
+    }
+   }
+  },
+  "excluded_still_different": [],
+  "unable_to_level": []
+ },
+ "rd_default": {
+  "case": "cov-lev-rd-default-01",
+  "split": "development",
+  "input_sha256": "FFD91F1E7C9AD5CDFE474D8A9A70312715381E654559EA5C75FCF441834DEAB1",
+  "output_sha256": "8453C4EA603B62381F70BBF0B47133E689FC2CC6650CA5C20882C3E176499F4F",
+  "import_context": null,
+  "request": {
+   "kind": "sam_serial_leveling_v1",
+   "priorities": [],
+   "preserve_scheduled_dates": true
+  },
+  "tables": {
+   "TASK": {
+    "A1000": {
+     "early_start_date": "2027-03-08 08:00",
+     "early_end_date": "2027-03-08 08:00",
+     "late_start_date": "2027-03-08 08:00",
+     "late_end_date": "2027-03-08 08:00",
+     "restart_date": "2027-03-08 08:00",
+     "reend_date": "2027-03-08 08:00",
+     "rem_late_start_date": "2027-03-08 08:00",
+     "rem_late_end_date": "2027-03-08 08:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-08 08:00",
+     "target_end_date": "2027-03-08 08:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1010": {
+     "early_start_date": "2027-03-19 17:00",
+     "early_end_date": "2027-03-19 17:00",
+     "late_start_date": "2027-03-19 17:00",
+     "late_end_date": "2027-03-19 17:00",
+     "restart_date": "2027-04-07 17:00",
+     "reend_date": "2027-04-07 17:00",
+     "rem_late_start_date": "2027-03-19 17:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-07 17:00",
+     "target_end_date": "2027-04-07 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1020": {
+     "early_start_date": "2027-03-08 08:00",
+     "early_end_date": "2027-03-12 17:00",
+     "late_start_date": "2027-03-08 08:00",
+     "late_end_date": "2027-03-12 17:00",
+     "restart_date": "2027-03-08 08:00",
+     "reend_date": "2027-03-12 17:00",
+     "rem_late_start_date": "2027-03-08 08:00",
+     "rem_late_end_date": "2027-03-12 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-08 08:00",
+     "target_end_date": "2027-03-12 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1030": {
+     "early_start_date": "2027-03-08 08:00",
+     "early_end_date": "2027-03-09 17:00",
+     "late_start_date": "2027-03-17 08:00",
+     "late_end_date": "2027-03-18 17:00",
+     "restart_date": "2027-03-15 08:00",
+     "reend_date": "2027-03-16 17:00",
+     "rem_late_start_date": "2027-03-17 08:00",
+     "rem_late_end_date": "2027-03-18 17:00",
+     "total_float_hr_cnt": "56",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-15 08:00",
+     "target_end_date": "2027-03-16 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1040": {
+     "early_start_date": "2027-03-08 08:00",
+     "early_end_date": "2027-03-09 17:00",
+     "late_start_date": "2027-03-18 08:00",
+     "late_end_date": "2027-03-19 17:00",
+     "restart_date": "2027-03-08 08:00",
+     "reend_date": "2027-03-09 17:00",
+     "rem_late_start_date": "2027-03-18 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "total_float_hr_cnt": "64",
+     "free_float_hr_cnt": "64",
+     "target_start_date": "2027-03-08 08:00",
+     "target_end_date": "2027-03-09 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1050": {
+     "early_start_date": "2027-03-08 08:00",
+     "early_end_date": "2027-03-10 17:00",
+     "late_start_date": "2027-03-17 08:00",
+     "late_end_date": "2027-03-19 17:00",
+     "restart_date": "2027-03-17 08:00",
+     "reend_date": "2027-03-19 17:00",
+     "rem_late_start_date": "2027-03-17 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "total_float_hr_cnt": "56",
+     "free_float_hr_cnt": "56",
+     "target_start_date": "2027-03-17 08:00",
+     "target_end_date": "2027-03-19 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1060": {
+     "early_start_date": "2027-03-15 08:00",
+     "early_end_date": "2027-03-19 17:00",
+     "late_start_date": "2027-03-15 08:00",
+     "late_end_date": "2027-03-19 17:00",
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-26 17:00",
+     "rem_late_start_date": "2027-03-15 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-26 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1070": {
+     "early_start_date": "2027-03-09 08:00",
+     "early_end_date": "2027-03-10 17:00",
+     "late_start_date": "2027-03-18 08:00",
+     "late_end_date": "2027-03-19 17:00",
+     "restart_date": "2027-03-16 08:00",
+     "reend_date": "2027-03-17 17:00",
+     "rem_late_start_date": "2027-03-18 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "total_float_hr_cnt": "56",
+     "free_float_hr_cnt": "56",
+     "target_start_date": "2027-03-16 08:00",
+     "target_end_date": "2027-03-17 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1080": {
+     "early_start_date": "2027-03-09 08:00",
+     "early_end_date": "2027-03-11 17:00",
+     "late_start_date": "2027-03-17 08:00",
+     "late_end_date": "2027-03-19 17:00",
+     "restart_date": "2027-03-29 08:00",
+     "reend_date": "2027-03-31 17:00",
+     "rem_late_start_date": "2027-03-17 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "total_float_hr_cnt": "48",
+     "free_float_hr_cnt": "48",
+     "target_start_date": "2027-03-29 08:00",
+     "target_end_date": "2027-03-31 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1090": {
+     "early_start_date": "2027-03-09 08:00",
+     "early_end_date": "2027-03-15 17:00",
+     "late_start_date": "2027-03-15 08:00",
+     "late_end_date": "2027-03-19 17:00",
+     "restart_date": "2027-04-01 08:00",
+     "reend_date": "2027-04-07 17:00",
+     "rem_late_start_date": "2027-03-15 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "total_float_hr_cnt": "32",
+     "free_float_hr_cnt": "32",
+     "target_start_date": "2027-04-01 08:00",
+     "target_end_date": "2027-04-07 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    }
+   },
+   "TASKRSRC": {
+    "A1020|CRANECREW": {
+     "restart_date": "2027-03-08 08:00",
+     "reend_date": "2027-03-12 17:00",
+     "rem_late_start_date": "2027-03-08 08:00",
+     "rem_late_end_date": "2027-03-12 17:00",
+     "target_start_date": "2027-03-08 08:00",
+     "target_end_date": "2027-03-12 17:00"
+    },
+    "A1030|CRANECREW": {
+     "restart_date": "2027-03-15 08:00",
+     "reend_date": "2027-03-16 17:00",
+     "rem_late_start_date": "2027-03-17 08:00",
+     "rem_late_end_date": "2027-03-18 17:00",
+     "target_start_date": "2027-03-15 08:00",
+     "target_end_date": "2027-03-16 17:00"
+    },
+    "A1040|WELDERS": {
+     "restart_date": "2027-03-08 08:00",
+     "reend_date": "2027-03-09 17:00",
+     "rem_late_start_date": "2027-03-18 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "target_start_date": "2027-03-08 08:00",
+     "target_end_date": "2027-03-09 17:00"
+    },
+    "A1050|CRANECREW": {
+     "restart_date": "2027-03-17 08:00",
+     "reend_date": "2027-03-19 17:00",
+     "rem_late_start_date": "2027-03-17 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "target_start_date": "2027-03-17 08:00",
+     "target_end_date": "2027-03-19 17:00"
+    },
+    "A1060|CRANECREW": {
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-26 17:00",
+     "rem_late_start_date": "2027-03-15 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-26 17:00"
+    },
+    "A1070|WELDERS": {
+     "restart_date": "2027-03-16 08:00",
+     "reend_date": "2027-03-17 17:00",
+     "rem_late_start_date": "2027-03-18 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "target_start_date": "2027-03-16 08:00",
+     "target_end_date": "2027-03-17 17:00"
+    },
+    "A1080|CRANECREW": {
+     "restart_date": "2027-03-29 08:00",
+     "reend_date": "2027-03-31 17:00",
+     "rem_late_start_date": "2027-03-17 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "target_start_date": "2027-03-29 08:00",
+     "target_end_date": "2027-03-31 17:00"
+    },
+    "A1090|CRANECREW": {
+     "restart_date": "2027-04-01 08:00",
+     "reend_date": "2027-04-07 17:00",
+     "rem_late_start_date": "2027-03-15 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "target_start_date": "2027-04-01 08:00",
+     "target_end_date": "2027-04-07 17:00"
+    }
+   },
+   "PROJECT": {
+    "$project": {
+     "scd_end_date": "2027-03-19 17:00"
+    }
+   }
+  },
+  "excluded_still_different": [],
+  "unable_to_level": []
+ },
+ "activity_priority": {
+  "case": "cov-lev-activity-priority-01",
+  "split": "development",
+  "input_sha256": "61C2F24AD1F87B346EFD53561A6699C27AB780EEED8F2D6894B9082406E25EAC",
+  "output_sha256": "763D2797581D2B062F5F14F75F7ACC167D7030C1695247720195C17109F33F66",
+  "import_context": null,
+  "request": {
+   "kind": "sam_serial_leveling_v1",
+   "priorities": [
+    {
+     "activity_id": "A1000",
+     "priority": 2
+    },
+    {
+     "activity_id": "A1010",
+     "priority": 2
+    },
+    {
+     "activity_id": "A1020",
+     "priority": 0
+    },
+    {
+     "activity_id": "A1030",
+     "priority": 1
+    },
+    {
+     "activity_id": "A1040",
+     "priority": 3
+    },
+    {
+     "activity_id": "A1050",
+     "priority": 4
+    },
+    {
+     "activity_id": "A1060",
+     "priority": 2
+    },
+    {
+     "activity_id": "A1070",
+     "priority": 1
+    },
+    {
+     "activity_id": "A1080",
+     "priority": 3
+    },
+    {
+     "activity_id": "A1090",
+     "priority": 0
+    }
+   ],
+   "preserve_scheduled_dates": true
+  },
+  "tables": {
+   "TASK": {
+    "A1000": {
+     "early_start_date": "2027-03-15 08:00",
+     "early_end_date": "2027-03-15 08:00",
+     "late_start_date": "2027-03-15 08:00",
+     "late_end_date": "2027-03-15 08:00",
+     "restart_date": "2027-03-15 08:00",
+     "reend_date": "2027-03-15 08:00",
+     "rem_late_start_date": "2027-03-15 08:00",
+     "rem_late_end_date": "2027-03-15 08:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-15 08:00",
+     "target_end_date": "2027-03-15 08:00",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1010": {
+     "early_start_date": "2027-03-19 17:00",
+     "early_end_date": "2027-03-19 17:00",
+     "late_start_date": "2027-03-19 17:00",
+     "late_end_date": "2027-03-19 17:00",
+     "restart_date": "2027-04-12 17:00",
+     "reend_date": "2027-04-12 17:00",
+     "rem_late_start_date": "2027-03-19 17:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-12 17:00",
+     "target_end_date": "2027-04-12 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1020": {
+     "early_start_date": "2027-03-15 08:00",
+     "early_end_date": "2027-03-16 17:00",
+     "late_start_date": "2027-03-15 08:00",
+     "late_end_date": "2027-03-16 17:00",
+     "restart_date": "2027-03-15 08:00",
+     "reend_date": "2027-03-16 17:00",
+     "rem_late_start_date": "2027-03-15 08:00",
+     "rem_late_end_date": "2027-03-16 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-15 08:00",
+     "target_end_date": "2027-03-16 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1030": {
+     "early_start_date": "2027-03-15 08:00",
+     "early_end_date": "2027-03-19 17:00",
+     "late_start_date": "2027-03-15 08:00",
+     "late_end_date": "2027-03-19 17:00",
+     "restart_date": "2027-03-19 08:00",
+     "reend_date": "2027-03-25 17:00",
+     "rem_late_start_date": "2027-03-15 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-19 08:00",
+     "target_end_date": "2027-03-25 17:00",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1040": {
+     "early_start_date": "2027-03-15 08:00",
+     "early_end_date": "2027-03-19 17:00",
+     "late_start_date": "2027-03-15 08:00",
+     "late_end_date": "2027-03-19 17:00",
+     "restart_date": "2027-03-15 08:00",
+     "reend_date": "2027-03-19 17:00",
+     "rem_late_start_date": "2027-03-15 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-15 08:00",
+     "target_end_date": "2027-03-19 17:00",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1050": {
+     "early_start_date": "2027-03-15 08:00",
+     "early_end_date": "2027-03-19 17:00",
+     "late_start_date": "2027-03-15 08:00",
+     "late_end_date": "2027-03-19 17:00",
+     "restart_date": "2027-04-06 08:00",
+     "reend_date": "2027-04-12 17:00",
+     "rem_late_start_date": "2027-03-15 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-06 08:00",
+     "target_end_date": "2027-04-12 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1060": {
+     "early_start_date": "2027-03-17 08:00",
+     "early_end_date": "2027-03-19 17:00",
+     "late_start_date": "2027-03-17 08:00",
+     "late_end_date": "2027-03-19 17:00",
+     "restart_date": "2027-03-26 08:00",
+     "reend_date": "2027-03-31 17:00",
+     "rem_late_start_date": "2027-03-17 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-26 08:00",
+     "target_end_date": "2027-03-31 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1070": {
+     "early_start_date": "2027-03-16 08:00",
+     "early_end_date": "2027-03-18 17:00",
+     "late_start_date": "2027-03-17 08:00",
+     "late_end_date": "2027-03-19 17:00",
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-24 17:00",
+     "rem_late_start_date": "2027-03-17 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "total_float_hr_cnt": "8",
+     "free_float_hr_cnt": "8",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-24 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1080": {
+     "early_start_date": "2027-03-16 08:00",
+     "early_end_date": "2027-03-18 17:00",
+     "late_start_date": "2027-03-17 08:00",
+     "late_end_date": "2027-03-19 17:00",
+     "restart_date": "2027-04-01 08:00",
+     "reend_date": "2027-04-05 17:00",
+     "rem_late_start_date": "2027-03-17 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "total_float_hr_cnt": "8",
+     "free_float_hr_cnt": "8",
+     "target_start_date": "2027-04-01 08:00",
+     "target_end_date": "2027-04-05 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1090": {
+     "early_start_date": "2027-03-16 08:00",
+     "early_end_date": "2027-03-17 17:00",
+     "late_start_date": "2027-03-18 08:00",
+     "late_end_date": "2027-03-19 17:00",
+     "restart_date": "2027-03-17 08:00",
+     "reend_date": "2027-03-18 17:00",
+     "rem_late_start_date": "2027-03-18 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "total_float_hr_cnt": "16",
+     "free_float_hr_cnt": "16",
+     "target_start_date": "2027-03-17 08:00",
+     "target_end_date": "2027-03-18 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    }
+   },
+   "TASKRSRC": {
+    "A1020|CRANECREW": {
+     "restart_date": "2027-03-15 08:00",
+     "reend_date": "2027-03-16 17:00",
+     "rem_late_start_date": "2027-03-15 08:00",
+     "rem_late_end_date": "2027-03-16 17:00",
+     "target_start_date": "2027-03-15 08:00",
+     "target_end_date": "2027-03-16 17:00"
+    },
+    "A1030|CRANECREW": {
+     "restart_date": "2027-03-19 08:00",
+     "reend_date": "2027-03-25 17:00",
+     "rem_late_start_date": "2027-03-15 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "target_start_date": "2027-03-19 08:00",
+     "target_end_date": "2027-03-25 17:00"
+    },
+    "A1040|WELDERS": {
+     "restart_date": "2027-03-15 08:00",
+     "reend_date": "2027-03-19 17:00",
+     "rem_late_start_date": "2027-03-15 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "target_start_date": "2027-03-15 08:00",
+     "target_end_date": "2027-03-19 17:00"
+    },
+    "A1050|CRANECREW": {
+     "restart_date": "2027-04-06 08:00",
+     "reend_date": "2027-04-12 17:00",
+     "rem_late_start_date": "2027-03-15 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "target_start_date": "2027-04-06 08:00",
+     "target_end_date": "2027-04-12 17:00"
+    },
+    "A1060|CRANECREW": {
+     "restart_date": "2027-03-26 08:00",
+     "reend_date": "2027-03-31 17:00",
+     "rem_late_start_date": "2027-03-17 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "target_start_date": "2027-03-26 08:00",
+     "target_end_date": "2027-03-31 17:00"
+    },
+    "A1070|WELDERS": {
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-24 17:00",
+     "rem_late_start_date": "2027-03-17 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-24 17:00"
+    },
+    "A1080|CRANECREW": {
+     "restart_date": "2027-04-01 08:00",
+     "reend_date": "2027-04-05 17:00",
+     "rem_late_start_date": "2027-03-17 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "target_start_date": "2027-04-01 08:00",
+     "target_end_date": "2027-04-05 17:00"
+    },
+    "A1090|CRANECREW": {
+     "restart_date": "2027-03-17 08:00",
+     "reend_date": "2027-03-18 17:00",
+     "rem_late_start_date": "2027-03-18 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "target_start_date": "2027-03-17 08:00",
+     "target_end_date": "2027-03-18 17:00"
+    }
+   },
+   "PROJECT": {
+    "$project": {
+     "scd_end_date": "2027-03-19 17:00"
+    }
+   }
+  },
+  "excluded_still_different": [
+   "TASK A1000 driving_path_flag: N",
+   "TASK A1030 driving_path_flag: N",
+   "TASK A1040 driving_path_flag: N"
+  ],
+  "unable_to_level": []
+ },
+ "keep_dates_no": {
+  "case": "cov-lev-keep-dates-no-01",
+  "split": "development",
+  "input_sha256": "0F0473EB868A51FC5BA146939FE586113DDDFCC07F7F8787FA5A67137F675081",
+  "output_sha256": "267B74685882008827BC4860B1500ADAFD39B82D3CC84170BF511803968EDF35",
+  "import_context": null,
+  "request": {
+   "kind": "sam_serial_leveling_v1",
+   "priorities": [],
+   "preserve_scheduled_dates": false
+  },
+  "tables": {
+   "TASK": {
+    "A1000": {
+     "early_start_date": "2027-03-08 08:00",
+     "early_end_date": "2027-03-08 08:00",
+     "late_start_date": "2027-03-08 08:00",
+     "late_end_date": "2027-03-08 08:00",
+     "restart_date": "2027-03-08 08:00",
+     "reend_date": "2027-03-08 08:00",
+     "rem_late_start_date": "2027-03-08 08:00",
+     "rem_late_end_date": "2027-03-08 08:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-08 08:00",
+     "target_end_date": "2027-03-08 08:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1010": {
+     "early_start_date": "2027-04-07 17:00",
+     "early_end_date": "2027-04-07 17:00",
+     "late_start_date": "2027-04-07 17:00",
+     "late_end_date": "2027-04-07 17:00",
+     "restart_date": "2027-04-07 17:00",
+     "reend_date": "2027-04-07 17:00",
+     "rem_late_start_date": "2027-04-07 17:00",
+     "rem_late_end_date": "2027-04-07 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-07 17:00",
+     "target_end_date": "2027-04-07 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1020": {
+     "early_start_date": "2027-03-08 08:00",
+     "early_end_date": "2027-03-12 17:00",
+     "late_start_date": "2027-03-08 08:00",
+     "late_end_date": "2027-03-12 17:00",
+     "restart_date": "2027-03-08 08:00",
+     "reend_date": "2027-03-12 17:00",
+     "rem_late_start_date": "2027-03-08 08:00",
+     "rem_late_end_date": "2027-03-12 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "80",
+     "target_start_date": "2027-03-08 08:00",
+     "target_end_date": "2027-03-12 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1030": {
+     "early_start_date": "2027-03-15 08:00",
+     "early_end_date": "2027-03-19 17:00",
+     "late_start_date": "2027-03-15 08:00",
+     "late_end_date": "2027-03-19 17:00",
+     "restart_date": "2027-03-15 08:00",
+     "reend_date": "2027-03-19 17:00",
+     "rem_late_start_date": "2027-03-15 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-15 08:00",
+     "target_end_date": "2027-03-19 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1040": {
+     "early_start_date": "2027-03-08 08:00",
+     "early_end_date": "2027-03-09 17:00",
+     "late_start_date": "2027-03-30 08:00",
+     "late_end_date": "2027-03-31 17:00",
+     "restart_date": "2027-03-08 08:00",
+     "reend_date": "2027-03-09 17:00",
+     "rem_late_start_date": "2027-03-30 08:00",
+     "rem_late_end_date": "2027-03-31 17:00",
+     "total_float_hr_cnt": "128",
+     "free_float_hr_cnt": "168",
+     "target_start_date": "2027-03-08 08:00",
+     "target_end_date": "2027-03-09 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1050": {
+     "early_start_date": "2027-03-22 08:00",
+     "early_end_date": "2027-03-26 17:00",
+     "late_start_date": "2027-03-22 08:00",
+     "late_end_date": "2027-03-26 17:00",
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-26 17:00",
+     "rem_late_start_date": "2027-03-22 08:00",
+     "rem_late_end_date": "2027-03-26 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "64",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-26 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1060": {
+     "early_start_date": "2027-03-29 08:00",
+     "early_end_date": "2027-03-31 17:00",
+     "late_start_date": "2027-03-29 08:00",
+     "late_end_date": "2027-03-31 17:00",
+     "restart_date": "2027-03-29 08:00",
+     "reend_date": "2027-03-31 17:00",
+     "rem_late_start_date": "2027-03-29 08:00",
+     "rem_late_end_date": "2027-03-31 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "40",
+     "target_start_date": "2027-03-29 08:00",
+     "target_end_date": "2027-03-31 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1070": {
+     "early_start_date": "2027-03-16 08:00",
+     "early_end_date": "2027-03-22 17:00",
+     "late_start_date": "2027-04-01 08:00",
+     "late_end_date": "2027-04-07 17:00",
+     "restart_date": "2027-03-16 08:00",
+     "reend_date": "2027-03-22 17:00",
+     "rem_late_start_date": "2027-04-01 08:00",
+     "rem_late_end_date": "2027-04-07 17:00",
+     "total_float_hr_cnt": "96",
+     "free_float_hr_cnt": "96",
+     "target_start_date": "2027-03-16 08:00",
+     "target_end_date": "2027-03-22 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1080": {
+     "early_start_date": "2027-04-01 08:00",
+     "early_end_date": "2027-04-02 17:00",
+     "late_start_date": "2027-04-01 08:00",
+     "late_end_date": "2027-04-02 17:00",
+     "restart_date": "2027-04-01 08:00",
+     "reend_date": "2027-04-02 17:00",
+     "rem_late_start_date": "2027-04-01 08:00",
+     "rem_late_end_date": "2027-04-02 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "24",
+     "target_start_date": "2027-04-01 08:00",
+     "target_end_date": "2027-04-02 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1090": {
+     "early_start_date": "2027-04-05 08:00",
+     "early_end_date": "2027-04-07 17:00",
+     "late_start_date": "2027-04-05 08:00",
+     "late_end_date": "2027-04-07 17:00",
+     "restart_date": "2027-04-05 08:00",
+     "reend_date": "2027-04-07 17:00",
+     "rem_late_start_date": "2027-04-05 08:00",
+     "rem_late_end_date": "2027-04-07 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-05 08:00",
+     "target_end_date": "2027-04-07 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    }
+   },
+   "TASKRSRC": {
+    "A1020|CRANECREW": {
+     "restart_date": "2027-03-08 08:00",
+     "reend_date": "2027-03-12 17:00",
+     "rem_late_start_date": "2027-03-08 08:00",
+     "rem_late_end_date": "2027-03-12 17:00",
+     "target_start_date": "2027-03-08 08:00",
+     "target_end_date": "2027-03-12 17:00"
+    },
+    "A1030|CRANECREW": {
+     "restart_date": "2027-03-15 08:00",
+     "reend_date": "2027-03-19 17:00",
+     "rem_late_start_date": "2027-03-15 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "target_start_date": "2027-03-15 08:00",
+     "target_end_date": "2027-03-19 17:00"
+    },
+    "A1040|WELDERS": {
+     "restart_date": "2027-03-08 08:00",
+     "reend_date": "2027-03-09 17:00",
+     "rem_late_start_date": "2027-03-30 08:00",
+     "rem_late_end_date": "2027-03-31 17:00",
+     "target_start_date": "2027-03-08 08:00",
+     "target_end_date": "2027-03-09 17:00"
+    },
+    "A1050|CRANECREW": {
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-26 17:00",
+     "rem_late_start_date": "2027-03-22 08:00",
+     "rem_late_end_date": "2027-03-26 17:00",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-26 17:00"
+    },
+    "A1060|CRANECREW": {
+     "restart_date": "2027-03-29 08:00",
+     "reend_date": "2027-03-31 17:00",
+     "rem_late_start_date": "2027-03-29 08:00",
+     "rem_late_end_date": "2027-03-31 17:00",
+     "target_start_date": "2027-03-29 08:00",
+     "target_end_date": "2027-03-31 17:00"
+    },
+    "A1070|WELDERS": {
+     "restart_date": "2027-03-16 08:00",
+     "reend_date": "2027-03-22 17:00",
+     "rem_late_start_date": "2027-04-01 08:00",
+     "rem_late_end_date": "2027-04-07 17:00",
+     "target_start_date": "2027-03-16 08:00",
+     "target_end_date": "2027-03-22 17:00"
+    },
+    "A1080|CRANECREW": {
+     "restart_date": "2027-04-01 08:00",
+     "reend_date": "2027-04-02 17:00",
+     "rem_late_start_date": "2027-04-01 08:00",
+     "rem_late_end_date": "2027-04-02 17:00",
+     "target_start_date": "2027-04-01 08:00",
+     "target_end_date": "2027-04-02 17:00"
+    },
+    "A1090|CRANECREW": {
+     "restart_date": "2027-04-05 08:00",
+     "reend_date": "2027-04-07 17:00",
+     "rem_late_start_date": "2027-04-05 08:00",
+     "rem_late_end_date": "2027-04-07 17:00",
+     "target_start_date": "2027-04-05 08:00",
+     "target_end_date": "2027-04-07 17:00"
+    }
+   },
+   "PROJECT": {
+    "$project": {
+     "scd_end_date": "2027-04-07 17:00"
+    }
+   }
+  },
+  "excluded_still_different": [],
+  "unable_to_level": []
+ },
+ "rd_keep_dates_no": {
+  "case": "cov-lev-rd-keep-dates-no-01",
+  "split": "development",
+  "input_sha256": "F45D6983ECA4A739E77177352B64A5D652D56C2DCE1C51AA17ADB342C2191BF9",
+  "output_sha256": "30E4FD38D94BE3C133D989F91358433AFD653BDBAB1357BECAA0521F07619952",
+  "import_context": null,
+  "request": {
+   "kind": "sam_serial_leveling_v1",
+   "priorities": [],
+   "preserve_scheduled_dates": false
+  },
+  "tables": {
+   "TASK": {
+    "A1000": {
+     "early_start_date": "2027-04-12 08:00",
+     "early_end_date": "2027-04-12 08:00",
+     "late_start_date": "2027-04-12 08:00",
+     "late_end_date": "2027-04-12 08:00",
+     "restart_date": "2027-04-12 08:00",
+     "reend_date": "2027-04-12 08:00",
+     "rem_late_start_date": "2027-04-12 08:00",
+     "rem_late_end_date": "2027-04-12 08:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-12 08:00",
+     "target_end_date": "2027-04-12 08:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1010": {
+     "early_start_date": "2027-05-18 17:00",
+     "early_end_date": "2027-05-18 17:00",
+     "late_start_date": "2027-05-18 17:00",
+     "late_end_date": "2027-05-18 17:00",
+     "restart_date": "2027-05-18 17:00",
+     "reend_date": "2027-05-18 17:00",
+     "rem_late_start_date": "2027-05-18 17:00",
+     "rem_late_end_date": "2027-05-18 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-05-18 17:00",
+     "target_end_date": "2027-05-18 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1020": {
+     "early_start_date": "2027-04-12 08:00",
+     "early_end_date": "2027-04-16 17:00",
+     "late_start_date": "2027-04-12 08:00",
+     "late_end_date": "2027-04-16 17:00",
+     "restart_date": "2027-04-12 08:00",
+     "reend_date": "2027-04-16 17:00",
+     "rem_late_start_date": "2027-04-12 08:00",
+     "rem_late_end_date": "2027-04-16 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "80",
+     "target_start_date": "2027-04-12 08:00",
+     "target_end_date": "2027-04-16 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1030": {
+     "early_start_date": "2027-04-19 08:00",
+     "early_end_date": "2027-04-23 17:00",
+     "late_start_date": "2027-04-19 08:00",
+     "late_end_date": "2027-04-23 17:00",
+     "restart_date": "2027-04-19 08:00",
+     "reend_date": "2027-04-23 17:00",
+     "rem_late_start_date": "2027-04-19 08:00",
+     "rem_late_end_date": "2027-04-23 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-19 08:00",
+     "target_end_date": "2027-04-23 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1040": {
+     "early_start_date": "2027-04-12 08:00",
+     "early_end_date": "2027-04-14 17:00",
+     "late_start_date": "2027-05-05 08:00",
+     "late_end_date": "2027-05-10 17:00",
+     "restart_date": "2027-04-12 08:00",
+     "reend_date": "2027-04-14 17:00",
+     "rem_late_start_date": "2027-05-05 08:00",
+     "rem_late_end_date": "2027-05-10 17:00",
+     "total_float_hr_cnt": "136",
+     "free_float_hr_cnt": "176",
+     "target_start_date": "2027-04-12 08:00",
+     "target_end_date": "2027-04-14 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1050": {
+     "early_start_date": "2027-04-26 08:00",
+     "early_end_date": "2027-04-30 17:00",
+     "late_start_date": "2027-04-26 08:00",
+     "late_end_date": "2027-04-30 17:00",
+     "restart_date": "2027-04-26 08:00",
+     "reend_date": "2027-04-30 17:00",
+     "rem_late_start_date": "2027-04-26 08:00",
+     "rem_late_end_date": "2027-04-30 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "80",
+     "target_start_date": "2027-04-26 08:00",
+     "target_end_date": "2027-04-30 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1060": {
+     "early_start_date": "2027-05-03 08:00",
+     "early_end_date": "2027-05-05 17:00",
+     "late_start_date": "2027-05-03 08:00",
+     "late_end_date": "2027-05-05 17:00",
+     "restart_date": "2027-05-03 08:00",
+     "reend_date": "2027-05-05 17:00",
+     "rem_late_start_date": "2027-05-03 08:00",
+     "rem_late_end_date": "2027-05-05 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "56",
+     "target_start_date": "2027-05-03 08:00",
+     "target_end_date": "2027-05-05 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1070": {
+     "early_start_date": "2027-04-20 08:00",
+     "early_end_date": "2027-04-26 17:00",
+     "late_start_date": "2027-05-11 08:00",
+     "late_end_date": "2027-05-18 17:00",
+     "restart_date": "2027-04-20 08:00",
+     "reend_date": "2027-04-26 17:00",
+     "rem_late_start_date": "2027-05-11 08:00",
+     "rem_late_end_date": "2027-05-18 17:00",
+     "total_float_hr_cnt": "112",
+     "free_float_hr_cnt": "112",
+     "target_start_date": "2027-04-20 08:00",
+     "target_end_date": "2027-04-26 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1080": {
+     "early_start_date": "2027-05-06 08:00",
+     "early_end_date": "2027-05-14 17:00",
+     "late_start_date": "2027-05-06 08:00",
+     "late_end_date": "2027-05-14 17:00",
+     "restart_date": "2027-05-06 08:00",
+     "reend_date": "2027-05-14 17:00",
+     "rem_late_start_date": "2027-05-06 08:00",
+     "rem_late_end_date": "2027-05-14 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "16",
+     "target_start_date": "2027-05-06 08:00",
+     "target_end_date": "2027-05-14 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1090": {
+     "early_start_date": "2027-05-17 08:00",
+     "early_end_date": "2027-05-18 17:00",
+     "late_start_date": "2027-05-17 08:00",
+     "late_end_date": "2027-05-18 17:00",
+     "restart_date": "2027-05-17 08:00",
+     "reend_date": "2027-05-18 17:00",
+     "rem_late_start_date": "2027-05-17 08:00",
+     "rem_late_end_date": "2027-05-18 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-05-17 08:00",
+     "target_end_date": "2027-05-18 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    }
+   },
+   "TASKRSRC": {
+    "A1020|CRANECREW": {
+     "restart_date": "2027-04-12 08:00",
+     "reend_date": "2027-04-16 17:00",
+     "rem_late_start_date": "2027-04-12 08:00",
+     "rem_late_end_date": "2027-04-16 17:00",
+     "target_start_date": "2027-04-12 08:00",
+     "target_end_date": "2027-04-16 17:00"
+    },
+    "A1030|CRANECREW": {
+     "restart_date": "2027-04-19 08:00",
+     "reend_date": "2027-04-23 17:00",
+     "rem_late_start_date": "2027-04-19 08:00",
+     "rem_late_end_date": "2027-04-23 17:00",
+     "target_start_date": "2027-04-19 08:00",
+     "target_end_date": "2027-04-23 17:00"
+    },
+    "A1040|WELDERS": {
+     "restart_date": "2027-04-12 08:00",
+     "reend_date": "2027-04-14 17:00",
+     "rem_late_start_date": "2027-05-05 08:00",
+     "rem_late_end_date": "2027-05-10 17:00",
+     "target_start_date": "2027-04-12 08:00",
+     "target_end_date": "2027-04-14 17:00"
+    },
+    "A1050|CRANECREW": {
+     "restart_date": "2027-04-26 08:00",
+     "reend_date": "2027-04-30 17:00",
+     "rem_late_start_date": "2027-04-26 08:00",
+     "rem_late_end_date": "2027-04-30 17:00",
+     "target_start_date": "2027-04-26 08:00",
+     "target_end_date": "2027-04-30 17:00"
+    },
+    "A1060|CRANECREW": {
+     "restart_date": "2027-05-03 08:00",
+     "reend_date": "2027-05-05 17:00",
+     "rem_late_start_date": "2027-05-03 08:00",
+     "rem_late_end_date": "2027-05-05 17:00",
+     "target_start_date": "2027-05-03 08:00",
+     "target_end_date": "2027-05-05 17:00"
+    },
+    "A1070|WELDERS": {
+     "restart_date": "2027-04-20 08:00",
+     "reend_date": "2027-04-26 17:00",
+     "rem_late_start_date": "2027-05-11 08:00",
+     "rem_late_end_date": "2027-05-18 17:00",
+     "target_start_date": "2027-04-20 08:00",
+     "target_end_date": "2027-04-26 17:00"
+    },
+    "A1080|CRANECREW": {
+     "restart_date": "2027-05-06 08:00",
+     "reend_date": "2027-05-14 17:00",
+     "rem_late_start_date": "2027-05-06 08:00",
+     "rem_late_end_date": "2027-05-14 17:00",
+     "target_start_date": "2027-05-06 08:00",
+     "target_end_date": "2027-05-14 17:00"
+    },
+    "A1090|CRANECREW": {
+     "restart_date": "2027-05-17 08:00",
+     "reend_date": "2027-05-18 17:00",
+     "rem_late_start_date": "2027-05-17 08:00",
+     "rem_late_end_date": "2027-05-18 17:00",
+     "target_start_date": "2027-05-17 08:00",
+     "target_end_date": "2027-05-18 17:00"
+    }
+   },
+   "PROJECT": {
+    "$project": {
+     "scd_end_date": "2027-05-18 17:00"
+    }
+   }
+  },
+  "excluded_still_different": [],
+  "unable_to_level": []
+ },
+ "within_float": {
+  "case": "cov-lev-within-float-01",
+  "split": "development",
+  "input_sha256": "FC6C5CF3C290B1F2BDA3AC98151E81F69AE2B616C930A4F02AC59DC13593CAE2",
+  "output_sha256": "13C23CBBD5670810CE5BA2E5F22F68759F38536E855F57F414A4F908398FF3C6",
+  "import_context": null,
+  "request": {
+   "kind": "sam_serial_leveling_v1",
+   "priorities": [],
+   "within_total_float": true,
+   "preserve_scheduled_dates": true
+  },
+  "tables": {
+   "TASK": {
+    "A1000": {
+     "early_start_date": "2027-03-01 08:00",
+     "early_end_date": "2027-03-01 08:00",
+     "late_start_date": "2027-03-01 08:00",
+     "late_end_date": "2027-03-01 08:00",
+     "restart_date": "2027-03-01 08:00",
+     "reend_date": "2027-03-01 08:00",
+     "rem_late_start_date": "2027-03-01 08:00",
+     "rem_late_end_date": "2027-03-01 08:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-01 08:00",
+     "target_end_date": "2027-03-01 08:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1010": {
+     "early_start_date": "2027-03-12 17:00",
+     "early_end_date": "2027-03-12 17:00",
+     "late_start_date": "2027-03-12 17:00",
+     "late_end_date": "2027-03-12 17:00",
+     "restart_date": "2027-03-12 17:00",
+     "reend_date": "2027-03-12 17:00",
+     "rem_late_start_date": "2027-03-12 17:00",
+     "rem_late_end_date": "2027-03-12 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-12 17:00",
+     "target_end_date": "2027-03-12 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1020": {
+     "early_start_date": "2027-03-01 08:00",
+     "early_end_date": "2027-03-05 17:00",
+     "late_start_date": "2027-03-01 08:00",
+     "late_end_date": "2027-03-05 17:00",
+     "restart_date": "2027-03-01 08:00",
+     "reend_date": "2027-03-05 17:00",
+     "rem_late_start_date": "2027-03-01 08:00",
+     "rem_late_end_date": "2027-03-05 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-01 08:00",
+     "target_end_date": "2027-03-05 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1030": {
+     "early_start_date": "2027-03-01 08:00",
+     "early_end_date": "2027-03-03 17:00",
+     "late_start_date": "2027-03-05 08:00",
+     "late_end_date": "2027-03-09 17:00",
+     "restart_date": "2027-03-01 08:00",
+     "reend_date": "2027-03-03 17:00",
+     "rem_late_start_date": "2027-03-05 08:00",
+     "rem_late_end_date": "2027-03-09 17:00",
+     "total_float_hr_cnt": "32",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-01 08:00",
+     "target_end_date": "2027-03-03 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1040": {
+     "early_start_date": "2027-03-01 08:00",
+     "early_end_date": "2027-03-05 17:00",
+     "late_start_date": "2027-03-08 08:00",
+     "late_end_date": "2027-03-12 17:00",
+     "restart_date": "2027-03-01 08:00",
+     "reend_date": "2027-03-05 17:00",
+     "rem_late_start_date": "2027-03-08 08:00",
+     "rem_late_end_date": "2027-03-12 17:00",
+     "total_float_hr_cnt": "40",
+     "free_float_hr_cnt": "40",
+     "target_start_date": "2027-03-01 08:00",
+     "target_end_date": "2027-03-05 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1050": {
+     "early_start_date": "2027-03-01 08:00",
+     "early_end_date": "2027-03-05 17:00",
+     "late_start_date": "2027-03-08 08:00",
+     "late_end_date": "2027-03-12 17:00",
+     "restart_date": "2027-03-08 08:00",
+     "reend_date": "2027-03-12 17:00",
+     "rem_late_start_date": "2027-03-08 08:00",
+     "rem_late_end_date": "2027-03-12 17:00",
+     "total_float_hr_cnt": "40",
+     "free_float_hr_cnt": "40",
+     "target_start_date": "2027-03-08 08:00",
+     "target_end_date": "2027-03-12 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1060": {
+     "early_start_date": "2027-03-08 08:00",
+     "early_end_date": "2027-03-12 17:00",
+     "late_start_date": "2027-03-08 08:00",
+     "late_end_date": "2027-03-12 17:00",
+     "restart_date": "2027-03-08 08:00",
+     "reend_date": "2027-03-12 17:00",
+     "rem_late_start_date": "2027-03-08 08:00",
+     "rem_late_end_date": "2027-03-12 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-08 08:00",
+     "target_end_date": "2027-03-12 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1070": {
+     "early_start_date": "2027-03-02 08:00",
+     "early_end_date": "2027-03-08 17:00",
+     "late_start_date": "2027-03-08 08:00",
+     "late_end_date": "2027-03-12 17:00",
+     "restart_date": "2027-03-08 08:00",
+     "reend_date": "2027-03-12 17:00",
+     "rem_late_start_date": "2027-03-08 08:00",
+     "rem_late_end_date": "2027-03-12 17:00",
+     "total_float_hr_cnt": "32",
+     "free_float_hr_cnt": "32",
+     "target_start_date": "2027-03-08 08:00",
+     "target_end_date": "2027-03-12 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1080": {
+     "early_start_date": "2027-03-02 08:00",
+     "early_end_date": "2027-03-04 17:00",
+     "late_start_date": "2027-03-10 08:00",
+     "late_end_date": "2027-03-12 17:00",
+     "restart_date": "2027-03-02 08:00",
+     "reend_date": "2027-03-04 17:00",
+     "rem_late_start_date": "2027-03-10 08:00",
+     "rem_late_end_date": "2027-03-12 17:00",
+     "total_float_hr_cnt": "48",
+     "free_float_hr_cnt": "48",
+     "target_start_date": "2027-03-02 08:00",
+     "target_end_date": "2027-03-04 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1090": {
+     "early_start_date": "2027-03-02 08:00",
+     "early_end_date": "2027-03-04 17:00",
+     "late_start_date": "2027-03-10 08:00",
+     "late_end_date": "2027-03-12 17:00",
+     "restart_date": "2027-03-02 08:00",
+     "reend_date": "2027-03-04 17:00",
+     "rem_late_start_date": "2027-03-10 08:00",
+     "rem_late_end_date": "2027-03-12 17:00",
+     "total_float_hr_cnt": "48",
+     "free_float_hr_cnt": "48",
+     "target_start_date": "2027-03-02 08:00",
+     "target_end_date": "2027-03-04 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    }
+   },
+   "TASKRSRC": {
+    "A1020|CRANECREW": {
+     "restart_date": "2027-03-01 08:00",
+     "reend_date": "2027-03-05 17:00",
+     "rem_late_start_date": "2027-03-01 08:00",
+     "rem_late_end_date": "2027-03-05 17:00",
+     "target_start_date": "2027-03-01 08:00",
+     "target_end_date": "2027-03-05 17:00"
+    },
+    "A1030|CRANECREW": {
+     "restart_date": "2027-03-01 08:00",
+     "reend_date": "2027-03-03 17:00",
+     "rem_late_start_date": "2027-03-05 08:00",
+     "rem_late_end_date": "2027-03-09 17:00",
+     "target_start_date": "2027-03-01 08:00",
+     "target_end_date": "2027-03-03 17:00"
+    },
+    "A1040|WELDERS": {
+     "restart_date": "2027-03-01 08:00",
+     "reend_date": "2027-03-05 17:00",
+     "rem_late_start_date": "2027-03-08 08:00",
+     "rem_late_end_date": "2027-03-12 17:00",
+     "target_start_date": "2027-03-01 08:00",
+     "target_end_date": "2027-03-05 17:00"
+    },
+    "A1050|CRANECREW": {
+     "restart_date": "2027-03-08 08:00",
+     "reend_date": "2027-03-12 17:00",
+     "rem_late_start_date": "2027-03-08 08:00",
+     "rem_late_end_date": "2027-03-12 17:00",
+     "target_start_date": "2027-03-08 08:00",
+     "target_end_date": "2027-03-12 17:00"
+    },
+    "A1060|CRANECREW": {
+     "restart_date": "2027-03-08 08:00",
+     "reend_date": "2027-03-12 17:00",
+     "rem_late_start_date": "2027-03-08 08:00",
+     "rem_late_end_date": "2027-03-12 17:00",
+     "target_start_date": "2027-03-08 08:00",
+     "target_end_date": "2027-03-12 17:00"
+    },
+    "A1070|WELDERS": {
+     "restart_date": "2027-03-08 08:00",
+     "reend_date": "2027-03-12 17:00",
+     "rem_late_start_date": "2027-03-08 08:00",
+     "rem_late_end_date": "2027-03-12 17:00",
+     "target_start_date": "2027-03-08 08:00",
+     "target_end_date": "2027-03-12 17:00"
+    },
+    "A1080|CRANECREW": {
+     "restart_date": "2027-03-02 08:00",
+     "reend_date": "2027-03-04 17:00",
+     "rem_late_start_date": "2027-03-10 08:00",
+     "rem_late_end_date": "2027-03-12 17:00",
+     "target_start_date": "2027-03-02 08:00",
+     "target_end_date": "2027-03-04 17:00"
+    },
+    "A1090|CRANECREW": {
+     "restart_date": "2027-03-02 08:00",
+     "reend_date": "2027-03-04 17:00",
+     "rem_late_start_date": "2027-03-10 08:00",
+     "rem_late_end_date": "2027-03-12 17:00",
+     "target_start_date": "2027-03-02 08:00",
+     "target_end_date": "2027-03-04 17:00"
+    }
+   },
+   "PROJECT": {
+    "$project": {
+     "scd_end_date": "2027-03-12 17:00"
+    }
+   }
+  },
+  "excluded_still_different": [],
+  "unable_to_level": [
+   "A1030",
+   "A1060",
+   "A1080",
+   "A1090"
+  ]
+ },
+ "rd_within_float": {
+  "case": "cov-lev-rd-within-float-01",
+  "split": "development",
+  "input_sha256": "344E809784D55FE107C2423508B93CFECC4B2D7843CC47973BC9E313B82A44FC",
+  "output_sha256": "1A5158E7278F827A7F7C383213B77913C5DD117B4D740A4DB6DA9FDF8A871F8F",
+  "import_context": null,
+  "request": {
+   "kind": "sam_serial_leveling_v1",
+   "priorities": [],
+   "within_total_float": true,
+   "preserve_scheduled_dates": true
+  },
+  "tables": {
+   "TASK": {
+    "A1000": {
+     "early_start_date": "2027-04-12 08:00",
+     "early_end_date": "2027-04-12 08:00",
+     "late_start_date": "2027-04-12 08:00",
+     "late_end_date": "2027-04-12 08:00",
+     "restart_date": "2027-04-12 08:00",
+     "reend_date": "2027-04-12 08:00",
+     "rem_late_start_date": "2027-04-12 08:00",
+     "rem_late_end_date": "2027-04-12 08:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-12 08:00",
+     "target_end_date": "2027-04-12 08:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1010": {
+     "early_start_date": "2027-04-19 17:00",
+     "early_end_date": "2027-04-19 17:00",
+     "late_start_date": "2027-04-19 17:00",
+     "late_end_date": "2027-04-19 17:00",
+     "restart_date": "2027-04-19 17:00",
+     "reend_date": "2027-04-19 17:00",
+     "rem_late_start_date": "2027-04-19 17:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-19 17:00",
+     "target_end_date": "2027-04-19 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1020": {
+     "early_start_date": "2027-04-12 08:00",
+     "early_end_date": "2027-04-13 17:00",
+     "late_start_date": "2027-04-14 08:00",
+     "late_end_date": "2027-04-15 17:00",
+     "restart_date": "2027-04-12 08:00",
+     "reend_date": "2027-04-13 17:00",
+     "rem_late_start_date": "2027-04-14 08:00",
+     "rem_late_end_date": "2027-04-15 17:00",
+     "total_float_hr_cnt": "16",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-12 08:00",
+     "target_end_date": "2027-04-13 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1030": {
+     "early_start_date": "2027-04-12 08:00",
+     "early_end_date": "2027-04-13 17:00",
+     "late_start_date": "2027-04-12 08:00",
+     "late_end_date": "2027-04-13 17:00",
+     "restart_date": "2027-04-12 08:00",
+     "reend_date": "2027-04-13 17:00",
+     "rem_late_start_date": "2027-04-12 08:00",
+     "rem_late_end_date": "2027-04-13 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-12 08:00",
+     "target_end_date": "2027-04-13 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1040": {
+     "early_start_date": "2027-04-12 08:00",
+     "early_end_date": "2027-04-13 17:00",
+     "late_start_date": "2027-04-16 08:00",
+     "late_end_date": "2027-04-19 17:00",
+     "restart_date": "2027-04-12 08:00",
+     "reend_date": "2027-04-13 17:00",
+     "rem_late_start_date": "2027-04-16 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "total_float_hr_cnt": "32",
+     "free_float_hr_cnt": "32",
+     "target_start_date": "2027-04-12 08:00",
+     "target_end_date": "2027-04-13 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1050": {
+     "early_start_date": "2027-04-12 08:00",
+     "early_end_date": "2027-04-14 17:00",
+     "late_start_date": "2027-04-15 08:00",
+     "late_end_date": "2027-04-19 17:00",
+     "restart_date": "2027-04-14 08:00",
+     "reend_date": "2027-04-16 17:00",
+     "rem_late_start_date": "2027-04-15 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "total_float_hr_cnt": "24",
+     "free_float_hr_cnt": "24",
+     "target_start_date": "2027-04-14 08:00",
+     "target_end_date": "2027-04-16 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1060": {
+     "early_start_date": "2027-04-14 08:00",
+     "early_end_date": "2027-04-15 17:00",
+     "late_start_date": "2027-04-16 08:00",
+     "late_end_date": "2027-04-19 17:00",
+     "restart_date": "2027-04-14 08:00",
+     "reend_date": "2027-04-15 17:00",
+     "rem_late_start_date": "2027-04-16 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "total_float_hr_cnt": "16",
+     "free_float_hr_cnt": "16",
+     "target_start_date": "2027-04-14 08:00",
+     "target_end_date": "2027-04-15 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1070": {
+     "early_start_date": "2027-04-13 08:00",
+     "early_end_date": "2027-04-19 17:00",
+     "late_start_date": "2027-04-13 08:00",
+     "late_end_date": "2027-04-19 17:00",
+     "restart_date": "2027-04-13 08:00",
+     "reend_date": "2027-04-19 17:00",
+     "rem_late_start_date": "2027-04-13 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-13 08:00",
+     "target_end_date": "2027-04-19 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1080": {
+     "early_start_date": "2027-04-13 08:00",
+     "early_end_date": "2027-04-19 17:00",
+     "late_start_date": "2027-04-13 08:00",
+     "late_end_date": "2027-04-19 17:00",
+     "restart_date": "2027-04-13 08:00",
+     "reend_date": "2027-04-19 17:00",
+     "rem_late_start_date": "2027-04-13 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-13 08:00",
+     "target_end_date": "2027-04-19 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1090": {
+     "early_start_date": "2027-04-13 08:00",
+     "early_end_date": "2027-04-15 17:00",
+     "late_start_date": "2027-04-15 08:00",
+     "late_end_date": "2027-04-19 17:00",
+     "restart_date": "2027-04-13 08:00",
+     "reend_date": "2027-04-15 17:00",
+     "rem_late_start_date": "2027-04-15 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "total_float_hr_cnt": "16",
+     "free_float_hr_cnt": "16",
+     "target_start_date": "2027-04-13 08:00",
+     "target_end_date": "2027-04-15 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    }
+   },
+   "TASKRSRC": {
+    "A1020|CRANECREW": {
+     "restart_date": "2027-04-12 08:00",
+     "reend_date": "2027-04-13 17:00",
+     "rem_late_start_date": "2027-04-14 08:00",
+     "rem_late_end_date": "2027-04-15 17:00",
+     "target_start_date": "2027-04-12 08:00",
+     "target_end_date": "2027-04-13 17:00"
+    },
+    "A1030|CRANECREW": {
+     "restart_date": "2027-04-12 08:00",
+     "reend_date": "2027-04-13 17:00",
+     "rem_late_start_date": "2027-04-12 08:00",
+     "rem_late_end_date": "2027-04-13 17:00",
+     "target_start_date": "2027-04-12 08:00",
+     "target_end_date": "2027-04-13 17:00"
+    },
+    "A1040|WELDERS": {
+     "restart_date": "2027-04-12 08:00",
+     "reend_date": "2027-04-13 17:00",
+     "rem_late_start_date": "2027-04-16 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "target_start_date": "2027-04-12 08:00",
+     "target_end_date": "2027-04-13 17:00"
+    },
+    "A1050|CRANECREW": {
+     "restart_date": "2027-04-14 08:00",
+     "reend_date": "2027-04-16 17:00",
+     "rem_late_start_date": "2027-04-15 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "target_start_date": "2027-04-14 08:00",
+     "target_end_date": "2027-04-16 17:00"
+    },
+    "A1060|CRANECREW": {
+     "restart_date": "2027-04-14 08:00",
+     "reend_date": "2027-04-15 17:00",
+     "rem_late_start_date": "2027-04-16 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "target_start_date": "2027-04-14 08:00",
+     "target_end_date": "2027-04-15 17:00"
+    },
+    "A1070|WELDERS": {
+     "restart_date": "2027-04-13 08:00",
+     "reend_date": "2027-04-19 17:00",
+     "rem_late_start_date": "2027-04-13 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "target_start_date": "2027-04-13 08:00",
+     "target_end_date": "2027-04-19 17:00"
+    },
+    "A1080|CRANECREW": {
+     "restart_date": "2027-04-13 08:00",
+     "reend_date": "2027-04-19 17:00",
+     "rem_late_start_date": "2027-04-13 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "target_start_date": "2027-04-13 08:00",
+     "target_end_date": "2027-04-19 17:00"
+    },
+    "A1090|CRANECREW": {
+     "restart_date": "2027-04-13 08:00",
+     "reend_date": "2027-04-15 17:00",
+     "rem_late_start_date": "2027-04-15 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "target_start_date": "2027-04-13 08:00",
+     "target_end_date": "2027-04-15 17:00"
+    }
+   },
+   "PROJECT": {
+    "$project": {
+     "scd_end_date": "2027-04-19 17:00"
+    }
+   }
+  },
+  "excluded_still_different": [],
+  "unable_to_level": [
+   "A1030",
+   "A1060",
+   "A1070",
+   "A1080",
+   "A1090"
+  ]
+ },
+ "max_units_dated": {
+  "case": "cov-lev-max-units-dated-01",
+  "split": "development",
+  "input_sha256": "A44BDA2B210AA941CEF9B492544EF45D103229B5C38A3578A3852965AB192593",
+  "output_sha256": "7C52B8B2FCC142391FBF514CC49F80427BD4E7DDF201CA4983826CC158BC0AD1",
+  "import_context": null,
+  "request": {
+   "kind": "sam_serial_leveling_v1",
+   "priorities": [],
+   "preserve_scheduled_dates": true
+  },
+  "tables": {
+   "TASK": {
+    "A1000": {
+     "early_start_date": "2027-03-22 08:00",
+     "early_end_date": "2027-03-22 08:00",
+     "late_start_date": "2027-03-22 08:00",
+     "late_end_date": "2027-03-22 08:00",
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-22 08:00",
+     "rem_late_start_date": "2027-03-22 08:00",
+     "rem_late_end_date": "2027-03-22 08:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-22 08:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1010": {
+     "early_start_date": "2027-03-29 17:00",
+     "early_end_date": "2027-03-29 17:00",
+     "late_start_date": "2027-03-29 17:00",
+     "late_end_date": "2027-03-29 17:00",
+     "restart_date": "2027-04-12 17:00",
+     "reend_date": "2027-04-12 17:00",
+     "rem_late_start_date": "2027-03-29 17:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-12 17:00",
+     "target_end_date": "2027-04-12 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1020": {
+     "early_start_date": "2027-03-22 08:00",
+     "early_end_date": "2027-03-23 17:00",
+     "late_start_date": "2027-03-23 08:00",
+     "late_end_date": "2027-03-24 17:00",
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-23 17:00",
+     "rem_late_start_date": "2027-03-23 08:00",
+     "rem_late_end_date": "2027-03-24 17:00",
+     "total_float_hr_cnt": "8",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-23 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1030": {
+     "early_start_date": "2027-03-22 08:00",
+     "early_end_date": "2027-03-26 17:00",
+     "late_start_date": "2027-03-23 08:00",
+     "late_end_date": "2027-03-29 17:00",
+     "restart_date": "2027-03-24 08:00",
+     "reend_date": "2027-03-30 17:00",
+     "rem_late_start_date": "2027-03-23 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "total_float_hr_cnt": "8",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-24 08:00",
+     "target_end_date": "2027-03-30 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1040": {
+     "early_start_date": "2027-03-22 08:00",
+     "early_end_date": "2027-03-26 17:00",
+     "late_start_date": "2027-03-23 08:00",
+     "late_end_date": "2027-03-29 17:00",
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-26 17:00",
+     "rem_late_start_date": "2027-03-23 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "total_float_hr_cnt": "8",
+     "free_float_hr_cnt": "8",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-26 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1050": {
+     "early_start_date": "2027-03-22 08:00",
+     "early_end_date": "2027-03-24 17:00",
+     "late_start_date": "2027-03-25 08:00",
+     "late_end_date": "2027-03-29 17:00",
+     "restart_date": "2027-03-29 08:00",
+     "reend_date": "2027-03-31 17:00",
+     "rem_late_start_date": "2027-03-25 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "total_float_hr_cnt": "24",
+     "free_float_hr_cnt": "24",
+     "target_start_date": "2027-03-29 08:00",
+     "target_end_date": "2027-03-31 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1060": {
+     "early_start_date": "2027-03-24 08:00",
+     "early_end_date": "2027-03-26 17:00",
+     "late_start_date": "2027-03-25 08:00",
+     "late_end_date": "2027-03-29 17:00",
+     "restart_date": "2027-03-31 08:00",
+     "reend_date": "2027-04-02 17:00",
+     "rem_late_start_date": "2027-03-25 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "total_float_hr_cnt": "8",
+     "free_float_hr_cnt": "8",
+     "target_start_date": "2027-03-31 08:00",
+     "target_end_date": "2027-04-02 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1070": {
+     "early_start_date": "2027-03-23 08:00",
+     "early_end_date": "2027-03-24 17:00",
+     "late_start_date": "2027-03-26 08:00",
+     "late_end_date": "2027-03-29 17:00",
+     "restart_date": "2027-03-29 08:00",
+     "reend_date": "2027-03-30 17:00",
+     "rem_late_start_date": "2027-03-26 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "total_float_hr_cnt": "24",
+     "free_float_hr_cnt": "24",
+     "target_start_date": "2027-03-29 08:00",
+     "target_end_date": "2027-03-30 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1080": {
+     "early_start_date": "2027-03-23 08:00",
+     "early_end_date": "2027-03-29 17:00",
+     "late_start_date": "2027-03-23 08:00",
+     "late_end_date": "2027-03-29 17:00",
+     "restart_date": "2027-04-01 08:00",
+     "reend_date": "2027-04-08 17:00",
+     "rem_late_start_date": "2027-03-23 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-01 08:00",
+     "target_end_date": "2027-04-08 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1090": {
+     "early_start_date": "2027-03-23 08:00",
+     "early_end_date": "2027-03-29 17:00",
+     "late_start_date": "2027-03-23 08:00",
+     "late_end_date": "2027-03-29 17:00",
+     "restart_date": "2027-04-05 08:00",
+     "reend_date": "2027-04-12 17:00",
+     "rem_late_start_date": "2027-03-23 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-05 08:00",
+     "target_end_date": "2027-04-12 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    }
+   },
+   "TASKRSRC": {
+    "A1020|CRANECREW": {
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-23 17:00",
+     "rem_late_start_date": "2027-03-23 08:00",
+     "rem_late_end_date": "2027-03-24 17:00",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-23 17:00"
+    },
+    "A1030|CRANECREW": {
+     "restart_date": "2027-03-24 08:00",
+     "reend_date": "2027-03-30 17:00",
+     "rem_late_start_date": "2027-03-23 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "target_start_date": "2027-03-24 08:00",
+     "target_end_date": "2027-03-30 17:00"
+    },
+    "A1040|WELDERS": {
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-26 17:00",
+     "rem_late_start_date": "2027-03-23 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-26 17:00"
+    },
+    "A1050|CRANECREW": {
+     "restart_date": "2027-03-29 08:00",
+     "reend_date": "2027-03-31 17:00",
+     "rem_late_start_date": "2027-03-25 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "target_start_date": "2027-03-29 08:00",
+     "target_end_date": "2027-03-31 17:00"
+    },
+    "A1060|CRANECREW": {
+     "restart_date": "2027-03-31 08:00",
+     "reend_date": "2027-04-02 17:00",
+     "rem_late_start_date": "2027-03-25 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "target_start_date": "2027-03-31 08:00",
+     "target_end_date": "2027-04-02 17:00"
+    },
+    "A1070|WELDERS": {
+     "restart_date": "2027-03-29 08:00",
+     "reend_date": "2027-03-30 17:00",
+     "rem_late_start_date": "2027-03-26 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "target_start_date": "2027-03-29 08:00",
+     "target_end_date": "2027-03-30 17:00"
+    },
+    "A1080|CRANECREW": {
+     "restart_date": "2027-04-01 08:00",
+     "reend_date": "2027-04-08 17:00",
+     "rem_late_start_date": "2027-03-23 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "target_start_date": "2027-04-01 08:00",
+     "target_end_date": "2027-04-08 17:00"
+    },
+    "A1090|CRANECREW": {
+     "restart_date": "2027-04-05 08:00",
+     "reend_date": "2027-04-12 17:00",
+     "rem_late_start_date": "2027-03-23 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "target_start_date": "2027-04-05 08:00",
+     "target_end_date": "2027-04-12 17:00"
+    }
+   },
+   "PROJECT": {
+    "$project": {
+     "scd_end_date": "2027-03-29 17:00"
+    }
+   }
+  },
+  "excluded_still_different": [],
+  "unable_to_level": []
+ },
+ "rd_max_units_dated": {
+  "case": "cov-lev-rd-max-units-dated-01",
+  "split": "development",
+  "input_sha256": "225023DFB99C4EDD539F3447FA2B70B109EBB9D04B2F30FEB8E011DC882E1575",
+  "output_sha256": "5B24C7D314B093D8CC977162725ACFB9E6AAC0EBF1646ABD61C222461A2B14FF",
+  "import_context": null,
+  "request": {
+   "kind": "sam_serial_leveling_v1",
+   "priorities": [],
+   "preserve_scheduled_dates": true
+  },
+  "tables": {
+   "TASK": {
+    "A1000": {
+     "early_start_date": "2027-03-22 08:00",
+     "early_end_date": "2027-03-22 08:00",
+     "late_start_date": "2027-03-22 08:00",
+     "late_end_date": "2027-03-22 08:00",
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-22 08:00",
+     "rem_late_start_date": "2027-03-22 08:00",
+     "rem_late_end_date": "2027-03-22 08:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-22 08:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1010": {
+     "early_start_date": "2027-03-29 17:00",
+     "early_end_date": "2027-03-29 17:00",
+     "late_start_date": "2027-03-29 17:00",
+     "late_end_date": "2027-03-29 17:00",
+     "restart_date": "2027-04-07 17:00",
+     "reend_date": "2027-04-07 17:00",
+     "rem_late_start_date": "2027-03-29 17:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-07 17:00",
+     "target_end_date": "2027-04-07 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1020": {
+     "early_start_date": "2027-03-22 08:00",
+     "early_end_date": "2027-03-23 17:00",
+     "late_start_date": "2027-03-23 08:00",
+     "late_end_date": "2027-03-24 17:00",
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-23 17:00",
+     "rem_late_start_date": "2027-03-23 08:00",
+     "rem_late_end_date": "2027-03-24 17:00",
+     "total_float_hr_cnt": "8",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-23 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1030": {
+     "early_start_date": "2027-03-22 08:00",
+     "early_end_date": "2027-03-24 17:00",
+     "late_start_date": "2027-03-25 08:00",
+     "late_end_date": "2027-03-29 17:00",
+     "restart_date": "2027-03-24 08:00",
+     "reend_date": "2027-03-26 17:00",
+     "rem_late_start_date": "2027-03-25 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "total_float_hr_cnt": "24",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-24 08:00",
+     "target_end_date": "2027-03-26 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1040": {
+     "early_start_date": "2027-03-22 08:00",
+     "early_end_date": "2027-03-24 17:00",
+     "late_start_date": "2027-03-25 08:00",
+     "late_end_date": "2027-03-29 17:00",
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-24 17:00",
+     "rem_late_start_date": "2027-03-25 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "total_float_hr_cnt": "24",
+     "free_float_hr_cnt": "24",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-24 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1050": {
+     "early_start_date": "2027-03-22 08:00",
+     "early_end_date": "2027-03-26 17:00",
+     "late_start_date": "2027-03-23 08:00",
+     "late_end_date": "2027-03-29 17:00",
+     "restart_date": "2027-03-29 08:00",
+     "reend_date": "2027-04-02 17:00",
+     "rem_late_start_date": "2027-03-23 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "total_float_hr_cnt": "8",
+     "free_float_hr_cnt": "8",
+     "target_start_date": "2027-03-29 08:00",
+     "target_end_date": "2027-04-02 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1060": {
+     "early_start_date": "2027-03-24 08:00",
+     "early_end_date": "2027-03-26 17:00",
+     "late_start_date": "2027-03-25 08:00",
+     "late_end_date": "2027-03-29 17:00",
+     "restart_date": "2027-03-29 08:00",
+     "reend_date": "2027-03-31 17:00",
+     "rem_late_start_date": "2027-03-25 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "total_float_hr_cnt": "8",
+     "free_float_hr_cnt": "8",
+     "target_start_date": "2027-03-29 08:00",
+     "target_end_date": "2027-03-31 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1070": {
+     "early_start_date": "2027-03-23 08:00",
+     "early_end_date": "2027-03-24 17:00",
+     "late_start_date": "2027-03-26 08:00",
+     "late_end_date": "2027-03-29 17:00",
+     "restart_date": "2027-03-25 08:00",
+     "reend_date": "2027-03-26 17:00",
+     "rem_late_start_date": "2027-03-26 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "total_float_hr_cnt": "24",
+     "free_float_hr_cnt": "24",
+     "target_start_date": "2027-03-25 08:00",
+     "target_end_date": "2027-03-26 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1080": {
+     "early_start_date": "2027-03-23 08:00",
+     "early_end_date": "2027-03-29 17:00",
+     "late_start_date": "2027-03-23 08:00",
+     "late_end_date": "2027-03-29 17:00",
+     "restart_date": "2027-04-01 08:00",
+     "reend_date": "2027-04-07 17:00",
+     "rem_late_start_date": "2027-03-23 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-01 08:00",
+     "target_end_date": "2027-04-07 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1090": {
+     "early_start_date": "2027-03-23 08:00",
+     "early_end_date": "2027-03-24 17:00",
+     "late_start_date": "2027-03-26 08:00",
+     "late_end_date": "2027-03-29 17:00",
+     "restart_date": "2027-04-05 08:00",
+     "reend_date": "2027-04-06 17:00",
+     "rem_late_start_date": "2027-03-26 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "total_float_hr_cnt": "24",
+     "free_float_hr_cnt": "24",
+     "target_start_date": "2027-04-05 08:00",
+     "target_end_date": "2027-04-06 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    }
+   },
+   "TASKRSRC": {
+    "A1020|CRANECREW": {
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-23 17:00",
+     "rem_late_start_date": "2027-03-23 08:00",
+     "rem_late_end_date": "2027-03-24 17:00",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-23 17:00"
+    },
+    "A1030|CRANECREW": {
+     "restart_date": "2027-03-24 08:00",
+     "reend_date": "2027-03-26 17:00",
+     "rem_late_start_date": "2027-03-25 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "target_start_date": "2027-03-24 08:00",
+     "target_end_date": "2027-03-26 17:00"
+    },
+    "A1040|WELDERS": {
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-24 17:00",
+     "rem_late_start_date": "2027-03-25 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-24 17:00"
+    },
+    "A1050|CRANECREW": {
+     "restart_date": "2027-03-29 08:00",
+     "reend_date": "2027-04-02 17:00",
+     "rem_late_start_date": "2027-03-23 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "target_start_date": "2027-03-29 08:00",
+     "target_end_date": "2027-04-02 17:00"
+    },
+    "A1060|CRANECREW": {
+     "restart_date": "2027-03-29 08:00",
+     "reend_date": "2027-03-31 17:00",
+     "rem_late_start_date": "2027-03-25 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "target_start_date": "2027-03-29 08:00",
+     "target_end_date": "2027-03-31 17:00"
+    },
+    "A1070|WELDERS": {
+     "restart_date": "2027-03-25 08:00",
+     "reend_date": "2027-03-26 17:00",
+     "rem_late_start_date": "2027-03-26 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "target_start_date": "2027-03-25 08:00",
+     "target_end_date": "2027-03-26 17:00"
+    },
+    "A1080|CRANECREW": {
+     "restart_date": "2027-04-01 08:00",
+     "reend_date": "2027-04-07 17:00",
+     "rem_late_start_date": "2027-03-23 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "target_start_date": "2027-04-01 08:00",
+     "target_end_date": "2027-04-07 17:00"
+    },
+    "A1090|CRANECREW": {
+     "restart_date": "2027-04-05 08:00",
+     "reend_date": "2027-04-06 17:00",
+     "rem_late_start_date": "2027-03-26 08:00",
+     "rem_late_end_date": "2027-03-29 17:00",
+     "target_start_date": "2027-04-05 08:00",
+     "target_end_date": "2027-04-06 17:00"
+    }
+   },
+   "PROJECT": {
+    "$project": {
+     "scd_end_date": "2027-03-29 17:00"
+    }
+   }
+  },
+  "excluded_still_different": [],
+  "unable_to_level": []
+ },
+ "rd_rcal": {
+  "case": "cov-lev-resource-dependent-rcal-02",
+  "split": "development",
+  "input_sha256": "87576E7BEC3B0061F4D8129866FDB4EA2DD6E48BBC9331D80F91D92405C4FADA",
+  "output_sha256": "A72D0369B4B6DD5226DC6D09EA4C24F0C5C6F49C008A16F4DBF5E4EE120673D3",
+  "import_context": null,
+  "request": {
+   "kind": "sam_serial_leveling_v1",
+   "priorities": [],
+   "preserve_scheduled_dates": true
+  },
+  "tables": {
+   "TASK": {
+    "A1000": {
+     "early_start_date": "2027-04-19 08:00",
+     "early_end_date": "2027-04-19 08:00",
+     "late_start_date": "2027-04-19 08:00",
+     "late_end_date": "2027-04-19 08:00",
+     "restart_date": "2027-04-19 08:00",
+     "reend_date": "2027-04-19 08:00",
+     "rem_late_start_date": "2027-04-19 08:00",
+     "rem_late_end_date": "2027-04-19 08:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-19 08:00",
+     "target_end_date": "2027-04-19 08:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1010": {
+     "early_start_date": "2027-04-28 17:00",
+     "early_end_date": "2027-04-28 17:00",
+     "late_start_date": "2027-04-28 17:00",
+     "late_end_date": "2027-04-28 17:00",
+     "restart_date": "2027-05-07 17:00",
+     "reend_date": "2027-05-07 17:00",
+     "rem_late_start_date": "2027-04-28 17:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-05-07 17:00",
+     "target_end_date": "2027-05-07 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1020": {
+     "early_start_date": "2027-04-19 08:00",
+     "early_end_date": "2027-04-21 17:00",
+     "late_start_date": "2027-04-19 08:00",
+     "late_end_date": "2027-04-21 17:00",
+     "restart_date": "2027-04-19 08:00",
+     "reend_date": "2027-04-21 17:00",
+     "rem_late_start_date": "2027-04-19 08:00",
+     "rem_late_end_date": "2027-04-21 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-19 08:00",
+     "target_end_date": "2027-04-21 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1030": {
+     "early_start_date": "2027-04-19 08:00",
+     "early_end_date": "2027-04-20 17:00",
+     "late_start_date": "2027-04-21 08:00",
+     "late_end_date": "2027-04-22 17:00",
+     "restart_date": "2027-04-22 08:00",
+     "reend_date": "2027-04-23 17:00",
+     "rem_late_start_date": "2027-04-21 08:00",
+     "rem_late_end_date": "2027-04-22 17:00",
+     "total_float_hr_cnt": "16",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-22 08:00",
+     "target_end_date": "2027-04-23 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1040": {
+     "early_start_date": "2027-04-19 08:00",
+     "early_end_date": "2027-04-20 17:00",
+     "late_start_date": "2027-04-27 08:00",
+     "late_end_date": "2027-04-28 17:00",
+     "restart_date": "2027-04-19 08:00",
+     "reend_date": "2027-04-20 17:00",
+     "rem_late_start_date": "2027-04-27 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "total_float_hr_cnt": "48",
+     "free_float_hr_cnt": "48",
+     "target_start_date": "2027-04-19 08:00",
+     "target_end_date": "2027-04-20 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1050": {
+     "early_start_date": "2027-04-19 08:00",
+     "early_end_date": "2027-04-23 17:00",
+     "late_start_date": "2027-04-22 08:00",
+     "late_end_date": "2027-04-28 17:00",
+     "restart_date": "2027-04-26 08:00",
+     "reend_date": "2027-04-30 17:00",
+     "rem_late_start_date": "2027-04-22 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "total_float_hr_cnt": "24",
+     "free_float_hr_cnt": "24",
+     "target_start_date": "2027-04-26 08:00",
+     "target_end_date": "2027-04-30 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1060": {
+     "early_start_date": "2027-04-22 08:00",
+     "early_end_date": "2027-04-28 17:00",
+     "late_start_date": "2027-04-22 08:00",
+     "late_end_date": "2027-04-28 17:00",
+     "restart_date": "2027-04-22 08:00",
+     "reend_date": "2027-04-28 17:00",
+     "rem_late_start_date": "2027-04-22 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-22 08:00",
+     "target_end_date": "2027-04-28 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1070": {
+     "early_start_date": "2027-04-20 08:00",
+     "early_end_date": "2027-04-26 17:00",
+     "late_start_date": "2027-04-22 08:00",
+     "late_end_date": "2027-04-28 17:00",
+     "restart_date": "2027-04-23 08:00",
+     "reend_date": "2027-04-29 17:00",
+     "rem_late_start_date": "2027-04-22 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "total_float_hr_cnt": "16",
+     "free_float_hr_cnt": "16",
+     "target_start_date": "2027-04-23 08:00",
+     "target_end_date": "2027-04-29 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1080": {
+     "early_start_date": "2027-04-20 08:00",
+     "early_end_date": "2027-04-22 17:00",
+     "late_start_date": "2027-04-26 08:00",
+     "late_end_date": "2027-04-28 17:00",
+     "restart_date": "2027-05-03 08:00",
+     "reend_date": "2027-05-05 17:00",
+     "rem_late_start_date": "2027-04-26 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "total_float_hr_cnt": "32",
+     "free_float_hr_cnt": "32",
+     "target_start_date": "2027-05-03 08:00",
+     "target_end_date": "2027-05-05 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1090": {
+     "early_start_date": "2027-04-20 08:00",
+     "early_end_date": "2027-04-21 17:00",
+     "late_start_date": "2027-04-27 08:00",
+     "late_end_date": "2027-04-28 17:00",
+     "restart_date": "2027-05-06 08:00",
+     "reend_date": "2027-05-07 17:00",
+     "rem_late_start_date": "2027-04-27 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "total_float_hr_cnt": "40",
+     "free_float_hr_cnt": "40",
+     "target_start_date": "2027-05-06 08:00",
+     "target_end_date": "2027-05-07 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    }
+   },
+   "TASKRSRC": {
+    "A1020|CRANECREW": {
+     "restart_date": "2027-04-19 08:00",
+     "reend_date": "2027-04-21 17:00",
+     "rem_late_start_date": "2027-04-19 08:00",
+     "rem_late_end_date": "2027-04-21 17:00",
+     "target_start_date": "2027-04-19 08:00",
+     "target_end_date": "2027-04-21 17:00"
+    },
+    "A1030|CRANECREW": {
+     "restart_date": "2027-04-22 08:00",
+     "reend_date": "2027-04-23 17:00",
+     "rem_late_start_date": "2027-04-21 08:00",
+     "rem_late_end_date": "2027-04-22 17:00",
+     "target_start_date": "2027-04-22 08:00",
+     "target_end_date": "2027-04-23 17:00"
+    },
+    "A1040|WELDERS": {
+     "restart_date": "2027-04-19 08:00",
+     "reend_date": "2027-04-20 17:00",
+     "rem_late_start_date": "2027-04-27 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "target_start_date": "2027-04-19 08:00",
+     "target_end_date": "2027-04-20 17:00"
+    },
+    "A1050|CRANECREW": {
+     "restart_date": "2027-04-26 08:00",
+     "reend_date": "2027-04-30 17:00",
+     "rem_late_start_date": "2027-04-22 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "target_start_date": "2027-04-26 08:00",
+     "target_end_date": "2027-04-30 17:00"
+    },
+    "A1060|CRANECREW": {
+     "restart_date": "2027-04-22 08:00",
+     "reend_date": "2027-04-28 17:00",
+     "rem_late_start_date": "2027-04-22 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "target_start_date": "2027-04-22 08:00",
+     "target_end_date": "2027-04-28 17:00"
+    },
+    "A1070|WELDERS": {
+     "restart_date": "2027-04-23 08:00",
+     "reend_date": "2027-04-29 17:00",
+     "rem_late_start_date": "2027-04-22 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "target_start_date": "2027-04-23 08:00",
+     "target_end_date": "2027-04-29 17:00"
+    },
+    "A1080|CRANECREW": {
+     "restart_date": "2027-05-03 08:00",
+     "reend_date": "2027-05-05 17:00",
+     "rem_late_start_date": "2027-04-26 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "target_start_date": "2027-05-03 08:00",
+     "target_end_date": "2027-05-05 17:00"
+    },
+    "A1090|CRANECREW": {
+     "restart_date": "2027-05-06 08:00",
+     "reend_date": "2027-05-07 17:00",
+     "rem_late_start_date": "2027-04-27 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "target_start_date": "2027-05-06 08:00",
+     "target_end_date": "2027-05-07 17:00"
+    }
+   },
+   "PROJECT": {
+    "$project": {
+     "scd_end_date": "2027-04-28 17:00"
+    }
+   }
+  },
+  "excluded_still_different": [],
+  "unable_to_level": [
+   "A1060"
+  ]
+ },
+ "rd_rcal_01": {
+  "case": "cov-lev-resource-dependent-rcal-01",
+  "split": "development",
+  "input_sha256": "5CEBF8E78CDD4C419C820E3AD00FD10DFD2A170AD1BDF4FE3D07704C4C46B60F",
+  "output_sha256": "BB04CE47ACDD363D33CF66B9C09DA2A2A63B5ACA4AA72DA18BEDB479D3D23D4A",
+  "import_context": null,
+  "request": {
+   "kind": "sam_serial_leveling_v1",
+   "priorities": [],
+   "preserve_scheduled_dates": true
+  },
+  "tables": {
+   "TASK": {
+    "A1000": {
+     "early_start_date": "2027-03-22 08:00",
+     "early_end_date": "2027-03-22 08:00",
+     "late_start_date": "2027-03-22 08:00",
+     "late_end_date": "2027-03-22 08:00",
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-22 08:00",
+     "rem_late_start_date": "2027-03-22 08:00",
+     "rem_late_end_date": "2027-03-22 08:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-22 08:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1010": {
+     "early_start_date": "2027-03-31 15:00",
+     "early_end_date": "2027-03-31 15:00",
+     "late_start_date": "2027-03-31 15:00",
+     "late_end_date": "2027-03-31 15:00",
+     "restart_date": "2027-04-22 17:00",
+     "reend_date": "2027-04-22 17:00",
+     "rem_late_start_date": "2027-03-31 15:00",
+     "rem_late_end_date": "2027-03-31 15:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-22 17:00",
+     "target_end_date": "2027-04-22 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1020": {
+     "early_start_date": "2027-03-22 08:00",
+     "early_end_date": "2027-03-25 17:00",
+     "late_start_date": "2027-03-22 08:00",
+     "late_end_date": "2027-03-25 17:00",
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-25 17:00",
+     "rem_late_start_date": "2027-03-22 08:00",
+     "rem_late_end_date": "2027-03-25 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "8",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-25 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "32",
+     "target_drtn_hr_cnt": "32"
+    },
+    "A1030": {
+     "early_start_date": "2027-03-22 08:00",
+     "early_end_date": "2027-03-26 17:00",
+     "late_start_date": "2027-03-24 15:00",
+     "late_end_date": "2027-03-31 15:00",
+     "restart_date": "2027-03-26 08:00",
+     "reend_date": "2027-04-01 17:00",
+     "rem_late_start_date": "2027-03-24 15:00",
+     "rem_late_end_date": "2027-03-31 15:00",
+     "total_float_hr_cnt": "22",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-26 08:00",
+     "target_end_date": "2027-04-01 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1040": {
+     "early_start_date": "2027-03-22 08:00",
+     "early_end_date": "2027-03-24 17:00",
+     "late_start_date": "2027-03-26 15:00",
+     "late_end_date": "2027-03-31 15:00",
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-24 17:00",
+     "rem_late_start_date": "2027-03-26 15:00",
+     "rem_late_end_date": "2027-03-31 15:00",
+     "total_float_hr_cnt": "38",
+     "free_float_hr_cnt": "38",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-24 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1050": {
+     "early_start_date": "2027-03-22 08:00",
+     "early_end_date": "2027-03-24 17:00",
+     "late_start_date": "2027-03-26 15:00",
+     "late_end_date": "2027-03-31 15:00",
+     "restart_date": "2027-04-02 08:00",
+     "reend_date": "2027-04-07 17:00",
+     "rem_late_start_date": "2027-03-26 15:00",
+     "rem_late_end_date": "2027-03-31 15:00",
+     "total_float_hr_cnt": "38",
+     "free_float_hr_cnt": "38",
+     "target_start_date": "2027-04-02 08:00",
+     "target_end_date": "2027-04-07 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1060": {
+     "early_start_date": "2027-03-29 06:00",
+     "early_end_date": "2027-03-31 15:00",
+     "late_start_date": "2027-03-29 06:00",
+     "late_end_date": "2027-03-31 15:00",
+     "restart_date": "2027-04-08 08:00",
+     "reend_date": "2027-04-13 17:00",
+     "rem_late_start_date": "2027-03-29 06:00",
+     "rem_late_end_date": "2027-03-31 15:00",
+     "total_float_hr_cnt": "-2",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-08 08:00",
+     "target_end_date": "2027-04-13 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "32",
+     "target_drtn_hr_cnt": "32"
+    },
+    "A1070": {
+     "early_start_date": "2027-03-23 08:00",
+     "early_end_date": "2027-03-24 17:00",
+     "late_start_date": "2027-03-29 15:00",
+     "late_end_date": "2027-03-31 15:00",
+     "restart_date": "2027-03-29 08:00",
+     "reend_date": "2027-03-30 17:00",
+     "rem_late_start_date": "2027-03-29 15:00",
+     "rem_late_end_date": "2027-03-31 15:00",
+     "total_float_hr_cnt": "38",
+     "free_float_hr_cnt": "38",
+     "target_start_date": "2027-03-29 08:00",
+     "target_end_date": "2027-03-30 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1080": {
+     "early_start_date": "2027-03-23 08:00",
+     "early_end_date": "2027-03-24 17:00",
+     "late_start_date": "2027-03-30 06:00",
+     "late_end_date": "2027-03-31 15:00",
+     "restart_date": "2027-04-14 08:00",
+     "reend_date": "2027-04-15 17:00",
+     "rem_late_start_date": "2027-03-30 06:00",
+     "rem_late_end_date": "2027-03-31 15:00",
+     "total_float_hr_cnt": "38",
+     "free_float_hr_cnt": "38",
+     "target_start_date": "2027-04-14 08:00",
+     "target_end_date": "2027-04-15 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1090": {
+     "early_start_date": "2027-03-23 08:00",
+     "early_end_date": "2027-03-29 17:00",
+     "late_start_date": "2027-03-24 15:00",
+     "late_end_date": "2027-03-31 15:00",
+     "restart_date": "2027-04-16 08:00",
+     "reend_date": "2027-04-22 17:00",
+     "rem_late_start_date": "2027-03-24 15:00",
+     "rem_late_end_date": "2027-03-31 15:00",
+     "total_float_hr_cnt": "14",
+     "free_float_hr_cnt": "14",
+     "target_start_date": "2027-04-16 08:00",
+     "target_end_date": "2027-04-22 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    }
+   },
+   "TASKRSRC": {
+    "A1020|CRANECREW": {
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-25 17:00",
+     "rem_late_start_date": "2027-03-22 08:00",
+     "rem_late_end_date": "2027-03-25 17:00",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-25 17:00"
+    },
+    "A1030|CRANECREW": {
+     "restart_date": "2027-03-26 08:00",
+     "reend_date": "2027-04-01 17:00",
+     "rem_late_start_date": "2027-03-24 15:00",
+     "rem_late_end_date": "2027-03-31 15:00",
+     "target_start_date": "2027-03-26 08:00",
+     "target_end_date": "2027-04-01 17:00"
+    },
+    "A1040|WELDERS": {
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-24 17:00",
+     "rem_late_start_date": "2027-03-26 15:00",
+     "rem_late_end_date": "2027-03-31 15:00",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-24 17:00"
+    },
+    "A1050|CRANECREW": {
+     "restart_date": "2027-04-02 08:00",
+     "reend_date": "2027-04-07 17:00",
+     "rem_late_start_date": "2027-03-26 15:00",
+     "rem_late_end_date": "2027-03-31 15:00",
+     "target_start_date": "2027-04-02 08:00",
+     "target_end_date": "2027-04-07 17:00"
+    },
+    "A1060|CRANECREW": {
+     "restart_date": "2027-04-08 08:00",
+     "reend_date": "2027-04-13 17:00",
+     "rem_late_start_date": "2027-03-29 06:00",
+     "rem_late_end_date": "2027-03-31 15:00",
+     "target_start_date": "2027-04-08 08:00",
+     "target_end_date": "2027-04-13 17:00"
+    },
+    "A1070|WELDERS": {
+     "restart_date": "2027-03-29 08:00",
+     "reend_date": "2027-03-30 17:00",
+     "rem_late_start_date": "2027-03-29 15:00",
+     "rem_late_end_date": "2027-03-31 15:00",
+     "target_start_date": "2027-03-29 08:00",
+     "target_end_date": "2027-03-30 17:00"
+    },
+    "A1080|CRANECREW": {
+     "restart_date": "2027-04-14 08:00",
+     "reend_date": "2027-04-15 17:00",
+     "rem_late_start_date": "2027-03-30 06:00",
+     "rem_late_end_date": "2027-03-31 15:00",
+     "target_start_date": "2027-04-14 08:00",
+     "target_end_date": "2027-04-15 17:00"
+    },
+    "A1090|CRANECREW": {
+     "restart_date": "2027-04-16 08:00",
+     "reend_date": "2027-04-22 17:00",
+     "rem_late_start_date": "2027-03-24 15:00",
+     "rem_late_end_date": "2027-03-31 15:00",
+     "target_start_date": "2027-04-16 08:00",
+     "target_end_date": "2027-04-22 17:00"
+    }
+   },
+   "PROJECT": {
+    "$project": {
+     "scd_end_date": "2027-03-31 15:00"
+    }
+   }
+  },
+  "excluded_still_different": [],
+  "unable_to_level": [
+   "A1020"
+  ]
+ },
+ "rd_selected": {
+  "case": "cov-lev-rd-selected-resources-01",
+  "split": "development",
+  "input_sha256": "F3B29F35F1DF8703FFB7D46048E33D6E4FB07CDC785ADF170FA1AA369BD02B14",
+  "output_sha256": "5BB46D16806BC65607AA747E9C8D9C9A33D8C0D72C209F2B45DAA856D36DE8C3",
+  "import_context": null,
+  "request": {
+   "kind": "sam_serial_leveling_v1",
+   "priorities": [],
+   "selected_resource_ids": [
+    "CRANECREW"
+   ],
+   "preserve_scheduled_dates": true
+  },
+  "tables": {
+   "TASK": {
+    "A1000": {
+     "early_start_date": "2027-04-19 08:00",
+     "early_end_date": "2027-04-19 08:00",
+     "late_start_date": "2027-04-19 08:00",
+     "late_end_date": "2027-04-19 08:00",
+     "restart_date": "2027-04-19 08:00",
+     "reend_date": "2027-04-19 08:00",
+     "rem_late_start_date": "2027-04-19 08:00",
+     "rem_late_end_date": "2027-04-19 08:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-19 08:00",
+     "target_end_date": "2027-04-19 08:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1010": {
+     "early_start_date": "2027-04-27 17:00",
+     "early_end_date": "2027-04-27 17:00",
+     "late_start_date": "2027-04-27 17:00",
+     "late_end_date": "2027-04-27 17:00",
+     "restart_date": "2027-05-14 17:00",
+     "reend_date": "2027-05-14 17:00",
+     "rem_late_start_date": "2027-04-27 17:00",
+     "rem_late_end_date": "2027-04-27 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-05-14 17:00",
+     "target_end_date": "2027-05-14 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1020": {
+     "early_start_date": "2027-04-19 08:00",
+     "early_end_date": "2027-04-20 17:00",
+     "late_start_date": "2027-04-19 08:00",
+     "late_end_date": "2027-04-20 17:00",
+     "restart_date": "2027-04-19 08:00",
+     "reend_date": "2027-04-20 17:00",
+     "rem_late_start_date": "2027-04-19 08:00",
+     "rem_late_end_date": "2027-04-20 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-19 08:00",
+     "target_end_date": "2027-04-20 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1030": {
+     "early_start_date": "2027-04-19 08:00",
+     "early_end_date": "2027-04-21 17:00",
+     "late_start_date": "2027-04-23 08:00",
+     "late_end_date": "2027-04-27 17:00",
+     "restart_date": "2027-04-21 08:00",
+     "reend_date": "2027-04-23 17:00",
+     "rem_late_start_date": "2027-04-23 08:00",
+     "rem_late_end_date": "2027-04-27 17:00",
+     "total_float_hr_cnt": "32",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-21 08:00",
+     "target_end_date": "2027-04-23 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1040": {
+     "early_start_date": "2027-04-19 08:00",
+     "early_end_date": "2027-04-20 17:00",
+     "late_start_date": "2027-04-26 08:00",
+     "late_end_date": "2027-04-27 17:00",
+     "restart_date": "2027-04-19 08:00",
+     "reend_date": "2027-04-20 17:00",
+     "rem_late_start_date": "2027-04-26 08:00",
+     "rem_late_end_date": "2027-04-27 17:00",
+     "total_float_hr_cnt": "40",
+     "free_float_hr_cnt": "40",
+     "target_start_date": "2027-04-19 08:00",
+     "target_end_date": "2027-04-20 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1050": {
+     "early_start_date": "2027-04-19 08:00",
+     "early_end_date": "2027-04-23 17:00",
+     "late_start_date": "2027-04-21 08:00",
+     "late_end_date": "2027-04-27 17:00",
+     "restart_date": "2027-04-26 08:00",
+     "reend_date": "2027-04-30 17:00",
+     "rem_late_start_date": "2027-04-21 08:00",
+     "rem_late_end_date": "2027-04-27 17:00",
+     "total_float_hr_cnt": "16",
+     "free_float_hr_cnt": "16",
+     "target_start_date": "2027-04-26 08:00",
+     "target_end_date": "2027-04-30 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1060": {
+     "early_start_date": "2027-04-21 08:00",
+     "early_end_date": "2027-04-27 17:00",
+     "late_start_date": "2027-04-21 08:00",
+     "late_end_date": "2027-04-27 17:00",
+     "restart_date": "2027-05-03 08:00",
+     "reend_date": "2027-05-07 17:00",
+     "rem_late_start_date": "2027-04-21 08:00",
+     "rem_late_end_date": "2027-04-27 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-05-03 08:00",
+     "target_end_date": "2027-05-07 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1070": {
+     "early_start_date": "2027-04-20 08:00",
+     "early_end_date": "2027-04-21 17:00",
+     "late_start_date": "2027-04-26 08:00",
+     "late_end_date": "2027-04-27 17:00",
+     "restart_date": "2027-04-22 08:00",
+     "reend_date": "2027-04-23 17:00",
+     "rem_late_start_date": "2027-04-26 08:00",
+     "rem_late_end_date": "2027-04-27 17:00",
+     "total_float_hr_cnt": "32",
+     "free_float_hr_cnt": "32",
+     "target_start_date": "2027-04-22 08:00",
+     "target_end_date": "2027-04-23 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1080": {
+     "early_start_date": "2027-04-20 08:00",
+     "early_end_date": "2027-04-22 17:00",
+     "late_start_date": "2027-04-23 08:00",
+     "late_end_date": "2027-04-27 17:00",
+     "restart_date": "2027-05-10 08:00",
+     "reend_date": "2027-05-12 17:00",
+     "rem_late_start_date": "2027-04-23 08:00",
+     "rem_late_end_date": "2027-04-27 17:00",
+     "total_float_hr_cnt": "24",
+     "free_float_hr_cnt": "24",
+     "target_start_date": "2027-05-10 08:00",
+     "target_end_date": "2027-05-12 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1090": {
+     "early_start_date": "2027-04-20 08:00",
+     "early_end_date": "2027-04-21 17:00",
+     "late_start_date": "2027-04-26 08:00",
+     "late_end_date": "2027-04-27 17:00",
+     "restart_date": "2027-05-13 08:00",
+     "reend_date": "2027-05-14 17:00",
+     "rem_late_start_date": "2027-04-26 08:00",
+     "rem_late_end_date": "2027-04-27 17:00",
+     "total_float_hr_cnt": "32",
+     "free_float_hr_cnt": "32",
+     "target_start_date": "2027-05-13 08:00",
+     "target_end_date": "2027-05-14 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    }
+   },
+   "TASKRSRC": {
+    "A1020|CRANECREW": {
+     "restart_date": "2027-04-19 08:00",
+     "reend_date": "2027-04-20 17:00",
+     "rem_late_start_date": "2027-04-19 08:00",
+     "rem_late_end_date": "2027-04-20 17:00",
+     "target_start_date": "2027-04-19 08:00",
+     "target_end_date": "2027-04-20 17:00"
+    },
+    "A1030|CRANECREW": {
+     "restart_date": "2027-04-21 08:00",
+     "reend_date": "2027-04-23 17:00",
+     "rem_late_start_date": "2027-04-23 08:00",
+     "rem_late_end_date": "2027-04-27 17:00",
+     "target_start_date": "2027-04-21 08:00",
+     "target_end_date": "2027-04-23 17:00"
+    },
+    "A1040|WELDERS": {
+     "restart_date": "2027-04-19 08:00",
+     "reend_date": "2027-04-20 17:00",
+     "rem_late_start_date": "2027-04-26 08:00",
+     "rem_late_end_date": "2027-04-27 17:00",
+     "target_start_date": "2027-04-19 08:00",
+     "target_end_date": "2027-04-20 17:00"
+    },
+    "A1050|CRANECREW": {
+     "restart_date": "2027-04-26 08:00",
+     "reend_date": "2027-04-30 17:00",
+     "rem_late_start_date": "2027-04-21 08:00",
+     "rem_late_end_date": "2027-04-27 17:00",
+     "target_start_date": "2027-04-26 08:00",
+     "target_end_date": "2027-04-30 17:00"
+    },
+    "A1060|CRANECREW": {
+     "restart_date": "2027-05-03 08:00",
+     "reend_date": "2027-05-07 17:00",
+     "rem_late_start_date": "2027-04-21 08:00",
+     "rem_late_end_date": "2027-04-27 17:00",
+     "target_start_date": "2027-05-03 08:00",
+     "target_end_date": "2027-05-07 17:00"
+    },
+    "A1070|WELDERS": {
+     "restart_date": "2027-04-22 08:00",
+     "reend_date": "2027-04-23 17:00",
+     "rem_late_start_date": "2027-04-26 08:00",
+     "rem_late_end_date": "2027-04-27 17:00",
+     "target_start_date": "2027-04-22 08:00",
+     "target_end_date": "2027-04-23 17:00"
+    },
+    "A1080|CRANECREW": {
+     "restart_date": "2027-05-10 08:00",
+     "reend_date": "2027-05-12 17:00",
+     "rem_late_start_date": "2027-04-23 08:00",
+     "rem_late_end_date": "2027-04-27 17:00",
+     "target_start_date": "2027-05-10 08:00",
+     "target_end_date": "2027-05-12 17:00"
+    },
+    "A1090|CRANECREW": {
+     "restart_date": "2027-05-13 08:00",
+     "reend_date": "2027-05-14 17:00",
+     "rem_late_start_date": "2027-04-26 08:00",
+     "rem_late_end_date": "2027-04-27 17:00",
+     "target_start_date": "2027-05-13 08:00",
+     "target_end_date": "2027-05-14 17:00"
+    }
+   },
+   "PROJECT": {
+    "$project": {
+     "scd_end_date": "2027-04-27 17:00"
+    }
+   }
+  },
+  "excluded_still_different": [],
+  "unable_to_level": []
+ },
+ "resource_excluded": {
+  "case": "cov-lev-resource-excluded-01",
+  "split": "development",
+  "input_sha256": "7202890E60DFAFBD2AAAD3A2C531C0A0F7C5FA17D93CA7E92397D8717340E383",
+  "output_sha256": "27E2994926FF668E9758DF29BB7306FD23363839D34504C596B164EB90424A3F",
+  "import_context": null,
+  "request": {
+   "kind": "sam_serial_leveling_v1",
+   "priorities": [],
+   "preserve_scheduled_dates": true
+  },
+  "tables": {
+   "TASK": {
+    "A1000": {
+     "early_start_date": "2027-04-19 08:00",
+     "early_end_date": "2027-04-19 08:00",
+     "late_start_date": "2027-04-19 08:00",
+     "late_end_date": "2027-04-19 08:00",
+     "restart_date": "2027-04-19 08:00",
+     "reend_date": "2027-04-19 08:00",
+     "rem_late_start_date": "2027-04-19 08:00",
+     "rem_late_end_date": "2027-04-19 08:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-19 08:00",
+     "target_end_date": "2027-04-19 08:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1010": {
+     "early_start_date": "2027-04-28 17:00",
+     "early_end_date": "2027-04-28 17:00",
+     "late_start_date": "2027-04-28 17:00",
+     "late_end_date": "2027-04-28 17:00",
+     "restart_date": "2027-05-18 17:00",
+     "reend_date": "2027-05-18 17:00",
+     "rem_late_start_date": "2027-04-28 17:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-05-18 17:00",
+     "target_end_date": "2027-05-18 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1020": {
+     "early_start_date": "2027-04-19 08:00",
+     "early_end_date": "2027-04-21 17:00",
+     "late_start_date": "2027-04-19 08:00",
+     "late_end_date": "2027-04-21 17:00",
+     "restart_date": "2027-04-19 08:00",
+     "reend_date": "2027-04-21 17:00",
+     "rem_late_start_date": "2027-04-19 08:00",
+     "rem_late_end_date": "2027-04-21 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-19 08:00",
+     "target_end_date": "2027-04-21 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1030": {
+     "early_start_date": "2027-04-19 08:00",
+     "early_end_date": "2027-04-23 17:00",
+     "late_start_date": "2027-04-22 08:00",
+     "late_end_date": "2027-04-28 17:00",
+     "restart_date": "2027-04-22 08:00",
+     "reend_date": "2027-04-28 17:00",
+     "rem_late_start_date": "2027-04-22 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "total_float_hr_cnt": "24",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-22 08:00",
+     "target_end_date": "2027-04-28 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1040": {
+     "early_start_date": "2027-04-19 08:00",
+     "early_end_date": "2027-04-23 17:00",
+     "late_start_date": "2027-04-22 08:00",
+     "late_end_date": "2027-04-28 17:00",
+     "restart_date": "2027-04-19 08:00",
+     "reend_date": "2027-04-23 17:00",
+     "rem_late_start_date": "2027-04-22 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "total_float_hr_cnt": "24",
+     "free_float_hr_cnt": "24",
+     "target_start_date": "2027-04-19 08:00",
+     "target_end_date": "2027-04-23 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1050": {
+     "early_start_date": "2027-04-19 08:00",
+     "early_end_date": "2027-04-23 17:00",
+     "late_start_date": "2027-04-22 08:00",
+     "late_end_date": "2027-04-28 17:00",
+     "restart_date": "2027-04-29 08:00",
+     "reend_date": "2027-05-05 17:00",
+     "rem_late_start_date": "2027-04-22 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "total_float_hr_cnt": "24",
+     "free_float_hr_cnt": "24",
+     "target_start_date": "2027-04-29 08:00",
+     "target_end_date": "2027-05-05 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1060": {
+     "early_start_date": "2027-04-22 08:00",
+     "early_end_date": "2027-04-28 17:00",
+     "late_start_date": "2027-04-22 08:00",
+     "late_end_date": "2027-04-28 17:00",
+     "restart_date": "2027-05-06 08:00",
+     "reend_date": "2027-05-12 17:00",
+     "rem_late_start_date": "2027-04-22 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-05-06 08:00",
+     "target_end_date": "2027-05-12 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1070": {
+     "early_start_date": "2027-04-20 08:00",
+     "early_end_date": "2027-04-22 17:00",
+     "late_start_date": "2027-04-26 08:00",
+     "late_end_date": "2027-04-28 17:00",
+     "restart_date": "2027-04-26 08:00",
+     "reend_date": "2027-04-28 17:00",
+     "rem_late_start_date": "2027-04-26 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "total_float_hr_cnt": "32",
+     "free_float_hr_cnt": "32",
+     "target_start_date": "2027-04-26 08:00",
+     "target_end_date": "2027-04-28 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1080": {
+     "early_start_date": "2027-04-20 08:00",
+     "early_end_date": "2027-04-21 17:00",
+     "late_start_date": "2027-04-27 08:00",
+     "late_end_date": "2027-04-28 17:00",
+     "restart_date": "2027-05-13 08:00",
+     "reend_date": "2027-05-14 17:00",
+     "rem_late_start_date": "2027-04-27 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "total_float_hr_cnt": "40",
+     "free_float_hr_cnt": "40",
+     "target_start_date": "2027-05-13 08:00",
+     "target_end_date": "2027-05-14 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1090": {
+     "early_start_date": "2027-04-20 08:00",
+     "early_end_date": "2027-04-21 17:00",
+     "late_start_date": "2027-04-27 08:00",
+     "late_end_date": "2027-04-28 17:00",
+     "restart_date": "2027-05-17 08:00",
+     "reend_date": "2027-05-18 17:00",
+     "rem_late_start_date": "2027-04-27 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "total_float_hr_cnt": "40",
+     "free_float_hr_cnt": "40",
+     "target_start_date": "2027-05-17 08:00",
+     "target_end_date": "2027-05-18 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    }
+   },
+   "TASKRSRC": {
+    "A1020|CRANECREW": {
+     "restart_date": "2027-04-19 08:00",
+     "reend_date": "2027-04-21 17:00",
+     "rem_late_start_date": "2027-04-19 08:00",
+     "rem_late_end_date": "2027-04-21 17:00",
+     "target_start_date": "2027-04-19 08:00",
+     "target_end_date": "2027-04-21 17:00"
+    },
+    "A1030|CRANECREW": {
+     "restart_date": "2027-04-22 08:00",
+     "reend_date": "2027-04-28 17:00",
+     "rem_late_start_date": "2027-04-22 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "target_start_date": "2027-04-22 08:00",
+     "target_end_date": "2027-04-28 17:00"
+    },
+    "A1040|WELDERS": {
+     "restart_date": "2027-04-19 08:00",
+     "reend_date": "2027-04-23 17:00",
+     "rem_late_start_date": "2027-04-22 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "target_start_date": "2027-04-19 08:00",
+     "target_end_date": "2027-04-23 17:00"
+    },
+    "A1050|CRANECREW": {
+     "restart_date": "2027-04-29 08:00",
+     "reend_date": "2027-05-05 17:00",
+     "rem_late_start_date": "2027-04-22 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "target_start_date": "2027-04-29 08:00",
+     "target_end_date": "2027-05-05 17:00"
+    },
+    "A1060|CRANECREW": {
+     "restart_date": "2027-05-06 08:00",
+     "reend_date": "2027-05-12 17:00",
+     "rem_late_start_date": "2027-04-22 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "target_start_date": "2027-05-06 08:00",
+     "target_end_date": "2027-05-12 17:00"
+    },
+    "A1070|WELDERS": {
+     "restart_date": "2027-04-26 08:00",
+     "reend_date": "2027-04-28 17:00",
+     "rem_late_start_date": "2027-04-26 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "target_start_date": "2027-04-26 08:00",
+     "target_end_date": "2027-04-28 17:00"
+    },
+    "A1080|CRANECREW": {
+     "restart_date": "2027-05-13 08:00",
+     "reend_date": "2027-05-14 17:00",
+     "rem_late_start_date": "2027-04-27 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "target_start_date": "2027-05-13 08:00",
+     "target_end_date": "2027-05-14 17:00"
+    },
+    "A1090|CRANECREW": {
+     "restart_date": "2027-05-17 08:00",
+     "reend_date": "2027-05-18 17:00",
+     "rem_late_start_date": "2027-04-27 08:00",
+     "rem_late_end_date": "2027-04-28 17:00",
+     "target_start_date": "2027-05-17 08:00",
+     "target_end_date": "2027-05-18 17:00"
+    }
+   },
+   "PROJECT": {
+    "$project": {
+     "scd_end_date": "2027-04-28 17:00"
+    }
+   }
+  },
+  "excluded_still_different": [],
+  "unable_to_level": []
+ },
+ "above_limit": {
+  "case": "steps-level-recalc-costs",
+  "split": "development",
+  "input_sha256": "3D17E1A8135F481786E0A7EAED126CD45D5314FAC75CDBCE4E81691FFEAF1EE1",
+  "output_sha256": "0A6DE996FBBF3D9C90BDFC5C7A4D7F0E3F323C5258D5A7BEA3C85D2539E6AE4C",
+  "import_context": {
+   "automatic_scheduling": false,
+   "level_during_scheduling": false,
+   "recalculate_assignment_costs": true,
+   "admin_use_assigned_calendar_conversions": true
+  },
+  "request": {
+   "kind": "sam_serial_leveling_v1",
+   "priorities": [],
+   "preserve_scheduled_dates": true
+  },
+  "tables": {
+   "TASK": {
+    "A1000": {
+     "early_start_date": "2027-03-11 08:00",
+     "early_end_date": "2027-03-11 08:00",
+     "late_start_date": "2027-03-11 08:00",
+     "late_end_date": "2027-03-11 08:00",
+     "restart_date": "2027-03-11 08:00",
+     "reend_date": "2027-03-11 08:00",
+     "rem_late_start_date": "2027-03-11 08:00",
+     "rem_late_end_date": "2027-03-11 08:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-11 08:00",
+     "target_end_date": "2027-03-11 08:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1010": {
+     "early_start_date": "2027-03-15 08:00",
+     "early_end_date": "2027-03-19 17:00",
+     "late_start_date": "2027-03-15 08:00",
+     "late_end_date": "2027-03-19 17:00",
+     "restart_date": "2027-03-15 08:00",
+     "reend_date": "2027-03-19 17:00",
+     "rem_late_start_date": "2027-03-15 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-04 08:00",
+     "target_end_date": "2027-03-17 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "80"
+    },
+    "A1020": {
+     "early_start_date": "2027-03-22 08:00",
+     "early_end_date": "2027-03-23 17:00",
+     "late_start_date": "2027-03-22 08:00",
+     "late_end_date": "2027-03-23 17:00",
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-23 17:00",
+     "rem_late_start_date": "2027-03-22 08:00",
+     "rem_late_end_date": "2027-03-23 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-23 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1030": {
+     "early_start_date": "2027-03-23 08:00",
+     "early_end_date": "2027-04-05 17:00",
+     "late_start_date": "2027-03-24 08:00",
+     "late_end_date": "2027-04-06 17:00",
+     "restart_date": "2027-03-23 08:00",
+     "reend_date": "2027-04-05 17:00",
+     "rem_late_start_date": "2027-03-24 08:00",
+     "rem_late_end_date": "2027-04-06 17:00",
+     "total_float_hr_cnt": "8",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-23 08:00",
+     "target_end_date": "2027-04-05 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "80",
+     "target_drtn_hr_cnt": "80"
+    },
+    "A1040": {
+     "early_start_date": "2027-03-24 08:00",
+     "early_end_date": "2027-03-30 17:00",
+     "late_start_date": "2027-03-31 08:00",
+     "late_end_date": "2027-04-06 17:00",
+     "restart_date": "2027-03-24 08:00",
+     "reend_date": "2027-03-30 17:00",
+     "rem_late_start_date": "2027-03-31 08:00",
+     "rem_late_end_date": "2027-04-06 17:00",
+     "total_float_hr_cnt": "40",
+     "free_float_hr_cnt": "40",
+     "target_start_date": "2027-03-24 08:00",
+     "target_end_date": "2027-03-30 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1050": {
+     "early_start_date": "2027-03-23 08:00",
+     "early_end_date": "2027-04-05 17:00",
+     "late_start_date": "2027-03-23 08:00",
+     "late_end_date": "2027-04-05 17:00",
+     "restart_date": "2027-03-23 08:00",
+     "reend_date": "2027-04-05 17:00",
+     "rem_late_start_date": "2027-03-23 08:00",
+     "rem_late_end_date": "2027-04-05 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-03-23 08:00",
+     "target_end_date": "2027-04-05 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "80",
+     "target_drtn_hr_cnt": "80"
+    },
+    "A1060": {
+     "early_start_date": "2027-04-06 08:00",
+     "early_end_date": "2027-04-06 17:00",
+     "late_start_date": "2027-04-06 08:00",
+     "late_end_date": "2027-04-06 17:00",
+     "restart_date": "2027-04-06 08:00",
+     "reend_date": "2027-04-06 17:00",
+     "rem_late_start_date": "2027-04-06 08:00",
+     "rem_late_end_date": "2027-04-06 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-06 08:00",
+     "target_end_date": "2027-04-06 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "8",
+     "target_drtn_hr_cnt": "8"
+    },
+    "A1070": {
+     "early_start_date": "2027-03-11 08:00",
+     "early_end_date": "2027-03-11 08:00",
+     "late_start_date": "2027-04-06 17:00",
+     "late_end_date": "2027-04-06 17:00",
+     "restart_date": "",
+     "reend_date": "",
+     "rem_late_start_date": "",
+     "rem_late_end_date": "",
+     "total_float_hr_cnt": "",
+     "free_float_hr_cnt": "",
+     "target_start_date": "2027-03-01 08:00",
+     "target_end_date": "2027-03-03 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1080": {
+     "early_start_date": "2027-03-26 08:00",
+     "early_end_date": "2027-04-05 17:00",
+     "late_start_date": "2027-03-29 08:00",
+     "late_end_date": "2027-04-06 17:00",
+     "restart_date": "2027-03-26 08:00",
+     "reend_date": "2027-04-05 17:00",
+     "rem_late_start_date": "2027-03-29 08:00",
+     "rem_late_end_date": "2027-04-06 17:00",
+     "total_float_hr_cnt": "8",
+     "free_float_hr_cnt": "8",
+     "target_start_date": "2027-03-26 08:00",
+     "target_end_date": "2027-04-05 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "56",
+     "target_drtn_hr_cnt": "56"
+    },
+    "A1090": {
+     "early_start_date": "2027-04-06 17:00",
+     "early_end_date": "2027-04-06 17:00",
+     "late_start_date": "2027-04-06 17:00",
+     "late_end_date": "2027-04-06 17:00",
+     "restart_date": "2027-04-06 17:00",
+     "reend_date": "2027-04-06 17:00",
+     "rem_late_start_date": "2027-04-06 17:00",
+     "rem_late_end_date": "2027-04-06 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-06 17:00",
+     "target_end_date": "2027-04-06 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    }
+   },
+   "TASKRSRC": {
+    "A1010|RES1": {
+     "restart_date": "2027-03-15 08:00",
+     "reend_date": "2027-03-19 17:00",
+     "rem_late_start_date": "2027-03-15 08:00",
+     "rem_late_end_date": "2027-03-19 17:00",
+     "target_start_date": "2027-03-04 08:00",
+     "target_end_date": "2027-03-17 17:00"
+    },
+    "A1020|RES2": {
+     "restart_date": "2027-03-22 08:00",
+     "reend_date": "2027-03-23 17:00",
+     "rem_late_start_date": "2027-03-22 08:00",
+     "rem_late_end_date": "2027-03-23 17:00",
+     "target_start_date": "2027-03-22 08:00",
+     "target_end_date": "2027-03-23 17:00"
+    },
+    "A1030|RES3": {
+     "restart_date": "2027-03-23 08:00",
+     "reend_date": "2027-04-05 17:00",
+     "rem_late_start_date": "2027-03-24 08:00",
+     "rem_late_end_date": "2027-04-06 17:00",
+     "target_start_date": "2027-03-23 08:00",
+     "target_end_date": "2027-04-05 17:00"
+    },
+    "A1040|RES1": {
+     "restart_date": "2027-03-24 08:00",
+     "reend_date": "2027-03-30 17:00",
+     "rem_late_start_date": "2027-03-31 08:00",
+     "rem_late_end_date": "2027-04-06 17:00",
+     "target_start_date": "2027-03-24 08:00",
+     "target_end_date": "2027-03-30 17:00"
+    },
+    "A1050|RES2": {
+     "restart_date": "2027-03-23 08:00",
+     "reend_date": "2027-04-05 17:00",
+     "rem_late_start_date": "2027-03-23 08:00",
+     "rem_late_end_date": "2027-04-05 17:00",
+     "target_start_date": "2027-03-23 08:00",
+     "target_end_date": "2027-04-05 17:00"
+    },
+    "A1060|RES3": {
+     "restart_date": "2027-04-06 08:00",
+     "reend_date": "2027-04-06 17:00",
+     "rem_late_start_date": "2027-04-06 08:00",
+     "rem_late_end_date": "2027-04-06 17:00",
+     "target_start_date": "2027-04-06 08:00",
+     "target_end_date": "2027-04-06 17:00"
+    },
+    "A1070|RES1": {
+     "restart_date": "",
+     "reend_date": "",
+     "rem_late_start_date": "",
+     "rem_late_end_date": "",
+     "target_start_date": "2027-03-01 08:00",
+     "target_end_date": "2027-03-03 17:00"
+    },
+    "A1080|RES2": {
+     "restart_date": "2027-03-26 08:00",
+     "reend_date": "2027-04-05 17:00",
+     "rem_late_start_date": "2027-03-29 08:00",
+     "rem_late_end_date": "2027-04-06 17:00",
+     "target_start_date": "2027-03-26 08:00",
+     "target_end_date": "2027-04-05 17:00"
+    }
+   },
+   "PROJECT": {
+    "$project": {
+     "scd_end_date": "2027-04-06 17:00"
+    }
+   }
+  },
+  "excluded_still_different": [],
+  "unable_to_level": null
+ },
+ "during_scheduling": {
+  "case": "cov-user-level-during-scheduling",
+  "split": "development",
+  "input_sha256": "D66A3167A8D895916B103F77022FF0CB5805B0D9B7D023EA4BA6D34D49587494",
+  "output_sha256": "7F65C7638254006979B06D33B67A01AD39241F88EA2F5BA5217DDC90C398643A",
+  "import_context": {
+   "automatic_scheduling": false,
+   "level_during_scheduling": true,
+   "recalculate_assignment_costs": false,
+   "admin_use_assigned_calendar_conversions": true
+  },
+  "request": {
+   "kind": "sam_serial_leveling_v1",
+   "priorities": [],
+   "preserve_scheduled_dates": true
+  },
+  "tables": {
+   "TASK": {
+    "A1000": {
+     "early_start_date": "2027-04-12 08:00",
+     "early_end_date": "2027-04-12 08:00",
+     "late_start_date": "2027-04-12 08:00",
+     "late_end_date": "2027-04-12 08:00",
+     "restart_date": "2027-04-12 08:00",
+     "reend_date": "2027-04-12 08:00",
+     "rem_late_start_date": "2027-04-12 08:00",
+     "rem_late_end_date": "2027-04-12 08:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-12 08:00",
+     "target_end_date": "2027-04-12 08:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1010": {
+     "early_start_date": "2027-04-19 17:00",
+     "early_end_date": "2027-04-19 17:00",
+     "late_start_date": "2027-04-19 17:00",
+     "late_end_date": "2027-04-19 17:00",
+     "restart_date": "2027-05-12 17:00",
+     "reend_date": "2027-05-12 17:00",
+     "rem_late_start_date": "2027-04-19 17:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-05-12 17:00",
+     "target_end_date": "2027-05-12 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "0",
+     "target_drtn_hr_cnt": "0"
+    },
+    "A1020": {
+     "early_start_date": "2027-04-12 08:00",
+     "early_end_date": "2027-04-13 17:00",
+     "late_start_date": "2027-04-13 08:00",
+     "late_end_date": "2027-04-14 17:00",
+     "restart_date": "2027-04-12 08:00",
+     "reend_date": "2027-04-13 17:00",
+     "rem_late_start_date": "2027-04-13 08:00",
+     "rem_late_end_date": "2027-04-14 17:00",
+     "total_float_hr_cnt": "8",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-12 08:00",
+     "target_end_date": "2027-04-13 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1030": {
+     "early_start_date": "2027-04-12 08:00",
+     "early_end_date": "2027-04-16 17:00",
+     "late_start_date": "2027-04-12 08:00",
+     "late_end_date": "2027-04-16 17:00",
+     "restart_date": "2027-04-14 08:00",
+     "reend_date": "2027-04-20 17:00",
+     "rem_late_start_date": "2027-04-12 08:00",
+     "rem_late_end_date": "2027-04-16 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-14 08:00",
+     "target_end_date": "2027-04-20 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1040": {
+     "early_start_date": "2027-04-12 08:00",
+     "early_end_date": "2027-04-13 17:00",
+     "late_start_date": "2027-04-16 08:00",
+     "late_end_date": "2027-04-19 17:00",
+     "restart_date": "2027-04-12 08:00",
+     "reend_date": "2027-04-13 17:00",
+     "rem_late_start_date": "2027-04-16 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "total_float_hr_cnt": "32",
+     "free_float_hr_cnt": "32",
+     "target_start_date": "2027-04-12 08:00",
+     "target_end_date": "2027-04-13 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "16",
+     "target_drtn_hr_cnt": "16"
+    },
+    "A1050": {
+     "early_start_date": "2027-04-12 08:00",
+     "early_end_date": "2027-04-16 17:00",
+     "late_start_date": "2027-04-13 08:00",
+     "late_end_date": "2027-04-19 17:00",
+     "restart_date": "2027-04-21 08:00",
+     "reend_date": "2027-04-27 17:00",
+     "rem_late_start_date": "2027-04-13 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "total_float_hr_cnt": "8",
+     "free_float_hr_cnt": "8",
+     "target_start_date": "2027-04-21 08:00",
+     "target_end_date": "2027-04-27 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1060": {
+     "early_start_date": "2027-04-14 08:00",
+     "early_end_date": "2027-04-16 17:00",
+     "late_start_date": "2027-04-15 08:00",
+     "late_end_date": "2027-04-19 17:00",
+     "restart_date": "2027-04-28 08:00",
+     "reend_date": "2027-04-30 17:00",
+     "rem_late_start_date": "2027-04-15 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "total_float_hr_cnt": "8",
+     "free_float_hr_cnt": "8",
+     "target_start_date": "2027-04-28 08:00",
+     "target_end_date": "2027-04-30 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1070": {
+     "early_start_date": "2027-04-13 08:00",
+     "early_end_date": "2027-04-19 17:00",
+     "late_start_date": "2027-04-13 08:00",
+     "late_end_date": "2027-04-19 17:00",
+     "restart_date": "2027-04-15 08:00",
+     "reend_date": "2027-04-21 17:00",
+     "rem_late_start_date": "2027-04-13 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-04-15 08:00",
+     "target_end_date": "2027-04-21 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    },
+    "A1080": {
+     "early_start_date": "2027-04-13 08:00",
+     "early_end_date": "2027-04-15 17:00",
+     "late_start_date": "2027-04-15 08:00",
+     "late_end_date": "2027-04-19 17:00",
+     "restart_date": "2027-05-03 08:00",
+     "reend_date": "2027-05-05 17:00",
+     "rem_late_start_date": "2027-04-15 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "total_float_hr_cnt": "16",
+     "free_float_hr_cnt": "16",
+     "target_start_date": "2027-05-03 08:00",
+     "target_end_date": "2027-05-05 17:00",
+     "driving_path_flag": "N",
+     "remain_drtn_hr_cnt": "24",
+     "target_drtn_hr_cnt": "24"
+    },
+    "A1090": {
+     "early_start_date": "2027-04-13 08:00",
+     "early_end_date": "2027-04-19 17:00",
+     "late_start_date": "2027-04-13 08:00",
+     "late_end_date": "2027-04-19 17:00",
+     "restart_date": "2027-05-06 08:00",
+     "reend_date": "2027-05-12 17:00",
+     "rem_late_start_date": "2027-04-13 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "total_float_hr_cnt": "0",
+     "free_float_hr_cnt": "0",
+     "target_start_date": "2027-05-06 08:00",
+     "target_end_date": "2027-05-12 17:00",
+     "driving_path_flag": "Y",
+     "remain_drtn_hr_cnt": "40",
+     "target_drtn_hr_cnt": "40"
+    }
+   },
+   "TASKRSRC": {
+    "A1020|CRANECREW": {
+     "restart_date": "2027-04-12 08:00",
+     "reend_date": "2027-04-13 17:00",
+     "rem_late_start_date": "2027-04-13 08:00",
+     "rem_late_end_date": "2027-04-14 17:00",
+     "target_start_date": "2027-04-12 08:00",
+     "target_end_date": "2027-04-13 17:00"
+    },
+    "A1030|CRANECREW": {
+     "restart_date": "2027-04-14 08:00",
+     "reend_date": "2027-04-20 17:00",
+     "rem_late_start_date": "2027-04-12 08:00",
+     "rem_late_end_date": "2027-04-16 17:00",
+     "target_start_date": "2027-04-14 08:00",
+     "target_end_date": "2027-04-20 17:00"
+    },
+    "A1040|WELDERS": {
+     "restart_date": "2027-04-12 08:00",
+     "reend_date": "2027-04-13 17:00",
+     "rem_late_start_date": "2027-04-16 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "target_start_date": "2027-04-12 08:00",
+     "target_end_date": "2027-04-13 17:00"
+    },
+    "A1050|CRANECREW": {
+     "restart_date": "2027-04-21 08:00",
+     "reend_date": "2027-04-27 17:00",
+     "rem_late_start_date": "2027-04-13 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "target_start_date": "2027-04-21 08:00",
+     "target_end_date": "2027-04-27 17:00"
+    },
+    "A1060|CRANECREW": {
+     "restart_date": "2027-04-28 08:00",
+     "reend_date": "2027-04-30 17:00",
+     "rem_late_start_date": "2027-04-15 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "target_start_date": "2027-04-28 08:00",
+     "target_end_date": "2027-04-30 17:00"
+    },
+    "A1070|WELDERS": {
+     "restart_date": "2027-04-15 08:00",
+     "reend_date": "2027-04-21 17:00",
+     "rem_late_start_date": "2027-04-13 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "target_start_date": "2027-04-15 08:00",
+     "target_end_date": "2027-04-21 17:00"
+    },
+    "A1080|CRANECREW": {
+     "restart_date": "2027-05-03 08:00",
+     "reend_date": "2027-05-05 17:00",
+     "rem_late_start_date": "2027-04-15 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "target_start_date": "2027-05-03 08:00",
+     "target_end_date": "2027-05-05 17:00"
+    },
+    "A1090|CRANECREW": {
+     "restart_date": "2027-05-06 08:00",
+     "reend_date": "2027-05-12 17:00",
+     "rem_late_start_date": "2027-04-13 08:00",
+     "rem_late_end_date": "2027-04-19 17:00",
+     "target_start_date": "2027-05-06 08:00",
+     "target_end_date": "2027-05-12 17:00"
+    }
+   },
+   "PROJECT": {
+    "$project": {
+     "scd_end_date": "2027-04-19 17:00"
+    }
+   }
+  },
+  "excluded_still_different": [],
+  "unable_to_level": null
+ }
+}

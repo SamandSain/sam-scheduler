@@ -1,0 +1,28 @@
+{
+  "family": "activity-codes",
+  "source": "apps/desktop/src/activity_codes_shared_headless.rs (save_activity_code_definition ZONE) and apps/server/src/command_privileges.rs line 674-675 (definition and value shapes); Change enum in crates/commands/src/activity_code_definitions.rs",
+  "projects": ["H5"],
+  "setup": [],
+  "request": {
+    "expected_revision": "$REVISION",
+    "changes": [
+      {"command": "save_activity_code_definition", "id": "PHASE", "name": "Phase", "max_length": 10, "replace": false},
+      {"command": "save_activity_code_value", "code_id": "PHASE", "value": {"id": "BUILD", "name": "BUILD", "description": ""}, "replace": false}
+    ]
+  },
+  "sqlite": {
+    "preview": ["preview-activity-codes", "$DB", "$ID", "$REQUEST_FILE"],
+    "commit": ["commit-activity-codes", "$DB", "$ID", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/activity-codes-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/activity-codes",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "notes": "PostgreSQL commit saves through store.save_activity_code_review (not save_checked); it still re-stages and checks the approval. Needs edit_codes."
+}

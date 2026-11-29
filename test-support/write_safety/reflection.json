@@ -1,0 +1,29 @@
+{
+  "family": "reflection",
+  "source": "crates/commands/tests/reflections_contract.rs create_edit_merge_by_identity_with_conflicts_and_undo (create_reflection step)",
+  "projects": ["H5"],
+  "setup": [
+    {"command": "upsert_activity", "previous_id": null, "id": "A", "name": "Alpha", "wbs": "ROOT", "duration_hours": 8}
+  ],
+  "request": {
+    "expected_revision": "$REVISION",
+    "changes": [
+      {"command": "create_reflection", "id": "R1", "name": "What if"}
+    ]
+  },
+  "sqlite": {
+    "preview": ["preview-reflection", "$DB", "$ID", "$REQUEST_FILE"],
+    "commit": ["commit-reflection", "$DB", "$ID", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/reflection-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/reflection",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "notes": "create_reflection leaves the project document unchanged and adds a working copy to state.reflections, so the saved state still differs. command_privileges.rs maps it to edit_activities. Not the separate reflection-project-preview / reflection-project routes."
+}

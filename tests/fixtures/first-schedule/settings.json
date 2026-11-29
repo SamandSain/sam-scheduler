@@ -1,0 +1,20 @@
+{
+  "origin": "proposed explicit test settings; not observed defaults",
+  "ignore_external_relationships": false,
+  "make_open_ended_critical": false,
+  "use_expected_finish": true,
+  "automatic_scheduling": false,
+  "level_during_scheduling": false,
+  "recalculate_assignment_costs": false,
+  "progress_mode": "retained_logic",
+  "start_to_start_lag_from": "actual_start",
+  "critical_method": "total_float",
+  "critical_threshold_hours": 0,
+  "float_end_date": "each_project",
+  "total_float_method": "smallest_of_start_and_finish",
+  "lag_calendar": "predecessor",
+  "multiple_float_paths": false,
+  "default_project": "SAMREF-001",
+  "admin_use_assigned_calendar_conversions": true,
+  "forecast_start_during_scheduling": false
+}

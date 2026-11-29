@@ -1,0 +1,26 @@
+{
+  "family": "admin-ldif",
+  "source": "apps/server/src/api.rs admin_ldif_preview/admin_ldif_commit -> apps/server/src/identity/mod.rs Store::preview_ldif/commit_ldif (stage_ldif); plan::LdifRequest in apps/server/src/identity/plan.rs; LDIF text after identity/ldif.rs tests SAMPLE; route need Administrator (authz.rs route_need)",
+  "scope": "global",
+  "projects": [],
+  "admin": true,
+  "setup": [],
+  "request": {
+    "ldif": "version: 1\ndn: uid=h5-ldif,ou=people,dc=example,dc=org\nobjectClass: person\nuid: h5-ldif\ncn: H5 LDIF\nmail: h5-ldif@example.org\n"
+  },
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/admin/ldif-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/admin/ldif",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "reopen": {"path": "/api/v1/admin/accounts", "pointer": ""},
+  "project_unchanged": true,
+  "stale": "commit-twice",
+  "lost_permission": "admin",
+  "not_applicable": {},
+  "notes": "One LDIF entry adds account h5-ldif (mapping, missing and selected take their defaults: uid/cn/mail, report, every add). The Preview digest covers the LDIF's SHA-256, the plan and the effects, not the token, so it is deterministic; Commit returns the plan plus new_tokens (random, shown once). commit-twice: after the first Commit h5-ldif exists, so the recomputed plan no longer holds the add and the digest differs: Failure::PreviewMismatch, nothing written. Reopen: GET /api/v1/admin/accounts (whole listing) gains h5-ldif. Lost permission: the writer leaves sam_admins; stage_ldif's authorize_admin refuses. The last-administrator guard only applies to disables, which this request makes none of. No standalone SQLite pair (preview-ldif/commit-ldif exist only in apps/cli/src/lan.rs)."
+}

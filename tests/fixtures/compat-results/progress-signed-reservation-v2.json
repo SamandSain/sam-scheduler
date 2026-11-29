@@ -1,0 +1,276 @@
+{
+  "baseline": "ddacb20af4082ae755670ea3eedf4a4e4034325b",
+  "fields": [
+    "early_start_date",
+    "early_end_date",
+    "late_start_date",
+    "late_end_date",
+    "total_float_hr_cnt",
+    "free_float_hr_cnt"
+  ],
+  "selection": {
+    "planned_start": "2026-11-09 08:00",
+    "data_date": "2026-11-10 13:00",
+    "weekdays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "intervals": [
+      [
+        "08:00",
+        "12:00"
+      ],
+      [
+        "13:00",
+        "17:00"
+      ]
+    ],
+    "overrides": [],
+    "activities": [
+      [
+        "A",
+        8,
+        "completed",
+        "2026-11-09 08:00",
+        "2026-11-10 12:00",
+        0
+      ],
+      [
+        "B",
+        8,
+        "in_progress",
+        "2026-11-10 10:00",
+        null,
+        4
+      ],
+      [
+        "C",
+        4,
+        "not_started",
+        null,
+        null,
+        4
+      ],
+      [
+        "D",
+        8,
+        "in_progress",
+        "2026-11-10 08:00",
+        null,
+        2
+      ]
+    ],
+    "links": [
+      [
+        "A",
+        "B",
+        -2
+      ],
+      [
+        "B",
+        "C",
+        -2
+      ]
+    ],
+    "release": "2026-11-10 10:00",
+    "invalid_start": "2026-11-10 09:00",
+    "expected": {
+      "A": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "B": [
+        "2026-11-10 13:00",
+        "2026-11-10 17:00",
+        "2026-11-10 13:00",
+        "2026-11-10 17:00",
+        "0",
+        "0"
+      ],
+      "C": [
+        "2026-11-10 15:00",
+        "2026-11-11 10:00",
+        "2026-11-10 15:00",
+        "2026-11-11 10:00",
+        "0",
+        "0"
+      ],
+      "D": [
+        "2026-11-10 13:00",
+        "2026-11-10 15:00",
+        "2026-11-11 08:00",
+        "2026-11-11 10:00",
+        "4",
+        "4"
+      ]
+    },
+    "compat_expected": {
+      "A": [
+        "2026-11-10 13:00",
+        "2026-11-10 13:00",
+        "2026-11-10 13:00",
+        "2026-11-10 13:00",
+        "",
+        ""
+      ],
+      "B": [
+        "2026-11-10 13:00",
+        "2026-11-10 17:00",
+        "2026-11-10 13:00",
+        "2026-11-10 17:00",
+        "0",
+        "0"
+      ],
+      "C": [
+        "2026-11-10 15:00",
+        "2026-11-11 10:00",
+        "2026-11-10 15:00",
+        "2026-11-11 10:00",
+        "0",
+        "0"
+      ],
+      "D": [
+        "2026-11-10 13:00",
+        "2026-11-10 15:00",
+        "2026-11-11 08:00",
+        "2026-11-11 10:00",
+        "4",
+        "4"
+      ]
+    },
+    "compat_basis": "The 22.12 release rules, which replaced SAM's retired own rules for new projects. A completed activity's dates are its latest forward and earliest backward bound (a lag of zero or less from it counts as 0), with blank floats."
+  },
+  "reserved": {
+    "planned_start": "2052-07-01 06:00",
+    "data_date": "2052-07-03 11:00",
+    "weekdays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "intervals": [
+      [
+        "06:00",
+        "09:00"
+      ],
+      [
+        "14:00",
+        "18:00"
+      ]
+    ],
+    "overrides": [
+      {
+        "kind": "sam_dated_override_v1",
+        "date": "2052-07-02",
+        "work_intervals": []
+      },
+      {
+        "kind": "sam_dated_override_v1",
+        "date": "2052-07-03",
+        "work_intervals": [
+          [
+            "10:00",
+            "12:00"
+          ],
+          [
+            "15:00",
+            "17:00"
+          ]
+        ]
+      }
+    ],
+    "activities": [
+      [
+        "A",
+        8,
+        "completed",
+        "2052-07-01 06:00",
+        "2052-07-03 11:00",
+        0
+      ],
+      [
+        "B",
+        8,
+        "in_progress",
+        "2052-07-01 16:00",
+        null,
+        3
+      ],
+      [
+        "C",
+        3,
+        "not_started",
+        null,
+        null,
+        3
+      ],
+      [
+        "D",
+        8,
+        "in_progress",
+        "2052-07-01 14:00",
+        null,
+        1
+      ]
+    ],
+    "links": [
+      [
+        "A",
+        "B",
+        -4
+      ],
+      [
+        "B",
+        "C",
+        -1
+      ]
+    ],
+    "release": "2052-07-01 15:00",
+    "invalid_start": "2052-07-01 14:00",
+    "expected": {
+      "A": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "B": [
+        "2052-07-03 11:00",
+        "2052-07-03 17:00",
+        "2052-07-03 11:00",
+        "2052-07-03 17:00",
+        "0",
+        "0"
+      ],
+      "C": [
+        "2052-07-03 16:00",
+        "2052-07-04 08:00",
+        "2052-07-03 16:00",
+        "2052-07-04 08:00",
+        "0",
+        "0"
+      ],
+      "D": [
+        "2052-07-03 11:00",
+        "2052-07-03 12:00",
+        "2052-07-04 07:00",
+        "2052-07-04 08:00",
+        "4",
+        "4"
+      ]
+    }
+  },
+  "limits": "Independent original rules and fixtures. No installed calculation proof; no native input, wider modes or export widening. Frozen before product edits.",
+  "amendment": "Selection hand database subtracted two hours incorrectly from Wednesday10. Literal-slot enumeration gives Wednesday08 and four hours float. Original retained. Reserved input/expectations unchanged and not reached by the failed database. No product edits or outputs used."
+}

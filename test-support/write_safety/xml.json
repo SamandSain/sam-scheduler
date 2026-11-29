@@ -1,0 +1,26 @@
+{
+  "family": "xml",
+  "source": "CLI apps/cli/src/xml_exchange.rs ~58 preview-xml FILE CONTEXT.json and ~62 import-xml DB FILE CONTEXT.json [replace=...] [PREVIEW_SHA256]; routed from apps/cli/src/main.rs ~172",
+  "blocked": "no XML file exists in the repository to copy through \"files\"; and for a single new project without Responsible Manager (OBS) references import-xml has no approval at all (obs_import_review returns false and the project saves through its Session directly), while preview-xml prints the report with no approval. A reviewed pair exists only for a file whose projects carry OBS references or for a multi-project packet.",
+  "scope": "global",
+  "projects": [],
+  "setup": [],
+  "request": {
+    "automatic_scheduling": false,
+    "level_during_scheduling": false,
+    "recalculate_assignment_costs": false,
+    "admin_use_assigned_calendar_conversions": true
+  },
+  "project_unchanged": true,
+  "not_applicable": {
+    "lost-permission": "a new project has no lock to take before it exists (SAM rule)"
+  },
+  "sqlite": {
+    "preview": ["import-xml", "$DB", "$TEMP/project.xml", "$REQUEST_FILE"],
+    "commit": ["import-xml", "$DB", "$TEMP/project.xml", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "postgresql": null,
+  "notes": "If unblocked with an OBS-referencing file: import-xml without the SHA prints sam_commands::obs_import::preview_with_policy (pointer to be confirmed). Note import-xml opens the workspace writable (Workspace::open) even for that Preview, which may touch the file on open; check the fingerprint."
+}

@@ -1,0 +1,70 @@
+{
+ "project": "CYC3-AD-P0",
+ "data_date": "2027-03-15 08:00",
+ "steps": [
+  {
+   "step": "periods",
+   "start": "28-Feb-27",
+   "end": "08-May-27"
+  },
+  {
+   "step": "schedule"
+  },
+  {
+   "step": "store",
+   "period": "2027-03-14"
+  },
+  {
+   "step": "export",
+   "label": "x0"
+  },
+  {
+   "step": "update_progress",
+   "data_date": "2027-03-29 08:00"
+  },
+  {
+   "step": "schedule"
+  },
+  {
+   "step": "store",
+   "period": "2027-03-28"
+  },
+  {
+   "step": "export",
+   "label": "x1"
+  },
+  {
+   "step": "update_progress",
+   "data_date": "2027-04-12 08:00"
+  },
+  {
+   "step": "schedule"
+  },
+  {
+   "step": "store",
+   "period": "2027-04-11"
+  },
+  {
+   "step": "export",
+   "label": "x2"
+  }
+ ],
+ "compat": {
+  "x0": {
+   "FINTMPL|Calendar": [
+    "Y"
+   ]
+  },
+  "x1": {
+   "FINTMPL|Calendar": [
+    "Y"
+   ]
+  },
+  "x2": {
+   "FINTMPL|Calendar": [
+    "Y"
+   ]
+  }
+ },
+ "known_differences": []
+}

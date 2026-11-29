@@ -1,0 +1,29 @@
+ERMHDR	22.12
+%T	PROJECT
+%F	proj_id
+%R	P
+%R	Q
+%T	TASK
+%F	task_id	proj_id
+%R	T1	P
+%R	T2	P
+%T	ROLES
+%F	role_id
+%R	ROLE
+%T	RSRC
+%F	rsrc_id	rsrc_short_name	rsrc_name	rsrc_type	parent_rsrc_id	def_qty_per_hr	ot_factor	future_decimal
+%R	001	CREW	Équipe originale	UNVERIFIED_KIND		1.0000	1.250	7.00000000000000000001
+%R	002	HELPER	Original helper	UNVERIFIED_KIND	001	0.5000		
+%T	RSRCRATE
+%F	rsrc_rate_id	rsrc_id	start_date	cost_per_qty	cost_per_qty2	cost_per_qty3	cost_per_qty4	cost_per_qty5	max_qty_per_hr
+%R	R1	001	2026-01-01 00:00	+000123.450000000000000000000000001		3.30	4.40	5.50	8.0000
+%R	R2	001	2026-02-01 00:00	-0.0000	0.00				0.5000
+%R	R3	002	2026-01-01 00:00	99999999999999999999999999999999999999.01					1
+%T	TASKRSRC
+%F	taskrsrc_id	proj_id	task_id	rsrc_id	role_id	rate_type	target_qty	remain_qty	target_cost	future_assignment
+%R	A1	P	T1	001		SOURCE_RATE_TOKEN	0.125000	0.062500	+0000.00	literal:??
+%R	A2	P	T2		ROLE		1.5000			
+%T	FUTURE_TABLE
+%F	id	payload
+%R	X	uninterpreted 000.001
+%E

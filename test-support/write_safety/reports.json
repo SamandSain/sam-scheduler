@@ -1,0 +1,31 @@
+{
+  "family": "reports",
+  "source": "crates/commands/src/shared_reports.rs Request/Action::Save/review; ReportDefinition from crates/domain/src/reports.rs (test at :225); server api.rs preview_report (reports-preview) and commit_reviewed_report (reports-reviewed, PreviewCommit) -> store/reports.rs reports_preview/save_report_review",
+  "projects": ["H5"],
+  "setup": [],
+  "project_unchanged": true,
+  "stale": "commit-twice",
+  "lost_permission": "viewer",
+  "reopen": {"path": "/api/v1/projects/$ID/reports", "pointer": "/records/0/definition", "preview": "/definition"},
+  "request": {
+    "name": "H5 report",
+    "expected_revision": 0,
+    "action": {
+      "command": "save",
+      "definition": {
+        "title": "H5 report",
+        "layout": {"columns": ["id", "name"], "grouping": "none", "filter": ""}
+      }
+    }
+  },
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/reports-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/reports-reviewed",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "notes": "The reviewed commit is POST reports-reviewed (PreviewCommit); POST /reports is the unreviewed save. expected_revision is the report record's revision (0 = create), not the project head. Reports live in sam_reports, not project state (project_unchanged). The Review carries the exact definition to be written (/definition), so reopen compares it with the saved record in GET /reports (/records/0/definition; the only report). Stale is commit-twice: the second Commit of the same create plans against the existing record and is refused LayoutStale (409). A moved project head would also refuse (the review hashes project_revision, giving preview_mismatch). Lost permission: save_report_review reauthorizes edit_layouts, so a Viewer is refused (403). SQLite: workspace save-report (workspace.rs:1352) stores reports in project state and is a different family, not mapped."
+}

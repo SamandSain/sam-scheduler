@@ -1,0 +1,90 @@
+{
+ "project": "CYC1-RL-P0",
+ "data_date": "2027-03-01 08:00",
+ "steps": [
+  {
+   "step": "periods",
+   "start": "28-Feb-27",
+   "end": "08-May-27"
+  },
+  {
+   "step": "schedule"
+  },
+  {
+   "step": "store",
+   "period": "2027-02-28"
+  },
+  {
+   "step": "export",
+   "label": "x0"
+  },
+  {
+   "step": "update_progress",
+   "data_date": "2027-03-12 08:00"
+  },
+  {
+   "step": "schedule"
+  },
+  {
+   "step": "store",
+   "period": "2027-03-07"
+  },
+  {
+   "step": "export",
+   "label": "x1"
+  },
+  {
+   "step": "update_progress",
+   "data_date": "2027-03-25 08:00"
+  },
+  {
+   "step": "schedule"
+  },
+  {
+   "step": "store",
+   "period": "2027-03-21"
+  },
+  {
+   "step": "export",
+   "label": "x2"
+  },
+  {
+   "step": "update_progress",
+   "data_date": "2027-04-07 08:00"
+  },
+  {
+   "step": "schedule"
+  },
+  {
+   "step": "store",
+   "period": "2027-04-04"
+  },
+  {
+   "step": "export",
+   "label": "x3"
+  }
+ ],
+ "compat": {
+  "x0": {
+   "FINTMPL|Calendar": [
+    "Y"
+   ]
+  },
+  "x1": {
+   "FINTMPL|Calendar": [
+    "Y"
+   ]
+  },
+  "x2": {
+   "FINTMPL|Calendar": [
+    "Y"
+   ]
+  },
+  "x3": {
+   "FINTMPL|Calendar": [
+    "Y"
+   ]
+  }
+ },
+ "known_differences": []
+}

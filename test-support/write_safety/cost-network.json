@@ -1,0 +1,28 @@
+{
+  "family": "cost-network",
+  "source": "apps/desktop/src/expense_category_headless.rs save_cost_account change; cost_network re-exports resource_network::{Request, stage} (crates/commands/src/cost_network.rs); apps/cli/src/workspace.rs preview-costs/commit-costs; apps/server/src/api.rs preview_cost_network/save_cost_network",
+  "projects": ["H5"],
+  "setup": [],
+  "request": {
+    "expected_revision": "$REVISION",
+    "schedule": false,
+    "changes": [
+      {"command": "save_cost_account", "replace": false, "account": {"kind": "sam_cost_account_v1", "id": "CA", "name": "Hire", "description": "", "parent_id": null}}
+    ]
+  },
+  "sqlite": {
+    "preview": ["preview-costs", "$DB", "$ID", "$REQUEST_FILE"],
+    "commit": ["commit-costs", "$DB", "$ID", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/cost-network-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/cost-network",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "notes": "The cost route takes a resource_network::Request; a cost-account save is the cost-only change. Lost-permission privilege comes from command_privileges::resource_request."
+}

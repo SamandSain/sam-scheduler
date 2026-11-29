@@ -1,0 +1,303 @@
+//! Microsoft Project XML and MPX exchange (EXCHANGE-005, EXCHANGE-006): readers, refusals, the
+//! MSPDI writer and its read-back. Fixtures are built here in the shape of Microsoft Project's
+//! own files; no Microsoft Project or run backs them.
+use sam_exchange::msp_xml::{self, Format};
+use sam_exchange::project_import::ImportContext;
+
+fn context() -> ImportContext {
+    ImportContext { automatic_scheduling: false, level_during_scheduling: false, recalculate_assignment_costs: false, admin_use_assigned_calendar_conversions: false }
+}
+
+fn week() -> String {
+    let mut x = String::from("<WeekDays>");
+    for day in 1..=7 {
+        if (2..=6).contains(&day) {
+            x.push_str(&format!("<WeekDay><DayType>{day}</DayType><DayWorking>1</DayWorking><WorkingTimes><WorkingTime><FromTime>08:00:00</FromTime><ToTime>12:00:00</ToTime></WorkingTime><WorkingTime><FromTime>13:00:00</FromTime><ToTime>17:00:00</ToTime></WorkingTime></WorkingTimes></WeekDay>"));
+        } else {
+            x.push_str(&format!("<WeekDay><DayType>{day}</DayType><DayWorking>0</DayWorking></WeekDay>"));
+        }
+    }
+    x.push_str("</WeekDays>");
+    x
+}
+
+fn mspdi(extra_project: &str, calendar_extra: &str, tasks: &str) -> Vec<u8> {
+    format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Project xmlns=\"http://schemas.microsoft.com/project\"><SaveVersion>14</SaveVersion><Name>Tower</Name><ScheduleFromStart>1</ScheduleFromStart><StartDate>2026-11-02T08:00:00</StartDate><MinutesPerDay>480</MinutesPerDay><MinutesPerWeek>2400</MinutesPerWeek><DaysPerMonth>20</DaysPerMonth><CalendarUID>1</CalendarUID>{extra_project}<Calendars><Calendar><UID>1</UID><Name>Standard</Name><IsBaseCalendar>1</IsBaseCalendar><BaseCalendarUID>-1</BaseCalendarUID>{}{calendar_extra}</Calendar></Calendars><Tasks>{tasks}</Tasks></Project>",
+        week()
+)
+.into_bytes()
+}
+
+const GOOD_TASKS: &str = "<Task><UID>0</UID><ID>0</ID><Name>Tower</Name><OutlineLevel>0</OutlineLevel><Summary>1</Summary></Task>\
+<Task><UID>1</UID><ID>1</ID><Name>Structure</Name><WBS>1</WBS><OutlineLevel>1</OutlineLevel><Summary>1</Summary></Task>\
+<Task><UID>2</UID><ID>2</ID><Name>Dig</Name><WBS>1.1</WBS><OutlineLevel>2</OutlineLevel><Duration>PT40H0M0S</Duration><RemainingDuration>PT40H0M0S</RemainingDuration><Type>1</Type></Task>\
+<Task><UID>3</UID><ID>3</ID><Name>Pour</Name><WBS>1.2</WBS><OutlineLevel>2</OutlineLevel><Duration>PT24H0M0S</Duration><RemainingDuration>PT24H0M0S</RemainingDuration><ConstraintType>4</ConstraintType><ConstraintDate>2026-11-09T08:00:00</ConstraintDate><PredecessorLink><PredecessorUID>2</PredecessorUID><Type>1</Type><LinkLag>4800</LinkLag><LagFormat>5</LagFormat></PredecessorLink></Task>\
+<Task><UID>4</UID><ID>4</ID><Name>Topped out</Name><WBS>2</WBS><OutlineLevel>1</OutlineLevel><Milestone>1</Milestone><Duration>PT0H0M0S</Duration><PredecessorLink><PredecessorUID>3</PredecessorUID><Type>3</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink></Task>";
+
+fn import_good() -> msp_xml::MspPreview {
+    msp_xml::preview(Format::Xml, mspdi("", "", GOOD_TASKS).into_iter().collect(), context()).expect("good MSPDI imports")
+}
+
+#[test]
+fn mspdi_imports_wbs_activities_links_constraints_and_milestones() {
+    let p = import_good();
+    let input = &p.document.input;
+    assert_eq!(p.report.activities, 3);
+    assert_eq!(p.report.summary_tasks_as_wbs, 1);
+    assert_eq!(p.report.relationships, 2);
+    let ids: Vec<&str> = input.activities.iter().map(|a| a.id.as_str()).collect();
+    assert_eq!(ids, ["2", "3", "4"]);
+    let dig = &input.activities[0];
+    assert_eq!(dig.duration_hours.minutes(), 2400);
+    assert_eq!(dig.duration_type, "fixed_duration");
+    assert_eq!(input.activities[2].activity_type, "start_milestone");
+    assert_eq!(input.activities[2].duration_hours.minutes(), 0);
+    let pour = &input.activities[1];
+    assert_eq!(pour.constraints[0]["kind"], "sam_start_on_or_after_v1");
+    assert_eq!(pour.constraints[0]["date"], "2026-11-09 08:00");
+    // LinkLag is tenths of a minute: 4800 is 480 minutes, 8 hours.
+    let lag = input.relationships.iter().find(|r| r.successor == "3").unwrap();
+    assert_eq!((lag.relationship_type.as_str(), lag.lag_hours.minutes()), ("FS", 480));
+    let ss = input.relationships.iter().find(|r| r.successor == "4").unwrap();
+    assert_eq!(ss.relationship_type, "SS");
+    // The two leaves sit under the summary's WBS node; the milestone under the root.
+    assert_eq!(input.wbs.len(), 2);
+    assert_ne!(input.activities[0].wbs, input.activities[2].wbs);
+}
+
+#[test]
+fn mspdi_project_has_no_original_xer() {
+    let p = import_good();
+    let source = p.document.source_xer.as_ref().expect("retained slot");
+    assert!(msp_xml::refuse_xer_export(source).is_err());
+    assert!(sam_exchange::xml_import::refuse_xer_export(source).is_err());
+    let (format, _, _) = msp_xml::origin(source).unwrap().expect("origin");
+    assert_eq!(format, "mspdi-xml");
+}
+
+fn refused(project_extra: &str, calendar_extra: &str, tasks: &str, needle: &str) {
+    let err = match msp_xml::preview(Format::Xml, mspdi(project_extra, calendar_extra, tasks), context()) {
+        Ok(_) => panic!("expected a refusal naming {needle:?}"),
+        Err(e) => e,
+    };
+    assert!(err.contains(needle), "{err:?} lacks {needle:?}");
+}
+
+#[test]
+fn mspdi_refuses_what_it_cannot_keep() {
+    // Resources, assignments and calendar exceptions are imported since C09 MSP-XML-2.
+    refused("", "", &GOOD_TASKS.replace("<LagFormat>5</LagFormat>", "<LagFormat>6</LagFormat>"), "elapsed");
+    refused("", "", &GOOD_TASKS.replace("<PredecessorUID>2</PredecessorUID>", "<PredecessorUID>1</PredecessorUID>"), "summary task");
+    refused("", "", &GOOD_TASKS.replace("PT40H0M0S</Duration>", "PT40H0M30S</Duration>"), "seconds");
+    refused("", "", &GOOD_TASKS.replace("<ConstraintDate>2026-11-09T08:00:00</ConstraintDate>", ""), "ConstraintDate");
+    refused("", "", &GOOD_TASKS.replace("<Name>Pour</Name>", "<Name>Po\tur</Name>"), "tab");
+    refused("", "", &GOOD_TASKS.replace("<ID>3</ID>", "<ID>2</ID>"), "repeated");
+    let from_finish = String::from_utf8(mspdi("", "", GOOD_TASKS)).unwrap().replace("<ScheduleFromStart>1", "<ScheduleFromStart>0");
+    assert!(msp_xml::preview(Format::Xml, from_finish.into_bytes(), context()).unwrap_err().contains("finish date"));
+}
+
+#[test]
+fn mspdi_reports_what_it_does_not_import_and_refuses_a_foreign_root() {
+    let p = msp_xml::preview(Format::Xml, mspdi("<Author>x</Author>", "", &GOOD_TASKS.replace("<Type>1</Type>", "<Type>1</Type><Priority>500</Priority>")), context()).unwrap();
+    assert_eq!(p.report.not_imported.get("Project/Author"), Some(&1));
+    assert_eq!(p.report.not_imported.get("Tasks/Task/Priority"), Some(&1));
+    assert!(msp_xml::preview(Format::Xml, b"<APIBusinessObjects/>".to_vec(), context()).is_err());
+}
+
+#[test]
+fn started_and_completed_tasks_keep_their_actual_dates() {
+    let tasks = GOOD_TASKS.replace(
+        "<Duration>PT40H0M0S</Duration><RemainingDuration>PT40H0M0S</RemainingDuration>",
+        "<Duration>PT40H0M0S</Duration><RemainingDuration>PT16H0M0S</RemainingDuration><PercentComplete>60</PercentComplete><ActualStart>2026-11-02T08:00:00</ActualStart>",
+);
+    let p = msp_xml::preview(Format::Xml, mspdi("", "", &tasks), context()).unwrap();
+    let dig = &p.document.input.activities[0];
+    assert_eq!(dig.status, "in_progress");
+    assert_eq!(dig.actual_start.as_deref(), Some("2026-11-02 08:00"));
+    assert_eq!(dig.remaining_duration_hours.unwrap().minutes(), 960);
+    let no_start = GOOD_TASKS.replace("<Type>1</Type>", "<Type>1</Type><PercentComplete>50</PercentComplete>");
+    assert!(msp_xml::preview(Format::Xml, mspdi("", "", &no_start), context()).unwrap_err().contains("actual start"));
+}
+
+
+
+
+const MPX: &str = "MPX,Microsoft Project for Windows,4.0,ANSI\r\n\
+10,Tower\r\n\
+20,Standard,0,1,1,1,1,1,0\r\n\
+60,ID,Unique_ID,Outline_Level,Name,Duration,Start,Predecessors,Milestone\r\n\
+70,1,1,1,Structure,,11/02/2026 08:00,,No\r\n\
+70,2,2,2,Dig,5d,11/02/2026 08:00,,No\r\n\
+70,3,3,2,Pour,3d,11/09/2026 08:00,\"2FS+1d\",No\r\n\
+70,4,4,1,Topped out,0d,11/12/2026 17:00,\"3SS\",Yes\r\n";
+
+#[test]
+fn mpx_reads_tasks_outline_durations_and_links() {
+    let p = msp_xml::preview(Format::Mpx, MPX.as_bytes().to_vec(), context()).expect("MPX imports");
+    let input = &p.document.input;
+    assert_eq!(p.report.format, "mpx");
+    assert_eq!((p.report.activities, p.report.summary_tasks_as_wbs), (3, 1));
+    assert_eq!(input.activities[0].duration_hours.minutes(), 5 * 480);
+    assert_eq!(input.activities[2].activity_type, "start_milestone");
+    let pour = input.relationships.iter().find(|r| r.successor == "3").unwrap();
+    assert_eq!((pour.relationship_type.as_str(), pour.lag_hours.minutes()), ("FS", 480));
+    assert_eq!(input.project.planned_start, "2026-11-02 08:00");
+    assert!(p.report.notes.iter().any(|n| n.contains("month first")));
+    // Record 20 (base calendar) is read since C10 MPX: Monday to Friday working.
+    assert_eq!(p.report.not_imported.get("record 20"), None);
+    assert!(msp_xml::refuse_xer_export(p.document.source_xer.as_ref().unwrap()).is_err());
+}
+
+#[test]
+fn mpx_refuses_resources_elapsed_durations_and_unknown_links() {
+    let with = |extra: &str| format!("{MPX}{extra}\r\n");
+    assert!(msp_xml::preview(Format::Mpx, with("50,Crane").into_bytes(), context()).unwrap_err().contains("resources"));
+    assert!(msp_xml::preview(Format::Mpx, with("75,1,1").into_bytes(), context()).unwrap_err().contains("assignments"));
+    assert!(msp_xml::preview(Format::Mpx, MPX.replace(",5d,", ",5ed,").into_bytes(), context()).unwrap_err().contains("elapsed"));
+    assert!(msp_xml::preview(Format::Mpx, MPX.replace("\"2FS+1d\"", "\"9\"").into_bytes(), context()).unwrap_err().contains("predecessor 9"));
+    assert!(msp_xml::preview(Format::Mpx, b"not mpx\r\n".to_vec(), context()).is_err());
+    assert!(msp_xml::preview(Format::Mpx, MPX.replace("60,ID,Unique_ID", "60,1,2").into_bytes(), context()).unwrap_err().contains("numeric"));
+}
+
+
+
+// X11: numeric field models (records 61 and 41) and notes (71 and 51), in the record order of the retained
+// its 51, 60 then 61, 70 then its 71 then its 75 and 76). The codes are the ones those samples pair with the
+// named columns. Dates are ISO so the fixture tests the models and notes, not the date order.
+const X11_HEAD: &str = "MPX,Microsoft Project for Windows,4.0,ANSI\r\n\
+20,Standard,0,1,1,1,1,1,0\r\n\
+30,Plant,,,Standard,2026-11-02 08:00,,0,2026-11-02 08:00\r\n";
+const X11_RESOURCE_NAMES: &str = "40,Name,Initials,ID,Max Units,Standard Rate,Unique ID\r\n";
+const X11_RESOURCE_CODES: &str = "41,1,2,40,41,42,49\r\n";
+const X11_RESOURCES: &str = "50,Crew,CR,1,100%,10.00/h,1\r\n51,Crew notes\r\n";
+const X11_TASK_NAMES: &str = "60,Name,WBS,Outline Level,Duration,% Complete,Start,Predecessors,Milestone,ID,Unique ID,Summary\r\n";
+const X11_TASK_CODES: &str = "61,1,2,3,40,44,50,70,81,90,98,120\r\n";
+const X11_TASKS: &str = "70,Plant,1,1,,0%,2026-11-02 08:00,,No,1,1,Yes\r\n\
+71,Summary note\r\n\
+70,Dig,1.1,2,5d,0%,2026-11-02 08:00,,No,2,2,No\r\n\
+71,\"Dig carefully, slowly\"\r\n\
+75,1,1,40h,0h,0h,0h,,,,,,0d,1\r\n\
+76,0,0,0,NA,NA\r\n\
+70,Pour,1.2,2,3d,0%,2026-11-09 08:00,\"2FS+1d\",No,3,3,No\r\n";
+
+fn x11_mpx(names: bool, codes: bool) -> String {
+    let mut s = String::from(X11_HEAD);
+    if names { s.push_str(X11_RESOURCE_NAMES); }
+    if codes { s.push_str(X11_RESOURCE_CODES); }
+    s.push_str(X11_RESOURCES);
+    if names { s.push_str(X11_TASK_NAMES); }
+    if codes { s.push_str(X11_TASK_CODES); }
+    s.push_str(X11_TASKS);
+    s
+}
+fn x11_read(text: String) -> Result<msp_xml::MspPreview, String> {
+    msp_xml::preview(Format::Mpx, text.into_bytes(), context())
+}
+fn json<T: serde::Serialize>(value: &T) -> serde_json::Value {
+    serde_json::to_value(value).unwrap()
+}
+
+#[test]
+fn mpx_numeric_field_models_read_as_their_named_columns() {
+    let named = x11_read(x11_mpx(true, false)).expect("named models import");
+    for (what, other) in [("numeric only", x11_mpx(false, true)), ("named and numeric", x11_mpx(true, true))] {
+        let other = x11_read(other).unwrap_or_else(|e| panic!("{what}: {e}"));
+        assert_eq!(json(&other.document.input.activities), json(&named.document.input.activities), "{what}");
+        assert_eq!(json(&other.document.input.relationships), json(&named.document.input.relationships), "{what}");
+        assert_eq!(json(&other.document.resource_directory), json(&named.document.resource_directory), "{what}");
+        assert_eq!(other.document.activity_notes, named.document.activity_notes, "{what}");
+        assert_eq!(other.report.not_imported, named.report.not_imported, "{what}");
+    }
+    let p = x11_read(x11_mpx(false, true)).unwrap();
+    assert_eq!((p.report.activities, p.report.summary_tasks_as_wbs), (2, 1));
+    let pour = p.document.input.relationships.iter().find(|r| r.successor == "3").unwrap();
+    assert_eq!((pour.predecessor.as_str(), pour.relationship_type.as_str(), pour.lag_hours.minutes()), ("2", "FS", 480));
+    assert_eq!(p.document.input.activities.iter().find(|a| a.id == "2").unwrap().resources.len(), 1);
+    // Columns the reader does not use are listed, under the same name whichever model named them.
+    assert_eq!(p.report.not_imported.get("resource field initials"), Some(&1));
+}
+
+#[test]
+fn mpx_task_and_resource_notes_are_kept_on_their_owners() {
+    let p = x11_read(x11_mpx(true, true)).unwrap();
+    assert_eq!((p.report.activity_notes, p.report.resource_notes), (1, 1));
+    assert!(!p.document.has_compat_source(), "an MPX import keeps SAM's typed projection, not a source schedule");
+    let notes = sam_domain::activity_notebook::edit_document(&p.document).expect("an MPX project's notebook is editable");
+    assert_eq!(notes.len(), 1);
+    let n = &notes[0];
+    assert_eq!((n.activity_id.as_str(), n.topic_id.as_str(), n.topic.as_str(), n.text.as_str(), n.html.is_none()),
+        ("2", msp_xml::MSP_NOTES_TOPIC_ID, msp_xml::MSP_NOTES_TOPIC, "Dig carefully, slowly", true));
+    assert_eq!(p.document.resource_directory[0].notes.as_deref(), Some("Crew notes"));
+    // The summary task becomes a WBS node, which keeps no notebook: its note is listed, not dropped silently.
+    assert_eq!(p.report.not_imported.get("notes on summary tasks (a WBS node keeps no notebook)"), Some(&1));
+    assert!(p.report.notes.iter().any(|n| n.contains("1 resource notes (record 51)")));
+}
+
+#[test]
+fn mpx_notes_keep_their_line_breaks() {
+    let text = x11_mpx(true, true)
+.replace("71,\"Dig carefully, slowly\"", "71,\"Dig carefully,\r\nthen slowly\"")
+.replace("51,Crew notes", "51,Crew\u{7f}notes");
+    let p = x11_read(text).expect("a quoted note over two lines imports");
+    let notes = sam_domain::activity_notebook::edit_document(&p.document).unwrap();
+    assert_eq!(notes[0].text, "Dig carefully,\r\nthen slowly", "a quoted line break is kept as written");
+    assert_eq!(p.document.resource_directory[0].notes.as_deref(), Some("Crew\nnotes"), "0x7F reads as a line break (unverified)");
+}
+
+#[test]
+fn an_unknown_field_code_keeps_its_column_and_is_reported() {
+    let text = x11_mpx(false, true).replace("61,1,2,3,40,44,", "61,1,2,3,40,999,");
+    let p = x11_read(text).expect("an unknown code is reported, not refused");
+    assert_eq!(p.report.not_imported.get("task field code 999 (not a code SAM knows)"), Some(&3));
+    assert!(p.report.notes.iter().any(|n| n.contains("field codes SAM does not know (999)")));
+    // The columns after it still line up: Pour keeps its link from Dig.
+    assert!(p.document.input.relationships.iter().any(|r| r.successor == "3" && r.predecessor == "2"));
+}
+
+#[test]
+fn mpx_models_and_notes_refuse_what_they_cannot_place() {
+    let base = x11_mpx(true, true);
+    let refused = |text: String, needle: &str| {
+        let e = x11_read(text).err().unwrap_or_else(|| panic!("expected a refusal containing {needle:?}"));
+        assert!(e.contains(needle), "{needle:?} not in {e:?}");
+    };
+    // Two models that disagree, or cannot be lined up, or a model given twice.
+    refused(base.replace("61,1,2,3,40,44,", "61,1,2,3,40,41,"), "disagree");
+    refused(base.replace(X11_TASK_CODES, "61,1,2,3,40,44,50,70,81,90,98\r\n"), "cannot be lined up");
+    refused(base.replace("61,1,2,", "61,one,2,"), "not a field number");
+    refused(base.replace(X11_TASK_CODES, &format!("{X11_TASK_CODES}{X11_TASK_CODES}")), "second");
+    refused(base.replace(X11_TASK_NAMES, "60,1,2,3\r\n"), "numeric field codes belong in record 61");
+    // A note with no owner, or a second note for the same row.
+    refused(base.replace(X11_TASK_CODES, &format!("{X11_TASK_CODES}71,Orphan\r\n")), "does not follow a task");
+    refused(base.replace(X11_RESOURCE_CODES, &format!("{X11_RESOURCE_CODES}51,Orphan\r\n")), "does not follow a resource");
+    refused(base.replace("71,Summary note\r\n", "71,Summary note\r\n71,Again\r\n"), "two notes");
+    refused(base.replace("51,Crew notes\r\n", "51,Crew notes\r\n51,Again\r\n"), "two notes");
+    // A quoted field that never closes.
+    refused(format!("{base}71,\"never closed\r\n"), "not closed");
+}
+
+#[test]
+fn mpx_export_writes_notes_after_their_rows_and_reads_back() {
+    let first = x11_read(x11_mpx(true, true).replace("51,Crew notes", "51,Crew\u{7f}notes")).unwrap();
+    let written = msp_xml::export_mpx(&first.document, false).expect("MPX export");
+    let out = String::from_utf8(written.bytes.clone()).unwrap();
+    assert!(out.contains("51,Crew\u{7f}notes\r\n"), "{out}");
+    assert!(out.contains("71,\"Dig carefully, slowly\"\r\n"), "{out}");
+    // 51 directly after its resource row; 71 directly after its task row and before the task's assignments.
+    let lines: Vec<&str> = out.lines().collect();
+    let at = |prefix: &str| lines.iter().position(|l| l.starts_with(prefix)).unwrap();
+    assert_eq!(at("51,"), at("50,") + 1);
+    assert!(lines[at("71,") - 1].starts_with("70,") && lines[at("71,") + 1].starts_with("75,"), "{out}");
+    assert_eq!((written.report.notes_written, written.report.notes_left_out), (2, 0));
+    let again = x11_read(String::from_utf8(written.bytes).unwrap()).expect("SAM reads its own MPX back");
+    let notes = sam_domain::activity_notebook::edit_document(&again.document).unwrap();
+    assert_eq!(notes.iter().map(|n| n.text.as_str()).collect::<Vec<_>>(), ["Dig carefully, slowly"]);
+    assert_eq!(again.document.resource_directory[0].notes.as_deref(), Some("Crew\nnotes"));
+    // A second notebook topic on the same activity has no MPX field: it is counted, not written.
+    let mut doc = first.document.clone();
+    let extra = sam_domain::activity_notebook::ActivityNote { activity_id: "2".into(), topic_id: "site".into(), topic: "Site".into(), text: "Gate code".into(), html: None };
+    doc.activity_notes.push(sam_domain::activity_notebook::write_record(&extra).unwrap());
+    let report = msp_xml::export_mpx(&doc, false).unwrap().report;
+    assert_eq!((report.notes_written, report.notes_left_out), (2, 1));
+}

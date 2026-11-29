@@ -1,0 +1,26 @@
+{
+  "family": "admin-compat-import",
+  "source": "apps/server/src/api.rs project_import_preview/project_import_commit -> file_import_preview/file_import_commit (xlsx = false) -> apps/server/src/store/project_import.rs review_project_import (sam_commands::obs_import::FileRequest); request shape from apps/server/src/store/authz_tests.rs (FileRequest with source.format xer, bytes, encoding windows1252, policy)",
+  "scope": "global",
+  "projects": [],
+  "admin": true,
+  "lost_permission": "admin",
+  "setup": [],
+  "request": {
+    "source": {"format": "xer", "bytes": [], "encoding": "windows1252", "policy": "keep_existing"},
+    "context": {"automatic_scheduling": false, "level_during_scheduling": false, "recalculate_assignment_costs": false, "admin_use_assigned_calendar_conversions": true}
+  },
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/admin/compat-import-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/admin/compat-import",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "reopen": {"path": "/api/v1/projects/GEN4-17", "pointer": "/state/document/input/project/id", "preview": "/import/projects/0/project"},
+  "stale": "commit-twice",
+  "blocked": "The request body carries the whole XER file as source.bytes (Vec<u8>, a JSON array of byte numbers); the fixture format has no placeholder that loads a repository file into the body (e.g. a $FILE_BYTES:<path> placeholder reading $REPO/crates/commands/tests/fixtures/longest-path/alap.xer), and hand-encoding an XER as byte numbers is not reviewable. The request above is the exact shape with an empty bytes list.",
+  "notes": "Both routes need Need::Administrator (authz.rs) and review_project_import requires an administrator for non-XLSX imports (Failure::AdminRequired at Commit, as in authz_tests after the editor's grant is removed), so lost-permission 'admin' fits. A FileRequest with no expected_revisions creates only new projects; the Preview is SharedPreview {import: obs_import::Preview{..., projects:[{project, expected_revision, ...}]}, access_changes, preview_sha256}; Commit returns the same shape. commit-twice is refused: after the first Commit the project exists at revision 1 while the request still expects a new project (authz_tests shows a stale approval refused with GroupConflict). The reopen read assumes the file is alap.xer, whose project id is GEN4-17 (proj_short_name); change it with the file. No sqlite section: the standalone XER import is `workspace preview-xer`/`import-xer DB FILE ENCODING CONTEXT.json [policy=P] [SHA]` (apps/cli/src/workspace.rs:1611, reviewed_xer_import), which h5-operations.json pairs as its own SQLite operation (preview-xer -> import-xer), not this admin route; a fixture for it can use files {\"h5.xer\": \"$REPO/crates/commands/tests/fixtures/longest-path/alap.xer\"} with the ImportContext as $REQUEST_FILE, Preview pointer /preview_sha256, and reopen argv [show, $DB, GEN4-17] /state/document/input/project/id against Preview /projects/0/project_id."
+}

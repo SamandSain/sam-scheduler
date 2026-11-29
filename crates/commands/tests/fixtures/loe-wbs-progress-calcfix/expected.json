@@ -1,0 +1,122 @@
+{
+  "root_loe_started_by_ss_successor": {
+    "case": "compat-gen3-20261110/gen3-25/case.json",
+    "split": "development",
+    "input_sha256": "D2644ED50C14F099CFAC37771AE1086CCE56B14EA10987DF06B73445FC6E8EFF",
+    "output_sha256": "3B59C9A0B221E5E9A24CBDF7717C0111D2A57EBC7CB843CB7E14072320458590",
+    "activities": {
+      "A1120": {
+        "status_code": "TK_Active",
+        "act_start_date": "2027-03-22 08:00",
+        "act_end_date": "",
+        "early_start_date": "2027-04-01 08:00",
+        "early_end_date": "2027-04-01 08:00",
+        "late_start_date": "2027-03-22 08:00",
+        "late_end_date": "2027-05-14 16:00",
+        "total_float_hr_cnt": "244",
+        "free_float_hr_cnt": "0"
+      }
+    },
+    "excluded_still_different": []
+  },
+  "root_loe_started_by_sf_successor": {
+    "case": "compat-gen2-20261110/gen2-12/case.json",
+    "split": "development",
+    "input_sha256": "988730259A2500093D1DB5DDE4043C8160A6BF676C4B61F08C730A643312BC89",
+    "output_sha256": "69A5CD7717E401C809CCBE0EB51ABE88E24BC8F5FDCCF1B5036B156F617CC355",
+    "activities": {
+      "A1190": {
+        "status_code": "TK_Active",
+        "act_start_date": "2026-09-25 09:00",
+        "act_end_date": "",
+        "early_start_date": "2026-10-22 08:00",
+        "early_end_date": "2026-10-26 10:30",
+        "late_start_date": "2026-09-25 09:00",
+        "late_end_date": "2026-10-21 14:30",
+        "total_float_hr_cnt": "-155",
+        "free_float_hr_cnt": "0"
+      }
+    },
+    "excluded_still_different": []
+  },
+  "root_loe_with_only_ff_successor_in_progress": {
+    "case": "compat-gen6/gen6-24/case.json",
+    "split": "development",
+    "input_sha256": "DD68F7DBE79540483D43053D3CBA21560A420EBF2C93DA0B002632E1702B0AFF",
+    "output_sha256": "10CC83EE38F3DEF536A36B481F3832BC9236FF5C729E5DF9D102AA1E25F46629",
+    "activities": {
+      "A1040": {
+        "status_code": "TK_NotStart",
+        "act_start_date": "",
+        "act_end_date": "",
+        "early_start_date": "2027-04-26 06:00",
+        "early_end_date": "2027-05-07 15:30",
+        "late_start_date": "2027-05-20 17:30",
+        "late_end_date": "2027-05-20 17:30",
+        "total_float_hr_cnt": "283",
+        "free_float_hr_cnt": "0"
+      }
+    },
+    "excluded_still_different": []
+  },
+  "root_loe_in_progress_keeps_its_start": {
+    "case": "compat-questions7-rx/q7-g12-drop-sf/case.json",
+    "split": "development",
+    "input_sha256": "CF718C50749CA061581C129CAF425FB6EB21C7DE84D3E93FAB8FABFB286E83A4",
+    "output_sha256": "D67CEDAA99777A3B61F01B850138B4884863999E71F3ECF39CAE87C19696890A",
+    "activities": {
+      "A1190": {
+        "status_code": "TK_Active",
+        "act_start_date": "2026-09-25 09:00",
+        "act_end_date": "",
+        "early_start_date": "2026-10-22 08:00",
+        "early_end_date": "2026-10-26 10:30",
+        "late_start_date": "2026-10-21 14:30",
+        "late_end_date": "2026-10-21 14:30",
+        "total_float_hr_cnt": "-21",
+        "free_float_hr_cnt": "0"
+      }
+    },
+    "excluded_still_different": []
+  },
+  "wbs_summary_over_unstarted_members": {
+    "case": "compat-questions4/q4-wbs-base/case.json",
+    "split": "development",
+    "input_sha256": "BA04E010279D488E920F4442F709E382F8543A5E3DC8126785E50C362F39EBED",
+    "output_sha256": "ABDEA856317BE98C9AF8EF8AEC2E48038CFF0F18C57BC5659588DC5834D50E30",
+    "activities": {
+      "S1320": {
+        "status_code": "TK_NotStart",
+        "act_start_date": "",
+        "act_end_date": "",
+        "early_start_date": "2026-01-13 06:00",
+        "early_end_date": "2026-03-26 13:30",
+        "late_start_date": "2025-12-25 16:30",
+        "late_end_date": "2026-05-06 08:30",
+        "total_float_hr_cnt": "-90",
+        "free_float_hr_cnt": "231.5"
+      }
+    },
+    "excluded_still_different": []
+  },
+  "open_loe_with_fs_successor_late_start": {
+    "case": "compat-gen7/gen7-28/case.json",
+    "split": "development",
+    "input_sha256": "B4ECDB34F6FB868EA41CC27F80AEF7BD51501E5E30F6C43E6D67EF44ECBB5033",
+    "output_sha256": "5DE31F2E2B6126E0CD245C9F6FA4D0C2B98441732F890900508D895679628CE5",
+    "activities": {
+      "A1050": {
+        "status_code": "TK_Active",
+        "act_start_date": "2026-06-29 08:30",
+        "act_end_date": "",
+        "early_start_date": "2026-07-08 08:30",
+        "early_end_date": "2026-08-05 09:30",
+        "late_start_date": "2026-06-29 08:30",
+        "late_end_date": "2026-08-10 15:15",
+        "total_float_hr_cnt": "-52.5",
+        "free_float_hr_cnt": "0"
+      }
+    },
+    "excluded_still_different": []
+  }
+}

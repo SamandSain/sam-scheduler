@@ -1,0 +1,41 @@
+{
+  "family": "project-record",
+  "source": "apps/server/src/store/command_privilege_tests/access.rs:326 and crates/commands/tests/project_record_contract.rs:79-82 (edit_project_record with Details::of plus status what_if); server api.rs preview_project_record/save_project_record",
+  "projects": ["H5"],
+  "setup": [],
+  "request": {
+    "expected_revision": "$REVISION",
+    "changes": [
+      {
+        "command": "edit_project_record",
+        "details": {
+          "name": "H5 write safety",
+          "planned_start": "2027-01-04 08:00",
+          "data_date": "2027-01-04 08:00",
+          "must_finish_by": null,
+          "record": {
+            "status": "what_if",
+            "leveling_priority": 10,
+            "fiscal_start_month": 1,
+            "defaults": {
+              "activity_type": "task_dependent",
+              "duration_type": "fixed_duration_and_units",
+              "percent_complete_type": "duration",
+              "duration_hours": 80
+            }
+          }
+        }
+      }
+    ]
+  },
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/project-record-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/project-record",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "notes": "No standalone CLI command for project-record exists (no project_record reference in apps/cli/src); the desktop edits it through the Session. Preview is project_record::Preview {project, details, new_activity, preview_sha256}. Optional ProjectRecord fields (forecast_start, responsible_managers, default_rate_type...) are omitted; their serde defaults apply. The status what_if and default duration 80 make the change."
+}

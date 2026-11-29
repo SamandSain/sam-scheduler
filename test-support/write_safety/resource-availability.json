@@ -1,0 +1,35 @@
+{
+  "family": "resource-availability",
+  "source": "crates/commands/tests/resource_availability_contract.rs setup() and set_dated_resource_capacities table; apps/cli/src/workspace.rs preview-availability/commit-availability; apps/server/src/api.rs preview_resource_availability/save_resource_availability",
+  "projects": ["H5"],
+  "setup": [
+    {"command": "add_resource", "id": "R", "name": "Crew", "resource_type": "labor"},
+    {"command": "upsert_activity", "previous_id": null, "id": "A", "name": "Alpha", "wbs": "ROOT", "duration_hours": 8},
+    {"command": "add_resource_assignment", "activity_id": "A", "resource_id": "R", "planned_units_hours": "8", "remaining_units_hours": "8"}
+  ],
+  "request": {
+    "expected_revision": "$REVISION",
+    "schedule": false,
+    "changes": [
+      {"command": "set_dated_resource_capacities", "resource_id": "R", "capacities": [
+        {"effective": "2027-01-04 08:00", "units_per_hour": "0.5"},
+        {"effective": "2027-01-04 12:00", "units_per_hour": "1"}
+      ]}
+    ]
+  },
+  "sqlite": {
+    "preview": ["preview-availability", "$DB", "$ID", "$REQUEST_FILE"],
+    "commit": ["commit-availability", "$DB", "$ID", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/resource-availability-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/resource-availability",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "notes": "Setup add_resource and add_resource_assignment are replayed by reviewed_seed through resource_network staging. The availability Preview also embeds resource_report.availability (sam_commands::resource_usage)."
+}

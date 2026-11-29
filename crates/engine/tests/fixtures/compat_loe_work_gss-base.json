@@ -1,0 +1,229 @@
+{
+  "input": {
+    "activities": [
+      {
+        "actual_finish": "2027-01-19 09:00",
+        "actual_start": "2027-01-09 09:00",
+        "calendar": "calendar 638: 7D-12H",
+        "constraints": [],
+        "duration_hours": 120,
+        "duration_type": "fixed_duration_and_units",
+        "expected_finish": null,
+        "id": "A1040",
+        "percent_complete_type": "duration",
+        "remaining_duration_hours": 0,
+        "resources": [],
+        "status": "completed",
+        "type": "task_dependent",
+        "wbs": "P1.B.1"
+      },
+      {
+        "actual_finish": "2027-01-11 10:45",
+        "actual_start": "2027-01-09 09:00",
+        "calendar": "calendar 638: 7D-12H",
+        "constraints": [],
+        "duration_hours": 19.75,
+        "duration_type": "fixed_duration_and_units",
+        "expected_finish": null,
+        "id": "A1070",
+        "percent_complete_type": "duration",
+        "remaining_duration_hours": 0,
+        "resources": [],
+        "status": "completed",
+        "type": "task_dependent",
+        "wbs": "P2.B"
+      },
+      {
+        "actual_finish": null,
+        "actual_start": "2027-01-19 09:00",
+        "calendar": "calendar 639: 6D-SAT-HALF",
+        "constraints": [],
+        "duration_hours": 298,
+        "duration_type": "fixed_duration_and_units",
+        "expected_finish": null,
+        "id": "A1200",
+        "percent_complete_type": "duration",
+        "remaining_duration_hours": 0,
+        "resources": [],
+        "status": "in_progress",
+        "type": "level_of_effort",
+        "wbs": "P1.B.1"
+      }
+    ],
+    "additional_calendars": [
+      {
+        "exceptions": [
+          {
+            "date": "2027-01-17",
+            "kind": "sam_dated_override_v1",
+            "work_intervals": [
+              [
+                "08:00",
+                "12:00"
+              ]
+            ]
+          },
+          {
+            "date": "2027-01-19",
+            "kind": "sam_dated_override_v1",
+            "work_intervals": [
+              [
+                "07:00",
+                "11:00"
+              ]
+            ]
+          },
+          {
+            "date": "2027-01-24",
+            "kind": "sam_dated_override_v1",
+            "work_intervals": [
+              [
+                "08:00",
+                "12:00"
+              ]
+            ]
+          }
+        ],
+        "hours_per_day": 10,
+        "hours_per_month": 216,
+        "hours_per_week": 54,
+        "hours_per_year": 2592,
+        "id": "calendar 639: 6D-SAT-HALF",
+        "weekday_intervals": {
+          "6": [
+            [
+              "07:00",
+              "11:00"
+            ]
+          ]
+        },
+        "work_intervals": [
+          [
+            "07:00",
+            "12:00"
+          ],
+          [
+            "12:30",
+            "17:30"
+          ]
+        ],
+        "working_weekdays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    ],
+    "calendar": {
+      "exceptions": [],
+      "hours_per_day": 12,
+      "hours_per_month": 336,
+      "hours_per_week": 84,
+      "hours_per_year": 4032,
+      "id": "calendar 638: 7D-12H",
+      "work_intervals": [
+        [
+          "06:00",
+          "18:00"
+        ]
+      ],
+      "working_weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "case_id": "XER-7cb0313d9eac0bdd",
+    "origin": "Independent input projection from retained XER source",
+    "project": {
+      "data_date": "2027-02-06 06:00",
+      "id": "q5-gss-base",
+      "must_finish_by": "2027-02-17 18:00",
+      "planned_start": "2027-01-08 06:00"
+    },
+    "relationships": [
+      {
+        "lag_hours": 0,
+        "predecessor": "A1040",
+        "successor": "A1070",
+        "type": "SS"
+      },
+      {
+        "lag_hours": 0,
+        "predecessor": "A1040",
+        "successor": "A1200",
+        "type": "SS"
+      }
+    ],
+    "wbs": [
+      {
+        "id": "GEN1-30",
+        "parent": null
+      },
+      {
+        "id": "P1",
+        "parent": "GEN1-30"
+      },
+      {
+        "id": "P2",
+        "parent": "GEN1-30"
+      },
+      {
+        "id": "P1.A",
+        "parent": "P1"
+      },
+      {
+        "id": "P1.B",
+        "parent": "P1"
+      },
+      {
+        "id": "P2.A",
+        "parent": "P2"
+      },
+      {
+        "id": "P2.B",
+        "parent": "P2"
+      },
+      {
+        "id": "P1.A.1",
+        "parent": "P1.A"
+      },
+      {
+        "id": "P1.B.1",
+        "parent": "P1.B"
+      },
+      {
+        "id": "P2.A.1",
+        "parent": "P2.A"
+      }
+    ]
+  },
+  "settings": {
+    "admin_use_assigned_calendar_conversions": true,
+    "automatic_scheduling": false,
+    "calculation_rules": "source_22_12",
+    "critical_method": "longest_path",
+    "critical_threshold_hours": 16,
+    "default_project": "q5-gss-base",
+    "float_end_date": "each_project",
+    "forecast_start_during_scheduling": false,
+    "ignore_external_relationships": false,
+    "lag_calendar": "predecessor",
+    "level_during_scheduling": false,
+    "make_open_ended_critical": false,
+    "multiple_float_paths": false,
+    "origin": "XER fields plus explicitly supplied local calculation context",
+    "progress_mode": "retained_logic",
+    "recalculate_assignment_costs": false,
+    "start_to_start_lag_from": "actual_start",
+    "total_float_method": "smallest_of_start_and_finish",
+    "use_expected_finish": false
+  }
+}

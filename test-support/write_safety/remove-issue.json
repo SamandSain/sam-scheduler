@@ -1,0 +1,17 @@
+{
+  "family": "remove-issue",
+  "source": "apps/cli/tests/explicit_save_preview_contract.rs (remove-issue I1); CLI apps/cli/src/workspace.rs ~1087 remove-issue DB ID EXPECTED_REVISION ISSUE_ID [PREVIEW_SHA256] -> explicit_review through controls_network::stage",
+  "projects": ["H5"],
+  "setup": [
+    {"command": "save_issue", "issue": {"id": "I1", "title": "Access", "description": "", "status": "open"}, "replace": false}
+  ],
+  "request": {},
+  "sqlite": {
+    "preview": ["remove-issue", "$DB", "$ID", "$REVISION", "I1"],
+    "commit": ["remove-issue", "$DB", "$ID", "$REVISION", "I1", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "postgresql": null,
+  "notes": "The issue is seeded with Command::SaveIssue through reviewed_seed. Risk: if Session::execute refuses SaveIssue as reviewed even after allow_direct_family_editing and route_for_review offers no review, reviewed_seed's fallback tries resource_network/activity_network requests, neither of which has save_issue, and setup fails; then seed through controls_network instead. The request is unused. Commit prints 'Saved revision N'."
+}

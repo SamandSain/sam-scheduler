@@ -1,0 +1,39 @@
+name: Calculation difference
+description: A calculated result is not what you expected
+labels: [calc-difference]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One difference per report. A small input file is best.
+  - type: input
+    id: samversion
+    attributes:
+      label: SAM Scheduler version
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: The smallest input that shows it
+      description: Attach the XER or XML (drag it in), or describe the activities, relationships and calendar.
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings that change the meaning
+      description: Schedule options (retained logic or progress override, float calculation, critical definition), calendars, constraints, activity types.
+  - type: textarea
+    id: refresult
+    attributes:
+      label: What you expected
+      description: Values, with field names (for example Early Finish, Total Float).
+    validations:
+      required: true
+  - type: textarea
+    id: samresult
+    attributes:
+      label: What SAM gave
+    validations:
+      required: true

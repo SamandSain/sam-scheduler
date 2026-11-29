@@ -1,0 +1,17 @@
+{
+  "family": "save-note",
+  "source": "apps/cli/tests/explicit_save_preview_contract.rs explicit_note_step_and_issue_saves_preview_commit_and_reopen (note.json); CLI apps/cli/src/workspace.rs ~1099 save-note DB ID EXPECTED_REVISION create|replace NOTE_JSON [PREVIEW_SHA256] -> explicit_review",
+  "projects": ["H5"],
+  "setup": [
+    {"command": "upsert_activity", "previous_id": null, "id": "A", "name": "A", "wbs": "ROOT", "duration_hours": 8}
+  ],
+  "request": {"activity_id": "A", "topic_id": "SITE", "topic": "Site", "text": "Gate code"},
+  "sqlite": {
+    "preview": ["save-note", "$DB", "$ID", "$REVISION", "create", "$REQUEST_FILE"],
+    "commit": ["save-note", "$DB", "$ID", "$REVISION", "create", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
+    "state": null
+  },
+  "postgresql": null,
+  "notes": "One command word: without the trailing approval it prints the Preview {command, expected_revision, collection, preview_sha256, before, after, written: false} from a read-only open; with it, it commits and prints the plain text 'Saved revision N'. The request is the bare ActivityNote. SQLite only (the server reaches notes through activity-network)."
+}

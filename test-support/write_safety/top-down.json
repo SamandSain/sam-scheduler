@@ -1,0 +1,23 @@
+{
+  "family": "top-down",
+  "source": "crates/commands/tests/top_down_contract.rs setup() and shares_always_add_back_to_the_total (set_wbs_weight on W1); Request shape from crates/commands/src/top_down_network.rs (expected_revision + op, op tagged by \"operation\")",
+  "projects": ["H5"],
+  "setup": [
+    {"command": "add_wbs", "id": "W1", "name": "W1", "parent": "ROOT"},
+    {"command": "upsert_activity", "previous_id": null, "id": "A1", "name": "A1", "wbs": "W1", "duration_hours": 8}
+  ],
+  "request": {
+    "expected_revision": "$REVISION",
+    "op": {"operation": "set_wbs_weight", "id": "W1", "weight": "2"}
+  },
+  "sqlite": null,
+  "postgresql": {
+    "preview": "/api/v1/projects/$ID/top-down-preview",
+    "preview_body": "$REQUEST",
+    "commit": "/api/v1/projects/$ID/top-down",
+    "commit_body": {"request": "$REQUEST", "preview_sha256": "$SHA"},
+    "sha": "/preview_sha256",
+    "state": "/project/state"
+  },
+  "notes": "No standalone CLI pair exists (no top-down command in apps/cli/src); standalone top-down only runs as the desktop's Session command {\"command\":\"top_down\",\"op\":...} through route_for_review / apply_review_preview, so sqlite is null. A weight op does not write assignments, so command_privileges::top_down_request should not require the resource privilege."
+}
