@@ -62,6 +62,8 @@ fn specific(dialog: &Dialog) -> Option<&'static str> {
         Dialog::RecordMerge { .. } => "dlg-merge",
         Dialog::StatusUpdates { .. } => "dlg-status-updates",
         Dialog::ScheduleComparison { .. } => "dlg-schedule-comparison",
+        Dialog::WindowAnalysisNote(_) | Dialog::WindowAnalyses(_) | Dialog::WindowAnalysisWizard(_) | Dialog::WindowAnalysisExport(_) => "dlg-window-analysis",
+        Dialog::AiAgent(_) => "dlg-ai-agent",
         Dialog::UpdateProgress { .. } | Dialog::ApplyActuals { .. } => "dlg-progress",
         Dialog::GlobalChangeRules(_) => "dlg-global-change",
         Dialog::TopDown { .. } => "dlg-costs",

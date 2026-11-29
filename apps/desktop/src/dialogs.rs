@@ -72,6 +72,12 @@ pub enum Dialog {
     /// ADMIN-DB (B32).
     WorkspaceAdmin(Box<crate::workspace_admin_ui::WorkspaceAdmin>),
     ScheduleComparison(Box<crate::schedule_comparison_ui::ScheduleComparison>),
+    /// Window Analysis (0.3, window_analysis_ui.rs): the analyst's note for one window.
+    WindowAnalysisNote(Box<crate::window_analysis_ui::WaNote>),
+    WindowAnalyses(Box<crate::window_analysis_windows::WaList>),
+    WindowAnalysisWizard(Box<crate::window_analysis_windows::WaWizard>),
+    WindowAnalysisExport(Box<crate::window_analysis_windows::WaExport>),
+    AiAgent(Box<crate::ai_agent_ui::AiAgent>),
     Portfolios(Box<crate::portfolios_ui::Portfolios>),
     Obs(Box<crate::obs_ui::Obs>),
     GlobalSecurity(Box<crate::global_security_ui::GlobalSecurity>),
@@ -1849,6 +1855,23 @@ impl App {
                 },
                 Dialog::ScheduleComparison(draft) => {
                     (close, outcome) = draft.show(self, ui, ctx);
+                },
+                Dialog::WindowAnalysisNote(draft) => {
+                    (close, outcome) = draft.show(self, ui, ctx);
+                },
+                Dialog::WindowAnalyses(draft) => {
+                    (close, outcome) = draft.show(self, ui, ctx);
+                    replacement = draft.next.take();
+                },
+                Dialog::WindowAnalysisWizard(draft) => {
+                    (close, outcome) = draft.show(self, ui, ctx);
+                },
+                Dialog::WindowAnalysisExport(draft) => {
+                    (close, outcome) = draft.show(self, ui, ctx);
+                },
+                Dialog::AiAgent(draft) => {
+                    (close, outcome) = draft.show(self, ui, ctx);
+                    replacement = draft.next.take();
                 },
                 Dialog::Portfolios(draft) => {
                     (close, outcome) = draft.show(self, ui, ctx);

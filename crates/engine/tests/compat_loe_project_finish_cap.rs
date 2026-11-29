@@ -7,5 +7,5 @@ fn loe_finish_is_bounded_by_project_finish_when_negative_lag_extends_past_it() {
     let settings: ScheduleSettings = serde_json::from_value(source["settings"].clone()).unwrap();
     let result = sam_engine::compat::calculate(&project, &settings).unwrap();
     let loe = result.iter().find(|a| a.key.activity == "A1010").unwrap();
-    assert_eq!(loe.values["late_end_date"], "ACT-003 17:00");
+    assert_eq!(loe.values["late_end_date"], "ACT-004 17:00");
 }

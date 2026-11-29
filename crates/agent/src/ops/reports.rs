@@ -96,6 +96,7 @@ fn planned_example() -> Value {
 }
 
 pub(crate) fn register(builder: &mut Builder) {
+    register_window_analysis(builder);
     plain!(builder, "report.criticality", "The criticality report: every activity's float, critical flag and driving path position from the last Schedule.",
         |p| show(sam_commands::criticality::report(&p.session)));
     plain!(builder, "report.longest_path", "The longest path of the last Schedule, activity by activity.",
@@ -214,4 +215,36 @@ pub(crate) fn register(builder: &mut Builder) {
             let request: sam_domain::planned_value::PlannedValueRequest = typed(r)?;
             show(p.session.wbs_planned_value(&request))
         });
+}
+
+/// Window Analysis: how far each period between two schedule updates moved the finish, split into progress and
+/// revisions. Read only: the update files and the workspace are never written; a restricted agent reads the update files
+/// only from its read folders. The result is the same report JSON as `sam-scheduler window-analysis --out FILE.json`.
+fn register_window_analysis(builder: &mut Builder) {
+    builder.read(Read {
+        name: "window_analysis.run",
+        area: Area::Reports,
+        targets: Targets::Local,
+        summary: "Window Analysis of schedule updates (XER or XML files, or the workspace project's revisions and baselines): per window the forecast finish movement, the progress and revision split, the longest path, the progress and revisions behind it, and the update checks. Reads only.",
+        schema: || {
+            object(
+                json!({"request": open_object(json!({}), &["updates"],
+                    "updates: [{source: {kind: file, path} | {kind: revision, project_id, revision?} | {kind: baseline, project_id, baseline_id}, label?, included?, left_out_reason?}] (at least two); settings?: {basis: sam_recalculation | file_dates, unit: working_days | calendar_days, calendar?, half_step, near_days, milestones: [activity IDs], windows: consecutive | chosen, window_ends: [dates or activity IDs]}; name?; notes?: [[window id, {code, text}]].")}),
+                &["request"],
+)
+        },
+        example: || json!({"request": {"updates": [
+            {"source": {"kind": "file", "path": "D:/Schedules/NYPS/NYPS-UP01.xer"}},
+            {"source": {"kind": "file", "path": "D:/Schedules/NYPS/NYPS-UP02.xer"}}],
+            "settings": {"unit": "working_days", "half_step": true, "near_days": 15, "milestones": ["A2900"]}}}),
+        run: ReadRun::ScopedTarget(|context, opened, request| {
+            let mut analysis: sam_commands::window_analysis::Request = typed(request)?;
+            for update in &mut analysis.updates {
+                if let sam_commands::window_analysis::report::Source::File { path } = &mut update.source {
+                    *path = context.input_path(path)?.display().to_string();
+                }
+            }
+            show(sam_commands::window_analysis::run_plain(&analysis, opened.store()))
+        }),
+    });
 }

@@ -38,6 +38,9 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | crc32fast | 1.5.4 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | crypto-common | 0.1.7 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | cursor-icon | 1.2.0 | MIT OR Apache-2.0 OR Zlib | LICENSE-APACHE, LICENSE-MIT, LICENSE-ZLIB |
+| darling | 0.13.4 | MIT | LICENSE |
+| darling_core | 0.13.4 | MIT | LICENSE |
+| darling_macro | 0.13.4 | MIT | LICENSE |
 | digest | 0.10.7 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | document-features | 0.2.12 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | dpi | 0.1.2 | Apache-2.0 AND MIT | LICENSE, LICENSE-LIBM-MIT |
@@ -88,6 +91,7 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | hashlink | 0.12.2 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | iana-time-zone | 0.1.65 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | iana-time-zone-haiku | 0.1.2 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
+| ident_case | 1.0.1 | MIT/Apache-2.0 | LICENSE |
 | image | 0.25.10 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | indexmap | 2.14.2 | Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT |
 | itertools | 0.15.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
@@ -95,6 +99,7 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | jobserver | 0.1.35 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | khronos-egl | 6.0.0 | MIT/Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | khronos_api | 3.1.0 | Apache-2.0 | LICENSE |
+| kittest | 0.5.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | kurbo | 0.13.1 | Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT |
 | libc | 0.2.191 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | libloading | 0.8.9 | ISC | LICENSE |
@@ -169,6 +174,7 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | serde_derive | 1.0.229 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | serde_derive_internals | 0.30.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | serde_json | 1.0.154 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
+| serde_spanned | 1.1.3 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | sha2 | 0.10.9 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | shlex | 2.0.1 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | simd-adler32 | 0.3.10 | MIT | LICENSE.md |
@@ -186,6 +192,7 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | tiberius | 0.12.3 | MIT/Apache-2.0 | LICENSE-APACHE.txt, LICENSE-MIT.txt |
 | tiff | 0.11.3 | MIT | LICENSE |
 | tokio-rustls | 0.24.1 | MIT/Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
+| toml | 1.2.1+spec-1.1.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | toml_datetime | 1.1.3+spec-1.1.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | toml_parser | 1.1.5+spec-1.1.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | tracing | 0.1.44 | MIT | LICENSE |

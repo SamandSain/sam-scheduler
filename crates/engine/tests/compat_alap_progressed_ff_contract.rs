@@ -8,7 +8,7 @@ fn alap_uses_progressed_finish_successor_when_deadline_is_earlier() {
     let original: ProjectSnapshot = serde_json::from_value(fixture["input"].clone()).unwrap();
     let settings: ScheduleSettings = serde_json::from_value(fixture["settings"].clone()).unwrap();
     for (lag, start, finish) in [
-        (-8, "ACT-004 11:45", "2026-06-11 16:30"),
+        (-8, "ACT-005 11:45", "2026-06-11 16:30"),
         (8, "2026-06-08 11:45", "2026-06-10 16:30"),
     ] {
         let mut project = original.clone();

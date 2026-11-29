@@ -42,7 +42,7 @@ pub(crate) struct Docked {
 impl View {
     /// One of the docked views of this module.
     pub(crate) fn docked(self) -> bool {
-        matches!(self, View::Assignments | View::Risks | View::Issues | View::Thresholds | View::Tracking | View::Reports)
+        matches!(self, View::Assignments | View::Risks | View::Issues | View::Thresholds | View::Tracking | View::Reports | View::WindowAnalysis)
     }
 
     /// The view's caption in the window (and its frame tab).
@@ -58,6 +58,7 @@ impl View {
             View::Thresholds => "Project Thresholds",
             View::Tracking => "Tracking",
             View::Reports => "Reports",
+            View::WindowAnalysis => "Window Analysis",
         }
     }
 
@@ -305,6 +306,7 @@ impl App {
             View::Assignments => self.assignments_view(ui, ctx),
             View::Tracking => self.tracking_view(ui, ctx),
             View::Reports => self.reports_view(ui, ctx),
+            View::WindowAnalysis => self.window_analysis_view(ui, ctx),
             View::Risks | View::Issues | View::Thresholds => {
                 // The standard bar over the table: Print Preview writes the table's page, as the dictionary windows do.
                 let act = crate::compat_dictionary::display_menu(ui, "docked-display", display_caption(self.view), &crate::compat_dictionary::list_items(None));
@@ -333,6 +335,7 @@ impl App {
             View::Risks => self.risk_details(ui),
             View::Issues => self.issue_details(ui),
             View::Thresholds => self.threshold_details(ui),
+            View::WindowAnalysis => self.window_analysis_details(ui),
             _ => {}
         }
     }

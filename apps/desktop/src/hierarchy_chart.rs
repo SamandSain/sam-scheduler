@@ -385,7 +385,7 @@ impl App {
             View::Projects => Some(ChartKind::Projects),
             View::Wbs => Some(ChartKind::Wbs),
             View::Resources => Some(ChartKind::Resources),
-            View::Activities | View::Assignments | View::Risks | View::Issues | View::Thresholds | View::Tracking | View::Reports => None,
+            View::Activities | View::Assignments | View::Risks | View::Issues | View::Thresholds | View::Tracking | View::Reports | View::WindowAnalysis => None,
         }
     }
 

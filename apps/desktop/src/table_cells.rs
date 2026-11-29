@@ -784,7 +784,7 @@ impl App {
             View::Resources => Table::Resources,
             View::Assignments => Table::Assignments,
             // Risks, Project Issues and Project Thresholds have no in-cell table; the Activities grid stays idle.
-            View::Risks | View::Issues | View::Thresholds | View::Tracking | View::Reports => Table::Activities,
+            View::Risks | View::Issues | View::Thresholds | View::Tracking | View::Reports | View::WindowAnalysis => Table::Activities,
         }
     }
 

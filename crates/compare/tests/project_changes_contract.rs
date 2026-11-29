@@ -345,6 +345,21 @@ fn relationship_type_lag_and_opaque_array_order_remain_visible() {
 }
 
 #[test]
+fn two_relationship_types_between_one_pair_are_both_kept() {
+    // Real schedules link one pair by a start-to-start and a finish-to-finish (the real-series check of Window Analysis,
+    //): the comparison keeps both, each by its type, and a pair linked once keeps its two-ID key.
+    let before = document();
+    let mut after = before.clone();
+    let mut r = after.input.relationships[0].clone();
+    r.relationship_type = if r.relationship_type == "SS" { "FF".into() } else { "SS".into() };
+    after.input.relationships.push(r);
+    let report = compare_documents(&before, &after).expect("two types between one pair compare");
+    let relationship_ids: Vec<&Vec<String>> = report.changes.iter().filter(|c| c.entity.kind.as_str() == "relationship").map(|c| &c.entity.ids).collect();
+    // The once-linked pair's key goes, and each of its two links now has a key of its own with its type.
+    assert_eq!(relationship_ids.iter().filter(|ids| ids.len() == 4).count(), 2, "{relationship_ids:?}");
+}
+
+#[test]
 fn duplicate_or_orphan_identity_never_silently_disappears() {
     let before = document();
     for failure in 0..6 {
@@ -356,8 +371,9 @@ fn duplicate_or_orphan_identity_never_silently_disappears() {
 .push(after.input.activities[0].clone()),
             1 => after.input.wbs.push(after.input.wbs[0].clone()),
             2 => {
-                let mut r = after.input.relationships[0].clone();
-                r.relationship_type = "SS".into();
+                // The same type twice between one pair. (Two types between one pair are real schedules' own: see
+                // two_relationship_types_between_one_pair_are_both_kept.)
+                let r = after.input.relationships[0].clone();
                 after.input.relationships.push(r);
             }
             3 => {

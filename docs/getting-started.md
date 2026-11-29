@@ -2,8 +2,8 @@
 
 ## Install
 
-1. Download `SAM-Scheduler-0.2.11-x64.msi` (Windows) or `SAM-Scheduler-0.2.11-macos-arm64.dmg` (Apple Silicon Mac) from the [latest release](https://github.com/SamandSain/sam-scheduler/releases/latest).
-2. Check its SHA-256 against `SHA256SUMS.txt` on the same page (`Get-FileHash .\SAM-Scheduler-0.2.11-x64.msi -Algorithm SHA256` in PowerShell).
+1. Download `SAM-Scheduler-0.3.0-x64.msi` (Windows) or `SAM-Scheduler-0.3.0-macos-arm64.dmg` (Apple Silicon Mac) from the [latest release](https://github.com/SamandSain/sam-scheduler/releases/latest).
+2. Check its SHA-256 against `SHA256SUMS.txt` on the same page (`Get-FileHash .\SAM-Scheduler-0.3.0-x64.msi -Algorithm SHA256` in PowerShell).
 3. On Windows, run the installer; SAM Scheduler appears in the Start menu. On a Mac, open the disk image and drag SAM Scheduler onto Applications; the app is not yet signed or notarized by Apple, so the first time open System Settings > Privacy & Security and choose Open Anyway.
 
 Requirements: 64-bit Windows 10 or 11 (or a Mac with Apple Silicon) and a graphics driver with OpenGL 2.0 or later. The Microsoft Visual C++ runtime SAM needs is included. The installer is not yet code-signed, so Windows SmartScreen may ask you to confirm.

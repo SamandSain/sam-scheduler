@@ -57,7 +57,9 @@ With `--workspace`, `--server`, `--out-dir`, `--in-dir`, `--host` the call can r
 
 The agent reaches only the workspaces and servers it is started with. Exports go only into `--out-dir` folders, imports read only from `--in-dir` folders, and `--read-only` allows no commit.
 
-To add it to an MCP client, give the client a server entry that runs the program (the client's settings file has a place for MCP servers; the names of its fields vary):
+The quickest way to set it up is in the desktop app: Tools > Connect an AI Agent... shows the entry below filled in for the open workspace (or the shared server you are signed in to), with the program's full path, and Copy puts it on the clipboard and creates the export and import folders.
+
+To add it to an MCP client by hand, give the client a server entry that runs the program (the client's settings file has a place for MCP servers; the names of its fields vary):
 
     {
       "mcpServers": {
@@ -100,6 +102,18 @@ Each of these is a preview and a commit like the others (the commit is approved 
 6. Export: `sam_export_xer_preview`, `sam_export_xml_preview` and the other `sam_export_*_preview` tools, each followed by `sam_commit`; the file appears in an `--out-dir` folder.
 
 Always give `expected_revision` as the project's revision from `sam_projects_list`, and after a `revision_conflict` or `preview_mismatch` read again and preview again.
+
+## Window Analysis
+
+Window Analysis shows, for every period between two schedule updates, how far the forecast finish moved, which activities on the longest path moved it, and how much of the move came from progress and how much from the planner's own revisions (the half-step split). It reads the updates and never changes them.
+
+    sam-scheduler window-analysis --update UPDATE-01.xer --update UPDATE-02.xer --update UPDATE-03.xer --milestone A2900 --out WINDOWS-1.html
+
+Options: `--update FILE` (repeat; XER or XML, or a ZIP of one), `--workspace DB --project ID` with `--current`, `--revision N` and `--baseline ID` for a workspace project's saved states, `--milestone ID` (also measure this finish), `--calendar-days` or `--calendar ID` (movement is counted in working days of each window's project default calendar unless one of these is given), `--no-half-step`, `--use-file-dates` (use each file's own dates as they are: no recalculation and no split), `--near DAYS` (default 15), `--name NAME`, `--window-end-date YYYY-MM-DD` and `--window-end-milestone ID` (windows run from the first update to each chosen end instead of between each pair of updates), `--import-context CONTEXT.json` (the four import choices an XER cannot carry; all off if left out) and `--out NEW_FILE`. The new file ends in `.json` (the report), `.html` (one page with the window table, the step chart and each window's detail) or `.xlsx` (one sheet per section). A file that exists is never overwritten. The PDF report is made by the desktop.
+
+Each update is recalculated by SAM at its own data date with its own saved schedule options, and the file's own dates are kept beside SAM's: every difference is a row on that update's checks. Two updates at the same data date, or of different projects, are refused with the reason, naming the files.
+
+The agent operation is `window_analysis.run` (area reports, local workspace, read only). Its request is `{"workspace": DB, "request": {"updates": [{"source": {"kind": "file", "path": ...}}, ...], "settings": {...}}}`; a source is a file, a workspace revision (`{"kind": "revision", "project_id", "revision"}`) or a baseline. It returns the same report JSON as `--out FILE.json`. A restricted agent reads update files only from its `--in-dir` folders.
 
 ## What an agent cannot do
 

@@ -2,6 +2,20 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.0]
+
+### Added
+- Window Analysis (Tools > Window Analysis...): compares a project's schedule updates one period at a time. For every window it shows how far the forecast finish moved, which activity on the driving path moved it, and how much of the move came from progress and how much from changes to the schedule, using the half-step split, which adds up exactly. Driving path, progress and revisions are listed per window; update checks are included. SAM recalculates every update and lists any difference from the file's own dates; the updates are never changed.
+- Your own note and cause code per window; saved analyses; export to HTML, Excel and JSON.
+- The same from the command line (`window-analysis`) and for an AI agent through MCP (`window_analysis.run`).
+- Monthly updates saved as separate projects are recognised as one series.
+- Connect an AI Agent (Tools > Connect an AI Agent...): sets up an AI tool that supports MCP. It shows the entry the AI tool needs, filled in for the open workspace or shared server, with the program's full path; Copy puts it on the clipboard and creates the export and import folders. Read only, the one-time sign-in for a shared server, and who approves saves are in the same window.
+- New guide: the project documentation.
+
+### Changed
+- The project changes report (`project-changes`) handles two relationship types between the same two activities.
+- The desktop keeps every fix of 0.2.11.
+
 ## [0.2.11]
 
 ### Changed

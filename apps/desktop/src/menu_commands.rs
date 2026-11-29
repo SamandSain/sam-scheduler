@@ -113,7 +113,7 @@ fn pane_of(view: View) -> Pane {
         View::Activities => Pane::Activities,
         View::Resources => Pane::Resources,
         // The docked windows have no Customize Details of their own; the Activities set stands in.
-        View::Assignments | View::Risks | View::Issues | View::Thresholds | View::Tracking | View::Reports => Pane::Activities,
+        View::Assignments | View::Risks | View::Issues | View::Thresholds | View::Tracking | View::Reports | View::WindowAnalysis => Pane::Activities,
     }
 }
 

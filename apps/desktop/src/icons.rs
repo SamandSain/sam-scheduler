@@ -579,6 +579,8 @@ fn command_icon(cmd: Cmd, caption: &str, list: &[Entry]) -> Option<IconId> {
         Cmd::IssueNavigator => I::IssueNavigator,
         Cmd::MonitorThresholds => I::ThresholdMonitor,
         Cmd::ScheduleComparison => I::ScheduleCompare,
+        Cmd::WindowAnalysis | Cmd::WindowAnalysisExport => I::ScheduleCompare,
+        Cmd::ConnectAiAgent => I::Network,
         Cmd::JobServices => I::Jobs,
         // Batch Reports is a Reports window family command (no icon of its own captured): the Reports icon.
         Cmd::Reports | Cmd::ReportsView | Cmd::BatchReports => I::Reports,

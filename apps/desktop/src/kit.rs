@@ -947,6 +947,14 @@ pub fn heading_band(ui: &mut egui::Ui, cols: &[Col]) {
 /// One row of a list panel: the whole row is the click area; the selected row takes the selection fill, a hovered one the tint.
 /// The first cell carries `icon` before its text; every cell's text is clipped to its column. Read `clicked` / `double_clicked`.
 pub fn list_row(ui: &mut egui::Ui, cols: &[Col], selected: bool, icon: Option<IconId>, cells: &[&str]) -> egui::Response {
+    let inked: Vec<(&str, Color32)> = cells.iter().map(|c| (*c, theme::INK)).collect();
+    list_row_tinted(ui, cols, selected, icon, &inked)
+}
+
+/// As [`list_row`], each cell in its own text colour (Window Analysis: a delay in LATE_TEXT, a gain in GAIN_TEXT); a
+/// colour is always one of the theme's tokens.
+pub fn list_row_tinted(ui: &mut egui::Ui, cols: &[Col], selected: bool, icon: Option<IconId>, tinted: &[(&str, Color32)]) -> egui::Response {
+    let cells: Vec<&str> = tinted.iter().map(|(c, _)| *c).collect();
     let (rect, response) = ui.allocate_exact_size(egui::vec2(cols_width(cols), ROW_H), egui::Sense::click());
     let painter = ui.painter();
     if selected {
@@ -970,8 +978,8 @@ pub fn list_row(ui: &mut egui::Ui, cols: &[Col], selected: bool, icon: Option<Ic
             icons::paint(painter, at, icon, true);
             left += ICON + SP_XS;
         }
-        if let Some(text) = cells.get(i) {
-            painter.with_clip_rect(cell.shrink2(egui::vec2(SP_XS, 0.))).text(egui::pos2(left, cell.center().y), egui::Align2::LEFT_CENTER, *text, theme::font(theme::BODY), theme::INK);
+        if let Some((text, colour)) = tinted.get(i) {
+            painter.with_clip_rect(cell.shrink2(egui::vec2(SP_XS, 0.))).text(egui::pos2(left, cell.center().y), egui::Align2::LEFT_CENTER, *text, theme::font(theme::BODY), *colour);
         }
         x += col.width;
     }

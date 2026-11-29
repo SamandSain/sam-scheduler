@@ -158,8 +158,10 @@ fn check_index_integrity(doc: &ProjectDocument) -> Result<(), String> {
         {
             return Err("Relationship references an absent Activity ID".into());
         }
-        if !edges.insert((&r.predecessor, &r.successor)) {
-            return Err("Duplicate relationship endpoints".into());
+        // Two activities may be linked by more than one type (a start-to-start and a finish-to-finish between the same pair,
+        // common in real schedules: Window Analysis's real-series check stopped on them); the same type twice is a duplicate.
+        if !edges.insert((&r.predecessor, &r.successor, &r.relationship_type)) {
+            return Err("Duplicate relationship: the same type twice between the same two activities".into());
         }
     }
     for (id, source) in &doc.activity_source_codes {
@@ -281,12 +283,18 @@ fn entities(doc: &ProjectDocument) -> Result<BTreeMap<EntityKey, Value>, String>
         row["name"] = value(&doc.activity_names[&a.id])?;
         insert("activity", vec![project.clone(), a.id.clone()], row);
     }
+    // A pair linked once is keyed by its two activities (a change of its type is a field change); a pair linked by several
+    // types keys each by its type as well, after the two activities.
+    let mut links: std::collections::BTreeMap<(&str, &str), usize> = std::collections::BTreeMap::new();
     for r in &doc.input.relationships {
-        insert(
-            "relationship",
-            vec![project.clone(), r.predecessor.clone(), r.successor.clone()],
-            value(r)?,
-);
+        *links.entry((r.predecessor.as_str(), r.successor.as_str())).or_default() += 1;
+    }
+    for r in &doc.input.relationships {
+        let mut ids = vec![project.clone(), r.predecessor.clone(), r.successor.clone()];
+        if links[&(r.predecessor.as_str(), r.successor.as_str())] > 1 {
+            ids.push(r.relationship_type.clone());
+        }
+        insert("relationship", ids, value(r)?);
     }
     // Provenance does not establish cross-snapshot entity identity.
     for (id, code) in &doc.activity_source_codes {

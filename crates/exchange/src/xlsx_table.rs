@@ -5,26 +5,40 @@ use rust_xlsxwriter::{DocProperties, ExcelDateTime, Format, Workbook};
 /// Most rows one export writes (Excel's own limit is 1,048,576).
 pub const MAX_ROWS: usize = 1_000_000;
 
+/// One worksheet of a workbook: its name, bold column titles and text rows.
+pub struct SheetData {
+    pub name: String,
+    pub headers: Vec<String>,
+    pub rows: Vec<Vec<String>>,
+}
+
 /// The workbook bytes: sheet `sheet`, `headers` in bold on row 1, then `rows` (a row may be shorter than the headers).
 pub fn workbook(sheet: &str, headers: &[String], rows: &[Vec<String>]) -> Result<Vec<u8>, String> {
-    if rows.len() > MAX_ROWS {
-        return Err(format!("Export to Excel writes at most {MAX_ROWS} rows."));
-    }
+    workbook_sheets(&[SheetData { name: sheet.to_owned(), headers: headers.to_vec(), rows: rows.to_vec() }])
+}
+
+/// The same for several sheets, in order (Window Analysis writes one sheet per section).
+pub fn workbook_sheets(sheets: &[SheetData]) -> Result<Vec<u8>, String> {
     let mut book = Workbook::new();
     // A fixed creation time, so the same table gives the same bytes.
     let created = ExcelDateTime::from_ymd(2000, 1, 1).map_err(xlsx_error)?;
     book.set_properties(&DocProperties::new().set_creation_datetime(&created));
-    let ws = book.add_worksheet().set_name(sheet).map_err(xlsx_error)?;
     let bold = Format::new().set_bold();
-    for (column, title) in headers.iter().enumerate() {
-        ws.write_string_with_format(0, column as u16, title, &bold).map_err(xlsx_error)?;
-    }
-    for (i, row) in rows.iter().enumerate() {
-        for (column, text) in row.iter().enumerate() {
-            if bad_text(text) {
-                return Err(format!("{sheet}!{} contains a control character.", address(i + 1, column)));
+    for sheet in sheets {
+        if sheet.rows.len() > MAX_ROWS {
+            return Err(format!("Export to Excel writes at most {MAX_ROWS} rows."));
+        }
+        let ws = book.add_worksheet().set_name(&sheet.name).map_err(xlsx_error)?;
+        for (column, title) in sheet.headers.iter().enumerate() {
+            ws.write_string_with_format(0, column as u16, title, &bold).map_err(xlsx_error)?;
+        }
+        for (i, row) in sheet.rows.iter().enumerate() {
+            for (column, text) in row.iter().enumerate() {
+                if bad_text(text) {
+                    return Err(format!("{}!{} contains a control character.", sheet.name, address(i + 1, column)));
+                }
+                ws.write_string((i + 1) as u32, column as u16, text).map_err(xlsx_error)?;
             }
-            ws.write_string((i + 1) as u32, column as u16, text).map_err(xlsx_error)?;
         }
     }
     book.save_to_buffer().map_err(xlsx_error)

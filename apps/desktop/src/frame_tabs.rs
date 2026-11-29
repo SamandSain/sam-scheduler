@@ -20,6 +20,8 @@ pub(crate) enum GlobalTab {
     /// The standard Tracking and Reports windows.
     Tracking,
     Reports,
+    /// Window Analysis (0.3).
+    WindowAnalysis,
 }
 
 /// The frame tab of a view that has one of its own (Projects, Resources and the docked views); a project's Activities
@@ -35,6 +37,7 @@ pub(crate) fn tab_of(view: crate::app::View) -> Option<TabId> {
         View::Thresholds => GlobalTab::Thresholds,
         View::Tracking => GlobalTab::Tracking,
         View::Reports => GlobalTab::Reports,
+        View::WindowAnalysis => GlobalTab::WindowAnalysis,
         View::Activities | View::Wbs => return None,
     }))
 }
@@ -51,6 +54,7 @@ fn view_of_tab(tab: GlobalTab) -> crate::app::View {
         GlobalTab::Thresholds => View::Thresholds,
         GlobalTab::Tracking => View::Tracking,
         GlobalTab::Reports => View::Reports,
+        GlobalTab::WindowAnalysis => View::WindowAnalysis,
     }
 }
 

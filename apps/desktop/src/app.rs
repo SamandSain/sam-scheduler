@@ -25,6 +25,8 @@ pub enum View {
     /// The standard Tracking and Reports windows: docked views that need no open project.
     Tracking,
     Reports,
+    /// Tools > Window Analysis's result (0.3, window_analysis_ui.rs): a docked view that needs no open project.
+    WindowAnalysis,
 }
 /// The view a shared menu or tab list names.
 /// A menu item whose caption is data (a recent project, a project code type): no access letter.
@@ -241,6 +243,8 @@ pub struct App {
     pub(crate) info_box: Option<(String, String)>,
     /// Risks, Project Issues and Project Thresholds: chosen rows, details tabs and a Delete question.
     pub(crate) docked: crate::docked_views::Docked,
+    /// The open Window Analysis (0.3): its report, the chosen window and tab (window_analysis_ui.rs).
+    pub(crate) window_analysis: crate::window_analysis_ui::WaState,
     /// Issue Navigator, Issue History, Monitor Thresholds window choice and Project Checker (UI-06).
     pub(crate) control_windows: crate::issue_navigator_ui::ControlWindows,
     pub layout_report:Option<Result<sam_commands::ActivityReport, String>>,
@@ -401,6 +405,7 @@ impl App {
             threshold_notice: None,
             info_box: None,
             docked: Default::default(),
+            window_analysis: Default::default(),
             control_windows: Default::default(),
             layout_report: None,
             selected_resource: String::new(),
@@ -1684,6 +1689,8 @@ impl App {
             // The standard Add in the Reports window starts a new report (the Report Wizard); Tracking has no Add.
             View::Reports => self.open_report_wizard(),
             View::Tracking => {}
+            // Window Analysis: Add starts a new analysis.
+            View::WindowAnalysis => self.run(Cmd::WindowAnalysis, ctx),
             View::Resources => self.edit_resource(false),
             View::Projects => self.request(Action::New, ctx),
             View::Activities => self.edit_activity(false),
@@ -2208,7 +2215,7 @@ impl App {
             // A scoped view keeps the workspace-wide commands. One list: Import (N5/N8), E-Mail settings
             // (I-EMAIL), the funding dictionary and its financial period calendars (FIN-ENT-DICT-2, c2 item 2) and
             // company calendars (CALENDARS-3) were each added on a separate line before; only the first line ran.
-            return matches!(cmd, Cmd::Import | Cmd::OpenShared | Cmd::CloseAll | Cmd::Exit | Cmd::Refresh | Cmd::ManageAccounts
+            return matches!(cmd, Cmd::Import | Cmd::ConnectAiAgent | Cmd::OpenShared | Cmd::CloseAll | Cmd::Exit | Cmd::Refresh | Cmd::ManageAccounts
                 | Cmd::AdminPreferences | Cmd::UserPreferences | Cmd::MailSettings | Cmd::AdminCategories | Cmd::Currencies
                 | Cmd::UnitsOfMeasure | Cmd::FundingDictionary | Cmd::FinancialPeriodCalendars | Cmd::CompanyCalendars
                 | Cmd::CompanyCodes | Cmd::About | Cmd::ToggleStatusBar);
@@ -2270,6 +2277,8 @@ impl App {
             Cmd::SetDefaultProject => self.open_group_ids().len() > 1,
             Cmd::Thresholds | Cmd::IssueNavigator | Cmd::MonitorThresholds => self.session.is_some(),
             Cmd::ScheduleComparison => self.session.is_some(),
+            Cmd::WindowAnalysis => self.store.is_some() || self.lan.active(),
+            Cmd::WindowAnalysisExport => self.window_analysis.report.is_some(),
             Cmd::Print | Cmd::PageSetup | Cmd::PrintPreview | Cmd::AssignmentsWindow | Cmd::ActivityReport | Cmd::ExpenseReport | Cmd::EarnedCost => self.session.is_some(),
             Cmd::ProjectPortfolios | Cmd::SelectProjectPortfolio | Cmd::EnterpriseObs | Cmd::GlobalSecurity | Cmd::ExchangeTemplates | Cmd::JobServices | Cmd::Import | Cmd::ImportObsXer | Cmd::ImportObsXml => true,
             Cmd::UserDefinedFields => self.can_view_retained_activity_fields(),
@@ -2277,7 +2286,7 @@ impl App {
             // Tools > Check Schedule Report reads the downloaded revision and writes only its own file (SCHEDULE-021's
             // shared-mode report; open_dialog admits Dialog::CheckSchedule for a shared project), so any member runs it.
             Cmd::CheckSchedule => self.session.is_some(),
-            Cmd::OpenShared | Cmd::CloseAll | Cmd::Exit | Cmd::Refresh | Cmd::About | Cmd::ManageAccounts | Cmd::AdminPreferences | Cmd::AdminCategories | Cmd::Currencies | Cmd::UnitsOfMeasure | Cmd::ProjectAccess | Cmd::CompanyCodes | Cmd::ProjectCopyDelete | Cmd::WorkOffline | Cmd::UserPreferences | Cmd::FundingDictionary | Cmd::FinancialPeriodCalendars | Cmd::CompanyCalendars | Cmd::MailSettings | Cmd::GlobalChangeRules | Cmd::Reflections
+            Cmd::ConnectAiAgent | Cmd::OpenShared | Cmd::CloseAll | Cmd::Exit | Cmd::Refresh | Cmd::About | Cmd::ManageAccounts | Cmd::AdminPreferences | Cmd::AdminCategories | Cmd::Currencies | Cmd::UnitsOfMeasure | Cmd::ProjectAccess | Cmd::CompanyCodes | Cmd::ProjectCopyDelete | Cmd::WorkOffline | Cmd::UserPreferences | Cmd::FundingDictionary | Cmd::FinancialPeriodCalendars | Cmd::CompanyCalendars | Cmd::MailSettings | Cmd::GlobalChangeRules | Cmd::Reflections
             | Cmd::Go(Pane::Projects | Pane::Activities | Pane::Wbs | Pane::Resources, _)
             | Cmd::OpenSelectedProject | Cmd::Find | Cmd::FindNext | Cmd::SourceReport
             | Cmd::ShowDetails | Cmd::HideDetails | Cmd::ToggleDetails | Cmd::ShowTraceLogic
@@ -2459,6 +2468,9 @@ impl App {
             Cmd::GlobalSecurity => self.open_dialog(Dialog::GlobalSecurity(Box::default())),
             Cmd::ExchangeTemplates => self.open_dialog(Dialog::ExchangeTemplates(Box::default())),
             Cmd::JobServices => self.open_dialog(Dialog::Jobs(Box::default())),
+            Cmd::WindowAnalysis => crate::window_analysis_windows::open_command(self),
+            Cmd::WindowAnalysisExport => crate::window_analysis_windows::open_export(self),
+            Cmd::ConnectAiAgent => crate::ai_agent_ui::open(self),
             Cmd::ScheduleComparison => {
                 let page = crate::schedule_comparison_ui::ScheduleComparison::new(self);
                 self.open_dialog(Dialog::ScheduleComparison(Box::new(page)));
@@ -2900,6 +2912,7 @@ impl App {
             View::Thresholds => "Thresholds",
             View::Tracking => "Tracking",
             View::Reports => "Reports",
+            View::WindowAnalysis => "Window Analysis",
         }
     }
     /// F1 and Help > Local Help. F1 opens the online location instead when Admin Preferences say so.
@@ -3534,9 +3547,13 @@ impl eframe::App for App {
         let details_height = (room * if room < 520. { 0.34 } else { 0.45 }).min(room - table_floor).clamp(90., 420.);
         // A docked window's details are its own at the bottom (Resource Assignments: General and User Defined Fields;
         // whose tabs always show.
-        let bottom = !self.view.docked() || self.view == View::Assignments || self.view.record_view();
+        // Window Analysis: the chosen window's tabs (Longest Path... Note) are its details.
+        let bottom = !self.view.docked() || self.view == View::Assignments || self.view.record_view() || self.view == View::WindowAnalysis;
         let details = self.details_visible || self.view == View::Thresholds;
-        if details && bottom && self.lan.project_view().is_none() { egui::Panel::bottom("details")
+        // Window Analysis keeps a height of its own: it opens at the share above (its tabs are what a planner reads), not at
+        // the strip the Projects view with no project left the shared pane at (the walk's pictures showed only its heading).
+        let pane = if self.view == View::WindowAnalysis { "details-window-analysis" } else { "details" };
+        if details && bottom && self.lan.project_view().is_none() { egui::Panel::bottom(pane)
 .default_size(details_height)
 .min_size(48.)
             // r19: the floor sets where the pane starts; the planner may drag the splitter up until the table keeps its
@@ -3658,7 +3675,7 @@ impl eframe::App for App {
                 }
             }); }
             crate::kit::rule(ui);
-            if !matches!(self.view, View::Projects | View::Tracking | View::Reports) && self.session.is_none() {
+            if !matches!(self.view, View::Projects | View::Tracking | View::Reports | View::WindowAnalysis) && self.session.is_none() {
                 ui.vertical_centered(|ui| {
                     ui.add_space(70.);
                     crate::theme::heading(ui, "Open a project to begin");

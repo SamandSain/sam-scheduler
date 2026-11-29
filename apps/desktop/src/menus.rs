@@ -93,6 +93,12 @@ pub enum Cmd {
     WorkspaceAdmin,
     /// Tools > Schedule Comparison... (INTERFACE-023).
     ScheduleComparison,
+    /// Tools > Window Analysis... (0.3): the saved analyses, or a new one.
+    WindowAnalysis,
+    /// The Window Analysis view's Export....
+    WindowAnalysisExport,
+    /// Tools > Connect an AI Agent... (0.3.0): the AI tool's MCP server entry for this workspace or shared server.
+    ConnectAiAgent,
     /// Enterprise > Project Portfolios... (STRUCTURE-002).
     ProjectPortfolios,
     /// File > Select Project Portfolio....
@@ -967,7 +973,10 @@ pub const TOOLS: &[Entry] = &[
     item("Issue Navigator...", Cmd::IssueNavigator, When::Open),
     item("Monitor Thresholds...", Cmd::MonitorThresholds, When::Always),
     item("Schedule Comparison...", Cmd::ScheduleComparison, When::Always),
+    item("Window Analysis...", Cmd::WindowAnalysis, When::Always),
     item("Job Services...", Cmd::JobServices, When::Always),
+    // Where a planner sees it without scrolling Tools.
+    item("Connect an AI Agent...", Cmd::ConnectAiAgent, When::Always),
     Entry::Menu("Approvals", APPROVALS),
     Entry::Separator,
     Entry::Menu("Reports", TOOLS_REPORTS),

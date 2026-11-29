@@ -38,6 +38,7 @@ mod resource_preview;
 mod usage_grid;
 mod resource_performance;
 mod workspace;
+mod window_analysis;
 mod planner_profiles;
 mod xml;
 mod xml_exchange;
@@ -76,7 +77,7 @@ Other: lan (a shared SAM server), access, offline, merge, planner, project-copy,
 connection-settings, calculate and the other file tools. Run help all for each one.
 Exit codes: 0 success; 1 mismatch; 2 invalid input, file error or refused change; 3 blocked; 4 a report holds errors.";
 
-const HELP: &str = "SAM Scheduler command-line tools 0.2.11\n\n  sam-scheduler calculate INPUT SETTINGS NEW_JSON NEW_LOG\n  sam-scheduler inspect-xer FILE ENCODING\n  sam-scheduler inspect-resources FILE ENCODING\n  sam-scheduler copy-xer FILE ENCODING NEW_FILE\n  sam-scheduler snapshot-xer FILE ENCODING INPUT SETTINGS SOURCE_BUILD NEW_JSON\n  sam-scheduler compare CASE_JSON\n  sam-scheduler hash FILE\n\nENCODING: utf8 or windows1252. Outputs are create-only: an existing file is never overwritten.\nExit: 0 success or match; 1 mismatch; 2 invalid input, file error or refused change; 3 blocked; 4 a resource report holds errors.\ncalculate schedules a project from JSON files. It accepts whole-hour calendars and the scheduling profile described, and refuses anything else with a message saying what it cannot do. Several activity calendars are accepted only for unstarted tasks with finish-to-start links.";
+const HELP: &str = "SAM Scheduler command-line tools 0.3.0\n\n  sam-scheduler calculate INPUT SETTINGS NEW_JSON NEW_LOG\n  sam-scheduler inspect-xer FILE ENCODING\n  sam-scheduler inspect-resources FILE ENCODING\n  sam-scheduler copy-xer FILE ENCODING NEW_FILE\n  sam-scheduler snapshot-xer FILE ENCODING INPUT SETTINGS SOURCE_BUILD NEW_JSON\n  sam-scheduler compare CASE_JSON\n  sam-scheduler hash FILE\n\nENCODING: utf8 or windows1252. Outputs are create-only: an existing file is never overwritten.\nExit: 0 success or match; 1 mismatch; 2 invalid input, file error or refused change; 3 blocked; 4 a resource report holds errors.\ncalculate schedules a project from JSON files. It accepts whole-hour calendars and the scheduling profile described, and refuses anything else with a message saying what it cannot do. Several activity calendars are accepted only for unstarted tasks with finish-to-start links.";
 /// Every command with its arguments (`sam-scheduler help all`).
 fn print_full_help() {
     println!("{HELP}");
@@ -113,6 +114,7 @@ fn print_full_help() {
             println!("{}", cpp::HELP);
             println!("{}", uncefact::HELP);
             println!("{}", project_changes::HELP);
+            println!("{}", window_analysis::HELP);
             println!("{}", usage_grid::HELP);
             println!("{}", resource_preview::HELP);
             println!("{}", resource_preview::DEADLINE_HELP);
@@ -252,6 +254,7 @@ fn run(args: &[String]) -> Result<u8, String> {
             xml::run(&args.iter().map(String::as_str).collect::<Vec<_>>())
         }
         ["compare-projects", before, after] => project_changes::run(before, after),
+        ["window-analysis", rest @ ..] => window_analysis::run(rest),
         ["preview-saved-resource-dates", document, activity, out] => {
             resource_preview::run_saved(document, activity, out)
         }

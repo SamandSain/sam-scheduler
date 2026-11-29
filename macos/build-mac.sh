@@ -2,7 +2,7 @@
 # Re-runnable on the Mac: ~/sam-build/src holds the public tree (no target/.git). Output: ~/sam-build/out/
 set -e
 . ~/.cargo/env
-VER=${1:-0.2.11}
+VER=${1:-0.3.0}
 B=~/sam-build; SRC=$B/src; OUT=$B/out
 export CARGO_TARGET_DIR=$B/target
 cd $SRC

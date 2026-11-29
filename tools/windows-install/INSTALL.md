@@ -1,6 +1,6 @@
 # Install SAM Scheduler
 
-1. Download `SAM-Scheduler-0.2.11-x64.msi` from the Releases page and check its SHA-256 against `SHA256SUMS.txt`.
+1. Download `SAM-Scheduler-0.3.0-x64.msi` from the Releases page and check its SHA-256 against `SHA256SUMS.txt`.
 2. Run the installer. SAM Scheduler appears in the Start menu. Close SAM before upgrading.
 3. Open SAM, then File > Import to bring in an XER or XML file, F9 to schedule, F10 to commit.
 

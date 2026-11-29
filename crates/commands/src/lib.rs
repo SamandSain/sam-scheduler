@@ -162,6 +162,7 @@ mod xml_baseline_import;
 pub mod obs_xer;
 /// Schedule Comparison (INTERFACE-023): original against revised project or baseline.
 pub mod schedule_comparison;
+pub mod window_analysis;
 pub mod activity_network;
 pub mod apply_actuals;
 mod pricing_freeze;

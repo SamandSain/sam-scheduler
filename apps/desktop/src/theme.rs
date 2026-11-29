@@ -665,6 +665,13 @@ pub const NEGATIVE_FLOAT: Color32 = Color32::from_rgb(150, 40, 30);
 pub const FLOAT_STATE: Color32 = Color32::from_rgb(80, 98, 110);
 pub const REMAINING: Color32 = Color32::from_rgb(70, 137, 104);
 pub const ACTUAL: Color32 = Color32::from_rgb(48, 115, 184);
+/// Window Analysis (0.3): the part of a window's movement that came from revisions (violet, the codes-and-changes family;
+/// progress uses ACTUAL), and the text of a delay and of a gain (darker than the bar colours, 4.5:1 on white).
+pub const REVISION: Color32 = Color32::from_rgb(132, 98, 214);
+pub const REVISION_TEXT: Color32 = Color32::from_rgb(91, 62, 168);
+pub const ACTUAL_TEXT: Color32 = Color32::from_rgb(31, 90, 150);
+pub const LATE_TEXT: Color32 = Color32::from_rgb(168, 57, 47);
+pub const GAIN_TEXT: Color32 = Color32::from_rgb(46, 110, 79);
 pub fn install(ctx: &egui::Context) {
     // The bundled Ubuntu face lacks navigation symbols. Hack is already
     // bundled and licensed; use it only when the proportional face has no glyph.

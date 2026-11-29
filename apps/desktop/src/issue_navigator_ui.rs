@@ -143,7 +143,7 @@ impl App {
                 View::Activities => { self.select_activity(id); }
                 View::Wbs => self.selected_wbs = id,
                 View::Resources => self.selected_resource = id,
-                View::Projects | View::Assignments | View::Risks | View::Issues | View::Thresholds | View::Tracking | View::Reports => {}
+                View::Projects | View::Assignments | View::Risks | View::Issues | View::Thresholds | View::Tracking | View::Reports | View::WindowAnalysis => {}
             }
         }
         // Issue Details opens Project Issues with the issue chosen and its General tab shown.
