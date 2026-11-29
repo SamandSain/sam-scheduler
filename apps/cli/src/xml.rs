@@ -7,7 +7,7 @@ use sam_exchange::xml::CompatXmlDocument;
 use std::collections::BTreeSet;
 use std::path::Path;
 
-pub const HELP: &str = "  sam-scheduler inspect-xml FILE\n  sam-scheduler copy-xml FILE NEW_FILE\n  sam-scheduler snapshot-xml FILE INPUT SETTINGS SOURCE_BUILD NEW_JSON\nXML: UTF-8 plain XML in the original release 22.12 layout; five remaining-work fields only. Outputs create-only.";
+pub const HELP: &str = "  sam-scheduler inspect-xml FILE\n  sam-scheduler copy-xml FILE NEW_FILE\n  sam-scheduler snapshot-xml FILE INPUT SETTINGS SOURCE_BUILD NEW_JSON\nXML: reads and checks UTF-8 plain XML project files; for each activity it reads five remaining-work fields. Outputs create-only.";
 pub fn run(args: &[&str]) -> Result<u8, String> {
     match args {
         ["inspect-xml", file] => {

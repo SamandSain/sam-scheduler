@@ -53,7 +53,7 @@ SAM Scheduler is a critical-path scheduler for planners. It runs on your own mac
 | **Exchange** | Import and export XER and XML, Microsoft Project XML, MPX, XLSX. Unknown tables and columns are reported, not dropped silently |
 | **Output** | Print preview, page setup, PDF and report output |
 | **Data** | Local SQLite workspaces with backup and restore, checked revisions so a save never silently overwrites another person's edit, optional shared server (PostgreSQL) |
-| **Agents** | `sam-scheduler mcp` exposes SAM as an MCP tool server; every Commit is approved by a person |
+| **Agents** | `sam-scheduler mcp` exposes SAM as an MCP tool server; 162 tools, every Commit is approved by a person |
 
 <table>
   <tr>
@@ -94,7 +94,7 @@ Every build is checked against test schedules with known expected results. A sch
 ## Install
 
 1. Open the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest).
-2. Download `SAM-Scheduler-0.2.10-x64.msi`.
+2. Download `SAM-Scheduler-0.2.11-x64.msi`.
 3. Check the SHA-256 against `SHA256SUMS.txt` on the same page.
 4. Run the installer. SAM Scheduler appears in the Start menu.
 
@@ -102,7 +102,7 @@ Requirements: 64-bit Windows 10 or 11, and a graphics driver with OpenGL 2.0 or 
 
 ### macOS (Apple Silicon)
 
-1. Download `SAM-Scheduler-0.2.10-macos-arm64.dmg` from the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest) and check its SHA-256 against `SHA256SUMS.txt`.
+1. Download `SAM-Scheduler-0.2.11-macos-arm64.dmg` from the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest) and check its SHA-256 against `SHA256SUMS.txt`.
 2. Open the disk image and drag **SAM Scheduler** onto **Applications**.
 3. The app is not yet signed or notarized by Apple, so the first time you open it macOS will refuse. Open **System Settings > Privacy & Security**, scroll to the message about SAM Scheduler, and choose **Open Anyway**.
 
@@ -131,6 +131,14 @@ sam-scheduler inspect-xer FILE.xer utf8
 sam-scheduler workspace export-xer DB PROJECT_ID 2026-11-26 USD NEW.xer
 ```
 
+### Command line and MCP server
+
+`sam-scheduler` works without the desktop window in three ways, all on the same workspace file: the command line (`sam-scheduler help` for a short overview, `help all` for every command), the agent call (`sam-scheduler call OPERATION REQUEST.json`: one JSON request in, one JSON result out) and an MCP server for AI agents (`sam-scheduler mcp --workspace plans.db --out-dir exports --in-dir incoming`).
+
+Every change is two steps: a preview shows the exact lines that would change and writes nothing, then a commit repeats the preview's approval code and saves only if the project is still at the revision you read. A command never overwrites a file; every file it writes must be new. The MCP server reaches only the workspaces and folders it is started with, offers a tool for every read and every preview (162 tools, each with a plain description), and one commit tool that a person approves every time. An agent can import, schedule, edit through a reviewed preview, report, compare, level, back up and export.
+
+The full guide, with an example agent session, the tool list and the error codes, is [docs/COMMAND-LINE-AND-MCP.md](docs/COMMAND-LINE-AND-MCP.md).
+
 Run `sam-scheduler help` for the full list. Code layout: crates `domain`, `engine`, `exchange`, `storage`, `commands`, `compare`, `agent`, `lan-client`; apps `desktop`, `cli`, `server`.
 
 ## Documentation
@@ -138,6 +146,7 @@ Run `sam-scheduler help` for the full list. Code layout: crates `domain`, `engin
 | | |
 |---|---|
 | [Getting started](docs/getting-started.md) | install, first import, schedule and export |
+| [Command line and MCP server](docs/COMMAND-LINE-AND-MCP.md) | the command line, the agent call and the MCP tool server for AI agents |
 | [Building from source](docs/building.md) | toolchain, build, check, installer |
 | [Architecture](docs/architecture.md) | crates, principles, the engine |
 | [XER and XML compatibility](docs/xer-xml-compatibility.md) | formats, what import and export do |
@@ -178,4 +187,4 @@ SAM Scheduler is free software under the [GNU General Public License, version 3]
 
 ---
 
-<p align="center"><sub>Made in Toronto by <a href="https://samandsain.com/software">Sam&Sain Software</a>.</sub></p>
+<p align="center"><sub>Made in Toronto by <a href="https://samandsain.com/software">Sam&Sain Software</a>. Open-source everything.</sub></p>

@@ -72,7 +72,7 @@ pub fn report(s: &Session, request: &Request) -> Result<Report> {
         return saved_report(s, request, &ctx, calc);
     }
     if request.method != "free_float" {
-        return Err("Schedule with the requested Total Float method and ending activity before reporting those paths.".into());
+        return Err("Schedule the project with the same float path method and end activity first, then report those paths.".into());
     }
     crate::criticality::report(s)?;
     if d.settings.calculation_rules.as_deref() != Some("source_22_12")

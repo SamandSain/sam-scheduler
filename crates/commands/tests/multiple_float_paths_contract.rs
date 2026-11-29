@@ -68,7 +68,7 @@ fn ties_and_unqualified_profiles_refuse_without_id_based_tie_breaks() {
 #[test]
 fn invalid_request_bounds_and_corrupt_or_missing_calculation_refuse() {
     let s=fixture(true,false);assert!(paths::report(&s,&request(&s,None,0)).unwrap_err().contains("1..4294967295"));
-    let mut r=request(&s,None,2);r.method="total_float".into();assert!(paths::report(&s,&r).unwrap_err().contains("requested Total Float"));
+    let mut r=request(&s,None,2);r.method="total_float".into();assert!(paths::report(&s,&r).unwrap_err().contains("same float path method and end activity")); // r19-cli plain words
     let mut value=serde_json::to_value(request(&s,None,2)).unwrap();value["path_count"]=serde_json::json!(4294967296u64);
     assert!(serde_json::from_value::<paths::Request>(value).is_err());
     let mut state=s.state().clone();state.calculation.as_mut().unwrap().activities[0].values.insert("free_float_hr_cnt".into(),"999".into());

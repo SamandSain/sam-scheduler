@@ -10,7 +10,7 @@ pub fn run_deadline(document: &str, request: &str, out: &str) -> Result<u8, Stri
         &serde_json::to_vec_pretty(&report).map_err(|e| e.to_string())?,
 )?;
     println!(
-        "Resource finish-by scenario saved: {out}. Project and Schedule unchanged; margins are not activity float. No compatibility claim."
+        "Resource finish-by scenario saved: {out}. Project and Schedule unchanged; margins are not activity float."
 );
     Ok(0)
 }
@@ -24,11 +24,11 @@ pub fn run_saved(document: &str, activity: &str, out: &str) -> Result<u8, String
         &serde_json::to_vec_pretty(&report).map_err(|e| e.to_string())?,
 )?;
     println!(
-        "Saved-rate scenario: {out}. Project and Schedule unchanged; no type conversion or compatibility."
+        "Saved-rate scenario: {out}. Project and Schedule unchanged; no type conversion."
 );
     Ok(0)
 }
-pub const HELP: &str = "\nResource Dependent scenario (read only):\n  sam-scheduler preview-resource-dates SAVED_SAM_JSON RATE_REQUEST_JSON NEW_REPORT_JSON\n  sam-scheduler preview-saved-resource-dates SAVED_SAM_JSON ACTIVITY_ID NEW_REPORT_JSON\nSaved-rate variant reads every assignment fixed_units_per_hour.\nRequest pins saved document SHA256 and explicit positive hours/hour for every selected assignment.\nSeparate resource calendars; all driving, isolated unstarted local activity only.\nNo changes to the project, persisted schedule or rates. No lag/float/leveling or compatibility. See the project documentation.";
+pub const HELP: &str = "\nResource Dependent scenario (read only):\n  sam-scheduler preview-resource-dates SAVED_SAM_JSON RATE_REQUEST_JSON NEW_REPORT_JSON\n  sam-scheduler preview-saved-resource-dates SAVED_SAM_JSON ACTIVITY_ID NEW_REPORT_JSON\nSaved-rate variant reads every assignment fixed_units_per_hour.\nRequest pins saved document SHA256 and explicit positive hours/hour for every selected assignment.\nSeparate resource calendars; all driving, isolated unstarted local activity only.\nNo changes to the project, persisted schedule or rates. Lags, float and leveling are not applied. See the project documentation.";
 pub fn run(document: &str, request: &str, out: &str) -> Result<u8, String> {
     let report = sam_commands::preview_resource_dependent(
         &sam_compare::read_bounded(Path::new(document))?,
@@ -39,7 +39,7 @@ pub fn run(document: &str, request: &str, out: &str) -> Result<u8, String> {
         &serde_json::to_vec_pretty(&report).map_err(|e| e.to_string())?,
 )?;
     println!(
-        "Resource date scenario saved: {out}. Project and Schedule unchanged; no lag/float or compatibility."
+        "Resource date scenario saved: {out}. Project and Schedule unchanged; lags and float are not applied."
 );
     Ok(0)
 }

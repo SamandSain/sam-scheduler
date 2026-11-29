@@ -77,7 +77,7 @@ fn resource_exit_contract() {
     assert!(
         String::from_utf8(out.stdout)
 .unwrap()
-.contains("4 resource report contains errors")
+.contains("4 a report holds errors")
 );
     assert_eq!(fs::read_dir(&dir).unwrap().count(), 0);
     fs::remove_dir(&dir).unwrap();

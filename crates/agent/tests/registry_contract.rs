@@ -111,7 +111,7 @@ fn owner_scope_is_enforced_where_operations_are_admitted() {
 fn help_json_lists_every_operation_and_the_servers_codes() {
     let help = registry().help_json();
     assert_eq!(help["schema"], "sam.agent.v1");
-    assert_eq!(help["operations"].as_array().unwrap().len(), registry().operations().len());
+    assert_eq!(help["operations"].as_array().unwrap().len(), registry().operations().iter().filter(|op| op.offered()).count());
     let codes: Vec<_> = help["error_codes"].as_array().unwrap().iter().map(|c| c["code"].as_str().unwrap().to_owned()).collect();
     for server in ["revision_conflict", "preview_mismatch", "project_locked", "read_only", "privilege_required",
         "project_not_found", "invalid_edit", "consent_required", "unauthorized", "server_error", "request_too_large"] {

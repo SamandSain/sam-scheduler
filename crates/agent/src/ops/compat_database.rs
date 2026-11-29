@@ -43,7 +43,7 @@ pub(crate) fn connection_properties() -> Map<String, Value> {
 }
 
 pub(crate) fn connection_example() -> Value {
-    json!({"kind": "sqlite", "file": "D:\\the standard behaviour\\reference.db"})
+    json!({"kind": "sqlite", "file": "D:\\Plans\\enterprise.db"})
 }
 
 /// Takes the connection fields out of a request; the rest is the operation's own request.
@@ -197,12 +197,12 @@ pub(crate) fn register(builder: &mut Builder) {
         name: "enterprise_db.row",
         area: Area::CompatDatabase,
         targets: Targets::Both,
-        summary: "Read-only: one row of a source table, found by its key (for example {\"TASK_ID\": 5}).",
+        summary: "Read-only: one row of a source table, found by its key (for example {\"TASK_ID\": \"5\"}; values are written as text).",
         schema: || schema_with(json!({
             "table": string("The source table name, for example TASK."),
             "key": crate::schema::open_object(json!({}), &[], "The row's key columns and values."),
         }), &["table", "key"]),
-        example: || example_with(json!({"table": "TASK", "key": {"task_id": 5}})),
+        example: || example_with(json!({"table": "TASK", "key": {"task_id": "5"}})),
         run: ReadRun::ScopedTarget(|context, opened, request| {
             let (connection, rest) = split(request)?;
             let row: Row = parse(&rest)?;

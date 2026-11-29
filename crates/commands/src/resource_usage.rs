@@ -4,7 +4,7 @@ pub fn require_capacity_edit(doc: &ProjectDocument) -> Result<(), String> {
     // an edit of them is refused where it is made (execute_inner).
     if doc.source_xer.is_some() && !crate::resource_copy::adopted(doc) {
         return Err(
-            "Capacity/usage accepts local documents only; retained source schedule stays unchanged"
+            "Capacity and usage are available only on a project made in SAM, not on one imported from a file. The imported file is unchanged"
 .into(),
 );
     }

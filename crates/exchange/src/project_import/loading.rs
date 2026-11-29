@@ -321,7 +321,7 @@ pub(super) fn as_compat_loads(xer: &mut XerDocument, notes: &mut Vec<String>) ->
     // filled 1 before the standard behaviour would load it, and blank project IDs elsewhere with it.
     let pid = {
         let Some(pt) = table(xer, "PROJECT") else {
-            return Err("Missing PROJECT table".into());
+            return Err(crate::missing_table("PROJECT"));
         };
         if pt.rows.len() != 1 {
             return Err("PROJECT: exactly one record is supported".into());

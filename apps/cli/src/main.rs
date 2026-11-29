@@ -44,7 +44,82 @@ mod xml_exchange;
 mod xlsx_exchange;
 use std::{collections::BTreeSet, fs::OpenOptions, io::Write, path::Path, process::ExitCode};
 
-const HELP: &str = "SAM Scheduler command-line tools 0.2.10\n\n  sam-scheduler calculate INPUT SETTINGS NEW_JSON NEW_LOG\n  sam-scheduler inspect-xer FILE ENCODING\n  sam-scheduler inspect-resources FILE ENCODING\n  sam-scheduler copy-xer FILE ENCODING NEW_FILE\n  sam-scheduler snapshot-xer FILE ENCODING INPUT SETTINGS SOURCE_BUILD NEW_JSON\n  sam-scheduler compare CASE_JSON\n  sam-scheduler hash FILE\n\nENCODING: utf8 or windows1252. Outputs are create-only.\nExit: 0 match/success; 1 mismatch; 2 invalid input/I/O; 3 blocked evidence; 4 resource report contains errors.\nBounded engine: whole-hour calendars, explicit scheduling profiles; multiple activity calendars require unstarted tasks and FS links.\nUnsupported rules fail explicitly. No full source compatibility claim.";
+const OVERVIEW: &str = "SAM Scheduler command line
+
+  sam-scheduler help            this overview
+  sam-scheduler help all        every command with its arguments
+  sam-scheduler help --json     every agent operation with its input format and an example, as JSON
+
+A workspace is one file that holds projects. Most commands work on a workspace file (DB) and a project ID (ID).
+A command never overwrites a file: every file it writes must be new. The reviewed commands change a project in
+two steps: a preview (it writes nothing and shows what would change), then a commit that repeats the preview's
+approval code and checks the project's revision.
+
+Everyday work
+  workspace create DB                            make a new workspace
+  workspace new DB ID NAME START                 make an empty project (START is YYYY-MM-DD HH:MM)
+  workspace preview-xer FILE ENCODING CONTEXT.json
+  workspace import-xer DB FILE ENCODING CONTEXT.json [APPROVAL]   import an XER file (preview, then repeat with the approval code)
+  workspace list DB                              the projects, with their revisions
+  workspace schedule DB ID REVISION [DATA_DATE]  preview a schedule (F9); workspace commit-schedule saves it
+  workspace preview-network / commit-network     add, change and delete activities and relationships
+  workspace set-constraints, capture-baseline, prepare-leveling, accept-leveling
+  workspace criticality-report, longest-path-report, costs-report, resources-report, check-schedule
+  workspace export-xer, export-xml, export-msp, export-mpx, export-sdef, export-xlsx   write the project to a new file
+  batch CONFIG.json LOG.json                     run a list of imports and exports unattended
+
+For AI agents
+  call OPERATION REQUEST.json                    one operation as JSON in, JSON out (help --json lists them)
+  mcp --workspace DB --out-dir DIR [--in-dir DIR]   an MCP server over standard input and output
+
+Other: lan (a shared SAM server), access, offline, merge, planner, project-copy, reflection-project,
+connection-settings, calculate and the other file tools. Run help all for each one.
+Exit codes: 0 success; 1 mismatch; 2 invalid input, file error or refused change; 3 blocked; 4 a report holds errors.";
+
+const HELP: &str = "SAM Scheduler command-line tools 0.2.11\n\n  sam-scheduler calculate INPUT SETTINGS NEW_JSON NEW_LOG\n  sam-scheduler inspect-xer FILE ENCODING\n  sam-scheduler inspect-resources FILE ENCODING\n  sam-scheduler copy-xer FILE ENCODING NEW_FILE\n  sam-scheduler snapshot-xer FILE ENCODING INPUT SETTINGS SOURCE_BUILD NEW_JSON\n  sam-scheduler compare CASE_JSON\n  sam-scheduler hash FILE\n\nENCODING: utf8 or windows1252. Outputs are create-only: an existing file is never overwritten.\nExit: 0 success or match; 1 mismatch; 2 invalid input, file error or refused change; 3 blocked; 4 a resource report holds errors.\ncalculate schedules a project from JSON files. It accepts whole-hour calendars and the scheduling profile described, and refuses anything else with a message saying what it cannot do. Several activity calendars are accepted only for unstarted tasks with finish-to-start links.";
+/// Every command with its arguments (`sam-scheduler help all`).
+fn print_full_help() {
+    println!("{HELP}");
+            println!(
+                "  sam-scheduler resource-usage DOCUMENT NEW_JSON\nReports the remaining resource demand of the current project against the capacity you give. It only reads; it does not level."
+);
+            println!("{}", workspace::HELP);
+            println!("{}", wired::help());
+            println!("{}", wired_reads::help());
+            println!("{}", planner_profiles::HELP);
+            println!("{}", lan::HELP);
+            println!("{}", checkout::HELP);
+            println!("{}", connection_settings::HELP);
+            println!("{}", project_copy::HELP);
+            println!("{}", reflection_project::HELP);
+            println!("{}", offline::HELP);
+            println!("{}", record_merge::HELP);
+            println!("{}", ldap::HELP);
+            println!("{}", agent::HELP);
+            println!("{}", mcp::HELP);
+            println!(
+                "  workspace preview-global-names DB ID EXPECTED_REVISION COMMAND_JSON\nShows the old and new rows without saving anything, and returns a preview token. Local projects only.\n  workspace apply-preview-global-names DB ID EXPECTED_REVISION COMMAND_JSON PREVIEW_TOKEN\nApplies exactly the previewed rows, then saves with a revision check."
+);
+            println!(
+                "  sam-scheduler dated-costs DOCUMENT NEW_JSON\nReads the remaining costs from dated prices you give, on the ordinary schedule dates. Writes nothing. See the project documentation."
+);
+            println!("{}", xml::HELP);
+            println!("{}", batch::HELP);
+            println!("{}", xml_exchange::HELP);
+            println!("{}", msp_exchange::HELP);
+            println!("{}", sdef_exchange::HELP);
+            println!("{}", xlsx_exchange::HELP);
+            println!("{}", ipmdar::HELP);
+            println!("{}", cpp::HELP);
+            println!("{}", uncefact::HELP);
+            println!("{}", project_changes::HELP);
+            println!("{}", usage_grid::HELP);
+            println!("{}", resource_preview::HELP);
+            println!("{}", resource_preview::DEADLINE_HELP);
+            println!(
+                "  sam-scheduler preview-leveling DOCUMENT REQUEST NEW_JSON\nShows what leveling would do to the document, with the activity priorities you give. Writes nothing to a project. For a saved project use workspace prepare-leveling and accept-leveling, or the desktop Level Resources window. See the project documentation."
+);
+}
 fn print_json(value: &impl serde::Serialize) -> Result<(), String> {
     println!(
         "{}",
@@ -81,59 +156,19 @@ fn run(args: &[String]) -> Result<u8, String> {
 .as_slice()
     {
         [] | ["--help"] | ["help"] => {
-            println!("{HELP}");
-            println!(
-                "  sam-scheduler resource-usage DOCUMENT NEW_JSON\nRead-only current-project remaining demand, explicit capacity, no leveling or compatibility."
-);
-            println!("{}", workspace::HELP);
-            println!("{}", wired::help());
-            println!("{}", wired_reads::help());
-            println!("{}", planner_profiles::HELP);
-            println!("{}", lan::HELP);
-            println!("{}", checkout::HELP);
-            println!("{}", connection_settings::HELP);
-            println!("{}", compat_database::HELP);
-            println!("{}", eppm::HELP);
-            println!("{}", timesheets::HELP);
-            println!("{}", project_copy::HELP);
-            println!("{}", reflection_project::HELP);
-            println!("{}", offline::HELP);
-            println!("{}", record_merge::HELP);
-            println!("{}", ldap::HELP);
-            println!("{}", agent::HELP);
-            println!("{}", mcp::HELP);
-            println!(
-                "  workspace preview-global-names DB ID EXPECTED_REVISION COMMAND_JSON\nRead-only validation and old/new rows; returns a preview token. Local projects only; compatibility unverified.\n  workspace apply-preview-global-names DB ID EXPECTED_REVISION COMMAND_JSON PREVIEW_TOKEN\nApply the exact previewed rows and state, then save with revision checks. Generic apply is independent and unbound."
-);
-            println!(
-                "  sam-scheduler dated-costs DOCUMENT NEW_JSON\nRead-only exact remaining costs from explicit dated prices on ordinary CPM dates. See the project documentation."
-);
-            println!("{}", xml::HELP);
-            println!("{}", batch::HELP);
-            println!("{}", xml_exchange::HELP);
-            println!("{}", msp_exchange::HELP);
-            println!("{}", sdef_exchange::HELP);
-            println!("{}", xlsx_exchange::HELP);
-            println!("{}", ipmdar::HELP);
-            println!("{}", cpp::HELP);
-            println!("{}", uncefact::HELP);
-            println!("{}", project_changes::HELP);
-            println!("{}", usage_grid::HELP);
-            println!("{}", resource_preview::HELP);
-            println!("{}", resource_preview::DEADLINE_HELP);
-            println!(
-                "  sam-scheduler preview-leveling DOCUMENT REQUEST NEW_JSON\nRead-only scenario for the exact document and explicit activity priorities. For a saved project, use workspace prepare-leveling and accept-leveling or the desktop Level Resources dialog. See the project documentation."
-);
+            println!("{OVERVIEW}");
+            Ok(0)
+        }
+        ["help", "all"] | ["--help", "all"] => {
+            print_full_help();
             Ok(0)
         }
         // Agent forms: JSON in, JSON out, through the one operation registry (crates/agent).
+        ["enterprise-db" | "eppm" | "timesheets", ..] => Err("That command is not available: SAM Scheduler works with its own workspace database only. sam-scheduler help lists the commands.".into()),
         ["call", tail @ ..] => agent::call(tail),
         ["help", "--json", tail @ ..] => agent::help_json(tail),
         // The MCP server: the same registry as tools and resources over standard input and output.
         ["mcp", tail @ ..] => mcp::run(tail),
-        ["enterprise-db", tail @ ..] => compat_database::run(tail),
-        ["eppm", tail @ ..] => eppm::run(tail),
-        ["timesheets", tail @ ..] => timesheets::run(tail),
         ["hash", file] => {
             println!("{}", sha256(&read_bounded(Path::new(file))?));
             Ok(0)
@@ -359,7 +394,7 @@ fn main() -> ExitCode {
     match run(&args) {
         Ok(code) => ExitCode::from(code),
         Err(e) => {
-            eprintln!("sam-scheduler: {e}");
+            eprintln!("sam-scheduler: {}", sam_agent::plain_words(&e));
             ExitCode::from(2)
         }
     }

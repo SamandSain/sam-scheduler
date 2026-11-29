@@ -20,7 +20,7 @@ mod unattended;
 
 pub use context::{Context, Scope, TargetSpec};
 pub use unattended::{allowed_without_asking, any_allowed_without_asking, commit_without_asking, registered_targets};
-pub use error::{AgentError, Class, Code};
+pub use error::{AgentError, Class, Code, plain_words};
 pub use registry::{Area, Builder, Effect, Kind, Operation, Read, ReadRun, Registry, SCHEMA, admits, common_fields, envelope, registry};
 pub use review::{Ask, Commit, Line, MAX_SHOWN_LINES, Reviewed, RunFn, StageFn, Staged};
 pub use target::{Common, Opened, Project, Targets};

@@ -13,6 +13,7 @@ mod eppm;
 mod exchange;
 mod layouts;
 mod compat_database;
+mod planning;
 mod project_create;
 mod projects;
 mod relationships;
@@ -21,6 +22,7 @@ mod resources;
 mod scheduling;
 pub(crate) mod util;
 mod wbs;
+mod workspace_changes;
 
 pub(crate) fn register(builder: &mut Builder) {
     projects::register(builder);
@@ -33,6 +35,8 @@ pub(crate) fn register(builder: &mut Builder) {
     calendars::register(builder);
     controls::register(builder);
     scheduling::register(builder);
+    planning::register(builder);
+    workspace_changes::register(builder);
     baselines::register(builder);
     layouts::register(builder);
     reports::register(builder);

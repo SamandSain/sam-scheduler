@@ -169,7 +169,7 @@ fn the_tool_list_is_the_registrys_reads_and_previews_plus_one_commit_a_person_ap
     let tools = client.tools();
     let names = tool_names(&tools);
     let mut expected: Vec<String> = registry().operations().iter()
-.filter(|op| matches!(op.kind, Kind::Read | Kind::Preview))
+.filter(|op| op.offered() && matches!(op.kind, Kind::Read | Kind::Preview))
 .map(|op| format!("sam_{}", op.name.replace('.', "_")))
 .collect();
     expected.push("sam_commit".into());

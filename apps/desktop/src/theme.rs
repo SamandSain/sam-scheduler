@@ -349,11 +349,26 @@ pub const BODY: f32 = 13.;
 pub const HEADING: f32 = 15.;
 /// A wizard page's or the About window's title (semibold).
 pub const TITLE: f32 = 20.;
+#[cfg(not(test))]
 static PIXELS_PER_POINT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0x3f80_0000);
+// r19: the tests draw several windows at once, one per thread, at different Text Sizes: a process-wide scale made one test's
+// fonts follow another's zoom (layouts that never settled, menus measured at the wrong size). Each test thread keeps its own.
+#[cfg(test)]
+thread_local! {
+    static PIXELS_PER_POINT: std::cell::Cell<u32> = const { std::cell::Cell::new(0x3f80_0000) };
+}
+#[cfg(not(test))]
+fn scale_bits() -> u32 { PIXELS_PER_POINT.load(std::sync::atomic::Ordering::Relaxed) }
+#[cfg(not(test))]
+fn set_scale_bits(bits: u32) { PIXELS_PER_POINT.store(bits, std::sync::atomic::Ordering::Relaxed); }
+#[cfg(test)]
+fn scale_bits() -> u32 { PIXELS_PER_POINT.with(std::cell::Cell::get) }
+#[cfg(test)]
+fn set_scale_bits(bits: u32) { PIXELS_PER_POINT.with(|c| c.set(bits)); }
 /// A size in points that lands on a whole number of device pixels at the screen's current scale (13 points is 13 px at 100%, 20 px at
 /// 150% where 19.5 would blur every stem). Glyphs rasterised at a whole pixel size and drawn at whole pixel positions stay sharp.
 pub fn snap(size: f32) -> f32 {
-    let ppp = f32::from_bits(PIXELS_PER_POINT.load(std::sync::atomic::Ordering::Relaxed));
+    let ppp = f32::from_bits(scale_bits());
     if ppp > 0. && ppp.is_finite() { ((size * ppp).round().max(1.) / ppp * 64.).round() / 64. } else { size }
 }
 /// SAM's regular face at a size on the type scale (snapped to whole device pixels).
@@ -384,7 +399,7 @@ pub fn sync_scale(ctx: &egui::Context) {
     // r19: the scale the styles were last snapped for is kept per window (context), not only in the one process-wide value
     // `snap` reads: two windows at different scales (the tests run several at once) flipped that value every frame and
     // each repainted forever. The process-wide value still follows the window being drawn, for `snap`.
-    PIXELS_PER_POINT.store(ppp.to_bits(), std::sync::atomic::Ordering::Relaxed);
+    set_scale_bits(ppp.to_bits());
     let key = egui::Id::new("sam-styles-snapped-for-ppp");
     if ctx.data(|d| d.get_temp::<f32>(key)) == Some(ppp) {
         return;
@@ -425,10 +440,22 @@ pub fn chip(ui: &mut egui::Ui, text: &str, kind: Chip) -> egui::Response {
 /// a scope is a container of its own in the AccessKit tree, so a strip of scoped tabs that wraps to a second line
 /// stopped reading as one tab strip in the screen dump. Drawn
 /// like this, a tab sits in its row exactly as a selectable button does.
+#[cfg(not(test))]
 static HIGH_CONTRAST: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+// r19: per test thread, like the scale above (a test that turned High Contrast on changed other tests' colours).
+#[cfg(test)]
+thread_local! {
+    static HIGH_CONTRAST: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
 /// View > High Contrast: the shared tokens that are drawn by hand (selected rows, tab names) read it too.
+#[cfg(not(test))]
 pub fn set_high_contrast(on: bool) { HIGH_CONTRAST.store(on, std::sync::atomic::Ordering::Relaxed); }
+#[cfg(not(test))]
 pub fn high_contrast() -> bool { HIGH_CONTRAST.load(std::sync::atomic::Ordering::Relaxed) }
+#[cfg(test)]
+pub fn set_high_contrast(on: bool) { HIGH_CONTRAST.with(|c| c.set(on)); }
+#[cfg(test)]
+pub fn high_contrast() -> bool { HIGH_CONTRAST.with(std::cell::Cell::get) }
 /// The selected row's fill: the soft blue, or a strong yellow with black text in high contrast.
 pub const HIGH_SELECT: Color32 = Color32::from_rgb(255, 224, 102);
 pub fn tab(ui: &mut egui::Ui, selected: bool, caption: &str) -> egui::Response {
@@ -717,7 +744,7 @@ pub fn install(ctx: &egui::Context) {
     style.spacing.button_padding = egui::vec2(8., 4.);
     style.spacing.interact_size.y = 25.;
     style.spacing.window_margin = egui::Margin::same(crate::layout::SP_LG as i8);
-    PIXELS_PER_POINT.store(ctx.pixels_per_point().to_bits(), std::sync::atomic::Ordering::Relaxed);
+    set_scale_bits(ctx.pixels_per_point().to_bits());
     text_styles(&mut style);
     // Text rendering (egui 0.37 TextOptions, chosen from side-by-side pictures, r15-typography): light hinting fits every glyph to the pixel
     // rows (crisp baselines and x-height; font_faces.rs), sub-pixel binning keeps the spacing between letters even (whole-pixel glyph positions

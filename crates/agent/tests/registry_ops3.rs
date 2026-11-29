@@ -148,26 +148,18 @@ fn import_previews_refuse_a_missing_file_and_a_restricted_agent_reads_only_its_f
     let error = call(&restricted, "import.xer.preview", json!({"file": outside.display().to_string(), "context": context_body})).unwrap_err();
     assert_eq!(error.code, Code::NotAllowed, "a restricted agent reads only its --in-dir folders");
     let error = call(&restricted, "enterprise_db.list", json!({"kind": "sql_server", "server": "elsewhere", "database": "d"})).unwrap_err();
-    assert_eq!(error.code, Code::NotAllowed, "a restricted agent reaches only its --host databases");
+    assert_eq!(error.code, Code::NotSupported, "the enterprise database is not offered at all");
 }
 
 #[test]
-fn compat_database_and_eppm_reads_refuse_bad_connections_and_secrets() {
-    let (dir, db) = workspace();
+fn the_enterprise_database_and_eppm_are_not_offered_and_refuse_in_plain_words() {
+    let (_dir, db) = workspace();
     let context = Context::unrestricted(false);
-    let missing = dir.path().join("no-such.db").display().to_string();
-    let error = call(&context, "enterprise_db.list", json!({"workspace": db, "kind": "sqlite", "file": missing})).unwrap_err();
-    assert!(matches!(error.code, Code::IoError | Code::NotFound | Code::InvalidRequest), "{error:?}");
-    let error = call(&context, "enterprise_db.list", json!({"workspace": db, "kind": "sql_server", "server": "localhost"})).unwrap_err();
-    assert_eq!(error.code, Code::InvalidRequest, "a SQL Server connection names its database");
-    let error = call(&context, "enterprise_db.list", json!({"workspace": db, "kind": "sql_server", "server": "h", "database": "d", "password": "x"})).unwrap_err();
-    assert_eq!(error.code, Code::InvalidRequest, "passwords never go into a request");
-    let error = call(&context, "eppm.db.read", json!({"workspace": db, "kind": "sql_login", "request": {"object": "Activity", "fields": ["Id"]}})).unwrap_err();
-    assert_eq!(error.code, Code::InvalidRequest, "SQL logins need a password, so they are not offered");
-    let matrix = call(&context, "eppm.rest_matrix", json!({"workspace": db})).unwrap();
-    assert!(matrix.is_object());
-    let workflows = call(&context, "eppm.workflows", json!({"workspace": db})).unwrap();
-    assert!(workflows.is_array());
-    let unknown = call(&context, "eppm.rest_matrix", json!({"workspace": db, "service": "NoSuchService"})).unwrap_err();
-    assert_eq!(unknown.code, Code::NotFound);
+    for op in registry().operations().iter().filter(|op| matches!(op.area, Area::CompatDatabase | Area::Eppm)) {
+        let error = call(&context, &op.name, op.example.clone()).unwrap_err();
+        assert_eq!(error.code, Code::NotSupported, "{}", op.name);
+        assert!(error.message.contains("its own workspace database only"), "{}: {}", op.name, error.message);
+        assert!(!op.offered(), "{} is not offered", op.name);
+    }
+    let _ = db;
 }

@@ -149,6 +149,12 @@ impl Operation {
         self.kind == Kind::Commit
     }
     /// The operation's entry in `help --json`.
+    /// False for the enterprise database and EPPM operations: SAM's first version works with SAM's own database only, so
+    /// they are not offered in the tool list or the help, and a direct call refuses in plain words (the code stays).
+    pub fn offered(&self) -> bool {
+        !matches!(self.area, Area::CompatDatabase | Area::Eppm)
+    }
+
     pub fn describe(&self) -> Value {
         json!({
             "name": self.name,
@@ -435,6 +441,11 @@ impl Registry {
         let operation = self.get(op).ok_or_else(|| AgentError::new(Code::UnknownOperation, format!(
             "No operation {op}. `sam-scheduler help --json` lists every operation."
 )))?;
+        if !operation.offered() {
+            return Err(AgentError::new(Code::NotSupported, format!(
+                "{op} is not available: SAM Scheduler works with its own workspace database only. Use the workspace operations (`sam-scheduler help --json`)."
+)));
+        }
         if let Some(name) = schema::find_secret(&request) {
             return Err(AgentError::invalid(format!(
                 "{name}: passwords and tokens never go in a request. The person signs in once in a console (sam-scheduler lan sign-in); agents use that saved session."
@@ -505,7 +516,7 @@ impl Registry {
                 "from_server": code.is_server_code(),
                 "meaning": code.meaning(),
             })).collect::<Vec<_>>(),
-            "operations": self.operations.iter().map(Operation::describe).collect::<Vec<_>>(),
+            "operations": self.operations.iter().filter(|operation| operation.offered()).map(Operation::describe).collect::<Vec<_>>(),
         })
     }
 }

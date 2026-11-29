@@ -496,14 +496,16 @@ pub fn check_schedule_report(state: &ProjectState, settings: &Settings) -> Resul
                                 if baseline_owned.is_none() && a.status == "not_started" && implicit_plans.contains(&a.id) {
                                     continue;
                                 }
-                                let planned = doc
+                                // r19-cli: an activity added after the baseline was captured has nothing to be late against, so it is
+                                // not counted, instead of the whole check refusing to run.
+                                let Some(planned) = doc
 .activity_planned_finishes
 .get(&a.id)
 .or_else(|| state.activity_planned_finishes.get(&a.id))
 .map(String::as_str)
-.ok_or_else(|| {
-                                        format!("{} has no baseline match or planned finish", a.id)
-                                    })?;
+                                else {
+                                    continue;
+                                };
                                 finish > planned
                             } else {
                                 false

@@ -50,9 +50,9 @@ pub fn longest_path_report(session: &Session) -> Result<LongestReport> {
     let doc=session.document();
     // Membership is traced with multiple float paths on as well (B04); the paths are ranked separately.
     if doc.settings.critical_method!="longest_path" {
-        return Err("Longest Path report requires a current Longest Path calculation".into());
+        return Err("The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.".into());
     }
-    let calc=session.state().calculation.as_ref().ok_or("Longest Path report requires Schedule first")?;
+    let calc=session.state().calculation.as_ref().ok_or("The longest path needs a Schedule first: schedule the project, then read the longest path.")?;
     if !current(doc,calc)? || verify_saved_calculation(doc,calc)?!=Some(true) {
         return Err("Longest Path report requires a current replay-verified calculation; run Schedule first".into());
     }
@@ -75,7 +75,7 @@ pub fn longest_path_report(session: &Session) -> Result<LongestReport> {
 pub fn report(session: &Session) -> Result<Report> {
     let doc = session.document();
     if doc.settings.critical_method != "total_float" || doc.settings.multiple_float_paths {
-        return Err("Criticality report requires Total Float with multiple float paths off; no path membership is inferred".into());
+        return Err("The criticality report needs critical activities to be found by total float with multiple float paths off. Set the schedule option critical_method to total_float (and turn multiple float paths off), schedule again, then read it. The longest path report is for the longest path method.".into());
     }
     let calc = session.state().calculation.as_ref()
 .ok_or("Criticality report requires a current ordinary calculation; run Schedule first")?;

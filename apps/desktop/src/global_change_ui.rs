@@ -394,6 +394,12 @@ pub(crate) struct GlobalChangeRules {
 }
 
 impl GlobalChangeRules {
+    /// A read, review or save is still on its worker thread (the window keeps its shape and shows no words meanwhile).
+    #[cfg(test)]
+    pub(crate) fn busy(&self) -> bool {
+        self.waiting.is_some()
+    }
+
     pub(crate) fn new(app: &App) -> Self {
         let (server, shared_id) = app.lan.target();
         let project = if shared_id.is_empty() {

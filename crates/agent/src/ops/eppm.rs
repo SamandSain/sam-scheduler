@@ -123,7 +123,7 @@ pub(crate) fn register(builder: &mut Builder) {
         name: "eppm.rest_matrix",
         area: Area::Eppm,
         targets: Targets::Both,
-        summary: "The enterprise REST operation matrix (release 26): every service and endpoint with its class, durability, workflow family, SAM support and release gate. With a service, that service's endpoints.",
+        summary: "The enterprise REST operation matrix: every service and endpoint with its class, durability, workflow family, SAM support and release gate. With a service, that service's endpoints.",
         schema: || object(json!({"service": string("A REST service name, for example Activity. Left out: the summary of all services.")}), &[]),
         example: || json!({"service": "Activity"}),
         run: ReadRun::Target(|_, request| {
@@ -144,7 +144,7 @@ pub(crate) fn register(builder: &mut Builder) {
         name: "eppm.workflows",
         area: Area::Eppm,
         targets: Targets::Both,
-        summary: "The EPPM web workflows and how SAM serves each (built, gated or not built).",
+        summary: "The enterprise web workflows and whether SAM supports each (built, held back or not built).",
         schema: || object(json!({}), &[]),
         example: || json!({}),
         run: ReadRun::Target(|_, request| {

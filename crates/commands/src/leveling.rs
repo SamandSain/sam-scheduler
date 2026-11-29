@@ -161,6 +161,16 @@ pub(crate) fn schedule_peers(store: &Workspace, state: &ProjectState) -> Result<
 }
 
 pub(crate) fn schedule_scenario(state: &ProjectState, revision: i64, peers: Option<&SchedulePeers>) -> Result<AcceptedLeveling> {
+    schedule_scenario_with(state, revision, peers, &|_| {})
+}
+
+/// The same scenario with the caller's own settings applied to the request before every activity gets its priority.
+pub(crate) fn schedule_scenario_with(
+    state: &ProjectState,
+    revision: i64,
+    peers: Option<&SchedulePeers>,
+    tweak: &dyn Fn(&mut LevelingRequest),
+) -> Result<AcceptedLeveling> {
     let document = &state.document;
     let mut request = match &state.accepted_leveling {
         Some(held) => {
@@ -173,6 +183,7 @@ pub(crate) fn schedule_scenario(state: &ProjectState, revision: i64, peers: Opti
         None => held_request(state)?,
     };
     request.closed_projects = peers.map(|(scope, _)| scope.clone());
+    tweak(&mut request);
     let closed_demand: Vec<sam_domain::leveling::ClosedProjectDemand> = peers.map(|(_, demand)| demand.clone()).unwrap_or_default();
     // Every activity once, in Activity ID order: kept priorities stay, new activities start at 0. An imported
     // project leveled on the standard rules keeps the standard list (an empty one levels in Activity ID order) and a new activity
@@ -381,6 +392,50 @@ impl Session {
         self.notices.clear();
         self.pending_leveling_cleanup = false;
         Ok(revision)
+    }
+
+    /// r19-cli: the project as it would be after Level Resources on its own resources (the settings the project holds, or the
+    /// given ones), as a staged copy for a reviewed Preview. Writes nothing; the caller saves the copy with the revision check.
+    pub fn stage_level_resources(
+        &self,
+        within_total_float: Option<bool>,
+        selected_resource_ids: Option<Vec<String>>,
+        priorities: Vec<(String, i32)>,
+) -> Result<Session> {
+        self.require_saved_leveling()?;
+        let tweak = |request: &mut LevelingRequest| {
+            if let Some(within) = within_total_float {
+                request.within_total_float = within;
+            }
+            if selected_resource_ids.is_some() {
+                request.selected_resource_ids = selected_resource_ids.clone();
+            }
+            for (activity_id, priority) in &priorities {
+                match request.priorities.iter_mut().find(|row| &row.activity_id == activity_id) {
+                    Some(row) => row.priority = *priority,
+                    None => request.priorities.push(sam_domain::leveling::ActivityPriority { activity_id: activity_id.clone(), priority: *priority }),
+                }
+            }
+        };
+        let scenario = schedule_scenario_with(self.state(), self.revision(), None, &tweak)?;
+        let mut next = self.state.clone();
+        next.accepted_leveling = Some(scenario);
+        let mut staged = Session::from_persisted_state(next, self.revision())?;
+        staged.dirty = true;
+        Ok(staged)
+    }
+
+    /// r19-cli: the project without its accepted leveling scenario, as a staged copy for a reviewed Preview.
+    pub fn stage_clear_leveling(&self) -> Result<Session> {
+        self.require_saved_leveling()?;
+        if self.state.accepted_leveling.is_none() {
+            return Err("This project holds no leveling scenario to clear.".into());
+        }
+        let mut next = self.state.clone();
+        next.accepted_leveling = None;
+        let mut staged = Session::from_persisted_state(next, self.revision())?;
+        staged.dirty = true;
+        Ok(staged)
     }
 
     /// Stage removal as an ordinary undoable change; caller commits explicitly.

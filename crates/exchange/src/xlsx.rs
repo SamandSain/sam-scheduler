@@ -107,7 +107,10 @@ pub(crate) fn number_text(value: f64) -> String {
 }
 
 pub(crate) fn bad_text(value: &str) -> bool {
-    value.chars().any(char::is_control)
+    // r19-cli: a line break, a tab or the delete character is ordinary text in a worksheet cell (calendar data holds the
+    // delete character as its separator); other control
+    // characters cannot be written to a workbook.
+    value.chars().any(|c| c.is_control() && !matches!(c, '\n' | '\r' | '\t' | '\u{7f}'))
 }
 
 fn column_letters(mut column: usize) -> String {
@@ -540,6 +543,8 @@ mod tests {
         let table = |value: &str| Table { name: "TASK".into(), fields: vec!["task_id".into()], rows: vec![vec![value.to_owned()]] };
         let header: Vec<String> = vec!["ERMHDR".into(), "22.12".into()];
         assert!(tables_to_xlsx(&header, &[table("a\u{1}b")]).unwrap_err().contains("control character"));
+        // r19-cli: calendar data holds line breaks and the delete character; both are ordinary text in a cell.
+        assert!(tables_to_xlsx(&header, &[table("a\u{7f}b\r\nc\td")]).is_ok());
         assert!(tables_to_xlsx(&header, &[table(&"x".repeat(MAX_CELL_CHARS + 1))]).is_err());
         assert!(tables_to_xlsx(&header, &[table(&"x".repeat(MAX_CELL_CHARS))]).is_ok());
         let clash = Table { name: "_sam".into(), fields: vec!["a".into()], rows: vec![] };

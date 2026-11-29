@@ -6,7 +6,7 @@ body:
     id: version
     attributes:
       label: SAM Scheduler version
-      description: Help > About, for example 0.2.10
+      description: Help > About, for example 0.2.11
     validations:
       required: true
   - type: input

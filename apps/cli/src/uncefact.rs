@@ -6,7 +6,7 @@ use sam_lan_client::Client;
 use sam_storage::Workspace;
 use std::path::Path;
 
-pub const HELP: &str = "  sam-scheduler workspace export-uncefact DB ID NEW_XML [TEMPLATE.json]\n  sam-scheduler lan export-uncefact ORIGIN PROJECT_ID NEW_XML [TEMPLATE.json]\n  sam-scheduler uncefact-check FILE\nUN/CEFACT CostScheduleReportDocument XML, built to SAM's own specification from the 22 UN/CEFACT export data map, from the project's saved schedule and project baseline; export only, no import, no compatibility claimed. The optional template JSON supplies the fields the data map leaves \"to be entered in the template\". CreationDateTime is the time of the export (UTC). uncefact-check validates any such file. See the project documentation. Outputs create-only.";
+pub const HELP: &str = "  sam-scheduler workspace export-uncefact DB ID NEW_XML [TEMPLATE.json]\n  sam-scheduler lan export-uncefact ORIGIN PROJECT_ID NEW_XML [TEMPLATE.json]\n  sam-scheduler uncefact-check FILE\nUN/CEFACT CostScheduleReportDocument XML, built to SAM's own specification from the 22 UN/CEFACT export data map, from the project's saved schedule and project baseline; export only, no import. The optional template JSON supplies the fields the data map leaves \"to be entered in the template\". CreationDateTime is the time of the export (UTC). uncefact-check validates any such file. See the project documentation. Outputs create-only.";
 
 fn template(file: Option<&&str>) -> Result<Template, String> {
     match file {

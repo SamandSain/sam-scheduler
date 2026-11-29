@@ -11,8 +11,8 @@ REQUEST.json: {\"expected_revision\": N, \"settings\": {\"enabled\": true, \"ser
 \"base_dn\": \"ou=people,dc=example,dc=com\", \"bind_dn\": \"cn=search,dc=example,dc=com\", \"user_attribute\": \"uid\"}]},
 \"bind_password\": {\"action\": \"keep\"|\"clear\"|\"set\"}, \"accounts\": {\"SAM_ACCOUNT\": \"directory name\"}}.
 With \"set\" and no \"value\", the search account's password is asked for at the console and never kept in a file.
-The server has no TLS client yet: it accepts ldap:// only to this machine (for example a TLS tunnel). The LDAP
-settings shape is followed; compatibility is unverified.";
+The server has no TLS client yet: it accepts ldap:// only to this machine (for example a TLS tunnel). Use the settings
+shape shown above.";
 
 fn request(path: &str) -> Result<Value, String> {
     let bytes = sam_compare::read_bounded(std::path::Path::new(path))?;

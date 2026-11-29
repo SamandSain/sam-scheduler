@@ -16,7 +16,7 @@ use serde_json::Value;
 use std::io::Read;
 use std::path::PathBuf;
 
-pub const HELP: &str = "  sam-scheduler call OP REQUEST.json|- [--workspace PATH]... [--server ORIGIN]... [--out-dir PATH]... [--in-dir PATH]... [--host HOST]... [--scratch-dir PATH] [--read-only]\n  sam-scheduler help --json [OP]\nAgent forms: one JSON request in, one JSON result out; exit 0 ok, 2 invalid, 3 not found, 4 conflict, 5 refused, 6 failed.\nEvery change is NAME.preview (writes nothing) then NAME.commit with the Preview's fingerprint, exact lines and request. help --json lists every operation and its schema.";
+pub const HELP: &str = "  sam-scheduler call OP REQUEST.json|- [--workspace PATH]... [--server ORIGIN]... [--out-dir PATH]... [--in-dir PATH]... [--host HOST]... [--scratch-dir PATH] [--read-only]\n  sam-scheduler help --json [OP]\ncall runs one operation with a JSON request and prints one JSON result; the exit code is 0 for ok, 2 invalid, 3 not found, 4 conflict, 5 refused, 6 failed.\nEvery change takes two calls: NAME.preview (it writes nothing and returns the exact lines and a fingerprint), then NAME.commit with that fingerprint, those lines and the same request. help --json lists every operation with its input format and an example.\nWith --workspace, --out-dir and the other options the call can reach only what they name; --read-only refuses every commit.";
 
 fn print(value: &Value) -> Result<(), String> {
     println!("{}", serde_json::to_string_pretty(value).map_err(|e| e.to_string())?);

@@ -18,7 +18,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-pub const HELP: &str = "Offline shared editing (SAM only; the Work Offline behaviour is not captured, so no parity is claimed):
+pub const HELP: &str = "Offline editing of a shared project (work on a copy with no server connection, then reconcile):
   offline admin SERVER_ORIGIN [enable-project|disable-project|enable-account|disable-account ID]
   offline status SERVER_ORIGIN PROJECT_ID
   offline take SERVER_ORIGIN PROJECT_ID

@@ -238,9 +238,31 @@ pub struct AgentError {
     pub project_id: Option<String>,
 }
 
+/// r19-cli: the command layer words some refusals with its own terms ("retained source", "source-backed"). Every message an
+/// agent or the command line shows goes through here, so each says it in the planner's words: a project imported from a
+/// file, or made in SAM.
+pub fn plain_words(message: &str) -> String {
+    let mut text = message.to_owned();
+    for (from, to) in [
+        ("; retained source schedule stays unchanged", ". The imported file is unchanged"),
+        ("; retained source stays unchanged", ". The imported file is unchanged"),
+        ("on a source-backed project is unavailable", "is not available on a project imported from a file"),
+        ("accept local documents only", "work only on a project made in SAM"),
+        ("accepts local documents only", "works only on a project made in SAM"),
+        ("accept native SAM documents only", "work only on a project made in SAM"),
+        ("require native SAM documents", "need a project made in SAM"),
+        ("requires native SAM documents", "needs a project made in SAM"),
+        ("source-backed", "imported"),
+        ("retained source", "imported file"),
+    ] {
+        text = text.replace(from, to);
+    }
+    text
+}
+
 impl AgentError {
     pub fn new(code: Code, message: impl Into<String>) -> Self {
-        Self { code, message: message.into(), current_revision: None, project_id: None }
+        Self { code, message: plain_words(&message.into()), current_revision: None, project_id: None }
     }
     pub fn with_revision(mut self, revision: i64) -> Self {
         self.current_revision = Some(revision);

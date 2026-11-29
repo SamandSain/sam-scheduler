@@ -48,7 +48,7 @@ impl WorkCalendar {
         // calendar does not work, `project_import` adds one for each) is no different shift; only a working day with
         // shifts of its own needs the calculation rules.
         if c.weekday_intervals.iter().any(|(day, shifts)| !shifts.is_empty() || c.working_weekdays.contains(day)) {
-            return Err("Different shifts by weekday require the source calculation rules".into());
+            return Err("Different shifts on different weekdays work only on a project that keeps the calculation rules of the file it was imported from".into());
         }
         let weekdays: BTreeSet<_> = c.working_weekdays.iter().copied().collect();
         if weekdays.is_empty()

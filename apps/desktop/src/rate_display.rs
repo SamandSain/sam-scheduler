@@ -558,19 +558,32 @@ pub fn date_time(stored: &str) -> String {
     crate::date_picker::shown(stored, crate::date_picker::Kind::DateOptionalTime, dates.as_ref())
 }
 
+#[cfg(not(test))]
 static RATE_TYPES: std::sync::RwLock<Option<[String; 5]>> = std::sync::RwLock::new(None);
+// r19: per test thread, as the preferences above (a test that renamed the rate types renamed them in other tests' lists).
+#[cfg(test)]
+thread_local! {
+    static RATE_TYPES: std::cell::RefCell<Option<[String; 5]>> = const { std::cell::RefCell::new(None) };
+}
 
 /// Admin Preferences > Rate Types: the five titles lists wherever a rate type is chosen; the standard defaults,
 /// "Price / Unit" to "Price / Unit5", until the preferences are loaded.
 pub fn rate_types() -> [String; 5] {
-    RATE_TYPES.read().ok().and_then(|r| r.clone()).unwrap_or_else(|| sam_domain::admin_preferences::Settings::default().rate_types)
+    #[cfg(not(test))]
+    let saved = RATE_TYPES.read().ok().and_then(|r| r.clone());
+    #[cfg(test)]
+    let saved = RATE_TYPES.with(|r| r.borrow().clone());
+    saved.unwrap_or_else(|| sam_domain::admin_preferences::Settings::default().rate_types)
 }
 
 /// A saved Admin Preferences change reaches the rate type lists at once.
 pub fn set_rate_types(titles: [String; 5]) {
+    #[cfg(not(test))]
     if let Ok(mut r) = RATE_TYPES.write() {
         *r = Some(titles);
     }
+    #[cfg(test)]
+    RATE_TYPES.with(|r| *r.borrow_mut() = Some(titles));
 }
 
 /// The signed-in user's Dates preferences (User Preferences > Dates), the one format every date field shows; none

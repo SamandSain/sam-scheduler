@@ -51,7 +51,7 @@ pub(crate) fn first_day_hours(slots:&[chrono::NaiveDateTime])->usize{
 }
 pub fn report(doc:&ProjectDocument)->Result<Report,String>{
     if !doc.interproject_relationships.is_empty(){return Err("Distribution planning of linked projects requires a reviewed group workflow".into());}
-    if doc.source_xer.is_some()||doc.original_source_xer.is_some(){return Err("Resource distributions require native SAM documents; retained source stays unchanged".into());}
+    if doc.source_xer.is_some()||doc.original_source_xer.is_some(){return Err("Resource distributions are available only on a project made in SAM, not on one imported from a file. The imported file is unchanged".into());}
     let basis=basis(doc)?;
     let mut report=Report{kind:"sam_assignment_distribution_v1".into(),document_sha256:sam_domain::sha256(&serde_json::to_vec(doc).map_err(|e|e.to_string())?),engine_source_sha256:crate::source_hash(),basis_sha256:basis.clone(),scope:"Planning-only whole-hour unstarted Task Dependent Labor/Nonlabor, fixed-duration types. Curve density snapshots and explicit complete manual work-hour grids; exact planned/remaining conservation. No ordinary Schedule/usage/cost/Level admission while plans are attached; no actual/EV/native numeric parity.".into(),assignments:vec![]};
     if !sam_domain::resource_distribution::present(&doc.input){return Ok(report);}

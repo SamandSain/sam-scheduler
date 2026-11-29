@@ -39,7 +39,7 @@ A few tests need reference data that is not shipped in this repository; they are
 
 ```powershell
 cargo build --locked --release -p sam-scheduler -p sam-desktop -p sam-server
-.\tools\build-msi.ps1 -WixDll <path to wix.dll> -ReleaseDir target\release -Runtime <path to vcruntime140_1.dll> -Version 0.2.10 -Output SAM-Scheduler-0.2.10-x64.msi
+.\tools\build-msi.ps1 -WixDll <path to wix.dll> -ReleaseDir target\release -Runtime <path to vcruntime140_1.dll> -Version 0.2.11 -Output SAM-Scheduler-0.2.11-x64.msi
 ```
 
 ## Build from source on a Mac

@@ -225,7 +225,14 @@ pub(crate) fn edit_finished(response: &egui::Response) -> bool {
 
 /// A calendar as the standard boxes name it: an imported calendar's ID is "calendar <n>: <name>", the standard behaviour shows the name alone.
 pub(crate) fn calendar_shown(id: &str) -> &str {
-    id.strip_prefix("Source calendar ").and_then(|rest| rest.split_once(": ")).map_or(id, |(_, name)| name)
+    // r19: imported calendars are named "Source calendar <n>: <name>" or "Calendar <n>: <name>"; both show the name alone.
+    // Only a number before the colon is an imported ID, so a planner's own "Calendar for crew: night" stays whole.
+    ["Source calendar ", "Calendar "]
+.iter()
+.find_map(|prefix| id.strip_prefix(prefix))
+.and_then(|rest| rest.split_once(": "))
+.filter(|(n, _)| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
+.map_or(id, |(_, name)| name)
 }
 
 /// A field of a details tab, edited in place as the standard are: it shows `stored` until the user types; the

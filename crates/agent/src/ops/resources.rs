@@ -306,10 +306,10 @@ pub(crate) static DISTRIBUTION_CHANGE: Reviewed = Reviewed {
     effect: Effect::Project,
     summary: "Edit a project's resource distribution plans (curves and per-period units) through the reviewed distribution route.",
     schema: || object(json!({
-        "changes": changes_schema("Distribution edits, each {\"command\": \"edit_resource_distribution\", \"edit\": {...}}."),
+        "changes": changes_schema("Distribution edits, each {\"command\": \"edit_resource_distribution\", \"edit\": {\"operation\": \"set_curve\" (activity_id, resource_id, curve_id, replace) | \"set_manual\" (activity_id, resource_id, buckets, replace) | \"clear\" (activity_id, resource_id)}}."),
         "schedule": boolean("Schedule the project in the same step (default false)."),
     }), &["changes"]),
-    example: || json!({"changes": [{"command": "edit_resource_distribution", "edit": {}}]}),
+    example: || json!({"changes": [{"command": "edit_resource_distribution", "edit": {"operation": "clear", "activity_id": "A1010", "resource_id": "R-CRANE"}}]}),
     stage: stage_distribution,
 };
 
@@ -346,13 +346,13 @@ pub(crate) static FINANCE_CHANGE: Reviewed = Reviewed {
     effect: Effect::Project,
     summary: "Change a project's finance through the reviewed finance route: budget, funding, spending and benefit plans, period figures, performance, and an optional baseline capture or new data date.",
     schema: || object(json!({
-        "changes": changes_schema("Finance changes, for example edit_finance {\"edit\": {...}}; may be left out when another field is given."),
+        "changes": changes_schema("Finance changes, each {\"command\": \"edit_finance\", \"edit\": {\"operation\": \"save\" (record, replace) | \"remove\" (key) | \"store_period\" (period_id, replace)}}; may be left out when another field is given."),
         "schedule": boolean("Schedule the project in the same step (default false)."),
         "data_date": string("A new data date, YYYY-MM-DD HH:MM."),
         "capture_baseline": string("Capture a baseline with this name in the same step."),
         "performance": open_object(json!({}), &[], "A performance edit (the finance route's own fields, checked strictly)."),
     }), &[]),
-    example: || json!({"changes": [{"command": "edit_finance", "edit": {}}]}),
+    example: || json!({"changes": [{"command": "edit_finance", "edit": {"operation": "remove", "key": "spending:S1"}}]}),
     stage: stage_finance,
 };
 

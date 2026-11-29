@@ -2,6 +2,16 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.11]
+
+### Changed
+- The command line tool and its MCP tool server are complete for planning work: 162 MCP tools, each described and callable. Every command-line operation an agent needs for planning is also on MCP: planning edits, EPS, portfolios and OBS, copy and delete, backup and restore, reports, the checker, schedule comparison, group scheduling and leveling, and resource copy.
+- The command line's help is rewritten in plain words (`help` is a short overview, `help all` lists every command).
+- A file that is missing a table a step needs now says so in plain words; refusals say what to do next.
+- New guide: the project documentation.
+- Enterprise-database tools are no longer offered on MCP.
+- The desktop keeps every fix of 0.2.10.
+
 ## [0.2.10]
 
 ### Changed

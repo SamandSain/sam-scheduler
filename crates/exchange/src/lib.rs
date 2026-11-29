@@ -105,10 +105,10 @@ pub enum TextEncoding {
 }
 impl TextEncoding {
     pub fn parse(s: &str) -> Result<Self, String> {
-        match s {
-            "utf8" => Ok(Self::Utf8),
-            "windows1252" => Ok(Self::Windows1252),
-            _ => Err("Encoding must be explicit: utf8 or windows1252".into()),
+        match s.to_ascii_lowercase().as_str() {
+            "utf8" | "utf-8" => Ok(Self::Utf8),
+            "windows1252" | "windows-1252" => Ok(Self::Windows1252),
+            _ => Err(format!("The encoding {s} is not one SAM reads. Use utf8 or windows1252 (utf-8 and windows-1252 also work).")),
         }
     }
     /// The encoding an imported file is read with: a file that starts with a UTF-8 byte order mark is
@@ -680,7 +680,7 @@ impl XerDocument {
         self.tables
 .iter()
 .find(|t| t.name == name)
-.ok_or_else(|| format!("Missing {name} table"))
+.ok_or_else(|| missing_table(name))
     }
     pub fn inspect(&self) -> Inspection {
         let mut unprojected_columns = BTreeMap::new();
@@ -771,4 +771,20 @@ impl XerDocument {
             activities,
         })
     }
+}
+
+/// A file without a table a step needs, in plain words (r19: "Missing SCHEDOPTIONS table" reached planners and agents).
+pub fn missing_table(name: &str) -> String {
+    let what = match name {
+        "PROJECT" => "a project",
+        "TASK" => "activities",
+        "TASKPRED" => "relationships",
+        "PROJWBS" => "a WBS",
+        "CALENDAR" => "calendars",
+        "SCHEDOPTIONS" => "schedule options",
+        "RSRC" => "resources",
+        "TASKRSRC" => "resource assignments",
+        _ => return format!("The file has no {name} records, which this step needs."),
+    };
+    format!("The file holds no {what} ({name} table), which this step needs.")
 }

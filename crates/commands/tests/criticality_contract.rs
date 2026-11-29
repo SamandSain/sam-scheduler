@@ -47,7 +47,8 @@ fn missing_stale_and_tampered_calculations_are_not_classified(){
     assert!(Session::from_persisted_state(state,2).is_err());
     for (longest,multiple) in [(true,false),(false,true)] {
         let mut state=s.state().clone();state.document.settings.critical_method=if longest{"longest_path"}else{"total_float"}.into();state.document.settings.multiple_float_paths=multiple;
-        let reopened=Session::from_persisted_state(state,2).unwrap();assert!(criticality::report(&reopened).unwrap_err().contains("no path membership"));
+        // r19-cli: the refusal is in plain words now and still names the setting it needs (no path membership is inferred).
+        let reopened=Session::from_persisted_state(state,2).unwrap();assert!(criticality::report(&reopened).unwrap_err().contains("found by total float with multiple float paths off"));
     }
 }
 

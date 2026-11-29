@@ -29,7 +29,7 @@ pub(crate) fn requires_review(command: &crate::Command) -> bool {
 use sam_domain::{assignments::ResourceAssignment,resource_distribution::{AssignmentDistribution,Edit},resource_details::Record,workspace::ProjectDocument};
 pub(crate) fn apply(doc:&mut ProjectDocument,edit:Edit)->Result<(),String>{
     crate::require_resource_directory_edit(doc)?;
-    if doc.source_xer.is_some()||doc.original_source_xer.is_some(){return Err("Resource distributions require native SAM documents; retained source stays unchanged".into());}
+    if doc.source_xer.is_some()||doc.original_source_xer.is_some(){return Err("Resource distributions are available only on a project made in SAM, not on one imported from a file. The imported file is unchanged".into());}
     let (activity_id,resource_id)=match &edit{Edit::SetCurve{activity_id,resource_id,..}|Edit::SetManual{activity_id,resource_id,..}|Edit::Clear{activity_id,resource_id}=>(activity_id.clone(),resource_id.clone())};
     let index=doc.input.activities.iter().position(|a|a.id==activity_id).ok_or("Unknown distribution activity")?;
     let position=doc.input.activities[index].resources.iter().position(|v|v["resource_id"]==resource_id).ok_or("Assign recognized Labor/Nonlabor hours before distribution planning")?;
