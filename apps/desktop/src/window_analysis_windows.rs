@@ -212,6 +212,9 @@ pub(crate) struct WaWizard {
     running: Option<Running>,
     checks: Option<(usize, bool, String)>,
     from_workspace: Option<FromWorkspace>,
+    /// The open project's recorded submissions, read once when the window first draws (a shared project's come from the
+    /// server, so not every frame).
+    submissions: Option<Vec<sam_commands::submission_pack::record::Record>>,
     new_end: String,
     new_milestone: String,
     problem: Option<String>,
@@ -242,6 +245,7 @@ impl WaWizard {
             running: None,
             checks: None,
             from_workspace: None,
+            submissions: None,
             new_end: String::new(),
             new_milestone: String::new(),
             problem: None,
@@ -452,7 +456,16 @@ impl WaWizard {
             "No updates yet. Add two or more schedule updates of the same project: XER or XML files, or the project's saved revisions in this workspace. Each pair of updates next to each other in time becomes one window.",
 );
         let any = !self.rows.is_empty();
-        let (_, (add_files, add_ws, remove, check)) = kit::list_window(ui, "wa-updates", &cols, 8, None, empty, |ui| {
+        // 0.4: the open project's recorded Submission Packs, each as the update it submitted (the pack's own XER copy).
+        // The team's recorded submissions on a shared project (the server's records), the workspace's files otherwise.
+        if self.submissions.is_none() {
+            self.submissions = Some(match (app.session.as_ref(), app.record_store()) {
+                (Some(s), Ok(store)) => sam_commands::submission_pack::record::list_in(&store, &s.document().input.project.id).unwrap_or_default(),
+                _ => Vec::new(),
+            });
+        }
+        let submissions = self.submissions.clone().unwrap_or_default();
+        let (_, (add_files, add_ws, add_subs, remove, check)) = kit::list_window(ui, "wa-updates", &cols, 8, None, empty, |ui| {
             for (i, (r, row)) in rows.iter().zip(&self.rows).enumerate() {
                 let tone = if row.refusal().is_some() || (row.read.is_some() && !row.usable()) { theme::LATE_TEXT } else if row.read.as_ref().and_then(|x| x.row.as_ref()).is_some_and(|x| x.warnings + x.differences > 0) { theme::COPPER_TEXT } else { theme::INK };
                 let cells: Vec<(&str, Color32)> = r.iter().enumerate().map(|(c, t)| (t.as_str(), if c == 5 { tone } else { theme::INK })).collect();
@@ -463,12 +476,13 @@ impl WaWizard {
         }, |col| {
             let f = col.button(Btn::new("Add &Files..."));
             let w = col.button(Btn::new("Add &Revisions...").enabled(app.store.is_some()).why("Open a workspace first."));
+            let s = col.button(Btn::new("Add Su&bmissions").enabled(!submissions.is_empty()).why("The open project has no recorded Submission Pack."));
             col.gap();
             let r = col.button(Btn::new("&Remove").enabled(any).why("Choose an update in the list."));
             let c = col.button(Btn::new("&Check...").enabled(self.rows.get(chosen).is_some_and(Row::usable)).why("Choose an update that could be read."));
             col.gap();
             crate::dialog_help::column_help(col, "dlg-window-analysis");
-            (f, w, r, c)
+            (f, w, s, r, c)
         });
         let refused = self.refused();
         if !refused.is_empty() {
@@ -488,6 +502,31 @@ impl WaWizard {
         }
         if add_files && let Some(path) = crate::file_picker::pick(crate::file_picker::Kind::Open, "Add a schedule update (XER or XML)", "") {
             self.rows.push(Row { request: UpdateRequest::file(&path), read: None });
+            self.read_all(app);
+        }
+        if add_subs {
+            // Each submission once, oldest first, named as it was submitted; one already listed is not added again.
+            // On a shared project each submitted schedule is the server's copy, written once into a folder beside the workspace.
+            let shared = app.lan.active().then(|| app.record_store().ok()).flatten();
+            let folder = app.workspace_path.parent().map(|p| p.join("Shared Submissions")).unwrap_or_default();
+            for record in submissions.iter().rev() {
+                let copy = match &shared {
+                    Some(store) => match sam_commands::submission_pack::record::xer_copy_file_in(store, record, &folder) {
+                        Ok(path) => path.display().to_string(),
+                        Err(e) => {
+                            app.report(Err(e));
+                            continue;
+                        }
+                    },
+                    None => record.xer_copy.clone(),
+                };
+                let listed = self.rows.iter().any(|r| matches!(&r.request.source, Source::File { path } if *path == copy));
+                if !listed && std::path::Path::new(&copy).is_file() {
+                    let mut request = UpdateRequest::file(&copy);
+                    request.label = Some(record.name.clone());
+                    self.rows.push(Row { request, read: None });
+                }
+            }
             self.read_all(app);
         }
         if add_ws && let Some(store) = app.store.as_ref() {
@@ -858,6 +897,8 @@ enum Format {
     Html,
     Xlsx,
     Json,
+    /// 0.4: printed through the report page writer, as Schedule Health and the Submission Pack print.
+    Pdf,
 }
 
 impl Format {
@@ -866,6 +907,7 @@ impl Format {
             Format::Html => "html",
             Format::Xlsx => "xlsx",
             Format::Json => "json",
+            Format::Pdf => "pdf",
         }
     }
 }
@@ -896,11 +938,11 @@ impl WaExport {
                     ui.radio_value(&mut self.format, Format::Html, "HTML page: the window table, the chart and every window's detail");
                     ui.radio_value(&mut self.format, Format::Xlsx, "Excel workbook (.xlsx), one sheet per section");
                     ui.radio_value(&mut self.format, Format::Json, "JSON, the same data the command line and MCP return");
+                    ui.radio_value(&mut self.format, Format::Pdf, "PDF: the windows table, then each window's driving path");
                     if before != self.format {
                         let p = PathBuf::from(&self.path);
                         self.path = p.with_extension(self.format.suffix()).display().to_string();
                     }
-                    ui.label(egui::RichText::new("A PDF: open the HTML page and print it to PDF.").color(theme::SECONDARY));
                 });
                 ui.add_space(SP_SM);
                 ui.label(egui::RichText::new("Every export names the update files with their fingerprints, data dates, calendar and settings, so the result can be reproduced.").color(theme::SECONDARY));
@@ -919,6 +961,11 @@ impl WaExport {
                         Format::Html => wa::export::html(report, &path),
                         Format::Xlsx => wa::export::xlsx(report, &path),
                         Format::Json => wa::export::json(report, &path),
+                        Format::Pdf => {
+                            let pages = sam_commands::printed_pages::window_analysis_pages(report);
+                            let marks = sam_commands::report_page::lay_out(&pages, sam_commands::report_page::Paper::default());
+                            std::fs::write(&path, sam_commands::report_page::pdf(&marks, "Window Analysis")).map_err(|e| e.to_string().into())
+                        }
                     };
                     outcome = Some(written.map(|_| format!("Wrote {}.", path.display())).map_err(|e| format!("Could not write {}: {e}", path.display())));
                     close = true;

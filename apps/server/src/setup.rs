@@ -1,0 +1,423 @@
+//! First-install and operations commands of the shared server (r25-server-setup): `setup`, `check-settings`,
+//! `new-certificate`, the scheduled backup job named by SAM_BACKUP_AT, and the health probe. Plain words throughout:
+//! the reader is a company's IT.
+use crate::{error::Failure, logging, passwords, settings, store::Store};
+use std::{fs, io::{BufRead, IsTerminal}, path::{Path, PathBuf}};
+
+/// The job the settings file's SAM_BACKUP_AT keeps.
+pub(crate) const BACKUP_JOB_ID: &str = "nightly-backup";
+const BACKUP_JOB_OWNER: &str = "settings file";
+
+fn invalid(message: impl Into<String>) -> Failure { Failure::Invalid(message.into()) }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Health
+// ---------------------------------------------------------------------------------------------------------------
+
+impl Store {
+    /// True when the database answers a trivial question within five seconds (the /health check).
+    pub(crate) async fn answers(&self) -> bool {
+        let ask = async {
+            let client = self.pool().get().await.ok()?;
+            client.query_one("SELECT 1", &[]).await.ok()
+        };
+        matches!(tokio::time::timeout(std::time::Duration::from_secs(5), ask).await, Ok(Some(_)))
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The scheduled backup named by the settings file
+// ---------------------------------------------------------------------------------------------------------------
+
+/// SAM_BACKUP_AT as the HH:MM the job uses.
+pub(crate) fn parse_backup_at(text: &str) -> Result<String, String> {
+    chrono::NaiveTime::parse_from_str(text.trim(), "%H:%M")
+.map(|time| time.format("%H:%M").to_string())
+.map_err(|_| format!("SAM_BACKUP_AT must be a time of day written HH:MM in the 24-hour clock, such as 02:00, not {text:?}."))
+}
+
+/// Makes the nightly backup the settings file asks for (SAM_BACKUP_AT and SAM_BACKUP_DIR), once, and keeps its time in
+/// step with the file while an administrator has not edited the job in the Admin > Job Services window. Returns the
+/// sentence to print, or None when SAM_BACKUP_AT is not set.
+pub(crate) async fn ensure_backup_schedule(store: &Store) -> Result<Option<String>, Failure> {
+    let Some(at) = settings::var("SAM_BACKUP_AT") else { return Ok(None) };
+    let at = parse_backup_at(&at).map_err(Failure::Invalid)?;
+    let Some(dir) = settings::var_os("SAM_BACKUP_DIR") else {
+        return Err(invalid("SAM_BACKUP_AT is set but SAM_BACKUP_DIR is not. Name the folder the backups are written to."));
+    };
+    fs::create_dir_all(&dir).map_err(|error| invalid(format!("The backup folder {} could not be created: {error}", Path::new(&dir).display())))?;
+    let recurrence = serde_json::json!({ "every": "daily", "at": at });
+    let mut client = store.pool().get().await?;
+    let tx = client.transaction().await?;
+    tx.query_one("SELECT pg_advisory_xact_lock($1)", &[&crate::accounts::ACCOUNT_LOCK]).await?;
+    let zone = crate::jobs::configured_zone(&*tx).await?;
+    let current = tx.query_opt("SELECT updated_by, recurrence FROM sam_job_definitions WHERE job_id = $1 FOR UPDATE", &[&BACKUP_JOB_ID]).await?;
+    let note = match current {
+        None => {
+            if tx.query_opt("SELECT 1 FROM sam_job_runs WHERE job_id = $1 LIMIT 1", &[&BACKUP_JOB_ID]).await?.is_some() {
+                return Ok(Some(format!("The job {BACKUP_JOB_ID} was deleted by an administrator and is not made again. Create a backup job in Admin > Job Services.")));
+            }
+            tx.execute(
+                "INSERT INTO sam_job_definitions (job_id, name, kind, interval_seconds, enabled, max_attempts, retry_seconds, revision, next_due, updated_by, recurrence, schedule_version, time_zone)
+                 VALUES ($1, 'Nightly backup', 'shared-backup', 86400, true, 3, 600, 1, sam_job_next_due($2, $3, transaction_timestamp()), $4, $2, 2, $3)",
+                &[&BACKUP_JOB_ID, &recurrence, &zone, &BACKUP_JOB_OWNER],
+).await?;
+            format!("Scheduled the nightly backup at {at} ({zone}) as the job {BACKUP_JOB_ID}.")
+        }
+        Some(row) => {
+            let owner: String = row.get(0);
+            let before: Option<serde_json::Value> = row.get(1);
+            if owner != BACKUP_JOB_OWNER {
+                format!("The job {BACKUP_JOB_ID} was changed by {owner}; the settings file no longer changes it. Its time is set in Admin > Job Services.")
+            } else if before.as_ref() == Some(&recurrence) {
+                format!("The nightly backup runs at {at} ({zone}).")
+            } else {
+                tx.execute(
+                    "UPDATE sam_job_definitions SET recurrence = $2, time_zone = $3, schedule_version = 2, enabled = true, revision = revision + 1,
+                         next_due = sam_job_next_due($2, $3, transaction_timestamp()), updated_at = statement_timestamp() WHERE job_id = $1",
+                    &[&BACKUP_JOB_ID, &recurrence, &zone],
+).await?;
+                format!("Moved the nightly backup to {at} ({zone}), as the settings file now says.")
+            }
+        }
+    };
+    tx.commit().await?;
+    Ok(Some(note))
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// setup
+// ---------------------------------------------------------------------------------------------------------------
+
+pub(crate) struct SetupArguments {
+    pub(crate) administrator: String,
+    pub(crate) password_file: Option<PathBuf>,
+}
+
+/// `setup ADMIN-NAME [--password-file FILE]`. A password is never taken from the command line.
+pub(crate) fn parse_setup_arguments(args: &[&str]) -> Result<SetupArguments, String> {
+    let mut administrator = None;
+    let mut password_file = None;
+    let mut index = 0;
+    while index < args.len() {
+        match args[index] {
+            "--password-file" => {
+                let file = args.get(index + 1).ok_or("--password-file needs the name of a file that holds the password.")?;
+                if password_file.replace(PathBuf::from(file)).is_some() { return Err("Give --password-file once.".into()); }
+                index += 2;
+            }
+            "--password" | "-p" => return Err("A password is not accepted on the command line, where other people on the computer could read it. Put it in a file and give --password-file FILE, or leave it out and type it when asked (or pipe it in).".into()),
+            other if other.starts_with("--password=") => return Err("A password is not accepted on the command line, where other people on the computer could read it. Put it in a file and give --password-file FILE.".into()),
+            other if other.starts_with('-') => return Err(format!("setup does not know the option {other}. Use: sam-server setup ADMIN-NAME [--password-file FILE]")),
+            name => {
+                if administrator.replace(name.to_string()).is_some() { return Err("setup takes one administrator name. Use: sam-server setup ADMIN-NAME [--password-file FILE]".into()); }
+                index += 1;
+            }
+        }
+    }
+    let administrator = administrator.ok_or("Say which account to make the first administrator. Use: sam-server setup ADMIN-NAME [--password-file FILE]")?;
+    if !crate::accounts::valid_name(&administrator) {
+        return Err("An account name is 1 to 64 letters, digits, dot, dash, underscore or at sign and starts with a letter or digit.".into());
+    }
+    Ok(SetupArguments { administrator, password_file })
+}
+
+/// The password from the file (without its final line break) or, with no file, from one line of standard input.
+pub(crate) fn read_password(file: Option<&Path>) -> Result<String, String> {
+    let text = match file {
+        Some(file) => fs::read_to_string(file).map_err(|error| format!("The password file {} could not be read: {error}", file.display()))?,
+        None => {
+            let input = std::io::stdin();
+            if input.is_terminal() {
+                println!("Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.");
+            }
+            let mut line = String::new();
+            input.lock().read_line(&mut line).map_err(|error| format!("The password could not be read from standard input: {error}"))?;
+            line
+        }
+    };
+    let password = text.strip_suffix('\n').unwrap_or(&text);
+    let password = password.strip_suffix('\r').unwrap_or(password);
+    if password.is_empty() { return Err("The password is empty.".into()); }
+    passwords::check_length(password).map_err(|failure| failure.to_string())?;
+    Ok(password.to_string())
+}
+
+/// What a person at the server must still do, from the settings in force (no database needed).
+pub(crate) fn what_is_left() -> Vec<String> {
+    let mut left = Vec::new();
+    let listen = settings::var("SAM_LISTEN").and_then(|text| text.parse::<std::net::SocketAddr>().ok());
+    let remote = listen.is_some_and(|address| !address.ip().is_loopback());
+    let has_certificate = settings::var_os("SAM_TLS_CERT_PEM").is_some() && settings::var_os("SAM_TLS_KEY_PEM").is_some();
+    match (listen, has_certificate) {
+        (None, _) => left.push("Set SAM_LISTEN (for example 0.0.0.0:8443) so other computers can reach the server. Today it listens on this computer only.".to_string()),
+        (Some(_), false) if remote => left.push("Certificate: name SAM_TLS_CERT_PEM and SAM_TLS_KEY_PEM. A company uses a certificate from its own certificate authority; for a trial, sam-server new-certificate makes a self-signed one.".to_string()),
+        (Some(_), true) if remote => {
+            let missing: Vec<String> = ["SAM_TLS_CERT_PEM", "SAM_TLS_KEY_PEM"].iter()
+.filter_map(|name| settings::var_os(name).map(PathBuf::from)).filter(|file| !file.exists()).map(|file| file.display().to_string()).collect();
+            if !missing.is_empty() {
+                let (noun, verb) = if missing.len() == 1 { ("file", "does") } else { ("files", "do") };
+                left.push(format!("Certificate: the {noun} named in the settings {verb} not exist yet: {}. Make them with sam-server new-certificate (a trial; the key file is made locked down) or save the ones from your certificate authority there and lock the key file down (sam-server check-settings tells you the command).", missing.join(", ")));
+            }
+        }
+        _ => {}
+    }
+    if remote || listen.is_none() {
+        let port = listen.map_or(8443, |address| address.port());
+        left.push(format!("Firewall: allow incoming TCP port {port} from the schedulers' computers only."));
+    }
+    if settings::var_os("SAM_BACKUP_DIR").is_none() {
+        left.push("Backups: set SAM_BACKUP_DIR and SAM_BACKUP_AT (for example 02:00), SAM_BACKUP_KEEP and, if you can, SAM_BACKUP_COPY_DIR on another disk.".to_string());
+    } else if settings::var_os("SAM_BACKUP_AT").is_none() {
+        left.push("Backups: set SAM_BACKUP_AT (for example 02:00) so a backup is made every night.".to_string());
+    }
+    left.push("Service: on Windows run sam-server install-service from an administrator prompt; on Linux install the systemd unit from the release.".to_string());
+    left.push("Restore test: run sam-server verify-backup on a finished backup folder, and practise restore-backup on a test machine (see the guide).".to_string());
+    left
+}
+
+/// Opens the database, with a message IT can act on when it cannot.
+async fn connect_checked() -> Result<Store, Failure> {
+    let url = settings::var("SAM_DATABASE_URL").ok_or_else(|| invalid(
+        "SAM_DATABASE_URL is not set. Add a line like SAM_DATABASE_URL=postgres://sam_server:PASSWORD@127.0.0.1:5432/sam to the settings file (see the guide), or set it in the environment."))?;
+    let config: tokio_postgres::Config = url.parse().map_err(|_| invalid(
+        "SAM_DATABASE_URL is not a valid PostgreSQL connection string. It looks like postgres://USER:PASSWORD@127.0.0.1:5432/DATABASE (a password with symbols such as @ or / must be written with %40 or %2F)."))?;
+    let hosts: Vec<String> = config.get_hosts().iter().map(|host| match host { tokio_postgres::config::Host::Tcp(name) => name.clone(), #[cfg(unix)] tokio_postgres::config::Host::Unix(path) => path.display().to_string() }).collect();
+    let where_ = format!("{} port {}, database \"{}\", login \"{}\"",
+        hosts.first().map_or("(no host)", String::as_str), config.get_ports().first().copied().unwrap_or(5432),
+        config.get_dbname().unwrap_or("(none)"), config.get_user().unwrap_or("(none)"));
+    let store = crate::configured_store()?;
+    let reached = {
+        let client = store.pool().get().await.map_err(|error| error.to_string());
+        match client { Ok(client) => client.query_one("SELECT 1", &[]).await.map(|_| ()).map_err(|error| error.to_string()), Err(error) => Err(error) }
+    };
+    reached.map_err(|detail| invalid(format!(
+        "SAM could not reach PostgreSQL at {where_}. Check that PostgreSQL is running on this computer, that the database and the login exist, that the password in SAM_DATABASE_URL is right, and that PostgreSQL accepts this login from 127.0.0.1 (pg_hba.conf). The database must be on this computer. PostgreSQL said: {detail}")))?;
+    Ok(store)
+}
+
+async fn administrator_exists(store: &Store) -> Result<Option<String>, Failure> {
+    let client = store.pool().get().await?;
+    Ok(client.query_opt("SELECT a.account_id FROM sam_admins a JOIN sam_accounts c ON c.account_id = a.account_id WHERE c.deleted_at IS NULL ORDER BY a.account_id LIMIT 1", &[]).await?.map(|row| row.get(0)))
+}
+
+async fn create_first_administrator(store: &Store, name: &str, password: String) -> Result<bool, Failure> {
+    let hash = store.passwords.prepare(password).await?;
+    let mut client = store.pool().get().await?;
+    let tx = client.transaction().await?;
+    tx.query_one("SELECT pg_advisory_xact_lock($1)", &[&crate::accounts::ACCOUNT_LOCK]).await?;
+    if tx.query_opt("SELECT 1 FROM sam_admins a JOIN sam_accounts c ON c.account_id = a.account_id WHERE c.deleted_at IS NULL LIMIT 1", &[]).await?.is_some() {
+        return Ok(false);
+    }
+    if tx.query_opt("SELECT 1 FROM sam_accounts WHERE lower(account_id) = lower($1)", &[&name]).await?.is_some() {
+        return Err(invalid(format!("An account named {name} (or one that differs only in letter case) already exists but is not an administrator. Choose another name, or make it one with: sam-server admin {name} grant")));
+    }
+    tx.execute("INSERT INTO sam_accounts (account_id) VALUES ($1)", &[&name]).await?;
+    hash.save(&tx, name).await?;
+    tx.execute("INSERT INTO sam_admins (account_id) VALUES ($1)", &[&name]).await?;
+    tx.execute("UPDATE sam_accounts SET revision = revision + 1 WHERE account_id = $1", &[&name]).await?;
+    let revision: i64 = tx.query_one("SELECT revision FROM sam_accounts WHERE account_id = $1", &[&name]).await?.get(0);
+    crate::identity::record_audit(&tx, "setup", name, "create-first-administrator", 0, revision,
+        "Created the first administrator with a password (sam-server setup).").await?;
+    tx.commit().await?;
+    Ok(true)
+}
+
+/// `sam-server setup`: safe to run again. Prints what is ready and what is left.
+pub(crate) async fn setup(arguments: SetupArguments) -> Result<(), Failure> {
+    // What can be refused without a database is refused first.
+    let password = match &arguments.password_file { Some(file) => Some(read_password(Some(file)).map_err(Failure::Invalid)?), None => None };
+    println!("SAM server setup");
+    match settings::file_used() {
+        Some(file) => println!("  Settings file: {}", file.display()),
+        None => println!("  Settings file: none (the environment is used). The default place is {}.", settings::default_path().display()),
+    }
+    if let Some(key_file) = settings::var_os(crate::sealing::KEY_ENV) {
+        let key_file = PathBuf::from(key_file);
+        if key_file.exists() {
+            println!("  Secret key file: already there ({}); not changed.", key_file.display());
+        } else {
+            if let Some(parent) = key_file.parent().filter(|p| !p.as_os_str().is_empty()) {
+                fs::create_dir_all(parent).map_err(|error| invalid(format!("The folder for the secret key file could not be created: {error}")))?;
+            }
+            let id = crate::sealing::write_new_key(&key_file).map_err(Failure::Invalid)?;
+            println!("  Secret key file: made {} (key {id}). Keep a copy somewhere safe and out of the backup folders: without it the stored E-Mail passwords cannot be opened.", key_file.display());
+        }
+    } else {
+        println!("  Secret key file: SAM_SECRET_KEY_FILE is not set, so E-Mail passwords cannot be saved. Set it and run setup again to make the key.");
+    }
+    let store = connect_checked().await?;
+    println!("  Database: reached.");
+    let sealed = store.migrate().await?;
+    println!("  Database tables: up to date.{}", if sealed > 0 { format!(" Encrypted {sealed} stored E-Mail password(s).") } else { String::new() });
+    match administrator_exists(&store).await? {
+        Some(existing) => println!("  First administrator: already set up ({existing}). Nothing was changed; no password was read."),
+        None => {
+            let password = match password { Some(password) => password, None => read_password(None).map_err(Failure::Invalid)? };
+            if create_first_administrator(&store, &arguments.administrator, password).await? {
+                println!("  First administrator: made the account {} with the password you gave. Sign in with it from the desktop (File > Open Shared Project...).", arguments.administrator);
+            } else {
+                println!("  First administrator: another administrator was made at the same moment. Nothing was changed.");
+            }
+        }
+    }
+    if let Some(note) = ensure_backup_schedule(&store).await? { println!("  Backups: {note}"); }
+    let left = what_is_left();
+    println!("Ready: the database and the first administrator.");
+    println!("Still to do:");
+    for item in &left { println!("  - {item}"); }
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// check-settings
+// ---------------------------------------------------------------------------------------------------------------
+
+/// The value shown for a setting: the password inside a connection string is hidden.
+pub(crate) fn shown(name: &str, value: &str) -> String {
+    if name != "SAM_DATABASE_URL" { return value.to_string(); }
+    match (value.find("://"), value.rfind('@')) {
+        (Some(scheme), Some(at)) if at > scheme + 3 => {
+            let credentials = &value[scheme + 3..at];
+            let user = credentials.split(':').next().unwrap_or("");
+            format!("{}{user}:*****{}", &value[..scheme + 3], &value[at..])
+        }
+        _ => value.to_string(),
+    }
+}
+
+/// `sam-server check-settings`: lists every setting in force and where it comes from, and checks what can be checked
+/// without a database (the listener, the certificate and key, the secret key, the backup settings).
+pub(crate) async fn check_settings() -> Result<(), Failure> {
+    match settings::file_used() {
+        Some(file) => println!("Settings file: {}", file.display()),
+        None => println!("Settings file: none was found (looked for {}). Only the environment is used.", settings::default_path().display()),
+    }
+    for (name, _, _) in settings::SETTINGS {
+        match settings::var(name) {
+            Some(value) => println!("  {name} = {}   ({})", shown(name, &value), settings::source(name)),
+            None => println!("  {name} is not set"),
+        }
+    }
+    let mut problems = Vec::new();
+    if settings::var("SAM_DATABASE_URL").is_none() { problems.push("SAM_DATABASE_URL is not set.".to_string()); }
+    match crate::Listen::from_settings() {
+        Ok(listen) => {
+            if let Some((certificate, key)) = &listen.tls {
+                if let Err(error) = axum_server::tls_rustls::RustlsConfig::from_pem_file(certificate, key).await {
+                    problems.push(format!("The certificate {} and key {} could not be loaded for HTTPS: {error}. Both must be PEM files and the key must belong to the certificate.", certificate.display(), key.display()));
+                }
+            }
+        }
+        Err(error) => problems.push(error.to_string()),
+    }
+    if let Err(error) = crate::sealing::SecretKey::from_env() { problems.push(error.to_string()); }
+    let mut secret_files: Vec<(&str, PathBuf)> = Vec::new();
+    for (name, what) in [("SAM_TLS_KEY_PEM", "The private key file"), ("SAM_SECRET_KEY_FILE", "The secret key file")] {
+        if let Some(file) = settings::var_os(name) { secret_files.push((what, PathBuf::from(file))); }
+    }
+    for (what, file) in &secret_files {
+        if let Some(problem) = open_secret_file_problem(what, file) { problems.push(problem); }
+    }
+    if let Some(at) = settings::var("SAM_BACKUP_AT") {
+        if let Err(error) = parse_backup_at(&at) { problems.push(error); }
+        if settings::var_os("SAM_BACKUP_DIR").is_none() { problems.push("SAM_BACKUP_AT is set but SAM_BACKUP_DIR is not.".into()); }
+    }
+    if let Some(keep) = settings::var("SAM_BACKUP_KEEP") {
+        if keep.trim().parse::<usize>().ok().filter(|k| *k >= 1).is_none() { problems.push(format!("SAM_BACKUP_KEEP must be a whole number of 1 or more, not {keep:?}.")); }
+    }
+    if let Some(tick) = settings::var("SAM_JOB_TICK_MS") {
+        if tick.trim().parse::<u64>().is_err() { problems.push(format!("SAM_JOB_TICK_MS must be a whole number of milliseconds, not {tick:?}.")); }
+    }
+    if problems.is_empty() {
+        println!("The settings are consistent. (This check does not connect to the database.)");
+        Ok(())
+    } else {
+        Err(invalid(format!("Problems found:\n  - {}", problems.join("\n  - "))))
+    }
+}
+
+/// The one command that limits a secret file to its owner and the server (the same lock-down the program gives the
+/// files it makes itself).
+pub(crate) fn lock_down_command(file: &Path) -> String {
+    if cfg!(windows) {
+        format!("icacls \"{}\" /inheritance:r /grant:r \"SYSTEM:F\" \"Administrators:F\" \"NT AUTHORITY\\LOCAL SERVICE:R\"", file.display())
+    } else {
+        format!("chmod 600 \"{}\"   (if the server runs as another user: chown THAT-USER \"{}\" first, or chmod 640 with the server's group)", file.display(), file.display())
+    }
+}
+
+/// A plain-words problem when a secret file that exists can be read or changed by other users; None when it is fine,
+/// does not exist yet (another check says so) or cannot be examined.
+pub(crate) fn open_secret_file_problem(what: &str, file: &Path) -> Option<String> {
+    let who = sam_service_host::readable_by_others(file).ok()?;
+    if who.is_empty() { return None; }
+    Some(format!("{what} {} can be read by {}. It holds secrets, so only the server and the administrators should be able to. Fix it with:  {}", file.display(), who.join(", "), lock_down_command(file)))
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// new-certificate
+// ---------------------------------------------------------------------------------------------------------------
+
+/// A self-signed certificate for the host names (or IP addresses) and its private key, as PEM text. Valid for one year
+/// from yesterday. For a trial only.
+pub(crate) fn self_signed_pem(hosts: &[&str], now_seconds: u64) -> Result<(String, String), String> {
+    use rcgen::{CertificateParams, DnType, ExtendedKeyUsagePurpose, Ia5String, KeyPair, SanType};
+    if hosts.is_empty() { return Err("Give at least one host name or IP address the certificate is for, for example: sam-server new-certificate cert.pem key.pem sam.example.com 10.0.0.5".into()); }
+    let mut names = Vec::new();
+    for host in hosts {
+        let name = host.trim();
+        if name.is_empty() || name.contains(char::is_whitespace) { return Err(format!("{host:?} is not a host name or IP address.")); }
+        names.push(match name.parse::<std::net::IpAddr>() {
+            Ok(ip) => SanType::IpAddress(ip),
+            Err(_) => SanType::DnsName(Ia5String::try_from(name.to_string()).map_err(|_| format!("{name:?} is not a host name or IP address."))?),
+        });
+    }
+    let ymd = |seconds: u64| -> (i32, u8, u8) {
+        let (date, _) = logging::utc_parts(seconds);
+        let mut parts = date.split('-').map(|part| part.parse::<i32>().unwrap_or(1));
+        (parts.next().unwrap_or(2026), parts.next().unwrap_or(1) as u8, parts.next().unwrap_or(1) as u8)
+    };
+    let (start, end) = (ymd(now_seconds.saturating_sub(86_400)), ymd(now_seconds + 365 * 86_400));
+    let mut params = CertificateParams::default();
+    params.subject_alt_names = names;
+    params.distinguished_name.push(DnType::CommonName, hosts[0].trim().to_string());
+    params.distinguished_name.push(DnType::OrganizationName, "SAM Scheduler Server (self-signed, trial)".to_string());
+    params.extended_key_usages = vec![ExtendedKeyUsagePurpose::ServerAuth];
+    params.not_before = rcgen::date_time_ymd(start.0, start.1, start.2);
+    params.not_after = rcgen::date_time_ymd(end.0, end.1, end.2);
+    let key = KeyPair::generate().map_err(|error| format!("SAM could not make a key pair: {error}"))?;
+    let certificate = params.self_signed(&key).map_err(|error| format!("SAM could not make the certificate: {error}"))?;
+    Ok((certificate.pem(), key.serialize_pem()))
+}
+
+fn write_new(path: &Path, text: &str, private: bool) -> Result<(), String> {
+    use std::io::Write;
+    if let Some(folder) = path.parent().filter(|folder| !folder.as_os_str().is_empty() && !folder.exists()) {
+        fs::create_dir_all(folder).map_err(|error| format!("The folder {} for {} does not exist and could not be made: {error}", folder.display(), path.display()))?;
+    }
+    // A private file is made already locked down (see sam_service_host::create_new_private): no moment where other users can read it.
+    let created = if private { sam_service_host::create_new_private(path) } else { fs::OpenOptions::new().write(true).create_new(true).open(path) };
+    let mut file = created.map_err(|error| {
+        if error.kind() == std::io::ErrorKind::AlreadyExists { format!("{} already exists; an existing file is never replaced: {error}", path.display()) }
+        else { format!("{} could not be created: {error}", path.display()) }
+    })?;
+    file.write_all(text.as_bytes()).and_then(|()| file.sync_all()).map_err(|error| format!("{} could not be written: {error}", path.display()))
+}
+
+/// `sam-server new-certificate CERT.pem KEY.pem HOST...`
+pub(crate) fn new_certificate(certificate: &Path, key: &Path, hosts: &[&str]) -> Result<(), Failure> {
+    if certificate == key { return Err(invalid("The certificate file and the key file must be two different files.")); }
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+    let (certificate_pem, key_pem) = self_signed_pem(hosts, now).map_err(Failure::Invalid)?;
+    write_new(certificate, &certificate_pem, false).map_err(Failure::Invalid)?;
+    if let Err(error) = write_new(key, &key_pem, true) {
+        let _ = fs::remove_file(certificate);
+        return Err(Failure::Invalid(error));
+    }
+    println!("Wrote a self-signed certificate to {} and its private key to {}, for: {}.", certificate.display(), key.display(), hosts.join(", "));
+    println!("It is valid for one year and is for a TRIAL only. A company should use a certificate from its own certificate authority (or a public one) instead.");
+    println!("To use it: set SAM_TLS_CERT_PEM and SAM_TLS_KEY_PEM to these two files. The key file was made locked down: only administrators, the account that ran this command and the service account can read it. See it with icacls (Windows) or ls -l (Linux).");
+    println!("Each desktop must trust the certificate: install {} in the computer's Trusted Root Certification Authorities store (Windows: certutil -addstore -f Root FILE, from an administrator prompt).", certificate.display());
+    Ok(())
+}

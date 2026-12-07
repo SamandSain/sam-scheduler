@@ -3,6 +3,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use eframe::egui;
 use sam_commands::lan::ProjectCatalog;
 
+use crate::kit;
+
 #[derive(Debug, Default)]
 pub(crate) struct Picker {
     rows: Option<Vec<Row>>,
@@ -13,6 +15,10 @@ pub(crate) struct Picker {
     pub(crate) portfolios: Option<Vec<(String, String, Vec<String>)>>,
     /// The chosen portfolio: only its members are listed.
     pub(crate) portfolio: Option<String>,
+    /// The EPS rows folded shut (their index in the list).
+    folded: BTreeSet<usize>,
+    /// The list was asked for once when the window opened (it loads itself).
+    pub(crate) asked: bool,
 }
 
 #[derive(Debug)]
@@ -22,6 +28,17 @@ pub(crate) struct Row {
     project: Option<String>,
     /// The EPS namespace the project is placed in (none while unplaced).
     namespace: Option<String>,
+    /// The Open Shared Project columns (empty on an EPS row): the name, the status, the data date and this account's access.
+    name: String,
+    status: String,
+    data_date: String,
+    access: &'static str,
+}
+
+impl Row {
+    fn group(depth: usize, label: String) -> Self {
+        Row { depth, label, project: None, namespace: None, name: String::new(), status: String::new(), data_date: String::new(), access: "" }
+    }
 }
 
 type NodeKey<'a> = (&'a str, &'a str);
@@ -59,7 +76,7 @@ pub(crate) fn flatten(catalog: ProjectCatalog) -> Result<Vec<Row>, String> {
         } else {
             node.name.clone()
         };
-        rows.push(Row { depth, label, project: None, namespace: None });
+        rows.push(Row::group(depth, label));
         if let Some(members) = projects.remove(&Some(id)) {
             rows.extend(members.into_iter().map(|project| project_row(project, depth + 1)));
         }
@@ -68,7 +85,7 @@ pub(crate) fn flatten(catalog: ProjectCatalog) -> Result<Vec<Row>, String> {
         }
     }
     if let Some(unplaced) = projects.remove(&None) {
-        rows.push(Row { depth: 0, label: "Unplaced projects".into(), project: None, namespace: None });
+        rows.push(Row::group(0, "Unplaced projects".into()));
         rows.extend(unplaced.into_iter().map(|project| project_row(project, 1)));
     }
     if !children.is_empty() || !projects.is_empty() {
@@ -119,11 +136,23 @@ mod tests {
 }
 
 fn project_row(project: &sam_commands::lan::CatalogProject, depth: usize) -> Row {
+    let status = project.status.as_deref().unwrap_or_default();
+    // "active" / "Active" / "what_if" read as the Projects window shows them.
+    let status = status.replace('_', " ");
+    let status = status.chars().next().map(|c| c.to_uppercase().chain(status.chars().skip(1)).collect()).unwrap_or_default();
     Row {
         depth,
         label: format!("{} · {}", project.id, project.name),
         project: Some(project.id.clone()),
         namespace: project.eps.as_ref().map(|node| node.source_namespace.clone()),
+        name: project.name.clone(),
+        status,
+        // The user's date format (SAM's dd-Mon-yy before a workspace's preferences are read), not the stored text.
+        data_date: project.dates.as_ref()
+.and_then(|d| chrono::NaiveDate::parse_from_str(d.data_date.get(..10).unwrap_or(""), "%Y-%m-%d").ok())
+.map(crate::rate_display::day_text)
+.unwrap_or_default(),
+        access: if project.editor_grant { "Editor" } else { "Viewer" },
     }
 }
 
@@ -131,42 +160,71 @@ impl Picker {
     pub(crate) fn load(&mut self, rows: Vec<Row>) {
         self.rows = Some(rows);
         self.selected.clear();
+        self.folded.clear();
     }
 
-    pub(crate) fn show(&mut self, ui: &mut egui::Ui, together: bool) -> bool {
-        let Some(rows) = &self.rows else { return false };
-        if rows.is_empty() {
-            ui.label("No shared projects are available to this account.");
-            return false;
-        }
-        let mut changed = false;
-        let members: Option<std::collections::BTreeSet<String>> = self.portfolio.as_ref().and_then(|p| {
+    /// Whether the list was read from the server (empty or not).
+    pub(crate) fn loaded(&self) -> bool { self.rows.is_some() }
+
+    /// The list's columns, each as wide as its widest cell (window rule 8).
+    pub(crate) fn columns<'a>(&self, ui: &egui::Ui) -> Vec<kit::Col<'a>> {
+        let rows = self.rows.as_deref().unwrap_or_default();
+        let id = |r: &Row| match &r.project { Some(p) => format!("{}{p}", "    ".repeat(r.depth.min(12))), None => format!("{}{}", "    ".repeat(r.depth.min(12)), r.label) };
+        vec![
+            kit::Col::fit(ui, "Project ID", rows.iter().map(id).chain(std::iter::once("TERMINAL-2.1 Project".to_owned()))),
+            kit::Col::fit(ui, "Project Name", rows.iter().map(|r| r.name.clone()).chain(std::iter::once("A project name of some length".to_owned()))),
+            kit::Col::fit(ui, "Status", rows.iter().map(|r| r.status.clone())),
+            kit::Col::fit(ui, "Data Date", rows.iter().map(|r| r.data_date.clone()).chain(std::iter::once("00-Mmm-00".to_owned()))),
+            kit::Col::fit(ui, "Your Access", ["Editor", "Viewer"]),
+        ]
+    }
+
+    /// The projects as the server's EPS tree in the kit's list rows: an EPS row folds its branch; a click selects (several
+    /// when `together`); a double-click returns the project to open. `changed` when the selection changed.
+    pub(crate) fn rows_ui(&mut self, ui: &mut egui::Ui, cols: &[kit::Col], together: bool) -> (bool, Option<String>) {
+        let Some(rows) = &self.rows else { return (false, None) };
+        let members: Option<BTreeSet<String>> = self.portfolio.as_ref().and_then(|p| {
             self.portfolios.as_ref()?.iter().find(|x| &x.0 == p).map(|x| x.2.iter().cloned().collect())
         });
-        egui::ScrollArea::vertical().max_height(240.).show(ui, |ui| {
-            for row in rows {
-                if let (Some(m), Some(id)) = (&members, &row.project) {
-                    if !m.contains(id) {
-                        continue;
+        let (mut changed, mut open) = (false, None);
+        // Depth of the folded EPS row whose branch is being skipped.
+        let mut skipping: Option<usize> = None;
+        for (index, row) in rows.iter().enumerate() {
+            if let Some(depth) = skipping {
+                if row.depth > depth { continue; }
+                skipping = None;
+            }
+            let indent = "    ".repeat(row.depth.min(12));
+            match &row.project {
+                None => {
+                    let closed = self.folded.contains(&index);
+                    if kit::list_group_row(ui, cols, &format!("{indent}{}", row.label), closed).clicked() {
+                        if closed { self.folded.remove(&index); } else { self.folded.insert(index); }
+                    }
+                    if self.folded.contains(&index) { skipping = Some(row.depth); }
+                }
+                Some(id) => {
+                    if members.as_ref().is_some_and(|m| !m.contains(id)) { continue; }
+                    let selected = self.selected.contains(id);
+                    let shown_id = format!("{indent}{id}");
+                    let response = kit::list_row(ui, cols, selected, Some(crate::icons::IconId::Projects), &[&shown_id, &row.name, &row.status, &row.data_date, row.access]);
+                    if response.double_clicked() {
+                        open = Some(id.clone());
+                    } else if response.clicked() {
+                        if !together { self.selected.clear(); }
+                        if selected && together { self.selected.remove(id); } else { self.selected.insert(id.clone()); }
+                        changed = true;
                     }
                 }
-                ui.horizontal(|ui| {
-                    if let Some(id) = &row.project {
-                        let selected = self.selected.contains(id);
-                        if crate::file_grid::row(ui, selected, format!("{}{}", "    ".repeat(row.depth.min(12)), row.label)).clicked() {
-                            if !together { self.selected.clear(); }
-                            if selected { self.selected.remove(id); }
-                            else { self.selected.insert(id.clone()); }
-                            changed = true;
-                        }
-                    } else {
-                        ui.add_space(row.depth.min(12) as f32 * 16.);
-                        crate::theme::strong(ui, &row.label);
-                    }
-                });
             }
-        });
-        changed
+        }
+        (changed, open)
+    }
+
+    /// How many projects the list holds (after the portfolio filter).
+    pub(crate) fn project_count(&self) -> usize {
+        let members: Option<BTreeSet<&String>> = self.portfolio.as_ref().and_then(|p| self.portfolios.as_ref()?.iter().find(|x| &x.0 == p).map(|x| x.2.iter().collect()));
+        self.rows.iter().flatten().filter_map(|r| r.project.as_ref()).filter(|id| members.as_ref().is_none_or(|m| m.contains(id))).count()
     }
 
     /// The one selected project and the EPS namespace it is placed in, for a re-selection.

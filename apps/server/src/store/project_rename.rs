@@ -25,7 +25,7 @@ use tokio_postgres::{IsolationLevel, Transaction};
 /// head row exists.
 const KEYED: &[&str] = &[
     "sam_project_revisions", "sam_migration_projects", "sam_project_memberships", "sam_layouts", "sam_reports",
-    "sam_project_locks", "sam_offline_projects", "sam_offline_sessions", "sam_offline_history",
+    "sam_shared_records", "sam_project_locks", "sam_offline_projects", "sam_offline_sessions", "sam_offline_history",
     "sam_issue_notifications", "sam_checkout_generations", "sam_activity_posts", "sam_activity_read_state",
     "sam_activity_owners",
 ];
@@ -140,6 +140,10 @@ async fn rekey(tx: &Transaction<'_>, account: &Account, old: &str, new: &str) ->
     for table in KEYED {
         tx.execute(&format!("UPDATE {table} SET project_id = $2 WHERE project_id = $1"), &[&old, &new]).await?;
     }
+    // The shared records' bodies name the project too (the marks' `project`, a submission's `project_id`); they follow it,
+    // so the records read back under the new ID. The audit log keeps the ID each entry was written under.
+    tx.execute("UPDATE sam_shared_records SET body = jsonb_set(body, '{project}', to_jsonb($1::text)) WHERE project_id = $1 AND kind = 'health-marks' AND body ? 'project'", &[&new]).await?;
+    tx.execute("UPDATE sam_shared_records SET body = jsonb_set(body, '{project_id}', to_jsonb($1::text)) WHERE project_id = $1 AND kind = 'submission' AND body ? 'project_id'", &[&new]).await?;
     for (temp, table) in CHILDREN {
         tx.execute(&format!("UPDATE {temp} SET project_id = $1"), &[&new]).await?;
         tx.execute(&format!("INSERT INTO {table} SELECT * FROM {temp}"), &[]).await?;

@@ -136,7 +136,11 @@ fn activities_the_compat_rules_take_their_dates_for_refuse_progress_in_plain_wor
     assert!(sam_engine::validate_progress_edit_for(&a, true).is_ok(), "Resource Dependent progress is entered like a task's");
     a.resources.push(json!({"resource_id": "CREW"}));
     assert!(sam_engine::validate_progress_edit_for(&a, true).is_ok(), "a Resource Dependent activity's assignments do not block it");
+    // R27-TYPEDPROG: a Task Dependent activity with typed assignments takes its own status, dates and Remaining Duration (its
+    // assignments follow in the commands); the kinds without a duration of their own still go through their assignments.
     a.activity_type = "task_dependent".into();
+    assert!(sam_engine::validate_progress_edit_for(&a, true).is_ok(), "a Task Dependent activity's assignments follow its progress");
+    a.activity_type = "level_of_effort".into();
     let error = sam_engine::validate_progress_edit_for(&a, true).unwrap_err();
     assert!(error.contains("entered with its assignments"), "{error}");
     a.resources.clear();

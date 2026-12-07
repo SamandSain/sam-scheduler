@@ -86,7 +86,10 @@ impl FieldData {
     pub(crate) fn new(d: &ProjectDocument) -> Self {
         // An imported project's codes, fields and resources are the ones its file holds (resource_copy::view_document).
         let shown = crate::resource_copy::view_document(d);
-        let d: &ProjectDocument = &shown;
+        Self::from_shown(&shown)
+    }
+    /// `new` for a document already shown through `view_document` (a report reads it once, not once per use).
+    pub(crate) fn from_shown(d: &ProjectDocument) -> Self {
         // A code value typed from a file is `V<number>` with the standard short name as its name and the standard description as its
         // description: The standard behaviour shows the short name as the code value, so a layout reads, tests and groups on that (a value SAM
         // made keeps its own ID as the standard short name, as its export writes it).
@@ -278,7 +281,9 @@ impl FieldData {
 /// A layout may name only codes, fields and code types the project holds, at save and at report.
 /// An activity field must keep the data type the rule or column was built for.
 pub(crate) fn check_fields(layout: &ActivityLayout, d: &ProjectDocument) -> Result<()> {
-    let data = FieldData::new(d);
+    check_fields_with(layout, &FieldData::new(d))
+}
+pub(crate) fn check_fields_with(layout: &ActivityLayout, data: &FieldData) -> Result<()> {
     let check = |field: &CustomField| -> Result<()> {
         let missing = |what: &str| -> Result<()> {
             Err(format!("The layout uses {what} \"{}\", which this project does not have. Choose one the project holds.", field.id).into())

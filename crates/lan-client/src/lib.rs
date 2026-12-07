@@ -22,6 +22,8 @@ mod sign_in_store;
 mod exchange_templates;
 mod record_commit;
 mod timesheet_approvals;
+/// The 0.4 features' records on a shared project (r25).
+pub mod shared_records;
 use reqwest::{
     Certificate, Url,
     blocking::{Client as HttpClient, RequestBuilder, Response},

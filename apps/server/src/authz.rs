@@ -80,7 +80,9 @@ pub(crate) fn route_need(pattern: &str) -> Option<Need> {
     let project = |privilege| Some(Need::Project(privilege));
     if let Some(rest) = pattern.strip_prefix("/api/v1/projects/{id}") {
         return match rest {
-            "/check-schedule" | "/export-base" | "/performance-fields" | "/role-limits" | "/project-detail" => project(View),
+            "/check-schedule" | "/export-base" | "/performance-fields" | "/role-limits" | "/project-detail"
+            // The 0.4 features' records (r25): reading needs View (and full visibility, which the store requires).
+            | "/shared-records" | "/shared-record" => project(View),
             "" | "/lock" | "/lock-exclusive" | "/lock-check-out" | "/lock-check-out-preview" | "/lock-release" | "/offline" | "/offline-start" | "/offline-cancel"
             | "/layouts" | "/layouts-preview" | "/layouts-own" | "/calendar-conversion" | "/calendar-used-by"
             | "/reports" | "/reports-run"
@@ -100,7 +102,9 @@ pub(crate) fn route_need(pattern: &str) -> Option<Need> {
             | "/rename-preview" | "/rename"
             | "/activity-network-preview" | "/activity-network" | "/wbs-preview" | "/wbs" | "/calendars-preview" | "/calendars"
             | "/wbs-xlsx-preview" | "/wbs-xlsx"
-            | "/edit-schedule-preview" | "/edit-schedule" | "/activity-owner" => project(EditActivities),
+            | "/edit-schedule-preview" | "/edit-schedule" | "/activity-owner"
+            // Writing or deleting a record of the 0.4 features (marks, saved analyses, submissions, pack settings).
+            | "/shared-record-write" | "/shared-record-delete" => project(EditActivities),
             "/resource-network-preview" | "/resource-network" | "/resource-availability-preview" | "/resource-availability"
             | "/resource-distribution-preview" | "/resource-distribution" => project(EditResources),
             "/schedule-preview" | "/schedule" => project(Schedule),

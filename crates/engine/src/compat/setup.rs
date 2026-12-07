@@ -287,7 +287,8 @@ pub(super) fn build_with<'a>(
         }
     }
     if order.len() != n {
-        return Err("Activity relationship cycle".into());
+        let ids = relationship_loop(&preds, |e| edges[e].pred, &degree);
+        return Err(loop_message(&ids.iter().map(|&i| inputs[i].1.id.as_str()).collect::<Vec<_>>()));
     }
     Ok(Model {
         projects,
@@ -340,4 +341,77 @@ fn validate_wbs(snapshot: &ProjectSnapshot) -> Result<()> {
         }
     }
     Ok(())
+}
+
+/// One loop among the activities a schedule could not put in order, as their indexes in relationship order (each one a
+/// predecessor of the next, the last a predecessor of the first). An activity still waiting has a predecessor that is
+/// still waiting too, so walking back through them must come round to one already passed: that stretch is a loop.
+fn relationship_loop(preds: &[Vec<usize>], pred_of: impl Fn(usize) -> usize, waiting: &[usize]) -> Vec<usize> {
+    let Some(mut at) = (0..waiting.len()).find(|&i| waiting[i] > 0) else { return Vec::new() };
+    let mut seen = BTreeMap::new();
+    let mut back = Vec::new();
+    loop {
+        if let Some(&first) = seen.get(&at) {
+            // `back` runs from successor to predecessor; the loop reads the other way round.
+            return back[first..].iter().rev().copied().collect();
+        }
+        seen.insert(at, back.len());
+        back.push(at);
+        match preds[at].iter().map(|&e| pred_of(e)).find(|&p| waiting[p] > 0) {
+            Some(p) => at = p,
+            None => return Vec::new(),
+        }
+    }
+}
+
+/// The scheduling error for a loop of relationships, naming its activities so the planner can find and break it.
+pub(crate) fn loop_message(ids: &[&str]) -> String {
+    const SHOWN: usize = 12;
+    if ids.is_empty() {
+        return "Activity relationship cycle: the relationships loop back on themselves. Remove or reverse one, then schedule again.".into();
+    }
+    let mut path: Vec<&str> = ids.iter().take(SHOWN).copied().collect();
+    let more = ids.len().saturating_sub(SHOWN);
+    if more == 0 {
+        path.push(ids[0]);
+    }
+    let tail = if more > 0 { format!(" and {more} more, back to {}", ids[0]) } else { String::new() };
+    format!(
+        "Activity relationship cycle: the relationships loop back on themselves: {}{tail}. Remove or reverse one of these relationships, then schedule again.",
+        path.join(" \u{2192} ")
+)
+}
+
+#[cfg(test)]
+mod loop_tests {
+    use super::*;
+
+    #[test]
+    fn a_loop_is_named_in_relationship_order() {
+        // 0 -> 1 -> 2 -> 0, and 3 after 2 (waiting because of the loop, not on it).
+        let edges = [(0, 1), (1, 2), (2, 0), (2, 3)];
+        let mut preds = vec![vec![]; 4];
+        for (e, &(_, s)) in edges.iter().enumerate() {
+            preds[s].push(e);
+        }
+        let waiting = [1, 1, 1, 1];
+        let found = relationship_loop(&preds, |e| edges[e].0, &waiting);
+        assert_eq!(found.len(), 3, "{found:?}");
+        for k in 0..3 {
+            let (a, b) = (found[k], found[(k + 1) % 3]);
+            assert!(edges.contains(&(a, b)), "{a} -> {b} is a relationship of the loop {found:?}");
+        }
+        assert!(!found.contains(&3), "the activity after the loop is not on it");
+        let ids = ["A100", "B200", "C300"];
+        let message = loop_message(&found.iter().map(|&i| ids[i]).collect::<Vec<_>>());
+        assert!(message.starts_with("Activity relationship cycle: the relationships loop back on themselves: "), "{message}");
+        assert!(message.contains("A100") && message.contains("B200") && message.contains("C300"), "{message}");
+    }
+
+    #[test]
+    fn a_long_loop_is_shortened() {
+        let ids: Vec<String> = (0..20).map(|i| format!("A{i}")).collect();
+        let message = loop_message(&ids.iter().map(String::as_str).collect::<Vec<_>>());
+        assert!(message.contains("and 8 more, back to A0"), "{message}");
+    }
 }

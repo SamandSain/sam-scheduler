@@ -1,0 +1,60 @@
+# SAM Scheduler Server: settings file (server.conf)
+#
+# One NAME=value per line. Lines that start with # are comments. A value set in the process environment wins over this file.
+# A relative path is taken from the folder this file is in. Use full paths. Remove the # in front of a line to use it.
+# sam-server check-settings lists what the server will use and where each value comes from.
+# The default place of this file is C:\ProgramData\SAM Scheduler Server\server.conf on Windows and /etc/sam-server/server.conf on Linux.
+
+# How the server reaches PostgreSQL. The database must be on this computer, reached by an IP address such as
+# 127.0.0.1 (not the name localhost). A password with symbols such as @ or / is written with %40 or %2F.
+#SAM_DATABASE_URL=postgres://sam_server:CHANGE-THIS-PASSWORD@127.0.0.1:5432/sam
+
+# The address and port the server listens on. 0.0.0.0 means every network card of this computer. The default
+# 127.0.0.1:8080 is this computer only, without encryption (for a test).
+#SAM_LISTEN=0.0.0.0:8443
+
+# The certificate file (PEM) for HTTPS, from your certificate authority. Required, with the key, when the server
+# listens beyond this computer.
+#SAM_TLS_CERT_PEM=C:\ProgramData\SAM Scheduler Server\tls\server-cert.pem
+
+# The private key file (PEM) of that certificate. Keep it readable by the server only.
+#SAM_TLS_KEY_PEM=C:\ProgramData\SAM Scheduler Server\tls\server-key.pem
+
+# A file holding the key that encrypts the stored E-Mail passwords. sam-server setup makes it when it does not
+# exist. Keep a copy somewhere safe, and keep it out of the backup folders.
+#SAM_SECRET_KEY_FILE=C:\ProgramData\SAM Scheduler Server\secret.key
+
+# The folder the nightly backup writes into.
+#SAM_BACKUP_DIR=D:\SAM Backups
+
+# The time of day the nightly backup runs (HH:MM, 24-hour clock, in the SAM_JOB_TIME_ZONE zone). The server
+# keeps a job named nightly-backup for it.
+#SAM_BACKUP_AT=02:00
+
+# How many backups to keep in each backup folder; older ones are removed after each backup.
+#SAM_BACKUP_KEEP=14
+
+# A second folder, on another disk or share, that each finished backup is copied to and checked.
+#SAM_BACKUP_COPY_DIR=\backup-server\sam-copy
+
+# The time zone the scheduled jobs use, an IANA name. Without it the database's time zone is used.
+#SAM_JOB_TIME_ZONE=America/Toronto
+
+# How often the job runner looks for due jobs, in milliseconds. Leave it alone.
+#SAM_JOB_TICK_MS=1000
+
+# The folder the scheduled XER export job writes into (only if you use that job).
+#SAM_XER_EXPORT_DIR=D:\SAM Exports\xer
+
+# The date the scheduled XER export is made as of (only if you use that job).
+#SAM_XER_EXPORT_DATE=
+
+# The currency the scheduled XER export is made in (only if you use that job).
+#SAM_XER_EXPORT_CURRENCY=
+
+# The folder the scheduled report export job writes into (only if you use that job).
+#SAM_REPORT_EXPORT_DIR=D:\SAM Exports\reports
+
+# A folder the server also writes its log into, one file a day; the newest 30 are kept. The Windows service uses
+# the logs folder next to the settings file when this is not set.
+#SAM_LOG_DIR=C:\ProgramData\SAM Scheduler Server\logs

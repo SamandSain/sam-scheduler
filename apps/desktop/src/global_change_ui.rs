@@ -595,7 +595,7 @@ impl GlobalChangeRules {
                 });
             });
             ui.collapsing("Target", |ui| {
-                if crate::menus::server_ui() {
+                if crate::menus::later_ui() {
                     let label = ui.label("SAM Server (leave empty for this workspace)");
                     ui.add_enabled(self.review.is_none(), egui::TextEdit::singleline(&mut self.server)).labelled_by(label.id);
                 }

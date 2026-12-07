@@ -86,7 +86,7 @@ impl IntoResponse for Failure {
             _ => None,
         };
         let message = if status.is_server_error() {
-            eprintln!("SAM server error: {self}");
+            crate::logging::problem(&format!("SAM server error: {self}"));
             "SAM could not complete the request. Check the server log.".into()
         } else {
             self.to_string()
@@ -327,6 +327,10 @@ pub(crate) fn router(store: Store) -> Router {
 .route("/api/v1/projects/{id}/layouts", get(list_layouts).post(commit_layouts))
 .route("/api/v1/projects/{id}/layouts-preview", post(preview_layouts))
 .route("/api/v1/projects/{id}/layouts-own", post(save_own_layout))
+.route("/api/v1/projects/{id}/shared-records", get(list_shared_records))
+.route("/api/v1/projects/{id}/shared-record", get(read_shared_record))
+.route("/api/v1/projects/{id}/shared-record-write", post(write_shared_record))
+.route("/api/v1/projects/{id}/shared-record-delete", post(delete_shared_record))
 .route("/api/v1/projects/{id}/reports", get(list_reports).post(commit_report))
 .route("/api/v1/projects/{id}/reports-preview", post(preview_report))
 .route("/api/v1/projects/{id}/reports-reviewed", post(commit_reviewed_report))
@@ -347,7 +351,21 @@ pub(crate) fn router(store: Store) -> Router {
 .layer(middleware::from_fn_with_state(store.clone(), crate::visibility::redact_project_responses))
 .layer(DefaultBodyLimit::max(sam_domain::request_policy::MAX_REQUEST_BYTES))
 .layer(middleware::from_fn_with_state((store.clone(), uploads, login_uploads), request_body_policy))
-.with_state(store)
+.with_state(store.clone())
+.merge(Router::new().route("/health", get(health)).with_state(store))
+}
+
+/// The monitoring check (r25-server-setup): no sign-in, no data. Answers "ok" and the server version when the database
+/// answers, and 503 "unavailable" when it does not.
+async fn health(State(store): State<Store>) -> Response {
+    let (status, body) = if store.answers().await {
+        (StatusCode::OK, serde_json::json!({ "status": "ok", "version": env!("CARGO_PKG_VERSION") }))
+    } else {
+        (StatusCode::SERVICE_UNAVAILABLE, serde_json::json!({ "status": "unavailable" }))
+    };
+    let mut response = (status, Json(body)).into_response();
+    no_store(response.headers_mut());
+    response
 }
 
 // Authenticate headers before inspecting length or polling the upload. Handlers authenticate
@@ -1971,6 +1989,53 @@ async fn save_own_layout(
 ) -> Result<Response, Failure> {
     let request = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
     Ok(project_response(store.layouts_save_own(&id, &account, request).await?))
+}
+
+#[derive(Deserialize)]
+struct SharedRecordQuery {
+    kind: Option<String>,
+    name: Option<String>,
+}
+
+fn record_kind(text: Option<&str>) -> Result<Option<sam_commands::shared_records::Kind>, Failure> {
+    match text {
+        None => Ok(None),
+        Some(text) => sam_commands::shared_records::Kind::parse(text).map(Some).ok_or_else(|| Failure::Invalid(format!(
+            "\"{text}\" is not a kind of record. The kinds are health-marks, time-impact, submission and pack-settings."
+))),
+    }
+}
+
+/// The records of a project (optionally one kind), without their attached files.
+async fn list_shared_records(
+    State(store): State<Store>, account: Account, Path(id): Path<String>, Query(query): Query<SharedRecordQuery>,
+) -> Result<Response, Failure> {
+    let kind = record_kind(query.kind.as_deref())?;
+    Ok(project_response(store.shared_records_list(&id, &account, kind).await?))
+}
+
+/// One record with its attached file (`record` is null when there is not one).
+async fn read_shared_record(
+    State(store): State<Store>, account: Account, Path(id): Path<String>, Query(query): Query<SharedRecordQuery>,
+) -> Result<Response, Failure> {
+    let kind = record_kind(query.kind.as_deref())?.ok_or_else(|| Failure::Invalid("Name the kind of record to read.".into()))?;
+    let name = query.name.ok_or_else(|| Failure::Invalid("Name the record to read.".into()))?;
+    let record = store.shared_records_read(&id, &account, kind, &name).await?;
+    Ok(project_response(sam_commands::shared_records::Read { record }))
+}
+
+async fn write_shared_record(
+    State(store): State<Store>, account: Account, Path(id): Path<String>, body: Bytes,
+) -> Result<Response, Failure> {
+    let request: sam_commands::shared_records::WriteRequest = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
+    Ok(project_response(store.shared_records_write(&id, &account, request).await?))
+}
+
+async fn delete_shared_record(
+    State(store): State<Store>, account: Account, Path(id): Path<String>, body: Bytes,
+) -> Result<Response, Failure> {
+    let request: sam_commands::shared_records::DeleteRequest = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
+    Ok(project_response(store.shared_records_delete(&id, &account, request).await?))
 }
 
 async fn list_reports(State(store): State<Store>, account: Account, Path(id): Path<String>) -> Result<Response, Failure> {

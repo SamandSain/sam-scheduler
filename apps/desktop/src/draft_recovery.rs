@@ -17,6 +17,10 @@ pub(crate) struct Keeper {
     last_time: Option<f64>,
     standalone: BTreeSet<String>,
     shared: Option<(String, String)>,
+    /// The change stamp each standalone draft was last written at, so an unchanged project is not written again.
+    written: std::collections::BTreeMap<String, u64>,
+    /// Draft writes running on a worker thread (a large project took seconds to write on the window's own thread).
+    writing: Vec<std::thread::JoinHandle<(String, u64, Result<(), String>)>>,
 }
 
 const INTERVAL_SECONDS: f64 = 2.0;
@@ -80,31 +84,50 @@ impl App {
         if self.drafts.last_time.is_some_and(|t| now - t < INTERVAL_SECONDS) || self.lan.busy() {
             return;
         }
+        // Writes in flight finish first: nothing is removed or rewritten under them.
+        let mut failure = None;
+        if !self.drafts.writing.is_empty() {
+            if !self.drafts.writing.iter().all(|w| w.is_finished()) {
+                return;
+            }
+            for done in std::mem::take(&mut self.drafts.writing) {
+                match done.join() {
+                    Ok((id, stamp, Ok(()))) => { self.drafts.written.insert(id, stamp); }
+                    Ok((_, _, Err(error))) => failure = Some(error),
+                    Err(_) => failure = Some("A draft could not be written.".to_owned()),
+                }
+            }
+        }
         self.drafts.last_time = Some(now);
         let workspace = self.workspace_path.clone();
         let mut live = BTreeSet::new();
-        let mut failure = None;
         if !self.lan.active() {
             for session in self.session.iter().chain(self.open_projects.other.values()) {
                 if !session.dirty() || session.revision() == 0 {
                     continue;
                 }
                 let id = session.document().input.project.id.clone();
+                let stamp = session.change_stamp();
+                if self.drafts.written.get(&id) == Some(&stamp) {
+                    live.insert(id);
+                    continue;
+                }
                 let draft = StandaloneDraft {
                     project_id: id.clone(),
                     base_revision: session.revision(),
                     state: session.state().clone(),
                 };
-                match drafts::write_standalone(&workspace, &draft) {
-                    Ok(()) => {
-                        live.insert(id);
-                    }
-                    Err(error) => failure = Some(error),
-                }
+                let to = workspace.clone();
+                self.drafts.writing.push(std::thread::spawn(move || {
+                    let result = drafts::write_standalone(&to, &draft);
+                    (draft.project_id.clone(), stamp, result)
+                }));
+                live.insert(id);
             }
         }
         for gone in self.drafts.standalone.difference(&live).cloned().collect::<Vec<_>>() {
             let _ = drafts::remove_standalone(&workspace, &gone);
+            self.drafts.written.remove(&gone);
         }
         self.drafts.standalone = live;
         let shared = self.shared_draft_snapshot();

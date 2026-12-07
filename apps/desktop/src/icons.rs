@@ -257,6 +257,10 @@ pub fn for_title(title: &str) -> Option<IconId> {
 /// Dialog titles that differ from the caption of the command that opens them (the standard window titles), so those
 /// dialogs carry their command's icon too.
 const TITLE_ALIASES: &[(&str, IconId)] = &[
+    // The shared server's own windows (end test pass, 4 Dec 2026): signing in and the planner's own password.
+    ("sign in to sam server", IconId::Security),
+    ("change password", IconId::Security),
+    ("security profiles", IconId::Security),
     ("new project", IconId::FileNew),
     ("open project", IconId::FileOpen),
     ("add activity", IconId::Add),
@@ -448,6 +452,7 @@ fn command_icon(cmd: Cmd, caption: &str, list: &[Entry]) -> Option<IconId> {
         Cmd::OpenShared => I::OpenShared,
         Cmd::Exit => I::Exit,
         Cmd::Undo => I::Undo,
+        Cmd::UndoLastImport => I::Undo,
         Cmd::Redo => I::Redo,
         Cmd::CutActivities | Cmd::CutWbs | Cmd::CutProject => I::Cut,
         Cmd::CopyActivities | Cmd::CopyWbs | Cmd::CopyProject => I::Copy,
@@ -581,6 +586,13 @@ fn command_icon(cmd: Cmd, caption: &str, list: &[Entry]) -> Option<IconId> {
         Cmd::ScheduleComparison => I::ScheduleCompare,
         Cmd::WindowAnalysis | Cmd::WindowAnalysisExport => I::ScheduleCompare,
         Cmd::ConnectAiAgent => I::Network,
+        // 0.4: the nearest icons of the set (the frames' pulse, clock, box and grid glyphs are not in it).
+        Cmd::ScheduleHealth => I::CheckSchedule,
+        Cmd::TimeImpact => I::ScheduleCompare,
+        Cmd::ScheduleReports => I::Reports,
+        Cmd::SubmissionPack => I::Send,
+        Cmd::ExportProgressSheet => I::Export,
+        Cmd::ImportProgressSheet => I::Import,
         Cmd::JobServices => I::Jobs,
         // Batch Reports is a Reports window family command (no icon of its own captured): the Reports icon.
         Cmd::Reports | Cmd::ReportsView | Cmd::BatchReports => I::Reports,

@@ -4,7 +4,8 @@ use crate::theme::*;
 use chrono::{Datelike, NaiveDateTime};
 use eframe::egui::{self, Align2, Color32, FontId, Pos2, Rect, Stroke, Vec2};
 use sam_domain::workspace::ProjectState;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::sync::Arc;
 const ROW: f32 = 28.;
 /// had the coarser tier in semibold and the finer one in grey).
 pub(crate) fn timescale_font(_major: bool) -> FontId {
@@ -132,6 +133,9 @@ impl Row {
 }
 #[derive(Default)]
 pub struct Rows {
+    /// What the table and chart work out once about these rows (dates, row positions, relationship ends) and keep until
+    /// the rows are rebuilt (r23-speed). A copy of the rows starts with none.
+    pub view: ViewCache,
     pub items: Vec<Row>,
     pub links: Vec<(String, String)>,
     /// Links that drive their successor (predecessor ID, successor ID), and whether the schedule
@@ -179,6 +183,160 @@ pub struct Rows {
     pub notes: BTreeMap<(String, String), String>,
     /// Shift sight lines.
     pub tick_sources: crate::gantt_bars::TickSources,
+}
+/// The rows a table shows: all of the shown rows, or the few that a quick-find text keeps.
+enum Items<'a> {
+    All(&'a [Row]),
+    Some(Vec<&'a Row>),
+}
+impl<'a> Items<'a> {
+    fn len(&self) -> usize {
+        match self { Items::All(all) => all.len(), Items::Some(some) => some.len() }
+    }
+    fn at(&self, i: usize) -> &Row {
+        match self { Items::All(all) => &all[i], Items::Some(some) => some[i] }
+    }
+    fn iter(&self) -> Box<dyn Iterator<Item = &Row> + '_> {
+        match self { Items::All(all) => Box::new(all.iter()), Items::Some(some) => Box::new(some.iter().copied()) }
+    }
+}
+
+/// The ends of the relationship lines among the rows, as row positions, with what finds the lines that touch a range of
+/// rows without looking at every line (r23-speed).
+struct LinkIndex {
+    /// (predecessor row, successor row, position in `Rows::links`), in the order of `Rows::links`.
+    ends: Vec<(u32, u32, u32)>,
+    /// Compressed lists: `touching[start[r]..start[r + 1]]` are the `ends` positions with an end in row r.
+    start: Vec<u32>,
+    touching: Vec<u32>,
+    /// The `ends` positions ordered by their upper row, then 256 at a time with the largest lower row of each block, to find
+    /// the lines that run across a range from above it to below it.
+    by_upper: Vec<u32>,
+    block_lowest: Vec<u32>,
+    upper_of: Vec<u32>,
+}
+const LINK_BLOCK: usize = 256;
+impl LinkIndex {
+    fn build(links: &[(String, String)], row_of: &HashMap<String, u32>, rows: usize) -> Self {
+        let mut ends = Vec::with_capacity(links.len());
+        for (k, (pred, succ)) in links.iter().enumerate() {
+            if let (Some(&p), Some(&s)) = (row_of.get(pred), row_of.get(succ)) {
+                ends.push((p, s, k as u32));
+            }
+        }
+        let mut count = vec![0u32; rows + 1];
+        for &(p, s, _) in &ends {
+            count[p as usize] += 1;
+            if s != p { count[s as usize] += 1; }
+        }
+        let mut start = vec![0u32; rows + 1];
+        for r in 0..rows { start[r + 1] = start[r] + count[r]; }
+        let mut fill = start.clone();
+        let mut touching = vec![0u32; start[rows] as usize];
+        for (i, &(p, s, _)) in ends.iter().enumerate() {
+            touching[fill[p as usize] as usize] = i as u32;
+            fill[p as usize] += 1;
+            if s != p {
+                touching[fill[s as usize] as usize] = i as u32;
+                fill[s as usize] += 1;
+            }
+        }
+        // Lines ordered by their upper row (the smaller row number).
+        let upper = |i: u32| ends[i as usize].0.min(ends[i as usize].1);
+        let lower = |i: u32| ends[i as usize].0.max(ends[i as usize].1);
+        let mut by_upper: Vec<u32> = (0..ends.len() as u32).collect();
+        by_upper.sort_by_key(|&i| upper(i));
+        let block_lowest = by_upper.chunks(LINK_BLOCK).map(|c| c.iter().map(|&i| lower(i)).max().unwrap_or(0)).collect();
+        let upper_of = by_upper.iter().map(|&i| upper(i)).collect();
+        Self { ends, start, touching, by_upper, block_lowest, upper_of }
+    }
+    /// The positions in `ends`, in line order, of the lines the original loop drew for the rows `range`: every line with an end
+    /// in the range, and every line with one end above the range and the other below it.
+    fn drawn_for(&self, range: &std::ops::Range<usize>) -> Vec<u32> {
+        let mut out: Vec<u32> = Vec::new();
+        let rows = self.start.len().saturating_sub(1);
+        for r in range.start..range.end.min(rows) {
+            out.extend_from_slice(&self.touching[self.start[r] as usize..self.start[r + 1] as usize]);
+        }
+        // Lines from above to below: upper row before the range, lower row after it.
+        let above = self.upper_of.partition_point(|&u| (u as usize) < range.start);
+        let lowest_needed = range.end as u32;
+        for (b, chunk) in self.by_upper[..above].chunks(LINK_BLOCK).enumerate() {
+            if self.block_lowest[b] < lowest_needed { continue; }
+            for &i in chunk {
+                let (p, s, _) = self.ends[i as usize];
+                if p.max(s) >= lowest_needed { out.push(i); }
+            }
+        }
+        out.sort_unstable();
+        out.dedup();
+        out
+    }
+}
+
+/// Worked out once for a set of rows and kept with them: the parsed dates, where each row is, the longest name, and the lines
+/// between rows. The table and chart read these every frame instead of rebuilding them (r23-speed).
+pub struct ViewIndex {
+    id: u64,
+    first: Option<NaiveDateTime>,
+    last: Option<NaiveDateTime>,
+    longest_name: usize,
+    row_of: HashMap<String, u32>,
+    /// Each row's start and finish, read from their text once.
+    dates: Vec<(Option<NaiveDateTime>, Option<NaiveDateTime>)>,
+    report_of: HashMap<String, u32>,
+    links: std::cell::OnceCell<LinkIndex>,
+}
+fn next_view_id() -> u64 {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+    NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+}
+impl ViewIndex {
+    fn build(items: &Items, report: Option<&sam_commands::ActivityReport>) -> Self {
+        let n = items.len();
+        let mut dates = Vec::with_capacity(n);
+        let mut row_of = HashMap::with_capacity(n);
+        let (mut first, mut last): (Option<NaiveDateTime>, Option<NaiveDateTime>) = (None, None);
+        let mut longest_name = 1;
+        for (i, r) in items.iter().enumerate() {
+            let (a, b) = (date(&r.start), date(&r.finish));
+            if let Some(a) = a { first = Some(first.map_or(a, |f| f.min(a))); }
+            if let Some(b) = b { last = Some(last.map_or(b, |l| l.max(b))); }
+            dates.push((a, b));
+            if !r.group {
+                longest_name = longest_name.max(r.name.chars().count());
+                row_of.insert(r.id.clone(), i as u32);
+            }
+        }
+        let report_of = report
+.into_iter()
+.flat_map(|r| r.rows.iter())
+.enumerate()
+.map(|(i, r)| (r.activity_id.clone(), i as u32))
+.collect();
+        Self { id: next_view_id(), first, last, longest_name, row_of, dates, report_of, links: std::cell::OnceCell::new() }
+    }
+}
+/// The kept [`ViewIndex`] of a set of rows. It is only reused for the same rows and report (the rows are rebuilt, with an
+/// empty cache, whenever a project or layout change reaches them); a copy of the rows starts empty.
+#[derive(Default)]
+pub struct ViewCache(std::cell::RefCell<Option<((usize, usize, usize, usize), Arc<ViewIndex>)>>);
+
+/// A layout report's rows by activity ID, looked up in the index kept with the rows.
+struct ReportRows<'a> {
+    report: Option<&'a sam_commands::ActivityReport>,
+    by_id: &'a HashMap<String, u32>,
+}
+impl<'a> ReportRows<'a> {
+    fn get(&self, id: &str) -> Option<&'a sam_commands::ActivityReportRow> {
+        self.by_id.get(id).and_then(|&i| self.report?.rows.get(i as usize))
+    }
+}
+impl std::ops::Index<&str> for ReportRows<'_> {
+    type Output = sam_commands::ActivityReportRow;
+    fn index(&self, id: &str) -> &Self::Output {
+        self.get(id).unwrap_or_else(|| panic!("no report row for {id}"))
+    }
 }
 fn date(s: &str) -> Option<NaiveDateTime> {
     NaiveDateTime::parse_from_str(s, "%Y-%m-%d %H:%M").ok()
@@ -301,6 +459,7 @@ pub fn from_state(state: &ProjectState) -> Rows {
         depth: usize,
         state: &ProjectState,
         results: &BTreeMap<&str, &BTreeMap<String, String>>,
+        by_wbs: &HashMap<&str, Vec<&sam_domain::schedule::Activity>>,
         out: &mut Rows,
 ) {
         let d = &state.document;
@@ -321,7 +480,7 @@ pub fn from_state(state: &ProjectState) -> Rows {
             remaining_start: String::new(),
             total_float: FloatValue::NotAggregated,
         });
-        for a in d.input.activities.iter().filter(|a| a.wbs == id) {
+        for a in by_wbs.get(id).into_iter().flatten().copied() {
             if let Some(calendar) = d.input.calendar_by_id(&a.calendar) {
                 out.calendar_spans.insert(a.id.clone(), crate::rate_display::calendar_span(calendar));
                 out.activity_calendar.insert(a.id.clone(), calendar.id.clone());
@@ -387,7 +546,7 @@ pub fn from_state(state: &ProjectState) -> Rows {
 .iter()
 .filter(|w| w.parent.as_deref() == Some(id))
         {
-            visit(&w.id, depth + 1, state, results, out);
+            visit(&w.id, depth + 1, state, results, by_wbs, out);
         }
         out.items[group].start = out.items[group + 1..]
 .iter()
@@ -402,8 +561,13 @@ pub fn from_state(state: &ProjectState) -> Rows {
 .max()
 .unwrap_or_default();
     }
+    // The activities of each WBS element in their order, listed once (each element used to scan every activity).
+    let mut by_wbs: HashMap<&str, Vec<&sam_domain::schedule::Activity>> = HashMap::new();
+    for a in &d.input.activities {
+        by_wbs.entry(a.wbs.as_str()).or_default().push(a);
+    }
     for w in d.input.wbs.iter().filter(|w| w.parent.is_none()) {
-        visit(&w.id, 0, state, &results, &mut out);
+        visit(&w.id, 0, state, &results, &by_wbs, &mut out);
     }
     {
         use sam_domain::layouts::BarKind;
@@ -567,7 +731,7 @@ pub(crate) fn default_band(level: usize) -> egui::Color32 {
 fn row_tint(
     report: Option<&sam_commands::ActivityReport>,
     row: &Row,
-    report_rows: &BTreeMap<&str, &sam_commands::ActivityReportRow>,
+    report_rows: &ReportRows,
 ) -> Option<egui::Color32> {
     let report = report?;
     let parse = |hex: &str| {
@@ -655,14 +819,34 @@ pub fn layout_rows(source: &Rows, report: &sam_commands::ActivityReport) -> Rows
                 activities.entry(&r.wbs_id).or_default().push(row);
             }
         }
+        // Each group's summary span is read from per-WBS spans folded into the groups above them, once (every group used to
+        // scan every report row: groups times activities).
+        let mut direct: BTreeMap<&str, (Option<&str>, Option<&str>)> = BTreeMap::new();
+        for r in &report.rows {
+            if !path_of.contains_key(r.wbs_id.as_str()) { continue; }
+            if let Some(row) = by_id.get(r.activity_id.as_str()) {
+                let e = direct.entry(r.wbs_id.as_str()).or_default();
+                if !row.start.is_empty() { e.0 = Some(e.0.map_or(row.start.as_str(), |m| m.min(row.start.as_str()))); }
+                if !row.finish.is_empty() { e.1 = Some(e.1.map_or(row.finish.as_str(), |m| m.max(row.finish.as_str()))); }
+            }
+        }
+        let mut folded: BTreeMap<&[String], (Option<&str>, Option<&str>)> = BTreeMap::new();
+        for (wbs, (lo, hi)) in &direct {
+            let p = &path_of[wbs];
+            for k in 1..=p.len() {
+                let e = folded.entry(&p[..k]).or_default();
+                if let Some(lo) = lo { e.0 = Some(e.0.map_or(*lo, |m| m.min(*lo))); }
+                if let Some(hi) = hi { e.1 = Some(e.1.map_or(*hi, |m| m.max(*hi))); }
+            }
+        }
         for (path, template) in groups {
             let mut group = template.clone();
             if activities.contains_key(template.id.as_str()) {
                 group.name = format!("{} · {}", path.join(" / "), group.name);
             }
             // The summary bar spans every activity under the group, nested groups included.
-            let under: Vec<_> = report.rows.iter().filter(|r| path_of.get(r.wbs_id.as_str()).is_some_and(|p| p.starts_with(&path))).cloned().collect();
-            summaries.insert(group.id.clone(), span_of(&under, &by_id));
+            let (lo, hi) = folded.get(path.as_slice()).copied().unwrap_or_default();
+            summaries.insert(group.id.clone(), (lo.unwrap_or_default().to_owned(), hi.unwrap_or_default().to_owned()));
             group.start.clear(); group.finish.clear();
             let depth = group.depth;
             items.push(group);
@@ -903,22 +1087,39 @@ pub fn show_layout(
     let table = *cols.last().unwrap();
     let mut selection = None;
     let filter = filter.to_lowercase();
-    let items: Vec<_> = rows
-.items
-.iter()
-.filter(|r| {
-            report.is_some()
-                || filter.is_empty()
-                || r.group
-                || r.id.to_lowercase().contains(&filter)
-                || r.name.to_lowercase().contains(&filter)
-        })
-.collect();
+    let probe = crate::probe::span("sl: items list");
+    // The rows are shown whole unless a quick-find text keeps some (a layout's report has already chosen its rows). Whole rows
+    // keep their index between frames.
+    let cacheable = report.is_some() || filter.is_empty();
+    let items = if cacheable {
+        Items::All(&rows.items)
+    } else {
+        Items::Some(rows.items.iter().filter(|r| r.group || r.id.to_lowercase().contains(&filter) || r.name.to_lowercase().contains(&filter)).collect())
+    };
+    drop(probe);
+    let probe = crate::probe::span("sl: view index");
+    let index: Arc<ViewIndex> = if cacheable {
+        let key = (rows.items.len(), rows.links.len(), report.map_or(0, |r| r as *const _ as usize), report.map_or(0, |r| r.rows.len()));
+        let mut kept = rows.view.0.borrow_mut();
+        match kept.as_ref() {
+            Some((k, i)) if *k == key => i.clone(),
+            _ => {
+                let fresh = Arc::new(ViewIndex::build(&items, report));
+                *kept = Some((key, fresh.clone()));
+                fresh
+            }
+        }
+    } else {
+        Arc::new(ViewIndex::build(&items, report))
+    };
+    let report_rows = ReportRows { report, by_id: &index.report_of };
+    drop(probe);
+    let probe = crate::probe::span("sl: cell grid keys");
     // In-cell editing (cell_edit.rs): activity rows in Activities, WBS rows in WBS, project rows in Projects.
     let cell_table = if activities { Some(T::Activities) } else if projects { Some(T::Projects) } else if wbs { Some(T::Wbs) } else { None };
     let editable_row = |r: &Row| if wbs { r.group } else { !r.group };
     if let (Some(grid), Some(table)) = (cells.as_deref_mut(), cell_table) {
-        let keys = items.iter().filter(|r| editable_row(r)).map(|r| r.id.clone()).collect();
+        let keys = || items.iter().filter(|r| editable_row(r)).map(|r| r.id.clone()).collect();
         let columns = match report {
             Some(report) => report.layout.columns.iter().map(|c| K::Activity(*c))
 .chain(report.layout.custom_columns.iter().map(|f| K::Custom(f.clone()))).collect(),
@@ -926,14 +1127,14 @@ pub fn show_layout(
             None if wbs => vec![K::WbsCode, K::WbsName, K::Calculated, K::Calculated, K::Calculated, K::Calculated],
             None => [C::Id, C::Name, C::OriginalDurationHours, C::Start, C::Finish, C::TotalFloatHours].into_iter().map(K::Activity).collect(),
         };
-        grid.on_table(table, keys, columns, ui.ctx().cumulative_pass_nr());
+        // The keys are listed again only when the rows are new (a long list of IDs was copied every frame).
+        grid.on_table_keyed(table, cacheable.then_some((index.id, wbs)), keys, columns, ui.ctx().cumulative_pass_nr());
     }
-    let first = items
-.iter()
-.filter_map(|r| date(&r.start))
-.min()
-.or_else(|| date(&rows.data_date));
-    let last = items.iter().filter_map(|r| date(&r.finish)).max().or(first);
+    drop(probe);
+    let probe = crate::probe::span("sl: first and last dates");
+    let first = index.first.or_else(|| date(&rows.data_date));
+    let last = index.last.or(first);
+    drop(probe);
     let gantt = report.map(|r| r.layout.gantt.clone()).or_else(|| chart.cloned()).unwrap_or_default();
     // The Relationship Lines button is the layout's own setting (DependStyles show_depend); a layout with no saved
     // choice follows the View toggle.
@@ -989,11 +1190,6 @@ pub fn show_layout(
     }) };
     // The chart's drawn geometry, so a headless run can compare pixels with dates (x_of's table and width).
     ui.ctx().data_mut(|d| d.insert_temp(egui::Id::NULL.with("gantt-chart-geometry"), (chart_at, chart_end, days)));
-    let report_rows: BTreeMap<_, _> = report
-.into_iter()
-.flat_map(|r| r.rows.iter())
-.map(|r| (r.activity_id.as_str(), r))
-.collect();
     let custom_headers: Vec<_> = report
 .into_iter()
 .flat_map(|r| {
@@ -1030,7 +1226,7 @@ pub fn show_layout(
         });
         let size = f32::from(t.font_size.unwrap_or(13)) * 0.55;
         let per_line = (avail / size).floor().max(8.) as usize;
-        let longest = items.iter().filter(|x| !x.group).map(|x| x.name.chars().count()).max().unwrap_or(1);
+        let longest = index.longest_name;
         let lines = longest.div_ceil(per_line).clamp(1, usize::from(t.max_lines.unwrap_or(sam_domain::layouts::MAX_ROW_LINES)));
         base.max(lines as f32 * (f32::from(t.font_size.unwrap_or(13)) + 4.) + 4.)
     });
@@ -1232,12 +1428,6 @@ pub fn show_layout(
             }
             let vertical_output = vertical.show_rows(ui, row_h, items.len(), |ui, range| {
                     let top = ui.cursor().top() - range.start as f32 * row_h;
-                    let index: BTreeMap<_, _> = items
-.iter()
-.enumerate()
-.filter(|(_, r)| !r.group)
-.map(|(i, r)| (r.id.as_str(), i))
-.collect();
                     let left = ui.cursor().left();
                     // A key moved the current cell: bring its row into view.
                     if let Some(grid) = cells.as_deref_mut()
@@ -1247,8 +1437,26 @@ pub fn show_layout(
                         ui.scroll_to_rect(Rect::from_min_size(Pos2::new(left, top + at as f32 * row_h), Vec2::new(table, row_h)), None);
                     }
                     let mut note_boxes: Vec<(Pos2, String)> = Vec::new();
+                    // Nonwork days (Saturday and Sunday), once for the frame as runs of days: the same on every row, so each
+                    // row paints a few runs instead of a rectangle per day (r23-speed).
+                    let mut nonwork_runs: Vec<(f32, f32)> = Vec::new();
+                    if let Some(start) = first.filter(|_| show_chart && days <= 366. && day_ticks) {
+                        let one = chart_px / days;
+                        let mut run: Option<(i64, i64)> = None;
+                        for day in 0..days as i64 {
+                            let weekend = start.checked_add_signed(chrono::Duration::days(day)).is_some_and(|d| d.weekday().number_from_monday() > 5);
+                            run = match (run, weekend) {
+                                (Some((from, to)), true) if to == day => Some((from, day + 1)),
+                                (Some((from, to)), _) => { nonwork_runs.push((chart_at + 12. + from as f32 / days * chart_px, (to - from) as f32 * one)); if weekend { Some((day, day + 1)) } else { None } }
+                                (None, true) => Some((day, day + 1)),
+                                (None, false) => None,
+                            };
+                        }
+                        if let Some((from, to)) = run { nonwork_runs.push((chart_at + 12. + from as f32 / days * chart_px, (to - from) as f32 * one)); }
+                    }
+                    let probe = crate::probe::span("sl: visible rows drawn");
                     for i in range.clone() {
-                        let row = items[i];
+                        let row = items.at(i);
                         let (rect, response) =
                             crate::table::row(ui, width, row_h, i, if activities && !row.group {selected_activities.is_some_and(|set|set.contains(&row.id)) || row.id == selected} else if activities && row.group {selected.is_empty() && selected_group == Some(row.id.as_str())} else {row.id == selected}, row.group);
                         let tint = row_tint(report, row, &report_rows);
@@ -1277,24 +1485,12 @@ pub fn show_layout(
                         }
                         if let Some(start) = first.filter(|_| show_chart) {
                             // Nonwork days are shaded only where the time scale shows days (the standard behaviour: none at weeks and above,
-                            for day in 0..if days <= 366. && day_ticks { days as i64 } else { 0 } {
-                                let x = rect.left()
-                                    + chart_at
-                                    + 12.
-                                    + day as f32 / days * chart_px;
-                                if let Some(d) =
-                                    start.checked_add_signed(chrono::Duration::days(day))
-                                    && d.weekday().number_from_monday() > 5
-                                {
-                                    ui.painter().rect_filled(
-                                        Rect::from_min_size(
-                                            Pos2::new(x, rect.top()),
-                                            Vec2::new(chart_px / days, row_h),
-),
-                                        0.,
-                                        crate::theme::NONWORK_SHADE,
+                            for &(x, width) in &nonwork_runs {
+                                ui.painter().rect_filled(
+                                    Rect::from_min_size(Pos2::new(rect.left() + x, rect.top()), Vec2::new(width, row_h)),
+                                    0.,
+                                    crate::theme::NONWORK_SHADE,
 );
-                                }
                             }
                             // Bar Chart Options' vertical sight lines.
                             for (at, major, style) in &sight_lines {
@@ -1649,6 +1845,10 @@ pub fn show_layout(
                             }
                             if activities && !row.group && first.is_some() {
                                 crate::gantt_drag::interact(ui, rect, &row.id, &shapes, chart_px / days);
+                                // Link handles at the bar's ends, and this bar as a link's drop target (gantt_link.rs).
+                                if let Some((bar, _)) = crate::gantt_drag::target(rect, &shapes) {
+                                    crate::gantt_link::interact(ui, rect, &row.id, bar);
+                                }
                             }
                         }
                         // Row lines: the table's under every row; the chart's at Bar Chart Options' horizontal sight lines,
@@ -1766,6 +1966,7 @@ pub fn show_layout(
                             });
                         }
                     }
+                    drop(probe);
                     let painter =
                         ui.painter()
 .with_clip_rect(ui.clip_rect().intersect(Rect::from_min_max(
@@ -1792,37 +1993,75 @@ pub fn show_layout(
                     } else {
                         BTreeMap::new()
                     };
-                    let row_of = |id: &str| index.get(id).or_else(|| hidden_band.get(id).and_then(|band| index.get(band)));
-                    for (pred, succ) in rows.links.iter().filter(|_| relationship_lines) {
-                        if hidden_band.get(pred.as_str()).is_some_and(|b| hidden_band.get(succ.as_str()) == Some(b)) {
-                            continue;
-                        }
-                        if let (Some(&pi), Some(&si)) = (row_of(pred.as_str()), row_of(succ.as_str())) {
-                            if (pi < range.start && si < range.start)
-                                || (pi >= range.end && si >= range.end)
-                            {
-                                continue;
+                    let probe = crate::probe::span("sl: relationship lines");
+                    // Each line is drawn from the row's own dates, read once. Without collapsed bands the lines with an end in the rows
+                    // shown (or running across them) come from the index kept with the rows; with them, every line is looked at.
+                    // On a double-click the lines drawn this frame are kept, to find the one clicked (gantt_link.rs).
+                    let double = activities && show_chart && ui.input(|i| i.pointer.button_double_clicked(egui::PointerButton::Primary));
+                    let drawn = std::cell::RefCell::new(Vec::new());
+                    let draw_link = |pi: usize, si: usize, pred: &str, succ: &str| {
+                        if let (Some(x1), Some(x2)) = (
+                            first.filter(|_| show_chart).zip(index.dates[pi].1).map(|(a, b)| crate::gantt_bars::x_of(a, days, chart_at, chart_end, b)),
+                            first.filter(|_| show_chart).zip(index.dates[si].0).map(|(a, b)| crate::gantt_bars::x_of(a, days, chart_at, chart_end, b)),
+) {
+                            let p = Pos2::new(left + x1, top + pi as f32 * row_h + row_h / 2.);
+                            let s = Pos2::new(left + x2, top + si as f32 * row_h + row_h / 2.);
+                            let elbow = (p.x + 6.).min(s.x - 4.);
+                            let points =
+                                vec![p, Pos2::new(elbow, p.y), Pos2::new(elbow, s.y), s];
+                            if double {
+                                drawn.borrow_mut().push((points.clone(), pred.to_owned(), succ.to_owned()));
                             }
-                            if let (Some(x1), Some(x2)) =
-                                (xdate(&items[pi].finish), xdate(&items[si].start))
-                            {
-                                let p = Pos2::new(left + x1, top + pi as f32 * row_h + row_h / 2.);
-                                let s = Pos2::new(left + x2, top + si as f32 * row_h + row_h / 2.);
-                                let elbow = (p.x + 6.).min(s.x - 4.);
-                                let points =
-                                    vec![p, Pos2::new(elbow, p.y), Pos2::new(elbow, s.y), s];
-                                let style = crate::gantt_bars::line_style(rows, &gantt, pred, succ);
-                                let stroke = Stroke::new(style.width, SECONDARY);
-                                if style.dashed {
-                                    painter.extend(egui::Shape::dashed_line(&points, stroke, 4., 3.));
-                                } else {
-                                    painter.add(egui::Shape::line(points, stroke));
+                            let style = crate::gantt_bars::line_style(rows, &gantt, pred, succ);
+                            let stroke = Stroke::new(style.width, SECONDARY);
+                            if style.dashed {
+                                painter.extend(egui::Shape::dashed_line(&points, stroke, 4., 3.));
+                            } else {
+                                painter.add(egui::Shape::line(points, stroke));
+                            }
+                            painter.line_segment([s - Vec2::new(4., 3.), s], stroke);
+                            painter.line_segment([s - Vec2::new(4., -3.), s], stroke);
+                        }
+                    };
+                    if relationship_lines {
+                        if hidden_band.is_empty() && cacheable {
+                            let lines = index.links.get_or_init(|| LinkIndex::build(&rows.links, &index.row_of, items.len()));
+                            for i in lines.drawn_for(&range) {
+                                let (pi, si, k) = lines.ends[i as usize];
+                                let (pred, succ) = &rows.links[k as usize];
+                                draw_link(pi as usize, si as usize, pred, succ);
+                            }
+                        } else {
+                            let row_of = |id: &str| index.row_of.get(id).or_else(|| hidden_band.get(id).and_then(|band| index.row_of.get(*band))).map(|&i| i as usize);
+                            for (pred, succ) in &rows.links {
+                                if hidden_band.get(pred.as_str()).is_some_and(|b| hidden_band.get(succ.as_str()) == Some(b)) {
+                                    continue;
                                 }
-                                painter.line_segment([s - Vec2::new(4., 3.), s], stroke);
-                                painter.line_segment([s - Vec2::new(4., -3.), s], stroke);
+                                if let (Some(pi), Some(si)) = (row_of(pred.as_str()), row_of(succ.as_str())) {
+                                    if (pi < range.start && si < range.start) || (pi >= range.end && si >= range.end) {
+                                        continue;
+                                    }
+                                    draw_link(pi, si, pred, succ);
+                                }
                             }
                         }
                     }
+                    // A double-click on a relationship line opens Edit Relationship instead of editing the row under it.
+                    if double
+                        && let Some(p) = ui.input(|i| i.pointer.interact_pos()).filter(|p| painter.clip_rect().contains(*p))
+                        && let Some(line) = crate::gantt_link::line_at(p, &drawn.borrow())
+                    {
+                        crate::gantt_link::open_line(ui.ctx(), &line.1, &line.2);
+                        if let Some(s) = selection.as_mut() {
+                            s.edit = false;
+                        }
+                    }
+                    // Ctrl and the mouse wheel over the chart zoom the timescale.
+                    if show_chart {
+                        let over = ui.input(|i| i.pointer.hover_pos()).is_some_and(|p| painter.clip_rect().contains(p));
+                        crate::gantt_link::wheel_zoom(ui.ctx(), over);
+                    }
+                    drop(probe);
                     // The progress line: down the
                     // data date, bending out to each activity's progress point and back.
                     if activities && gantt.options.progress_line
@@ -1833,7 +2072,7 @@ pub fn show_layout(
                         let dd_x = x_at(dd);
                         let mut points = Vec::new();
                         for i in range.clone() {
-                            let row = items[i];
+                            let row = items.at(i);
                             let (row_top, row_mid) = (top + i as f32 * row_h, top + i as f32 * row_h + row_h / 2.);
                             points.push(Pos2::new(dd_x, row_top));
                             if row.group {

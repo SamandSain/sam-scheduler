@@ -24,9 +24,114 @@ const INTRO: &str = "An AI tool that supports MCP (the Model Context Protocol) c
 read projects and reports, preview changes, schedule, level and export. It saves a change only after you approve that \
 change in the AI tool.";
 
+/// How an AI app takes a server entry.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Format {
+    /// A JSON file with an `mcpServers` object; `typed` adds `"type": "stdio"`, which that app's file expects.
+    Json { typed: bool },
+    /// A TOML file with an `[mcp_servers.NAME]` table.
+    Toml,
+    /// A command that adds the entry itself.
+    Command,
+}
+
+/// The AI apps SAM names. Where each keeps its MCP servers and
+/// what it needs afterwards were read from each maker's own setup pages on 4 Dec 2026; Other is the plain entry for any
+/// app that starts a local program.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum AiApp {
+    ClaudeDesktop,
+    ClaudeCode,
+    ChatGptCodex,
+    VsCodeCopilot,
+    GrokBuild,
+    DevinDesktop,
+    GeminiCli,
+    Antigravity,
+    Other,
+}
+
+impl AiApp {
+    pub(crate) const ALL: [AiApp; 9] = [
+        AiApp::ClaudeDesktop,
+        AiApp::ClaudeCode,
+        AiApp::ChatGptCodex,
+        AiApp::VsCodeCopilot,
+        AiApp::GrokBuild,
+        AiApp::DevinDesktop,
+        AiApp::GeminiCli,
+        AiApp::Antigravity,
+        AiApp::Other,
+    ];
+
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            AiApp::ClaudeDesktop => "Claude (desktop app)",
+            AiApp::ClaudeCode => "Claude Code",
+            AiApp::ChatGptCodex => "ChatGPT desktop app or Codex",
+            AiApp::VsCodeCopilot => "VS Code with GitHub Copilot",
+            AiApp::GrokBuild => "Grok Build (formerly Cursor)",
+            AiApp::DevinDesktop => "Devin Desktop (formerly Windsurf)",
+            AiApp::GeminiCli => "Gemini CLI",
+            AiApp::Antigravity => "Antigravity",
+            AiApp::Other => "Another app that supports MCP",
+        }
+    }
+
+    fn format(self) -> Format {
+        match self {
+            AiApp::ClaudeCode => Format::Command,
+            AiApp::ChatGptCodex => Format::Toml,
+            AiApp::VsCodeCopilot | AiApp::GrokBuild => Format::Json { typed: true },
+            _ => Format::Json { typed: false },
+        }
+    }
+
+    /// Where the entry goes, for this computer.
+    pub(crate) fn place(self) -> &'static str {
+        let mac = cfg!(target_os = "macos");
+        match self {
+            AiApp::ClaudeDesktop if mac => "In Claude, open Settings > Developer > Edit Config (~/Library/Application Support/Claude/claude_desktop_config.json) and add the entry to its mcpServers.",
+            AiApp::ClaudeDesktop => "In Claude, open Settings > Developer > Edit Config (%APPDATA%\\Claude\\claude_desktop_config.json) and add the entry to its mcpServers.",
+            AiApp::ClaudeCode => "Paste the command into a command prompt. It adds SAM for every folder you open in Claude Code.",
+            AiApp::ChatGptCodex if mac => "In the ChatGPT desktop app, Settings > MCP servers > Add server > STDIO takes the same program and arguments; or add the entry to ~/.codex/config.toml, which ChatGPT and every Codex app share.",
+            AiApp::ChatGptCodex => "In the ChatGPT desktop app, Settings > MCP servers > Add server > STDIO takes the same program and arguments; or add the entry to %USERPROFILE%\\.codex\\config.toml, which ChatGPT and every Codex app share.",
+            AiApp::VsCodeCopilot if mac => "Add the entry to ~/.copilot/mcp-config.json, or use Customizations > MCP Servers in VS Code.",
+            AiApp::VsCodeCopilot => "Add the entry to %USERPROFILE%\\.copilot\\mcp-config.json, or use Customizations > MCP Servers in VS Code.",
+            AiApp::GrokBuild if mac => "Add the entry to ~/.cursor/mcp.json.",
+            AiApp::GrokBuild => "Add the entry to %USERPROFILE%\\.cursor\\mcp.json.",
+            AiApp::DevinDesktop => "In Devin Desktop, open Customize > MCPs > This computer and add the entry to the configuration file it opens.",
+            AiApp::GeminiCli if mac => "Add the entry to ~/.gemini/settings.json.",
+            AiApp::GeminiCli => "Add the entry to %USERPROFILE%\\.gemini\\settings.json.",
+            AiApp::Antigravity if mac => "Add the entry to ~/.gemini/config/mcp_config.json.",
+            AiApp::Antigravity => "Add the entry to %USERPROFILE%\\.gemini\\config\\mcp_config.json.",
+            AiApp::Other => "Add the entry where your AI app lists its MCP servers; the names of the fields can differ from app to app.",
+        }
+    }
+
+    /// What the app needs once the entry is in.
+    pub(crate) fn then(self) -> &'static str {
+        match self {
+            AiApp::ClaudeDesktop => "Then quit Claude completely and start it again. Claude asks you before each tool it uses.",
+            AiApp::ClaudeCode => "Then start a new Claude Code session; /mcp shows SAM.",
+            AiApp::ChatGptCodex => "Then save and restart the app (in a code editor, restart the extension).",
+            AiApp::VsCodeCopilot => "Then accept VS Code's trust question; SAM starts when Copilot first needs it.",
+            AiApp::GrokBuild => "Then turn SAM on under Customize.",
+            AiApp::DevinDesktop => "Then turn SAM on in the same list. Devin asks you before each tool it uses.",
+            AiApp::GeminiCli => "Then trust the folder you work in (gemini trust), or SAM does not start.",
+            AiApp::Antigravity => "Then use Restart in the /mcp panel.",
+            AiApp::Other => "Then restart the AI app.",
+        }
+    }
+}
+
+/// ChatGPT on the web reaches only servers on the internet, so it cannot start SAM's command line.
+const NOT_WEB: &str = "ChatGPT on the web takes only servers on the internet, so it cannot start SAM; use the ChatGPT desktop app.";
+
 #[derive(Debug)]
 pub(crate) struct AiAgent {
     reach: Reach,
+    app: AiApp,
     /// The command-line program beside this app; None when it was not installed.
     program: Option<PathBuf>,
     out_dir: String,
@@ -63,6 +168,7 @@ impl AiAgent {
         let base = app.workspace_path.parent().map(Path::to_path_buf).unwrap_or_default();
         Self {
             reach,
+            app: AiApp::ClaudeDesktop,
             program: installed_program(),
             out_dir: base.join("Agent exports").display().to_string(),
             in_dir: base.join("Agent imports").display().to_string(),
@@ -89,8 +195,14 @@ impl AiAgent {
         self.status = None;
     }
 
-    /// The AI tool's server entry, as its MCP settings file takes it; None without the command line.
-    pub(crate) fn entry(&self) -> Option<String> {
+    /// Tests choose the AI app.
+    #[cfg(test)]
+    pub(crate) fn set_app(&mut self, app: AiApp) {
+        self.app = app;
+    }
+
+    /// The program and its arguments the AI app starts; None without the command line.
+    fn command(&self) -> Option<(String, Vec<String>)> {
         let program = self.program.as_ref()?;
         let mut args = vec!["mcp".to_owned()];
         match &self.reach {
@@ -105,38 +217,70 @@ impl AiAgent {
         if self.read_only {
             args.push("--read-only".to_owned());
         }
-        // Written out rather than pretty-printed, so "command" comes before "args" (as every MCP guide shows it) and each
-        // option stays on one line with its value. Each string is JSON-quoted, so paths with backslashes stay valid.
-        let q = |s: &str| serde_json::to_string(s).unwrap_or_default();
-        let mut lines = vec![q(&args[0])];
-        let mut rest = args[1..].iter().peekable();
-        while let Some(flag) = rest.next() {
-            match rest.peek() {
-                Some(value) if !value.starts_with("--") => lines.push(format!("{}, {}", q(flag), q(rest.next().unwrap()))),
-                _ => lines.push(q(flag)),
-            }
-        }
-        Some(format!(
-            "{{
-  \"mcpServers\": {{
-    \"sam-scheduler\": {{
-      \"command\": {},
-      \"args\": [
-        {}
-      ]
-    }}
-  }}
-}}",
-            q(&program.display().to_string()),
-            lines.join(",
-        ")
-))
+        Some((program.display().to_string(), args))
     }
 
-    /// The one-time sign-in a shared server needs, for a command prompt.
+    /// On a Mac the command line keeps no sign-in between runs (sam-lan-client keeps the session in memory there), so an
+    /// agent reaching a shared server from a Mac needs a token from SAM Accounts in its entry.
+    fn needs_token(&self) -> bool {
+        cfg!(target_os = "macos") && matches!(self.reach, Reach::Server(_))
+    }
+
+    /// The chosen AI app's entry for SAM, in that app's own format; None without the command line.
+    pub(crate) fn entry(&self) -> Option<String> {
+        let (program, args) = self.command()?;
+        let token = self.needs_token();
+        // Each option on one line with its value, as every MCP guide shows it.
+        let pairs = |quote: &dyn Fn(&str) -> String| -> Vec<String> {
+            let mut lines = vec![quote(&args[0])];
+            let mut rest = args[1..].iter().peekable();
+            while let Some(flag) = rest.next() {
+                match rest.peek() {
+                    Some(value) if !value.starts_with("--") => lines.push(format!("{}, {}", quote(flag), quote(rest.next().unwrap()))),
+                    _ => lines.push(quote(flag)),
+                }
+            }
+            lines
+        };
+        Some(match self.app.format() {
+            Format::Json { typed } => {
+                // JSON-quoted, so paths with backslashes stay valid.
+                let q = |s: &str| serde_json::to_string(s).unwrap_or_default();
+                let kind = if typed { "\n      \"type\": \"stdio\"," } else { "" };
+                let env = if token { ",\n      \"env\": { \"SAM_LAN_TOKEN\": \"YOUR-TOKEN\" }" } else { "" };
+                format!(
+                    "{{\n  \"mcpServers\": {{\n    \"sam-scheduler\": {{{kind}\n      \"command\": {},\n      \"args\": [\n        {}\n      ]{env}\n    }}\n  }}\n}}",
+                    q(&program),
+                    pairs(&q).join(",\n        ")
+)
+            }
+            Format::Toml => {
+                // A TOML literal string ('...') takes a Windows path as written; one holding a ' is a basic string instead.
+                let q = |s: &str| if s.contains('\'') { serde_json::to_string(s).unwrap_or_default() } else { format!("'{s}'") };
+                let env = if token { "\nenv = { SAM_LAN_TOKEN = 'YOUR-TOKEN' }" } else { "" };
+                format!(
+                    "[mcp_servers.sam-scheduler]\ncommand = {}\nargs = [\n  {}\n]\nstartup_timeout_sec = 30{env}",
+                    q(&program),
+                    pairs(&q).join(",\n  ")
+)
+            }
+            Format::Command => {
+                // A command prompt and a Mac terminal both take a double-quoted path with spaces; backslashes stay as written.
+                let q = |s: &str| if s.contains(' ') || s.is_empty() { format!("\"{s}\"") } else { s.to_owned() };
+                let env = if token { " -e SAM_LAN_TOKEN=YOUR-TOKEN" } else { "" };
+                format!(
+                    "claude mcp add --transport stdio --scope user{env} sam-scheduler -- {} {}",
+                    q(&program),
+                    args.iter().map(|a| q(a)).collect::<Vec<_>>().join(" ")
+)
+            }
+        })
+    }
+
+    /// The one-time sign-in a shared server needs, for a command prompt; None on a Mac, where the entry carries a token.
     pub(crate) fn sign_in(&self) -> Option<String> {
         match (&self.reach, &self.program) {
-            (Reach::Server(origin), Some(program)) => Some(format!("\"{}\" lan sign-in {origin} USERNAME", program.display())),
+            (Reach::Server(origin), Some(program)) if !self.needs_token() => Some(format!("\"{}\" lan sign-in {origin} USERNAME", program.display())),
             _ => None,
         }
     }
@@ -151,7 +295,7 @@ impl AiAgent {
             }
         }
         ctx.copy_text(entry);
-        Ok("Copied. Add it where your AI tool lists its MCP servers, then restart the AI tool.".to_owned())
+        Ok(format!("Copied. {} {}", self.app.place(), self.app.then()))
     }
 
     fn saving(&self) -> String {
@@ -187,6 +331,18 @@ impl AiAgent {
                     }
                     ui.end_row();
                     let w = crate::layout::Width::Long.points(ui);
+                    let caption = kit::label_cell(ui, "AI app");
+                    egui::ComboBox::from_id_salt("ai-agent-app")
+.selected_text(self.app.name())
+.width(w)
+.show_ui(ui, |ui| {
+                            for app in AiApp::ALL {
+                                ui.selectable_value(&mut self.app, app, app.name());
+                            }
+                        })
+.response
+.labelled_by(caption.id);
+                    ui.end_row();
                     let caption = kit::label_cell(ui, "Exports go to");
                     crate::file_picker::path_box(ui, &mut self.out_dir, crate::file_picker::Kind::Folder, "Folder for the agent's exports", w).labelled_by(caption.id);
                     ui.end_row();
@@ -198,9 +354,12 @@ impl AiAgent {
                 ui.add_space(SP_SM);
                 match self.entry() {
                     Some(entry) => {
-                        ui.strong("Entry for your AI tool");
+                        ui.strong(format!("Entry for {}", self.app.name()));
                         code_block(ui, &entry);
-                        ui.label(egui::RichText::new("Add this entry where your AI tool lists its MCP servers, then restart the AI tool. Copy also creates the two folders if they are missing.").color(theme::SECONDARY));
+                        ui.label(egui::RichText::new(format!("{} {} Copy also creates the two folders if they are missing.", self.app.place(), self.app.then())).color(theme::SECONDARY));
+                        if self.app == AiApp::ChatGptCodex {
+                            ui.label(egui::RichText::new(NOT_WEB).color(theme::SECONDARY));
+                        }
                     }
                     None => {
                         ui.colored_label(theme::CRITICAL, "The command line (sam-scheduler) is not installed with SAM Scheduler, so an AI tool has nothing to start. Run SAM Scheduler's Setup again, choose Change and include Command line.");
@@ -211,6 +370,11 @@ impl AiAgent {
                     ui.strong("Sign in once");
                     ui.label(egui::RichText::new("The agent reaches the server with your saved sign-in, so no password goes in the entry. Run this once in a command prompt, with your SAM user name in place of USERNAME:").color(theme::SECONDARY));
                     code_block(ui, &command);
+                }
+                if self.needs_token() && self.program.is_some() {
+                    ui.add_space(SP_SM);
+                    ui.strong("Your token");
+                    ui.label(egui::RichText::new("On a Mac the command line keeps no saved sign-in, so the entry carries a token instead. Ask your SAM administrator for one (SAM Accounts > New Token) and put it in place of YOUR-TOKEN. Keep the file to yourself: the token signs in as you.").color(theme::SECONDARY));
                 }
                 ui.add_space(SP_SM);
                 ui.strong("Saving");
@@ -229,7 +393,7 @@ impl AiAgent {
                 if col.button(Btn::new("&Copy").default().enabled(installed).why("The command line is not installed")) {
                     self.status = Some(self.copy(ctx));
                 }
-                if matches!(self.reach, Reach::Server(_)) && col.button(Btn::new("Copy Sign-in").enabled(installed).why("The command line is not installed")) {
+                if matches!(self.reach, Reach::Server(_)) && !self.needs_token() && col.button(Btn::new("Copy Sign-in").enabled(installed).why("The command line is not installed")) {
                     if let Some(command) = self.sign_in() {
                         ctx.copy_text(command);
                         self.status = Some(Ok("Sign-in command copied. Paste it into a command prompt and put your user name in place of USERNAME.".to_owned()));

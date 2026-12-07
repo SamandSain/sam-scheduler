@@ -115,10 +115,21 @@ impl TextEncoding {
     /// UTF-8 whatever was chosen, with a note, since the mark says so and reading it as Windows-1252 was refused
     /// ("UTF-8 BOM conflicts with windows1252") although the standard behaviour imports such a file. Any other file keeps the choice.
     pub fn for_import(self, bytes: &[u8]) -> (Self, Option<String>) {
+        let bom = bytes.starts_with(&[0xef, 0xbb, 0xbf]);
         match self {
-            Self::Windows1252 if bytes.starts_with(&[0xef, 0xbb, 0xbf]) => (
+            Self::Windows1252 if bom => (
                 Self::Utf8,
                 Some("The file starts with a UTF-8 byte order mark, so it was read as UTF-8 rather than the chosen Windows-1252.".into()),
+),
+            // r23-import (B1): a file with no byte order mark that is valid UTF-8 and holds a multi-byte letter is UTF-8; reading
+            // it as Windows-1252 would garble every accented letter without a warning. Plain ASCII reads the same either way.
+            Self::Windows1252 if !bytes.is_ascii() && std::str::from_utf8(bytes).is_ok() => (
+                Self::Utf8,
+                Some("The file is UTF-8, so it was read as UTF-8 rather than the chosen Windows-1252.".into()),
+),
+            Self::Utf8 if !bom && std::str::from_utf8(bytes).is_err() => (
+                Self::Windows1252,
+                Some("The file is not valid UTF-8, so it was read as Windows-1252 rather than the chosen UTF-8.".into()),
 ),
             other => (other, None),
         }
@@ -404,6 +415,27 @@ pub const RESULT_FIELDS: &[&str] = &[
     "remain_drtn_hr_cnt",
 ];
 
+/// One %R record read as a row of the last table (the checks and tolerances of `XerDocument::read`).
+fn commit_row(tables: &mut [Table], mut cells: Vec<String>, lenient: bool, short: &mut usize, long: &mut usize, index: usize) -> Result<(), String> {
+    let fail = |message: &str| format!("XER line {}: {message}", index + 1);
+    let t = tables.last_mut().ok_or_else(|| fail("%R before %T"))?;
+    let want = t.fields.len() + 1;
+    if lenient && !t.fields.is_empty() && cells.len() < want {
+        cells.resize(want, String::new());
+        *short += 1;
+    } else if lenient && !t.fields.is_empty() && cells.len() > want && cells[want..].iter().all(String::is_empty) {
+        cells.truncate(want);
+        *long += 1;
+    }
+    if t.fields.is_empty() || cells.len() - 1 != t.fields.len() {
+        return Err(fail("Row field count differs from %F (including empty trailing values)"));
+    }
+    // The row keeps the cells already read.
+    cells.remove(0);
+    t.rows.push(cells);
+    Ok(())
+}
+
 impl XerDocument {
     pub(crate) fn encode_tables<'a>(
         header: &[String],
@@ -502,17 +534,51 @@ impl XerDocument {
         let mut names = BTreeSet::new();
         let mut ended = false;
         let (mut blank, mut trailing, mut short, mut long) = (0usize, 0usize, 0usize, 0usize);
+        let (mut joined, mut gap) = (0usize, 0usize);
+        let mut pending: Option<(usize, Vec<String>)> = None;
         let mut end_line: Option<String> = None;
         for (index, line) in lines {
             let fail = |message: &str| format!("XER line {}: {message}", index + 1);
             if lenient && line.trim().is_empty() {
-                blank += 1;
+                if pending.is_some() {
+                    gap += 1;
+                } else {
+                    blank += 1;
+                }
                 continue;
             }
             if ended {
                 return Err(fail("Content after %E"));
             }
             let mut cells: Vec<String> = line.split('\t').map(str::to_owned).collect();
+            // r23-import (B2): a line that cannot be a record (not %T, %F, %R or %E before a tab or the line end, not an
+            // ERMTAIL-style end line) is a line break inside the previous %R's last value: it is joined to it with a line break,
+            // the blank lines before it kept, and counted in the notes. A file that holds the 0x7F characters the reference
+            // program writes for a line break is untouched: they stay inside the cell and read as before.
+            if lenient
+                && pending.is_some()
+                && !matches!(cells[0].as_str(), "%T" | "%F" | "%R" | "%E")
+                && !cells[0].starts_with("ERM")
+            {
+                if let Some((_, row)) = pending.as_mut() {
+                    let mut pieces = line.split('\t').map(str::to_owned);
+                    let first = pieces.next().unwrap_or_default();
+                    if let Some(last) = row.last_mut() {
+                        last.push('\n');
+                        last.push_str(&"\n".repeat(gap));
+                        last.push_str(&first);
+                    }
+                    row.extend(pieces);
+                }
+                gap = 0;
+                joined += 1;
+                continue;
+            }
+            if let Some((at, row)) = pending.take() {
+                commit_row(&mut tables, row, lenient, &mut short, &mut long, at)?;
+                blank += gap;
+                gap = 0;
+            }
             match cells[0].as_str() {
                 "%T" => {
                     if tables.last().is_some_and(|t| t.fields.is_empty()) {
@@ -546,27 +612,11 @@ impl XerDocument {
                     t.fields = fields;
                 }
                 "%R" => {
-                    let t = tables.last_mut().ok_or_else(|| fail("%R before %T"))?;
-                    let want = t.fields.len() + 1;
-                    if lenient && !t.fields.is_empty() && cells.len() < want {
-                        cells.resize(want, String::new());
-                        short += 1;
-                    } else if lenient
-                        && !t.fields.is_empty()
-                        && cells.len() > want
-                        && cells[want..].iter().all(String::is_empty)
-                    {
-                        cells.truncate(want);
-                        long += 1;
+                    if tables.is_empty() {
+                        return Err(fail("%R before %T"));
                     }
-                    if t.fields.is_empty() || cells.len() - 1 != t.fields.len() {
-                        return Err(fail(
-                            "Row field count differs from %F (including empty trailing values)",
-));
-                    }
-                    // The row keeps the cells already read.
-                    cells.remove(0);
-                    t.rows.push(cells);
+                    // Held until the next record: a line that is no record continues its last value (r23-import, B2).
+                    pending = Some((index, cells));
                 }
                 "%E" => {
                     if lenient {
@@ -590,7 +640,14 @@ impl XerDocument {
                 _ => return Err(fail("Unsupported record tag; source is unchanged")),
             }
         }
+        if let Some((at, row)) = pending.take() {
+            commit_row(&mut tables, row, lenient, &mut short, &mut long, at)?;
+            blank += gap;
+        }
         let mut notes = vec![];
+        if joined > 0 {
+            notes.push(format!("{joined} line(s) that start no record were read as the rest of the value before them (a line break inside a note), joined with a line break"));
+        }
         if let Some(tag) = end_line {
             notes.push(format!("The file ends with a {tag:?} line instead of %E; read up to it"));
         }
@@ -787,4 +844,77 @@ pub fn missing_table(name: &str) -> String {
         _ => return format!("The file has no {name} records, which this step needs."),
     };
     format!("The file holds no {what} ({name} table), which this step needs.")
+}
+
+#[cfg(test)]
+mod import_robustness_tests {
+    use super::*;
+
+    fn xer(body: &str) -> String {
+        format!("ERMHDR\t22.12\n%T\tNOTES\n%F\tid\ttext\tn\n{body}%E\n")
+    }
+    fn read(bytes: Vec<u8>, chosen: TextEncoding) -> (XerDocument, Vec<String>) {
+        let (encoding, note) = chosen.for_import(&bytes);
+        let (document, mut notes) = XerDocument::parse_as_compat_loads(bytes, encoding).unwrap();
+        notes.extend(note);
+        (document, notes)
+    }
+    fn cell(document: &XerDocument, row: usize, column: usize) -> String {
+        document.table("NOTES").unwrap().rows[row][column].clone()
+    }
+
+    /// A UTF-8 file with no byte order mark and accented names reads exactly, with a note, whatever was chosen.
+    #[test]
+    fn a_utf8_file_without_a_byte_order_mark_reads_as_utf8() {
+        let bytes = xer("%R\t1\tCaf\u{e9} Z\u{fc}rich \u{2013} Montr\u{e9}al\t5\n").into_bytes();
+        let (document, notes) = read(bytes, TextEncoding::Windows1252);
+        assert_eq!(cell(&document, 0, 1), "Caf\u{e9} Z\u{fc}rich \u{2013} Montr\u{e9}al");
+        assert!(notes.iter().any(|n| n == "The file is UTF-8, so it was read as UTF-8 rather than the chosen Windows-1252."), "{notes:?}");
+    }
+
+    /// A Windows-1252 file still reads as before: no note, the accented letters right.
+    #[test]
+    fn a_windows_1252_file_still_reads_as_before() {
+        let (bytes, _) = TextEncoding::windows_1252_as_compat(&xer("%R\t1\tCaf\u{e9} Z\u{fc}rich\t5\n"));
+        assert!(std::str::from_utf8(&bytes).is_err());
+        let (document, notes) = read(bytes.clone(), TextEncoding::Windows1252);
+        assert_eq!(cell(&document, 0, 1), "Caf\u{e9} Z\u{fc}rich");
+        assert!(notes.iter().all(|n| !n.contains("UTF-8") && !n.contains("Windows-1252")), "{notes:?}");
+        // Chosen as UTF-8 by mistake, the same bytes are read as Windows-1252 with a note.
+        let (document, notes) = read(bytes, TextEncoding::Utf8);
+        assert_eq!(cell(&document, 0, 1), "Caf\u{e9} Z\u{fc}rich");
+        assert!(notes.iter().any(|n| n.contains("is not valid UTF-8, so it was read as Windows-1252")), "{notes:?}");
+        // Plain ASCII reads the same either way and gets no note.
+        let (_, notes) = read(xer("%R\t1\tplain\t5\n").into_bytes(), TextEncoding::Windows1252);
+        assert!(notes.is_empty(), "{notes:?}");
+    }
+
+    /// A note with a raw line break in it imports whole, with the blank line kept, and the line is counted.
+    #[test]
+    fn a_note_with_a_raw_line_break_imports_whole() {
+        let (document, notes) = read(xer("%R\t1\tfirst line\nsecond line\t5\n%R\t2\tone\n\n% complete again\t6\n").into_bytes(), TextEncoding::Utf8);
+        let table = document.table("NOTES").unwrap();
+        assert_eq!(table.rows.len(), 2);
+        assert_eq!(table.rows[0], ["1", "first line\nsecond line", "5"]);
+        assert_eq!(table.rows[1], ["2", "one\n\n% complete again", "6"]);
+        assert!(notes.iter().any(|n| n.starts_with("2 line(s) that start no record")), "{notes:?}");
+    }
+
+    /// The reference program's own line breaks (two 0x7F characters) still read as before: inside the cell, untouched,
+    /// and no line is counted as a continuation.
+    #[test]
+    fn the_reference_programs_line_breaks_read_as_before() {
+        let (document, notes) = read(xer("%R\t1\tfirst\u{7f}\u{7f}second\t5\n").into_bytes(), TextEncoding::Utf8);
+        assert_eq!(cell(&document, 0, 1), "first\u{7f}\u{7f}second");
+        assert!(notes.iter().all(|n| !n.contains("start no record")), "{notes:?}");
+    }
+
+    /// An ERMTAIL-style end line is still an end line, not the rest of the last value.
+    #[test]
+    fn an_end_line_is_still_an_end_line() {
+        let text = "ERMHDR\t22.12\n%T\tNOTES\n%F\tid\ttext\tn\n%R\t1\ta\t5\nERMTAIL\n";
+        let (document, notes) = read(text.as_bytes().to_vec(), TextEncoding::Utf8);
+        assert_eq!(cell(&document, 0, 1), "a");
+        assert!(notes.iter().any(|n| n.contains("ERMTAIL")), "{notes:?}");
+    }
 }

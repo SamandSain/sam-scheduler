@@ -117,7 +117,7 @@ impl App {
                                         if ui.add_enabled(jumps.resource.is_some(), crate::kit::cmd("Resources")).clicked() { go = jumps.resource.clone().map(|r| (View::Resources, r)); }
                                         if ui.add_enabled(!editing, crate::kit::cmd("Issue Details")).clicked() { details = Some((*row).clone()); }
                                         if ui.add(crate::kit::cmd("History")).clicked() { history = Some((*row).clone()); }
-                                        if crate::menus::server_ui() && ui.add_enabled(shared_target, crate::kit::cmd("Notify")).on_disabled_hover_text("Notify needs a shared project.").clicked() { notify = Some((*row).clone()); }
+                                        if crate::menus::later_ui() && ui.add_enabled(shared_target, crate::kit::cmd("Notify")).on_disabled_hover_text("Notify needs a shared project.").clicked() { notify = Some((*row).clone()); }
                                     });
                                 });
                                 ui.end_row();

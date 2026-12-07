@@ -58,12 +58,18 @@ fn specific(dialog: &Dialog) -> Option<&'static str> {
         Dialog::ProjectAccess { .. } => "dlg-project-access",
         Dialog::DatabaseConnectionSettings { .. } | Dialog::OpenCompatDatabase { .. } | Dialog::EppmConnections { .. } => "dlg-connections",
         Dialog::ProjectCopyDelete { .. } => "dlg-copy-delete",
+        Dialog::UndoImport { .. } => "dlg-import",
         Dialog::WorkOffline { .. } => "dlg-offline",
         Dialog::RecordMerge { .. } => "dlg-merge",
         Dialog::StatusUpdates { .. } => "dlg-status-updates",
         Dialog::ScheduleComparison { .. } => "dlg-schedule-comparison",
         Dialog::WindowAnalysisNote(_) | Dialog::WindowAnalyses(_) | Dialog::WindowAnalysisWizard(_) | Dialog::WindowAnalysisExport(_) => "dlg-window-analysis",
         Dialog::AiAgent(_) => "dlg-ai-agent",
+        Dialog::ScheduleHealth(_) | Dialog::HealthMark(_) | Dialog::HealthExport(_) => "dlg-schedule-health",
+        Dialog::ScheduleReports(_) | Dialog::ReportPreview(_) => "dlg-schedule-reports",
+        Dialog::SubmissionPack(_) | Dialog::PackBuilt(_) => "dlg-submission-pack",
+        Dialog::TimeImpact(_) | Dialog::TimeImpactResult(_) => "dlg-time-impact",
+        Dialog::ProgressExport(_) | Dialog::ProgressImport(_) => "dlg-progress-sheet",
         Dialog::UpdateProgress { .. } | Dialog::ApplyActuals { .. } => "dlg-progress",
         Dialog::GlobalChangeRules(_) => "dlg-global-change",
         Dialog::TopDown { .. } => "dlg-costs",
@@ -130,7 +136,7 @@ fn base_topic_for(dialog: &Dialog) -> Option<&'static str> {
         | Dialog::LdapSettings { .. }
         | Dialog::WorkspaceAdmin { .. }
         | Dialog::Jobs { .. } => "dlg-admin",
-        Dialog::UserPreferences { .. } => "dlg-preferences",
+        Dialog::UserPreferences { .. } | Dialog::ChangePassword(_) => "dlg-preferences",
         Dialog::MailSettings { .. } => "dlg-mail",
         Dialog::Layouts { .. }
         | Dialog::PlannerLayouts { .. }
@@ -158,7 +164,7 @@ fn base_topic_for(dialog: &Dialog) -> Option<&'static str> {
         Dialog::BaselineComparison { .. } => "dlg-baselines",
         Dialog::Progress { .. } => "dlg-progress",
         Dialog::GlobalChangeFile { .. } | Dialog::GlobalNames { .. } => "dlg-global-change",
-        Dialog::OpenProject | Dialog::SelectPortfolio(_) | Dialog::OpenTogether { .. } | Dialog::OpenShared { .. } | Dialog::LdapSignIn { .. } => "dlg-open",
+        Dialog::OpenProject | Dialog::SelectPortfolio(_) | Dialog::OpenTogether { .. } | Dialog::OpenShared { .. } | Dialog::SignIn(_) | Dialog::LdapSignIn { .. } => "dlg-open",
         Dialog::Schedule { .. }
         | Dialog::SharedOptions { .. }
         | Dialog::SharedSchedule { .. }

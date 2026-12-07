@@ -853,7 +853,7 @@ impl Plan {
                             resource_id: r.resource_id.clone(),
                             actual_units_hours: r.actual_hours_after.clone(),
                             remaining_units_hours: r.remaining_hours_after.clone(),
-                            // The held assignment actual dates stay as they are.
+                            // The assignments' actual dates follow the activity's progress (R25-RESPROG, assignments::follow_activity_progress).
                             actual_start: None,
                             actual_finish: None,
                         })

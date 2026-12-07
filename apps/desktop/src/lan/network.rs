@@ -99,6 +99,8 @@ pub(crate) fn change_of(command: &Command) -> Result<Change, String> {
             | Command::ConvertToCompatRules
             | Command::ApplyActuals { .. }
             | Command::UpdateProgress { .. }
+            // The progress sheet's data date move (the server checks it as /project-record does, d968a11b1).
+            | Command::ProjectDetails { .. }
 );
     if !supported {
         return Err("This change is unavailable for a shared project.".into());

@@ -2,6 +2,37 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.0]
+
+### Added
+- Schedule Health (Tools > Schedule Health...): the 14 standard schedule checks with targets, what to fix first, the critical path test, the critical path length index, review items a reviewer will ask about, and deliberate marks with the reason; HTML, Excel, PDF and JSON.
+- Schedule Reports (Tools > Schedule Reports...): look-ahead, progress this period, critical activities, milestones, baseline variance, open ends and constraints; Print Preview, PDF, HTML and Excel.
+- Submission Pack: the schedule file, health report, changes since the last submission, layouts, reports and a narrative draft with each file's SHA-256, in one zip; the next pack compares against it.
+- Excel progress sheet: one sheet per WBS for the field; brought back through Review Changes with every change and problem listed in plain words.
+- Time Impact Analysis: an event's new activities inserted into a copy of the update; the finish without and with it, the delay, the float used, the milestones moved and the driving path.
+- Window Analysis can add a project's recorded submissions as updates and exports PDF.
+- Every one of these from the command line (`health`, `schedule-report`, `submission-pack`, `progress-sheet`, `time-impact`) and for an AI agent through MCP.
+- New guides: the project documentation, SCHEDULE-REPORTS.md, SUBMISSION-PACK.md, PROGRESS-SHEET.md, TIME-IMPACT-ANALYSIS.md.
+
+- Working together: SAM's own shared server so several planners work in one SAM database (File > Open Shared Project..., Sign In, each project's Editors and Viewers, exclusive access, a save over someone else's newer one refused in plain words, Change Password). The team's Schedule Health marks, recorded submissions, pack settings and saved Time Impact Analyses are kept on the server, and the progress sheet works on a shared project.
+- For IT: a settings file, `sam-server setup`, a Windows service, a nightly backup with `verify-backup` and `restore-backup`, a /health address for monitoring. New guides: the project documentation.
+- A started activity's resource assignments take its actual start (a finished one's its finish), so the exported file carries them; the longest path is listed in its logical order in the reports and the narrative; the progress sheet shows planned dates for a project not yet scheduled in SAM, takes a milestone with one day in both cells and a finish written beside last week's remaining days; a Schedule that runs past the dates SAM can calculate names the activity to check.
+- Each person changes their own password in Edit > User Preferences > Password; doing so signs that account out everywhere else. Sign In now waits for the server's answer. A Mac and a Windows PC worked on one shared project.
+- The progress sheet prints for the site: each sheet on one landscape page with every column and the headings on every page.
+- The exported file's remaining units per hour agree with the activity's remaining duration, so a program reading the file keeps the remaining duration.
+- Schedule Health's critical path test works on resource-loaded schedules of every duration type; before, on a schedule whose assignments keep their units per hour, it said the copy could not be calculated.
+- After a progress or duration change, each assignment's units and units per hour follow the activity's duration type, in SAM and in the exported file, for all four duration types; an activity set back to Not Started has its planned units again.
+- On a project made in SAM, the progress sheet and a typed remaining duration now update activities with resource assignments, and the sheet's review lists the units that move.
+- The server creates its private key and secret key readable only by administrators and the service (owner only on Linux and macOS), and `sam-server check-settings` warns about a key file other users can read.
+- Tools > Connect an AI Agent... names the AI apps and gives each app's own entry and where it goes; on a Mac, an agent reaching a shared server uses a token from SAM Accounts.
+- Safer imports: a workspace backup before every import, File > Undo Last Import, accented letters and notes with line breaks read as written, files dropped on the window.
+- Gantt linking: drag between bars to add a relationship (through Review Changes), double-click a line to edit it, Ctrl + wheel zooms the timescale.
+- A notice after an unexpected stop; a relationship loop names its activities.
+
+### Changed
+- Large schedules are much faster: at 100,000 activities, open 71 s to 11 s, apply a schedule 55 s to 2.5 s, save over 13 minutes to 5 s.
+- The desktop keeps every fix of 0.3.0.
+
 ## [0.3.0]
 
 ### Added

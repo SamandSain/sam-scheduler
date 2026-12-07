@@ -330,7 +330,7 @@ pub fn sheets_text(bytes: &[u8]) -> Result<Vec<(String, Vec<Vec<String>>)>> {
 }
 
 /// Check the archive before the reader opens it: bounded size and a bounded uncompressed total.
-pub(crate) fn check_archive(bytes: &[u8]) -> Result<()> {
+pub fn check_archive(bytes: &[u8]) -> Result<()> {
     if bytes.len() > MAX_XLSX_BYTES {
         return Err(format!("XLSX import limit is {} MiB", MAX_XLSX_BYTES / (1024 * 1024)));
     }

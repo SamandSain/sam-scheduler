@@ -1,0 +1,284 @@
+# SAM Scheduler Server: guide for IT
+
+This guide is for the person who installs, secures, backs up and upgrades the SAM Scheduler shared server at a company. It uses plain words and only names the platforms the server runs on (Windows, Linux, PostgreSQL). Every command is written so you can copy it.
+
+Short version of a first install on Windows: install PostgreSQL, create the database and its login, unpack the server, write the settings file, run `sam-server setup`, add a certificate, open the firewall port, install the service. The sections below give each step.
+
+## 1. What the server is and what it stores
+
+The SAM Scheduler server lets several schedulers work on the same projects. Each scheduler uses the SAM Scheduler desktop program on their own computer; the desktop talks to this server over HTTPS. The server is one program, `sam-server`, with its own PostgreSQL database. It is separate from every other system at the company, and it never connects to another scheduling database.
+
+The database holds:
+
+- the projects (every saved revision of each project, so the history is complete),
+- the accounts (a name, a password stored as a hash, and which projects the account may open and with what rights),
+- the audit log of account changes and sign-ins,
+- the settings the administrators keep in the desktop (security profiles, job definitions, categories, currencies, the E-Mail settings, the notice people must acknowledge, and similar),
+- the run log of scheduled jobs.
+
+Outside the database the server keeps only files you choose: its settings file, its log files, the backups it writes, the certificate and key for HTTPS, and a secret key file that encrypts the stored E-Mail password.
+
+## 2. Requirements
+
+- Operating system: Windows 10 or 11, Windows Server 2019 or newer (64-bit), or a current 64-bit Linux with systemd.
+- PostgreSQL: version 17 (the version SAM is tested with; 14 or newer should work), on the same computer as the server. The server connects only to a database on this computer, through a loopback address (127.0.0.1), and refuses anything else. The connection to the database does not use TLS because it never leaves the computer.
+- Memory: 4 GB for the server and PostgreSQL together is enough for a few schedulers; use 8 GB or more for a larger group or very large projects.
+- Disk: room for the database and for the backups. A project with its full history is usually tens of megabytes; plan for the database plus the number of backups you keep (a backup holds the whole database as text files). Put the backups on a different disk from the database.
+- Network: one TCP port, 8443 in this guide (any port works). The desktops must reach it. Nothing else needs to be open. The server makes no connections out to the internet. The only connections it ever makes out are to the company's own mail server if someone sets up E-Mail in the desktop, and to the company's directory server if an administrator turns on directory sign-in. Both are off until an administrator sets them up.
+- A certificate for HTTPS, from the company's own certificate authority (section 3.5).
+
+## 3. Install, step by step (Windows)
+
+All commands run in a Command Prompt or PowerShell opened with Run as administrator.
+
+### 3.1 PostgreSQL: the database and its login
+
+Install PostgreSQL with its Windows installer. During the install it asks for a password for its own administrator account (`postgres`); keep that for yourself, the SAM server never uses it. The installer makes a Windows service named `postgresql-x64-17` (the number is the PostgreSQL version; check the exact name with `sc.exe query state= all | findstr postgresql`), which section 3.7 needs. If you set PostgreSQL up from its program files without the installer instead, make its data folder with `initdb` (which must run in a folder the account you run it as can create files in, and with any password file in a folder that account can read), register it with `pg_ctl register -N postgresql-x64-17 -D DATA-FOLDER -S auto`, and give the service account you chose full rights on the data folder.
+
+Open `psql` as the administrator and run this, with a long random password of your own in place of the placeholder. The login can sign in, but it cannot create databases or roles and it is not a superuser; it owns only the SAM database.
+
+    CREATE ROLE sam_server LOGIN PASSWORD 'PUT-A-LONG-RANDOM-PASSWORD-HERE' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+    CREATE DATABASE sam OWNER sam_server ENCODING 'UTF8';
+    REVOKE ALL ON DATABASE sam FROM PUBLIC;
+
+Then open the new database and make sure only the SAM login can create things in it:
+
+    \c sam
+    REVOKE ALL ON SCHEMA public FROM PUBLIC;
+    GRANT ALL ON SCHEMA public TO sam_server;
+
+In `pg_hba.conf` (in PostgreSQL's data folder) allow that login from this computer only, with a password:
+
+    host    sam    sam_server    127.0.0.1/32    scram-sha-256
+
+Reload PostgreSQL. Make sure PostgreSQL is not reachable beyond this computer: in `postgresql.conf` the line `listen_addresses` is normally commented out (`#listen_addresses = 'localhost'`), which already means this computer only. Leave it that way, or set `listen_addresses = 'localhost'`; do not widen it.
+
+### 3.2 Put the program in place
+
+Unpack the server zip into `C:\Program Files\SAM Scheduler Server`:
+
+    Expand-Archive -Path .\SAM-Scheduler-Server-0.4.0-windows.zip -DestinationPath "C:\Program Files\SAM Scheduler Server"
+
+The folder holds `sam-server.exe` and `vcruntime140.dll` (keep the two side by side), `server.conf.example`, this guide (`SERVER-SETUP.md`), the Linux unit file `sam-server.service`, `MANIFEST.json` (the list of the files and their checksums), `LICENSE` and `THIRD-PARTY-NOTICES.md`. Check the file first: compare the SHA-256 of the zip (`Get-FileHash .\SAM-Scheduler-Server-0.4.0-windows.zip`) with the line for it in `SHA256SUMS.txt` from the same download. Once Sam&Sain's code signing is set up, `sam-server.exe` carries a signature too (right-click, Properties, Digital Signatures) and you check that before you run it; until then the program shows as not signed (`Get-AuthenticodeSignature` says NotSigned) and that is expected.
+
+The folder is not on the command path, so every `sam-server` command in this guide is run from inside it: in the administrator prompt `cd "C:\Program Files\SAM Scheduler Server"` and type `.\sam-server.exe` where the guide says `sam-server` (or add the folder to the system `PATH`).
+
+Make the folder for the settings, logs and certificate files, its `tls` folder, and the backup folder (the backup folder should be on another disk):
+
+    mkdir "C:\ProgramData\SAM Scheduler Server"
+    mkdir "C:\ProgramData\SAM Scheduler Server\tls"
+    mkdir "D:\SAM Backups"
+
+### 3.3 The settings file
+
+Copy `server.conf.example` to `C:\ProgramData\SAM Scheduler Server\server.conf` and edit it. The server reads this file by default when it exists; any command can be pointed at another file with `sam-server --config FILE COMMAND`. Each line is `NAME=value`; a line that starts with `#` is a comment; a value set in the process environment wins over the file; an empty value means "not set"; a name the server does not know is refused with the line number. A relative path in the file is taken from the folder the file is in.
+
+These are all the settings:
+
+| Name | What it does |
+| --- | --- |
+| SAM_DATABASE_URL | How the server reaches PostgreSQL, for example `postgres://sam_server:PASSWORD@127.0.0.1:5432/sam`. Use the IP address 127.0.0.1, not the word localhost. A password with symbols such as @ or / is written with %40 or %2F. Required. |
+| SAM_LISTEN | The address and port to listen on, for example `0.0.0.0:8443` (every network card). The default `127.0.0.1:8080` is this computer only and without encryption, for a test. A listener beyond this computer requires the two certificate settings. |
+| SAM_TLS_CERT_PEM | The certificate file (PEM) for HTTPS. |
+| SAM_TLS_KEY_PEM | The private key file (PEM) of that certificate. |
+| SAM_SECRET_KEY_FILE | A file holding the key that encrypts the stored E-Mail password. `sam-server setup` makes it when the file does not exist. |
+| SAM_BACKUP_DIR | The folder the backups are written into. Without it no backup can run. |
+| SAM_BACKUP_AT | The time of day of the nightly backup, `HH:MM` in the 24-hour clock, for example `02:00`, in the SAM_JOB_TIME_ZONE zone. The server makes and keeps the job named `nightly-backup` for it (section 7). |
+| SAM_BACKUP_KEEP | How many backups to keep in each backup folder, a whole number of 1 or more. After each backup the older ones are removed. |
+| SAM_BACKUP_COPY_DIR | A second folder, on another disk or a share, that each finished backup is copied to and checked there. |
+| SAM_JOB_TIME_ZONE | The time zone the scheduled jobs use, an IANA name such as `America/Toronto`. Without it the database's time zone is used. |
+| SAM_JOB_TICK_MS | How often the job runner looks for due jobs, in milliseconds. The default 1000 is right. |
+| SAM_XER_EXPORT_DIR, SAM_XER_EXPORT_DATE, SAM_XER_EXPORT_CURRENCY | The folder, as-of date and currency of the scheduled XER export job. Only needed if you use that job. |
+| SAM_REPORT_EXPORT_DIR | The folder of the scheduled report export job. Only needed if you use that job. |
+| SAM_LOG_DIR | A folder the server also writes its log into, one file a day (`server-YYYY-MM-DD.log`, UTC dates and times); the newest 30 files are kept. The Windows service uses the `logs` folder next to the settings file when this is not set. |
+
+A minimal file for a first install:
+
+    SAM_DATABASE_URL=postgres://sam_server:PASSWORD@127.0.0.1:5432/sam
+    SAM_LISTEN=0.0.0.0:8443
+    SAM_TLS_CERT_PEM=C:\ProgramData\SAM Scheduler Server\tls\server-cert.pem
+    SAM_TLS_KEY_PEM=C:\ProgramData\SAM Scheduler Server\tls\server-key.pem
+    SAM_SECRET_KEY_FILE=C:\ProgramData\SAM Scheduler Server\secret.key
+    SAM_BACKUP_DIR=D:\SAM Backups
+    SAM_BACKUP_AT=02:00
+    SAM_BACKUP_KEEP=14
+    SAM_JOB_TIME_ZONE=America/Toronto
+
+The settings file holds the database password, so allow only administrators and the service to read it: `icacls "C:\ProgramData\SAM Scheduler Server\server.conf" /inheritance:r /grant:r "SYSTEM:F" "Administrators:F" "NT AUTHORITY\LOCAL SERVICE:R"`. The key file and the secret key file do not exist yet; the program makes them already locked down (section 3.5), so no lock-down line is needed for them.
+
+Do not run `sam-server check-settings` yet: it checks that the certificate, the key and the secret key file load, and none of them exist until sections 3.4 and 3.5. It is run at the end of 3.5.
+
+### 3.4 First setup
+
+    sam-server setup first-admin --password-file C:\path\to\password.txt
+
+`setup` is for a first install and is safe to run again. It checks that the database can be reached (if not, it says which host, database and login it tried and what to check), brings the database tables up to date, makes the secret key file if the settings name one that does not exist, makes the first administrator account with the password, schedules the nightly backup if SAM_BACKUP_AT is set, and ends by listing what is ready and what is still to do. If an administrator already exists it says so and changes nothing, and it reads no password.
+
+The password is never taken from the command line, where other people on the computer could read it. Put it in a file (one line; delete the file afterwards), or leave `--password-file` out and type it when asked (the typing is shown on screen), or pipe it in. A password is at least 15 characters.
+
+Keep a copy of the secret key file somewhere safe and out of the backup folders: without it the stored E-Mail password cannot be opened and each account must enter it again.
+
+### 3.5 The certificate
+
+The desktops connect over HTTPS, so the server needs a certificate that matches the name the desktops use to reach it (for example `sam.company.example`).
+
+For production: ask your certificate authority for a server certificate for that name, and save the certificate and its private key as PEM files. Name them in SAM_TLS_CERT_PEM and SAM_TLS_KEY_PEM. If the certificate comes with intermediate certificates, put the server certificate first and the intermediates after it in the same file. Desktops trust the certificate when the computer's certificate store trusts the company's authority (a company certificate authority is normally already installed on every company computer through group policy). The SAM desktop uses the operating system's certificate store together with its built-in list of public authorities.
+
+The certificate must carry the exact name (or address) the desktops type when they connect: a desktop that connects by a name the certificate does not list refuses it. List every name and address that will be used.
+
+For a trial only: `sam-server new-certificate "C:\ProgramData\SAM Scheduler Server\tls\server-cert.pem" "C:\ProgramData\SAM Scheduler Server\tls\server-key.pem" sam.company.example 10.0.0.5` makes a self-signed certificate for the names and addresses you list, valid for one year. It makes the folder if it is missing. A company should use a certificate from its own certificate authority instead of this. To trial it, each desktop computer must trust the certificate file: `certutil -addstore -f Root server-cert.pem` from an administrator prompt on that computer (this changes that computer's trusted authorities, so use it on test computers only). The command never replaces an existing file.
+
+The program locks the files it makes down itself, from the moment they are created. The private key that `new-certificate` writes and the secret key file that `setup` (or `new-secret-key`) writes have a protected access list with nothing inherited from the folder: SYSTEM and Administrators full control, the account that ran the command full control, and the service account `NT AUTHORITY\LOCAL SERVICE` read. Users, Everyone and Authenticated Users have no entry. On Linux and macOS they are created with mode 0600 (owner only). The certificate file is public and stays readable.
+
+To see it: `icacls "C:\ProgramData\SAM Scheduler Server\secret.key"` on Windows, or `ls -l /etc/sam-server/secret.key` on Linux. No line should name `BUILTIN\Users`, `Everyone` or `NT AUTHORITY\Authenticated Users`, and none should end in `(I)` (inherited).
+
+If IT runs the service under another account, give that account read access to the key and secret key files: `icacls FILE /grant "DOMAIN\ACCOUNT:R"`. On Linux, make the files belong to the service's account (`sudo chown sam-server FILE`), or keep them 0600 and run the commands as that account.
+
+A key from your certificate authority, a settings file, and any file made by an older version are not made by the program: lock them down by hand with `icacls FILE /inheritance:r /grant:r "SYSTEM:F" "Administrators:F" "NT AUTHORITY\LOCAL SERVICE:R"` (Linux: `chmod 600 FILE`). `sam-server check-settings` reports any key file or secret key file named in the settings that other users can read, and prints the one command that fixes it.
+
+Then run `sam-server check-settings`. It lists every setting in force and where each value comes from, hides the database password, and checks what it can without the database: the listener, that the certificate and key load, the secret key file, that those two files are not readable by other users, and the backup settings. It should end with "The settings are consistent."
+
+### 3.6 Firewall
+
+Allow incoming TCP on the listening port, from the schedulers' computers only:
+
+    New-NetFirewallRule -DisplayName "SAM Scheduler Server" -Direction Inbound -Protocol TCP -LocalPort 8443 -Action Allow -RemoteAddress 10.0.0.0/24
+
+Use your own address range. PostgreSQL's own port (5432) needs no firewall rule: nobody outside the computer connects to it.
+
+### 3.7 The Windows service
+
+From an administrator prompt:
+
+    sam-server install-service
+    sc.exe start SAMSchedulerServer
+
+`install-service` creates the service "SAM Scheduler Server" (name `SAMSchedulerServer`): automatic start, running as the built-in `NT AUTHORITY\LocalService` account (not a full administrator), restarting one minute after a failure (three times, the count starting over after a day without one). The restart happens when the program crashes or is killed; a service that you stop yourself with `sc.exe stop` stays stopped. It runs `sam-server --config <your settings file> run-service`. It makes the log folder (`C:\ProgramData\SAM Scheduler Server\logs`, one file a day, the newest 30 kept) and the backup, copy and export folders from the settings, and gives the service account Modify rights on them. The service account must also be able to read the settings file, the certificate and key files and the secret key file; the files the program makes already give it read access; for a key from your certificate authority or a settings file, or if the log says one cannot be read, run `icacls FILE /grant "NT AUTHORITY\LOCAL SERVICE:R"`.
+
+If PostgreSQL runs as a Windows service on the same computer, make the SAM service start after it: `sc.exe config SAMSchedulerServer depend= postgresql-x64-17` (use the exact name of your PostgreSQL service from `sc.exe query state= all | findstr postgresql`; the number is the PostgreSQL version). Check the name before you type it: with a name that does not exist the command is accepted, and the SAM service then refuses to start at all ("StartService FAILED 1075: The dependency service does not exist"). The setting makes sure the database is up before the SAM service starts.
+
+`sam-server service-status` says whether it is installed and running. `sam-server uninstall-service` stops it and removes it; it does not touch the settings, logs or backups.
+
+### 3.8 Check that it works
+
+From any computer that may reach the server:
+
+    Invoke-WebRequest https://sam.company.example:8443/health
+
+With a certificate from the company's own authority this works as it stands. With the trial certificate of 3.5 it fails ("could not establish trust relationship") until that computer trusts the certificate file (`certutil -addstore -f Root server-cert.pem` from an administrator prompt). Windows' own `curl.exe` cannot be pointed at one certificate file (its `--cacert` option fails with "A libcurl function was given a bad argument" because it uses the Windows certificate store), so trust the certificate first or test from a computer that already does.
+
+A healthy server answers 200 with `{"status":"ok","version":"..."}`. The answer holds no data and needs no sign-in; point your monitoring at it. When the database does not answer it returns 503 `{"status":"unavailable"}`. If nothing answers, read the newest file in the log folder. The log file's date and the times in it are UTC, so around midnight local time the file carries the next day's date. Windows may show the size of today's file as 0 for a while even though the lines are already in it; open it to read. While the database does not answer, the server writes one error line ("error connecting to server") every few seconds; they stop when the database is back.
+
+## 3A. Install on Linux
+
+1. Install PostgreSQL 14 or newer and do section 3.1 with the same SQL. In `pg_hba.conf` use the same `host` line.
+2. Copy `sam-server` to `/usr/local/bin/`, make it executable, and make an account for it: `sudo useradd --system --home /var/lib/sam-server --shell /usr/sbin/nologin sam-server`.
+3. Make `/etc/sam-server/server.conf` from `server.conf.example` (Linux paths, for example `SAM_BACKUP_DIR=/var/lib/sam-server/backups`), owned by root and readable by the `sam-server` group only: `sudo chown root:sam-server /etc/sam-server/server.conf && sudo chmod 640 /etc/sam-server/server.conf`. The key and secret key files that the program makes are created mode 0600 for the account that makes them; run setup and new-certificate as `sam-server` (step 4) so the service owns them, or `chown` them to it.
+4. Run setup as the service account so the files it makes belong to it: `sudo -u sam-server sam-server setup first-admin --password-file /root/password.txt` (make the file readable by that account, and delete it afterwards).
+5. Install the unit: `sudo cp sam-server.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now sam-server`. The unit runs the server as `sam-server`, restarts it after a failure, and allows it to write only its own folders. The log is in the journal (`journalctl -u sam-server`); add `SAM_LOG_DIR` to the settings if you also want one file a day.
+6. Open the port in the firewall (for example `sudo ufw allow from 10.0.0.0/24 to any port 8443 proto tcp`) and check `/health` as in 3.8.
+
+## 4. Accounts and project access
+
+Accounts live on the server; the desktops sign in to them. The first administrator is the one `setup` made.
+
+- On a desktop, File > Open Shared Project... connects to the server (its address, for example `https://sam.company.example:8443`) and asks for the account name and password. A sign-in lasts 12 hours, then the desktop asks again.
+- Admin > SAM Accounts... (administrators only) creates accounts, sets and resets passwords, disables and re-enables accounts, makes and removes administrators, and shows the audit log. Every change is shown in a preview first and applied only when the administrator confirms it.
+- Project Access (in the same window and from the project) gives an account a security profile on a project (Viewer, Editor, or another profile the administrators define), optionally limited to some resources. An account sees and opens only the projects it has been given.
+- The server-machine commands do the same from the command line when no desktop is available: `sam-server admin ACCOUNT grant|revoke`, `sam-server role PROJECT ACCOUNT viewer|editor`, `sam-server profile PROJECT ACCOUNT PROFILE`.
+
+Passwords are at least 15 characters. An account that gets its password wrong is slowed down (one attempt a second per name), and the answer for an unknown name takes as long as for a wrong password, so a name cannot be guessed from the speed.
+
+## 5. Monitoring
+
+- `GET /health` as in 3.8.
+- The log files (or the journal) of the server. While the database is down the log gets an error line every few seconds, so a log that grows fast with "error connecting to server" means PostgreSQL is not answering. A failed backup is also recorded as a failed run in Admin > Job Services... with the reason in plain words.
+- Free space of the backup folders.
+
+## 6. Backups, restore and a restore test
+
+### 6.1 The nightly backup
+
+Set `SAM_BACKUP_DIR`, `SAM_BACKUP_AT` (for example `02:00`), `SAM_BACKUP_KEEP` and, if you can, `SAM_BACKUP_COPY_DIR` in the settings file. When the server starts (and `setup` runs) it makes a daily job named `nightly-backup` at that time, in the job time zone. If an administrator later edits that job in Admin > Job Services..., the settings file no longer changes it. A deleted job is not made again.
+
+Each backup is a folder named `backup-YYYYMMDDTHHMMSSZ-runN` inside SAM_BACKUP_DIR: one text file per table and a `manifest.json` holding the row count, size and checksum of every file. The backup is written under a hidden name and renamed when it is complete, so an unfinished backup never looks finished (the server removes leftovers at start-up). The backup is one consistent picture of the whole database. When SAM_BACKUP_COPY_DIR is set the finished backup is copied there and the copy is verified before it gets its final name. With SAM_BACKUP_KEEP set, the older backups are removed from both folders.
+
+A backup is not encrypted by SAM. It holds the projects and the password hashes, but not the secret key file. Keep the backup folders on an encrypted disk (for example BitLocker) and out of reach of everyone who should not read the projects.
+
+### 6.2 Check a backup
+
+    sam-server verify-backup "D:\SAM Backups\backup-20261204T070000Z-run12"
+
+It reads the folder without touching any database and checks every file against its manifest. It says either that the backup is complete and intact, with the number of tables and rows, or why it cannot be used. Do this on a schedule and after copying backups to another place.
+
+### 6.3 Restore a whole backup (after a disaster, or to move the server)
+
+A restore always goes into a new, empty database; it never overwrites a database that holds SAM data.
+
+1. Create a new empty database as in 3.1 (for example `sam_restored`, owner `sam_server`).
+2. Point `SAM_DATABASE_URL` at it (in the settings file or just for this command).
+3. Run `sam-server restore-backup "D:\SAM Backups\backup-...-runN"`. It verifies the backup, brings the tables to the right version, loads every table and checks the result against the backup. It prints how many tables and rows it restored.
+4. Put the original secret key file back at the place SAM_SECRET_KEY_FILE names. Start the server and sign in from a desktop.
+
+### 6.4 Restore one project
+
+To bring one project back to an earlier state without touching anything else: `sam-server restore-project "D:\SAM Backups\backup-...-runN" PROJECT-ID [REVISION]`. The backed-up revision becomes a new latest revision of that project; the earlier revisions are kept, so the restore can itself be undone. The project must still exist. A deleted project comes back by restoring the whole backup into a new database (6.3) and reading it from there.
+
+### 6.5 A restore test, to do after setup and every quarter
+
+1. Make a backup now: in Admin > Job Services... run the `nightly-backup` job once ("Run now").
+2. `sam-server verify-backup` on the new folder.
+3. Create an empty database `sam_restore_test` and run `sam-server restore-backup` into it (use a settings file or environment of its own for this command).
+4. Run `sam-server table-digests` against both databases and compare the row counts.
+5. Delete the test database.
+
+A backup that has never been restored is not yet a backup you can rely on.
+
+## 7. Upgrade
+
+1. Tell the schedulers to save and close their shared projects.
+2. Make a backup (run the `nightly-backup` job once) and `verify-backup` it.
+3. Stop the service: `sc.exe stop SAMSchedulerServer` (Linux: `sudo systemctl stop sam-server`).
+4. Replace `sam-server.exe` with the new version (check its signature).
+5. Run `sam-server migrate`. It brings the database tables to the new version in one transaction; if it fails, nothing changes. The server refuses to start while the tables and the program disagree, and an older program refuses a database a newer one has already upgraded.
+6. Start the service and check `/health` (it reports the new version).
+
+To go back: stop the service, put the old program back, restore the backup into a new empty database (6.3) and point the settings at it. Install the matching desktop version on the schedulers' computers; the desktop and the server of one release belong together.
+
+## 8. Uninstall
+
+1. `sam-server uninstall-service` (Linux: `sudo systemctl disable --now sam-server` and remove the unit file).
+2. Remove the firewall rule: `Remove-NetFirewallRule -DisplayName "SAM Scheduler Server"`.
+3. Delete the program folder: `Remove-Item "C:\Program Files\SAM Scheduler Server" -Recurse`. The settings file, log folder, secret key file, certificate files and backups stay until you delete them. Keep the backups and the secret key file as long as you may need the data.
+4. In PostgreSQL, `DROP DATABASE sam; DROP ROLE sam_server;` only when you are sure the data is no longer needed.
+
+## 9. Security facts, as the program does them
+
+- Passwords: stored only as PBKDF2-HMAC-SHA256 hashes, 600,000 iterations, a random 32-byte salt per password, the hash 32 bytes. The password itself is never stored or logged. A password is 15 to 1024 bytes. Checks take the same work for unknown, disabled and wrong-password cases. At most two password calculations run at the same time, so a flood of sign-in attempts cannot take the server down; sign-in attempts for one name are limited to one a second.
+- Sign-in: a successful sign-in gives a random session token, stored only as a SHA-256 digest, valid for 12 hours. Disabling an account, changing its password or an administrator revoking its sessions ends its sessions at once; every request is checked against the database, so this applies to connections that are already open.
+- Transport: HTTPS with TLS 1.2 and 1.3 (the server's TLS library does not offer older versions). A listener beyond this computer will not start without a certificate and key. The listener on 127.0.0.1 without a certificate exists only for tests. The database connection is plain but only to a database on the same computer, over a loopback address; the server refuses any other database address.
+- Access: every request is checked for the account's profile on the project; a route the program does not know has no access (default deny). Administrator actions need the administrator right.
+- Audit log: every account change (create, disable, enable, password set or changed, grants and role changes, administrator granted or removed, sessions revoked, delete) and every password sign-in is recorded with who did it, which account, what, the account's revision before and after, and a plain-words summary. Passwords, tokens and hashes are never written to it. It cannot be edited from the desktop. Project changes are recorded as revisions with the saving account.
+- Encryption at rest: the E-Mail password is stored encrypted with AES-256-GCM under the key in the secret key file, bound to its account. There is no key inside the program. The rest of the database and the backups are not encrypted by SAM: use disk encryption or PostgreSQL's own means.
+- Outside connections: none unless an administrator sets up E-Mail (the company's mail server) or directory sign-in (the company's directory server). The server does not call out to the internet and sends no usage data.
+- Files: the server writes only to the folders named in the settings, the log folder, and the database.
+- Limits: a request body must arrive within 10 seconds and is limited in size; at most two request bodies are processed at once, so a large upload cannot starve others.
+
+## 10. Commands at a glance
+
+| Command | What it does |
+| --- | --- |
+| `sam-server --config FILE COMMAND` | Runs any command with the settings from FILE. |
+| `sam-server setup ADMIN-NAME [--password-file FILE]` | First install, safe to repeat: database check, tables, secret key file, first administrator, backup schedule, what is left. |
+| `sam-server check-settings` | Lists the settings in force and checks them (no database needed). |
+| `sam-server new-certificate CERT.pem KEY.pem HOST...` | Self-signed certificate for a trial. |
+| `sam-server install-service` / `uninstall-service` / `service-status` | The Windows service. |
+| `sam-server serve` | Runs the server in the console (the service runs the same). |
+| `sam-server migrate` | Brings the tables to this program's version (upgrade). |
+| `sam-server verify-backup FOLDER` | Checks a backup against its manifest. |
+| `sam-server restore-backup FOLDER` | Restores a whole backup into a new empty database. |
+| `sam-server restore-project FOLDER PROJECT-ID [REVISION]` | Brings one project back as a new revision. |
+| `sam-server prune-backups FOLDER KEEP` | Removes all but the newest KEEP backups from a folder. |
+| `sam-server table-digests` | Row counts and checksums per table, for comparing databases. |
+| `sam-server new-secret-key FILE` | Makes a secret key file by hand (setup does it for you). |
+| `sam-server admin ACCOUNT grant|revoke` | Makes or removes an administrator. |

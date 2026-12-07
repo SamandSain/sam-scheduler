@@ -58,6 +58,14 @@ fn random_bytes() -> Result<[u8; 32], Failure> {
     Ok(bytes)
 }
 
+/// The password length rule (also checked by `sam-server setup` before it touches the database).
+pub(crate) fn check_length(password: &str) -> Result<(), Failure> {
+    if password.len() > MAX_PASSWORD_BYTES || password.chars().count() < 15 {
+        return Err(Failure::Invalid("Use at least 15 characters and at most 1024 UTF-8 bytes for a SAM password.".into()));
+    }
+    Ok(())
+}
+
 pub(crate) fn valid_username(username: &str) -> bool {
     !username.is_empty() && username.len() <= 1024 && username.trim() == username && !username.contains('\0')
 }
@@ -98,9 +106,7 @@ impl State {
     }
 
     pub(crate) async fn prepare(&self, password: String) -> Result<PasswordHash, Failure> {
-        if password.len() > MAX_PASSWORD_BYTES || password.chars().count() < 15 {
-            return Err(Failure::Invalid("Use at least 15 characters and at most 1024 UTF-8 bytes for a SAM password.".into()));
-        }
+        check_length(&password)?;
         self.calculate(move || PasswordHash::derive(&password)).await
     }
 

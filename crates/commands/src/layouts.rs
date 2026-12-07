@@ -255,7 +255,10 @@ fn words(token: &str) -> String {
 /// The activity codes of a project: code ID to (value ID to value name).
 fn code_names(d: &sam_domain::workspace::ProjectDocument) -> BTreeMap<String, BTreeMap<String, String>> {
     // An imported project holds the code types its file has (resource_copy::view_document).
-    let shown = crate::resource_copy::view_document(d);
+    code_names_of(&crate::resource_copy::view_document(d))
+}
+/// `code_names` for a document already shown through `view_document`.
+fn code_names_of(shown: &sam_domain::workspace::ProjectDocument) -> BTreeMap<String, BTreeMap<String, String>> {
     shown.activity_code_directory
 .iter()
 .filter(|v| ActivityCode::recognized(v))
@@ -265,7 +268,12 @@ fn code_names(d: &sam_domain::workspace::ProjectDocument) -> BTreeMap<String, BT
 }
 /// A group level's code must exist in the project, at save and at report time.
 fn check_group_codes(layout: &ActivityLayout, d: &sam_domain::workspace::ProjectDocument) -> Result<()> {
-    let codes = code_names(d);
+    let shown = crate::resource_copy::view_document(d);
+    check_group_codes_shown(layout, &shown, &crate::layout_fields::FieldData::from_shown(&shown))
+}
+/// `check_group_codes` on a document already shown through `view_document`, with its field data.
+fn check_group_codes_shown(layout: &ActivityLayout, shown: &sam_domain::workspace::ProjectDocument, data: &crate::layout_fields::FieldData) -> Result<()> {
+    let codes = code_names_of(shown);
     for level in layout.group_by.iter().filter(|l| l.by == GroupBy::Code) {
         if let Some(code) = &level.code {
             if !codes.contains_key(code) {
@@ -273,7 +281,7 @@ fn check_group_codes(layout: &ActivityLayout, d: &sam_domain::workspace::Project
             }
         }
     }
-    crate::layout_fields::check_fields(layout, d)
+    crate::layout_fields::check_fields_with(layout, data)
 }
 /// A rule that names a WBS or a status must name one the project has, at save and on a preview:
 /// an unknown value is refused rather than compared as text and matching nothing.
@@ -523,7 +531,10 @@ impl Session {
 .cloned()
 .unwrap_or_else(|| self.state.activity_layouts.current());
         layout.validate()?;
-        check_group_codes(&layout, d)?;
+        // The project as the views show it (an imported file's codes and fields), read once for the checks and the report.
+        let shown = crate::resource_copy::view_document(d);
+        let fields = crate::layout_fields::FieldData::from_shown(&shown);
+        check_group_codes_shown(&layout, &shown, &fields)?;
         if preview.is_some() {
             check_rule_references(&layout, d)?;
         }
@@ -597,7 +608,7 @@ impl Session {
         // rows 19 / 20: lists Res 1 / Res 2, Excavator where SAM's Resources column stayed empty).
         let uses_resources = [ActivityColumn::Resources, ActivityColumn::PrimaryResource].iter()
 .any(|c| layout.columns.contains(c) || layout.sort.iter().chain(&layout.sort_then).any(|s| s.field == *c));
-        let resource_view = uses_resources.then(|| crate::resource_copy::view_document(d));
+        let resource_view = uses_resources.then_some(std::borrow::Cow::Borrowed(&*shown));
         let viewed: BTreeMap<&str, &sam_domain::schedule::Activity> = resource_view.as_deref()
 .map(|v| v.input.activities.iter().map(|a| (a.id.as_str(), a)).collect())
 .unwrap_or_default();
@@ -805,7 +816,6 @@ impl Session {
             })
         };
         let highlight_mode = named.is_some_and(|f| f.highlight);
-        let fields = crate::layout_fields::FieldData::new(d);
         let passes = |a: &sam_domain::schedule::Activity| {
             named.is_none_or(|f| {
                 f.matches_with(
@@ -848,7 +858,7 @@ impl Session {
 .collect();
         // Multi-level grouping: each activity's value at each level (order key, raw key, words).
         type Level = (u8, Vec<String>, String, String);
-        let codes = code_names(d);
+        let codes = code_names_of(&shown);
         let assigned: BTreeMap<(String, String), String> = d
 .activity_code_assignments
 .iter()
@@ -902,9 +912,21 @@ impl Session {
 .map(|a| (a.id.as_str(), (0..layout.group_by.len()).map(|i| level_of(a, i)).collect()))
 .collect()
         };
+        // Each WBS element's place in the order of its path, so the sort compares numbers, not lists of IDs.
+        let path_rank: std::collections::HashMap<&str, usize> = {
+            let mut order: Vec<(&String, &Vec<String>)> = paths.iter().map(|(id, path)| (id, path)).collect();
+            order.sort_by(|x, y| x.1.cmp(y.1));
+            let mut rank = std::collections::HashMap::with_capacity(order.len());
+            let mut n = 0;
+            for (i, (id, path)) in order.iter().enumerate() {
+                if i > 0 && order[i - 1].1 != *path { n += 1; }
+                rank.insert(id.as_str(), n);
+            }
+            rank
+        };
         activities.sort_by(|a, b| {
             let group = if layout.grouping == ActivityGrouping::Wbs {
-                paths[&a.wbs].cmp(&paths[&b.wbs])
+                path_rank[a.wbs.as_str()].cmp(&path_rank[b.wbs.as_str()])
             } else if !layout.group_by.is_empty() {
                 let (x, y) = (&group_keys[a.id.as_str()], &group_keys[b.id.as_str()]);
                 x.iter().zip(y).enumerate().map(|(l, (p, q))| {
@@ -1006,6 +1028,8 @@ impl Session {
                 std::cmp::Ordering::Equal
             })
         });
+        // The WBS elements that already have a group (a list scan per activity made this grow with activities times WBS).
+        let mut seen_wbs: std::collections::HashSet<&str> = std::collections::HashSet::new();
         let mut groups = Vec::new();
         let mut rows = Vec::new();
         let mut group_rows: Vec<ReportGroupRow> = Vec::new();
@@ -1043,7 +1067,7 @@ impl Session {
                 }
             }
             if layout.grouping == ActivityGrouping::Wbs
-                && !groups.iter().any(|g: &ReportGroup| g.wbs_id == a.wbs)
+                && seen_wbs.insert(a.wbs.as_str())
             {
                 groups.push(ReportGroup {
                     wbs_id: a.wbs.clone(),

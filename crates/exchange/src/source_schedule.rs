@@ -1734,6 +1734,50 @@ fn calculated_model(row: &mut Cells, new: &Cells) {
     }
 }
 
+/// R25-RESPROG: an imported assignment's actual dates follow its activity's progress when the status or an actual date
+/// changed since the file (the same rule as `sam_commands::assignments::follow_activity_progress`; the reference program's own
+/// exports: 99.7 % (started) and 99.8 % (finished) of the assignments carry the activity's dates). A started activity
+/// gives an assignment without an actual start its own; a finished one gives both (a valid date of the assignment's own is
+/// kept); one back at Not Started takes its assignments' dates away; one reopened takes away the finish it had given.
+fn follow_row_dates(row: &mut Cells, now: &sam_domain::schedule::Activity, old: &sam_domain::schedule::Activity) {
+    if now.status == old.status && now.actual_start == old.actual_start && now.actual_finish == old.actual_finish {
+        return;
+    }
+    match now.status.as_str() {
+        "not_started" => {
+            if old.status != "not_started" {
+                set(row, "act_start_date", "");
+                set(row, "act_end_date", "");
+            }
+        }
+        "in_progress" => {
+            if old.status == "completed" && old.actual_finish.as_deref().is_some_and(|f| !f.is_empty() && get(row, "act_end_date") == f) {
+                set(row, "act_end_date", "");
+            }
+            if get(row, "act_start_date").is_empty() {
+                if let Some(start) = &now.actual_start {
+                    set(row, "act_start_date", start);
+                }
+            }
+        }
+        "completed" => {
+            if get(row, "act_start_date").is_empty() {
+                if let Some(start) = &now.actual_start {
+                    set(row, "act_start_date", start);
+                }
+            }
+            let (own_start, own_end) = (get(row, "act_start_date").get(..16), get(row, "act_end_date").get(..16));
+            let valid = matches!((own_start, own_end), (Some(s), Some(e)) if e >= s);
+            if !valid {
+                if let Some(finish) = &now.actual_finish {
+                    set(row, "act_end_date", finish);
+                }
+            }
+        }
+        _ => {}
+    }
+}
+
 /// Assignment costs after Schedule for an assignment priced from its resource (cost_per_qty_source_type
 /// ST_Rsrc, rate_type COST_PER_QTY, cost linked to units) whose resource has one undated rate: Budgeted,
 /// Remaining and Actual Regular Cost are its target_qty, remain_qty and act_reg_qty at that rate, also
@@ -1742,11 +1786,14 @@ fn calculated_model(row: &mut Cells, new: &Cells) {
 /// An imported assignment follows its activity's progress after the import (Update Progress, Apply Actuals): the share of
 /// the remaining units that the burned remaining duration covers moves from remaining to actual regular units, and a
 /// Finished activity holds all its units as actual. The assignment's actual dates follow the activity's.
-fn progress_to_row(row: &mut Cells, now: &sam_domain::schedule::Activity, old: &sam_domain::schedule::Activity) {
+///
+/// True when the activity's progress moved this In Progress row (units burned, or the remaining duration entered above or below
+/// what the units gave): the caller then writes the Units/Time again, `remaining_after_progress`.
+fn progress_to_row(row: &mut Cells, now: &sam_domain::schedule::Activity, old: &sam_domain::schedule::Activity) -> bool {
     let hours = |h: Option<sam_domain::schedule::Hours>| h.and_then(|h| h.whole());
     let (src_remaining, now_remaining) = (hours(old.remaining_duration_hours), hours(now.remaining_duration_hours));
     if now.status == "not_started" || (now.status == old.status && now_remaining == src_remaining) {
-        return;
+        return false;
     }
     let before = match (old.status.as_str(), src_remaining) {
         ("in_progress", Some(r)) => f64::from(r),
@@ -1755,7 +1802,7 @@ fn progress_to_row(row: &mut Cells, now: &sam_domain::schedule::Activity, old: &
     let fraction = match (now.status.as_str(), now_remaining) {
         ("completed", _) => 1.0,
         (_, Some(r)) if before > 0.0 => (1.0 - f64::from(r) / before).clamp(0.0, 1.0),
-        _ => return,
+        _ => return false,
     };
     let number = |v: &str| v.trim().parse::<f64>().unwrap_or(0.0);
     let text = |v: f64| {
@@ -1780,7 +1827,7 @@ fn progress_to_row(row: &mut Cells, now: &sam_domain::schedule::Activity, old: &
         if let Some(finish) = &now.actual_finish {
             set(row, "act_end_date", finish);
         }
-        return;
+        return false;
     }
     let remaining = number(get(row, "remain_qty"));
     let burned = if now.status == "completed" { remaining } else { remaining * fraction };
@@ -1798,6 +1845,49 @@ fn progress_to_row(row: &mut Cells, now: &sam_domain::schedule::Activity, old: &
                 set(row, "act_end_date", finish);
             }
         }
+    }
+    now.status != "completed"
+}
+
+/// R25-REMRATE: the Remaining Units/Time of an In Progress Fixed Duration and Units row that `progress_to_row` just moved.
+/// The calculation divides the units the assignment held at the import by the new Remaining Duration (47,192 planned over 72 h =
+/// 655.44 an hour), so the file said 14,157.6 units remain at 655.44 an hour, which the reference program reads as 21.6 h and
+/// imports as the activity's Remaining Duration (month files: BA-P2-10 72 -> 21.6 h, 13 activities). The same where the sheet entered a
+/// Remaining Duration longer than the units' (BEW/EL/GEN/1000: 576 h beside units at 548 h, which the reference cut to 548). The reference's own files hold
+/// remain_qty_per_hr = remain_qty / the activity's Remaining Duration on 9,461 of 9,838 In Progress Task Dependent Fixed Duration and
+/// Units rows (the rest: assignments with a shorter span of their own); `curved_units` and Update Progress write the same for it.
+/// None when there is nothing to divide (no remaining hours or units).
+///
+/// R26-UNITS: the same for the other three duration types, by the one table every edit uses (`sam_domain::duration_types`). A type that
+/// holds the units (Fixed Units, Fixed Duration and Units) gets Units/Time = units over the Remaining Duration; a type that holds the
+/// Units/Time (Fixed Units/Time, Fixed Duration and Units/Time) gets units = Units/Time x the Remaining Duration. The reference program
+/// reads a row back as a Remaining Duration of units over Units/Time, so a row where the two disagree with the activity's would change
+/// its duration (r25-remrate); the reference's own files agree on 201 of 207 Fixed Units, 165 of 179 Fixed Units/Time and 188 of 196
+/// Fixed Duration and Units/Time In Progress rows (r26-units research). A row that already agrees keeps the file's own text.
+/// Returns the columns to write with their text (a type that holds the Units/Time also writes the one the row held back, should the calculation have moved it).
+fn remaining_after_progress(row: &Cells, held_rate: &str, remaining_hours: &str, duration_type: &str) -> Vec<(&'static str, String)> {
+    let number = |v: &str| v.trim().parse::<f64>().ok().filter(|n| n.is_finite());
+    let (Some(hours), Some(units)) = (number(remaining_hours).filter(|h| *h > 0.0), number(get(row, "remain_qty")).filter(|u| *u > 0.0)) else { return vec![] };
+    let compat = crate::xer_calculated::compat_number;
+    match duration_type {
+        "fixed_duration_and_units" => vec![("remain_qty_per_hr", compat(units / hours))],
+        "fixed_units" => {
+            let rate = number(get(row, "remain_qty_per_hr")).filter(|r| *r > 0.0);
+            if rate.is_none_or(|rate| (units / rate - hours).abs() >= 1.0 / 120.0) { vec![("remain_qty_per_hr", compat(units / hours))] } else { vec![] }
+        }
+        // The Units/Time the row held before the calculation stays (the type holds it); the units follow the duration.
+        "fixed_units_per_time" | "fixed_duration" => {
+            let Some(rate) = number(held_rate).filter(|r| *r > 0.0).or_else(|| number(get(row, "remain_qty_per_hr")).filter(|r| *r > 0.0)) else { return vec![] };
+            let mut writes = Vec::new();
+            if number(get(row, "remain_qty_per_hr")) != Some(rate) && !held_rate.trim().is_empty() {
+                writes.push(("remain_qty_per_hr", held_rate.to_owned()));
+            }
+            if (units / rate - hours).abs() >= 1.0 / 120.0 {
+                writes.push(("remain_qty", compat(rate * hours)));
+            }
+            writes
+        }
+        _ => vec![],
     }
 }
 
@@ -2931,10 +3021,13 @@ impl MemberPlan<'_> {
                     let source_code = current.activity_source_codes.get(activity.as_str()).map_or(activity.as_str(), String::as_str);
                     // The Remaining Units/Time a curve gives stands over the one the calculation writes for the row (rsn A1020 0.7, rsp A1060 2.4).
                     let mut curve_rate = None;
+                    let mut moved = false;
                     if let (Some(now), Some(old)) = (
                         now_by_id.get(activity.as_str()).copied(),
                         old_by_id.get(source_code).copied(),
 ) {
+                        // R25-RESPROG: the assignment's actual dates follow the activity's, whether or not units burned.
+                        follow_row_dates(row, now, old);
                         // Updprog 2 (probe2 upp3, upp4): a linear assignment (no curve) of a resource that computes its actuals is spread by the
                         // elapsed share too (10 / 70 of 80 with 40 of 80 h done: 40 / 40, the Units/Time 1.75 kept); a curved assignment of a
                         // resource that does not compute its actuals keeps the units Schedule gave it (`Some(None)`: handled, nothing written).
@@ -2989,16 +3082,27 @@ impl MemberPlan<'_> {
                                     }
                                 }
                             }
-                            None => progress_to_row(row, now, old),
+                            None => {
+                                // R25-REMRATE: the Units/Time of a row the progress moved is written after the calculation's own, below.
+                                moved = progress_to_row(row, now, old) && now.status == "in_progress";
+                            }
                         }
                     }
                     let resource = resources
 .get(get(row, "rsrc_id"))
 .copied()
 .unwrap_or_default();
+                    // R26-UNITS: the Remaining Units/Time the row held before the calculation (a Units/Time type holds it).
+                    let held_rate = get(row, "remain_qty_per_hr").to_owned();
                     calc.assignment(activity, resource, task, row, warnings)?;
                     if let Some(rate) = curve_rate {
                         set(row, "remain_qty_per_hr", &rate);
+                    } else if moved && get(task, "task_type") == "TT_Task"
+                        && let Some(duration_type) = now_by_id.get(activity.as_str()).map(|a| a.duration_type.as_str())
+                    {
+                        for (column, text) in remaining_after_progress(row, &held_rate, get(task, "remain_drtn_hr_cnt"), duration_type) {
+                            set(row, column, &text);
+                        }
                     }
                 }
             }

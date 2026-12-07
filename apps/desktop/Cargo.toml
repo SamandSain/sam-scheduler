@@ -21,5 +21,7 @@ pdf-writer.workspace = true
 spellbook.workspace = true
 [dev-dependencies]
 rusqlite.workspace = true
+# 0.4 walkthrough: a filled progress sheet, written as the field would return it.
+rust_xlsxwriter.workspace = true
 [lints]
 workspace = true

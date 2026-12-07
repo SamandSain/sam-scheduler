@@ -62,7 +62,10 @@ pub(crate) fn activity_network(request: &activity_network::Request) -> Needs {
             | C::StartOn { .. } | C::FinishOn { .. } | C::StartOnOrAfter { .. } | C::StartOnOrBefore { .. }
             | C::FinishOnOrAfter { .. } | C::FinishOnOrBefore { .. } | C::MandatoryStart { .. } | C::MandatoryFinish { .. }
             | C::AsLateAsPossible { .. } | C::ActivityProgress { .. } | C::ActivityProgressDetails { .. } | C::RepairActivityProgress { .. } | C::SetActivityConstraints { .. }
-            | C::SetActivityPercentComplete { .. } | C::SetActivityAutoComputeActuals { .. } | C::SetActivityLevelingPriority { .. } => need(&mut needs, EditActivities, command),
+            | C::SetActivityPercentComplete { .. } | C::SetActivityAutoComputeActuals { .. } | C::SetActivityLevelingPriority { .. }
+            // 0.4: the progress sheet moves the data date first in the same reviewed change; Project Details needs the
+            // same privilege here as on /project-record.
+            | C::ProjectDetails { .. } => need(&mut needs, EditActivities, command),
             C::PasteActivities { options, .. } => {
                 need(&mut needs, EditActivities, command);
                 if options.resources {

@@ -69,6 +69,9 @@ pub(crate) const TABLES: &[(&str, &str)] = &[
     ("sam_ldap_accounts", "account_id COLLATE \"C\""),
     // Timesheet approval.
     ("sam_timesheet_approvals", "only_row"),
+    // The 0.4 features' records of a shared project and their audit log (r25, migration 075).
+    ("sam_shared_records", "project_id COLLATE \"C\", kind COLLATE \"C\", name COLLATE \"C\""),
+    ("sam_shared_record_log", "log_id"),
 ];
 /// Operational tables a backup deliberately leaves out: job definitions and their log describe this server's
 /// own schedule and history, and the schema version is rebuilt by the migrations.
@@ -94,6 +97,9 @@ const TIMESHEET_APPROVALS_MIGRATION: &str = "072-timesheet-approvals.sql";
 const XER_SOURCE_LIMIT_MIGRATION: &str = "073-xer-source-limit.sql";
 /// before it has the current shape.
 const EXPORT_BASE_MIGRATION: &str = "074-export-base.sql";
+/// r25: adds `sam_shared_records` and `sam_shared_record_log`. A backup written just before it restores without them,
+/// which leaves the records of the 0.4 features empty.
+const SHARED_RECORDS_MIGRATION: &str = "075-shared-records.sql";
 const MAIL_SEALED_COLUMNS: [&str; 1] = ["password_sealed"];
 const RETIREMENT_COLUMNS: [&str; 1] = ["retired"];
 const PASSWORD_COLUMNS: [&str; 4] = ["password_algorithm", "password_iterations", "password_salt", "password_hash"];
@@ -164,6 +170,8 @@ struct BackupSchema {
     /// Migration 072: `sam_timesheet_approvals`. Earlier backups restore without it, which leaves the
     /// timesheet approval book empty.
     timesheet_approvals: bool,
+    /// Migration 075: `sam_shared_records` and `sam_shared_record_log` (r25). Earlier backups restore without them.
+    shared_records: bool,
 }
 
 impl BackupSchema {
@@ -180,18 +188,22 @@ impl BackupSchema {
         mail_password_sealed: true,
         ldap_sign_in: true,
         timesheet_approvals: true,
+        shared_records: true,
     };
 
     fn for_version(version: i32) -> Option<Self> {
         // Every schema before migration 072 has no timesheet approval table; every one before 071 no LDAP tables;
         // every one before 070 keeps the SMTP password in plain text.
-        let before_timesheets = Self { timesheet_approvals: false, ..Self::CURRENT };
+        let before_records = Self { shared_records: false, ..Self::CURRENT };
+        let before_timesheets = Self { timesheet_approvals: false, ..before_records };
         let before_ldap = Self { ldap_sign_in: false, ..before_timesheets };
         let plain = Self { mail_password_sealed: false, ..before_ldap };
         let legacy = Self { calendar_retirement: false, exchange_templates: false, cpp_templates: false, account_deletion: false, ..plain };
-        if version == SCHEMA_VERSION || version == schema_before_migration(XER_SOURCE_LIMIT_MIGRATION)
-            || version == schema_before_migration(EXPORT_BASE_MIGRATION) {
+        if version == SCHEMA_VERSION {
             Some(Self::CURRENT)
+        } else if version == schema_before_migration(SHARED_RECORDS_MIGRATION) || version == schema_before_migration(XER_SOURCE_LIMIT_MIGRATION)
+            || version == schema_before_migration(EXPORT_BASE_MIGRATION) {
+            Some(before_records)
         } else if version == schema_before_migration(TIMESHEET_APPROVALS_MIGRATION) {
             Some(before_timesheets)
         } else if version == schema_before_migration(LDAP_SIGN_IN_MIGRATION) {
@@ -211,11 +223,11 @@ impl BackupSchema {
         } else if version == schema_before_migration(BASELINE_CONVERSION_MIGRATION) {
             Some(Self { baseline_conversion: false, checkout_generations: false, ..legacy })
         } else if version == schema_before_migration(PROJECT_CHECKER_PROFILE_MIGRATION) {
-            Some(Self { xer_sources: true, account_passwords: true, project_checker_profile_migration_applied: false, baseline_conversion: false, checkout_generations: false, calendar_retirement: false, exchange_templates: false, cpp_templates: false, account_deletion: false, mail_password_sealed: false, ldap_sign_in: false, timesheet_approvals: false })
+            Some(Self { xer_sources: true, account_passwords: true, project_checker_profile_migration_applied: false, baseline_conversion: false, checkout_generations: false, calendar_retirement: false, exchange_templates: false, cpp_templates: false, account_deletion: false, mail_password_sealed: false, ldap_sign_in: false, timesheet_approvals: false, shared_records: false })
         } else if version == schema_before_migration("061-account-passwords.sql") {
-            Some(Self { xer_sources: true, account_passwords: false, project_checker_profile_migration_applied: false, baseline_conversion: false, checkout_generations: false, calendar_retirement: false, exchange_templates: false, cpp_templates: false, account_deletion: false, mail_password_sealed: false, ldap_sign_in: false, timesheet_approvals: false })
+            Some(Self { xer_sources: true, account_passwords: false, project_checker_profile_migration_applied: false, baseline_conversion: false, checkout_generations: false, calendar_retirement: false, exchange_templates: false, cpp_templates: false, account_deletion: false, mail_password_sealed: false, ldap_sign_in: false, timesheet_approvals: false, shared_records: false })
         } else if version == schema_before_migration("060-xer-sources.sql") {
-            Some(Self { xer_sources: false, account_passwords: false, project_checker_profile_migration_applied: false, baseline_conversion: false, checkout_generations: false, calendar_retirement: false, exchange_templates: false, cpp_templates: false, account_deletion: false, mail_password_sealed: false, ldap_sign_in: false, timesheet_approvals: false })
+            Some(Self { xer_sources: false, account_passwords: false, project_checker_profile_migration_applied: false, baseline_conversion: false, checkout_generations: false, calendar_retirement: false, exchange_templates: false, cpp_templates: false, account_deletion: false, mail_password_sealed: false, ldap_sign_in: false, timesheet_approvals: false, shared_records: false })
         } else {
             None
         }
@@ -229,6 +241,7 @@ impl BackupSchema {
             "sam_cpp_templates" => self.cpp_templates,
             "sam_ldap_settings" | "sam_ldap_accounts" => self.ldap_sign_in,
             "sam_timesheet_approvals" => self.timesheet_approvals,
+            "sam_shared_records" | "sam_shared_record_log" => self.shared_records,
             _ => true,
         }
     }
@@ -297,7 +310,7 @@ async fn open_cursor(tx: &Transaction<'_>, table: &str, order: &str, schema: Bac
 }
 async fn fetch_chunk(tx: &Transaction<'_>, table: &str) -> Result<Vec<String>, tokio_postgres::Error> {
     let count = match table {
-        "sam_xer_sources" | "sam_project_revisions" | "sam_migrated_baseline_history" => 1,
+        "sam_xer_sources" | "sam_project_revisions" | "sam_migrated_baseline_history" | "sam_shared_records" => 1,
         _ => CHUNK,
     };
     Ok(tx.query(&format!("FETCH {count} FROM sam_backup_cursor"), &[]).await?.into_iter().map(|row| row.get(0)).collect())
@@ -622,12 +635,12 @@ pub(crate) fn copy_backup(from_dir: &Path, to_dir: &Path, name: &str) -> Result<
 /// SAM_BACKUP_KEEP (how many backups to keep in each folder). Neither set means the earlier behaviour.
 /// Returns the note the run log keeps as the run's result.
 pub(crate) fn after_backup(dir: &Path, name: &str) -> Result<String, String> {
-    let keep = match std::env::var("SAM_BACKUP_KEEP") {
-        Ok(v) => Some(v.trim().parse::<usize>().ok().filter(|k| *k >= 1)
+    let keep = match crate::settings::var("SAM_BACKUP_KEEP") {
+        Some(v) => Some(v.trim().parse::<usize>().ok().filter(|k| *k >= 1)
 .ok_or_else(|| format!("SAM_BACKUP_KEEP must be a whole number of 1 or more, not {v:?}. The backup {name} was written and kept."))?),
-        Err(_) => None,
+        None => None,
     };
-    let copy = std::env::var_os("SAM_BACKUP_COPY_DIR").map(PathBuf::from);
+    let copy = crate::settings::var_os("SAM_BACKUP_COPY_DIR").map(PathBuf::from);
     let mut note = name.to_string();
     if let Some(copy) = &copy {
         copy_backup(dir, copy, name).map_err(|e| format!("{e} The backup {name} itself was written and kept."))?;
@@ -774,7 +787,7 @@ mod tests {
             ("sam_company_projections", "sam_migration_projects"), ("sam_migration_eps_placements", "sam_migration_eps_nodes"),
             ("sam_migration_eps_placements", "sam_migration_projects"), ("sam_eps_managers", "sam_migration_eps_directories"),
             ("sam_eps_managers", "sam_accounts"), ("sam_migrated_baseline_history", "sam_migration_projects"), ("sam_layouts", "sam_projects"), ("sam_reports", "sam_projects"),
-            ("sam_cpp_templates", "sam_accounts"),
+            ("sam_cpp_templates", "sam_accounts"), ("sam_shared_records", "sam_projects"),
         ] {
             assert!(position(parent) < position(child), "{parent} must be restored before {child}");
         }
@@ -800,17 +813,18 @@ mod tests {
         let mut manifest = Manifest { format: FORMAT, backup_id: "x".into(), schema_version: SCHEMA_VERSION, snapshot_taken_at: "t".into(), tables };
         fs::write(dir.join("manifest.json"), serde_json::to_vec(&manifest).unwrap()).unwrap();
         assert_eq!(verify_backup(&dir).unwrap().len(), TABLES.len());
-        // A backup written just before migration 072 lists every table except sam_timesheet_approvals.
+        // A backup written just before migration 072 lists every table except sam_timesheet_approvals and the two
+        // shared records tables of migration 075 (r25).
         manifest.schema_version = crate::store::schema_before_migration(TIMESHEET_APPROVALS_MIGRATION);
-        manifest.tables.retain(|t| t.table != "sam_timesheet_approvals");
+        manifest.tables.retain(|t| t.table != "sam_timesheet_approvals" && t.table != "sam_shared_records" && t.table != "sam_shared_record_log");
         fs::write(dir.join("manifest.json"), serde_json::to_vec(&manifest).unwrap()).unwrap();
-        assert_eq!(verify_backup(&dir).unwrap().len(), TABLES.len() - 1);
-        assert!(BackupSchema::CURRENT.includes_table("sam_timesheet_approvals"));
+        assert_eq!(verify_backup(&dir).unwrap().len(), TABLES.len() - 3);
+        assert!(BackupSchema::CURRENT.includes_table("sam_timesheet_approvals") && BackupSchema::CURRENT.includes_table("sam_shared_records"));
         // One written just before migration 071 also has no LDAP tables.
         manifest.schema_version = crate::store::schema_before_migration(LDAP_SIGN_IN_MIGRATION);
         manifest.tables.retain(|t| t.table != "sam_ldap_settings" && t.table != "sam_ldap_accounts");
         fs::write(dir.join("manifest.json"), serde_json::to_vec(&manifest).unwrap()).unwrap();
-        assert_eq!(verify_backup(&dir).unwrap().len(), TABLES.len() - 3);
+        assert_eq!(verify_backup(&dir).unwrap().len(), TABLES.len() - 5);
         // A backup written before migration 070 has no password_sealed; a current mail row is refused for it.
         manifest.schema_version = crate::store::schema_before_migration(MAIL_PASSWORD_SEALED_MIGRATION);
         fs::write(dir.join("manifest.json"), serde_json::to_vec(&manifest).unwrap()).unwrap();
@@ -820,11 +834,11 @@ mod tests {
         let entry = manifest.tables.iter_mut().find(|t| t.table == "sam_mail_settings").unwrap();
         (entry.bytes, entry.sha256) = (mail.len() as u64, sam_domain::sha256(mail));
         fs::write(dir.join("manifest.json"), serde_json::to_vec(&manifest).unwrap()).unwrap();
-        assert_eq!(verify_backup(&dir).unwrap().len(), TABLES.len() - 3);
+        assert_eq!(verify_backup(&dir).unwrap().len(), TABLES.len() - 5);
         // Migration 069 changes no backed-up table: a backup written just before it has the shape from before 070.
         manifest.schema_version = crate::store::schema_before_migration(PROJECT_JOB_KINDS_MIGRATION);
         fs::write(dir.join("manifest.json"), serde_json::to_vec(&manifest).unwrap()).unwrap();
-        assert_eq!(verify_backup(&dir).unwrap().len(), TABLES.len() - 3);
+        assert_eq!(verify_backup(&dir).unwrap().len(), TABLES.len() - 5);
         // A backup written before migration 068 has no deleted_at; a current account row is refused for it.
         manifest.schema_version = crate::store::schema_before_migration(ACCOUNT_DELETION_MIGRATION);
         fs::write(dir.join("manifest.json"), serde_json::to_vec(&manifest).unwrap()).unwrap();
@@ -834,12 +848,12 @@ mod tests {
         let entry = manifest.tables.iter_mut().find(|t| t.table == "sam_accounts").unwrap();
         (entry.bytes, entry.sha256) = (accounts.len() as u64, sam_domain::sha256(accounts));
         fs::write(dir.join("manifest.json"), serde_json::to_vec(&manifest).unwrap()).unwrap();
-        assert_eq!(verify_backup(&dir).unwrap().len(), TABLES.len() - 3);
+        assert_eq!(verify_backup(&dir).unwrap().len(), TABLES.len() - 5);
         // A backup written just before migration 067 lists every table except sam_cpp_templates.
         manifest.schema_version = crate::store::schema_before_migration(CPP_TEMPLATES_MIGRATION);
         manifest.tables.retain(|t| t.table != "sam_cpp_templates");
         fs::write(dir.join("manifest.json"), serde_json::to_vec(&manifest).unwrap()).unwrap();
-        assert_eq!(verify_backup(&dir).unwrap().len(), TABLES.len() - 4);
+        assert_eq!(verify_backup(&dir).unwrap().len(), TABLES.len() - 6);
         fs::write(dir.join("sam_projects.jsonl"), b"{\"converted_into\":\"P\",\"converted_baseline\":null,\"converted_placement\":null}\n").unwrap();
         assert!(verify_backup(&dir).unwrap_err().contains("sam_projects does not match its manifest"));
         let _ = fs::remove_dir_all(&dir);

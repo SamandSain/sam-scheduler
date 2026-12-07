@@ -133,7 +133,7 @@ fn a_cycle_spanning_members_is_rejected() {
     let a = project("A", "2025-01-23 08:00", "16:00", 8);
     let b = project("B", "2025-01-23 08:00", "16:00", 8);
     let err = schedule(&a, &b, "each_project", &[link("A", "B"), link("B", "A")]).err().unwrap();
-    assert_eq!(err, "Activity relationship cycle");
+    assert!(err.starts_with("Activity relationship cycle: the relationships loop back on themselves: "), "{err}");
 }
 
 /// Calc r8: "Ignore relationships to and from other projects" concerns projects that are not open; links between the
@@ -151,7 +151,7 @@ fn open_links_are_scheduled_even_when_other_project_relationships_are_ignored() 
     let mut options = settings("each_project");
     options.ignore_external_relationships = true;
     let err = calculate_linked_schedule(&members, &options, &[link("A", "B"), link("B", "A")]).err().unwrap();
-    assert_eq!(err, "Activity relationship cycle");
+    assert!(err.starts_with("Activity relationship cycle: the relationships loop back on themselves: "), "{err}");
     let outcomes = calculate_linked_schedule(&members, &options, &[link("A", "B")]).unwrap();
     assert_eq!(outcomes[0].activities[0].values["early_start_date"], "2025-01-23 08:00");
     assert_ne!(outcomes[1].activities[0].values["early_start_date"], "2025-01-23 08:00");

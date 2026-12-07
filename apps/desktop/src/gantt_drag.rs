@@ -248,27 +248,27 @@ fn done_key() -> Id {
     Id::new("gantt-drag-done")
 }
 
+/// The bar a row's drags act on, in screen points, and whether it is a milestone marker: the remaining bar (the first
+/// Planned or Critical one), or a small square round a milestone marker (GANTT-3). `rect` is the row.
+pub fn target(rect: Rect, shapes: &[Shape]) -> Option<(Rect, bool)> {
+    let bar = shapes
+.iter()
+.find(|s| matches!(s.kind, BarKind::Planned | BarKind::Critical) && !s.diamond)
+.or_else(|| shapes.iter().find(|s| s.kind == BarKind::Milestone))?;
+    let marker = bar.diamond;
+    let cy = rect.center().y;
+    let (x0, x1) = if marker { (bar.x0 - 5., bar.x0 + 5.) } else { (bar.x0, bar.x1) };
+    Some((Rect::from_min_max(Pos2::new(rect.left() + x0, cy + bar.y0), Pos2::new(rect.left() + x1, cy + bar.y1)), marker))
+}
+
 /// Lets the person drag this row's remaining bar. `rect` is the row, `shapes` its bars (the first
 /// Planned or Critical one is the grab target) and `px_per_day` the chart's scale. A press on the
 /// bar starts a drag; while it runs a ghost shows where the bar would land; releasing records a
 /// `Dropped` for `App::finish_gantt_drag`; Escape cancels. Draws nothing else and changes nothing.
 pub fn interact(ui: &mut egui::Ui, rect: Rect, id: &str, shapes: &[Shape], px_per_day: f32) {
-    // The remaining bar, or a milestone marker (GANTT-3), is the grab target.
-    let Some(bar) = shapes
-.iter()
-.find(|s| matches!(s.kind, BarKind::Planned | BarKind::Critical) && !s.diamond)
-.or_else(|| shapes.iter().find(|s| s.kind == BarKind::Milestone))
-    else {
-        return;
-    };
-    let marker = bar.diamond;
-    let cy = rect.center().y;
-    // A marker has no width; give it a small square to press on, moved only.
-    let (x0, x1) = if marker { (bar.x0 - 5., bar.x0 + 5.) } else { (bar.x0, bar.x1) };
-    let grab_rect = Rect::from_min_max(
-        Pos2::new(rect.left() + x0, cy + bar.y0),
-        Pos2::new(rect.left() + x1, cy + bar.y1),
-);
+    // The remaining bar, or a milestone marker (GANTT-3), is the grab target; a marker has no width, so it gets a small
+    // square to press on, moved only.
+    let Some((grab_rect, marker)) = target(rect, shapes) else { return };
     let response = ui.interact(grab_rect, ui.id().with(("gantt-bar", id)), Sense::drag());
     let ctx = ui.ctx().clone();
     if let Some(p) = response.hover_pos().or_else(|| response.interact_pointer_pos()) {

@@ -1,0 +1,86 @@
+//! The main window's size and maximised state between runs (r23-import, C12). Saved to `window.json` in SAM's settings
+//! folder while the window is used (the ordinary size, kept even while maximised) and read before the window opens; the
+//! system places the window. Nothing is sent anywhere.
+use eframe::egui;
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+
+/// The smallest window SAM opens (the same minimum the window has).
+const MIN: [f32; 2] = [960., 640.];
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Saved {
+    /// The window's outer top left corner and its inner size, in egui points.
+    pub x: f32,
+    pub y: f32,
+    pub width: f32,
+    pub height: f32,
+    pub maximized: bool,
+    /// Points to screen pixels when it was saved.
+    pub scale: f32,
+}
+
+fn file() -> Option<std::path::PathBuf> {
+    sam_storage::platform::config_file("window.json")
+}
+
+pub(crate) fn load() -> Option<Saved> {
+    // Written by hand as JSON (the desktop crate has no serde derive): {"x", "y", "width", "height", "maximized", "scale"}.
+    let v: serde_json::Value = serde_json::from_slice(&std::fs::read(file()?).ok()?).ok()?;
+    let n = |k: &str| v.get(k).and_then(serde_json::Value::as_f64).map(|f| f as f32);
+    let saved = Saved { x: n("x")?, y: n("y")?, width: n("width")?, height: n("height")?, maximized: v.get("maximized")?.as_bool()?, scale: n("scale")? };
+    let sane = [saved.x, saved.y, saved.width, saved.height, saved.scale].iter().all(|v| v.is_finite()) && saved.scale > 0.;
+    (sane && saved.width >= MIN[0] && saved.height >= MIN[1]).then_some(saved)
+}
+
+fn store(saved: &Saved) {
+    if let Some(path) = file() {
+        if let Some(folder) = path.parent() {
+            let _ = std::fs::create_dir_all(folder);
+        }
+        let v = serde_json::json!({ "x": saved.x, "y": saved.y, "width": saved.width, "height": saved.height, "maximized": saved.maximized, "scale": saved.scale });
+        if let Ok(bytes) = serde_json::to_vec_pretty(&v) {
+            let _ = std::fs::write(path, bytes);
+        }
+    }
+}
+
+/// The window builder with the remembered size and maximised state; unchanged when nothing was saved. The place on
+/// screen is left to the system: a place saved on a monitor that is unplugged since would
+/// open the window off every screen, and finding the screens needs either unsafe code (forbidden in this crate) or a
+/// helper process at every start, which slowed starting. So SAM keeps the size, which is what planners resize.
+pub(crate) fn apply(builder: egui::ViewportBuilder) -> egui::ViewportBuilder {
+    let Some(saved) = load() else { return builder };
+    builder.with_inner_size([saved.width, saved.height]).with_maximized(saved.maximized)
+}
+
+struct Watch {
+    /// The ordinary (not maximised) size and place last seen.
+    normal: Option<Saved>,
+    written: Option<Saved>,
+    last_write: Instant,
+}
+
+static WATCH: Mutex<Option<Watch>> = Mutex::new(None);
+
+/// Called every frame: notes the window's size, place and maximised state and writes them when they changed (at most
+/// once a second, and at once when the window is closing).
+pub(crate) fn observe(ctx: &egui::Context) {
+    let (info, closing) = ctx.input(|i| (i.viewport().clone(), i.viewport().close_requested()));
+    let (Some(inner), Some(outer)) = (info.inner_rect, info.outer_rect) else { return };
+    let maximized = info.maximized.unwrap_or(false);
+    let scale = ctx.pixels_per_point();
+    let Ok(mut guard) = WATCH.lock() else { return };
+    let watch = guard.get_or_insert_with(|| Watch { normal: None, written: None, last_write: Instant::now() - Duration::from_secs(5) });
+    if !maximized && !info.minimized.unwrap_or(false) && !info.fullscreen.unwrap_or(false) {
+        watch.normal = Some(Saved { x: outer.min.x, y: outer.min.y, width: inner.width(), height: inner.height(), maximized: false, scale });
+    }
+    let Some(normal) = watch.normal else { return };
+    let now = Saved { maximized, ..normal };
+    if watch.written == Some(now) || !(closing || watch.last_write.elapsed() >= Duration::from_secs(1)) {
+        return;
+    }
+    store(&now);
+    watch.written = Some(now);
+    watch.last_write = Instant::now();
+}

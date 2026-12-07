@@ -6,10 +6,10 @@ use sam_domain::workspace::ProjectDocument;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The most near-path activities one window lists (the nearest by total float first).
-pub(super) const NEAR_LIMIT: usize = 500;
+pub(crate) const NEAR_LIMIT: usize = 500;
 
 /// The activities on the path, in path order: by start, then finish, then ID.
-pub(super) fn ordered(view: &CalcView) -> Vec<String> {
+pub(crate) fn ordered(view: &CalcView) -> Vec<String> {
     let mut rows: Vec<(&str, &str, &str)> = view
 .acts
 .iter()
@@ -21,7 +21,7 @@ pub(super) fn ordered(view: &CalcView) -> Vec<String> {
 }
 
 /// Everything one window's path work reads.
-pub(super) struct Ctx<'a> {
+pub(crate) struct Ctx<'a> {
     pub a: &'a ProjectDocument,
     pub b: &'a ProjectDocument,
     pub va: &'a CalcView,
@@ -156,7 +156,7 @@ impl Ctx<'_> {
 
 /// Whether the path moved, and why: the end's path shares no activity before the project finish with the start's, or its
 /// first non-shared activity is new in the later update.
-pub(super) fn path_moved(start: &[String], end: &[String], earlier: &ProjectDocument) -> (bool, Option<String>) {
+pub(crate) fn path_moved(start: &[String], end: &[String], earlier: &ProjectDocument) -> (bool, Option<String>) {
     if end.len() <= 1 {
         return (false, None);
     }

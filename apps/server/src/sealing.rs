@@ -76,7 +76,7 @@ impl SecretKey {
     /// The server's key, when SAM_SECRET_KEY_FILE is set. A set but unreadable or malformed file is refused, so a
     /// misconfigured server stops instead of running without its key.
     pub(crate) fn from_env() -> Result<Option<Self>, Failure> {
-        let Some(path) = std::env::var_os(KEY_ENV) else { return Ok(None) };
+        let Some(path) = crate::settings::var_os(KEY_ENV) else { return Ok(None) };
         let text = fs::read_to_string(&path).map_err(|error| Failure::Invalid(format!(
             "The secret key file {} named by {KEY_ENV} could not be read: {error}", Path::new(&path).display())))?;
         Self::from_hex(&text).map(Some).map_err(Failure::Invalid)
@@ -126,7 +126,7 @@ pub(crate) fn write_new_key(path: &Path) -> Result<String, String> {
     let mut bytes = [0u8; KEY_BYTES];
     SystemRandom::new().fill(&mut bytes).map_err(|_| "SAM could not generate secure random bytes.".to_string())?;
     let key = SecretKey::from_bytes(&bytes)?;
-    let mut file = fs::OpenOptions::new().write(true).create_new(true).open(path).map_err(|error| format!(
+    let mut file = sam_service_host::create_new_private(path).map_err(|error| format!(
         "The key file {} could not be created; an existing key file is never replaced: {error}", path.display()))?;
     file.write_all(to_hex(&bytes).as_bytes()).and_then(|()| file.sync_all())
 .map_err(|error| format!("The key file {} could not be written: {error}", path.display()))?;

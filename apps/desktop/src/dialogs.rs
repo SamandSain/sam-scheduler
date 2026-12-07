@@ -78,6 +78,22 @@ pub enum Dialog {
     WindowAnalysisWizard(Box<crate::window_analysis_windows::WaWizard>),
     WindowAnalysisExport(Box<crate::window_analysis_windows::WaExport>),
     AiAgent(Box<crate::ai_agent_ui::AiAgent>),
+    /// 0.4 (design\0.4): Schedule Health and its two small windows.
+    ScheduleHealth(Box<crate::schedule_health_ui::ScheduleHealth>),
+    HealthMark(Box<crate::schedule_health_ui::HealthMark>),
+    HealthExport(Box<crate::schedule_health_ui::HealthExport>),
+    /// Schedule Reports and the printed pages' preview.
+    ScheduleReports(Box<crate::schedule_reports_ui::ScheduleReports>),
+    ReportPreview(Box<crate::schedule_reports_ui::ReportPreview>),
+    /// The Submission Pack and the built pack.
+    SubmissionPack(Box<crate::submission_pack_ui::SubmissionPack>),
+    PackBuilt(Box<crate::submission_pack_ui::PackBuilt>),
+    /// Time Impact Analysis: the wizard and the result.
+    TimeImpact(Box<crate::time_impact_ui::TiaWizard>),
+    TimeImpactResult(Box<crate::time_impact_ui::TiaResult>),
+    /// The progress sheet: export and import.
+    ProgressExport(Box<crate::progress_sheet_ui::ProgressExport>),
+    ProgressImport(Box<crate::progress_sheet_ui::ProgressImport>),
     Portfolios(Box<crate::portfolios_ui::Portfolios>),
     Obs(Box<crate::obs_ui::Obs>),
     GlobalSecurity(Box<crate::global_security_ui::GlobalSecurity>),
@@ -90,6 +106,7 @@ pub enum Dialog {
     StatusUpdates(Box<crate::status_review_ui::StatusUpdates>),
     Timesheets(Box<crate::timesheets_ui::Timesheets>),
     ProjectCopyDelete(crate::project_copy_ui::CopyDelete),
+    UndoImport(crate::undo_import_ui::UndoImport),
     SendProject(crate::send_project_ui::SendProject),
     /// File > Import / Export pages for IPMDAR, SDEF, UN/CEFACT and XLSX (X-a reference case).
     Formats(Box<crate::exchange_formats_ui::Page>),
@@ -345,7 +362,10 @@ pub enum Dialog {
         ids: std::collections::BTreeSet<String>,
     },
     OpenShared { origin: String, id: String, together: bool, picker: crate::shared_catalog::Picker },
-    SharedCredentials(crate::shared_credentials_ui::Draft),
+    /// Sign In to a SAM server (sign_in_ui.rs, 4 Dec 2026).
+    SignIn(Box<crate::sign_in_ui::SignIn>),
+    /// Change my own SAM server password (password_ui.rs, 4 Dec 2026).
+    ChangePassword(Box<crate::password_ui::ChangePassword>),
     SharedDuration { id: String, hours: crate::compat_fields::DurationEdit },
     SharedSchedule { date: String, settings: Box<sam_domain::schedule::ScheduleSettings> },
     SharedOptions {
@@ -1836,10 +1856,13 @@ impl App {
                     (close, outcome) = draft.show(self, ui, ctx);
                     // The Password tab's button: the account window in a shared workspace; a local one has no password.
                     if ctx.data_mut(|d| d.remove_temp::<bool>(crate::preferences_ui::open_password_id())).unwrap_or(false) {
-                        if self.lan.active() {
-                            replacement = Some(Dialog::Accounts(crate::admin_ui::Accounts::new(self.lan.target().0)));
+                        // The planner's own password on the SAM server signed in to (design\0.4\SHARED-SERVER.md); an
+                        // administrator sets other people's in Admin > SAM Accounts...
+                        let origin = self.lan.target().0;
+                        if !origin.trim().is_empty() {
+                            replacement = Some(Dialog::ChangePassword(Box::new(crate::password_ui::ChangePassword::new(origin))));
                         } else {
-                            outcome = Some(Err("A local workspace has no application password; sign in to a shared server to change an account's password.".into()));
+                            outcome = Some(Err("A local workspace has no password. Open a shared project first, then change your SAM server password here.".into()));
                         }
                     }
                 },
@@ -1870,6 +1893,50 @@ impl App {
                     (close, outcome) = draft.show(self, ui, ctx);
                 },
                 Dialog::AiAgent(draft) => {
+                    (close, outcome) = draft.show(self, ui, ctx);
+                    replacement = draft.next.take();
+                },
+                Dialog::ScheduleHealth(draft) => {
+                    (close, outcome) = draft.show(self, ui, ctx);
+                    replacement = draft.next.take();
+                },
+                Dialog::HealthMark(draft) => {
+                    (close, outcome) = draft.show(self, ui, ctx);
+                    replacement = draft.next.take();
+                },
+                Dialog::HealthExport(draft) => {
+                    (close, outcome) = draft.show(self, ui, ctx);
+                    replacement = draft.next.take();
+                },
+                Dialog::ScheduleReports(draft) => {
+                    (close, outcome) = draft.show(self, ui, ctx);
+                    replacement = draft.next.take();
+                },
+                Dialog::ReportPreview(draft) => {
+                    (close, outcome) = draft.show(self, ui, ctx);
+                    replacement = draft.next.take();
+                },
+                Dialog::SubmissionPack(draft) => {
+                    (close, outcome) = draft.show(self, ui, ctx);
+                    replacement = draft.next.take();
+                },
+                Dialog::PackBuilt(draft) => {
+                    (close, outcome) = draft.show(self, ui, ctx);
+                    replacement = draft.next.take();
+                },
+                Dialog::TimeImpact(draft) => {
+                    (close, outcome) = draft.show(self, ui, ctx);
+                    replacement = draft.next.take();
+                },
+                Dialog::TimeImpactResult(draft) => {
+                    (close, outcome) = draft.show(self, ui, ctx);
+                    replacement = draft.next.take();
+                },
+                Dialog::ProgressExport(draft) => {
+                    (close, outcome) = draft.show(self, ui, ctx);
+                    replacement = draft.next.take();
+                },
+                Dialog::ProgressImport(draft) => {
                     (close, outcome) = draft.show(self, ui, ctx);
                     replacement = draft.next.take();
                 },
@@ -1911,6 +1978,10 @@ impl App {
                     if let Some(next) = draft.take_action() { action = Some(next); }
                 },
                 Dialog::ProjectCopyDelete(draft) => {
+                    (close, outcome) = draft.show(self, ui, ctx);
+                    if let Some(next) = draft.take_action() { action = Some(next); }
+                },
+                Dialog::UndoImport(draft) => {
                     (close, outcome) = draft.show(self, ui, ctx);
                     if let Some(next) = draft.take_action() { action = Some(next); }
                 },
@@ -1963,119 +2034,17 @@ impl App {
                     }
                 },
                 Dialog::OpenShared { origin, id, together, picker } => {
-                    crate::theme::heading(ui, "Open Shared Project");
-                    if ui.checkbox(together, "Open projects together").changed() {
-                        if picker.has_selection() { id.clear(); }
-                        picker.clear_selection();
-                    }
-                    let old_origin = origin.clone();
-                    let old_id = id.clone();
-                    crate::layout::form_grid("open-shared-project").show(ui, |ui| {
-                        text(ui, "SAM Server", origin, "https://sam.example:8443");
-                        if *together {
-                            let label = ui.label("Project IDs (one per line)");
-                            ui.add(egui::TextEdit::multiline(id).desired_rows(3)).labelled_by(label.id);
-                            ui.end_row();
-                        } else {
-                            text(ui, "Project ID", id, "");
-                        }
-                    });
-                    if *origin != old_origin {
-                        if picker.has_selection() && *id == old_id { id.clear(); }
-                        *picker = Default::default();
-                    }
-                    if *id != old_id { picker.clear_selection(); }
-                    if ui.add_enabled(!self.lan.active() && !self.lan.busy(), crate::kit::cmd("SAM Sign-In…"))
-.on_disabled_hover_text("Close open shared projects to switch accounts.")
-.clicked()
-                    {
-                        replacement = Some(Dialog::SharedCredentials(crate::shared_credentials_ui::Draft::new(origin.clone())));
-                        close = true;
-                        return;
-                    }
-                    if ui.add_enabled(!self.lan.active() && !self.lan.busy(), crate::kit::cmd("Directory (LDAP) Sign-In…"))
-.on_disabled_hover_text("Close open shared projects to switch accounts.")
-.clicked()
-                    {
-                        replacement = Some(Dialog::LdapSignIn(Box::new(crate::ldap_ui::LdapSignIn::new(origin.clone()))));
-                        close = true;
-                        return;
-                    }
-                    if ui.add_enabled(!self.lan.busy() && !origin.trim().is_empty(), crate::kit::cmd("New Shared Project…")).clicked() {
-                        replacement = Some(Dialog::NewProject {
-                            wizard: Box::new(crate::new_project_ui::Wizard::for_server(origin.trim().into(), ctx)),
-                        });
-                        close = true;
-                        return;
-                    }
-                    if ui.add_enabled(!self.lan.busy() && !origin.trim().is_empty(), crate::kit::cmd("Browse Projects")).clicked() {
-                        if picker.has_selection() { id.clear(); }
-                        *picker = Default::default();
-                        let result = self.start_shared_catalog(origin.trim().into(), ctx);
-                        self.dialog_error = result.as_ref().err().cloned();
-                        self.report(result);
-                    }
-                    // STRUCTURE-002: list only a portfolio's projects.
-                    ui.horizontal(|ui| {
-                        if ui.add_enabled(!origin.trim().is_empty(), crate::kit::cmd("Portfolios")).on_hover_text("Read the portfolios this account sees on the server").clicked() {
-                            match sam_lan_client::Client::from_env(origin.trim()).and_then(|c| c.portfolios().map_err(|e| e.to_string())) {
-                                Ok(l) => picker.portfolios = Some(l.portfolios.iter().map(|p| (p.id.clone(), p.name.clone(), l.members.get(&p.id).cloned().unwrap_or_default())).collect()),
-                                Err(e) => self.dialog_error = Some(e),
-                            }
-                        }
-                        if let Some(list) = picker.portfolios.clone() {
-                            egui::ComboBox::from_id_salt("open-shared-portfolio")
-.selected_text(picker.portfolio.as_ref().and_then(|p| list.iter().find(|x| &x.0 == p)).map(|x| x.1.clone()).unwrap_or_else(|| "All projects".into()))
-.show_ui(ui, |ui| {
-                                    ui.selectable_value(&mut picker.portfolio, None, "All projects");
-                                    for (pid, name, _) in &list {
-                                        ui.selectable_value(&mut picker.portfolio, Some(pid.clone()), name);
-                                    }
-                                }).response.accessible_name("Portfolio");
-                        }
-                    });
-                    if picker.show(ui, *together) {
-                        *id = picker.selected_ids().join("\n");
-                    }
-                    // ADMINISTRATION-004: who holds the project before opening it.
-                    let can_check = !self.lan.busy() && !origin.trim().is_empty() && !id.trim().is_empty() && !*together;
-                    if ui.add_enabled(can_check, crate::kit::cmd("Check Lock")).on_hover_text("Whether the project is opened exclusively or checked out, and by whom").clicked() {
-                        picker.lock_note = Some(match sam_lan_client::Client::from_env(origin.trim()).and_then(|c| c.lock_status(id.trim()).map_err(|e| e.to_string())) {
-                            Ok(s) => match s.lock {
-                                None => format!("Project {} (revision {}) is not locked.", s.project_id, s.revision),
-                                Some(l) => format!(
-                                    "Project {} is {} by {}{} (since revision {}). You can open it to read.",
-                                    l.project_id,
-                                    if l.kind == "checked_out" { "checked out" } else { "opened exclusively" },
-                                    l.holder,
-                                    if l.yours { " (you)" } else { "" },
-                                    l.base_revision
-),
-                            },
-                            Err(e) => e,
-                        });
-                    }
-                    if let Some(note) = &picker.lock_note {
-                        ui.label(note);
-                    }
-                    let reselect = picker.single_selection().filter(|_| !*together && !origin.trim().is_empty());
-                    if ui.add_enabled(reselect.is_some() && !self.lan.busy(), crate::kit::cmd("Move Selected Project in EPS…")).clicked()
-                        && let Some((project, namespace)) = reselect {
-                        replacement = Some(Dialog::SharedEps(crate::eps_ui::Shared::for_project(origin.trim().into(), namespace, project)));
-                    }
-                    let (open, cancel) = footer_enabled(ui, "Open", !self.lan.busy());
-                    close = cancel;
-                    if open {
-                        let origin = origin.trim().into();
-                        action = Some(if *together {
-                            Action::OpenSharedGroup { origin, ids: id.lines().map(str::trim).filter(|id| !id.is_empty()).map(str::to_owned).collect() }
-                        } else {
-                            Action::OpenShared { origin, id: id.trim().into() }
-                        });
-                        close = true;
-                    }
+                    // design\0.4\SHARED-SERVER.md: the list window of the 0.4 kit (open_shared_ui.rs).
+                    let shown = crate::open_shared_ui::show(self, ui, ctx, origin, id, together, picker);
+                    close = shown.close;
+                    if shown.action.is_some() { action = shown.action; }
+                    if shown.replacement.is_some() { replacement = shown.replacement; }
+                    if shown.outcome.is_some() { outcome = shown.outcome; }
                 },
-                Dialog::SharedCredentials(draft) => {
+                Dialog::ChangePassword(draft) => {
+                    (close, outcome) = draft.show(ui, ctx);
+                },
+                Dialog::SignIn(draft) => {
                     let (back, result) = draft.show(ui, ctx);
                     outcome = result;
                     if back {
@@ -3025,10 +2994,11 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
         }
         if let Some(result) = outcome {
             self.dialog_error = result.as_ref().err().cloned();
+            // Sign In stays open while the server answers ("Signing in..." is not the end; its own back-to-Open-Shared-Project replacement closes it, r25-mac: the password sign-in was lost when the window closed at once).
             // A window that offers several actions stays open after each one (the Report Wizard's last step saves the
             // Expense Categories and Cost Accounts managers and Edit > Replace (Find Next, Replace and Replace All leave it open) are such windows too: The standard behaviour keeps them open after each Add, and the staged
             // change's Review comes back to them when it is confirmed (tfD2).
-            if result.is_ok() && !matches!(&dialog, Dialog::ActivityFields { .. } | Dialog::ExpenseCategories { .. } | Dialog::CostAccounts { .. } | Dialog::FindReplace { .. } | Dialog::Find { .. } | Dialog::ReportWizard { .. } | Dialog::ReportBatches { .. } | Dialog::Columns { .. } | Dialog::Filters { .. } | Dialog::FilterEdit { .. } | Dialog::ViewBars { .. } | Dialog::ViewTimeScale { .. } | Dialog::ViewTableFont { .. } | Dialog::Eps(_) | Dialog::GroupLevel(_) | Dialog::Accounts(_) | Dialog::AdminPreferences(_) | Dialog::UserPreferences(_) | Dialog::Currencies(_) | Dialog::AdminCategories(_) | Dialog::ProjectAccess(_) | Dialog::WbsEarnedValue(_) | Dialog::ProjectCopyDelete(_) | Dialog::WorkOffline(_) | Dialog::RecordMerge(_) | Dialog::LdapSettings(_) | Dialog::LdapSignIn(_) | Dialog::FundingDictionary(_) | Dialog::Reflections(_) | Dialog::GlobalChangeRules(_) | Dialog::Calendar { .. } | Dialog::GlobalCalendars(_) | Dialog::TopDown { .. }) {
+            if result.is_ok() && !matches!(&dialog, Dialog::ActivityFields { .. } | Dialog::ExpenseCategories { .. } | Dialog::CostAccounts { .. } | Dialog::FindReplace { .. } | Dialog::Find { .. } | Dialog::ReportWizard { .. } | Dialog::ReportBatches { .. } | Dialog::Columns { .. } | Dialog::Filters { .. } | Dialog::FilterEdit { .. } | Dialog::ViewBars { .. } | Dialog::ViewTimeScale { .. } | Dialog::ViewTableFont { .. } | Dialog::Eps(_) | Dialog::GroupLevel(_) | Dialog::Accounts(_) | Dialog::AdminPreferences(_) | Dialog::UserPreferences(_) | Dialog::Currencies(_) | Dialog::AdminCategories(_) | Dialog::ProjectAccess(_) | Dialog::WbsEarnedValue(_) | Dialog::ProjectCopyDelete(_) | Dialog::WorkOffline(_) | Dialog::RecordMerge(_) | Dialog::LdapSettings(_) | Dialog::LdapSignIn(_) | Dialog::SignIn(_) | Dialog::FundingDictionary(_) | Dialog::Reflections(_) | Dialog::GlobalChangeRules(_) | Dialog::Calendar { .. } | Dialog::GlobalCalendars(_) | Dialog::TopDown { .. }) {
                 close = true;
             }
             self.report(result);

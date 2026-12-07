@@ -17,7 +17,7 @@ const FILE_FLAG: &str = "driving_path_flag";
 
 /// One activity of a calculated update.
 #[derive(Clone, Debug, Default)]
-pub(super) struct ActCalc {
+pub(crate) struct ActCalc {
     /// Start: the actual start, else the calculated early start.
     pub start: Option<String>,
     /// Finish: the actual finish, else the calculated early finish.
@@ -30,7 +30,7 @@ pub(super) struct ActCalc {
 
 /// An update as calculated (by SAM, or the dates its file holds).
 #[derive(Clone, Debug)]
-pub(super) struct CalcView {
+pub(crate) struct CalcView {
     pub finish: Option<String>,
     pub acts: BTreeMap<String, ActCalc>,
     pub path_basis: PathBasis,
@@ -42,7 +42,7 @@ fn text(v: &str) -> Option<String> {
 }
 
 /// The calculated view of `doc` read from `calc`.
-pub(super) fn view_of(doc: &ProjectDocument, calc: &CalculatedSchedule) -> CalcView {
+pub(crate) fn view_of(doc: &ProjectDocument, calc: &CalculatedSchedule) -> CalcView {
     let results: BTreeMap<&str, &BTreeMap<String, String>> = calc.activities.iter().map(|r| (r.key.activity.as_str(), &r.values)).collect();
     let membership = |key: &str| {
         // Every activity of the project carries the flag, as Y or N; one not calculated disqualifies the key.
@@ -94,7 +94,7 @@ pub(super) fn view_of(doc: &ProjectDocument, calc: &CalculatedSchedule) -> CalcV
 
 /// SAM's own calculation of `doc` at its own data date with its own saved options. The document is not changed; the
 /// calculation runs on a copy held in memory.
-pub(super) fn recalculate(doc: &ProjectDocument, data_date: &str) -> Result<CalcView> {
+pub(crate) fn recalculate(doc: &ProjectDocument, data_date: &str) -> Result<CalcView> {
     let mut session = Session::new(doc.clone()).map_err(|e| format!("{e}"))?;
     session.schedule_at(data_date)?;
     let calc = session.state().calculation.as_ref().ok_or("The schedule produced no result.")?;
@@ -102,11 +102,11 @@ pub(super) fn recalculate(doc: &ProjectDocument, data_date: &str) -> Result<Calc
 }
 
 /// The dates the source holds as a view (basis: the file's dates).
-pub(super) fn own_view(doc: &ProjectDocument, own: &CalculatedSchedule) -> CalcView {
+pub(crate) fn own_view(doc: &ProjectDocument, own: &CalculatedSchedule) -> CalcView {
     view_of(doc, own)
 }
 
-pub(super) fn basis_label(basis: Basis) -> &'static str {
+pub(crate) fn basis_label(basis: Basis) -> &'static str {
     match basis {
         Basis::SamRecalculation => "SAM's recalculation",
         Basis::FileDates => "the file's own dates",
@@ -117,11 +117,11 @@ fn clip(date: &str) -> &str {
     date.get(..16).unwrap_or(date)
 }
 
-pub(super) fn parse_time(date: &str) -> Result<NaiveDateTime> {
+pub(crate) fn parse_time(date: &str) -> Result<NaiveDateTime> {
     NaiveDateTime::parse_from_str(clip(date), "%Y-%m-%d %H:%M").map_err(|_| format!("The date {date:?} is not YYYY-MM-DD HH:MM."))
 }
 
-pub(super) fn parse_day(date: &str) -> Result<NaiveDate> {
+pub(crate) fn parse_day(date: &str) -> Result<NaiveDate> {
     NaiveDate::parse_from_str(date.get(..10).unwrap_or(date), "%Y-%m-%d").map_err(|_| format!("The date {date:?} is not YYYY-MM-DD."))
 }
 
@@ -131,7 +131,7 @@ fn round2(v: f64) -> f64 {
 
 /// The unit and calendar one window's movement is counted in.
 #[derive(Clone, Debug)]
-pub(super) struct Measure {
+pub(crate) struct Measure {
     pub unit: Unit,
     pub calendar: Option<Calendar>,
     pub id: String,
@@ -182,6 +182,6 @@ impl Measure {
 }
 
 /// `later` is not before `earlier`'s date part in days.
-pub(super) fn day_part(date: &str) -> &str {
+pub(crate) fn day_part(date: &str) -> &str {
     date.get(..10).unwrap_or(date)
 }

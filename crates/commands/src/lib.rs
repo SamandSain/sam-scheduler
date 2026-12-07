@@ -21,7 +21,9 @@ pub const RESOURCE_SCHEDULE_SCOPE: &str = "Resource Dependent Schedule uses driv
 pub const ASSIGNMENT_PROGRESS_SCOPE: &str = "Schedule preserves entered actual dates, units and costs. Task Dependent work follows the activity calendar, and Resource Dependent drivers follow their resource calendars.";
 
 mod activity_steps;
+pub mod path_order;
 pub mod editing_batches;
+pub mod import_safety;
 pub mod admin_preferences;
 pub mod compat_database;
 mod period_figures;
@@ -125,6 +127,8 @@ pub use layouts::{LayoutChange, LayoutReview};
 mod layout_fields;
 pub mod shared_layouts;
 pub mod shared_reports;
+/// The 0.4 features' records (marks, saved analyses, submissions, pack settings) on a shared project.
+pub mod shared_records;
 pub use layouts::{ActivityReport, ActivityReportRow, ReportCell, ReportCellBasis};
 pub use layouts::{compat_band_total, BandDates, BandTotals, ReportGroup, ReportGroupRow};
 mod reports;
@@ -160,9 +164,18 @@ pub mod trace_logic;
 pub mod obs_import;
 mod xml_baseline_import;
 pub mod obs_xer;
+pub mod report_page;
+pub mod schedule_reports;
 /// Schedule Comparison (INTERFACE-023): original against revised project or baseline.
 pub mod schedule_comparison;
+pub mod time_impact;
+pub mod schedule_health;
+/// Schedule Health and Time Impact Analysis laid out as report pages (0.4).
+pub mod printed_pages;
+/// Submission Pack: the month's package built from the open update (0.4).
+pub mod submission_pack;
 pub mod window_analysis;
+pub mod progress_sheet;
 pub mod activity_network;
 pub mod apply_actuals;
 mod pricing_freeze;
@@ -1909,6 +1922,7 @@ fn change(doc: &mut ProjectDocument, command: Command) -> Result<()> {
 .ok_or("Unknown activity")?;
             sam_engine::validate_progress_edit_for(a, true)?;
             let old_remaining = i64::from(a.remaining_duration_hours.unwrap_or(a.duration_hours).minutes());
+            let (before_status, before_finish) = (a.status.clone(), a.actual_finish.clone());
             a.status = status;
             a.actual_start = actual_start;
             a.actual_finish = actual_finish;
@@ -1918,6 +1932,8 @@ fn change(doc: &mut ProjectDocument, command: Command) -> Result<()> {
             progress_residual::reconcile_status(a, &doc.input.project.data_date, true)?;
             // The assignments follow a Remaining Duration edit by the activity's duration type (rdalap2 fix round).
             assignments::remaining_duration_edit(a, old_remaining)?;
+            // R25-RESPROG: the assignments' actual dates and remaining units follow the activity's progress.
+            assignments::follow_activity_progress(a, &before_status, before_finish.as_deref(), true)?;
             // Canonical reset preserves the byte-compatible old input representation.
             if a.status == "not_started" {
                 a.remaining_duration_hours = None;
@@ -3812,6 +3828,29 @@ pub(crate) fn finish_projected_outcome(
 /// One project's engine calculation: its own inputs, or, for an imported project with Resource Dependent
 /// activities, the assignments and resources typed from its retained file (`resource_copy::schedule_projection`,
 /// document's own (retained) assignments.
+/// A date past what Schedule can calculate, said so a planner can act on it: the activity with the most remaining work
+/// and how much, since a mistyped Remaining Duration is the usual cause (end test pass, 4 Dec 2026: a progress sheet
+/// left one activity with about ten years remaining and Schedule only said "Calculated date is outside the calculation
+/// horizon").
+fn beyond_horizon_words(d: &ProjectDocument, error: String) -> String {
+    if !error.contains("calculation horizon") {
+        return error;
+    }
+    let longest = d.input.activities.iter()
+.filter(|a| a.status != "completed")
+.map(|a| (a.remaining_duration_hours.unwrap_or(a.duration_hours), a))
+.max_by_key(|(h, _)| h.minutes());
+    match longest {
+        Some((hours, a)) => format!(
+            "Schedule cannot place every date: the work runs past the dates SAM can calculate. The activity with the most \
+             remaining work is {} ({} working hours left): check its Remaining Duration, then Schedule again. ({error})",
+            a.id,
+            hours.minutes() / 60
+),
+        None => error,
+    }
+}
+
 pub(crate) fn calculate_one(d: &ProjectDocument, group_finish: Option<&str>) -> Result<sam_engine::ScheduleOutcome> {
     // An imported project may hold relationship loops (the standard behaviour imports them); Schedule stops on them as expected.
     if let Some(refusal) = schedule_log::loop_refusal(d) {
@@ -3822,7 +3861,8 @@ pub(crate) fn calculate_one(d: &ProjectDocument, group_finish: Option<&str>) -> 
         Some(projection) => (&projection.input, projection.directory.as_slice()),
         None => (&d.input, d.resource_directory.as_slice()),
     };
-    let mut outcome = sam_engine::calculate_schedule_with_detail_assignments(input, &d.settings, directory, group_finish, has_detail_assignments(d))?;
+    let mut outcome = sam_engine::calculate_schedule_with_detail_assignments(input, &d.settings, directory, group_finish, has_detail_assignments(d))
+.map_err(|e| beyond_horizon_words(d, e))?;
     if let Some(projection) = &projected {
         finish_projected_outcome(d, projection, &mut outcome)?;
     }
@@ -3982,6 +4022,7 @@ pub fn preview_workspace_xer(
     encoding: sam_exchange::TextEncoding,
     context: sam_exchange::project_import::ImportContext,
 ) -> Result<Vec<sam_exchange::project_import::Preview>> {
+    import_safety::note_source(path);
     preview_workspace_xer_bytes(read_xer_file(path)?, encoding, context)
 }
 
@@ -4061,7 +4102,18 @@ pub fn import_workspace_projects(
         compat_conversion::require_conversion_record(document, "Nothing was created.")?;
     }
     let sessions = documents.into_iter().map(Session::new).collect::<Result<Vec<_>>>()?;
-    store.create_projects(sessions.iter().map(Session::state))
+    // r23-import (B7): a verified copy of the whole workspace first, and a record of what was added for Undo Last Import.
+    let backup = import_safety::before_import(store)?;
+    let revisions = store.create_projects(sessions.iter().map(Session::state))?;
+    let items = sessions.iter().zip(&revisions).map(|(session, revision)| import_safety::ImportedItem {
+        project_id: session.document().input.project.id.clone(),
+        name: session.document().name.clone(),
+        kind: import_safety::Kind::Added,
+        revision_before: None,
+        revision_after: *revision,
+    }).collect();
+    import_safety::record_import(store, &backup, items);
+    Ok(revisions)
 }
 
 pub fn read_xer(path: &Path) -> Result<Vec<u8>> {
@@ -4082,6 +4134,7 @@ fn read_xer_file(path: &Path) -> Result<Vec<u8>> {
 
 pub fn import_project(path: &Path) -> Result<ProjectDocument> {
     use sam_domain::workspace::MAX_PROJECT_JSON_BYTES;
+    import_safety::note_source(path);
     let mut bytes = vec![];
     std::fs::File::open(path)
 .map_err(error)?

@@ -94,7 +94,7 @@ Every build is checked against test schedules with known expected results. A sch
 ## Install
 
 1. Open the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest).
-2. Download `SAM-Scheduler-0.3.0-x64.msi`.
+2. Download `SAM-Scheduler-0.4.0-x64.msi`.
 3. Check the SHA-256 against `SHA256SUMS.txt` on the same page.
 4. Run the installer. SAM Scheduler appears in the Start menu.
 
@@ -102,7 +102,7 @@ Requirements: 64-bit Windows 10 or 11, and a graphics driver with OpenGL 2.0 or 
 
 ### macOS (Apple Silicon)
 
-1. Download `SAM-Scheduler-0.3.0-macos-arm64.dmg` from the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest) and check its SHA-256 against `SHA256SUMS.txt`.
+1. Download `SAM-Scheduler-0.4.0-macos-arm64.dmg` from the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest) and check its SHA-256 against `SHA256SUMS.txt`.
 2. Open the disk image and drag **SAM Scheduler** onto **Applications**.
 3. The app is not yet signed or notarized by Apple, so the first time you open it macOS will refuse. Open **System Settings > Privacy & Security**, scroll to the message about SAM Scheduler, and choose **Open Anyway**.
 
@@ -147,6 +147,13 @@ Run `sam-scheduler help` for the full list. Code layout: crates `domain`, `engin
 |---|---|
 | [Getting started](docs/getting-started.md) | install, first import, schedule and export |
 | [Window Analysis](docs/WINDOW-ANALYSIS.md) | compare a project's schedule updates one period at a time: where the forecast finish moved and why |
+| [Schedule Health](docs/SCHEDULE-HEALTH.md) | the 14 standard schedule checks, what to fix first, the critical path test |
+| [Schedule Reports](docs/SCHEDULE-REPORTS.md) | look-ahead, progress this period, critical activities, milestones, baseline variance, open ends and constraints |
+| [Submission Pack](docs/SUBMISSION-PACK.md) | the month's submission in one zip: file, health report, changes since the last one, reports, narrative draft |
+| [Excel progress sheet](docs/PROGRESS-SHEET.md) | send progress to the field in Excel and bring it back through Review Changes |
+| [Time Impact Analysis](docs/TIME-IMPACT-ANALYSIS.md) | what one event does to the finish, and what drives it |
+| [Working together](docs/SHARED-PROJECTS.md) | several planners in one shared project: sign in, who may edit, exclusive access, saves that never overwrite |
+| [Server setup](docs/SERVER-SETUP.md) | for IT: set up, run and back up the SAM shared server |
 | [Command line and MCP server](docs/COMMAND-LINE-AND-MCP.md) | the command line, the agent call and the MCP tool server for AI agents |
 | [Building from source](docs/building.md) | toolchain, build, check, installer |
 | [Architecture](docs/architecture.md) | crates, principles, the engine |

@@ -39,7 +39,10 @@ fn with_flag(flag: &str) -> PathBuf {
     let out: Vec<u8> = lines.join(eol).chars().map(|c| c as u8).collect();
     let dir = std::env::temp_dir().join(format!("sam-apply-actuals-compat-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join(format!("auto-{flag}.xer"));
+    // One file per call: the tests run side by side in one process and two writing one path read it half written ("Empty XER").
+    static CALLS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let call = CALLS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let path = dir.join(format!("auto-{flag}-{call}.xer"));
     std::fs::write(&path, out).unwrap();
     path
 }

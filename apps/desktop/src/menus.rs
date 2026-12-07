@@ -12,26 +12,28 @@
 //!
 //! Context menu rows are drawn and dumped from the same lists.
 
-/// The one switch for the shared-server windows. The first release is the standalone app, so it is `false`: every
-/// window and command that only works with SAM's shared server (or another database or web service) is left out of
-/// the menus, toolbars, right-click menus, Welcome window and shortcuts, and refused if something still sends it.
-/// Set it to `true` to bring the whole set back; no server code is removed. Every drawing site asks [`shown`].
-pub const SHARED_SERVER_UI: bool = false;
+/// SAM's own shared server: several schedulers in one SAM database.
+/// On: File > Open Shared Project..., SAM Accounts, Project Access, the Password tab and the
+/// Welcome window's shared project. They were hidden until rebuilt on the 0.4 kit.
+pub const SHARED_SERVER_UI: bool = true;
 
-/// The commands that only work with the shared server, another database or a web service (hidden while
-/// [`SHARED_SERVER_UI`] is `false`).
+/// The shared server's other windows, which a later round rebuilds on the kit: off until then (design\0.4\SHARED-SERVER.md).
+pub const LATER_SERVER_UI: bool = false;
+
+/// Windows that reach another company's database or web service: never offered.
+pub const OUTSIDE_UI: bool = false;
+
+/// The commands of SAM's own shared server that this release offers (while [`SHARED_SERVER_UI`] is `true`).
 pub const fn server_only(cmd: Cmd) -> bool {
+    matches!(cmd, Cmd::OpenShared | Cmd::ManageAccounts | Cmd::ProjectAccess)
+}
+
+/// The shared server's commands kept for a later round ([`LATER_SERVER_UI`]).
+pub const fn later_server(cmd: Cmd) -> bool {
     matches!(
         cmd,
-        Cmd::OpenShared
-            | Cmd::ManageAccounts
-            | Cmd::GlobalSecurity
+        Cmd::GlobalSecurity
             | Cmd::JobServices
-            | Cmd::ProjectAccess
-            | Cmd::DatabaseConnectionSettings
-            | Cmd::OpenCompatDatabase
-            | Cmd::EppmConnections
-            | Cmd::StatusUpdates
             | Cmd::WorkOffline
             | Cmd::CompanyCodes
             | Cmd::CompanyCalendars
@@ -40,18 +42,47 @@ pub const fn server_only(cmd: Cmd) -> bool {
 )
 }
 
-/// Whether the window offers `cmd` at all (not the same as enabled).
+/// The commands that reach another database or a web service ([`OUTSIDE_UI`]); Database Connection Settings is that
+/// database's connection (its read timeout and SQL Server certificate pin), not SAM's server.
+pub const fn outside_only(cmd: Cmd) -> bool {
+    matches!(cmd, Cmd::OpenCompatDatabase | Cmd::EppmConnections | Cmd::StatusUpdates | Cmd::DatabaseConnectionSettings)
+}
+
+/// Whether the window offers `cmd` at all (not the same as enabled). Hidden commands are left out of the menus, toolbars,
+/// right-click menus, Welcome window and shortcuts, and refused if something still sends them; no code is removed.
 pub fn shown(cmd: Cmd) -> bool {
-    server_ui() || !server_only(cmd)
+    if outside_only(cmd) {
+        outside_ui()
+    } else if later_server(cmd) {
+        later_ui()
+    } else if server_only(cmd) {
+        server_ui()
+    } else {
+        true
+    }
 }
 
 thread_local! {
     static TEST_SERVER_UI: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
-/// Whether the shared-server windows are offered: the switch, or the test-only override on this thread.
+fn test_override() -> bool {
+    TEST_SERVER_UI.with(|on| on.get())
+}
+
+/// Whether SAM's own shared-server windows are offered: the switch, or the test-only override on this thread.
 pub fn server_ui() -> bool {
-    SHARED_SERVER_UI || TEST_SERVER_UI.with(|on| on.get())
+    SHARED_SERVER_UI || test_override()
+}
+
+/// Whether the shared server's later windows and fields are offered (the test-only override turns them on for its thread).
+pub fn later_ui() -> bool {
+    LATER_SERVER_UI || test_override()
+}
+
+/// Whether windows and fields that reach another database are offered (only the test-only override).
+pub fn outside_ui() -> bool {
+    OUTSIDE_UI || test_override()
 }
 
 /// Test-only: the headless tests that drive the hidden windows turn them on for their own thread. The product never calls this.
@@ -77,6 +108,8 @@ pub enum Cmd {
     CloseAll,
     Commit,
     Import,
+    /// File > Undo Last Import (r23-import, B7).
+    UndoLastImport,
     ImportCodesXer,
     ImportCodesXml,
     ImportThresholdsXer,
@@ -99,6 +132,18 @@ pub enum Cmd {
     WindowAnalysisExport,
     /// Tools > Connect an AI Agent... (0.3.0): the AI tool's MCP server entry for this workspace or shared server.
     ConnectAiAgent,
+    /// Tools > Schedule Health... (0.4, submission): the 14 standard checks, review items and deliberate marks.
+    ScheduleHealth,
+    /// Tools > Time Impact Analysis... (0.4, delay analysis): a delay fragment inserted into a copy of an update.
+    TimeImpact,
+    /// Tools > Schedule Reports... (0.4): look-ahead, progress, critical, milestones, variance, open ends.
+    ScheduleReports,
+    /// Tools > Submission Pack... (0.4, submission): the monthly package in one step.
+    SubmissionPack,
+    /// File > Export Progress Sheet... (0.4, progress update): the workbook the field fills in.
+    ExportProgressSheet,
+    /// File > Import Progress Sheet... (0.4, progress update): the filled workbook, every change through Review Changes.
+    ImportProgressSheet,
     /// Enterprise > Project Portfolios... (STRUCTURE-002).
     ProjectPortfolios,
     /// File > Select Project Portfolio....
@@ -560,9 +605,13 @@ pub const FILE: &[Entry] = &[
     keyed("Print...", "Ctrl+P", Cmd::Print, When::Always),
     Entry::Separator,
     item("Import...", Cmd::Import, When::Always),
+    item("Undo Last Import...", Cmd::UndoLastImport, When::Always),
+    // 0.4 (the progress update job): the field's workbook out and back, beside the other exchange formats.
+    item("Import Progress Sheet...", Cmd::ImportProgressSheet, When::Open),
     // The standard behaviour keeps File > Export live in the Projects window with no project: its
     // wizard asks for an open project on the Project path.
     item("Export...", Cmd::Export, When::OpenOrProjects),
+    item("Export Progress Sheet...", Cmd::ExportProgressSheet, When::Open),
     item("Send Project...", Cmd::SendProject, When::Open),
     item("Import Codes from XER...", Cmd::ImportCodesXer, When::Open),
     item("Import Codes from XML...", Cmd::ImportCodesXml, When::Open),
@@ -953,6 +1002,8 @@ pub const TOOLS: &[Entry] = &[
     keyed("Schedule ...", "F9", Cmd::Schedule, When::Open),
     item("Check Schedule Report", Cmd::CheckSchedule, When::Open),
     item("Project Checker...", Cmd::ProjectChecker, When::Always),
+    // 0.4 (submission): beside the two checks it builds on (design\0.4 TOOLS-MENU).
+    item("Schedule Health...", Cmd::ScheduleHealth, When::Open),
     keyed("Level Resources...", "Shift+F9", Cmd::LevelResources, When::Open),
     Entry::Separator,
     // The 25.12 release's Global Change list; its Import and Export read and write
@@ -974,6 +1025,7 @@ pub const TOOLS: &[Entry] = &[
     item("Monitor Thresholds...", Cmd::MonitorThresholds, When::Always),
     item("Schedule Comparison...", Cmd::ScheduleComparison, When::Always),
     item("Window Analysis...", Cmd::WindowAnalysis, When::Always),
+    item("Time Impact Analysis...", Cmd::TimeImpact, When::Always),
     item("Job Services...", Cmd::JobServices, When::Always),
     // Where a planner sees it without scrolling Tools.
     item("Connect an AI Agent...", Cmd::ConnectAiAgent, When::Always),
@@ -981,6 +1033,8 @@ pub const TOOLS: &[Entry] = &[
     Entry::Separator,
     Entry::Menu("Reports", TOOLS_REPORTS),
     item("Report Wizard...", Cmd::Reports, When::Open),
+    item("Schedule Reports...", Cmd::ScheduleReports, When::Open),
+    item("Submission Pack...", Cmd::SubmissionPack, When::Open),
     item("Publish Project Website...", Cmd::Website, When::Open),
 ];
 // The standard Tools > Approvals (EPPM only, help chapter "Approvals"); exact entry point unverified.

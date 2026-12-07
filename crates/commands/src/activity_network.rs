@@ -60,6 +60,8 @@ pub enum Change {
     ConvertToCompatRules,
     /// Tools > Apply Actuals: planned work up to a new Data Date becomes progress, then Schedule.
     ApplyActuals { data_date: String },
+    /// The project record's name, planned start and data date (the progress sheet moves the data date before its actuals).
+    ProjectDetails { name: String, planned_start: String, data_date: String },
     /// Tools > Update Progress: Apply Actuals limited to the selected activities (all when absent).
     UpdateProgress { data_date: String, #[serde(default)] activity_ids: Option<Vec<String>> },
 }
@@ -111,6 +113,7 @@ impl From<Change> for Command {
                 Self::SetActivityPercentComplete { id, percent_complete_type, physical_percent_complete },
             Change::SaveScheduleOptions { settings } => Self::SaveScheduleOptions { settings },
             Change::ConvertToCompatRules => Self::ConvertToCompatRules,
+            Change::ProjectDetails { name, planned_start, data_date } => Self::ProjectDetails { name, planned_start, data_date },
             Change::ApplyActuals { data_date } => Self::ApplyActuals { data_date },
             Change::UpdateProgress { data_date, activity_ids } => Self::UpdateProgress { data_date, activity_ids },
         }

@@ -307,9 +307,7 @@ impl Access {
                     }
                 }
                 Err(TryRecvError::Empty) => {
-                    ui.label("Contacting the project…");
                     ctx.request_repaint_after(std::time::Duration::from_millis(50));
-                    return (false, None);
                 }
                 Err(TryRecvError::Disconnected) => {
                     self.waiting = None;
@@ -317,41 +315,101 @@ impl Access {
                 }
             }
         }
-        ui.label(
-            "Exclusive access lets only you commit while others read. A check-out takes a copy away: nobody commits the \
-             project until you check the copy in or release it. Nothing expires.",
-);
-        if let Some(preview) = &self.preview {
-            let entries = &preview.review().after.baselines;
-            egui::ScrollArea::vertical().max_height(240.0).show(ui, |ui| {
-                if let Some(status) = &self.status {
-                    ui.label(status);
-                }
-                if preview.is_checkout() && !entries.is_empty() {
-                    crate::kit::rule(ui);
-                    ui.label("Baselines to include");
-                    for (entry, include) in entries.iter().zip(&mut self.baseline_selection) {
-                        ui.checkbox(include, entry.name.as_deref().unwrap_or(&entry.id))
+        // Built on the 0.4 kit (design\0.4\SHARED-SERVER.md): the fields and the status at the left, one command column at the right.
+        let idle = self.waiting.is_none();
+        let mut operation = None;
+        let mut close = false;
+        enum Step { Reselect, Commit, Back }
+        let mut step = None;
+        ui.horizontal_top(|ui| {
+            ui.spacing_mut().item_spacing.x = crate::kit::COLUMN_GAP;
+            ui.vertical(|ui| {
+                ui.set_width(520.);
+                ui.spacing_mut().item_spacing.y = crate::layout::SP_XS + 2.;
+                ui.label(egui::RichText::new(
+                    "Exclusive access lets only you save the project while others read it. A check-out takes a copy away: nobody saves the \
+                     project until you check the copy in or release it. Nothing expires.",
+).color(crate::theme::SECONDARY));
+                if let Some(preview) = &self.preview {
+                    let entries = &preview.review().after.baselines;
+                    crate::kit::band_section(ui, if preview.is_checkout() { "Review the check-out" } else { "Review the check-in" }, 520., |ui| {
+                        if let Some(status) = &self.status {
+                            ui.add(egui::Label::new(status.as_str()).wrap());
+                        }
+                        if preview.is_checkout() && !entries.is_empty() {
+                            ui.add_space(crate::layout::SP_XS);
+                            crate::theme::strong(ui, "Baselines to take with the copy");
+                            egui::ScrollArea::vertical().max_height(200.0).show(ui, |ui| {
+                                for (entry, include) in entries.iter().zip(&mut self.baseline_selection) {
+                                    ui.checkbox(include, entry.name.as_deref().unwrap_or(&entry.id))
 .on_hover_text(format!("{} · {}", entry.id, entry.slots.iter().map(|s| crate::baselines::slot_label(*s)).collect::<Vec<_>>().join(", ")));
+                                }
+                            });
+                        }
+                    });
+                } else {
+                    crate::layout::form_grid("project-access").show(ui, |ui| {
+                        let shared = !self.server.trim().is_empty();
+                        let caption = ui.label("Where");
+                        ui.label(if shared { format!("SAM server {}", self.server.trim()) } else { "This computer's workspace".to_owned() }).labelled_by(caption.id);
+                        ui.end_row();
+                        let caption = ui.label("Project ID");
+                        ui.add_sized([crate::layout::W_LONG - 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.project)).labelled_by(caption.id);
+                        ui.end_row();
+                        let caption = ui.label("Copy file (check-out)");
+                        ui.add_sized([380., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.copy)).labelled_by(caption.id);
+                        ui.end_row();
+                        let caption = ui.label("Baselines to take");
+                        ui.add_sized([crate::layout::W_LONG - 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.baselines).hint_text("all, none, or IDs")).labelled_by(caption.id);
+                        ui.end_row();
+                    });
+                    if let Some(status) = &self.status {
+                        crate::kit::band_section(ui, "Status", 520., |ui| {
+                            ui.add(egui::Label::new(status.as_str()).wrap());
+                        });
                     }
                 }
+                if !idle {
+                    ui.label("Contacting the project…");
+                }
             });
-            let changed = entries.iter().zip(&self.baseline_selection)
-.any(|(entry, include)| entry.included != *include);
-            if changed && ui.add(crate::kit::cmd("Preview Baseline Selection")).clicked() {
-                self.baselines = entries.iter().zip(&self.baseline_selection)
+            crate::kit::command_column(ui, |col| {
+                use crate::kit::Btn;
+                if let Some(preview) = &self.preview {
+                    let changed = preview.review().after.baselines.iter().zip(&self.baseline_selection).any(|(entry, include)| entry.included != *include);
+                    if col.button(Btn::new("&Commit").default().enabled(idle && !changed).why("Preview the new baseline choice first.")) { step = Some(Step::Commit); }
+                    if changed && col.button(Btn::new("&Preview Baselines").enabled(idle)) { step = Some(Step::Reselect); }
+                    if col.button(Btn::new("&Back").enabled(idle)) { step = Some(Step::Back); }
+                } else {
+                    if col.button(Btn::new("Check &Status").default().enabled(idle)) { operation = Some(Operation::Status); }
+                    col.gap();
+                    if col.button(Btn::new("Take &Exclusive Access").enabled(idle)) { operation = Some(Operation::TakeExclusive); }
+                    if col.button(Btn::new("&Release").enabled(idle)) { operation = Some(Operation::Release); }
+                    col.gap();
+                    if col.button(Btn::new("Check &Out...").enabled(idle)) { operation = Some(Operation::CheckOut); }
+                    if col.button(Btn::new("Check &In...").enabled(idle)) { operation = Some(Operation::CheckIn); }
+                    col.gap();
+                    if col.button(Btn::new("&Break Lock").enabled(idle).hint("An administrator ends someone else's exclusive access or check-out")) { operation = Some(Operation::Break); }
+                }
+                col.gap();
+                if col.button(Btn::new("Close")) { close = true; }
+                crate::dialog_help::column_help(col, "dlg-project-access");
+            });
+        });
+        match step {
+            Some(Step::Reselect) => {
+                if let Some(preview) = &self.preview {
+                    let entries = &preview.review().after.baselines;
+                    self.baselines = entries.iter().zip(&self.baseline_selection)
 .filter(|(_, include)| **include).map(|(entry, _)| entry.id.as_str()).collect::<Vec<_>>().join(",");
+                }
                 if self.baselines.is_empty() {
                     self.baselines = "none".into();
                 }
                 self.preview = None;
-                let target = self.target(app);
-                match start_transfer(ctx, target, Operation::CheckOut) {
-                    Ok(receiver) => self.waiting = Some(receiver),
-                    Err(error) => outcome = Some(Err(error)),
-                }
+                operation = Some(Operation::CheckOut);
             }
-            if ui.add_enabled(!changed, crate::kit::cmd("Commit Transfer")).clicked() {
+            Some(Step::Commit) => {
                 if let Some(preview) = self.preview.take() {
                     match start(ctx, move || preview.commit()) {
                         Ok(receiver) => self.waiting = Some(receiver),
@@ -359,40 +417,11 @@ impl Access {
                     }
                 }
             }
-            if ui.add(crate::kit::cmd("Back to Transfer Options")).clicked() {
+            Some(Step::Back) => {
                 self.preview = None;
                 self.status = None;
             }
-            return (crate::list_dialog::close_button(ui), outcome);
-        }
-        let label = ui.label("SAM Server (leave empty for this workspace)");
-        ui.add(egui::TextEdit::singleline(&mut self.server)).labelled_by(label.id);
-        let label = ui.label("Project ID");
-        ui.add(egui::TextEdit::singleline(&mut self.project)).labelled_by(label.id);
-        let label = ui.label("Copy file");
-        ui.add(egui::TextEdit::singleline(&mut self.copy).desired_width(ui.available_width().min(560.))).labelled_by(label.id);
-        let label = ui.label("Baselines to check out (all, none, or IDs from Preview)");
-        ui.add(egui::TextEdit::singleline(&mut self.baselines)).labelled_by(label.id);
-        if let Some(status) = &self.status {
-            ui.label(status.as_str());
-        }
-        let mut operation = None;
-        let idle = self.waiting.is_none();
-        // One column of commands at the right: Close, the six actions, then Help (they were rows of 5, 1 and 1).
-        let close = crate::list_dialog::close_button(ui);
-        {
-            for (label, op) in [
-                ("Check Status", Operation::Status),
-                ("Take Exclusive Access", Operation::TakeExclusive),
-                ("Preview Check Out", Operation::CheckOut),
-                ("Preview Check In", Operation::CheckIn),
-                ("Release", Operation::Release),
-                ("Break Lock (administrator)", Operation::Break),
-            ] {
-                if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, label), |ui: &mut egui::Ui| ui.add_enabled(idle, crate::kit::cmd(label))).clicked() {
-                    operation = Some(op);
-                }
-            }
+            None => {}
         }
         if let Some(operation) = operation {
             let target = self.target(app);

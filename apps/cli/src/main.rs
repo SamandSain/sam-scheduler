@@ -38,8 +38,14 @@ mod resource_preview;
 mod usage_grid;
 mod resource_performance;
 mod workspace;
+mod time_impact;
 mod window_analysis;
+mod progress_sheet;
+mod health;
+mod submission_pack;
+mod schedule_report;
 mod planner_profiles;
+mod undo_import;
 mod xml;
 mod xml_exchange;
 mod xlsx_exchange;
@@ -77,7 +83,7 @@ Other: lan (a shared SAM server), access, offline, merge, planner, project-copy,
 connection-settings, calculate and the other file tools. Run help all for each one.
 Exit codes: 0 success; 1 mismatch; 2 invalid input, file error or refused change; 3 blocked; 4 a report holds errors.";
 
-const HELP: &str = "SAM Scheduler command-line tools 0.3.0\n\n  sam-scheduler calculate INPUT SETTINGS NEW_JSON NEW_LOG\n  sam-scheduler inspect-xer FILE ENCODING\n  sam-scheduler inspect-resources FILE ENCODING\n  sam-scheduler copy-xer FILE ENCODING NEW_FILE\n  sam-scheduler snapshot-xer FILE ENCODING INPUT SETTINGS SOURCE_BUILD NEW_JSON\n  sam-scheduler compare CASE_JSON\n  sam-scheduler hash FILE\n\nENCODING: utf8 or windows1252. Outputs are create-only: an existing file is never overwritten.\nExit: 0 success or match; 1 mismatch; 2 invalid input, file error or refused change; 3 blocked; 4 a resource report holds errors.\ncalculate schedules a project from JSON files. It accepts whole-hour calendars and the scheduling profile described, and refuses anything else with a message saying what it cannot do. Several activity calendars are accepted only for unstarted tasks with finish-to-start links.";
+const HELP: &str = "SAM Scheduler command-line tools 0.4.0\n\n  sam-scheduler calculate INPUT SETTINGS NEW_JSON NEW_LOG\n  sam-scheduler inspect-xer FILE ENCODING\n  sam-scheduler inspect-resources FILE ENCODING\n  sam-scheduler copy-xer FILE ENCODING NEW_FILE\n  sam-scheduler snapshot-xer FILE ENCODING INPUT SETTINGS SOURCE_BUILD NEW_JSON\n  sam-scheduler compare CASE_JSON\n  sam-scheduler hash FILE\n\nENCODING: utf8 or windows1252. Outputs are create-only: an existing file is never overwritten.\nExit: 0 success or match; 1 mismatch; 2 invalid input, file error or refused change; 3 blocked; 4 a resource report holds errors.\ncalculate schedules a project from JSON files. It accepts whole-hour calendars and the scheduling profile described, and refuses anything else with a message saying what it cannot do. Several activity calendars are accepted only for unstarted tasks with finish-to-start links.";
 /// Every command with its arguments (`sam-scheduler help all`).
 fn print_full_help() {
     println!("{HELP}");
@@ -88,6 +94,7 @@ fn print_full_help() {
             println!("{}", wired::help());
             println!("{}", wired_reads::help());
             println!("{}", planner_profiles::HELP);
+            println!("{}", undo_import::HELP);
             println!("{}", lan::HELP);
             println!("{}", checkout::HELP);
             println!("{}", connection_settings::HELP);
@@ -115,6 +122,11 @@ fn print_full_help() {
             println!("{}", uncefact::HELP);
             println!("{}", project_changes::HELP);
             println!("{}", window_analysis::HELP);
+            println!("{}", time_impact::HELP);
+            println!("{}", progress_sheet::HELP);
+            println!("{}", health::HELP);
+            println!("{}", submission_pack::HELP);
+            println!("{}", schedule_report::HELP);
             println!("{}", usage_grid::HELP);
             println!("{}", resource_preview::HELP);
             println!("{}", resource_preview::DEADLINE_HELP);
@@ -151,6 +163,8 @@ fn load_xer(file: &str, encoding: &str) -> Result<XerDocument, String> {
 )
 }
 fn run(args: &[String]) -> Result<u8, String> {
+    // r23-import (B3): a crash writes a report to SAM's crash-reports folder (nothing is sent).
+    sam_storage::crash_report::install("SAM Scheduler command line", env!("CARGO_PKG_VERSION"));
     match args
 .iter()
 .map(String::as_str)
@@ -176,6 +190,7 @@ fn run(args: &[String]) -> Result<u8, String> {
             Ok(0)
         }
         ["planner", tail @ ..] => planner_profiles::run(tail),
+        [command @ ("last-import" | "undo-import"), tail @ ..] => undo_import::run(command, tail),
         ["usage-grid", document, tail @ ..] => {
             let (request, out) = usage_grid::parse(tail)?;
             let out = out.ok_or("Use usage-grid DOCUMENT TIMESCALE ... NEW_JSON")?;
@@ -255,6 +270,11 @@ fn run(args: &[String]) -> Result<u8, String> {
         }
         ["compare-projects", before, after] => project_changes::run(before, after),
         ["window-analysis", rest @ ..] => window_analysis::run(rest),
+        ["time-impact", rest @ ..] => time_impact::run(rest),
+        ["progress-sheet", rest @ ..] => progress_sheet::run(rest),
+        ["health", rest @ ..] => health::run(rest),
+        ["submission-pack", rest @ ..] => submission_pack::run(rest),
+        ["schedule-report", rest @ ..] => schedule_report::run(rest),
         ["preview-saved-resource-dates", document, activity, out] => {
             resource_preview::run_saved(document, activity, out)
         }

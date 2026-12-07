@@ -18,3 +18,7 @@ Code: `crates/commands/src/window_analysis/` (report.rs the types, updates.rs lo
 ## Saved analyses
 
 One JSON file per analysis in `<workspace folder>\window-analyses\`: the request, the last report, each update's source and SHA-256. Opening one names an update whose file changed.
+
+## Submissions as updates
+
+Add Submissions (0.4) lists the open project's recorded Submission Packs as updates: each pack's own copy of the XER it submitted (`<workspace folder>\submissions\<project id>\<pack>\`), named as the pack was named, so the windows run between what was actually submitted.

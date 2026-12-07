@@ -475,7 +475,7 @@ fn tab_body(ui: &mut egui::Ui, tab: Tab, s: &mut Settings, report_set: &mut usiz
             crate::kit::rule(ui);
             ui.label("XER import template");
             crate::dialogs::responsible_manager_import_policy(ui, &mut s.xer_responsible_manager);
-            if crate::menus::server_ui() { compat_core_writes(ui, &mut s.compat_core_writes); }
+            if crate::menus::outside_ui() { compat_core_writes(ui, &mut s.compat_core_writes); }
             agent_commits(ui, &mut s.agent_commits);
         }
         Tab::RateTypes => {

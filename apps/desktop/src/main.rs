@@ -15,7 +15,9 @@ mod calendar_copy_ui;
 mod company_calendars_ui;
 mod workspace_admin_ui;
 mod admin_ui;
-mod shared_credentials_ui;
+mod sign_in_ui;
+mod open_shared_ui;
+mod password_ui;
 mod privilege_ui;
 mod checkout_ui;
 mod connection_settings_ui;
@@ -27,6 +29,8 @@ mod eppm_ui;
 mod status_review_ui;
 mod timesheets_ui;
 mod project_copy_ui;
+mod undo_import_ui;
+mod window_memory;
 mod new_project_ui;
 mod planner_profiles;
 mod planner_table;
@@ -93,6 +97,12 @@ mod schedule_comparison_ui;
 mod window_analysis_ui;
 mod window_analysis_windows;
 mod ai_agent_ui;
+mod schedule_health_ui;
+mod schedule_health_view;
+mod schedule_reports_ui;
+mod submission_pack_ui;
+mod progress_sheet_ui;
+mod time_impact_ui;
 mod portfolios_ui;
 mod obs_ui;
 mod global_security_ui;
@@ -124,6 +134,7 @@ mod expenses;
 mod gantt;
 mod gantt_bars;
 mod gantt_drag;
+mod gantt_link;
 mod print;
 mod print_dialogs;
 mod report_wizard;
@@ -170,6 +181,7 @@ mod global_change_ui;
 mod find_replace;
 mod spell_check;
 mod performance;
+mod probe;
 mod planned_value;
 mod progress_dialog;
 mod rate_display;
@@ -245,6 +257,8 @@ mod test_dir;
 #[cfg(test)]
 mod named_controls_guard;
 fn main() -> eframe::Result {
+    // r23-import (B3): a crash writes a report to SAM's crash-reports folder (nothing is sent); the next start says so.
+    sam_storage::crash_report::install("SAM Scheduler", env!("CARGO_PKG_VERSION"));
     let args: Vec<_> = std::env::args().skip(1).collect();
     let path = match args.as_slice() {
         [flag, path] if flag == "--workspace" => std::path::PathBuf::from(path),

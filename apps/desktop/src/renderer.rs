@@ -57,10 +57,13 @@ fn window_icon() -> egui::IconData {
 
 fn run(path: &Path, renderer: Renderer, software: bool, started: &Cell<bool>, compat: &Option<CompatStart>) -> eframe::Result {
     let mut options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
+        // The size, place and maximised state the window had when it was last closed (r23-import, C12).
+        viewport: crate::window_memory::apply(
+            egui::ViewportBuilder::default()
 .with_inner_size([1440., 900.])
 .with_min_inner_size([960., 640.])
 .with_icon(Arc::new(window_icon())),
+),
         renderer,
         // eframe reuses the event loop for the second attempt.
         run_and_return: true,
@@ -81,6 +84,12 @@ fn run(path: &Path, renderer: Renderer, software: bool, started: &Cell<bool>, co
                     crate::compat_database_ui::OpenCompatDatabase::from_source(path, source, user),
 ))),
                 None => app.open_welcome_at_startup(),
+            }
+            // r23-import (B3): one line when SAM stopped unexpectedly last time, naming the report that stayed on this computer.
+            if let Some(report) = sam_storage::crash_report::pending_notice() {
+                app.message = format!("SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.", report.display());
+                app.failure = true;
+                sam_storage::crash_report::mark_shown(&report);
             }
             if let Some(state) = &cc.wgpu_render_state {
                 let info = state.adapter.get_info();

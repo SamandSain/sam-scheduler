@@ -345,8 +345,15 @@ async fn restore_keeps_passwords_audit_and_revision_authors_and_excludes_session
         "SELECT (to_jsonb(a) - ARRAY['password_algorithm', 'password_iterations', 'password_salt', 'password_hash', 'deleted_at'])::text
          FROM sam_accounts a ORDER BY account_id COLLATE \"C\"", &[],
 ).await.unwrap().iter().map(|row| row.get(0)).collect();
-    for migration in ["072-timesheet-approvals.sql", "071-ldap-sign-in.sql", "068-account-deletion.sql", "067-cpp-templates.sql", "066-exchange-templates.sql", "065-company-calendar-retirement.sql", "064-checkout-generations.sql", "063-baseline-conversion.sql", "062-project-checker-profile.sql", "061-account-passwords.sql", "060-xer-sources.sql"] {
+    for migration in ["075-shared-records.sql", "072-timesheet-approvals.sql", "071-ldap-sign-in.sql", "068-account-deletion.sql", "067-cpp-templates.sql", "066-exchange-templates.sql", "065-company-calendar-retirement.sql", "064-checkout-generations.sql", "063-baseline-conversion.sql", "062-project-checker-profile.sql", "061-account-passwords.sql", "060-xer-sources.sql"] {
         manifest["schema_version"] = json!(crate::store::schema_before_migration(migration));
+        // r25 (end test pass, 4 Dec 2026): a backup written before the shared records has neither of their tables.
+        if migration == "075-shared-records.sql" {
+            for table in ["sam_shared_records", "sam_shared_record_log"] {
+                std::fs::remove_file(path.join(format!("{table}.jsonl"))).unwrap();
+                manifest["tables"].as_array_mut().unwrap().retain(|entry| entry["table"] != table);
+            }
+        }
         if migration == "072-timesheet-approvals.sql" {
             std::fs::remove_file(path.join("sam_timesheet_approvals.jsonl")).unwrap();
             manifest["tables"].as_array_mut().unwrap().retain(|entry| entry["table"] != "sam_timesheet_approvals");
@@ -403,16 +410,16 @@ async fn restore_keeps_passwords_audit_and_revision_authors_and_excludes_session
         assert_eq!(login(&legacy_destination, "operator", OPERATOR_SECRET).await.0, expected);
         let client = legacy.pool().get().await.unwrap();
         let generations: i64 = client.query_one("SELECT count(*) FROM sam_checkout_generations", &[]).await.unwrap().get(0);
-        if !matches!(migration, "072-timesheet-approvals.sql" | "071-ldap-sign-in.sql" | "068-account-deletion.sql" | "067-cpp-templates.sql" | "066-exchange-templates.sql" | "065-company-calendar-retirement.sql") {
+        if !matches!(migration, "075-shared-records.sql" | "072-timesheet-approvals.sql" | "071-ldap-sign-in.sql" | "068-account-deletion.sql" | "067-cpp-templates.sql" | "066-exchange-templates.sql" | "065-company-calendar-retirement.sql") {
             assert_eq!(generations, 0);
         }
         let templates: i64 = client.query_one("SELECT count(*) FROM sam_exchange_template_catalog", &[]).await.unwrap().get(0);
-        if !matches!(migration, "072-timesheet-approvals.sql" | "071-ldap-sign-in.sql" | "068-account-deletion.sql" | "067-cpp-templates.sql") {
+        if !matches!(migration, "075-shared-records.sql" | "072-timesheet-approvals.sql" | "071-ldap-sign-in.sql" | "068-account-deletion.sql" | "067-cpp-templates.sql") {
             assert_eq!(templates, 0);
         }
         let cpp_templates: i64 = client.query_one("SELECT count(*) FROM sam_cpp_templates", &[]).await.unwrap().get(0);
         // Backups from before 071 and 072 already hold the CPP templates, as one from before 068 does.
-        if !matches!(migration, "072-timesheet-approvals.sql" | "071-ldap-sign-in.sql" | "068-account-deletion.sql") {
+        if !matches!(migration, "075-shared-records.sql" | "072-timesheet-approvals.sql" | "071-ldap-sign-in.sql" | "068-account-deletion.sql") {
             assert_eq!(cpp_templates, 0);
         }
         let deleted: i64 = client.query_one("SELECT count(*) FROM sam_accounts WHERE deleted_at IS NOT NULL", &[]).await.unwrap().get(0);
@@ -427,7 +434,7 @@ async fn restore_keeps_passwords_audit_and_revision_authors_and_excludes_session
             "SELECT converted_into IS NULL AND converted_baseline IS NULL AND converted_placement IS NULL
              FROM sam_projects WHERE project_id = 'A3C'", &[],
 ).await.unwrap().get(0);
-        assert_eq!(conversion_absent, !matches!(migration, "072-timesheet-approvals.sql" | "071-ldap-sign-in.sql" | "068-account-deletion.sql" | "067-cpp-templates.sql" | "066-exchange-templates.sql" | "065-company-calendar-retirement.sql" | "064-checkout-generations.sql"));
+        assert_eq!(conversion_absent, !matches!(migration, "075-shared-records.sql" | "072-timesheet-approvals.sql" | "071-ldap-sign-in.sql" | "068-account-deletion.sql" | "067-cpp-templates.sql" | "066-exchange-templates.sql" | "065-company-calendar-retirement.sql" | "064-checkout-generations.sql"));
         drop(client);
         legacy_destination.finish().await;
     }

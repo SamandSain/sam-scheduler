@@ -395,7 +395,20 @@ impl LocalStage {
         let change = (!self.staged.change.upsert.is_empty()).then_some(&self.staged.change);
         let members = self.preview().projects.iter().zip(&self.staged.states)
 .map(|(project, state)| (project.expected_revision, state, true));
-        store.save_obs_import(members, &self.obs, change)
+        // r23-import (B7): a verified copy of the whole workspace first; the journal Undo Last Import reads after.
+        let backup = crate::import_safety::before_import(store)?;
+        let revisions = store.save_obs_import(members, &self.obs, change)?;
+        let items = self.preview().projects.iter().zip(&self.staged.states).zip(&revisions).map(|((project, state), revision)| {
+            crate::import_safety::ImportedItem {
+                project_id: project.project.clone(),
+                name: state.document.name.clone(),
+                kind: if project.expected_revision > 0 { crate::import_safety::Kind::Replaced } else { crate::import_safety::Kind::Added },
+                revision_before: (project.expected_revision > 0).then_some(project.expected_revision),
+                revision_after: *revision,
+            }
+        }).collect();
+        crate::import_safety::record_import(store, &backup, items);
+        Ok(revisions)
     }
 }
 

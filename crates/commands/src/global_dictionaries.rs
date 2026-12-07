@@ -73,6 +73,8 @@ pub fn commit(workspace: &mut Workspace, commit: PreviewCommit<Request>) -> Resu
     if current.preview_sha256 != commit.preview_sha256 {
         return Err("The workspace dictionaries changed since this Preview. Review the change again. Nothing was saved.".into());
     }
+    // r23-import (B7): a verified copy of the whole workspace first, so the change can be taken back from it.
+    workspace.automatic_backup("a change to the workspace dictionaries")?;
     workspace.save_global_dictionaries(commit.request.expected_revision, &commit.request.lists)
 }
 

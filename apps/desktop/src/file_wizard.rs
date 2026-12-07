@@ -370,7 +370,37 @@ impl Wizard {
     }
 }
 
+impl Wizard {
+    /// File > Import opened by a file dropped on the window (r23-import, C12): the format by the file's ending (.xer and
+    ///.zip are XER,.xml is XML) and the file chosen, on the last page so Finish is ready.
+    pub(crate) fn for_dropped(workspace: &std::path::Path, file: &std::path::Path) -> Option<Self> {
+        let ending = file.extension()?.to_str()?.to_ascii_lowercase();
+        let choice = match ending.as_str() {
+            "xer" | "zip" => Choice::PmXer,
+            "xml" => Choice::CompatXml,
+            _ => return None,
+        };
+        let mut wizard = Self::new(Direction::Import, workspace);
+        wizard.choice = choice;
+        wizard.path = file.display().to_string();
+        wizard.page = wizard.last_page();
+        Some(wizard)
+    }
+}
+
 impl App {
+    /// A.xer,.xml or.zip file dropped on the window opens File > Import with that file chosen (r23-import, C12).
+    /// Anything else dropped is left alone; nothing is read or changed until the person finishes the wizard.
+    pub(crate) fn accept_dropped_files(&mut self, ctx: &egui::Context) {
+        let dropped: Vec<std::path::PathBuf> = ctx.input(|i| i.raw.dropped_files.iter().map(|f| f.path().to_path_buf()).filter(|p| !p.as_os_str().is_empty()).collect());
+        if dropped.is_empty() || self.lan.active() || self.dialog.is_some() {
+            return;
+        }
+        if let Some(wizard) = dropped.iter().find_map(|file| Wizard::for_dropped(&self.workspace_path, file)) {
+            self.open_dialog(Dialog::FileWizard(Box::new(wizard)));
+        }
+    }
+
     /// File > Import and File > Export: The standard wizard.
     pub(crate) fn open_file_wizard(&mut self, direction: Direction) {
         let wizard = Wizard::new(direction, &self.workspace_path);

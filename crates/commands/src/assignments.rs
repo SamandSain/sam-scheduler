@@ -22,6 +22,134 @@ fn decimal_text(n: u128, scale: u32) -> String {
     if frac.is_empty() { int.to_string() } else { format!("{int}.{frac}") }
 }
 
+/// What `follow_activity_progress` did to an activity's assignments, counted by assignment.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct FollowedProgress {
+    /// Assignments that took the activity's actual start.
+    pub start_filled: usize,
+    /// Assignments that took the activity's actual finish.
+    pub finish_filled: usize,
+    /// Assignments whose remaining units went to nothing because the activity finished.
+    pub remaining_cleared: usize,
+    /// Assignments whose actual dates were removed (the activity went back to Not Started, or a finished activity was
+    /// reopened and the assignment's finish was the activity's old one).
+    pub dates_cleared: usize,
+}
+
+impl FollowedProgress {
+    pub fn is_empty(&self) -> bool {
+        *self == Self::default()
+    }
+}
+
+/// R25-RESPROG: an assignment's actual dates and remaining units follow its activity's progress. This is the one place
+/// the rule lives; every progress route (the Excel progress sheet, Apply Actuals, Update Progress, the desktop Status
+/// tab, the command line and MCP) reaches it through `Command::ActivityProgress` or `assignments::set_progress`.
+/// Evidence: The standard-written exports in the evidence folder `r25-resprog` (4,377 files; 16,103 assignments of
+/// started activities and 56,179 of finished ones): an assignment of a started activity takes the activity's actual
+/// start (99.7 %; a lag on the assignment is not added to it, 205 of 220 lagged ones are equal), has no actual finish and
+/// keeps remaining units; one of a finished activity has both dates equal to the activity's (99.8 %) and no remaining
+/// units or duration (all of them); one of a Not Started activity has no actual date.
+///
+/// `a` has its new status and dates set. `before_status` and `before_finish` are the activity's earlier status and
+/// actual finish. An assignment's own date that is still valid is kept: a later actual start on a started activity, an
+/// earlier or later actual finish on a finished one.
+///
+/// `zero_remaining`: a finished activity's assignments lose their remaining units and duration (true for an activity
+/// progress edit, which names no assignment hours). False when the planner typed each assignment's hours (assigned
+/// progress, Apply Actuals): their hours stay as typed, so remaining hours typed on a finished activity are refused by the
+/// progress checks instead of being cleared unseen (assignment_progress_contract).
+pub(crate) fn follow_activity_progress(a: &mut Activity, before_status: &str, before_finish: Option<&str>, zero_remaining: bool) -> Result<FollowedProgress> {
+    let mut done = FollowedProgress::default();
+    if a.resources.is_empty() {
+        return Ok(done);
+    }
+    let status = a.status.clone();
+    let (start, finish) = (a.actual_start.clone(), a.actual_finish.clone());
+    let id = a.id.clone();
+    let task_dependent = a.activity_type == "task_dependent";
+    for value in &mut a.resources {
+        let Ok(mut row) = ResourceAssignment::read(value) else { continue };
+        let before = (row.actual_start.clone(), row.actual_finish.clone(), row.remaining_units_hours.clone(), row.remaining_duration_hours, row.remaining_units_per_hour.clone());
+        // R27 end test: a started or finished activity's assignments hold explicit actual units (validate_progress_units).
+        // A plain progress edit names no hours, and actual units move only by Auto Compute Actuals or typed hours, so an
+        // assignment that held none holds 0.
+        if task_dependent && status != "not_started" && row.actual_units_hours.is_none() {
+            row.actual_units_hours = Some("0".into());
+        }
+        match status.as_str() {
+            "not_started" => {
+                if row.actual_start.take().is_some() | row.actual_finish.take().is_some() {
+                    done.dates_cleared += 1;
+                }
+                // R26-UNITS: an activity set back to Not Started has all its work ahead of it again: the remaining units are
+                // the planned ones at the planned Units/Time, and no remaining duration of the assignment's own (a Remaining
+                // Duration edit while it was In Progress had moved them, and the remaining side must agree with the
+                // activity's duration again, or the project cannot be calculated).
+                if task_dependent && before_status != "not_started" && row.actual_units_hours.as_deref().is_none_or(sam_domain::assignments::zero_hours) {
+                    row.remaining_units_hours = row.planned_units_hours.clone();
+                    row.remaining_units_per_hour = None;
+                    row.remaining_duration_hours = None;
+                }
+            }
+            "in_progress" => {
+                if before_status == "completed" && row.actual_finish.is_some() && row.actual_finish.as_deref() == before_finish {
+                    row.actual_finish = None;
+                    done.dates_cleared += 1;
+                }
+                if row.actual_start.is_none() {
+                    // A finish that is already held and earlier than the activity's start takes its own place as the start.
+                    row.actual_start = match (&start, &row.actual_finish) {
+                        (Some(s), Some(f)) if f.as_str() < s.as_str() => Some(f.clone()),
+                        (Some(s), _) => Some(s.clone()),
+                        (None, _) => None,
+                    };
+                    if row.actual_start.is_some() {
+                        done.start_filled += 1;
+                    }
+                }
+            }
+            "completed" => {
+                if row.actual_start.is_none() {
+                    row.actual_start = start.clone();
+                    if row.actual_start.is_some() {
+                        done.start_filled += 1;
+                    }
+                }
+                if let (Some(own_start), Some(end)) = (row.actual_start.clone(), &finish) {
+                    if own_start.as_str() > end.as_str() {
+                        // Its own start is after the activity's finish: the activity's start takes its place.
+                        row.actual_start = start.clone();
+                    }
+                }
+                let valid = match (&row.actual_start, &row.actual_finish) {
+                    (Some(s), Some(f)) => f.as_str() >= s.as_str(),
+                    _ => false,
+                };
+                if !valid && finish.is_some() {
+                    row.actual_finish = finish.clone();
+                    done.finish_filled += 1;
+                }
+                if zero_remaining && !sam_domain::assignments::zero_hours(&row.remaining_units_hours) {
+                    row.remaining_units_hours = "0".into();
+                    done.remaining_cleared += 1;
+                }
+                if zero_remaining && row.remaining_duration_hours.is_some() {
+                    row.remaining_duration_hours = Some(Hours::from_whole(0));
+                }
+            }
+            _ => {}
+        }
+        let after = (row.actual_start.clone(), row.actual_finish.clone(), row.remaining_units_hours.clone(), row.remaining_duration_hours, row.remaining_units_per_hour.clone());
+        if before == after {
+            continue;
+        }
+        row.validate_units().map_err(|e| format!("Activity {id}, resource {}: {e}", row.resource_id))?;
+        *value = serde_json::to_value(row).map_err(|e| e.to_string())?;
+    }
+    Ok(done)
+}
+
 /// AUTO-COMPUTE-ACTUALS (B09 follow-up): the assignment progress an activity's own progress entry gives when its
 /// Auto Compute Actuals switch is on as expected: each hour assignment's actual units are its planned units
 /// times the activity's duration % complete ((Original - Remaining) / Original; 0 when not started, all when
@@ -245,10 +373,13 @@ pub fn set_progress(
         row.validate_units()?;
         *value = serde_json::to_value(row).map_err(|e| e.to_string())?;
     }
+    let (before_status, before_finish) = (a.status.clone(), a.actual_finish.clone());
     a.status = status;
     a.actual_start = actual_start;
     a.actual_finish = actual_finish;
     a.remaining_duration_hours = Some(remaining);
+    // R25-RESPROG: an assignment without its own actual dates takes the activity's.
+    follow_activity_progress(a, &before_status, before_finish.as_deref(), false)?;
     validate_input_progress(a, &doc.input.project.data_date)?;
     // Run 7 E3: progress entry is on the rules for every project.
     crate::progress_residual::reconcile_status(a, &doc.input.project.data_date, true)?;
@@ -280,10 +411,12 @@ pub(crate) fn remaining_duration_edit(a: &mut Activity, old_minutes: i64) -> Res
     }
     let Some(kind) = DurationType::parse(&a.duration_type) else { return Ok(()) };
     let id = a.id.clone();
+    // A Task Dependent activity's assignments all follow its Remaining Duration; only a Resource Dependent one is driven by its driving assignments.
+    let a_task_dependent = a.activity_type == "task_dependent";
     for value in &mut a.resources {
         let mut row = ResourceAssignment::read(value)?;
         let own = row.remaining_duration_hours.map(|h| i64::from(h.minutes()));
-        if !row.drives_activity || sam_domain::assignments::zero_hours(&row.remaining_units_hours)
+        if (!row.drives_activity && !a_task_dependent) || sam_domain::assignments::zero_hours(&row.remaining_units_hours)
             || own.is_some_and(|m| m != old_minutes)
         {
             continue;
@@ -299,6 +432,64 @@ pub(crate) fn remaining_duration_edit(a: &mut Activity, old_minutes: i64) -> Res
         }
         row.validate_units()?;
         *value = serde_json::to_value(row).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+/// R26-UNITS: every Task Dependent assignment follows a change of its activity's Duration and Remaining Duration that did not
+/// come through the typed Duration edit (`duration_edit`): the critical path test's copy, which lengthens an activity, and any
+/// other route that sets the two durations directly. `old_duration` and `old_remaining` are what they were before. One rule for
+/// the four duration types (`sam_domain::duration_types`, the same table every other edit uses): a type that holds Units/Time
+/// (Fixed Units/Time, Fixed Duration & Units/Time) takes units = Units/Time x duration; a type that holds the units (Fixed Units,
+/// Fixed Duration & Units) takes Units/Time = units over the duration. The planned side follows the Duration; the remaining side
+/// follows the Remaining Duration (`remaining_duration_edit` when In Progress; a Not Started activity's remaining units are
+/// its planned ones again). An assignment with a duration of its own keeps its units and Units/Time. The units of the reference
+/// program's own files agree this way on 97 to 99 of every 100 rows of each type (r26-units evidence).
+pub(crate) fn follow_duration_change(a: &mut Activity, old_duration: Hours, old_remaining: Hours) -> Result<()> {
+    if a.activity_type != "task_dependent" || a.resources.is_empty() || a.status == "completed" {
+        return Ok(());
+    }
+    let Some(kind) = DurationType::parse(&a.duration_type) else { return Ok(()) };
+    let id = a.id.clone();
+    let (new_duration, status) = (a.duration_hours, a.status.clone());
+    if new_duration != old_duration {
+        let (old_minutes, new_minutes) = (i64::from(old_duration.minutes()), i64::from(new_duration.minutes()));
+        for value in &mut a.resources {
+            let mut row = ResourceAssignment::read(value)?;
+            if row.planned_duration_hours.is_some() {
+                continue;
+            }
+            let remaining_followed_planned = row.remaining_units_hours == row.planned_units_hours && row.remaining_units_per_hour.is_none();
+            match kind {
+                DurationType::FixedUnitsPerTime | DurationType::FixedDurationAndUnitsPerTime => {
+                    let held = match &row.fixed_units_per_hour {
+                        Some(rate) => Some(rate.clone()),
+                        None => sam_engine::compat_rate(&row.planned_units_hours, old_minutes).map_err(|e| format!("Activity {id}, resource {}: {e}", row.resource_id))?,
+                    };
+                    let Some(rate) = held else { continue };
+                    let hours = sam_domain::work_time::format_minutes(new_minutes);
+                    row.planned_units_hours = sam_domain::assignments::compat_units(&rate, &hours)
+.map_err(|e| format!("Activity {id}, resource {}: {e}", row.resource_id))?;
+                }
+                DurationType::FixedUnits | DurationType::FixedDurationAndUnits => {
+                    if row.fixed_units_per_hour.is_some() {
+                        let rate = sam_engine::compat_rate(&row.planned_units_hours, new_minutes)
+.map_err(|e| format!("Activity {id}, resource {}: {e}", row.resource_id))?;
+                        row.fixed_units_per_hour = rate;
+                    }
+                }
+            }
+            if status == "not_started" && remaining_followed_planned {
+                row.remaining_units_hours = row.planned_units_hours.clone();
+            }
+            row.validate_units()?;
+            *value = serde_json::to_value(row).map_err(|e| e.to_string())?;
+        }
+    }
+    // The remaining side: an In Progress activity's assignments follow its Remaining Duration by the same table.
+    let remaining_now = a.remaining_duration_hours.unwrap_or(a.duration_hours);
+    if status == "in_progress" && remaining_now != old_remaining {
+        remaining_duration_edit(a, i64::from(old_remaining.minutes()))?;
     }
     Ok(())
 }

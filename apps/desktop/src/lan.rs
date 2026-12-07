@@ -612,6 +612,18 @@ impl App {
         }))
     }
 
+    /// Where the open project's records live (design\0.4\SHARED-SERVER.md): Schedule Health's deliberate marks, the
+    /// recorded submissions and pack settings, saved Time Impact Analyses. A shared project's are the server's, for the
+    /// whole team; otherwise they are files beside this computer's workspace, as before.
+    pub(crate) fn record_store(&self) -> Result<sam_commands::shared_records::RecordStore, String> {
+        if self.lan.active() {
+            let (origin, project) = self.lan.target();
+            Ok(Client::from_env(&origin)?.record_store(&project))
+        } else {
+            Ok(sam_commands::shared_records::RecordStore::local(&self.workspace_path))
+        }
+    }
+
     pub(crate) fn start_shared_catalog(&mut self, origin: String, ctx: &egui::Context) -> Result<String, String> {
         self.lan.start(ctx, move || {
             let result = Client::from_env(&origin)

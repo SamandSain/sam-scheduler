@@ -164,6 +164,8 @@ pub struct Grid {
     pub editing: Option<Editing>,
     /// The rows (keys) and columns the table drew last, for the keys that move the current cell.
     pub rows: Vec<String>,
+    /// Which set of rows `rows` was listed from (`on_table_keyed`), so an unchanged set is not listed again.
+    pub rows_key: Option<(u64, bool)>,
     pub columns: Vec<Column>,
     pub outbox: Vec<CellEvent>,
     /// Range Copy's values (one per row), for Range Paste.
@@ -202,6 +204,24 @@ impl Cells {
 impl Grid {
     /// Each frame, before its rows: the table, its row keys and its columns. Another table drops the current cell.
     pub fn on_table(&mut self, table: Table, rows: Vec<String>, columns: Vec<Column>, pass: u64) {
+        self.rows_key = None;
+        self.on_table_rows(table, rows, columns, pass);
+    }
+    /// As `on_table`, with a `key` for the rows (the table's rows being the same set as when the key was last given): the
+    /// keys are listed only when the key is new or the table changed, not every frame (r23-speed).
+    pub fn on_table_keyed(&mut self, table: Table, key: Option<(u64, bool)>, rows: impl FnOnce() -> Vec<String>, columns: Vec<Column>, pass: u64) {
+        match key {
+            Some(key) if self.rows_key == Some(key) && self.table == Some(table) => {
+                self.drawn = pass.max(1);
+                self.columns = columns;
+            }
+            _ => {
+                self.on_table_rows(table, rows(), columns, pass);
+                self.rows_key = key;
+            }
+        }
+    }
+    fn on_table_rows(&mut self, table: Table, rows: Vec<String>, columns: Vec<Column>, pass: u64) {
         self.drawn = pass.max(1);
         if self.table != Some(table) {
             self.table = Some(table);

@@ -137,6 +137,14 @@ impl App {
     /// The commands of one shared action as one Preview (rule 2 in a shared project).
     fn queue_shared_batch(&mut self, commands: Vec<Command>) -> Result<(), String> {
         let routes: Vec<SharedRoute> = commands.iter().map(shared_route).collect();
+        // The progress sheet's batch (4 Dec 2026): its data date move (Project Details) rides with the activity progress on
+        // the activity-network route, which the server checks as /project-record does (d968a11b1), so the whole sheet is
+        // one Preview and one Review Changes.
+        let routes: Vec<SharedRoute> = if routes.contains(&SharedRoute::Network) {
+            commands.iter().zip(routes).map(|(c, r)| if r == SharedRoute::ProjectRecord && matches!(c, Command::ProjectDetails { .. }) { SharedRoute::Network } else { r }).collect()
+        } else {
+            routes
+        };
         if let Some(SharedRoute::Refused(why)) = routes.iter().find(|r| matches!(r, SharedRoute::Refused(_))) {
             return Err((*why).into());
         }

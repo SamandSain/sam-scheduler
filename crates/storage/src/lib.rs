@@ -50,6 +50,8 @@ pub mod sql_log;
 pub mod locks;
 pub mod offline;
 pub mod admin;
+pub mod auto_backup;
+pub mod crash_report;
 pub mod compat_admin;
 pub mod eppm_pmdb;
 pub use calendars::GlobalCalendar;
@@ -658,6 +660,8 @@ impl Workspace {
         expected_revision: i64,
         lists: &sam_domain::global_dictionaries::GlobalDictionaries,
 ) -> Result<Vec<i64>, String> {
+        // r23-import (B7): a verified copy of the whole workspace before its dictionaries change.
+        self.automatic_backup("a change to the workspace dictionaries")?;
         self.save_project_group_in(members, None, &[], Some((expected_revision, lists)))
     }
 
@@ -777,17 +781,17 @@ impl Workspace {
         }
         sam_domain::expenses::validate(&state.document)?;
         sam_domain::activity_steps::validate_document(&state.document)?;
-    sam_domain::activity_details::validate(&state.document)?;
-    sam_domain::resource_details::validate(&state.document)?;
-    sam_domain::resource_usage::validate_document(&state.document)?;
-    sam_domain::resource_cost_accounts::validate(&state.document)?;
-    sam_domain::finance::validate(&state.document)?;
-    sam_domain::global_change::validate_document(&state.document)?;
-    sam_domain::thresholds::validate_document(&state.document)?;
-    sam_domain::summaries::validate_state(&state.summaries)?; sam_domain::reflections::validate_state(&state.reflections)?;
+        sam_domain::activity_details::validate(&state.document)?;
+        sam_domain::resource_details::validate(&state.document)?;
+        sam_domain::resource_usage::validate_document(&state.document)?;
+        sam_domain::resource_cost_accounts::validate(&state.document)?;
+        sam_domain::finance::validate(&state.document)?;
+        sam_domain::global_change::validate_document(&state.document)?;
+        sam_domain::thresholds::validate_document(&state.document)?;
+        sam_domain::summaries::validate_state(&state.summaries)?; sam_domain::reflections::validate_state(&state.reflections)?;
         sam_domain::activity_codes::validate_document(&state.document)?;
-    sam_domain::structure_codes::validate_document(&state.document)?;
-    sam_domain::subject_udf::validate_document(&state.document)?;
+        sam_domain::structure_codes::validate_document(&state.document)?;
+        sam_domain::subject_udf::validate_document(&state.document)?;
         sam_domain::activity_udf::validate_document(&state.document)?;
         sam_domain::activity_notebook::validate_document(&state.document)?;
         sam_domain::project_issues::validate_document(&state.document)?;

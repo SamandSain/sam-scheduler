@@ -134,8 +134,8 @@ async fn run_inner(store: &Store, dir: &Path, run_id: i64) -> std::result::Resul
 async fn export_from_base(store: &Store, account: &Account, id: &str, path: &Path) -> Option<std::result::Result<(i64, xer_batch::JobExport), String>> {
     let base = store.load_export_base(id, account).await.ok()??;
     let (revision, destination) = (base.revision, path.to_path_buf());
-    let date = std::env::var("SAM_XER_EXPORT_DATE").ok().unwrap_or_default();
-    let currency = std::env::var("SAM_XER_EXPORT_CURRENCY").ok().unwrap_or_default();
+    let date = crate::settings::var("SAM_XER_EXPORT_DATE").unwrap_or_default();
+    let currency = crate::settings::var("SAM_XER_EXPORT_CURRENCY").unwrap_or_default();
     let served = tokio::task::spawn_blocking(move || {
         sam_commands::xer_export::export_from_base(base, &destination, &date, &currency, sam_commands::xer_export::Mode::Calculated, None, None)
     }).await.ok()?;
@@ -160,8 +160,8 @@ async fn export_one(store: &Store, account: &Account, id: &str, path: &Path) -> 
     let revision = current.revision;
     let destination = path.to_path_buf();
     let (preview, bytes) = tokio::task::spawn_blocking(move || {
-        let date = std::env::var("SAM_XER_EXPORT_DATE").ok();
-        let currency = std::env::var("SAM_XER_EXPORT_CURRENCY").ok();
+        let date = crate::settings::var("SAM_XER_EXPORT_DATE");
+        let currency = crate::settings::var("SAM_XER_EXPORT_CURRENCY");
         let session = sam_commands::Session::from_persisted_state(current.state, current.revision)?;
         xer_batch::shared_plan(&session, &destination, date.as_deref(), currency.as_deref())
     }).await.map_err(|e| e.to_string())??;

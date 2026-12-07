@@ -52,8 +52,11 @@ pub fn validate_fixed_duration_assignment(activity: &Activity, row: &ResourceAss
     if !units_fit(&row.planned_units_hours, rate, planned_duration)?
         || !units_fit(&row.remaining_units_hours, remaining_rate, remaining_duration)?
     {
+        // R26-UNITS: plain words; the callers add "Activity X, resource Y:". What the assignment holds, what its Units/Time over the
+        // duration gives, and what to change.
         return Err(format!(
-            "Fixed Duration & Units/Time requires {} planned and {} remaining units at the saved rate.",
+            "Fixed Duration & Units/Time keeps the Units/Time and the duration, so the assignment's units must equal their product, and they do not. It holds {} planned and {} remaining units, and at {} an hour over {} planned and {} remaining hours they should be {} planned and {} remaining. Change the assignment's Units, its Units/Time or the activity's Duration so that they agree.",
+            row.planned_units_hours, row.remaining_units_hours, rate, planned_duration, remaining_duration,
             at(rate, planned_duration)?.text(), at(remaining_rate, remaining_duration)?.text()
 ));
     }

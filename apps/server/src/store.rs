@@ -3,6 +3,8 @@ mod baseline;
 mod catalog;
 mod eps;
 mod layouts;
+/// Records of the 0.4 features on a shared project (migration 075).
+mod shared_records;
 pub(crate) mod migration;
 mod project_copy;
 /// A new Project ID: the project re-keyed with every record naming it, in one transaction.
@@ -27,6 +29,8 @@ mod command_privilege_tests;
 mod checkout_tests;
 #[cfg(test)]
 mod discussion_tests;
+#[cfg(test)]
+mod shared_records_tests;
 #[cfg(test)]
 mod notify_tests;
 #[cfg(test)]
@@ -106,6 +110,7 @@ pub(crate) const MIGRATIONS: &[(&str, &str)] = migrations![
     "072-timesheet-approvals.sql",
     "073-xer-source-limit.sql",
     "074-export-base.sql",
+    "075-shared-records.sql",
 ];
 pub(crate) const SCHEMA_VERSION: i32 = MIGRATIONS.len() as i32;
 pub(crate) const MIGRATION_LOCK: i64 = 0x5341_4d50_364c_414e;

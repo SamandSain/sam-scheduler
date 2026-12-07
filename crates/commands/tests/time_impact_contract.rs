@@ -1,0 +1,143 @@
+// Time Impact Analysis (r24-tia): the reference case is the first update of Window Analysis's invented project
+// (test-support/window_analysis_case.rs; data date 2027-01-04 08:00). Activities P1 10 d and P2 10 d on CAL5 (Monday to
+// Friday, 8 h), Q1 25 d on CAL7 (every day), finish milestone F on CAL7; logic P1 -> P2 -> F and Q1 -> F. Without the
+// event: P2 finishes 2027-01-29 16:00, Q1 2027-01-28 16:00, F 2027-01-29 16:00 (the longest path is P1, P2, F; Q1 has
+// about a day of float).
+//
+// Fragment A (uses part of a path's float): G1, 3 d on CAL5, after Q1 and before F. G1 starts Friday 2027-01-29 and ends
+// Tuesday 2027-02-02 16:00, so F moves from 01-29 to 02-02: delay 2 working days (960 min), added 3, float used 1.
+// Fragment B (does not reach the longest path): G2, 1 d, after P1 and before F. G2 runs 2027-01-18 and F still finishes
+// 2027-01-29: delay 0, float used = added = 1.
+#[allow(dead_code)]
+mod test_temp { include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../test-support/temp_dir.rs")); }
+#[allow(dead_code)]
+mod case { include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../test-support/window_analysis_case.rs")); }
+use sam_commands::time_impact::{self, report::*, saved};
+use sam_commands::window_analysis::report::Source;
+
+fn act(id: &str, name: &str, days: f64) -> FragmentActivity {
+    FragmentActivity { id: id.into(), name: name.into(), duration_days: days, calendar: None }
+}
+
+fn tie(p: &str, s: &str) -> FragmentTie {
+    FragmentTie { predecessor: p.into(), successor: s.into(), tie_type: "FS".into(), lag_days: 0.0 }
+}
+
+fn request(path: &str, fragment: Fragment) -> Request {
+    Request {
+        name: None,
+        update: Source::File { path: path.into() },
+        event: "Revised scope (RFI 1)".into(),
+        notice_date: "2027-01-06".into(),
+        fragment,
+        milestones: vec![],
+        calendar: None,
+        import_context: None,
+    }
+}
+
+fn first_update(dir: &std::path::Path) -> String {
+    case::write_updates(dir).remove(0)
+}
+
+#[test]
+fn a_fragment_that_uses_part_of_the_float_gives_the_known_delay_and_float_used() {
+    let temp = test_temp::TempDir::new();
+    let path = first_update(temp.path());
+    let fragment = Fragment { activities: vec![act("G1", "Extra work", 3.0)], ties: vec![tie("Q1", "G1"), tie("G1", "F")] };
+    let report = time_impact::run(&request(&path, fragment), None).unwrap();
+    assert!(report.refusals.is_empty(), "{:?}", report.refusals);
+    assert_eq!(report.finish_without.as_deref(), Some("2027-01-29 16:00"));
+    assert_eq!(report.finish_with.as_deref(), Some("2027-02-02 16:00"));
+    assert_eq!(report.delay.unwrap().minutes, 960);
+    assert_eq!(report.delay.unwrap().days, 2.0);
+    assert_eq!(report.added.days, 3.0);
+    assert_eq!(report.float_used.unwrap().days, 1.0);
+    let f = report.milestones.iter().find(|m| m.activity_id == "F").expect("the finish milestone is measured");
+    assert_eq!(f.moved.unwrap().minutes, 960);
+    assert_eq!(report.path_kind, PathKind::LongestPath);
+    assert!(report.path.iter().any(|p| p.activity_id == "G1" && p.fragment));
+}
+
+#[test]
+fn a_fragment_that_does_not_reach_the_longest_path_gives_no_delay_and_all_its_length_as_float_used() {
+    let temp = test_temp::TempDir::new();
+    let path = first_update(temp.path());
+    let fragment = Fragment { activities: vec![act("G2", "Side work", 1.0)], ties: vec![tie("P1", "G2"), tie("G2", "F")] };
+    let report = time_impact::run(&request(&path, fragment), None).unwrap();
+    assert_eq!(report.delay.unwrap().minutes, 0);
+    assert_eq!(report.added.days, 1.0);
+    assert_eq!(report.float_used.unwrap().days, 1.0);
+    assert_eq!(report.finish_without, report.finish_with);
+    assert_eq!(report.path_kind, PathKind::DrivingChain);
+    let ids: Vec<&str> = report.path.iter().map(|p| p.activity_id.as_str()).collect();
+    assert_eq!(ids, vec!["P1", "G2", "F"]);
+}
+
+#[test]
+fn refusals_are_plain_and_complete() {
+    let temp = test_temp::TempDir::new();
+    let path = first_update(temp.path());
+    // An ID the update already has, a tie to an unknown activity, a loop inside the fragment, an empty fragment.
+    let report = time_impact::run(&request(&path, Fragment { activities: vec![act("P1", "Again", 2.0)], ties: vec![tie("P1", "F")] }), None).unwrap();
+    assert!(report.refusals.iter().any(|r| r.contains("P1 is already an activity in the update")), "{:?}", report.refusals);
+    assert!(report.delay.is_none() && report.finish_with.is_none(), "a refused fragment is not calculated");
+    let report = time_impact::run(&request(&path, Fragment { activities: vec![act("G1", "X", 2.0)], ties: vec![tie("ZZ", "G1")] }), None).unwrap();
+    assert!(report.refusals.iter().any(|r| r.contains("ZZ") && r.contains("neither in the update")), "{:?}", report.refusals);
+    let looped = Fragment { activities: vec![act("G1", "A", 1.0), act("G2", "B", 1.0)], ties: vec![tie("G1", "G2"), tie("G2", "G1")] };
+    let report = time_impact::run(&request(&path, looped), None).unwrap();
+    assert!(report.refusals.iter().any(|r| r.contains("loop") && r.contains("G1")), "{:?}", report.refusals);
+    let report = time_impact::run(&request(&path, Fragment::default()), None).unwrap();
+    assert!(report.refusals.iter().any(|r| r.contains("no new activities")), "{:?}", report.refusals);
+    // A loop through the update's own logic is named by scheduling.
+    let through = Fragment { activities: vec![act("G1", "A", 1.0)], ties: vec![tie("F", "G1"), tie("G1", "P1")] };
+    let error = time_impact::run(&request(&path, through), None).unwrap_err();
+    assert!(error.to_lowercase().contains("loop"), "{error}");
+}
+
+#[test]
+fn the_update_file_is_never_changed() {
+    let temp = test_temp::TempDir::new();
+    let path = first_update(temp.path());
+    let before = std::fs::read(&path).unwrap();
+    let fragment = Fragment { activities: vec![act("G1", "Extra work", 3.0)], ties: vec![tie("Q1", "G1"), tie("G1", "F")] };
+    time_impact::run(&request(&path, fragment), None).unwrap();
+    assert_eq!(std::fs::read(&path).unwrap(), before, "the update's bytes are unchanged");
+}
+
+#[test]
+fn a_saved_analysis_names_a_changed_source_and_refuses_a_newer_version() {
+    let temp = test_temp::TempDir::new();
+    let path = first_update(temp.path());
+    let req = request(&path, Fragment { activities: vec![act("G1", "Extra work", 3.0)], ties: vec![tie("Q1", "G1"), tie("G1", "F")] });
+    let report = time_impact::run(&req, None).unwrap();
+    let folder = temp.path().join("time-impact");
+    let file = saved::path_for(&folder, "Revised scope (RFI 1)").unwrap();
+    saved::save_with_request(&file, &req, &report, None).unwrap();
+    assert_eq!(saved::list(&folder).len(), 1);
+    assert!(saved::open(&file, None).unwrap().changed.is_empty());
+    let mut bytes = std::fs::read(&path).unwrap();
+    bytes.extend_from_slice(b"\n");
+    std::fs::write(&path, bytes).unwrap();
+    assert_eq!(saved::open(&file, None).unwrap().changed.len(), 1);
+    let text = std::fs::read_to_string(&file).unwrap().replace("\"version\": 1", "\"version\": 2");
+    std::fs::write(&file, text).unwrap();
+    assert!(saved::open(&file, None).unwrap_err().contains("newer"));
+    assert!(saved::save_with_request(&file, &req, &report, None).is_err(), "a newer file is never overwritten");
+    assert!(std::fs::read_to_string(&file).unwrap().contains("\"version\": 2"));
+}
+
+#[test]
+fn the_exports_carry_the_figures() {
+    let temp = test_temp::TempDir::new();
+    let path = first_update(temp.path());
+    let fragment = Fragment { activities: vec![act("G1", "Extra work", 3.0)], ties: vec![tie("Q1", "G1"), tie("G1", "F")] };
+    let report = time_impact::run(&request(&path, fragment), None).unwrap();
+    let html = time_impact::export::to_html(&report);
+    assert!(html.contains("+2 working days") && html.contains("Extra work"));
+    assert!(time_impact::export::to_xlsx(&report).unwrap().starts_with(b"PK"));
+    // 0.4 integration: the PDF goes through the report page writer (printed_pages::time_impact_pages).
+    let pdf = temp.path().join("x.pdf");
+    time_impact::export::write(&report, &pdf).unwrap();
+    assert!(std::fs::read(&pdf).unwrap().starts_with(b"%PDF"));
+}

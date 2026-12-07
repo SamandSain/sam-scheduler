@@ -208,14 +208,19 @@ impl App {
             self.collapsed_activity_groups.clear();
         }
         self.featviews.invalidate();
+        let probe = crate::probe::span("layout: activity report (commands)");
         self.layout_report = self
 .session
 .as_ref()
 .map(|s| s.activity_report_for_view(self.layout_preview.as_ref(), &self.quick_find));
+        drop(probe);
+        let probe = crate::probe::span("layout: rows from report");
         self.activity_rows = match &self.layout_report {
             Some(Ok(report)) => gantt::layout_rows(&self.rows, report),
             _ => gantt::Rows::default(),
         };
+        drop(probe);
+        let probe = crate::probe::span("layout: baselines, sources, filters");
         // Group and Sort > Group By Options > Hide if empty (r17): bands with no activity under them are left out.
         if let Some(Ok(report)) = &self.layout_report
             && report.layout.group_display.hide_empty
@@ -263,7 +268,10 @@ impl App {
                 self.schedule_view.active = None;
             }
         }
+        drop(probe);
+        let probe = crate::probe::span("layout: critical path recompute");
         self.recompute_critical_path();
+        drop(probe);
         if let Some(view) = &self.critical_path {
             crate::activity_critical_path::filter_rows(&mut self.activity_rows.items, view);
         }

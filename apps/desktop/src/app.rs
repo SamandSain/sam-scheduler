@@ -321,6 +321,8 @@ pub struct App {
     pub workspace_path: PathBuf,
     pub(crate) drafts: crate::draft_recovery::Keeper,
     window_title: String,
+    /// The Details pane's copy of the open project's document and the change stamp it was copied at.
+    details_doc: Option<(u64, std::rc::Rc<sam_domain::workspace::ProjectDocument>)>,
     /// User Preferences > Application > Application Startup Window: shown once, when the first project of
     /// this run opens; a window that is a command (Resource Assignments, Issues...) runs on the next frame.
     pub(crate) startup_window_shown: bool,
@@ -460,6 +462,7 @@ impl App {
             workspace_path: path.clone(),
             drafts: Default::default(),
             window_title: String::new(),
+            details_doc: None,
             startup_window_shown: false,
             startup_command: None,
             collapsed_tree: BTreeSet::new(),
@@ -547,6 +550,15 @@ impl App {
             | Dialog::ProjectFields { .. }
             | Dialog::ActivityReport { .. } | Dialog::Print { .. } | Dialog::PageSetup { .. } | Dialog::PrintPreview { .. } | Dialog::ExpenseReport { .. } | Dialog::EarnedCost { .. }
             | Dialog::ResourceUsage { .. } | Dialog::UsageGrid { .. } | Dialog::UsageProfile { .. } | Dialog::CheckSchedule { .. } | Dialog::CheckScheduleReport { .. } | Dialog::ProjectChecker(_)
+            // 0.4: Schedule Health, Schedule Reports, the Submission Pack and Time Impact Analysis only read the open project
+            // (their own records are the team's, on the server: App::record_store); the progress sheet's export only reads
+            // it and its import sends one Preview through the activity route (4 Dec 2026).
+            | Dialog::ScheduleHealth(_) | Dialog::HealthMark(_) | Dialog::HealthExport(_) | Dialog::ScheduleReports(_) | Dialog::ReportPreview(_)
+            | Dialog::SubmissionPack(_) | Dialog::PackBuilt(_) | Dialog::TimeImpact(_) | Dialog::TimeImpactResult(_) | Dialog::ProgressExport(_)
+            | Dialog::ProgressImport(_)
+            // The shared server's own windows (design\0.4\SHARED-SERVER.md, end test pass): signing in and changing one's
+            // own password belong to a shared project above all.
+            | Dialog::SignIn(_) | Dialog::ChangePassword(_)
 ) && !(matches!(&dialog, Dialog::ActivityFields { .. })
             && self.can_view_retained_activity_fields()) {
             self.report(Err("This dialog is unavailable for a shared project.".into()));
@@ -636,28 +648,41 @@ impl App {
         }
     }
     pub fn refresh_rows(&mut self) {
+        let probe = crate::probe::span("refresh: selection check");
         if let Some(session) = &self.session {
-            self.selected_activities.retain(|id| session.document().input.activities.iter().any(|a| &a.id == id));
+            if !self.selected_activities.is_empty() {
+                let known: std::collections::HashSet<&str> = session.document().input.activities.iter().map(|a| a.id.as_str()).collect();
+                self.selected_activities.retain(|id| known.contains(id.as_str()));
+            }
         } else { self.selected_activities.clear(); self.selection_anchor.clear(); }
+        drop(probe);
+        let probe = crate::probe::span("refresh: source report");
         self.source_blocked = self.session.as_ref().is_some_and(|s| {
             s.document().source_xer.is_some()
                 && sam_commands::source_report(s.document())
 .map_or(true, |r| !r.calculation_blockers.is_empty())
         });
+        drop(probe);
+        let probe = crate::probe::span("refresh: rows from state");
         self.rows = self
 .session
 .as_ref()
 .map(|s| gantt::from_state(s.state()))
 .unwrap_or_default();
+        drop(probe);
         // The windows that hold what they show read it again when a project changed since they last did (edit_rules.rs
         // rule 4), before the layout reads the critical-path view.
         let stamp = self.sessions_stamp();
+        let probe = crate::probe::span("refresh: critical path, expenses, project row");
         if stamp != self.views_stamp {
             self.refresh_critical_path();
             self.refresh_expenses_window();
         }
         self.update_open_project_row();
+        drop(probe);
+        let probe = crate::probe::span("refresh: layout (whole)");
         self.refresh_layout();
+        drop(probe);
         // The views now show the projects as they are (rule 4), with the lock read-only note (rule 5).
         self.project_lock_note = self.local_lock_note();
         self.views_stamp = stamp;
@@ -2279,6 +2304,11 @@ impl App {
             Cmd::ScheduleComparison => self.session.is_some(),
             Cmd::WindowAnalysis => self.store.is_some() || self.lan.active(),
             Cmd::WindowAnalysisExport => self.window_analysis.report.is_some(),
+            // 0.4: read-only reports of the open project; the progress sheet's import is local only (its edits go through
+            // the local Review Changes; a shared project says so).
+            Cmd::ScheduleHealth | Cmd::ScheduleReports | Cmd::SubmissionPack | Cmd::ExportProgressSheet => self.session.is_some(),
+            Cmd::TimeImpact => true,
+            Cmd::ImportProgressSheet => false,
             Cmd::Print | Cmd::PageSetup | Cmd::PrintPreview | Cmd::AssignmentsWindow | Cmd::ActivityReport | Cmd::ExpenseReport | Cmd::EarnedCost => self.session.is_some(),
             Cmd::ProjectPortfolios | Cmd::SelectProjectPortfolio | Cmd::EnterpriseObs | Cmd::GlobalSecurity | Cmd::ExchangeTemplates | Cmd::JobServices | Cmd::Import | Cmd::ImportObsXer | Cmd::ImportObsXml => true,
             Cmd::UserDefinedFields => self.can_view_retained_activity_fields(),
@@ -2411,6 +2441,7 @@ impl App {
             }),
             Cmd::Import if self.lan.active() => self.open_dialog(Dialog::file(FileAction::Import, &self.workspace_path)),
             Cmd::Import => self.open_file_wizard(crate::import_export_wizards::Direction::Import),
+            Cmd::UndoLastImport => self.open_dialog(Dialog::UndoImport(crate::undo_import_ui::UndoImport::new(self))),
             Cmd::ImportCodesXer => self.open_dialog(Dialog::file(FileAction::ImportCodesXer, &self.workspace_path)),
             Cmd::ImportCodesXml => self.open_dialog(Dialog::file(FileAction::ImportCodesXml, &self.workspace_path)),
             Cmd::ImportThresholdsXer => self.open_dialog(Dialog::file(FileAction::ImportThresholdsXer, &self.workspace_path)),
@@ -2471,6 +2502,12 @@ impl App {
             Cmd::WindowAnalysis => crate::window_analysis_windows::open_command(self),
             Cmd::WindowAnalysisExport => crate::window_analysis_windows::open_export(self),
             Cmd::ConnectAiAgent => crate::ai_agent_ui::open(self),
+            Cmd::ScheduleHealth => crate::schedule_health_ui::open(self),
+            Cmd::TimeImpact => crate::time_impact_ui::open(self),
+            Cmd::ScheduleReports => crate::schedule_reports_ui::open(self),
+            Cmd::SubmissionPack => crate::submission_pack_ui::open(self),
+            Cmd::ExportProgressSheet => crate::progress_sheet_ui::open_export(self),
+            Cmd::ImportProgressSheet => crate::progress_sheet_ui::open_import(self),
             Cmd::ScheduleComparison => {
                 let page = crate::schedule_comparison_ui::ScheduleComparison::new(self);
                 self.open_dialog(Dialog::ScheduleComparison(Box::new(page)));
@@ -3220,7 +3257,19 @@ impl App {
             ui.label("Open a project to view its details.");
             return;
         };
-        let d = s.document().clone();
+        // The pane reads its own copy of the document, because its forms edit through `self`. The copy is kept while the
+        // project is unchanged (a copy of every activity was made on every frame; r23-speed).
+        let stamp = s.change_stamp();
+        let d = match &self.details_doc {
+            Some((kept, doc)) if *kept == stamp => doc.clone(),
+            _ => {
+                let _p = crate::probe::span("details: copy of the document");
+                let doc = std::rc::Rc::new(s.document().clone());
+                self.details_doc = Some((stamp, doc.clone()));
+                doc
+            }
+        };
+        let _body_span = crate::probe::span("details: tabs and body (whole)");
         let project = self.view == View::Projects;
         let tabs = crate::menus::detail_tabs(if project {
             Pane::Projects
@@ -3382,15 +3431,18 @@ fn summarized_span(s: &Session) -> Option<(String, String)> {
 
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        { let drag_ctx = ui.ctx().clone(); self.finish_gantt_drag(&drag_ctx); }
+        { let drag_ctx = ui.ctx().clone(); self.finish_gantt_drag(&drag_ctx); self.finish_gantt_link(&drag_ctx); }
         let ctx = ui.ctx().clone();
         crate::accessibility::apply(&ctx, self.display);
         crate::theme::sync_scale(&ctx);
+        crate::window_memory::observe(&ctx);
+        self.accept_dropped_files(&ctx);
+        { let _p = crate::probe::span("app: polls and outside-saves watch");
         self.poll_shared(&ctx);
         self.watch_outside_saves(&ctx);
         self.poll_planner_profiles(&ctx);
         crate::discussions_ui::poll(self, &ctx);
-        self.drive_shared_change(&ctx);
+        self.drive_shared_change(&ctx); }
         if let Some(cmd) = self.startup_command.take() { self.run(cmd, &ctx); }
         if self.lan.busy() { ui.disable(); }
         if ctx.input(|i| i.viewport().close_requested()) && !self.allow_exit {
@@ -3460,7 +3512,7 @@ impl eframe::App for App {
                 self.allow_exit = true;
             }
         }
-        self.shortcuts(&ctx);
+        { let _p = crate::probe::span("app: shortcuts and drafts"); self.shortcuts(&ctx); }
         self.persist_drafts(ctx.input(|i| i.time));
         let project = self
 .session
@@ -3468,6 +3520,7 @@ impl eframe::App for App {
 .map(|s| s.document().name.clone())
 .or_else(|| self.lan.project_view().map(|view| view.project_view.name.clone()))
 .unwrap_or_else(|| "No current project".into());
+        let _title = crate::probe::span("app: ui() from the title on (whole)");
         let title = format!(
             "SAM Scheduler — {project}{}{}",
             if self.lan.active() { " · Shared" } else { "" },
@@ -3480,10 +3533,10 @@ impl eframe::App for App {
         // The Sam blue menu band, then the toolbars on a white strip (DESIGN-MEMORY.md "Look").
         egui::Panel::top("menu")
 .frame(egui::Frame::NONE.fill(crate::theme::BLUE).inner_margin(egui::Margin::symmetric(6, 3)))
-.show(ui, |ui| self.menus(ui, &ctx));
+.show(ui, |ui| { let _p = crate::probe::span("app: menus"); self.menus(ui, &ctx) });
         egui::Panel::top("toolbars")
 .frame(egui::Frame::NONE.fill(crate::theme::CANVAS).inner_margin(egui::Margin::symmetric(6, 3)))
-.show(ui, |ui| self.top_toolbars(ui, &ctx));
+.show(ui, |ui| { let _p = crate::probe::span("app: toolbars"); self.top_toolbars(ui, &ctx) });
         self.outside_saves_strip(ui, &ctx);
         if self.status_visible { egui::Panel::bottom("status").show(ui, |ui| {
             if let Some(s) = &self.session {
@@ -3529,7 +3582,7 @@ impl eframe::App for App {
 .exact_size(96.)
 .resizable(false)
 .frame(egui::Frame::NONE.fill(crate::theme::PANEL).inner_margin(egui::Margin::symmetric(5, 2)))
-.show(ui, |ui| self.side_toolbars(ui, &ctx, Dock::Left));
+.show(ui, |ui| { let _p = crate::probe::span("app: side toolbars"); self.side_toolbars(ui, &ctx, Dock::Left) });
         egui::Panel::right("edit toolbar")
 .exact_size(44.)
 .resizable(false)
@@ -3561,9 +3614,10 @@ impl eframe::App for App {
             // buttons, Edit Price and the Export buttons stayed below the window).
 .max_size((ui.available_height() - 110.).max(96.))
 .resizable(true)
-.show(ui, |ui| self.details(ui)); }
-        self.show_additional_activities(ui);
+.show(ui, |ui| { let _p = crate::probe::span("app: details pane"); self.details(ui) }); }
+        { let _p = crate::probe::span("app: additional activities"); self.show_additional_activities(ui); }
         egui::CentralPanel::default().show(ui, |ui| {
+            let _central = crate::probe::span("app: central panel (whole)");
             if self.lan.show_project_view(ui) { return; }
             ui.horizontal(|ui| {
                 ui.colored_label(BLUE, RichText::new(self.view.caption()).family(crate::theme::semibold_family()));
@@ -3615,7 +3669,7 @@ impl eframe::App for App {
                 });
             }
             if !self.view.docked() { crate::layout::button_strip(ui, |ui| {
-                if self.view == View::Projects && crate::menus::server_ui()
+                if self.view == View::Projects && crate::menus::later_ui()
                     && ui.add_enabled(!self.lan.busy(), crate::kit::cmd("Manage Shared EPS…").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked()
                 {
                     self.open_dialog(Dialog::SharedEps(crate::eps_ui::Shared::new(self.lan.target().0)));
@@ -3693,7 +3747,7 @@ impl eframe::App for App {
                 self.hierarchy_chart_pane(ui);
             } else if self.view == View::Resources {
                 self.resource_table(ui);
-            } else if self.show_planner_table(ui, &ctx) {
+            } else if { let _p = crate::probe::span("app: planner table call"); self.show_planner_table(ui, &ctx) } {
             } else {
                 let rows = if self.view == View::Projects {
                     &self.projects
@@ -3836,6 +3890,7 @@ impl eframe::App for App {
                     }
                     None => d.remove::<sam_domain::layouts::TableLook>(crate::table_style::projects_look_id()),
                 });
+                let show_span = crate::probe::span("show_layout (table and Gantt)");
                 let selection = gantt::show_layout(
                     ui,
                     rows,
@@ -3858,6 +3913,8 @@ impl eframe::App for App {
                     Some(self.cells.get_mut(cell_table)),
                     projects_gantt.as_ref(),
 );
+                drop(show_span);
+                let _handling = crate::probe::span("selection handling after show_layout");
                 self.find_scroll_to = None;
                 if let Some(selection) = selection {
                     if selection.blank {
@@ -4251,8 +4308,11 @@ mod menu_source {
         for t in 0..3 {
             open = frame(&mut app, &ctx, 0.3 + f64::from(t) / 10., vec![]);
         }
-        // The open File menu is everything under the menu bar, top to bottom.
-        let mut below: Vec<_> = open.into_iter().filter(|n| n.2 >= file.3).collect();
+        // The open File menu is everything drawn below the menu bar's captions, top to bottom. In this bare frame (the menu
+        // bar alone, no window below it) the popup's first row is drawn level with the caption ("New..." at y 9 to 34 under
+        // a caption at 2 to 27; end test pass, 4 Dec 2026), so the line is the captions' top, not their bottom; the real
+        // window opens the menu below the bar (evidence r24-ui shots TOOLS-MENU.png).
+        let mut below: Vec<_> = open.into_iter().filter(|n| n.2 > file.2 + 1.).collect();
         below.sort_by(|a, b| a.2.total_cmp(&b.2));
         let drawn: Vec<String> = below.into_iter().map(|n| n.0.trim_end_matches('⏵').trim_end().to_string()).collect();
         let printed: Vec<String> = crate::menus::dump::rows()
@@ -4265,8 +4325,8 @@ mod menu_source {
         // Shared Project…"); it was 19 until A1 part 2 (5ea84be6) added "Import Codes from XML..." beside the XER one
         //. U2 part 1 added the standard Page Setup, Print Preview, Select Project Portfolio and Recent
         // Projects; Print Setup is still missing (U3). The window and the printed list must still agree (below).
-        assert_eq!(printed.len(), 24); // Print Setup made it 25; "Open Shared Project…" is hidden in the first release (menus::SHARED_SERVER_UI).
-        assert!(!printed.iter().any(|label| label == "Open Shared Project…"));
+        assert_eq!(printed.len(), 28); // Undo Last Import (r23-import) made it 25; Print Setup made it 25; 0.4's Import and Export Progress Sheet made it 27; "Open Shared Project…" is back with SAM's shared server (4 Dec, menus::SHARED_SERVER_UI) and makes it 28.
+        assert!(printed.iter().any(|label| label == "Open Shared Project…"));
         assert!(printed.iter().any(|label| label == "Import Codes from XML..."));
         assert_eq!(drawn, printed, "the window's File menu must be the list dump_menus prints");
     }

@@ -1,0 +1,35 @@
+# systemd unit for the SAM Scheduler shared server (Linux).
+# Install:  sudo cp sam-server.service /etc/systemd/system/
+#           sudo systemctl daemon-reload && sudo systemctl enable --now sam-server
+# The program is expected at /usr/local/bin/sam-server and the settings at /etc/sam-server/server.conf.
+# The service runs as its own account "sam-server" (create it first: sudo useradd --system --home /var/lib/sam-server --shell /usr/sbin/nologin sam-server)
+# and may write only /var/lib/sam-server (backups, exports) and /var/log/sam-server.
+[Unit]
+Description=SAM Scheduler shared server
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sam-server
+Group=sam-server
+ExecStart=/usr/local/bin/sam-server --config /etc/sam-server/server.conf serve
+Restart=on-failure
+RestartSec=60
+# The server writes its log to the journal (journalctl -u sam-server). Add SAM_LOG_DIR=/var/log/sam-server to the settings
+# file as well if you want one file a day.
+StateDirectory=sam-server
+LogsDirectory=sam-server
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/sam-server /var/log/sam-server
+# Add the backup copy folder here when SAM_BACKUP_COPY_DIR is on another disk, for example:
+# ReadWritePaths=/mnt/sam-backup-copy
+# A port above 1023 needs no extra rights. To listen on 443 uncomment the next two lines.
+# AmbientCapabilities=CAP_NET_BIND_SERVICE
+# CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+
+[Install]
+WantedBy=multi-user.target

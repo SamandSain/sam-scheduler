@@ -42,11 +42,11 @@ pub(crate) fn needs_warning(path: &str, extensions: &str) -> bool {
 pub(crate) static LAUNCHED: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 
 #[cfg(not(test))]
-fn start(path: &str) -> Result<(), String> {
+pub(crate) fn start(path: &str) -> Result<(), String> {
     sam_storage::platform::open_with_system(std::path::Path::new(path))
 }
 #[cfg(test)]
-fn start(path: &str) -> Result<(), String> {
+pub(crate) fn start(path: &str) -> Result<(), String> {
     LAUNCHED.lock().unwrap().push(path.to_owned());
     Ok(())
 }

@@ -63,7 +63,9 @@ pub fn validate_progress_edit_for(a: &Activity, compat: bool) -> Result<(), Stri
     // own entry and Units % Complete follows the assignments.
     sam_domain::percent_complete::validate_type(&a.percent_complete_type)?;
     // A Resource Dependent activity always works through its assignments; its own dates are entered as expected.
-    if !a.resources.is_empty() && a.activity_type != "resource_dependent" {
+    // R27-TYPEDPROG: a Task Dependent activity takes its own status, actual dates and Remaining Duration too, and its
+    // assignments follow at the shared root (commands::assignments); only the other kinds still go through their assignments.
+    if !a.resources.is_empty() && !matches!(a.activity_type.as_str(), "resource_dependent" | "task_dependent") {
         return Err("Progress of an activity with resource assignments is entered with its assignments".into());
     }
     if !matches!(a.status.as_str(), "not_started" | "in_progress" | "completed") {

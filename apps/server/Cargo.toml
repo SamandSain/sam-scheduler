@@ -14,6 +14,9 @@ deadpool-postgres = "0.14"
 ring = "=0.17.14"
 sam-commands.workspace = true
 sam-domain.workspace = true
+sam-service-host = { path = "../../crates/service-host" }
+# r25-server-setup: a self-signed certificate for trials (`sam-server new-certificate`); the ring provider the server already uses.
+rcgen = { version = "0.13", default-features = false, features = ["crypto", "ring", "pem"] }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

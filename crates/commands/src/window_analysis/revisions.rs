@@ -18,7 +18,7 @@ fn show(field: Option<&str>, v: &Option<serde_json::Value>) -> Option<String> {
     v.as_ref().map(|v| words(field, v))
 }
 
-fn words(field: Option<&str>, v: &serde_json::Value) -> String {
+pub(crate) fn words(field: Option<&str>, v: &serde_json::Value) -> String {
     use serde_json::Value;
     match v {
         Value::Null => "None".into(),
@@ -50,7 +50,7 @@ fn words(field: Option<&str>, v: &serde_json::Value) -> String {
 }
 
 /// "start_on_or_after" reads "Start on or after"; any other text is kept as it is.
-fn code_words(s: &str) -> String {
+pub(crate) fn code_words(s: &str) -> String {
     if !s.is_empty() && s.chars().all(|c| c.is_ascii_lowercase() || c == '_') {
         let spaced = s.replace('_', " ");
         let mut chars = spaced.chars();
@@ -64,7 +64,7 @@ fn code_words(s: &str) -> String {
 /// A series saved as one project per update (the real-series check) carries, besides its own project ID, WBS codes that
 /// start with that ID ("ACT-002.1.3" then "...202512.1.3") and new numbers for the same calendars ("Calendar
 /// 41: Day Shift" then "Calendar 57: Day Shift"): read so, every activity's WBS and calendar looked revised.
-fn as_earlier(a: &ProjectDocument, b: &ProjectDocument) -> ProjectDocument {
+pub(crate) fn as_earlier(a: &ProjectDocument, b: &ProjectDocument) -> ProjectDocument {
     let mut d = b.clone();
     let (pa, pb) = (a.input.project.id.clone(), b.input.project.id.clone());
     d.input.project.id = pa.clone();

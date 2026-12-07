@@ -7,10 +7,15 @@ param(
     [Parameter(Mandatory)][string]$Output,
     # WixToolset.Util.wixext 6.0.2 (util:CloseApplication: refuse while SAM runs). The default is the copy checked
     # against nuget.org's catalog hash (verification.json beside it), so existing callers need no new argument.
-    [string]$UtilExtension = (Join-Path $PSScriptRoot '../.local/wix/wix-util-6.0.2/wixext6/WixToolset.Util.wixext.dll')
+    [string]$UtilExtension = (Join-Path $PSScriptRoot '../.local/wix/wix-util-6.0.2/wixext6/WixToolset.Util.wixext.dll'),
+    # Signing settings kept outside the repository (see tools\sign-windows.ps1). With no file the build is unsigned and says so.
+    [string]$SigningConfig
 )
 
 $ErrorActionPreference = 'Stop'
+$signingConfigFile = $SigningConfig # dot-sourcing a script with a param block resets same-named variables
+. (Join-Path $PSScriptRoot 'sign-windows.ps1')
+$signCfg = Get-SamSigningConfig -SigningConfig $signingConfigFile
 $repo = Split-Path -Parent $PSScriptRoot
 $wix = (Get-Item -LiteralPath $WixDll).FullName
 $util = Get-Item -LiteralPath $UtilExtension -ErrorAction SilentlyContinue
@@ -61,8 +66,30 @@ $source = Join-Path $repo 'packaging\wix\Sam.wxs'
 $ui = Join-Path $repo 'packaging\wix\SamUI.wxs'
 
 try {
+    if ($signCfg.Mode -ne 'none') {
+        # Sign copies of the programs we build (never the Microsoft runtime files) before they go into the MSI.
+        $signedDir = Join-Path $scratch 'signed'
+        [void][IO.Directory]::CreateDirectory($signedDir)
+        $toSign = @()
+        foreach ($name in 'Desktop', 'Cli', 'Server') {
+            $copy = Join-Path $signedDir ([IO.Path]::GetFileName($files[$name]))
+            Copy-Item -LiteralPath $files[$name] -Destination $copy
+            $toSign += $copy
+            for ($i = 0; $i -lt $defines.Count; $i++) {
+                if ($defines[$i] -like "$name=*") { $defines[$i] = "$name=$copy" }
+            }
+        }
+        [void](Invoke-SamSign -Config $signCfg -Path $toSign)
+    } else {
+        Write-SamUnsignedNotice
+    }
     & dotnet $wix build -arch x64 -ext $util.FullName @defines -intermediatefolder $scratch -pdbtype none -out $stagedMsi $source $ui
     if ($LASTEXITCODE -ne 0) { throw "WiX build failed with exit code $LASTEXITCODE." }
+    if ($signCfg.Mode -ne 'none') {
+        # The installer itself, signed last; a failure leaves no MSI behind.
+        try { [void](Invoke-SamSign -Config $signCfg -Path $stagedMsi) }
+        catch { throw "The MSI was not signed, so it was not written: $($_.Exception.Message)" }
+    }
     [IO.File]::Move($stagedMsi, $out)
     Get-FileHash -LiteralPath $out -Algorithm SHA256
 } finally {

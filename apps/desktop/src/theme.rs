@@ -418,13 +418,23 @@ fn text_styles(style: &mut egui::Style) {
 const SEMIBOLD: &str = "semibold";
 /// A state chip (status bar, project status): a rounded pill, colour by meaning.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Chip { Green, Blue, Copper, Slate }
+pub enum Chip { Green, Blue, Copper, Slate, Red, Amber, Violet }
+/// 0.4 (design\0.4 kit): a failed check, a review item and a deliberate mark, and the review box's panel.
+pub const FAIL_TINT: Color32 = Color32::from_rgb(246, 226, 223);
+pub const AMBER_TINT: Color32 = Color32::from_rgb(251, 232, 200);
+pub const AMBER_TEXT: Color32 = Color32::from_rgb(138, 90, 18);
+pub const AMBER_PANEL: Color32 = Color32::from_rgb(253, 246, 233);
+pub const AMBER_EDGE: Color32 = Color32::from_rgb(226, 196, 143);
+pub const VIOLET_TINT: Color32 = Color32::from_rgb(231, 225, 246);
 pub fn chip(ui: &mut egui::Ui, text: &str, kind: Chip) -> egui::Response {
     let (fill, fg) = match kind {
         Chip::Green => (GREEN_TINT, GREEN_TEXT),
         Chip::Blue => (BLUE_SELECT, BLUE_DEEP),
         Chip::Copper => (COPPER_TINT, COPPER_TEXT),
         Chip::Slate => (SLATE_TINT, SLATE_TEXT),
+        Chip::Red => (FAIL_TINT, LATE_TEXT),
+        Chip::Amber => (AMBER_TINT, AMBER_TEXT),
+        Chip::Violet => (VIOLET_TINT, REVISION_TEXT),
     };
     let galley = ui.painter().layout_no_wrap(text.to_owned(), semibold(11.5), fg);
     let size = egui::vec2(galley.size().x + 16., 20.);

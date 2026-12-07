@@ -43,7 +43,7 @@ impl Client {
         let http = http_client()?;
         let response = http.post(origin.join(path).map_err(|_| "Invalid SAM sign-in URL.")?)
 .json(&Login { username, password }).send()
-.map_err(|_| "Could not contact the SAM sign-in service.")?;
+.map_err(|error| contact_failure(&error))?;
         let status = response.status().as_u16();
         let session: Session = match status {
             200 => response.json().map_err(|_| "The SAM sign-in response was invalid.")?,
@@ -155,10 +155,48 @@ try {
     Ok(Some(token))
 }
 
+/// Why the sign-in request did not reach the server, in words a planner can act on: an untrusted certificate (a company's own
+/// or a self-signed one not installed on this computer), a server that did not answer, or anything else.
+fn contact_failure(error: &reqwest::Error) -> String {
+    let mut chain = String::new();
+    let mut source: Option<&dyn std::error::Error> = Some(error);
+    while let Some(e) = source {
+        chain.push_str(&e.to_string().to_ascii_lowercase());
+        chain.push(' ');
+        source = e.source();
+    }
+    if chain.contains("certificate") || chain.contains("unknownissuer") || chain.contains("invalid peer") {
+        "This computer does not trust the SAM server's certificate. Ask IT to install the server's certificate (or the company's \
+         certificate authority) in this computer's trusted certificates, then sign in again."
+.into()
+    } else if error.is_timeout() || error.is_connect() {
+        "The SAM server did not answer. Check the server address and port, and that this computer can reach it.".into()
+    } else {
+        "Could not contact the SAM sign-in service.".into()
+    }
+}
+
+/// Not on Windows: the session is kept in memory while SAM runs, so a password sign-in works on the Mac too; after a
+/// restart the planner signs in again. Nothing is written to disk (4 Dec 2026: it refused every sign-in before).
 #[cfg(not(windows))]
-fn saved(_origin: &Url, operation: &str, _token: &str) -> Result<Option<String>, String> {
-    if operation == "delete-matching" { return Ok(None); }
-    Err("The saved SAM password session requires Windows. Set SAM_LAN_TOKEN on this platform.".into())
+fn saved(origin: &Url, operation: &str, token: &str) -> Result<Option<String>, String> {
+    use std::{collections::HashMap, sync::{Mutex, OnceLock}};
+    static SESSIONS: OnceLock<Mutex<HashMap<String, String>>> = OnceLock::new();
+    let mut sessions = SESSIONS.get_or_init(Default::default).lock().map_err(|_| "Could not read the SAM session.".to_owned())?;
+    let key = origin.as_str().to_owned();
+    match operation {
+        "write" => {
+            sessions.insert(key, token.to_owned());
+            Ok(None)
+        }
+        "delete-matching" => {
+            if sessions.get(&key).is_some_and(|kept| kept == token) {
+                sessions.remove(&key);
+            }
+            Ok(None)
+        }
+        _ => Ok(sessions.get(&key).cloned()),
+    }
 }
 
 #[cfg(all(test, windows))]

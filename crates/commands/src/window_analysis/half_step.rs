@@ -43,12 +43,16 @@ pub(super) fn build(earlier: &ProjectDocument, later: &ProjectDocument) -> Built
         activity.actual_start.clone_from(&update.actual_start);
         activity.actual_finish.clone_from(&update.actual_finish);
         // A not-started activity's remaining duration is its planning value: it stays the earlier update's.
+        let old_remaining = activity.remaining_duration_hours.unwrap_or(activity.duration_hours);
         if update.status != "not_started" {
             activity.remaining_duration_hours = update.remaining_duration_hours;
         }
         activity.physical_percent_complete.clone_from(&update.physical_percent_complete);
         activity.suspend_date.clone_from(&update.suspend_date);
         activity.resume_date.clone_from(&update.resume_date);
+        // R26-UNITS: the activity's assignments follow its new Remaining Duration by its duration type; one the types' rule cannot
+        // follow (an assignment the earlier update typed differently) is left as it was and the calculation names it.
+        let _ = crate::assignments::follow_duration_change(activity, activity.duration_hours, old_remaining);
         let after = (
             activity.status.clone(),
             activity.actual_start.clone(),

@@ -164,11 +164,10 @@ const TS: &str = "'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"'";
 
 use crate::authz::authorize_admin as require_admin;
 
-async fn configured_zone(client: &impl tokio_postgres::GenericClient) -> Result<String, Failure> {
-    let configured = match std::env::var("SAM_JOB_TIME_ZONE") {
-        Ok(zone) => Some(zone),
-        Err(std::env::VarError::NotPresent) => None,
-        Err(_) => return Err(invalid("SAM_JOB_TIME_ZONE must be an IANA time zone name.")),
+pub(crate) async fn configured_zone(client: &impl tokio_postgres::GenericClient) -> Result<String, Failure> {
+    let configured = match crate::settings::var_os("SAM_JOB_TIME_ZONE") {
+        Some(zone) => Some(zone.into_string().map_err(|_| invalid("SAM_JOB_TIME_ZONE must be an IANA time zone name."))?),
+        None => None,
     };
     client.query_opt(
         "SELECT name FROM pg_timezone_names WHERE name = COALESCE($1, current_setting('TimeZone'))",
@@ -614,7 +613,7 @@ pub(crate) struct Runner {
 impl Runner {
     pub(crate) async fn run(self) {
         loop {
-            if let Err(error) = self.tick_once().await { eprintln!("SAM job runner: {error}"); }
+            if let Err(error) = self.tick_once().await { crate::logging::problem(&format!("SAM job runner: {error}")); }
             tokio::time::sleep(self.tick).await;
         }
     }
@@ -633,7 +632,7 @@ impl Runner {
                     Ok(outcome) => outcome,
                     Err(_) => Outcome::Failed("The job stopped unexpectedly. No backup from this run was kept.".into()),
                 };
-                if let Err(error) = finish(&store, run_id, &job_id, attempt, outcome).await { eprintln!("SAM job runner: {error}"); }
+                if let Err(error) = finish(&store, run_id, &job_id, attempt, outcome).await { crate::logging::problem(&format!("SAM job runner: {error}")); }
             });
         }
         Ok(())

@@ -227,6 +227,11 @@ impl<'a> Btn<'a> {
 
 /// One command button at the column's width: the icon at the left, the caption centred in the rest.
 pub fn button(ui: &mut egui::Ui, b: Btn) -> egui::Response {
+    button_at(ui, b, COLUMN_W)
+}
+
+/// As [`button`], at least `width` wide (a command column's one width).
+fn button_at(ui: &mut egui::Ui, b: Btn, width: f32) -> egui::Response {
     let mn = Mn::parse(b.caption);
     let color = if !b.enabled {
         theme::DISABLED_TEXT
@@ -241,7 +246,7 @@ pub fn button(ui: &mut egui::Ui, b: Btn) -> egui::Response {
         None => icons::blank(ICON),
     };
     // A caption never wraps inside its button ("Modify..." broke onto two lines at the column's width).
-    let mut button = egui::Button::new((icon, egui::Atom::grow(), text, egui::Atom::grow())).wrap_mode(egui::TextWrapMode::Extend).min_size(egui::vec2(COLUMN_W, BUTTON_H));
+    let mut button = egui::Button::new((icon, egui::Atom::grow(), text, egui::Atom::grow())).wrap_mode(egui::TextWrapMode::Extend).min_size(egui::vec2(width, BUTTON_H));
     // The default button is SAM blue while it can be pressed; disabled it is drawn plain, as every disabled button.
     if b.default && b.enabled {
         button = button.fill(theme::BLUE);
@@ -275,14 +280,32 @@ pub fn pressed(ui: &egui::Ui, response: &egui::Response) -> bool {
 /// The right-hand column of commands.
 pub struct Column<'a> {
     ui: &'a mut egui::Ui,
+    /// The column's one width: the reference's 120 points, or its widest caption's button when that is wider.
+    width: f32,
+    /// The widest button drawn this frame.
+    widest: f32,
 }
 
-/// Draws the command column: one fixed-width column, a small gap between buttons and a larger one between groups.
+/// Draws the command column: one width for the column and every button in it, a small gap between buttons and a larger
+/// one between groups. A caption longer than the reference's width widens the whole column the next frame, so its
+/// buttons stay one width (end test pass, 4 Dec 2026: "Remove Administrator" and "Take Exclusive Access" stood out of
+/// their columns).
 pub fn command_column<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut Column) -> R) -> R {
     ui.vertical(|ui| {
-        ui.set_width(COLUMN_W);
+        let key = ui.id().with("kit-command-column-width");
+        let width = ui.ctx().data(|d| d.get_temp::<f32>(key)).unwrap_or(COLUMN_W).max(COLUMN_W);
+        ui.set_width(width);
         ui.spacing_mut().item_spacing.y = SP_XS;
-        add(&mut Column { ui })
+        let (inner, widest) = {
+            let mut column = Column { ui, width, widest: COLUMN_W };
+            let inner = add(&mut column);
+            (inner, column.widest)
+        };
+        if (widest - width).abs() > 0.5 {
+            ui.ctx().data_mut(|d| d.insert_temp(key, widest));
+            ui.ctx().request_discard("kit command column width");
+        }
+        inner
     })
 .inner
 }
@@ -290,7 +313,15 @@ pub fn command_column<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut Column) -> R) 
 impl Column<'_> {
     /// A button; true when it was pressed (clicked, or its Alt+letter).
     pub fn button(&mut self, b: Btn) -> bool {
-        let response = button(self.ui, b);
+        // The width its caption needs (the icon, the text and the button's own padding), not the width it was drawn at, so
+        // a column whose long caption has gone narrows again.
+        let font = if b.default { theme::semibold(theme::BODY) } else { theme::font(theme::BODY) };
+        let text = self.ui.painter().layout_no_wrap(Mn::parse(b.caption).text, font, theme::INK).size().x;
+        let spacing = self.ui.spacing();
+        // A button's parts (icon, space, caption, space) sit one icon spacing apart, inside the button's padding.
+        let needs = (text + ICON + 2. * spacing.button_padding.x + 3. * spacing.icon_spacing).ceil();
+        self.widest = self.widest.max(needs);
+        let response = button_at(self.ui, b, self.width);
         b.enabled && pressed(self.ui, &response)
     }
     /// The gap between two groups of buttons.
@@ -614,7 +645,7 @@ pub fn icon_for(caption: &str) -> Option<IconId> {
         IconId::Find
     } else if starts("sort") || lower.starts_with("group") {
         IconId::GroupSort
-    } else if has("sign") || starts("test") || has("profiles") || has("token") {
+    } else if has("sign") || starts("test") || has("profiles") || has("token") || has("password") {
         IconId::Security
     } else if starts("restore") || starts("reapply") {
         IconId::Redo
@@ -1063,11 +1094,8 @@ pub fn list_window<R, C>(
     ui.horizontal_top(|ui| {
         ui.spacing_mut().item_spacing.x = COLUMN_GAP;
         let panel = list_panel(ui, key, cols, height, display, empty, rows);
-        let col = ui.vertical(|ui| {
-            ui.set_width(COLUMN_W);
-            ui.spacing_mut().item_spacing.y = SP_XS;
-            column(&mut Column { ui })
-        });
+        // The window's command column is the kit's one (one width for every button in it).
+        let col = ui.vertical(|ui| command_column(ui, column));
         let h = col.response.rect.height();
         if (h - column_h).abs() > 0.5 {
             ui.ctx().data_mut(|d| d.insert_temp(key, h));

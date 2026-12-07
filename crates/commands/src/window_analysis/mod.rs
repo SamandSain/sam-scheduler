@@ -8,13 +8,13 @@
 pub mod export;
 mod checks;
 mod half_step;
-mod measure;
-mod paths;
+pub(crate) mod measure;
+pub(crate) mod paths;
 mod progress;
 pub mod report;
-mod revisions;
+pub(crate) mod revisions;
 pub mod saved;
-mod updates;
+pub(crate) mod updates;
 
 use crate::Result;
 use measure::{CalcView, Measure};

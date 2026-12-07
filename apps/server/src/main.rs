@@ -47,6 +47,11 @@ mod global_security;
 mod exchange_templates;
 mod timesheet_approvals;
 mod project_jobs;
+/// The settings file, the log, the setup and certificate commands, the Windows service commands (r25-server-setup).
+mod settings;
+mod logging;
+mod setup;
+mod service;
 #[cfg(test)]
 mod write_safety_tests;
 #[cfg(test)]
@@ -59,12 +64,36 @@ use std::{env, fs, net::SocketAddr, path::PathBuf, process::ExitCode, time::Dura
 use store::{Store, builtin_profile_for_role, token_digest};
 use tokio::{net::TcpListener, signal};
 
-const USAGE: &str = "sam-server [serve | migrate | seed <state.json> | apply-migration <reviewed-batch.json> [<preview-sha256>] | show-migration-eps <source-namespace> | company-calendars <source-namespace> | preview-company-calendar <reviewed-calendar.json> | commit-company-calendar <reviewed-calendar.json> <preview-sha256> | preview-company-resource <reviewed-resource.json> | commit-company-resource <reviewed-resource.json> <preview-sha256> | apply-company-object <reviewed-object.json> | check-company-fields <reviewed-fields.json> | apply-company-fields <reviewed-fields.json> | account <account-id> | \
+const USAGE: &str = "sam-server [--config <settings-file>] [serve | setup <admin-name> [--password-file <file>] | check-settings | new-certificate <cert.pem> <key.pem> <host name>... | install-service | uninstall-service | service-status | migrate | seed <state.json> | apply-migration <reviewed-batch.json> [<preview-sha256>] | show-migration-eps <source-namespace> | company-calendars <source-namespace> | preview-company-calendar <reviewed-calendar.json> | commit-company-calendar <reviewed-calendar.json> <preview-sha256> | preview-company-resource <reviewed-resource.json> | commit-company-resource <reviewed-resource.json> <preview-sha256> | apply-company-object <reviewed-object.json> | check-company-fields <reviewed-fields.json> | apply-company-fields <reviewed-fields.json> | account <account-id> | \
 role <project-id> <account-id> <viewer|editor> | profile <project-id> <account-id> <profile-name> | admin <account-id> <grant|revoke> | verify-backup <backup-folder> | restore-backup <backup-folder> | restore-project <backup-folder> <project-id> [revision] | prune-backups <folder> <keep> | preview-migration <reviewed-batch.json> | table-digests | eps-manager <source-namespace> <account-id> <grant|revoke> | new-secret-key <file>]";
 
-#[tokio::main]
-async fn main() -> ExitCode {
-    match run().await {
+fn main() -> ExitCode {
+    let raw: Vec<String> = env::args().skip(1).collect();
+    let (config, args) = match split_config(raw) {
+        Ok(parts) => parts,
+        Err(message) => { eprintln!("{message}"); return ExitCode::FAILURE; }
+    };
+    if matches!(args.iter().map(String::as_str).collect::<Vec<_>>().as_slice(), ["--help" | "-h"]) {
+        println!("{USAGE}");
+        return ExitCode::SUCCESS;
+    }
+    if matches!(args.iter().map(String::as_str).collect::<Vec<_>>().as_slice(), ["--version" | "-V"]) {
+        println!("sam-server {}", env!("CARGO_PKG_VERSION"));
+        return ExitCode::SUCCESS;
+    }
+    if let Err(message) = settings::load(config.as_deref()) {
+        eprintln!("{message}");
+        return ExitCode::FAILURE;
+    }
+    // The Windows service entry point must not start inside a runtime of ours: Windows calls back on its own thread.
+    if args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() == ["run-service"] {
+        return service::run_as_service();
+    }
+    let runtime = match tokio::runtime::Builder::new_multi_thread().enable_all().build() {
+        Ok(runtime) => runtime,
+        Err(error) => { eprintln!("The server could not start its runtime: {error}"); return ExitCode::FAILURE; }
+    };
+    match runtime.block_on(run(args)) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("{error}");
@@ -73,39 +102,31 @@ async fn main() -> ExitCode {
     }
 }
 
-async fn run() -> Result<(), Failure> {
-    let args: Vec<String> = env::args().skip(1).collect();
+/// Takes `--config FILE` (before the command) out of the arguments.
+fn split_config(mut args: Vec<String>) -> Result<(Option<PathBuf>, Vec<String>), String> {
+    if args.first().map(String::as_str) != Some("--config") { return Ok((None, args)); }
+    if args.len() < 2 { return Err("--config needs the name of the settings file. Use: sam-server --config FILE COMMAND".into()); }
+    let file = PathBuf::from(args.remove(1));
+    args.remove(0);
+    Ok((Some(file), args))
+}
+
+async fn run(args: Vec<String>) -> Result<(), Failure> {
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
-    if matches!(args.as_slice(), ["--help" | "-h"]) {
-        println!("{USAGE}");
-        return Ok(());
-    }
-    if matches!(args.as_slice(), ["--version" | "-V"]) {
-        println!("sam-server {}", env!("CARGO_PKG_VERSION"));
-        return Ok(());
-    }
     match args.as_slice() {
-        [] | ["serve"] => {
-            let listen = Listen::from_env()?;
-            let store = configured_store()?;
-            store.check_schema().await?;
-            let job_zone = jobs::check_server_zone(&store).await?;
-            println!("SAM server job time zone: {job_zone}");
-            match store.secret_key() {
-                Some(key) => println!("SAM server secret key: {}", key.id()),
-                None => println!("SAM server secret key: none ({} is not set; E-Mail passwords cannot be saved)", sealing::KEY_ENV),
-            }
-            if let Some(note) = mail::check_stored_passwords(&store).await? { println!("{note}"); }
-            let backup_dir = env::var_os("SAM_BACKUP_DIR").map(PathBuf::from);
-            if let Some(dir) = &backup_dir {
-                for removed in backup::remove_partials(dir) { println!("Removed an unfinished backup folder: {}", removed.display()); }
-            }
-            let interrupted = jobs::recover_interrupted(&store).await?;
-            if interrupted > 0 { println!("Marked {interrupted} interrupted job run(s) failed."); }
-            let tick = env::var("SAM_JOB_TICK_MS").ok().and_then(|v| v.parse::<u64>().ok()).unwrap_or(1000).max(50);
-            tokio::spawn(jobs::Runner { store: store.clone(), backup_dir, xer_export_dir: env::var_os("SAM_XER_EXPORT_DIR").map(PathBuf::from), report_export_dir: env::var_os("SAM_REPORT_EXPORT_DIR").map(PathBuf::from), tick: Duration::from_millis(tick) }.run());
-            serve(store, listen).await?;
+        [] | ["serve"] => serve_command(async { wait_for_interrupt().await }).await?,
+        ["check-settings"] => setup::check_settings().await?,
+        ["setup", rest @ ..] => {
+            let arguments = setup::parse_setup_arguments(rest).map_err(Failure::Invalid)?;
+            setup::setup(arguments).await?;
         }
+        ["new-certificate", certificate, key, hosts @ ..] => {
+            setup::new_certificate(std::path::Path::new(certificate), std::path::Path::new(key), hosts)?;
+        }
+        ["new-certificate", ..] => return Err(Failure::Invalid("Use: sam-server new-certificate CERT.pem KEY.pem HOST-NAME... (at least one host name or IP address the desktops will use to reach the server).".into())),
+        ["install-service"] => println!("{}", service::install().map_err(Failure::Invalid)?),
+        ["uninstall-service"] => println!("{}", service::uninstall().map_err(Failure::Invalid)?),
+        ["service-status"] => println!("{}", service::status().map_err(Failure::Invalid)?),
         ["migrate"] => {
             let sealed = configured_store()?.migrate().await?;
             println!("SAM database schema is ready.");
@@ -200,12 +221,16 @@ async fn run() -> Result<(), Failure> {
             println!("Saved administrator {action} for {account}.");
         }
         ["verify-backup", folder] => {
-            let tables = backup::verify_backup(std::path::Path::new(folder)).map_err(Failure::Invalid)?;
-            println!("{}", serde_json::to_string_pretty(&tables)?);
+            let tables = backup::verify_backup(std::path::Path::new(folder))
+.map_err(|reason| Failure::Invalid(format!("The backup {folder} cannot be used: {reason}")))?;
+            println!("The backup {folder} is complete and intact: {} tables, {} rows, {} bytes. Every file matches its manifest.", tables.len(), tables.iter().map(|t| t.rows).sum::<u64>(), tables.iter().map(|t| t.bytes).sum::<u64>());
+            println!("It can be restored with: sam-server restore-backup \"{folder}\"  (into a new, empty database), or one project with: sam-server restore-project \"{folder}\" PROJECT-ID");
+            for table in &tables { println!("  {:<40} {:>10} rows", table.table, table.rows); }
         }
         ["restore-backup", folder] => {
             let tables = backup::restore(&configured_store()?, std::path::Path::new(folder)).await?;
-            println!("{}", serde_json::to_string_pretty(&tables)?);
+            println!("Restored the backup {folder} into the database named by SAM_DATABASE_URL: {} tables, {} rows, each checked against the backup. Nothing was overwritten (a database that already holds SAM data is always refused).", tables.len(), tables.iter().map(|t| t.rows).sum::<u64>());
+            println!("Next: run sam-server check-settings, start the server, and sign in from a desktop to look at a project. sam-server table-digests prints the same counts for comparison.");
         }
         ["restore-project", folder, project] | ["restore-project", folder, project, _] => {
             let revision = match args.get(3) {
@@ -213,7 +238,7 @@ async fn run() -> Result<(), Failure> {
                 None => None,
             };
             let (from, head) = backup::restore_project(&configured_store()?, std::path::Path::new(folder), project, revision).await?;
-            println!("Restored revision {from} of {project} from the backup as new revision {head}. The earlier revisions are kept.");
+            println!("Restored revision {from} of {project} from the backup as new revision {head}. The earlier revisions are kept and nothing else in the database was touched. Open the project from a desktop to check it.");
         }
         ["prune-backups", folder, keep] => {
             let keep = keep.parse::<usize>().map_err(|_| Failure::Invalid("Keep is a whole number of 1 or more.".into()))?;
@@ -254,27 +279,30 @@ fn read_migration(file: &str) -> Result<Vec<u8>, Failure> {
 
 /// The store for every command, holding the secret key when SAM_SECRET_KEY_FILE names one (a set but unusable key
 /// file stops the command).
-fn configured_store() -> Result<Store, Failure> {
-    Ok(Store::connect(&require_env("SAM_DATABASE_URL")?)?.with_secret_key(sealing::SecretKey::from_env()?))
+pub(crate) fn configured_store() -> Result<Store, Failure> {
+    let url = settings::var("SAM_DATABASE_URL").ok_or_else(|| Failure::Invalid(
+        "SAM_DATABASE_URL is not set. Put it in the settings file (--config FILE, or the default file) or in the process environment.".into()))?;
+    Ok(Store::connect(&url)?.with_secret_key(sealing::SecretKey::from_env()?))
 }
 
+/// A secret that is never read from the settings file: the one-time token of the `account` command.
 fn require_env(name: &str) -> Result<String, Failure> {
     env::var(name).map_err(|_| Failure::Invalid(format!("Set {name} in the process environment.")))
 }
 
-struct Listen {
-    address: SocketAddr,
-    tls: Option<(PathBuf, PathBuf)>,
+pub(crate) struct Listen {
+    pub(crate) address: SocketAddr,
+    pub(crate) tls: Option<(PathBuf, PathBuf)>,
 }
 
 impl Listen {
-    fn from_env() -> Result<Self, Failure> {
-        let address = env::var("SAM_LISTEN")
-.unwrap_or_else(|_| "127.0.0.1:8080".into())
+    pub(crate) fn from_settings() -> Result<Self, Failure> {
+        let address = settings::var("SAM_LISTEN")
+.unwrap_or_else(|| "127.0.0.1:8080".into())
 .parse::<SocketAddr>()
 .map_err(|_| Failure::Invalid("SAM_LISTEN must be an IP address and port.".into()))?;
-        let certificate = env::var_os("SAM_TLS_CERT_PEM");
-        let key = env::var_os("SAM_TLS_KEY_PEM");
+        let certificate = settings::var_os("SAM_TLS_CERT_PEM");
+        let key = settings::var_os("SAM_TLS_KEY_PEM");
         let tls = match (certificate, key) {
             (Some(certificate), Some(key)) => Some((certificate.into(), key.into())),
             (None, None) if address.ip().is_loopback() => None,
@@ -289,34 +317,64 @@ impl Listen {
     }
 }
 
-async fn serve(store: Store, listen: Listen) -> Result<(), Failure> {
+/// The `serve` command: checks the database, starts the job runner and serves until `shutdown` finishes. Used by the
+/// console (Ctrl+C) and by the Windows service (the stop request).
+pub(crate) async fn serve_command(shutdown: impl std::future::Future<Output = ()> + Send + 'static) -> Result<(), Failure> {
+    if let Some(dir) = settings::var_os("SAM_LOG_DIR") { logging::start(std::path::Path::new(&dir)).map_err(Failure::Invalid)?; }
+    match settings::file_used() {
+        Some(file) => logging::line(&format!("SAM server settings file: {}", file.display())),
+        None => logging::line("SAM server settings file: none (the environment is used)"),
+    }
+    let listen = Listen::from_settings()?;
+    let store = configured_store()?;
+    store.check_schema().await?;
+    let job_zone = jobs::check_server_zone(&store).await?;
+    logging::line(&format!("SAM server job time zone: {job_zone}"));
+    match store.secret_key() {
+        Some(key) => logging::line(&format!("SAM server secret key: {}", key.id())),
+        None => logging::line(&format!("SAM server secret key: none ({} is not set; E-Mail passwords cannot be saved)", sealing::KEY_ENV)),
+    }
+    if let Some(note) = mail::check_stored_passwords(&store).await? { logging::line(&note); }
+    let backup_dir = settings::var_os("SAM_BACKUP_DIR").map(PathBuf::from);
+    if let Some(dir) = &backup_dir {
+        for removed in backup::remove_partials(dir) { logging::line(&format!("Removed an unfinished backup folder: {}", removed.display())); }
+    }
+    if let Some(note) = setup::ensure_backup_schedule(&store).await? { logging::line(&format!("SAM server backups: {note}")); }
+    let interrupted = jobs::recover_interrupted(&store).await?;
+    if interrupted > 0 { logging::line(&format!("Marked {interrupted} interrupted job run(s) failed.")); }
+    let tick = settings::var("SAM_JOB_TICK_MS").and_then(|v| v.parse::<u64>().ok()).unwrap_or(1000).max(50);
+    tokio::spawn(jobs::Runner { store: store.clone(), backup_dir, xer_export_dir: settings::var_os("SAM_XER_EXPORT_DIR").map(PathBuf::from), report_export_dir: settings::var_os("SAM_REPORT_EXPORT_DIR").map(PathBuf::from), tick: Duration::from_millis(tick) }.run());
+    serve(store, listen, shutdown).await
+}
+
+async fn serve(store: Store, listen: Listen, shutdown: impl std::future::Future<Output = ()> + Send + 'static) -> Result<(), Failure> {
     let listener = TcpListener::bind(listen.address)
 .await
-.map_err(Failure::internal)?;
+.map_err(|error| Failure::Invalid(format!("The server could not listen on {}: {error}. Check that no other program uses that port and that SAM_LISTEN is an address of this computer.", listen.address)))?;
     let address = listener.local_addr().map_err(Failure::internal)?;
     let app = api::router(store);
     if let Some((certificate, key)) = listen.tls {
-        let tls = RustlsConfig::from_pem_file(certificate, key)
+        let tls = RustlsConfig::from_pem_file(&certificate, &key)
 .await
-.map_err(Failure::internal)?;
+.map_err(|error| Failure::Invalid(format!("The certificate {} and key {} could not be loaded for HTTPS: {error}. Both must be PEM files and the key must belong to the certificate (sam-server check-settings tests this).", certificate.display(), key.display())))?;
         let listener = listener.into_std().map_err(Failure::internal)?;
         let server = axum_server::from_tcp_rustls(listener, tls).map_err(Failure::internal)?;
         let handle = axum_server::Handle::new();
         let on_shutdown = handle.clone();
         tokio::spawn(async move {
-            wait_for_interrupt().await;
+            shutdown.await;
             on_shutdown.graceful_shutdown(Some(Duration::from_secs(10)));
         });
-        println!("SAM LAN listening on https://{address}");
+        logging::line(&format!("SAM LAN listening on https://{address}"));
         server
 .handle(handle)
 .serve(app.into_make_service())
 .await
 .map_err(Failure::internal)?;
     } else {
-        println!("SAM local test listener on http://{address}");
+        logging::line(&format!("SAM local test listener on http://{address}"));
         axum::serve(listener, app)
-.with_graceful_shutdown(wait_for_interrupt())
+.with_graceful_shutdown(shutdown)
 .await
 .map_err(Failure::internal)?;
     }

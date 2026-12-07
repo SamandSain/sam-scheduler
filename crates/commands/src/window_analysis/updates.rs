@@ -15,7 +15,7 @@ use std::{io::Read, path::Path};
 const MAX_FILE_BYTES: u64 = 512 * 1024 * 1024;
 
 /// One update as read: its document, the dates its source holds, and what identifies the source.
-pub(super) struct Loaded {
+pub(crate) struct Loaded {
     pub source: Source,
     pub file_name: String,
     pub sha256: String,
@@ -26,7 +26,7 @@ pub(super) struct Loaded {
 }
 
 /// The default label of an update: a file's name without its extension, else the revision or baseline named.
-pub(super) fn default_label(source: &Source) -> String {
+pub(crate) fn default_label(source: &Source) -> String {
     match source {
         Source::File { path } => Path::new(path).file_stem().and_then(|s| s.to_str()).unwrap_or(path).to_owned(),
         Source::Revision { project_id, revision: Some(r) } => format!("{project_id} r{r}"),
@@ -35,7 +35,7 @@ pub(super) fn default_label(source: &Source) -> String {
     }
 }
 
-pub(super) fn load(source: &Source, store: Option<&Workspace>, context: &ImportContext) -> Result<Loaded> {
+pub(crate) fn load(source: &Source, store: Option<&Workspace>, context: &ImportContext) -> Result<Loaded> {
     match source {
         Source::File { path } => load_file(source, Path::new(path), context),
         Source::Revision { project_id, revision } => load_revision(source, store, project_id, *revision),

@@ -1,0 +1,16 @@
+[package]
+name = "sam-service-host"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Runs the SAM server as a Windows service and installs, removes and reports that service; makes the server's secret files with access limited from the first moment."
+
+# Deliberately without `[lints] workspace = true`: a Windows service entry point is a C callback that the
+# windows-service crate's macro expands with unsafe code, which the workspace's forbid(unsafe_code) refuses. This crate
+# holds that one callback and the Windows access-list calls for the server's secret files (private_file.rs); the server itself
+# stays under the workspace lint.
+[target.'cfg(windows)'.dependencies]
+windows-service = "0.8"
+# r26-keys: the access-list calls for secret files. The version already in Cargo.lock (MIT OR Apache-2.0), no new licence kind.
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem"] }

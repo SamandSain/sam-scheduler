@@ -6,11 +6,12 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
-reqwest = { version = "0.12.28", default-features = false, features = ["blocking", "json", "rustls-tls-webpki-roots"] }
+reqwest = { version = "0.12.28", default-features = false, features = ["blocking", "json", "rustls-tls-webpki-roots", "rustls-tls-native-roots"] }
 sam-commands.workspace = true
 sam-domain.workspace = true
 sam-compare.workspace = true
 serde.workspace = true
+serde_json.workspace = true
 
 [dev-dependencies]
 serde_json.workspace = true
