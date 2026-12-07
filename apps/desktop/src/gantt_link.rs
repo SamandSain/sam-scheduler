@@ -81,7 +81,7 @@ pub fn dragging(ctx: &egui::Context) -> bool {
 /// One activity row's link handles and, while another bar's link is dragged, this bar as a drop target. `row` is the
 /// row, `bar` its grab target (the remaining bar or milestone marker) in screen points. Called after the bar's own drag
 /// handle, so the link handles are on top.
-pub fn interact(ui: &mut egui::Ui, row: Rect, id: &str, bar: Rect) {
+pub fn interact(ui: &mut egui::Ui, row: Rect, id: &str, bar: Rect) -> Option<egui::Response> {
     let ctx = ui.ctx().clone();
     #[cfg(test)]
     ctx.data_mut(|d| {
@@ -106,28 +106,38 @@ pub fn interact(ui: &mut egui::Ui, row: Rect, id: &str, bar: Rect) {
     let hovered = pointer.is_some_and(|p| row.contains(p));
     let mine = live.as_ref().is_some_and(|l| l.from == id);
     if !(hovered && live.is_none()) && !mine {
-        return;
+        return None;
     }
+    let mut clicked: Option<egui::Response> = None;
     for end in [End::Start, End::Finish] {
         let c = Pos2::new(if end == End::Start { bar.left() - GAP } else { bar.right() + GAP }, bar.center().y);
         let hit = Rect::from_center_size(c, Vec2::splat(HANDLE * 2. + 4.));
         let tip = if end == End::Start { "Drag onto another bar to link from this activity's start" } else { "Drag onto another bar to link from this activity's finish" };
-        let response = ui.interact(hit, ui.id().with(("gantt-link", id, end == End::Start)), Sense::drag()).on_hover_text(tip);
+        let response = ui.interact(hit, ui.id().with(("gantt-link", id, end == End::Start)), Sense::click_and_drag()).on_hover_text(tip);
+        // r29: a click or right-click on a handle is its row's (a drag-only handle kept the row's menu from opening).
+        if response.clicked() || response.secondary_clicked() || response.double_clicked() {
+            clicked = Some(match clicked.take() { Some(c) => c | response.clone(), None => response.clone() });
+            // A left press that ended as a click puts down the link it started.
+            clear(&ctx);
+        }
         let lit = response.hovered() || response.dragged() || live.as_ref().is_some_and(|l| l.from == id && l.end == end);
         ui.painter().circle(c, HANDLE, if lit { crate::theme::BLUE } else { crate::theme::BLUE_TINT }, Stroke::new(1.2, crate::theme::BLUE));
         if response.hovered() || response.dragged() {
             ctx.set_cursor_icon(CursorIcon::Crosshair);
         }
-        if response.drag_started() {
+        // The link starts on the left press itself, as it did when the handle sensed drags only: the handle is drawn only
+        // while its row is hovered or its link is live, so waiting for egui to tell a click from a drag lost a drag that
+        // left the row first.
+        if response.is_pointer_button_down_on() && ctx.input(|i| i.pointer.primary_pressed()) {
             ctx.data_mut(|d| {
                 d.insert_temp(live_key(), Live { from: id.to_owned(), end, at: c });
                 d.remove_temp::<(String, End, u64)>(target_key());
             });
         }
-        if response.dragged() {
+        if response.dragged_by(egui::PointerButton::Primary) {
             if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
                 clear(&ctx);
-                return;
+                return clicked;
             }
             if let Some(p) = pointer {
                 let band = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, Id::new("gantt-link-band")));
@@ -135,7 +145,7 @@ pub fn interact(ui: &mut egui::Ui, row: Rect, id: &str, bar: Rect) {
                 band.circle_filled(p, 2.5, crate::theme::BLUE);
             }
         }
-        if response.drag_stopped() {
+        if response.drag_stopped_by(egui::PointerButton::Primary) {
             // The bar the pointer was over on this frame or just before it (the release frame may run this row first,
             // and a frame can take two passes).
             let now = ctx.cumulative_pass_nr();
@@ -147,6 +157,7 @@ pub fn interact(ui: &mut egui::Ui, row: Rect, id: &str, bar: Rect) {
             }
         }
     }
+    clicked
 }
 
 fn clear(ctx: &egui::Context) {

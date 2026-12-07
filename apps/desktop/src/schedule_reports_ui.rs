@@ -317,7 +317,9 @@ impl std::fmt::Debug for ReportPreview {
 
 impl ReportPreview {
     pub(crate) fn new(name: &str, laid: Vec<sam_commands::report_page::PageMarks>, pages: Vec<sam_commands::report_page::Page>, paper: Paper) -> Self {
-        Self { actual: true, name: name.to_owned(), laid, pages, paper, page: 0, status: None, next: None }
+        // r28 walk K1: it opens on the whole width of the page; at actual size an A3 landscape page ran past the preview
+        // and the look-ahead's bar column was cut off. Actual Size is one click away.
+        Self { actual: false, name: name.to_owned(), laid, pages, paper, page: 0, status: None, next: None }
     }
 
     #[cfg(test)]

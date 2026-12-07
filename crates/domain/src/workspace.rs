@@ -642,6 +642,13 @@ pub struct ProjectState {
     /// `display_calculation` returns it, so measures, reports, summaries and exports do not count it.
     #[serde(skip)]
     pub file_dates_v1: Option<std::sync::Arc<CalculatedSchedule>>,
+    /// The last Schedule's results (or the imported file's dates) after an edit cleared them, shown on the screens until
+    /// the next Schedule, as the reference keeps showing the last schedule's dates (r28 walk D2: every date and bar
+    /// disappeared after any edit). Never saved and never a calculation of SAM's: only `display_calculation` and the
+    /// Activities layout report return it, so measures, reports, summaries and exports do not count it. Set by
+    /// `Session::replace_following`.
+    #[serde(skip)]
+    pub last_schedule_v1: Option<std::sync::Arc<CalculatedSchedule>>,
     /// Last calculated state while changed options await a new Schedule run.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub prior_options_schedule_v1: Option<Box<PriorScheduleOptions>>,
@@ -656,9 +663,9 @@ impl ProjectState {
     }
 
     /// What a screen shows for dates: SAM's own calculation when there is one, else the dates the imported file
-    /// stores. For display only.
+    /// stores, else the last Schedule's results until the next Schedule (r28 walk D2). For display only.
     pub fn display_calculation(&self) -> Option<&CalculatedSchedule> {
-        self.displayed_calculation().or(self.file_dates_v1.as_deref())
+        self.displayed_calculation().or(self.file_dates_v1.as_deref()).or(self.last_schedule_v1.as_deref())
     }
 
     pub fn displayed_calculation(&self) -> Option<&CalculatedSchedule> {

@@ -289,7 +289,10 @@ impl ProgressImport {
 
 /// The list of values: Activity, Name, Field, In SAM, From the sheet, Result (the result wraps, in its colour).
 fn rows(ui: &mut egui::Ui, p: &ImportPreview, only_needs_you: bool) {
-    let cols = [Col::new("Activity", 80.), Col::new("Name", 170.), Col::new("Field", 110.), Col::new("In SAM", 80.), Col::new("From the sheet", 104.), Col::new("Result", 334.)];
+    // r28 walk B2: the Name column takes what the names need (up to 280 points) from the Result column, which wraps; the
+    // list keeps its width.
+    let name_w = Col::fit(ui, "Name", p.rows.iter().map(|r| r.name.as_str())).width.clamp(170., 280.);
+    let cols = [Col::new("Activity", 80.), Col::new("Name", name_w), Col::new("Field", 110.), Col::new("In SAM", 80.), Col::new("From the sheet", 104.), Col::new("Result", 334. - (name_w - 170.))];
     egui::Frame::new().stroke(egui::Stroke::new(1., theme::BORDER)).fill(theme::CANVAS).show(ui, |ui| {
         ui.spacing_mut().item_spacing.y = 0.;
         kit::heading_band(ui, &cols);
@@ -311,7 +314,7 @@ fn rows(ui: &mut egui::Ui, p: &ImportPreview, only_needs_you: bool) {
                     &r.result,
                     colour,
 );
-                response.on_hover_text(format!("{}, row {}: {}", r.sheet, r.sheet_row, r.result));
+                response.on_hover_text(format!("{} {} ({}, row {}): {}", r.activity, r.name, r.sheet, r.sheet_row, r.result));
             }
         });
     });
@@ -334,7 +337,7 @@ fn wrapped_row(ui: &mut egui::Ui, cols: &[Col], cells: &[(&str, egui::Color32)],
         }
         let cell = egui::Rect::from_x_y_ranges(x..=x + col.width, rect.y_range());
         if let Some((text, colour)) = cells.get(i) {
-            painter.with_clip_rect(cell.shrink2(egui::vec2(SP_XS, 0.))).text(egui::pos2(cell.left() + SP_SM, first_line), egui::Align2::LEFT_CENTER, *text, theme::font(theme::BODY), *colour);
+            kit::paint_cell_text(painter, cell, cell.left() + SP_SM, first_line, text, theme::font(theme::BODY), *colour);
         } else if i + 1 == cols.len() {
             painter.galley(egui::pos2(cell.left() + SP_SM, rect.top() + 4.), galley.clone(), last_colour);
         }

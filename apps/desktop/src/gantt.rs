@@ -73,7 +73,8 @@ impl FloatValue {
             Self::Hours(value) => crate::rate_display::hours_text(value, span),
             // DECISIONS: no developer words in the windows); the hint still says why.
             Self::NotCalculated | Self::NotApplicable => String::new(),
-            Self::NotAggregated => "Not totalled".into(),
+            // r28 walk A3: no developer words in the windows (DECISIONS); the hint still says why it is blank.
+            Self::NotAggregated => String::new(),
             Self::Hidden => String::new(),
         }
     }
@@ -161,6 +162,8 @@ pub struct Rows {
     /// Each activity's calendar as day, week, month and year minutes (rate_display::calendar_span), so the table shows
     /// its durations in days of that calendar when Admin Preferences say so.
     pub calendar_spans: BTreeMap<String, [i64; 4]>,
+    /// The project's ID, which the WBS window shows as its top element's code (r28 walk A1: it showed the internal "ROOT").
+    pub project_id: String,
     /// Bar necking (Bar Settings > Bar Necking Settings; r8 look): each activity's calendar by ID, the resolved
     /// calendars once each, and the suspend and resume dates of a suspended activity.
     pub activity_calendar: BTreeMap<String, String>,
@@ -759,6 +762,28 @@ fn row_tint(
     parse(filter.highlight_color.as_deref().unwrap_or("#FFE066"))
 }
 /// Reuse the shared report's exact order/filter/group identity. WBS summaries have no invented totals.
+/// The WBS window's rows: the WBS elements of the Activities rows (depth-first, each element followed by what is under
+/// it), each showing the lowest total float of the unfinished activities under it, as the Activities window's WBS bands
+/// do, or nothing before a schedule (r28 walk A3: every element read "Not totalled").
+pub fn wbs_window_rows(items: &[Row]) -> Vec<Row> {
+    let mut out = Vec::new();
+    for (i, row) in items.iter().enumerate().filter(|(_, r)| r.group) {
+        let mut lowest: Option<(f64, String)> = None;
+        for below in items[i + 1..].iter().take_while(|r| r.depth > row.depth) {
+            if let (false, FloatValue::Hours(value)) = (below.group, &below.total_float)
+                && let Ok(v) = value.parse::<f64>()
+                && lowest.as_ref().is_none_or(|(least, _)| v < *least)
+            {
+                lowest = Some((v, value.clone()));
+            }
+        }
+        let mut element = row.clone();
+        element.total_float = lowest.map_or(FloatValue::NotCalculated, |(_, value)| FloatValue::Hours(value));
+        out.push(element);
+    }
+    out
+}
+
 pub fn layout_rows(source: &Rows, report: &sam_commands::ActivityReport) -> Rows {
     let by_id: BTreeMap<_, _> = source
 .items
@@ -842,7 +867,10 @@ pub fn layout_rows(source: &Rows, report: &sam_commands::ActivityReport) -> Rows
         for (path, template) in groups {
             let mut group = template.clone();
             if activities.contains_key(template.id.as_str()) {
-                group.name = format!("{} · {}", path.join(" / "), group.name);
+                // r28 walk A1: the band names the element by its WBS path as a scheduler reads it, the project's ID first and
+                // the codes joined by dots ("MGCC.2 · Procurement"); the project's own node showed its internal ID ("ROOT / 2").
+                let shown: Vec<&str> = path.iter().enumerate().map(|(i, id)| if i == 0 { report.project_id.as_str() } else { id.as_str() }).collect();
+                group.name = format!("{} · {}", shown.join("."), group.name);
             }
             // The summary bar spans every activity under the group, nested groups included.
             let (lo, hi) = folded.get(path.as_slice()).copied().unwrap_or_default();
@@ -1055,6 +1083,18 @@ pub fn show_layout(
         // Code and field columns (INTERFACE-007) follow the catalog columns at one width.
         for _ in &report.layout.custom_columns {
             custom_cols.push(custom_cols.last().unwrap() + 140.);
+        }
+        // r28 walk B1: the Activity ID column, first, is indented under each WBS band and leads with the row's icons, so a
+        // five-character ID under three bands was cut ("A30..."). It is never narrower than its deepest ID needs.
+        if report.layout.columns.first() == Some(&C::Id) && custom_cols.len() > 1 {
+            let (depth, chars) = rows.items.iter().filter(|r| !r.group).fold((0usize, 0usize), |(d, c), r| (d.max(r.depth.min(5)), c.max(r.id.chars().count())));
+            let needed = 6. + 12. * depth as f32 + 30. + chars as f32 * 7.5 + 10.;
+            if needed > custom_cols[1] {
+                let extra = needed - custom_cols[1];
+                for x in custom_cols.iter_mut().skip(1) {
+                    *x += extra;
+                }
+            }
         }
     }
     let base_cols: &[f32] = if report.is_some() {
@@ -1320,6 +1360,17 @@ pub fn show_layout(
                     "Planned Start",
                     "Finish",
                 ]
+            } else if wbs {
+                // r28 walk A2: the WBS window's own headings (it showed the Activities window's over WBS rows).
+                &[
+                    "WBS Code",
+                    "WBS Name",
+                    "Original
+Duration",
+                    "Start",
+                    "Finish",
+                    "Total Float",
+                ]
             } else {
                 &[
                     "Activity ID",
@@ -1529,7 +1580,7 @@ pub fn show_layout(
 .map(FloatValue::report_cell)
 .unwrap_or_else(|| row.total_float.clone());
                         let legacy_texts = vec![
-                            row.id.clone(),
+                            if wbs && row.group && row.depth == 0 && !rows.project_id.is_empty() { rows.project_id.clone() } else { row.id.clone() },
                             row.name.clone(),
                             row.duration.clone(),
                             dates[0].clone(),
@@ -1789,6 +1840,7 @@ pub fn show_layout(
                                 Stroke::new(f32::from(o.data_date_width).max(1.) * 1.5, color),
 );
                         }
+                        let mut on_bar: Option<egui::Response> = None;
                         {
                             let chart = Rect::from_min_max(Pos2::new(rect.left() + chart_at, rect.top()), rect.right_bottom());
                             let bars = ui.painter().with_clip_rect(ui.clip_rect().intersect(chart));
@@ -1844,13 +1896,21 @@ pub fn show_layout(
                                 }
                             }
                             if activities && !row.group && first.is_some() {
-                                crate::gantt_drag::interact(ui, rect, &row.id, &shapes, chart_px / days);
+                                on_bar = crate::gantt_drag::interact(ui, rect, &row.id, &shapes, chart_px / days);
                                 // Link handles at the bar's ends, and this bar as a link's drop target (gantt_link.rs).
-                                if let Some((bar, _)) = crate::gantt_drag::target(rect, &shapes) {
-                                    crate::gantt_link::interact(ui, rect, &row.id, bar);
+                                if let Some((bar, _)) = crate::gantt_drag::target(rect, &shapes)
+                                    && let Some(handle) = crate::gantt_link::interact(ui, rect, &row.id, bar)
+                                {
+                                    on_bar = Some(match on_bar.take() { Some(b) => b | handle, None => handle });
                                 }
                             }
                         }
+                        // r29: a click, double-click or right-click on the bar or its link handles is the row's (selection, Activity
+                        // Details, the chart's menu), as a click on the row beside it is.
+                        let response = match on_bar {
+                            Some(bar) if bar.clicked() || bar.secondary_clicked() || bar.double_clicked() => response | bar,
+                            _ => response,
+                        };
                         // Row lines: the table's under every row; the chart's at Bar Chart Options' horizontal sight lines,
                         // a major line under each group band and a minor line every n rows.
                         if show_chart {

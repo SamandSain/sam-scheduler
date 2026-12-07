@@ -23,6 +23,18 @@ struct Fields {
 }
 type Validation = Result<(Command, Vec<String>), String>;
 
+/// r28 walk H1: SAM takes no actual date after the data date (it keeps the invalid dates a reviewer flags out of the
+/// schedule), so a refusal that names the data date also says how the weekly update goes on: move the data date first,
+/// then record the progress up to it. Every progress entry (the Status tab, the table's cells, Activity Status) words
+/// its refusal through here.
+pub(crate) fn explain_data_date(error: String, data_date: &str) -> String {
+    if !error.contains("Data Date") || error.contains("move the data date") {
+        return error;
+    }
+    let shown = crate::gantt::display_date(data_date, false);
+    format!("{error}. The data date is {shown}: to record progress after it, move the data date first (Tools > Schedule..., Current Data Date), then enter it.")
+}
+
 #[derive(Debug)]
 pub struct Draft {
     document: ProjectDocument,
@@ -357,6 +369,15 @@ impl Draft {
                 row.actual_units_hours = units.trim().to_owned();
             }
         }
+        // r28 walk I1: a Finished activity's assignments have no work left. The assigned progress command takes no
+        // inference (assignment_progress_contract), so the entry names each assignment's zero remaining units itself;
+        // marking a resource-loaded activity Finished in the Status tab or a table cell was refused ("A finished assignment
+        // (one with an actual finish) has no remaining units").
+        if self.finished {
+            for row in &mut self.assignments {
+                row.remaining_units_hours = "0".into();
+            }
+        }
         self.validate().map(|(command, _)| command)
     }
 }
@@ -536,4 +557,46 @@ pub fn show(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Command>, bool) {
         },
         cancel,
 )
+}
+
+#[cfg(test)]
+mod finished_with_assignments {
+    use super::{CellChange, Draft};
+    use serde_json::json;
+
+    /// r28 walk I1: the Status tab's Finished tick on a Task Dependent activity with two assignments, started with work
+    /// left on each. The entry names each assignment's zero remaining units (the assigned progress command takes no
+    /// inference), so the session takes it; it was refused ("A finished assignment... has no remaining units").
+    #[test]
+    fn finished_names_zero_remaining_units_and_the_session_takes_it() {
+        let mut s = sam_commands::Session::new(sam_commands::new_document("FIN-ASG", "Finished with assignments", "2095-02-10 17:00").unwrap()).unwrap();
+        s.execute(serde_json::from_value(json!({"command":"upsert_activity","previous_id":null,"id":"A","name":"Task","wbs":"ROOT","duration_hours":16})).unwrap()).unwrap();
+        let mut changes = vec![];
+        for id in ["R1", "R2"] {
+            changes.push(json!({"command":"add_resource","id":id,"name":id,"resource_type":"labor"}));
+            changes.push(json!({"command":"add_resource_assignment","activity_id":"A","resource_id":id,"planned_units_hours":"8","remaining_units_hours":"8"}));
+        }
+        let request: sam_commands::resource_network::Request = serde_json::from_value(json!({"expected_revision":1,"changes":changes})).unwrap();
+        let staged = sam_commands::resource_network::stage(sam_commands::lan::ProjectRevision { revision: 1, state: s.state().clone() }, &request).unwrap();
+        let mut s = sam_commands::Session::new(staged.document().clone()).unwrap();
+        let apply = |s: &mut sam_commands::Session, command: sam_commands::Command| match s.route_for_review(command.clone()).unwrap() {
+            sam_commands::ReviewRoute::Review(preview) => s.apply_review_preview(preview),
+            sam_commands::ReviewRoute::Direct => s.execute(command),
+        };
+        // Started on the 8th with 6 hours left on each assignment.
+        let a = s.document().input.activities[0].clone();
+        let started = Draft::new(&a, s.document()).cell_command(CellChange::Status("in_progress".into()), "2095-02-08 08:00", "2095-02-09 17:00").unwrap();
+        apply(&mut s, started).unwrap();
+        // Finished: what the Status tab sends.
+        let a = s.document().input.activities[0].clone();
+        let finished = Draft::new(&a, s.document()).cell_command(CellChange::Status("completed".into()), "2095-02-08 08:00", "2095-02-09 17:00").unwrap();
+        apply(&mut s, finished).expect("Finished is taken");
+        let a = &s.document().input.activities[0];
+        assert_eq!(a.status, "completed");
+        for value in &a.resources {
+            let r = sam_domain::assignments::ResourceAssignment::read(value).unwrap();
+            assert!(sam_domain::assignments::zero_hours(&r.remaining_units_hours), "{}: no remaining units", r.resource_id);
+            assert_eq!(r.actual_finish.as_deref(), Some("2095-02-09 17:00"), "{}: it finishes with its activity", r.resource_id);
+        }
+    }
 }

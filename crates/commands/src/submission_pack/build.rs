@@ -393,6 +393,13 @@ pub fn build(session: &Session, workspace: &Path, request: &BuildRequest) -> Res
 /// health marks and the new record all go through it (a shared project's are the team's, on the server).
 pub fn build_with(session: &Session, workspace: &Path, records_store: &RecordStore, request: &BuildRequest) -> Result<Built> {
     check_request(request)?;
+    // r29: a submission is the schedule as SAM calculated it. The screens keep the last Schedule's dates after an edit until
+    // the next Schedule (r28 walk D2), and the layout prints what they show, so a project with changes since its last
+    // Schedule is refused here rather than packed with those dates.
+    let state = session.state();
+    if !state.calculation.as_ref().is_some_and(|c| crate::current(&state.document, c).unwrap_or(false)) {
+        return Err("The project has changes since its last Schedule (or has not been scheduled in SAM). Schedule it (F9) first, so the pack is the schedule as calculated.".into());
+    }
     let doc = session.document();
     let project_id = doc.input.project.id.clone();
     let data_date = iso_day(&doc.input.project.data_date);

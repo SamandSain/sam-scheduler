@@ -43,6 +43,9 @@ pub struct Draft {
     type_choices: Option<Result<Vec<String>, String>>,
     /// The retained source's baselines with the import choice, read when the Import page opens.
     source_list: Option<Result<Vec<(SourceBaseline, bool)>, String>>,
+    /// r28 walk F1: Add New Baseline's OK returns to the list with the new baseline in it, as the reference does (the
+    /// window closed); set by a successful Add, taken once by the dialog frame.
+    pub(crate) stay_open: bool,
 }
 
 #[derive(Debug, Default)]
@@ -348,12 +351,24 @@ impl App {
         // with the chosen baseline's fields under it, the command column at the right (Close | Add, Delete, Copy | Update... |
         // Restore | Help), and SAM's own baseline tools at the foot of the column. The window is as wide as the list and the
         // column, so the column is never pushed out of a small window.
+        // r28 walk A6: a baseline captured in SAM is named by its checksum ("SAM-f62868cd2e2e8840..."), which the column cut;
+        // the window shows it as the reference numbers baselines, "MGCC - B1".
+        let shown_ids: Vec<String> = draft
+.summaries
+.iter()
+.enumerate()
+.map(|(n, b)| if b.display_id.starts_with("SAM-") && b.display_id.len() > 20 { format!("{} - B{}", project_row.0, n + 1) } else { b.display_id.clone() })
+.collect();
+        // r28 walk B2: the columns take their widths from what they hold (the names were cut at 150 points while the ID
+        // column had room to spare); the ID column leaves room for the icon and the baselines' indent.
+        let id_w = crate::kit::Col::fit(ui, "Project ID/Baseline ID", shown_ids.iter().map(|r| format!("    {r}")).chain(std::iter::once(project_row.0.clone()))).width + 20.;
+        let name_w = crate::kit::Col::fit(ui, "Baseline Name", draft.summaries.iter().map(|b| b.name.as_str()).chain(std::iter::once(project_row.1.as_str()))).width;
         let cols = [
-            crate::kit::Col::new("Project ID/Baseline ID", 190.),
-            crate::kit::Col::new("Baseline Name", 150.),
+            crate::kit::Col::new("Project ID/Baseline ID", id_w.clamp(150., 240.)),
+            crate::kit::Col::new("Baseline Name", name_w.clamp(150., 320.)),
             crate::kit::Col::new("Data Date", 84.),
             crate::kit::Col::new("Date Added", 84.),
-            crate::kit::Col::new("Last Update Date", 112.),
+            crate::kit::Col::new("Last Update Date", crate::kit::Col::fit(ui, "Last Update Date", std::iter::empty::<&str>()).width.max(112.)),
         ];
         let width = crate::kit::cols_width(&cols);
         let mut pick: Option<String> = None;
@@ -368,8 +383,8 @@ impl App {
                     if crate::kit::list_row(ui, &cols, draft.selected.is_empty(), Some(crate::icons::IconId::RowProject), &[&project_row.0, &project_row.1]).clicked() {
                         pick = Some(String::new());
                     }
-                    for b in &draft.summaries {
-                        let id = format!("    {}", b.display_id);
+                    for (n, b) in draft.summaries.iter().enumerate() {
+                        let id = format!("    {}", shown_ids[n]);
                         let cells = [id.as_str(), b.name.as_str(), &date(b.data_date.as_ref()), &date(b.date_added.as_ref()), &date(b.last_update.as_ref())];
                         if crate::kit::list_row(ui, &cols, draft.selected == b.id, Some(crate::icons::IconId::Baseline), &cells).clicked() {
                             pick = Some(b.id.clone());
@@ -1339,6 +1354,7 @@ impl App {
                         && let Some(s) = &self.session
                     {
                         draft.summaries = s.list_baselines();
+                        draft.stay_open = true;
                         back = true;
                     }
                     outcome = Some(result);

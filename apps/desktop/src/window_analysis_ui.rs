@@ -172,10 +172,16 @@ fn draw_view(state: &mut WaState, ui: &mut egui::Ui) -> Option<Act> {
             (Some(a), Some(b)) => format!("{} to {}", a.label, b.label),
             _ => String::new(),
         };
-        ui.label(egui::RichText::new(format!(
+        // r28 walk L2: the line keeps clear of the commands and chips at the right of the row (it ran under "Half-step split
+        // on" at 1440 wide); what does not fit ends in "..." and shows whole on hover.
+        let line = format!(
             "{} \u{b7} {span} \u{b7} {} updates, {} windows \u{b7} {}",
             report.project_name, report.summary.updates, report.summary.windows, unit_words(report)
-)).color(theme::SECONDARY));
+);
+        let room = (ui.available_width() - 470.).max(160.);
+        ui.allocate_ui(egui::vec2(room, ui.spacing().interact_size.y), |ui| {
+            ui.add(egui::Label::new(egui::RichText::new(line.as_str()).color(theme::SECONDARY)).truncate()).on_hover_text(line.as_str());
+        });
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             // The view's commands stay in its heading row, in view at any window size.
             if ui.add(kit::cmd("Export...")).clicked() {
@@ -250,7 +256,10 @@ fn draw_view(state: &mut WaState, ui: &mut egui::Ui) -> Option<Act> {
                 let width = (ui.available_width() * 0.42).clamp(320., 480.);
                 let left = ui.vertical(|ui| summary(ui, report, width));
                 let room = ui.available_width().max(300.);
-                ui.vertical(|ui| chart(ui, report, chosen, egui::vec2(room, left.response.rect.height().max(260.)))); 
+                // r28 walk L1: the chart takes the height left in view (200 to 260 points, never less than the summary's), so its
+                // lowest point is not under the details pane.
+                let in_view = (ui.clip_rect().bottom() - left.response.rect.top() - SP_SM).clamp(200., 260.);
+                ui.vertical(|ui| chart(ui, report, chosen, egui::vec2(room, left.response.rect.height().max(in_view))));
             });
         }
     });    act
@@ -347,7 +356,7 @@ fn day_number(stored: &str) -> Option<f64> {
 fn chart(ui: &mut egui::Ui, report: &Report, chosen: usize, size: egui::Vec2) {
     egui::Frame::new().stroke(Stroke::new(1., theme::BORDER)).fill(theme::CANVAS).show(ui, |ui| {
         let _ = kit::display_bar(ui, "Forecast finish by update", size.x - 2.);
-        let (rect, response) = ui.allocate_exact_size(egui::vec2(size.x - 2., (size.y - kit::ROW_H - 26.).max(180.)), egui::Sense::hover());
+        let (rect, response) = ui.allocate_exact_size(egui::vec2(size.x - 2., (size.y - kit::ROW_H - 26.).max(140.)), egui::Sense::hover());
         let painter = ui.painter_at(rect);
         let font = theme::font(theme::CHART);
         let finish_of = |u: &sam_commands::window_analysis::report::UpdateRow| match report.settings.basis {
@@ -390,9 +399,11 @@ fn chart(ui: &mut egui::Ui, report: &Report, chosen: usize, size: egui::Vec2) {
         }
         painter.line_segment([plot.left_bottom(), plot.right_bottom()], Stroke::new(1., theme::BORDER));
         painter.line_segment([plot.left_top(), plot.left_bottom()], Stroke::new(1., theme::BORDER));
-        // Month ticks along the data dates.
+        // Month ticks along the data dates. A month name that would run into the "Data date" caption at the right keeps its
+        // tick and leaves out its name (r29: "May" ran over the caption once the chart showed whole).
         {
             use chrono::Datelike;
+            let caption_left = plot.right() - painter.layout_no_wrap("Data date".into(), font.clone(), theme::SECONDARY).size().x - SP_SM;
             let mut month = chrono::NaiveDate::from_num_days_from_ce_opt(x0 as i32).and_then(|d| d.with_day(1));
             while let Some(m) = month {
                 let d = f64::from(m.num_days_from_ce());
@@ -401,7 +412,11 @@ fn chart(ui: &mut egui::Ui, report: &Report, chosen: usize, size: egui::Vec2) {
                 }
                 if d >= x0 {
                     painter.line_segment([egui::pos2(x(d), plot.bottom()), egui::pos2(x(d), plot.bottom() + 4.)], Stroke::new(1., theme::BORDER));
-                    painter.text(egui::pos2(x(d), plot.bottom() + 6.), egui::Align2::CENTER_TOP, m.format("%b").to_string(), font.clone(), theme::SECONDARY);
+                    let name = m.format("%b").to_string();
+                    let half = painter.layout_no_wrap(name.clone(), font.clone(), theme::SECONDARY).size().x / 2.;
+                    if x(d) + half < caption_left {
+                        painter.text(egui::pos2(x(d), plot.bottom() + 6.), egui::Align2::CENTER_TOP, name, font.clone(), theme::SECONDARY);
+                    }
                 }
                 month = m.checked_add_months(chrono::Months::new(1));
             }

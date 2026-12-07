@@ -1133,6 +1133,7 @@ mod tests {
 .unwrap();
         ProjectState {
             file_dates_v1: None,
+            last_schedule_v1: None,
             compat_conversion_v2: None,
             activity_planned_finishes: Default::default(),
             check_schedule: None,

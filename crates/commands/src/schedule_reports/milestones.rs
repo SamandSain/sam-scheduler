@@ -26,7 +26,7 @@ pub struct MilestonesReport {
     pub total: usize,
 }
 
-use super::read::{Ctx, day, days_text, show};
+use super::read::{Ctx, day, days_text, show, show_actual};
 use crate::Result;
 use crate::report_page::{Align, Cell, Column, Page, Row, Tone};
 
@@ -107,7 +107,7 @@ pub(super) fn page(report: &MilestonesReport, printed: &str) -> Page {
                 Cell::Text(r.activity_id.clone()),
                 Cell::Text(r.name.clone()),
                 r.baseline_date.as_deref().map_or(Cell::Empty, |d| Cell::Date(show(d))),
-                Cell::Date(show(&r.forecast_date)),
+                Cell::Date(show_actual(&r.forecast_date, r.status == "Done")),
                 var,
                 status,
             ],

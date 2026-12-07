@@ -3598,6 +3598,9 @@ impl eframe::App for App {
         let room = ui.available_height();
         let table_floor = 300.;
         let details_height = (room * if room < 520. { 0.34 } else { 0.45 }).min(room - table_floor).clamp(90., 420.);
+        // r28 walk L1: Window Analysis opens its details a little lower, so the windows table and the forecast chart under it
+        // show whole at 1440 x 900 (the chart's lowest point was under the pane); the splitter still moves it.
+        let details_height = if self.view == View::WindowAnalysis { details_height.min(room * 0.38) } else { details_height };
         // A docked window's details are its own at the bottom (Resource Assignments: General and User Defined Fields;
         // whose tabs always show.
         // Window Analysis: the chosen window's tabs (Longest Path... Note) are its details.
@@ -3758,12 +3761,13 @@ impl eframe::App for App {
                 };
                 let wbs_rows = Rows {
                     items: if self.view == View::Wbs {
-                        rows.items.iter().filter(|r| r.group).cloned().collect()
+                        crate::gantt::wbs_window_rows(&rows.items)
                     } else {
                         vec![]
                     },
                     links: vec![],
                     data_date: rows.data_date.clone(),
+                    project_id: self.session.as_ref().map(|s| s.document().input.project.id.clone()).unwrap_or_default(),
 ..Default::default()
                 };
                 let rows = if self.view == View::Wbs {

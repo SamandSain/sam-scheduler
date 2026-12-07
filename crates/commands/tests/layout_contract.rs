@@ -292,11 +292,10 @@ fn reports_distinguish_actual_missing_completed_and_empty_filters() {
     let (mut s, _) = fixture();
     let report = s.activity_report().unwrap();
     assert!(report.calculation.is_none());
-    assert_eq!(
-        report.rows[0].cells[3].basis,
-        ReportCellBasis::NotCalculated
-);
-    assert_eq!(report.rows[0].cells[3].value, None);
+    // r29 (the walk's D1): before the first Schedule the screens show where the reference puts a new activity, marked as
+    // not SAM's calculation (the CSV export leaves it blank).
+    assert_eq!(report.rows[0].cells[3].basis, ReportCellBasis::LastSchedule);
+    assert!(report.rows[0].cells[3].value.is_some());
     apply(
         &mut s,
         json!({"command":"activity_progress","id":"A","status":"completed","actual_start":"2116-01-05 08:00","actual_finish":"2116-01-05 10:00","remaining_duration_hours":0}),

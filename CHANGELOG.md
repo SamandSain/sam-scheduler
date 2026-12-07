@@ -2,6 +2,16 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.1]
+
+### Fixed
+- Marking an activity with resource assignments Finished in Activity Details works; an actual date after the data date is still refused, and the message says how to move the data date first.
+- Report dates of started and finished activities carry the "A" (actual) mark in the PDF, HTML, Excel and Print Preview.
+- After an edit, the Activities table, the Gantt bars and the details keep the last schedule's dates until you schedule again (F9); a new activity shows its dates at once; a project saved by an earlier version opens with its dates showing. These dates are for the screen only: the CSV export leaves them blank and the Submission Pack asks you to schedule first.
+- The WBS window shows the project ID, its own column headings and each element's lowest total float; Maintain Baselines stays open after Add and lists the new baseline with a readable ID; a calendar added from the Global list is a Global calendar; the XER export of a project made in SAM starts with today's date and the base currency filled in; the WBS, calendar, predecessor and successor drop-downs show the chosen item's ID and name.
+- Trace Logic and Activity Network boxes show total float, durations, start and finish. Schedule Health's logic check no longer counts the project's own first and last milestones as missing logic, and the critical path length index shows its working. Print Preview opens fitted to the page width. Window Analysis: the heading line stays clear of its labels and the forecast chart shows whole.
+- A name too long for its column ends in an ellipsis and shows in full when you point at it; the Activity ID column widens under nested WBS bands. Clicking a bar on the Gantt chart selects its activity and right-clicking it opens the chart's menu. `sam-scheduler COMMAND --help` prints that command's help.
+
 ## [0.4.0]
 
 ### Added

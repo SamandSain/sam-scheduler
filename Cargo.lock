@@ -4000,7 +4000,7 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 
 [[package]]
 name = "sam-agent"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "sam-commands",
  "sam-domain",
@@ -4013,7 +4013,7 @@ dependencies = [
 
 [[package]]
 name = "sam-commands"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "base64 0.22.1",
  "calamine",
@@ -4033,7 +4033,7 @@ dependencies = [
 
 [[package]]
 name = "sam-compare"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "sam-domain",
  "serde",
@@ -4042,7 +4042,7 @@ dependencies = [
 
 [[package]]
 name = "sam-desktop"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "chrono",
  "eframe",
@@ -4064,7 +4064,7 @@ dependencies = [
 
 [[package]]
 name = "sam-domain"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -4075,7 +4075,7 @@ dependencies = [
 
 [[package]]
 name = "sam-engine"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "chrono",
  "sam-domain",
@@ -4085,7 +4085,7 @@ dependencies = [
 
 [[package]]
 name = "sam-exchange"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "calamine",
  "chrono",
@@ -4101,7 +4101,7 @@ dependencies = [
 
 [[package]]
 name = "sam-lan-client"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "reqwest",
  "sam-commands",
@@ -4113,7 +4113,7 @@ dependencies = [
 
 [[package]]
 name = "sam-scheduler"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "mimalloc",
  "rmcp",
@@ -4133,7 +4133,7 @@ dependencies = [
 
 [[package]]
 name = "sam-server"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "axum",
  "axum-server",
@@ -4160,7 +4160,7 @@ dependencies = [
 
 [[package]]
 name = "sam-service-host"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "windows-service",
  "windows-sys 0.61.2",
@@ -4168,7 +4168,7 @@ dependencies = [
 
 [[package]]
 name = "sam-storage"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",

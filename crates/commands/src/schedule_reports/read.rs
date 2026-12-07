@@ -156,6 +156,18 @@ pub(super) fn show(s: &str) -> String {
     parse_day(s).map(|d| d.format("%d-%b-%y").to_string()).unwrap_or_else(|_| s.to_owned())
 }
 
+/// A date as `show` writes it, with the schedulers' "A" when it is an actual date ("05-Apr-27 A"), as the Activities
+/// table writes it.
+pub(super) fn show_actual(s: &str, actual: bool) -> String {
+    let shown = show(s);
+    if actual && !shown.is_empty() { format!("{shown} A") } else { shown }
+}
+
+/// Whether an activity of this status has an actual start (in progress or complete).
+pub(super) fn started(status: &str) -> bool {
+    status == "in_progress" || status == "completed"
+}
+
 /// Days as the screens write them: "-5d", "+3d", "0d", "-2.5d".
 pub(super) fn days_text(d: f64) -> String {
     let r = (d * 10.0).round() / 10.0;

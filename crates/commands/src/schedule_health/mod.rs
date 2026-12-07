@@ -293,7 +293,9 @@ fn build(state: &ProjectState, saved: Option<&Settings>, marks: &[Mark]) -> Resu
             13 => cpli_check.take().expect("check 13 is built once"),
             _ => {
                 let id = SHARED.iter().find(|(n, _)| *n == number).map_or("", |(_, id)| *id);
-                shared_check(&ctx, number, rows.iter().find(|r| r.id == id), &settings, &baseline, unscheduled)
+                let row = rows.iter().find(|r| r.id == id);
+                let ends_kept = if number == 1 { row.map(|r| without_project_ends(&ctx, r)) } else { None };
+                shared_check(&ctx, number, ends_kept.as_ref().or(row), &settings, &baseline, unscheduled)
             }
         };
         checks.push(check);
@@ -446,6 +448,38 @@ fn settings_used(ctx: &Ctx, settings: &Settings, source: &str) -> SettingsUsed {
         test_days: TEST_DAYS,
         index_target: INDEX_TARGET,
     }
+}
+
+/// Check 1 (Logic) without the project's own ends (r28 walk J1): the check's words say only the first activity may have
+/// no predecessor and only the last no successor, and the standard checks leave the project's start and finish
+/// milestones out, but Check Schedule counts them, so a fully tied schedule failed (M9000 "No successor", 1 of 9). The
+/// one unfinished start milestone with no predecessor and the one unfinished finish milestone with no successor (each
+/// tied on its other side) are not counted; a project that ends on a task, or has several open ends, still counts them.
+fn without_project_ends(ctx: &Ctx, row: &crate::CheckRow) -> crate::CheckRow {
+    let rel = &ctx.doc.input.relationships;
+    let open: Vec<(&str, bool, bool)> = row
+.failing_activities
+.iter()
+.filter_map(|id| ctx.activity(id).filter(|a| a.status != "completed").map(|a| (id.as_str(), rel.iter().any(|r| r.successor == *id), rel.iter().any(|r| r.predecessor == *id))))
+.collect();
+    let mut ends = Vec::new();
+    for (kind, has_pred, has_succ) in [("start_milestone", false, true), ("finish_milestone", true, false)] {
+        let candidates: Vec<&str> = open.iter().filter(|(_, p, s)| *p == has_pred && *s == has_succ).map(|(id, ..)| *id).collect();
+        if let [only] = candidates.as_slice()
+            && ctx.activity(only).is_some_and(|a| a.activity_type == kind)
+        {
+            ends.push((*only).to_owned());
+        }
+    }
+    let mut kept = row.clone();
+    if ends.is_empty() {
+        return kept;
+    }
+    kept.failing_activities.retain(|id| !ends.contains(id));
+    kept.count = kept.count.saturating_sub(ends.len());
+    kept.percentage = (kept.total > 0).then(|| kept.count as f64 * 100.0 / kept.total as f64);
+    kept.passes = crate::check_schedule::check_target(0, kept.count, kept.total, &kept.target);
+    kept
 }
 
 /// The index of check `number` in Check Schedule's own list of 14 (checks 12 and 13 have none).

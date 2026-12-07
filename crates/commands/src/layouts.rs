@@ -49,6 +49,10 @@ pub enum ReportCellBasis {
     IndependentCpm,
     /// A date, float or duration the imported file stores, shown before SAM's own first Schedule (never SAM's calculation).
     FileStored,
+    /// A date or float of the last Schedule kept on the screens after an edit, or placed for an activity no Schedule has
+    /// placed yet (r28 walk D2, r29 D1; `ProjectState::last_schedule_v1`): shown until the next Schedule, never SAM's
+    /// current calculation, so the CSV export leaves it blank.
+    LastSchedule,
     SavedPerformance,
     NotCalculated,
     NotApplicable,
@@ -550,8 +554,12 @@ impl Session {
         };
         // An imported project that SAM has not scheduled yet reports the dates its file stores, marked as the file's.
         let from_file = calc.is_none() && self.state.file_dates_v1.is_some();
+        let from_last = calc.is_none() && !from_file && self.state.last_schedule_v1.is_some();
+        let shown_basis = if from_file { ReportCellBasis::FileStored } else if from_last { ReportCellBasis::LastSchedule } else { ReportCellBasis::IndependentCpm };
         let results: BTreeMap<_, _> = calc
 .or(self.state.file_dates_v1.as_deref())
+            // r28 walk D2: after an edit, the last Schedule's dates until the next one (display only).
+.or(self.state.last_schedule_v1.as_deref())
 .iter()
 .flat_map(|c| c.activities.iter())
 .map(|a| (a.key.activity.as_str(), &a.values))
@@ -638,7 +646,7 @@ impl Session {
 .cloned();
                 ReportCell {
                     basis: if value.is_some() {
-                        if from_file { ReportCellBasis::FileStored } else { ReportCellBasis::IndependentCpm }
+                        shown_basis.clone()
                     } else {
                         ReportCellBasis::NotCalculated
                     },
@@ -758,7 +766,7 @@ impl Session {
                 ActivityColumn::SchedulePercentComplete => match schedule_percents.get(&a.id) {
                     Some(share) => ReportCell {
                         value: Some(percent_of(*share)),
-                        basis: if from_file { ReportCellBasis::FileStored } else { ReportCellBasis::IndependentCpm },
+                        basis: shown_basis.clone(),
                     },
                     None => ReportCell { value: None, basis: ReportCellBasis::NotCalculated },
                 },
@@ -1271,7 +1279,9 @@ impl Session {
 .cells
 .iter()
 .chain(activity.custom_cells.iter())
-.map(|c| c.value.as_deref().unwrap_or("")),
+                    // The data export carries SAM's own results only: the last Schedule's dates kept on the screens until
+                    // the next Schedule stay blank (r29).
+.map(|c| if c.basis == ReportCellBasis::LastSchedule { "" } else { c.value.as_deref().unwrap_or("") }),
 );
         }
         write_new(path, output.as_bytes())

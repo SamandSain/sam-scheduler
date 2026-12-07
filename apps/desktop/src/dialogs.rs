@@ -609,12 +609,16 @@ fn choose(
     items: impl Iterator<Item = (String, String)>,
 ) {
     let label_response = ui.label(label);
+    let items: Vec<(String, String)> = items.collect();
+    // r28 walk A4: the chosen entry reads as it does in the list and in the details pane ("3  Sitework and foundations"),
+    // not as its bare ID ("3").
+    let shown = if value.is_empty() {
+        "Choose…".to_owned()
+    } else {
+        items.iter().find(|(id, _)| id == value).filter(|(id, name)| !name.is_empty() && name != id).map_or_else(|| value.clone(), |(id, name)| format!("{id}  {name}"))
+    };
     egui::ComboBox::from_id_salt(label)
-.selected_text(if value.is_empty() {
-            "Choose…"
-        } else {
-            value.as_str()
-        })
+.selected_text(shown)
 .width(310.)
 .show_ui(ui, |ui| {
             for (id, name) in items {
@@ -1563,7 +1567,8 @@ impl App {
                     let(command,cancel)=crate::progress_dialog::show(ui,draft); close=cancel;
                     if let Some(command)=command {
                         let assigned=matches!(command, Command::AssignedActivityProgress {..});
-                        outcome=Some(self.apply(command).map(|()|if assigned {"Assignment progress applied. F9 checks sequence and recalculates; F10 commits.".into()}else{"Progress applied. F9 recalculates; F10 commits.".into()}));
+                        let data_date=self.session.as_ref().map(|s|s.document().input.project.data_date.clone()).unwrap_or_default();
+                        outcome=Some(self.apply(command).map(|()|if assigned {"Assignment progress applied. F9 checks sequence and recalculates; F10 commits.".into()}else{"Progress applied. F9 recalculates; F10 commits.".into()}).map_err(|e|crate::progress_dialog::explain_data_date(e,&data_date)));
                     }
                 },
                 Dialog::AssignResourceCalendar {resource_id,calendar_id} => {
@@ -2464,6 +2469,11 @@ impl App {
                     if *file_action==FileAction::ExportXer {
                         let old_options=(export_date.clone(),currency.clone(),*xer_inputs_only);
                         if self.session.as_ref().is_some_and(|s|s.document().source_xer.is_none()) {
+                            // r28 walk G1: a project made in SAM starts with today's date (this computer's clock) and the
+                            // workspace's base currency, as the resource and role exports do; Preview refused the empty
+                            // boxes ("Export date must be YYYY-MM-DD").
+                            if export_date.is_empty() { *export_date=crate::date_picker::local_today().format("%Y-%m-%d").to_string(); }
+                            if currency.is_empty() { *currency=crate::rate_display::base_currency(); }
                             crate::layout::form_grid("xer-export-fields").show(ui,|ui| {
                                 date_text(ui,"Export date",export_date,crate::date_picker::Kind::Date);
                                 text(ui,"Currency code",currency,"CAD");
@@ -2500,7 +2510,8 @@ impl App {
                         }
                     }
                     if matches!(file_action,FileAction::ExportResourcesXer|FileAction::ExportRolesXer) {
-                        if export_date.is_empty() { *export_date=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok().and_then(|d| chrono::DateTime::from_timestamp(d.as_secs() as i64,0)).map(|t| t.format("%Y-%m-%d").to_string()).unwrap_or_default(); }
+                        // Today on this computer's clock (it took the UTC date, a day off in the evening west of UTC).
+                        if export_date.is_empty() { *export_date=crate::date_picker::local_today().format("%Y-%m-%d").to_string(); }
                         crate::layout::form_grid("xer-dictionary-fields").show(ui,|ui| {
                             date_text(ui,"Export date",export_date,crate::date_picker::Kind::Date);
                             text(ui,"Currency code",currency,"CAD");
@@ -2994,11 +3005,16 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
         }
         if let Some(result) = outcome {
             self.dialog_error = result.as_ref().err().cloned();
+            // r28 walk F1: Maintain Baselines stays open after Add New Baseline, showing the new baseline in its list.
+            let mut kept_list = false;
+            if let Dialog::Baselines { draft } = &mut dialog {
+                kept_list = std::mem::take(&mut draft.stay_open);
+            }
             // Sign In stays open while the server answers ("Signing in..." is not the end; its own back-to-Open-Shared-Project replacement closes it, r25-mac: the password sign-in was lost when the window closed at once).
             // A window that offers several actions stays open after each one (the Report Wizard's last step saves the
             // Expense Categories and Cost Accounts managers and Edit > Replace (Find Next, Replace and Replace All leave it open) are such windows too: The standard behaviour keeps them open after each Add, and the staged
             // change's Review comes back to them when it is confirmed (tfD2).
-            if result.is_ok() && !matches!(&dialog, Dialog::ActivityFields { .. } | Dialog::ExpenseCategories { .. } | Dialog::CostAccounts { .. } | Dialog::FindReplace { .. } | Dialog::Find { .. } | Dialog::ReportWizard { .. } | Dialog::ReportBatches { .. } | Dialog::Columns { .. } | Dialog::Filters { .. } | Dialog::FilterEdit { .. } | Dialog::ViewBars { .. } | Dialog::ViewTimeScale { .. } | Dialog::ViewTableFont { .. } | Dialog::Eps(_) | Dialog::GroupLevel(_) | Dialog::Accounts(_) | Dialog::AdminPreferences(_) | Dialog::UserPreferences(_) | Dialog::Currencies(_) | Dialog::AdminCategories(_) | Dialog::ProjectAccess(_) | Dialog::WbsEarnedValue(_) | Dialog::ProjectCopyDelete(_) | Dialog::WorkOffline(_) | Dialog::RecordMerge(_) | Dialog::LdapSettings(_) | Dialog::LdapSignIn(_) | Dialog::SignIn(_) | Dialog::FundingDictionary(_) | Dialog::Reflections(_) | Dialog::GlobalChangeRules(_) | Dialog::Calendar { .. } | Dialog::GlobalCalendars(_) | Dialog::TopDown { .. }) {
+            if result.is_ok() && !kept_list && !matches!(&dialog, Dialog::ActivityFields { .. } | Dialog::ExpenseCategories { .. } | Dialog::CostAccounts { .. } | Dialog::FindReplace { .. } | Dialog::Find { .. } | Dialog::ReportWizard { .. } | Dialog::ReportBatches { .. } | Dialog::Columns { .. } | Dialog::Filters { .. } | Dialog::FilterEdit { .. } | Dialog::ViewBars { .. } | Dialog::ViewTimeScale { .. } | Dialog::ViewTableFont { .. } | Dialog::Eps(_) | Dialog::GroupLevel(_) | Dialog::Accounts(_) | Dialog::AdminPreferences(_) | Dialog::UserPreferences(_) | Dialog::Currencies(_) | Dialog::AdminCategories(_) | Dialog::ProjectAccess(_) | Dialog::WbsEarnedValue(_) | Dialog::ProjectCopyDelete(_) | Dialog::WorkOffline(_) | Dialog::RecordMerge(_) | Dialog::LdapSettings(_) | Dialog::LdapSignIn(_) | Dialog::SignIn(_) | Dialog::FundingDictionary(_) | Dialog::Reflections(_) | Dialog::GlobalChangeRules(_) | Dialog::Calendar { .. } | Dialog::GlobalCalendars(_) | Dialog::TopDown { .. }) {
                 close = true;
             }
             self.report(result);

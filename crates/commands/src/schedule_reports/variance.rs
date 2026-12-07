@@ -24,6 +24,9 @@ pub struct VarianceRow {
     pub baseline_finish: String,
     pub finish: String,
     pub finish_variance_days: f64,
+    /// not_started, in_progress or completed: whether the start and finish are actual dates.
+    #[serde(default)]
+    pub status: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -37,7 +40,7 @@ pub struct VarianceReport {
     pub rows: Vec<VarianceRow>,
 }
 
-use super::read::{Ctx, day, days_text, show};
+use super::read::{Ctx, day, days_text, show, show_actual, started};
 use super::Options;
 use crate::Result;
 use crate::report_page::{Align, Cell, Column, Figure, Page, Row, Tone};
@@ -70,6 +73,7 @@ pub(super) fn build(ctx: &Ctx, opts: &Options) -> Result<VarianceReport> {
             baseline_finish: day(&b.finish).to_owned(),
             finish: day(&a.finish).to_owned(),
             finish_variance_days: ctx.working_days(&a.finish, &b.finish)?,
+            status: a.status.clone(),
         });
     }
     // The largest finish slip first (the most negative variance), then the largest start slip, then the Activity ID.
@@ -143,10 +147,10 @@ pub(super) fn page(report: &VarianceReport, printed: &str) -> Page {
                 Cell::Text(r.activity_id.clone()),
                 Cell::Text(r.name.clone()),
                 Cell::Date(show(&r.baseline_start)),
-                Cell::Date(show(&r.start)),
+                Cell::Date(show_actual(&r.start, started(&r.status))),
                 var_cell(r.start_variance_days),
                 Cell::Date(show(&r.baseline_finish)),
-                Cell::Date(show(&r.finish)),
+                Cell::Date(show_actual(&r.finish, r.status == "completed")),
                 var_cell(r.finish_variance_days),
             ],
         });

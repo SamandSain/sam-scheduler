@@ -378,7 +378,9 @@ pub fn set_progress(
     a.actual_start = actual_start;
     a.actual_finish = actual_finish;
     a.remaining_duration_hours = Some(remaining);
-    // R25-RESPROG: an assignment without its own actual dates takes the activity's.
+    // R25-RESPROG: an assignment without its own actual dates takes the activity's. A completion names each assignment's
+    // zero remaining units itself (assignment_progress_contract: no inference on this route); the desktop's progress entry
+    // sends them (progress_dialog::Draft, r28 walk I1).
     follow_activity_progress(a, &before_status, before_finish.as_deref(), false)?;
     validate_input_progress(a, &doc.input.project.data_date)?;
     // Run 7 E3: progress entry is on the rules for every project.

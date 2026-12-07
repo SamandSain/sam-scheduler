@@ -482,11 +482,10 @@ fn copy_from(
         copy.source = id;
         copy.excluded = before - next.exceptions.len();
         next.id.clear();
-        // The new calendar is of the type the list shows (the standard behaviour adds to the list that is open).
-        if compat.kind != Kind::Global {
-            next.calendar_type = Some(compat.kind.calendar_type());
-            next.personal = false;
-        }
+        // The new calendar is of the type the list shows (the standard behaviour adds to the list that is open). r28 walk E1: the Global list's
+        // new calendar is a Global one too; it kept a copied unclassified calendar's type and read "Unclassified".
+        next.calendar_type = Some(compat.kind.calendar_type());
+        next.personal = false;
         next.base_calendar_id = None;
         *calendar = next;
         *adding = true;

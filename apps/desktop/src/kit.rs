@@ -961,13 +961,7 @@ pub fn heading_band(ui: &mut egui::Ui, cols: &[Col]) {
     let mut x = rect.left();
     for (i, col) in cols.iter().enumerate() {
         let cell = egui::Rect::from_x_y_ranges(x..=x + col.width, rect.y_range());
-        painter.with_clip_rect(cell.shrink2(egui::vec2(SP_XS, 0.))).text(
-            egui::pos2(cell.left() + SP_SM, cell.center().y),
-            egui::Align2::LEFT_CENTER,
-            col.title,
-            theme::semibold(theme::BODY),
-            theme::INK,
-);
+        paint_cell_text(painter, cell, cell.left() + SP_SM, cell.center().y, col.title, theme::semibold(theme::BODY), theme::INK);
         x += col.width;
         if i + 1 < cols.len() {
             painter.line_segment([egui::pos2(x, rect.top() + 3.), egui::pos2(x, rect.bottom() - 3.)], Stroke::new(1., theme::BORDER));
@@ -975,8 +969,33 @@ pub fn heading_band(ui: &mut egui::Ui, cols: &[Col]) {
     }
 }
 
+/// Paints one cell's text from `left` at height `y`, shortened to the cell with "…" where it does not fit (r28 walk B2:
+/// names were cut flat at the column's edge, and nothing showed the rest). True when it was shortened, so the row can show
+/// it whole on hover ([`hover_whole`]).
+pub fn paint_cell_text(painter: &egui::Painter, cell: egui::Rect, left: f32, y: f32, text: &str, font: egui::FontId, colour: Color32) -> bool {
+    let room = cell.right() - SP_XS - left;
+    // Two points of slack: text the cell clipped by a pixel before stays whole (the clip still holds it to the cell).
+    let shown = crate::table::elide(painter, text, &font, room + 2.);
+    let cut = shown != text;
+    painter.with_clip_rect(cell.shrink2(egui::vec2(SP_XS, 0.))).text(egui::pos2(left, y), egui::Align2::LEFT_CENTER, shown, font, colour);
+    cut
+}
+
+/// The whole text of the shortened cell under the pointer, as the row's hover text (each `cuts` entry: the cell and its
+/// whole text).
+pub fn hover_whole(ui: &egui::Ui, response: egui::Response, cuts: &[(egui::Rect, String)]) -> egui::Response {
+    if !response.hovered() || cuts.is_empty() {
+        return response;
+    }
+    match ui.ctx().pointer_hover_pos().and_then(|p| cuts.iter().find(|(cell, _)| cell.contains(p))) {
+        Some((_, whole)) => response.on_hover_text(whole.clone()),
+        None => response,
+    }
+}
+
 /// One row of a list panel: the whole row is the click area; the selected row takes the selection fill, a hovered one the tint.
-/// The first cell carries `icon` before its text; every cell's text is clipped to its column. Read `clicked` / `double_clicked`.
+/// The first cell carries `icon` before its text; a cell's text too long for its column ends in "…" and shows whole on
+/// hover. Read `clicked` / `double_clicked`.
 pub fn list_row(ui: &mut egui::Ui, cols: &[Col], selected: bool, icon: Option<IconId>, cells: &[&str]) -> egui::Response {
     let inked: Vec<(&str, Color32)> = cells.iter().map(|c| (*c, theme::INK)).collect();
     list_row_tinted(ui, cols, selected, icon, &inked)
@@ -995,6 +1014,7 @@ pub fn list_row_tinted(ui: &mut egui::Ui, cols: &[Col], selected: bool, icon: Op
     }
     // The reference's grid lines: a rule under every row and between the columns.
     painter.line_segment([egui::pos2(rect.left(), rect.bottom() - 0.5), egui::pos2(rect.right(), rect.bottom() - 0.5)], Stroke::new(1., theme::GRID_LINE));
+    let mut cuts: Vec<(egui::Rect, String)> = vec![];
     let mut x = rect.left();
     for (i, col) in cols.iter().enumerate() {
         if i > 0 {
@@ -1009,11 +1029,14 @@ pub fn list_row_tinted(ui: &mut egui::Ui, cols: &[Col], selected: bool, icon: Op
             icons::paint(painter, at, icon, true);
             left += ICON + SP_XS;
         }
-        if let Some((text, colour)) = tinted.get(i) {
-            painter.with_clip_rect(cell.shrink2(egui::vec2(SP_XS, 0.))).text(egui::pos2(left, cell.center().y), egui::Align2::LEFT_CENTER, *text, theme::font(theme::BODY), *colour);
+        if let Some((text, colour)) = tinted.get(i)
+            && paint_cell_text(painter, cell, left, cell.center().y, text, theme::font(theme::BODY), *colour)
+        {
+            cuts.push((cell, text.trim().to_owned()));
         }
         x += col.width;
     }
+    let response = hover_whole(ui, response, &cuts);
     let name = cells.join(", ");
     response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, name.clone()));
     response

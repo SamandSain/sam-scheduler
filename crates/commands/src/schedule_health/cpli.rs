@@ -17,7 +17,8 @@ pub(super) fn run(ctx: &Ctx, baseline: &Baseline) -> (Check, IndexDetail) {
         (None, Some(length), Some(float), Some(passed)) => (
             if passed { State::Pass } else { State::Fail },
             Some(length.round().max(0.0) as u64),
-            format!("{} {} {} days", days(length), if float < 0.0 { '-' } else { '+' }, days(float.abs())),
+            // r28 walk A8: the sum as it is worked out, "(51 - 10) / 51 days" (it read "51 - 10 days").
+            format!("({} {} {}) / {} days", days(length), if float < 0.0 { '-' } else { '+' }, days(float.abs()), days(length)),
             detail.index_text.clone(),
 ),
         _ => (State::NotCounted, None, String::new(), String::new()),

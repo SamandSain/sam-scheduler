@@ -479,9 +479,10 @@ impl App {
         let progress = |change: CellChange, app: &mut App| -> Result<String, String> {
             let (start, finish) = app.cell_dates(&a.id);
             let early_finish = (!finish.is_empty()).then(|| finish.clone());
-            let command = crate::progress_dialog::Draft::new(&a, &doc).with_early_finish(early_finish).cell_command(change, &start, &finish)?;
+            let explain = |e: String| crate::progress_dialog::explain_data_date(e, &doc.input.project.data_date);
+            let command = crate::progress_dialog::Draft::new(&a, &doc).with_early_finish(early_finish).cell_command(change, &start, &finish).map_err(explain)?;
             let assigned = matches!(command, Command::AssignedActivityProgress { .. });
-            app.apply(command)?;
+            app.apply(command).map_err(explain)?;
             Ok(if assigned { "Assignment progress applied. F9 checks sequence and recalculates; F10 commits." } else { "Progress applied. F9 recalculates; F10 commits." }.into())
         };
         match c {
@@ -834,7 +835,12 @@ impl App {
                     Ok(spec) => self.cells.get_mut(table).begin(row, col, spec, seed),
                     // A double-click on a read-only cell keeps the row's own double-click action.
                     Err(_) if double => {}
-                    Err(reason) => self.report(Err(reason)),
+                    // r28 walk A5: a cell that cannot be edited says why, as a note rather than a failure: a second click on
+                    // the project's own WBS row showed "The project's own WBS element is named by the project..." as an error.
+                    Err(reason) => {
+                        self.message = reason;
+                        self.failure = false;
+                    }
                 }
             }
             CellEvent::Commit { row, col, text, then } => {

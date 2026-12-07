@@ -83,9 +83,18 @@ Other: lan (a shared SAM server), access, offline, merge, planner, project-copy,
 connection-settings, calculate and the other file tools. Run help all for each one.
 Exit codes: 0 success; 1 mismatch; 2 invalid input, file error or refused change; 3 blocked; 4 a report holds errors.";
 
-const HELP: &str = "SAM Scheduler command-line tools 0.4.0\n\n  sam-scheduler calculate INPUT SETTINGS NEW_JSON NEW_LOG\n  sam-scheduler inspect-xer FILE ENCODING\n  sam-scheduler inspect-resources FILE ENCODING\n  sam-scheduler copy-xer FILE ENCODING NEW_FILE\n  sam-scheduler snapshot-xer FILE ENCODING INPUT SETTINGS SOURCE_BUILD NEW_JSON\n  sam-scheduler compare CASE_JSON\n  sam-scheduler hash FILE\n\nENCODING: utf8 or windows1252. Outputs are create-only: an existing file is never overwritten.\nExit: 0 success or match; 1 mismatch; 2 invalid input, file error or refused change; 3 blocked; 4 a resource report holds errors.\ncalculate schedules a project from JSON files. It accepts whole-hour calendars and the scheduling profile described, and refuses anything else with a message saying what it cannot do. Several activity calendars are accepted only for unstarted tasks with finish-to-start links.";
+const HELP: &str = "SAM Scheduler command-line tools 0.4.1\n\n  sam-scheduler calculate INPUT SETTINGS NEW_JSON NEW_LOG\n  sam-scheduler inspect-xer FILE ENCODING\n  sam-scheduler inspect-resources FILE ENCODING\n  sam-scheduler copy-xer FILE ENCODING NEW_FILE\n  sam-scheduler snapshot-xer FILE ENCODING INPUT SETTINGS SOURCE_BUILD NEW_JSON\n  sam-scheduler compare CASE_JSON\n  sam-scheduler hash FILE\n\nENCODING: utf8 or windows1252. Outputs are create-only: an existing file is never overwritten.\nExit: 0 success or match; 1 mismatch; 2 invalid input, file error or refused change; 3 blocked; 4 a resource report holds errors.\ncalculate schedules a project from JSON files. It accepts whole-hour calendars and the scheduling profile described, and refuses anything else with a message saying what it cannot do. Several activity calendars are accepted only for unstarted tasks with finish-to-start links.";
 /// Every command with its arguments (`sam-scheduler help all`).
-fn print_full_help() {
+/// Every command's help, as `sam-scheduler help all` prints it.
+fn full_help() -> String {
+    let mut out = String::new();
+    // The sections below were written as prints; here they gather into the text instead.
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            out.push_str(&format!($($t)*));
+            out.push('\n');
+        }};
+    }
     println!("{HELP}");
             println!(
                 "  sam-scheduler resource-usage DOCUMENT NEW_JSON\nReports the remaining resource demand of the current project against the capacity you give. It only reads; it does not level."
@@ -133,6 +142,32 @@ fn print_full_help() {
             println!(
                 "  sam-scheduler preview-leveling DOCUMENT REQUEST NEW_JSON\nShows what leveling would do to the document, with the activity priorities you give. Writes nothing to a project. For a saved project use workspace prepare-leveling and accept-leveling, or the desktop Level Resources window. See the project documentation."
 );
+    out
+}
+fn print_full_help() {
+    print!("{}", full_help());
+}
+/// One command's help (r29: `sam-scheduler window-analysis --help` was refused as an unknown option, and so was --help
+/// after every other command): the usage lines of the whole help that start `sam-scheduler COMMAND` (or `COMMAND` for
+/// the forms written without it), each with the words under it. None when the help names no such command.
+fn command_help(command: &str) -> Option<String> {
+    let mut out = vec![];
+    let mut taking = false;
+    for line in full_help().lines() {
+        if line.starts_with("  ") && !line.starts_with("   ") {
+            let usage = line.trim_start();
+            let rest = usage.strip_prefix("sam-scheduler ").unwrap_or(usage);
+            taking = rest == command || rest.starts_with(&format!("{command} "));
+            if taking {
+                out.push(line.to_owned());
+            }
+        } else if line.trim().is_empty() {
+            taking = false;
+        } else if taking {
+            out.push(line.to_owned());
+        }
+    }
+    (!out.is_empty()).then(|| out.join("\n"))
 }
 fn print_json(value: &impl serde::Serialize) -> Result<(), String> {
     println!(
@@ -177,6 +212,11 @@ fn run(args: &[String]) -> Result<u8, String> {
         }
         ["help", "all"] | ["--help", "all"] => {
             print_full_help();
+            Ok(0)
+        }
+        // `sam-scheduler COMMAND... --help`: that command's usage and words.
+        [command, .., "--help" | "-h"] if command_help(command).is_some() => {
+            println!("{}", command_help(command).unwrap_or_default());
             Ok(0)
         }
         // Agent forms: JSON in, JSON out, through the one operation registry (crates/agent).

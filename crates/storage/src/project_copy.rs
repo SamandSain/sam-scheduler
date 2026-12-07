@@ -62,7 +62,7 @@ pub fn copy_state(source: &ProjectState, new_id: &str, new_name: &str, options: 
         compat_conversion_v2: _,
         activity_planned_finishes: state_planned_finishes, check_schedule, performance_inputs, activity_layouts,
         baselines, baseline_assignments, accepted_leveling, leveling_options, requires_leveling_options_review,
-        summaries, reflections, document, calculation, prior_options_schedule_v1, file_dates_v1: _,
+        summaries, reflections, document, calculation, prior_options_schedule_v1, file_dates_v1: _, last_schedule_v1: _,
     } = source.clone();
     let ProjectDocument {
         native_compat,
@@ -133,6 +133,7 @@ pub fn copy_state(source: &ProjectState, new_id: &str, new_name: &str, options: 
     let copy = ProjectState {
         compat_conversion_v2: None,
         file_dates_v1: None,
+        last_schedule_v1: None,
         activity_planned_finishes: state_planned_finishes,
         check_schedule,
         performance_inputs: None,
@@ -204,7 +205,7 @@ pub fn inventory(state: &ProjectState) -> Vec<(&'static str, usize)> {
         compat_conversion_v2: _,
         activity_planned_finishes: state_planned_finishes, check_schedule, performance_inputs, activity_layouts,
         baselines, baseline_assignments, accepted_leveling, leveling_options, requires_leveling_options_review,
-        summaries, reflections, document, calculation, prior_options_schedule_v1, file_dates_v1: _,
+        summaries, reflections, document, calculation, prior_options_schedule_v1, file_dates_v1: _, last_schedule_v1: _,
     } = state;
     let ProjectDocument {
         native_compat: _,

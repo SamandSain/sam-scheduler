@@ -399,10 +399,12 @@ pub(crate) const COMPAT_BOX_TEMPLATE: [(CompatBoxField, u8, u8); 7] = [
     (CompatBoxField::Start, 50, 1),
     (CompatBoxField::Finish, 50, 1),
 ];
-/// What the standard DEFAULT box fills (the 25.12 release behaviour: A1020 at full size shows the Activity ID and the name; the
-/// float, durations, Start and Finish cells are empty). The cells keep their places; only these two carry text.
-pub(crate) fn default_box_text(field: CompatBoxField, text: String) -> String {
-    if matches!(field, CompatBoxField::Id | CompatBoxField::Name) { text } else { String::new() }
+/// What the default box fills: every cell of the template, Total Float, Original and Remaining Duration, Start and Finish
+/// beside the Activity ID and the name. The reference's capture (the 25.12 release, row 97: A1020 showing only its ID and name)
+/// was followed until the r28 walk: a box with empty cells gives the planner nothing to read, and the logic review in a
+/// delay analysis needs the dates and float at a glance (Decided 7 Dec 2026, FINDINGS M1). A missing value stays blank.
+pub(crate) fn default_box_text(_field: CompatBoxField, text: String) -> String {
+    text
 }
 /// The standard box width (DiagramTemplate width 170), in points at zoom 100%.
 pub(crate) const COMPAT_BOX_WIDTH: f32 = 170.;
@@ -557,11 +559,11 @@ mod compat_box_template_tests {
         assert_eq!(template_lines(&cells), 4);
     }
 
-    /// The standard default box fills only the Activity ID and the name.
+    /// The default box fills every cell (r28 walk M1; the reference's capture showed only the ID and the name).
     #[test]
-    fn the_default_box_fills_only_the_id_and_the_name() {
-        for (f, shown) in [(CompatBoxField::Id, true), (CompatBoxField::Name, true), (CompatBoxField::TotalFloat, false), (CompatBoxField::OriginalDuration, false), (CompatBoxField::RemainingDuration, false), (CompatBoxField::Start, false), (CompatBoxField::Finish, false)] {
-            assert_eq!(!default_box_text(f, "x".into()).is_empty(), shown, "{f:?}");
+    fn the_default_box_fills_every_cell() {
+        for f in [CompatBoxField::Id, CompatBoxField::Name, CompatBoxField::TotalFloat, CompatBoxField::OriginalDuration, CompatBoxField::RemainingDuration, CompatBoxField::Start, CompatBoxField::Finish] {
+            assert!(!default_box_text(f, "x".into()).is_empty(), "{f:?}");
         }
     }
 

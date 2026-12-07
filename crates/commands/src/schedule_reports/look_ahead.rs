@@ -41,7 +41,7 @@ pub struct LookAheadReport {
     pub activities: usize,
 }
 
-use super::read::{Ctx, group_rows, length_text, parse_day, show};
+use super::read::{Ctx, group_rows, length_text, parse_day, show, show_actual, started};
 use super::{Options, Period, PeriodUsed};
 use crate::Result;
 use crate::report_page::{Align, Bar, Cell, Column, Page, Row, Span, Tone};
@@ -183,8 +183,8 @@ pub(super) fn page(report: &LookAheadReport, opts: &Options, printed: &str) -> P
                 Cell::Text(r.activity_id.clone()),
                 Cell::Text(r.name.clone()),
                 Cell::Number(length_text(r.remaining_days)),
-                Cell::Date(show(&r.start)),
-                Cell::Date(show(&r.finish)),
+                Cell::Date(show_actual(&r.start, started(&r.status))),
+                Cell::Date(show_actual(&r.finish, r.status == "completed")),
                 float,
             ];
             if opts.bars {

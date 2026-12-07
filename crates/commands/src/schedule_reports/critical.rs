@@ -27,7 +27,7 @@ pub struct CriticalReport {
     pub path_basis: String,
 }
 
-use super::read::{Act, Ctx, day, length_text, show};
+use super::read::{Act, Ctx, day, length_text, show, show_actual, started};
 use super::Options;
 use crate::Result;
 use crate::report_page::{Align, Cell, Column, Page, Row, Tone};
@@ -92,8 +92,8 @@ pub(super) fn page(report: &CriticalReport, printed: &str) -> Page {
                     Cell::Text(r.activity_id.clone()),
                     Cell::Text(r.name.clone()),
                     Cell::Text(status_words(&r.status).into()),
-                    Cell::Date(show(&r.start)),
-                    Cell::Date(show(&r.finish)),
+                    Cell::Date(show_actual(&r.start, started(&r.status))),
+                    Cell::Date(show_actual(&r.finish, r.status == "completed")),
                     Cell::Number(length_text(r.remaining_days)),
                     float,
                 ],

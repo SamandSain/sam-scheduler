@@ -352,8 +352,9 @@ impl Page {
             path,
             units: "days".into(),
             extra_file: String::new(),
-            export_date: String::new(),
-            currency: String::new(),
+            // r28 walk G1: an export starts with today's date (this computer's clock) and the base currency.
+            export_date: crate::date_picker::local_today().format("%Y-%m-%d").to_string(),
+            currency: crate::rate_display::base_currency(),
             layout: Layout::Compat,
             template: String::new(),
             context: default_context(),

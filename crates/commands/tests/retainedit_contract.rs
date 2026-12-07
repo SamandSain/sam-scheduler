@@ -306,10 +306,12 @@ fn an_imported_project_shows_the_dates_its_file_stores_until_its_first_schedule(
     let row = report.rows.iter().find(|r| r.activity_id == "A1000").unwrap();
     assert_eq!(row.cells[at].value.as_deref(), Some("2026-11-09 08:00"));
     assert_eq!(row.cells[at].basis, sam_commands::ReportCellBasis::FileStored);
-    // An edit of the schedule inputs sets them aside; the first Schedule replaces them with SAM's own.
+    // An edit of the schedule inputs sets them aside as the file's; r28 walk D2: the screens keep showing them as the
+    // last dates until the first Schedule, which replaces them with SAM's own. Never SAM's calculation.
     let wbs = s.document().input.activities[0].wbs.clone();
     run(&mut s, json!({"command":"upsert_activity","previous_id":"A1000","id":"A1000","name":"Task A1000","wbs":wbs,"duration_hours":40}));
-    assert!(s.state().display_calculation().is_none());
+    assert!(s.state().file_dates_v1.is_none() && s.state().displayed_calculation().is_none());
+    assert_eq!(s.state().display_calculation().map(|c| c.profile.as_str()), Some(sam_commands::file_dates::PROFILE), "the last dates shown stay until the first Schedule");
 }
 
 #[test]

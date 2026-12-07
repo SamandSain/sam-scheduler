@@ -2273,6 +2273,7 @@ impl Session {
                 document,
                 calculation: None,
                 file_dates_v1: None,
+                last_schedule_v1: None,
                 prior_options_schedule_v1: None,
                 accepted_leveling: None,
                 leveling_options: None,
@@ -2289,6 +2290,7 @@ impl Session {
             change_stamp: next_change_stamp(),
         };
         session.state.file_dates_v1 = file_dates::derive(&session.state);
+        provisional_dates::fill(&mut session.state);
         Ok(session)
     }
     /// Opens the project with notebook and feedback text deferred (N32 / N33, standalone). The session reads and shows
@@ -2430,7 +2432,9 @@ impl Session {
                 }
             };
             if !is_current {
-                state.calculation = None;
+                // r28 walk D1: an older build's results are never lent to this engine as its calculation, but the screens keep
+                // showing them until the next Schedule, as after an edit (D2; display only, never saved or counted).
+                state.last_schedule_v1 = state.calculation.take().map(std::sync::Arc::new);
                 changed = true;
             } else {
                 match verdict {
@@ -2466,6 +2470,7 @@ impl Session {
         // state is serialized again only then).
         let dirty = !compat_conversion::is_legacy(&state.document) && (changed || pending_leveling_cleanup) && json(&state)? != saved_bytes;
         state.file_dates_v1 = file_dates::derive(&state);
+        provisional_dates::fill(&mut state);
         Ok((Self {
             stored_id: state.document.input.project.id.clone(),
             id_lengths: None,
@@ -2745,6 +2750,18 @@ impl Session {
         {
             state.file_dates_v1 = None;
         }
+        // r28 walk D2: the last Schedule's results (or the file's dates set aside above) stay on the screens after an edit
+        // clears them, until the next Schedule; display only (ProjectState::last_schedule_v1).
+        if state.calculation.is_some() || state.document.input.project.id != self.state.document.input.project.id {
+            state.last_schedule_v1 = None;
+        } else if state.last_schedule_v1.is_none() {
+            state.last_schedule_v1 = match &self.state.calculation {
+                Some(calculation) => Some(std::sync::Arc::new(calculation.clone())),
+                None => self.state.last_schedule_v1.clone().or_else(|| self.state.file_dates_v1.clone()),
+            };
+        }
+        // r28 walk D1: activities no Schedule has placed yet show where the reference puts them (provisional_dates).
+        provisional_dates::fill(&mut state);
         reflections::follow_source(&self.state, &mut state, &renames);
         self.last_renames = renames;
         if self.undo.len() == 50 {
@@ -4235,6 +4252,7 @@ pub mod enterprise_sharing;
 /// What an imported project's export writes back of its resource and role records; the rest is refused.
 mod resource_writeback;
 pub mod file_dates;
+pub mod provisional_dates;
 pub mod dictionary_plan;
 pub use assignments::require_assigned_progress;
 pub use assignments::{require_assignment_edit, require_local_assignment_calculation, require_schedule_calculation};

@@ -264,30 +264,37 @@ pub fn target(rect: Rect, shapes: &[Shape]) -> Option<(Rect, bool)> {
 /// Lets the person drag this row's remaining bar. `rect` is the row, `shapes` its bars (the first
 /// Planned or Critical one is the grab target) and `px_per_day` the chart's scale. A press on the
 /// bar starts a drag; while it runs a ghost shows where the bar would land; releasing records a
-/// `Dropped` for `App::finish_gantt_drag`; Escape cancels. Draws nothing else and changes nothing.
-pub fn interact(ui: &mut egui::Ui, rect: Rect, id: &str, shapes: &[Shape], px_per_day: f32) {
+/// `Dropped` for `App::finish_gantt_drag`; Escape cancels. Draws nothing else and changes nothing. r29: the bar takes clicks
+/// too and returns its response, so a click or right-click on a bar selects its row or opens the row's menu (the bar
+/// sensed drags only, and a drag-only widget on top keeps clicks from the row under it); only the left button drags.
+pub fn interact(ui: &mut egui::Ui, rect: Rect, id: &str, shapes: &[Shape], px_per_day: f32) -> Option<egui::Response> {
     // The remaining bar, or a milestone marker (GANTT-3), is the grab target; a marker has no width, so it gets a small
     // square to press on, moved only.
-    let Some((grab_rect, marker)) = target(rect, shapes) else { return };
-    let response = ui.interact(grab_rect, ui.id().with(("gantt-bar", id)), Sense::drag());
+    let Some((grab_rect, marker)) = target(rect, shapes) else { return None };
+    let response = ui.interact(grab_rect, ui.id().with(("gantt-bar", id)), Sense::click_and_drag());
     let ctx = ui.ctx().clone();
     if let Some(p) = response.hover_pos().or_else(|| response.interact_pointer_pos()) {
         let icon = if response.dragged() { CursorIcon::Grabbing } else if !marker && grab_at(grab_rect.left(), grab_rect.right(), p.x) == Grab::ResizeFinish { CursorIcon::ResizeHorizontal } else { CursorIcon::Grab };
         ctx.set_cursor_icon(icon);
     }
-    if response.drag_started() {
-        if let Some(p) = response.interact_pointer_pos() {
+    if response.drag_started_by(egui::PointerButton::Primary) {
+        // Where the press began: egui decides a drag only after the pointer has moved a few points.
+        if let Some(p) = ctx.input(|i| i.pointer.press_origin()).or_else(|| response.interact_pointer_pos()) {
             let grab = if marker { Grab::Move } else { grab_at(grab_rect.left(), grab_rect.right(), p.x) };
             ctx.data_mut(|d| d.insert_temp(live_key(), Live { grab }));
         }
     }
-    if response.dragged() {
+    if response.dragged_by(egui::PointerButton::Primary) {
         if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
             ctx.data_mut(|d| d.remove_temp::<Live>(live_key()));
-            return;
+            return Some(response);
         }
-        let Some(live) = ctx.data(|d| d.get_temp::<Live>(live_key())) else { return };
-        let dx = response.drag_delta().x + ctx.data(|d| d.get_temp::<f32>(live_key().with("dx")).unwrap_or(0.));
+        let Some(live) = ctx.data(|d| d.get_temp::<Live>(live_key())) else { return Some(response) };
+        // Measured from the press, so the few points before egui called it a drag count too.
+        let dx = match (ctx.input(|i| i.pointer.press_origin()), response.interact_pointer_pos()) {
+            (Some(origin), Some(at)) => at.x - origin.x,
+            _ => response.drag_delta().x + ctx.data(|d| d.get_temp::<f32>(live_key().with("dx")).unwrap_or(0.)),
+        };
         ctx.data_mut(|d| d.insert_temp(live_key().with("dx"), dx));
         let snapped = days_for(dx, px_per_day) as f32 * px_per_day;
         let ghost = match live.grab {
@@ -296,7 +303,7 @@ pub fn interact(ui: &mut egui::Ui, rect: Rect, id: &str, shapes: &[Shape], px_pe
         };
         ui.painter().rect_stroke(ghost, 2., Stroke::new(1.5, crate::theme::INK), egui::StrokeKind::Outside);
     }
-    if response.drag_stopped() {
+    if response.drag_stopped_by(egui::PointerButton::Primary) {
         let dx = ctx.data(|d| d.get_temp::<f32>(live_key().with("dx")).unwrap_or(0.));
         let live = ctx.data(|d| d.get_temp::<Live>(live_key()));
         ctx.data_mut(|d| {
@@ -311,6 +318,7 @@ pub fn interact(ui: &mut egui::Ui, rect: Rect, id: &str, shapes: &[Shape], px_pe
             }
         }
     }
+    Some(response)
 }
 
 /// The drop recorded by `interact`, taken once.

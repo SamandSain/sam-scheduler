@@ -106,7 +106,7 @@ impl App {
             let assigned = matches!(command, Command::AssignedActivityProgress { .. });
             self.apply(command).map(|()| if assigned { "Assignment progress applied. F9 checks sequence and recalculates; F10 commits." } else { "Progress applied. F9 recalculates; F10 commits." }.to_owned())
         });
-        self.report(result);
+        self.report(result.map_err(|e| crate::progress_dialog::explain_data_date(e, &data_date)));
     }
 
     /// A constraint changed in the tab, through the constraint draft the retired Edit constraint dialog used.
