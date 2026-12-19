@@ -1,10 +1,11 @@
 //! Records of the 0.4 features on a shared project (Schedule Health's deliberate marks, saved Time Impact Analyses,
 //! submission records with the copy of the submitted schedule, and the pack settings).
 //!
-//! On a project in a local workspace these stay JSON files beside the workspace, exactly as before. On a project on SAM's
-//! shared server they live in the server's database, so the whole team sees them: one scheduler marks an item
-//! deliberate, records UP04 or saves an analysis, and the next person sees it. The JSON bodies are the same in both
-//! places, so a project can move between them.
+//! On a project in a local workspace they live in the workspace's own database (`crate::local_records`), so a backup or a
+//! copy of the workspace carries them and two workspace files never share them. On a project on SAM's shared server they
+//! live in the server's database, so the whole team sees them: one scheduler marks an item deliberate, records UP04 or
+//! saves an analysis, and the next person sees it. The JSON bodies are the same in both places, so a project can move
+//! between them.
 //!
 //! Every feature goes through `RecordStore`: `Local(workspace file)` or `Shared(a `SharedRecords` of one project)`.
 //! The shared server's rules (what a name may be, how large a record may be, when a write is stale) are the pure
@@ -38,10 +39,16 @@ pub enum Kind {
     Submission,
     /// The project's Submission Pack settings (one record, named `settings`).
     PackSettings,
+    /// One saved Window Analysis, by its name. Kept by a local workspace only (workspace-wide, project `""`): the shared
+    /// server does not hold it, so it is not in `Kind::ALL`, the list the server parses.
+    WindowAnalysis,
 }
 
 impl Kind {
+    /// The kinds the shared server keeps.
     pub const ALL: [Kind; 4] = [Kind::HealthMarks, Kind::TimeImpact, Kind::Submission, Kind::PackSettings];
+    /// The kinds a local workspace keeps in its own database.
+    pub const LOCAL: [Kind; 5] = [Kind::HealthMarks, Kind::TimeImpact, Kind::Submission, Kind::PackSettings, Kind::WindowAnalysis];
 
     pub fn as_str(self) -> &'static str {
         match self {
@@ -49,11 +56,18 @@ impl Kind {
             Kind::TimeImpact => "time-impact",
             Kind::Submission => "submission",
             Kind::PackSettings => "pack-settings",
+            Kind::WindowAnalysis => "window-analysis",
         }
     }
 
+    /// A kind the shared server keeps, by its wire spelling.
     pub fn parse(text: &str) -> Option<Kind> {
         Kind::ALL.into_iter().find(|k| k.as_str() == text)
+    }
+
+    /// A kind a local workspace keeps, by its stored spelling.
+    pub fn parse_local(text: &str) -> Option<Kind> {
+        Kind::LOCAL.into_iter().find(|k| k.as_str() == text)
     }
 
     /// The words a person reads for it.
@@ -63,6 +77,7 @@ impl Kind {
             Kind::TimeImpact => "the saved analysis",
             Kind::Submission => "the submission record",
             Kind::PackSettings => "the pack settings",
+            Kind::WindowAnalysis => "the saved Window Analysis",
         }
     }
 
@@ -71,7 +86,7 @@ impl Kind {
         match self {
             Kind::HealthMarks => Some(MARKS_NAME),
             Kind::PackSettings => Some(SETTINGS_NAME),
-            Kind::TimeImpact | Kind::Submission => None,
+            Kind::TimeImpact | Kind::Submission | Kind::WindowAnalysis => None,
         }
     }
 
@@ -194,6 +209,11 @@ pub fn check_name(kind: Kind, name: &str) -> std::result::Result<(), String> {
     Ok(())
 }
 
+/// Who keeps a record that is too large: the shared server's limits say so in its own words.
+fn keeper(shared: bool) -> &'static str {
+    if shared { "a shared record" } else { "a record" }
+}
+
 fn capital(text: &str) -> String {
     let mut chars = text.chars();
     chars.next().map(|c| c.to_uppercase().collect::<String>() + chars.as_str()).unwrap_or_default()
@@ -201,12 +221,17 @@ fn capital(text: &str) -> String {
 
 /// Check a body: a JSON object not larger than the limit, saved by this SAM or an older one.
 pub fn check_body(kind: Kind, body: &serde_json::Value) -> std::result::Result<(), String> {
+    check_body_limit(kind, body, MAX_BODY_BYTES)
+}
+
+/// `check_body` with the largest body this store keeps (the shared server's limit, or a local workspace's own).
+pub fn check_body_limit(kind: Kind, body: &serde_json::Value, max: usize) -> std::result::Result<(), String> {
     let Some(object) = body.as_object() else {
         return Err(format!("{} must be a JSON object. Nothing was saved.", capital(kind.label())));
     };
     let size = serde_json::to_vec(body).map_or(usize::MAX, |b| b.len());
-    if size > MAX_BODY_BYTES {
-        return Err(format!("{} is {}; a shared record keeps up to {}. Nothing was saved.", capital(kind.label()), megabytes(size), megabytes(MAX_BODY_BYTES)));
+    if size > max {
+        return Err(format!("{} is {}; {} keeps up to {}. Nothing was saved.", capital(kind.label()), megabytes(size), keeper(max == MAX_BODY_BYTES), megabytes(max)));
     }
     if let Some(version) = object.get("version").and_then(serde_json::Value::as_u64)
         && version > BODY_VERSION
@@ -242,8 +267,14 @@ pub fn stale_message(kind: Kind, name: &str, now: Option<&Current>, creating: bo
 
 /// Decide a write against what is stored now.
 pub fn plan_write(current: Option<&Current>, request: &WriteRequest) -> std::result::Result<Write, Refusal> {
+    plan_write_limits(current, request, MAX_BODY_BYTES, MAX_ATTACHMENT_BYTES)
+}
+
+/// `plan_write` with the largest body and attached file the store keeps. The shared server's limits are `MAX_BODY_BYTES`
+/// and `MAX_ATTACHMENT_BYTES` (a request is limited in all); a local workspace has no request to bound and uses its own.
+pub fn plan_write_limits(current: Option<&Current>, request: &WriteRequest, body_max: usize, attachment_max: usize) -> std::result::Result<Write, Refusal> {
     check_name(request.kind, &request.name).map_err(Refusal::Invalid)?;
-    check_body(request.kind, &request.body).map_err(Refusal::Invalid)?;
+    check_body_limit(request.kind, &request.body, body_max).map_err(Refusal::Invalid)?;
     let attachment = match &request.attachment_base64 {
         None => None,
         Some(_) if !request.kind.takes_attachment() => {
@@ -251,13 +282,13 @@ pub fn plan_write(current: Option<&Current>, request: &WriteRequest) -> std::res
         }
         Some(text) => {
             // The encoded text is bounded first, so an oversized request is never decoded.
-            if text.len() > MAX_ATTACHMENT_BYTES / 3 * 4 + 8 {
-                return Err(Refusal::Invalid(format!("The schedule copy is larger than a shared record keeps ({}). Nothing was saved.", megabytes(MAX_ATTACHMENT_BYTES))));
+            if text.len() > attachment_max / 3 * 4 + 8 {
+                return Err(Refusal::Invalid(format!("The schedule copy is larger than {} keeps ({}). Nothing was saved.", keeper(attachment_max == MAX_ATTACHMENT_BYTES), megabytes(attachment_max))));
             }
             let bytes = decode(text).map_err(Refusal::Invalid)?;
-            if bytes.len() > MAX_ATTACHMENT_BYTES {
+            if bytes.len() > attachment_max {
                 return Err(Refusal::Invalid(format!(
-                    "The schedule copy is {}; a shared record keeps up to {}. Nothing was saved.", megabytes(bytes.len()), megabytes(MAX_ATTACHMENT_BYTES)
+                    "The schedule copy is {}; {} keeps up to {}. Nothing was saved.", megabytes(bytes.len()), keeper(attachment_max == MAX_ATTACHMENT_BYTES), megabytes(attachment_max)
 )));
             }
             Some(bytes)
@@ -331,10 +362,10 @@ pub trait SharedRecords: Send + Sync {
     fn delete(&self, kind: Kind, name: &str, expected_revision: i64) -> Result<()>;
 }
 
-/// Where a project's records are kept: files beside the local workspace (as always), or the shared server.
+/// Where a project's records are kept: the local workspace's own database, or the shared server.
 #[derive(Clone)]
 pub enum RecordStore {
-    /// The workspace file; the records are files in folders beside it.
+    /// The workspace file; the records are rows in its database (never files beside it).
     Local(PathBuf),
     /// The shared server's records of one project.
     Shared(Arc<dyn SharedRecords>),
@@ -347,6 +378,15 @@ impl RecordStore {
 
     pub fn shared(records: Arc<dyn SharedRecords>) -> Self {
         RecordStore::Shared(records)
+    }
+
+    /// The records of one project (a shared store is already one project's; `project` is ignored there). Use
+    /// `crate::local_records::WORKSPACE_SCOPE` for the records that belong to a local workspace as a whole.
+    pub fn records(&self, project: &str) -> Arc<dyn SharedRecords> {
+        match self {
+            RecordStore::Local(workspace) => Arc::new(crate::local_records::LocalRecords::new(workspace, project)),
+            RecordStore::Shared(records) => Arc::clone(records),
+        }
     }
 
     pub fn is_shared(&self) -> bool {

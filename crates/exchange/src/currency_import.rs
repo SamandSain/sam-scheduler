@@ -21,8 +21,13 @@ pub struct Imported {
 }
 
 pub fn dictionary_from_bytes(raw: Vec<u8>, encoding: TextEncoding) -> Result<Imported, String> {
-    let (xer, _) = XerDocument::parse_as_compat_loads(raw, encoding)?;
-    dictionary_from_xer(&xer)
+    let (xer, read_notes) = XerDocument::parse_as_compat_loads(raw, encoding)?;
+    let mut imported = dictionary_from_xer(&xer)?;
+    // A file that ends without its end line is passed on in the notes, so the caller can refuse it (`require_whole_file`).
+    if read_notes.iter().any(|n| n == crate::MISSING_END_NOTE) {
+        imported.notes.push(crate::MISSING_END_NOTE.to_owned());
+    }
+    Ok(imported)
 }
 
 pub fn dictionary_from_xer(xer: &XerDocument) -> Result<Imported, String> {

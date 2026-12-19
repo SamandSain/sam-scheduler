@@ -76,18 +76,15 @@ impl WorkspaceAdmin {
                 match &self.status {
                     Some(Ok(s)) => {
                         ui.label(format!("Workspace version {} (this SAM version supports up to {}). Check: {}.", s.version, s.latest, s.integrity));
-                        if s.pending.is_empty() {
-                            ui.label("No upgrade is pending.");
-                        } else {
-                            for p in &s.pending { ui.label(format!("Pending: {p}")); }
-                        }
+                        for line in s.plain_words() { ui.label(line); }
+                        for p in &s.pending { ui.label(format!("Pending: {p}")); }
                     }
                     Some(Err(e)) => { ui.colored_label(crate::theme::CRITICAL, e); }
                     None => {}
                 }
                 let pending = matches!(&self.status, Some(Ok(s)) if !s.pending.is_empty());
                 crate::kit::rule(ui);
-                crate::theme::strong(ui, "Upgrade");
+                crate::theme::strong(ui, "Upgrade (optional)");
                 ui.label("Backup first to (a new file)");
                 ui.add(egui::TextEdit::singleline(&mut self.upgrade_backup).desired_width(f32::INFINITY)).accessible_name("Backup first to (a new file)");
                 if ui.add_enabled(pending, crate::kit::cmd("Back Up and Upgrade")).on_hover_text("Older SAM builds cannot open an upgraded workspace; the backup can").clicked() {
@@ -106,10 +103,13 @@ impl WorkspaceAdmin {
                 });
                 if ui.add(crate::kit::cmd("Back Up Now")).on_hover_text("Names the backup after this workspace and the time, and removes this workspace's older backups beyond the number kept").clicked() {
                     let result = self.keep.trim().parse::<usize>().map_err(|_| "Keep is a whole number of backups.".to_string())
-.and_then(|keep| store.backup_rotated(Path::new(self.rotate_folder.trim()), keep));
-                    outcome = Some(result.map(|(made, removed)| {
-                        self.lines = removed.iter().map(|r| format!("Removed older backup {}", r.display())).collect();
-                        format!("Backup verified: {}", made.display())
+.and_then(|keep| store.backup_rotated_report(Path::new(self.rotate_folder.trim()), keep));
+                    outcome = Some(result.map(|made| {
+                        self.lines = made.removed.iter().map(|r| format!("Removed older backup {}", r.display())).collect();
+                        if made.older_left_in_place > 0 {
+                            self.lines.push(format!("{} older backup(s) of the same file name were left in place: they cannot be shown to belong to this workspace.", made.older_left_in_place));
+                        }
+                        format!("Backup verified: {}", made.backup.display())
                     }));
                 }
                 crate::kit::rule(ui);

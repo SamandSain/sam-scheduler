@@ -43,11 +43,21 @@ struct Done {
     open_workspace: Option<PathBuf>,
     /// ADMINISTRATION-005: the project just checked in, to show its new revision when it is the open one.
     reopen: Option<String>,
+    /// The revision the check-in made (shown when the open project is the one checked in).
+    revision: Option<i64>,
+    /// The project whose lock or stored state this step changed: the open project reads it again at once (r35-C).
+    touched: Option<String>,
     preview: Option<Transfer>,
 }
 
 fn say(message: impl Into<String>) -> Result<Done, String> {
-    Ok(Done { message: message.into(), open_workspace: None, reopen: None, preview: None })
+    Ok(Done { message: message.into(), open_workspace: None, reopen: None, revision: None, touched: None, preview: None })
+}
+
+/// A step that changed a project's lock (exclusive access, release, break): the open project's read-only mark and the
+/// Projects list follow it.
+fn locked(message: impl Into<String>, project: &str) -> Result<Done, String> {
+    Ok(Done { message: message.into(), open_workspace: None, reopen: None, revision: None, touched: Some(project.to_owned()), preview: None })
 }
 
 fn kind_words(kind: LockKind) -> &'static str {
@@ -115,17 +125,18 @@ impl Transfer {
             Self::SharedIn(client, stage) => (None, client.commit_checkin(&review.digest()?, stage)?.revision),
         };
         let project = review.source.project;
-        let (message, reopen) = match &work {
-            Some(work) => (format!("Checked out {project}. Edit the copy in {}.", work.display()), None),
-            None => (format!("Checked in {project}."), Some(project)),
+        let touched = Some(project.clone());
+        let (message, reopen, made) = match &work {
+            Some(work) => (format!("Checked out {project}. Edit the copy in {}.", work.display()), None, None),
+            None => (format!("Checked in {project}."), Some(project), Some(revision)),
         };
-        Ok(Done { message, reopen, open_workspace: work, preview: None })
+        Ok(Done { message, reopen, revision: made, touched, open_workspace: work, preview: None })
     }
 }
 
 fn staged(transfer: Transfer) -> Result<Done, String> {
     Ok(Done {
-        message: transfer.review().sentence(), preview: Some(transfer), reopen: None, open_workspace: None,
+        message: transfer.review().sentence(), preview: Some(transfer), reopen: None, revision: None, touched: None, open_workspace: None,
     })
 }
 
@@ -148,7 +159,7 @@ fn shared(target: &Target, operation: Operation) -> Result<Done, String> {
         }
         Operation::TakeExclusive => {
             let l = client.take_exclusive(need_project(target)?).map_err(fail)?.lock;
-            say(line(&l.project_id, &l.kind, &l.holder, l.base_revision, l.yours))
+            locked(line(&l.project_id, &l.kind, &l.holder, l.base_revision, l.yours), &l.project_id)
         }
         Operation::CheckOut => {
             let stage = client.preview_checkout(need_project(target)?, &target.copy, Baselines::parse(&target.baselines)?)?;
@@ -161,11 +172,11 @@ fn shared(target: &Target, operation: Operation) -> Result<Done, String> {
         Operation::Release => {
             let released = client.release_lock(need_project(target)?).map_err(fail)?.released;
             let kind = LockKind::parse(&released.kind).unwrap_or(LockKind::Exclusive);
-            say(format!("Released {}: {}", released.project_id, release_note(kind)))
+            locked(format!("Released {}: {}", released.project_id, release_note(kind)), &released.project_id)
         }
         Operation::Break => {
             let released = client.break_lock(need_project(target)?).map_err(fail)?.released;
-            say(format!("Broke the lock on {} held by {}.", released.project_id, released.holder))
+            locked(format!("Broke the lock on {} held by {}.", released.project_id, released.holder), &released.project_id)
         }
     }
 }
@@ -190,7 +201,7 @@ fn local(target: &Target, operation: Operation) -> Result<Done, String> {
         }
         Operation::TakeExclusive => {
             let l = open(true)?.take_project_lock(need_project(target)?, LockKind::Exclusive, &actor)?;
-            say(line(&l.project_id, l.kind.id(), &l.holder, l.base_revision, true))
+            locked(line(&l.project_id, l.kind.id(), &l.holder, l.base_revision, true), &l.project_id)
         }
         Operation::CheckOut => {
             let stage = open(false)?.preview_check_out(need_project(target)?, &actor, &target.copy, Baselines::parse(&target.baselines)?)?;
@@ -202,7 +213,7 @@ fn local(target: &Target, operation: Operation) -> Result<Done, String> {
         }
         Operation::Release | Operation::Break => {
             let lock = open(true)?.release_project_lock(need_project(target)?, &actor, operation == Operation::Break)?;
-            say(format!("Released {}: {}", lock.project_id, release_note(lock.kind)))
+            locked(format!("Released {}: {}", lock.project_id, release_note(lock.kind)), &lock.project_id)
         }
     }
 }
@@ -270,7 +281,8 @@ impl Access {
         self.open_workspace
 .take()
 .map(|path| Action::Workspace(path, false))
-.or_else(|| self.open_project.take().map(Action::Open))
+            // A reload of the open project (Action::Open of the open project only refocuses it, so it never re-read it).
+.or_else(|| self.open_project.take().map(|_| Action::Refresh))
     }
 
     pub(crate) fn show(&mut self, app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context) -> (bool, Option<Result<String, String>>) {
@@ -280,26 +292,50 @@ impl Access {
             match receiver.try_recv() {
                 Ok(result) => {
                     self.waiting = None;
-                    let mut reopen = None;
+                    let (mut reopen, mut touched, mut revision) = (None, None, None);
                     outcome = Some(result.map(|done| {
                         self.status = Some(done.message.clone());
                         self.open_workspace = done.open_workspace;
                         reopen = done.reopen;
+                        touched = done.touched;
+                        revision = done.revision;
                         self.baseline_selection = done.preview.as_ref()
 .filter(|draft| draft.is_checkout())
 .map_or_else(Vec::new, |draft| draft.review().after.baselines.iter().map(|entry| entry.included).collect());
                         self.preview = done.preview;
                         done.message
                     }));
-                    // The open project is the one just checked in: read its new revision now.
-                    if let Some(project) = reopen {
+                    // The open project is the one just changed (checked in or out, released, held exclusively): read it
+                    // again now, so its name, data, title and read-only mark follow, whether this window stays or closes.
+                    let mut extra = None;
+                    if let Some(project) = touched {
                         let open = app.session.as_ref().is_some_and(|s| s.document().input.project.id == project);
+                        let number = revision.map(|n| n.to_string()).unwrap_or_default();
                         if open && app.lan.active() {
                             if let Err(e) = app.start_shared_refresh(ctx) {
                                 app.report(Err(e));
+                            } else if reopen.is_some() {
+                                extra = Some(format!("The open project is reading revision {number} now."));
                             }
-                        } else if open {
+                        } else if open && reopen.is_some() {
                             self.open_project = Some(project);
+                            extra = Some(format!("The open project now shows revision {number}."));
+                        } else if !app.lan.active() {
+                            // A lock changed (or a copy went out): the read-only mark and the Projects list.
+                            app.refresh_rows();
+                            if let Err(e) = app.refresh_projects() {
+                                app.report(Err(e));
+                            }
+                        }
+                    }
+                    if let Some(extra) = extra {
+                        if let Some(status) = &mut self.status {
+                            status.push(' ');
+                            status.push_str(&extra);
+                        }
+                        if let Some(Ok(message)) = &mut outcome {
+                            message.push(' ');
+                            message.push_str(&extra);
                         }
                     }
                     if self.open_workspace.is_some() {

@@ -18,6 +18,29 @@ pub enum CalendarType {
     Project,
     Resource,
 }
+/// The name of a calendar as a person reads it. An imported calendar's ID is "Calendar <n>: <name>" (SAM's own ID,
+/// kept in storage and in every file format that needs it); this is the name alone. Only a number before the colon
+/// marks an imported ID, so a planner's own "Calendar for crew: night" stays whole.
+pub fn display_name(id: &str) -> &str {
+    ["Source calendar ", "Calendar "]
+.iter()
+.find_map(|prefix| id.strip_prefix(prefix))
+.and_then(|rest| rest.split_once(": "))
+.filter(|(n, _)| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
+.map_or(id, |(_, name)| name)
+}
+
+/// The calendar's name for people in one project: `display_name`, with the ID in brackets only when another calendar
+/// of the project would show the same name.
+pub fn display_label(input: &ProjectSnapshot, id: &str) -> String {
+    let name = display_name(id);
+    if input.calendars().any(|c| c.id != id && display_name(&c.id) == name) {
+        format!("{name} [{id}]")
+    } else {
+        name.to_owned()
+    }
+}
+
 impl CalendarType {
     pub fn label(self) -> &'static str {
         match self {
@@ -204,4 +227,17 @@ pub fn resolve(derived: &Calendar, base: &Calendar) -> Result<Calendar, String> 
         }
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod display_tests {
+    use super::*;
+
+    #[test]
+    fn an_imported_calendar_shows_its_name_and_keeps_its_id() {
+        assert_eq!(display_name("Calendar 1001: STANDARD-5D"), "STANDARD-5D");
+        assert_eq!(display_name("Source calendar 7: Night"), "Night");
+        assert_eq!(display_name("Calendar for crew: night"), "Calendar for crew: night");
+        assert_eq!(display_name("Standard"), "Standard");
+    }
 }

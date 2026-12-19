@@ -170,6 +170,113 @@ async fn compat_import_checks_obs_privilege_and_keeps_obs_and_project_atomic() {
     assert!(store.project_catalog(&reader).await.unwrap().projects.iter().any(|p| p.id == project && p.revision == 2));
 }
 
+/// r35-B (extends `compat_import_checks_obs_privilege_and_keeps_obs_and_project_atomic`, same helpers): a project ID the
+/// server already stores is refused as before, and with `new_copies` it is added as a new project ID-1, then ID-2.
+#[tokio::test]
+async fn compat_import_of_a_stored_id_adds_a_copy_when_asked() {
+    let _global_security = GLOBAL_SECURITY_TEST.lock().await;
+    use sam_commands::{Command, Session, obs_import::FileRequest};
+    use std::collections::BTreeMap;
+
+    let Some(store) = test_store() else { return };
+    let pid = std::process::id();
+    let admin = new_account(&store, &format!("cpya{pid}"), true).await;
+    let project = format!("R35B-{pid}");
+    let mut session = Session::new(sam_commands::new_document(&project, "Update", "2026-01-05 08:00").unwrap()).unwrap();
+    session.execute(Command::UpsertActivity {
+        previous_id: None, id: "A1000".into(), name: "Work".into(), wbs: "ROOT".into(), duration_hours: 8,
+    }).unwrap();
+    let path = std::env::temp_dir().join(format!("r35b-copy-{pid}.xer"));
+    session.export_xer_with_obs(&path, "2026-01-06", "CAD", None).unwrap();
+    let source = std::fs::read(&path).unwrap();
+    std::fs::remove_file(path).unwrap();
+    let context = serde_json::json!({"automatic_scheduling":false,"level_during_scheduling":false,
+        "recalculate_assignment_costs":false,"admin_use_assigned_calendar_conversions":true});
+    let request = |copies: &[&str]| -> FileRequest {
+        let mut value = serde_json::json!({"source":{"format":"xer","bytes":source,"encoding":"windows1252","policy":"keep_existing"},"context":context});
+        if !copies.is_empty() {
+            value["new_copies"] = serde_json::json!(copies);
+        }
+        serde_json::from_value(value).unwrap()
+    };
+    let commit = |request: FileRequest| {
+        let store = &store;
+        let admin = &admin;
+        async move {
+            let preview = store.preview_project_import(admin, &request).await?;
+            store.commit_project_import(admin, &PreviewCommit { request, preview_sha256: preview.preview_sha256 }).await
+        }
+    };
+    commit(request(&[])).await.unwrap();
+    // The stored ID with no copy asked for is refused, as before.
+    assert!(matches!(commit(request(&[])).await, Err(Failure::Invalid(_))));
+    let first = commit(request(&[&project])).await.unwrap();
+    assert!(first.import.projects.iter().any(|p| p.project == format!("{project}-1")), "{:?}", first.import.notes);
+    assert!(first.import.notes.iter().any(|n| n.contains(&format!("new project {project}-1"))));
+    let second = commit(request(&[&project])).await.unwrap();
+    assert!(second.import.projects.iter().any(|p| p.project == format!("{project}-2")));
+    let ids: BTreeMap<String, i64> = store.project_catalog(&admin).await.unwrap().projects.into_iter().map(|p| (p.id, p.revision)).collect();
+    for id in [project.clone(), format!("{project}-1"), format!("{project}-2")] {
+        assert_eq!(ids.get(&id), Some(&1), "{id} is stored at revision 1");
+    }
+}
+
+/// r36-A: one file of two projects the server already stores, in one request: the first is replaced (`expected_revisions`)
+/// and the second added as a copy (`new_copies`). The first gets revision 2, the second stays at revision 1 and its copy
+/// appears as ID-1, all in one commit.
+#[tokio::test]
+async fn compat_import_can_replace_one_stored_project_and_copy_another_in_one_request() {
+    let _global_security = GLOBAL_SECURITY_TEST.lock().await;
+    use sam_commands::{Command, Session, obs_import::FileRequest};
+    use std::collections::BTreeMap;
+
+    let Some(store) = test_store() else { return };
+    let pid = std::process::id();
+    let admin = new_account(&store, &format!("mixa{pid}"), true).await;
+    let (first, second) = (format!("R36A1-{pid}"), format!("R36A2-{pid}"));
+    let mut parts = Vec::new();
+    for id in [&first, &second] {
+        let mut session = Session::new(sam_commands::new_document(id, "Update", "2026-01-05 08:00").unwrap()).unwrap();
+        session.execute(Command::UpsertActivity {
+            previous_id: None, id: "A1000".into(), name: "Work".into(), wbs: "ROOT".into(), duration_hours: 8,
+        }).unwrap();
+        let path = std::env::temp_dir().join(format!("r36a-mix-{id}.xer"));
+        session.export_xer_with_obs(&path, "2026-01-06", "CAD", None).unwrap();
+        parts.push((id.clone(), std::fs::read(&path).unwrap()));
+        std::fs::remove_file(path).unwrap();
+    }
+    let source = sam_commands::obs_import::join_xer_files(&parts).unwrap();
+    let context = serde_json::json!({"automatic_scheduling":false,"level_during_scheduling":false,
+        "recalculate_assignment_costs":false,"admin_use_assigned_calendar_conversions":true});
+    let request = |revisions: BTreeMap<String, i64>, copies: &[&str]| -> FileRequest {
+        let mut value = serde_json::json!({"source":{"format":"xer","bytes":source,"encoding":"windows1252","policy":"keep_existing"},"context":context});
+        if !revisions.is_empty() {
+            value["expected_revisions"] = serde_json::json!(revisions);
+        }
+        if !copies.is_empty() {
+            value["new_copies"] = serde_json::json!(copies);
+        }
+        serde_json::from_value(value).unwrap()
+    };
+    let commit = |request: FileRequest| {
+        let store = &store;
+        let admin = &admin;
+        async move {
+            let preview = store.preview_project_import(admin, &request).await?;
+            store.commit_project_import(admin, &PreviewCommit { request, preview_sha256: preview.preview_sha256 }).await
+        }
+    };
+    commit(request(BTreeMap::new(), &[])).await.unwrap();
+    let mixed = commit(request(BTreeMap::from([(first.clone(), 1)]), &[&second])).await.unwrap();
+    assert!(mixed.import.projects.iter().any(|p| p.project == format!("{second}-1") && p.expected_revision == 0), "{:?}", mixed.import.notes);
+    assert!(mixed.import.projects.iter().any(|p| p.project == first && p.expected_revision == 1));
+    let ids: BTreeMap<String, i64> = store.project_catalog(&admin).await.unwrap().projects.into_iter().map(|p| (p.id, p.revision)).collect();
+    assert_eq!(ids.get(&first), Some(&2), "the replaced project has a new revision");
+    assert_eq!(ids.get(&second), Some(&1), "the copied project's stored one is unchanged");
+    assert_eq!(ids.get(&format!("{second}-1")), Some(&1), "its copy is a new project");
+    assert!(!ids.contains_key(&format!("{first}-1")), "the replaced project got no copy");
+}
+
 #[tokio::test]
 async fn xlsx_and_template_privileges_are_independent_and_rechecked_at_commit() {
     use crate::{authz::{Need, route_global}, store::ProjectAccess};

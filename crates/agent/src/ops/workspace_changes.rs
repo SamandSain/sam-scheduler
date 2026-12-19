@@ -477,7 +477,7 @@ pub(crate) static WORKSPACE_BACKUP: ReviewedTarget = ReviewedTarget {
     area: Area::Projects,
     targets: Targets::Local,
     effect: Effect::File,
-    summary: "Back the whole workspace up to a new, verified file (every project and its history). Nothing in the workspace changes. The file goes into an --out-dir folder and must not exist yet.",
+    summary: "Back the whole workspace up to a new, verified file (every project and its history, and every saved submission, Time Impact and Window Analysis, deliberate mark and pack setting). Nothing in the workspace changes. The file goes into an --out-dir folder and must not exist yet.",
     schema: || object(json!({"file": string("The new backup file. A restricted agent writes only inside its export folders; outputs are create-only.")}), &["file"]),
     example: || json!({"file": "D:\\Plans\\backups\\plans-backup.db"}),
     stage: stage_backup,

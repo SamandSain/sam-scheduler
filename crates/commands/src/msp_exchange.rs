@@ -72,7 +72,20 @@ impl Session {
         if !resources_only && state.accepted_leveling.is_some() {
             return Err("Accepted leveling is separate from CPM and cannot be written into MPX. Nothing was written.".into());
         }
-        let export = msp_xml::export_mpx(self.document(), resources_only)?;
+        // A project read from an XER keeps its assignments in the retained file, not as typed ones: write MPX from the same
+        // XER form the XML export uses, so both carry the same assignments (audit r34 finding 3).
+        let xer = if self.document().resource_directory.is_empty() && self.document().source_xer.is_some() {
+            let now = crate::uncefact_exchange::now_stamp()?;
+            let currency = self.project_currency();
+            let day = now.get(..10).unwrap_or(&now).to_owned();
+            Some(match sam_exchange::xml_import::as_msp_xer_origin(self.document())? {
+                Some(form) => self.xer_export_bytes_of(&form, &day, &currency)?,
+                None => self.xer_export_bytes(&day, &currency)?,
+            })
+        } else {
+            None
+        };
+        let export = msp_xml::export_mpx_with_xer(self.document(), resources_only, xer.as_deref())?;
         write_new(path, &export.bytes)?;
         Ok(export.report)
     }

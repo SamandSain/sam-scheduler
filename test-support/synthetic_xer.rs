@@ -172,5 +172,7 @@ pub fn synthetic_xer(activities: usize, seed: u64) -> String {
             1000 + i, hours * 80, done * 80, remain * 80);
         tr += 1;
     }
+    // The end line every whole XER has (a file without it is refused as cut off).
+    o.push_str("%E\n");
     o
 }

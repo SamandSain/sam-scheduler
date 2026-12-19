@@ -174,6 +174,21 @@ pub(crate) fn remove_command(activity_id: &str, resource_id: &str) -> Command {
         Command::RemoveResourceAssignment { activity_id: activity_id.to_owned(), resource_id: resource_id.to_owned() }
     }
 }
+/// The command that swaps `from` for `to` on `activity_id`, keeping the assignment's work (r30-replace). `basis` is the
+/// user's Calculations choice or the answer to its prompt; the other assignments follow the Calculations preference
+/// as for Assign and Remove. Shared by the Assign Resources window.
+pub(crate) fn replace_command(activity_id: &str, from: &str, to: &str, basis: sam_domain::user_preferences::ReplaceBasis) -> Command {
+    Command::EditAssignmentWithPreferences {
+        edit: sam_commands::assignment_preferences::Edit::Replace {
+            activity_id: activity_id.to_owned(),
+            from_resource_id: from.to_owned(),
+            to_resource_id: to.to_owned(),
+            basis,
+            choice: Some(basis),
+            resource_assignments: crate::rate_display::assignment_calculations().resource_assignments,
+        },
+    }
+}
 /// A Resources-tab units cell being typed in: the assignment's resource, the grid column, the text as shown
 /// when the cell opened and as typed, and whether the cell has taken the keyboard yet.
 #[derive(Clone, Debug, Default)]

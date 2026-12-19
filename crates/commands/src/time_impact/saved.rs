@@ -1,17 +1,19 @@
-//! Saved Time Impact Analyses: one JSON file per analysis in `<workspace folder>\time-impact\` (save, list, open,
-//! delete, notes). Decided: a file beside the workspace, not a database table, because it needs no schema change and an
-//! analysis stays with its workspace. The file holds the update's source and SHA-256 (or workspace project and
-//! revision), the fragment, the settings and the notes; opening names a source that has changed. Each file has
-//! `"version": 1`; a newer version is refused in plain words and never overwritten.
+//! Saved Time Impact Analyses: one `time-impact` record per analysis (save, list, open, delete, notes), in the
+//! workspace's own database or on the shared server, so a backup or a copy of the workspace carries them and two
+//! workspace files never share them. The record holds the update's source and SHA-256 (or workspace project and
+//! revision), the fragment, the settings and the notes; opening names a source that has changed. Each body has
+//! `"version": 1`; a newer version is refused in plain words and never overwritten. Analyses saved by an older SAM as
+//! files in a `time-impact` folder beside the workspace are brought in once when the workspace is first used
+//! (`crate::local_records`).
 use super::report::{AnalystNote, Report, Request};
 use crate::Result;
+use crate::local_records::WORKSPACE_SCOPE;
 use crate::shared_records::{self as sr, Kind, RecordStore};
 use crate::window_analysis::report::Source;
 use sam_domain::sha256;
 use serde::{Deserialize, Serialize};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-pub const FOLDER: &str = "time-impact";
 pub const SAVED_KIND: &str = "sam_time_impact_saved_v1";
 pub const SAVED_VERSION: u32 = 1;
 
@@ -32,7 +34,6 @@ pub struct SavedAnalysis {
 /// One row of the saved analyses list.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Listed {
-    pub path: PathBuf,
     pub name: String,
     pub event: String,
     pub update_label: String,
@@ -57,16 +58,6 @@ pub struct Opened {
     pub changed: Vec<ChangedSource>,
 }
 
-/// The folder analyses are kept in, beside the workspace file.
-pub fn folder(workspace_db: &Path) -> PathBuf {
-    workspace_db.parent().map(Path::to_path_buf).unwrap_or_default().join(FOLDER)
-}
-
-/// The file an analysis of this name is kept in, inside `folder`.
-pub fn path_for(folder: &Path, name: &str) -> Result<PathBuf> {
-    Ok(folder.join(format!("{}.json", clean_name(name)?)))
-}
-
 /// The name an analysis is kept under (file-safe: the file stem locally, the record's name on a shared project).
 pub fn clean_name(name: &str) -> Result<String> {
     let clean: String = name.trim().chars().map(|c| if c.is_alphanumeric() || matches!(c, ' ' | '-' | '_' | '.' | '(' | ')') { c } else { '_' }).collect();
@@ -80,52 +71,6 @@ pub fn clean_name(name: &str) -> Result<String> {
 fn now() -> String {
     let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
     chrono::DateTime::from_timestamp(secs, 0).map(|t| t.format("%Y-%m-%d %H:%M").to_string()).unwrap_or_default()
-}
-
-fn write_whole(path: &Path, saved: &SavedAnalysis) -> Result<()> {
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
-    }
-    let bytes = serde_json::to_vec_pretty(saved).map_err(|e| e.to_string())?;
-    // Written whole beside the target and renamed into place, so an interrupted save never leaves half an analysis.
-    let temp = path.with_extension("tmp");
-    std::fs::write(&temp, &bytes).map_err(|e| format!("{}: {e}", temp.display()))?;
-    std::fs::rename(&temp, path).map_err(|e| {
-        let _ = std::fs::remove_file(&temp);
-        format!("{}: {e}", path.display())
-    })
-}
-
-fn read(path: &Path) -> Result<SavedAnalysis> {
-    let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let value: serde_json::Value = serde_json::from_slice(&bytes).map_err(|e| format!("{}: not a saved Time Impact Analysis ({e}).", path.display()))?;
-    if value.get("kind").and_then(|k| k.as_str()) != Some(SAVED_KIND) {
-        return Err(format!("{}: not a saved Time Impact Analysis.", path.display()));
-    }
-    let version = value.get("version").and_then(serde_json::Value::as_u64).unwrap_or(0);
-    if version > u64::from(SAVED_VERSION) {
-        return Err(format!("{}: saved by a newer SAM Scheduler (file version {version}). Update SAM Scheduler to open it; the file was not changed.", path.display()));
-    }
-    serde_json::from_value(value).map_err(|e| format!("{}: not a saved Time Impact Analysis ({e}).", path.display()))
-}
-
-/// Refuse to replace a file a newer version wrote.
-fn check_replaceable(path: &Path) -> Result<()> {
-    if path.exists() { read(path).map(|_| ()) } else { Ok(()) }
-}
-
-/// Save an analysis and its result to `path`, replacing an earlier save of the same name. Notes already in the file are
-/// kept unless `notes` names others.
-pub fn save_with_request(path: &Path, request: &Request, report: &Report, notes: Option<&[AnalystNote]>) -> Result<()> {
-    check_replaceable(path)?;
-    let kept = match notes {
-        Some(n) => n.to_vec(),
-        None => read(path).map(|s| s.notes).unwrap_or_else(|_| report.analyst_notes.clone()),
-    };
-    let name = path.file_stem().and_then(|n| n.to_str()).unwrap_or_default().to_owned();
-    let mut report = report.clone();
-    report.analyst_notes = kept.clone();
-    write_whole(path, &SavedAnalysis { kind: SAVED_KIND.into(), version: SAVED_VERSION, name, saved_at: now(), request: request.clone(), report, notes: kept })
 }
 
 /// The request a report was made from, rebuilt from the report (what the desktop has after a run).
@@ -144,41 +89,6 @@ fn request_of(report: &Report) -> Request {
         calendar: None,
         import_context: None,
     }
-}
-
-/// Save a result into `folder` under its own name (file-safe), replacing an earlier file of that name; returns the file.
-pub fn save(folder: &Path, report: &Report) -> Result<PathBuf> {
-    let path = path_for(folder, &report.name)?;
-    save_with_request(&path, &request_of(report), report, None)?;
-    Ok(path)
-}
-
-pub fn list(folder: &Path) -> Vec<Listed> {
-    let Ok(entries) = std::fs::read_dir(folder) else { return vec![] };
-    let mut out: Vec<Listed> = entries
-.flatten()
-.map(|e| e.path())
-.filter(|p| p.extension().and_then(|e| e.to_str()) == Some("json"))
-.filter_map(|path| {
-            let saved = read(&path).ok()?;
-            Some(Listed {
-                path,
-                name: saved.name,
-                event: saved.report.event.clone(),
-                update_label: saved.report.update.label.clone(),
-                delay_days: saved.report.delay.map(|d| d.days),
-                saved_at: saved.saved_at,
-            })
-        })
-.collect();
-    out.sort_by(|a, b| a.name.cmp(&b.name));
-    out
-}
-
-/// Open a saved analysis and name the source if it is no longer what the analysis read. A workspace revision is checked
-/// when the workspace is named.
-pub fn open(path: &Path, workspace: Option<&Path>) -> Result<Opened> {
-    opened_from(read(path)?, workspace)
 }
 
 fn opened_from(saved: SavedAnalysis, workspace: Option<&Path>) -> Result<Opened> {
@@ -208,37 +118,22 @@ fn opened_from(saved: SavedAnalysis, workspace: Option<&Path>) -> Result<Opened>
     Ok(Opened { request: saved.request, report: saved.report, notes: saved.notes, changed })
 }
 
+
 /// The saved analysis as the desktop opens it: its result, with a changed source named in the result's notes.
 pub type Saved = Opened;
 
-pub fn load(path: &Path, workspace: Option<&Path>) -> Result<Saved> {
-    let mut opened = open(path, workspace)?;
-    for c in &opened.changed {
-        opened.report.notes.push(format!("{}: {}", c.label, c.reason));
-    }
-    Ok(opened)
+// ---- The analyses through the records interface (the local workspace's database, or the shared server) ----
+
+/// The analyses of a store: a local workspace's belong to the workspace as a whole, a shared project's to the project.
+fn records_of(store: &RecordStore) -> std::sync::Arc<dyn sr::SharedRecords> {
+    store.records(WORKSPACE_SCOPE)
 }
 
-pub fn delete(path: &Path) -> Result<()> {
-    read(path)?;
-    std::fs::remove_file(path).map_err(|e| format!("{}: {e}", path.display()))
-}
-
-/// Rewrite only the analyst's notes of a saved analysis.
-pub fn set_notes(path: &Path, notes: &[AnalystNote]) -> Result<()> {
-    let mut saved = read(path)?;
-    saved.notes = notes.to_vec();
-    saved.report.analyst_notes = notes.to_vec();
-    write_whole(path, &saved)
-}
-
-// ---- The same analyses through the records interface (a local workspace's files, or the shared server) ----
-
-/// A saved analysis read from a shared record: the body is the same JSON as the local file.
+/// A saved analysis read from a record: the body is the same JSON on a local workspace and on the shared server.
 fn from_record(stored: &sr::Stored) -> Result<SavedAnalysis> {
     let saved: SavedAnalysis = sr::parse_body(Kind::TimeImpact, stored)?;
     if saved.kind != SAVED_KIND {
-        return Err(format!("\"{}\" on the shared project is not a saved Time Impact Analysis.", stored.name));
+        return Err(format!("\"{}\" is not a saved Time Impact Analysis.", stored.name));
     }
     if saved.version > SAVED_VERSION {
         return Err(format!("\"{}\" was saved by a newer SAM Scheduler (version {}). Update SAM Scheduler to open it; nothing was changed.", stored.name, saved.version));
@@ -246,9 +141,8 @@ fn from_record(stored: &sr::Stored) -> Result<SavedAnalysis> {
     Ok(saved)
 }
 
-fn listed_of(saved: SavedAnalysis, path: PathBuf) -> Listed {
+fn listed_of(saved: SavedAnalysis) -> Listed {
     Listed {
-        path,
         name: saved.name,
         event: saved.report.event.clone(),
         update_label: saved.report.update.label.clone(),
@@ -257,29 +151,23 @@ fn listed_of(saved: SavedAnalysis, path: PathBuf) -> Listed {
     }
 }
 
-/// The saved analyses of a project, by name. On a shared project `path` is empty: open one by its name.
-pub fn list_in(store: &RecordStore) -> Result<Vec<Listed>> {
-    match store {
-        RecordStore::Local(workspace) => Ok(list(&folder(workspace))),
-        RecordStore::Shared(records) => {
-            let mut out: Vec<Listed> = records.list(Kind::TimeImpact)?.iter().filter_map(|s| from_record(s).ok()).map(|saved| listed_of(saved, PathBuf::new())).collect();
-            out.sort_by(|a, b| a.name.cmp(&b.name));
-            Ok(out)
-        }
-    }
+fn missing(clean: &str) -> String {
+    format!("There is no saved analysis named \"{clean}\".")
 }
 
-/// Open a saved analysis by name; also returns the revision read (a shared project's), to give back to `save_in` so a
-/// change someone else made meanwhile is refused rather than overwritten.
+/// The saved analyses, by name.
+pub fn list_in(store: &RecordStore) -> Result<Vec<Listed>> {
+    let mut out: Vec<Listed> = records_of(store).list(Kind::TimeImpact)?.iter().filter_map(|s| from_record(s).ok()).map(listed_of).collect();
+    out.sort_by(|a, b| a.name.cmp(&b.name));
+    Ok(out)
+}
+
+/// Open a saved analysis by name; also returns the revision read, to give back to `save_in` so a change someone else made
+/// meanwhile is refused rather than overwritten.
 pub fn open_in(store: &RecordStore, name: &str, workspace: Option<&Path>) -> Result<(Opened, Option<i64>)> {
-    match store {
-        RecordStore::Local(db) => Ok((open(&path_for(&folder(db), name)?, workspace.or(Some(db)))?, None)),
-        RecordStore::Shared(records) => {
-            let clean = clean_name(name)?;
-            let stored = records.read(Kind::TimeImpact, &clean)?.ok_or_else(|| format!("There is no saved analysis named \"{clean}\" on this shared project."))?;
-            Ok((opened_from(from_record(&stored)?, workspace)?, Some(stored.revision)))
-        }
-    }
+    let clean = clean_name(name)?;
+    let stored = records_of(store).read(Kind::TimeImpact, &clean)?.ok_or_else(|| missing(&clean))?;
+    Ok((opened_from(from_record(&stored)?, workspace.or_else(|| store.workspace()))?, Some(stored.revision)))
 }
 
 /// `load` (the desktop's open: a changed source is named in the result's notes) through a store.
@@ -293,40 +181,33 @@ pub fn load_in(store: &RecordStore, name: &str, workspace: Option<&Path>) -> Res
 
 /// Save an analysis under `name`, replacing an earlier save of that name. `opened_revision` is the revision this save
 /// builds on (from `open_in`): when someone else saved the analysis since, the save is refused in plain words and
-/// nothing is written. None replaces whatever is saved now, as a local file does. Notes already saved are kept unless
-/// `notes` names others. Returns the revision now stored (None locally).
+/// nothing is written. None replaces whatever is saved now. Notes already saved are kept unless `notes` names others.
+/// Returns the revision now stored.
 pub fn save_with_request_in(
     store: &RecordStore, name: &str, request: &Request, report: &Report, notes: Option<&[AnalystNote]>, opened_revision: Option<i64>,
 ) -> Result<Option<i64>> {
-    match store {
-        RecordStore::Local(db) => {
-            save_with_request(&path_for(&folder(db), name)?, request, report, notes)?;
-            Ok(None)
-        }
-        RecordStore::Shared(records) => {
-            let clean = clean_name(name)?;
-            let current = records.read(Kind::TimeImpact, &clean)?;
-            if let Some(stored) = &current {
-                from_record(stored)?;
-            }
-            let kept = match (notes, &current) {
-                (Some(n), _) => n.to_vec(),
-                (None, Some(stored)) => from_record(stored).map(|s| s.notes).unwrap_or_else(|_| report.analyst_notes.clone()),
-                (None, None) => report.analyst_notes.clone(),
-            };
-            let mut report = report.clone();
-            report.analyst_notes = kept.clone();
-            let saved = SavedAnalysis { kind: SAVED_KIND.into(), version: SAVED_VERSION, name: clean.clone(), saved_at: now(), request: request.clone(), report, notes: kept };
-            let expected = match opened_revision {
-                Some(r) => Some(r),
-                None => current.as_ref().map(|c| c.revision),
-            };
-            records.write(Kind::TimeImpact, &clean, expected, &sr::body_of(&saved)?, None).map(|w| Some(w.revision))
-        }
+    let records = records_of(store);
+    let clean = clean_name(name)?;
+    let current = records.read(Kind::TimeImpact, &clean)?;
+    if let Some(stored) = &current {
+        from_record(stored)?;
     }
+    let kept = match (notes, &current) {
+        (Some(n), _) => n.to_vec(),
+        (None, Some(stored)) => from_record(stored).map(|s| s.notes).unwrap_or_else(|_| report.analyst_notes.clone()),
+        (None, None) => report.analyst_notes.clone(),
+    };
+    let mut report = report.clone();
+    report.analyst_notes = kept.clone();
+    let saved = SavedAnalysis { kind: SAVED_KIND.into(), version: SAVED_VERSION, name: clean.clone(), saved_at: now(), request: request.clone(), report, notes: kept };
+    let expected = match opened_revision {
+        Some(r) => Some(r),
+        None => current.as_ref().map(|c| c.revision),
+    };
+    records.write(Kind::TimeImpact, &clean, expected, &sr::body_of(&saved)?, None).map(|w| Some(w.revision))
 }
 
-/// Save a result under its own name (as `save`), through a store. Returns the name it is kept under.
+/// Save a result under its own name (as `save_with_request_in`), through a store. Returns the name it is kept under.
 pub fn save_in(store: &RecordStore, report: &Report, opened_revision: Option<i64>) -> Result<String> {
     let clean = clean_name(&report.name)?;
     save_with_request_in(store, &clean, &request_of(report), report, None, opened_revision)?;
@@ -335,31 +216,27 @@ pub fn save_in(store: &RecordStore, report: &Report, opened_revision: Option<i64
 
 /// Delete a saved analysis by name.
 pub fn delete_in(store: &RecordStore, name: &str, opened_revision: Option<i64>) -> Result<()> {
-    match store {
-        RecordStore::Local(db) => delete(&path_for(&folder(db), name)?),
-        RecordStore::Shared(records) => {
-            let clean = clean_name(name)?;
-            let stored = records.read(Kind::TimeImpact, &clean)?.ok_or_else(|| format!("There is no saved analysis named \"{clean}\" on this shared project."))?;
-            from_record(&stored)?;
-            records.delete(Kind::TimeImpact, &clean, opened_revision.unwrap_or(stored.revision))
-        }
-    }
+    let clean = clean_name(name)?;
+    let records = records_of(store);
+    let stored = records.read(Kind::TimeImpact, &clean)?.ok_or_else(|| missing(&clean))?;
+    from_record(&stored)?;
+    records.delete(Kind::TimeImpact, &clean, opened_revision.unwrap_or(stored.revision))
 }
 
 /// Rewrite only the analyst's notes of a saved analysis, by name.
 pub fn set_notes_in(store: &RecordStore, name: &str, notes: &[AnalystNote], opened_revision: Option<i64>) -> Result<Option<i64>> {
-    match store {
-        RecordStore::Local(db) => {
-            set_notes(&path_for(&folder(db), name)?, notes)?;
-            Ok(None)
-        }
-        RecordStore::Shared(records) => {
-            let clean = clean_name(name)?;
-            let stored = records.read(Kind::TimeImpact, &clean)?.ok_or_else(|| format!("There is no saved analysis named \"{clean}\" on this shared project."))?;
-            let mut saved = from_record(&stored)?;
-            saved.notes = notes.to_vec();
-            saved.report.analyst_notes = notes.to_vec();
-            records.write(Kind::TimeImpact, &clean, Some(opened_revision.unwrap_or(stored.revision)), &sr::body_of(&saved)?, None).map(|w| Some(w.revision))
-        }
-    }
+    let clean = clean_name(name)?;
+    let records = records_of(store);
+    let stored = records.read(Kind::TimeImpact, &clean)?.ok_or_else(|| missing(&clean))?;
+    let mut saved = from_record(&stored)?;
+    saved.notes = notes.to_vec();
+    saved.report.analyst_notes = notes.to_vec();
+    records.write(Kind::TimeImpact, &clean, Some(opened_revision.unwrap_or(stored.revision)), &sr::body_of(&saved)?, None).map(|w| Some(w.revision))
+}
+
+/// A digest of what is stored under a name now (its revision and body), none when there is no such analysis; the agent's
+/// Preview and Commit use it to tell that the saved analysis is still the one the Preview read.
+pub fn stored_digest(store: &RecordStore, name: &str) -> Result<Option<String>> {
+    let clean = clean_name(name)?;
+    Ok(records_of(store).read(Kind::TimeImpact, &clean)?.map(|s| sam_domain::sha256(format!("{}|{}", s.revision, s.body).as_bytes())))
 }

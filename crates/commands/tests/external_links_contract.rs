@@ -428,3 +428,33 @@ fn a_based_project_calendar_keeps_its_own_days_off_like_compat() {
     let task = &rows(&out, "TASK", "task_code")["A1"];
     assert_eq!((task["early_start_date"].as_str(), task["early_end_date"].as_str()), ("2026-03-06 08:00", "2026-03-09 17:00"));
 }
+
+/// r35-B: a two-project file whose projects link to each other, imported while one of them (A) is already stored. Create
+/// New Project makes A-1, and the other project's relationships follow A-1; none keeps naming the stored A.
+#[test]
+fn a_copy_of_a_stored_project_gets_the_other_projects_links_to_follow_it() {
+    use sam_commands::xer_import_actions::{import_with_actions, ImportAction};
+    let dir = folder("copy-links");
+    let file = dir.join("pair.xer");
+    std::fs::write(&file, linked_pair()).unwrap();
+    let previews = sam_commands::preview_workspace_xer(&file, TextEncoding::Windows1252, context()).unwrap();
+    assert!(previews.len() >= 2, "the pair imports as two projects");
+    let (a, b) = (previews[0].document.input.project.id.clone(), previews[1].document.input.project.id.clone());
+    let mut store = Workspace::create(&dir.join("workspace.db")).unwrap();
+    let mut stub = Session::new(sam_commands::new_document(&a, "Stored first update", "2026-03-02 08:00").unwrap()).unwrap();
+    stub.save(&mut store).unwrap();
+    let choices: BTreeMap<String, ImportAction> = [(a.clone(), ImportAction::CreateNew), (b.clone(), ImportAction::CreateNew)].into();
+    let outcome = import_with_actions(&mut store, previews, &choices).unwrap();
+    let copy = format!("{a}-1");
+    let stored: Vec<_> = outcome.imported.iter().map(|p| p.project_id.clone()).collect();
+    assert_eq!(stored, vec![copy.clone(), b.clone()]);
+    let peer = store.load(&b).unwrap().state.document;
+    let names: Vec<&str> = peer.interproject_relationships.iter()
+.flat_map(|link| [link.predecessor.project.as_str(), link.successor.project.as_str()]).collect();
+    assert!(names.contains(&copy.as_str()), "the links follow the copy: {names:?}");
+    assert!(!names.contains(&a.as_str()), "no link still names the stored project: {names:?}");
+    // The stored first project is untouched.
+    assert_eq!(store.load(&a).unwrap().revision, 1);
+    Session::open(&store, &copy).unwrap();
+    Session::open(&store, &b).unwrap();
+}

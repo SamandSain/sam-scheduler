@@ -436,6 +436,23 @@ fn commit_row(tables: &mut [Table], mut cells: Vec<String>, lenient: bool, short
     Ok(())
 }
 
+/// The note the tolerant reader (`parse_as_compat_loads`) gives a file that ends without its %E line.
+pub const MISSING_END_NOTE: &str = "The file has no %E end line; read as it stands";
+
+/// What a person is told when a file they bring in ends before its last line (a transfer that stopped, a full disk).
+pub const CUT_OFF_MESSAGE: &str = "The file ends before its last line, so it may be cut off. Export it again and import the new file.";
+
+/// Refuses a file brought in by a person when the reader found no end line. The tolerant reader still reads such a
+/// file, because projects already saved may hold one; only a new import is turned away, since a file cut after one of
+/// its tables (the relationships come late) imports with every later table silently empty. `notes` are the notes the
+/// reader or a Preview gave for the file.
+pub fn require_whole_file(notes: &[String]) -> Result<(), String> {
+    if notes.iter().any(|n| n == MISSING_END_NOTE) {
+        return Err(CUT_OFF_MESSAGE.to_owned());
+    }
+    Ok(())
+}
+
 impl XerDocument {
     pub(crate) fn encode_tables<'a>(
         header: &[String],
@@ -653,12 +670,12 @@ impl XerDocument {
         }
         if !ended {
             if !lenient {
-                return Err("Truncated XER: missing %E".into());
+                return Err(CUT_OFF_MESSAGE.into());
             }
             if tables.is_empty() || tables.last().is_some_and(|t| t.fields.is_empty()) {
-                return Err("Truncated XER: missing %E and the last table has no %F".into());
+                return Err(CUT_OFF_MESSAGE.into());
             }
-            notes.push("The file has no %E end line; read as it stands".to_owned());
+            notes.push(MISSING_END_NOTE.to_owned());
         }
         for (n, what) in [
             (blank, "blank lines skipped"),

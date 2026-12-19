@@ -151,7 +151,7 @@ pub enum Action {
     Refresh,
 }
 pub struct App {
-    /// File > Export > The standard PM (XER): the file version list's entry; empty is the standard default, "25.12 or later".
+    /// File > Export > The standard PM (XER): the file version list's entry; empty is the default, "22.12 and later".
     pub(crate) xer_export_version: String,
     /// The standard role-rate message after a version below 25.12 is chosen; the export waits for its OK.
     pub(crate) xer_version_notice: bool,
@@ -335,6 +335,9 @@ pub struct App {
     pub(crate) edit_group: Option<Vec<Command>>,
     /// `sessions_stamp` when the views last read the open projects (edit_rules.rs, rule 4).
     pub(crate) views_stamp: u64,
+    /// Whether the retained file's report blocks calculation, with the change stamp of the project it was read for (r30-speed):
+    /// the report reads the whole retained file, so it is read again only after the project changed.
+    pub(crate) source_blocked_memo: Option<(u64, bool)>,
     /// The workspace lock that makes the open local project read-only here, as its words (rule 5); read with the rows.
     pub(crate) project_lock_note: Option<String>,
 }
@@ -469,6 +472,7 @@ impl App {
             project_clip: None,
             edit_group: None,
             views_stamp: 0,
+            source_blocked_memo: None,
             project_lock_note: None,
         };
         let result = (|| {
@@ -657,11 +661,17 @@ impl App {
         } else { self.selected_activities.clear(); self.selection_anchor.clear(); }
         drop(probe);
         let probe = crate::probe::span("refresh: source report");
-        self.source_blocked = self.session.as_ref().is_some_and(|s| {
-            s.document().source_xer.is_some()
-                && sam_commands::source_report(s.document())
-.map_or(true, |r| !r.calculation_blockers.is_empty())
-        });
+        self.source_blocked = match (&self.session, self.source_blocked_memo) {
+            (Some(s), Some((stamp, blocked))) if stamp == s.change_stamp() => blocked,
+            (Some(s), _) => {
+                let blocked = s.document().source_xer.is_some()
+                    && sam_commands::source_report(s.document())
+.map_or(true, |r| !r.calculation_blockers.is_empty());
+                self.source_blocked_memo = Some((s.change_stamp(), blocked));
+                blocked
+            }
+            (None, _) => false,
+        };
         drop(probe);
         let probe = crate::probe::span("refresh: rows from state");
         self.rows = self
@@ -1117,6 +1127,43 @@ impl App {
         Ok(Dialog::ReviewedObsDirectory { change, notes, preview })
     }
 
+    /// r36-A: a project file imported to a shared server. The projects of the file whose ID the server already holds
+    /// are listed for a choice, one by one (replace or add as a copy); a file with none goes straight to the server's
+    /// Preview. A workbook never takes copies, so it keeps `preview_shared_compat_import`.
+    pub(crate) fn begin_shared_compat_import(&self, request: sam_commands::obs_import::FileRequest) -> Result<Dialog, String> {
+        let (origin, _) = self.lan.target();
+        let client = sam_lan_client::Client::from_env(&origin)?;
+        let (members, _) = request.members()?;
+        let file_ids: Vec<String> = members.into_iter().map(|(_, doc)| doc.input.project.id).collect();
+        let catalog = client.project_catalog().map_err(|e| e.to_string())?;
+        let stored: std::collections::BTreeSet<String> = catalog.projects.iter().map(|p| p.id.clone()).collect();
+        let held: std::collections::BTreeMap<String, i64> = catalog.projects.iter()
+.filter(|p| file_ids.contains(&p.id)).map(|p| (p.id.clone(), p.revision)).collect();
+        if held.is_empty() {
+            return self.finish_shared_compat_import(request, &held, &Default::default());
+        }
+        let copies = held.keys().cloned().collect();
+        Ok(Dialog::SharedImportChoices { request, file_ids, held, stored, copies })
+    }
+
+    /// The request with each held project either replaced (its stored revision) or added as a copy, then the server's
+    /// Preview. One request carries both; the server renames the copies and replaces the others in one transaction.
+    pub(crate) fn finish_shared_compat_import(
+        &self,
+        mut request: sam_commands::obs_import::FileRequest,
+        held: &std::collections::BTreeMap<String, i64>,
+        copies: &std::collections::BTreeSet<String>,
+) -> Result<Dialog, String> {
+        let (origin, _) = self.lan.target();
+        let client = sam_lan_client::Client::from_env(&origin)?;
+        request.expected_revisions = held.iter().filter(|(id, _)| !copies.contains(*id)).map(|(id, r)| (id.clone(), *r)).collect();
+        request.new_copies = held.keys().filter(|id| copies.contains(*id)).cloned().collect();
+        let preview = client.preview_compat_import(&request).map_err(|e| e.to_string())?;
+        Ok(Dialog::ReviewedSharedCompatImport { origin, request, preview })
+    }
+
+    /// A workbook import (it never takes copies): with `replace`, each project the server holds is replaced; without it,
+    /// a stored ID is refused by the server. Project files go through `begin_shared_compat_import`.
     pub(crate) fn preview_shared_compat_import(
         &self,
         mut request: sam_commands::obs_import::FileRequest,
@@ -1443,6 +1490,8 @@ impl App {
                 };
                 crate::rate_display::refresh_from(&store);
                 crate::workspace_admin_ui::remember(&path);
+                // Saved work an older SAM kept in folders beside the workspace is copied into it, once; the open receipt says so.
+                let brought_in = sam_commands::local_records::bring_in_side_folders(&store).ok().flatten();
                 self.store = Some(store);
                 self.workspace_lists_cache = None;
                 self.layout_preview = None;
@@ -1463,7 +1512,7 @@ impl App {
                 self.rows = Rows::default();
                 self.view = View::Projects;
                 self.refresh_projects()?;
-                self.message = "Workspace opened".into();
+                self.message = brought_in.map_or_else(|| "Workspace opened".to_owned(), |note| format!("Workspace opened. {note}"));
                 self.failure = false;
             }
             Action::Import(path) => {
@@ -1493,7 +1542,13 @@ impl App {
                 }
             }
             Action::ReviewXmlReplacement(members) => {
-                self.review_obs_import(members, Default::default())?;
+                // A file of new projects and copies only (revision 0 each) goes on as a plain import if there is
+                // nothing to review; a replacement always has a review (an XML file always carries its baselines).
+                let documents: Vec<_> = members.iter().filter(|(revision, _)| *revision == 0).map(|(_, doc)| doc.clone()).collect();
+                let all_new = documents.len() == members.len();
+                if !self.review_obs_import(members, Default::default())? && all_new {
+                    self.perform(Action::ImportCompatProjects(documents, Default::default()), ctx)?;
+                }
             }
             Action::CommitLocalWorkbook(request, sha) => {
                 let store = self.store.as_mut().ok_or("No workspace")?;
@@ -1529,6 +1584,11 @@ impl App {
                 self.message = format!("Imported {} projects ({replaced} replaced, {} excluded).", outcome.imported.len(), outcome.excluded.len());
             }
             Action::Refresh => {
+                // Undo Last Import's receipt (what was undone and where the backup is) is the answer the planner asked
+                // for: the reload that follows it must not replace it (course walk W2, x-import step 10). The same for the
+                // check-in's result, which says which revision the open project now shows (r35).
+                let receipt = (self.message.starts_with("The import is undone") || self.message.starts_with("Checked in "))
+.then(|| self.message.clone());
                 if !self.open_projects.other.is_empty() {
                     self.reload_project_group(&self.open_group_ids())?;
                 } else if let Some(s) = &self.session {
@@ -1544,7 +1604,7 @@ impl App {
                     self.refresh_rows();
                 }
                 self.refresh_projects()?;
-                self.message = "Data reloaded".into();
+                self.message = receipt.unwrap_or_else(|| "Data reloaded".into());
                 self.failure = false;
             }
         }
@@ -1635,16 +1695,16 @@ impl App {
     }
 
     fn stage_import(&mut self, doc: sam_domain::workspace::ProjectDocument) -> Result<(), String> {
-        if self
-.store
-.as_ref()
-.ok_or("No workspace")?
-.list()?
-.iter()
-.any(|p| p.id == doc.input.project.id)
-        {
-            return Err("A project with that ID already exists. Import does not overwrite existing projects.".into());
-        }
+        let stored: Vec<String> = self.store.as_ref().ok_or("No workspace")?.list()?.into_iter().map(|p| p.id).collect();
+        // A project ID the workspace already holds is added as a copy, ID-1, ID-2,... (the stored project is untouched).
+        let (doc, copied_from) = if stored.iter().any(|id| *id == doc.input.project.id) {
+            let taken: std::collections::BTreeSet<String> = stored.iter().map(|id| id.to_lowercase()).collect();
+            let old = doc.input.project.id.clone();
+            let copy = sam_commands::xer_import_actions::free_copy_id(&taken, &old)?;
+            (sam_commands::xer_import_actions::rename_document(&doc, &copy)?, Some(old))
+        } else {
+            (doc, None)
+        };
         let mut session = Session::new(doc)?;
         // Edits made before the first save fit the workspace's ID Lengths; the import itself is not an
         // entry of codes.
@@ -1661,7 +1721,10 @@ impl App {
         self.selected_wbs = self.project_root();
         self.view = View::Activities;
         self.refresh_rows();
-        self.message = "Project imported. Commit Changes (F10) to save it.".into();
+        self.message = match copied_from {
+            Some(old) => format!("{old} is already in this workspace, so this copy is added as a new project {}. Commit Changes (F10) to save it.", self.selected_project),
+            None => "Project imported. Commit Changes (F10) to save it.".into(),
+        };
         self.failure = false;
         Ok(())
     }
@@ -2437,7 +2500,7 @@ impl App {
             }
             Cmd::Import if self.lan.active() => self.open_dialog(Dialog::ImportXer {
                 path: String::new(), encoding: "windows1252".into(),
-                context: crate::exchange_formats_ui::default_context(), manager_policy: None, replace_shared: false, globals: Default::default(),
+                context: crate::exchange_formats_ui::default_context(), manager_policy: None, globals: Default::default(),
             }),
             Cmd::Import if self.lan.active() => self.open_dialog(Dialog::file(FileAction::Import, &self.workspace_path)),
             Cmd::Import => self.open_file_wizard(crate::import_export_wizards::Direction::Import),

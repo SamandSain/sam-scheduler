@@ -1,15 +1,13 @@
-//! What a project's pack holds, kept in `<workspace folder>\submissions\<file-safe project id>\pack-settings.json`
-//! (version 1) beside the workspace and not in the project. Schedule Reports' "Add to Submission Pack" writes here too.
-//! A file saved by a newer SAM is refused in plain words, never overwritten.
+//! What a project's pack holds, kept as the project's `pack-settings` record (version 1) in the workspace's own database,
+//! or on the shared server, and not in the project. Schedule Reports' "Add to Submission Pack" writes here too. A record
+//! saved by a newer SAM is refused in plain words, never overwritten.
 use crate::Result;
 use crate::schedule_reports::{Options, ReportKind};
 use crate::shared_records::{self as sr, Kind, RecordStore};
 use serde::{Deserialize, Serialize};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 pub const SETTINGS_VERSION: u32 = 1;
-pub const FOLDER: &str = "submissions";
-pub const FILE: &str = "pack-settings.json";
 
 fn yes() -> bool {
     true
@@ -19,6 +17,11 @@ fn version() -> u32 {
 }
 fn newest_xer() -> String {
     sam_exchange::xer_version::DEFAULT.to_owned()
+}
+/// A saved version list entry; the default entry's name before 0.4.2 reads as its current name.
+fn saved_xer_version<'de, D: serde::Deserializer<'de>>(d: D) -> std::result::Result<String, D::Error> {
+    let text = <String as serde::Deserialize>::deserialize(d)?;
+    Ok(sam_exchange::xer_version::canonical(&text).to_owned())
 }
 fn standard_reports() -> Vec<Options> {
     [ReportKind::Milestones, ReportKind::BaselineVariance, ReportKind::CriticalActivities].into_iter().map(Options::new).collect()
@@ -32,7 +35,7 @@ pub struct PackSettings {
     /// The schedule file (XER) and the file version it is written in (one of `sam_exchange::xer_version::VERSIONS`).
     #[serde(default = "yes")]
     pub xer: bool,
-    #[serde(default = "newest_xer")]
+    #[serde(default = "newest_xer", deserialize_with = "saved_xer_version")]
     pub xer_version: String,
     /// The Schedule Health report (PDF).
     #[serde(default = "yes")]
@@ -43,6 +46,10 @@ pub struct PackSettings {
     /// The layouts printed to PDF (the desktop prints them; the command line lists them as printed by the desktop).
     #[serde(default = "yes")]
     pub layouts: bool,
+    /// r30: which saved layouts of the project are printed (by name, in the project's order). Empty means what a pack from
+    /// 0.4.0 / 0.4.1 meant: the one layout the Activities view shows. A file without this field reads back as empty.
+    #[serde(default)]
+    pub layout_names: Vec<String>,
     /// The chosen reports, all in one PDF.
     #[serde(default = "yes")]
     pub reports: bool,
@@ -71,6 +78,7 @@ impl Default for PackSettings {
             health: true,
             changes: true,
             layouts: true,
+            layout_names: vec![],
             reports: true,
             report_options: standard_reports(),
             narrative: true,
@@ -90,71 +98,23 @@ pub fn file_safe(name: &str) -> String {
     if kept.is_empty() { "_".into() } else { kept }
 }
 
-/// The folder every project's submissions are kept in, beside the workspace file.
-pub fn folder(workspace: &Path) -> PathBuf {
-    workspace.parent().map(Path::to_path_buf).unwrap_or_default().join(FOLDER)
-}
-
-/// One project's folder of submissions (its pack settings and one folder per recorded pack).
-pub fn project_folder(workspace: &Path, project_id: &str) -> PathBuf {
-    folder(workspace).join(file_safe(project_id))
-}
-
-pub fn path_for(workspace: &Path, project_id: &str) -> PathBuf {
-    project_folder(workspace, project_id).join(FILE)
-}
-
-/// The project's pack settings; the defaults when it has none. A file from a newer SAM is refused.
+/// The project's pack settings in a local workspace; the defaults when it has none. A record from a newer SAM is refused.
 pub fn load(workspace: &Path, project_id: &str) -> Result<PackSettings> {
-    let path = path_for(workspace, project_id);
-    let bytes = match std::fs::read(&path) {
-        Ok(b) => b,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(PackSettings::default()),
-        Err(e) => return Err(format!("{}: {e}", path.display())),
-    };
-    let value: serde_json::Value = serde_json::from_slice(&bytes).map_err(|e| format!("{}: this is not a Submission Pack settings file ({e}).", path.display()))?;
-    let found = value.get("version").and_then(serde_json::Value::as_u64).unwrap_or(0);
-    if found > u64::from(SETTINGS_VERSION) {
-        return Err(format!(
-            "{}: these pack settings were saved by a newer SAM Scheduler (version {found}); this one reads version {SETTINGS_VERSION}. Update SAM Scheduler to open them. The file was not changed.",
-            path.display()
-));
-    }
-    serde_json::from_value(value).map_err(|e| format!("{}: this is not a Submission Pack settings file ({e}).", path.display()))
+    load_in(&RecordStore::local(workspace), project_id)
 }
 
-/// Save the settings, replacing the file (written whole beside it and renamed into place). A file saved by a newer SAM
-/// is refused, as `load` does.
+/// Save the settings in a local workspace, replacing what is saved. A record saved by a newer SAM is refused, as `load` does.
 pub fn save(workspace: &Path, project_id: &str, settings: &PackSettings) -> Result<()> {
-    // Refuse to overwrite what this version cannot read.
-    load(workspace, project_id)?;
-    let path = path_for(workspace, project_id);
-    let parent = path.parent().ok_or("The pack settings have no folder.")?;
-    std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
-    let mut settings = settings.clone();
-    settings.version = SETTINGS_VERSION;
-    let bytes = serde_json::to_vec_pretty(&settings).map_err(|e| e.to_string())?;
-    let temp = path.with_extension("tmp");
-    std::fs::write(&temp, &bytes).map_err(|e| format!("{}: {e}", temp.display()))?;
-    std::fs::rename(&temp, &path).map_err(|e| {
-        let _ = std::fs::remove_file(&temp);
-        format!("{}: {e}", path.display())
-    })
+    save_in(&RecordStore::local(workspace), project_id, settings, None)
 }
 
-/// Schedule Reports' "Add to Submission Pack": the report goes into the project's chosen reports, replacing one of the
-/// same kind, and Reports is switched on.
+/// Schedule Reports' "Add to Submission Pack" in a local workspace: the report goes into the project's chosen reports,
+/// replacing one of the same kind, and Reports is switched on.
 pub fn add_report(workspace: &Path, project_id: &str, options: &Options) -> Result<()> {
-    let mut settings = load(workspace, project_id)?;
-    match settings.report_options.iter_mut().find(|o| o.kind == options.kind) {
-        Some(existing) => *existing = options.clone(),
-        None => settings.report_options.push(options.clone()),
-    }
-    settings.reports = true;
-    save(workspace, project_id, &settings)
+    add_report_in(&RecordStore::local(workspace), project_id, options)
 }
 
-// ---- The same settings through the records interface (a local workspace's file, or the shared server) ----
+// ---- The settings through the records interface (the local workspace's database, or the shared server) ----
 
 /// The settings and, on a shared project, the revision read (give it to `save_in` to refuse a stale save).
 fn load_shared(records: &dyn sr::SharedRecords) -> Result<(PackSettings, Option<i64>)> {
@@ -162,7 +122,7 @@ fn load_shared(records: &dyn sr::SharedRecords) -> Result<(PackSettings, Option<
     let found = stored.body.get("version").and_then(serde_json::Value::as_u64).unwrap_or(0);
     if found > u64::from(SETTINGS_VERSION) {
         return Err(format!(
-            "The shared pack settings were saved by a newer SAM Scheduler (version {found}); this one reads version {SETTINGS_VERSION}. Update SAM Scheduler to open them. Nothing was changed."
+            "The pack settings were saved by a newer SAM Scheduler (version {found}); this one reads version {SETTINGS_VERSION}. Update SAM Scheduler to open them. Nothing was changed."
 ));
     }
     Ok((sr::parse_body(Kind::PackSettings, &stored)?, Some(stored.revision)))
@@ -175,48 +135,37 @@ pub fn load_in(store: &RecordStore, project_id: &str) -> Result<PackSettings> {
 
 /// `load_in` and the shared revision read (none locally, and none when nothing is saved yet).
 pub fn load_with_revision_in(store: &RecordStore, project_id: &str) -> Result<(PackSettings, Option<i64>)> {
-    match store {
-        RecordStore::Local(workspace) => load(workspace, project_id).map(|s| (s, None)),
-        RecordStore::Shared(records) => load_shared(records.as_ref()),
-    }
+    load_shared(store.records(project_id).as_ref())
 }
 
 /// Save the settings through a store. `opened_revision` is the revision they were read at: when someone else saved
 /// since, the save is refused in plain words and nothing is written; none replaces what is saved now.
 pub fn save_in(store: &RecordStore, project_id: &str, settings: &PackSettings, opened_revision: Option<i64>) -> Result<()> {
-    match store {
-        RecordStore::Local(workspace) => save(workspace, project_id, settings),
-        RecordStore::Shared(records) => {
-            let (_, current) = load_shared(records.as_ref())?;
-            let mut settings = settings.clone();
-            settings.version = SETTINGS_VERSION;
-            records.write(Kind::PackSettings, sr::SETTINGS_NAME, opened_revision.or(current), &sr::body_of(&settings)?, None).map(|_| ())
-        }
-    }
+    let records = store.records(project_id);
+    let (_, current) = load_shared(records.as_ref())?;
+    let mut settings = settings.clone();
+    settings.version = SETTINGS_VERSION;
+    records.write(Kind::PackSettings, sr::SETTINGS_NAME, opened_revision.or(current), &sr::body_of(&settings)?, None).map(|_| ())
 }
 
 /// Schedule Reports' "Add to Submission Pack" through a store. One report added to the whole settings: when someone saved
 /// the settings meanwhile, it reads them again and adds the report to those.
 pub fn add_report_in(store: &RecordStore, project_id: &str, options: &Options) -> Result<()> {
-    match store {
-        RecordStore::Local(workspace) => add_report(workspace, project_id, options),
-        RecordStore::Shared(records) => {
-            let mut last = String::new();
-            for _ in 0..3 {
-                let (mut settings, revision) = load_shared(records.as_ref())?;
-                match settings.report_options.iter_mut().find(|o| o.kind == options.kind) {
-                    Some(existing) => *existing = options.clone(),
-                    None => settings.report_options.push(options.clone()),
-                }
-                settings.reports = true;
-                settings.version = SETTINGS_VERSION;
-                match records.write(Kind::PackSettings, sr::SETTINGS_NAME, revision, &sr::body_of(&settings)?, None) {
-                    Ok(_) => return Ok(()),
-                    Err(e) if sr::is_stale(&e) => last = e,
-                    Err(e) => return Err(e),
-                }
-            }
-            Err(last)
+    let records = store.records(project_id);
+    let mut last = String::new();
+    for _ in 0..3 {
+        let (mut settings, revision) = load_shared(records.as_ref())?;
+        match settings.report_options.iter_mut().find(|o| o.kind == options.kind) {
+            Some(existing) => *existing = options.clone(),
+            None => settings.report_options.push(options.clone()),
+        }
+        settings.reports = true;
+        settings.version = SETTINGS_VERSION;
+        match records.write(Kind::PackSettings, sr::SETTINGS_NAME, revision, &sr::body_of(&settings)?, None) {
+            Ok(_) => return Ok(()),
+            Err(e) if sr::is_stale(&e) => last = e,
+            Err(e) => return Err(e),
         }
     }
+    Err(last)
 }

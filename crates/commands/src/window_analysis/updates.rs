@@ -72,13 +72,14 @@ fn load_file(source: &Source, path: &Path, context: &ImportContext) -> Result<Lo
         sam_exchange::xml_import::preview(unpacked, context.clone()).map_err(|e| format!("{shown} is not a schedule SAM can read: {e}"))?.document
     } else {
         let first = sam_exchange::project_import::preview_source(unpacked.clone(), TextEncoding::Utf8, context.clone());
-        match first {
-            Ok(preview) => preview.document,
+        let preview = match first {
+            Ok(preview) => preview,
             // An XER written in Windows-1252 is not valid UTF-8; read it that way before refusing it.
             Err(_) => sam_exchange::project_import::preview_source(unpacked, TextEncoding::Windows1252, context.clone())
-.map_err(|e| format!("{shown} is not a schedule SAM can read: {e}"))?
-.document,
-        }
+.map_err(|e| format!("{shown} is not a schedule SAM can read: {e}"))?,
+        };
+        sam_exchange::require_whole_file(&preview.report.notes).map_err(|e| format!("{shown}: {e}"))?;
+        preview.document
     };
     crate::validate(&document).map_err(|e| format!("{shown}: {e}"))?;
     // Session::new reads the dates the file itself holds (the XER's TASK dates) before any calculation of ours.

@@ -522,14 +522,15 @@ impl App {
                 row(ui, "Default Duration", |ui| crate::compat_fields::hours_text(ui, "project-default-duration", &mut draft.duration_hours, false, [80., 24.]));
                 let own = draft.project_calendar.clone();
                 row(ui, "Default Calendar", |ui| {
-                    let shown = if draft.calendar_id.is_empty() { format!("{own} (project calendar)") } else { draft.calendar_id.clone() };
+                    let shown = if draft.calendar_id.is_empty() { format!("{} (project calendar)", sam_domain::calendars::display_name(&own)) } else { sam_domain::calendars::display_name(&draft.calendar_id).to_owned() };
                     egui::ComboBox::from_id_salt("project-default-calendar")
 .selected_text(shown)
 .show_ui(ui, |ui| {
-                            ui.selectable_value(&mut draft.calendar_id, String::new(), format!("{own} (project calendar)"));
+                            ui.selectable_value(&mut draft.calendar_id, String::new(), format!("{} (project calendar)", sam_domain::calendars::display_name(&own)));
                             for id in draft.calendars.clone() {
                                 if id != own {
-                                    ui.selectable_value(&mut draft.calendar_id, id.clone(), id);
+                                    let shown = sam_domain::calendars::display_name(&id).to_owned();
+                                    ui.selectable_value(&mut draft.calendar_id, id.clone(), shown);
                                 }
                             }
                         })

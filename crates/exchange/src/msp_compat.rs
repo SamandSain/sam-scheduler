@@ -592,8 +592,13 @@ pub fn export(xer: &[u8], exported_at: &str, version: MspVersion) -> Result<MspE
     // Assignments.
     w.open("Assignments");
     let mut next = order.len() + used_rsrcs.len() + 1;
+    let (mut assignments_written, mut assignments_skipped) = (0usize, 0usize);
     for a in &assignments {
-        let (Some(tu), Some(ri)) = (uid_of_task.get(a.get("task_id")), used_rsrcs.iter().position(|r| *r == a.get("rsrc_id"))) else { continue };
+        let (Some(tu), Some(ri)) = (uid_of_task.get(a.get("task_id")), used_rsrcs.iter().position(|r| *r == a.get("rsrc_id"))) else {
+            assignments_skipped += 1;
+            continue;
+        };
+        assignments_written += 1;
         let act_work = number_of(a.get("act_reg_qty")) + number_of(a.get("act_ot_qty"));
         let remain_work = number_of(a.get("remain_qty"));
         let target = number_of(a.get("target_qty"));
@@ -652,6 +657,9 @@ pub fn export(xer: &[u8], exported_at: &str, version: MspVersion) -> Result<MspE
         calendars: base.len() + used_rsrcs.len(),
         notes_written: 0,
         notes_left_out: 0,
+        assignments: assignments_written,
+        assignments_left_out: assignments_skipped,
+        assignments_left_out_reason: if assignments_skipped == 0 { String::new() } else { format!("{assignments_skipped} assignments name a task or resource the file does not hold, so they were left out.") },
         note: "Source Microsoft Project XML 2002/3 layout; task and resource UIDs are SAM's (database ids are not written); the layout is write-only (SAM's own MSP import reads SAM's layout).",
     };
     Ok(MspExport { bytes, report })

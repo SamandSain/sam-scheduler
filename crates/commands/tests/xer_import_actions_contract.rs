@@ -49,13 +49,92 @@ fn a_new_project_is_created_without_a_choice() {
 }
 
 #[test]
-fn a_stored_project_id_with_no_choice_or_create_new_is_refused_and_nothing_changes() {
+fn a_stored_project_id_with_no_choice_is_refused_and_nothing_changes() {
     let mut store = workspace_with("ACT-2", &["A1000"]);
-    for choices in [BTreeMap::new(), one("ACT-2", ImportAction::CreateNew)] {
-        let error = import_with_actions(&mut store, vec![preview("ACT-2", &["A1000", "A1010"])], &choices).unwrap_err();
-        assert!(error.contains("already exists"), "{error}");
-    }
+    let error = import_with_actions(&mut store, vec![preview("ACT-2", &["A1000", "A1010"])], &BTreeMap::new()).unwrap_err();
+    assert!(error.contains("already exists"), "{error}");
+    assert_eq!(store.list().unwrap().len(), 1);
     assert_eq!(store.list().unwrap()[0].revision, 1);
+}
+
+#[test]
+fn create_new_on_a_stored_project_id_adds_a_copy_under_the_next_free_id() {
+    let mut store = workspace_with("ACT-2B", &["A1000"]);
+    let rows = plan(&store, &[preview("ACT-2B", &["A1000", "A1010"])], &one("ACT-2B", ImportAction::CreateNew)).unwrap();
+    assert_eq!((rows[0].project_id.as_str(), rows[0].imported_as.as_str()), ("ACT-2B", "ACT-2B-1"));
+    assert!(rows[0].note.contains("ACT-2B is already in this workspace, so this copy is added as a new project ACT-2B-1."), "{}", rows[0].note);
+    let out = import_with_actions(&mut store, vec![preview("ACT-2B", &["A1000", "A1010"])], &one("ACT-2B", ImportAction::CreateNew)).unwrap();
+    assert_eq!(out.imported[0].project_id, "ACT-2B-1");
+    let out = import_with_actions(&mut store, vec![preview("ACT-2B", &["A1000", "A1010", "A1020"])], &one("ACT-2B", ImportAction::CreateNew)).unwrap();
+    assert_eq!(out.imported[0].project_id, "ACT-2B-2");
+    let ids: Vec<String> = store.list().unwrap().into_iter().map(|p| p.id).collect();
+    assert_eq!(ids, vec!["ACT-2B", "ACT-2B-1", "ACT-2B-2"]);
+    // The stored project is untouched; the copies carry their own activities and the new ID everywhere.
+    assert_eq!(store.load("ACT-2B").unwrap().revision, 1);
+    assert_eq!(store.load("ACT-2B").unwrap().state.document.input.activities.len(), 1);
+    let copy = store.load("ACT-2B-2").unwrap();
+    assert_eq!(copy.revision, 1);
+    assert_eq!(copy.state.document.input.project.id, "ACT-2B-2");
+    assert_eq!(copy.state.document.settings.default_project, "ACT-2B-2");
+    assert_eq!(copy.state.document.input.activities.len(), 3);
+    assert!(copy.state.document.input.wbs.iter().all(|w| w.id != "ACT-2B"), "no WBS element keeps the old project ID");
+    // Opens like any saved project.
+    Session::open(&store, "ACT-2B-1").unwrap();
+}
+
+#[test]
+fn a_copy_id_skips_ids_taken_ignoring_letter_case_and_too_long_ids_are_refused_in_plain_words() {
+    let store = workspace_with("ACT-2C", &["A1000"]);
+    let mut other = native("act-2c-1", &["A1000"]);
+    let mut store = store;
+    other.save(&mut store).unwrap();
+    let rows = plan(&store, &[preview("ACT-2C", &["A1000"])], &one("ACT-2C", ImportAction::CreateNew)).unwrap();
+    assert_eq!(rows[0].imported_as, "ACT-2C-2");
+    // The longest Project ID SAM keeps (40 characters): its copy name, with "-1", would be too long, and is refused in plain words.
+    let long = "L".repeat(40);
+    let error = sam_commands::xer_import_actions::free_copy_id(&std::collections::BTreeSet::new(), &long).unwrap_err();
+    assert!(error.contains("cannot be named"), "{error}");
+}
+
+#[test]
+fn a_copy_of_a_twenty_character_id_still_writes_to_xer() {
+    let id = "L".repeat(20);
+    let store = workspace_with(&id, &["A1000"]);
+    let rows = plan(&store, &[preview(&id, &["A1000"])], &one(&id, ImportAction::CreateNew)).unwrap();
+    assert_eq!(rows[0].imported_as, format!("{id}-1"));
+    // The file format's project ID holds 40 characters, so the 22-character copy ID writes; 41 never reaches it.
+    let copy = native(&format!("{id}-1"), &["A1000"]);
+    sam_exchange::project_export::export(copy.document(), "2026-11-07", "CAD").unwrap();
+    let forty = native(&"F".repeat(40), &["A1000"]);
+    sam_exchange::project_export::export(forty.document(), "2026-11-07", "CAD").unwrap();
+}
+
+#[test]
+fn two_course_updates_of_one_project_sit_side_by_side() {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/course-mgcc");
+    let load = |name: &str| sam_commands::preview_xer(&dir.join(name), TextEncoding::Windows1252, context()).unwrap();
+    let (first, second) = (load("MGCC update 1.xer"), load("MGCC update 2.xer"));
+    let id = first.document.input.project.id.clone();
+    assert_eq!(id, second.document.input.project.id);
+    let second_activities = second.document.input.activities.len();
+    let mut store = Workspace::create(&path("db")).unwrap();
+    import_with_actions(&mut store, vec![first], &BTreeMap::new()).unwrap();
+    let out = import_with_actions(&mut store, vec![second], &one(&id, ImportAction::CreateNew)).unwrap();
+    let copy_id = format!("{id}-1");
+    assert_eq!(out.imported[0].project_id, copy_id);
+    let ids: Vec<String> = store.list().unwrap().into_iter().map(|p| p.id).collect();
+    assert_eq!(ids, vec![id.clone(), copy_id.clone()]);
+    let copy = store.load(&copy_id).unwrap().state.document;
+    assert_eq!(copy.input.activities.len(), second_activities);
+    assert_eq!(copy.input.project.id, copy_id);
+    assert!(copy.input.wbs.iter().all(|w| w.id != id), "the WBS root follows the new ID");
+    // Both are readable as sessions, so Schedule Comparison and Window Analysis can pick the pair.
+    Session::open(&store, &id).unwrap();
+    Session::open(&store, &copy_id).unwrap();
+    // A third update makes the next copy.
+    let third = sam_commands::preview_xer(&dir.join("MGCC update 2.xer"), TextEncoding::Windows1252, context()).unwrap();
+    let out = import_with_actions(&mut store, vec![third], &one(&id, ImportAction::CreateNew)).unwrap();
+    assert_eq!(out.imported[0].project_id, format!("{id}-2"));
 }
 
 #[test]
@@ -123,4 +202,67 @@ fn changed_source_stale_revision_and_lost_write_access_publish_no_source() {
     assert!(commit_reviewed(&mut store, vec![input], &choices, &approval.preview_sha256).is_err());
     assert_eq!(store.history("ACT-7").unwrap(), [2, 1]);
     assert_eq!(store.schema_status().unwrap().version, 1);
+}
+
+#[test]
+fn a_file_request_without_copies_reads_as_before_and_copies_rename_only_stored_projects() {
+    use sam_commands::obs_import::{add_copies, FileRequest};
+    use std::collections::BTreeSet;
+    // An old request (no new_copies) still reads, and writes back without the field.
+    let old = serde_json::json!({
+        "source": {"format": "xml", "bytes": []},
+        "context": {"automatic_scheduling": false, "level_during_scheduling": false, "recalculate_assignment_costs": false, "admin_use_assigned_calendar_conversions": true},
+    });
+    let request: FileRequest = serde_json::from_value(old).unwrap();
+    assert!(request.new_copies.is_empty());
+    assert!(serde_json::to_value(&request).unwrap().get("new_copies").is_none());
+    // A stored project named in the copies is renamed; a project not stored is left alone; a copy of a project that is
+    // not in the file, or also given a replacement revision, is refused.
+    let doc = |id: &str| native(id, &["A1000"]).document().clone();
+    let stored: BTreeSet<String> = ["COPY-A".to_string(), "COPY-A-1".to_string()].into();
+    let mut members = vec![(0, doc("COPY-A")), (0, doc("COPY-B"))];
+    let copies: BTreeSet<String> = ["COPY-A".to_string(), "COPY-B".to_string()].into();
+    let notes = add_copies(&mut members, &copies, &stored).unwrap();
+    let ids: Vec<&str> = members.iter().map(|(_, d)| d.input.project.id.as_str()).collect();
+    assert_eq!(ids, ["COPY-A-2", "COPY-B"]);
+    assert_eq!(notes.len(), 1);
+    assert!(add_copies(&mut vec![(0, doc("COPY-C"))], &["OTHER".to_string()].into(), &stored).unwrap_err().contains("not a project in the file"));
+    assert!(add_copies(&mut vec![(3, doc("COPY-A"))], &["COPY-A".to_string()].into(), &stored).unwrap_err().contains("replacement revision"));
+}
+
+/// r36-A: a file with two stored projects, one replaced and one copied. `planned_copy_ids` names the copy before
+/// anything is renamed and agrees with `add_copies`; the replaced member keeps its revision and its ID; a joined XER of
+/// two projects reads back as two projects.
+#[test]
+fn one_file_can_replace_one_stored_project_and_copy_another() {
+    use sam_commands::obs_import::{add_copies, join_xer_files, planned_copy_ids, FileRequest, FileSource};
+    use std::collections::BTreeSet;
+    let doc = |id: &str| native(id, &["A1000"]).document().clone();
+    let stored: BTreeSet<String> = ["MIX-A".to_string(), "MIX-B".to_string(), "MIX-B-1".to_string()].into();
+    let ids = vec!["MIX-A".to_string(), "MIX-B".to_string(), "MIX-C".to_string()];
+    let copies: BTreeSet<String> = ["MIX-B".to_string(), "MIX-C".to_string()].into();
+    let planned = planned_copy_ids(&ids, &copies, &stored).unwrap();
+    // Only a stored ID in the copies gets a copy ID; the replaced MIX-A and the new MIX-C get none.
+    assert_eq!(planned, BTreeMap::from([("MIX-B".to_string(), "MIX-B-2".to_string())]));
+    let mut members = vec![(1, doc("MIX-A")), (0, doc("MIX-B")), (0, doc("MIX-C"))];
+    let notes = add_copies(&mut members, &copies, &stored).unwrap();
+    let got: Vec<(i64, &str)> = members.iter().map(|(r, d)| (*r, d.input.project.id.as_str())).collect();
+    assert_eq!(got, [(1, "MIX-A"), (0, "MIX-B-2"), (0, "MIX-C")]);
+    assert_eq!(notes.len(), 1);
+    // The request carries both choices at once and reads back.
+    let request: FileRequest = serde_json::from_value(serde_json::json!({
+        "source": {"format": "xml", "bytes": []},
+        "context": {"automatic_scheduling": false, "level_during_scheduling": false, "recalculate_assignment_costs": false, "admin_use_assigned_calendar_conversions": true},
+        "expected_revisions": {"MIX-A": 1}, "new_copies": ["MIX-B"],
+    })).unwrap();
+    assert_eq!(request.expected_revisions.get("MIX-A"), Some(&1));
+    assert!(request.new_copies.contains("MIX-B"));
+    assert!(matches!(request.source, FileSource::Xml { .. }));
+    // A joined file of two projects imports as two.
+    let xer = |id: &str| sam_exchange::project_export::export(native(id, &["A1000"]).document(), "2026-11-07", "CAD").unwrap().bytes;
+    let joined = join_xer_files(&[("MIX-A".into(), xer("MIX-A")), ("MIX-B".into(), xer("MIX-B"))]).unwrap();
+    let file = path("xer");
+    std::fs::write(&file, joined).unwrap();
+    let projects = sam_commands::preview_workspace_xer(&file, TextEncoding::Windows1252, context()).unwrap();
+    assert_eq!(projects.len(), 2);
 }

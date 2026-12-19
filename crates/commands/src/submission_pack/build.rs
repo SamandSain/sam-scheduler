@@ -182,7 +182,7 @@ fn report_title(kind: ReportKind) -> &'static str {
 }
 
 fn window_analyses_of(workspace: &Path, project_id: &str) -> Vec<String> {
-    crate::window_analysis::saved::list(&crate::window_analysis::saved::folder(workspace)).into_iter().filter(|l| l.project_id == project_id).map(|l| l.name).collect()
+    crate::window_analysis::saved::list_in(&RecordStore::local(workspace)).unwrap_or_default().into_iter().filter(|l| l.project_id == project_id).map(|l| l.name).collect()
 }
 
 /// The files the request asks for, by name, in the order they are listed.
@@ -221,6 +221,20 @@ fn planned(project_id: &str, request: &BuildRequest, compared: Option<&str>) -> 
     out
 }
 
+/// The file a printed layout is saved as: "<project ID> - <layout name>.pdf".
+pub fn layout_file_name(project_id: &str, layout: &str) -> String {
+    format!("{} - {}.pdf", file_safe(project_id), file_safe(layout))
+}
+
+/// The layouts a pack asks for, split by what the project still has: those that exist (in the project's own order) and
+/// those remembered by name that no longer exist. Empty names mean the layout the Activities view shows (nothing to split).
+pub fn layouts_chosen(session: &Session, settings: &PackSettings) -> (Vec<String>, Vec<String>) {
+    let saved = &session.state().activity_layouts.saved;
+    let kept = saved.keys().filter(|n| settings.layout_names.contains(n)).cloned().collect();
+    let dropped = settings.layout_names.iter().filter(|n| !saved.contains_key(*n)).cloned().collect();
+    (kept, dropped)
+}
+
 fn contents_name(request: &BuildRequest) -> String {
     format!("{} contents.txt", file_safe(&short_of(&request.name)))
 }
@@ -251,6 +265,17 @@ fn check_request(request: &BuildRequest) -> Result<()> {
     Ok(())
 }
 
+/// Two files of one pack may not share a name (compared without regard to case, as Windows folders do).
+fn check_names_apart(plan: &[Planned]) -> Result<()> {
+    let mut seen: std::collections::BTreeMap<String, &str> = std::collections::BTreeMap::new();
+    for p in plan {
+        if let Some(first) = seen.insert(p.name.to_ascii_lowercase(), &p.name) {
+            return Err(format!("Two files of the pack would both be saved as {first}. Name the layouts or the pack differently."));
+        }
+    }
+    Ok(())
+}
+
 /// The compared submission a request names; none when it asks for none, a plain error when it names one not recorded.
 fn compared_record(records_store: &RecordStore, project_id: &str, request: &BuildRequest) -> Result<Option<Record>> {
     let Some(name) = request.compared_with.as_deref().filter(|n| !n.trim().is_empty()) else { return Ok(None) };
@@ -274,7 +299,9 @@ pub fn plan_with(session: &Session, records_store: &RecordStore, request: &Build
     let short = compared.as_ref().map(|r| short_of(&r.name));
     let mut out: Vec<String> = planned(&project_id, request, short.as_deref()).into_iter().map(|p| p.name).collect();
     if request.settings.layouts && request.layout_files.is_empty() {
-        out.push("Layouts printed to PDF (printed by the desktop)".into());
+        let (kept, _) = layouts_chosen(session, &request.settings);
+        let which = if kept.is_empty() { String::new() } else { format!(": {}", kept.join(", ")) };
+        out.push(format!("Layouts printed to PDF{which} (printed by the desktop)"));
     }
     out.push(contents_name(request));
     if request.settings.zip {
@@ -357,7 +384,7 @@ fn xer_bytes(session: &Session, workspace: &Path, store: Option<&Workspace>, ver
     }
 }
 
-fn contents_text(project_id: &str, project_name: &str, data_date: &str, request: &BuildRequest, compared: Option<&Record>, files: &[FileEntry], health: Option<&Health>, desktop_layouts: bool) -> String {
+fn contents_text(project_id: &str, project_name: &str, data_date: &str, request: &BuildRequest, compared: Option<&Record>, files: &[FileEntry], health: Option<&Health>, desktop_layouts: Option<&str>) -> String {
     let mut t = String::new();
     t.push_str(&format!("Submission Pack {}\r\n", request.name));
     t.push_str(&format!("Project: {project_id} {project_name}\r\n"));
@@ -374,8 +401,8 @@ fn contents_text(project_id: &str, project_name: &str, data_date: &str, request:
     for f in files {
         t.push_str(&format!("{}\t{}\t{}\r\n", f.name, f.size_text, f.sha256));
     }
-    if desktop_layouts {
-        t.push_str("\r\nLayouts printed to PDF: printed by the desktop (this pack was built from the command line, which does not draw them).\r\n");
+    if let Some(which) = desktop_layouts {
+        t.push_str(&format!("\r\nLayouts printed to PDF: {which}, printed by the desktop (this pack was built from the command line, which does not draw them).\r\n"));
     }
     t
 }
@@ -406,6 +433,7 @@ pub fn build_with(session: &Session, workspace: &Path, records_store: &RecordSto
     let compared_rec = compared_record(records_store, &project_id, request)?;
     let short_compared = compared_rec.as_ref().map(|r| short_of(&r.name));
     let plan = planned(&project_id, request, short_compared.as_deref());
+    check_names_apart(&plan)?;
     let folder = PathBuf::from(request.folder.trim());
     // A file that exists refuses the whole build, named, before anything is made or written.
     let contents_file = contents_name(request);
@@ -479,7 +507,9 @@ pub fn build_with(session: &Session, workspace: &Path, records_store: &RecordSto
     };
     let mut entries: Vec<FileEntry> = made.iter().map(|m| entry(&m.name, &m.bytes)).collect();
     let desktop_layouts = request.settings.layouts && request.layout_files.is_empty();
-    let contents = contents_text(&project_id, &doc.name, &data_date, request, compared_rec.as_ref(), &entries, health.as_ref(), desktop_layouts).into_bytes();
+    let (kept_layouts, dropped_layouts) = layouts_chosen(session, &request.settings);
+    let layouts_text = if kept_layouts.is_empty() { "the layout the Activities view shows".to_owned() } else { kept_layouts.join(", ") };
+    let contents = contents_text(&project_id, &doc.name, &data_date, request, compared_rec.as_ref(), &entries, health.as_ref(), desktop_layouts.then_some(layouts_text.as_str())).into_bytes();
     // The pack's files in listing order, then contents.txt; the zip holds all of them.
     let contents_entry = entry(&contents_file, &contents);
     let mut zip_bytes = None;
@@ -533,7 +563,12 @@ pub fn build_with(session: &Session, workspace: &Path, records_store: &RecordSto
     record::save_in(records_store, &record, &xer_copy)?;
     // Notes a reader should see.
     if desktop_layouts {
-        notes.push("The layouts are printed to PDF by the desktop; this pack lists them as printed by the desktop in contents.txt.".into());
+        notes.push(format!("The layouts ({layouts_text}) are printed to PDF by the desktop; this pack lists them as printed by the desktop in contents.txt."));
+    }
+    if request.settings.layouts {
+        for name in &dropped_layouts {
+            notes.push(format!("The layout \"{name}\" is no longer one of this project's layouts, so it was left out of the pack."));
+        }
     }
     if request.settings.changes && compared_rec.is_none() {
         notes.push("This is the first submission, so there is no changes file; the narrative says so.".into());
@@ -568,9 +603,7 @@ fn window_analysis_xlsx(workspace: &Path, project_id: &str, s: &PackSettings) ->
         Some(n) if !n.trim().is_empty() => n.clone(),
         _ => all.first().cloned().ok_or("No Window Analysis is saved for this project. Save one in Window Analysis, or leave it out of the pack.")?,
     };
-    let folder = crate::window_analysis::saved::folder(workspace);
-    let path = crate::window_analysis::saved::path_for(&folder, &name)?;
-    let (_, report, _) = crate::window_analysis::saved::load(&path, Some(workspace))?;
+    let (_, report, _) = crate::window_analysis::saved::load_in(&RecordStore::local(workspace), &name, Some(workspace))?;
     let report = report.ok_or_else(|| format!("The Window Analysis \"{name}\" has been saved but never run, so there is nothing to put in the pack. Run it first."))?;
     crate::window_analysis::export::to_xlsx(&report)
 }

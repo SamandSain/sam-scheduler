@@ -24,6 +24,9 @@ pub struct Choices {
     pub health: Option<bool>,
     pub changes: Option<bool>,
     pub layouts: Option<bool>,
+    /// The saved layouts of the project to print (by name), replacing the saved choice; empty means the layout the
+    /// Activities view shows. Naming one switches the layouts on (unless `layouts` is false).
+    pub layout_names: Option<Vec<String>>,
     pub reports: Option<bool>,
     /// The reports to include ("milestones", "variance", "critical"...), replacing the saved choice.
     pub report_kinds: Option<Vec<String>>,
@@ -41,6 +44,7 @@ impl Choices {
             || self.health.is_some()
             || self.changes.is_some()
             || self.layouts.is_some()
+            || self.layout_names.is_some()
             || self.reports.is_some()
             || self.report_kinds.is_some()
             || self.narrative.is_some()
@@ -54,7 +58,7 @@ impl Choices {
             s.xer = v;
         }
         if let Some(v) = &self.xer_version {
-            s.xer_version = v.clone();
+            s.xer_version = sam_exchange::xer_version::canonical(v).to_owned();
         }
         if let Some(v) = self.health {
             s.health = v;
@@ -64,6 +68,12 @@ impl Choices {
         }
         if let Some(v) = self.layouts {
             s.layouts = v;
+        }
+        if let Some(names) = &self.layout_names {
+            s.layout_names = names.clone();
+            if !names.is_empty() && self.layouts != Some(false) {
+                s.layouts = true;
+            }
         }
         if let Some(v) = self.reports {
             s.reports = v;
@@ -91,11 +101,19 @@ impl Choices {
 }
 
 /// The request one pack is built from: the window's default for this project, with the choices on top (no layout files:
-/// the desktop prints those).
+/// the desktop prints those; the layouts named here are listed as printed by the desktop). A layout named that the project
+/// does not have is refused in plain words.
 pub fn resolve(session: &Session, workspace: &Path, choices: &Choices) -> Result<BuildRequest> {
     let setup = setup(session, workspace)?;
     let mut request = setup.default_request;
     request.settings = choices.apply(request.settings)?;
+    if let Some(names) = &choices.layout_names {
+        let saved = &session.state().activity_layouts.saved;
+        if let Some(missing) = names.iter().find(|n| !saved.contains_key(*n)) {
+            let have = if saved.is_empty() { "This project has no saved layouts.".to_owned() } else { format!("Its layouts are: {}.", saved.keys().cloned().collect::<Vec<_>>().join(", ")) };
+            return Err(format!("The project has no layout named \"{missing}\". {have}"));
+        }
+    }
     if let Some(name) = &choices.name {
         request.name = name.clone();
     }

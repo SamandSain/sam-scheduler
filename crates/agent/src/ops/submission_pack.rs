@@ -1,6 +1,6 @@
 //! The Submission Pack for an agent (plan 0.4, section 5): `submission_pack.build` writes the month's package into a folder
 //! (a reviewed file effect: the Preview lists every file the pack would write and the folder, the Commit writes them, never
-//! over an existing file, and records the pack beside the workspace as the submission the next one compares against), and
+//! over an existing file, and records the pack in the workspace as the submission the next one compares against), and
 //! `submission_pack.list` reads the recorded submissions. The same engine and the same file list as
 //! `sam-scheduler submission-pack`; the layouts are printed to PDF by the desktop, so an agent's pack lists them as
 //! printed by the desktop. Nothing is written into the project.
@@ -22,7 +22,7 @@ struct Empty {}
 fn workspace_file(project: &Project) -> Result<PathBuf, AgentError> {
     match &project.opened {
         Opened::Local { path, .. } => Ok(path.clone()),
-        Opened::Shared { .. } => Err(AgentError::new(Code::NotSupported, "A Submission Pack is recorded beside a local workspace file; name a workspace.")),
+        Opened::Shared { .. } => Err(AgentError::new(Code::NotSupported, "A Submission Pack is recorded in a local workspace; name a workspace.")),
     }
 }
 
@@ -64,7 +64,7 @@ fn stage(ask: &Ask<'_>) -> Result<Staged, AgentError> {
         line("Compared with", request.compared_with.clone().unwrap_or_else(|| "Nothing: the first submission".into())),
     ];
     lines.extend(files.iter().map(|f| line("File", f.clone())));
-    let details = json!({"folder": request.folder, "files": files, "pack_settings_file": submission_pack::settings::path_for(&workspace, &ask.project.id).display().to_string()});
+    let details = json!({"folder": request.folder, "files": files, "pack_settings_kept_in": workspace.display().to_string()});
     Ok(Staged::file(identity, lines, vec![], details, write))
 }
 
@@ -87,10 +87,11 @@ fn schema() -> Value {
             "compared_with": string("The recorded submission to compare with (its short name, for example \"UP03\"); default: the last recorded."),
             "first": boolean("True: compare with nothing (the first submission)."),
             "xer": boolean("The schedule file (XER); default true."),
-            "xer_version": string("The XER file version, one of the versions the XER export offers; default \"25.12 or later\"."),
+            "xer_version": string("The XER file version, one of the versions the XER export offers; default \"22.12 and later\" (the file carries a 22.12 header or newer; the old name \"25.12 or later\" is still accepted)."),
             "health": boolean("The Schedule Health report (PDF); default true. A failing check never blocks the pack."),
             "changes": boolean("The changes since the compared-with submission (PDF and Excel); default true; none when there is nothing to compare with."),
             "layouts": boolean("Layouts printed to PDF; the desktop prints them, so the pack lists them as printed by the desktop."),
+            "layout_names": array(string("The name of a saved layout of the project."), "The saved layouts to print, replacing the saved choice; the desktop prints them, so the pack lists each as printed by the desktop. A name the project does not have is refused."),
             "reports": boolean("The chosen reports in one PDF; default true."),
             "report_kinds": array(string("milestones, variance, critical, look-ahead, progress or open-ends."), "The reports to include, replacing the saved choice."),
             "narrative": boolean("The narrative draft (Word) with the facts filled in; default true."),
@@ -106,7 +107,7 @@ pub(crate) static BUILD: Reviewed = Reviewed {
     area: Area::Exchange,
     targets: Targets::Local,
     effect: Effect::File,
-    summary: "Build the month's Submission Pack into a folder: the schedule file (XER), the Schedule Health report, the changes since the last submission (PDF and Excel), the chosen reports, a narrative draft (Word) with the facts filled in, contents.txt with every file's size and SHA-256, and a .zip. Records the pack beside the workspace as the submission the next pack compares against. Reviewed: the Preview lists every file; the Commit writes them, never over an existing file. The project is not changed; a failing Schedule Health check never blocks. The layouts are printed by the desktop and are listed as printed by the desktop.",
+    summary: "Build the month's Submission Pack into a folder: the schedule file (XER), the Schedule Health report, the changes since the last submission (PDF and Excel), the chosen reports, a narrative draft (Word) with the facts filled in, contents.txt with every file's size and SHA-256, and a .zip. Records the pack inside the workspace as the submission the next pack compares against. Reviewed: the Preview lists every file; the Commit writes them, never over an existing file. The project is not changed; a failing Schedule Health check never blocks. The layouts are printed by the desktop and are listed as printed by the desktop.",
     schema,
     example: || json!({"name": "UP04, May 2027", "folder": "NYPS UP04"}),
     stage,
@@ -118,7 +119,7 @@ pub(crate) fn register(builder: &mut Builder) {
         name: "submission_pack.list",
         area: Area::Exchange,
         targets: Targets::Local,
-        summary: "The submissions recorded for the project, newest first: name, data date, when packed, folder, every file with its SHA-256, and the schedule file copy the next pack compares against. Reads only.",
+        summary: "The submissions recorded for the project, newest first: name, data date, when packed, folder, every file with its SHA-256, and a copy of the schedule file the next pack compares against (kept in the workspace). Reads only.",
         schema: || object(json!({}), &[]),
         example: || json!({}),
         run: ReadRun::Project(list),

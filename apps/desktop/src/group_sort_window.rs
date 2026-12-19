@@ -432,7 +432,7 @@ fn group_by_grid(ui: &mut egui::Ui, levels: &mut Vec<GroupLevel>, chosen: &mut u
                     ui.add_enabled(false, egui::Label::new("")).on_disabled_hover_text("These levels group by value; intervals apply to date and number fields.");
                 });
                 cell(ui, COLS[4].width, |ui| {
-                    ui.add_enabled(false, egui::Checkbox::without_text(&mut level.page_break)).accessible_name(format!("Page break at level {}", i + 1)).on_disabled_hover_text("Printing does not start a page at each band yet.");
+                    ui.add(egui::Checkbox::without_text(&mut level.page_break)).accessible_name(format!("Page break at level {}", i + 1)).on_hover_text("Printing starts a new page at each of this level's bands.");
                 });
                 cell(ui, COLS[5].width, |ui| {
                     // The level's band as it is drawn: its colour (SAM's own for the level when none is chosen) with a sample

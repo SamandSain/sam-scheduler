@@ -356,7 +356,7 @@ impl Session {
         };
         // Check the chosen workspace as well as Session identity before making a backup.
         let record = store.load(&self.document().input.project.id)?;
-        if record.revision != self.revision() || json(&record.state)? != self.saved_bytes {
+        if record.revision != self.revision() || json(&record.state)? != *self.saved_bytes {
             return Err("Leveling workspace revision/state conflict; reload the project".into());
         }
         let mut next = self.state.clone();
@@ -371,7 +371,7 @@ impl Session {
         store.backup(backup)?;
         let backup_store = Workspace::open_read_only(backup)?;
         let backed = backup_store.load(&self.document().input.project.id)?;
-        if backed.revision != self.revision() || json(&backed.state)? != self.saved_bytes {
+        if backed.revision != self.revision() || json(&backed.state)? != *self.saved_bytes {
             return Err("Leveling backup revision/state conflict; no acceptance committed".into());
         }
         for record in &peer_records {
@@ -387,7 +387,7 @@ impl Session {
 )?[0];
         self.replace(next);
         self.revision = revision;
-        self.saved_bytes = bytes;
+        self.saved_bytes = std::sync::Arc::new(bytes);
         self.dirty = false;
         self.notices.clear();
         self.pending_leveling_cleanup = false;

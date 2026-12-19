@@ -30,7 +30,9 @@ fn temp_workspace(name: &str) -> std::path::PathBuf {
     let dir = std::env::temp_dir().join(format!("sam-health-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    dir.join("work.db")
+    let db = dir.join("work.db");
+    sam_storage::Workspace::create(&db).unwrap();
+    db
 }
 
 #[test]
@@ -186,12 +188,15 @@ fn marks_survive_save_and_reload_and_a_newer_file_is_refused() {
     marks::unmark(&db, "SH", 1, &MarkSubject::Activity { activity: "A2".into() }).unwrap();
     marks::unmark(&db, "SH", 3, &subject).unwrap();
     assert!(marks::load(&db, "SH").unwrap().is_empty());
-    // A marks file from a newer SAM is refused in plain words and left as it is.
-    let file = marks::path_for(&db, "SH");
-    std::fs::write(&file, br#"{"version": 2, "project": "SH", "marks": []}"#).unwrap();
+    // A marks record from a newer SAM is refused in plain words and left as it is.
+    let newer = r#"{"version":2,"project":"SH","marks":[]}"#;
+    sam_storage::Workspace::open(&db).unwrap().record_change("SH", "health-marks", "marks", |_| {
+        Ok(sam_storage::records::RecordDecision::Put(sam_storage::records::RecordNew { revision: 1, updated_by: "t".into(), updated_at: "2027-01-01 00:00".into(), body: newer.into(), attachment: None }))
+    }).unwrap();
     let error = marks::mark(&db, "SH", 3, subject, "again").unwrap_err();
     assert!(error.contains("newer"), "{error}");
-    assert_eq!(std::fs::read(&file).unwrap(), br#"{"version": 2, "project": "SH", "marks": []}"#);
+    assert_eq!(sam_storage::Workspace::open(&db).unwrap().record_read("SH", "health-marks", "marks").unwrap().unwrap().body, newer);
+    assert!(!db.parent().unwrap().join("schedule-health").exists(), "nothing is kept in a folder beside the workspace");
 }
 
 #[test]

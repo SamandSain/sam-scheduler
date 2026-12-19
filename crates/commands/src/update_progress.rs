@@ -73,6 +73,7 @@ impl Session {
         // A Resource Dependent activity whose assignments the retained file holds is written to the activity itself (the progress route refuses
         // its own progress); the export moves its assignments' units (the 25.12 release row 61, A1120).
         plan.write_direct(&mut self.state.document)?;
+        self.forget_state_hash();
         // The standard behaviour stamps the project with the time Update Progress ran, as Apply Actuals does (PROJECT.apply_actuals_date, row 61). Stamped
         // before the prices below are worked out: the export spreads a curved assignment's units only after a stamp.
         if self.document().source_xer.is_some() {
@@ -102,6 +103,7 @@ impl Session {
             scratch.schedule().map_err(|e| format!("The assignment prices at {data_date} cannot be worked out for Update Progress: the project cannot be scheduled there ({e}). Nothing was changed."))?;
             scratch.freeze_assignment_prices(true)?;
             self.state.document.assignment_pricing = scratch.state.document.assignment_pricing.clone();
+            self.forget_state_hash();
         }
         Ok(())
     }

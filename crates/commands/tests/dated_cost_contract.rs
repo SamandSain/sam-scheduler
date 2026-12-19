@@ -174,10 +174,9 @@ fn source_and_opaque_guards_keep_original_bytes() {
     opaque.input.activities[0].actual_start = None;
     opaque.input.activities[0].remaining_duration_hours = None;
     opaque.input.activities[0].resources[0]["actual_units_hours"] = json!("0");
-    opaque.input.activities[0].resources[0]
-.as_object_mut()
-.unwrap()
-.remove("actual_cost");
+    for field in ["actual_cost", "actual_start", "actual_finish"] {
+        opaque.input.activities[0].resources[0].as_object_mut().unwrap().remove(field);
+    }
     opaque.input.activities[0]
 .resources
 .push(json!({"unknown":"preserve"}));

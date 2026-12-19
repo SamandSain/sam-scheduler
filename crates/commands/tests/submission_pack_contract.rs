@@ -94,7 +94,10 @@ fn contents_matches_every_files_sha256_and_the_zip_holds_the_same_bytes() {
     let records = submission_pack::record::list(&db, "INV");
     assert_eq!(records.len(), 1);
     assert_eq!(records[0].data_date, "2027-05-03");
-    assert!(Path::new(&records[0].xer_copy).exists());
+    assert!(records[0].xer_copy.is_empty(), "the copy is the record's attached file, not a file beside the workspace");
+    let store = sam_commands::shared_records::RecordStore::local(&db);
+    assert!(!submission_pack::record::xer_copy_in(&store, &records[0]).unwrap().is_empty());
+    assert!(!dir.path().join("submissions").exists(), "nothing is written to a submissions folder beside the workspace");
     // The command line's layouts note, since no desktop printed them.
     assert!(contents.contains("printed by the desktop"));
 }
@@ -224,7 +227,7 @@ fn the_narrative_keeps_write_here_outside_the_facts_and_every_number_has_a_sourc
     let health = serde_json::to_string(&sam_commands::schedule_health::run_plain(s.state(), None, &sam_commands::schedule_health::Request::default()).unwrap()).unwrap();
     let mut source = format!("{health} {} {}", second.name, serde_json::to_string(&submission_pack::record::list(&db, "INV")).unwrap());
     for kind in sam_commands::schedule_reports::ReportKind::ALL {
-        if let Ok(r) = sam_commands::schedule_reports::build(s.state(), db.parent(), &sam_commands::schedule_reports::Options::new(kind)) {
+        if let Ok(r) = sam_commands::schedule_reports::build(s.state(), Some(&db), &sam_commands::schedule_reports::Options::new(kind)) {
             source.push_str(&serde_json::to_string(&r).unwrap());
         }
     }
@@ -290,7 +293,7 @@ fn the_preview_lists_exactly_the_files_the_build_writes() {
 }
 
 #[test]
-fn pack_settings_survive_a_reopen_and_a_newer_file_is_refused() {
+fn pack_settings_survive_a_reopen_and_a_newer_record_is_refused() {
     let dir = TempDir::new();
     let db = workspace(&dir);
     let mut settings = submission_pack::PackSettings::default();
@@ -305,11 +308,15 @@ fn pack_settings_survive_a_reopen_and_a_newer_file_is_refused() {
     let loaded = submission_pack::settings::load(&db, "INV").unwrap();
     assert_eq!(loaded.report_options.iter().filter(|r| r.kind == o.kind).count(), 1);
     assert!(loaded.report_options.iter().any(|r| r.kind == o.kind && r.paper == o.paper));
-    // A file from a newer SAM is refused and left as it is.
-    let path = submission_pack::settings::path_for(&db, "INV");
-    std::fs::write(&path, br#"{"version": 9, "xer": false}"#).unwrap();
+    // A record from a newer SAM is refused and left as it is.
+    let newer = r#"{"version":9,"xer":false}"#;
+    let store = sam_storage::Workspace::open(&db).unwrap();
+    let current = store.record_read("INV", "pack-settings", "settings").unwrap().unwrap().revision;
+    store.record_change("INV", "pack-settings", "settings", |_| {
+        Ok(sam_storage::records::RecordDecision::Put(sam_storage::records::RecordNew { revision: current + 1, updated_by: "t".into(), updated_at: "2027-01-01 00:00".into(), body: newer.into(), attachment: None }))
+    }).unwrap();
     let error = submission_pack::settings::load(&db, "INV").unwrap_err();
     assert!(error.contains("newer SAM Scheduler"), "{error}");
     assert!(submission_pack::settings::save(&db, "INV", &settings).is_err());
-    assert_eq!(std::fs::read(&path).unwrap(), br#"{"version": 9, "xer": false}"#);
+    assert_eq!(store.record_read("INV", "pack-settings", "settings").unwrap().unwrap().body, newer);
 }

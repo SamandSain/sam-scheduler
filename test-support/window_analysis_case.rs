@@ -162,6 +162,8 @@ pub fn xer(data_date: &str, tasks: &[Task], lag_q_f: &str, holidays: &[&str]) ->
             }
         }
     }
+    // The end line every whole XER has (a file without it is refused as cut off).
+    out.push_str("%E\r\n");
     out.into_bytes()
 }
 

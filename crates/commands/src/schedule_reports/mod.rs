@@ -217,19 +217,19 @@ pub fn printed_today() -> String {
     chrono::Local::now().format("%d-%b-%y").to_string()
 }
 
-/// Reads the project and builds the report as data. `workspace_folder` is the folder the workspace file is in (Schedule
-/// Health's marks and the recorded submissions are read from beside it); without it those are not read.
-pub fn build(state: &sam_domain::workspace::ProjectState, workspace_folder: Option<&std::path::Path>, options: &Options) -> Result<Report> {
-    build_with(state, workspace_folder, None, options)
+/// Reads the project and builds the report as data. `workspace` is the workspace file (Schedule Health's marks and the
+/// recorded submissions are read from its database); without it those are not read.
+pub fn build(state: &sam_domain::workspace::ProjectState, workspace: Option<&std::path::Path>, options: &Options) -> Result<Report> {
+    build_with(state, workspace, None, options)
 }
 
 /// `build` with a records store: a shared project's marks and recorded submissions are read from the server's records
-/// (`RecordStore::Shared`) instead of the folder beside the workspace.
+/// (`RecordStore::Shared`) instead of the workspace's own.
 pub fn build_with(
-    state: &sam_domain::workspace::ProjectState, workspace_folder: Option<&std::path::Path>, records: Option<&crate::shared_records::RecordStore>, options: &Options,
+    state: &sam_domain::workspace::ProjectState, workspace: Option<&std::path::Path>, records: Option<&crate::shared_records::RecordStore>, options: &Options,
 ) -> Result<Report> {
     let wants_baseline = matches!(options.kind, ReportKind::Milestones | ReportKind::BaselineVariance) || options.baseline_bars;
-    let ctx = read::Ctx::new(state, workspace_folder, records, wants_baseline)?;
+    let ctx = read::Ctx::new(state, workspace, records, wants_baseline)?;
     if options.baseline_bars && options.kind == ReportKind::LookAhead && ctx.base.is_none() {
         return Err("Baseline bars need a project baseline, and this project has none. Assign one (Project > Assign Baselines...) or leave baseline bars off.".into());
     }
@@ -261,17 +261,15 @@ pub fn pages(report: &Report, options: &Options) -> Vec<crate::report_page::Page
 }
 
 /// Reads the project of an open session and builds the report as data. `workspace` is the workspace file's path: Schedule
-/// Health's marks and the recorded submissions are read from the folder beside it.
+/// Health's marks and the recorded submissions are read from its database.
 pub fn run(session: &crate::Session, options: &Options, workspace: Option<&std::path::Path>) -> Result<Report> {
-    let folder = workspace.and_then(std::path::Path::parent);
-    build(session.state(), folder, options)
+    build(session.state(), workspace, options)
 }
 
 /// `run` for a project whose records may be on the shared server: `records` decides where Health's marks and the recorded
-/// submissions are read from, and `workspace` is still the local workspace file the other beside-the-workspace files use.
+/// submissions are read from, and `workspace` is still the local workspace file.
 pub fn run_with(session: &crate::Session, options: &Options, workspace: Option<&std::path::Path>, records: Option<&crate::shared_records::RecordStore>) -> Result<Report> {
-    let folder = workspace.and_then(std::path::Path::parent);
-    build_with(session.state(), folder, records, options)
+    build_with(session.state(), workspace, records, options)
 }
 
 /// The bytes of the chosen output: the PDF, the HTML page, the Excel workbook or the JSON.

@@ -1,15 +1,20 @@
-//! Saved analyses: one JSON file per analysis in `<workspace folder>\window-analyses\` (save, list, load, delete, copy, set
-//! notes). Decided: a file beside the workspace, not a database table, because it needs no schema change and an analysis
-//! stays with its workspace. Each update's source and SHA-256 are in the file, so loading names a source that changed.
+//! Saved analyses: one `window-analysis` record per analysis in the workspace's own database (save, list, load, delete,
+//! copy, set notes), keyed by name and belonging to the workspace as a whole. A backup or a copy of the workspace carries
+//! them. Each update's source and SHA-256 are in the record, so loading names a source that changed. Analyses saved by an
+//! older SAM as files in a `window-analyses` folder beside the workspace are brought in once when the workspace is first
+//! used (`crate::local_records`).
 use super::report::{AnalystNote, Report, Source};
 use super::Request;
 use crate::Result;
+use crate::local_records::WORKSPACE_SCOPE;
+use crate::shared_records::{self as sr, Kind, RecordStore, SharedRecords};
 use sam_domain::sha256;
 use serde::{Deserialize, Serialize};
-use std::path::{Path, PathBuf};
+use std::path::Path;
+use std::sync::Arc;
 
-pub const FOLDER: &str = "window-analyses";
 pub const SAVED_KIND: &str = "sam_window_analysis_saved_v1";
+/// The ending of an analysis file in the folder of an older SAM (read when the old folders are brought in).
 pub const SUFFIX: &str = ".window-analysis.json";
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -27,7 +32,6 @@ pub struct SavedAnalysis {
 /// One row of the Window Analyses list.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Listed {
-    pub path: PathBuf,
     pub name: String,
     pub project_id: String,
     pub updates: usize,
@@ -51,19 +55,14 @@ pub struct Loaded {
     pub changed: Vec<ChangedSource>,
 }
 
-/// The folder analyses are kept in, beside the workspace file.
-pub fn folder(workspace_db: &Path) -> PathBuf {
-    workspace_db.parent().map(Path::to_path_buf).unwrap_or_default().join(FOLDER)
-}
-
-/// The file an analysis of this name is kept in, inside `folder`.
-pub fn path_for(folder: &Path, name: &str) -> Result<PathBuf> {
+/// The name an analysis is kept under: 1 to 80 letters, digits, spaces, dashes, underscores or dots.
+pub fn clean_name(name: &str) -> Result<String> {
     let clean: String = name.trim().chars().map(|c| if c.is_alphanumeric() || matches!(c, ' ' | '-' | '_' | '.') { c } else { '_' }).collect();
     let clean = clean.trim_matches(|c| c == '.' || c == ' ').to_owned();
     if clean.is_empty() || clean.chars().count() > 80 {
         return Err("Name the analysis with 1 to 80 letters, digits, spaces, dashes or underscores.".into());
     }
-    Ok(folder.join(format!("{clean}{SUFFIX}")))
+    Ok(clean)
 }
 
 /// The time now, UTC, `YYYY-MM-DD HH:MM`.
@@ -72,59 +71,68 @@ fn now() -> String {
     chrono::DateTime::from_timestamp(secs, 0).map(|t| t.format("%Y-%m-%d %H:%M").to_string()).unwrap_or_default()
 }
 
-fn write_whole(path: &Path, saved: &SavedAnalysis) -> Result<()> {
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+/// The workspace's records. Window Analyses belong to a local workspace; the shared server does not hold them.
+fn records_of(store: &RecordStore) -> Result<Arc<dyn SharedRecords>> {
+    if store.is_shared() {
+        return Err("Window Analyses are saved in your own workspace, not on the shared server.".into());
     }
-    let bytes = serde_json::to_vec_pretty(saved).map_err(|e| e.to_string())?;
-    // Written whole beside the target and renamed into place, so an interrupted save never leaves half an analysis.
-    let temp = path.with_extension("tmp");
-    std::fs::write(&temp, &bytes).map_err(|e| format!("{}: {e}", temp.display()))?;
-    std::fs::rename(&temp, path).map_err(|e| {
-        let _ = std::fs::remove_file(&temp);
-        format!("{}: {e}", path.display())
-    })
+    Ok(store.records(WORKSPACE_SCOPE))
 }
 
-fn read(path: &Path) -> Result<SavedAnalysis> {
-    let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let saved: SavedAnalysis = serde_json::from_slice(&bytes).map_err(|e| format!("{}: not a saved Window Analysis ({e}).", path.display()))?;
+fn from_record(stored: &sr::Stored) -> Result<SavedAnalysis> {
+    let saved: SavedAnalysis = sr::parse_body(Kind::WindowAnalysis, stored)?;
     if saved.kind != SAVED_KIND {
-        return Err(format!("{}: not a saved Window Analysis.", path.display()));
+        return Err(format!("\"{}\" is not a saved Window Analysis.", stored.name));
     }
     Ok(saved)
 }
 
-/// Save an analysis (its request and, once run, its report) to `path`, replacing the file there.
-pub fn save(path: &Path, request: &Request, report: Option<&Report>) -> Result<()> {
-    let name = request.name.clone().filter(|n| !n.trim().is_empty()).or_else(|| path.file_name().and_then(|n| n.to_str()).map(|n| n.trim_end_matches(SUFFIX).to_owned())).unwrap_or_default();
-    write_whole(path, &SavedAnalysis { kind: SAVED_KIND.into(), name, last_run: now(), request: request.clone(), report: report.cloned() })
+fn read_in(store: &RecordStore, name: &str) -> Result<(String, sr::Stored, SavedAnalysis)> {
+    let clean = clean_name(name)?;
+    let stored = records_of(store)?.read(Kind::WindowAnalysis, &clean)?.ok_or_else(|| format!("There is no saved Window Analysis named \"{clean}\"."))?;
+    let saved = from_record(&stored)?;
+    Ok((clean, stored, saved))
 }
 
-pub fn list(folder: &Path) -> Vec<Listed> {
-    let Ok(entries) = std::fs::read_dir(folder) else { return vec![] };
-    let mut out: Vec<Listed> = entries
-.flatten()
-.map(|e| e.path())
-.filter(|p| p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.ends_with(SUFFIX)))
-.filter_map(|path| {
-            let saved = read(&path).ok()?;
+/// Save an analysis (its request and, once run, its report) under `name`, replacing the one of that name. Returns the
+/// name it is kept under.
+pub fn save_in(store: &RecordStore, name: &str, request: &Request, report: Option<&Report>) -> Result<String> {
+    let clean = clean_name(name)?;
+    let records = records_of(store)?;
+    let current = records.read(Kind::WindowAnalysis, &clean)?;
+    if let Some(stored) = &current {
+        from_record(stored)?;
+    }
+    let shown = request.name.clone().filter(|n| !n.trim().is_empty()).unwrap_or_else(|| clean.clone());
+    let saved = SavedAnalysis { kind: SAVED_KIND.into(), name: shown, last_run: now(), request: request.clone(), report: report.cloned() };
+    records.write(Kind::WindowAnalysis, &clean, current.as_ref().map(|c| c.revision), &sr::body_of(&saved)?, None)?;
+    Ok(clean)
+}
+
+/// The saved analyses, by name.
+pub fn list_in(store: &RecordStore) -> Result<Vec<Listed>> {
+    let mut out: Vec<Listed> = records_of(store)?
+.list(Kind::WindowAnalysis)?
+.iter()
+.filter_map(|stored| {
+            let saved = from_record(stored).ok()?;
             let (project_id, updates, windows) = match &saved.report {
                 Some(r) => (r.project_id.clone(), r.summary.updates, r.summary.windows),
                 None => (String::new(), saved.request.updates.len(), 0),
             };
-            Some(Listed { path, name: saved.name, project_id, updates, windows, last_run: saved.last_run })
+            // The listed name is the one it is kept under, so opening, copying and deleting by it always find it.
+            Some(Listed { name: stored.name.clone(), project_id, updates, windows, last_run: saved.last_run })
         })
 .collect();
     out.sort_by(|a, b| a.name.cmp(&b.name));
-    out
+    Ok(out)
 }
 
 /// Load a saved analysis and name every update whose source is no longer what it read. A workspace revision is checked
 /// when the workspace is named.
-pub fn load(path: &Path, workspace: Option<&Path>) -> Result<(Request, Option<Report>, Vec<ChangedSource>)> {
-    let saved = read(path)?;
-    let store = workspace.and_then(|w| sam_storage::Workspace::open(w).ok());
+pub fn load_in(store: &RecordStore, name: &str, workspace: Option<&Path>) -> Result<(Request, Option<Report>, Vec<ChangedSource>)> {
+    let (_, _, saved) = read_in(store, name)?;
+    let opened = workspace.and_then(|w| sam_storage::Workspace::open_read_only(w).ok());
     let mut changed = vec![];
     for update in saved.report.iter().flat_map(|r| &r.updates) {
         let now = match &update.source {
@@ -135,7 +143,7 @@ pub fn load(path: &Path, workspace: Option<&Path>) -> Result<(Request, Option<Re
                     continue;
                 }
             },
-            Source::Revision { project_id, revision: Some(r) } => store.as_ref().and_then(|s| s.revision_payload(project_id, *r).ok()).map(|p| sha256(p.as_bytes())),
+            Source::Revision { project_id, revision: Some(r) } => opened.as_ref().and_then(|s| s.revision_payload(project_id, *r).ok()).map(|p| sha256(p.as_bytes())),
             _ => None,
         };
         if let Some(now) = now
@@ -147,38 +155,38 @@ pub fn load(path: &Path, workspace: Option<&Path>) -> Result<(Request, Option<Re
     Ok((saved.request, saved.report, changed))
 }
 
-pub fn delete(path: &Path) -> Result<()> {
-    read(path)?;
-    std::fs::remove_file(path).map_err(|e| format!("{}: {e}", path.display()))
+/// Delete a saved analysis by name.
+pub fn delete_in(store: &RecordStore, name: &str) -> Result<()> {
+    let (clean, stored, _) = read_in(store, name)?;
+    records_of(store)?.delete(Kind::WindowAnalysis, &clean, stored.revision)
 }
 
-/// Copy an analysis beside itself under a new name ("NAME copy", "NAME copy 2"...); returns the new file.
-pub fn copy(path: &Path) -> Result<PathBuf> {
-    let mut saved = read(path)?;
-    let folder = path.parent().map(Path::to_path_buf).unwrap_or_default();
+/// Copy an analysis under a new name ("NAME copy", "NAME copy 2"...); returns the new name.
+pub fn copy_in(store: &RecordStore, name: &str) -> Result<String> {
+    let (_, _, mut saved) = read_in(store, name)?;
+    let records = records_of(store)?;
     let base = format!("{} copy", saved.name);
-    let (mut name, mut n) = (base.clone(), 2);
-    let mut target = path_for(&folder, &name)?;
-    while target.exists() {
-        name = format!("{base} {n}");
+    let (mut shown, mut n) = (base.clone(), 2);
+    while records.read(Kind::WindowAnalysis, &clean_name(&shown)?)?.is_some() {
+        shown = format!("{base} {n}");
         n += 1;
-        target = path_for(&folder, &name)?;
     }
-    saved.name.clone_from(&name);
-    saved.request.name = Some(name);
-    write_whole(&target, &saved)?;
-    Ok(target)
+    let clean = clean_name(&shown)?;
+    saved.name.clone_from(&shown);
+    saved.request.name = Some(shown);
+    records.write(Kind::WindowAnalysis, &clean, None, &sr::body_of(&saved)?, None)?;
+    Ok(clean)
 }
 
 /// Rewrite only the analyst's notes (window ID, cause code and note) of a saved analysis, in the request and in the
 /// report's windows.
-pub fn set_notes(path: &Path, notes: &[(String, AnalystNote)]) -> Result<()> {
-    let mut saved = read(path)?;
+pub fn set_notes_in(store: &RecordStore, name: &str, notes: &[(String, AnalystNote)]) -> Result<()> {
+    let (clean, stored, mut saved) = read_in(store, name)?;
     saved.request.notes = notes.to_vec();
     if let Some(report) = &mut saved.report {
         for window in &mut report.windows {
             window.note = notes.iter().find(|(id, _)| *id == window.id).map(|(_, n)| n.clone());
         }
     }
-    write_whole(path, &saved)
+    records_of(store)?.write(Kind::WindowAnalysis, &clean, Some(stored.revision), &sr::body_of(&saved)?, None).map(|_| ())
 }

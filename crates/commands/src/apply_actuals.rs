@@ -894,6 +894,7 @@ impl Session {
         // A Level of Effort or WBS Summary completed at its planned dates is written to the activity itself (the progress route no longer refuses these
         // types); the Schedule below keeps it (engine Act.forced_complete).
         plan.write_direct(&mut self.state.document)?;
+        self.forget_state_hash();
         // prices every assignment on its scheduled and actual dates when Apply Actuals runs.
         let rates_written = self.state.document.assignment_pricing.as_ref().is_some_and(|p| p.rates_written);
         // The expenses an earlier Update Progress completed stay completed (the standard behaviour wrote their costs then).

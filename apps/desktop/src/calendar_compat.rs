@@ -305,6 +305,20 @@ pub fn show(
     (command, close)
 }
 
+/// The list shows one type at a time. When the project has calendars of the other types, say so and where they are
+/// (an imported project's Global calendars stay in the project until the person chooses Global).
+pub(crate) fn other_kinds_note(input: &ProjectSnapshot, shown: Kind) -> Option<String> {
+    let parts: Vec<String> = [Kind::Global, Kind::Resource, Kind::Project]
+.into_iter()
+.filter(|k| *k != shown)
+.filter_map(|k| {
+            let n = input.calendars().filter(|c| k.lists(c)).count();
+            (n > 0).then(|| format!("{n} {}", k.word()))
+        })
+.collect();
+    (!parts.is_empty()).then(|| format!("This project also has {} calendar(s). Choose the type above to see them.", parts.join(", ")))
+}
+
 /// The standard Calendars window.
 fn list(ui: &mut egui::Ui, calendar: &mut Calendar, adding: &mut bool, doc: &ProjectDocument, copy: &mut CopyInfo, compat: &mut State) -> (Option<Command>, bool) {
     let input = &doc.input;
@@ -338,6 +352,9 @@ fn list(ui: &mut egui::Ui, calendar: &mut Calendar, adding: &mut bool, doc: &Pro
         });
     });
     let listed: Vec<&Calendar> = input.calendars().filter(|c| compat.kind.lists(c)).collect();
+    if !compat.catalog && let Some(note) = other_kinds_note(input, compat.kind) {
+        ui.small(note);
+    }
     if let Some(text) = &mut compat.find {
         ui.horizontal(|ui| {
             let label = ui.label("Find");
@@ -347,7 +364,7 @@ fn list(ui: &mut egui::Ui, calendar: &mut Calendar, adding: &mut bool, doc: &Pro
             }
         });
         let needle = text.to_uppercase();
-        let hits: Vec<&&Calendar> = listed.iter().filter(|c| !needle.is_empty() && c.id.to_uppercase().contains(&needle)).collect();
+        let hits: Vec<&&Calendar> = listed.iter().filter(|c| !needle.is_empty() && c.id.to_uppercase().contains(&needle) || sam_domain::calendars::display_name(&c.id).to_uppercase().contains(&needle)).collect();
         if let Some(hit) = hits.get(compat.found % hits.len().max(1)) && calendar.id != hit.id {
             *calendar = (***hit).clone();
         }
@@ -373,12 +390,13 @@ fn list(ui: &mut egui::Ui, calendar: &mut Calendar, adding: &mut bool, doc: &Pro
                     crate::theme::strong(ui, "Default");
                     ui.end_row();
                     for c in &listed {
-                        let name = if c.personal { format!("{}  (personal)", c.id) } else { c.id.clone() };
+                        let shown = sam_domain::calendars::display_label(input, &c.id);
+                        let name = if c.personal { format!("{shown}  (personal)") } else { shown };
                         if crate::file_grid::cell(ui, c.id == calendar.id, name).clicked() && c.id != calendar.id {
                             *calendar = (**c).clone();
                         }
                         let mut is_default = c.id == input.calendar.id;
-                        ui.add_enabled(false, egui::Checkbox::without_text(&mut is_default)).accessible_name(format!("{} Default", c.id));
+                        ui.add_enabled(false, egui::Checkbox::without_text(&mut is_default)).accessible_name(format!("{} Default", sam_domain::calendars::display_label(input, &c.id)));
                         ui.end_row();
                     }
                 // The standard list is a grid control; the screen dump found none.
@@ -460,7 +478,7 @@ fn copy_from(
     let mut chosen = chosen.or_else(|| input.calendars().find(|c| Kind::Global.lists(c) && c.id == calendar.id).map(|c| c.id.clone()));
     egui::ScrollArea::vertical().id_salt("calendar-copy-from").max_height(220.).auto_shrink([false, true]).show(ui, |ui| {
         for c in input.calendars().filter(|c| Kind::Global.lists(c)) {
-            if crate::file_grid::row(ui, chosen.as_deref() == Some(c.id.as_str()), &c.id).clicked() {
+            if crate::file_grid::row(ui, chosen.as_deref() == Some(c.id.as_str()), &sam_domain::calendars::display_label(input, &c.id)).clicked() {
                 chosen = Some(c.id.clone());
             }
         }
@@ -506,7 +524,7 @@ fn confirm_delete(ui: &mut egui::Ui, calendar: &mut Calendar, doc: &ProjectDocum
     let unknown = calendar.exceptions.iter().any(|v| DatedCalendarOverride::read(v).is_err());
     let mut command = None;
     if rows.is_empty() {
-        ui.label(format!("Delete calendar {}?", calendar.id));
+        ui.label(format!("Delete calendar {}?", sam_domain::calendars::display_label(input, &calendar.id)));
         if unknown {
             ui.colored_label(crate::theme::CRITICAL, "This calendar holds records SAM does not recognize, so it cannot be deleted.");
         }
@@ -521,13 +539,14 @@ fn confirm_delete(ui: &mut egui::Ui, calendar: &mut Calendar, doc: &ProjectDocum
             }
         });
     } else {
-        ui.label(format!("Calendar {} is in use. Choose the calendar that takes over its uses; the calendar is then deleted.", calendar.id));
+        ui.label(format!("Calendar {} is in use. Choose the calendar that takes over its uses; the calendar is then deleted.", sam_domain::calendars::display_label(input, &calendar.id)));
         crate::calendar_dialog::show_usage(ui, &rows);
         // The standard behaviour refuses to delete a calendar in use without a replacement (UI-03): say so, with the rule's own words.
         if let Err(reason) = sam_commands::replacement::calendar_without_replacement(doc, &calendar.id) {
             ui.small(reason);
         }
-        let others = crate::replacement_ui::choices(input.calendars().map(|c| (c.id.as_str(), "")), &calendar.id);
+        let others: Vec<(String, String)> = crate::replacement_ui::choices(input.calendars().map(|c| (c.id.as_str(), "")), &calendar.id)
+.into_iter().map(|(id, _)| { let shown = sam_domain::calendars::display_label(input, &id); (id, shown) }).collect();
         let id = calendar.id.clone();
         let preset = crate::replacement_ui::Preset {
             label: "Link to Default Global Calendar",
@@ -593,7 +612,7 @@ fn used_by(ui: &mut egui::Ui, calendar: &Calendar, doc: &ProjectDocument, compat
     let rows = used_by_rows(doc, &calendar.id, resources, compat.catalog);
     crate::layout::group_frame(ui).show(ui, |ui| {
         ui.set_min_size(egui::vec2(320., 200.));
-        crate::theme::strong(ui, format!("{what} using {}", calendar.id));
+        crate::theme::strong(ui, format!("{what} using {}", sam_domain::calendars::display_label(&doc.input, &calendar.id)));
         egui::ScrollArea::vertical().id_salt("calendar-used-by").max_height(180.).show(ui, |ui| {
             let _rows = crate::kit::ListRows::begin(ui);
             crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid("calendar-used-by-rows").striped(true).num_columns(2).min_col_width(100.).show(ui, |ui| {
@@ -737,7 +756,7 @@ fn modify(
     compat: &mut State,
 ) -> (Option<Command>, bool) {
     let input = &doc.input;
-    let title = if *adding { "New Calendar".to_string() } else { format!("{} Calendar: {}", Kind::of(calendar).word(), calendar.id) };
+    let title = if *adding { "New Calendar".to_string() } else { format!("{} Calendar: {}", Kind::of(calendar).word(), sam_domain::calendars::display_label(input, &calendar.id)) };
     crate::theme::heading(ui, title);
     crate::calendar_dialog::settings_notices(ui, calendar, imported);
     let height = (ui.ctx().content_rect().height() - ui.min_rect().height() - 150.).max(100.);

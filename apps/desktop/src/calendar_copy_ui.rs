@@ -197,9 +197,9 @@ impl CopyPanel {
             }
             ui.horizontal(|ui| {
                 ui.label(format!("Source project {}", input.project.id));
-                egui::ComboBox::from_id_salt("calendar-copy-source").selected_text(&self.source).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("calendar-copy-source").selected_text(sam_domain::calendars::display_label(input, &self.source)).show_ui(ui, |ui| {
                     for calendar in input.calendars().filter(|c| matches!(c.calendar_type, None | Some(CalendarType::Project))) {
-                        ui.selectable_value(&mut self.source, calendar.id.clone(), &calendar.id);
+                        ui.selectable_value(&mut self.source, calendar.id.clone(), sam_domain::calendars::display_label(input, &calendar.id));
                     }
                 }).response.accessible_name("Source project");
             });

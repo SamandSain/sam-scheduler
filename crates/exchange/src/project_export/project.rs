@@ -64,7 +64,9 @@ pub(super) fn check_dates(doc: &ProjectDocument) -> Result<(), String> {
 
 /// Refusals: the project ID and the project name fit the standard fields.
 pub(super) fn check_ids(doc: &ProjectDocument) -> Result<(), String> {
-    field(&doc.input.project.id, 20, "XER Project ID")?;
+    // The PROJECT table's project ID holds 40 characters (proj_short_name, 22.12 schema), the same limit SAM keeps for
+    // every project ID; it was 20 here, so a project with a longer ID, or the ID-1 copy of a 20-character ID, could not be written.
+    field(&doc.input.project.id, sam_domain::workspace::MAX_COMPAT_ID_CHARS, "XER Project ID")?;
     field(&doc.name, crate::MAX_WBS_NAME, "XER Project Name")
 }
 

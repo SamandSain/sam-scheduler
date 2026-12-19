@@ -546,7 +546,7 @@ impl Session {
             return Err("Find must be at most 256 bytes without control characters".into());
         }
         let calc = match &self.state.calculation {
-            Some(c) if current(d, c)? => Some(c),
+            Some(c) if self.calculation_is_current()? => Some(c),
             Some(_) => {
                 return Err("Calculation is stale; reopen or schedule before reporting".into());
             }
@@ -681,7 +681,7 @@ impl Session {
                 ActivityColumn::TotalFloatHours => calculated("total_float_hr_cnt"),
                 // Version 2 catalog.
                 ActivityColumn::ActivityType => input(a.activity_type.clone()),
-                ActivityColumn::Calendar => input(a.calendar.clone()),
+                ActivityColumn::Calendar => input(sam_domain::calendars::display_label(&d.input, &a.calendar)),
                 ActivityColumn::DurationType => input(a.duration_type.clone()),
                 ActivityColumn::LevelingPriority => input(a.leveling_priority.label().to_owned()),
                 ActivityColumn::EstWeight => input(
@@ -836,6 +836,14 @@ impl Session {
                                 sam_domain::layouts::FilterOperator::IsWithin | sam_domain::layouts::FilterOperator::IsNotWithin
 ),
 ),
+                        // The Calendar column shows the calendar's name since r35; a filter saved before
+                        // then compared the internal ID ("Calendar 1001: STANDARD-5D"). A rule whose value
+                        // names one of the project's calendar IDs keeps reading the ID, so it still matches.
+                        None if r.column == ActivityColumn::Calendar
+                            && d.input.calendars().any(|c| c.id.eq_ignore_ascii_case(r.value.trim())) =>
+                        {
+                            Some(a.calendar.clone())
+                        }
                         None => cell_of(a, r.column).value,
                     },
                     &within,
@@ -880,7 +888,7 @@ impl Session {
             match level.by {
                 GroupBy::Wbs => (0, paths[&a.wbs].clone(), a.wbs.clone(), format!("{} ({})", d.wbs_names[&a.wbs], a.wbs)),
                 GroupBy::Status => known(&a.status, words(&a.status)),
-                GroupBy::Calendar => known(&a.calendar, a.calendar.clone()),
+                GroupBy::Calendar => known(&a.calendar, sam_domain::calendars::display_label(&d.input, &a.calendar)),
                 GroupBy::ActivityType => known(&a.activity_type, words(&a.activity_type)),
                 GroupBy::HasExternalRelationships => {
                     let value = crate::external_report::external_relationship_label(external.contains(a.id.as_str()));

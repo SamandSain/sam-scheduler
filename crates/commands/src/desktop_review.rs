@@ -143,13 +143,29 @@ fn progress_warnings(before: &Session, staged: &Session, operations: &[Operation
 }
 
 pub(crate) fn hash_state(session: &Session) -> Result<String> {
+    // The identity of a state is worked out once per change stamp (r30-speed): a Preview, its Apply and the checks
+    // after it ask for the same state's identity several times, and each was a whole serialisation plus a hash.
+    if let Ok(held) = session.state_hash.lock()
+        && let Some((stamp, hash)) = held.as_ref()
+        && *stamp == session.change_stamp
+    {
+        return Ok(hash.clone());
+    }
+    let hash = hash_state_now(session)?;
+    if let Ok(mut held) = session.state_hash.lock() {
+        *held = Some((session.change_stamp, hash.clone()));
+    }
+    Ok(hash)
+}
+
+fn hash_state_now(session: &Session) -> Result<String> {
     // N19: an Apply reruns the reviewed command, which records who changed a constraint description and when
     // again; the review identity leaves those two out. A project without descriptions hashes exactly as before.
     let described = session.state.document.activity_details.iter().any(|row| {
         row.get("kind").and_then(serde_json::Value::as_str) == Some(sam_domain::activity_details::CONSTRAINT_DESCRIPTION_KIND)
     });
     if !described {
-        return Ok(sam_domain::sha256(&json(&session.state)?));
+        return sam_domain::sha256_of_json(&session.state).map_err(|e| e.to_string());
     }
     let mut value = serde_json::to_value(&session.state).map_err(|e| e.to_string())?;
     if let Some(document) = value.get_mut("document") {
@@ -201,6 +217,8 @@ impl Session {
             state: self.state.clone(),
             revision: self.revision,
             saved_bytes: self.saved_bytes.clone(),
+            state_hash: Default::default(),
+            current_memo: Default::default(),
             dirty: self.dirty,
             undo: vec![],
             redo: vec![],
@@ -226,8 +244,7 @@ impl Session {
 
     /// Exact values the staged copy changes, for the Preview.
     pub(crate) fn review_lines(&self, staged: &Session) -> Result<(Vec<ReviewLine>, bool)> {
-        let before = serde_json::to_value(self.document()).map_err(crate::error)?;
-        let after = serde_json::to_value(staged.document()).map_err(crate::error)?;
+        let (before, after) = review_values(self.document(), staged.document())?;
         let mut lines = vec![];
         diff(&mut vec![], Some(&before), Some(&after), &mut lines);
         // Relationships read as predecessor, successor, type and lag, not as numbered rows.
@@ -256,7 +273,7 @@ impl Session {
         // Options saved on their own keep the last results; they are not cleared.
         let kept = self.state.calculation.is_some() && staged.state.calculation.is_none()
             && staged.state.prior_options_schedule_v1.is_some()
-            && json(&self.state.document.input)? == json(&staged.state.document.input)?;
+            && crate::json_same(&self.state.document.input, &staged.state.document.input)?;
         if kept {
             lines.push(ReviewLine {
                 subject: "Calculated Dates".into(),
@@ -628,7 +645,7 @@ impl Session {
         if undo.len() == 50 {
             undo.remove(0);
         }
-        undo.push(before);
+        undo.push(crate::snapshot(before.0, before.1, before.2, &staged.state));
         *self = staged;
         self.undo = undo;
         self.redo.clear();
@@ -752,17 +769,23 @@ impl Session {
                 if self.undo.len() == 50 {
                     self.undo.remove(0);
                 }
-                self.undo.push((previous_state, previous_notices, previous_pending));
+                self.undo.push(crate::snapshot(previous_state, previous_notices, previous_pending, &self.state));
                 self.redo.clear();
             }
             self.update_dirty();
+            // The state now is exactly the staged one, whose identity the Preview carries (r30-speed).
+            if let Ok(mut held) = self.state_hash.lock() {
+                *held = Some((self.change_stamp, preview.after_hash.clone()));
+            }
             return Ok(());
         }
         let state = self.state.clone();
         let notices = self.notices.clone();
         let pending = self.pending_leveling_cleanup;
-        let undo = self.undo.clone();
-        let redo = self.redo.clone();
+        // The steps are set aside, not copied (r30-speed): every branch below puts them back, and a copy of fifty whole
+        // states was made for each reviewed edit.
+        let undo = std::mem::take(&mut self.undo);
+        let redo = std::mem::take(&mut self.redo);
         let renames = self.last_renames.clone();
         let mut outcome = Ok(());
         for operation in &preview.operations {
@@ -797,7 +820,7 @@ impl Session {
                 if self.undo.len() == 50 {
                     self.undo.remove(0);
                 }
-                self.undo.push((state, notices, pending));
+                self.undo.push(crate::snapshot(state, notices, pending, &self.state));
                 self.redo.clear();
                 self.update_dirty();
                 Ok(())
@@ -809,23 +832,28 @@ impl Session {
 // ---- exact value listing ------------------------------------------------------------
 
 fn calculation_lines(before: &Session, after: &Session, out: &mut Vec<ReviewLine>) -> Result<()> {
-    fn rows(session: &Session) -> std::collections::BTreeMap<String, std::collections::BTreeMap<String, String>> {
+    // Read in place (r30-speed): the results of a large project were copied into two maps of maps of text just to be compared,
+    // and almost every activity is unchanged. The listing is the same: the activities of the first Schedule in ID order, then
+    // those only in the second, each with its changed values in key order; a later row of a repeated ID stands for the ID.
+    type Rows<'a> = std::collections::BTreeMap<&'a str, &'a std::collections::BTreeMap<String, String>>;
+    fn rows(session: &Session) -> Rows<'_> {
         session.state.calculation.as_ref().map(|c| {
-            c.activities.iter().map(|a| {
-                let values = a.values.iter()
-.filter(|(k, _)| !k.starts_with("sam_") || matches!(k.as_str(),
-                        sam_domain::assignments::RESULT_FIELD | sam_domain::assignments::LATE_WINDOW_FIELD
-                        | sam_domain::costs::RESULT_FIELD | sam_engine::SCHEDULE_COMPATIBILITY_FIELD))
-.map(|(k, v)| (k.clone(), v.clone())).collect();
-                (a.key.activity.clone(), values)
-            }).collect()
+            c.activities.iter().map(|a| (a.key.activity.as_str(), &a.values)).collect()
         }).unwrap_or_default()
     }
+    // Values that carry no result for the planner (the engine's own working fields) are not listed.
+    let listed = |k: &str| !k.starts_with("sam_") || matches!(k,
+        sam_domain::assignments::RESULT_FIELD | sam_domain::assignments::LATE_WINDOW_FIELD
+        | sam_domain::costs::RESULT_FIELD | sam_engine::SCHEDULE_COMPATIBILITY_FIELD);
     let (old, new) = (rows(before), rows(after));
     let empty = Default::default();
     for id in old.keys().chain(new.keys().filter(|k| !old.contains_key(*k))) {
-        let (a, b) = (old.get(id).unwrap_or(&empty), new.get(id).unwrap_or(&empty));
-        for key in a.keys().chain(b.keys().filter(|k| !a.contains_key(*k))) {
+        let (a, b) = (old.get(id).copied().unwrap_or(&empty), new.get(id).copied().unwrap_or(&empty));
+        // Whole maps equal: so are the listed values.
+        if a == b {
+            continue;
+        }
+        for key in a.keys().filter(|k| listed(k)).chain(b.keys().filter(|k| listed(k) && !a.contains_key(*k))) {
             if a.get(key) != b.get(key) {
                 out.push(ReviewLine {
                     subject: format!("Calculated {id}"),
@@ -1309,6 +1337,56 @@ fn push(path: &[(String, bool)], before: Option<&Value>, after: Option<&Value>, 
 }
 
 /// Lists every leaf value that differs, naming rows by their identity.
+/// The two documents as the values the listing compares (r30-speed). Building the whole value tree of a large project twice
+/// cost most of a Schedule Preview, and nearly all of it is the same on both sides, so a part whose text is the same on
+/// both sides (a top-level part, or a part of `input`) is left out of both trees: the listing never reads a part that is
+/// equal on both sides (`diff` lists nothing for equal values, and an absent part reads as empty to the helpers that index
+/// into `input` and `finance`). A part that differs is built whole, exactly as `serde_json::to_value` builds it.
+fn review_values(before: &sam_domain::workspace::ProjectDocument, after: &sam_domain::workspace::ProjectDocument) -> Result<(Value, Value)> {
+    use serde_json::{Map, value::RawValue};
+    use std::collections::BTreeMap;
+    let whole = || -> Result<(Value, Value)> {
+        Ok((serde_json::to_value(before).map_err(crate::error)?, serde_json::to_value(after).map_err(crate::error)?))
+    };
+    let (Ok(b_text), Ok(a_text)) = (serde_json::to_string(before), serde_json::to_string(after)) else { return whole() };
+    type Parts<'a> = BTreeMap<String, &'a RawValue>;
+    fn parts(text: &str) -> Option<Parts<'_>> {
+        serde_json::from_str::<Parts<'_>>(text).ok()
+    }
+    fn built(raw: Option<&&RawValue>) -> Option<Value> {
+        raw.map(|raw| serde_json::from_str::<Value>(raw.get()).unwrap_or(Value::Null))
+    }
+    let (Some(b_parts), Some(a_parts)) = (parts(&b_text), parts(&a_text)) else { return whole() };
+    let (mut left, mut right) = (Map::new(), Map::new());
+    for key in b_parts.keys().chain(a_parts.keys().filter(|k| !b_parts.contains_key(*k))) {
+        let (x, y) = (b_parts.get(key), a_parts.get(key));
+        if let (Some(x), Some(y)) = (x, y) {
+            if x.get() == y.get() {
+                continue;
+            }
+            if key == "input" {
+                if let (Some(xi), Some(yi)) = (parts(x.get()), parts(y.get())) {
+                    let (mut li, mut ri) = (Map::new(), Map::new());
+                    for inner in xi.keys().chain(yi.keys().filter(|k| !xi.contains_key(*k))) {
+                        let (p, q) = (xi.get(inner), yi.get(inner));
+                        if let (Some(p), Some(q)) = (p, q) && p.get() == q.get() {
+                            continue;
+                        }
+                        if let Some(v) = built(p) { li.insert(inner.clone(), v); }
+                        if let Some(v) = built(q) { ri.insert(inner.clone(), v); }
+                    }
+                    left.insert(key.clone(), Value::Object(li));
+                    right.insert(key.clone(), Value::Object(ri));
+                    continue;
+                }
+            }
+        }
+        if let Some(v) = built(x) { left.insert(key.clone(), v); }
+        if let Some(v) = built(y) { right.insert(key.clone(), v); }
+    }
+    Ok((Value::Object(left), Value::Object(right)))
+}
+
 fn diff(path: &mut Vec<(String, bool)>, before: Option<&Value>, after: Option<&Value>, out: &mut Vec<ReviewLine>) {
     if is_empty(before) && is_empty(after) {
         return;

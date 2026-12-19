@@ -147,7 +147,7 @@ fn base_topic_for(dialog: &Dialog) -> Option<&'static str> {
         Dialog::PrintPreview { .. } => "dlg-print-preview",
         Dialog::File { action, .. } => file_topic(*action),
         Dialog::FileWizard(wizard) => if wizard.is_export() { "dlg-export" } else { "dlg-import" },
-        Dialog::ImportXer { .. } | Dialog::ImportXml { .. } | Dialog::XmlPreview { .. } | Dialog::XerImportActions { .. } => "dlg-import",
+        Dialog::ImportXer { .. } | Dialog::ImportXml { .. } | Dialog::XmlPreview { .. } | Dialog::SharedImportChoices { .. } | Dialog::XerImportActions { .. } => "dlg-import",
         Dialog::Formats { .. } | Dialog::SendProject { .. } => "dlg-exchange",
         Dialog::ActivityReport { .. } => "dlg-activity-report",
         Dialog::SourceReport { .. } => "dlg-source-report",

@@ -181,13 +181,11 @@ impl Wizard {
                 encoding: "windows1252".into(),
                 context: crate::exchange_formats_ui::default_context(),
                 manager_policy: None,
-                replace_shared: false,
                 globals: Default::default(),
             },
             (Direction::Import, Choice::CompatXml) => Dialog::ImportXml {
                 path: path.clone(),
                 context: crate::exchange_formats_ui::default_context(),
-                replace_shared: false,
             },
             (Direction::Import, Choice::Xlsx) => page(Format::Xlsx),
             (Direction::Import, Choice::Msp) => match crate::exchange_formats_ui::msp_types(Direction::Import).get(self.msp_type) {

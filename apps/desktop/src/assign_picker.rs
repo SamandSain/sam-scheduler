@@ -23,6 +23,8 @@ pub(crate) struct Picker {
     pub scope: Scope,
     pub search: String,
     pub selected: Option<String>,
+    /// The row chosen just before `selected`: Replace reads it as the assignment to swap out.
+    pub previous: Option<String>,
     pub help: bool,
 }
 
@@ -166,6 +168,9 @@ pub(crate) fn show_buttons(ui: &mut egui::Ui, p: &mut Picker, noun: &str, one: &
         });
     });
     if let Some(id) = pick {
+        if p.selected.as_ref() != Some(&id) {
+            p.previous = p.selected.take();
+        }
         p.selected = Some(id);
     }
     if p.help {
@@ -181,9 +186,12 @@ pub(crate) struct AssignResources {
     activity: String,
     picker: Picker,
     message: Option<Result<String, String>>,
+    /// Replace asked which Units/Time and overtime factor the new resource takes (the user's Calculations preference
+    /// says to ask): the resource being replaced and the one coming in, waiting for the answer.
+    ask: Option<(String, String)>,
 }
 
-const RESOURCES_HELP: &str = "Choose a resource and click Assign to add it to the activity with one unit an hour over its Original Duration; change the units in the Resources tab. Remove takes an assigned resource off the activity. Display chooses between the resources this project already uses and all resources; Search narrows the list by ID or name. Material resources are added with Add Material Assignment.";
+const RESOURCES_HELP: &str = "Choose a resource and click Assign to add it to the activity with one unit an hour over its Original Duration; change the units in the Resources tab. Remove takes an assigned resource off the activity. Replace swaps one for another and keeps the assignment's work: click the assigned resource (or choose it in the Resources tab first), then click the new one and press Replace. Display chooses between the resources this project already uses and all resources; Search narrows the list by ID or name. Material resources are added with Add Material Assignment.";
 
 impl App {
     /// Activities > Resources tab > Add Resource, and Assign > Resources: The standard Assign Resources window.
@@ -195,7 +203,7 @@ impl App {
             self.report(Err("Select an activity first, then choose Assign > Resources.".into()));
             return;
         }
-        self.assign_resources = Some(AssignResources { activity: activity.to_owned(), picker: Picker::default(), message: None });
+        self.assign_resources = Some(AssignResources { activity: activity.to_owned(), picker: Picker::default(), message: None, ask: None });
     }
 
     /// The plain reason an activity cannot take resource assignments, if it cannot.
@@ -230,13 +238,43 @@ impl App {
         let selected = w.picker.selected.clone().filter(|s| rows.iter().any(|r| &r.id == s));
         let can_assign = estimates && selected.as_ref().is_some_and(|s| !assigned.contains(s));
         let can_remove = guard.is_ok() && selected.as_ref().is_some_and(|s| assigned.contains(s));
+        // Replace swaps the resource on one assignment and keeps its work. The one to swap out is the assigned row clicked
+        // just before the new one, else the one chosen in the Resources tab, else the activity's only assignment.
+        let from = w.picker.previous.clone().filter(|p| assigned.contains(p))
+.or_else(|| self.selected_assignment.split_once('\n').filter(|(a, _)| *a == activity.id).map(|(_, r)| r.to_owned()).filter(|r| assigned.contains(r)))
+.or_else(|| (assigned.len() == 1).then(|| assigned.iter().next().cloned()).flatten());
+        let new_one = selected.clone().filter(|s| !assigned.contains(s));
+        let replace_why = if let Some(why) = &refusal {
+            why.clone()
+        } else if activity.status != "not_started" {
+            "This activity has started: its assignments keep the work done, so a resource is replaced only on a Not Started activity.".to_owned()
+        } else if assigned.is_empty() {
+            "This activity has no resources to replace. Assign one first.".to_owned()
+        } else if new_one.is_none() {
+            "Click the resource to bring in, one that is not on this activity yet.".to_owned()
+        } else if from.is_none() {
+            "Click the assigned resource to replace first (or choose it in the Resources tab), then click the new one.".to_owned()
+        } else {
+            String::new()
+        };
+        let can_replace = replace_why.is_empty();
         let mut pressed = Pressed::default();
+        let mut answer: Option<Option<sam_domain::user_preferences::ReplaceBasis>> = None;
         let modal = crate::theme::Modal::new(egui::Id::new("compat-assign-resources")).show(ctx, |ui| {
             crate::theme::heading(ui, "Assign Resources");
-            pressed = show(ui, &mut w.picker, "Resources", "Resource", &rows, [can_assign, can_remove, false],
-                "Replacing an assignment's resource is not available in SAM: Remove it and Assign another.", RESOURCES_HELP);
+            pressed = show(ui, &mut w.picker, "Resources", "Resource", &rows, [can_assign, can_remove, can_replace], &replace_why, RESOURCES_HELP);
             if let Some(why) = &refusal {
                 ui.label(why);
+            }
+            if let Some((old, new)) = &w.ask {
+                use sam_domain::user_preferences::ReplaceBasis;
+                ui.add_space(crate::layout::SP_SM);
+                ui.label(format!("Replace {old} with {new}: which Units/Time and overtime factor does the assignment take?"));
+                ui.horizontal(|ui| {
+                    if ui.add(crate::kit::cmd("Keep the assignment's")).clicked() { answer = Some(Some(ReplaceBasis::Current)); }
+                    if ui.add(crate::kit::cmd("Take the new resource's")).clicked() { answer = Some(Some(ReplaceBasis::NewResource)); }
+                    if ui.add(crate::kit::cmd("Cancel")).clicked() { answer = Some(None); }
+                });
             }
             if let Some(m) = &w.message {
                 match m {
@@ -255,6 +293,25 @@ impl App {
         if pressed.remove && let Some(resource) = selected {
             let command = crate::assignments::remove_command(&activity.id, &resource);
             w.message = Some(self.apply(command).map(|()| format!("Resource {resource} removed from {}. Commit saves.", activity.id)));
+        }
+        if pressed.replace && can_replace && let (Some(old), Some(new)) = (from.clone(), new_one.clone()) {
+            use sam_domain::user_preferences::ReplaceBasis;
+            let saved = crate::rate_display::assignment_calculations().replace_resource;
+            if saved == ReplaceBasis::Prompt {
+                w.ask = Some((old, new));
+                w.message = None;
+            } else {
+                answer = Some(Some(saved));
+                w.ask = Some((old, new));
+            }
+        }
+        if let Some(choice) = answer && let Some((old, new)) = w.ask.take() {
+            if let Some(basis) = choice {
+                let command = crate::assignments::replace_command(&activity.id, &old, &new, basis);
+                w.message = Some(self.apply(command).map(|()| format!("Resource {old} replaced by {new} on {}; the assignment's work stays. Review it, then Commit saves.", activity.id)));
+                w.picker.selected = None;
+                w.picker.previous = None;
+            }
         }
         if !close {
             self.assign_resources = Some(w);

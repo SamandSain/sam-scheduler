@@ -75,8 +75,9 @@ impl Session {
 
         let before = (
             self.state.clone(),
-            self.undo.clone(),
-            self.redo.clone(),
+            // Set aside, not copied (r30-speed): both are put back below, on every path.
+            std::mem::take(&mut self.undo),
+            std::mem::take(&mut self.redo),
             self.dirty,
             self.last_renames.clone(),
             self.notices.clone(),
@@ -131,7 +132,7 @@ impl Session {
         if undo.len() == 50 {
             undo.remove(0);
         }
-        undo.push((state, notices, pending));
+        undo.push(crate::snapshot(state, notices, pending, &self.state));
         self.undo = undo;
         self.redo.clear();
         self.last_renames.clear();

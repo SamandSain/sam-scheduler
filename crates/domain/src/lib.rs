@@ -91,6 +91,69 @@ pub fn sha256(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
 
+/// `sha256(&serde_json::to_vec(value)?)` without holding the serialized bytes: the serializer feeds the hasher in
+/// 64 KiB pieces (r30-speed). The digest is the one of the whole serialization, byte for byte.
+pub fn sha256_of_json(value: &impl Serialize) -> Result<String, serde_json::Error> {
+    struct Feed { hasher: Sha256, piece: Vec<u8> }
+    impl std::io::Write for Feed {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            self.piece.extend_from_slice(bytes);
+            if self.piece.len() >= 1 << 16 {
+                self.hasher.update(&self.piece);
+                self.piece.clear();
+            }
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> { Ok(()) }
+    }
+    let mut feed = Feed { hasher: Sha256::new(), piece: Vec::with_capacity(1 << 16) };
+    serde_json::to_writer(&mut feed, value)?;
+    feed.hasher.update(&feed.piece);
+    Ok(format!("{:x}", feed.hasher.finalize()))
+}
+
+/// Whether `to_vec(a)` and `to_vec(b)` are the same bytes, with only `a` held: `b` is checked as the serializer writes it
+/// and stops at the first difference (r30-speed). The answer is the one of comparing the two serializations.
+pub fn json_equal(a: &impl Serialize, b: &impl Serialize) -> Result<bool, serde_json::Error> {
+    struct Same<'a> { held: &'a [u8], at: usize }
+    #[derive(Debug)]
+    struct Differs;
+    impl std::fmt::Display for Differs {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { f.write_str("differs") }
+    }
+    impl std::error::Error for Differs {}
+    impl std::io::Write for Same<'_> {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            let end = self.at + bytes.len();
+            if end > self.held.len() || self.held[self.at..end] != *bytes {
+                return Err(std::io::Error::other(Differs));
+            }
+            self.at = end;
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> { Ok(()) }
+    }
+    let held = serde_json::to_vec(a)?;
+    let mut same = Same { held: &held, at: 0 };
+    match serde_json::to_writer(&mut same, b) {
+        Ok(()) => Ok(same.at == held.len()),
+        Err(error) if error.is_io() && error.to_string().contains("differs") => Ok(false),
+        Err(error) => Err(error),
+    }
+}
+
+/// `serde_json::to_vec(value)?.len` without holding the bytes (r30-speed).
+pub fn json_len(value: &impl Serialize) -> Result<usize, serde_json::Error> {
+    struct Count(usize);
+    impl std::io::Write for Count {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> { self.0 += bytes.len(); Ok(bytes.len()) }
+        fn flush(&mut self) -> std::io::Result<()> { Ok(()) }
+    }
+    let mut count = Count(0);
+    serde_json::to_writer(&mut count, value)?;
+    Ok(count.0)
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum Producer {

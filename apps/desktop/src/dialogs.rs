@@ -484,7 +484,6 @@ pub enum Dialog {
         encoding: String,
         context: sam_exchange::project_import::ImportContext,
         manager_policy: Option<sam_domain::obs::ImportPolicy>,
-        replace_shared: bool,
         /// The standard Modify Import Configuration choice for each global data type (default Keep Existing).
         globals: sam_exchange::project_import::GlobalActions,
     },
@@ -492,11 +491,24 @@ pub enum Dialog {
     ImportXml {
         path: String,
         context: sam_exchange::project_import::ImportContext,
-        replace_shared: bool,
     },
-    /// X9: every project of the file, with its saved revision when it would replace a local project.
+    /// X9: every project of the file, with its saved revision when it would replace a local project. r36-A: a project
+    /// whose ID is already stored is replaced or, when its ID is in `copies`, added as a copy (ID-1, ID-2...); `stored`
+    /// holds the IDs the workspace has.
     XmlPreview {
         projects: Vec<(Box<sam_domain::workspace::ProjectDocument>, Box<sam_exchange::xml_import::XmlImportReport>, Option<i64>)>,
+        copies: std::collections::BTreeSet<String>,
+        stored: std::collections::BTreeSet<String>,
+    },
+    /// r36-A: a file imported to a shared server holds projects the server already has. Each one is replaced or added
+    /// as a copy; `held` is the stored revision of each such project, `stored` every ID the server holds, `copies` the
+    /// IDs chosen as a copy (all of them to start with: nothing stored is replaced unless it is chosen).
+    SharedImportChoices {
+        request: sam_commands::obs_import::FileRequest,
+        file_ids: Vec<String>,
+        held: std::collections::BTreeMap<String, i64>,
+        stored: std::collections::BTreeSet<String>,
+        copies: std::collections::BTreeSet<String>,
     },
     XerImportActions {
         projects: Vec<sam_exchange::project_import::Preview>,
@@ -627,6 +639,22 @@ fn choose(
         })
 .response
 .labelled_by(label_response.id);
+    ui.end_row();
+}
+/// A pick list whose entries are shown by their label alone (a calendar's name), stored by the ID beside it.
+fn choose_named(ui: &mut egui::Ui, label: &str, value: &mut String, items: impl Iterator<Item = (String, String)>) {
+    let label_response = ui.label(label);
+    let items: Vec<(String, String)> = items.collect();
+    let shown = if value.is_empty() {
+        "Choose…".to_owned()
+    } else {
+        items.iter().find(|(id, _)| id == value).map_or_else(|| value.clone(), |(_, name)| name.clone())
+    };
+    egui::ComboBox::from_id_salt(label).selected_text(shown).width(310.).show_ui(ui, |ui| {
+        for (id, name) in items {
+            ui.selectable_value(value, id, name);
+        }
+    }).response.labelled_by(label_response.id);
     ui.end_row();
 }
 pub(crate) fn footer(ui: &mut egui::Ui, primary: &str) -> (bool, bool) {
@@ -891,7 +919,7 @@ pub(crate) fn source_summary(ui: &mut egui::Ui, report: &sam_exchange::project_i
     } else if report.interproject_relationships.is_empty() {
         ui.colored_label(CRITICAL,"The project can be saved, but not scheduled yet. Check the points below and the Schedule Options.");
     } else {
-        ui.colored_label(CRITICAL, "The project and its links can be saved. Scheduling linked projects is not available yet.");
+        ui.colored_label(CRITICAL, "The project and its links to other projects can be saved, but not scheduled yet. Check the points below and the Schedule Options; linked projects are scheduled together once they are in the workspace: open them with Open Multiple Projects… and Schedule.");
     }
     egui::ScrollArea::vertical()
 .max_height(330.)
@@ -1577,9 +1605,9 @@ impl App {
                     if let Some(s)=&self.session {
                         crate::layout::form_grid("assign-resource-calendar").show(ui, |ui| {
                             let label=ui.label("Resource Calendar");
-                            egui::ComboBox::from_id_salt("resource-calendar-choice").selected_text(if calendar_id.is_empty(){"Not assigned"}else{calendar_id.as_str()}).width(310.).show_ui(ui,|ui| {
+                            egui::ComboBox::from_id_salt("resource-calendar-choice").selected_text(if calendar_id.is_empty(){"Not assigned".to_owned()}else{sam_domain::calendars::display_label(&s.document().input,calendar_id)}).width(310.).show_ui(ui,|ui| {
                                 ui.selectable_value(calendar_id,String::new(),"Not assigned");
-                                let keep=calendar_id.clone();for c in s.document().input.calendars().filter(|c|crate::calendar_dialog::serves_resources(c)||keep==c.id) {ui.selectable_value(calendar_id,c.id.clone(),&c.id);}
+                                let keep=calendar_id.clone();for c in s.document().input.calendars().filter(|c|crate::calendar_dialog::serves_resources(c)||keep==c.id) {ui.selectable_value(calendar_id,c.id.clone(),sam_domain::calendars::display_label(&s.document().input,&c.id));}
                             }).response.labelled_by(label.id);
                             ui.end_row();
                         });
@@ -1593,7 +1621,7 @@ impl App {
                     ui.label(format!("Activity: {activity_id}"));
                     if let Some(s)=&self.session {
                         crate::layout::form_grid("assign-calendar").show(ui, |ui| {
-                            let keep=calendar_id.clone();choose(ui,"Activity Calendar",calendar_id,s.document().input.calendars().filter(|c|crate::calendar_dialog::serves_activities(c)||keep==c.id).map(|c|(c.id.clone(),c.id.clone())));
+                            let keep=calendar_id.clone();choose_named(ui,"Activity Calendar",calendar_id,s.document().input.calendars().filter(|c|crate::calendar_dialog::serves_activities(c)||keep==c.id).map(|c|(c.id.clone(),sam_domain::calendars::display_label(&s.document().input,&c.id))));
                         });
                     }
                     let(ok,cancel)=footer(ui,"Select");close=cancel;
@@ -1642,7 +1670,7 @@ impl App {
                     ui.label(preview.destination.display().to_string());
                     ui.label(format!("Workspace root"));
                     ui.label(format!("Planned Start {} · Data Date {}", crate::gantt::display_date_time(&preview.planned_start, false), crate::gantt::display_date_time(&preview.data_date, false)));
-                    ui.label(format!("Calendar {} · source rules", preview.calendar));
+                    ui.label(format!("Calendar {} · source rules", sam_domain::calendars::display_name(&preview.calendar)));
                     let options = serde_json::to_value(&preview.settings).unwrap_or_default();
                     egui::ScrollArea::vertical().max_height(220.).show(ui, |ui| {
                         for (key, caption) in sam_commands::schedule_options::LABELS {
@@ -2216,7 +2244,7 @@ impl App {
                             let original = old.as_ref().and_then(|o| d.input.activities.iter().find(|a| &a.id == o))
 .map(|a| (a.activity_type.clone(), a.duration_type.clone(), a.percent_complete_type.clone(), a.calendar.clone()));
                             (d.wbs_names.iter().map(|(k,v)|(k.clone(),v.clone())).collect::<Vec<_>>(),
-                             d.input.calendars().filter(|c| crate::calendar_dialog::serves_activities(c) || c.id == *calendar).map(|c| (c.id.clone(), c.id.clone())).collect::<Vec<_>>(),
+                             d.input.calendars().filter(|c| crate::calendar_dialog::serves_activities(c) || c.id == *calendar).map(|c| (c.id.clone(), sam_domain::calendars::display_label(&d.input, &c.id))).collect::<Vec<_>>(),
                              d.name.clone(), original)
                         }
                         None => (Vec::new(), Vec::new(), String::new(), None),
@@ -2239,7 +2267,7 @@ impl App {
                         choice_row(ui,"Activity Type",activity_type,&ACTIVITY_TYPES,true);
                         choice_row(ui,"Duration Type",duration_type,&DURATION_TYPES,true);
                         choice_row(ui,"% Complete Type",percent_complete_type,&PERCENT_COMPLETE_TYPES,true);
-                        choose(ui,"Activity Calendar",calendar,calendars.into_iter());
+                        choose_named(ui,"Activity Calendar",calendar,calendars.into_iter());
                         choose(ui,"WBS",wbs,wbs_items.into_iter());
                         duration_row(ui,"Original Duration",duration,duration_open);
                         let label=ui.label("Responsible Manager"); ui.add_enabled(false, egui::TextEdit::singleline(&mut manager.clone()).cell_width(310.)).labelled_by(label.id); ui.end_row();
@@ -2722,7 +2750,7 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                     }}
                     if crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(){close=true;}
                 },
-                Dialog::ImportXer {path,encoding,context,manager_policy,replace_shared,globals}=>{
+                Dialog::ImportXer {path,encoding,context,manager_policy,globals}=>{
                     crate::theme::heading(ui, "Import");crate::kit::rule(ui);
                     let shared = self.lan.active();
                     if let Some(next)=crate::exchange_formats_ui::import_tabs(ui,crate::exchange_formats_ui::ImportTab::Xer,path,shared){replacement=Some(next);}
@@ -2745,7 +2773,6 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                     });
                     responsible_manager_import_policy(ui, policy);
                     global_data_actions(ui, globals);
-                    if shared { ui.checkbox(replace_shared, "Review replacement of matching shared projects"); }
                     ui.add_space(crate::layout::SP_SM);crate::theme::strong(ui, "Local calculation choices");
                     ui.small("These choices are not established by the imported XER fields.");
                     ui.checkbox(&mut context.automatic_scheduling,"Schedule automatically when a change affects dates");
@@ -2756,10 +2783,10 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                     let stored_ids:std::collections::BTreeSet<String>=self.store.as_ref().and_then(|s|s.list().ok()).map(|l|l.into_iter().map(|p|p.id).collect()).unwrap_or_default();
                     if ok && shared {
                         use sam_commands::obs_import::{FileRequest, FileSource};
-                        match sam_commands::read_xer(Path::new(path)).and_then(|bytes| self.preview_shared_compat_import(FileRequest {
+                        match sam_commands::read_xer(Path::new(path)).and_then(|bytes| self.begin_shared_compat_import(FileRequest {
                             source: FileSource::Xer { bytes, encoding: encoding.clone(), policy: *policy },
-                            context: context.clone(), expected_revisions: Default::default(),
-                        }, *replace_shared)) {
+                            context: context.clone(), expected_revisions: Default::default(), new_copies: Default::default(),
+                        })) {
                             Ok(dialog) => replacement = Some(dialog),
                             Err(error) => outcome = Some(Err(error)),
                         }
@@ -2781,13 +2808,12 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                         Err(e)=>outcome=Some(Err(e)),
                     }}
                 },
-                Dialog::ImportXml {path,context,replace_shared}=>{
+                Dialog::ImportXml {path,context}=>{
                     crate::theme::heading(ui, "Import");crate::kit::rule(ui);
                     let shared = self.lan.active();
                     if let Some(next)=crate::exchange_formats_ui::import_tabs(ui,crate::exchange_formats_ui::ImportTab::Xml,path,shared){replacement=Some(next);}
                     ui.label(crate::xml_exchange_ui::IMPORT_HELP);
                     path_text(ui,path,crate::file_picker::Kind::Open);
-                    if shared { ui.checkbox(replace_shared, "Review replacement of the matching shared project"); }
                     ui.add_space(crate::layout::SP_SM);crate::theme::strong(ui, "Local calculation choices");
                     ui.small("These choices are not established by the imported XML.");
                     ui.checkbox(&mut context.automatic_scheduling,"Schedule automatically when a change affects dates");
@@ -2797,53 +2823,123 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                     let(ok,cancel)=footer(ui,"Preview Import");close=cancel;
                     if ok && shared {
                         use sam_commands::obs_import::{FileRequest, FileSource};
-                        match sam_commands::xml_exchange::read_xml(Path::new(path)).and_then(|bytes| self.preview_shared_compat_import(FileRequest {
-                            source: FileSource::Xml { bytes }, context: context.clone(), expected_revisions: Default::default(),
-                        }, *replace_shared)) {
+                        match sam_commands::xml_exchange::read_xml(Path::new(path)).and_then(|bytes| self.begin_shared_compat_import(FileRequest {
+                            source: FileSource::Xml { bytes }, context: context.clone(), expected_revisions: Default::default(), new_copies: Default::default(),
+                        })) {
                             Ok(dialog) => replacement = Some(dialog),
                             Err(error) => outcome = Some(Err(error)),
                         }
                     } else if ok {match sam_commands::xml_exchange::import_packet_check(Path::new(path),context.clone()) {
                         Ok(previews)=>{
                             let saved = self.store.as_ref().and_then(|s| s.list().ok()).unwrap_or_default();
+                            let stored = saved.iter().map(|s| s.id.clone()).collect();
                             let projects = previews.into_iter().map(|p| {
                                 let expected_revision = saved.iter().find(|s| s.id == p.document.input.project.id).map(|s| s.revision);
                                 (Box::new(p.document), Box::new(p.report), expected_revision)
                             }).collect();
-                            replacement=Some(Dialog::XmlPreview{projects});
+                            replacement=Some(Dialog::XmlPreview{projects, copies: Default::default(), stored});
                         }
                         Err(e)=>outcome=Some(Err(e)),
                     }}
                 },
-                Dialog::XmlPreview {projects}=>{
+                Dialog::XmlPreview {projects, copies, stored}=>{
                     crate::theme::heading(ui, "XML Import Preview");
                     if projects.len() > 1 { ui.label(format!("{} projects in this file", projects.len())); }
+                    // r36-A: a stored ID is replaced or added as a copy, as the XER import offers; the new ID is named.
+                    let ids: Vec<String> = projects.iter().map(|(_, report, _)| report.project_id.clone()).collect();
+                    let planned = sam_commands::obs_import::planned_copy_ids(&ids, copies, stored);
                     // A file with many notes made this window taller than the screen, with Continue above its top edge:
                     // the summaries scroll between the heading and the buttons.
                     egui::ScrollArea::vertical().id_salt("xml-import-preview").max_height((ui.ctx().content_rect().height() - 200.).max(160.)).show(ui, |ui| {
-                        for (_, report, expected_revision) in projects.iter() {
+                        for (i, (_, report, expected_revision)) in projects.iter().enumerate() {
                             crate::kit::rule(ui);
                             crate::xml_exchange_ui::summary(ui,report);
                             if let Some(revision) = expected_revision {
-                                ui.label(format!("Replace {} (version {revision}). Revision History keeps the current project.", report.project_id));
+                                let id = &report.project_id;
+                                let mut copy = copies.contains(id);
+                                ui.horizontal(|ui| {
+                                    let label = ui.label(format!("{id} is already in this workspace"));
+                                    egui::ComboBox::from_id_salt(("xml-import-action", i)).selected_text(if copy { "Add as copy" } else { "Replace Project" }).show_ui(ui, |ui| {
+                                        ui.selectable_value(&mut copy, false, "Replace Project");
+                                        ui.selectable_value(&mut copy, true, "Add as copy");
+                                    }).response.labelled_by(label.id);
+                                });
+                                if copy {
+                                    copies.insert(id.clone());
+                                } else {
+                                    copies.remove(id);
+                                }
+                                match (copy, planned.as_ref().ok().and_then(|p| p.get(id))) {
+                                    (true, Some(new)) => { ui.label(format!("{id} is already in this workspace, so this copy is added as a new project {new}. The stored project is not changed.")); }
+                                    (true, None) => { ui.label(format!("{id} cannot be added as a copy. Choose Replace Project.")); }
+                                    (false, _) => { ui.label(format!("Replace {id} (version {revision}). Revision History keeps the current project.")); }
+                                }
                             }
                         }
                     });
-                    let replacing = projects.iter().any(|(_, _, r)| r.is_some());
-                    let(ok,cancel)=footer(ui,if replacing { "Review Replacement" } else { "Continue" });close=cancel;
+                    if let Err(error) = &planned { ui.label(error.as_str()); }
+                    let replacing = projects.iter().any(|(_, report, r)| r.is_some() && !copies.contains(&report.project_id));
+                    let copying = projects.iter().any(|(_, report, r)| r.is_some() && copies.contains(&report.project_id));
+                    let(ok,cancel)=footer(ui,if replacing { "Review Replacement" } else if copying { "Review Import" } else { "Continue" });close=cancel;
                     if ok {
-                        action = Some(if replacing {
-                            Action::ReviewXmlReplacement(projects.iter().map(|(d, _, r)| (r.unwrap_or(0), (**d).clone())).collect())
-                        } else {
-                            Action::ImportCompatProjects(projects.iter().map(|(d, _, _)| (**d).clone()).collect(), Default::default())
-                        });
-                        close=true;
+                        // Replacements keep their stored revision; a copy is a new project (revision 0) under its new ID.
+                        let mut members: Vec<(i64, sam_domain::workspace::ProjectDocument)> = projects.iter().map(|(d, report, r)| {
+                            (if copies.contains(&report.project_id) { 0 } else { r.unwrap_or(0) }, (**d).clone())
+                        }).collect();
+                        match sam_commands::obs_import::add_copies(&mut members, copies, stored) {
+                            Ok(_) => {
+                                action = Some(if replacing || copying {
+                                    Action::ReviewXmlReplacement(members)
+                                } else {
+                                    Action::ImportCompatProjects(members.into_iter().map(|(_, d)| d).collect(), Default::default())
+                                });
+                                close = true;
+                            }
+                            Err(error) => outcome = Some(Err(error)),
+                        }
+                    }
+                },
+                Dialog::SharedImportChoices {request, file_ids, held, stored, copies}=>{
+                    crate::theme::heading(ui, "Projects Already on the Server");
+                    ui.small("Choose for each project. Replace keeps the previous version in Revision History. Add as copy stores the file's project as a new project (ID-1, ID-2 ...) and leaves the stored one as it is.");
+                    let planned = sam_commands::obs_import::planned_copy_ids(file_ids, copies, stored);
+                    egui::ScrollArea::vertical().id_salt("shared-import-choices").max_height(360.).show(ui, |ui| {
+                        for (i, (id, revision)) in held.iter().enumerate() {
+                            crate::kit::rule(ui);
+                            let mut copy = copies.contains(id);
+                            ui.horizontal(|ui| {
+                                let label = ui.label(format!("{id} is already on the server"));
+                                egui::ComboBox::from_id_salt(("shared-import-action", i)).selected_text(if copy { "Add as copy" } else { "Replace Project" }).show_ui(ui, |ui| {
+                                    ui.selectable_value(&mut copy, false, "Replace Project");
+                                    ui.selectable_value(&mut copy, true, "Add as copy");
+                                }).response.labelled_by(label.id);
+                            });
+                            if copy {
+                                copies.insert(id.clone());
+                            } else {
+                                copies.remove(id);
+                            }
+                            match (copy, planned.as_ref().ok().and_then(|p| p.get(id))) {
+                                (true, Some(new)) => { ui.label(format!("{id} is already on the server, so this copy is added as a new project {new}.")); }
+                                (true, None) => { ui.label(format!("{id} cannot be added as a copy. Choose Replace Project.")); }
+                                (false, _) => { ui.label(format!("Replace {id} (version {revision}). Revision History keeps the current project.")); }
+                            }
+                        }
+                    });
+                    if let Err(error) = &planned { ui.label(error.as_str()); }
+                    let (ok, cancel) = footer(ui, "Preview Import");
+                    close = cancel;
+                    if ok {
+                        match self.finish_shared_compat_import(request.clone(), held, copies) {
+                            Ok(dialog) => { replacement = Some(dialog); }
+                            Err(error) => outcome = Some(Err(error)),
+                        }
                     }
                 },
                 Dialog::XerImportActions {projects, choices, manager_policy, review}=>{
                     use sam_commands::xer_import_actions::{self, ImportAction};
                     crate::theme::heading(ui, "Source Import Preview");
-                    ui.small("Replace Project keeps the previous version in Revision History. Only projects with no links from kept projects can be excluded.");
+                    ui.small("Replace Project keeps the previous version in Revision History. Create New Project on an ID already in the workspace adds a copy as ID-1, ID-2 and so on, so two updates can be compared. Only projects with no links from kept projects can be excluded.");
                     let previous_policy = *manager_policy;
                     responsible_manager_import_policy(ui, manager_policy);
                     if *manager_policy != previous_policy {

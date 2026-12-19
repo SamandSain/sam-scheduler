@@ -88,7 +88,7 @@ pub(crate) fn cell(doc: &ProjectDocument, r: &Relationship, other: &str, column:
         Column::Type => r.relationship_type.clone(),
         Column::Lag => crate::rate_display::lag(r.lag_hours),
         Column::ActivityType => activity.map(|a| a.activity_type.clone()).unwrap_or_default(),
-        Column::Calendar => activity.map(|a| a.calendar.clone()).unwrap_or_default(),
+        Column::Calendar => activity.map(|a| sam_domain::calendars::display_label(&doc.input, &a.calendar)).unwrap_or_default(),
         Column::Status => activity.map(|a| a.status.clone()).unwrap_or_default(),
         Column::Wbs => activity.map(|a| a.wbs.clone()).unwrap_or_default(),
         // Drawn as a box by the Relationships tab (relationships_tab.rs).

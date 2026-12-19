@@ -376,7 +376,7 @@ fn integration_administration_008() {
     std::fs::create_dir(&folder).unwrap();
     let mut made = Vec::new();
     for _ in 0..3 {
-        let (file, _) = bench.read().backup_rotated(&folder, 2).unwrap();
+        let (file, _) = bench.write().backup_rotated(&folder, 2).unwrap();
         made.push(file);
     }
     let left = std::fs::read_dir(&folder).unwrap().count();

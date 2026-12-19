@@ -32,7 +32,7 @@ fn mask(bytes: &[u8]) -> String {
 
 fn code(version: &str) -> &'static str {
     match version {
-        "25.12 or later" => "v2512",
+        "22.12 and later" => "v2512",
         "15.2" => "v152",
         "15.1" => "v151",
         "8.2" => "v82",
@@ -81,5 +81,12 @@ fn only_reference_versions_are_accepted() {
     let base = fixture("xv-roles", "v2512").unwrap();
     assert!(xer_version::convert_bytes(&base, "9.0", "2026-11-22").is_err());
     assert!(xer_version::is_known("5.0") && !xer_version::is_known("22.12 or later"));
+    // The name before 0.4.2 still means the default entry (saved settings, old command lines), and converts the same.
+    assert!(xer_version::is_known("25.12 or later"));
+    assert_eq!(xer_version::canonical("25.12 or later"), DEFAULT);
+    assert_eq!(
+        xer_version::convert_bytes(&base, "25.12 or later", "2026-11-22").unwrap(),
+        xer_version::convert_bytes(&base, DEFAULT, "2026-11-22").unwrap()
+);
     assert_eq!(VERSIONS[0], DEFAULT);
 }

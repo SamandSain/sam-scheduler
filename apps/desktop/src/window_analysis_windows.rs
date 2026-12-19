@@ -17,7 +17,7 @@ use std::sync::Arc;
 
 /// Tools > Window Analysis...: the saved analyses when the workspace has any, else a new one.
 pub(crate) fn open_command(app: &mut App) {
-    let listed = wa::saved::list(&wa::saved::folder(&app.workspace_path));
+    let listed = wa::saved::list_in(&sam_commands::shared_records::RecordStore::local(&app.workspace_path)).unwrap_or_default();
     if listed.is_empty() {
         app.open_dialog(Dialog::WindowAnalysisWizard(Box::new(WaWizard::new(app, None))));
     } else {
@@ -44,14 +44,14 @@ fn source_words(source: &Source) -> String {
 }
 
 /// Puts an analysis in the main window's Window Analysis view.
-fn show_in_view(app: &mut App, report: wa::report::Report, saved: Option<PathBuf>) {
+fn show_in_view(app: &mut App, report: wa::report::Report, saved: Option<String>) {
     app.window_analysis = crate::window_analysis_ui::WaState { report: Some(report), chosen: 0, tab: 0, saved, unsaved_notes: false };
     app.open_docked(View::WindowAnalysis);
 }
 
 // ------------------------------------------------------------------------------------------------------- WA-LIST
 
-/// Window Analyses: the analyses saved in this workspace's window-analyses folder.
+/// Window Analyses: the analyses saved in this workspace.
 #[derive(Debug)]
 pub(crate) struct WaList {
     listed: Vec<wa::saved::Listed>,
@@ -101,18 +101,18 @@ impl WaList {
             crate::dialog_help::column_help(col, "dlg-window-analysis");
             (o, n, d, c)
         });
-        if let Some(l) = self.listed.get(chosen) {
-            ui.label(egui::RichText::new(format!("Kept in {}", l.path.parent().map(|p| p.display().to_string()).unwrap_or_default())).color(theme::SECONDARY));
+        if self.listed.get(chosen).is_some() {
+            ui.label(egui::RichText::new("Kept in this workspace; a backup of the workspace carries it.").color(theme::SECONDARY));
         }
         if (open || do_open) && let Some(l) = self.listed.get(chosen).cloned() {
-            match wa::saved::load(&l.path, Some(app.workspace_path.as_path())) {
+            match wa::saved::load_in(&sam_commands::shared_records::RecordStore::local(&app.workspace_path), &l.name, Some(app.workspace_path.as_path())) {
                 Ok((request, Some(mut report), changed)) => {
                     for (id, note) in &request.notes {
                         if let Some(w) = report.windows.iter_mut().find(|w| &w.id == id) {
                             w.note = Some(note.clone());
                         }
                     }
-                    show_in_view(app, report, Some(l.path.clone()));
+                    show_in_view(app, report, Some(l.name.clone()));
                     let message = if changed.is_empty() {
                         format!("Opened {}.", l.name)
                     } else {
@@ -123,7 +123,7 @@ impl WaList {
                     close = true;
                 }
                 Ok((request, None, _)) => {
-                    self.next = Some(Dialog::WindowAnalysisWizard(Box::new(WaWizard::new(app, Some((request, Some(l.path.clone())))))));
+                    self.next = Some(Dialog::WindowAnalysisWizard(Box::new(WaWizard::new(app, Some((request, Some(l.name.clone())))))));
                     return (true, None);
                 }
                 Err(e) => outcome = Some(Err(format!("Could not open {}: {e}", l.name))),
@@ -134,8 +134,8 @@ impl WaList {
             return (true, None);
         }
         if do_copy && let Some(l) = self.listed.get(chosen) {
-            outcome = Some(wa::saved::copy(&l.path).map(|p| format!("Copied {} to {}.", l.name, p.display())).map_err(|e| format!("Could not copy {}: {e}", l.name)));
-            self.listed = wa::saved::list(&wa::saved::folder(&app.workspace_path));
+            outcome = Some(wa::saved::copy_in(&sam_commands::shared_records::RecordStore::local(&app.workspace_path), &l.name).map(|copied| format!("Copied {} to {copied}.", l.name)).map_err(|e| format!("Could not copy {}: {e}", l.name)));
+            self.listed = wa::saved::list_in(&sam_commands::shared_records::RecordStore::local(&app.workspace_path)).unwrap_or_default();
         }
         if do_delete {
             self.deleting = true;
@@ -145,8 +145,8 @@ impl WaList {
             match crate::compat_dictionary::message_box(ctx, "wa-delete", "Confirmation", &format!("Delete the window analysis {}? The update files are not touched.", l.name), &[Answer::Yes, Answer::No]) {
                 Some(Answer::Yes) => {
                     self.deleting = false;
-                    outcome = Some(wa::saved::delete(&l.path).map(|_| format!("Deleted {}.", l.name)).map_err(|e| format!("Could not delete {}: {e}", l.name)));
-                    self.listed = wa::saved::list(&wa::saved::folder(&app.workspace_path));
+                    outcome = Some(wa::saved::delete_in(&sam_commands::shared_records::RecordStore::local(&app.workspace_path), &l.name).map(|_| format!("Deleted {}.", l.name)).map_err(|e| format!("Could not delete {}: {e}", l.name)));
+                    self.listed = wa::saved::list_in(&sam_commands::shared_records::RecordStore::local(&app.workspace_path)).unwrap_or_default();
                     self.chosen = self.chosen.min(self.listed.len().saturating_sub(1));
                 }
                 Some(_) => self.deleting = false,
@@ -205,8 +205,8 @@ pub(crate) struct WaWizard {
     chosen: usize,
     name: String,
     settings: RequestSettings,
-    /// The file this analysis was saved to (re-running a saved one keeps it).
-    saved: Option<PathBuf>,
+    /// The name this analysis was saved under (re-running a saved one keeps it).
+    saved: Option<String>,
     notes: Vec<(String, wa::report::AnalystNote)>,
     reading: Option<Receiver<Msg>>,
     running: Option<Running>,
@@ -225,10 +225,34 @@ struct FromWorkspace {
     project: String,
     revisions: Vec<i64>,
     picked: std::collections::BTreeSet<Option<i64>>,
+    /// The project's saved baselines (ID, the words shown), each one an update as it was baselined.
+    baselines: Vec<(String, String)>,
+    picked_baselines: std::collections::BTreeSet<String>,
+}
+
+impl FromWorkspace {
+    fn of(app: &App, project: String) -> Self {
+        let revisions = app.store.as_ref().and_then(|s| s.history(&project).ok()).unwrap_or_default();
+        let baselines = baselines_of(app, &project);
+        Self { project, revisions, picked: Default::default(), baselines, picked_baselines: Default::default() }
+    }
+}
+
+/// The project's baselines as saved in the workspace (the analysis reads them from there), oldest data date first.
+fn baselines_of(app: &App, project: &str) -> Vec<(String, String)> {
+    let Some(store) = app.store.as_ref() else { return Vec::new() };
+    let Ok(session) = sam_commands::Session::open(store, project) else { return Vec::new() };
+    let mut listed: Vec<_> = session.list_baselines().into_iter().filter(|b| b.read_error.is_none()).collect();
+    listed.sort_by(|a, b| a.data_date.cmp(&b.data_date).then_with(|| a.name.cmp(&b.name)));
+    listed.into_iter().map(|b| {
+        let date = b.data_date.as_deref().map(crate::rate_display::date).unwrap_or_default();
+        let shown = if date.is_empty() { format!("Baseline {}", b.name) } else { format!("Baseline {} (data date {date})", b.name) };
+        (b.id, shown)
+    }).collect()
 }
 
 impl WaWizard {
-    pub(crate) fn new(app: &App, again: Option<(Request, Option<PathBuf>)>) -> Self {
+    pub(crate) fn new(app: &App, again: Option<(Request, Option<String>)>) -> Self {
         let (request, saved) = again.map_or((None, None), |(r, p)| (Some(r), p));
         let name = request.as_ref().and_then(|r| r.name.clone()).unwrap_or_else(|| {
             app.session.as_ref().map(|s| format!("{} updates", s.document().input.project.id)).unwrap_or_default()
@@ -375,11 +399,8 @@ impl WaWizard {
             match done {
                 Ok(report) => {
                     let request = self.request();
-                    let path = match &self.saved {
-                        Some(p) => Ok(p.clone()),
-                        None => wa::saved::path_for(&wa::saved::folder(&app.workspace_path), self.name.as_str()),
-                    };
-                    let saved = path.and_then(|p| wa::saved::save(&p, &request, Some(&report)).map(|_| p));
+                    let keep_as = self.saved.clone().unwrap_or_else(|| self.name.clone());
+                    let saved = wa::saved::save_in(&sam_commands::shared_records::RecordStore::local(&app.workspace_path), &keep_as, &request, Some(&report));
                     let name = report.name.clone();
                     match saved {
                         Ok(p) => {
@@ -506,11 +527,12 @@ impl WaWizard {
         }
         if add_subs {
             // Each submission once, oldest first, named as it was submitted; one already listed is not added again.
-            // On a shared project each submitted schedule is the server's copy, written once into a folder beside the workspace.
-            let shared = app.lan.active().then(|| app.record_store().ok()).flatten();
-            let folder = app.workspace_path.parent().map(|p| p.join("Shared Submissions")).unwrap_or_default();
+            // Each submitted schedule is the workspace's (or the server's) kept copy, written out again as a file beside the
+            // workspace so the analysis can read it as an update; the workspace stays the only place the record lives.
+            let store = app.record_store().ok();
+            let folder = app.workspace_path.parent().map(|p| p.join(if app.lan.active() { "Shared Submissions" } else { "Submission Schedule Copies" })).unwrap_or_default();
             for record in submissions.iter().rev() {
-                let copy = match &shared {
+                let copy = match &store {
                     Some(store) => match sam_commands::submission_pack::record::xer_copy_file_in(store, record, &folder) {
                         Ok(path) => path.display().to_string(),
                         Err(e) => {
@@ -518,7 +540,7 @@ impl WaWizard {
                             continue;
                         }
                     },
-                    None => record.xer_copy.clone(),
+                    None => continue,
                 };
                 let listed = self.rows.iter().any(|r| matches!(&r.request.source, Source::File { path } if *path == copy));
                 if !listed && std::path::Path::new(&copy).is_file() {
@@ -532,8 +554,7 @@ impl WaWizard {
         if add_ws && let Some(store) = app.store.as_ref() {
             let project = app.session.as_ref().map(|s| s.document().input.project.id.clone())
 .or_else(|| store.list().ok().and_then(|l| l.first().map(|p| p.id.clone()))).unwrap_or_default();
-            let revisions = store.history(&project).unwrap_or_default();
-            self.from_workspace = Some(FromWorkspace { project, revisions, picked: Default::default() });
+            self.from_workspace = Some(FromWorkspace::of(app, project));
         }
         if remove && chosen < self.rows.len() {
             self.rows.remove(chosen);
@@ -768,12 +789,18 @@ impl WaWizard {
                 }).response.labelled_by(caption.id);
                 ui.end_row();
             });
-            ui.label(egui::RichText::new("Each saved revision of the project is one update; tick the ones to compare.").color(theme::SECONDARY));
+            ui.label(egui::RichText::new("Each saved revision or baseline of the project is one update; tick the ones to compare.").color(theme::SECONDARY));
             let mut now = pick.picked.contains(&None);
             if ui.checkbox(&mut now, "The project as it is now").changed() {
                 if now { pick.picked.insert(None); } else { pick.picked.remove(&None); }
             }
             egui::ScrollArea::vertical().max_height(240.).show(ui, |ui| {
+                for (id, shown) in &pick.baselines {
+                    let mut on = pick.picked_baselines.contains(id);
+                    if ui.checkbox(&mut on, shown.as_str()).changed() {
+                        if on { pick.picked_baselines.insert(id.clone()); } else { pick.picked_baselines.remove(id); }
+                    }
+                }
                 for r in pick.revisions.iter().rev() {
                     let mut on = pick.picked.contains(&Some(*r));
                     if ui.checkbox(&mut on, format!("Revision {r}")).changed() {
@@ -781,16 +808,18 @@ impl WaWizard {
                     }
                 }
             });
-            (ok, cancel) = crate::dialogs::button_row(ui, "Add", !pick.picked.is_empty());
+            (ok, cancel) = crate::dialogs::button_row(ui, "Add", !pick.picked.is_empty() || !pick.picked_baselines.is_empty());
         });
         cancel |= modal.should_close();
         if let Some(id) = switch {
-            let revisions = app.store.as_ref().and_then(|s| s.history(&id).ok()).unwrap_or_default();
-            *pick = FromWorkspace { project: id, revisions, picked: Default::default() };
+            *pick = FromWorkspace::of(app, id);
         }
         if ok {
             let project = pick.project.clone();
             let picked: Vec<Option<i64>> = pick.picked.iter().copied().collect();
+            for baseline_id in pick.picked_baselines.iter().cloned().collect::<Vec<_>>() {
+                self.rows.push(Row { request: UpdateRequest::of(Source::Baseline { project_id: project.clone(), baseline_id }), read: None });
+            }
             for revision in picked {
                 self.rows.push(Row { request: UpdateRequest::of(Source::Revision { project_id: project.clone(), revision }), read: None });
             }

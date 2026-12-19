@@ -116,8 +116,8 @@ fn the_report_is_the_same_data_after_a_json_round_trip_and_prints_a_page() {
 
 #[test]
 fn open_ends_and_constraints_show_the_reasons_schedule_health_keeps() {
-    // The marks file is the one Schedule Health writes (a numeric check, a tagged subject); the report reads it beside
-    // the workspace (0.4 end-of-build finding: the first reader expected text fields and showed no reason).
+    // The marks record is the one Schedule Health writes (a numeric check, a tagged subject); the report reads it from
+    // the workspace database (0.4 end-of-build finding: the first reader expected text fields and showed no reason).
     let mut s = project(false);
     exec(&mut s, json!({"command":"set_activity_constraints","id":"C","primary":{"kind":"mandatory_finish","date":"2027-05-14 16:00"}}));
     s.schedule().unwrap();
@@ -125,11 +125,12 @@ fn open_ends_and_constraints_show_the_reasons_schedule_health_keeps() {
     let _ = std::fs::remove_dir_all(&folder);
     std::fs::create_dir_all(&folder).unwrap();
     let db = folder.join("work.db");
+    sam_storage::Workspace::create(&db).unwrap();
     let subject = sam_commands::schedule_health::report::MarkSubject::Activity { activity: "C".into() };
     sam_commands::schedule_health::marks::mark(&db, "INV", 5, subject, "The contract's completion date.").unwrap();
     let subject = sam_commands::schedule_health::report::MarkSubject::Activity { activity: "A".into() };
     sam_commands::schedule_health::marks::mark(&db, "INV", 1, subject, "The job starts at the contract's commencement.").unwrap();
-    let report = match build(s.state(), Some(&folder), &Options::new(ReportKind::OpenEndsAndConstraints)).unwrap() {
+    let report = match build(s.state(), Some(&db), &Options::new(ReportKind::OpenEndsAndConstraints)).unwrap() {
         Report::OpenEndsAndConstraints(r) => r,
         other => panic!("{other:?}"),
     };
@@ -139,4 +140,34 @@ fn open_ends_and_constraints_show_the_reasons_schedule_health_keeps() {
     let a = report.open_ends.iter().find(|r| r.activity_id == "A").expect("A has no predecessor");
     assert_eq!(a.deliberate_reason.as_deref(), Some("The job starts at the contract's commencement."));
     let _ = std::fs::remove_dir_all(&folder);
+}
+
+/// Audit finding 5 (0.4.1): an activity that started and finished inside the period is one start and one finish, so
+/// the headline counts each kind of event on its own. The expected counts are made by hand from the dates set below.
+#[test]
+fn the_progress_headline_counts_starts_and_finishes_independently() {
+    // Planned from mid-April, with the data date at the end of the reporting period, so every actual is before it.
+    let mut s = Session::new(sam_commands::new_document_at_dates("INV", "Invented", "2027-04-19 08:00", "2027-05-31 08:00").unwrap()).unwrap();
+    for id in ["A", "B", "C", "D", "E"] {
+        activity(&mut s, id, 8);
+    }
+    // A: started and finished inside the period. B: started before it, finished inside it. C: started inside it, still
+    // running. D: started before it, still running. E: not started.
+    exec(&mut s, json!({"command":"activity_progress","id":"A","status":"completed","actual_start":"2027-05-05 08:00","actual_finish":"2027-05-06 16:00","remaining_duration_hours":0}));
+    exec(&mut s, json!({"command":"activity_progress","id":"B","status":"completed","actual_start":"2027-04-20 08:00","actual_finish":"2027-05-07 16:00","remaining_duration_hours":0}));
+    exec(&mut s, json!({"command":"activity_progress","id":"C","status":"in_progress","actual_start":"2027-05-10 08:00","actual_finish":null,"remaining_duration_hours":4}));
+    exec(&mut s, json!({"command":"activity_progress","id":"D","status":"in_progress","actual_start":"2027-04-22 08:00","actual_finish":null,"remaining_duration_hours":4}));
+    s.schedule().unwrap();
+    let mut o = Options::new(ReportKind::ProgressThisPeriod);
+    o.period = Some(Period::FromTo { from: Some("2027-05-01".into()), to: Some("2027-05-31".into()) });
+    let report = match build(s.state(), None, &o).unwrap() {
+        Report::ProgressThisPeriod(r) => r,
+        _ => panic!("not a progress report"),
+    };
+    // Started in the period: A and C. Finished in it: A and B. Moved on (under way before, not finished): D.
+    assert_eq!((report.started, report.finished, report.progressed), (2, 2, 1));
+    // The printed headline says the same, and the page tells the reader that A counts twice.
+    let page = pages(&Report::ProgressThisPeriod(report.clone()), &o).remove(0);
+    assert!(page.meta.iter().any(|m| m.starts_with("2 started, 2 finished, 1 moved on")), "{:?}", page.meta);
+    assert!(page.meta.iter().any(|m| m.contains("both a start and a finish")));
 }

@@ -1,6 +1,6 @@
 //! Schedule Health (area Scheduling): the 14 standard schedule checks with their items, fixes and review items. The reads
 //! return the same JSON as `sam-scheduler health`. Marking an item deliberate (and taking the mark back) writes only the
-//! marks file beside the local workspace, never the project, so it goes through the reviewed Preview then Commit as a
+//! marks record in the local workspace's database, never the project, so it goes through the reviewed Preview then Commit as a
 //! file effect: the Preview lists the exact mark, the Commit writes it.
 use super::util::parse;
 use crate::error::{AgentError, Code};
@@ -78,7 +78,7 @@ fn subject_text(s: &MarkSubject) -> String {
 fn workspace_file(ask: &Ask<'_>) -> Result<std::path::PathBuf, AgentError> {
     match &ask.project.opened {
         Opened::Local { path, .. } => Ok(path.clone()),
-        Opened::Shared { .. } => Err(AgentError::new(Code::NotSupported, "Deliberate marks are kept beside a local workspace file; name a workspace.")),
+        Opened::Shared { .. } => Err(AgentError::new(Code::NotSupported, "Deliberate marks are kept in a local workspace; name a workspace.")),
     }
 }
 
@@ -113,7 +113,7 @@ fn stage(ask: &Ask<'_>, mark: bool) -> Result<Staged, AgentError> {
         after,
     }];
     let run: crate::review::RunFn = if mark { write_mark } else { write_unmark };
-    let details = json!({"marks_file": schedule_health::marks::path_for(&workspace, &ask.project.id).display().to_string()});
+    let details = json!({"marks_kept_in": workspace.display().to_string()});
     Ok(Staged::file(identity, lines, vec![], details, run))
 }
 
@@ -151,7 +151,7 @@ pub(crate) static MARK: Reviewed = Reviewed {
     area: Area::Scheduling,
     targets: Targets::Local,
     effect: Effect::File,
-    summary: "Mark an item that Schedule Health lists as failing as deliberate, with the reason, reviewed. Writes only the marks file beside the workspace, never the project; the item is still counted and every output shows it as deliberate.",
+    summary: "Mark an item that Schedule Health lists as failing as deliberate, with the reason, reviewed. Writes only the marks record in the workspace, never the project; the item is still counted and every output shows it as deliberate.",
     schema: item_schema,
     example: || json!({"check": 5, "activity": "A0005", "reason": "The contract fixes the commencement date."}),
     stage: |ask| stage(ask, true),
@@ -162,7 +162,7 @@ pub(crate) static UNMARK: Reviewed = Reviewed {
     area: Area::Scheduling,
     targets: Targets::Local,
     effect: Effect::File,
-    summary: "Take a deliberate mark back (Schedule Health's Remove Mark), reviewed. Writes only the marks file beside the workspace.",
+    summary: "Take a deliberate mark back (Schedule Health's Remove Mark), reviewed. Writes only the marks record in the workspace.",
     schema: item_schema,
     example: || json!({"check": 5, "activity": "A0005"}),
     stage: |ask| stage(ask, false),

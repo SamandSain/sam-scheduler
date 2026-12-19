@@ -23,6 +23,10 @@ pub struct MspExportReport {
     /// does not carry (the XML writer writes no notes yet; MPX writes one note per task).
     pub notes_written: usize,
     pub notes_left_out: usize,
+    /// Resource assignments written, and how many were left out with the plain-words reason (empty when none).
+    pub assignments: usize,
+    pub assignments_left_out: usize,
+    pub assignments_left_out_reason: String,
     pub note: &'static str,
 }
 pub struct MspExport {

@@ -3,8 +3,9 @@
 //! The standard import wizard lists every project in the file with an Import Action (Create New Project, Update,
 //! Replace, Insert under a WBS). SAM keeps only the actions its own storage can carry without guessing:
 //!
-//! - `create_new`: the project is added; refused when the workspace already holds that project ID (as the
-//!   plain import always did).
+//! - `create_new`: the project is added. When the workspace already holds that project ID, the project is added
+//!   as a new project under the next free ID made by adding "-1", "-2",... to the file's ID (MGCC, then MGCC-1,
+//!   then MGCC-2), so two updates of one project can sit side by side and be compared. Only the ID differs.
 //! - `replace`: the stored project with that ID is replaced by the imported one as the next revision of the same
 //!   project (the group save's expected-revision check applies). Nothing is deleted: the earlier revisions stay in
 //!   Revision History and can be restored or exported.
@@ -13,12 +14,12 @@
 //!
 //! Update-in-place, insert under a WBS and the rest of the standard actions are not built.
 //! All kept projects are written in one transaction: any refusal leaves the workspace unchanged.
-use crate::{obs_import, Result};
-use sam_domain::obs::ImportPolicy;
+use crate::{obs_import, Result, Session};
+use sam_domain::{obs::ImportPolicy, workspace::ProjectDocument};
 use sam_exchange::project_import::Preview;
 use sam_storage::Workspace;
 use serde::{Deserialize, Serialize};
-use std::{collections::{BTreeMap, BTreeSet}, path::Path};
+use std::{borrow::Cow, collections::{BTreeMap, BTreeSet}, path::Path};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -45,7 +46,11 @@ impl ImportAction {
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct ImportPlanRow {
+    /// The project's ID in the file (the key of the action choices).
     pub project_id: String,
+    /// The ID the project is stored under: the file's ID, or, for Create New Project on an ID the workspace already
+    /// holds, the next free copy ID (MGCC-1).
+    pub imported_as: String,
     pub action: ImportAction,
     /// The stored head revision a replacement continues from.
     pub stored_revision: Option<i64>,
@@ -79,6 +84,81 @@ struct StagedImport {
     preview_sha256: String,
 }
 
+/// The next free ID for a copy of project `id`: `id-1`, `id-2`,... The first one no stored project and no other
+/// project of the import has, ignoring letter case (a Project ID names one project, ignoring case). `taken` holds the
+/// IDs in lower case.
+pub fn free_copy_id(taken: &BTreeSet<String>, id: &str) -> Result<String> {
+    for n in 1..=9999u32 {
+        let candidate = format!("{id}-{n}");
+        if taken.contains(&candidate.to_lowercase()) {
+            continue;
+        }
+        crate::project_rename::check_project_id(&candidate).map_err(|e| {
+            format!("{id} is already in this workspace, and a copy cannot be named {candidate}. {e} Choose Replace Project or Exclude from import for it.")
+        })?;
+        return Ok(candidate);
+    }
+    Err(format!("{id} already has 9999 copies in this workspace. Choose Replace Project or Exclude from import for it."))
+}
+
+/// `document` with its Project ID changed to `new`, the way Change Project ID does it (the project, its retained source
+/// file's working copy, its WBS root, its links to other projects, its baselines). Refused, changing nothing, when a
+/// record names the old ID in a way SAM cannot carry.
+pub fn rename_document(document: &ProjectDocument, new: &str) -> Result<ProjectDocument> {
+    let session = Session::new(document.clone())?;
+    let (state, _notes) = crate::project_rename::rename_state(session.state(), new)?;
+    Ok(state.document)
+}
+
+/// Rename project `index` of a file's projects to `new` and carry the other projects' links to it (the same rename
+/// Change Project ID makes). Nothing is stored here.
+pub fn rename_copy_in_group(docs: &mut [&mut ProjectDocument], index: usize, new: &str) -> Result<()> {
+    let old = docs[index].input.project.id.clone();
+    let renamed = rename_document(&*docs[index], new)?;
+    *docs[index] = renamed;
+    for (j, peer) in docs.iter_mut().enumerate() {
+        if j == index {
+            continue;
+        }
+        let state = Session::new((**peer).clone())?;
+        if let Some((next, _lines)) = crate::project_rename::carry_peer(state.state(), &old, new)? {
+            **peer = next.document;
+        }
+    }
+    Ok(())
+}
+
+/// The previews as they will be stored: a project added beside a stored one of the same ID is renamed here, once,
+/// before anything is staged, so every part derived from the ID follows (its source file's working copy, WBS root,
+/// responsible managers, links, baselines). The other projects of the file that link to it follow too.
+fn renamed_previews<'a>(previews: &'a [Preview], rows: &[ImportPlanRow]) -> Result<Cow<'a, [Preview]>> {
+    if rows.iter().all(|row| row.imported_as == row.project_id) {
+        return Ok(Cow::Borrowed(previews));
+    }
+    let mut work: Vec<Preview> = previews.to_vec();
+    for (i, row) in rows.iter().enumerate() {
+        if row.imported_as == row.project_id {
+            continue;
+        }
+        let (old, new) = (row.project_id.as_str(), row.imported_as.as_str());
+        {
+            let mut docs: Vec<&mut ProjectDocument> = work.iter_mut().map(|p| &mut p.document).collect();
+            rename_copy_in_group(&mut docs, i, new)?;
+        }
+        let report = &mut work[i].report;
+        report.project_id = new.to_owned();
+        if let Some(map) = report.identity_maps.get_mut("PROJECT") {
+            for value in map.values_mut().filter(|value| value.as_str() == old) {
+                *value = new.to_owned();
+            }
+        }
+        for link in work.iter_mut().flat_map(|p| p.report.interproject_relationships.iter_mut()) {
+            link.rekey_project(old, new);
+        }
+    }
+    Ok(Cow::Owned(work))
+}
+
 /// Decide each project's action against what the workspace holds, refusing every combination the standard behaviour would not
 /// make sense of. Writes nothing.
 pub fn plan(store: &Workspace, previews: &[Preview], choices: &BTreeMap<String, ImportAction>) -> Result<Vec<ImportPlanRow>> {
@@ -87,6 +167,9 @@ pub fn plan(store: &Workspace, previews: &[Preview], choices: &BTreeMap<String, 
         return Err(format!("Import action chosen for {unknown}, which is not a project in the file."));
     }
     let stored: BTreeMap<String, i64> = store.list()?.into_iter().map(|p| (p.id, p.revision)).collect();
+    // Every ID a new copy may not take, in lower case: the stored projects, every project of the file, and the copy IDs
+    // already given in this import.
+    let mut taken: BTreeSet<String> = stored.keys().map(|id| id.to_lowercase()).chain(in_file.iter().map(|id| id.to_lowercase())).collect();
     let mut rows = Vec::with_capacity(previews.len());
     for preview in previews {
         let id = preview.document.input.project.id.clone();
@@ -95,13 +178,18 @@ pub fn plan(store: &Workspace, previews: &[Preview], choices: &BTreeMap<String, 
             Some(action) => action,
             None => {
                 return Err(format!(
-                    "Project {id} already exists in this workspace. Choose Replace Project or Exclude from import for it; nothing was imported."
+                    "Project {id} already exists in this workspace. Choose Create New Project (adds a copy as {id}-1), Replace Project or Exclude from import for it; nothing was imported."
 ))
             }
         };
+        let mut imported_as = id.clone();
         let note = match (action, revision) {
             (ImportAction::CreateNew, Some(_)) => {
-                return Err(format!("Project {id} already exists in this workspace, so it cannot be created again. Choose Replace Project or Exclude from import."))
+                let copy = free_copy_id(&taken, &id)?;
+                taken.insert(copy.to_lowercase());
+                let note = format!("{id} is already in this workspace, so this copy is added as a new project {copy}.");
+                imported_as = copy;
+                note
             }
             (ImportAction::Replace, None) => {
                 return Err(format!("Project {id} is not in this workspace, so there is nothing to replace. Choose Create New Project or Exclude from import."))
@@ -114,7 +202,9 @@ pub fn plan(store: &Workspace, previews: &[Preview], choices: &BTreeMap<String, 
             (ImportAction::CreateNew, None) => "Added as a new project.".into(),
             (ImportAction::Exclude, _) => "Left out of the import.".into(),
         };
-        rows.push(ImportPlanRow { project_id: id, action, stored_revision: revision, note });
+        // A copy added beside the stored project continues nothing: it is revision 1 of its own project.
+        let stored_revision = if imported_as == id { revision } else { None };
+        rows.push(ImportPlanRow { project_id: id, imported_as, action, stored_revision, note });
     }
     let excluded: BTreeSet<&str> = rows.iter().filter(|r| r.action == ImportAction::Exclude).map(|r| r.project_id.as_str()).collect();
     for (preview, row) in previews.iter().zip(&rows) {
@@ -168,6 +258,8 @@ fn stage_review(
     policy: ImportPolicy,
 ) -> Result<StagedImport> {
     let rows = plan(store, previews, choices)?;
+    let renamed = renamed_previews(previews, &rows)?;
+    let previews: &[Preview] = &renamed;
     let mut identities = Vec::with_capacity(previews.len());
     for (preview, row) in previews.iter().zip(&rows) {
         let base = if row.action == ImportAction::Replace {
@@ -285,7 +377,7 @@ fn commit_plan(store: &mut Workspace, staged: StagedImport) -> Result<ImportOutc
     let imported = kept
 .into_iter()
 .zip(revisions)
-.map(|(row, revision)| ImportedProject { project_id: row.project_id, action: row.action, revision })
+.map(|(row, revision)| ImportedProject { project_id: row.imported_as, action: row.action, revision })
 .collect();
     Ok(ImportOutcome { imported, excluded })
 }

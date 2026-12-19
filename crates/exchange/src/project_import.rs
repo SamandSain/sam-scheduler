@@ -8,10 +8,23 @@ pub use global_data::{ExistingCalendar, ExistingCurrency, GlobalAction, GlobalAc
 mod global_merge;
 /// A copy of a parsed file as the Preview reads it after the standard merge of same-named global records, for readers that map
 /// the Preview's identities (reviewed resource copy: the Preview's calendar, resource and role IDs are the kept ones).
-pub fn with_merged_globals(xer: &XerDocument) -> XerDocument {
+pub fn with_merged_globals(xer: &XerDocument) -> std::borrow::Cow<'_, XerDocument> {
+    // The merge reads only the project, calendar, role and resource tables to find what to merge, and changes nothing when
+    // it finds nothing (r30-speed): try it on a copy of those four, and copy the whole file (every activity and assignment
+    // row of it) only when there is something to merge.
+    let small: Vec<crate::Table> = xer.tables.iter()
+.filter(|t| matches!(t.name.as_str(), "PROJECT" | "CALENDAR" | "ROLES" | "RSRC"))
+.cloned()
+.collect();
+    let mut trial = XerDocument { raw: Vec::new(), header: Vec::new(), tables: small, unloaded_assignments: None };
+    let mut notes = Vec::new();
+    global_merge::merge_same_name_globals(&mut trial, &mut notes);
+    if notes.is_empty() {
+        return std::borrow::Cow::Borrowed(xer);
+    }
     let mut merged = xer.clone();
     global_merge::merge_same_name_globals(&mut merged, &mut Vec::new());
-    merged
+    std::borrow::Cow::Owned(merged)
 }
 mod loading;
 mod options;

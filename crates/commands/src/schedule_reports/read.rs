@@ -133,9 +133,10 @@ pub(super) struct Ctx<'a> {
     pub per_day: i64,
     pub now: View,
     pub base: Option<Base>,
-    pub folder: Option<&'a Path>,
-    /// Where the project's records (Health's marks, the recorded submissions) are read from when they are not the files
-    /// beside `folder`: a shared project's server records.
+    /// The workspace file: Health's marks and the recorded submissions are read from its database when `records` is none.
+    pub workspace: Option<&'a Path>,
+    /// Where the project's records (Health's marks, the recorded submissions) are read from when they are not the local
+    /// workspace's: a shared project's server records.
     pub records: Option<&'a crate::shared_records::RecordStore>,
 }
 
@@ -200,7 +201,7 @@ impl<'a> Ctx<'a> {
         crate::path_order::order_path(&items, &self.doc.input.relationships).into_iter().map(|i| acts[i]).collect()
     }
 
-    pub fn new(state: &'a ProjectState, folder: Option<&'a Path>, records: Option<&'a crate::shared_records::RecordStore>, want_base: bool) -> Result<Self> {
+    pub fn new(state: &'a ProjectState, workspace: Option<&'a Path>, records: Option<&'a crate::shared_records::RecordStore>, want_base: bool) -> Result<Self> {
         let doc = &state.document;
         let calc = state
 .calculation
@@ -218,7 +219,7 @@ impl<'a> Ctx<'a> {
             let base_calc = content.calculation.as_ref().ok_or("The project baseline has no calculated dates, so there is nothing to measure against.")?;
             base = Some(Base { used: BaselineUsed { name: content.name.clone(), date: day(&content.document.input.project.data_date).to_owned() }, view: view_of(&content.document, base_calc) });
         }
-        Ok(Self { doc, calendar, per_day, now, base, folder, records })
+        Ok(Self { doc, calendar, per_day, now, base, workspace, records })
     }
 
     pub fn data_date(&self) -> &str {
@@ -296,19 +297,18 @@ pub(super) fn group_rows<T>(ctx: &Ctx, rows: Vec<(String, T)>, grouped: bool) ->
 .collect()
 }
 
-/// Schedule Health's marks: (check, subject, reason). A missing or unreadable file gives none; the second value says
-/// whether the file was read.
-pub(super) fn deliberate_marks(folder: Option<&Path>, records: Option<&crate::shared_records::RecordStore>, project_id: &str) -> (Vec<(String, String, String)>, bool) {
-    use crate::shared_records::{Kind, MARKS_NAME, RecordStore};
-    if let Some(RecordStore::Shared(shared)) = records {
-        let Ok(Some(stored)) = shared.read(Kind::HealthMarks, MARKS_NAME) else { return (vec![], false) };
-        return marks_of(&stored.body);
-    }
-    let Some(folder) = folder else { return (vec![], false) };
-    let path = crate::schedule_health::marks::path_in_folder(folder, project_id);
-    let Ok(bytes) = std::fs::read(path) else { return (vec![], false) };
-    let Ok(value) = serde_json::from_slice::<serde_json::Value>(&bytes) else { return (vec![], false) };
-    marks_of(&value)
+/// The records a report reads: the shared project's when it has them, else the local workspace's own database.
+fn store_of(workspace: Option<&Path>, records: Option<&crate::shared_records::RecordStore>) -> Option<crate::shared_records::RecordStore> {
+    records.cloned().or_else(|| workspace.map(crate::shared_records::RecordStore::local))
+}
+
+/// Schedule Health's marks: (check, subject, reason). A missing or unreadable record gives none; the second value says
+/// whether the record was read.
+pub(super) fn deliberate_marks(workspace: Option<&Path>, records: Option<&crate::shared_records::RecordStore>, project_id: &str) -> (Vec<(String, String, String)>, bool) {
+    use crate::shared_records::{Kind, MARKS_NAME};
+    let Some(store) = store_of(workspace, records) else { return (vec![], false) };
+    let Ok(Some(stored)) = store.records(project_id).read(Kind::HealthMarks, MARKS_NAME) else { return (vec![], false) };
+    marks_of(&stored.body)
 }
 
 fn marks_of(value: &serde_json::Value) -> (Vec<(String, String, String)>, bool) {
@@ -349,23 +349,14 @@ fn marks_of(value: &serde_json::Value) -> (Vec<(String, String, String)>, bool) 
     (out, true)
 }
 
-/// The last recorded submission's data date (YYYY-MM-DD) and the pack it came from, from
-/// `<workspace folder>/submissions/<project id>/*/record.json`, or from a shared project's submission records.
-pub(super) fn last_submission(folder: Option<&Path>, records: Option<&crate::shared_records::RecordStore>, project_id: &str) -> Option<(String, String)> {
-    use crate::shared_records::{Kind, RecordStore};
+/// The last recorded submission's data date (YYYY-MM-DD) and the pack it came from, from the project's submission
+/// records (the local workspace's database, or a shared project's server records).
+pub(super) fn last_submission(workspace: Option<&Path>, records: Option<&crate::shared_records::RecordStore>, project_id: &str) -> Option<(String, String)> {
+    use crate::shared_records::Kind;
+    let store = store_of(workspace, records)?;
     let mut best: Option<(String, String)> = None;
-    if let Some(RecordStore::Shared(shared)) = records {
-        for stored in shared.list(Kind::Submission).ok()? {
-            consider_submission(&stored.body, &stored.name, &mut best);
-        }
-        return best;
-    }
-    // The pack's own rule for the folder name (submission_pack::settings), so the records are found.
-    let dir = folder?.join("submissions").join(crate::submission_pack::settings::file_safe(project_id));
-    for entry in std::fs::read_dir(dir).ok()?.flatten() {
-        let Ok(bytes) = std::fs::read(entry.path().join("record.json")) else { continue };
-        let Ok(value) = serde_json::from_slice::<serde_json::Value>(&bytes) else { continue };
-        consider_submission(&value, &entry.file_name().to_string_lossy(), &mut best);
+    for stored in store.records(project_id).list(Kind::Submission).ok()? {
+        consider_submission(&stored.body, &stored.name, &mut best);
     }
     best
 }

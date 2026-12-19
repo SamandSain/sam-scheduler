@@ -12,11 +12,11 @@ fn run(project: &Project, request: &Value) -> Result<Value, AgentError> {
     let mut options: Options = parse(request)?;
     // The agent gets the data; the page layout (PDF, HTML, Excel) is the command line's and the desktop's.
     options.output = Output::Json;
-    let folder = match &project.opened {
-        Opened::Local { path, .. } => path.parent().map(std::path::Path::to_path_buf),
+    let workspace = match &project.opened {
+        Opened::Local { path, .. } => Some(path.to_path_buf()),
         Opened::Shared { .. } => None,
     };
-    let report = sam_commands::schedule_reports::build(project.session.state(), folder.as_deref(), &options).map_err(AgentError::from_command)?;
+    let report = sam_commands::schedule_reports::build(project.session.state(), workspace.as_deref(), &options).map_err(AgentError::from_command)?;
     serde_json::to_value(&report).map_err(|e| AgentError::new(crate::error::Code::Internal, e.to_string()))
 }
 

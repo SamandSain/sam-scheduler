@@ -13,7 +13,9 @@ use sam_commands::window_analysis::report::Source;
 
 /// Both kinds of store for one test: a local workspace in a temporary folder and a fresh shared project.
 fn stores(temp: &test_temp::TempDir) -> (RecordStore, MemoryServer) {
-    (RecordStore::local(&temp.path().join("workspace.sam")), MemoryServer::new())
+    let workspace = temp.path().join("workspace.sam");
+    sam_storage::Workspace::create(&workspace).unwrap();
+    (RecordStore::local(&workspace), MemoryServer::new())
 }
 
 fn activity(id: &str) -> MarkSubject {
@@ -59,8 +61,9 @@ fn marks_give_the_same_results_locally_and_on_a_shared_project() {
         assert!(!marks::remove_in(store, "SH", 1, &activity("A1")).unwrap(), "a mark that is not there is not an error");
         assert_eq!(marks::load_in(store, "SH").unwrap().len(), 1);
     }
-    // The local file is exactly as before (same path, version 1) and the shared body is the same JSON.
-    let file: serde_json::Value = serde_json::from_slice(&std::fs::read(marks::path_for(&temp.path().join("workspace.sam"), "SH")).unwrap()).unwrap();
+    // The local record is the same JSON (version 1) as the shared body, and no folder is made beside the workspace.
+    let file: serde_json::Value = local.records("SH").read(Kind::HealthMarks, sr::MARKS_NAME).unwrap().unwrap().body;
+    assert!(!temp.path().join("schedule-health").exists(), "nothing is written beside the workspace");
     let body = server.person("ana").read(Kind::HealthMarks, sr::MARKS_NAME).unwrap().unwrap().body;
     assert_eq!(file["version"], 1);
     assert_eq!(file["project"], body["project"]);
@@ -256,7 +259,7 @@ fn saved_time_impact_analyses_behave_the_same_locally_and_on_a_shared_project() 
         assert_eq!(rows.len(), 1);
         let (opened, revision) = saved::open_in(store, &name, None).unwrap();
         assert_eq!(opened.report.delay.unwrap().minutes, 960);
-        assert_eq!(revision.is_some(), store.is_shared());
+        assert!(revision.is_some(), "both stores give the revision read");
         outcomes.push((rows[0].name.clone(), rows[0].event.clone(), rows[0].delay_days, opened.notes.len(), opened.changed.len()));
         saved::delete_in(store, &name, revision).unwrap();
         assert!(saved::list_in(store).unwrap().is_empty());

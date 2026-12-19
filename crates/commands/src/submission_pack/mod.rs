@@ -15,7 +15,7 @@ mod narrative;
 pub mod record;
 pub mod settings;
 
-pub use build::{build, build_with, plan, plan_with, setup, setup_with, size_text};
+pub use build::{build, build_with, layout_file_name, layouts_chosen, plan, plan_with, setup, setup_with, size_text};
 pub use choices::{Choices, resolve};
 pub use settings::PackSettings;
 

@@ -19,8 +19,8 @@ pub(crate) struct WaState {
     pub(crate) chosen: usize,
     /// The details tab.
     pub(crate) tab: usize,
-    /// The analysis file in the workspace's window-analyses folder, once saved.
-    pub(crate) saved: Option<std::path::PathBuf>,
+    /// The name the analysis is saved under in the workspace, once saved.
+    pub(crate) saved: Option<String>,
     /// The analyst's notes changed since the file was last written.
     pub(crate) unsaved_notes: bool,
 }
@@ -797,13 +797,13 @@ fn w_id(app: &App, window: usize) -> String {
     app.window_analysis.report.as_ref().and_then(|r| r.windows.get(window)).map(|w| w.id.clone()).unwrap_or_default()
 }
 
-/// Writes the open analysis (with its notes) to its file when it has one; an analysis not yet saved keeps its notes in
+/// Writes the open analysis's notes to its saved record when it has one; an analysis not yet saved keeps its notes in
 /// memory until it is.
 pub(crate) fn save_open_analysis(app: &mut App) -> Result<(), String> {
-    let Some(path) = app.window_analysis.saved.clone() else { return Ok(()) };
+    let Some(name) = app.window_analysis.saved.clone() else { return Ok(()) };
     let Some(report) = app.window_analysis.report.as_ref() else { return Ok(()) };
     let notes: Vec<(String, AnalystNote)> = report.windows.iter().filter_map(|w| w.note.clone().map(|n| (w.id.clone(), n))).collect();
-    sam_commands::window_analysis::saved::set_notes(&path, &notes).map_err(|e| format!("Could not save the note: {e}"))?;
+    sam_commands::window_analysis::saved::set_notes_in(&sam_commands::shared_records::RecordStore::local(&app.workspace_path), &name, &notes).map_err(|e| format!("Could not save the note: {e}"))?;
     app.window_analysis.unsaved_notes = false;
     Ok(())
 }

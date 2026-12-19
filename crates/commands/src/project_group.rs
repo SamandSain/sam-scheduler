@@ -813,7 +813,7 @@ pub fn persist_options(
         }
         if let Some(bytes) = bytes {
             member.revision = revision;
-            member.saved_bytes = bytes;
+            member.saved_bytes = std::sync::Arc::new(bytes);
             member.update_dirty();
         }
         let project = &member.document().input.project;

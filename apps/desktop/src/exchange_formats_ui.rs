@@ -158,10 +158,10 @@ pub(crate) fn import_tabs(ui: &mut egui::Ui, current: ImportTab, path: &str, sha
             next = Some(Dialog::File { action: FileAction::Import, path: path.to_owned(), export_date: String::new(), currency: String::new(), xer_inputs_only: false, xer_preview: None });
         }
         if ui.selectable_label(current == ImportTab::Xer, "Source project (.xer)").clicked() && current != ImportTab::Xer {
-            next = Some(Dialog::ImportXer { path: path.to_owned(), encoding: "windows1252".into(), context: default_context(), manager_policy: None, replace_shared: false, globals: Default::default() });
+            next = Some(Dialog::ImportXer { path: path.to_owned(), encoding: "windows1252".into(), context: default_context(), manager_policy: None, globals: Default::default() });
         }
         if ui.selectable_label(current == ImportTab::Xml, "XML (.xml, .zip)").clicked() && current != ImportTab::Xml {
-            next = Some(Dialog::ImportXml { path: path.to_owned(), context: default_context(), replace_shared: false });
+            next = Some(Dialog::ImportXml { path: path.to_owned(), context: default_context() });
         }
         for format in IMPORT_FORMATS.into_iter().filter(|format| (!shared || matches!(format, Format::Xlsx | Format::WbsXlsx)) && *format != Format::Mpx) {
             // The standard behaviour offers one Microsoft Project choice and its XML or MPX type in a drop-down on the page.
@@ -482,14 +482,22 @@ impl Page {
                     Format::Mpx => sam_commands::msp_exchange::import_check(sam_exchange::msp_xml::Format::Mpx, bytes, self.context.clone())?,
                     _ => sam_commands::msp_exchange::import_check(sam_exchange::msp_xml::Format::Xml, bytes, self.context.clone())?,
                 };
-                if stored()?.contains(&imported.document.input.project.id) {
-                    return Err(exists.into());
-                }
+                // A project ID the workspace already holds is added as a copy, ID-1, ID-2,... (App::stage_import).
+                let stored_ids = stored()?;
+                let copy_note = if stored_ids.contains(&imported.document.input.project.id) {
+                    let taken: std::collections::BTreeSet<String> = stored_ids.iter().map(|id| id.to_lowercase()).collect();
+                    let id = &imported.document.input.project.id;
+                    let copy = sam_commands::xer_import_actions::free_copy_id(&taken, id)?;
+                    Some(format!("{id} is already in this workspace, so this copy is added as a new project {copy}."))
+                } else {
+                    None
+                };
                 let r = &imported.report;
-                let mut lines = vec![
+                let mut lines = Vec::from_iter(copy_note);
+                lines.extend([
                     format!("{} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS", r.project_id, r.format, r.activities, r.relationships, r.calendars, r.summary_tasks_as_wbs),
                     format!("{} bytes", r.source_bytes),
-                ];
+                ]);
                 if matches!(self.format, Format::MspXml) {
                     lines.push(format!("{} resources, {} assignments, {} rate rows and {} recurring exceptions",
                         r.resources, r.assignments, r.rate_rows, r.recurring_exceptions));
@@ -529,7 +537,7 @@ impl Page {
                 let request = sam_commands::obs_import::FileRequest {
                     source: sam_commands::obs_import::FileSource::Xlsx { bytes, template },
                     context: self.context.clone(),
-                    expected_revisions: Default::default(),
+                    expected_revisions: Default::default(), new_copies: Default::default(),
                 };
                 let review = request.preview_local_workbook(app.store.as_ref().ok_or("No workspace")?)?;
                 lines.extend(review.notes);
@@ -668,7 +676,7 @@ impl Page {
                     app.preview_shared_compat_import(sam_commands::obs_import::FileRequest {
                         source: sam_commands::obs_import::FileSource::Xlsx { bytes, template },
                         context: self.context.clone(),
-                        expected_revisions: Default::default(),
+                        expected_revisions: Default::default(), new_copies: Default::default(),
                     }, self.replace_shared)
                 })();
                 match result {

@@ -2,6 +2,44 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.2]
+
+0.4.2 fills in parts of features SAM already has.
+
+### Added
+- The Submission Pack prints every layout you tick, each to its own PDF named after the layout, and remembers your choice for the project. On the command line, `sam-scheduler submission-pack --layout NAME` picks a layout; repeat it for several.
+- Group and Sort's Page Break works: File > Print, Print Preview and the PDF start a new page at each band of a ticked level, with the headings above it carried onto the page.
+- Window Analysis: Add Revisions... lists the project's baselines too.
+- Agents connected through the MCP tool server can save a Time Impact Analysis in the workspace and delete a saved one (`time_impact.save`, `time_impact.delete`); each is a Preview that a person approves before it is written.
+- Assign Resources and Assign Roles have a working Replace button. It swaps the resource or role on the selected assignment and keeps its units, units per time, curve, cost account and other settings; it is refused on an activity that has started.
+- Agents can bring in a returned progress sheet (`progress_sheet.import`).
+
+### Changed
+- On large projects the screen updates about 30% faster after each edit (100,000 activities: 1.5 seconds, before 2.2), and saving a 100,000-activity project takes 3.8 seconds instead of 4.7. Undo keeps one copy of an imported project's original file instead of one per step.
+- Help and messages that still said SAM could not do something it now does are corrected: the import message for a project linked to other projects, the calendar and milestone help, and the command line's Time Impact Analysis help, which now names its PDF output.
+
+### Fixed after an independent check of 0.4.1
+- Your saved work is inside the workspace file: Schedule Health's deliberate marks, saved Time Impact and Window Analyses, submission records with their schedule copies, and pack settings used to be kept in folders beside the workspace. A backup now carries all of it and checks it before it says "Backup verified". The first time 0.4.2 opens a workspace it copies those folders into it once and leaves the old files as they were.
+- Backups never remove another workspace's backup: each workspace has its own ID, backups carry it in their name, and keeping only the newest backups removes only that workspace's own. Backups made by an older version are never removed by rotation, and the output says how many were left in place.
+- MPX export of a project that came from an XER file writes its resource assignments, and the export receipt counts them and says how many were left out and why.
+- SAM opens its own XML and MPX exports of a project with progress; before, it refused them when an assignment of a started activity had no actual work yet.
+- Progress This Period counts starts and finishes separately, so an activity that started and finished inside the period counts as both.
+- The default XER version is named "22.12 and later", the header the file carries; "25.12 or later" is still accepted on the command line and by agents.
+- An XER file that ends before its last line is refused at import instead of being imported without its relationships.
+- The disk space needed is about 300 MB, not 150.
+
+### Fixed while walking SAM's hands-on course
+- Two updates of one project can sit side by side. Create New Project on a project whose ID is already in the workspace adds a copy named ID-1, then ID-2, and leaves the stored project as it is. This works for XER and Microsoft Project XML files, on the command line, for agents and on a shared server.
+- The desktop's XML import and the shared-server import let you choose Replace Project or Add as copy for each project in the file that is already stored.
+- XER export writes project IDs of up to 40 characters, as the file holds; it refused IDs longer than 20 before.
+- Calendars show their names, for example "Standard 5 Day", instead of "Calendar 1001: Standard 5 Day". Files keep the calendar's ID as before, and layout filters saved on the Calendar column still match.
+- The Calendars window says when the project also uses calendars of another type, and where they are listed. A calendar that came in from an XER file as a Global calendar is listed under Global.
+- On a shared server, the open project shows its checked-in state as soon as you check it in, and a lock change updates the read-only mark and the Projects list.
+- Automatic safety backups carry the workspace's ID in their name, as Back Up Now's do, and keeping only the newest removes only that workspace's own. Backups named the older way are still listed and are never removed.
+- Admin's workspace window says when a new workspace needs nothing done; Upgrade there is optional.
+- Schedule Health's Check Schedule Parameters... button opens its window; before, it did nothing.
+- After Undo Last Import, its receipt stays in the status bar.
+
 ## [0.4.1]
 
 ### Fixed

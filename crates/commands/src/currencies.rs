@@ -101,6 +101,7 @@ pub fn request_from_xer(
     encoding: sam_exchange::TextEncoding,
 ) -> Result<(Request, Vec<String>), String> {
     let imported = sam_exchange::currency_import::dictionary_from_bytes(raw, encoding)?;
+    sam_exchange::require_whole_file(&imported.notes)?;
     Ok((Request { change: Change { expected_revision: saved.revision, dictionary: imported.dictionary } }, imported.notes))
 }
 

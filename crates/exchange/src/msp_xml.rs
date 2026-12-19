@@ -18,7 +18,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub use write::{MspExport, MspExportReport, MspVersion, export, export_version};
 /// The MPX writer (EXCHANGE-006).
 mod mpx_write;
-pub use mpx_write::{PROFILE_MPX_EXPORT, export_mpx};
+pub use mpx_write::{PROFILE_MPX_EXPORT, export_mpx, export_mpx_with_xer};
 
 type Result<T> = std::result::Result<T, String>;
 
@@ -737,7 +737,10 @@ fn attach_resources(p: &Project, doc: &mut ProjectDocument, calendar_ids: &BTree
             return Err(format!("Task {}: resource {resource} is assigned twice", a.task_uid));
         }
         let planned = format_minutes(a.work);
-        let remaining = format_minutes(a.remaining.unwrap_or(a.work - a.actual.unwrap_or(0)).max(0));
+        let progressed = matches!(activity.status.as_str(), "in_progress" | "completed");
+        // A finished task has no remaining work whatever the file's field says (SAM refuses the other).
+        let remaining_minutes = if activity.status == "completed" { 0 } else { a.remaining.unwrap_or(a.work - a.actual.unwrap_or(0)).max(0) };
+        let remaining = format_minutes(remaining_minutes);
         let mut value = serde_json::json!({"kind": "sam_resource_assignment_v1", "resource_id": resource,
             "planned_units_hours": planned, "remaining_units_hours": remaining});
         if a.rate_table > 4 {
@@ -755,8 +758,12 @@ fn attach_resources(p: &Project, doc: &mut ProjectDocument, calendar_ids: &BTree
                 value["actual_cost"] = serde_json::to_value(money).map_err(|e| e.to_string())?;
             }
         }
+        // SAM's rule for a progressed task is an explicit Actual units on every assignment, zero included; a file
+        // that writes none for work not yet done gets zero, not a refusal.
         if let Some(actual) = a.actual.filter(|v| *v > 0) {
             value["actual_units_hours"] = serde_json::Value::String(format_minutes(actual));
+        } else if progressed {
+            value["actual_units_hours"] = serde_json::Value::String(format_minutes(0));
         }
         activity.resources.push(value);
         count += 1;

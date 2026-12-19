@@ -416,11 +416,11 @@ impl TiaWizard {
                             clicked |= ui.add(egui::TextEdit::singleline(&mut row.days).hint_text("15").frame(egui::Frame::NONE)).accessible_name(&format!("Duration of new activity {}", i + 1)).gained_focus();
                         }
                         _ => {
-                            let shown = if row.calendar.is_empty() { "Project default".to_owned() } else { row.calendar.clone() };
+                            let shown = if row.calendar.is_empty() { "Project default".to_owned() } else { sam_domain::calendars::display_name(&row.calendar).to_owned() };
                             egui::ComboBox::from_id_salt(("tia-cal", i)).selected_text(shown).width(150.).show_ui(ui, |ui| {
                                 ui.selectable_value(&mut row.calendar, String::new(), "Project default");
                                 for c in &calendars {
-                                    ui.selectable_value(&mut row.calendar, c.clone(), c);
+                                    ui.selectable_value(&mut row.calendar, c.clone(), sam_domain::calendars::display_name(c));
                                 }
                             })
 .response
@@ -742,18 +742,15 @@ mod engine {
         static REVISIONS: std::cell::RefCell<std::collections::HashMap<String, i64>> = Default::default();
     }
 
-    /// The saved analyses: the workspace's files, or the team's on a shared project (their path is empty; open by name).
+    /// The saved analyses: the workspace's own, or the team's on a shared project (their path is empty; open by name).
     pub(super) fn saved(app: &App) -> Vec<(String, PathBuf)> {
         match app.record_store() {
-            Ok(store) => sam_commands::time_impact::saved::list_in(&store).unwrap_or_default().into_iter().map(|l| (l.name, l.path)).collect(),
+            Ok(store) => sam_commands::time_impact::saved::list_in(&store).unwrap_or_default().into_iter().map(|l| (l.name, PathBuf::new())).collect(),
             Err(_) => Vec::new(),
         }
     }
 
-    pub(super) fn load(name: &str, path: &Path, app: &App) -> Result<Report, String> {
-        if !app.lan.active() {
-            return sam_commands::time_impact::saved::load(path, Some(app.workspace_path.as_path())).map(|s| s.report);
-        }
+    pub(super) fn load(name: &str, _path: &Path, app: &App) -> Result<Report, String> {
         let (saved, revision) = sam_commands::time_impact::saved::load_in(&app.record_store()?, name, Some(app.workspace_path.as_path()))?;
         if let Some(r) = revision {
             REVISIONS.with(|m| m.borrow_mut().insert(name.to_owned(), r));
@@ -761,21 +758,20 @@ mod engine {
         Ok(saved.report)
     }
 
-    /// Saves the analysis; returns where (a file, or its name on the shared server) and the status line.
+    /// Saves the analysis; returns an empty path (it is kept by name) and the status line.
     pub(super) fn save(app: &App, report: &Report) -> Result<(PathBuf, String), String> {
-        if !app.lan.active() {
-            let folder = sam_commands::time_impact::saved::folder(&app.workspace_path);
-            let path = sam_commands::time_impact::saved::save(&folder, report)?;
-            let words = format!("Saved as {}.", path.display());
-            return Ok((path, words));
-        }
         let store = app.record_store()?;
         let opened = REVISIONS.with(|m| m.borrow().get(&report.name).copied());
         let name = sam_commands::time_impact::saved::save_in(&store, report, opened)?;
         if let Ok((_, Some(revision))) = sam_commands::time_impact::saved::open_in(&store, &name, Some(app.workspace_path.as_path())) {
             REVISIONS.with(|m| m.borrow_mut().insert(name.clone(), revision));
         }
-        Ok((PathBuf::new(), format!("Saved as \"{name}\" on the shared project, for the whole team.")))
+        let words = if app.lan.active() {
+            format!("Saved as \"{name}\" on the shared project, for the whole team.")
+        } else {
+            format!("Saved as \"{name}\" in this workspace. A backup of the workspace carries it.")
+        };
+        Ok((PathBuf::new(), words))
     }
 
     /// Export...: the file chooser, then HTML, Excel, PDF or JSON by the chosen file's extension.

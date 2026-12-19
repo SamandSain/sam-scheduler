@@ -32,8 +32,11 @@ pub struct ProgressReport {
     /// Where the period's start came from: "the last submission (UP03)" or "the date you gave".
     pub start_source: String,
     pub groups: Vec<Group<ProgressRow>>,
+    /// Activities whose actual start falls in the period (one that also finished in it counts here too).
     pub started: usize,
+    /// Activities whose actual finish falls in the period (one that also started in it counts here too).
     pub finished: usize,
+    /// Activities already under way before the period that moved on without finishing in it.
     pub progressed: usize,
 }
 
@@ -59,7 +62,7 @@ fn resolve(ctx: &Ctx, opts: &Options) -> Result<(String, String, String)> {
             parse_day(&f)?;
             (day(&f).to_owned(), "the date you gave".to_owned())
         }
-        None => match last_submission(ctx.folder, ctx.records, &ctx.doc.input.project.id) {
+        None => match last_submission(ctx.workspace, ctx.records, &ctx.doc.input.project.id) {
             Some((date, pack)) => (date, format!("the last submission ({pack})")),
             None => return Err("There is no recorded submission to start from. Give the period's start (from a date).".into()),
         },
@@ -83,11 +86,13 @@ pub(super) fn build(ctx: &Ctx, opts: &Options) -> Result<ProgressReport> {
         let start = act.actual_start.as_deref().unwrap_or("");
         let finish = act.actual_finish.as_deref().unwrap_or("");
         let (started_in, finished_in) = (within(start), within(finish));
+        // Each kind of event is counted on its own: an activity that started and finished in the period is one start
+        // and one finish. Its row still shows the single most advanced change.
+        started += usize::from(started_in);
+        finished += usize::from(finished_in);
         let change = if finished_in {
-            finished += 1;
             Change::Finished
         } else if started_in {
-            started += 1;
             Change::Started
         } else if a.status == "in_progress" && !start.is_empty() && day(start) <= from.as_str() {
             progressed += 1;
@@ -130,6 +135,7 @@ pub(super) fn page(report: &ProgressReport, opts: &Options, printed: &str) -> Pa
         page.meta.push(format!("Starts from {}", report.start_source));
     }
     page.meta.push(format!("{} started, {} finished, {} moved on{}", report.started, report.finished, report.progressed, if opts.group_by_wbs { ", by WBS" } else { "" }));
+    page.meta.push("An activity that started and finished in the period counts as both a start and a finish.".to_owned());
     let col = |t: &str, share: f32, align: Align| Column { title: t.into(), share, align, ticks: vec![] };
     page.table.columns = vec![
         col("Activity", 5.0, Align::Left),

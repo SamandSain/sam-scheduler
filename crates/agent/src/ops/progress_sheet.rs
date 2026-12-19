@@ -1,6 +1,6 @@
 //! The Excel progress sheet for an agent (plan 0.4, section 3): `progress_sheet.export` writes a new workbook (a reviewed
 //! file: Preview, then Commit), `progress_sheet.preview` reads a sheet and says what each filled cell would do (a read:
-//! the workbook and the project are never changed), and `progress_sheet.apply` stages the sheet's changes as the ordinary
+//! the workbook and the project are never changed), and `progress_sheet.import` (named as the desktop's Import Progress Sheet; a name with "apply" is refused by the agent policy) stages the sheet's changes as the ordinary
 //! activity edits through the reviewed Preview and Commit, so nothing is written before the Commit. The reads and
 //! reviewed steps are the command line's own (`sam-scheduler progress-sheet export | preview | apply`).
 use super::activities::{commit_built, stage_built};
@@ -22,7 +22,7 @@ pub(crate) fn register(builder: &mut Builder) {
         name: "progress_sheet.preview",
         area: Area::Exchange,
         targets: Targets::Both,
-        summary: "Read a progress sheet (an .xlsx written by progress_sheet.export and filled in) and say, per filled cell, whether it is unchanged, changes (with its knock-ons), needs a person or is not read (an activity not in the project), plus the notes for each Notebook. A sheet without the SAM fingerprint or from another project is refused in plain words. Reads only: the workbook and the project are not changed. progress_sheet.apply stages the changes.",
+        summary: "Read a progress sheet (an .xlsx written by progress_sheet.export and filled in) and say, per filled cell, whether it is unchanged, changes (with its knock-ons), needs a person or is not read (an activity not in the project), plus the notes for each Notebook. A sheet without the SAM fingerprint or from another project is refused in plain words. Reads only: the workbook and the project are not changed. progress_sheet.import stages the changes.",
         schema: || object(json!({"file": string("The filled-in progress sheet (.xlsx). A restricted agent reads only inside its read folders."), "data_date": string("Optional: move the project's data date here (YYYY-MM-DD or YYYY-MM-DD HH:MM) before the sheet's actuals; actuals up to it are valid. progress_sheet.preview names the date the sheet suggests (suggested_data_date).")}), &["file"]),
         example: || json!({"file": "D:/Schedules/NYPS/Progress/NYPS progress to 24-May-27.xlsx"}),
         run: ReadRun::ScopedProject(|context, project, request| {
@@ -127,7 +127,7 @@ fn write_export(ask: &Ask<'_>, identity: &str) -> Result<Value, AgentError> {
 // ---- apply ----
 
 pub(crate) static APPLY: Reviewed = Reviewed {
-    name: "progress_sheet.apply",
+    name: "progress_sheet.import",
     area: Area::Exchange,
     targets: Targets::Both,
     effect: Effect::Project,

@@ -2,6 +2,7 @@
 #[cfg(feature = "fault-injection")]
 pub mod fault;
 pub mod export_base;
+pub mod records;
 #[cfg(feature = "fault-injection")]
 macro_rules! fault_point { ($point:expr) => { fault::hit($point) }; }
 #[cfg(not(feature = "fault-injection"))]
@@ -73,6 +74,10 @@ const XER_SOURCE_LIMIT_SCHEMA: i32 = 4;
 const PACKED_HISTORY_SCHEMA: i32 = 5;
 /// The stored export base: created by the first Schedule save that stores one.
 const EXPORT_BASE_SCHEMA: i32 = 6;
+/// Records of the 0.4 features and the workspace's permanent ID, kept in the workspace's own database (r34): the first
+/// write of one moves a workspace to this schema, so an older build refuses it instead of opening a workspace whose
+/// records it cannot see.
+const RECORDS_SCHEMA: i32 = 7;
 const MAX_PAYLOAD: usize = 16 * 1024 * 1024;
 use sam_domain::{
     workspace::{MAX_PROJECT_DATA_BYTES, MAX_PROJECT_DATA_MIB, MAX_PROJECT_JSON_BYTES, MAX_XER_SOURCE_BYTES},
@@ -332,7 +337,7 @@ impl Workspace {
         let version: i32 = connection
 .query_row("PRAGMA user_version", [], |r| r.get(0))
 .map_err(error)?;
-        if app != APP_ID || !(SCHEMA..=EXPORT_BASE_SCHEMA).contains(&version) {
+        if app != APP_ID || !(SCHEMA..=RECORDS_SCHEMA).contains(&version) {
             return Err(format!(
                 "This is not a supported SAM workspace (application {app}, schema {version}). File left unchanged."
 ));
@@ -951,6 +956,8 @@ impl Workspace {
         if check != "ok" {
             return Err(format!("Backup integrity check failed: {check}"));
         }
+        // "Verified" includes the saved records: their count and content must match the workspace's.
+        self.verify_records_copied(&destination)?;
         Ok(())
     }
 }
@@ -1049,10 +1056,10 @@ mod tests {
         // This build still opens it; a build that does not know schema 5 refuses it as unsupported, as it refuses any newer one.
         assert!(Workspace::open(&file).is_ok());
         let future = Connection::open(&file).unwrap();
-        future.execute_batch("PRAGMA user_version=7").unwrap();
+        future.execute_batch("PRAGMA user_version=8").unwrap();
         drop(future);
         let refused = Workspace::open(&file).err().unwrap();
-        assert!(refused.contains("not a supported SAM workspace") && refused.contains("schema 7"), "{refused}");
+        assert!(refused.contains("not a supported SAM workspace") && refused.contains("schema 8"), "{refused}");
     }
     use super::*;
     use std::sync::atomic::{AtomicUsize, Ordering};

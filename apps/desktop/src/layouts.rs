@@ -75,6 +75,37 @@ pub struct Draft {
     pub file_replace: bool,
     pub local_review: Option<(sam_commands::LayoutChange, sam_commands::LayoutReview)>,
 }
+/// The rows a layout's report shows, built the way the Activities view builds them and File > Print draws them: the layout's
+/// rows and bands, Hide if empty, Show Summaries Only, the Gantt baselines, the % Complete progress points and the chart's
+/// sources. One function for the screen (`App::refresh_layout`) and for printing a named layout (the Submission Pack), so
+/// the two cannot differ. What only the screen holds (Check Schedule filter, collapsed bands, Find, the critical path
+/// view) is applied by `refresh_layout` after this.
+pub(crate) fn rows_for_report(source: &gantt::Rows, report: &sam_commands::ActivityReport, session: &sam_commands::Session) -> gantt::Rows {
+    let mut rows = gantt::layout_rows(source, report);
+    // Group and Sort > Group By Options > Hide if empty (r17): bands with no activity under them are left out.
+    if report.layout.group_display.hide_empty && report.layout.is_grouped() {
+        drop_empty_groups(&mut rows.items);
+    }
+    // Group and Sort > Show Summaries Only (r17): the bands alone, no activity rows.
+    if report.layout.group_display.summaries_only && report.layout.is_grouped() && !report.layout.group_display.hide_group_totals {
+        rows.items.retain(|row| row.group);
+    }
+    crate::gantt_bars::fill_baselines(&mut rows, &report.layout.gantt, session);
+    // The progress line's % Complete points: each activity's % Complete by its type.
+    let options = &report.layout.gantt.options;
+    if options.progress_line && options.progress_points == sam_domain::layouts::ProgressPoints::PercentComplete {
+        rows.percent = session.document().input.activities.iter()
+.filter_map(|a| {
+                let pct = sam_domain::percent_complete::activity_percent(a).ok().flatten()?.parse::<f64>().ok()?;
+                Some((a.id.clone(), pct / 100.))
+            })
+.collect();
+    }
+    let gantt = report.layout.gantt.clone();
+    fill_chart_sources(&mut rows, &gantt, session);
+    rows
+}
+
 /// What the chart reads from the project for the layout's settings: the progress line's baseline
 /// (Project or Primary), the notes of a bar's notebook topic, the Shift Calendar's periods and the Financial Period
 /// Calendar's periods. Each is read only when the layout uses it.
@@ -214,43 +245,13 @@ impl App {
 .as_ref()
 .map(|s| s.activity_report_for_view(self.layout_preview.as_ref(), &self.quick_find));
         drop(probe);
-        let probe = crate::probe::span("layout: rows from report");
-        self.activity_rows = match &self.layout_report {
-            Some(Ok(report)) => gantt::layout_rows(&self.rows, report),
+        let probe = crate::probe::span("layout: rows from report, baselines, sources, filters");
+        self.activity_rows = match (&self.layout_report, &self.session) {
+            (Some(Ok(report)), Some(session)) => rows_for_report(&self.rows, report, session),
+            (Some(Ok(report)), None) => gantt::layout_rows(&self.rows, report),
             _ => gantt::Rows::default(),
         };
         drop(probe);
-        let probe = crate::probe::span("layout: baselines, sources, filters");
-        // Group and Sort > Group By Options > Hide if empty (r17): bands with no activity under them are left out.
-        if let Some(Ok(report)) = &self.layout_report
-            && report.layout.group_display.hide_empty
-            && report.layout.is_grouped()
-        {
-            drop_empty_groups(&mut self.activity_rows.items);
-        }
-        // Group and Sort > Show Summaries Only (r17): the bands alone, no activity rows.
-        if let Some(Ok(report)) = &self.layout_report
-            && report.layout.group_display.summaries_only
-            && report.layout.is_grouped()
-            && !report.layout.group_display.hide_group_totals
-        {
-            self.activity_rows.items.retain(|row| row.group);
-        }
-        if let (Some(Ok(report)), Some(session)) = (&self.layout_report, &self.session) {
-            crate::gantt_bars::fill_baselines(&mut self.activity_rows, &report.layout.gantt, session);
-            // The progress line's % Complete points: each activity's % Complete by its type.
-            let options = &report.layout.gantt.options;
-            if options.progress_line && options.progress_points == sam_domain::layouts::ProgressPoints::PercentComplete {
-                self.activity_rows.percent = session.document().input.activities.iter()
-.filter_map(|a| {
-                        let pct = sam_domain::percent_complete::activity_percent(a).ok().flatten()?.parse::<f64>().ok()?;
-                        Some((a.id.clone(), pct / 100.))
-                    })
-.collect();
-            }
-            let gantt = report.layout.gantt.clone();
-            fill_chart_sources(&mut self.activity_rows, &gantt, session);
-        }
         // Tools > Disable Auto-Reorganization (Shift+F12): an edit leaves the rows where they were.
         if self.reorganization.disabled {
             let layout = serde_json::to_string(&self.visible_layout()).unwrap_or_default();
@@ -268,7 +269,6 @@ impl App {
                 self.schedule_view.active = None;
             }
         }
-        drop(probe);
         let probe = crate::probe::span("layout: critical path recompute");
         self.recompute_critical_path();
         drop(probe);

@@ -421,11 +421,24 @@ fn typing_key(doc: &sam_domain::workspace::ProjectDocument) -> Result<String> {
     if doc.input.activities.iter().any(|a| a.activity_type == "resource_dependent") {
         return Ok(format!("document {}", sha256(&json(doc)?)));
     }
-    let source = |s: &Option<sam_domain::workspace::XerSource>| {
-        s.as_ref().map(|s| (sha256(&s.bytes), s.sha256.clone(), s.encoding.clone()))
+    // The retained file and the original are usually the same bytes: hashed once, not twice (r30-speed; a byte compare costs
+    // a small part of a hash of a large file, and the key is the same).
+    let retained_digest = doc.source_xer.as_ref().map(|s| sha256(&s.bytes));
+    let source = |s: &Option<sam_domain::workspace::XerSource>, same_as_retained: bool| {
+        s.as_ref().map(|s| {
+            let digest = match (&retained_digest, same_as_retained) {
+                (Some(digest), true) => digest.clone(),
+                _ => sha256(&s.bytes),
+            };
+            (digest, s.sha256.clone(), s.encoding.clone())
+        })
+    };
+    let original_is_retained = match (&doc.source_xer, &doc.original_source_xer) {
+        (Some(a), Some(b)) => a.bytes == b.bytes,
+        _ => false,
     };
     let read = (
-        source(&doc.source_xer), source(&doc.original_source_xer), &doc.settings,
+        source(&doc.source_xer, true), source(&doc.original_source_xer, original_is_retained), &doc.settings,
         &doc.input.project.id, &doc.input.project.data_date,
 );
     Ok(format!("task dependent {}", sha256(&json(&read)?)))
@@ -458,7 +471,7 @@ fn type_assignments(doc: &sam_domain::workspace::ProjectDocument, wanted: Option
     let tasks = &report.identity_maps["TASK"];
     let parsed = parsed?;
     let merged = sam_exchange::project_import::with_merged_globals(&parsed.0);
-    let xer = &merged;
+    let xer: &XerDocument = &merged;
     let projection = resource_import::project(xer);
     let cell = |c: &Cell<String>| match c { Cell::Value(v) => v.clone(), _ => String::new() };
     // The resources this project's assignments use: The standard behaviour keeps a resource without a rate or an assignment (real-hotel:
@@ -686,7 +699,7 @@ fn build(store: Option<&Workspace>, source: &Session, map: Mapping) -> Result<(P
     }
     let parsed = XerDocument::parse_as_compat_loads_shared(&archive.bytes, encoding)?;
     let merged = sam_exchange::project_import::with_merged_globals(&parsed.0);
-    let xer = &merged;
+    let xer: &XerDocument = &merged;
     // Financial periods (FINDATES) and period actuals (TRSRCFIN) are admitted below as SAM finance records
     // (FIN-PERIOD-3); what SAM cannot hold is refused there in plain words.
     let period_rows = xer.table("TRSRCFIN").map_or(0, |table| table.rows.len());

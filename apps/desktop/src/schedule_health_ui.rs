@@ -245,8 +245,11 @@ impl ScheduleHealth {
                 }
                 col.gap();
                 if col.button(Btn::new("Check Schedule &Parameters...").enabled(app.session.is_some()).why("Open a project first.")) {
-                    // Opened after this window closes; the checks read the saved parameters, so Run Again afterwards.
+                    // Opened after this window closes; the checks read the saved parameters, so Run Again afterwards. The window
+                    // closes here: left open it was put back over the Check Schedule window the call opened, and the button did
+                    // nothing (r31 course walk, s-checks).
                     app.open_check_schedule();
+                    close = true;
                 }
                 col.gap();
                 if col.button(Btn::new("Close")) {

@@ -65,19 +65,24 @@ fn the_command_line_and_the_agent_operation_give_identical_json() {
 }
 
 #[test]
-fn marking_through_the_command_line_writes_only_the_marks_file() {
+fn marking_through_the_command_line_writes_only_the_marks_record() {
     let temp = test_temp::TempDir::new();
     let db = temp.path().join("sh.db");
     make_workspace(&db);
-    let before = std::fs::read(&db).unwrap();
+    let project_before = {
+        let record = sam_storage::Workspace::open_read_only(&db).unwrap().load("SH").unwrap();
+        (record.revision, serde_json::to_string(&record.state).unwrap())
+    };
+    let db_path = db.clone();
     let db = db.display().to_string();
     let output = Process::new(BIN)
 .args(["health", "mark", "--workspace", &db, "--project", "SH", "--check", "3", "--predecessor", "A1", "--successor", "B1", "--type", "FS", "--reason", "Supplier lead time"])
 .output()
 .unwrap();
     assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
-    assert_eq!(std::fs::read(&db).unwrap(), before, "the workspace file is untouched");
-    assert!(temp.path().join("schedule-health").join("SH.json").is_file());
+    let record = sam_storage::Workspace::open_read_only(&db_path).unwrap().load("SH").unwrap();
+    assert_eq!(project_before, (record.revision, serde_json::to_string(&record.state).unwrap()), "the project is untouched");
+    assert!(!temp.path().join("schedule-health").exists(), "no folder is made beside the workspace; the mark is in the workspace file");
     let marks = Process::new(BIN).args(["health", "marks", "--workspace", &db, "--project", "SH"]).output().unwrap();
     let list: Value = serde_json::from_slice(&marks.stdout).unwrap();
     assert_eq!(list[0]["status"], "counted");

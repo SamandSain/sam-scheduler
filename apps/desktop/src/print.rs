@@ -90,7 +90,7 @@ impl Plan {
         }
         let pages = starts.len().saturating_mul(self.pages_across);
         if pages > MAX_PAGES {
-            return Err(format!("This would print {pages} pages; the most SAM prints at once is {MAX_PAGES}. Clear Break Page Every Group or print fewer groups."));
+            return Err(format!("This would print {pages} pages; the most SAM prints at once is {MAX_PAGES}. Clear Break Page Every Group (Page Setup) or the levels' Page Break (Group and Sort), or print fewer groups."));
         }
         self.pages_down = starts.len();
         self.starts = starts;
@@ -369,6 +369,9 @@ pub struct Line {
     pub band: Option<[u8; 3]>,
     /// A band's font and colours from the layout's Levels (its group level, or its WBS depth).
     pub font: Option<sam_domain::layouts::TextFont>,
+    /// A band's Group and Sort level (its index in the layout's group levels; a WBS band's is the WBS level's), for that
+    /// level's Page Break.
+    pub level: Option<usize>,
 }
 /// The printed activity table: its columns, its lines, and its text size and row height in sheet points.
 #[derive(Clone, Debug, PartialEq)]
@@ -491,7 +494,7 @@ pub fn table(rows: &[&Row], report: Option<&ActivityReport>, spans: &BTreeMap<St
                 } else {
                     vec![row.id.clone(), row.name.clone(), row.duration.clone(), date(&row.start, row.actual_start), date(&row.finish, row.actual_finish), float]
                 };
-                Line { id: row.id.clone(), group: row.group, depth: row.depth, title: if row.group { row.name.clone() } else { String::new() }, cells, band: None, font: None }
+                Line { id: row.id.clone(), group: row.group, depth: row.depth, title: if row.group { row.name.clone() } else { String::new() }, cells, band: None, font: None, level: None }
             })
 .collect();
         return Table { columns, lines, font, row_h };
@@ -502,6 +505,7 @@ pub fn table(rows: &[&Row], report: Option<&ActivityReport>, spans: &BTreeMap<St
     let headings: BTreeMap<String, &sam_commands::ReportGroupRow> = report.group_rows.iter().map(|g| (crate::gantt::group_row_id(g), g)).collect();
     // WBS bands' summaries come from the report (one source with the screen's WBS rows); their names from its groups.
     let wbs_names: BTreeMap<&str, &str> = report.groups.iter().map(|g| (g.wbs_id.as_str(), g.wbs_name.as_str())).collect();
+    let wbs_level = layout.group_by.iter().position(|g| g.by == sam_domain::layouts::GroupBy::Wbs);
     let summary = |totals: &[Option<String>], custom: &[Option<String>]| -> Vec<String> {
         let mut cells: Vec<String> = layout
 .columns
@@ -516,7 +520,7 @@ pub fn table(rows: &[&Row], report: Option<&ActivityReport>, spans: &BTreeMap<St
     let lines = rows
 .iter()
 .map(|row| {
-            let mut line = Line { id: row.id.clone(), group: row.group, depth: row.depth, title: String::new(), cells: vec![String::new(); width], band: None, font: None };
+            let mut line = Line { id: row.id.clone(), group: row.group, depth: row.depth, title: String::new(), cells: vec![String::new(); width], band: None, font: None, level: None };
             if !row.group {
                 if let Some(r) = by_id.get(row.id.as_str()) {
                     let mut cells: Vec<String> = r.cells.iter().zip(&layout.columns).map(|(cell, c)| activity_cell(*c, cell, spans.get(row.id.as_str()).copied())).collect();
@@ -530,12 +534,14 @@ pub fn table(rows: &[&Row], report: Option<&ActivityReport>, spans: &BTreeMap<St
                 line.cells = summary(&g.totals, &g.custom_totals);
                 line.band = g.band.as_deref().and_then(hex_rgb);
                 line.font = layout.band_fonts.get(g.level).cloned();
+                line.level = Some(g.level);
             } else {
                 let band = report.wbs_bands.get(&row.id).cloned().unwrap_or_default();
                 // A WBS band prints the WBS name (the screen adds its path when activities sit directly under it).
                 line.title = wbs_names.get(row.id.as_str()).map_or_else(|| row.name.clone(), |n| (*n).to_owned());
                 line.cells = summary(&band.totals, &band.custom_totals);
                 line.font = layout.band_fonts.get(row.depth).cloned();
+                line.level = wbs_level;
             }
             // The standard Levels colour is the band's colour.
             if let Some(back) = line.font.as_ref().and_then(|f| f.back.as_deref()).and_then(hex_rgb) {
@@ -1041,15 +1047,44 @@ pub struct Laid {
 }
 
 /// Lay out every page of the printout as marks.
+/// Group and Sort's Page Break (r30): a printed page starts at each band of a level that has it ticked. A band's heading
+/// keeps the headings directly above it (the bands it opens under) on its page, so no page ends on a heading alone.
+fn level_page_breaks(lines: &[Line], ticked: impl Fn(usize) -> bool) -> Vec<usize> {
+    let marked = |l: &Line| l.group && l.level.is_some_and(&ticked);
+    let mut out: Vec<usize> = lines
+.iter()
+.enumerate()
+.filter(|(_, l)| marked(l))
+.map(|(i, _)| {
+            let mut start = i;
+            while start > 0 && lines[start - 1].group {
+                start -= 1;
+            }
+            start
+        })
+.filter(|start| *start > 0)
+.collect();
+    out.dedup();
+    out
+}
+
 pub fn lay_out(job: &Job, setup: &PageSetup) -> Result<Laid, String> {
     let rows = visible_rows(job.rows, job.collapsed);
     let (g, sheet, _, _) = sheet_of(job, &rows, setup);
     let mut plan = plan_sheet(rows.len(), &sheet, setup)?;
     let table = table(&rows, job.report, &job.rows.calendar_spans);
+    let mut breaks: Vec<usize> = Vec::new();
     if setup.break_on_group {
         // Break Page Every Group: each heading of the first group level starts a new page.
         let top = table.lines.iter().filter(|l| l.group).map(|l| l.depth).min();
-        let breaks: Vec<usize> = table.lines.iter().enumerate().filter(|(_, l)| l.group && Some(l.depth) == top).map(|(i, _)| i).collect();
+        breaks.extend(table.lines.iter().enumerate().filter(|(_, l)| l.group && Some(l.depth) == top).map(|(i, _)| i));
+    }
+    if let Some(report) = job.report {
+        breaks.extend(level_page_breaks(&table.lines, |level| report.layout.group_by.get(level).is_some_and(|g| g.page_break)));
+    }
+    if !breaks.is_empty() {
+        breaks.sort_unstable();
+        breaks.dedup();
         plan.break_at(&breaks)?;
     }
     let page_frame = frame(setup)?;
@@ -1775,24 +1810,50 @@ pub(crate) fn printed_now() -> (String, String) {
     }
 }
 
+/// A print job for a layout's report and the rows built for it (the Activities view's, or a named layout's).
+fn job_of<'a>(report: &'a ActivityReport, rows: &'a Rows, collapsed: &'a BTreeSet<String>, relationship_lines: bool, layout_name: &'a str, printed: &'a str, time: &'a str) -> Job<'a> {
+    Job {
+        project: &report.project_name,
+        printed,
+        rows,
+        collapsed,
+        gantt: &report.layout.gantt,
+        relationship_lines,
+        report: Some(report),
+        project_id: &report.project_id,
+        layout_name,
+        // The standard [filter_list] reads "TASK filter: All Activities" with no filter chosen.
+        filter: format!("TASK filter: {}", report.layout.applied_filter_name().filter(|n| !n.is_empty()).unwrap_or("All Activities")),
+        time,
+    }
+}
+
 impl App {
     /// The Activities view as one print job: its rows, collapsed groups, layout report and Gantt settings. Shared
     /// by File > Print, Page Setup's page count and Print Preview.
     pub(crate) fn print_job<'a>(&'a self, report: &'a ActivityReport, printed: &'a str, time: &'a str) -> Job<'a> {
-        Job {
-            project: &report.project_name,
-            printed,
-            rows: &self.activity_rows,
-            collapsed: &self.collapsed_activity_groups,
-            gantt: &report.layout.gantt,
-            relationship_lines: self.relationship_lines,
-            report: Some(report),
-            project_id: &report.project_id,
-            layout_name: report.layout_name.as_deref().unwrap_or_default(),
-            // The standard [filter_list] reads "TASK filter: All Activities" with no filter chosen.
-            filter: format!("TASK filter: {}", report.layout.applied_filter_name().filter(|n| !n.is_empty()).unwrap_or("All Activities")),
-            time,
-        }
+        job_of(report, &self.activity_rows, &self.collapsed_activity_groups, self.relationship_lines, report.layout_name.as_deref().unwrap_or_default(), printed, time)
+    }
+    /// One saved layout of the open project printed as File > Print would print it, as PDF bytes (r30, the Submission Pack
+    /// prints every layout the planner ticks). The layout's own report, rows and page setup; the Activities view, the
+    /// current layout and everything saved stay as they are. The whole project: no Find, no collapsed bands.
+    pub(crate) fn named_layout_pdf(&self, name: &str) -> Result<Vec<u8>, String> {
+        let session = self.session.as_ref().ok_or("Open the update first.")?;
+        let layout = session
+.state()
+.activity_layouts
+.saved
+.get(name)
+.ok_or_else(|| format!("The layout \"{name}\" is not one of this project's layouts."))?
+.migrated();
+        let report = session.activity_report_for_view(Some(&layout), "").map_err(|e| format!("The layout \"{name}\" cannot be printed: {e}"))?;
+        let rows = crate::layouts::rows_for_report(&self.rows, &report, session);
+        let (printed, time) = printed_now();
+        let collapsed = BTreeSet::new();
+        let job = job_of(&report, &rows, &collapsed, self.relationship_lines, name, &printed, &time);
+        let setup = report.layout.page.clone().unwrap_or_else(PageSetup::compat_default);
+        let laid = lay_out(&job, &setup).map_err(|e| format!("The layout \"{name}\" cannot be printed: {e}"))?;
+        Ok(pdf_of(&laid, &format!("{} - {name}", report.project_name)))
     }
     /// A new PDF path beside the other exports: the report name with.pdf, never an existing file.
     pub fn default_print_path(&self) -> String {
@@ -1923,6 +1984,24 @@ mod tests {
     use super::*;
     use crate::gantt::FloatValue;
     use sam_domain::layouts::ActivityLayout;
+
+    /// Group and Sort's Page Break (r30): each band of a ticked level starts a page, carrying the headings directly above it.
+    #[test]
+    fn a_ticked_level_starts_a_page_at_each_band_with_its_headings() {
+        let line = |group: bool, level: Option<usize>| Line { id: String::new(), group, depth: 0, title: String::new(), cells: vec![], band: None, font: None, level };
+        // Project band, area 1 band, two activities, area 2 band, one activity, a manager heading, area 3 band, one activity.
+        let lines = vec![
+            line(true, Some(1)), line(true, Some(1)), line(false, None), line(false, None),
+            line(true, Some(1)), line(false, None),
+            line(true, Some(0)), line(true, Some(1)), line(false, None),
+        ];
+        // Level 1 ticked: no break before the first page; area 2 starts a page; area 3 starts one with the manager heading.
+        assert_eq!(level_page_breaks(&lines, |l| l == 1), vec![4, 6]);
+        // Level 0 ticked: the manager heading starts a page.
+        assert_eq!(level_page_breaks(&lines, |l| l == 0), vec![6]);
+        // Nothing ticked: no breaks.
+        assert!(level_page_breaks(&lines, |_| false).is_empty());
+    }
     use sam_domain::page_setup::{IncludeOn, Section};
 
     fn row(id: &str, group: bool, depth: usize, start: &str, finish: &str) -> Row {

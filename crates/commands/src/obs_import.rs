@@ -26,6 +26,74 @@ pub struct FileRequest {
     /// Explicit revisions for replacements. An unlisted project must be new.
     #[serde(default)]
     pub expected_revisions: BTreeMap<String, i64>,
+    /// Projects of the file to add as a new project under the next free ID (ID-1, ID-2,...) when their ID is already
+    /// stored (r35-B). Missing: none, as before. An XLSX workbook never takes it.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub new_copies: BTreeSet<String>,
+}
+
+/// Rename the members named in `copies` whose ID is in `stored` to the next free copy ID, before anything is staged
+/// (`xer_import_actions::rename_copy_in_group`). A member named in `copies` that is not stored is left as it is.
+/// Returns one plain sentence per copy made. Refused when a copy is also given a replacement revision.
+pub fn add_copies(members: &mut Members, copies: &BTreeSet<String>, stored: &BTreeSet<String>) -> Result<Vec<String>> {
+    let mut notes = Vec::new();
+    if copies.is_empty() {
+        return Ok(notes);
+    }
+    for id in copies {
+        if !members.iter().any(|(_, doc)| doc.input.project.id == *id) {
+            return Err(format!("{id} is not a project in the file, so it cannot be added as a copy."));
+        }
+    }
+    let mut taken: BTreeSet<String> = stored.iter().map(|id| id.to_lowercase())
+.chain(members.iter().map(|(_, doc)| doc.input.project.id.to_lowercase())).collect();
+    let mut docs: Vec<&mut ProjectDocument> = Vec::new();
+    let mut revisions = Vec::new();
+    for (revision, doc) in members.iter_mut() {
+        revisions.push(*revision);
+        docs.push(doc);
+    }
+    for index in 0..docs.len() {
+        let id = docs[index].input.project.id.clone();
+        if !copies.contains(&id) || !stored.contains(&id) {
+            continue;
+        }
+        if revisions[index] != 0 {
+            return Err(format!("{id} is given both a replacement revision and a copy. Choose one."));
+        }
+        let copy = crate::xer_import_actions::free_copy_id(&taken, &id)?;
+        taken.insert(copy.to_lowercase());
+        crate::xer_import_actions::rename_copy_in_group(&mut docs, index, &copy)?;
+        notes.push(format!("{id} is already stored, so this copy is added as a new project {copy}."));
+    }
+    Ok(notes)
+}
+
+/// The ID each project named in `copies` would be given when it is added as a copy: the projects of the file in order
+/// (`ids`), against the IDs already stored (`stored`). Only a stored ID in `copies` gets a copy ID. It follows the same
+/// order and rule as `add_copies`, so a window can say the new ID before anything is renamed or stored.
+pub fn planned_copy_ids(ids: &[String], copies: &BTreeSet<String>, stored: &BTreeSet<String>) -> Result<BTreeMap<String, String>> {
+    let mut taken: BTreeSet<String> = stored.iter().map(|id| id.to_lowercase())
+.chain(ids.iter().map(|id| id.to_lowercase())).collect();
+    let mut planned = BTreeMap::new();
+    for id in ids {
+        if !copies.contains(id) || !stored.contains(id) {
+            continue;
+        }
+        let copy = crate::xer_import_actions::free_copy_id(&taken, id)?;
+        taken.insert(copy.to_lowercase());
+        planned.insert(id.clone(), copy);
+    }
+    Ok(planned)
+}
+
+/// One XER file holding several projects, from each project's own Windows-1252 XER (`(project ID, file bytes)`), the
+/// way a group export joins them. Used to make a multi-project file.
+pub fn join_xer_files(parts: &[(String, Vec<u8>)]) -> Result<Vec<u8>> {
+    let parts: Vec<_> = parts.iter().map(|(project, bytes)| sam_exchange::xer_join::Part {
+        project, bytes, encoding: TextEncoding::Windows1252,
+    }).collect();
+    sam_exchange::xer_join::join(&parts, &[]).map(|joined| joined.bytes)
 }
 
 impl FileRequest {
@@ -63,6 +131,13 @@ impl FileRequest {
         Ok(receipt)
     }
 
+
+    /// `members` with the copies of `new_copies` made for the stored IDs in `stored`, and a note for each.
+    pub fn members_with_copies(&self, stored: &BTreeSet<String>) -> Result<(Members, ImportPolicy, Vec<String>)> {
+        let (mut members, policy) = self.members()?;
+        let notes = add_copies(&mut members, &self.new_copies, stored)?;
+        Ok((members, policy, notes))
+    }
 
     pub fn members(&self) -> Result<(Members, ImportPolicy)> {
         let (documents, policy): (Vec<ProjectDocument>, _) = match &self.source {

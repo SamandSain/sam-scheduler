@@ -1,6 +1,6 @@
 //! XER export in the standard older file versions.
 //!
-//! The standard Export wizard offers, beside the standard PM (XER) type, a version list: "25.12 or later" (the default),
+//! The standard Export wizard offers, beside the standard PM (XER) type, a version list: "25.12 or later" (the default; SAM names it "22.12 and later", see `DEFAULT`),
 //! 15.2, 15.1, 8.2, 8.1, 8.0, 7.0, 6.2, 6.1, 6.0 and 5.0. This module turns the XER SAM writes for the current layout
 //! into the file the standard behaviour writes for the version chosen.
 //!
@@ -19,18 +19,30 @@ use crate::Table;
 
 /// The standard version list, in its order; the first entry is the standard default.
 pub const VERSIONS: [&str; 11] = [
-    "25.12 or later", "15.2", "15.1", "8.2", "8.1", "8.0", "7.0", "6.2", "6.1", "6.0", "5.0",
+    "22.12 and later", "15.2", "15.1", "8.2", "8.1", "8.0", "7.0", "6.2", "6.1", "6.0", "5.0",
 ];
 
-/// The default entry: the layout SAM writes, unchanged.
-pub const DEFAULT: &str = "25.12 or later";
+/// The default entry: the layout SAM writes, unchanged. The header it carries is 22.12 (a file SAM made) or the
+/// project's own newer stamp (a file read from a newer release), so the entry is named "22.12 and later": the name says
+/// what the file is, and every release from 22.12 on opens it. The audit of 0.4.1 found the old name "25.12 or later"
+/// on a file that carried a 22.12 header.
+pub const DEFAULT: &str = "22.12 and later";
+
+/// The name this entry had before 0.4.2. Settings saved by older builds and command lines written for them still use
+/// it; it means the same entry as `DEFAULT`.
+pub const LEGACY_DEFAULT: &str = "25.12 or later";
+
+/// The list entry `version` names: the old name of the default entry becomes `DEFAULT`, any other text is unchanged.
+pub fn canonical(version: &str) -> &str {
+    if version == LEGACY_DEFAULT { DEFAULT } else { version }
+}
 
 /// The standard message box when an entry below "25.12 or later" is chosen (OK only), in the standard wording.
 pub const ROLE_RATE_NOTICE: &str = "Selection of this option will lead to current date Role rate being set for all effective dates";
 
 /// Whether `version` is one of the standard list entries.
 pub fn is_known(version: &str) -> bool {
-    VERSIONS.contains(&version)
+    VERSIONS.contains(&canonical(version))
 }
 
 fn split_lines(text: &str) -> Vec<&str> {
@@ -54,6 +66,7 @@ fn body(line: &str) -> &str {
 /// Converts XER text written for the current layout into the file the standard behaviour writes for `version`.
 /// `export_date` is the export's date (YYYY-MM-DD): the role rate in effect on it is the one kept.
 pub fn convert(text: &str, version: &str, export_date: &str) -> Result<String, String> {
+    let version = canonical(version);
     if !is_known(version) {
         return Err(format!(
             "XER version {version} is not one of the supported export versions ({}).",
@@ -109,7 +122,7 @@ pub fn convert(text: &str, version: &str, export_date: &str) -> Result<String, S
 }
 
 /// The list entry the standard behaviour would offer by default for a project that came from `release`: its own entry when the list has
-/// one (15.2 and older), else the largest entry below it, else "25.12 or later" (every release from 22.1 on, and no
+/// one (15.2 and older), else the largest entry below it, else "22.12 and later" (every release from 22.1 on, and no
 /// release: SAM standing alone). The export's other side can always choose another entry.
 pub fn default_for(release: Option<sam_domain::compat_version::Release>) -> &'static str {
     let Some(release) = release else { return DEFAULT };

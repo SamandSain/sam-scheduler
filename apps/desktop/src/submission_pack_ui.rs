@@ -32,6 +32,10 @@ pub(crate) struct SubmissionPack {
     pub(crate) next: Option<Dialog>,
     /// The revision of the pack settings as opened (a shared project's records refuse a save over someone else's change).
     settings_revision: Option<i64>,
+    /// r30: the project's saved layouts (in its order) and the ones ticked for printing. None ticked prints the layout the
+    /// Activities view shows, as before.
+    project_layouts: Vec<String>,
+    chosen: std::collections::BTreeSet<String>,
 }
 
 impl std::fmt::Debug for SubmissionPack {
@@ -48,7 +52,29 @@ impl SubmissionPack {
         let setup = sam_commands::submission_pack::setup_with(session, &app.workspace_path, &store)?;
         let settings_revision = sam_commands::submission_pack::settings::load_with_revision_in(&store, &setup.project_id).map(|(_, r)| r).unwrap_or(None);
         let request = setup.default_request.clone();
-        Ok(Self { setup, request, contents: None, error: None, next: None, settings_revision })
+        // The layouts remembered for this project that still exist; the layout on screen when nothing is remembered. A
+        // remembered name the project no longer has is dropped here (the build's notes say so).
+        let saved = &session.state().activity_layouts;
+        let project_layouts: Vec<String> = saved.saved.keys().cloned().collect();
+        let (kept, _) = sam_commands::submission_pack::layouts_chosen(session, &request.settings);
+        let chosen: std::collections::BTreeSet<String> = if kept.is_empty() {
+            saved.active.iter().filter(|n| saved.saved.contains_key(*n)).cloned().collect()
+        } else {
+            kept.into_iter().collect()
+        };
+        Ok(Self { setup, request, contents: None, error: None, next: None, settings_revision, project_layouts, chosen })
+    }
+
+    /// The ticked layouts, in the project's order.
+    fn chosen_names(&self) -> Vec<String> {
+        self.project_layouts.iter().filter(|n| self.chosen.contains(*n)).cloned().collect()
+    }
+
+    /// The settings as they stand now, with the ticked layouts.
+    fn settings_now(&self) -> sam_commands::submission_pack::settings::PackSettings {
+        let mut settings = self.request.settings.clone();
+        settings.layout_names = self.chosen_names();
+        settings
     }
 
     /// Tests choose the folder, and whether the layout goes in (a test may have no Activities layout drawn yet).
@@ -111,7 +137,7 @@ impl SubmissionPack {
                     }
                 }
                 if col.button(Btn::new("&Preview Contents")) {
-                    match app.session.as_ref().ok_or("Open the update first.".to_owned()).and_then(|s| app.record_store().and_then(|store| sam_commands::submission_pack::plan_with(s, &store, &self.with_layouts(app, false)))) {
+                    match app.session.as_ref().ok_or("Open the update first.".to_owned()).and_then(|s| app.record_store().and_then(|store| sam_commands::submission_pack::plan_with(s, &store, &self.with_layouts(app, false)?))) {
                         Ok(files) => {
                             self.contents = Some(files);
                             self.error = None;
@@ -128,7 +154,7 @@ impl SubmissionPack {
                 }
                 col.gap();
                 if col.button(Btn::new("Close")) {
-                    let settings = self.request.settings.clone();
+                    let settings = self.settings_now();
                     closing = self.save_settings(app, &settings).err();
                     close = true;
                 }
@@ -177,6 +203,7 @@ impl SubmissionPack {
     fn what_goes_in(&mut self, ui: &mut egui::Ui, app: &App) {
         let s = &mut self.request.settings;
         let notes = &self.setup.notes;
+        let (project_layouts, chosen) = (&self.project_layouts, &mut self.chosen);
         let layout = app.layout_report.as_ref().and_then(|r| r.as_ref().ok()).and_then(|r| r.layout_name.clone()).unwrap_or_else(|| "the Activities layout".to_owned());
         kit::option_group(ui, "What goes in", |ui| {
             ui.horizontal(|ui| {
@@ -195,31 +222,60 @@ impl SubmissionPack {
                 None => "Changes since the last submission (PDF and Excel)".to_owned(),
             };
             ui.add_enabled_ui(self.request.compared_with.is_some(), |ui| option(ui, &mut s.changes, &changes, &notes.changes));
-            option(ui, &mut s.layouts, "Layout printed to PDF", &format!("{layout} (whole project), as File > Print Preview shows it"));
+            if project_layouts.is_empty() {
+                option(ui, &mut s.layouts, "Layout printed to PDF", &format!("{layout} (whole project), as File > Print Preview shows it"));
+            } else {
+                option(ui, &mut s.layouts, "Layouts printed to PDF", "each ticked layout (whole project), with its own page setup; none ticked prints the layout on screen");
+                ui.add_enabled_ui(s.layouts, |ui| {
+                    ui.indent("sp-layouts", |ui| {
+                        for name in project_layouts {
+                            let mut on = chosen.contains(name);
+                            if ui.checkbox(&mut on, name).changed() {
+                                if on { chosen.insert(name.clone()); } else { chosen.remove(name); }
+                            }
+                        }
+                    });
+                });
+            }
             option(ui, &mut s.reports, "Reports", &notes.reports);
             option(ui, &mut s.narrative, "Narrative draft (Word)", &notes.narrative);
             ui.add_enabled_ui(!self.setup.window_analyses.is_empty(), |ui| option(ui, &mut s.window_analysis, "Window Analysis of the updates", &notes.window_analysis));
         });
     }
 
-    /// The request with the desktop's layout PDF added when it is asked for (and `print` is set).
-    fn with_layouts(&self, app: &App, print: bool) -> BuildRequest {
+    /// The request with the desktop's layout PDFs added when they are asked for (and `print` is set): one per ticked layout,
+    /// "<project ID> - <layout name>.pdf", or the layout on screen when none is ticked. A layout that cannot be printed, or
+    /// two that would be saved as one file, are refused in plain words, naming them.
+    fn with_layouts(&self, app: &App, print: bool) -> Result<BuildRequest, String> {
         let mut request = self.request.clone();
         request.layout_files.clear();
-        if self.request.settings.layouts {
+        let names = self.chosen_names();
+        request.settings.layout_names = names.clone();
+        if !self.request.settings.layouts {
+            return Ok(request);
+        }
+        if names.is_empty() {
             let name = app.layout_report.as_ref().and_then(|r| r.as_ref().ok()).and_then(|r| r.layout_name.clone()).unwrap_or_else(|| "Activities".to_owned());
-            let file = format!("{} {}.pdf", self.setup.project_id, name);
-            let bytes = if print { layout_pdf(app, &name).unwrap_or_default() } else { Vec::new() };
+            let file = sam_commands::submission_pack::layout_file_name(&self.setup.project_id, &name);
+            let bytes = if print { layout_pdf(app, &name).map_err(|e| format!("The layout on screen could not be printed ({e}). Open the Activities view once, then Build Pack again."))? } else { Vec::new() };
+            request.layout_files.push((file, bytes));
+            return Ok(request);
+        }
+        let mut seen: Vec<(String, String)> = vec![];
+        for name in &names {
+            let file = sam_commands::submission_pack::layout_file_name(&self.setup.project_id, name);
+            if let Some((other, _)) = seen.iter().find(|(_, f)| f.eq_ignore_ascii_case(&file)) {
+                return Err(format!("The layouts \"{other}\" and \"{name}\" would both be saved as {file}. Untick one of them, or rename one in Layouts."));
+            }
+            seen.push((name.clone(), file.clone()));
+            let bytes = if print { app.named_layout_pdf(name)? } else { Vec::new() };
             request.layout_files.push((file, bytes));
         }
-        request
+        Ok(request)
     }
 
     fn build(&mut self, app: &mut App) -> Result<Built, String> {
-        let request = self.with_layouts(app, true);
-        if request.settings.layouts && request.layout_files.iter().any(|(_, b)| b.is_empty()) {
-            return Err("The Activities layout could not be printed: open the Activities view once, then Build Pack again.".into());
-        }
+        let request = self.with_layouts(app, true)?;
         let session = app.session.as_ref().ok_or("Open the update first.")?;
         let store = app.record_store()?;
         let built = sam_commands::submission_pack::build_with(session, &app.workspace_path, &store, &request)?;

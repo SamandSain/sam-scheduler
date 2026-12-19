@@ -10,7 +10,6 @@ use crate::window_analysis::revisions::{as_earlier, code_words, words};
 use crate::{Result, Session};
 use sam_compare::project_changes::{ChangeKind, compare_documents};
 use sam_domain::workspace::{CalculatedSchedule, ProjectDocument};
-use std::path::Path;
 
 /// Entities that differ between any two files and say nothing about the plan.
 const SKIPPED_ENTITIES: &[&str] = &["source_xer", "activity_provenance", "document"];
@@ -25,24 +24,15 @@ pub(super) struct Compared {
     pub dates: Option<CalculatedSchedule>,
 }
 
-/// Reads the recorded submission's XER copy (read only). On a shared project the copy is the record's attached file; it
-/// is written to a temporary file for the read and removed again.
+/// Reads the recorded submission's XER copy (read only). The copy is the record's attached file; it is written to a
+/// temporary file for the read and removed again.
 pub(super) fn load_compared(record: &Record, session: &Session, records: &crate::shared_records::RecordStore) -> Result<Compared> {
-    let shared = records.is_shared();
-    if !shared && (record.xer_copy.is_empty() || !Path::new(&record.xer_copy).exists()) {
-        return Err(format!(
-            "{} is recorded, but its schedule file ({}) is not there, so the changes since it cannot be listed. Choose another submission to compare with, or none.",
-            record.name, record.xer_copy
-));
-    }
-    let temp = std::env::temp_dir().join(format!("sam-shared-copy-{}", std::process::id()));
+    let temp = std::env::temp_dir().join(format!("sam-submission-copy-{}", std::process::id()));
     let file = super::record::xer_copy_file_in(records, record, &temp)
-.map_err(|e| format!("{e} Choose another submission to compare with, or none."))?;
+.map_err(|e| format!("{e} The changes since it cannot be listed. Choose another submission to compare with, or none."))?;
     let context = sam_exchange::project_import::ImportContext::from_settings(&session.document().settings);
     let loaded = crate::window_analysis::updates::load(&Source::File { path: file.display().to_string() }, None, &context);
-    if shared {
-        let _ = std::fs::remove_dir_all(&temp);
-    }
+    let _ = std::fs::remove_dir_all(&temp);
     let loaded = loaded?;
     Ok(Compared { name: record.name.clone(), data_date: record.data_date.clone(), document: loaded.document, dates: loaded.own_dates })
 }

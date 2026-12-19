@@ -36,7 +36,7 @@ pub(crate) static EXPORT_XER: Reviewed = Reviewed {
         "export_date": string("The export date written into the file, YYYY-MM-DD."),
         "currency": string("The three-letter currency code (for example USD); needed for a project made in SAM."),
         "mode": one_of(&["calculated", "inputs"], "calculated: the current Schedule's dates; inputs: the inputs only."),
-        "version": string("One of the XER file versions (for example 15.2). Left out: the version the project came from, or 25.12 or later."),
+        "version": string("One of the XER file versions (for example 15.2). Left out: the version the project came from, or 22.12 and later (the file carries a 22.12 header, or the newer one the project came from; the old name 25.12 or later is still accepted)."),
     }), &["file", "export_date", "currency", "mode"]),
     example: || json!({"file": "D:\\Plans\\exports\\P1000.xer", "export_date": "2026-11-23", "currency": "USD", "mode": "calculated"}),
     stage,
@@ -588,6 +588,10 @@ struct ImportRequest {
     replace: Option<std::collections::BTreeMap<String, i64>>,
     #[serde(default)]
     workbook_template: Option<String>,
+    /// XML only: project IDs of the file to add as a new project under the next free ID (ID-1, ID-2,...) when the
+    /// workspace already stores them. Left out: as before.
+    #[serde(default)]
+    copy: Option<Vec<String>>,
 }
 
 struct Imported {
@@ -659,7 +663,7 @@ fn existing_ids(store: &sam_storage::Workspace) -> Result<Vec<String>, AgentErro
 /// A saved identity for the formats whose command line import has no approval hash of its own: it binds the format,
 /// the file's bytes, the import context, the options and the projects the workspace holds now.
 fn own_identity(format: &str, imported: &Imported, existing: &[String]) -> Result<String, AgentError> {
-    let bound = json!([format, imported.file_sha256, imported.request.context, imported.request.format, existing]);
+    let bound = json!([format, imported.file_sha256, imported.request.context, imported.request.format, existing, imported.request.copy]);
     Ok(sam_domain::sha256(&serde_json::to_vec(&bound).map_err(|e| AgentError::new(Code::Internal, e.to_string()))?))
 }
 
@@ -673,7 +677,7 @@ pub(crate) static IMPORT_XER: ReviewedTarget = ReviewedTarget {
     summary: "Import an XER file into the workspace, reviewed: the Preview lists what each project would do (create new, replace at its stored revision, or be excluded); the Commit saves exactly that.",
     schema: || import_schema(json!({
         "encoding": one_of(&["utf-8", "windows-1252"], "The file's text encoding (default utf-8)."),
-        "choices": open_object(json!({}), &[], "Per project: {PROJECT_ID: create_new | replace | exclude}. Left out: the command line's default for each project."),
+        "choices": open_object(json!({}), &[], "Per project: {PROJECT_ID: create_new | replace | exclude}. Left out: the command line's default for each project. create_new on a project ID the workspace already holds adds a copy as ID-1, ID-2, ..."),
         "policy": policy_property(),
     })),
     example: || json!({"file": "D:\\Plans\\incoming\\P1000.xer", "context": context_example(), "encoding": "utf-8", "choices": {"P1000": "create_new"}}),
@@ -698,6 +702,9 @@ fn stage_xer(ask: &TargetAsk<'_>) -> Result<Staged, AgentError> {
     let mut lines = file_lines("XER import", &imported);
     for row in &plan.rows {
         lines.push(import_line(&format!("Project {}", row.project_id), "Action", row.action.label().into()));
+        if row.imported_as != row.project_id {
+            lines.push(import_line(&format!("Project {}", row.project_id), "Stored as", row.imported_as.clone()));
+        }
         if let Some(revision) = row.stored_revision {
             lines.push(import_line(&format!("Project {}", row.project_id), "Stored revision", revision.to_string()));
         }
@@ -715,14 +722,14 @@ fn commit_xer(ask: &TargetAsk<'_>, identity: &str) -> Result<Value, AgentError> 
     let imported = read_import(ask)?;
     let Opened::Local { path, .. } = ask.opened else { return Err(AgentError::new(Code::NotSupported, "import.xer imports into a local workspace.")) };
     let previews = xer_previews(ask, &imported)?;
-    let ids: Vec<String> = previews.iter().map(|p| p.document.input.project.id.clone()).collect();
     let choices = imported.request.choices.clone().unwrap_or_default();
     let policy = policy_of(ask, imported.request.policy.as_deref())?;
     let outcome = sam_commands::xer_import_actions::commit_reviewed_at_with_policy(path, previews, &choices, policy, identity)
 .map_err(AgentError::from_command)?;
-    // As the command line: a project that was added takes the default financial period calendar.
-    for id in &ids {
-        let _ = sam_commands::finance_dictionary::seed_default_calendar(path, id);
+    // As the command line: a project that was added takes the default financial period calendar (under the ID it was
+    // stored as: a copy of a stored project is named ID-1, ID-2,...).
+    for project in &outcome.imported {
+        let _ = sam_commands::finance_dictionary::seed_default_calendar(path, &project.project_id);
     }
     util::to_json(&outcome)
 }
@@ -744,6 +751,7 @@ fn obs_request(imported: &Imported, format: &str) -> Result<sam_commands::obs_im
         source,
         context: imported.context.clone(),
         expected_revisions: imported.request.replace.clone().unwrap_or_default(),
+        new_copies: imported.request.copy.clone().unwrap_or_default().into_iter().collect(),
     })
 }
 
@@ -753,7 +761,7 @@ pub(crate) static IMPORT_XML: ReviewedTarget = ReviewedTarget {
     targets: Targets::Local,
     effect: Effect::Project,
     summary: "Import an XML file (or a .zip holding one), every project in it, into the workspace, reviewed: the Preview lists the projects and Responsible Manager changes; the Commit saves exactly that.",
-    schema: || import_schema(json!({"replace": replace_property(), "policy": policy_property()})),
+    schema: || import_schema(json!({"replace": replace_property(), "policy": policy_property(), "copy": array(string("A project ID in the file."), "Project IDs of the file to add as a new project named ID-1, ID-2, ... when the workspace already stores that ID.")})),
     example: || json!({"file": "D:\\Plans\\incoming\\P1000.xml", "context": context_example()}),
     stage: stage_xml_import,
 };
@@ -773,12 +781,16 @@ fn stage_obs(ask: &TargetAsk<'_>, format: &'static str, label: &str, run: Target
     let imported = read_import(ask)?;
     let store = local_store(ask, label)?;
     let request = obs_request(&imported, format)?;
-    let (members, policy) = request.members().map_err(AgentError::from_command)?;
+    let stored: std::collections::BTreeSet<String> = existing_ids(store)?.into_iter().collect();
+    let (members, policy, copy_notes) = request.members_with_copies(&stored).map_err(AgentError::from_command)?;
     let policy = match (format, imported.request.policy.as_deref()) {
         ("xml", Some(name)) => policy_of(ask, Some(name))?,
         _ => policy,
     };
     let mut lines = file_lines(label, &imported);
+    for note in &copy_notes {
+        lines.push(import_line(label, "Copy", note.clone()));
+    }
     for (revision, document) in &members {
         let id = &document.input.project.id;
         lines.push(import_line(&format!("Project {id}"), "Action", if *revision > 0 { format!("Replace (stored revision {revision})") } else { "Create new".into() }));
@@ -813,12 +825,13 @@ fn stage_obs(ask: &TargetAsk<'_>, format: &'static str, label: &str, run: Target
 fn commit_obs(ask: &TargetAsk<'_>, format: &'static str, label: &str, identity: &str) -> Result<Value, AgentError> {
     let imported = read_import(ask)?;
     let request = obs_request(&imported, format)?;
-    let (members, policy) = request.members().map_err(AgentError::from_command)?;
+    let mut store = ask.opened.writable_store()?;
+    let stored: std::collections::BTreeSet<String> = existing_ids(&store)?.into_iter().collect();
+    let (members, policy, _) = request.members_with_copies(&stored).map_err(AgentError::from_command)?;
     let policy = match (format, imported.request.policy.as_deref()) {
         ("xml", Some(name)) => policy_of(ask, Some(name))?,
         _ => policy,
     };
-    let mut store = ask.opened.writable_store()?;
     let has_preview = sam_commands::obs_import::preview_with_policy(&store, &members, policy).map_err(AgentError::from_command)?.is_some();
     if format == "xlsx" {
         return util::to_json(&request.commit_local_workbook(&mut store, identity).map_err(AgentError::from_command)?);

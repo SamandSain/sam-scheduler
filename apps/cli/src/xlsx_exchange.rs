@@ -88,7 +88,7 @@ pub(crate) fn workbook_request(file: &str, context: &str, extra: &[&str], client
             template: import_template(extra, client)?,
         },
         context,
-        expected_revisions: Default::default(),
+        expected_revisions: Default::default(), new_copies: Default::default(),
     })
 }
 

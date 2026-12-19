@@ -1,5 +1,5 @@
 //! Open Ends and Constraints: activities missing a predecessor or a successor, and every constraint (type, date), with the
-//! deliberate reasons Schedule Health's marks hold (`<workspace folder>/schedule-health/<project id>.json`).
+//! deliberate reasons Schedule Health's marks hold (the project's `health-marks` record in the workspace database).
 use super::Header;
 use serde::{Deserialize, Serialize};
 
@@ -51,7 +51,7 @@ fn reason_for(marks: &[(String, String, String)], activity: &str, words: &[&str]
 }
 
 pub(super) fn build(ctx: &Ctx) -> Result<OpenEndsReport> {
-    let (marks, marks_read) = deliberate_marks(ctx.folder, ctx.records, &ctx.doc.input.project.id);
+    let (marks, marks_read) = deliberate_marks(ctx.workspace, ctx.records, &ctx.doc.input.project.id);
     let has_pred: BTreeSet<&str> = ctx.doc.input.relationships.iter().map(|r| r.successor.as_str()).collect();
     let has_succ: BTreeSet<&str> = ctx.doc.input.relationships.iter().map(|r| r.predecessor.as_str()).collect();
     let mut open_ends = vec![];

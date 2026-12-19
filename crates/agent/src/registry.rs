@@ -80,7 +80,8 @@ pub enum Effect {
     None,
     /// A new revision of a project.
     Project,
-    /// A new file (an export), never an existing one.
+    /// A file: a new export, never over an existing one, or a record beside the workspace (a saved analysis) replaced or
+    /// deleted exactly as its Preview lists.
     File,
 }
 

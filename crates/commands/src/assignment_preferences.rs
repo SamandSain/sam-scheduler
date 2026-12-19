@@ -244,6 +244,26 @@ fn replace(doc: &mut ProjectDocument, activity_id: &str, from: &str, to: &str, b
         return Err("Replacing a resource on started work needs Edit progress; replacement needs a Not Started activity".into());
     }
     let new = doc.resource_directory.iter().find(|r| r.id == to).ok_or("Unknown replacement resource")?.clone();
+    if new.resource_type == sam_domain::workspace::ResourceType::Material {
+        return Err("A Material resource takes quantities, not hours: add it with Add Material Assignment, not Replace".into());
+    }
+    // r30-replace: values held for this one assignment under another reviewed authority are named, not lost.
+    let suffix = format!("/{from}");
+    let key = format!("{activity_id}{suffix}");
+    if !doc.structure_codes.is_empty()
+        && sam_domain::structure_codes::Codes::read(doc)?.assignments.iter().any(|row| {
+            row.subject == sam_domain::structure_codes::Subject::Assignment && row.subject_id == key
+        })
+    {
+        return Err(format!("The assignment of {from} holds assignment code values. Clear them in Assignment Codes first, then replace the resource."));
+    }
+    if !doc.subject_udfs.is_empty()
+        && sam_domain::subject_udf::Fields::read(doc)?.values.iter().any(|row| {
+            row.subject == sam_domain::subject_udf::Subject::Assignment && row.subject_id == key
+        })
+    {
+        return Err(format!("The assignment of {from} holds user-defined field values. Clear them first, then replace the resource."));
+    }
     if sam_domain::resource_details::read(doc)?.iter().any(|r| matches!(r,
         sam_domain::resource_details::Record::RoleAssignment { activity_id: a, resource_id, .. } if a == activity_id && resource_id == from)) {
         return Err("This resource serves a role link on the activity; substitute the role instead of replacing the resource".into());
@@ -278,6 +298,12 @@ fn replace(doc: &mut ProjectDocument, activity_id: &str, from: &str, to: &str, b
         }
     }
     a.resources[index] = value;
+    // The assignment's cost account link follows the assignment to the new resource.
+    for link in doc.resource_cost_accounts.iter_mut() {
+        if link["activity_id"] == activity_id && link["resource_id"] == from {
+            link["resource_id"] = to.into();
+        }
+    }
     Ok(())
 }
 

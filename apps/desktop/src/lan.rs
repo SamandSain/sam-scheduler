@@ -614,7 +614,7 @@ impl App {
 
     /// Where the open project's records live (design\0.4\SHARED-SERVER.md): Schedule Health's deliberate marks, the
     /// recorded submissions and pack settings, saved Time Impact Analyses. A shared project's are the server's, for the
-    /// whole team; otherwise they are files beside this computer's workspace, as before.
+    /// whole team; otherwise they are rows in this computer's workspace database.
     pub(crate) fn record_store(&self) -> Result<sam_commands::shared_records::RecordStore, String> {
         if self.lan.active() {
             let (origin, project) = self.lan.target();

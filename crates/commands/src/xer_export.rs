@@ -188,6 +188,7 @@ impl Session {
         mode: Mode,
         version: &str,
 ) -> Result<(Preview, Vec<u8>)> {
+        let version = sam_exchange::xer_version::canonical(version);
         if !sam_exchange::xer_version::is_known(version) {
             return Err(format!(
                 "XER version {version} is not one of the supported export versions ({}).",
@@ -221,6 +222,7 @@ impl Session {
         mode: Mode,
         version: &str,
 ) -> Result<(Export, bool)> {
+        let version = sam_exchange::xer_version::canonical(version);
         let mut export = self.build_xer(date, currency, obs, mode)?;
         let state = self.state();
         if mode == Mode::Calculated && self.compat_leveled_calculation()?.is_some() {
@@ -490,6 +492,7 @@ pub(crate) fn publish(path: &Path, bytes: &[u8]) -> Result<()> {
 pub(crate) fn export_approval(
     path: &Path, revision: i64, state_digest: &str, mode: Mode, date: &str, currency: &str, version: &str, report: &ExportReport,
 ) -> Result<String> {
+    let version = sam_exchange::xer_version::canonical(version);
     if version == sam_exchange::xer_version::DEFAULT {
         Ok(sha256(&json(&("sam-xer-export-v1", path, revision, state_digest, mode, date, currency, report))?))
     } else {
@@ -539,7 +542,7 @@ pub fn export_from_base(
     base: sam_storage::export_base::StoredExportBase, path: &Path, date: &str, currency: &str, mode: Mode, version: Option<&str>,
     obs: Option<&sam_domain::obs::Directory>,
 ) -> Result<Option<(Preview, Vec<u8>)>> {
-    if mode != Mode::Calculated || base.mode != "calculated" || version.is_some_and(|v| v != base.version)
+    if mode != Mode::Calculated || base.mode != "calculated" || version.is_some_and(|v| sam_exchange::xer_version::canonical(v) != sam_exchange::xer_version::canonical(&base.version))
         || base.engine_sha256 != sam_engine::source_hash() || base.obs_sha256 != export_obs_digest(obs)
         || sam_domain::compat_version::release_override().is_some()
     {

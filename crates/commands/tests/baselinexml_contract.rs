@@ -144,7 +144,7 @@ fn reference_xer_carries_no_baseline_and_neither_does_sams() {
 fn the_xer_version_list_is_compat_25_12s() {
     assert_eq!(
         sam_exchange::xer_version::VERSIONS,
-        ["25.12 or later", "15.2", "15.1", "8.2", "8.1", "8.0", "7.0", "6.2", "6.1", "6.0", "5.0"]
+        ["22.12 and later", "15.2", "15.1", "8.2", "8.1", "8.0", "7.0", "6.2", "6.1", "6.0", "5.0"]
 );
 }
 

@@ -129,6 +129,7 @@ pub mod shared_layouts;
 pub mod shared_reports;
 /// The 0.4 features' records (marks, saved analyses, submissions, pack settings) on a shared project.
 pub mod shared_records;
+pub mod local_records;
 pub use layouts::{ActivityReport, ActivityReportRow, ReportCell, ReportCellBasis};
 pub use layouts::{compat_band_total, BandDates, BandTotals, ReportGroup, ReportGroupRow};
 mod reports;
@@ -225,6 +226,11 @@ fn error(e: impl std::fmt::Display) -> String {
 }
 fn json(value: &impl Serialize) -> Result<Vec<u8>> {
     serde_json::to_vec(value).map_err(error)
+}
+/// Whether two values serialise to the same bytes (`json(a)? == json(b)?`), stopping at the first difference and holding
+/// only one of the two serialisations (r30-speed).
+pub(crate) fn json_same(a: &impl Serialize, b: &impl Serialize) -> Result<bool> {
+    sam_domain::json_equal(a, b).map_err(error)
 }
 
 pub fn default_settings(project: &str) -> ScheduleSettings {
@@ -2196,7 +2202,45 @@ fn change(doc: &mut ProjectDocument, command: Command) -> Result<()> {
     validate(doc)
 }
 
-type UndoState = (ProjectState, Vec<String>, bool);
+/// One Undo or Redo step: the state, the notices, the pending leveling cleanup, and which retained files were left out
+/// of the state because they are byte for byte the file of the neighbouring state (`ELIDED_*`; r30-speed). A retained
+/// file of a large project is tens of megabytes; fifty whole copies of it made Undo's memory grow with every step.
+/// `snapshot` leaves the file out, `restore_elided` puts it back from the state that is live next to the step.
+type UndoState = (ProjectState, Vec<String>, bool, u8);
+const ELIDED_SOURCE: u8 = 1;
+const ELIDED_ORIGINAL: u8 = 2;
+/// A step holding `state`, which sits next to `neighbour` in the history (the state that was made current in its place,
+/// or the one Undo / Redo just made current).
+pub(crate) fn snapshot(mut state: ProjectState, notices: Vec<String>, pending: bool, neighbour: &ProjectState) -> UndoState {
+    let mut left_out = 0u8;
+    if let (Some(own), Some(live)) = (state.document.source_xer.as_mut(), neighbour.document.source_xer.as_ref())
+        && !own.bytes.is_empty() && own.bytes == live.bytes
+    {
+        own.bytes = Vec::new();
+        left_out |= ELIDED_SOURCE;
+    }
+    if let (Some(own), Some(live)) = (state.document.original_source_xer.as_mut(), neighbour.document.original_source_xer.as_ref())
+        && !own.bytes.is_empty() && own.bytes == live.bytes
+    {
+        own.bytes = Vec::new();
+        left_out |= ELIDED_ORIGINAL;
+    }
+    (state, notices, pending, left_out)
+}
+/// The state of a step again, with the retained files it left out copied back from `neighbour`.
+fn restore_elided(mut step: UndoState, neighbour: &ProjectState) -> (ProjectState, Vec<String>, bool) {
+    if step.3 & ELIDED_SOURCE != 0
+        && let (Some(own), Some(live)) = (step.0.document.source_xer.as_mut(), neighbour.document.source_xer.as_ref())
+    {
+        own.bytes = live.bytes.clone();
+    }
+    if step.3 & ELIDED_ORIGINAL != 0
+        && let (Some(own), Some(live)) = (step.0.document.original_source_xer.as_mut(), neighbour.document.original_source_xer.as_ref())
+    {
+        own.bytes = live.bytes.clone();
+    }
+    (step.0, step.1, step.2)
+}
 pub struct Session {
     baseline_match_mode: sam_domain::baselines::MatchMode,
     resource_schedule_review: bool,
@@ -2216,7 +2260,8 @@ pub struct Session {
     notices: Vec<String>,
     state: ProjectState,
     revision: i64,
-    saved_bytes: Vec<u8>,
+    /// Shared, so a staging copy does not copy the whole saved project (r30-speed).
+    saved_bytes: std::sync::Arc<Vec<u8>>,
     dirty: bool,
     undo: Vec<UndoState>,
     redo: Vec<UndoState>,
@@ -2238,6 +2283,12 @@ pub struct Session {
     /// A number no other session state has had: set when the session is made and again on every state
     /// change (each passes `update_dirty`), so a view that shows the project can tell it must be read again.
     change_stamp: u64,
+    /// The review identity of the state (`desktop_review::hash_state`) with the change stamp it was worked out at (r30-speed):
+    /// the same state is serialised and hashed once, not once per check. A stamp that moved makes it stale.
+    state_hash: std::sync::Mutex<Option<(u64, String)>>,
+    /// Whether the saved calculation is current for the document (`current`), with the change stamp it was worked out at
+    /// (r30-speed): the check serialises the whole input, and a report asks for it each time it is built.
+    current_memo: std::sync::Mutex<Option<(u64, bool)>>,
 }
 /// The next change stamp: unique in this process, so a replaced session never repeats its predecessor's stamp.
 pub(crate) fn next_change_stamp() -> u64 {
@@ -2282,7 +2333,9 @@ impl Session {
                 reflections: vec![],
             },
             revision: 0,
-            saved_bytes: vec![],
+            saved_bytes: Default::default(),
+            state_hash: Default::default(),
+            current_memo: Default::default(),
             dirty: true,
             undo: vec![],
             redo: vec![],
@@ -2488,7 +2541,9 @@ impl Session {
             notices,
             state,
             revision,
-            saved_bytes,
+            saved_bytes: std::sync::Arc::new(saved_bytes),
+            state_hash: Default::default(),
+            current_memo: Default::default(),
             dirty,
             undo: vec![],
             redo: vec![],
@@ -2660,7 +2715,9 @@ impl Session {
             notices,
             state,
             revision: head.revision,
-            saved_bytes: vec![],
+            saved_bytes: Default::default(),
+            state_hash: Default::default(),
+            current_memo: Default::default(),
             dirty: true,
             undo: vec![],
             redo: vec![],
@@ -2720,9 +2777,33 @@ impl Session {
         }
         self.execute_reviewed(Command::GlobalNames { changes: preview.changes })
     }
+    /// For the few places that write the state directly, without a state change: the remembered identity is not trusted after them.
+    pub(crate) fn forget_state_hash(&self) {
+        if let Ok(mut held) = self.state_hash.lock() {
+            *held = None;
+        }
+        if let Ok(mut held) = self.current_memo.lock() {
+            *held = None;
+        }
+    }
+    /// `current(document, calculation)` for this session's own calculation, worked out once per change stamp (r30-speed).
+    pub(crate) fn calculation_is_current(&self) -> Result<bool> {
+        let Some(calc) = &self.state.calculation else { return Ok(false) };
+        if let Ok(held) = self.current_memo.lock()
+            && let Some((stamp, answer)) = *held
+            && stamp == self.change_stamp
+        {
+            return Ok(answer);
+        }
+        let answer = current(&self.state.document, calc)?;
+        if let Ok(mut held) = self.current_memo.lock() {
+            *held = Some((self.change_stamp, answer));
+        }
+        Ok(answer)
+    }
     fn update_dirty(&mut self) {
         self.dirty = self.pending_leveling_cleanup
-            || json(&self.state).map_or(true, |b| b != self.saved_bytes);
+            || json(&self.state).map_or(true, |b| b != *self.saved_bytes);
         self.change_stamp = next_change_stamp();
     }
     /// Changes whenever the project's state changes (an edit, a confirmed Preview, Undo, Redo, a restore, a save) and
@@ -2767,11 +2848,8 @@ impl Session {
         if self.undo.len() == 50 {
             self.undo.remove(0);
         }
-        self.undo.push((
-            std::mem::replace(&mut self.state, state),
-            self.notices.clone(),
-            self.pending_leveling_cleanup,
-));
+        let previous = std::mem::replace(&mut self.state, state);
+        self.undo.push(snapshot(previous, self.notices.clone(), self.pending_leveling_cleanup, &self.state));
         self.redo.clear();
         self.update_dirty();
     }
@@ -2934,7 +3012,7 @@ impl Session {
     /// An action that changes nothing adds no step.
     pub fn in_one_step<T>(&mut self, action: impl FnOnce(&mut Self) -> Result<T>) -> Result<T> {
         self.require_whole()?;
-        let before: UndoState = (self.state.clone(), self.notices.clone(), self.pending_leveling_cleanup);
+        let before = (self.state.clone(), self.notices.clone(), self.pending_leveling_cleanup);
         let stamp = self.change_stamp;
         let undo = std::mem::take(&mut self.undo);
         let redo = std::mem::take(&mut self.redo);
@@ -2963,7 +3041,7 @@ impl Session {
                 if self.undo.len() == 50 {
                     self.undo.remove(0);
                 }
-                self.undo.push(before);
+                self.undo.push(snapshot(before.0, before.1, before.2, &self.state));
                 self.update_dirty();
                 Ok(value)
             }
@@ -3110,15 +3188,18 @@ impl Session {
         }
         // A resource nothing is assigned to moves no date: adding, editing or removing one keeps the saved calculation
         // (the standard behaviour keeps its dates), re-stamped with the new input fingerprint. Any other input or settings change clears it.
-        let directory_changed = json(&self.state.document.resource_directory)? != json(&next.document.resource_directory)?;
+        let directory_changed = !json_same(&self.state.document.resource_directory, &next.document.resource_directory)?;
+        // Each pair is compared once (r30-speed): the input and the settings were compared up to twice each.
+        let input_same = json_same(&self.state.document.input, &next.document.input)?;
+        let settings_same = json_same(&self.state.document.settings, &next.document.settings)?;
         let unreferenced_directory_edit = directory_changed
-            && json(&self.state.document.input)? == json(&next.document.input)?
-            && json(&self.state.document.settings)? == json(&next.document.settings)?
+            && input_same
+            && settings_same
             && next.calculation.as_ref().is_some_and(|calc| calc.transition_v1.is_none())
             && directory_edit_is_unreferenced(&self.state.document, &next.document);
-        let inputs_changed = json(&self.state.document.input)? != json(&next.document.input)?
+        let inputs_changed = !input_same
             || (directory_changed && !unreferenced_directory_edit);
-        if inputs_changed || json(&self.state.document.settings)? != json(&next.document.settings)? {
+        if inputs_changed || !settings_same {
             next.calculation = None;
         } else if unreferenced_directory_edit {
             let fingerprint = input_fingerprint(&next.document)?;
@@ -3132,11 +3213,11 @@ impl Session {
         if options_only && !inputs_changed {
             schedule_options::carry_result(&self.state, &mut next)?;
         }
-        if json(&next.document)? != json(&self.state.document)? {
+        if !json_same(&next.document, &self.state.document)? {
             next.accepted_leveling = None;
         }
         resource_local_review::require_payload(&self.state,&next)?;
-        if json(&next)? != json(&self.state)? {
+        if !json_same(&next, &self.state)? {
             let removed =
                 self.state.accepted_leveling.is_some() && next.accepted_leveling.is_none();
             let renames = match planned_identity_change {
@@ -3153,11 +3234,14 @@ impl Session {
     }
     pub fn undo(&mut self) -> bool {
         if self.deferral.is_some() { return false; }
-        if let Some((s, notices, cleanup)) = self.undo.pop() {
-            self.redo.push((
-                std::mem::replace(&mut self.state, s),
+        if let Some(step) = self.undo.pop() {
+            let (s, notices, cleanup) = restore_elided(step, &self.state);
+            let previous = std::mem::replace(&mut self.state, s);
+            self.redo.push(snapshot(
+                previous,
                 std::mem::replace(&mut self.notices, notices),
                 std::mem::replace(&mut self.pending_leveling_cleanup, cleanup),
+                &self.state,
 ));
             self.update_dirty();
             true
@@ -3167,11 +3251,14 @@ impl Session {
     }
     pub fn redo(&mut self) -> bool {
         if self.deferral.is_some() { return false; }
-        if let Some((s, notices, cleanup)) = self.redo.pop() {
-            self.undo.push((
-                std::mem::replace(&mut self.state, s),
+        if let Some(step) = self.redo.pop() {
+            let (s, notices, cleanup) = restore_elided(step, &self.state);
+            let previous = std::mem::replace(&mut self.state, s);
+            self.undo.push(snapshot(
+                previous,
                 std::mem::replace(&mut self.notices, notices),
                 std::mem::replace(&mut self.pending_leveling_cleanup, cleanup),
+                &self.state,
 ));
             self.update_dirty();
             true
@@ -3312,7 +3399,7 @@ impl Session {
         }
         let calc = CalculatedSchedule {
             input_sha256: input_fingerprint(d)?,
-            settings_sha256: sha256(&json(&d.settings)?),
+            settings_sha256: sam_domain::sha256_of_json(&d.settings).map_err(error)?,
             engine_source_sha256: sam_engine::source_hash(),
             profile: sam_engine::profile(&d.settings).into(),
             activities: outcome.activities,
@@ -3340,8 +3427,8 @@ impl Session {
         next.prior_options_schedule_v1 = None;
         // Capturing a first planned finish is report metadata, not a change to
         // scheduling inputs and does not invalidate an accepted scenario.
-        let changed_input = json(&next.document.input)? != json(&self.document().input)?
-            || json(&next.document.settings)? != json(&self.document().settings)?;
+        let changed_input = !json_same(&next.document.input, &self.document().input)?
+            || !json_same(&next.document.settings, &self.document().settings)?;
         if changed_input {
             next.accepted_leveling = None;
         }
@@ -3356,7 +3443,7 @@ impl Session {
         }
         leveling::verify_saved(&next)?;
         use sam_domain::workspace::{MAX_PROJECT_DATA_BYTES, MAX_PROJECT_DATA_MIB};
-        if json(&next)?.len().saturating_sub(next.document.xer_payload_allowance()) > MAX_PROJECT_DATA_BYTES {
+        if sam_domain::json_len(&next).map_err(error)?.saturating_sub(next.document.xer_payload_allowance()) > MAX_PROJECT_DATA_BYTES {
             return Err(format!("Schedule result exceeds the {MAX_PROJECT_DATA_MIB} MiB project data limit; no changes staged"));
         }
         Ok((next, outcome.forward_finish))
@@ -3475,7 +3562,7 @@ impl Session {
         self.revision = revision;
         // Whatever was saved is stored under the state's own Project ID.
         self.stored_id.clone_from(&self.state.document.input.project.id);
-        self.saved_bytes = bytes;
+        self.saved_bytes = std::sync::Arc::new(bytes);
         self.dirty = false;
         self.notices.clear();
         self.pending_leveling_cleanup = false;
@@ -3786,7 +3873,7 @@ fn directory_edit_is_unreferenced(before: &ProjectDocument, after: &ProjectDocum
     })
 }
 fn input_fingerprint(doc: &ProjectDocument) -> Result<String> {
-    Ok(sha256(&json(&(&doc.input, &doc.resource_directory))?))
+    sam_domain::sha256_of_json(&(&doc.input, &doc.resource_directory)).map_err(error)
 }
 /// A Material assignment lives in the resource details, not in an activity's
 /// hour assignments. Longest Path membership is refused for it as for an hour
@@ -4030,6 +4117,7 @@ pub fn preview_xer(
     context: sam_exchange::project_import::ImportContext,
 ) -> Result<sam_exchange::project_import::Preview> {
     let preview = sam_exchange::project_import::preview(read_xer(path)?, encoding, context)?;
+    sam_exchange::require_whole_file(&preview.report.notes)?;
     validate(&preview.document)?;
     Ok(preview)
 }
@@ -4106,6 +4194,7 @@ fn preview_workspace_xer_bytes(
 ) -> Result<Vec<sam_exchange::project_import::Preview>> {
     let previews = sam_exchange::project_import::preview_workspace(sam_exchange::xer_zip::unpack_if_zip(bytes)?, encoding, context)?;
     for preview in &previews {
+        sam_exchange::require_whole_file(&preview.report.notes)?;
         validate(&preview.document)?;
     }
     Ok(previews)

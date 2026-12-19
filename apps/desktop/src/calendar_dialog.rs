@@ -208,7 +208,7 @@ pub(crate) fn calendars_in_use_table(ui: &mut egui::Ui, doc: &sam_domain::worksp
             }
             ui.end_row();
             for row in sam_commands::in_use::calendars_in_use(doc) {
-                ui.label(&row.id);
+                ui.label(sam_domain::calendars::display_label(&doc.input, &row.id));
                 ui.label(default_text(&row));
                 ui.label(row.activities.to_string());
                 ui.label(row.resources.to_string());
@@ -336,7 +336,7 @@ fn type_and_base(
             // The standard words and its "(none)" choice.
             let label = ui.label("Inherit holidays and exceptions from Global Calendar");
             egui::ComboBox::from_id_salt("calendar-base")
-.selected_text(calendar.base_calendar_id.as_deref().unwrap_or("(none)"))
+.selected_text(calendar.base_calendar_id.as_deref().map_or("(none)".to_owned(), |b| sam_domain::calendars::display_label(input, b)))
 .width(280.)
 .show_ui(ui, |ui| {
                     ui.selectable_value(&mut calendar.base_calendar_id, None, "(none)");
@@ -344,7 +344,7 @@ fn type_and_base(
                     for base in input.calendars().filter(|c| {
                         inherits && c.calendar_type == Some(CalendarType::Global) && c.base_calendar_id.is_none() && c.id != calendar.id
                     }) {
-                        ui.selectable_value(&mut calendar.base_calendar_id, Some(base.id.clone()), &base.id);
+                        ui.selectable_value(&mut calendar.base_calendar_id, Some(base.id.clone()), sam_domain::calendars::display_label(input, &base.id));
                     }
                 })
 .response
@@ -354,7 +354,7 @@ fn type_and_base(
     let base = calendar.base_calendar_id.as_deref().and_then(|id| input.calendar_by_id(id));
     if let Some(base) = base {
         if let Ok(resolved) = sam_domain::calendars::resolve(calendar, base) {
-            egui::CollapsingHeader::new(egui::RichText::new(format!("Weekdays with base {}", base.id)).font(crate::theme::semibold(crate::theme::HEADING)))
+            egui::CollapsingHeader::new(egui::RichText::new(format!("Weekdays with base {}", sam_domain::calendars::display_label(input, &base.id))).font(crate::theme::semibold(crate::theme::HEADING)))
 .default_open(true)
 .show(ui, |ui| {
                     crate::layout::table_grid("calendar-inherited").show(ui, |ui| {

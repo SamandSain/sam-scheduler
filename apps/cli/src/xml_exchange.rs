@@ -6,7 +6,7 @@ use sam_exchange::{project_import::ImportContext, xml_import};
 use sam_storage::Workspace;
 use std::path::Path;
 
-pub const HELP: &str = "  sam-scheduler workspace preview-xml FILE CONTEXT.json\n  sam-scheduler workspace import-xml DB FILE CONTEXT.json [replace=REVISION|replace=CODE:REVISION[,CODE:REVISION]] [PREVIEW_SHA256]\n  sam-scheduler workspace export-xml DB ID[,ID...] NEW_FILE\n  sam-scheduler lan export-xml ORIGIN PROJECT_ID[,PROJECT_ID...] NEW_FILE\nXML file of one or several projects (a plain .xml, or a .zip holding one; an export to a name ending .zip is zipped). Each project takes its own part of the file with the baselines it owns. Import prints the reviewed projects and Project baseline plans before saving. Several IDs export one file. Outputs create-only.";
+pub const HELP: &str = "  sam-scheduler workspace preview-xml FILE CONTEXT.json\n  sam-scheduler workspace import-xml DB FILE CONTEXT.json [replace=REVISION|replace=CODE:REVISION[,CODE:REVISION]|copy=CODE[,CODE]] [PREVIEW_SHA256]\n  sam-scheduler workspace export-xml DB ID[,ID...] NEW_FILE\n  sam-scheduler lan export-xml ORIGIN PROJECT_ID[,PROJECT_ID...] NEW_FILE\nXML file of one or several projects (a plain .xml, or a .zip holding one; an export to a name ending .zip is zipped). Each project takes its own part of the file with the baselines it owns. Import prints the reviewed projects and Project baseline plans before saving. copy=CODE adds the project as a new one named CODE-1, CODE-2, ... when the workspace already stores CODE (copy=* for every project). Several IDs export one file. Outputs create-only.";
 
 fn context(path: &str) -> Result<ImportContext, String> {
     sam_domain::strict_json::parse(&sam_compare::read_bounded(Path::new(path))?)
@@ -63,16 +63,23 @@ pub fn run(args: &[&str]) -> Result<u8, String> {
         ["workspace", "import-xml", db, file, context_file, options @ ..] if options.len() <= 2 => {
             let previews = sam_commands::xml_exchange::import_packet_check(Path::new(file), context(context_file)?)?;
             let projects: Vec<String> = previews.iter().map(|p| p.document.input.project.id.clone()).collect();
+            let mut copies = std::collections::BTreeSet::new();
             let (revisions, approved) = match options {
                 [option, rest @ ..] if option.starts_with("replace=") => (replacements(&option[8..], &projects)?, rest),
+                [option, rest @ ..] if option.starts_with("copy=") => {
+                    copies = if &option[5..] == "*" { projects.iter().cloned().collect() } else { option[5..].split(',').map(str::to_owned).collect() };
+                    (Default::default(), rest)
+                }
                 _ => (Default::default(), options),
             };
             if approved.len() > 1 {
                 return Err("Supply one approved Preview SHA-256.".into());
             }
             let mut store = Workspace::open(Path::new(db))?;
-            let members: Vec<_> = previews.iter()
+            let mut members: Vec<_> = previews.iter()
 .map(|p| (revisions.get(&p.document.input.project.id).copied().unwrap_or(0), p.document.clone())).collect();
+            let stored = store.list()?.into_iter().map(|p| p.id).collect();
+            sam_commands::obs_import::add_copies(&mut members, &copies, &stored)?;
             if super::workspace::obs_import_review(&mut store, members.clone(), Default::default(), approved)? { return Ok(0); }
             // Without review details, a single new project saves through its Session as before; a packet always reviews.
             let ([(0, document)], [preview]) = (members.as_slice(), previews.as_slice()) else {

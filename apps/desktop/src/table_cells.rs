@@ -180,7 +180,7 @@ impl App {
 ),
             A::Calendar => {
                 let options = doc.input.calendars().filter(|c| crate::calendar_dialog::serves_activities(c) || c.id == a.calendar)
-.map(|c| (c.id.clone(), c.id.clone())).collect();
+.map(|c| (c.id.clone(), sam_domain::calendars::display_label(&doc.input, &c.id))).collect();
                 choice(options, a.calendar.clone())
             }
             A::Status => choice(labelled(&["not_started", "in_progress", "completed"]), a.status.clone()),

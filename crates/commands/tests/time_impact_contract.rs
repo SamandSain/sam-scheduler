@@ -111,20 +111,27 @@ fn a_saved_analysis_names_a_changed_source_and_refuses_a_newer_version() {
     let path = first_update(temp.path());
     let req = request(&path, Fragment { activities: vec![act("G1", "Extra work", 3.0)], ties: vec![tie("Q1", "G1"), tie("G1", "F")] });
     let report = time_impact::run(&req, None).unwrap();
-    let folder = temp.path().join("time-impact");
-    let file = saved::path_for(&folder, "Revised scope (RFI 1)").unwrap();
-    saved::save_with_request(&file, &req, &report, None).unwrap();
-    assert_eq!(saved::list(&folder).len(), 1);
-    assert!(saved::open(&file, None).unwrap().changed.is_empty());
+    let db = temp.path().join("work.db");
+    sam_storage::Workspace::create(&db).unwrap();
+    let store = sam_commands::shared_records::RecordStore::local(&db);
+    saved::save_with_request_in(&store, "Revised scope (RFI 1)", &req, &report, None, None).unwrap();
+    assert_eq!(saved::list_in(&store).unwrap().len(), 1);
+    assert!(saved::open_in(&store, "Revised scope (RFI 1)", None).unwrap().0.changed.is_empty());
     let mut bytes = std::fs::read(&path).unwrap();
     bytes.extend_from_slice(b"\n");
     std::fs::write(&path, bytes).unwrap();
-    assert_eq!(saved::open(&file, None).unwrap().changed.len(), 1);
-    let text = std::fs::read_to_string(&file).unwrap().replace("\"version\": 1", "\"version\": 2");
-    std::fs::write(&file, text).unwrap();
-    assert!(saved::open(&file, None).unwrap_err().contains("newer"));
-    assert!(saved::save_with_request(&file, &req, &report, None).is_err(), "a newer file is never overwritten");
-    assert!(std::fs::read_to_string(&file).unwrap().contains("\"version\": 2"));
+    assert_eq!(saved::open_in(&store, "Revised scope (RFI 1)", None).unwrap().0.changed.len(), 1);
+    // A record saved by a newer SAM is refused in plain words and never overwritten.
+    let ws = sam_storage::Workspace::open(&db).unwrap();
+    let row = ws.record_read("", "time-impact", "Revised scope (RFI 1)").unwrap().unwrap();
+    let newer = row.body.replace("\"version\":1", "\"version\":2");
+    assert_ne!(newer, row.body, "the stored body carries its version");
+    ws.record_change("", "time-impact", "Revised scope (RFI 1)", |_| {
+        Ok(sam_storage::records::RecordDecision::Put(sam_storage::records::RecordNew { revision: row.revision + 1, updated_by: "t".into(), updated_at: "2027-01-01 00:00".into(), body: newer.clone(), attachment: None }))
+    }).unwrap();
+    assert!(saved::open_in(&store, "Revised scope (RFI 1)", None).unwrap_err().contains("newer"));
+    assert!(saved::save_with_request_in(&store, "Revised scope (RFI 1)", &req, &report, None, None).is_err(), "a newer record is never overwritten");
+    assert_eq!(ws.record_read("", "time-impact", "Revised scope (RFI 1)").unwrap().unwrap().body, newer);
 }
 
 #[test]

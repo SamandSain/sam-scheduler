@@ -1792,14 +1792,18 @@ fn integration_exchange_001_xer_import_actions() {
     let choose = |action: ImportAction| BTreeMap::from([(bench.id.clone(), action)]);
     let before = bench.fingerprint();
     assert!(import_with(&bench, &file, &BTreeMap::new()).is_err(), "a stored project with no choice is refused");
-    assert!(import_with(&bench, &file, &choose(ImportAction::CreateNew)).is_err(), "Create New Project over a stored project is refused");
-    assert_eq!(bench.fingerprint(), before, "refusals write nothing");
+    assert_eq!(bench.fingerprint(), before, "a refusal writes nothing");
     let excluded = import_with(&bench, &file, &choose(ImportAction::Exclude)).unwrap_or_default();
     assert!(excluded.is_empty(), "an excluded project is not imported");
     assert_eq!(bench.fingerprint(), before, "Exclude writes nothing");
     assert_eq!(import_with(&bench, &file, &choose(ImportAction::Replace)).unwrap(), [bench.id.clone()]);
     assert_eq!(bench.head(), 2, "Replace Project saves the next revision");
     assert_eq!(bench.read().history(&bench.id).unwrap(), vec![2, 1], "the earlier revision is kept");
+    // Create New Project over a stored project adds a copy under the next free ID; the stored project is untouched.
+    let copy = format!("{}-1", bench.id);
+    assert_eq!(import_with(&bench, &file, &choose(ImportAction::CreateNew)).unwrap(), [copy.clone()]);
+    assert_eq!(bench.head(), 2, "the stored project keeps its revision");
+    assert_eq!(bench.read().history(&copy).unwrap(), vec![1], "the copy is revision 1 of its own project");
 }
 
 #[test]

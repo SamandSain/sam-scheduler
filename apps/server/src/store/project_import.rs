@@ -46,7 +46,7 @@ impl Store {
         request: &FileRequest,
         approved: Option<&str>,
 ) -> Result<SharedPreview, Failure> {
-        let (members, policy) = request.members().map_err(Failure::Invalid)?;
+        let (mut members, policy) = request.members().map_err(Failure::Invalid)?;
         let commit = approved.is_some();
         let mut connection = self.pool().get().await?;
         let tx = connection
@@ -97,6 +97,22 @@ impl Store {
             }
         }
 
+        // r35-B: a project of the file whose ID this server already stores is added as a new project under the next
+        // free ID (ID-1, ID-2,...) when the request asks for it; renamed here, before anything is staged.
+        let copy_notes = if request.new_copies.is_empty() {
+            Vec::new()
+        } else {
+            if request.is_xlsx() {
+                return Err(Failure::Invalid("A workbook import cannot add projects as copies.".into()));
+            }
+            let stored: BTreeSet<String> = tx
+.query("SELECT project_id FROM sam_projects", &[])
+.await?
+.into_iter()
+.map(|row| row.get::<_, String>(0))
+.collect();
+            obs_import::add_copies(&mut members, &request.new_copies, &stored).map_err(Failure::Invalid)?
+        };
         let mut before = BTreeMap::new();
         let ordered: BTreeMap<_, _> = members
 .iter()
@@ -143,8 +159,9 @@ impl Store {
         }
 
         let current_obs = obs::load_directory(&tx).await?;
-        let staged =
+        let mut staged =
             obs_import::stage(&current_obs, &before, &members, policy).map_err(Failure::Invalid)?;
+        staged.preview.notes.extend(copy_notes);
         let obs_changed = !staged.change.upsert.is_empty();
         if request.is_xlsx() && obs_changed {
             return Err(Failure::Invariant("An XLSX import cannot change the OBS directory."));

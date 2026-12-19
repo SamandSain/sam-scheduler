@@ -14,6 +14,8 @@
 //! written as the character 0x7F (unverified, like the reader: the retained samples hold only one-line notes).
 use super::write::{MspExport, MspExportReport};
 use super::Result;
+use crate::xlsx_compat::{number_of, Row, Rows};
+use crate::{TextEncoding, XerDocument};
 use sam_domain::{activity_notebook, sha256, workspace::ProjectDocument};
 use std::collections::BTreeMap;
 
@@ -69,8 +71,27 @@ fn hours_text(minutes: i64) -> String {
     format!("{}h", s.trim_end_matches('0').trim_end_matches('.'))
 }
 
-/// The project (or only its resources) as MPX text.
+/// The project (or only its resources) as MPX text, from the typed project alone.
 pub fn export_mpx(doc: &ProjectDocument, resources_only: bool) -> Result<MspExport> {
+    export_mpx_with_xer(doc, resources_only, None)
+}
+
+/// A project read from an XER keeps its resources and assignments in the retained file's RSRC and TASKRSRC tables, not
+/// as typed local assignments (the Microsoft Project XML writer reads them from the XER form). `xer` is that XER form
+/// (the project's own XER export): when the project has no typed resources, MPX writes the resources and assignments
+/// from it, so MPX and XML carry the same assignments (audit r34 finding 3).
+pub fn export_mpx_with_xer(doc: &ProjectDocument, resources_only: bool, xer: Option<&[u8]>) -> Result<MspExport> {
+    let xer_doc = match xer.filter(|_| doc.resource_directory.is_empty()) {
+        None => None,
+        Some(bytes) => Some(match XerDocument::parse(bytes.to_vec(), TextEncoding::Utf8) {
+            Ok(d) => d,
+            Err(_) => XerDocument::parse(bytes.to_vec(), TextEncoding::Windows1252)?,
+        }),
+    };
+    // (rsrc_id -> MPX resource number, rsrc_id -> hour-based) and task_code -> its TASKRSRC rows.
+    let mut source_resources: BTreeMap<String, (usize, bool)> = BTreeMap::new();
+    let mut source_assignments: BTreeMap<String, Vec<Row<'_>>> = BTreeMap::new();
+    let (mut assignments, mut assignments_left_out) = (0usize, 0usize);
     let input = &doc.input;
     let mut out = String::new();
     line(&mut out, &["MPX".into(), "SAM Scheduler".into(), "4.0".into(), "ANSI".into()]);
@@ -159,6 +180,31 @@ pub fn export_mpx(doc: &ProjectDocument, resources_only: bool) -> Result<MspExpo
             if let Some(text) = r.notes.as_deref().filter(|t| !t.trim().is_empty()) {
                 line(&mut out, &["51".into(), note_field(text)]);
                 notes_written += 1;
+            }
+        }
+    } else if let Some(x) = &xer_doc {
+        let rsrcs = Rows::of(x, "RSRC").each();
+        if !rsrcs.is_empty() {
+            line(&mut out, &["40".into(), "ID".into(), "Unique ID".into(), "Name".into(), "Initials".into(), "Max Units".into(), "Standard Rate".into()]);
+            for (n, r) in rsrcs.iter().enumerate() {
+                let id = n + 1;
+                // Hours are the unit of work for people, equipment and non-labor resources; a material's quantity is not hours.
+                source_resources.insert(r.get("rsrc_id").to_owned(), (id, r.get("rsrc_type") != "RT_Mat"));
+                let max = Some(r.get("def_qty_per_hr")).filter(|v| !v.is_empty()).map(|v| format!("{}%", number_of(v) * 100.0)).unwrap_or_default();
+                let short = if r.get("rsrc_short_name").is_empty() { r.get("rsrc_name") } else { r.get("rsrc_short_name") };
+                line(&mut out, &["50".into(), id.to_string(), id.to_string(), r.get("rsrc_name").to_owned(), short.to_owned(), max, String::new()]);
+                if !r.get("rsrc_notes").trim().is_empty() {
+                    line(&mut out, &["51".into(), note_field(r.get("rsrc_notes"))]);
+                    notes_written += 1;
+                }
+            }
+        } else if resources_only {
+            return Err("The project has no resources to write. Nothing was written.".into());
+        }
+        let code_of: BTreeMap<&str, &str> = Rows::of(x, "TASK").each().into_iter().map(|t| (t.get("task_id"), t.get("task_code"))).collect();
+        for a in Rows::of(x, "TASKRSRC").each() {
+            if let Some(code) = code_of.get(a.get("task_id")) {
+                source_assignments.entry((*code).to_owned()).or_default().push(a);
             }
         }
     } else if resources_only {
@@ -272,6 +318,22 @@ pub fn export_mpx(doc: &ProjectDocument, resources_only: bool) -> Result<MspExpo
                         line(&mut out, &["71".into(), note_field(text)]);
                         notes_written += 1;
                     }
+                    for src in source_assignments.get(a.id.as_str()).map(Vec::as_slice).unwrap_or_default() {
+                        // A Microsoft Project work figure is the task's total work: actual plus remaining.
+                        let Some((rid, hours)) = source_resources.get(src.get("rsrc_id")).copied() else {
+                            assignments_left_out += 1;
+                            continue;
+                        };
+                        if !hours {
+                            assignments_left_out += 1;
+                            continue;
+                        }
+                        let actual = number_of(src.get("act_reg_qty")) + number_of(src.get("act_ot_qty"));
+                        let total = if src.get("remain_qty").is_empty() { number_of(src.get("target_qty")) } else { actual + number_of(src.get("remain_qty")) };
+                        let minutes = |h: f64| (h * 60.0).round() as i64;
+                        line(&mut out, &["75".into(), rid.to_string(), "100%".into(), hours_text(minutes(total)), String::new(), hours_text(minutes(actual)), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), rid.to_string()]);
+                        assignments += 1;
+                    }
                     for v in &a.resources {
                         let r: sam_domain::assignments::ResourceAssignment = serde_json::from_value(v.clone()).map_err(|_| refuse("an assignment SAM does not recognize"))?;
                         let rid = resource_ids.get(r.resource_id.as_str()).ok_or_else(|| refuse(&format!("an assignment of {}, not in the project's resources,", r.resource_id)))?;
@@ -281,6 +343,7 @@ pub fn export_mpx(doc: &ProjectDocument, resources_only: bool) -> Result<MspExpo
                         // 75: resource ID, units, work, planned work, actual work, overtime work, cost, planned cost,
                         // actual cost, start, finish, delay, resource unique ID.
                         line(&mut out, &["75".into(), rid.to_string(), "100%".into(), hours_text(work), String::new(), hours_text(actual), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), rid.to_string()]);
+                        assignments += 1;
                     }
                 }
             }
@@ -298,6 +361,13 @@ pub fn export_mpx(doc: &ProjectDocument, resources_only: bool) -> Result<MspExpo
             calendars,
             notes_written,
             notes_left_out,
+            assignments,
+            assignments_left_out,
+            assignments_left_out_reason: if assignments_left_out == 0 {
+                String::new()
+            } else {
+                format!("{assignments_left_out} assignments of material resources were left out: MPX work is in hours and a material is counted in quantity, so writing it would give a wrong figure.")
+            },
             note: NOTE,
         },
         bytes,

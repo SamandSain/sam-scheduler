@@ -579,7 +579,7 @@ impl App {
                 ui.end_row();
                 ui.label("Calendar");
                 ui.horizontal(|ui| {
-                    crate::compat_fields::shown_field(ui, r.calendar_id.as_deref().unwrap_or(""), "Details Resource Calendar", 200.);
+                    crate::compat_fields::shown_field(ui, sam_domain::calendars::display_name(r.calendar_id.as_deref().unwrap_or("")), "Details Resource Calendar", 200.);
                     select_calendar = crate::compat_fields::lookup_button(ui, "Select Calendar", allowed && r.resource_type != ResourceType::Material);
                 });
                 ui.end_row();

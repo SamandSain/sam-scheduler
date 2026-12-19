@@ -2179,15 +2179,15 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
         }
         ["backup", path, to] => {
             Workspace::open(Path::new(path))?.backup(Path::new(to))?;
-            println!("Backup verified: {to}");
+            println!("Backup verified: {to} (the schedule history and every saved submission, analysis, mark and setting were checked against the workspace)");
         }
         // ADMIN-DB (B32): schema status and upgrade, rotated backups, single-project restore.
         ["schema", path] => super::print_json(&Workspace::open_read_only(Path::new(path))?.schema_status()?)?,
         ["upgrade", path, backup] => super::print_json(&Workspace::open(Path::new(path))?.upgrade(Path::new(backup))?)?,
         ["backup-rotate", path, folder, keep] => {
             let keep = keep.parse::<usize>().map_err(|_| "KEEP is a whole number of backups to keep")?;
-            let (made, removed) = Workspace::open(Path::new(path))?.backup_rotated(Path::new(folder), keep)?;
-            super::print_json(&serde_json::json!({"backup": made, "removed": removed}))?;
+            let made = Workspace::open(Path::new(path))?.backup_rotated_report(Path::new(folder), keep)?;
+            super::print_json(&serde_json::json!({"backup": made.backup, "removed": made.removed, "older_left_in_place": made.older_left_in_place, "message": made.message}))?;
         }
         ["backup-projects", backup] => super::print_json(&Workspace::backup_projects(Path::new(backup))?)?,
         ["restore-project", path, backup, project] => {
@@ -2256,11 +2256,11 @@ fn reviewed_xer_import(
         }
         [approval] => {
             drop(store);
-            let ids: Vec<String> = projects.iter().map(|p| p.document.input.project.id.clone()).collect();
             let receipt = commit_reviewed_at_with_policy(path, projects, choices, policy, approval)?;
-            for id in &ids {
+            for project in &receipt.imported {
                 // A project that was added takes the default financial period calendar (replaced ones keep their own).
-                let _ = sam_commands::finance_dictionary::seed_default_calendar(path, id);
+                // A copy of a stored project is stored as ID-1, ID-2,...
+                let _ = sam_commands::finance_dictionary::seed_default_calendar(path, &project.project_id);
             }
             super::print_json(&receipt)
         }
