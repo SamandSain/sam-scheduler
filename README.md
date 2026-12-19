@@ -17,7 +17,8 @@
 </p>
 
 <p align="center">
-  <b><a href="https://github.com/SamandSain/sam-scheduler/releases/latest">Download for Windows</a></b>
+  <b><a href="https://cloud.samandsain.com/try/">Try it in your browser</a></b>
+  &nbsp;·&nbsp; <b><a href="https://github.com/SamandSain/sam-scheduler/releases/latest">Download for Windows</a></b>
   &nbsp;·&nbsp; <b><a href="https://github.com/SamandSain/sam-scheduler/releases/latest">Download for macOS</a></b>
   &nbsp;·&nbsp; <a href="#build-from-source">Build from source</a>
   &nbsp;·&nbsp; <a href="docs/known-differences.md">Known differences</a>
