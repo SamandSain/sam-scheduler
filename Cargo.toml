@@ -26,7 +26,7 @@ sam-commands = { path = "crates/commands" }
 sam-lan-client = { path = "crates/lan-client" }
 sam-ui-kit = { path = "crates/ui-kit" }
 sam-agent = { path = "crates/agent" }
-rusqlite = { version = "0.40.2", features = ["bundled", "backup", "hooks"] }
+rusqlite = { version = "0.44.0", features = ["bundled", "backup", "hooks"] }
 # "clipboard": copy and paste in every text box.
 eframe = { version = "0.37.0", default-features = false, features = ["default_fonts", "glow", "wgpu", "accesskit", "x11", "wayland", "clipboard"] }
 chrono = { version = "0.4", default-features = false, features = ["std"] }
