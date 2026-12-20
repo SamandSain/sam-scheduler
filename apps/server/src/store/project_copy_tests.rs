@@ -1,5 +1,5 @@
 //! Focused checks for reviewed project copy and guarded project delete on the server (STRUCTURE-015 part 2). They need
-//! a disposable PostgreSQL schema that `sam-server migrate` already prepared: set SAM_TEST_DATABASE_URL (loopback
+//! a disposable PostgreSQL schema that the tests migrate at startup: set SAM_TEST_DATABASE_URL (loopback
 //! only). Without it they pass without running. Written in the build, run in the end-of-build testing (BUILT.md).
 use super::{Account, Store, token_digest};
 use crate::{authz::Need, error::Failure};
@@ -9,10 +9,6 @@ use sam_commands::{
     new_document,
     project_copy::{CopyRequest, DeleteRequest, Options},
 };
-
-fn test_store() -> Option<Store> {
-    std::env::var("SAM_TEST_DATABASE_URL").ok().map(|url| Store::connect(&url).unwrap())
-}
 
 async fn account(store: &Store, tag: &str, admin: bool) -> Account {
     let id = format!("pcd-{tag}");
@@ -43,7 +39,7 @@ async fn exists(store: &Store, id: &str) -> bool {
 
 #[tokio::test]
 async fn a_full_access_account_copies_a_project_and_alone_holds_the_copy() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let pid = std::process::id();
     let (ann, bob) = (account(&store, &format!("ann{pid}"), false).await, account(&store, &format!("bob{pid}"), false).await);
     let src = format!("PCD-SRC-{pid}");
@@ -66,7 +62,7 @@ async fn a_full_access_account_copies_a_project_and_alone_holds_the_copy() {
 
 #[tokio::test]
 async fn a_stale_preview_a_viewer_and_a_stranger_cannot_copy() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let pid = std::process::id();
     let (ann, viewer, stranger) = (account(&store, &format!("cann{pid}"), false).await, account(&store, &format!("cview{pid}"), false).await, account(&store, &format!("cstr{pid}"), false).await);
     let src = format!("PCD-SRC2-{pid}");
@@ -86,7 +82,7 @@ async fn a_stale_preview_a_viewer_and_a_stranger_cannot_copy() {
 
 #[tokio::test]
 async fn only_an_administrator_deletes_and_a_lock_refuses_until_released() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let pid = std::process::id();
     let (ann, root) = (account(&store, &format!("dann{pid}"), false).await, account(&store, &format!("droot{pid}"), true).await);
     let src = format!("PCD-DEL-{pid}");

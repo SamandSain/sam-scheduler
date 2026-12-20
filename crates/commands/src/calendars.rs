@@ -96,6 +96,7 @@ pub fn copy_definition(
     Ok(copy)
 }
 
+#[cfg(feature = "local-store")]
 fn stage_workspace(
     store: &sam_storage::Workspace, id: &str, request: &Request,
 ) -> Result<(Session, Option<ProjectRevision>), String> {
@@ -106,11 +107,13 @@ fn stage_workspace(
     Ok((session, source))
 }
 
+#[cfg(feature = "local-store")]
 fn load_revision(store: &sam_storage::Workspace, id: &str) -> Result<ProjectRevision, String> {
     let record = store.load(id)?;
     Ok(ProjectRevision { revision: record.revision, state: record.state })
 }
 
+#[cfg(feature = "local-store")]
 pub fn preview_workspace(store: &sam_storage::Workspace, id: &str, request: &Request) -> Result<SchedulePreview, String> {
     let (session, _) = stage_workspace(store, id, request)?;
     let project = ProjectRevision { revision: session.revision(), state: session.state().clone() };
@@ -118,6 +121,7 @@ pub fn preview_workspace(store: &sam_storage::Workspace, id: &str, request: &Req
     Ok(SchedulePreview { project, preview_sha256 })
 }
 
+#[cfg(feature = "local-store")]
 pub fn commit_workspace(
     path: &Path, id: &str, request: &Request, approval: &str,
 ) -> Result<ProjectRevision, String> {
@@ -163,7 +167,7 @@ pub fn stage_with_source(
     current: ProjectRevision, request: &Request, source: Option<&ProjectRevision>,
 ) -> Result<Session, String> {
     if current.revision != request.expected_revision {
-        return Err(format!("Revision conflict: currently {}", current.revision));
+        return Err(format!("Revision conflict: currently {}. Nothing was saved. Preview the change again on the current revision.", current.revision));
     }
     if request.changes.is_empty() {
         return Err("Enter at least one calendar change.".into());
@@ -313,6 +317,7 @@ pub fn convert(current: &ProjectRevision, request: &ConversionRequest) -> Result
 /// A local global definition projects through the same Add/CalendarUpdate
 /// commands as the shared company registry. Released bindings retain snapshots;
 /// they acquire no hidden inheritance or automatic calculation.
+#[cfg(feature = "local-store")]
 pub fn stage_catalog(store: &sam_storage::Workspace, request: &CatalogRequest) -> Result<CatalogStage, String> {
     let old = store.global_calendar(&request.calendar_id)?;
     if request.expected_catalog_revision < 0 || old.as_ref().map_or(0, |c| c.revision) != request.expected_catalog_revision {
@@ -391,6 +396,7 @@ pub fn stage_catalog(store: &sam_storage::Workspace, request: &CatalogRequest) -
     Ok(CatalogStage { calendar, sessions, preview, preview_sha256 })
 }
 
+#[cfg(feature = "local-store")]
 pub fn commit_catalog(
     path: &Path, request: &CatalogRequest, approval: &str,
 ) -> Result<serde_json::Value, String> {
@@ -444,6 +450,7 @@ pub fn used_by(doc: &ProjectDocument, calendar_id: &str) -> Vec<Usage> {
 .collect::<BTreeSet<_>>().into_iter().collect()
 }
 
+#[cfg(feature = "local-store")]
 pub fn catalog_used_by(store: &sam_storage::Workspace, id: &str) -> Result<Vec<Usage>, String> {
     let bindings = store.global_calendar(id)?.filter(|entry| entry.calendar.is_some()).ok_or("Unknown catalog calendar")?.bindings;
     let mut usage = Vec::new();

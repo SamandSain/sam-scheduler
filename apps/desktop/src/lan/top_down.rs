@@ -51,10 +51,10 @@ impl App {
         if let Some(approval) = self.lan.queued_top_down_commit.take() {
             let Some(remote) = self.lan.remote.as_ref() else { return };
             let (client, id) = (remote.client.clone(), remote.id.clone());
-            let started = self.lan.start(ctx, move || {
-                let result = client.commit_top_down(&id, &approval);
+            let started = self.lan.start(ctx, crate::jobs::job!(move {
+                let result = crate::jobs::wait!(client.commit_top_down(&id, &approval));
                 Reply::TopDownCommit(Box::new(CommitReply { approval, result }))
-            });
+            }));
             match started {
                 Ok(()) => self.report(Ok("Committing the shared change\u{2026}".into())),
                 Err(error) => self.report(Err(error)),
@@ -72,10 +72,10 @@ impl App {
             Err(error) => return self.report(Err(error)),
         };
         let command = Command::TopDown { op };
-        let started = self.lan.start(ctx, move || {
-            let result = client.preview_top_down(&id, &request);
+        let started = self.lan.start(ctx, crate::jobs::job!(move {
+            let result = crate::jobs::wait!(client.preview_top_down(&id, &request));
             Reply::TopDownPreview(Box::new(PreviewReply { request, commands: vec![command], result }))
-        });
+        }));
         match started {
             Ok(()) => self.report(Ok("Reading the shared Preview\u{2026}".into())),
             Err(error) => self.report(Err(error)),

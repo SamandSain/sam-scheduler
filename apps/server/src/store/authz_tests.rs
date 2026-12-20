@@ -1,5 +1,5 @@
 //! Focused checks for the central authorization function (A5). They need a disposable PostgreSQL
-//! schema that `sam-server migrate` already prepared: set SAM_TEST_DATABASE_URL (loopback only).
+//! schema that the tests migrate at startup: set SAM_TEST_DATABASE_URL (loopback only).
 //! Without it they pass without running.
 use super::{Account, Store, token_digest};
 use crate::error::Failure;
@@ -22,8 +22,7 @@ async fn new_account(store: &Store, tag: &str, admin: bool) -> Account {
 }
 
 async fn disabled_account(tag: &str, admin: bool) -> (Store, Account) {
-    let url = std::env::var("SAM_TEST_DATABASE_URL").expect("SAM_TEST_DATABASE_URL");
-    let store = Store::connect(&url).unwrap();
+    let store = Store::connect_test_database().await.unwrap();
     let account = new_account(&store, &format!("{tag}{}", std::process::id()), admin).await;
     (store, account)
 }
@@ -74,7 +73,7 @@ async fn compat_import_checks_obs_privilege_and_keeps_obs_and_project_atomic() {
     };
     use std::collections::{BTreeMap, BTreeSet};
 
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let pid = std::process::id();
     let admin = new_account(&store, &format!("refia{pid}"), true).await;
     let mut editor = new_account(&store, &format!("refie{pid}"), false).await;
@@ -178,7 +177,7 @@ async fn compat_import_of_a_stored_id_adds_a_copy_when_asked() {
     use sam_commands::{Command, Session, obs_import::FileRequest};
     use std::collections::BTreeMap;
 
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let pid = std::process::id();
     let admin = new_account(&store, &format!("cpya{pid}"), true).await;
     let project = format!("R35B-{pid}");
@@ -230,7 +229,7 @@ async fn compat_import_can_replace_one_stored_project_and_copy_another_in_one_re
     use sam_commands::{Command, Session, obs_import::FileRequest};
     use std::collections::BTreeMap;
 
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let pid = std::process::id();
     let admin = new_account(&store, &format!("mixa{pid}"), true).await;
     let (first, second) = (format!("R36A1-{pid}"), format!("R36A2-{pid}"));
@@ -291,7 +290,7 @@ async fn xlsx_and_template_privileges_are_independent_and_rechecked_at_commit() 
     };
     use std::collections::BTreeMap;
 
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let _global_security = GLOBAL_SECURITY_TEST.lock().await;
     let pid = std::process::id();
     let admin = new_account(&store, &format!("xladmin{pid}"), true).await;
@@ -456,14 +455,10 @@ use crate::profiles::ProfileRequest;
 use sam_commands::lan::PreviewCommit;
 use serde_json::{Value, json};
 
-fn test_store() -> Option<Store> {
-    std::env::var("SAM_TEST_DATABASE_URL").ok().map(|url| Store::connect(&url).unwrap())
-}
-
 #[tokio::test]
 async fn cpp_template_commit_refuses_revoked_manager_and_mismatched_approval() {
     use sam_domain::cpp::{Change, Edit, Field, Mapping, Template};
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let manager = new_account(&store, &format!("cx{}", std::process::id()), true).await;
     let before = store.cpp_templates(&manager).await.unwrap();
     let mut template = Template::draft("2026-11-16".into());
@@ -494,7 +489,7 @@ async fn reviewed_baseline_updates_conversion_and_reports_recheck_permissions() 
     use crate::{authz::Need, store::ProjectAccess};
     use sam_commands::{Session, baseline_conversion as conversion, baseline_network as network, shared_reports as reports};
     use sam_domain::{layouts::ActivityLayout, reports::ReportDefinition};
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let pid = std::process::id();
     let mut actor = new_account(&store, &format!("base{pid}"), false).await;
     actor.need = Need::Project(Privilege::EditBaselines);
@@ -589,7 +584,7 @@ async fn profile_rows(store: &Store, name: &str) -> String {
 
 #[tokio::test]
 async fn every_privilege_is_enforced_by_the_central_function_for_a_profile_that_lacks_it_and_one_that_holds_it() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let pid = std::process::id();
     let admin = new_account(&store, &format!("pa{pid}"), true).await;
     for privilege in Privilege::ALL.into_iter().filter(|p| *p != Privilege::View) {
@@ -622,7 +617,7 @@ async fn every_privilege_is_enforced_by_the_central_function_for_a_profile_that_
 
 #[tokio::test]
 async fn the_built_in_profiles_carry_their_expected_roles_and_cannot_be_changed_or_deleted() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let pid = std::process::id();
     let admin = new_account(&store, &format!("bi{pid}"), true).await;
     let viewer = new_account(&store, &format!("bv{pid}"), false).await;
@@ -651,7 +646,7 @@ async fn the_built_in_profiles_carry_their_expected_roles_and_cannot_be_changed_
 
 #[tokio::test]
 async fn profile_operations_write_nothing_on_a_stale_revision_a_mismatch_a_lost_administrator_a_profile_in_use_and_a_built_in() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let pid = std::process::id();
     let admin = new_account(&store, &format!("po{pid}"), true).await;
     let admin2 = new_account(&store, &format!("pt{pid}"), true).await;
@@ -707,7 +702,7 @@ async fn profile_operations_write_nothing_on_a_stale_revision_a_mismatch_a_lost_
 async fn the_export_base_serves_only_its_own_head_to_a_member() {
     use crate::store::ProjectAccess;
     use sam_commands::{Session, xer_export::NewExportBase};
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let pid = std::process::id();
     let actor = new_account(&store, &format!("xb{pid}"), false).await;
     let stranger = new_account(&store, &format!("xs{pid}"), false).await;
@@ -739,4 +734,98 @@ async fn the_export_base_serves_only_its_own_head_to_a_member() {
     assert!(store.load_export_base(&id, &actor).await.unwrap().is_none(), "stale after a save");
     assert!(store.store_export_base(&id, 2, base("two")).await.unwrap());
     assert_eq!(store.load_export_base(&id, &actor).await.unwrap().unwrap().bytes, b"two");
+}
+
+/// print a different `preview_sha256` that the Commit refused with preview_mismatch.
+#[tokio::test]
+async fn a_shared_import_preview_prints_one_approval_code_and_the_inner_one_commits() {
+    let _global_security = GLOBAL_SECURITY_TEST.lock().await;
+    use sam_commands::{Command, Session, obs_import::FileRequest};
+
+    let Some(store) = Store::connect_test_database().await else { return };
+    let pid = std::process::id();
+    let admin = new_account(&store, &format!("onea{pid}"), true).await;
+    let project = format!("RUN8FF1-{pid}");
+    let mut session = Session::new(sam_commands::new_document(&project, "One code", "2026-01-05 08:00").unwrap()).unwrap();
+    session.execute(Command::UpsertActivity {
+        previous_id: None, id: "A1000".into(), name: "Work".into(), wbs: "ROOT".into(), duration_hours: 8,
+    }).unwrap();
+    let path = std::env::temp_dir().join(format!("run8ff1-{pid}.xer"));
+    session.export_xer_with_obs(&path, "2026-01-06", "CAD", None).unwrap();
+    let source = std::fs::read(&path).unwrap();
+    std::fs::remove_file(path).unwrap();
+    let context = serde_json::json!({"automatic_scheduling":false,"level_during_scheduling":false,
+        "recalculate_assignment_costs":false,"admin_use_assigned_calendar_conversions":true});
+    let request: FileRequest = serde_json::from_value(serde_json::json!({
+        "source":{"format":"xer","bytes":source,"encoding":"windows1252","policy":"keep_existing"},"context":context})).unwrap();
+    let preview = store.preview_project_import(&admin, &request).await.unwrap();
+    assert_eq!(preview.import.preview_sha256, preview.preview_sha256, "the Preview prints two different codes");
+    let inner = preview.import.preview_sha256.clone();
+    store.commit_project_import(&admin, &PreviewCommit { request, preview_sha256: inner }).await.unwrap();
+}
+
+/// something. The built-in Viewer holds four items (view and the three see_ items), which the old "more than one" check
+/// counted as an editor.
+#[tokio::test]
+async fn the_project_list_marks_a_viewer_as_not_an_editor() {
+    let _global_security = GLOBAL_SECURITY_TEST.lock().await;
+    use sam_commands::{Command, Session, obs_import::FileRequest};
+
+    let Some(store) = Store::connect_test_database().await else { return };
+    let pid = std::process::id();
+    let admin = new_account(&store, &format!("eg{pid}a"), true).await;
+    let viewer = new_account(&store, &format!("eg{pid}v"), false).await;
+    let editor = new_account(&store, &format!("eg{pid}e"), false).await;
+    let project = format!("RUN8FF3-{pid}");
+    let mut session = Session::new(sam_commands::new_document(&project, "Editor grant", "2026-01-05 08:00").unwrap()).unwrap();
+    session.execute(Command::UpsertActivity {
+        previous_id: None, id: "A1000".into(), name: "Work".into(), wbs: "ROOT".into(), duration_hours: 8,
+    }).unwrap();
+    let path = std::env::temp_dir().join(format!("run8ff3-{pid}.xer"));
+    session.export_xer_with_obs(&path, "2026-01-06", "CAD", None).unwrap();
+    let source = std::fs::read(&path).unwrap();
+    std::fs::remove_file(path).unwrap();
+    let context = serde_json::json!({"automatic_scheduling":false,"level_during_scheduling":false,
+        "recalculate_assignment_costs":false,"admin_use_assigned_calendar_conversions":true});
+    let request: FileRequest = serde_json::from_value(serde_json::json!({
+        "source":{"format":"xer","bytes":source,"encoding":"windows1252","policy":"keep_existing"},"context":context})).unwrap();
+    let preview = store.preview_project_import(&admin, &request).await.unwrap();
+    store.commit_project_import(&admin, &PreviewCommit { request, preview_sha256: preview.preview_sha256 }).await.unwrap();
+    exec(&store, "INSERT INTO sam_project_memberships (project_id, account_id, profile) VALUES ($1, $2, 'Viewer')", &[&project, &viewer.id]).await;
+    exec(&store, "INSERT INTO sam_project_memberships (project_id, account_id, profile) VALUES ($1, $2, 'Editor')", &[&project, &editor.id]).await;
+    for (who, want, why) in [(&viewer, Some(false), "a Viewer is not an editor"), (&editor, Some(true), "an Editor is")] {
+        let grant = store.project_catalog(who).await.unwrap().projects.into_iter().find(|p| p.id == project).map(|p| p.editor_grant);
+        assert_eq!(grant, want, "{why}");
+    }
+}
+
+/// Round 2 R3 finding 4: a project imported with "schedule automatically" on has its calculation at revision 1, as every
+/// later save has it.
+#[tokio::test]
+async fn an_imported_project_set_to_schedule_automatically_is_calculated_at_revision_one() {
+    let _global_security = GLOBAL_SECURITY_TEST.lock().await;
+    use sam_commands::{Command, Session, obs_import::FileRequest};
+
+    let Some(store) = Store::connect_test_database().await else { return };
+    let pid = std::process::id();
+    let admin = new_account(&store, &format!("r2auto{pid}"), true).await;
+    let project = format!("R2AUTO-{pid}");
+    let mut session = Session::new(sam_commands::new_document(&project, "Auto", "2026-01-05 08:00").unwrap()).unwrap();
+    session.execute(Command::UpsertActivity {
+        previous_id: None, id: "A1000".into(), name: "Work".into(), wbs: "ROOT".into(), duration_hours: 8,
+    }).unwrap();
+    let path = std::env::temp_dir().join(format!("r2auto-{pid}.xer"));
+    session.export_xer_with_obs(&path, "2026-01-06", "CAD", None).unwrap();
+    let source = std::fs::read(&path).unwrap();
+    std::fs::remove_file(path).unwrap();
+    let context = serde_json::json!({"automatic_scheduling":true,"level_during_scheduling":false,
+        "recalculate_assignment_costs":false,"admin_use_assigned_calendar_conversions":true});
+    let request: FileRequest = serde_json::from_value(serde_json::json!({
+        "source":{"format":"xer","bytes":source,"encoding":"windows1252","policy":"keep_existing"},"context":context})).unwrap();
+    let preview = store.preview_project_import(&admin, &request).await.unwrap();
+    store.commit_project_import(&admin, &PreviewCommit { request, preview_sha256: preview.preview_sha256 }).await.unwrap();
+    let saved = store.load(&project, &admin, super::ProjectAccess::FullRead).await.unwrap().project;
+    assert_eq!(saved.revision, 1);
+    assert!(saved.state.document.settings.automatic_scheduling);
+    assert!(saved.state.calculation.is_some(), "the first revision of an automatic project carries its calculation");
 }

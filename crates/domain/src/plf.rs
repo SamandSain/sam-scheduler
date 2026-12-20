@@ -51,8 +51,8 @@ pub fn check_name(name: &str) -> Result<(), String> {
     if name.is_empty() || name.len() > MAX_NAME_BYTES {
         return Err(format!("A layout name is 1 to {MAX_NAME_BYTES} bytes."));
     }
-    if name.trim() != name || name.chars().any(char::is_control) {
-        return Err("A layout name has no control characters and no space at either end.".into());
+    if name.trim() != name || name.chars().any(crate::safe_files::is_disguising) {
+        return Err("A layout name has no control characters, no hidden text-direction characters and no space at either end.".into());
     }
     Ok(())
 }

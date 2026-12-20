@@ -7,17 +7,57 @@ use crate::menus::{Cmd, When};
 use eframe::egui;
 
 /// The command-state check lists the old behaviour too (the gate without its holds): set while it measures "before".
-#[cfg(all(test, feature = "headless-qa"))]
-pub(crate) static HOLDS_OFF: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// The reason a command that acts on a project gives while none is open.
+pub(crate) const NEEDS_PROJECT: &str = "Open a project first.";
+
+/// Why a command is off in the browser, or None when it works there (SAM in the browser). In the browser every project
+/// is a shared one on the company's server, the files a person brings in are uploads (files.rs), and what SAM writes
+/// is a download. `signed_in` is true while the page is signed in to its server (or a shared project is open); `project_open` while any project is. A command that
+/// truly needs a local workspace, a folder, a printer, another program or the computer's own files stays off, and its
+/// reason says what to use instead.
+pub(crate) fn browser_reason(cmd: Cmd, signed_in: bool, project_open: bool) -> Option<&'static str> {
+    const LOCAL_WORKSPACE: &str = "A local workspace is a folder on one computer. In the browser the company's projects are on its SAM server: use File > Open Shared Project...";
+    match cmd {
+        Cmd::Open => Some("Open a project from the server with File > Open Shared Project..."),
+        Cmd::NewWorkspace | Cmd::OpenWorkspace => Some(LOCAL_WORKSPACE),
+        Cmd::BackupWorkspace | Cmd::WorkspaceAdmin => Some("A local workspace is backed up and managed on the computer that holds it. The company's server is backed up by whoever runs it."),
+        // Import goes to the server: a project is not needed first, only the sign-in (the window itself checks it).
+        Cmd::Import if !signed_in => Some("Sign in to the server first (File > Open Shared Project...). Import then adds the file to the server."),
+        Cmd::UndoLastImport => Some("Undo Last Import is for a local workspace. The server keeps every saved version of a shared project."),
+        Cmd::ImportObsXer | Cmd::ImportObsXml => Some("Import OBS needs a review step with the server that the browser cannot take yet. Add OBS elements in Enterprise > OBS."),
+        Cmd::ImportCodesXer | Cmd::ImportCodesXml | Cmd::ImportThresholdsXer | Cmd::ImportProgressSheet | Cmd::Export | Cmd::ExportProgressSheet
+            if !project_open => Some(NEEDS_PROJECT),
+        Cmd::ExportSource => Some("Use File > Export... to download the project in the format you need."),
+        Cmd::PrintSetup => Some("Print Setup chooses a printer, and the browser prints to a PDF download instead. Use Print... for the PDF; Page Setup sets the paper and orientation."),
+        Cmd::Website => Some("Publish Project Website writes a folder of web pages, which the browser cannot. Download Schedule Reports or the Submission Pack instead."),
+        Cmd::OpenCompatDatabase => Some("Opening a database file is not available in the browser."),
+        Cmd::SendProject => Some("Send Project opens this computer's mail program, which the browser cannot. Use File > Export... and attach the download to an email."),
+        Cmd::WorkOffline => Some("Work Offline keeps a copy of a project on this computer's disk. The browser always works on the server."),
+        Cmd::ConnectAiAgent if !signed_in => Some("Sign in to your server first with File > Open Shared Project."),
+        Cmd::Exit => Some("Close this browser tab to leave SAM. File > Open Shared Project... has Sign Out."),
+        _ => None,
+    }
+}
 
 impl App {
     /// A reason this command cannot act in the current window or state, or None. Used by `command_available`.
     pub(crate) fn command_hold(&self, cmd: Cmd) -> Option<String> {
-        #[cfg(all(test, feature = "headless-qa"))]
-        if HOLDS_OFF.load(std::sync::atomic::Ordering::Relaxed) {
-            return None;
-        }
         let words = |s: &str| Some(s.to_owned());
+        // The browser has no local workspace and no folder of files: what truly needs them says so (browser_reason).
+        // The browser try-out brings a person's own schedule in with Import (and Open, which goes to Import); no server is
+        // needed for that (tryout.rs).
+        #[cfg(target_arch = "wasm32")]
+        if crate::tryout::active() {
+            // In the try-out nothing is greyed for want of a server or a workspace: what the try-out leaves out is
+            // answered by its pop-up when chosen (tryout::intercept), the rest works on the project in memory. Only
+            // "open a project first" still holds.
+            if let Some(why) = browser_reason(cmd, true, self.session.is_some()) && why == NEEDS_PROJECT {
+                return words(why);
+            }
+        } else if let Some(why) = browser_reason(cmd, self.import_server().is_some(), self.session.is_some()) {
+            return words(why);
+        }
         match cmd {
             Cmd::ProjectsFilter(_) | Cmd::ProjectsGroup(_) | Cmd::ProjectsGroupBy(_) | Cmd::ProjectsColumns(_) if self.view != View::Projects => {
                 words("This choice belongs to the Projects window. Go to the Projects window, or use Customize... on this menu for the window you are in.")
@@ -123,6 +163,34 @@ impl App {
                     self.run(Cmd::ScheduleView(i as u8), ctx);
                 }
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod browser_tests {
+    use super::browser_reason;
+    use crate::menus::Cmd;
+
+    #[test]
+    fn what_works_in_the_browser_is_not_refused_and_what_needs_local_files_says_why() {
+        // Reach the browser's upload, download and in-memory paths on a shared project.
+        for cmd in [Cmd::Import, Cmd::Export, Cmd::Print, Cmd::PrintPreview, Cmd::PageSetup, Cmd::ExportProgressSheet, Cmd::ImportProgressSheet,
+            Cmd::ImportCodesXer, Cmd::ImportCodesXml, Cmd::ImportThresholdsXer, Cmd::WindowAnalysisExport] {
+            assert_eq!(browser_reason(cmd, true, true), None, "{cmd:?} works on a shared project in the browser");
+        }
+        // Without a project the ones that act on a project say so; Import only needs the sign-in.
+        assert_eq!(browser_reason(Cmd::ConnectAiAgent, true, false), None);
+        assert!(browser_reason(Cmd::ConnectAiAgent, false, false).is_some());
+        assert!(browser_reason(Cmd::Export, true, false).is_some());
+        assert!(browser_reason(Cmd::ImportThresholdsXer, true, false).is_some());
+        assert!(browser_reason(Cmd::Import, false, false).is_some());
+        // Truly local: off, with a reason that names what to use instead where there is one.
+        for cmd in [Cmd::Open, Cmd::NewWorkspace, Cmd::OpenWorkspace, Cmd::BackupWorkspace, Cmd::WorkspaceAdmin, Cmd::UndoLastImport,
+            Cmd::ImportObsXer, Cmd::ImportObsXml, Cmd::ExportSource, Cmd::PrintSetup, Cmd::Website, Cmd::OpenCompatDatabase, Cmd::SendProject,
+            Cmd::WorkOffline, Cmd::Exit] {
+            let why = browser_reason(cmd, true, true).unwrap_or_else(|| panic!("{cmd:?} must stay off in the browser"));
+            assert!(why.len() > 20 && !why.contains("Not available in the browser."), "{cmd:?}: {why}");
         }
     }
 }

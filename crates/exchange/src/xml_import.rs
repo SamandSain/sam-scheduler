@@ -8,7 +8,9 @@
 //! edited export patches only the edited elements (`xml_export`). Anything the
 //! profile does not name is refused, naming the element; nothing is imported.
 use crate::project_import::{self, ImportContext};
-pub const MAX_XML_SOURCE_BYTES: usize = 2 * 1024 * 1024;
+/// The XML kept beside a project is held as an XER-shaped source, so it has the XER source limit (256 MiB, the size a
+/// workspace stores a retained source at); a real XML export of tens of MB imports.
+pub const MAX_XML_SOURCE_BYTES: usize = project_import::MAX_SOURCE_BYTES;
 use crate::xml::CompatXmlDocument;
 use crate::{TextEncoding, XerDocument};
 use sam_domain::{sha256, workspace::ProjectDocument};
@@ -463,10 +465,14 @@ fn clock(text: &str, finish: bool) -> std::result::Result<String, String> {
             if !finish {
                 return Ok(format!("{h:02}:{m:02}"));
             }
-            if m != 59 {
-                return Err(format!("shift finish {text:?} does not end on a whole minute before an hour (HH:59:00)"));
+            // The finish is the last working minute of a half-hour grid, so the shift ends one minute after it: 17:59:00 is
+            // 18:00 and 17:29:00 is 17:30 (SAM's own export writes both). Any other minute (17:00:00 would mean 17:01) is refused.
+            if m % 30 != 29 {
+                return Err(format!("shift finish {text:?} is not the last minute of a half hour (HH:29:00 or HH:59:00)"));
             }
-            Ok(format!("{:02}:00", h + 1))
+            // A finish of 23:59:00 is the end of the day: an XER CalendarData writes midnight as 00:00 (a literal 24:00 is not read).
+            let end = (h * 60 + m + 1) % 1440;
+            Ok(format!("{:02}:{:02}", end / 60, end % 60))
         }
         _ => Err(format!("time {text:?} is not HH:MM:00")),
     }
@@ -486,12 +492,14 @@ fn calendar_row(doc: &CompatXmlDocument, i: usize, pid: &str, root: bool, notes:
     if base == id {
         return Err(at(doc, i, &format!("Calendar {id}: it is based on itself")));
     }
-    let kind = s.pick("Type", &[("Global", "CA_Base"), ("Project", "CA_Project"), ("Resource", "CA_Rsrc")])?;
-    let personal = s.flag("IsPersonal")?;
+    // A calendar whose XER names no type is written by SAM's own export as a nil element; it reads back with the same blank type.
+    let kind = s.pick_opt("Type", &[("Global", "CA_Base"), ("Project", "CA_Project"), ("Resource", "CA_Rsrc")])?.unwrap_or_default();
+    // SAM's own export writes a nil element for each setting a calendar's XER row leaves blank; it reads back blank.
+    let personal = s.pick_opt("IsPersonal", &[("0", "N"), ("1", "Y")])?.unwrap_or_default();
     if personal == "Y" && kind != "CA_Rsrc" {
         return Err(at(doc, i, &format!("Calendar {id}: only a Resource calendar can be personal")));
     }
-    let default_flag = s.flag("IsDefault")?;
+    let default_flag = s.pick_opt("IsDefault", &[("0", "N"), ("1", "Y")])?.unwrap_or_default();
     let owner = if kind == "CA_Project" {
         if s.number("ProjectObjectId")? != pid {
             return Err(at(doc, i, &format!("Calendar {id}: it belongs to another project")));
@@ -505,7 +513,8 @@ fn calendar_row(doc: &CompatXmlDocument, i: usize, pid: &str, root: bool, notes:
         let place = if root { "at the top of the file" } else { "inside the Project" };
         return Err(at(doc, i, &format!("Calendar {id}: a {} calendar {place} is outside the XML layout", if root { "Project" } else { "global or resource" })));
     }
-    let (day, week, month, year) = (s.hours("HoursPerDay")?, s.hours("HoursPerWeek")?, s.hours("HoursPerMonth")?, s.hours("HoursPerYear")?);
+    let mut hours_or_blank = |name: &'static str| -> Result<String> { if s.opt(name)?.is_some() { s.hours(name) } else { Ok(String::new()) } };
+    let (day, week, month, year) = (hours_or_blank("HoursPerDay")?, hours_or_blank("HoursPerWeek")?, hours_or_blank("HoursPerMonth")?, hours_or_blank("HoursPerYear")?);
     let week_node = s.node("StandardWorkWeek").ok_or_else(|| at(doc, i, &format!("Calendar {id}: StandardWorkWeek is missing")))?;
     let mut by_day: BTreeMap<&str, Vec<(String, String)>> = BTreeMap::new();
     for &d in doc.kids(week_node) {
@@ -839,11 +848,18 @@ fn build_select(bytes: Vec<u8>, embed: bool, select: Option<&str>, external: boo
         None if p.map.contains_key("ParentEPSObjectId") => String::new(),
         _ => p.number("ParentEPSObjectId")?,
     };
-    let calendar_id = p.number("ActivityDefaultCalendarObjectId")?;
+    // SAM's own export writes a nil ActivityDefaultCalendarObjectId for a project that names no default calendar; it reads back as none.
+    let calendar_id = if p.opt("ActivityDefaultCalendarObjectId")?.is_some() { p.number("ActivityDefaultCalendarObjectId")? } else { String::new() };
     // Longest Path), read as the XER's critical_path_type (compat_xml.rs writes CT_DrivPath as Longest Path).
-    let critical_type = p.pick("CriticalActivityPathType", CRITICAL_PATH_TYPES)?;
-    let critical_hours = p.req("CriticalActivityFloatLimit")?;
-    let (prefix, base, step) = (p.req("ActivityIdPrefix")?, p.number("ActivityIdSuffix")?, p.number("ActivityIdIncrement")?);
+    // A project whose XER names none is written by SAM's own export as a nil element; it reads back as blank.
+    let critical_type = p.pick_opt("CriticalActivityPathType", CRITICAL_PATH_TYPES)?.unwrap_or_default();
+    // A project whose XER holds no float limit is written as a nil element; it reads back as blank.
+    let critical_hours = p.opt("CriticalActivityFloatLimit")?.unwrap_or_default();
+    // SAM's own export writes a nil ActivityIdPrefix, ActivityIdSuffix or ActivityIdIncrement for a project whose numbering leaves
+    // it blank; each reads back as blank.
+    let prefix = p.opt("ActivityIdPrefix")?.unwrap_or_default();
+    let base = if p.opt("ActivityIdSuffix")?.is_some() { p.number("ActivityIdSuffix")? } else { String::new() };
+    let step = if p.opt("ActivityIdIncrement")?.is_some() { p.number("ActivityIdIncrement")? } else { String::new() };
     let (plan_start, data_date) = (p.date("PlannedStartDate")?, p.date("DataDate")?);
     let must_finish = p.opt_date("MustFinishByDate")?;
     // schemacov4: DefaultPriceTimeUnits is PROJECT.def_qty_type (Hour in every 25.12 release export pair held). A value outside the
@@ -1131,21 +1147,25 @@ fn build_select(bytes: Vec<u8>, embed: bool, select: Option<&str>, external: boo
                     Some(_) => s.flag("AutoComputeActuals")?,
                     None => "N".into(),
                 };
-                // Physical % Complete (B30): a percent from 0 to 100, kept as TASK.phys_complete_pct.
-                let physical = match s.nonnegative("PhysicalPercentComplete")? {
+                // Physical % Complete (B30): XML, and the XML SAM writes, holds it as a fraction of complete (1 for 100 %, 0.7143
+                // for 71.43 %); kept as a percent from 0 to 100 in TASK.phys_complete_pct. A value above 1 can only be a percent
+                // already (a file from another tool) and is kept as it is.
+                let physical = match s.nonnegative("PhysicalPercentComplete")?.map(|v| physical_from_fraction(&v)) {
                     Some(v) if !zero(&v) => {
                         sam_domain::percent_complete::validate_physical(&v).map_err(|e| at(&doc, s.map["PhysicalPercentComplete"], &format!("{ctx}: {e}")))?;
                         v
                     }
+                    // A not-started activity's 0 is the 0 its XER holds (SAM's own XML writes it so), not a blank.
+                    Some(_) if status == "TK_NotStart" => "0".to_owned(),
                     _ => String::new(),
                 };
                 tasks.push(vec![
                     pid.clone(), id, code.clone(), s.number("CalendarObjectId")?,
-                    s.pick("DurationType", DURATION_TYPES)?,
-                    s.pick("Type", ACTIVITY_TYPES)?,
+                    s.pick_opt("DurationType", DURATION_TYPES)?.unwrap_or_default(),
+                    s.pick_opt("Type", ACTIVITY_TYPES)?.unwrap_or_default(),
                     status,
                     // Every percent complete type (B30, with B34's model).
-                    s.pick("PercentCompleteType", &[("Duration", "CP_Drtn"), ("Physical", "CP_Phys"), ("Units", "CP_Units")])?,
+                    s.pick_opt("PercentCompleteType", &[("Duration", "CP_Drtn"), ("Physical", "CP_Phys"), ("Units", "CP_Units")])?.unwrap_or_default(),
                     cstr_type, cstr_date, cstr_type2, cstr_date2, target, remain, actual_start, actual_finish,
                     s.req("Name")?, match s.opt("WBSObjectId")? {
                         // The 25.12 release and SAM's own XML write a nil WBSObjectId for an activity on the project's root WBS (tfR2).
@@ -1202,6 +1222,9 @@ fn build_select(bytes: Vec<u8>, embed: bool, select: Option<&str>, external: boo
                     "progress_override" => ("N", "Y"),
                     _ => ("N", "N"),
                 };
+                // The multiple float path method and number of paths SAM's own export writes (a blank or non-positive maximum is the default).
+                let float_total = s.pick_opt("MultipleFloatPathsUseTotalFloat", &[("0", "N"), ("1", "Y")])?.unwrap_or_default();
+                let float_max = s.opt("MaximumMultipleFloatPaths")?.filter(|v| v.parse::<i64>().is_ok_and(|n| n >= 1)).unwrap_or_default();
                 options = Some(vec![
                     pid.clone(),
                     s.pick("IgnoreOtherProjectRelationships", &[("0", "SD_Both"), ("1", "SD_None")])?,
@@ -1215,6 +1238,8 @@ fn build_select(bytes: Vec<u8>, embed: bool, select: Option<&str>, external: boo
                     s.pick("RelationshipLagCalendar", LAG_CALENDARS)?,
                     s.flag("MultipleFloatPathsEnabled")?,
                     "N".into(),
+                    float_max,
+                    float_total,
                 ]);
                 for r in s.retained() {
                     *kept.entry(format!("Project/ScheduleOptions/{r}")).or_default() += 1;
@@ -1224,7 +1249,11 @@ fn build_select(bytes: Vec<u8>, embed: bool, select: Option<&str>, external: boo
             _ => {}
         }
     }
-    let options = options.ok_or_else(|| at(&doc, project, "The Project holds no ScheduleOptions"))?;
+    // SAM's own export of a project whose XER holds no schedule options writes none; it reads back as a project with none (its
+    // XER read takes SAM's defaults), with a note.
+    if options.is_none() {
+        notes.push("Project: the XML holds no ScheduleOptions, so the project is read with SAM's default schedule options.".into());
+    }
     // xchgacct: the project's and its WBS elements' notebooks (ProjectNote) as WBSMEMO rows.
     let note_rows = {
         let wbs_ids: BTreeSet<&str> = wbs_rows.iter().map(|w| w[0].as_str()).collect();
@@ -1292,7 +1321,7 @@ fn build_select(bytes: Vec<u8>, embed: bool, select: Option<&str>, external: boo
             return Err(at(&doc, project, &format!("Calendar {}: BaseCalendarObjectId {} names no Calendar in the file", c[0], c[4])));
         }
     }
-    if !calendar_ids.contains(project_row[3].as_str()) {
+    if !project_row[3].is_empty() && !calendar_ids.contains(project_row[3].as_str()) {
         return Err(at(&doc, project, &format!("Project: ActivityDefaultCalendarObjectId {} names no Calendar in the file", project_row[3])));
     }
     for t in &tasks {
@@ -1377,7 +1406,9 @@ fn build_select(bytes: Vec<u8>, embed: bool, select: Option<&str>, external: boo
     }
     tab(&mut xer, "PROJECT", &["proj_id", "proj_short_name", "project_flag", "clndr_id", "critical_path_type", "critical_drtn_hr_cnt", "plan_start_date", "last_recalc_date", "plan_end_date", "task_code_prefix", "task_code_base", "task_code_step", "def_qty_type", "add_act_remain_flag", "use_project_baseline_flag", "def_rollup_dates_flag", "rsrc_multi_assign_flag", "rsrc_self_add_flag", "allow_complete_flag", "allow_neg_act_flag", "step_complete_flag", "rem_target_link_flag", "act_pct_link_flag", "cost_qty_recalc_flag", "reset_planned_flag", "act_this_per_link_flag", "task_code_prefix_flag", "wbs_max_sum_level", "name_sep_char", "def_cost_per_qty", "fcst_start_date"], &[project_row]);
     tab(&mut xer, "CALENDAR", &["clndr_id", "default_flag", "clndr_name", "proj_id", "base_clndr_id", "clndr_type", "day_hr_cnt", "week_hr_cnt", "month_hr_cnt", "year_hr_cnt", "rsrc_private", "clndr_data"], &calendars);
-    tab(&mut xer, "SCHEDOPTIONS", &["proj_id", "sched_outer_depend_type", "sched_open_critical_flag", "sched_use_expect_end_flag", "sched_retained_logic", "sched_progress_override", "sched_lag_early_start_flag", "sched_use_project_end_date_for_float", "sched_float_type", "sched_calendar_on_relationship_lag", "enable_multiple_longest_path_calc", "sched_setplantoforecast"], &[options]);
+    if let Some(options) = options {
+        tab(&mut xer, "SCHEDOPTIONS", &["proj_id", "sched_outer_depend_type", "sched_open_critical_flag", "sched_use_expect_end_flag", "sched_retained_logic", "sched_progress_override", "sched_lag_early_start_flag", "sched_use_project_end_date_for_float", "sched_float_type", "sched_calendar_on_relationship_lag", "enable_multiple_longest_path_calc", "sched_setplantoforecast", "max_multiple_longest_path", "use_total_float_multiple_longest_paths"], &[options]);
+    }
     if categorized {
         tab(&mut xer, "PROJWBS", &["wbs_id", "proj_id", "wbs_short_name", "wbs_name", "proj_node_flag", "parent_wbs_id", "phase_id"], &wbs_rows);
     } else {
@@ -1643,7 +1674,8 @@ fn finish_select(bytes: Vec<u8>, context: ImportContext, check: bool, embed: boo
     let Built { xer, mut report, wbs_details, wbs_techniques, activity_weights } = build_select(bytes, embed, select, external)?;
     if xer.len() > MAX_XML_SOURCE_BYTES {
         return Err(format!(
-            "This XML is too large to keep beside an editable project: SAM keeps the whole file (as text, one third larger) and the typed project in one {MAX_XML_SOURCE_BYTES}-byte slot, and this one needs {}. The XML was not imported.",
+            "This XML is too large to keep beside an editable project: SAM keeps the whole file (as text, one third larger) and the typed project in one {} MiB slot, and this one needs {} bytes. The XML was not imported.",
+            MAX_XML_SOURCE_BYTES >> 20,
             xer.len()
 ));
     }
@@ -1708,6 +1740,17 @@ pub fn preview(bytes: Vec<u8>, context: ImportContext) -> Result<XmlPreview> {
 /// projects (X9); `xml_export` checks those against the document's interproject links.
 pub(crate) fn project_only(bytes: Vec<u8>, context: ImportContext, embed: bool) -> Result<XmlPreview> {
     finish(bytes, context, false, embed, true)
+}
+
+pub(crate) fn has_remaining_dates(bytes: Vec<u8>) -> bool {
+    let Ok(doc) = CompatXmlDocument::parse(bytes) else { return false };
+    let Some(project) = packet::main_project(&doc) else { return false };
+    doc.kids(project).iter().copied().any(|k| {
+        doc.local_name(k) == "Activity" && doc.kids(k).iter().copied().any(|field| {
+            doc.local_name(field) == "RemainingEarlyFinishDate"
+                && date_cell(doc.text_of(field).trim()).is_ok()
+        })
+    })
 }
 
 /// The original XML bytes kept in an XML-origin project's source, checked against their hash.
@@ -1805,8 +1848,9 @@ pub fn xer_form_of_source(source: &sam_domain::workspace::XerSource, data_date: 
 ") + "
 ";
     // The XER form of the project is what the standard behaviour would export: Windows-1252, "?" for what that lacks.
-    let (bytes, _) = crate::TextEncoding::windows_1252_as_compat(&joined);
-    let encoding = "windows1252";
+    // Windows-1252, or UTF-8 for a project with a letter that encoding lacks (no letter becomes "?").
+    let (bytes, written_as) = crate::TextEncoding::encode_written(&joined);
+    let encoding = if matches!(written_as, crate::TextEncoding::Utf8) { "utf8" } else { "windows1252" };
     Ok(Some(sam_domain::workspace::XerSource { encoding: encoding.into(), sha256: sha256(&bytes), bytes }))
 }
 
@@ -1855,3 +1899,47 @@ const PROJECT_RECORD_FLAGS: [&str; 14] = [
     "ActivityPercentCompleteBasedOnActivitySteps", "LinkPlannedAndAtCompletionFlag", "LinkPercentCompleteWithActual",
     "CostQuantityRecalculateFlag", "ResetPlannedToRemainingFlag", "LinkActualToActualThisPeriod", "ActivityIdBasedOnSelectedActivity",
 ];
+
+/// A PhysicalPercentComplete element's fraction (0 to 1) as the percent TASK.phys_complete_pct holds (1 -> 100, 0.7143 -> 71.43);
+/// a number above 1, or one that does not read, stays as written.
+fn physical_from_fraction(text: &str) -> String {
+    match text.trim().parse::<f64>() {
+        Ok(f) if f.is_finite() && (0.0..=1.0).contains(&f) => {
+            let p = (f * 100.0 * 1e6).round() / 1e6;
+            if p.fract() == 0.0 { format!("{}", p as i64) } else { format!("{p}") }
+        }
+        _ => text.to_owned(),
+    }
+}
+
+#[cfg(test)]
+mod physical_fraction_tests {
+    use super::{clock, physical_from_fraction};
+
+    /// F-B (r38 L2 F4): XML holds Physical % Complete as a fraction; 1 is 100 %, 0.7143 is 71.43 %, a percent above 1 stays.
+    #[test]
+    fn physical_percent_reads_as_a_fraction() {
+        for (text, want) in [("1", "100"), ("0.7143", "71.43"), ("0.5", "50"), ("0", "0"), ("1.0", "100"), ("45", "45"), ("100", "100")] {
+            assert_eq!(physical_from_fraction(text), want, "{text}");
+        }
+    }
+
+    /// SAM's own export writes a shift's finish as the minute before it ends (calendars with 29-minute shifts too), so the
+    /// import reads every such finish, not only the ones before a whole hour.
+    #[test]
+    fn a_shift_finish_is_read_as_the_minute_after_it() {
+        for (text, want) in [("17:59:00", "18:00"), ("17:29:00", "17:30"), ("12:29:00", "12:30"), ("23:59:00", "00:00"), ("00:29:00", "00:30")] {
+            assert_eq!(clock(text, true).unwrap(), want, "{text}");
+        }
+        assert_eq!(clock("08:30:00", false).unwrap(), "08:30");
+        assert!(clock("17:60:00", true).is_err() && clock("17:29:30", true).is_err() && clock("17:00:00", true).is_err());
+    }
+    /// A shift that ends at 23:59:00 ends at midnight, which a calendar writes as 00:00 (a literal 24:00 is not read, so the
+    /// 7-day 24-hour calendar of SAM's own XML came back as Monday to Friday 08:00 to 16:00).
+    #[test]
+    fn a_shift_to_the_last_minute_of_the_day_ends_at_midnight() {
+        assert_eq!(clock("23:59:00", true).unwrap(), "00:00");
+        assert_eq!(clock("00:00:00", false).unwrap(), "00:00");
+    }
+
+}

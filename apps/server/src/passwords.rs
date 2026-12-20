@@ -2,7 +2,7 @@
 //! same account-bound sessions after proving a mapped identity.
 use crate::{accounts::ACCOUNT_LOCK, authz, error::Failure, identity::record_audit, store::{Account, Store, token_digest}};
 use ring::{pbkdf2, rand::{SecureRandom, SystemRandom}};
-use std::{collections::HashMap, num::NonZeroU32, sync::{Arc, Mutex}, time::{Duration, Instant}};
+use std::{collections::HashMap, future::Future, net::IpAddr, num::NonZeroU32, sync::{Arc, Mutex}, time::{Duration, Instant}};
 use tokio::sync::Semaphore;
 use tokio_postgres::Row;
 
@@ -12,6 +12,14 @@ const ITERATIONS: i32 = 600_000;
 const MAX_PASSWORD_BYTES: usize = 1024;
 const STAGE_LIFETIME: Duration = Duration::from_secs(600);
 const MAX_STAGED: usize = 128;
+/// How many sign-in names are paced at once. A full table drops the entry that is closest to expiring; it never refuses a
+/// real user because someone else sent many names.
+const MAX_TRACKED_NAMES: usize = 1024;
+/// Failed sign-ins one address may make in one window before further sign-ins from it are refused until the window ends.
+pub(crate) const ADDRESS_FAILURES: u32 = 10;
+pub(crate) const ADDRESS_WINDOW: Duration = Duration::from_secs(300);
+/// How many addresses are tracked at once; a full table drops the one whose window started first.
+const MAX_TRACKED_ADDRESSES: usize = 4096;
 
 #[derive(Clone, PartialEq, Eq)]
 pub(crate) struct PasswordHash {
@@ -52,7 +60,7 @@ impl PasswordHash {
     }
 }
 
-fn random_bytes() -> Result<[u8; 32], Failure> {
+pub(crate) fn random_bytes() -> Result<[u8; 32], Failure> {
     let mut bytes = [0; 32];
     SystemRandom::new().fill(&mut bytes).map_err(|_| Failure::Invariant("SAM could not generate secure random bytes."))?;
     Ok(bytes)
@@ -86,11 +94,57 @@ pub(crate) struct State {
     staged: Mutex<HashMap<String, Staged>>,
     work: Arc<Semaphore>,
     next_attempt: Mutex<HashMap<String, Instant>>,
+    by_address: Mutex<AddressThrottle>,
 }
 
 impl Default for State {
     fn default() -> Self {
-        Self { staged: Mutex::default(), work: Arc::new(Semaphore::new(2)), next_attempt: Mutex::default() }
+        Self { staged: Mutex::default(), work: Arc::new(Semaphore::new(2)), next_attempt: Mutex::default(), by_address: Mutex::default() }
+    }
+}
+
+/// The address a failed sign-in is counted against: an IPv6 address stands for its whole /64, because one subscriber
+/// usually holds a whole /64.
+pub(crate) fn throttle_key(address: IpAddr) -> IpAddr {
+    match address {
+        IpAddr::V6(v6) => {
+            let mut octets = v6.octets();
+            octets[8..].fill(0);
+            IpAddr::V6(octets.into())
+        }
+        v4 => v4,
+    }
+}
+
+/// Failed sign-ins per address in a fixed window that starts at the address's first failure.
+#[derive(Default)]
+pub(crate) struct AddressThrottle {
+    windows: HashMap<IpAddr, (Instant, u32)>,
+}
+
+impl AddressThrottle {
+    fn forget_expired(&mut self, now: Instant) {
+        self.windows.retain(|_, (started, _)| *started + ADDRESS_WINDOW > now);
+    }
+
+    /// True while the address has used up its failures in the current window.
+    pub(crate) fn blocked(&mut self, address: IpAddr, now: Instant) -> bool {
+        self.forget_expired(now);
+        self.windows.get(&throttle_key(address)).is_some_and(|(_, failures)| *failures >= ADDRESS_FAILURES)
+    }
+
+    /// Counts one failed sign-in; returns true when this one used up the address's failures.
+    pub(crate) fn failed(&mut self, address: IpAddr, now: Instant) -> bool {
+        self.forget_expired(now);
+        let key = throttle_key(address);
+        if !self.windows.contains_key(&key) && self.windows.len() >= MAX_TRACKED_ADDRESSES {
+            if let Some(oldest) = self.windows.iter().min_by_key(|(_, (started, _))| *started).map(|(key, _)| *key) {
+                self.windows.remove(&oldest);
+            }
+        }
+        let entry = self.windows.entry(key).or_insert((now, 0));
+        entry.1 += 1;
+        entry.1 == ADDRESS_FAILURES
     }
 }
 
@@ -138,9 +192,36 @@ impl State {
         let now = Instant::now();
         let mut next = self.next_attempt.lock().map_err(|_| Failure::Invariant("SAM could not check the sign-in limit."))?;
         next.retain(|_, until| *until > now);
-        if next.len() >= 1024 || next.contains_key(user) { return Err(Failure::PasswordBusy); }
+        if next.contains_key(user) { return Err(Failure::PasswordBusy); }
+        // A flood of different names must not lock real users out: make room by dropping the entry nearest to expiry.
+        while next.len() >= MAX_TRACKED_NAMES {
+            let Some(oldest) = next.iter().min_by_key(|(_, until)| **until).map(|(name, _)| name.clone()) else { break };
+            next.remove(&oldest);
+        }
         next.insert(user.to_owned(), now + Duration::from_secs(1));
         Ok(())
+    }
+
+    /// Refuses a sign-in from an address that has failed too often in the current window. No address (a request whose
+    /// origin is unknown) is not limited here.
+    pub(crate) fn check_address(&self, address: Option<IpAddr>) -> Result<(), Failure> {
+        let Some(address) = address else { return Ok(()) };
+        let mut throttle = self.by_address.lock().map_err(|_| Failure::Invariant("SAM could not check the sign-in limit."))?;
+        if throttle.blocked(address, Instant::now()) { return Err(Failure::PasswordBusy); }
+        Ok(())
+    }
+
+    /// Counts one failed sign-in against the address and logs it.
+    pub(crate) fn note_failure(&self, address: Option<IpAddr>) {
+        let Some(address) = address else { return };
+        let reached = match self.by_address.lock() {
+            Ok(mut throttle) => throttle.failed(address, Instant::now()),
+            Err(_) => false,
+        };
+        crate::logging::line(&format!("Failed SAM sign-in from {address}."));
+        if reached {
+            crate::logging::line(&format!("Sign-in limit reached for {address}: further sign-ins from it are refused for up to {} minutes.", ADDRESS_WINDOW.as_secs() / 60));
+        }
     }
 }
 
@@ -186,6 +267,15 @@ pub(crate) async fn issue_session(
 }
 
 impl Store {
+    /// Runs a sign-in attempt under the per-address limit (in addition to the per-name pacing the attempt does itself):
+    /// refused at once when the address has used up its failures, and a wrong password counts as one failure.
+    pub(crate) async fn limited_by_address<T>(&self, address: Option<IpAddr>, attempt: impl Future<Output = Result<T, Failure>>) -> Result<T, Failure> {
+        self.passwords.check_address(address)?;
+        let result = attempt.await;
+        if matches!(result, Err(Failure::InvalidPassword)) { self.passwords.note_failure(address); }
+        result
+    }
+
     pub(crate) async fn verify_current_password(&self, actor: &Account, password: String) -> Result<i64, Failure> {
         self.passwords.throttle_verification(&actor.id.to_lowercase())?;
         let row = self.pool().get().await?.query_opt(PASSWORD_ROW, &[&actor.id]).await?;
@@ -230,7 +320,18 @@ impl Store {
 }
 
 pub(crate) async fn revoke_sessions(tx: &tokio_postgres::Transaction<'_>, id: &str) -> Result<(), Failure> {
+    tx.execute("DELETE FROM sam_agent_codes WHERE account_id = $1", &[&id]).await?;
+    tx.execute("DELETE FROM sam_agent_grants WHERE account_id = $1", &[&id]).await?;
     tx.execute("DELETE FROM sam_password_sessions WHERE account_id = $1", &[&id]).await?;
+    Ok(())
+}
+
+/// Ends every password session of the account except the one whose token digest is `keep` (the sign-in that changed the
+/// password). When `keep` is not a session (a script token made the change) every session ends, as `revoke_sessions`.
+pub(crate) async fn revoke_other_sessions(tx: &tokio_postgres::Transaction<'_>, id: &str, keep: &[u8; 32]) -> Result<(), Failure> {
+    tx.execute("DELETE FROM sam_agent_codes WHERE account_id = $1", &[&id]).await?;
+    tx.execute("DELETE FROM sam_agent_grants WHERE account_id = $1", &[&id]).await?;
+    tx.execute("DELETE FROM sam_password_sessions WHERE account_id = $1 AND token_digest <> $2", &[&id, &keep.as_slice()]).await?;
     Ok(())
 }
 

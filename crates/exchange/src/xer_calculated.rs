@@ -51,6 +51,9 @@ pub(crate) struct Calculated<'a> {
     /// Updprog: the remaining start and finish the input row of an assignment holds where they are not its activity's (an
     /// assignment with its own remaining duration), by taskrsrc_id, for the curve spread of `source_schedule::curve_progress`.
     pub(crate) own_assignment_spans: std::cell::RefCell<BTreeMap<String, (String, String)>>,
+    /// The Remaining Duration (hours) an In Progress Task Dependent Fixed Units or Fixed Units/Time activity held before Schedule gave it its
+    /// own (`source_schedule::scheduled_remaining_durations`), by activity: the span its curve was spread over.
+    pub(crate) before_schedule_remaining: BTreeMap<String, f64>,
     input_planned_finish: std::cell::RefCell<BTreeMap<String, String>>,
     /// The file's Planned Duration (hours text) by activity, before `project_import` re-spans it from the driving assignments.
     input_duration: std::cell::RefCell<BTreeMap<String, String>>,
@@ -82,6 +85,10 @@ pub(crate) struct Calculated<'a> {
     /// The activities with a driving assignment (the standard Drive Activity Dates, TASKRSRC rollup_dates_flag Y), for a started
     /// Task Dependent activity's Planned dates (`task`).
     pub(crate) driven: BTreeSet<String>,
+    /// The activities with a driving assignment whose planned units (hours) equal the activity's own Planned Duration: the file's
+    /// duration is then the assignment's, not a leftover of its Planned dates, so `task` keeps it (a completed activity's original
+    /// duration must survive an export; MG29 A3030, 32 h over a two-day span).
+    pub(crate) duration_agrees: BTreeSet<String>,
     /// The started Task Dependent activities whose Planned Duration `task` re-spanned between their kept Planned dates; their
     /// assignments take their planned Units/Time over that span (`planned_assignment_dates`).
     respanned: std::cell::RefCell<BTreeSet<String>>,
@@ -222,6 +229,22 @@ impl<'a> Calculated<'a> {
             })
 .map(|a| a.id.clone())
 .collect();
+        let duration_agrees = doc
+.input
+.activities
+.iter()
+.filter(|a| {
+                a.resources.iter().any(|v| {
+                    sam_domain::assignments::ResourceAssignment::read(v).is_ok_and(|r| {
+                        r.drives_activity
+                            && r.planned_units_hours.trim().parse::<f64>().is_ok_and(|u| {
+                                u > 0.0 && ((u * 60.0).round() - a.duration_hours.minutes() as f64).abs() < 0.5
+                            })
+                    })
+                })
+            })
+.map(|a| a.id.clone())
+.collect();
         Ok(Self {
             results,
             finish,
@@ -233,6 +256,7 @@ impl<'a> Calculated<'a> {
             allow_negative_actuals: false,
             input_spans: Default::default(),
             own_assignment_spans: Default::default(),
+            before_schedule_remaining: crate::source_schedule::before_schedule_remaining(doc, calc),
             input_planned_finish: Default::default(),
             input_duration: Default::default(),
             input_remaining: Default::default(),
@@ -245,6 +269,7 @@ impl<'a> Calculated<'a> {
             profile: sam_domain::compat_version::Profile::standalone(),
             first_loe_task_id: None,
             driven,
+            duration_agrees,
             respanned: Default::default(),
             unprinted: Default::default(),
             input_planned_start: Default::default(),
@@ -425,7 +450,12 @@ impl<'a> Calculated<'a> {
         if !unstarted && unlocked && get(row, "task_type") == "TT_Task" && self.driven.contains(id) {
             let held = self.input_planned_finish.borrow().get(id).cloned().unwrap_or_default();
             let start = get(row, "target_start_date").to_owned();
+            // A finish before the start is no span (a file's Planned Finish ahead of its Planned Start gave a 0 h duration), and a
+            // completed activity whose driving assignment holds the file's own Planned Duration keeps that original duration.
+            let keeps_original = completed && self.duration_agrees.contains(id);
             if let (false, false, Some(calendar)) = (held.is_empty(), start.is_empty(), self.calendars.get(id))
+                && !keeps_original
+                && held.as_str() >= start.as_str()
                 && let Ok(minutes) = sam_engine::compat::working_minutes_between(calendar, &start, &held)
                 && minutes >= 0
             {
@@ -439,6 +469,10 @@ impl<'a> Calculated<'a> {
                     set(row, "target_drtn_hr_cnt", &sam_domain::work_time::format_minutes(minutes));
                     self.respanned.borrow_mut().insert(id.to_owned());
                 }
+            } else if keeps_original && !held.is_empty() && held.as_str() >= start.as_str() {
+                // The duration stays the assignment's, and the Planned Finish stays the file's (a completed activity's Planned dates are
+                // kept beside its duration, as before this rule).
+                set(row, "target_end_date", &held);
             }
         }
         // A milestone completed with no Planned dates (Update Progress finishing a milestone the file left blank, the stepped the 25.12 release
@@ -2642,7 +2676,8 @@ pub(crate) fn native(
     mut export: crate::project_export::Export,
 ) -> Result<crate::project_export::Export> {
     use crate::{TextEncoding, XerDocument, xer_overlay::Overlay};
-    let encoding = TextEncoding::Windows1252;
+    // A file written as UTF-8 (letters Windows-1252 cannot write) is read and written as UTF-8.
+    let encoding = if export.report.encoding == "utf8" { TextEncoding::Utf8 } else { TextEncoding::Windows1252 };
     let xer = XerDocument::parse_as_compat_loads(export.bytes, encoding)?.0;
     let mut overlay = Overlay::new(&xer);
     let calculated = Calculated::new(doc, calc)?;
@@ -2841,6 +2876,7 @@ mod tests {
                 allow_negative_actuals: false,
                 input_spans: Default::default(),
             own_assignment_spans: Default::default(),
+            before_schedule_remaining: Default::default(),
                 input_planned_finish: Default::default(),
                 input_duration: Default::default(),
             input_remaining: Default::default(),
@@ -2853,6 +2889,7 @@ mod tests {
                 profile: sam_domain::compat_version::Profile::standalone(),
                 first_loe_task_id: None,
                 driven: Default::default(),
+                duration_agrees: Default::default(),
                 respanned: Default::default(),
                 unprinted: Default::default(),
                 input_planned_start: Default::default(),
@@ -2941,6 +2978,7 @@ mod tests {
             allow_negative_actuals: false,
             input_spans: Default::default(),
             own_assignment_spans: Default::default(),
+            before_schedule_remaining: Default::default(),
             input_planned_finish: Default::default(),
             input_duration: Default::default(),
             input_remaining: Default::default(),
@@ -2953,6 +2991,7 @@ mod tests {
             profile: sam_domain::compat_version::Profile::standalone(),
             first_loe_task_id: None,
             driven: Default::default(),
+            duration_agrees: Default::default(),
             respanned: Default::default(),
             unprinted: Default::default(),
             input_planned_start: Default::default(),
@@ -2983,6 +3022,78 @@ mod tests {
             let mut row = locked.clone();
             calc.task("A", &mut row, Some(&locked), None);
             assert_eq!((get(&row, "target_start_date"), get(&row, "target_end_date")), (start, finish));
+        }
+    }
+
+    /// F-B (r38 L2 F3): a completed activity whose driving assignment holds its own Planned Duration keeps that original
+    /// duration (32 h over a two-day Planned span); one whose assignment does not agree is re-spanned between its Planned
+    /// dates as before (50 h file, 60 h span); a Planned Finish ahead of the Planned Start gives no span (16 h stays, not 0).
+    #[test]
+    fn completed_activity_keeps_its_original_duration() {
+        let result = ActivityResult {
+            key: ActivityKey { project: "P".into(), activity: "A".into() },
+            values: [("early_start_date", ""), ("early_end_date", ""), ("late_start_date", ""), ("late_end_date", ""),
+                ("total_float_hr_cnt", ""), ("free_float_hr_cnt", ""), ("remain_drtn_hr_cnt", "0")]
+.into_iter()
+.map(|(k, v)| (k.into(), v.into()))
+.collect(),
+        };
+        // (planned start, planned finish, hours, assignment agrees, wanted hours)
+        for (start, finish, hours, agrees, want) in [
+            ("2027-03-15 08:00", "2027-03-16 17:00", "32", true, "32"),
+            ("2027-03-15 08:00", "2027-03-16 17:00", "32", false, "16"),
+            ("2027-03-31 08:00", "2027-03-30 17:00", "16", false, "16"),
+        ] {
+                let calendar: Calendar = serde_json::from_value(serde_json::json!({
+                "id": "C", "working_weekdays": [1, 2, 3, 4, 5], "work_intervals": [["08:00", "12:00"], ["13:00", "17:00"]],
+                "exceptions": [], "hours_per_day": 8, "hours_per_week": 40, "hours_per_month": 160, "hours_per_year": 1920
+            }))
+.unwrap();
+            let mut calc = Calculated {
+                results: BTreeMap::from([("A", &result)]),
+                finish: String::new(),
+                longest: false,
+                calendars: BTreeMap::from([("A".to_owned(), std::rc::Rc::new(calendar))]),
+                file_calendars: BTreeMap::new(),
+                link_planned: true,
+                link_actuals: true,
+                allow_negative_actuals: false,
+                input_spans: Default::default(),
+                own_assignment_spans: Default::default(),
+                before_schedule_remaining: Default::default(),
+                input_planned_finish: Default::default(),
+                input_duration: Default::default(),
+                input_remaining: Default::default(),
+                data_date: String::new(),
+                import_data_date: String::new(),
+                rd_import_finish: Default::default(),
+                input_status: Default::default(),
+                input_actual_start: Default::default(),
+                rewrites_eight_places: false,
+                profile: sam_domain::compat_version::Profile::standalone(),
+                first_loe_task_id: None,
+                driven: BTreeSet::from(["A".to_owned()]),
+                duration_agrees: Default::default(),
+                respanned: Default::default(),
+                unprinted: Default::default(),
+                input_planned_start: Default::default(),
+                resource_calendars: Default::default(),
+                own_crews: Default::default(),
+                leveled: false,
+                use_expected_finish: false,
+            };
+            if agrees {
+                calc.duration_agrees.insert("A".to_owned());
+            }
+            let mut source = Cells::new();
+            for (k, v) in [("task_type", "TT_Task"), ("status_code", "TK_Complete"), ("target_start_date", start),
+                ("target_end_date", finish), ("target_drtn_hr_cnt", hours), ("lock_plan_flag", "N"),
+                ("act_start_date", start), ("act_end_date", finish)] {
+                set(&mut source, k, v);
+            }
+            let mut row = source.clone();
+            calc.task("A", &mut row, Some(&source), None);
+            assert_eq!(get(&row, "target_drtn_hr_cnt"), want, "{start} {finish} {hours} {agrees}");
         }
     }
 }

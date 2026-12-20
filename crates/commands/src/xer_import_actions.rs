@@ -17,6 +17,7 @@
 use crate::{obs_import, Result, Session};
 use sam_domain::{obs::ImportPolicy, workspace::ProjectDocument};
 use sam_exchange::project_import::Preview;
+#[cfg(feature = "local-store")]
 use sam_storage::Workspace;
 use serde::{Deserialize, Serialize};
 use std::{borrow::Cow, collections::{BTreeMap, BTreeSet}, path::Path};
@@ -161,6 +162,7 @@ fn renamed_previews<'a>(previews: &'a [Preview], rows: &[ImportPlanRow]) -> Resu
 
 /// Decide each project's action against what the workspace holds, refusing every combination the standard behaviour would not
 /// make sense of. Writes nothing.
+#[cfg(feature = "local-store")]
 pub fn plan(store: &Workspace, previews: &[Preview], choices: &BTreeMap<String, ImportAction>) -> Result<Vec<ImportPlanRow>> {
     let in_file: BTreeSet<&str> = previews.iter().map(|p| p.document.input.project.id.as_str()).collect();
     if let Some(unknown) = choices.keys().find(|id| !in_file.contains(id.as_str())) {
@@ -178,7 +180,7 @@ pub fn plan(store: &Workspace, previews: &[Preview], choices: &BTreeMap<String, 
             Some(action) => action,
             None => {
                 return Err(format!(
-                    "Project {id} already exists in this workspace. Choose Create New Project (adds a copy as {id}-1), Replace Project or Exclude from import for it; nothing was imported."
+                    "Project {id} already exists in this workspace. Choose Create New Project (adds a copy as {id}-1), Replace Project or Exclude from import for it; nothing was imported. On the command line use workspace import-xer-actions DB FILE ENCODING CONTEXT.json CHOICES.json, where CHOICES.json holds one choice per project ID, for example {{\"{id}\": \"replace\"}} (create_new, replace or exclude)."
 ))
             }
         };
@@ -197,7 +199,7 @@ pub fn plan(store: &Workspace, previews: &[Preview], choices: &BTreeMap<String, 
             (ImportAction::Replace, Some(r)) => {
                 store.require_local_project_writable(&id)?;
                 let next = r.checked_add(1).ok_or("Revision limit reached")?;
-                format!("Saved as revision {next} of the stored project; revision {r} stays in Revision History and can be restored.")
+                format!("Saved as revision {next} of the stored project; revision {r} stays in Revision History and can be restored. Baselines saved in SAM stay with the project; the import notes say if any cannot be kept.")
             }
             (ImportAction::CreateNew, None) => "Added as a new project.".into(),
             (ImportAction::Exclude, _) => "Left out of the import.".into(),
@@ -228,6 +230,7 @@ pub fn plan(store: &Workspace, previews: &[Preview], choices: &BTreeMap<String, 
     Ok(rows)
 }
 
+#[cfg(feature = "local-store")]
 pub fn review(
     store: &Workspace,
     previews: &[Preview],
@@ -236,6 +239,7 @@ pub fn review(
     review_with_policy(store, previews, choices, ImportPolicy::default())
 }
 
+#[cfg(feature = "local-store")]
 pub fn review_with_policy(
     store: &Workspace,
     previews: &[Preview],
@@ -251,6 +255,7 @@ pub fn review_with_policy(
     })
 }
 
+#[cfg(feature = "local-store")]
 fn stage_review(
     store: &Workspace,
     previews: &[Preview],
@@ -293,6 +298,7 @@ fn stage_review(
 
 /// Recheck the displayed Preview, then use its base revisions in one
 /// transaction. SQLite rechecks locks and revision pins before publishing.
+#[cfg(feature = "local-store")]
 pub fn commit_reviewed(
     store: &mut Workspace,
     previews: Vec<Preview>,
@@ -302,6 +308,7 @@ pub fn commit_reviewed(
     commit_reviewed_with_policy(store, previews, choices, ImportPolicy::default(), approval)
 }
 
+#[cfg(feature = "local-store")]
 pub fn commit_reviewed_with_policy(
     store: &mut Workspace,
     previews: Vec<Preview>,
@@ -313,6 +320,7 @@ pub fn commit_reviewed_with_policy(
     commit_plan(store, staged)
 }
 
+#[cfg(feature = "local-store")]
 pub fn commit_reviewed_at(
     path: &Path,
     previews: Vec<Preview>,
@@ -324,6 +332,7 @@ pub fn commit_reviewed_at(
 
 /// Validate a CLI approval with a read-only connection before opening the
 /// workspace for saving. Commit still checks the revision, OBS and lock pins.
+#[cfg(feature = "local-store")]
 pub fn commit_reviewed_at_with_policy(
     path: &Path,
     previews: Vec<Preview>,
@@ -339,6 +348,7 @@ pub fn commit_reviewed_at_with_policy(
     commit_plan(&mut store, staged)
 }
 
+#[cfg(feature = "local-store")]
 fn approved_import(
     store: &Workspace,
     previews: &[Preview],
@@ -346,6 +356,10 @@ fn approved_import(
     policy: ImportPolicy,
     approval: &str,
 ) -> Result<StagedImport> {
+    // A word that is not shaped like a code is said so, in the words every command uses.
+    if !(approval.len() == 64 && approval.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))) {
+        return Err(format!("{approval:?} is not the approval code the Preview printed (64 lowercase letters and digits). Nothing was imported. Run the import without the code for a new Preview, then add its code with --approve CODE at the end."));
+    }
     let staged = stage_review(store, previews, choices, policy)?;
     if staged.preview_sha256 != approval {
         return Err("Import Preview changed. Review the new Preview before committing. Nothing was imported.".into());
@@ -354,6 +368,7 @@ fn approved_import(
 }
 
 /// Apply a configured batch's actions to the exact in-memory preview.
+#[cfg(feature = "local-store")]
 pub fn import_with_actions(
     store: &mut Workspace,
     previews: Vec<Preview>,
@@ -363,6 +378,7 @@ pub fn import_with_actions(
     commit_plan(store, staged)
 }
 
+#[cfg(feature = "local-store")]
 fn commit_plan(store: &mut Workspace, staged: StagedImport) -> Result<ImportOutcome> {
     let mut kept = Vec::new();
     let mut excluded = Vec::new();

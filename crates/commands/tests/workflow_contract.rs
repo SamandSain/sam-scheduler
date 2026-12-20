@@ -309,6 +309,18 @@ fn native_xer_preview_binds_mode_state_destination_and_calculated_columns() {
     std::fs::remove_file(output).unwrap();
 }
 #[test]
+fn id_validation_changes_keep_only_schedules_that_still_replay() {
+    let mut session = sample();
+    session.schedule().unwrap();
+    let mut state = session.state().clone();
+    state.calculation.as_mut().unwrap().engine_source_sha256 =
+        "8b6fcf169cbae02f23fefc8aea75257dfc47331696ab90f7f301e04fa21f89bc".into();
+    assert!(Session::check_pending_calculation(&state).unwrap());
+    state.calculation.as_mut().unwrap().activities[0].values.clear();
+    assert!(!Session::check_pending_calculation(&state).unwrap());
+}
+
+#[test]
 fn schedule_save_reopen_edit_undo_and_export() {
     let db = path("db");
     let mut store = Workspace::create(&db).unwrap();
@@ -426,6 +438,10 @@ fn recover_unreadable_head_without_losing_concurrent_revision() {
     s.save(&mut store).unwrap();
     s.execute(activity("A1020", 8)).unwrap();
     s.save(&mut store).unwrap();
+    let mut unchanged = Session::recover(&store, "HP-01", 2).unwrap();
+    assert!(!unchanged.dirty());
+    assert_eq!(unchanged.save(&mut store).unwrap(), 2);
+    assert_eq!(store.history("HP-01").unwrap(), vec![2, 1]);
     let damage = rusqlite::Connection::open(&db).unwrap();
     damage
 .execute(

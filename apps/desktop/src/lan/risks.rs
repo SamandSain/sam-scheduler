@@ -57,10 +57,10 @@ impl App {
         if let Some(approval) = self.lan.queued_risk_commit.take() {
             let Some(remote) = self.lan.remote.as_ref() else { return };
             let (client, id) = (remote.client.clone(), remote.id.clone());
-            let started = self.lan.start(ctx, move || {
-                let result = client.commit_risks(&id, &approval);
+            let started = self.lan.start(ctx, crate::jobs::job!(move {
+                let result = crate::jobs::wait!(client.commit_risks(&id, &approval));
                 Reply::RiskCommit(Box::new(CommitReply { approval, result }))
-            });
+            }));
             match started {
                 Ok(()) => self.report(Ok("Committing the shared change\u{2026}".into())),
                 Err(error) => self.report(Err(error)),
@@ -83,10 +83,10 @@ impl App {
             Ok(prepared) => prepared,
             Err(error) => return self.report(Err(error)),
         };
-        let started = self.lan.start(ctx, move || {
-            let result = client.preview_risks(&id, &request);
+        let started = self.lan.start(ctx, crate::jobs::job!(move {
+            let result = crate::jobs::wait!(client.preview_risks(&id, &request));
             Reply::RiskPreview(Box::new(PreviewReply { request, commands: vec![command], result }))
-        });
+        }));
         match started {
             Ok(()) => self.report(Ok("Reading the shared Preview\u{2026}".into())),
             Err(error) => self.report(Err(error)),

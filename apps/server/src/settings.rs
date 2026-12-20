@@ -23,6 +23,13 @@ pub(crate) const SETTINGS: &[(&str, &str, bool)] = &[
     ("SAM_XER_EXPORT_DATE", "The date the scheduled XER export is made as of.", false),
     ("SAM_XER_EXPORT_CURRENCY", "The currency the scheduled XER export is made in.", false),
     ("SAM_REPORT_EXPORT_DIR", "The folder the scheduled report export job writes into.", true),
+    ("SAM_MAX_EDITORS", "The most editor accounts this server allows (a whole number, 0 or more). Without it there is no limit. Accounts named in SAM_SEAT_EXEMPT are not counted. A lower number does not remove anyone; it only stops new editors.", false),
+    ("SAM_SEAT_EXEMPT", "Account names, separated by commas, that do not count toward SAM_MAX_EDITORS (for example a service account that only manages accounts).", false),
+    ("SAM_CLOUD_SIGNIN_KEYS", "The public key of the Sam&Sain Cloud site that may sign people in to this server (64 hexadecimal characters; two, separated by a comma, while the site changes its key). Without it only this server's own sign-in works. Servers run by Sam&Sain Cloud set it.", false),
+    ("SAM_CLOUD_SIGNIN_ADDRESS", "This server's own address, for example https://acme.cloud.samandsain.com. A sign-in made for any other address is refused. Required with SAM_CLOUD_SIGNIN_KEYS.", false),
+    ("SAM_CLOUD_SIGNIN_SITE", "The address of the cloud site. The default is https://cloud.samandsain.com.", false),
+    ("SAM_TRUSTED_PROXY", "Set to loopback when a web server on this same computer passes requests to this server (a reverse proxy that does HTTPS). The server then reads the sign-in address from the proxy's X-Forwarded-For header, only for connections that come from this computer. Without it that header is ignored.", false),
+    ("SAM_WEB_DIR", "The folder that holds SAM's browser app (its index.html and the files it loads). When it is set, the server also serves the browser app at its own address: index.html at / and the other files at /web/. Without it the server serves the API only.", true),
     ("SAM_LOG_DIR", "A folder the server also writes its log into, one file a day (the newest 30 are kept). The Windows service uses %ProgramData%\\SAM Scheduler Server\\logs when this is not set.", true),
 ];
 

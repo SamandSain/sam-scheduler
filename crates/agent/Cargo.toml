@@ -6,8 +6,10 @@ rust-version.workspace = true
 license.workspace = true
 
 # The operation registry for agents: one list of operations read by the command line
-# (`sam-scheduler call`, `help --json`) and the MCP server. Workspace crates only; no new external dependency.
+# (`sam-scheduler call`, `help --json`) and the MCP server. The MCP handler is shared by both transports.
 [dependencies]
+rmcp.workspace = true
+tokio = { version = "1", features = ["rt"] }
 sam-domain.workspace = true
 sam-exchange.workspace = true
 sam-storage.workspace = true

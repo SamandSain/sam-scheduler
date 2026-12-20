@@ -353,6 +353,7 @@ pub fn stage_group(request: &Request, heads: Vec<ProjectRevision>, allow_retry: 
     Ok((Preview { preview_sha256, projects }, reviewed))
 }
 
+#[cfg(feature = "local-store")]
 fn workspace_stage(store: &sam_storage::Workspace, request: &Request, retry: bool) -> Result<(Preview, ReviewedMembers)> {
     let members = request.ordered()?;
     let ids: Vec<_> = members.iter().map(|member| member.id.as_str()).collect();
@@ -366,10 +367,12 @@ fn workspace_stage(store: &sam_storage::Workspace, request: &Request, retry: boo
     Ok((preview, reviewed))
 }
 
+#[cfg(feature = "local-store")]
 pub fn preview_workspace(store: &sam_storage::Workspace, request: &Request) -> Result<Preview> {
     workspace_stage(store, request, false).map(|(preview, _)| preview)
 }
 
+#[cfg(feature = "local-store")]
 pub fn commit_workspace(store: &mut sam_storage::Workspace, request: &Request, approved: &str) -> Result<Vec<crate::project_group::SavedProject>> {
     let (preview, reviewed) = workspace_stage(store, request, true)?;
     if preview.preview_sha256 != approved {

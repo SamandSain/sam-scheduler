@@ -360,3 +360,62 @@ fn apply_actuals_gives_reference_values_on_the_upcompat_case() {
 {}", differences.len(), differences.join("
 "));
 }
+
+/// whose curve spreads its units (rsp-hi-dt A1030 12 h, not the 16 h it held; rsn-dt A1030 71.3167 h): the activity the Activities table
+/// shows after Schedule, the saved project and the calculated export agree, and the early dates and float stay what the calculation
+/// gave. Every In Progress Task Dependent activity of the three curved cases is compared with the reference's compat-sched.xer.
+#[test]
+fn schedule_carries_the_reference_remaining_duration_into_the_activity() {
+    let expected: Value = serde_json::from_slice(&std::fs::read(fixture("expected.json")).unwrap()).unwrap();
+    let (mut report, mut compared) = (vec![], 0);
+    for case in CURVED {
+        let folder = fixture("cases").join(case);
+        let compat = XerDocument::parse(std::fs::read(folder.join("compat-sched.xer")).unwrap(), TextEncoding::Windows1252).unwrap();
+        let preview = sam_commands::preview_workspace_xer(&folder.join("input.xer"), TextEncoding::Windows1252, context())
+.unwrap_or_else(|e| panic!("{case}: import: {e}"))
+.remove(0);
+        let mut s = Session::new(preview.document).unwrap();
+        s.schedule().unwrap_or_else(|e| panic!("{case}: schedule: {e}"));
+        let shown = s.state().displayed_calculation().expect("Schedule's results are shown");
+        for row in rows(&compat, "TASK").iter().filter(|r| cell(r, "status_code") == "TK_Active" && cell(r, "task_type") == "TT_Task") {
+            let code = cell(row, "task_code");
+            let activity = s.document().input.activities.iter().find(|a| a.id == code).unwrap_or_else(|| panic!("{case}: {code} is not in the project"));
+            let want = (cell(row, "remain_drtn_hr_cnt").parse::<f64>().unwrap() * 60.0).round() as i64;
+            let on_screen = i64::from(activity.remaining_duration_hours.unwrap_or(activity.duration_hours).minutes());
+            let result = shown.activities.iter().find(|r| r.key.activity == code).and_then(|r| r.values.get("remain_drtn_hr_cnt")).map(|v| (v.parse::<f64>().unwrap() * 60.0).round() as i64);
+            compared += 1;
+            if on_screen != want || result != Some(want) {
+                report.push(format!("{case} {code}: the reference holds {want} min, the Activities table {on_screen} min, Schedule's result {result:?}"));
+            }
+        }
+        // The export reads that value: the same Remaining Duration in the calculated XER, beside the early dates the calculation gave.
+        let (got, _) = values(&export(&s, &format!("{case}-carried")), &expected);
+        let (want, _) = values(&compat, &expected);
+        for (key, want_values) in want.iter().filter(|(k, _)| k.starts_with("task|")) {
+            if let Some(have) = got.get(key)
+                && want_values.iter().zip(have).any(|(w, g)| !same(w, g))
+            {
+                report.push(format!("{case}: {key}: reference {want_values:?}, SAM {have:?}"));
+            }
+        }
+    }
+    assert!(compared >= 8, "only {compared} activities were compared");
+    assert!(report.is_empty(), "{}", report.join("\n"));
+}
+
+#[test]
+fn curved_xml_keeps_the_first_finish_and_does_not_spread_remaining_units_twice() {
+    let preview = sam_commands::preview_workspace_xer(&fixture("cases/upp1/input.xer"), TextEncoding::Windows1252, context()).unwrap().remove(0);
+    let mut session = Session::new(preview.document).unwrap();
+    session.schedule().unwrap();
+    let xml = session.export_xml_bytes().unwrap().bytes;
+    let text = std::str::from_utf8(&xml).unwrap();
+    let activity = text.split("<Activity>").skip(1).map(|a| a.split("</Activity>").next().unwrap())
+.find(|a| a.contains("<Id>A1030</Id>")).unwrap();
+    assert!(activity.contains("<RemainingEarlyFinishDate>2027-05-04T17:00:00</RemainingEarlyFinishDate>"));
+    let imported = sam_exchange::xml_import::preview(xml, context()).unwrap();
+    let mut reopened = Session::new(imported.document).unwrap();
+    reopened.schedule().unwrap();
+    let task = reopened.document().input.activities.iter().find(|a| a.id == "A1030").unwrap();
+    assert_eq!(task.remaining_duration_hours.unwrap().minutes(), 4279);
+}

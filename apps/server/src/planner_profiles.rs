@@ -89,8 +89,7 @@ mod tests {
 
     #[tokio::test]
     async fn private_layout_is_account_owned_and_lost_publish_privilege_writes_nothing() {
-        let Ok(url) = std::env::var("SAM_TEST_DATABASE_URL") else { return; };
-        let store = Store::connect(&url).unwrap();
+        let Some(store) = Store::connect_test_database().await else { return };
         let alice = account(format!("u3-alice-{}", std::process::id()), 121);
         let bob = account(format!("u3-bob-{}", std::process::id()), 122);
         for user in [&alice, &bob] { store.provision_account(&user.id, user.token_digest).await.unwrap(); }

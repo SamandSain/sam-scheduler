@@ -13,6 +13,7 @@ use sam_domain::{
     global_dictionaries::{self, GlobalTemplate},
     subject_udf::Fields,
 };
+#[cfg(feature = "local-store")]
 use sam_storage::Workspace;
 
 /// The step templates a project document still holds itself.
@@ -51,6 +52,7 @@ pub fn activity_steps(doc: &sam_domain::workspace::ProjectDocument, activity_id:
 /// revision. When the project's save fails, the session goes back to what was opened and the error says so; the next
 /// open finds those templates already in the workspace and moves them without adding second copies. The move is not
 /// an edit of the user's, so it leaves nothing to undo, and the notices the open produced stay.
+#[cfg(feature = "local-store")]
 pub fn adopt(store: &mut Workspace, session: &mut Session) -> Result<Vec<String>> {
     let own = project_templates(session.document())?;
     if own.is_empty() {

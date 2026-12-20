@@ -1,10 +1,14 @@
 //! What the command line and the MCP operation may change for one pack, on top of the project's saved pack settings and the
 //! window's defaults. One place builds the request from them, so the two give the same file list.
 use super::settings::{PackSettings, file_safe};
+#[cfg(feature = "local-store")]
 use super::{BuildRequest, setup};
 use crate::schedule_reports::{Options, ReportKind};
-use crate::{Result, Session};
+use crate::Result;
+#[cfg(feature = "local-store")]
+use crate::Session;
 use serde::{Deserialize, Serialize};
+#[cfg(feature = "local-store")]
 use std::path::Path;
 
 /// Every field is optional: what is left out stays as the project's saved pack settings (or the default) have it.
@@ -58,6 +62,13 @@ impl Choices {
             s.xer = v;
         }
         if let Some(v) = &self.xer_version {
+            // A version no build accepts is refused where it is chosen, not saved and then refused by every build.
+            if !sam_exchange::xer_version::is_known(sam_exchange::xer_version::canonical(v)) {
+                return Err(format!(
+                    "XER version {v} is not one of the supported export versions ({}). Nothing was saved.",
+                    sam_exchange::xer_version::accepted_words()
+));
+            }
             s.xer_version = sam_exchange::xer_version::canonical(v).to_owned();
         }
         if let Some(v) = self.health {
@@ -90,8 +101,14 @@ impl Choices {
             s.narrative = v;
         }
         if let Some(name) = &self.window_analysis {
-            s.window_analysis = true;
-            s.window_analysis_file = Some(name.clone());
+            // An empty name clears the choice (the command line's --no-window-analysis).
+            if name.trim().is_empty() {
+                s.window_analysis = false;
+                s.window_analysis_file = None;
+            } else {
+                s.window_analysis = true;
+                s.window_analysis_file = Some(name.clone());
+            }
         }
         if let Some(v) = self.zip {
             s.zip = v;
@@ -103,6 +120,7 @@ impl Choices {
 /// The request one pack is built from: the window's default for this project, with the choices on top (no layout files:
 /// the desktop prints those; the layouts named here are listed as printed by the desktop). A layout named that the project
 /// does not have is refused in plain words.
+#[cfg(feature = "local-store")]
 pub fn resolve(session: &Session, workspace: &Path, choices: &Choices) -> Result<BuildRequest> {
     let setup = setup(session, workspace)?;
     let mut request = setup.default_request;
@@ -112,6 +130,16 @@ pub fn resolve(session: &Session, workspace: &Path, choices: &Choices) -> Result
         if let Some(missing) = names.iter().find(|n| !saved.contains_key(*n)) {
             let have = if saved.is_empty() { "This project has no saved layouts.".to_owned() } else { format!("Its layouts are: {}.", saved.keys().cloned().collect::<Vec<_>>().join(", ")) };
             return Err(format!("The project has no layout named \"{missing}\". {have}"));
+        }
+    }
+    // A Window Analysis named here must exist for the project: refused where it is chosen, not saved and then refused by every
+    // build.
+    if let Some(name) = choices.window_analysis.as_deref().filter(|n| !n.trim().is_empty()) {
+        let project = session.document().input.project.id.clone();
+        let have = super::build::window_analyses_of(Some(workspace), &project);
+        if !have.iter().any(|n| n == name) {
+            let list = if have.is_empty() { "This project has no saved Window Analysis.".to_owned() } else { format!("Its saved Window Analyses are: {}.", have.join(", ")) };
+            return Err(format!("There is no saved Window Analysis named \"{name}\" for this project. {list} Use --no-window-analysis to leave it out. Nothing was saved."));
         }
     }
     if let Some(name) = &choices.name {

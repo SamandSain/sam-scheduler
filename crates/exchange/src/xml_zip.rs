@@ -8,7 +8,8 @@
 use std::io::{Cursor, Read, Write};
 
 pub use crate::xer_zip::{is_zip, MAX_ENTRIES};
-pub const MAX_ARCHIVE_BYTES: usize = 8 * 1024 * 1024;
+/// The same ceiling as an XER archive, and the ceiling for a plain.xml file read from disk.
+pub const MAX_ARCHIVE_BYTES: usize = crate::xer_zip::MAX_ARCHIVE_BYTES;
 
 /// Returns the bytes unchanged when they are not a ZIP archive; otherwise the single XML the archive holds.
 pub fn unpack_if_zip(bytes: Vec<u8>) -> Result<Vec<u8>, String> {
@@ -52,7 +53,7 @@ pub fn unpack(bytes: &[u8]) -> Result<(String, Vec<u8>), String> {
             let mut body = Vec::new();
             (&mut entry).take(limit + 1).read_to_end(&mut body).map_err(|e| format!("Unreadable ZIP entry {name}: {e}"))?;
             if body.len() as u64 > limit {
-                return Err(format!("ZIP entry {name} unpacks to more than the 2 MiB semantic import limit"));
+                return Err(format!("ZIP entry {name} unpacks to more than the {} MiB semantic import limit", crate::xml_import::MAX_XML_SOURCE_BYTES >> 20));
             }
             Ok((name, body))
         }

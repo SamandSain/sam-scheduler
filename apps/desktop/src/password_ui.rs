@@ -24,6 +24,18 @@ impl Drop for Hidden {
     }
 }
 
+/// The client for the account signed in to `origin`: the sign-in kept by this computer on the desktop, the one this page
+/// holds in the browser.
+#[cfg(not(target_arch = "wasm32"))]
+fn saved_client(origin: &str) -> Result<sam_lan_client::Client, String> {
+    sam_lan_client::Client::from_saved_session(origin)
+}
+
+#[cfg(target_arch = "wasm32")]
+fn saved_client(origin: &str) -> Result<sam_lan_client::Client, String> {
+    sam_lan_client::Client::from_env(origin)
+}
+
 enum Reply {
     Preview(Result<Value, String>),
     Commit(Result<Value, String>),
@@ -52,15 +64,26 @@ impl ChangePassword {
         Self { origin, current: Hidden::default(), new: Hidden::default(), confirm: Hidden::default(), review: None, waiting: None, error: None }
     }
 
-    fn run(&mut self, ctx: &egui::Context, job: impl FnOnce(String) -> Reply + Send + 'static) {
-        let (send, receive) = std::sync::mpsc::channel();
-        let (origin, repaint) = (self.origin.trim().to_owned(), ctx.clone());
-        std::thread::spawn(move || {
-            let _ = send.send(job(origin));
-            repaint.request_repaint();
-        });
-        self.error = None;
-        self.waiting = Some(receive);
+    #[cfg(not(target_arch = "wasm32"))]
+    fn run(&mut self, ctx: &egui::Context, job: impl FnOnce() -> Reply + Send + 'static) {
+        match crate::jobs::spawn("sam-change-password", ctx, job) {
+            Ok(receive) => {
+                self.error = None;
+                self.waiting = Some(receive);
+            }
+            Err(error) => self.error = Some(format!("Could not start the request: {error}")),
+        }
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    fn run(&mut self, ctx: &egui::Context, job: impl std::future::Future<Output = Reply> + 'static) {
+        match crate::jobs::spawn("sam-change-password", ctx, job) {
+            Ok(receive) => {
+                self.error = None;
+                self.waiting = Some(receive);
+            }
+            Err(error) => self.error = Some(format!("Could not start the request: {error}")),
+        }
     }
 
     /// Draws the window: (close, a status line).
@@ -144,21 +167,28 @@ impl ChangePassword {
             } else {
                 let (current, new) = (std::mem::take(&mut self.current.0), std::mem::take(&mut self.new.0));
                 self.confirm.0.clear();
-                self.run(ctx, move |origin| {
+                let origin = self.origin.trim().to_owned();
+                self.run(ctx, crate::jobs::job!(move {
                     let (mut current, mut new) = (current, new);
-                    let result = sam_lan_client::Client::from_saved_session(&origin)
-.and_then(|c| c.preview_own_password::<Value>(&current, &new).map_err(|e| e.to_string()));
+                    let result = match saved_client(&origin) {
+                        Ok(c) => crate::jobs::wait!(c.preview_own_password::<Value>(&current, &new)).map_err(|e| e.to_string()),
+                        Err(e) => Err(e),
+                    };
                     current.clear();
                     new.clear();
                     Reply::Preview(result)
-                });
+                }));
                 outcome = Some(Ok("Asking the server for its preview…".into()));
             }
         }
         if confirm && let Some((_, approval)) = self.review.take() {
-            self.run(ctx, move |origin| {
-                Reply::Commit(sam_lan_client::Client::from_saved_session(&origin).and_then(|c| c.commit_own_password::<Value>(&approval).map_err(|e| e.to_string())))
-            });
+            let origin = self.origin.trim().to_owned();
+            self.run(ctx, crate::jobs::job!(move {
+                Reply::Commit(match saved_client(&origin) {
+                    Ok(c) => crate::jobs::wait!(c.commit_own_password::<Value>(&approval)).map_err(|e| e.to_string()),
+                    Err(e) => Err(e),
+                })
+            }));
         }
         (close, outcome)
     }

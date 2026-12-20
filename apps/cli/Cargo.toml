@@ -21,7 +21,7 @@ mimalloc.workspace = true
 # on (already locked at the version apps/server uses); every tool call runs on a blocking thread, then on the command
 # stack, because SAM's commands and the shared-server client are blocking.
 rmcp.workspace = true
-tokio = { version = "1", default-features = false, features = ["rt"] }
+tokio = { version = "1", default-features = false, features = ["rt", "io-util", "io-std"] }
 [lints]
 workspace = true
 

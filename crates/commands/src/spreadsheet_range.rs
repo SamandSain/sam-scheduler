@@ -241,6 +241,7 @@ pub fn stage_local(
     Ok((staged, preview))
 }
 
+#[cfg(feature = "local-store")]
 pub fn commit_local(
     store: &mut sam_storage::Workspace,
     project: &str,

@@ -7,6 +7,8 @@ macro_rules! fault_point { ($point:expr) => { crate::fault::hit($point) }; }
 #[cfg(not(feature = "fault-injection"))]
 macro_rules! fault_point { ($point:expr) => { Ok::<(), crate::error::Failure>(()) }; }
 mod accounts;
+mod seats;
+mod client_address;
 mod passwords;
 mod admin_preferences;
 mod cpp;
@@ -14,6 +16,7 @@ mod user_preferences;
 mod mail;
 mod notify;
 mod api;
+mod agents;
 mod backup;
 mod categories;
 mod authz;
@@ -32,6 +35,8 @@ mod planner_profiles;
 mod offline;
 /// LDAP sign-in, OFF by default.
 mod ldap;
+/// Sign-in with a Sam&Sain Cloud account, OFF by default.
+mod cloud_sign_in;
 /// Record-level merging of concurrent shared edits.
 mod record_merge;
 mod profiles;
@@ -41,6 +46,7 @@ mod summarize_job;
 mod xer_export_job;
 mod report_export_job;
 mod visibility;
+mod web;
 mod portfolios;
 mod obs;
 mod global_security;
@@ -65,7 +71,7 @@ use store::{Store, builtin_profile_for_role, token_digest};
 use tokio::{net::TcpListener, signal};
 
 const USAGE: &str = "sam-server [--config <settings-file>] [serve | setup <admin-name> [--password-file <file>] | check-settings | new-certificate <cert.pem> <key.pem> <host name>... | install-service | uninstall-service | service-status | migrate | seed <state.json> | apply-migration <reviewed-batch.json> [<preview-sha256>] | show-migration-eps <source-namespace> | company-calendars <source-namespace> | preview-company-calendar <reviewed-calendar.json> | commit-company-calendar <reviewed-calendar.json> <preview-sha256> | preview-company-resource <reviewed-resource.json> | commit-company-resource <reviewed-resource.json> <preview-sha256> | apply-company-object <reviewed-object.json> | check-company-fields <reviewed-fields.json> | apply-company-fields <reviewed-fields.json> | account <account-id> | \
-role <project-id> <account-id> <viewer|editor> | profile <project-id> <account-id> <profile-name> | admin <account-id> <grant|revoke> | verify-backup <backup-folder> | restore-backup <backup-folder> | restore-project <backup-folder> <project-id> [revision] | prune-backups <folder> <keep> | preview-migration <reviewed-batch.json> | table-digests | eps-manager <source-namespace> <account-id> <grant|revoke> | new-secret-key <file>]";
+role <project-id> <account-id> <viewer|editor> | profile <project-id> <account-id> <profile-name> | admin <account-id> <grant|revoke> | backup-now | verify-backup <backup-folder> | restore-backup <backup-folder> | restore-project <backup-folder> <project-id> [revision] | prune-backups <folder> <keep> | preview-migration <reviewed-batch.json> | table-digests | eps-manager <source-namespace> <account-id> <grant|revoke> | new-secret-key <file>]";
 
 fn main() -> ExitCode {
     let raw: Vec<String> = env::args().skip(1).collect();
@@ -220,6 +226,23 @@ async fn run(args: Vec<String>) -> Result<(), Failure> {
             configured_store()?.set_admin(account, *action == "grant").await?;
             println!("Saved administrator {action} for {account}.");
         }
+        ["backup-now"] => {
+            // The same backup the nightly job writes (same folder, copy and retention), checked before it is reported.
+            // The folder is the only thing written to standard output; notes go to standard error.
+            let dir = settings::var_os("SAM_BACKUP_DIR").map(PathBuf::from)
+.ok_or_else(|| Failure::Invalid("SAM_BACKUP_DIR is not set. Name the folder the backups are written to.".into()))?;
+            let store = configured_store()?;
+            store.check_schema().await?;
+            let name = backup::write_backup(&store, &dir, backup::MANUAL_RUN).await.map_err(|error| match error {
+                backup::BackupError::Failed(message) => Failure::Invalid(message),
+                backup::BackupError::Cancelled => Failure::Invalid("The backup was cancelled.".into()),
+            })?;
+            let folder = dir.join(&name);
+            backup::verify_backup(&folder).map_err(|reason| Failure::Invalid(format!("The backup {} was written but did not verify: {reason}", folder.display())))?;
+            let note = backup::after_backup(&dir, &name).map_err(Failure::Invalid)?;
+            eprintln!("Backup written and verified: {note}");
+            println!("{}", folder.display());
+        }
         ["verify-backup", folder] => {
             let tables = backup::verify_backup(std::path::Path::new(folder))
 .map_err(|reason| Failure::Invalid(format!("The backup {folder} cannot be used: {reason}")))?;
@@ -301,6 +324,9 @@ impl Listen {
 .unwrap_or_else(|| "127.0.0.1:8080".into())
 .parse::<SocketAddr>()
 .map_err(|_| Failure::Invalid("SAM_LISTEN must be an IP address and port.".into()))?;
+        if let Some(problem) = client_address::settings_problem().or_else(seats::settings_problem).or_else(web::settings_problem).or_else(cloud_sign_in::settings_problem) {
+            return Err(Failure::Invalid(problem));
+        }
         let certificate = settings::var_os("SAM_TLS_CERT_PEM");
         let key = settings::var_os("SAM_TLS_KEY_PEM");
         let tls = match (certificate, key) {
@@ -326,8 +352,11 @@ pub(crate) async fn serve_command(shutdown: impl std::future::Future<Output = ()
         None => logging::line("SAM server settings file: none (the environment is used)"),
     }
     let listen = Listen::from_settings()?;
+    if let Some(problem) = setup::export_date_problem() { return Err(Failure::Invalid(problem)); }
+    if let Some(problem) = setup::export_currency_problem() { return Err(Failure::Invalid(problem)); }
     let store = configured_store()?;
     store.check_schema().await?;
+    store.repair_project_ids().await?;
     let job_zone = jobs::check_server_zone(&store).await?;
     logging::line(&format!("SAM server job time zone: {job_zone}"));
     match store.secret_key() {
@@ -352,7 +381,8 @@ async fn serve(store: Store, listen: Listen, shutdown: impl std::future::Future<
 .await
 .map_err(|error| Failure::Invalid(format!("The server could not listen on {}: {error}. Check that no other program uses that port and that SAM_LISTEN is an address of this computer.", listen.address)))?;
     let address = listener.local_addr().map_err(Failure::internal)?;
-    let app = api::router(store);
+    let app = web::serve_from_settings(api::router(store))
+.layer(axum::middleware::from_fn(agents::cloud_return));
     if let Some((certificate, key)) = listen.tls {
         let tls = RustlsConfig::from_pem_file(&certificate, &key)
 .await
@@ -368,12 +398,12 @@ async fn serve(store: Store, listen: Listen, shutdown: impl std::future::Future<
         logging::line(&format!("SAM LAN listening on https://{address}"));
         server
 .handle(handle)
-.serve(app.into_make_service())
+.serve(app.into_make_service_with_connect_info::<SocketAddr>())
 .await
 .map_err(Failure::internal)?;
     } else {
         logging::line(&format!("SAM local test listener on http://{address}"));
-        axum::serve(listener, app)
+        axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>())
 .with_graceful_shutdown(shutdown)
 .await
 .map_err(Failure::internal)?;

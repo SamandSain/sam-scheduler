@@ -134,14 +134,14 @@ impl App {
         if let Some(approval) = self.lan.queued_resource_commit.take() {
             let Some(remote) = self.lan.remote.as_ref() else { return };
             let (client, id) = (remote.client.clone(), remote.id.clone());
-            let started = self.lan.start(ctx, move || {
+            let started = self.lan.start(ctx, crate::jobs::job!(move {
                 let result = if uses_distribution(&approval.request) {
-                    client.commit_distribution(&id, &approval)
+                    crate::jobs::wait!(client.commit_distribution(&id, &approval))
                 } else {
-                    client.commit_resources(&id, &approval)
+                    crate::jobs::wait!(client.commit_resources(&id, &approval))
                 };
                 Reply::ResourceCommit(Box::new(CommitReply { approval, result }))
-            });
+            }));
             match started {
                 Ok(()) => self.report(Ok("Committing the shared change\u{2026}".into())),
                 Err(error) => self.report(Err(error)),
@@ -159,21 +159,23 @@ impl App {
             Ok(prepared) => prepared,
             Err(error) => return self.report(Err(error)),
         };
-        let started = self.lan.start(ctx, move || {
+        let started = self.lan.start(ctx, crate::jobs::job!(move {
             let preview = if uses_distribution(&request) {
-                client.preview_distribution(&id, &request)
+                crate::jobs::wait!(client.preview_distribution(&id, &request))
             } else {
-                client.preview_resources(&id, &request)
+                crate::jobs::wait!(client.preview_resources(&id, &request))
             };
-            let result = preview.and_then(|preview| {
-                let warn = match commands.iter().find(|c| sam_commands::manual_status_activity(c).is_some()) {
-                    Some(command) => super::network::progress_warning_enabled(&client, command)?,
-                    None => false,
-                };
-                Ok((preview, warn))
-            });
+            let result = match preview {
+                Ok(preview) => {
+                    match commands.iter().find(|c| sam_commands::manual_status_activity(c).is_some()) {
+                        Some(command) => crate::jobs::wait!(super::network::progress_warning_enabled(&client, command)).map(|warn| (preview, warn)),
+                        None => Ok((preview, false)),
+                    }
+                }
+                Err(error) => Err(error),
+            };
             Reply::ResourcePreview(Box::new(PreviewReply { request, commands, result }))
-        });
+        }));
         match started {
             Ok(()) => self.report(Ok("Reading the shared Preview\u{2026}".into())),
             Err(error) => self.report(Err(error)),

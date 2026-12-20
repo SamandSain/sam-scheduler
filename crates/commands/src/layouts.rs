@@ -351,7 +351,7 @@ impl Session {
         self.require_whole()?;
         let (preview, layouts) = self.plan_layout_change(change)?;
         if (self.layout_change_needs_review(change) || approved.is_some()) && approved != Some(&preview.preview_sha256) {
-            return Err("The layout change needs a matching Preview. Review it before committing.".into());
+            return Err("That approval code does not fit this layout change on what is saved now. Nothing was saved. Run the command again without the code for a new Preview.".into());
         }
         if layouts != self.state.activity_layouts {
             let mut next = self.state.clone();
@@ -373,8 +373,14 @@ impl Session {
             check_group_codes(layout, self.document())?;
             check_rule_references(layout, self.document())?;
             let action = if before.saved.contains_key(name) { "Replace" } else { "Create" };
-            let mode = if layout.visualizer.gantt_view { "Gantt" } else { "Timescaled Logic Diagram" };
-            changes.push(format!("{action} {name:?} · {mode} · {} curtain(s)", layout.visualizer.curtains.len()));
+            // An ordinary Activities layout is described as one; the Visualizer words are only for a layout that sets the
+            // Visualizer.
+            if layout.visualizer == sam_domain::layouts::VisualizerSettings::default() {
+                changes.push(format!("{action} {name:?} · Activities layout · {} column(s)", layout.columns.len()));
+            } else {
+                let mode = if layout.visualizer.gantt_view { "Visualizer Gantt" } else { "Visualizer Timescaled Logic Diagram" };
+                changes.push(format!("{action} {name:?} · {mode} · {} column(s) · {} curtain(s)", layout.columns.len(), layout.visualizer.curtains.len()));
+            }
             after.saved.insert(name.into(), layout.migrated());
             Ok(())
         };
@@ -384,6 +390,11 @@ impl Session {
                     return Err("Cannot replace an unknown layout; choose create".into());
                 }
                 put(name, layout, *replace)?;
+                // Saving a layout also makes it the active one; the preview's one line says so (no extra line, so the
+                // count of changes stays one per layout).
+                if before.active.as_ref() != Some(name) {
+                    if let Some(line) = changes.last_mut() { line.push_str(" · becomes the active layout"); }
+                }
                 after.active = Some(name.clone());
             }
             LayoutChange::Import { file, replace } => {
@@ -391,7 +402,10 @@ impl Session {
                 for entry in &file.layouts { put(&entry.name, &entry.layout, *replace)?; }
             }
             LayoutChange::Delete { name } => {
-                if after.saved.remove(name).is_none() { return Err("Unknown saved layout".into()); }
+                if after.saved.remove(name).is_none() {
+                    let have = after.saved.keys().map(|n| format!("{n:?}")).collect::<Vec<_>>().join(", ");
+                    return Err(format!("Unknown saved layout {name:?}. {}", if have.is_empty() { "The project has no saved layouts.".to_owned() } else { format!("The saved layouts are: {have}.") }));
+                }
                 if after.active.as_ref() == Some(name) { after.active = None; }
                 changes.push(format!("Delete {name:?}"));
             }

@@ -8,6 +8,7 @@ use std::path::Path;
 /// must also be accepted as a SAM project, so a preview never succeeds on a file the import then refuses.
 pub fn import_check(bytes: Vec<u8>, context: ImportContext) -> Result<(msp_xml::MspPreview, Session)> {
     let imported = msp_xml::preview(msp_xml::Format::Sdef, bytes, context)?;
+    crate::validation::validate_new_ids(&imported.document).map_err(|e| format!("SDEF: {}. The file was not imported.", e.trim_end_matches('.')))?;
     let session = Session::new(imported.document.clone()).map_err(|e| format!("SDEF: {e}. The file was not imported."))?;
     Ok((imported, session))
 }
@@ -15,15 +16,19 @@ pub fn import_check(bytes: Vec<u8>, context: ImportContext) -> Result<(msp_xml::
 impl Session {
     /// Write the project as an SDEF file to a new path; refuses what SDEF cannot carry and writes nothing then.
     pub fn export_sdef(&self, path: &Path) -> Result<sdef::SdefExportReport> {
+        let (bytes, report) = self.export_sdef_bytes()?;
+        write_new(path, &bytes)?;
+        Ok(report)
+    }
+
+    /// The SDEF file as bytes, with its report; refuses what SDEF cannot carry. Nothing is written.
+    pub fn export_sdef_bytes(&self) -> Result<(Vec<u8>, sdef::SdefExportReport)> {
         let state = self.state();
-        if !state.baselines.is_empty() {
-            return Err("Export of local baselines to SDEF is unsupported. Nothing was written.".into());
-        }
         if state.accepted_leveling.is_some() {
             return Err("Accepted leveling is separate from CPM and cannot be written into SDEF. Nothing was written.".into());
         }
-        let export = sdef::export(self.document())?;
-        write_new(path, &export.bytes)?;
-        Ok(export.report)
+        let mut export = sdef::export(self.document())?;
+        export.report.baselines_left_out = state.baselines.len();
+        Ok((export.bytes, export.report))
     }
 }

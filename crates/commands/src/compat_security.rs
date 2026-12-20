@@ -2,6 +2,7 @@
 //! what SAM may show and allow. SAM never edits users, profiles or OBS access, and never
 //! reads stored passwords. When permission cannot be established the answer is a refusal.
 
+#[cfg(feature = "local-store")]
 use sam_storage::compat_admin::{Grid, TableSet};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};

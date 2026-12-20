@@ -10,14 +10,14 @@ use serde_json::{Value, json};
 use std::{fmt, sync::mpsc::{Receiver, TryRecvError}};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum Act { Create, Disable, Enable, Rotate, Revoke, SetPassword, RevokePassword, RevokeSessions, Grant, ChangeRole, RemoveRole, MakeAdmin, RemoveAdmin, Delete }
+enum Act { Create, Disable, Enable, Rotate, Revoke, SetPassword, RevokePassword, RevokeSessions, Grant, ChangeRole, RemoveRole, MakeAdmin, RemoveAdmin, SetSeat, Delete }
 
 impl Act {
     fn wire(self) -> &'static str {
         match self {
             Self::Create => "create", Self::Disable => "disable", Self::Enable => "enable", Self::Rotate => "rotate-token",
             Self::Revoke => "revoke-token", Self::Grant => "grant", Self::ChangeRole => "change-role",
-            Self::RemoveRole => "remove-grant", Self::MakeAdmin => "make-admin", Self::RemoveAdmin => "remove-admin",
+            Self::RemoveRole => "remove-grant", Self::MakeAdmin => "make-admin", Self::RemoveAdmin => "remove-admin", Self::SetSeat => "set-seat",
             Self::SetPassword => "set-password", Self::RevokePassword => "revoke-password",
             Self::RevokeSessions => "revoke-sessions",
             Self::Delete => "delete",
@@ -41,6 +41,8 @@ struct Row {
     has_token: bool,
     has_password: bool,
     administrator: bool,
+    /// editor or viewer (an older server does not say, and every account there is an editor).
+    seat: String,
     revision: i64,
     grants: Vec<(String, String)>,
 }
@@ -54,13 +56,14 @@ impl Row {
             has_token: value["has_token"].as_bool()?,
             has_password: value["has_password"].as_bool().unwrap_or(false),
             administrator: value["administrator"].as_bool()?,
+            seat: value["seat"].as_str().unwrap_or("editor").to_owned(),
             revision: value["revision"].as_i64()?,
             grants: value["grants"].as_array()?.iter()
 .map(|g| Some((g["project_id"].as_str()?.to_owned(), g["profile"].as_str().or(g["role"].as_str())?.to_owned()))).collect::<Option<_>>()?,
         })
     }
-    /// The list's five cells: account, how it signs in, administrator, status, project roles.
-    fn cells(&self) -> [String; 5] {
+    /// The list's six cells: account, how it signs in, administrator, seat, status, project roles.
+    fn cells(&self) -> [String; 6] {
         let signs_in = match (self.has_password, self.has_token) {
             (true, true) => "Password and token",
             (true, false) => "Password",
@@ -68,7 +71,7 @@ impl Row {
             (false, false) => "Nothing yet",
         };
         let status = if self.deleted { "Deleted" } else if self.disabled { "Disabled" } else { "Active" };
-        [self.id.clone(), signs_in.into(), if self.administrator { "Yes".into() } else { String::new() }, status.into(), self.roles_text()]
+        [self.id.clone(), signs_in.into(), if self.administrator { "Yes".into() } else { String::new() }, self.seat.clone(), status.into(), self.roles_text()]
     }
 
     fn roles_text(&self) -> String {
@@ -135,6 +138,7 @@ impl ProfileRow {
 
 #[derive(Debug)]
 pub(crate) struct Accounts {
+    connections: crate::ai_agent_ui::connections::Panel,
     origin: String,
     rows: Option<Vec<Row>>,
     selected: Option<usize>,
@@ -176,7 +180,7 @@ impl Accounts {
     pub(crate) fn new(origin: String) -> Self {
         // The list reads itself only when the window opens with a server named; one typed in is read by Refresh.
         let asked = origin.trim().is_empty();
-        Self { origin, rows: None, selected: None, act: Act::Disable, new_name: String::new(), project: String::new(),
+        Self { origin, connections: Default::default(), rows: None, selected: None, act: Act::Disable, new_name: String::new(), project: String::new(),
                create_with_password: true, password: Secret::default(), confirmation: Secret::default(),
                role: "Viewer".into(), page: Page::Accounts, profiles: None, catalog: Vec::new(),
                profile_selected: None, profile_act: ProfileAct::Create, profile_name: String::new(), profile_checks: Vec::new(), template: None, template_note: None, review: None, token: None, waiting: None, committing: false, ldap_page: false, form: None, profile_form: false, profiles_asked: false, asked }
@@ -195,6 +199,7 @@ impl Accounts {
             request["project_id"] = json!(self.project.trim());
         }
         if self.act.needs_role() { request["profile"] = json!(self.role); }
+        if self.act == Act::SetSeat { request["seat"] = json!(if row.seat == "viewer" { "editor" } else { "viewer" }); }
         Ok(request)
     }
 
@@ -379,13 +384,14 @@ impl Accounts {
             });
             ui.label(egui::RichText::new("Only a SAM administrator lists and changes accounts. Every change shows the server's preview first.").color(crate::theme::SECONDARY));
             let rows = self.rows.as_deref().unwrap_or_default();
-            let cells: Vec<[String; 5]> = rows.iter().map(Row::cells).collect();
+            let cells: Vec<[String; 6]> = rows.iter().map(Row::cells).collect();
             let cols = [
                 kit::Col::fit(ui, "Account", cells.iter().map(|c| c[0].clone()).chain(std::iter::once("a.planner.name".to_owned()))),
                 kit::Col::fit(ui, "Signs in with", cells.iter().map(|c| c[1].clone()).chain(std::iter::once("Password and token".to_owned()))),
                 kit::Col::fit(ui, "Administrator", cells.iter().map(|c| c[2].clone())),
-                kit::Col::fit(ui, "Status", cells.iter().map(|c| c[3].clone()).chain(std::iter::once("Disabled".to_owned()))),
-                kit::Col::fit(ui, "Project roles", cells.iter().map(|c| c[4].clone()).chain(std::iter::once("TERMINAL-2 Editor, PLANT-7 Viewer".to_owned()))),
+                kit::Col::fit(ui, "Seat", cells.iter().map(|c| c[3].clone()).chain(std::iter::once("Viewer".to_owned()))),
+                kit::Col::fit(ui, "Status", cells.iter().map(|c| c[4].clone()).chain(std::iter::once("Disabled".to_owned()))),
+                kit::Col::fit(ui, "Project roles", cells.iter().map(|c| c[5].clone()).chain(std::iter::once("TERMINAL-2 Editor, PLANT-7 Viewer".to_owned()))),
             ];
             let empty = match (&self.rows, busy) {
                 (None, true) => Some("Reading the accounts…"),
@@ -425,6 +431,8 @@ impl Accounts {
                     if col.button(Btn::new(if disabled { "E&nable" } else { "Di&sable" }).enabled(live).why("Select an account.")) { p = Some(Pressed::Now(if disabled { Act::Enable } else { Act::Disable })); }
                     let admin = sel.is_some_and(|r| r.administrator);
                     if col.button(Btn::new(if admin { "Remove Ad&ministrator" } else { "Make Ad&ministrator" }).enabled(live).why("Select an account.")) { p = Some(Pressed::Now(if admin { Act::RemoveAdmin } else { Act::MakeAdmin })); }
+                    let viewer = sel.is_some_and(|r| r.seat == "viewer");
+                    if col.button(Btn::new(if viewer { "Make Editor Seat" } else { "Make &Viewer Seat" }).enabled(live).why("Select an account.").hint("A viewer seat can hold read-only profiles only and cannot be an administrator")) { p = Some(Pressed::Now(Act::SetSeat)); }
                     if col.button(Btn::new("Project &Roles...").enabled(live).why("Select an account.")) { p = Some(Pressed::Form(Act::Grant)); }
                     col.gap();
                     if col.button(Btn::new("New &Token").enabled(live).why("Select an account.").hint("A token for scripts and the command line; the old one stops working")) { p = Some(Pressed::Now(Act::Rotate)); }
@@ -462,6 +470,13 @@ impl Accounts {
                 Some(Pressed::Refresh) => operation = Some(Operation::List),
                 Some(Pressed::Close) => close = true,
                 None => {}
+            }
+            if self.form.is_none() && !busy && let Some(row) = self.selected.and_then(|n| self.rows.as_ref()?.get(n)) {
+                if !row.deleted {
+                    ui.collapsing(format!("Connected apps for {}",row.id), |ui| {
+                        self.connections.show(ui,ctx,&self.origin,Some(&row.id));
+                    });
+                }
             }
             if let Some(form) = self.form {
                 self.form_band(ui, form, &mut operation, &mut outcome);

@@ -206,3 +206,10 @@ pub struct Report {
     #[serde(default)]
     pub analyst_notes: Vec<AnalystNote>,
 }
+
+impl Report {
+    /// The first invalid field leads the message, including event and notice errors.
+    pub fn refusal_message(&self) -> String {
+        self.refusals.join("\n")
+    }
+}

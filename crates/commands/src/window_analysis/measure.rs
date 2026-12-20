@@ -129,6 +129,30 @@ fn round2(v: f64) -> f64 {
     (v * 100.0).round() / 100.0
 }
 
+/// The calendar a person named: its full ID ("Calendar 1001: STANDARD-5D"), the number after "Calendar" (1001) or its name
+/// (STANDARD-5D), in any capitals.
+pub(crate) fn find_calendar<'a>(doc: &'a ProjectDocument, text: &str) -> Option<&'a Calendar> {
+    let want = text.trim();
+    if want.is_empty() {
+        return None;
+    }
+    if let Some(found) = doc.input.calendar_by_id(want) {
+        return Some(found);
+    }
+    let want = want.to_lowercase();
+    doc.input.calendars().find(|c| {
+        let id = c.id.to_lowercase();
+        let rest = id.strip_prefix("calendar ").unwrap_or(&id);
+        let (number, name) = rest.split_once(':').map_or((rest, rest), |(n, m)| (n.trim(), m.trim()));
+        id == want || rest == want || number == want || name == want
+    })
+}
+
+/// The update's calendars as the refusals list them.
+pub(crate) fn calendar_choices(doc: &ProjectDocument) -> String {
+    doc.input.calendars().map(|c| c.id.as_str()).collect::<Vec<_>>().join(", ")
+}
+
 /// The unit and calendar one window's movement is counted in.
 #[derive(Clone, Debug)]
 pub(crate) struct Measure {
@@ -147,8 +171,13 @@ impl Measure {
             return Ok(Self { unit, calendar: None, id: "Calendar days".into(), per_day: 24 * 60 });
         }
         let calendar = match calendar_id {
-            Some(id) => a.input.calendar_by_id(id).or_else(|| b.input.calendar_by_id(id)).cloned().ok_or_else(|| {
-                format!("The calendar {id} is in neither update of the window ({} and {}). Choose a calendar both hold, or count in calendar days.", a.input.project.data_date, b.input.project.data_date)
+            Some(id) => find_calendar(a, id).or_else(|| find_calendar(b, id)).cloned().ok_or_else(|| {
+                let choices = calendar_choices(a);
+                if a.input.project.data_date == b.input.project.data_date {
+                    format!("The calendar {id} is not in the update. Its calendars are: {choices}. Give the ID, the number or the name of one of them.")
+                } else {
+                    format!("The calendar {id} is in neither update of the window ({} and {}). The earlier update's calendars are: {choices}. Give the ID, the number or the name of one of them, or count in calendar days.", a.input.project.data_date, b.input.project.data_date)
+                }
             })?,
             None => a.input.calendar.clone(),
         };

@@ -85,7 +85,7 @@ impl App {
             n += 1;
             path = folder.join(format!("trace-logic-{safe}-{n}.html"));
         }
-        std::fs::write(&path, sam_commands::trace_logic::html(&report)).map_err(|e| format!("Could not write {}: {e}", path.display()))?;
+        crate::files::write_io(&path, sam_commands::trace_logic::html(&report).as_bytes()).map_err(|e| format!("Could not write {}: {e}", path.display()))?;
         Ok(format!("Trace Logic written to {}; open it in a browser to print.", path.display()))
     }
 }

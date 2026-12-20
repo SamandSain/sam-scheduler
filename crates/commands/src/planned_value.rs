@@ -34,7 +34,7 @@ impl Session {
     }
     pub(crate) fn planned_value_of_state(&self, request: &PlannedValueRequest) -> Result<PlannedValueReport> {
         if request.expected_revision != self.revision() {
-            return Err(format!("Revision conflict: currently {}", self.revision()));
+            return Err(format!("Revision conflict: currently {}. Nothing was saved. Preview the change again on the current revision.", self.revision()));
         }
         if request.data_date != self.document().input.project.data_date {
             return Err("Planned-value request Data Date differs from the current project".into());

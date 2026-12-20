@@ -80,12 +80,16 @@ fn constraints_progress_and_schedule_options_save_exactly_what_was_previewed() {
     let unknown = call("scheduling.options_change.preview", json!({"workspace": db, "project": "PL", "expected_revision": 3, "changes": {"no_such_option": 1}})).unwrap_err();
     assert!(unknown.message.contains("not a schedule option"), "{}", unknown.message);
 
-    // Progress: a started activity needs an actual start on or before the data date, which is the project's start here, and
-    // the progress of each of its resource assignments.
+    // Progress: a started activity needs an actual start on or before the data date, which is the project's start here; its
+    // resource assignments' progress can be given with it.
     let progress = reviewed(&db, "activities.progress", 3, json!({"id": "B", "status": "in_progress", "actual_start": "2102-01-02 08:00", "remaining_duration_hours": 6,
         "assignments": [{"resource_id": "R", "actual_units_hours": "2", "remaining_units_hours": "6"}]}));
-    let without = call("activities.progress.preview", json!({"workspace": db, "project": "PL", "expected_revision": 4, "id": "A", "status": "in_progress", "actual_start": "2102-01-02 08:00", "remaining_duration_hours": 4})).unwrap_err();
-    assert!(without.message.contains("assignments"), "an assigned activity is refused without its assignments, in words that say so: {}", without.message);
+    // Without the assignments' progress the activity's own progress is still taken, and its assignments follow it (their
+    // remaining units follow the Remaining Duration by the duration type); no remaining Units/Time is made beside a planned
+    // one that holds none, so the Preview is not refused for it.
+    let without = call("activities.progress.preview", json!({"workspace": db, "project": "PL", "expected_revision": 4, "id": "A", "status": "in_progress", "actual_start": "2102-01-02 08:00", "remaining_duration_hours": 4}))
+.unwrap_or_else(|e| panic!("an assigned activity's progress without its assignments is previewed: {e:?}"));
+    assert!(!without["lines"].as_array().unwrap().is_empty());
     assert!(!progress["lines"].as_array().unwrap().is_empty());
     let listed = call("activities.list", json!({"workspace": db, "project": "PL", "ids": ["B"]})).unwrap();
     assert_eq!(listed["activities"][0]["status"], "in_progress");

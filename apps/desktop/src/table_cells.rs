@@ -3,6 +3,8 @@
 //! dialog's own draft where one exists (progress_dialog, primary_resource_ui, activity_udf_ui,
 //! activity_code_assignments_ui, project_fields_ui), and always through `App::apply`: the same checks, the same
 //! Undo, and on a shared project the same Preview and commit. Read-only cells say why.
+#[cfg(target_arch = "wasm32")]
+use sam_commands::SessionLocal as _;
 use crate::app::{App, View};
 use crate::cell_edit::{self, CellEvent, Column, Editor, Move, Spec, Table};
 use crate::progress_dialog::CellChange;

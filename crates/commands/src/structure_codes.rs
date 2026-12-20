@@ -216,7 +216,7 @@ pub fn stage_with(current: ProjectRevision, r: &Request, dictionary: Option<&ent
     }
     let r = &r;
     if current.revision != r.expected_revision {
-        return Err(format!("Revision conflict: currently {}", current.revision));
+        return Err(format!("Revision conflict: currently {}. Nothing was saved. Preview the change again on the current revision.", current.revision));
     }
     if r.changes.is_empty() {
         return Err("Enter at least one code change; use codes-report for a read-only view".into());
@@ -578,6 +578,7 @@ pub fn report_with_enterprise(s: &Session, dictionary: &enterprise_codes::Saved)
 pub mod enterprise {
     use crate::lan::PreviewCommit;
     use sam_domain::enterprise_codes::{Change, Saved};
+    #[cfg(feature = "local-store")]
     use sam_storage::Workspace;
     use serde::{Deserialize, Serialize};
 
@@ -602,6 +603,7 @@ pub mod enterprise {
         Ok(sam_domain::sha256(&serde_json::to_vec(&input).map_err(|e| e.to_string())?))
     }
 
+    #[cfg(feature = "local-store")]
     pub fn read(workspace: &Workspace) -> Result<Saved, String> {
         workspace.enterprise_codes()
     }
@@ -613,11 +615,13 @@ pub mod enterprise {
         Ok(Preview { before: before.clone(), after: plan.after, lines: plan.lines, preview_sha256 })
     }
 
+    #[cfg(feature = "local-store")]
     pub fn preview(workspace: &Workspace, request: &Request) -> Result<Preview, String> {
         preview_against(&workspace.enterprise_codes()?, request)
     }
 
     /// Save the reviewed change; if the recomputed Preview differs from the approved one nothing is saved.
+    #[cfg(feature = "local-store")]
     pub fn commit(workspace: &mut Workspace, commit: PreviewCommit<Request>) -> Result<Saved, String> {
         let current = preview(workspace, &commit.request)?;
         if current.preview_sha256 != commit.preview_sha256 {

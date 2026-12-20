@@ -164,11 +164,16 @@ impl Store {
         let tx = client.build_transaction().read_only(true)
 .isolation_level(IsolationLevel::RepeatableRead).start().await?;
         crate::authz::authorize_active(&tx, account).await?;
-        let rows = tx.query(
-            "SELECT g.source_namespace FROM sam_eps_managers g JOIN sam_active_credentials a USING (account_id)
-             WHERE a.account_id = $1 AND a.token_digest = $2 ORDER BY g.source_namespace",
-            &[&account.id, &account.token_digest.as_slice()],
-).await?;
+        // An administrator manages every namespace of the server; any other account only those it was granted.
+        let rows = if crate::authz::authorize_admin(&tx, account, false).await.is_ok() {
+            tx.query("SELECT source_namespace FROM sam_migration_eps_directories ORDER BY source_namespace", &[]).await?
+        } else {
+            tx.query(
+                "SELECT g.source_namespace FROM sam_eps_managers g JOIN sam_active_credentials a USING (account_id)
+                 WHERE a.account_id = $1 AND a.token_digest = $2 ORDER BY g.source_namespace",
+                &[&account.id, &account.token_digest.as_slice()],
+).await?
+        };
         tx.commit().await?;
         Ok(rows.into_iter().map(|row| row.get(0)).collect())
     }
@@ -605,7 +610,7 @@ async fn apply_current(
 }
 
 /// Focused checks for the EPS-scoped code refusal and the in-transaction `disabled` re-check.
-/// They need a disposable PostgreSQL schema that `sam-server migrate` already prepared:
+/// They need a disposable PostgreSQL schema that the tests migrate at startup:
 /// set SAM_TEST_DATABASE_URL (loopback only). Without it they pass without running.
 #[cfg(test)]
 mod tests {
@@ -647,8 +652,7 @@ mod tests {
 
     #[tokio::test]
     async fn deleting_a_node_that_owns_an_eps_scoped_code_is_refused_in_plain_words_with_nothing_written() {
-        let Some(url) = std::env::var("SAM_TEST_DATABASE_URL").ok() else { return };
-        let store = Store::connect(&url).unwrap();
+        let Some(store) = Store::connect_test_database().await else { return };
         let tag = format!("a{}", std::process::id());
         let (namespace, account) = fixture(&store, &tag).await;
         let delete = request(json!({"expected_revision": 1, "remove_nodes": ["OWN"]}));
@@ -675,8 +679,7 @@ mod tests {
 
     #[tokio::test]
     async fn sibling_order_and_a_copied_branch_are_saved_read_back_and_reflected_in_the_preview() {
-        let Some(url) = std::env::var("SAM_TEST_DATABASE_URL").ok() else { return };
-        let store = Store::connect(&url).unwrap();
+        let Some(store) = Store::connect_test_database().await else { return };
         let tag = format!("c{}", std::process::id());
         let (namespace, account) = fixture(&store, &tag).await;
         let before = store.managed_eps(&namespace, &account).await.unwrap().directory;
@@ -704,8 +707,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_request_authenticated_before_the_account_was_disabled_is_refused_inside_the_transaction() {
-        let Some(url) = std::env::var("SAM_TEST_DATABASE_URL").ok() else { return };
-        let store = Store::connect(&url).unwrap();
+        let Some(store) = Store::connect_test_database().await else { return };
         let tag = format!("b{}", std::process::id());
         let (namespace, account) = fixture(&store, &tag).await;
         assert_eq!(store.managed_eps_namespaces(&account).await.unwrap(), vec![namespace.clone()]);
@@ -723,5 +725,43 @@ mod tests {
         let client = store.pool().get().await.unwrap();
         let nodes: i64 = client.query_one("SELECT count(*) FROM sam_migration_eps_nodes WHERE source_namespace = $1", &[&namespace]).await.unwrap().get(0);
         assert_eq!(nodes, 3, "nothing may be written");
+    }
+    #[tokio::test]
+    async fn migrate_makes_one_default_eps_and_an_administrator_without_a_manager_row_manages_it() {
+        let Some(store) = Store::connect_test_database().await else { return };
+        store.migrate().await.unwrap();
+        let count = |sql: &'static str| {
+            let store = store.clone();
+            async move { store.pool().get().await.unwrap().query_one(sql, &[]).await.unwrap().get::<_, i64>(0) }
+        };
+        let directories = count("SELECT count(*) FROM sam_migration_eps_directories").await;
+        assert!(directories >= 1, "a migrated server always has an EPS to start from");
+        let nodes = count("SELECT count(*) FROM sam_migration_eps_nodes").await;
+        // Running it again changes nothing.
+        store.migrate().await.unwrap();
+        assert_eq!(count("SELECT count(*) FROM sam_migration_eps_directories").await, directories);
+        assert_eq!(count("SELECT count(*) FROM sam_migration_eps_nodes").await, nodes);
+        // An administrator (no manager row) lists, previews and commits; an ordinary account is refused.
+        let (admin_id, plain_id) = (format!("epsadmin{}", std::process::id()), format!("epsplain{}", std::process::id()));
+        let mut accounts = Vec::new();
+        for (id, seed) in [(&admin_id, 11u128), (&plain_id, 12u128)] {
+            let digest = token_digest(&format!("{:064x}", seed + std::process::id() as u128 * 100)).unwrap();
+            store.provision_account(id, digest).await.unwrap();
+            accounts.push(store.account(digest).await.unwrap());
+        }
+        exec(&store, "INSERT INTO sam_admins (account_id) VALUES ($1) ON CONFLICT DO NOTHING", &[&admin_id]).await;
+        let (admin, plain) = (&accounts[0], &accounts[1]);
+        let namespaces = store.managed_eps_namespaces(admin).await.unwrap();
+        assert!(namespaces.iter().any(|name| name == crate::store::DEFAULT_EPS_NAMESPACE) || directories > 1, "the administrator sees the namespaces");
+        assert!(store.managed_eps_namespaces(plain).await.unwrap().is_empty(), "an ordinary account manages none");
+        let namespace = namespaces[0].clone();
+        let current = store.managed_eps(&namespace, admin).await.unwrap().directory;
+        let node = format!("N{}", std::process::id());
+        let add = request(json!({"expected_revision": current.revision, "nodes": {(node.clone()): {"name": "Added", "parent_source_id": null}}}));
+        let add = EpsRequest { new_nodes: vec![node.clone()], ..add };
+        let preview = store.preview_managed_eps(&namespace, admin, add.clone()).await.unwrap();
+        let saved = store.commit_managed_eps(&namespace, admin, add.clone(), &preview.preview_sha256).await.unwrap();
+        assert!(saved.directory.nodes.contains_key(&node));
+        assert!(matches!(store.preview_managed_eps(&namespace, plain, add).await.err(), Some(Failure::EpsForbidden)));
     }
 }

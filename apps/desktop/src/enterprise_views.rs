@@ -91,6 +91,10 @@ pub(crate) enum ReportRow {
 /// keep the standard order (Administration & Security, Resources, All Projects, Open Projects...), as the catalogue lists
 /// them (the groups the standard behaviour shows with no report read yet are listed empty).
 pub(crate) fn report_rows(reports: &[WorkspaceReport]) -> Vec<ReportRow> {
+    ordered_report_rows(reports, crate::app::in_tryout())
+}
+
+fn ordered_report_rows(reports: &[WorkspaceReport], tryout: bool) -> Vec<ReportRow> {
     use sam_domain::reports::{GROUP_SEPARATOR, UNGROUPED};
     let mut paths: Vec<Vec<String>> = Vec::new();
     for r in reports.iter().filter(|r| !r.group.is_empty()) {
@@ -113,13 +117,27 @@ pub(crate) fn report_rows(reports: &[WorkspaceReport]) -> Vec<ReportRow> {
         }
     }
     let rank = |path: &[String]| compat_order.iter().position(|p| p.as_slice() == path).unwrap_or(usize::MAX);
-    paths.sort_by_cached_key(|p| (0..p.len()).map(|n| (rank(&p[..=n]), p[n].clone())).collect::<Vec<_>>());
+    // Rank siblings within each branch so the parent always stays with its reports.
+    paths.sort_by_cached_key(|p| (0..p.len()).map(|n| {
+        let priority = match p[n].as_str() {
+            "Open Projects" | "Schedule" if tryout => 0,
+            name if tryout && name.starts_with("Administration") => 2,
+            _ => 1,
+        };
+        (priority, rank(&p[..=n]), p[n].clone())
+    }).collect::<Vec<_>>());
     let mut out = Vec::new();
     let mine = |group: &str| {
         let mut v: Vec<usize> = (0..reports.len()).filter(|&i| reports[i].group == group).collect();
         v.sort_by(|&a, &b| (&reports[a].name, &reports[a].project).cmp(&(&reports[b].name, &reports[b].project)));
         v
     };
+    // In the try-out the project's own reports (not filed under a group) lead the list.
+    let ungrouped = mine("");
+    if tryout && !ungrouped.is_empty() {
+        out.push(ReportRow::Group { name: UNGROUPED.to_owned(), depth: 0 });
+        out.extend(ungrouped.iter().map(|&index| ReportRow::Report { index, depth: 1 }));
+    }
     for path in &paths {
         let depth = path.len() - 1;
         out.push(ReportRow::Group { name: path.last().cloned().unwrap_or_default(), depth });
@@ -127,8 +145,7 @@ pub(crate) fn report_rows(reports: &[WorkspaceReport]) -> Vec<ReportRow> {
             out.push(ReportRow::Report { index, depth: depth + 1 });
         }
     }
-    let ungrouped = mine("");
-    if !ungrouped.is_empty() {
+    if !tryout && !ungrouped.is_empty() {
         out.push(ReportRow::Group { name: UNGROUPED.to_owned(), depth: 0 });
         out.extend(ungrouped.into_iter().map(|index| ReportRow::Report { index, depth: 1 }));
     }
@@ -577,6 +594,21 @@ mod tests {
 
     fn report(project: &str, name: &str, group: &str) -> WorkspaceReport {
         WorkspaceReport { project: project.into(), name: name.into(), title: name.into(), group: group.into(), ..WorkspaceReport::default() }
+    }
+
+    #[test]
+    fn tryout_opens_on_the_schedule_branch_before_resources() {
+        let reports = [
+            report("P", "Rates", "Project Office / Resources"),
+            report("P", "Dates", "Project Office / Open Projects / Schedule"),
+            report("P", "Labor", "Project Office / Open Projects / Cost"),
+            report("P", "Access", "Project Office / Administration"),
+        ];
+        let indices: Vec<_> = ordered_report_rows(&reports, true).into_iter().filter_map(|row| match row {
+            ReportRow::Report { index, .. } => Some(index),
+            _ => None,
+        }).collect();
+        assert_eq!(indices, [1, 2, 0, 3]);
     }
 
     #[test]

@@ -4,6 +4,8 @@
 //! here as exact before and after values. Confirm applies exactly that Preview to the
 //! working copy as one Undo step; Cancel or Escape changes nothing. Commit saves later.
 //! The shared (LAN) desktop does not open these dialogs and keeps its own flow.
+#[cfg(target_arch = "wasm32")]
+use sam_commands::SessionLocal as _;
 use crate::{app::App, dialogs::{Dialog, footer}};
 use eframe::egui;
 use sam_commands::ReviewPreview;
@@ -74,7 +76,8 @@ impl App {
             return Err("Enter the log file, or turn Log to file off.".into());
         }
         let session = self.session.as_ref().ok_or("No open project")?;
-        let preview = session.preview_schedule(self.store.as_ref(), Some(date))?;
+        // The browser try-out holds the project in memory with no workspace to read other projects from.
+        let preview = if crate::app::in_tryout() { session.preview_schedule_in_memory(Some(date))? } else { session.preview_schedule(self.store.as_ref(), Some(date))? };
         self.review_staged = Some(Staged {
             preview,
             done: Some("Scheduled. Review Status, then F10 commits the results.".into()),
@@ -166,7 +169,10 @@ impl App {
         } else if shown.is_project_rename() {
             ui.label("Nothing has changed yet. Confirm saves the new Project ID at once, in this project and every record below that names it; Cancel changes nothing.");
         } else {
-            ui.label("Nothing has changed yet. Confirm applies exactly the values below to the open project; Commit then saves it.");
+            ui.label(crate::app::words_for(
+                "Confirm applies these values to the open project. Commit then saves them.",
+                "Confirm applies these values to the open project in this browser.",
+));
         }
         // Rows listed only as context (the same Before and After) are not counted as changes.
         let n = shown.lines().iter().filter(|l| l.before != l.after).count();
@@ -227,9 +233,6 @@ impl App {
         let conversion = shown.is_persisted_conversion();
         let (confirm, cancel) = footer(ui, if conversion { "Commit Conversion" } else { "Confirm" });
         let mut outcome = None;
-        if cancel && shared {
-            self.lan.discard_network_approval();
-        }
         if confirm && shared {
             preview.take();
             outcome = Some(self.lan.queue_network_commit().map(|()| "Committing the shared change…".to_string()));

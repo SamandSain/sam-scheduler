@@ -190,6 +190,8 @@ struct Merge<'a> {
     conflicts: Vec<Conflict>,
     unresolved: Vec<String>,
     offline_changes: usize,
+    /// The calculation differed on both sides and the shared project's was taken without asking (see `merge`).
+    calculation_taken: bool,
 }
 
 /// Elements of an array keyed by a unique string `id`, in order, or `None` when the array is not that shape.
@@ -243,6 +245,13 @@ impl Merge<'_> {
             self.offline_changes += 1;
             return mine.cloned();
         }
+        // The calculation is derived from the project's inputs, not an edit: when both sides recalculated, no choice is asked
+        // (both would give the same result from the same inputs). The shared project's is taken; `reconcile` clears it when
+        // the merged inputs are not the shared project's.
+        if path == "/calculation" {
+            self.calculation_taken = true;
+            return theirs.cloned();
+        }
         match (mine, theirs) {
             (Some(Value::Object(m)), Some(Value::Object(t))) => {
                 let empty = Map::new();
@@ -293,8 +302,14 @@ impl Merge<'_> {
 /// string `id` merge record by record (the shared project's order first, then records added offline), and anything
 /// else is one value. `choices` settles a conflict by its path.
 pub fn reconcile(base: &Value, mine: &Value, theirs: &Value, choices: &BTreeMap<String, Side>) -> Reconciled {
-    let mut merge = Merge { choices, conflicts: Vec::new(), unresolved: Vec::new(), offline_changes: 0 };
-    let merged = merge.merge("", Some(base), Some(mine), Some(theirs)).unwrap_or(Value::Null);
+    let mut merge = Merge { choices, conflicts: Vec::new(), unresolved: Vec::new(), offline_changes: 0, calculation_taken: false };
+    let mut merged = merge.merge("", Some(base), Some(mine), Some(theirs)).unwrap_or(Value::Null);
+    // Dates calculated from the shared project's inputs do not describe a merged project whose inputs differ from it.
+    if merge.calculation_taken && merged.get("document") != theirs.get("document") {
+        if let Some(object) = merged.as_object_mut() {
+            object.insert("calculation".into(), Value::Null);
+        }
+    }
     let mut conflicts = merge.conflicts;
     conflicts.sort_by(|a, b| a.path.cmp(&b.path));
     let mut unresolved = merge.unresolved;
@@ -316,6 +331,12 @@ pub fn sentence(r: &Reconciled, base_revision: i64, head: i64) -> String {
             "The shared project moved from revision {base_revision} to {head}. Your {} offline changes were merged onto it ({} conflicts settled by your choices) and saved as the next revision.",
             r.offline_changes, r.conflicts.len())
     }
+}
+
+/// The plain sentence when the reconnect saved no new revision: nothing offline differs from the shared project now
+/// (for example every conflict was settled by keeping the shared project's value).
+pub fn unchanged_sentence(head: i64) -> String {
+    format!("Your offline copy adds nothing to the shared project, so nothing was changed: it stays at revision {head}.")
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -488,6 +509,19 @@ mod tests {
 
     fn none() -> BTreeMap<String, Side> {
         BTreeMap::new()
+    }
+
+    /// Round 2 R3 finding 3: both sides recalculated, so the calculation differs on both; that is never a conflict.
+    #[test]
+    fn a_calculation_both_sides_recalculated_is_not_a_conflict() {
+        let base = json!({"document": {"d": 8}, "calculation": {"finish": 1}});
+        let both = reconcile(&base, &json!({"document": {"d": 8}, "calculation": {"finish": 2}}), &json!({"document": {"d": 8}, "calculation": {"finish": 3}}), &none());
+        assert!(both.unresolved.is_empty() && both.conflicts.is_empty());
+        assert_eq!(both.merged, json!({"document": {"d": 8}, "calculation": {"finish": 3}}));
+        // The merged inputs differ from the shared project's: its calculation no longer describes them, so none is kept.
+        let edited = reconcile(&base, &json!({"document": {"d": 10}, "calculation": {"finish": 2}}), &json!({"document": {"d": 8}, "calculation": {"finish": 3}}), &none());
+        assert!(edited.unresolved.is_empty() && edited.conflicts.is_empty());
+        assert_eq!(edited.merged, json!({"document": {"d": 10}, "calculation": null}));
     }
 
     #[test]

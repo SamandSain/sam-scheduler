@@ -271,9 +271,25 @@ const HELVETICA: [u16; 95] = [
 pub fn text_width(text: &str, size: f32, bold: bool) -> f32 {
     let em: u32 = text
 .chars()
-.map(|c| if (' '..='~').contains(&c) { u32::from(HELVETICA[c as usize - 32]) } else { 556 })
+.map(|c| if (' '..='~').contains(&c) { u32::from(HELVETICA[c as usize - 32]) } else { other_width(c, bold) })
 .sum();
     em as f32 * size / 1000. * if bold { 1.06 } else { 1. }
+}
+/// The width in 1/1000 em of a letter outside printable ASCII: the real width of the embedded font that draws it when it is
+/// not a WinAnsi letter (Arabic, Hebrew, Greek, Cyrillic...), else the average 556.
+#[cfg(not(target_arch = "wasm32"))]
+fn other_width(c: char, bold: bool) -> u32 {
+    let mut one = [0u8; 4];
+    let one = c.encode_utf8(&mut one);
+    if sam_commands::report_page::is_winansi_text(one) {
+        556
+    } else {
+        (sam_commands::report_page::text_width(one, 1000., bold) / if bold { 1.06 } else { 1. }).round() as u32
+    }
+}
+#[cfg(target_arch = "wasm32")]
+fn other_width(_c: char, _bold: bool) -> u32 {
+    556
 }
 /// Text cut with "..." so it fits `max` points.
 pub fn fit_text(text: &str, size: f32, bold: bool, max: f32) -> String {
@@ -630,13 +646,51 @@ pub fn plan_job(job: &Job, setup: &PageSetup) -> Result<Plan, String> {
     plan_sheet(rows.len(), &sheet, setup)
 }
 
-pub(crate) fn text(c: &mut Content, font: &'static [u8], size: f32, x: f32, y: f32, s: &str) {
-    c.begin_text();
-    c.set_font(Name(font), size);
-    // The sheet's y axis points down, so text is flipped back upright.
-    c.set_text_matrix([1., 0., 0., -1., x, y]);
-    c.show(Str(&winansi(s)));
-    c.end_text();
+/// The text a desktop PDF holds in letters Helvetica cannot draw: one shared path for the Activities print, the Report Wizard,
+/// the Roles, Planner and Visualizer prints. Text Helvetica can draw is written as before in the page's own font; any other
+/// text (Arabic, Hebrew, Greek, Cyrillic...) is shaped and drawn with the embedded Noto fonts of sam-commands' report writer
+/// (`PdfInk`), which writes only the fonts a PDF uses. The browser build has no such fonts and keeps the WinAnsi text.
+#[cfg(not(target_arch = "wasm32"))]
+#[derive(Default)]
+pub(crate) struct Ink(sam_commands::report_page::PdfInk);
+#[cfg(target_arch = "wasm32")]
+#[derive(Default)]
+pub(crate) struct Ink;
+
+impl Ink {
+    /// Draw `s` from the left end of its baseline at (`x`, `y`): `font` (F1 to F4) says bold; `flip` is true when the page's own
+    /// transform points y downwards (the sheets, whose text is flipped back upright). The fill colour is the caller's.
+    pub(crate) fn draw(&mut self, c: &mut Content, font: &'static [u8], size: f32, x: f32, y: f32, flip: bool, s: &str) {
+        let dir = if flip { -1. } else { 1. };
+        #[cfg(not(target_arch = "wasm32"))]
+        if !s.is_empty() && !sam_commands::report_page::is_winansi_text(s) {
+            let bold = font == F2 || font == F4;
+            self.0.show(c, s, bold, size, x, y, dir, sam_commands::report_page::TextAlign::Left);
+            return;
+        }
+        c.begin_text();
+        c.set_font(Name(font), size);
+        c.set_text_matrix([1., 0., 0., dir, x, y]);
+        c.show(Str(&winansi(s)));
+        c.end_text();
+    }
+    /// Add the embedded fonts used so far to a page's font dictionary. A writer leaves 36 object numbers free from `first` (6 per
+    /// embedded font) and gives the same `first` to [`Ink::write`].
+    pub(crate) fn fonts(&self, fonts: &mut pdf_writer::Dict, first: i32) {
+        #[cfg(not(target_arch = "wasm32"))]
+        for (name, r) in self.0.resources(first) {
+            fonts.pair(Name(name.as_bytes()), r);
+        }
+        #[cfg(target_arch = "wasm32")]
+        let _ = (fonts, first);
+    }
+    /// Write the embedded fonts that were used (nothing for a Latin-only PDF).
+    pub(crate) fn write(&self, pdf: &mut Pdf, first: i32) {
+        #[cfg(not(target_arch = "wasm32"))]
+        self.0.write(pdf, first);
+        #[cfg(target_arch = "wasm32")]
+        let _ = (pdf, first);
+    }
 }
 pub(crate) fn rgb(c: &mut Content, color: eframe::egui::Color32, fill: bool) {
     let (r, g, b) = (f32::from(color.r()) / 255., f32::from(color.g()) / 255., f32::from(color.b()) / 255.);
@@ -1560,6 +1614,8 @@ pub fn pdf_of(laid: &Laid, title: &str) -> Vec<u8> {
     let picture_refs: Vec<Ref> = laid.pictures.iter().map(|_| alloc()).collect();
     let page_refs: Vec<(Ref, Ref)> = laid.pages.iter().map(|_| (alloc(), alloc())).collect();
     let names: Vec<String> = (1..=laid.pictures.len()).map(|i| format!("Im{i}")).collect();
+    let font_base = next;
+    let mut ink = Ink::default();
     let mut pdf = Pdf::new();
     pdf.catalog(catalog).pages(tree);
     pdf.type1_font(f1).base_font(Name(b"Helvetica")).encoding_predefined(Name(b"WinAnsiEncoding"));
@@ -1630,16 +1686,13 @@ pub fn pdf_of(laid: &Laid, title: &str) -> Vec<u8> {
                 }
                 Mark::Text { x, y, size, bold, italic, color, text } => {
                     fill(&mut c, *color);
-                    c.begin_text();
-                    c.set_font(Name(match (*bold, *italic) {
+                    let font = match (*bold, *italic) {
                         (false, false) => F1,
                         (true, false) => F2,
                         (false, true) => F3,
                         (true, true) => F4,
-                    }), *size);
-                    c.set_text_matrix([1., 0., 0., 1., *x, ph - y]);
-                    c.show(Str(&winansi(text)));
-                    c.end_text();
+                    };
+                    ink.draw(&mut c, font, *size, *x, ph - y, false, text);
                 }
                 Mark::Picture { x, y, w, h, index } => {
                     let Some(name) = names.get(*index) else { continue };
@@ -1661,7 +1714,10 @@ pub fn pdf_of(laid: &Laid, title: &str) -> Vec<u8> {
         let mut page = pdf.page(*page_ref);
         page.parent(tree).media_box(Rect::new(0., 0., pw, ph)).contents(*content_ref);
         let mut resources = page.resources();
-        resources.fonts().pair(Name(F1), f1).pair(Name(F2), f2).pair(Name(F3), f3).pair(Name(F4), f4);
+        let mut fonts = resources.fonts();
+        fonts.pair(Name(F1), f1).pair(Name(F2), f2).pair(Name(F3), f3).pair(Name(F4), f4);
+        ink.fonts(&mut fonts, font_base);
+        drop(fonts);
         if !names.is_empty() {
             let mut objects = resources.x_objects();
             for (name, r) in names.iter().zip(&picture_refs) {
@@ -1669,6 +1725,7 @@ pub fn pdf_of(laid: &Laid, title: &str) -> Vec<u8> {
             }
         }
     }
+    ink.write(&mut pdf, font_base);
     pdf.finish()
 }
 
@@ -1967,12 +2024,7 @@ impl App {
                 return Err("Choose a .pdf path for the printout.".to_string());
             }
             let out = render(&job, setup)?;
-            let mut file = std::fs::OpenOptions::new()
-.write(true)
-.create_new(true)
-.open(path.as_str())
-.map_err(|e| format!("Cannot create {path}: {e}"))?;
-            file.write_all(&out.pdf).map_err(|e| format!("Cannot write {path}: {e}"))?;
+            crate::files::write_new_io(path.as_str(), &out.pdf).map_err(|e| format!("Cannot create {path}: {e}"))?;
             Ok(format!("Printed {} page{} to {path}.", out.plan.pages(), if out.plan.pages() == 1 { "" } else { "s" }))
         });
         (cancel, outcome)
@@ -1980,7 +2032,7 @@ impl App {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::gantt::FloatValue;
     use sam_domain::layouts::ActivityLayout;
@@ -2219,7 +2271,43 @@ mod tests {
         assert_eq!(clip_text("SAMPLE-00000-202611", 8., false, 200.), "SAMPLE-00000-202611");
         assert_eq!(wrap_text("Output Quantity / Day", 8., true, 40., 3).len(), 3);
         assert_eq!(wrap_text("Start", 8., true, 40., 3), ["Start"]);
-        assert_eq!(winansi("a\u{2014}b\u{2026}\u{4e2d}"), vec![b'a', 0x97, b'b', 0x85, b'?']);
+        assert_eq!(winansi("a\u{2014}b\u{2026}"), vec![b'a', 0x97, b'b', 0x85]);
+        // Letters Helvetica cannot hold are not written here any more: the writers draw them through `Ink` (see the Arabic and
+        // Hebrew test below); a text without such letters is the only one that reaches this function.
+        assert!(!sam_commands::report_page::is_winansi_text("\u{4e2d}"));
+    }
+    /// The text of a PDF with every byte lower-cased, non-text bytes as '.', for finding names and code points in it.
+    pub(crate) fn lowered(bytes: &[u8]) -> String {
+        bytes.iter().map(|b| if b.is_ascii() && !b.is_ascii_control() || *b == b'\n' { (*b as char).to_ascii_lowercase() } else { '.' }).collect()
+    }
+    /// Arabic and Hebrew letters in a desktop PDF are drawn with the embedded fonts, not turned into '?'.
+    pub(crate) fn assert_arabic_and_hebrew_held(bytes: &[u8]) {
+        let t = lowered(bytes);
+        assert!(bytes.starts_with(b"%PDF"));
+        assert!(t.contains("notosansarabic-regular"), "the Arabic font is embedded");
+        assert!(t.contains("notosanshebrew-regular"), "the Hebrew font is embedded");
+        assert!(t.contains("0627"), "an Arabic alef is in the text map");
+        assert!(t.contains("05d1"), "a Hebrew bet is in the text map");
+        assert!(!t.contains("(??"), "no run of question marks stands in for the letters");
+    }
+    const ARABIC: &str = "\u{0627}\u{062E}\u{062A}\u{0628}\u{0627}\u{0631} \u{0627}\u{0644}\u{0645}\u{0648}\u{0642}\u{0639}";
+    const HEBREW: &str = "\u{05D1}\u{05D3}\u{05D9}\u{05E7}\u{05D4} \u{05D0}\u{05EA}\u{05E8}";
+    #[test]
+    fn arabic_and_hebrew_activity_names_print_as_letters_not_question_marks() {
+        let line = |name: &str| TableLine { cells: vec!["A1000".into(), name.into()], ..Default::default() };
+        let sheet = TableSheet {
+            title: "Names".into(), layout: "Classic".into(), printed: "24-Nov-26".into(), time: "09:35".into(),
+            columns: vec![("Activity ID".into(), 95.), ("Activity Name".into(), 135.)],
+            lines: vec![line(ARABIC), line(HEBREW), line("Plain Latin name")], chart: false,
+        };
+        let laid = lay_out_table(&sheet, &PageSetup::default()).unwrap();
+        let bytes = pdf_of(&laid, "Names");
+        assert_arabic_and_hebrew_held(&bytes);
+        assert!(lowered(&bytes).contains("(plain latin name)"), "Latin text still prints in Helvetica");
+        // A PDF with Latin text only embeds no font.
+        let latin = TableSheet { lines: vec![line("Plain Latin name"), line("Caf\u{e9}")], ..sheet };
+        let plain = lowered(&pdf_of(&lay_out_table(&latin, &PageSetup::default()).unwrap(), "Names"));
+        assert!(!plain.contains("fontfile2") && !plain.contains("notosans"));
     }
     #[test]
     fn a_printout_is_a_pdf_with_one_page_object_per_page() {

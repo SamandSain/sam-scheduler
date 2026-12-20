@@ -33,8 +33,8 @@ pub struct ReportBatch {
 }
 
 pub fn validate_name(name: &str) -> Result<(), String> {
-    if name.is_empty() || name.trim() != name || name.chars().count() > MAX_NAME || name.chars().any(char::is_control) {
-        return Err(format!("Batch names need 1 to {MAX_NAME} characters without outer spaces or control characters."));
+    if name.is_empty() || name.trim() != name || name.chars().count() > MAX_NAME || name.chars().any(crate::safe_files::is_disguising) {
+        return Err(format!("Batch names need 1 to {MAX_NAME} characters without outer spaces, control characters or hidden text-direction characters."));
     }
     Ok(())
 }

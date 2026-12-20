@@ -7,7 +7,7 @@ use std::path::Path;
 pub(super) const HELP: &str = "  planner workspace DB profiles | preview-layout-or-rule REQUEST.json | commit-layout-or-rule REQUEST.json SHA256\n  planner workspace DB preview-new-project REQUEST.json | commit-new-project REQUEST.json SHA256\n  planner lan ORIGIN <same operations>";
 
 fn read<T: DeserializeOwned>(path: &str) -> Result<T, String> {
-    sam_domain::strict_json::parse(&sam_compare::read_bounded(Path::new(path))?)
+    sam_compare::read_json(Path::new(path))
 }
 
 pub(super) fn run(args: &[&str]) -> Result<u8, String> {

@@ -22,6 +22,8 @@ mod top_down;
 pub(crate) use network::change_of;
 pub(crate) use baseline::Operation as BaselineOperation;
 
+#[cfg(target_arch = "wasm32")]
+use sam_commands::SessionLocal as _;
 use crate::app::{App, View};
 use eframe::egui;
 use sam_commands::{
@@ -30,7 +32,7 @@ use sam_commands::{
 };
 use sam_domain::schedule::Hours;
 use sam_lan_client::{Client, OpenedProject, OpenedVisibleProject, RequestError, Role};
-use std::sync::mpsc::{self, Receiver, TryRecvError};
+use std::sync::mpsc::{Receiver, TryRecvError};
 
 #[derive(Default)]
 pub(crate) struct Lan {
@@ -165,6 +167,10 @@ struct Remote {
     refresh_required: bool,
     /// N32/N33: the deferred large text of this open and the details read so far (empty after a full read).
     large_text: large_text::LargeText,
+    /// The browser's copy of this project's shared records (Schedule Health marks, saved analyses, submissions, pack
+    /// settings), loaded with the open and read again with each refresh; the desktop asks the server instead.
+    #[cfg(target_arch = "wasm32")]
+    records: sam_lan_client::records_cache::BrowserRecords,
 }
 
 struct Draft {
@@ -294,7 +300,7 @@ impl App {
         &mut self, operation: crate::enterprise_codes_ui::Operation, ctx: &egui::Context,
 ) -> Result<(), String> {
         let client = self.lan.remote.as_ref().ok_or("No shared project is open.")?.client.clone();
-        self.lan.start(ctx, move || Reply::EnterpriseCodes(crate::enterprise_codes_ui::run(&client, operation)))
+        self.lan.start(ctx, crate::jobs::job!(move { Reply::EnterpriseCodes(crate::jobs::wait!(crate::enterprise_codes_ui::run(&client, operation))) }))
     }
 
     /// The one pending shared Original Duration edit, as a draft record (None when nothing is staged).
@@ -564,6 +570,9 @@ impl Lan {
 );
         true
     }
+    /// One shared workspace request at a time, written with `crate::jobs::job!` (a thread on the desktop, a task in the
+    /// browser).
+    #[cfg(not(target_arch = "wasm32"))]
     fn start(
         &mut self,
         ctx: &egui::Context,
@@ -572,14 +581,22 @@ impl Lan {
         if self.busy() {
             return Err("A shared workspace request is still running.".into());
         }
-        let (tx, rx) = mpsc::channel();
-        let context = ctx.clone();
-        std::thread::Builder::new()
-.name("sam-lan".into())
-.spawn(move || {
-                let _ = tx.send(job());
-                context.request_repaint();
-            })
+        let rx = crate::jobs::spawn("sam-lan", ctx, job)
+.map_err(|error| format!("Could not start the shared workspace request: {error}"))?;
+        self.job = Some(rx);
+        Ok(())
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    fn start(
+        &mut self,
+        ctx: &egui::Context,
+        job: impl std::future::Future<Output = Reply> + 'static,
+) -> Result<(), String> {
+        if self.busy() {
+            return Err("A shared workspace request is still running.".into());
+        }
+        let rx = crate::jobs::spawn("sam-lan", ctx, job)
 .map_err(|error| format!("Could not start the shared workspace request: {error}"))?;
         self.job = Some(rx);
         Ok(())
@@ -591,25 +608,25 @@ impl App {
         &mut self, origin: String, operation: crate::eps_ui::Operation, ctx: &egui::Context,
 ) -> Result<(), String> {
         use crate::eps_ui::{Operation, Response};
-        self.lan.start(ctx, move || Reply::SharedEps(match Client::from_env(&origin) {
+        self.lan.start(ctx, crate::jobs::job!(move { Reply::SharedEps(match Client::from_env(&origin) {
             Ok(client) => match operation {
-                Operation::Discover => Response::Namespaces(client.eps_namespaces()),
-                Operation::Open(namespace) => Response::Open(client.managed_eps(&namespace)),
-                Operation::Preview(namespace, request) => Response::Preview(client.preview_eps(&namespace, &request)),
-                Operation::Save(namespace, approval) => Response::Save(client.commit_eps(&namespace, &approval)),
+                Operation::Discover => Response::Namespaces(crate::jobs::wait!(client.eps_namespaces())),
+                Operation::Open(namespace) => Response::Open(crate::jobs::wait!(client.managed_eps(&namespace))),
+                Operation::Preview(namespace, request) => Response::Preview(crate::jobs::wait!(client.preview_eps(&namespace, &request))),
+                Operation::Save(namespace, approval) => Response::Save(crate::jobs::wait!(client.commit_eps(&namespace, &approval))),
             },
             Err(error) => Response::ConnectionError(error),
-        }))
+        }) }))
     }
 
     /// One reviewed operation of the Global and EPS Activity Codes dialog (CODES-DICT-2).
     pub(crate) fn start_company_codes(
         &mut self, origin: String, operation: crate::company_codes_ui::Operation, ctx: &egui::Context,
 ) -> Result<(), String> {
-        self.lan.start(ctx, move || Reply::CompanyCodes(match Client::from_env(&origin) {
-            Ok(client) => crate::company_codes_ui::run(&client, operation),
+        self.lan.start(ctx, crate::jobs::job!(move { Reply::CompanyCodes(match Client::from_env(&origin) {
+            Ok(client) => crate::jobs::wait!(crate::company_codes_ui::run(&client, operation)),
             Err(error) => crate::company_codes_ui::Response::ConnectionError(error),
-        }))
+        }) }))
     }
 
     /// Where the open project's records live (design\0.4\SHARED-SERVER.md): Schedule Health's deliberate marks, the
@@ -618,19 +635,31 @@ impl App {
     pub(crate) fn record_store(&self) -> Result<sam_commands::shared_records::RecordStore, String> {
         if self.lan.active() {
             let (origin, project) = self.lan.target();
-            Ok(Client::from_env(&origin)?.record_store(&project))
+            #[cfg(not(target_arch = "wasm32"))]
+            return Ok(Client::from_env(&origin)?.record_store(&project));
+            // web: the records of the open project, from the copy loaded with it
+            #[cfg(target_arch = "wasm32")]
+            {
+                let _ = (&origin, &project);
+                return match &self.lan.remote {
+                    Some(remote) => Ok(sam_commands::shared_records::RecordStore::shared(std::sync::Arc::new(remote.records.clone()))),
+                    None => Err("Shared records are not available on a shared project group in the browser. Open one project.".into()),
+                };
+            }
         } else {
             Ok(sam_commands::shared_records::RecordStore::local(&self.workspace_path))
         }
     }
 
     pub(crate) fn start_shared_catalog(&mut self, origin: String, ctx: &egui::Context) -> Result<String, String> {
-        self.lan.start(ctx, move || {
-            let result = Client::from_env(&origin)
-.and_then(|client| client.project_catalog().map_err(|error| error.to_string()))
+        self.lan.start(ctx, crate::jobs::job!(move {
+            let result = match Client::from_env(&origin) {
+                Ok(client) => crate::jobs::wait!(client.project_catalog()).map_err(|error| error.to_string()),
+                Err(error) => Err(error),
+            }
 .and_then(crate::shared_catalog::flatten);
             Reply::Catalog { origin, result }
-        })?;
+        }))?;
         Ok("Reading shared projects…".into())
     }
 
@@ -664,19 +693,26 @@ impl App {
             return Err("Enter the shared project ID.".into());
         }
         let original = self.open_checkpoint()?;
-        self.lan.start(ctx, move || Reply::Open {
+        self.lan.start(ctx, crate::jobs::job!(move { Reply::Open {
             original,
-            result: (|| {
+            result: crate::jobs::attempt!({
                 let client = Client::from_env(&origin)?;
                 // N32/N33: the server defers large text only when this account's preference asks for it.
-                let opened = client.open_visible_deferred(&id).map_err(|error| error.to_string())?;
+                let opened = crate::jobs::wait!(client.open_visible_deferred(&id)).map_err(|error| error.to_string())?;
                 let session = match &opened.read {
                     ProjectRead::Full(project) => Some(session_for(&id, project)?),
                     ProjectRead::Scoped(view) => { check_view(&id, view)?; None }
                 };
+                // Browser: every record of the project comes back with the open (a failed read is kept and said on use).
+                #[cfg(target_arch = "wasm32")]
+                let records = sam_lan_client::records_cache::BrowserRecords::new(
+                    client.clone(), &id, "you", crate::jobs::wait!(client.load_records(&id)),
+);
                 let remote = Remote {
+                    #[cfg(target_arch = "wasm32")]
+                    records,
                     large_text: large_text::LargeText::new(opened.large_text),
-                    role_limit_source: client.account_get::<sam_domain::user_preferences::Preferences>("/api/v1/me/preferences")
+                    role_limit_source: crate::jobs::wait!(client.account_get::<sam_domain::user_preferences::Preferences>("/api/v1/me/preferences"))
 .ok().map(|preferences| preferences.settings.role_limit_source),
                     origin,
                     id,
@@ -693,8 +729,8 @@ impl App {
                     refresh_required: false,
                 };
                 Ok((remote, session))
-            })(),
-        })?;
+            }),
+        } }))?;
         self.report(Ok("Opening shared project…".into()));
         Ok(())
     }
@@ -707,8 +743,11 @@ impl App {
 .as_ref()
 .ok_or("No shared project is open.")?;
         let (client, id) = (r.client.clone(), r.id.clone());
+        // Browser: the records are read again after any change still being sent.
+        #[cfg(target_arch = "wasm32")]
+        r.records.reload();
         self.lan
-.start(ctx, move || Reply::Refresh(client.open_visible(&id)))?;
+.start(ctx, crate::jobs::job!(move { Reply::Refresh(crate::jobs::wait!(client.open_visible(&id))) }))?;
         self.report(Ok("Reading the current shared version…".into()));
         Ok(())
     }
@@ -810,7 +849,7 @@ impl App {
             let (client, id) = (r.client.clone(), r.id.clone());
             self.session = Some(session);
             self.refresh_rows();
-            self.lan.start(ctx, move || Reply::SchedulePreview { result: client.preview_schedule(&id, &request), request })?;
+            self.lan.start(ctx, crate::jobs::job!(move { Reply::SchedulePreview { result: crate::jobs::wait!(client.preview_schedule(&id, &request)), request } }))?;
             return Ok("Reading the shared schedule preview…".into());
         }
         let draft = r
@@ -837,7 +876,7 @@ impl App {
 .ok_or("No shared project is open.")?;
         if let Some(approval) = &r.schedule_preview {
             let (client, id, approval) = (r.client.clone(), r.id.clone(), approval.clone());
-            self.lan.start(ctx, move || Reply::Commit(client.commit_schedule(&id, &approval)))?;
+            self.lan.start(ctx, crate::jobs::job!(move { Reply::Commit(crate::jobs::wait!(client.commit_schedule(&id, &approval))) }))?;
             return Ok("Committing the shared schedule…".into());
         }
         let draft = r.draft.as_ref().ok_or("No shared edit to commit.")?;
@@ -849,9 +888,9 @@ impl App {
             duration_hours: draft.hours,
         };
         let (client, id) = (r.client.clone(), r.id.clone());
-        self.lan.start(ctx, move || {
-            Reply::Commit(client.commit_edit(&id, &request, &preview_sha256))
-        })?;
+        self.lan.start(ctx, crate::jobs::job!(move {
+            Reply::Commit(crate::jobs::wait!(client.commit_edit(&id, &request, &preview_sha256)))
+        }))?;
         Ok("Committing the shared schedule…".into())
     }
 
@@ -910,6 +949,11 @@ impl App {
     }
 
     pub(crate) fn poll_shared(&mut self, ctx: &egui::Context) {
+        // Browser: a record change the server refused or did not answer is said here, on the next frame.
+        #[cfg(target_arch = "wasm32")]
+        if let Some(notice) = self.lan.remote.as_ref().and_then(|remote| remote.records.take_notice()) {
+            self.report(Err(notice));
+        }
         let Some(job) = &self.lan.job else {
             return;
         };

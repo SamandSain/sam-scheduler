@@ -82,6 +82,7 @@ pub struct Payload {
 
 /// Standalone reads share the same revision check as the server. Current SQLite revisions
 /// materialize the whole document. X2 may supply the addressed object without that read.
+#[cfg(feature = "local-store")]
 pub fn read(
     workspace: &sam_storage::Workspace,
     project_id: &str,

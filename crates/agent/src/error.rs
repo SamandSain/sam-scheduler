@@ -242,7 +242,7 @@ pub struct AgentError {
 /// agent or the command line shows goes through here, so each says it in the planner's words: a project imported from a
 /// file, or made in SAM.
 pub fn plain_words(message: &str) -> String {
-    let mut text = message.to_owned();
+    let mut text = sam_domain::file_messages::library_words(message);
     for (from, to) in [
         ("; retained source schedule stays unchanged", ". The imported file is unchanged"),
         ("; retained source stays unchanged", ". The imported file is unchanged"),
@@ -253,6 +253,7 @@ pub fn plain_words(message: &str) -> String {
         ("require native SAM documents", "need a project made in SAM"),
         ("requires native SAM documents", "needs a project made in SAM"),
         ("source-backed", "imported"),
+        ("retained source file", "imported file"),
         ("retained source", "imported file"),
     ] {
         text = text.replace(from, to);

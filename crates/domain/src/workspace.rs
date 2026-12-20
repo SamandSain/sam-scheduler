@@ -319,21 +319,179 @@ pub fn check_resource_notes(text: &str) -> Result<(), String> {
 pub const MAX_COMPAT_ID_CHARS: usize = 40;
 pub const MAX_COMPAT_RESOURCE_ID_CHARS: usize = 255;
 pub fn compat_short_id(id: &str, max_chars: usize) -> bool {
+    !id.is_empty()
+        && id.chars().count() <= max_chars
+        && id.trim() == id
+        && crate::safe_files::first_hidden(id).is_none()
+        && lookalike_reason(id).is_none()
+}
+/// The script of a letter that has look-alikes in another script: Latin, Greek or Cyrillic (the main letter ranges of each,
+/// with their extensions); None for any other character.
+fn lookalike_script(c: char) -> Option<&'static str> {
+    if !c.is_alphabetic() {
+        return None;
+    }
+    match c {
+        'A'..='Z' | 'a'..='z' | '\u{00AA}' | '\u{00BA}' | '\u{00C0}'..='\u{00D6}' | '\u{00D8}'..='\u{00F6}' | '\u{00F8}'..='\u{02AF}'
+        | '\u{1D00}'..='\u{1DBF}' | '\u{1E00}'..='\u{1EFF}' | '\u{2C60}'..='\u{2C7F}' | '\u{A720}'..='\u{A7FF}' | '\u{FB00}'..='\u{FB06}' => Some("Latin"),
+        '\u{0370}'..='\u{03FF}' | '\u{1F00}'..='\u{1FFF}' => Some("Greek"),
+        '\u{0400}'..='\u{052F}' | '\u{1C80}'..='\u{1C8F}' | '\u{2DE0}'..='\u{2DFF}' | '\u{A640}'..='\u{A69F}' => Some("Cyrillic"),
+        _ => None,
+    }
+}
+/// Why a NEW ID could be mistaken for another ID, in words that name the character (None when it cannot): it starts with a
+/// combining mark (which has nothing to draw on), it holds a fullwidth or halfwidth form (a letter or digit drawn like the
+/// ordinary one), or it mixes Latin letters with Cyrillic or Greek letters (whose letters look the same, so `MGACC` and
+/// `MG<Cyrillic A>CC` read alike). Letters of any one script are fine. Saved IDs are not held to this (`saved_short_id`).
+/// Cyrillic and Greek letters drawn like Latin ones (А for A, о for o, Ρ for P...): the letters that make an ID look like
+/// another when mixed with Latin.
+const LATIN_LOOKALIKES: &str = "АВЕКМНОРСТХаеорсухіјѕЅІЈԁԛԝҮүҺһԀԌԍԚԜΑΒΕΖΗΙΚΜΝΟΡΤΥΧοιρυνχκαӏЗ";
+pub fn lookalike_reason(id: &str) -> Option<String> {
+    if let Some(c) = id.chars().next().filter(|c| crate::safe_files::is_combining_mark(*c)) {
+        return Some(format!("starts with the combining mark U+{:04X}, which has nothing to draw on and looks like nothing on its own", u32::from(c)));
+    }
+    if let Some(c) = id.chars().find(|c| matches!(*c, '\u{FF00}'..='\u{FFEF}')) {
+        let kind = if matches!(c, '\u{FF61}'..='\u{FFDC}' | '\u{FFE8}'..='\u{FFEE}') { "halfwidth" } else { "fullwidth" };
+        return Some(format!("holds the {kind} character {c:?} (U+{:04X}), which looks like an ordinary letter, digit or sign but is a different character", u32::from(c)));
+    }
+    let mut latin: Option<char> = None;
+    let mut other: Option<(char, &'static str)> = None;
+    for c in id.chars() {
+        match lookalike_script(c) {
+            Some("Latin") => latin = latin.or(Some(c)),
+            // Only the Cyrillic and Greek letters that look like Latin letters make a look-alike (decided 19 Dec 2026):
+            // Greek used as a symbol beside Latin (ΔCHG-01, Σ-total) stays allowed.
+            Some(script) if LATIN_LOOKALIKES.contains(c) => other = other.or(Some((c, script))),
+            _ => {}
+        }
+    }
+    match (latin, other) {
+        (Some(l), Some((o, script))) => Some(format!(
+            "mixes the Latin letter {l:?} (U+{:04X}) with the {script} letter {o:?} (U+{:04X}); the two scripts have letters that look the same, so the ID could be mistaken for another",
+            u32::from(l),
+            u32::from(o)
+)),
+        _ => None,
+    }
+}
+/// The rule for an ID already saved in a project (made by an earlier build, which let some hidden characters through):
+/// the length, no outer spaces and no control character, so the project still opens, schedules and exports. A new ID
+/// goes through `compat_short_id` / `check_compat_id`, which also refuse every hidden or look-alike character.
+pub fn saved_short_id(id: &str, max_chars: usize) -> bool {
     !id.is_empty() && id.chars().count() <= max_chars && id.trim() == id && !id.chars().any(char::is_control)
 }
-/// An Activity, Project or WBS ID as the standard behaviour allows it (`compat_short_id` with 40 characters).
+fn short_id_error(id: &str, max_chars: usize, what: &str, new: bool) -> String {
+    let rule = format!("{what} must be 1-{max_chars} characters without outer spaces, control characters or hidden or look-alike characters");
+    if new {
+        if let Some(problem) = new_id_character_problem(what, id) {
+            return problem;
+        }
+    }
+    rule
+}
+/// The sentence that says why a NEW ID is refused for a hidden, format or look-alike character, or None when its characters
+/// are fine (`what` starts the sentence, "Resource IDs"). Length and outer spaces are not looked at here.
+pub fn new_id_character_problem(what: &str, id: &str) -> Option<String> {
+    let what = match what {
+        "Resource IDs" => "Resource ID",
+        "Project, WBS and Activity IDs" => "ID",
+        other => other,
+    };
+    if let Some(c) = crate::safe_files::first_hidden(id) {
+        return Some(format!("{what} {} holds the hidden character U+{:04X}, which looks like nothing or like a space and is not allowed in a new ID. Remove it and try again.", crate::safe_files::quoted(id), u32::from(c)));
+    }
+    lookalike_reason(id).map(|reason| format!("{what} {} {reason}, which is not allowed in a new ID. Use the plain letters or digits of one script and try again.", crate::safe_files::quoted(id)))
+}
+/// An Activity, Project or WBS ID as the standard behaviour allows it (`compat_short_id` with 40 characters): for a NEW ID.
 pub fn check_compat_id(id: &str) -> Result<(), String> {
     if !compat_short_id(id, MAX_COMPAT_ID_CHARS) {
-        return Err("Project, WBS and Activity IDs must be 1–40 characters without outer spaces or control characters".into());
+        return Err(short_id_error(id, MAX_COMPAT_ID_CHARS, "Project, WBS and Activity IDs", true));
     }
     Ok(())
 }
-/// A Resource ID as the standard behaviour allows it (`compat_short_id` with 255 characters).
-pub fn check_compat_resource_id(id: &str) -> Result<(), String> {
-    if !compat_short_id(id, MAX_COMPAT_RESOURCE_ID_CHARS) {
-        return Err("Resource IDs must be 1–255 characters without outer spaces or control characters".into());
+/// A folder step is interpreted by an address parser before the server sees it.
+pub fn has_folder_step(id: &str) -> bool {
+    id.split(['/', '\\']).any(|part| matches!(part, "." | ".."))
+}
+
+/// A saved ID with a folder step cannot be addressed reliably. Keep the separators and
+/// all other segments. Reserve names case-insensitively, including archived projects.
+pub fn repaired_project_id(id: &str, taken: &std::collections::BTreeSet<String>) -> Option<String> {
+    let mut base = String::new();
+    for part in id.split_inclusive(['/', '\\']) {
+        if matches!(part.trim_end_matches(['/', '\\']), "." | "..") {
+            base.push('_');
+        }
+        base.push_str(part);
+    }
+    if base == id {
+        return None;
+    }
+    for number in 1u64.. {
+        let suffix = if number == 1 { String::new() } else { format!("-{number}") };
+        // A legacy ID can already occupy the entire field. Leave room for the suffix.
+        let mut stem: String = base.chars().take(MAX_COMPAT_ID_CHARS - suffix.len()).collect();
+        stem.truncate(stem.trim_end().len());
+        let candidate = format!("{stem}{suffix}");
+        if !has_folder_step(&candidate) && !taken.contains(&candidate.to_lowercase()) {
+            return Some(candidate);
+        }
+    }
+    unreachable!()
+}
+
+#[test]
+fn saved_project_ids_change_only_folder_steps_and_avoid_collisions() {
+    let taken = ["a/_./_..", "a/_./_..-2"].map(str::to_owned).into();
+    assert_eq!(repaired_project_id("A/./..", &taken).as_deref(), Some("A/_./_..-3"));
+    assert_eq!(repaired_project_id(r"..\A\.", &taken).as_deref(), Some(r"_..\A\_."));
+    assert_eq!(repaired_project_id("..", &taken).as_deref(), Some("_.."));
+    assert_eq!(repaired_project_id("A.1/.../_..", &taken), None);
+    let message = new_id_character_problem("Resource IDs", "A\u{200b}").unwrap();
+    assert!(message.contains("U+200B") && message.starts_with("Resource ID "), "{message}");
+}
+
+/// A NEW Project ID: `check_compat_id`, and not a path-like name. An ID that is "." or "..", or holds a "/" or "\\" segment
+/// of them ("MG/.."), is read as a folder step by every address SAM builds from a project ID, so the project could
+/// not be opened, copied or removed afterwards. Saved IDs are not held to this.
+pub fn check_new_project_id(id: &str) -> Result<(), String> {
+    check_compat_id(id)?;
+    if has_folder_step(id) {
+        return Err(format!("Project ID {id:?} is a path-like name (\".\" or \"..\" between slashes), which SAM cannot open or remove afterwards. Use a name with letters or digits, for example one that does not start with a dot."));
     }
     Ok(())
+}
+/// A Resource ID as the standard behaviour allows it (`compat_short_id` with 255 characters): for a NEW ID.
+pub fn check_compat_resource_id(id: &str) -> Result<(), String> {
+    if !compat_short_id(id, MAX_COMPAT_RESOURCE_ID_CHARS) {
+        return Err(short_id_error(id, MAX_COMPAT_RESOURCE_ID_CHARS, "Resource IDs", true));
+    }
+    Ok(())
+}
+/// An Activity, Project or WBS ID that is already saved (`saved_short_id`).
+pub fn check_saved_compat_id(id: &str) -> Result<(), String> {
+    if !saved_short_id(id, MAX_COMPAT_ID_CHARS) {
+        return Err(short_id_error(id, MAX_COMPAT_ID_CHARS, "Project, WBS and Activity IDs", false));
+    }
+    Ok(())
+}
+/// A Resource ID that is already saved (`saved_short_id`).
+pub fn check_saved_compat_resource_id(id: &str) -> Result<(), String> {
+    if !saved_short_id(id, MAX_COMPAT_RESOURCE_ID_CHARS) {
+        return Err(short_id_error(id, MAX_COMPAT_RESOURCE_ID_CHARS, "Resource IDs", false));
+    }
+    Ok(())
+}
+/// A plain-words note for a saved ID that holds a hidden character (made by an earlier build), or None. It names the
+/// character and says how to rename; used wherever SAM shows such an ID.
+pub fn hidden_saved_id_note(id: &str) -> Option<String> {
+    crate::safe_files::first_hidden(id).map(|c| {
+        format!(
+            "The ID {} holds the hidden character U+{:04X} (saved by an earlier version). It still works. To remove it, rename the ID to one without hidden characters: a project is renamed by making a copy under a new ID (`project-copy preview`, then `project-copy commit`, then `project-copy delete-preview` and `delete-commit` for the old one); an activity, WBS or resource ID is renamed in its own window or with the rename change of the network Preview.",
+            crate::safe_files::quoted(id),
+            u32::from(c)
+)
+    })
 }
 
 /// The table that marks a retained source as SAM's typed projection of a Microsoft Project or SDEF file

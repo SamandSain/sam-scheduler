@@ -1,5 +1,9 @@
 //! Scheduling inputs and evidence contracts. No UI, storage or clock state.
+pub mod clock;
 pub mod discussions;
+pub mod file_messages;
+pub mod safe_files;
+pub mod text_input;
 pub mod compat_version;
 pub mod activity_details;
 pub mod admin_preferences;

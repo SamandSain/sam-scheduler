@@ -1,3 +1,5 @@
+#[cfg(target_arch = "wasm32")]
+use sam_commands::SessionLocal as _;
 use crate::theme::HintResponse;
 use crate::grid_role::GridRole;
 use crate::{
@@ -299,7 +301,8 @@ impl App {
             return (true, None);
         };
         let shared = self.lan.active();
-        let can_restore = if shared { self.can_edit_shared_baseline(s) } else { !s.dirty() && s.revision() > 0 };
+        // The browser try-out keeps the project in memory: it is always ready (nothing to Commit first).
+        let can_restore = if shared { self.can_edit_shared_baseline(s) } else { crate::app::in_tryout() || (!s.dirty() && s.revision() > 0) };
         let can_capture = can_restore && s.state().accepted_leveling.is_none();
         // A copy repeats a saved snapshot and ignores the live project, so standalone may stage several before Commit.
         let can_copy = if shared { can_restore } else { true };
@@ -523,10 +526,16 @@ impl App {
             draft.update = Some(UpdateDraft::default());
         }
         if pressed.restore {
+            if let Some(line) = crate::app::tryout_locked("Restoring a baseline as its own project") {
+                return (false, Some(Ok(line)));
+            }
             draft.restoring = true;
             draft.destination_id.clear();
         }
         if pressed.convert {
+            if let Some(line) = crate::app::tryout_locked("Converting projects to baselines") {
+                return (false, Some(Ok(line)));
+            }
             outcome = self.start_baseline_conversion(ui.ctx(), draft).err().map(Err);
             return (false, outcome);
         }
@@ -583,7 +592,8 @@ impl App {
         if pressed.export {
             outcome = Some(
                 crate::dialogs::FileAction::ExportSam.check_issue_draft(self.issue_draft_changed())
-.and_then(|()| self.session.as_ref().unwrap().export_baseline(&draft.selected, Path::new(&draft.export)))
+.and_then(|()| self.session.as_ref().unwrap().baseline_bytes(&draft.selected))
+.and_then(|bytes| crate::files::write_new(Path::new(&draft.export), bytes))
 .map(|()| "Baseline exported".into()),
 );
         }
@@ -861,6 +871,22 @@ impl App {
 ) -> Result<String, String> {
         self.require_modal_drafts_saved()?;
         let session = self.session.as_ref().ok_or("No project is open")?;
+        // The browser try-out holds the project in memory: the reviewed change is applied to it there.
+        if crate::app::in_tryout() {
+            let mut request = approval.request.clone();
+            request.set_match_mode(session.baseline_match_mode());
+            let (review, _) = baseline_network::preview(ProjectRevision { revision: session.revision(), state: session.state().clone() }, &request)?;
+            if approval.preview_sha256 != review.preview_sha256 {
+                return Err("The open project changed. Review the baseline changes again.".into());
+            }
+            let mode = session.baseline_match_mode();
+            let mut next = Session::from_persisted_state(review.project.state, review.project.revision)?;
+            next.set_baseline_match_mode(mode);
+            draft.summaries = next.list_baselines();
+            self.session = Some(next);
+            self.refresh_rows();
+            return Ok("Saved the baseline changes. They are kept in this browser.".into());
+        }
         if session.dirty() || session.revision() != approval.request.expected_revision {
             return Err("The open project changed. Review the baseline changes again.".into());
         }
@@ -1036,7 +1062,7 @@ impl App {
         if let Err(error) = assigned {
             return (false, Some(Err(error)));
         }
-        (true, Some(Ok(format!("{done} baseline(s) assigned. Commit saves them; Undo restores the earlier choice."))))
+        (true, Some(Ok(if crate::app::in_tryout() { format!("{done} baseline(s) assigned. They are kept in this browser; Undo restores the earlier choice.") } else { format!("{done} baseline(s) assigned. Commit saves them; Undo restores the earlier choice.") })))
     }
 
     /// Several changed slots of a shared project: one reviewed baseline request (each slot an Assign change), previewed
@@ -1247,10 +1273,8 @@ impl App {
                     crate::dialogs::FileAction::ExportSam.check_issue_draft(self.issue_draft_changed())?;
                     let fresh = s.compare_baseline(*slot)?;
                     let shown = cached.as_ref().map_err(Clone::clone)?;
-                    if serde_json::to_vec(&fresh).map_err(|e| e.to_string())? != serde_json::to_vec(shown).map_err(|e| e.to_string())? {
-                        return Err("Project changed. Close and reopen Baseline Comparison before exporting.".into());
-                    }
-                    s.export_baseline_comparison(*slot, Path::new(path))?;
+                    let bytes = comparison_bytes(&fresh, shown)?;
+                    crate::files::write_new(Path::new(path), &bytes)?;
                     Ok("Baseline comparison exported".into())
                 })());
             }
@@ -1267,7 +1291,7 @@ impl App {
     /// no accepted leveling.
     fn baseline_ready(&self, capture: bool) -> bool {
         let Some(s) = &self.session else { return false };
-        let saved = if self.lan.active() { self.can_edit_shared_baseline(s) } else { !s.dirty() && s.revision() > 0 };
+        let saved = if self.lan.active() { self.can_edit_shared_baseline(s) } else { crate::app::in_tryout() || (!s.dirty() && s.revision() > 0) };
         saved && (!capture || s.state().accepted_leveling.is_none())
     }
 
@@ -1287,15 +1311,17 @@ impl App {
         // asks for the new baseline's name here.
         ui.label("Add New Baseline");
         let shared = self.lan.active();
-        if shared {
+        // Another project's saved data comes from a workspace: not in the browser try-out (one project, held in memory).
+        let only_this = shared || crate::app::in_tryout();
+        if only_this {
             draft.add_from_project = false;
         }
         ui.radio_value(&mut draft.add_from_project, false, "Save a copy of the current project as a new baseline");
-        ui.add_enabled_ui(!shared, |ui| {
+        ui.add_enabled_ui(!only_this, |ui| {
             ui.radio_value(&mut draft.add_from_project, true, "Convert another project to a new baseline of the current project");
         });
-        if shared {
-            ui.small("A shared project adds a copy of itself only.");
+        if only_this {
+            ui.small("This project adds a copy of itself only.");
         }
         let label = ui.label("Baseline name");
         ui.text_edit_singleline(&mut draft.name).labelled_by(label.id);
@@ -1347,8 +1373,11 @@ impl App {
                         }
                     } else {
                         self.require_project_editable().and_then(|()| self.session.as_mut().ok_or_else(|| "No project is open".to_string()))
-.and_then(|s| s.capture_baseline_with(&draft.name, sam_domain::baselines::BaselineMeta { date_added: Some(baseline_now()), ..Default::default() }))
-.map(|_| "Baseline captured. Commit saves it; Undo removes it from the list.".to_string())
+.and_then(|s| {
+                                let meta = sam_domain::baselines::BaselineMeta { date_added: Some(baseline_now()), ..Default::default() };
+                                if crate::app::in_tryout() { s.capture_baseline_in_memory(&draft.name, meta) } else { s.capture_baseline_with(&draft.name, meta) }
+                            })
+.map(|_| if crate::app::in_tryout() { "Baseline captured. It is kept in this browser; Undo removes it from the list.".to_string() } else { "Baseline captured. Commit saves it; Undo removes it from the list.".to_string() })
                     };
                     if result.is_ok()
                         && let Some(s) = &self.session
@@ -1441,6 +1470,14 @@ impl App {
         }
         (false, outcome)
     }
+}
+
+fn comparison_bytes(fresh: &sam_commands::BaselineComparison, shown: &sam_commands::BaselineComparison) -> Result<Vec<u8>, String> {
+    let bytes = serde_json::to_vec(fresh).map_err(|e| e.to_string())?;
+    if bytes != serde_json::to_vec(shown).map_err(|e| e.to_string())? {
+        return Err("Project changed. Close and reopen Baseline Comparison before exporting.".into());
+    }
+    Ok(bytes)
 }
 
 fn elapsed_delta(value: Option<i64>) -> (String, String) {
@@ -1585,6 +1622,7 @@ impl ComparisonView {
         let mut rows = Vec::new();
         for row in report.rows.iter().filter(|r| self.selects(r)) {
             let mut cells = vec![
+                row.activity_id.clone(),
                 row.current_name.clone().or(row.baseline_name.clone()).unwrap_or_default(),
                 match row.presence {
                     "matched" => "Matched",
@@ -1665,27 +1703,61 @@ impl ComparisonView {
         }
     }
 
-    /// Write the view to a new file: a PDF, or CSV when `csv`. An existing file is never replaced.
+    // The fixed comparison has up to 21 columns and no page setup. Keep the three
+    // values of each measure distinct even on the widest sheet.
+    fn render_pdf(sheet: &mut sam_commands::ReportSheet, printed: &str) -> Result<Vec<u8>, String> {
+        use crate::print::Paper;
+        let paper = if sheet.headings.len() > 12 { Paper::A3 } else { Paper::A4 };
+        for title in sheet.headings.iter_mut().skip(3) {
+            *title = title.replace("Planned duration", "Dur.").replace("Planned labor units", "Units")
+.replace("Planned labor cost", "Cost").replace("Total float", "Float")
+.replace(" baseline", " base").replace(" current", " now").replace(" delta", " diff.");
+        }
+        Ok(crate::report_wizard::render(sheet, paper, 12., printed)?.pdf)
+    }
+
+    /// Write the view as a PDF or CSV without replacing an existing file.
     pub fn print(&self, report: &sam_commands::BaselineComparison, s: &Session, csv: bool) -> Result<String, String> {
         let path = self.output.trim();
         if path.is_empty() {
             return Err("Enter the path of the new file under Print path.".into());
         }
-        let sheet = self.sheet(report, &s.document().name);
+        let mut sheet = self.sheet(report, &s.document().name);
         let bytes = if csv {
             sheet.csv()?.into_bytes()
         } else {
             // The local date, as the Activities print stamps it (review F12-2: the UTC date ran a day ahead in the evening).
             let (printed, _) = crate::print::printed_now();
-            crate::report_wizard::render(&sheet, crate::print::Paper::A4, 12., &printed)?.pdf
+            Self::render_pdf(&mut sheet, &printed)?
         };
-        use std::io::Write as _;
-        let mut file = std::fs::OpenOptions::new()
-.write(true)
-.create_new(true)
-.open(path)
-.map_err(|e| format!("Could not create {path} (an existing file is not replaced): {e}"))?;
-        file.write_all(&bytes).map_err(|e| format!("Could not write {path}: {e}"))?;
+        crate::files::write_new(path, &bytes)?;
         Ok(format!("{} activities written to {path}.", sheet.activity_count))
+    }
+}
+
+#[cfg(test)]
+mod comparison_output_tests {
+    use super::*;
+
+    #[test]
+    fn all_measures_print_and_csv_cells_start_with_the_id_and_name() {
+        let mut s = Session::new(sam_commands::new_document("TRY", "Try", "2026-11-09 08:00").unwrap()).unwrap();
+        s.execute(sam_commands::Command::UpsertActivity {
+            previous_id: None, id: "A1000".into(), name: "Pour".into(), wbs: "ROOT".into(), duration_hours: 8,
+        }).unwrap();
+        s.schedule().unwrap();
+        let report = s.compare_baseline(BaselineSlot::Primary).unwrap();
+        let mut fresh = s.compare_baseline(BaselineSlot::Primary).unwrap();
+        let bytes = comparison_bytes(&fresh, &report).unwrap();
+        let downloaded: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(downloaded["rows"][0]["activity_id"], "A1000");
+        fresh.current_revision += 1;
+        assert!(comparison_bytes(&fresh, &report).is_err());
+        let mut sheet = ComparisonView::default().sheet(&report, "Try");
+        assert_eq!(sheet.headings.len(), 21);
+        let sam_commands::SheetRow::Activity { cells, .. } = &sheet.rows[0] else { panic!() };
+        assert_eq!(cells.len(), sheet.headings.len());
+        assert!(sheet.csv().unwrap().contains("\"A1000\",\"Pour\",\"Matched\""));
+        assert!(ComparisonView::render_pdf(&mut sheet, "2026-11-09").unwrap().starts_with(b"%PDF"));
     }
 }

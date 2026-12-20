@@ -16,7 +16,27 @@ pub const HELP: &str = "Shared SAM workspaces:
   lan preview-availability SERVER_ORIGIN PROJECT_ID REQUEST.json
   lan commit-availability SERVER_ORIGIN PROJECT_ID REQUEST.json PREVIEW_SHA256
   lan projects SERVER_ORIGIN
+  lan import-file SERVER_ORIGIN FILE CONTEXT.json [encoding=windows1252|utf8] [policy=POLICY] [replace=IDS] [copy=IDS] [PREVIEW_SHA256]
+    (the easy way to put a project file on the server: it reads an XER file, or a SAM XML file whose name ends .xml, and builds
+     the request itself. Administrator only. CONTEXT.json holds the four local calculation choices, for example
+     {\"automatic_scheduling\":false,\"level_during_scheduling\":false,\"recalculate_assignment_costs\":false,\"admin_use_assigned_calendar_conversions\":true}.
+     An XER file needs its encoding (windows1252 is the usual one). POLICY is keep_existing, do_not_import or update_existing for
+     the Responsible Manager; without it the server's setting is used. If the server already holds a project with the same ID
+     as one in the file, say what to do with each: replace=IDS replaces the stored project (checked against its stored revision),
+     copy=IDS adds the file's project as a new project under the next free ID; IDS is ID,ID,... or all.
+     Run it without PREVIEW_SHA256 to see the preview, which saves nothing and prints one preview_sha256; run the same command
+     again with that code added at the end to save.
+     Example: lan import-file https://sam.example plan.xer context.json encoding=windows1252
+              lan import-file https://sam.example plan.xer context.json encoding=windows1252 PREVIEW_SHA256)
   lan import-source SERVER_ORIGIN REQUEST.json [PREVIEW_SHA256]
+    (the same import from a request you write yourself: run it without PREVIEW_SHA256 to see the preview, which prints one
+     preview_sha256; run it again with that code to save. Administrator only. REQUEST.json holds the file bytes as a list of
+     numbers and the four import choices, for example
+     {\"source\":{\"format\":\"xer\",\"bytes\":[69,82,77],\"encoding\":\"windows1252\",\"policy\":\"keep_existing\"},
+      \"context\":{\"automatic_scheduling\":false,\"level_during_scheduling\":false,\"recalculate_assignment_costs\":false,
+      \"admin_use_assigned_calendar_conversions\":true},\"expected_revisions\":{\"PRJ\":3},\"new_copies\":[\"OTHER\"]}
+     (for a SAM XML file the source is {\"format\":\"xml\",\"bytes\":[...]}; expected_revisions replaces stored projects,
+     new_copies adds copies, both optional. Prefer import-file, which builds this for you)
   lan conversion-inventory SERVER_ORIGIN
   lan export-xer SERVER_ORIGIN PROJECT_ID source|names|activity-ids NEW_XER
   lan export-xer SERVER_ORIGIN PROJECT_ID schedule NEW_XER EXPORT_DATE CURRENCY calculated|inputs [APPROVAL_SHA256]
@@ -59,9 +79,9 @@ pub const HELP: &str = "Shared SAM workspaces:
   lan commit-baselines ORIGIN ID REQUEST.json PREVIEW_SHA256
   lan preview-baseline-conversion ORIGIN ID REQUEST.json
   lan commit-baseline-conversion ORIGIN ID REQUEST.json PREVIEW_SHA256
-  lan capture-baseline SERVER_ORIGIN PROJECT_ID EXPECTED_REVISION NAME
-  lan assign-baseline SERVER_ORIGIN PROJECT_ID EXPECTED_REVISION SLOT BASELINE_ID_OR_current
-  lan restore-baseline SERVER_ORIGIN PROJECT_ID EXPECTED_REVISION BASELINE_ID NEW_PROJECT_ID
+  lan capture-baseline SERVER_ORIGIN PROJECT_ID EXPECTED_REVISION NAME [--approve CODE]
+  lan assign-baseline SERVER_ORIGIN PROJECT_ID EXPECTED_REVISION SLOT BASELINE_ID_OR_current [--approve CODE]
+  lan restore-baseline SERVER_ORIGIN PROJECT_ID EXPECTED_REVISION BASELINE_ID NEW_PROJECT_ID [--approve CODE]
   lan udf-report SERVER_ORIGIN PROJECT_ID [NEW_JSON]
   lan preview-udfs SERVER_ORIGIN PROJECT_ID REQUEST.json
   lan commit-udfs SERVER_ORIGIN PROJECT_ID REQUEST.json PREVIEW_SHA256
@@ -114,8 +134,8 @@ pub const HELP: &str = "Shared SAM workspaces:
   lan apply-global-security SERVER_ORIGIN CHANGE.json
   lan external-report SERVER_ORIGIN PROJECT_ID [NEW_JSON]
   lan criticality-report SERVER_ORIGIN PROJECT_ID [NEW_JSON]
-  lan preview-schedule SERVER_ORIGIN PROJECT_ID EXPECTED_REVISION [DATA_DATE] [--options SETTINGS.json]
-  lan commit-schedule SERVER_ORIGIN PROJECT_ID EXPECTED_REVISION PREVIEW_SHA256 [DATA_DATE] [--options SETTINGS.json]
+  lan preview-schedule SERVER_ORIGIN PROJECT_ID EXPECTED_REVISION [DATA_DATE] [--options SETTINGS.json]  (DATA_DATE is YYYY-MM-DD HH:MM)
+  lan commit-schedule SERVER_ORIGIN PROJECT_ID EXPECTED_REVISION PREVIEW_SHA256 [DATA_DATE] [--options SETTINGS.json]  (DATA_DATE is YYYY-MM-DD HH:MM)
   lan schedule-group SERVER_ORIGIN REQUEST.json
   lan open-group SERVER_ORIGIN PROJECT_ID PROJECT_ID ...
   lan group-leveling-options SERVER_ORIGIN REQUEST.json
@@ -139,11 +159,11 @@ pub const HELP: &str = "Shared SAM workspaces:
   lan cancel-job-run SERVER_ORIGIN RUN_ID
   lan retry-job-run SERVER_ORIGIN RUN_ID
   lan accounts SERVER_ORIGIN
-  lan sign-in SERVER_ORIGIN USERNAME
+  lan sign-in SERVER_ORIGIN USERNAME [--password-stdin | --password-file FILE]
   lan sign-out SERVER_ORIGIN
-  lan preview-account-password SERVER_ORIGIN REQUEST.json
+  lan preview-account-password SERVER_ORIGIN REQUEST.json [--password-stdin | --password-file FILE]
   lan commit-account-password SERVER_ORIGIN REVIEW.json
-  lan preview-password-change SERVER_ORIGIN
+  lan preview-password-change SERVER_ORIGIN [--password-stdin | --password-file FILE]
   lan commit-password-change SERVER_ORIGIN REVIEW.json
   lan preview-account SERVER_ORIGIN REQUEST.json
   lan commit-account SERVER_ORIGIN REQUEST.json PREVIEW_SHA256
@@ -159,6 +179,8 @@ pub const HELP: &str = "Shared SAM workspaces:
   lan profiles SERVER_ORIGIN
   lan preview-profile SERVER_ORIGIN REQUEST.json
   lan commit-profile SERVER_ORIGIN REQUEST.json PREVIEW_SHA256
+Password commands ask at an interactive console. For a script, add --password-stdin (one line per prompt on standard input) or
+--password-file FILE (one line per prompt; a Confirm prompt repeats the line before it); the password is never on the command line.
 A profile is granted on a project with preview-account and commit-account (action grant or change-role, field profile).
 Use a saved SAM password session on Windows or set SAM_LAN_TOKEN. Set SAM_LAN_CA to a trusted PEM certificate
 for a private CA. LAN servers require HTTPS. HTTP is available on loopback for tests.
@@ -168,14 +190,95 @@ Open returns the saved project view when this account has access to the project 
 /// Like workspace dispatch, it runs on the explicit command stack, because an unoptimized
 /// build can exceed the 1 MiB Windows main-thread stack here.
 pub(super) fn run(args: &[&str]) -> Result<u8, String> {
-    sam_commands::on_command_stack(|| run_inner(args))
+    check_approval_word(args)?;
+    sam_commands::on_command_stack(|| run_inner(args)).map_err(|message| lan_words(args, message))
+}
+
+/// Round 6: an error that names the wrong command or no thing at all is said in lan's own words, for every lan command at once.
+/// An unknown project is named; a hint for `workspace baselines DB ID` is the one for `lan baselines`; an activity a request
+/// names that the project does not hold is named.
+pub(super) fn lan_words(args: &[&str], message: String) -> String {
+    let (origin, id) = match args {
+        [_, origin, id, ..] => (*origin, *id),
+        _ => return message,
+    };
+    let mut message = message;
+    if message.contains("The project does not exist or is inaccessible.") {
+        message = message.replace(
+            "The project does not exist or is inaccessible.",
+            &format!("The project {id} does not exist on this server, or this account may not open it. `lan projects {origin}` lists the projects this account can open."),
+);
+    }
+    let hint = format!("`lan baselines {origin} {id}` lists them.");
+    message = message
+.replace("`workspace baselines DB ID` lists them.", &hint)
+.replace("workspace baselines DB PROJECT_ID lists them.", &hint);
+    if message.contains("unknown endpoint") && matches!(args, [cmd, _, _, _, ..] if matches!(*cmd, "preview-network" | "commit-network")) {
+        if let Some(names) = unknown_activities(origin, id, args[3]) && !names.is_empty() {
+            // The server's sentence ends "Nothing was saved."; say that once, at the end.
+            let said = message.trim_end().trim_end_matches("Nothing was saved.").trim_end().trim_end_matches('.').to_owned();
+            message = format!("{said}. Project {id} has no activity {}. Check the Activity ID, then Preview again. Nothing was saved.", names.join(", "));
+        }
+    }
+    message
+}
+
+/// The activity IDs a network request names as predecessor or successor that the project does not hold.
+fn unknown_activities(origin: &str, id: &str, file: &str) -> Option<Vec<String>> {
+    fn walk(value: &serde_json::Value, out: &mut Vec<String>) {
+        match value {
+            serde_json::Value::Object(map) => {
+                for (key, inner) in map {
+                    if matches!(key.as_str(), "predecessor" | "successor") {
+                        if let Some(name) = inner.as_str() {
+                            out.push(name.to_owned());
+                        }
+                    }
+                    walk(inner, out);
+                }
+            }
+            serde_json::Value::Array(items) => items.iter().for_each(|item| walk(item, out)),
+            _ => {}
+        }
+    }
+    let request: serde_json::Value = read_request(file).ok()?;
+    let opened = Client::from_env(origin).ok()?.open(id).ok()?;
+    let held: std::collections::BTreeSet<&str> = opened.project.state.document.input.activities.iter().map(|a| a.id.as_str()).collect();
+    let mut named = Vec::new();
+    walk(&request, &mut named);
+    let mut missing: Vec<String> = named.into_iter().filter(|name| !held.contains(name.as_str())).collect();
+    missing.sort();
+    missing.dedup();
+    Some(missing)
+}
+
+/// A `commit-...` command whose approval word is not shaped like a code SAM prints (64 lowercase letters a-f and digits) is
+/// word such as `yes` or `go` reached the server and came back as "409 preview_mismatch... Refresh, review"). A command
+/// that carries a code-shaped word anywhere is left to its own parsing, so options after the code still work. The two
+/// password commits take only a file, no code.
+fn check_approval_word(args: &[&str]) -> Result<(), String> {
+    let [command, rest @ ..] = args else { return Ok(()) };
+    if !command.starts_with("commit-")
+        || matches!(*command, "commit-account-password" | "commit-password-change" | "commit-wbs-xlsx")
+        || rest.len() < 2
+        || rest.iter().any(|word| super::direct_review::is_code(word))
+    {
+        return Ok(());
+    }
+    let word = match (*command, rest) {
+        ("commit-schedule" | "commit-xlsx", [_, _, _, word, ..]) => word,
+        (_, [.., word]) => word,
+        _ => return Ok(()),
+    };
+    super::direct_review::check_shape(word)
 }
 
 #[inline(never)]
 fn run_inner(args: &[&str]) -> Result<u8, String> {
     if let Some(result) = super::lan_passwords::run(args) { return result; }
+    if let Some(result) = super::lan_import_file::run(args) { return result; }
     if let ["project-checker", origin, request, output @ ..] = args && output.len() <= 1 {
-        let request = sam_domain::strict_json::parse(&sam_compare::read_bounded(std::path::Path::new(request))?)?;
+        let request = sam_compare::read_json(std::path::Path::new(request))?;
         let report = Client::from_env(origin)?.project_checker(&request).map_err(|error| error.to_string())?;
         return super::checker_output(&report, output.first().copied());
     }
@@ -198,8 +301,8 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
         return result;
     }
     if let ["import-source", origin, path, approved @ ..] = args && approved.len() <= 1 {
-        let request = sam_domain::strict_json::parse(&sam_compare::read_bounded(std::path::Path::new(path))?)?;
-        let client = Client::from_env(origin)?;
+        let request = sam_compare::read_json(std::path::Path::new(path)).map_err(sam_domain::file_messages::nothing_saved)?;
+        let client = Client::from_env(origin).map_err(sam_domain::file_messages::nothing_saved)?;
         let result = match approved {
             [sha] => client.commit_compat_import(request, sha),
             _ => client.preview_compat_import(&request),
@@ -221,7 +324,7 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
             (serde_json::to_value(sam_commands::multiple_float_paths::context(&session)?).map_err(|e|e.to_string())?,output)
         } else {
             let (request,output)=match tail {[file]=>(*file,None),[file,output]=>(*file,Some(*output)),_=>return Err("Use lan float-path-report ORIGIN ID REQUEST.json [NEW_JSON]".into())};
-            let request=sam_domain::strict_json::parse(&sam_compare::read_bounded(std::path::Path::new(request))?)?;
+            let request=sam_compare::read_json(std::path::Path::new(request))?;
             (serde_json::to_value(sam_commands::multiple_float_paths::report(&session,&request)?).map_err(|e|e.to_string())?,output)
         };
         if let Some(output)=output {super::write_new(std::path::Path::new(output),&serde_json::to_vec_pretty(&value).map_err(|e|e.to_string())?)?;} else {super::print_json(&value)?;}
@@ -231,7 +334,7 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
         let opened=Client::from_env(origin)?.open(id).map_err(|e|e.to_string())?.project;
         let session=sam_commands::Session::from_persisted_state(opened.state,opened.revision)?;
         let report=sam_commands::external_report::external_report(&session,None)?;
-        match tail {[]=>super::print_json(&report)?,[output]=>super::write_new(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan external-report ORIGIN ID [NEW_JSON]".into())};
+        match tail {[]=>super::print_json(&report)?,[output]=>super::write_report(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan external-report ORIGIN ID [NEW_JSON]".into())};
         return Ok(0);
     }
     if let ["exchange-templates", origin] = args {
@@ -239,7 +342,7 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
         return Ok(0);
     }
     if let [action @ ("preview-exchange-template" | "commit-exchange-template"), origin, file, tail @ ..] = args {
-        let request = sam_domain::strict_json::parse(&sam_compare::read_bounded(std::path::Path::new(file))?)?;
+        let request = sam_compare::read_json(std::path::Path::new(file))?;
         let client = Client::from_env(origin)?;
         let preview = match (*action, tail) {
             ("preview-exchange-template", []) => client.preview_exchange_template(&request),
@@ -254,11 +357,11 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
     if let ["global-security",origin,tail @ ..]=args {
         let g=Client::from_env(origin)?.global_security().map_err(|e|e.to_string())?;
         let value=serde_json::json!({"settings":g.settings,"accounts":g.accounts,"project_profiles":g.project_profiles});
-        match tail {[]=>super::print_json(&value)?,[output]=>super::write_new(std::path::Path::new(output),&serde_json::to_vec_pretty(&value).map_err(|e|e.to_string())?)?,_=>return Err("Use lan global-security ORIGIN [NEW_JSON]".into())};
+        match tail {[]=>super::print_json(&value)?,[output]=>super::write_report(std::path::Path::new(output),&serde_json::to_vec_pretty(&value).map_err(|e|e.to_string())?)?,_=>return Err("Use lan global-security ORIGIN [NEW_JSON]".into())};
         return Ok(0);
     }
     if let [action @ ("preview-global-security" | "apply-global-security"), origin, file, tail @ ..] = args {
-        let request = sam_domain::strict_json::parse(&sam_compare::read_bounded(std::path::Path::new(file))?)?;
+        let request = sam_compare::read_json(std::path::Path::new(file))?;
         let client = Client::from_env(origin)?;
         match (*action, tail) {
             ("preview-global-security", []) => super::print_json(&client.preview_global_security(&request).map_err(|e| e.to_string())?)?,
@@ -274,29 +377,29 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
     }
     if let ["obs",origin,tail @ ..]=args {
         let obs=Client::from_env(origin)?.obs().map_err(|e|e.to_string())?;
-        match tail {[]=>super::print_json(&obs)?,[output]=>super::write_new(std::path::Path::new(output),&serde_json::to_vec_pretty(&obs).map_err(|e|e.to_string())?)?,_=>return Err("Use lan obs ORIGIN [NEW_JSON]".into())};
+        match tail {[]=>super::print_json(&obs)?,[output]=>super::write_report(std::path::Path::new(output),&serde_json::to_vec_pretty(&obs).map_err(|e|e.to_string())?)?,_=>return Err("Use lan obs ORIGIN [NEW_JSON]".into())};
         return Ok(0);
     }
     if let ["apply-obs",origin,change]=args {
-        let change:sam_domain::obs::Change=sam_domain::strict_json::parse(&sam_compare::read_bounded(std::path::Path::new(change))?)?;
+        let change:sam_domain::obs::Change=sam_compare::read_json(std::path::Path::new(change))?;
         let obs=Client::from_env(origin)?.commit_obs(&change).map_err(|e|e.to_string())?;
         super::print_json(&serde_json::json!({"revision":obs.revision,"elements":obs.nodes.len()}))?;
         return Ok(0);
     }
     if let ["portfolios",origin,tail @ ..]=args {
         let listing=Client::from_env(origin)?.portfolios().map_err(|e|e.to_string())?;
-        match tail {[]=>super::print_json(&listing)?,[output]=>super::write_new(std::path::Path::new(output),&serde_json::to_vec_pretty(&listing).map_err(|e|e.to_string())?)?,_=>return Err("Use lan portfolios ORIGIN [NEW_JSON]".into())};
+        match tail {[]=>super::print_json(&listing)?,[output]=>super::write_report(std::path::Path::new(output),&serde_json::to_vec_pretty(&listing).map_err(|e|e.to_string())?)?,_=>return Err("Use lan portfolios ORIGIN [NEW_JSON]".into())};
         return Ok(0);
     }
     if let ["apply-portfolios",origin,change]=args {
-        let change:sam_domain::portfolios::Change=sam_domain::strict_json::parse(&sam_compare::read_bounded(std::path::Path::new(change))?)?;
+        let change:sam_domain::portfolios::Change=sam_compare::read_json(std::path::Path::new(change))?;
         let listing=Client::from_env(origin)?.commit_portfolios(&change).map_err(|e|e.to_string())?;
         super::print_json(&listing)?;
         return Ok(0);
     }
     if let ["schedule-comparison",origin,request,output]=args {
         // Read-only: each project is opened through the server, which refuses a caller without access to it.
-        let request:sam_commands::schedule_comparison::Request=sam_domain::strict_json::parse(&sam_compare::read_bounded(std::path::Path::new(request))?)?;
+        let request:sam_commands::schedule_comparison::Request=sam_compare::read_json(std::path::Path::new(request))?;
         let client=Client::from_env(origin)?;
         let open=|id:&str|->Result<sam_commands::Session,String>{let p=client.open(id).map_err(|e|e.to_string())?.project;sam_commands::Session::from_persisted_state(p.state,p.revision).map_err(|e|e.to_string())};
         let original=open(request.original.project_id())?;
@@ -319,23 +422,23 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
         let opened=Client::from_env(origin)?.open(id).map_err(|e|e.to_string())?.project;
         let session=sam_commands::Session::from_persisted_state(opened.state,opened.revision)?;
         let report=sam_commands::criticality::longest_path_report(&session)?;
-        match tail {[]=>super::print_json(&report)?,[output]=>super::write_new(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan longest-path-report ORIGIN ID [NEW_JSON]".into())};
+        match tail {[]=>super::print_json(&report)?,[output]=>super::write_report(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan longest-path-report ORIGIN ID [NEW_JSON]".into())};
         return Ok(0);
     }
     if let ["criticality-report",origin,id,tail @ ..]=args {
         let opened=Client::from_env(origin)?.open(id).map_err(|e|e.to_string())?.project;
         let session=sam_commands::Session::from_persisted_state(opened.state,opened.revision)?;
         let report=sam_commands::criticality::report(&session)?;
-        match tail {[]=>super::print_json(&report)?,[output]=>super::write_new(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan criticality-report ORIGIN ID [NEW_JSON]".into())};
+        match tail {[]=>super::print_json(&report)?,[output]=>super::write_report(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan criticality-report ORIGIN ID [NEW_JSON]".into())};
         return Ok(0);
     }
 
     if let [op @ ("preview-baselines"|"commit-baselines"),origin,id,file,tail @ ..]=args {
-        let r=sam_domain::strict_json::parse(&sam_compare::read_bounded(std::path::Path::new(file))?)?;let client=Client::from_env(origin)?;
+        let r=sam_compare::read_json(std::path::Path::new(file))?;let client=Client::from_env(origin)?;
         match (*op,tail){("preview-baselines",[])=>super::print_json(&client.preview_baselines(id,&r).map_err(|e|e.to_string())?)?,("commit-baselines",[sha])=>super::print_json(&client.commit_baselines(id,&PreviewCommit{request:r,preview_sha256:(*sha).into()}).map_err(|e|e.to_string())?)?,_=>return Err("Use preview-baselines ORIGIN ID REQUEST or commit-baselines ORIGIN ID REQUEST SHA256".into())};return Ok(0);
     }
     if let [op @ ("preview-baseline-conversion" | "commit-baseline-conversion"), origin, id, file, tail @ ..] = args {
-        let request = sam_domain::strict_json::parse(&sam_compare::read_bounded(std::path::Path::new(file))?)?;
+        let request = sam_compare::read_json(std::path::Path::new(file))?;
         let client = Client::from_env(origin)?;
         match (*op, tail) {
             ("preview-baseline-conversion", []) => super::print_json(&client.preview_baseline_conversion(id, &request).map_err(|e| e.to_string())?)?,
@@ -349,52 +452,52 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
     if let ["finance-report",origin,id,tail @ ..]=args {
         let opened=Client::from_env(origin)?.open(id).map_err(|e|e.to_string())?.project;
         let session=sam_commands::Session::from_persisted_state(opened.state,opened.revision)?;let report=sam_commands::finance_network::report(&session)?;
-        match tail {[]=>super::print_json(&report)?,[output]=>super::write_new(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan finance-report ORIGIN ID [NEW_JSON]".into())};return Ok(0);
+        match tail {[]=>super::print_json(&report)?,[output]=>super::write_report(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan finance-report ORIGIN ID [NEW_JSON]".into())};return Ok(0);
     }
     if let ["udf-report",origin,id,tail @ ..]=args {
         let opened=Client::from_env(origin)?.open(id).map_err(|e|e.to_string())?.project;
         let session=sam_commands::Session::from_persisted_state(opened.state,opened.revision)?;let report=sam_commands::subject_udf::report(&session)?;
-        match tail {[]=>super::print_json(&report)?,[output]=>super::write_new(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan udf-report ORIGIN ID [NEW_JSON]".into())};return Ok(0);
+        match tail {[]=>super::print_json(&report)?,[output]=>super::write_report(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan udf-report ORIGIN ID [NEW_JSON]".into())};return Ok(0);
     }
     if let ["codes-report",origin,id,tail @ ..]=args {
         let opened=Client::from_env(origin)?.open(id).map_err(|e|e.to_string())?.project;
         let session=sam_commands::Session::from_persisted_state(opened.state,opened.revision)?;let report=sam_commands::structure_codes::report(&session)?;
-        match tail {[]=>super::print_json(&report)?,[output]=>super::write_new(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan codes-report ORIGIN ID [NEW_JSON]".into())};return Ok(0);
+        match tail {[]=>super::print_json(&report)?,[output]=>super::write_report(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan codes-report ORIGIN ID [NEW_JSON]".into())};return Ok(0);
     }
     if let ["reflection-report",origin,id,tail @ ..]=args {
         let opened=Client::from_env(origin)?.open(id).map_err(|e|e.to_string())?.project;
         let session=sam_commands::Session::from_persisted_state(opened.state,opened.revision)?;let report=sam_commands::reflections::report(&session)?;
-        match tail {[]=>super::print_json(&report)?,[output]=>super::write_new(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan reflection-report ORIGIN ID [NEW_JSON]".into())};return Ok(0);
+        match tail {[]=>super::print_json(&report)?,[output]=>super::write_report(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan reflection-report ORIGIN ID [NEW_JSON]".into())};return Ok(0);
     }
     if let ["summary-report",origin,id,tail @ ..]=args {
         let opened=Client::from_env(origin)?.open(id).map_err(|e|e.to_string())?.project;
         let session=sam_commands::Session::from_persisted_state(opened.state,opened.revision)?;let report=sam_commands::summaries::report(&session)?;
-        match tail {[]=>super::print_json(&report)?,[output]=>super::write_new(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan summary-report ORIGIN ID [NEW_JSON]".into())};return Ok(0);
+        match tail {[]=>super::print_json(&report)?,[output]=>super::write_report(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan summary-report ORIGIN ID [NEW_JSON]".into())};return Ok(0);
     }
     if let ["thresholds-report",origin,id,tail @ ..]=args {
         let opened=Client::from_env(origin)?.open(id).map_err(|e|e.to_string())?.project;
         let session=sam_commands::Session::from_persisted_state(opened.state,opened.revision)?;let report=sam_commands::thresholds::report(&session)?;
-        match tail {[]=>super::print_json(&report)?,[output]=>super::write_new(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan thresholds-report ORIGIN ID [NEW_JSON]".into())};return Ok(0);
+        match tail {[]=>super::print_json(&report)?,[output]=>super::write_report(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan thresholds-report ORIGIN ID [NEW_JSON]".into())};return Ok(0);
     }
     if let ["global-change-report",origin,id,tail @ ..]=args {
         let opened=Client::from_env(origin)?.open(id).map_err(|e|e.to_string())?.project;
         let session=sam_commands::Session::from_persisted_state(opened.state,opened.revision)?;let report=sam_commands::global_change::report(&session)?;
-        match tail {[]=>super::print_json(&report)?,[output]=>super::write_new(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan global-change-report ORIGIN ID [NEW_JSON]".into())};return Ok(0);
+        match tail {[]=>super::print_json(&report)?,[output]=>super::write_report(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan global-change-report ORIGIN ID [NEW_JSON]".into())};return Ok(0);
     }
     if let ["controls-report",origin,id,slot,tail @ ..]=args {
         let opened=Client::from_env(origin)?.open(id).map_err(|e|e.to_string())?.project;
         let session=sam_commands::Session::from_persisted_state(opened.state,opened.revision)?;let report=sam_commands::controls_network::report(&session,sam_domain::strict_json::parse(&serde_json::to_vec(slot).map_err(|e|e.to_string())?)?)?;
-        match tail {[]=>super::print_json(&report)?,[output]=>super::write_new(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan controls-report ORIGIN ID SLOT [NEW_JSON]".into())};return Ok(0);
+        match tail {[]=>super::print_json(&report)?,[output]=>super::write_report(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan controls-report ORIGIN ID SLOT [NEW_JSON]".into())};return Ok(0);
     }
     if let ["costs-report",origin,id,tail @ ..]=args {
         let opened=Client::from_env(origin)?.open(id).map_err(|e|e.to_string())?.project;
         let session=sam_commands::Session::from_persisted_state(opened.state,opened.revision)?;let report=sam_commands::cost_network::report(&session)?;
-        match tail {[]=>super::print_json(&report)?,[output]=>super::write_new(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan costs-report ORIGIN ID [NEW_JSON]".into())};return Ok(0);
+        match tail {[]=>super::print_json(&report)?,[output]=>super::write_report(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan costs-report ORIGIN ID [NEW_JSON]".into())};return Ok(0);
     }
     if let ["distribution-report",origin,id,tail @ ..]=args {
         let opened=Client::from_env(origin)?.open(id).map_err(|e|e.to_string())?.project;let session=sam_commands::Session::from_persisted_state(opened.state,opened.revision)?;
         let report=sam_commands::resource_distribution::report(session.document())?;
-        match tail {[]=>super::print_json(&report)?,[output]=>super::write_new(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use distribution-report with database/origin, project and optional new JSON path".into())};return Ok(0);
+        match tail {[]=>super::print_json(&report)?,[output]=>super::write_report(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use distribution-report with database/origin, project and optional new JSON path".into())};return Ok(0);
     }
     if let ["usage-grid",origin,id,tail @ ..]=args {
         let (request,output)=super::usage_grid::parse(tail)?;
@@ -406,12 +509,12 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
     if let ["availability-report",origin,id,tail @ ..]=args {
         let opened=Client::from_env(origin)?.open(id).map_err(|e|e.to_string())?.project;let session=sam_commands::Session::from_persisted_state(opened.state,opened.revision)?;
         let report=sam_commands::resource_usage(session.document())?;
-        match tail {[]=>super::print_json(&report)?,[output]=>super::write_new(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use availability-report with database/origin, project and optional new JSON path".into())};return Ok(0);
+        match tail {[]=>super::print_json(&report)?,[output]=>super::write_report(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use availability-report with database/origin, project and optional new JSON path".into())};return Ok(0);
     }
     if let ["resources-report",origin,id,tail @ ..]=args {
         let opened=Client::from_env(origin)?.open(id).map_err(|e|e.to_string())?.project;
         let session=sam_commands::Session::from_persisted_state(opened.state,opened.revision)?;let report=sam_commands::resource_network::report(&session)?;
-        match tail {[]=>super::print_json(&report)?,[output]=>super::write_new(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan resources-report ORIGIN ID [NEW_JSON]".into())};return Ok(0);
+        match tail {[]=>super::print_json(&report)?,[output]=>super::write_report(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,_=>return Err("Use lan resources-report ORIGIN ID [NEW_JSON]".into())};return Ok(0);
     }
 
     if let ["activity-details",origin,id,tail @ ..]=args {
@@ -419,7 +522,7 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
         let report=sam_domain::activity_details::report(&opened.project.state.document)?;
         match tail {
             []=>super::print_json(&report)?,
-            [output]=>super::write_new(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,
+            [output]=>super::write_report(std::path::Path::new(output),&serde_json::to_vec_pretty(&report).map_err(|e|e.to_string())?)?,
             _=>return Err("Use lan activity-details ORIGIN ID [NEW_JSON]".into()),
         }
         return Ok(0);
@@ -695,8 +798,17 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
                 data_date,
                 options,
             };
-            let preview = Client::from_env(origin)?.preview_schedule(id, &request).map_err(|error| error.to_string())?;
-            super::print_json(&preview)?;
+            let client = Client::from_env(origin)?;
+            let preview = client.preview_schedule(id, &request).map_err(|error| error.to_string())?;
+            // A Preview that would change nothing says so, as the workspace's does.
+            let unchanged = client.open(id).ok().is_some_and(|held| {
+                serde_json::to_value(&held.project.state).ok().is_some_and(|now| serde_json::to_value(&preview.project.state).ok() == Some(now))
+            });
+            let mut shown = serde_json::to_value(&preview).map_err(|error| error.to_string())?;
+            if unchanged {
+                shown["note"] = serde_json::json!("Nothing changes: the project is already scheduled as it stands, so saving this adds no revision.");
+            }
+            super::print_json(&shown)?;
             return Ok(0);
         }
         ["commit-schedule", origin, id, revision, identity, arguments @ ..] => {
@@ -710,26 +822,47 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
                 },
                 preview_sha256: (*identity).into(),
             };
+            let before = request.request.expected_revision;
             let saved = Client::from_env(origin)?.commit_schedule(id, &request).map_err(|error| error.to_string())?;
+            if saved.revision == before {
+                println!("Nothing changed: the project was already scheduled as it stands, so no revision was saved. It stays at revision {before}.");
+                return Ok(0);
+            }
             super::print_json(&saved)?;
             return Ok(0);
         }
-        ["capture-baseline", origin, id, revision, name] => {
-            return edit_baseline(origin, id, revision, BaselineEdit::Capture { name: (*name).into() });
+        ["capture-baseline", origin, id, revision, name, approval @ ..] if approval.len() <= 1 => {
+            let lines = vec![format!("Capture a baseline named {name:?}: a frozen copy of project {id} as saved at revision {revision}. The project stays editable and the baseline never changes.")];
+            return edit_baseline(origin, id, revision, BaselineEdit::Capture { name: (*name).into() }, ("capture-baseline", lines, serde_json::json!([origin, id, revision, name])), approval);
         }
-        ["assign-baseline", origin, id, revision, slot, baseline] => {
+        ["assign-baseline", origin, id, revision, slot, baseline, approval @ ..] if approval.len() <= 1 => {
+            let slot_word = *slot;
             let slot = serde_json::from_value(serde_json::Value::String((*slot).into()))
 .map_err(|_| "Baseline slot must be project, primary, secondary or tertiary.")?;
             let baseline_id = (*baseline != "current").then(|| (*baseline).to_owned());
-            return edit_baseline(origin, id, revision, BaselineEdit::Assign { slot, baseline_id });
+            let lines = vec![if baseline_id.is_some() {
+                format!("Assign baseline {baseline} to the {slot_word} slot of project {id} (saved at revision {revision}).")
+            } else {
+                format!("Clear the {slot_word} baseline slot of project {id} (saved at revision {revision}).")
+            }];
+            return edit_baseline(origin, id, revision, BaselineEdit::Assign { slot, baseline_id }, ("assign-baseline", lines, serde_json::json!([origin, id, revision, slot_word, baseline])), approval);
         }
-        ["restore-baseline", origin, id, revision, baseline, destination] => {
+        ["restore-baseline", origin, id, revision, baseline, destination, approval @ ..] if approval.len() <= 1 => {
             let request = BaselineRestoreRequest {
                 expected_revision: revision.parse().map_err(|_| "Enter the saved project revision.")?,
                 baseline_id: (*baseline).into(),
                 destination_id: (*destination).into(),
             };
-            let receipt = Client::from_env(origin)?.restore_baseline(id, &request).map_err(|error| error.to_string())?;
+            let lines = vec![format!("Restore baseline {baseline} of project {id} (saved at revision {revision}) as a new project {destination}. The baseline moves out of the project {id} into the new project: the project {id} no longer holds it and is saved as a new revision (the earlier revisions keep it). The new project starts as the schedule the baseline captured.")];
+            if let Some(word) = approval.first() {
+                super::direct_review::check_shape(word)?;
+            }
+            let client = Client::from_env(origin)?;
+            client.preview_baseline_restore(id, &request).map_err(|error| error.to_string())?;
+            if !super::direct_review::confirmed("restore-baseline", &lines, &serde_json::json!([origin, id, revision, baseline, destination]), approval.first().copied())? {
+                return Ok(0);
+            }
+            let receipt = client.restore_baseline(id, &request).map_err(|error| error.to_string())?;
             super::print_json(&receipt)?;
             return Ok(0);
         }
@@ -802,13 +935,15 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
     }
     if let ["preview-xlsx", origin, file, context, extra @ ..] = args {
         let client = Client::from_env(origin)?;
-        let request = super::xlsx_exchange::workbook_request(file, context, extra, Some(&client))?;
+        let request = super::xlsx_exchange::workbook_request(file, context, extra, Some(&client))
+.map_err(sam_domain::file_messages::nothing_saved)?;
         super::print_json(&client.preview_compat_import(&request).map_err(|e| e.to_string())?)?;
         return Ok(0);
     }
     if let ["commit-xlsx", origin, file, context, hash, extra @ ..] = args {
         let client = Client::from_env(origin)?;
-        let request = super::xlsx_exchange::workbook_request(file, context, extra, Some(&client))?;
+        let request = super::xlsx_exchange::workbook_request(file, context, extra, Some(&client))
+.map_err(sam_domain::file_messages::nothing_saved)?;
         super::print_json(&client.commit_compat_import(request, hash).map_err(|e| e.to_string())?)?;
         return Ok(0);
     }
@@ -850,7 +985,7 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
         return Ok(0);
     }
     if let ["schedule-group", origin, file] = args {
-        let request = serde_json::from_slice(&sam_compare::read_bounded(std::path::Path::new(file))?)
+        let request = serde_json::from_slice(&sam_compare::read_json_bytes(std::path::Path::new(file))?)
 .map_err(|error| format!("Read group schedule request: {error}"))?;
         let saved = Client::from_env(origin)?.schedule_group(&request)
 .map_err(|error| error.to_string())?;
@@ -880,7 +1015,7 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
             };
             (*origin, *project_id, Some(request))
         }
-        _ => return Err(HELP.into()),
+        _ => return Err(super::unknown_command("lan", args, HELP)),
     };
     let client = Client::from_env(origin)?;
     match edit {
@@ -892,17 +1027,34 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
     Ok(0)
 }
 
-fn edit_baseline(origin: &str, id: &str, revision: &str, operation: BaselineEdit) -> Result<u8, String> {
+/// help's "every command that saves to a project is two steps"). The first run asks the server to check the change (it
+/// saves nothing), prints what would change and the approval code; the second run repeats the command with the code.
+fn edit_baseline(
+    origin: &str, id: &str, revision: &str, operation: BaselineEdit,
+    review: (&str, Vec<String>, serde_json::Value), approval: &[&str],
+) -> Result<u8, String> {
     let expected_revision = revision.parse().map_err(|_| "Enter the saved project revision.")?;
-    let receipt = Client::from_env(origin)?
-.edit_baselines(id, &BaselineEditRequest { expected_revision, operation })
+    let request = BaselineEditRequest { expected_revision, operation };
+    let (kind, lines, binding) = review;
+    if let Some(word) = approval.first() {
+        super::direct_review::check_shape(word)?;
+    }
+    let client = Client::from_env(origin)?;
+    client
+.preview_baselines(id, &sam_commands::baseline_network::legacy(&request))
+.map_err(|error| error.to_string())?;
+    if !super::direct_review::confirmed(kind, &lines, &binding, approval.first().copied())? {
+        return Ok(0);
+    }
+    let receipt = client
+.edit_baselines(id, &request)
 .map_err(|error| error.to_string())?;
     super::print_json(&receipt)?;
     Ok(0)
 }
 
 fn read_request<T: serde::de::DeserializeOwned>(path: &str) -> Result<T, String> {
-    sam_domain::strict_json::parse(&sam_compare::read_bounded(std::path::Path::new(path))?)
+    sam_compare::read_json(std::path::Path::new(path))
 }
 
 fn schedule_arguments(arguments: &[&str]) -> Result<(Option<String>, Option<sam_domain::schedule::ScheduleSettings>), String> {
@@ -911,7 +1063,7 @@ fn schedule_arguments(arguments: &[&str]) -> Result<(Option<String>, Option<sam_
         ["--options", path] => (None, Some(*path)),
         [date] if *date != "--options" => (Some((*date).to_owned()), None),
         [date, "--options", path] => (Some((*date).to_owned()), Some(*path)),
-        _ => return Err("Use [DATA_DATE] [--options SETTINGS.json] after the schedule revision or preview identity.".into()),
+        _ => return Err("Use [DATA_DATE] [--options SETTINGS.json]  (DATA_DATE is YYYY-MM-DD HH:MM) after the schedule revision or preview identity.".into()),
     };
     Ok((date, options.map(read_request).transpose()?))
 }
@@ -1024,4 +1176,39 @@ fn admin_profiles(args: &[&str]) -> Option<Result<u8, String>> {
 .and_then(|request| run(origin, Some(("/api/v1/admin/profiles", serde_json::json!({"request": request, "preview_sha256": sha}))))),
         _ => return None,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::check_approval_word;
+
+    #[test]
+    fn a_last_word_that_is_no_code_is_refused_in_plain_words() {
+        let code = "a".repeat(64);
+        for args in [
+            vec!["commit-schedule", "http://x", "MGCC", "3", "yes"],
+            vec!["commit-account", "http://x", "acc.json", "go"],
+            vec!["commit-xlsx", "http://x", "f.xlsx", "ctx.json", "yes"],
+        ] {
+            let error = check_approval_word(&args).unwrap_err();
+            assert!(error.contains("Nothing was saved") && error.contains("approval code"), "{error}");
+        }
+        assert!(check_approval_word(&["commit-schedule", "http://x", "MGCC", "3", &code, "2027-01-01"]).is_ok());
+        assert!(check_approval_word(&["commit-account", "http://x", "acc.json", &code]).is_ok());
+        assert!(check_approval_word(&["commit-account-password", "http://x", "review.json"]).is_ok());
+        assert!(check_approval_word(&["preview-schedule", "http://x", "MGCC", "3"]).is_ok());
+    }
+
+    #[test]
+    fn lan_errors_name_the_project_and_point_to_lan_commands() {
+        let said = super::lan_words(&["open", "http://x", "NOPE"], "The project does not exist or is inaccessible.".into());
+        assert!(said.contains("NOPE") && said.contains("lan projects http://x"), "{said}");
+        let export = super::lan_words(&["export-xml", "http://x", "ONE,NOPE"], said);
+        assert!(export.contains("project NOPE") && !export.contains("ONE,NOPE"), "{export}");
+        let said = super::lan_words(
+            &["assign-baseline", "http://x", "MGCC", "3", "primary", "deadbeef"],
+            "This project holds no saved baseline with the ID \"deadbeef\". `workspace baselines DB ID` lists them.".into(),
+);
+        assert!(said.contains("lan baselines http://x MGCC") && !said.contains("workspace baselines"), "{said}");
+    }
 }

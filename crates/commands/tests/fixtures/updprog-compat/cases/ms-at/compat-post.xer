@@ -122,7 +122,7 @@ ERMHDR	25.12	2026-11-24	Project	SAMREF	samref	dbxDatabaseNoName	Project Manageme
 %F	wbs_id	proj_id	obs_id	seq_num	est_wt	proj_node_flag	sum_data_flag	status_code	wbs_short_name	wbs_name	phase_id	parent_wbs_id	ev_user_pct	ev_etc_user_value	orig_cost	indep_remain_total_cost	ann_dscnt_rate_pct	dscnt_period_type	indep_remain_work_qty	anticip_start_date	anticip_end_date	ev_compute_type	ev_etc_compute_type	guid	tmpl_guid	plan_open_state
 %R	3680	368	595	0	1	Y	N	WS_Open	CAPDB-RICH-01	Capture database, rich		3667			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	NYQXcJutyUuNaHOmOFe4OQ		
 %R	3681	368	595	1	1	N	N	WS_Open	DES	Design		3680			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	O/QxsKmRtUeC64NYZKBX7w		
-%R	3682	368	597	2	1	N	N	WS_Open	BLD	Build		3680			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	HXit4k2x1EePQ6GHMqm93w		
+%R	3682	368	597	2	1	N	N	WS_Open	BLD	Build		3680			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	HXit4k2x1EePP6GHMqm93w		
 %R	3683	368	597	3	1	N	N	WS_Open	BLD.1	Build stage one		3682			0.0000	0.0000						EC_Cmp_pct	EE_Rem_hr	27Ua/fEBhke54X1HakPQww		
 %T	RSRC
 %F	rsrc_id	parent_rsrc_id	clndr_id	role_id	shift_id	user_id	pobs_id	guid	rsrc_seq_num	email_addr	employee_code	office_phone	other_phone	rsrc_name	rsrc_short_name	rsrc_title_name	def_qty_per_hr	cost_qty_type	ot_factor	active_flag	auto_compute_act_flag	def_cost_qty_link_flag	ot_flag	curr_id	unit_id	rsrc_type	location_id	rsrc_notes	load_tasks_flag	level_flag	last_checksum

@@ -11,22 +11,24 @@ struct Committed {
     after: Saved,
 }
 
+#[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
+#[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
 impl Client {
     /// The saved dictionary (revision 0 and no sources when none was ever saved).
-    pub fn funding_dictionary(&self) -> Result<Saved, RequestError> {
+    pub async fn funding_dictionary(&self) -> Result<Saved, RequestError> {
         let url = self.origin.join("/api/v1/funding-dictionary")
 .map_err(|error| RequestError::new(None, None, format!("Invalid SAM server URL: {error}")))?;
-        self.project_response(self.send(self.http.get(url))?)
+        self.project_response(self.send(self.http.get(url)).await?).await
     }
 
     /// Review a change without saving anything (administrator).
-    pub fn preview_funding_dictionary(&self, request: &Request) -> Result<Preview, RequestError> {
-        self.admin_post("/api/v1/admin/funding-dictionary-preview", request)
+    pub async fn preview_funding_dictionary(&self, request: &Request) -> Result<Preview, RequestError> {
+        self.admin_post("/api/v1/admin/funding-dictionary-preview", request).await
     }
 
     /// Save a previewed change (administrator); returns the dictionary now saved.
-    pub fn commit_funding_dictionary(&self, commit: &PreviewCommit<Request>) -> Result<Saved, RequestError> {
-        let answer: Committed = self.admin_post("/api/v1/admin/funding-dictionary", commit)?;
+    pub async fn commit_funding_dictionary(&self, commit: &PreviewCommit<Request>) -> Result<Saved, RequestError> {
+        let answer: Committed = self.admin_post("/api/v1/admin/funding-dictionary", commit).await?;
         Ok(answer.after)
     }
 }

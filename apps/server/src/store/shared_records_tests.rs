@@ -1,5 +1,5 @@
 //! The 0.4 features' records on a shared project (r25, migration 075), against a disposable PostgreSQL schema that
-//! `sam-server migrate` already prepared: set SAM_TEST_DATABASE_URL (loopback only). Without it they pass without
+//! the tests migrate at startup: set SAM_TEST_DATABASE_URL (loopback only). Without it they pass without
 //! running. Written in the build phase; they run at the end of the whole build.
 use super::{Account, Store, token_digest};
 use crate::authz::{Need, Privilege};
@@ -64,13 +64,9 @@ impl Lab {
     }
 }
 
-fn test_store() -> Option<Store> {
-    std::env::var("SAM_TEST_DATABASE_URL").ok().map(|url| Store::connect(&url).unwrap())
-}
-
 #[tokio::test]
 async fn a_team_shares_records_with_privileges_stale_refusal_and_an_audit_log() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let lab = Lab::new(store).await;
     let editor = lab.profile("Editor", &["view", "edit_activities"]).await;
     let viewer = lab.profile("Viewer", &["view"]).await;
@@ -118,7 +114,7 @@ async fn a_team_shares_records_with_privileges_stale_refusal_and_an_audit_log() 
 
 #[tokio::test]
 async fn a_person_who_cannot_see_the_whole_project_reads_no_records() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let lab = Lab::new(store).await;
     let editor = lab.profile("Editor", &["view", "edit_activities"]).await;
     let ana = lab.user("ana", &editor).await;

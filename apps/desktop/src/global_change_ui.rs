@@ -7,6 +7,8 @@
 //! that Preview. With a SAM server named it works on that server's project through the planner's own account; with
 //! the server left empty it works on the open standalone workspace file. Each call runs on its own thread so the
 //! window never blocks. The activity-name window is Tools > Global Change Activity Names... (SAM's own).
+#[cfg(target_arch = "wasm32")]
+use sam_commands::SessionLocal as _;
 use crate::app::{Action, App};
 use crate::grid_role::GridRole;
 use eframe::egui;
@@ -23,7 +25,7 @@ use serde_json::Value;
 use std::{
     collections::BTreeSet,
     path::{Path, PathBuf},
-    sync::mpsc::{self, Receiver, TryRecvError},
+    sync::mpsc::{Receiver, TryRecvError},
 };
 
 #[derive(Clone, Debug)]
@@ -45,12 +47,31 @@ enum Outcome {
     Done(String, Value),
 }
 
-fn load(server: &str, workspace: &Path, id: &str) -> Result<ProjectRevision, String> {
+#[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
+#[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
+async fn load(server: &str, workspace: &Path, id: &str) -> Result<ProjectRevision, String> {
     if server.is_empty() {
         let session = Session::open(&Workspace::open_read_only(workspace)?, id)?;
         Ok(ProjectRevision { revision: session.revision(), state: session.state().clone() })
     } else {
-        Ok(Client::from_env(server)?.open(id).map_err(|e| e.to_string())?.project)
+        Ok(Client::from_env(server)?.open(id).await.map_err(|e| e.to_string())?.project)
+    }
+}
+
+fn work_in_memory(session: &mut Session, task: Task) -> Result<Outcome, String> {
+    match task {
+        Task::Load => Ok(Outcome::Report(global_change::report(session)?)),
+        Task::Preview(changes, revision) => {
+            let request = Request { expected_revision: revision.unwrap_or(session.revision()), changes, schedule: false };
+            let preview = global_change::preview_in_memory(session, &request)?;
+            Ok(Outcome::Reviewed(Reviewed {
+                request, sha256: preview.preview_sha256, report: preview.global_change_report,
+            }))
+        }
+        Task::Commit(request, sha256) => {
+            let report = global_change::apply_in_memory(session, &request, &sha256)?;
+            Ok(Outcome::Done("Changes kept in this browser.".into(), report))
+        }
     }
 }
 
@@ -58,16 +79,18 @@ fn report_of(current: ProjectRevision) -> Result<Value, String> {
     global_change::report(&Session::from_persisted_state(current.state, current.revision)?)
 }
 
-fn work(server: &str, workspace: &Path, id: &str, task: Task) -> Result<Outcome, String> {
+#[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
+#[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
+async fn work(server: &str, workspace: &Path, id: &str, task: Task) -> Result<Outcome, String> {
     let shared = !server.is_empty();
     let fail = |e: sam_lan_client::RequestError| e.to_string();
     match task {
-        Task::Load => Ok(Outcome::Report(report_of(load(server, workspace, id)?)?)),
+        Task::Load => Ok(Outcome::Report(report_of(load(server, workspace, id).await?)?)),
         Task::Preview(changes, revision) => {
-            let current = load(server, workspace, id)?;
+            let current = load(server, workspace, id).await?;
             let request = Request { expected_revision: revision.unwrap_or(current.revision), changes, schedule: false };
             let (sha256, report) = if shared {
-                let preview = Client::from_env(server)?.preview_global_change(id, &request).map_err(fail)?;
+                let preview = Client::from_env(server)?.preview_global_change(id, &request).await.map_err(fail)?;
                 (preview.preview_sha256, preview.global_change_report)
             } else {
                 check_local_specifications(workspace, &request)?;
@@ -81,9 +104,10 @@ fn work(server: &str, workspace: &Path, id: &str, task: Task) -> Result<Outcome,
             let revision = if shared {
                 Client::from_env(server)?
 .commit_global_change(id, &PreviewCommit { request, preview_sha256: sha256 })
+.await
 .map_err(fail)?
             } else {
-                let current = load(server, workspace, id)?;
+                let current = load(server, workspace, id).await?;
                 check_local_specifications(workspace, &request)?;
                 let (session, operations) = global_change::stage(current, &request)?;
                 if global_change::preview(&session, operations)?.preview_sha256 != sha256 {
@@ -108,20 +132,28 @@ fn check_local_specifications(workspace: &Path, request: &Request) -> Result<(),
     Ok(())
 }
 
+/// Run the work on the command stack (a large-stack thread) on the desktop; await it in the browser.
+#[cfg(not(target_arch = "wasm32"))]
+macro_rules! on_stack {
+    ($work:expr) => {
+        sam_commands::on_command_stack(|| $work)
+    };
+}
+#[cfg(target_arch = "wasm32")]
+macro_rules! on_stack {
+    ($work:expr) => {
+        $work.await
+    };
+}
+
 fn start(
     ctx: &egui::Context, server: String, workspace: PathBuf, id: String, task: Task,
 ) -> Result<Receiver<Result<Outcome, String>>, String> {
-    let (tx, rx) = mpsc::channel();
-    let context = ctx.clone();
-    std::thread::Builder::new()
-.name("sam-global-change".into())
-.spawn(move || {
-            let result = sam_commands::on_command_stack(|| work(&server, &workspace, &id, task));
-            let _ = tx.send(result);
-            context.request_repaint();
-        })
-.map_err(|error| format!("Could not start the global change request: {error}"))?;
-    Ok(rx)
+    crate::jobs::spawn("sam-global-change", ctx, crate::jobs::job!(move {
+        let result = on_stack!(work(&server, &workspace, &id, task));
+        result
+    }))
+.map_err(|error| format!("Could not start the global change request: {error}"))
 }
 
 const ASSIGNMENTS: [(AssignmentOperator, &str); 9] = [
@@ -430,38 +462,43 @@ impl GlobalChangeRules {
         self.editor = Some(crate::global_change_editor::Editor::new_rule(id));
     }
 
+    fn accept(&mut self, app: &mut App, result: Result<Outcome, String>) -> Result<String, String> {
+        match result {
+            Ok(Outcome::Report(report)) => {
+                self.report = Some(report);
+                Ok("Global changes read.".to_owned())
+            }
+            Ok(Outcome::Reviewed(reviewed)) => {
+                self.selected = selection_rows(&reviewed.report)
+.filter(|row| row["included"] == true)
+.filter_map(row_key).collect();
+                self.review = Some(reviewed);
+                Ok("Review the Global Change Report, then confirm or cancel.".to_owned())
+            }
+            Ok(Outcome::Done(message, report)) => {
+                self.review = None;
+                self.report = Some(report);
+                if crate::app::in_tryout() { app.refresh_rows(); }
+                let open = app.session.as_ref().map(|s| s.document().input.project.id.clone());
+                self.reopen = !crate::app::in_tryout() && self.server.trim() == app.lan.target().0
+                    && open.as_deref() == Some(self.project.trim());
+                self.status = Some(message.clone());
+                Ok(message)
+            }
+            Err(error) => Err(error),
+        }
+    }
+
     pub(crate) fn show(&mut self, app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Global Change");
-        if app.planner_profiles.review_controls(ui, ctx) { return (false, None); }
+        if !crate::app::in_tryout() && app.planner_profiles.review_controls(ui, ctx) { return (false, None); }
         let mut outcome = None;
         let mut busy = false;
         if let Some(receiver) = &self.waiting {
             match receiver.try_recv() {
                 Ok(result) => {
                     self.waiting = None;
-                    outcome = Some(match result {
-                        Ok(Outcome::Report(report)) => {
-                            self.report = Some(report);
-                            Ok("Global changes read.".to_owned())
-                        }
-                        Ok(Outcome::Reviewed(reviewed)) => {
-                            self.selected = selection_rows(&reviewed.report)
-.filter(|row| row["included"] == true)
-.filter_map(row_key).collect();
-                            self.review = Some(reviewed);
-                            Ok("Review the Global Change Report, then commit it or cancel it.".to_owned())
-                        }
-                        Ok(Outcome::Done(message, report)) => {
-                            self.review = None;
-                            self.report = Some(report);
-                            let open = app.session.as_ref().map(|s| s.document().input.project.id.clone());
-                            self.reopen = self.server.trim() == app.lan.target().0
-                                && open.as_deref() == Some(self.project.trim());
-                            self.status = Some(message.clone());
-                            Ok(message)
-                        }
-                        Err(error) => Err(error),
-                    });
+                    outcome = Some(self.accept(app, result));
                 }
                 Err(TryRecvError::Empty) => {
                     // The window keeps its shape while the project is read (r17: it showed one line in a large empty window).
@@ -475,7 +512,7 @@ impl GlobalChangeRules {
             }
         }
         let idle = self.waiting.is_none();
-        let profiles_match_target = self.server.trim() == app.lan.target().0;
+        let profiles_match_target = !crate::app::in_tryout() && self.server.trim() == app.lan.target().0;
         let profiles = profiles_match_target && app.planner_profiles.listing.is_some();
         let mut task = None;
         if !self.loaded {
@@ -594,15 +631,17 @@ impl GlobalChangeRules {
                     }
                 });
             });
-            ui.collapsing("Target", |ui| {
-                if crate::menus::later_ui() {
-                    let label = ui.label("SAM Server (leave empty for this workspace)");
-                    ui.add_enabled(self.review.is_none(), egui::TextEdit::singleline(&mut self.server)).labelled_by(label.id);
-                }
-                let label = ui.label("Project ID");
-                ui.add_enabled(self.review.is_none(), egui::TextEdit::singleline(&mut self.project)).labelled_by(label.id);
-                read = ui.add_enabled(idle, crate::kit::cmd("Read global changes")).clicked();
-            });
+            if !crate::app::in_tryout() {
+                ui.collapsing("Target", |ui| {
+                    if crate::menus::later_ui() {
+                        let label = ui.label("SAM Server (leave empty for this workspace)");
+                        ui.add_enabled(self.review.is_none(), egui::TextEdit::singleline(&mut self.server)).labelled_by(label.id);
+                    }
+                    let label = ui.label("Project ID");
+                    ui.add_enabled(self.review.is_none(), egui::TextEdit::singleline(&mut self.project)).labelled_by(label.id);
+                    read = ui.add_enabled(idle, crate::kit::cmd("Read global changes")).clicked();
+                });
+            }
         });
         crate::dialog_help::topic_text(ui, "dlg-global-change");
         if read {
@@ -723,7 +762,7 @@ impl GlobalChangeRules {
                     FileStep::Export => {
                         if let Some(entry) = &chosen {
                             outcome = Some(sam_exchange::pcf::export(std::slice::from_ref(entry.rule())).and_then(|text| {
-                                sam_commands::write_new(Path::new(self.specification_file.trim()), text.as_bytes())?;
+                                crate::files::write_new(Path::new(self.specification_file.trim()), text.as_bytes())?;
                                 Ok(format!("Exported {} to {}.", entry.rule().id, self.specification_file.trim()))
                             }));
                         }
@@ -767,7 +806,7 @@ impl GlobalChangeRules {
                     {
                         task = Some(Task::Preview(vec![change], Some(reviewed.request.expected_revision)));
                     }
-                    if ui.add_enabled(idle && !selection_changed, crate::kit::cmd("Commit Changes")).clicked() {
+                    if ui.add_enabled(idle && !selection_changed, crate::kit::cmd(crate::app::words_for("Commit Changes", "Confirm"))).clicked() {
                         task = Some(Task::Commit(reviewed.request.clone(), reviewed.sha256.clone()));
                     }
                     if ui.add(crate::kit::cmd("Copy reviewed report")).clicked() {
@@ -778,13 +817,27 @@ impl GlobalChangeRules {
             });
             if cancel {
                 self.review = None;
+                outcome = Some(Ok("Review cancelled. Nothing changed.".into()));
             }
         }
         if let Some(task) = task {
             let dirty_here = self.server.trim().is_empty()
                 && !matches!(task, Task::Load)
                 && app.session.as_ref().is_some_and(|s| s.dirty() && s.document().input.project.id == self.project.trim());
-            if dirty_here {
+            if crate::app::in_tryout() {
+                let result = (|| {
+                    if matches!(&task, Task::Commit(..)) {
+                        app.require_modal_drafts_saved()?;
+                        app.require_project_editable()?;
+                    }
+                    let session = app.session.as_mut().ok_or("Open a project to use Global Change.")?;
+                    if session.document().input.project.id != self.project {
+                        return Err("The open project changed. Reopen Global Change.".into());
+                    }
+                    work_in_memory(session, task)
+                })();
+                outcome = Some(self.accept(app, result));
+            } else if dirty_here {
                 outcome = Some(Err("Commit or discard the pending edits to this project (F10) before using Global Change.".into()));
             } else {
                 match start(ctx, self.server.trim().to_owned(), app.workspace_path.clone(), self.project.trim().to_owned(), task) {
@@ -801,6 +854,31 @@ impl GlobalChangeRules {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn global_change_reviews_and_confirms_on_an_uncommitted_project() {
+        let mut s = Session::new(sam_commands::new_document("TRY", "Try", "2026-11-09 08:00").unwrap()).unwrap();
+        s.execute(sam_commands::Command::UpsertActivity {
+            previous_id: None, id: "A1000".into(), name: "Pour".into(), wbs: "ROOT".into(), duration_hours: 8,
+        }).unwrap();
+        let rule: Rule = serde_json::from_value(json!({"id":"R1","name":"Rename","match_mode":"all",
+            "conditions":[{"field":"wbs_id","operator":"equals","value":"ROOT"}],
+            "then":[{"field":"activity_name","operator":"append","value":"!"}]})).unwrap();
+        assert!(s.dirty());
+        let Outcome::Report(before) = work_in_memory(&mut s, Task::Load).unwrap() else { panic!() };
+        let save = Change::SaveRule { rule, replace: false };
+        let Outcome::Reviewed(review) = work_in_memory(&mut s, Task::Preview(vec![save], None)).unwrap() else { panic!() };
+        assert_eq!(global_change::report(&s).unwrap(), before);
+        assert!(work_in_memory(&mut s, Task::Commit(review.request.clone(), "stale".into())).is_err());
+        work_in_memory(&mut s, Task::Commit(review.request, review.sha256)).unwrap();
+        let apply = Change::ApplyRule { id: "R1".into(), included_rows: None };
+        let Outcome::Reviewed(review) = work_in_memory(&mut s, Task::Preview(vec![apply], None)).unwrap() else { panic!() };
+        assert_eq!(s.document().activity_names["A1000"], "Pour");
+        work_in_memory(&mut s, Task::Commit(review.request, review.sha256)).unwrap();
+        assert_eq!(s.document().activity_names["A1000"], "Pour!");
+        assert!(s.undo());
+        assert_eq!(s.document().activity_names["A1000"], "Pour");
+    }
 
     #[test]
     fn a_saved_rule_round_trips_through_the_editor_and_its_summary() {

@@ -8,8 +8,9 @@ use sam_domain::{
     workspace::{CalculatedSchedule, ProjectDocument},
 };
 use sam_exchange::{TextEncoding, project_import::ImportContext};
-use sam_storage::Workspace;
+use super::Workspace;
 use std::{io::Read, path::Path};
+use std::sync::{Mutex, OnceLock};
 
 /// The most a source file may hold (the import's own ceiling for an XER archive).
 const MAX_FILE_BYTES: u64 = 512 * 1024 * 1024;
@@ -35,6 +36,41 @@ pub(crate) fn default_label(source: &Source) -> String {
     }
 }
 
+/// How the page reads a file. A desktop reads the disk; the browser try-out has the files the person brought into the
+/// page, which the page names once (a plain function, set at the start).
+pub type FileReader = fn(&Path) -> std::io::Result<Vec<u8>>;
+static FILE_READER: OnceLock<FileReader> = OnceLock::new();
+
+/// The browser try-out names how its files are read (the first call keeps).
+pub fn set_file_reader(reader: FileReader) {
+    let _ = FILE_READER.set(reader);
+}
+
+/// The whole of a file as the page reads it, at most the analysis ceiling plus one byte.
+pub(crate) fn read_file_bytes(path: &Path) -> std::io::Result<Vec<u8>> {
+    if let Some(reader) = FILE_READER.get() {
+        return reader(path);
+    }
+    let file = std::fs::File::open(path)?;
+    let mut raw = vec![];
+    // Read only: the file is opened for reading and never written.
+    file.take(MAX_FILE_BYTES + 1).read_to_end(&mut raw)?;
+    Ok(raw)
+}
+
+/// The browser try-out holds its project in memory with no workspace: an analysis that names the open project ("as it
+/// is now", or one of its baselines) reads it from here. The page sets it before it asks (None clears it).
+static HELD: Mutex<Option<sam_domain::workspace::ProjectState>> = Mutex::new(None);
+
+pub fn hold_open_project(state: Option<sam_domain::workspace::ProjectState>) {
+    *HELD.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = state;
+}
+
+#[cfg(not(feature = "local-store"))]
+fn held_for(project_id: &str) -> Option<sam_domain::workspace::ProjectState> {
+    HELD.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone().filter(|state| state.document.input.project.id == project_id)
+}
+
 pub(crate) fn load(source: &Source, store: Option<&Workspace>, context: &ImportContext) -> Result<Loaded> {
     match source {
         Source::File { path } => load_file(source, Path::new(path), context),
@@ -43,16 +79,14 @@ pub(crate) fn load(source: &Source, store: Option<&Workspace>, context: &ImportC
     }
 }
 
+#[cfg(feature = "local-store")]
 fn need_store<'a>(store: Option<&'a Workspace>, source: &Source) -> Result<&'a Workspace> {
     store.ok_or_else(|| format!("{} is a workspace project's saved state; name the workspace (--workspace) it is in.", default_label(source)))
 }
 
 fn load_file(source: &Source, path: &Path, context: &ImportContext) -> Result<Loaded> {
     let shown = path.display();
-    let file = std::fs::File::open(path).map_err(|e| format!("{shown} cannot be read ({e}). Check the path and that the file is not open for writing elsewhere."))?;
-    let mut raw = vec![];
-    // Read only: the file is opened for reading and never written.
-    file.take(MAX_FILE_BYTES + 1).read_to_end(&mut raw).map_err(|e| format!("{shown} cannot be read ({e})."))?;
+    let raw = read_file_bytes(path).map_err(|e| format!("{shown} cannot be read ({e}). Check the path and that the file is not open for writing elsewhere."))?;
     if raw.len() as u64 > MAX_FILE_BYTES {
         return Err(format!("{shown} is larger than {} MiB, more than a window analysis reads.", MAX_FILE_BYTES / 1024 / 1024));
     }
@@ -71,6 +105,8 @@ fn load_file(source: &Source, path: &Path, context: &ImportContext) -> Result<Lo
     let document = if head == Some(b'<') {
         sam_exchange::xml_import::preview(unpacked, context.clone()).map_err(|e| format!("{shown} is not a schedule SAM can read: {e}"))?.document
     } else {
+        // The encoding is worked out here (UTF-8, else Windows-1252), so only the size and end line are checked first.
+        sam_exchange::check_incoming_xer(&unpacked, None).map_err(|e| format!("{shown}: {e}"))?;
         let first = sam_exchange::project_import::preview_source(unpacked.clone(), TextEncoding::Utf8, context.clone());
         let preview = match first {
             Ok(preview) => preview,
@@ -89,6 +125,40 @@ fn load_file(source: &Source, path: &Path, context: &ImportContext) -> Result<Lo
     Ok(Loaded { source: source.clone(), file_name, sha256: digest, bytes, document, own_dates })
 }
 
+/// Without the local store (the browser) the only saved state an analysis can name is the open project, held by the page.
+#[cfg(not(feature = "local-store"))]
+fn load_revision(source: &Source, _store: Option<&Workspace>, project_id: &str, revision: Option<i64>) -> Result<Loaded> {
+    let state = held_for(project_id)
+.filter(|_| revision.is_none() || revision == Some(0))
+.ok_or_else(|| format!("{} is not open in this page. Open the project, or choose a file.", default_label(source)))?;
+    let payload = serde_json::to_vec(&state).map_err(|e| e.to_string())?;
+    Ok(Loaded {
+        source: source.clone(),
+        file_name: format!("{project_id} as it is now"),
+        sha256: sha256(&payload),
+        bytes: payload.len() as u64,
+        document: state.document,
+        own_dates: state.calculation,
+    })
+}
+
+#[cfg(not(feature = "local-store"))]
+fn load_baseline(source: &Source, _store: Option<&Workspace>, project_id: &str, baseline_id: &str) -> Result<Loaded> {
+    let state = held_for(project_id).ok_or_else(|| format!("{} is not open in this page. Open the project, or choose a file.", default_label(source)))?;
+    let session = Session::from_persisted_state(state, 0)?;
+    let baseline = session.baseline(baseline_id)?;
+    let bytes = serde_json::to_vec(&baseline.document).map_err(|e| e.to_string())?;
+    Ok(Loaded {
+        source: source.clone(),
+        file_name: format!("{project_id} baseline {}", baseline.name),
+        sha256: sha256(&bytes),
+        bytes: bytes.len() as u64,
+        document: baseline.document,
+        own_dates: baseline.calculation,
+    })
+}
+
+#[cfg(feature = "local-store")]
 fn load_revision(source: &Source, store: Option<&Workspace>, project_id: &str, revision: Option<i64>) -> Result<Loaded> {
     let store = need_store(store, source)?;
     let (number, state) = match revision {
@@ -110,6 +180,7 @@ fn load_revision(source: &Source, store: Option<&Workspace>, project_id: &str, r
     })
 }
 
+#[cfg(feature = "local-store")]
 fn load_baseline(source: &Source, store: Option<&Workspace>, project_id: &str, baseline_id: &str) -> Result<Loaded> {
     let store = need_store(store, source)?;
     let session = Session::open(store, project_id)?;

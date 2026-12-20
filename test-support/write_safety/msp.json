@@ -24,5 +24,5 @@
     "state": null
   },
   "postgresql": null,
-  "notes": "The file path tests/fixtures/msp/project.xml is a placeholder; it does not exist. Only the xml format has an approval; import-msp mpx saves with no approval (no Preview/Commit pair). Commit prints {revision, import}; a second Commit is refused by Session::save (the project exists)."
+  "notes": "The file path tests/fixtures/msp/project.xml is a placeholder; it does not exist. Both formats take the approval now (import-msp mpx refuses without it). Commit prints {revision, import}; a second Commit is refused by Session::save (the project exists)."
 }

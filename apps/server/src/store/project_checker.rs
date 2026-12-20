@@ -93,10 +93,7 @@ mod tests {
 
     #[tokio::test]
     async fn checker_requires_enablement_and_authorizes_every_selected_project() {
-        let Ok(url) = std::env::var("SAM_TEST_DATABASE_URL") else {
-            return;
-        };
-        let store = Store::connect(&url).unwrap();
+        let Some(store) = Store::connect_test_database().await else { return };
         let mut client = store.pool().get().await.unwrap();
         let tx = client.transaction().await.unwrap();
         let tag = format!("checker-{}", std::process::id());

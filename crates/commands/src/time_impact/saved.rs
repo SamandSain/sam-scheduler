@@ -60,17 +60,19 @@ pub struct Opened {
 
 /// The name an analysis is kept under (file-safe: the file stem locally, the record's name on a shared project).
 pub fn clean_name(name: &str) -> Result<String> {
+    sam_domain::safe_files::refuse_changed_characters("The analysis name", name, &[' ', '-', '_', '.', '(', ')'])?;
     let clean: String = name.trim().chars().map(|c| if c.is_alphanumeric() || matches!(c, ' ' | '-' | '_' | '.' | '(' | ')') { c } else { '_' }).collect();
     let clean = clean.trim_matches(|c| c == '.' || c == ' ').to_owned();
     if clean.is_empty() || clean.chars().count() > 80 {
-        return Err("Name the analysis with 1 to 80 letters, digits, spaces, dashes or underscores.".into());
+        return Err("Name the analysis with 1 to 80 letters, digits, spaces, dashes, underscores, dots or round brackets; any other character is refused, not changed.".into());
     }
+    sam_domain::safe_files::check_name(&clean)?;
     Ok(clean)
 }
 
 fn now() -> String {
-    let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
-    chrono::DateTime::from_timestamp(secs, 0).map(|t| t.format("%Y-%m-%d %H:%M").to_string()).unwrap_or_default()
+    let secs = sam_domain::clock::system_time_now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
+    chrono::DateTime::from_timestamp(secs, 0).map(|t| t.format("%Y-%m-%d %H:%M UTC").to_string()).unwrap_or_default()
 }
 
 /// The request a report was made from, rebuilt from the report (what the desktop has after a run).
@@ -95,7 +97,7 @@ fn opened_from(saved: SavedAnalysis, workspace: Option<&Path>) -> Result<Opened>
     let update = &saved.report.update;
     let mut changed = vec![];
     match &update.source {
-        Source::File { path: file } => match std::fs::read(file) {
+        Source::File { path: file } => match crate::window_analysis::updates::read_file_bytes(Path::new(file)) {
             Ok(bytes) if sha256(&bytes) != update.source_sha256 => {
                 changed.push(ChangedSource { label: update.label.clone(), reason: format!("{file} has changed since the analysis was saved. Run it again to see the result on the file as it is now.") });
             }
@@ -103,6 +105,12 @@ fn opened_from(saved: SavedAnalysis, workspace: Option<&Path>) -> Result<Opened>
             Err(_) => changed.push(ChangedSource { label: update.label.clone(), reason: format!("{file} is missing or cannot be read.") }),
         },
         Source::Revision { project_id, revision: Some(r) } => {
+            // Without the local store (the browser) there is no workspace to read a revision from.
+            #[cfg(not(feature = "local-store"))]
+            if workspace.is_some() {
+                changed.push(ChangedSource { label: update.label.clone(), reason: format!("Revision {r} of {project_id} is not in this workspace.") });
+            }
+            #[cfg(feature = "local-store")]
             if let Some(w) = workspace {
                 match sam_storage::Workspace::open_read_only(w).and_then(|s| s.revision_payload(project_id, *r)) {
                     Ok(p) if sha256(p.as_bytes()) != update.source_sha256 => {
@@ -188,6 +196,10 @@ pub fn save_with_request_in(
 ) -> Result<Option<i64>> {
     let records = records_of(store);
     let clean = clean_name(name)?;
+    // The save refuses the notes it could not write to a workbook later (a bell character) and a note of any length.
+    for note in notes.unwrap_or(&[]) {
+        sam_domain::safe_files::refuse_disguising_note("The note", &note.text, 5000)?;
+    }
     let current = records.read(Kind::TimeImpact, &clean)?;
     if let Some(stored) = &current {
         from_record(stored)?;
@@ -212,6 +224,12 @@ pub fn save_in(store: &RecordStore, report: &Report, opened_revision: Option<i64
     let clean = clean_name(&report.name)?;
     save_with_request_in(store, &clean, &request_of(report), report, None, opened_revision)?;
     Ok(clean)
+}
+
+/// Whether an analysis is already saved under this name (the name is cleaned the way a save cleans it).
+pub fn exists_in(store: &RecordStore, name: &str) -> Result<bool> {
+    let clean = clean_name(name)?;
+    Ok(records_of(store).read(Kind::TimeImpact, &clean)?.is_some())
 }
 
 /// Delete a saved analysis by name.

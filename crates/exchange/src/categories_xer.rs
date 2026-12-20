@@ -111,9 +111,13 @@ pub fn export_with_categories(
     if extra.is_empty() {
         return Ok(export);
     }
-    let (text, _, _) = encoding_rs::WINDOWS_1252.decode(&export.bytes);
+    let (text, _) = crate::TextEncoding::decode_written(&export.bytes);
     let text = splice(&text, &extra)?;
-    export.bytes = crate::TextEncoding::windows_1252_as_compat(&text).0;
+    let (bytes, written_as) = crate::TextEncoding::encode_written(&text);
+    if matches!(written_as, crate::TextEncoding::Utf8) {
+        export.report.encoding = "utf8";
+    }
+    export.bytes = bytes;
     export.report.sha256 = sam_domain::sha256(&export.bytes);
     export.report.bytes = export.bytes.len();
     export.report.warnings.push(

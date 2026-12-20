@@ -119,6 +119,8 @@ async fn view(tx: &Transaction<'_>, name: &str, lock: bool) -> Result<Option<Pro
 async fn stage(tx: &Transaction<'_>, actor: &Account, request: &ProfileRequest, lock: bool) -> Result<ProfilePreview, Failure> {
     if lock {
         tx.query_one("SELECT pg_advisory_xact_lock($1)", &[&PROFILE_LOCK]).await?;
+        // Before any row lock, in the order account Commits take them: an edit reads the seats of the accounts that hold the profile.
+        tx.query_one("SELECT pg_advisory_xact_lock($1)", &[&crate::accounts::ACCOUNT_LOCK]).await?;
     }
     authorize_admin(tx, actor, lock).await?;
     let privileges = validate(request)?;
@@ -147,6 +149,15 @@ async fn stage(tx: &Transaction<'_>, actor: &Account, request: &ProfileRequest, 
                 if privileges == current.privileges { return Err(invalid(format!("Profile {name} already holds exactly these privileges."))); }
                 let added: Vec<String> = privileges.iter().filter(|p| !current.privileges.contains(p)).cloned().collect();
                 let removed: Vec<String> = current.privileges.iter().filter(|p| !privileges.contains(p)).cloned().collect();
+                if crate::seats::allows_writing(&privileges) {
+                    let viewers: Vec<String> = tx.query(
+                        "SELECT m.account_id FROM sam_project_memberships m JOIN sam_account_seats s USING (account_id)
+                         WHERE m.profile = $1 AND s.seat = 'viewer' GROUP BY m.account_id ORDER BY m.account_id COLLATE \"C\"", &[&name]).await?
+.iter().map(|row| row.get(0)).collect();
+                    if !viewers.is_empty() {
+                        return Err(Failure::ViewerSeat(format!("Profile {name} is held by viewer-seat account(s) {}, and these privileges allow changing data. Give those accounts an editor seat or another profile first.", viewers.join(", "))));
+                    }
+                }
                 if !added.is_empty() { effects.push(format!("Adds: {}.", words(&added))); }
                 if !removed.is_empty() { effects.push(format!("Removes: {}.", words(&removed))); }
                 effects.push(if current.grants == 0 {

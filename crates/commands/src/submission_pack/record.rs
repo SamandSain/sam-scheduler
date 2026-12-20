@@ -101,6 +101,6 @@ pub fn xer_copy_file_in(store: &RecordStore, record: &Record, folder: &Path) -> 
     let bytes = xer_copy_in(store, record)?;
     std::fs::create_dir_all(folder).map_err(|e| format!("{}: {e}", folder.display()))?;
     let path = folder.join(format!("{}.xer", super::settings::file_safe(&record.name)));
-    std::fs::write(&path, bytes).map_err(|e| format!("{}: {e}", path.display()))?;
+    sam_domain::safe_files::write_replace(&path, &bytes)?;
     Ok(path)
 }

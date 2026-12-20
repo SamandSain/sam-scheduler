@@ -1,4 +1,4 @@
-//! Issue Notify (CONTROLS-017), against a disposable PostgreSQL schema that `sam-server migrate` already prepared:
+//! Issue Notify (CONTROLS-017), against a disposable PostgreSQL schema that the tests migrate at startup:
 //! set SAM_TEST_DATABASE_URL (loopback only). Without it they pass without running. Written in the build phase; they
 //! run at the end of the whole build. Nothing here sends mail: Notify only writes the local capture and history.
 use super::{Account, Store, token_digest};
@@ -12,10 +12,6 @@ use serde_json::json;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 static NEXT: AtomicU64 = AtomicU64::new(1);
-
-fn test_store() -> Option<Store> {
-    std::env::var("SAM_TEST_DATABASE_URL").ok().map(|url| Store::connect(&url).unwrap())
-}
 
 struct Lab { store: Store, project: String, pid: u32 }
 
@@ -56,7 +52,7 @@ impl Lab {
 
 #[tokio::test]
 async fn notify_needs_the_senders_smtp_settings_and_records_nothing_without_them() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let lab = Lab::new(store).await;
     let who = lab.viewer("a").await;
     let refused = lab.store.notify_issue(&who, &lab.project, &lab.request(&["x@example.invalid"])).await;
@@ -67,7 +63,7 @@ async fn notify_needs_the_senders_smtp_settings_and_records_nothing_without_them
 
 #[tokio::test]
 async fn notify_records_one_capture_row_per_recipient_and_a_history_entry_and_sends_nothing() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let lab = Lab::new(store).await;
     let who = lab.viewer("a").await;
     lab.smtp(&who, "planner@example.invalid").await;
@@ -89,7 +85,7 @@ async fn notify_records_one_capture_row_per_recipient_and_a_history_entry_and_se
 
 #[tokio::test]
 async fn notify_refuses_bad_requests_unknown_issues_and_accounts_without_a_grant() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let lab = Lab::new(store).await;
     let who = lab.viewer("a").await;
     lab.smtp(&who, "planner@example.invalid").await;
@@ -107,7 +103,7 @@ async fn notify_refuses_bad_requests_unknown_issues_and_accounts_without_a_grant
 
 #[tokio::test]
 async fn the_member_selector_offers_an_address_only_for_members_with_smtp_settings() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let lab = Lab::new(store).await;
     let with = lab.viewer("with").await;
     let without = lab.viewer("without").await;

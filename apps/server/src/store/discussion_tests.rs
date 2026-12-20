@@ -1,5 +1,5 @@
 //! Activity Discussion and activity owner (ACTIVITIES-020, part 1 of ACTIVITIES-021), against a disposable
-//! PostgreSQL schema that `sam-server migrate` already prepared: set SAM_TEST_DATABASE_URL (loopback only).
+//! PostgreSQL schema that the tests migrate at startup: set SAM_TEST_DATABASE_URL (loopback only).
 //! Without it they pass without running. Written in the build phase; they run at the end of the whole build.
 use super::{Account, Store, token_digest};
 use crate::error::Failure;
@@ -9,10 +9,6 @@ use serde_json::{Value, json};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 static NEXT: AtomicU64 = AtomicU64::new(1);
-
-fn test_store() -> Option<Store> {
-    std::env::var("SAM_TEST_DATABASE_URL").ok().map(|url| Store::connect(&url).unwrap())
-}
 
 struct Lab {
     store: Store,
@@ -66,7 +62,7 @@ fn bodies(view: &Value) -> Vec<&str> {
 
 #[tokio::test]
 async fn posting_needs_the_item_and_each_account_has_its_own_unread_filter_sort_and_persistence() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let lab = Lab::new(store).await;
     let poster = lab.profile("Poster", &["view", "post_comments"]).await;
     let reader = lab.profile("Reader", &["view"]).await;
@@ -110,7 +106,7 @@ async fn posting_needs_the_item_and_each_account_has_its_own_unread_filter_sort_
     assert_eq!(lab.view(&bob, "A", "all", "newest").await["unread"], json!(1), "a new post is unread again");
 
     // Persistence: a new connection (reopen) shows the same posts and positions.
-    let reopened = Store::connect(&std::env::var("SAM_TEST_DATABASE_URL").unwrap()).unwrap();
+    let reopened = Store::connect_test_database().await.unwrap();
     let again = reopened.read_discussion(&bob, &lab.project, "A", "all", "oldest").await.unwrap();
     assert_eq!(bodies(&again), ["one", "two", "three", "four"]);
     assert_eq!(again["unread"], json!(1));
@@ -120,7 +116,7 @@ async fn posting_needs_the_item_and_each_account_has_its_own_unread_filter_sort_
 
 #[tokio::test]
 async fn the_owner_is_assigned_changed_and_cleared_with_edit_activities_and_a_grant() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let lab = Lab::new(store).await;
     let editor = lab.profile("Owner editor", &["view", "edit_activities"]).await;
     let reader = lab.profile("Owner reader", &["view"]).await;

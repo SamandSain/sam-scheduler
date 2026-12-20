@@ -5,7 +5,13 @@ use std::fmt;
 pub(crate) enum Failure {
     Unauthorized,
     InvalidPassword,
+    /// A Sam&Sain Cloud pass that is expired, used, changed, or not for this server or an account on it.
+    CloudPassRefused,
     PasswordBusy,
+    /// Giving an account an editor seat would pass SAM_MAX_EDITORS: nothing was written.
+    SeatLimit(String),
+    /// A viewer seat was asked to hold something only an editor seat may hold (write rights, administrator): nothing was written.
+    ViewerSeat(String),
     Forbidden,
     ProjectCheckerDisabled,
     /// The account's project profile lacks a privilege this route needs. `view_only` is true for a profile that can change nothing.
@@ -29,6 +35,8 @@ pub(crate) enum Failure {
     CategoriesConflict(i64),
     FundingDictionaryConflict(i64),
     PreferencesConflict(i64),
+    /// A person's own User Preferences moved.
+    UserPreferencesConflict(i64),
     MailConflict(i64),
     EpsConflict(i64),
     /// The project is held exclusively by another account or is checked out (ADMINISTRATION-004/005): nothing was written.
@@ -53,6 +61,7 @@ impl fmt::Display for Failure {
         match self {
             Self::Unauthorized => formatter.write_str("A valid SAM account token is required."),
             Self::InvalidPassword => formatter.write_str("The SAM username or password is incorrect."),
+            Self::CloudPassRefused => formatter.write_str("This sign-in has expired or cannot be used on this server. Sign in again."),
             Self::PasswordBusy => formatter.write_str("SAM is processing password requests. Wait a moment and retry."),
             Self::ProjectCheckerDisabled => formatter.write_str("Project Checker is disabled on this shared server."),
             Self::Forbidden => formatter.write_str("This account has read-only access."),
@@ -70,18 +79,19 @@ impl fmt::Display for Failure {
             Self::JobConflict(revision) => write!(formatter, "The job is now at revision {revision}. Preview the change again before committing."),
             Self::AccountConflict(revision) => write!(formatter, "The account is now at revision {revision}. Preview the change again before committing."),
             Self::ProfileConflict(revision) => write!(formatter, "The profile is now at revision {revision}. Preview the change again before committing."),
+            Self::UserPreferencesConflict(revision) => write!(formatter, "Your User Preferences are now at revision {revision}. Review them again before committing. Nothing was saved."),
             Self::PreferencesConflict(revision) => write!(formatter, "The Admin Preferences are now at revision {revision}. Review them again before committing."),
             Self::MailConflict(revision) => write!(formatter, "The E-Mail settings are now at revision {revision}. Review them again before saving."),
             Self::CurrencyConflict(revision) => write!(formatter, "The currency dictionary is now at revision {revision}. Review it again before committing."),
             Self::CategoriesConflict(revision) => write!(formatter, "The Admin Categories are now at revision {revision}. Review them again before committing."),
             Self::FundingDictionaryConflict(revision) => write!(formatter, "The funding source dictionary is now at revision {revision}. Review it again before committing."),
-            Self::AdminRequired => formatter.write_str("This account is not a SAM administrator."),
+            Self::AdminRequired => formatter.write_str("This account is not a SAM administrator, so this was not done. Nothing was saved."),
             Self::GlobalPrivilegeRequired(label) => write!(formatter, "This action requires the global privilege {label}."),
             Self::EpsForbidden => formatter.write_str("This account has no EPS management grant for the namespace."),
             Self::EpsConflict(revision) => write!(formatter,
                 "The EPS directory is now at revision {revision}. Reopen it before saving."),
             Self::ConsentRequired(version) => write!(formatter, "Consent notice version {version} must be acknowledged before this request. Read it at /api/v1/consent and acknowledge it."),
-            Self::PreviewMismatch => formatter.write_str("The server result differs from the Preview. Refresh, review the change again and then commit."),
+            Self::PreviewMismatch => formatter.write_str("The server result differs from the Preview (the project or the request changed since it, or the approval code belongs to another change). Nothing was saved. Refresh, review the change again and then commit."),
             Self::NotFound => formatter.write_str("The project does not exist or is inaccessible."),
             Self::Conflict(revision) => write!(
                 formatter,
@@ -91,7 +101,9 @@ impl fmt::Display for Failure {
                 formatter,
                 "Project {project} is now at revision {revision}. Reopen the group before scheduling again."
 ),
-            Self::ProjectLocked(message) | Self::Invalid(message) | Self::LayoutDenied(message) | Self::LayoutStale { message, .. } => formatter.write_str(message),
+            // A lock refusal always says nothing was saved, whichever code path built the words.
+            Self::ProjectLocked(message) if !message.contains("Nothing was") => write!(formatter, "{} Nothing was saved.", message.trim_end()),
+            Self::SeatLimit(message) | Self::ViewerSeat(message) | Self::ProjectLocked(message) | Self::Invalid(message) | Self::LayoutDenied(message) | Self::LayoutStale { message, .. } => formatter.write_str(message),
             Self::Internal(error) => write!(formatter, "{error}"),
             Self::Invariant(message) => formatter.write_str(message),
         }
@@ -126,5 +138,22 @@ impl From<deadpool_postgres::PoolError> for Failure {
 impl From<serde_json::Error> for Failure {
     fn from(error: serde_json::Error) -> Self {
         Self::internal(error)
+    }
+}
+
+#[cfg(test)]
+mod round7_words_tests {
+    use super::Failure;
+
+    /// Round 7 (X-C): every lock and administrator refusal says nothing was saved, once, and a person's own preferences
+    /// are not called Admin Preferences.
+    #[test]
+    fn lock_and_administrator_refusals_say_nothing_was_saved() {
+        let locked = Failure::ProjectLocked("The project is checked out by ivan.".into()).to_string();
+        assert!(locked.ends_with("Nothing was saved."), "{locked}");
+        let said = Failure::ProjectLocked("Held by ivan. Nothing was saved.".into()).to_string();
+        assert_eq!(said.matches("Nothing was saved").count(), 1, "{said}");
+        assert!(Failure::AdminRequired.to_string().contains("Nothing was saved"));
+        assert!(!Failure::UserPreferencesConflict(2).to_string().contains("Admin"));
     }
 }

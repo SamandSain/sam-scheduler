@@ -9,25 +9,27 @@ struct Committed {
     listing: Listing,
 }
 
+#[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
+#[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
 impl Client {
-    pub fn portfolios(&self) -> Result<Listing, RequestError> {
+    pub async fn portfolios(&self) -> Result<Listing, RequestError> {
         let url = self
 .origin
 .join("/api/v1/portfolios")
 .map_err(|error| RequestError::new(None, None, format!("Invalid SAM server URL: {error}")))?;
-        self.project_response(self.send(self.http.get(url))?)
+        self.project_response(self.send(self.http.get(url)).await?).await
     }
 
     /// Save a change; returns the portfolios this account now sees.
-    pub fn commit_portfolios(&self, change: &Change) -> Result<Listing, RequestError> {
+    pub async fn commit_portfolios(&self, change: &Change) -> Result<Listing, RequestError> {
         let url = self
 .origin
 .join("/api/v1/portfolios")
 .map_err(|error| RequestError::new(None, None, format!("Invalid SAM server URL: {error}")))?;
         let request = self.http.post(url).json(change);
         let sent = crate::record_commit::body_bytes(&request);
-        let result = self.send(request).and_then(|response| self.project_response(response));
-        let answer: Committed = self.after_record_commit(result, "/api/v1/portfolios", &[], sent.as_deref())?;
+        let result = self.send_project(request).await;
+        let answer: Committed = self.after_record_commit(result, "/api/v1/portfolios", &[], sent.as_deref()).await?;
         Ok(answer.listing)
     }
 }

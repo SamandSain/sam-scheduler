@@ -10,5 +10,10 @@ serde_json.workspace = true
 sha2.workspace = true
 base64.workspace = true
 chrono.workspace = true
+
+# The browser build (wasm32) reads time through the page: chrono's wasmbind makes Local::now / Utc::now work, web-time gives Instant.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+chrono = { workspace = true, features = ["wasmbind"] }
+web-time.workspace = true
 [lints]
 workspace = true

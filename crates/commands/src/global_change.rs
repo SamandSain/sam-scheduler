@@ -1484,15 +1484,52 @@ fn swapped(rows: &[RowChange]) -> Vec<RowChange> {
 /// Stage the whole batch on an isolated Session; any failure publishes nothing.
 pub fn stage(current: ProjectRevision, r: &Request) -> Result<(Session, Vec<Value>)> {
     if current.revision != r.expected_revision {
-        return Err(format!("Revision conflict: currently {}", current.revision));
+        return Err(format!("Revision conflict: currently {}. Nothing was saved. Preview the change again on the current revision.", current.revision));
     }
     if r.changes.is_empty() {
         return Err("Enter at least one global change operation; use global-change-report for a read-only list".into());
     }
-    let mut s = Session::from_persisted_state(current.state, current.revision)?;
+    let s = Session::from_persisted_state(current.state, current.revision)?;
     if s.dirty() {
         return Err("Save current project state before global change".into());
     }
+    stage_changes(s, r)
+}
+
+/// The browser keeps a working copy with no saved revision. Review the same operations on
+/// an isolated copy and bind the approval to both the starting state and the result.
+fn review_in_memory(current: &Session, request: &Request) -> Result<(Session, Preview)> {
+    current.require_whole()?;
+    if request.expected_revision != current.revision() || request.changes.is_empty() {
+        return Err("Preview the changes again on the open project.".into());
+    }
+    if !request.pinned_specifications().is_empty() {
+        return Err("Choose a rule from the open project.".into());
+    }
+    let (staged, operations) = stage_changes(current.staging_copy(), request)?;
+    let mut reviewed = preview(&staged, operations)?;
+    let before = crate::desktop_review::hash_state(current)?;
+    reviewed.preview_sha256 = sam_domain::sha256(&crate::json(&(before, request, &reviewed.preview_sha256))?);
+    Ok((staged, reviewed))
+}
+
+pub fn preview_in_memory(current: &Session, request: &Request) -> Result<Preview> {
+    review_in_memory(current, request).map(|(_, reviewed)| reviewed)
+}
+
+pub fn apply_in_memory(current: &mut Session, request: &Request, approval: &str) -> Result<Value> {
+    let (staged, reviewed) = review_in_memory(current, request)?;
+    if reviewed.preview_sha256 != approval {
+        return Err("The project changed since this Preview. Preview the change again.".into());
+    }
+    let updated = report(&staged)?;
+    current.replace(staged.state);
+    current.notices = staged.notices;
+    current.pending_leveling_cleanup = staged.pending_leveling_cleanup;
+    Ok(updated)
+}
+
+fn stage_changes(mut s: Session, r: &Request) -> Result<(Session, Vec<Value>)> {
     gc::edit_document(s.document())?;
     let previous_calculation = s.state().calculation.clone();
     let mut operations = vec![];

@@ -144,3 +144,21 @@ fn a_saved_analysis_names_a_source_that_changed() {
     assert_eq!(window_analysis::saved::list_in(&store).unwrap().len(), 1);
     assert!(!temp.path().join("window-analyses").exists(), "nothing is kept in a folder beside the workspace");
 }
+
+// Round-3 H-C: a calendar is taken by ID or name and a refusal lists the choices; a date that is no date is said to be one.
+#[test]
+fn a_calendar_by_name_is_found_a_missing_one_lists_the_choices_and_a_bad_window_end_is_no_date() {
+    let temp = test_temp::TempDir::new();
+    let paths = case::write_updates(temp.path());
+    let mut asked = request(&paths);
+    asked.settings.calendar = Some("cal5".into());
+    window_analysis::run_plain(&asked, None).expect("cal5 is the calendar CAL5");
+    asked.settings.calendar = Some("NOPE".into());
+    let error = window_analysis::run_plain(&asked, None).unwrap_err();
+    assert!(error.contains("NOPE") && error.contains("CAL5") && error.contains("CAL7"), "{error}");
+    let mut asked = request(&paths);
+    asked.settings.windows = "chosen".into();
+    asked.settings.window_ends = vec!["2027-02-30".into()];
+    let error = window_analysis::run_plain(&asked, None).unwrap_err();
+    assert!(error.contains("2027-02-30") && error.contains("is not a date"), "{error}");
+}

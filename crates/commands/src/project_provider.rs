@@ -6,6 +6,7 @@
 //! way. The shared server and the standalone workspace use the same projection.
 use crate::project_payload::{self, Deferral, Payload, Request};
 use sam_domain::workspace::ProjectState;
+#[cfg(feature = "local-store")]
 use sam_storage::Workspace;
 use std::{path::{Path, PathBuf}, sync::mpsc::{self, Receiver}};
 
@@ -31,8 +32,10 @@ pub trait DetailProvider {
 /// The standalone workspace as a provider. Current heads hold the whole revision, so each call reads it whole and the
 /// projection makes the open light; a later provider that reads objects by reference replaces this one behind the
 /// same trait.
+#[cfg(feature = "local-store")]
 pub struct WorkspaceProvider<'a>(pub &'a Workspace);
 
+#[cfg(feature = "local-store")]
 impl DetailProvider for WorkspaceProvider<'_> {
     fn open(&self, project_id: &str, defer: bool) -> Result<Opened, String> {
         let mut record = self.0.load(project_id)?;
@@ -61,6 +64,7 @@ impl DetailProvider for WorkspaceProvider<'_> {
 
 /// Background hydration: reads the whole project on its own thread from its own read-only handle, so the window stays
 /// responsive. The result arrives on the channel; dropping the receiver abandons it.
+#[cfg(feature = "local-store")]
 pub fn hydrate_in_background(workspace: &Path, project_id: &str, deferral: Deferral) -> Receiver<Result<Opened, String>> {
     let (tx, rx) = mpsc::channel();
     let (path, id): (PathBuf, String) = (workspace.to_path_buf(), project_id.to_owned());

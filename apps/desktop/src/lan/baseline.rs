@@ -42,11 +42,13 @@ impl Reopened {
 }
 
 impl Operation {
-    fn save(self, client: &Client, id: &str, expected: i64) -> Result<Option<(i64, String)>, RequestError> {
+    #[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
+    #[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
+    async fn save(self, client: &Client, id: &str, expected: i64) -> Result<Option<(i64, String)>, RequestError> {
         let next = expected.checked_add(1);
         match self {
             Self::Convert(approval) => {
-                let saved = client.commit_baseline_conversion(id, &approval)?;
+                let saved = client.commit_baseline_conversion(id, &approval).await?;
                 let count = approval.request.sources.len();
                 Ok((next == Some(saved.revision)).then(|| (
                     saved.revision, format!("Converted {count} shared projects to baselines."),
@@ -56,14 +58,14 @@ impl Operation {
                 if approval.request.expected_revision != expected {
                     return Err(RequestError::new(Some(409), Some(expected), "Shared project changed. Review the baseline changes again."));
                 }
-                let saved = client.commit_baselines(id, &approval)?;
+                let saved = client.commit_baselines(id, &approval).await?;
                 Ok((next == Some(saved.revision) || saved.revision == expected).then(|| (
                     saved.revision, "Saved the shared baseline changes.".to_string(),
 )))
             }
             Self::Edit(operation) => {
                 let request = BaselineEditRequest { expected_revision: expected, operation };
-                let receipt = client.edit_baselines(id, &request)?;
+                let receipt = client.edit_baselines(id, &request).await?;
                 let (valid, label) = match request.operation {
                     BaselineEdit::Capture { .. } => (
                         next == Some(receipt.revision) && receipt.baseline_id.is_some(),
@@ -99,7 +101,7 @@ impl Operation {
             }
             Self::Restore { baseline_id, destination_id } => {
                 let request = BaselineRestoreRequest { expected_revision: expected, baseline_id, destination_id };
-                let receipt = client.restore_baseline(id, &request)?;
+                let receipt = client.restore_baseline(id, &request).await?;
                 let valid = next == Some(receipt.owner_revision)
                     && receipt.restored_revision == 1
                     && receipt.restored_project_id == request.destination_id;
@@ -131,12 +133,12 @@ impl App {
     pub(crate) fn start_conversion_catalog(&mut self, ctx: &egui::Context) -> Result<(), String> {
         let id = &self.session.as_ref().ok_or("No project is open")?.document().input.project.id;
         let client = self.lan.baseline_target(id).ok_or("Refresh the shared project before converting.")?.0.clone();
-        self.lan.start(ctx, move || {
-            let result = client.project_catalog().map(|catalog| catalog.projects.into_iter()
+        self.lan.start(ctx, crate::jobs::job!(move {
+            let result = crate::jobs::wait!(client.project_catalog()).map(|catalog| catalog.projects.into_iter()
 .filter(|project| project.editor_grant)
 .map(|project| (project.id, project.name, project.revision)).collect());
             super::Reply::BaselineConversion(Box::new(ConversionReply::Catalog(result)))
-        })
+        }))
     }
 
     pub(crate) fn start_shared_conversion_preview(&mut self, ctx: &egui::Context, request: conversion::Request) -> Result<(), String> {
@@ -146,10 +148,10 @@ impl App {
             return Err("Close the selected source projects before converting.".into());
         }
         let client = client.clone();
-        self.lan.start(ctx, move || {
-            let result = client.preview_baseline_conversion(&id, &request);
+        self.lan.start(ctx, crate::jobs::job!(move {
+            let result = crate::jobs::wait!(client.preview_baseline_conversion(&id, &request));
             super::Reply::BaselineConversion(Box::new(ConversionReply::Preview(request, result)))
-        })
+        }))
     }
 
     pub(super) fn handle_conversion_reply(&mut self, reply: ConversionReply) -> Result<String, String> {
@@ -189,16 +191,18 @@ impl App {
         };
         let client = client.clone();
         let group = group.map(<[String]>::to_vec);
-        self.lan.start(ctx, move || {
-            let mutation = operation.save(&client, &id, expected);
-            let reopened = (!matches!(&mutation, Err(error) if error.status == Some(422))).then(|| {
-                match group {
-                    Some(ids) => Reopened::Group(client.open_group(ids)),
-                    None => Reopened::Single(client.open_visible(&id)),
-                }
-            });
+        self.lan.start(ctx, crate::jobs::job!(move {
+            let mutation = crate::jobs::wait!(operation.save(&client, &id, expected));
+            let reopened = if !matches!(&mutation, Err(error) if error.status == Some(422)) {
+                Some(match group {
+                    Some(ids) => Reopened::Group(crate::jobs::wait!(client.open_group(ids))),
+                    None => Reopened::Single(crate::jobs::wait!(client.open_visible(&id))),
+                })
+            } else {
+                None
+            };
             super::Reply::Baseline(Box::new(Reply { id, mutation, reopened }))
-        })?;
+        }))?;
         self.report(Ok("Saving shared baselines…".into()));
         Ok(())
     }

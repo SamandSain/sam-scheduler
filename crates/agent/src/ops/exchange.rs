@@ -79,7 +79,7 @@ fn export(ask: &Ask<'_>) -> Result<Export, AgentError> {
         "inputs" => Mode::Inputs,
         _ => return Err(AgentError::invalid("mode is calculated or inputs.")),
     };
-    let path = ask.context.output_path(&request.file)?;
+    let path = ask.context.output_path_ext(&request.file, &["xer"])?;
     let session = &ask.project.session;
     let obs = match &ask.project.opened {
         Opened::Local { store, .. } => Some(store.obs().map_err(AgentError::from_storage)?),
@@ -143,6 +143,18 @@ enum Format {
 }
 
 impl Format {
+    /// The file types this export makes: the only extensions an agent may name.
+    fn extensions(self) -> &'static [&'static str] {
+        match self {
+            Self::Xml | Self::Msp | Self::Uncefact => &["xml"],
+            Self::Mpx => &["mpx"],
+            Self::Sdef => &["sdef"],
+            Self::Xlsx => &["xlsx"],
+            Self::IpmdarSpd | Self::IpmdarCpd => &["zip"],
+            Self::XerOriginal | Self::XerNames | Self::XerActivityIds => &["xer"],
+        }
+    }
+
     fn label(self) -> &'static str {
         match self {
             Self::Xml => "XML file",
@@ -322,7 +334,7 @@ fn write_to(ask: &Ask<'_>, format: Format, request: &FileRequest, path: &Path) -
         }
         Format::XerOriginal => {
             refuse_xer(session)?;
-            session.export_original_xer(path).map_err(AgentError::from_command)?;
+            session.export_unchanged_source(path).map_err(AgentError::from_command)?;
             json!({"file": path.display().to_string()})
         }
         Format::XerNames => {
@@ -342,13 +354,13 @@ fn scratch_build(ask: &Ask<'_>, format: Format, request: &FileRequest, near: &Pa
     let scratch = ask.context.scratch(near)?;
     let path = scratch.path().join(name);
     let report = write_to(ask, format, request, &path)?;
-    let bytes = std::fs::read(&path).map_err(|e| AgentError::new(Code::IoError, format!("{}: {e}", path.display())))?;
+    let bytes = std::fs::read(&path).map_err(|e| AgentError::new(Code::IoError, sam_domain::file_messages::cannot_open(&path, &e)))?;
     Ok((report, bytes.len() as u64, sam_domain::sha256(&bytes)))
 }
 
 fn stage_format(ask: &Ask<'_>, format: Format, run: crate::review::RunFn) -> Result<Staged, AgentError> {
     let request: FileRequest = parse(ask.request)?;
-    let path = ask.context.output_path(&request.file)?;
+    let path = ask.context.output_path_ext(&request.file, format.extensions())?;
     let name = path.file_name().ok_or_else(|| AgentError::invalid("Name a file, not a folder."))?;
     let (report, size, sha) = scratch_build(ask, format, &request, &path, name)?;
     // A second build: identical bytes mean the Preview can name the exact file; a file that embeds a time cannot.
@@ -381,7 +393,7 @@ fn stage_format(ask: &Ask<'_>, format: Format, run: crate::review::RunFn) -> Res
 
 fn write_format(ask: &Ask<'_>, format: Format) -> Result<Value, AgentError> {
     let request: FileRequest = parse(ask.request)?;
-    let path = ask.context.output_path(&request.file)?;
+    let path = ask.context.output_path_ext(&request.file, format.extensions())?;
     let report = write_to(ask, format, &request, &path)?;
     Ok(json!({"file": path.display().to_string(), "report": report}))
 }
@@ -484,7 +496,7 @@ fn cpp_preview(ask: &Ask<'_>, plan: &sam_commands::cpp_export::Request) -> Resul
 
 fn stage_cpp(ask: &Ask<'_>) -> Result<Staged, AgentError> {
     let request: CppRequest = parse(ask.request)?;
-    let path = ask.context.output_path(&request.file)?;
+    let path = ask.context.output_path_ext(&request.file, &["zip"])?;
     let plan = cpp_plan_request(ask, &request)?;
     let (preview, _) = cpp_preview(ask, &plan)?;
     let line = |field: &str, after: String| Line { subject: "CPP package".into(), field: field.into(), before: "(none)".into(), after };
@@ -506,7 +518,7 @@ fn stage_cpp(ask: &Ask<'_>) -> Result<Staged, AgentError> {
 
 fn write_cpp(ask: &Ask<'_>, identity: &str) -> Result<Value, AgentError> {
     let request: CppRequest = parse(ask.request)?;
-    let path = ask.context.output_path(&request.file)?;
+    let path = ask.context.output_path_ext(&request.file, &["zip"])?;
     let plan = cpp_plan_request(ask, &request)?;
     let (preview, planned) = cpp_preview(ask, &plan)?;
     if preview.preview_sha256 != identity {
@@ -609,7 +621,7 @@ fn read_import(ask: &TargetAsk<'_>) -> Result<Imported, AgentError> {
     if length > MAX_IMPORT_BYTES {
         return Err(AgentError::invalid(format!("{} is larger than {MAX_IMPORT_BYTES} bytes.", path.display())));
     }
-    let bytes = std::fs::read(&path).map_err(|e| AgentError::new(Code::IoError, format!("{}: {e}", path.display())))?;
+    let bytes = std::fs::read(&path).map_err(|e| AgentError::new(Code::IoError, sam_domain::file_messages::cannot_open(&path, &e)))?;
     let file_sha256 = sam_domain::sha256(&bytes);
     Ok(Imported { request, context, bytes, file_sha256 })
 }
@@ -692,13 +704,29 @@ fn xer_previews(ask: &TargetAsk<'_>, imported: &Imported) -> Result<Vec<sam_exch
     sam_commands::preview_workspace_xer_into(&path, encoding, imported.context.clone(), &globals).map_err(AgentError::from_command)
 }
 
+/// The import refusal for a stored project ID names the command line's route; an agent has no command line, so its
+/// own way (the `choices` parameter) replaces that sentence.
+pub(crate) fn agent_import_words(message: String) -> String {
+    match message.find(" On the command line use workspace import-xer-actions") {
+        Some(at) => {
+            let example = message.find("for example ").map(|i| message[i + "for example ".len()..].trim_end_matches(|c| c == '.' || c == ' ').to_owned());
+            let tail = match example {
+                Some(e) => format!(" Set the `choices` parameter of the import tool with one choice per project ID, for example {e}."),
+                None => " Set the `choices` parameter of the import tool with one choice per project ID.".to_owned(),
+            };
+            format!("{}{}", &message[..at], tail)
+        }
+        None => message,
+    }
+}
+
 fn stage_xer(ask: &TargetAsk<'_>) -> Result<Staged, AgentError> {
     let imported = read_import(ask)?;
     let store = local_store(ask, "import.xer")?;
     let previews = xer_previews(ask, &imported)?;
     let choices = imported.request.choices.clone().unwrap_or_default();
     let policy = policy_of(ask, imported.request.policy.as_deref())?;
-    let plan = sam_commands::xer_import_actions::review_with_policy(store, &previews, &choices, policy).map_err(AgentError::from_command)?;
+    let plan = sam_commands::xer_import_actions::review_with_policy(store, &previews, &choices, policy).map_err(|m| AgentError::from_command(agent_import_words(m)))?;
     let mut lines = file_lines("XER import", &imported);
     for row in &plan.rows {
         lines.push(import_line(&format!("Project {}", row.project_id), "Action", row.action.label().into()));
@@ -725,7 +753,7 @@ fn commit_xer(ask: &TargetAsk<'_>, identity: &str) -> Result<Value, AgentError> 
     let choices = imported.request.choices.clone().unwrap_or_default();
     let policy = policy_of(ask, imported.request.policy.as_deref())?;
     let outcome = sam_commands::xer_import_actions::commit_reviewed_at_with_policy(path, previews, &choices, policy, identity)
-.map_err(AgentError::from_command)?;
+.map_err(|m| AgentError::from_command(agent_import_words(m)))?;
     // As the command line: a project that was added takes the default financial period calendar (under the ID it was
     // stored as: a copy of a stored project is named ID-1, ID-2,...).
     for project in &outcome.imported {
@@ -955,5 +983,20 @@ fn commit_sdef_import(ask: &TargetAsk<'_>, _identity: &str) -> Result<Value, Age
 fn register_imports(builder: &mut Builder) {
     for spec in [&IMPORT_XER, &IMPORT_XML, &IMPORT_XLSX, &IMPORT_MSP, &IMPORT_SDEF] {
         builder.reviewed_target(spec);
+    }
+}
+
+#[cfg(test)]
+mod agent_words_tests {
+    use super::agent_import_words;
+
+    #[test]
+    fn the_import_refusal_names_the_agents_choices_parameter_not_the_command_line() {
+        let command_line = "Project MGCC already exists in this workspace. Choose Create New Project (adds a copy as MGCC-1), Replace Project or Exclude from import for it; nothing was imported. On the command line use workspace import-xer-actions DB FILE ENCODING CONTEXT.json CHOICES.json, where CHOICES.json holds one choice per project ID, for example {\"MGCC\": \"replace\"} (create_new, replace or exclude).";
+        let words = agent_import_words(command_line.to_owned());
+        assert!(!words.contains("command line") && !words.contains("import-xer-actions"), "{words}");
+        assert!(words.contains("`choices` parameter") && words.contains("{\"MGCC\": \"replace\"}"), "{words}");
+        assert!(words.starts_with("Project MGCC already exists"), "{words}");
+        assert_eq!(agent_import_words("Another refusal.".to_owned()), "Another refusal.");
     }
 }

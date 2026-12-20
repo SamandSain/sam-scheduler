@@ -11,15 +11,31 @@ use std::{
 
 pub const MAX_FILE_BYTES: u64 = 128 * 1024 * 1024;
 pub fn read_bounded(path: &Path) -> Result<Vec<u8>, String> {
-    let file = File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let file = File::open(path).map_err(|e| sam_domain::file_messages::cannot_open(path, &e))?;
     let mut bytes = Vec::new();
     file.take(MAX_FILE_BYTES + 1)
 .read_to_end(&mut bytes)
-.map_err(|e| e.to_string())?;
+.map_err(|e| sam_domain::file_messages::cannot_open(path, &e))?;
     if bytes.len() as u64 > MAX_FILE_BYTES {
         return Err(format!("{} exceeds 128 MiB", path.display()));
     }
     Ok(bytes)
+}
+/// The bytes of a JSON or text file the user named, as plain UTF-8: a UTF-8 byte-order mark is removed and UTF-16 with a
+/// byte-order mark (what Windows PowerShell 5.1 `>` writes) is converted, through the one shared reader
+/// (`sam_domain::text_input`). Use it for every JSON or text input; `read_bounded` stays for binary files.
+pub fn read_json_bytes(path: &Path) -> Result<Vec<u8>, String> {
+    let bytes = read_bounded(path)?;
+    sam_domain::text_input::utf8_bytes(&bytes).map(std::borrow::Cow::into_owned).map_err(|e| format!("The file {}: {e}", path.display()))
+}
+/// `read_json_bytes` as text.
+pub fn read_text(path: &Path) -> Result<String, String> {
+    String::from_utf8(read_json_bytes(path)?).map_err(|_| format!("The file {} is not UTF-8 text. Save it as UTF-8 (a byte-order mark is fine).", path.display()))
+}
+/// Reads a JSON file the user named and decodes it (unique keys, bounded). A missing file, a file that is not JSON and a
+/// file of the wrong shape each say which file and what is wrong.
+pub fn read_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, String> {
+    sam_domain::strict_json::parse_named(&read_bounded(path)?, &path.display().to_string())
 }
 fn read_relative(root: &Path, name: &str) -> Result<Vec<u8>, String> {
     let path = Path::new(name);

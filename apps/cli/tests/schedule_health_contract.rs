@@ -75,10 +75,19 @@ fn marking_through_the_command_line_writes_only_the_marks_record() {
     };
     let db_path = db.clone();
     let db = db.display().to_string();
-    let output = Process::new(BIN)
-.args(["health", "mark", "--workspace", &db, "--project", "SH", "--check", "3", "--predecessor", "A1", "--successor", "B1", "--type", "FS", "--reason", "Supplier lead time"])
-.output()
-.unwrap();
+    let mark_args = ["health", "mark", "--workspace", &db, "--project", "SH", "--check", "3", "--predecessor", "A1", "--successor", "B1", "--type", "FS", "--reason", "Supplier lead time"];
+    // Round-2 finding R5-2: a mark is a Preview first, then the same command with the approval code.
+    let preview = Process::new(BIN).args(mark_args).output().unwrap();
+    assert!(preview.status.success(), "{}", String::from_utf8_lossy(&preview.stderr));
+    let shown: Value = serde_json::from_slice(&preview.stdout).unwrap();
+    assert_eq!(shown["saved"], false);
+    let code = shown["preview_sha256"].as_str().expect("the Preview carries an approval code").to_owned();
+    let none = Process::new(BIN).args(["health", "marks", "--workspace", &db, "--project", "SH"]).output().unwrap();
+    let none: Value = serde_json::from_slice(&none.stdout).unwrap();
+    assert!(none.as_array().is_some_and(|marks| marks.is_empty()), "a Preview marks nothing: {none}");
+    let wrong = Process::new(BIN).args(mark_args).args(["--approve", "0000"]).output().unwrap();
+    assert!(!wrong.status.success() && String::from_utf8_lossy(&wrong.stderr).contains("Nothing was saved"), "{}", String::from_utf8_lossy(&wrong.stderr));
+    let output = Process::new(BIN).args(mark_args).args(["--approve", &code]).output().unwrap();
     assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
     let record = sam_storage::Workspace::open_read_only(&db_path).unwrap().load("SH").unwrap();
     assert_eq!(project_before, (record.revision, serde_json::to_string(&record.state).unwrap()), "the project is untouched");

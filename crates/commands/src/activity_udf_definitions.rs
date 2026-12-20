@@ -136,7 +136,7 @@ pub struct Staged {
 
 pub fn stage(current: ProjectRevision, r: &Request) -> Result<Staged> {
     if current.revision != r.expected_revision {
-        return Err(format!("Revision conflict: currently {}", current.revision));
+        return Err(format!("Revision conflict: currently {}. Nothing was saved. Preview the change again on the current revision.", current.revision));
     }
     if r.changes.is_empty() {
         return Err("Enter at least one field definition change; use workspace activity-fields for a read-only view".into());

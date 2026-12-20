@@ -115,9 +115,11 @@ fn setup_refuses_what_it_can_without_a_database() {
         (vec!["setup", "-x"], "does not know the option"),
         (vec!["setup", "admin", "other"], "one administrator name"),
         (vec!["setup", " bad name"], "An account name is"),
-        (vec!["setup", "admin", "--password-file", s(&missing)], "could not be read"),
-        (vec!["setup", "admin", "--password-file", s(&short)], "at least 15 characters"),
-        (vec!["setup", "admin", "--password-file", s(&empty)], "password is empty"),
+        // Round 2: the password file is read only when a first administrator is to be made, so without a database
+        // setup says what to add first (the password rules are checked in setup.rs's own tests).
+        (vec!["setup", "admin", "--password-file", s(&missing)], "SAM_DATABASE_URL is not set"),
+        (vec!["setup", "admin", "--password-file", s(&short)], "SAM_DATABASE_URL is not set"),
+        (vec!["setup", "admin", "--password-file", s(&empty)], "SAM_DATABASE_URL is not set"),
     ];
     for (args, expected) in cases {
         let out = run(&args, &[]);
@@ -161,8 +163,10 @@ fn a_new_certificate_is_written_once_and_the_tls_loader_reads_it() {
     let said = text(&out.stdout);
     assert!(out.status.success(), "{said} {}", text(&out.stderr));
     assert!(said.contains("TRIAL") && said.contains("certificate authority") && said.contains("Trusted Root"), "{said}");
-    assert!(fs::read_to_string(&cert).unwrap().contains("BEGIN CERTIFICATE"));
-    assert!(fs::read_to_string(&key).unwrap().contains("PRIVATE KEY"));
+    let certificate = fs::read_to_string(&cert).unwrap();
+    let private_key = fs::read_to_string(&key).unwrap();
+    assert!(certificate.contains("BEGIN CERTIFICATE"));
+    assert!(private_key.contains("PRIVATE KEY"));
     // The server's own TLS loader (axum-server with rustls) accepts the pair: check-settings loads it.
     let out = run(&["check-settings"], &[("SAM_DATABASE_URL", "postgres://u:p@127.0.0.1/d"), ("SAM_LISTEN", "0.0.0.0:8443"),
         ("SAM_TLS_CERT_PEM", s(&cert)), ("SAM_TLS_KEY_PEM", s(&key))]);
@@ -170,7 +174,16 @@ fn a_new_certificate_is_written_once_and_the_tls_loader_reads_it() {
     assert!(text(&out.stdout).contains("The settings are consistent"));
     // A second run never replaces the files.
     let again = run(&["new-certificate", s(&cert), s(&key), "other.example.test"], &[]);
-    assert!(!again.status.success() && text(&again.stderr).contains("never replaced"));
+    let why = text(&again.stderr);
+    assert!(!again.status.success() && why.contains("already exists") && why.contains("SAM never replaces a file"), "{why}");
+    assert_eq!(fs::read_to_string(&cert).unwrap(), certificate);
+    assert!(fs::read_to_string(&key).unwrap() == private_key, "the private key changed");
+    // An existing key also protects the pair. Remove only the newly created certificate on failure.
+    let other = dir.join("other.pem");
+    let again = run(&["new-certificate", s(&other), s(&key), "other.example.test"], &[]);
+    assert!(!again.status.success() && text(&again.stderr).contains("already exists"));
+    assert!(!other.exists());
+    assert!(fs::read_to_string(&key).unwrap() == private_key, "the private key changed");
     // A folder that does not exist yet is made, and the settings check then names nothing missing.
     let (nested_cert, nested_key) = (dir.join("tls").join("c.pem"), dir.join("tls").join("k.pem"));
     let made = run(&["new-certificate", s(&nested_cert), s(&nested_key), "h.example.test"], &[]);
@@ -178,7 +191,7 @@ fn a_new_certificate_is_written_once_and_the_tls_loader_reads_it() {
     // A path that cannot be made says what is wrong, not that a file would be replaced.
     let blocked = run(&["new-certificate", s(&cert.join("x").join("c.pem")), s(&cert.join("x").join("k.pem")), "h"], &[]);
     let why = text(&blocked.stderr);
-    assert!(!blocked.status.success() && !why.contains("never replaced") && why.contains("could not be"), "{why}");
+    assert!(!blocked.status.success() && !why.contains("SAM never replaces a file") && why.contains("could not be made"), "{why}");
     // No host name, and one file for both, are refused.
     assert!(text(&run(&["new-certificate", s(&dir.join("a.pem")), s(&dir.join("b.pem"))], &[]).stderr).contains("at least one host name"));
     assert!(text(&run(&["new-certificate", s(&cert), s(&cert), "h"], &[]).stderr).contains("two different files"));

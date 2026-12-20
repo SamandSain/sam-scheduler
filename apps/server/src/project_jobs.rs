@@ -124,8 +124,7 @@ mod tests {
 
     #[tokio::test]
     async fn job_schedule_uses_compat_and_checks_result_and_schedule_access_before_saving() {
-        let Ok(url) = std::env::var("SAM_TEST_DATABASE_URL") else { return };
-        let store = Store::connect(&url).unwrap();
+        let Some(store) = Store::connect_test_database().await else { return };
         let pid = std::process::id();
         let project = format!("E3JOB{pid}");
         let owner = format!("e3-job-owner-{pid}");

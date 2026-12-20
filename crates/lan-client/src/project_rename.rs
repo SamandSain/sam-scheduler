@@ -5,17 +5,18 @@ use sam_commands::{
     project_rename::{Preview, Receipt, Request},
 };
 
+#[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
+#[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
 impl Client {
     /// What a new Project ID would change, and every project that follows; nothing is stored.
-    pub fn preview_project_rename(&self, id: &str, request: &Request) -> Result<Preview, RequestError> {
-        self.project_response(self.send(self.http.post(self.project_url(id, Some("rename-preview"))?).json(request))?)
+    pub async fn preview_project_rename(&self, id: &str, request: &Request) -> Result<Preview, RequestError> {
+        self.project_response(self.send(self.http.post(self.project_url(id, Some("rename-preview"))?).json(request)).await?).await
     }
 
     /// Store the reviewed new Project ID. The server recomputes the Preview and stores nothing if it differs.
-    pub fn commit_project_rename(&self, id: &str, approval: &PreviewCommit<Request>) -> Result<Receipt, RequestError> {
+    pub async fn commit_project_rename(&self, id: &str, approval: &PreviewCommit<Request>) -> Result<Receipt, RequestError> {
         let url = self.project_url(id, Some("rename"))?;
-        self.send(self.http.post(url).json(approval))
-.and_then(|response| self.project_response(response))
+        self.send_project(self.http.post(url).json(approval)).await
 .map_err(|error| {
                 if outcome_unknown(&error) {
                     let message = format!(

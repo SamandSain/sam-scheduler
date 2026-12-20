@@ -70,7 +70,7 @@ enum Outcome {
 
 /// Now as `YYYY-MM-DD HH:MM:SS` in UTC, the write time stamped on a reviewed D7 change.
 fn utc_now() -> String {
-    let seconds = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
+    let seconds = sam_domain::clock::system_time_now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
     chrono::DateTime::from_timestamp(seconds, 0).map(|t| t.format("%Y-%m-%d %H:%M:%S").to_string()).unwrap_or_default()
 }
 
@@ -557,9 +557,7 @@ impl EppmConnections {
         self.outcome = None;
         let secret = self.secret.clone();
         let agreement = if self.agreed { DirectWrites::CompanyAgreed } else { DirectWrites::NotAgreed };
-        let (send, receive) = mpsc::channel();
-        let ctx = ctx.clone();
-        let task = std::thread::Builder::new().name("eppm-diagnostics".into()).spawn(move || {
+        let task = crate::jobs::spawn("eppm-diagnostics", ctx, crate::jobs::job!(move {
             let result = match job {
                 Job::Inspect => with_database(&alias, &secret, |provider| pmdb::inspect(provider)).map(|inspection| Outcome::Inspection(Box::new(inspection))),
                 Job::Access(user) => with_database(&alias, &secret, |provider| pmdb::access(provider, &user)).map(|access| Outcome::Access(Box::new(access))),
@@ -582,11 +580,10 @@ impl EppmConnections {
                     Ok(Outcome::SignedIn(format!("Signed in to {} as {} ({}), user ObjectId {}.", alias.name, value("Name"), value("PersonalName"), value("ObjectId"))))
                 }),
             };
-            let _ = send.send(result);
-            ctx.request_repaint();
-        });
+            result
+        }));
         match task {
-            Ok(_) => self.pending = Some(receive),
+            Ok(receive) => self.pending = Some(receive),
             Err(error) => self.error = Some(error.to_string()),
         }
     }

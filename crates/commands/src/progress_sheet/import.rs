@@ -373,6 +373,13 @@ fn evaluate(ctx: &Ctx<'_>, f: &Filled, a: &Activity) -> Outcome {
     let mut new_rem: Option<i64> = None;
     let mut changed_rows: Vec<usize> = Vec::new();
     let (mut start_row, mut finish_row) = (None, None);
+    // An Actual Start that was filled but not taken (it needs you: after the data date, or not a date) is why the finish
+    // or the remaining cannot be read yet; saying "no Actual Start" there was wrong (r38).
+    let start_not_taken = match &f.actual_start {
+        Cell::Empty => None,
+        Cell::Bad(_) => Some("cannot be read as a date"),
+        Cell::Value(_) => Some("is not taken yet"),
+    };
 
     // Actual Start
     match &f.actual_start {
@@ -412,7 +419,11 @@ fn evaluate(ctx: &Ctx<'_>, f: &Filled, a: &Activity) -> Outcome {
             } else if milestone && matches!(t_as, Some(s) if s != *d) {
                 add!("Actual Finish", in_sam, sheet, ResultKind::NeedsYou, "A milestone has one date: its Actual Start and Actual Finish must be the same day.".into());
             } else if !milestone && t_as.is_none() {
-                add!("Actual Finish", in_sam, sheet, ResultKind::NeedsYou, "It has an Actual Finish but no Actual Start: fill the Actual Start too.".into());
+                let why = match start_not_taken {
+                    Some(how) => format!("The Actual Start on the sheet {how}, so this finish cannot be taken yet: see the Actual Start row for what to do."),
+                    None => "It has an Actual Finish but no Actual Start: fill the Actual Start too.".into(),
+                };
+                add!("Actual Finish", in_sam, sheet, ResultKind::NeedsYou, why);
             } else if !milestone && matches!(t_as, Some(s) if *d < s) {
                 add!("Actual Finish", in_sam, sheet, ResultKind::NeedsYou, format!("The finish is before the start ({}).", date_text(t_as.unwrap_or(*d))));
             } else if Some(*d) == cur_af && a.status == "completed" {
@@ -444,7 +455,11 @@ fn evaluate(ctx: &Ctx<'_>, f: &Filled, a: &Activity) -> Outcome {
             } else if milestone {
                 add!("Remaining", in_sam, sheet, ResultKind::NeedsYou, "A milestone has no remaining duration.".into());
             } else if t_as.is_none() && !started_now {
-                add!("Remaining", in_sam, sheet, ResultKind::NeedsYou, "It has Remaining but no Actual Start: fill the Actual Start too.".into());
+                let why = match start_not_taken {
+                    Some(how) => format!("The Actual Start on the sheet {how}, so this Remaining cannot be taken yet: see the Actual Start row for what to do."),
+                    None => "It has Remaining but no Actual Start: fill the Actual Start too.".into(),
+                };
+                add!("Remaining", in_sam, sheet, ResultKind::NeedsYou, why);
             } else if t_af.is_some() && *days > 0.0 && t_af != cur_af && started_now && ((*days * day as f64) - cur_rem as f64).abs() < 0.005 * day as f64 {
                 // End test pass (4 Dec 2026, the month on the public airport sample): the crew wrote the finish and left the
                 // remaining days the sheet came with; nothing remains once it finishes, so that old figure is set aside.
@@ -613,8 +628,8 @@ fn stamp_text(t: NaiveDateTime) -> String {
 pub fn preview_at(state: &ProjectState, revision: i64, bytes: &[u8], file: &str, new_data_date: Option<&str>) -> Result<ImportPreview> {
     let doc = &state.document;
     let mut belongs = empty_belongs(state, revision);
-    sam_exchange::xlsx::check_archive(bytes)?;
-    let mut book: Xlsx<_> = open_workbook_from_rs(Cursor::new(bytes)).map_err(|e| format!("This file is not an Excel workbook SAM can read: {e}"))?;
+    sam_exchange::xlsx::check_archive(bytes).map_err(|e| format!("The file {file} cannot be read as a progress sheet: {e}"))?;
+    let mut book: Xlsx<_> = open_workbook_from_rs(Cursor::new(bytes)).map_err(|e| format!("The file {file} is not an Excel workbook SAM can read: {e}"))?;
     let names = book.sheet_names();
     let Some(print_name) = names.iter().find(|n| n.eq_ignore_ascii_case(FINGERPRINT_SHEET)).cloned() else {
         return Ok(refusal(file, belongs, "This workbook has no SAM fingerprint, so SAM cannot tell which project it belongs to. Bring in a sheet saved from File > Export > Progress Sheet; nothing was read.".into()));
@@ -1014,6 +1029,6 @@ pub fn preview_file(state: &ProjectState, revision: i64, path: &std::path::Path)
 
 /// `preview_file` against a new data date (see `preview_at`).
 pub fn preview_file_at(state: &ProjectState, revision: i64, path: &std::path::Path, new_data_date: Option<&str>) -> Result<ImportPreview> {
-    let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let bytes = std::fs::read(path).map_err(|e| sam_domain::file_messages::cannot_open(path, &e))?;
     preview_at(state, revision, &bytes, &path.display().to_string(), new_data_date)
 }

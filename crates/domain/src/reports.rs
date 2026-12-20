@@ -184,8 +184,8 @@ fn check_page_text(name: &str, text: &str) -> Result<(), String> {
 }
 /// A report's name: 1 to 256 bytes, no outer whitespace, no control characters.
 pub fn validate_name(name: &str) -> Result<(), String> {
-    if name.is_empty() || name.trim() != name || name.len() > 256 || name.chars().any(char::is_control) {
-        return Err("Report names require 1-256 bytes without outer whitespace or control characters".into());
+    if name.is_empty() || name.trim() != name || name.len() > 256 || name.chars().any(crate::safe_files::is_disguising) {
+        return Err("Report names require 1-256 bytes without outer whitespace, control characters or hidden text-direction characters".into());
     }
     Ok(())
 }

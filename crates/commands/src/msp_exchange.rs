@@ -10,6 +10,7 @@ use std::path::Path;
 /// import then refuses.
 pub fn import_check(format: msp_xml::Format, bytes: Vec<u8>, context: ImportContext) -> Result<(msp_xml::MspPreview, Session)> {
     let imported = msp_xml::preview(format, bytes, context)?;
+    crate::validation::validate_new_ids(&imported.document).map_err(|e| format!("Microsoft Project: {}. The file was not imported.", e.trim_end_matches('.')))?;
     let session = Session::new(imported.document.clone()).map_err(|e| format!("Microsoft Project: {e}. The file was not imported."))?;
     Ok((imported, session))
 }
@@ -30,6 +31,13 @@ impl Session {
 
     /// As [`Self::export_msp`], in the Microsoft Project XML version the standard Export wizard names (XML 2002/3 to 2019;
     pub fn export_msp_version(&self, path: &Path, version: msp_xml::MspVersion) -> Result<msp_xml::MspExportReport> {
+        let (bytes, report) = self.export_msp_version_bytes(version)?;
+        write_new(path, &bytes)?;
+        Ok(report)
+    }
+
+    /// The Microsoft Project XML as bytes, with its report; refuses what the format cannot carry. Nothing is written.
+    pub fn export_msp_version_bytes(&self, version: msp_xml::MspVersion) -> Result<(Vec<u8>, msp_xml::MspExportReport)> {
         let state = self.state();
         // A Level of Effort or WBS Summary task is written with the duration Schedule gave it (the standard behaviour writes the
         // calculated span); a stored figure from before a logic edit, or none on a SAM-made project, would give
@@ -41,7 +49,7 @@ impl Session {
                 None => false,
             };
             if !fresh {
-                return Err("Level of Effort and WBS Summary activities take their duration from Schedule: Schedule the project first (its saved calculation is missing or out of date). Nothing was written.".into());
+                return Err("Level of Effort and WBS Summary activities take their duration from Schedule: Schedule the project first (its saved calculation is missing or out of date); if Schedule refuses the project, what it says must be fixed first. Nothing was written.".into());
             }
         }
         // The 25.12 release's layout, the only Microsoft Project XML writer, from the calculated XER.
@@ -49,13 +57,40 @@ impl Session {
         let currency = self.project_currency();
         // A project read from a Microsoft Project file has no original XER, so the XER exports refuse it; the standard behaviour exports a project it
         // imported from Microsoft Project in every format, so this export is written from the XER form of its typed projection.
+        // The project's typed resources and assignments are written into the XER form beside the retained projection's rows.
+        crate::resource_copy::install_baseline_typer();
         let xer = match sam_exchange::xml_import::as_msp_xer_origin(self.document())? {
             Some(form) => self.xer_export_bytes_of(&form, now.get(..10).unwrap_or(&now), &currency)?,
             None => self.xer_export_bytes(now.get(..10).unwrap_or(&now), &currency)?,
         };
-        let export = sam_exchange::msp_compat::export(&xer, &now, version)?;
-        write_new(path, &export.bytes)?;
-        Ok(export.report)
+        // XML imports already own the assignments Schedule uses. Rebuilding them from ordinary work
+        // columns would discard details such as the primary resource on the next export.
+        let typed = if msp_xml::is_xml_origin(self.document()) {
+            msp_xml::assignment_records(&self.document().input)
+        } else {
+            self.typed_assignments_of(&xer)
+        };
+        let export = sam_exchange::msp_compat::export_typed(&xer, &now, version, &typed)?;
+        Ok((export.bytes, export.report))
+    }
+
+    /// SAM's typed form of every assignment of the XER the export is written from, as JSON by Activity ID and the resource's short
+    /// name: the assignments Schedule of that file calculates with (a file's rows typed as its own Schedule types them), which
+    /// the Microsoft Project XML carries beside its own fields so the file reads back as the same schedule. An XER that does not
+    /// type (Schedule refuses it) gives none, and the Microsoft Project fields decide.
+    fn typed_assignments_of(&self, xer: &[u8]) -> std::collections::HashMap<(String, String), String> {
+        let settings = &self.document().settings;
+        let context = sam_exchange::project_import::ImportContext {
+            automatic_scheduling: settings.automatic_scheduling,
+            level_during_scheduling: settings.level_during_scheduling,
+            recalculate_assignment_costs: settings.recalculate_assignment_costs,
+            admin_use_assigned_calendar_conversions: settings.admin_use_assigned_calendar_conversions,
+        };
+        let preview = [sam_exchange::TextEncoding::Utf8, sam_exchange::TextEncoding::Windows1252].into_iter()
+.find_map(|encoding| sam_exchange::project_import::preview(xer.to_vec(), encoding, context.clone()).ok());
+        let Some(preview) = preview else { return Default::default() };
+        let Ok(projection) = crate::resource_copy::schedule_projection(&preview.document) else { return Default::default() };
+        msp_xml::assignment_records(&projection.input)
     }
 
     /// The currency the project's own prices are in (review S-4): the one currency its resource prices and assignment
@@ -68,6 +103,13 @@ impl Session {
     /// Write the project, or only its resources, as MPX to a new path (EXCHANGE-006); refuses what the format
     /// cannot carry and writes nothing then.
     pub fn export_mpx(&self, path: &Path, resources_only: bool) -> Result<msp_xml::MspExportReport> {
+        let (bytes, report) = self.export_mpx_bytes(resources_only)?;
+        write_new(path, &bytes)?;
+        Ok(report)
+    }
+
+    /// The MPX file as bytes, with its report; refuses what the format cannot carry. Nothing is written.
+    pub fn export_mpx_bytes(&self, resources_only: bool) -> Result<(Vec<u8>, msp_xml::MspExportReport)> {
         let state = self.state();
         if !resources_only && state.accepted_leveling.is_some() {
             return Err("Accepted leveling is separate from CPM and cannot be written into MPX. Nothing was written.".into());
@@ -86,8 +128,7 @@ impl Session {
             None
         };
         let export = msp_xml::export_mpx_with_xer(self.document(), resources_only, xer.as_deref())?;
-        write_new(path, &export.bytes)?;
-        Ok(export.report)
+        Ok((export.bytes, export.report))
     }
 }
 

@@ -292,7 +292,7 @@ pub fn stage_distribution(current: ProjectRevision, r: &Request) -> Result<Sessi
 }
 fn stage_inner(current: ProjectRevision, r: &Request, distribution_review: bool) -> Result<Session, String> {
     if current.revision != r.expected_revision {
-        return Err(format!("Revision conflict: currently {}", current.revision));
+        return Err(format!("Revision conflict: currently {}. Nothing was saved. Preview the change again on the current revision.", current.revision));
     }
     if r.changes.is_empty() && !(r.schedule && (crate::resource_schedule_review::contains_rd(&current.state.document) || crate::resource_local_review::contains_hours(&current.state.document))) {
         return Err("Enter at least one resource change".into());

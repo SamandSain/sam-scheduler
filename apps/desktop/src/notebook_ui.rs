@@ -65,9 +65,25 @@ impl App {
     /// Read the Admin Categories topics: the local workspace, or the shared server (any account may read them).
     fn read_notebook_topics(&self) -> Result<Vec<String>, String> {
         let saved: sam_domain::categories::Saved = if self.lan.active() {
-            sam_lan_client::Client::from_env(&self.lan.target().0)?.admin_get("/api/v1/admin-categories").map_err(|e| e.to_string())?
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                ui_blocking!(sam_lan_client::Client::from_env(&self.lan.target().0)?.admin_get("/api/v1/admin-categories").map_err(|e| e.to_string()))?
+            }
+            // The browser asks as a job; the picker asks again each frame until the server answers.
+            #[cfg(target_arch = "wasm32")]
+            {
+                let client = sam_lan_client::Client::from_env(&self.lan.target().0)?;
+                crate::dialogs::browser_call::call("notebook-topics", || async move {
+                    client.admin_get::<sam_domain::categories::Saved>("/api/v1/admin-categories").await.map_err(|e| e.to_string())
+                })?
+            }
         } else {
-            sam_commands::admin_categories::read(self.store.as_ref().ok_or("No workspace is open.")?)?
+            match self.store.as_ref() {
+                Some(store) => sam_commands::admin_categories::read(store)?,
+                // The browser try-out has no workspace lists: the project's own topics only.
+                None if crate::app::in_tryout() => sam_domain::categories::Saved::default(),
+                None => return Err("No workspace is open.".into()),
+            }
         };
         Ok(activity_topics(&saved.dictionary))
     }
@@ -81,8 +97,14 @@ impl App {
         ui.horizontal(|ui| {
             match &self.notebook_draft.topics {
                 None => {
-                    if ui.add(crate::kit::cmd("Load notebook topics")).clicked() {
-                        self.notebook_draft.topics = Some(self.read_notebook_topics());
+                    let loading = crate::dialogs::browser_call::working(ui.ctx(), "notebook-topics");
+                    if ui.add(crate::kit::cmd("Load notebook topics")).clicked() || loading {
+                        let read = self.read_notebook_topics();
+                        if matches!(&read, Err(e) if crate::dialogs::browser_call::is_busy(e)) {
+                            crate::dialogs::browser_call::show_working(ui);
+                        } else {
+                            self.notebook_draft.topics = Some(read);
+                        }
                     }
                 }
                 Some(Err(e)) => {
@@ -134,7 +156,10 @@ impl App {
         // A Microsoft Project or SDEF import keeps notes as local records (X11); a source keeps its own.
         if doc.has_compat_source() {
             // N32: an imported project keeps its notebook in the retained source (TASKMEMO), read when asked.
-            ui.label("This project's notebook is in its imported source file. Editing notes needs a local project.");
+            ui.label(crate::app::words_for(
+                "This project's notebook is in its imported source file. Editing notes needs a local project.",
+                "This project's notebook comes from the file it was imported from. You can read it here; notes are edited in a project made with File > New, or in SAM installed free.",
+));
             let revision = self.session.as_ref().map_or(0, sam_commands::Session::revision);
             crate::lan::large_text::retained_detail(ui, doc, revision, object, "Read the notebook");
             return;

@@ -17,7 +17,7 @@
 use crate::error::Failure;
 use ring::{aead, rand::{SecureRandom, SystemRandom}};
 use sha2::{Digest, Sha256};
-use std::{fmt, fs, io::Write, path::Path};
+use std::{fmt, fs, path::Path};
 
 /// The environment variable that names the server's secret key file.
 pub(crate) const KEY_ENV: &str = "SAM_SECRET_KEY_FILE";
@@ -126,10 +126,8 @@ pub(crate) fn write_new_key(path: &Path) -> Result<String, String> {
     let mut bytes = [0u8; KEY_BYTES];
     SystemRandom::new().fill(&mut bytes).map_err(|_| "SAM could not generate secure random bytes.".to_string())?;
     let key = SecretKey::from_bytes(&bytes)?;
-    let mut file = sam_service_host::create_new_private(path).map_err(|error| format!(
-        "The key file {} could not be created; an existing key file is never replaced: {error}", path.display()))?;
-    file.write_all(to_hex(&bytes).as_bytes()).and_then(|()| file.sync_all())
-.map_err(|error| format!("The key file {} could not be written: {error}", path.display()))?;
+    sam_domain::safe_files::write_new_with(path, to_hex(&bytes).as_bytes(), sam_service_host::create_new_private)
+.map_err(|error| format!("The key file could not be made; an existing key file is never replaced. {error}"))?;
     Ok(key.id)
 }
 

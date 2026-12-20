@@ -454,6 +454,20 @@ pub fn merge(parts: &[(String, Vec<u8>)]) -> Result<(Vec<u8>, Vec<String>)> {
         }
         names.push(part_names);
     }
+    // Each generated file has one list. Keep its entries under a single
+    // wrapper. Identical retained lists were already deduplicated above.
+    if let Some(lists) = elements.get_mut("ProjectList")
+        && lists.len() > 1
+    {
+        let mut joined = b"<ProjectList>".to_vec();
+        for list in lists.iter() {
+            let entries = list.strip_prefix(b"<ProjectList>").and_then(|b| b.strip_suffix(b"</ProjectList>"))
+.ok_or("These project lists use different XML markup. Export the projects separately.")?;
+            joined.extend_from_slice(entries);
+        }
+        joined.extend_from_slice(b"</ProjectList>");
+        *lists = vec![joined];
+    }
     let mut out = prefix;
     let mut first_element = true;
     for name in merged_order(&names) {

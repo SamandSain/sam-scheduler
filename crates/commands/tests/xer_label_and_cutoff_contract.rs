@@ -85,9 +85,89 @@ fn a_file_cut_off_before_its_end_line_is_refused_and_a_whole_file_imports() {
     for (name, body) in [("no-end.xer", without_end.as_str()), ("cut-table.xer", &text[..at_relationships]), ("cut-row.xer", mid_row)] {
         let path = write(name, body);
         let refused = sam_commands::preview_workspace_xer(&path, TextEncoding::Windows1252, context()).unwrap_err();
-        assert_eq!(refused, sam_exchange::CUT_OFF_MESSAGE, "{name}");
+        // The plain message first, then where the file stops (its line, its table and whether a row is cut).
+        assert!(refused.starts_with(sam_exchange::CUT_OFF_MESSAGE) && refused.contains("It stops at line"), "{name}: {refused}");
         let single = sam_commands::preview_xer(&path, TextEncoding::Windows1252, context()).unwrap_err();
-        assert_eq!(single, sam_exchange::CUT_OFF_MESSAGE, "{name}");
+        assert!(single.starts_with(sam_exchange::CUT_OFF_MESSAGE) && single.contains("It stops at line"), "{name}: {single}");
+        if name == "cut-row.xer" {
+            assert!(refused.contains("in the middle of a row") && refused.contains(" in table "), "{refused}");
+        }
     }
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Run8 fc: the checks `inspect-xer` made alone now run on every way in (preview, workspace import, the shared
+/// reading behind the desktop, agent and batch imports): a release SAM does not recognise, invalid text in a file
+/// declared utf8, and the export choices of an imported project.
+#[test]
+fn every_import_path_refuses_what_inspection_refuses() {
+    let (s, dir) = (session(), temp("incoming"));
+    let whole = export(&s, &dir, "whole.xer", xer_version::DEFAULT);
+    let write = |name: &str, body: &[u8]| -> PathBuf {
+        let p = dir.join(name);
+        std::fs::write(&p, body).unwrap();
+        p
+    };
+    let text = String::from_utf8_lossy(&whole).into_owned();
+    // A release that does not exist: refused with an explanation on both routes.
+    let stamp = text.lines().next().unwrap().split('\t').nth(1).unwrap().to_owned();
+    let future = write("future.xer", text.replacen(&format!("ERMHDR\t{stamp}"), "ERMHDR\t99.9", 1).as_bytes());
+    for refused in [
+        sam_commands::preview_workspace_xer(&future, TextEncoding::Windows1252, context()).unwrap_err(),
+        sam_commands::preview_xer(&future, TextEncoding::Windows1252, context()).unwrap_err(),
+    ] {
+        assert!(refused.contains("not a release SAM recognises") && refused.contains("99.9"), "{refused}");
+    }
+    // Invalid UTF-8 declared as utf8: refused, never read as Windows-1252; the same bytes chosen as windows1252 read.
+    let mut bytes = whole.clone();
+    let at = bytes.windows(6).position(|w| w == b"Work B").unwrap();
+    bytes.insert(at + 1, 0xE9);
+    let bad = write("bad-utf8.xer", &bytes);
+    for refused in [
+        sam_commands::preview_workspace_xer(&bad, TextEncoding::Utf8, context()).unwrap_err(),
+        sam_commands::preview_xer(&bad, TextEncoding::Utf8, context()).unwrap_err(),
+    ] {
+        assert!(refused.contains("not valid UTF-8") && refused.contains("line "), "{refused}");
+    }
+    assert!(sam_commands::preview_workspace_xer(&bad, TextEncoding::Windows1252, context()).is_ok());
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn the_shared_incoming_check_names_where_a_cut_file_stops_and_passes_whole_ones() {
+    let whole = b"ERMHDR\t22.12\n%T\tNOTES\n%F\tid\ttext\n%R\t1\ta\n%E\n".to_vec();
+    assert!(sam_exchange::check_incoming_xer(&whole, Some(TextEncoding::Utf8)).is_ok());
+    assert!(sam_exchange::check_incoming_xer(&whole, None).is_ok());
+    let no_end = b"ERMHDR\t22.12\n%T\tNOTES\n%F\tid\ttext\n%R\t1\ta\n".to_vec();
+    let refused = sam_exchange::check_incoming_xer(&no_end, Some(TextEncoding::Utf8)).unwrap_err();
+    // The last line the file holds is line 4 (the %R row); the message names it.
+    assert!(refused.starts_with(sam_exchange::CUT_OFF_MESSAGE) && refused.contains("line 4") && refused.contains("table NOTES") && !refused.contains("middle of a row"), "{refused}");
+    let mid_row = b"ERMHDR\t22.12\n%T\tNOTES\n%F\tid\ttext\n%R\t1".to_vec();
+    let refused = sam_exchange::check_incoming_xer(&mid_row, None).unwrap_err();
+    assert!(refused.contains("line 4") && refused.contains("in the middle of a row"), "{refused}");
+    // Text that is not UTF-8 is refused when utf8 was declared, with the line, and passes as Windows-1252.
+    let accented = b"ERMHDR\t22.12\n%T\tNOTES\n%F\tid\ttext\n%R\t1\tcaf\xe9\n%E\n".to_vec();
+    let refused = sam_exchange::check_incoming_xer(&accented, Some(TextEncoding::Utf8)).unwrap_err();
+    // The bad byte is on line 4 (the %R row).
+    assert!(refused.contains("line 4") && refused.contains("not valid UTF-8"), "{refused}");
+    assert!(sam_exchange::check_incoming_xer(&accented, Some(TextEncoding::Windows1252)).is_ok());
+}
+
+#[test]
+fn an_imported_project_checks_its_export_date_and_currency_and_says_they_are_not_used() {
+    let (s, dir) = (session(), temp("choices"));
+    let whole = export(&s, &dir, "whole.xer", xer_version::DEFAULT);
+    let path = dir.join("again.xer");
+    std::fs::write(&path, &whole).unwrap();
+    let document = sam_commands::preview_workspace_xer(&path, TextEncoding::Windows1252, context()).unwrap().remove(0).document;
+    let imported = Session::new(document).unwrap();
+    for (date, currency) in [("tomorrow", "USD"), ("2027-13-45", "USD"), ("2027-03-01", "XX"), ("2027-03-01", "usd")] {
+        let error = imported.preview_xer_export_version(&dir.join("out-bad.xer"), date, currency, None, Mode::Inputs, xer_version::DEFAULT).unwrap_err();
+        assert!(error.contains("YYYY-MM-DD") || error.contains("three-letter"), "{date} {currency}: {error}");
+    }
+    let preview = imported.preview_xer_export_version(&dir.join("out.xer"), "2027-03-01", "USD", None, Mode::Inputs, xer_version::DEFAULT).unwrap();
+    assert!(preview.report.warnings.iter().any(|w| w.contains("are not used") && w.contains("2027-03-01")), "{:?}", preview.report.warnings);
+    // The version written as a number alone is the default entry.
+    assert!(imported.preview_xer_export_version(&dir.join("out2.xer"), "2027-03-01", "USD", None, Mode::Inputs, "22.12").is_ok());
     let _ = std::fs::remove_dir_all(dir);
 }

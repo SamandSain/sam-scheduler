@@ -2,15 +2,18 @@
 //!
 //! - Before any import into a workspace (a new project, a replace, an update from a workbook) `before_import` writes a
 //!   verified backup of the whole workspace to `<workspace folder>\backups\automatic\` (`Workspace::automatic_backup`,
-//!   the newest ten stay) and, once the import has saved, `record_import` writes `last-import.json` beside the
-//!   backups: the file's name, the time, the backup, and for each project whether it was added or replaced with the
-//!   revisions before and after.
+//!   the newest ten stay) and, once the import has saved, `record_import` writes `last-import-<first 8 of the workspace's
+//!   ID>.json` beside the backups (one record per workspace, carrying the workspace's whole ID, so two workspaces in one
+//!   folder never share one and a record of another workspace is refused): the file's name, the time, the backup, and for
+//!   each project whether it was added or replaced with the revisions before and after. A record an older SAM wrote as
+//!   `last-import.json` is used only when its backup carries this workspace's ID.
 //! - Undo Last Import (`preview_undo` and `commit_undo`, the same Preview and Commit as every other change) removes a
 //!   project the import added and puts back the revision a replaced project had before the import, as one new revision
 //!   (so the undo is itself in Revision History). It is refused, in plain words, once anything has changed a project
 //!   since the import, so no later work is lost. The workspace is backed up again just before the undo.
 //! - What an import adds to the workspace's responsible-manager (OBS) list stays; the backup holds the workspace as it was.
 use crate::Result;
+#[cfg(feature = "local-store")]
 use sam_storage::Workspace;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -65,19 +68,27 @@ pub struct LastImport {
     /// True once Undo Last Import has been done: it is not offered again.
     #[serde(default)]
     pub undone: bool,
+    /// The whole ID of the workspace the import went into; empty in a record an older SAM wrote.
+    #[serde(default)]
+    pub workspace_id: String,
 }
 
-fn journal_path(store: &Workspace) -> PathBuf {
-    store.automatic_backup_folder().join(JOURNAL)
+/// This workspace's own record: `last-import-<first 8 of its ID>.json`.
+#[cfg(feature = "local-store")]
+fn journal_path(store: &Workspace, id: &str) -> PathBuf {
+    let short: String = id.chars().take(8).collect();
+    store.automatic_backup_folder().join(format!("last-import-{short}.json"))
 }
 
 /// The backup every import starts with. Refuses (nothing is changed) when the backup cannot be made.
+#[cfg(feature = "local-store")]
 pub fn before_import(store: &Workspace) -> Result<PathBuf> {
     store.automatic_backup("an import")
 }
 
 /// Write the journal of an import that has saved. A failure to write it is not an import failure: the projects are saved and
 /// the backup exists; Undo Last Import is then simply not offered.
+#[cfg(feature = "local-store")]
 pub fn record_import(store: &Workspace, backup: &Path, projects: Vec<ImportedItem>) {
     if projects.is_empty() {
         return;
@@ -86,32 +97,57 @@ pub fn record_import(store: &Workspace, backup: &Path, projects: Vec<ImportedIte
     let journal = LastImport {
         source: source_label(),
         time_unix: now.timestamp(),
-        time_text: now.format("%-d %b %Y, %-I:%M %P").to_string(),
-        backup: backup.display().to_string(),
+        time_text: format!("{} (this PC's time)", now.format("%-d %b %Y, %-I:%M %P")),
+        // The whole path, like every other file the commands report.
+        backup: std::path::absolute(backup).unwrap_or_else(|_| backup.to_path_buf()).display().to_string(),
         projects,
         undone: false,
+        workspace_id: String::new(),
     };
     let _ = write_journal(store, &journal);
 }
 
+#[cfg(feature = "local-store")]
 fn write_journal(store: &Workspace, journal: &LastImport) -> Result<()> {
-    let path = journal_path(store);
-    let temporary = path.with_extension("json.new");
-    let bytes = serde_json::to_vec_pretty(journal).map_err(crate::error)?;
-    std::fs::write(&temporary, bytes).map_err(crate::error)?;
-    std::fs::rename(&temporary, &path).map_err(crate::error)
+    let id = store.workspace_id()?;
+    let path = journal_path(store, &id);
+    let mut own = journal.clone();
+    own.workspace_id = id;
+    let bytes = serde_json::to_vec_pretty(&own).map_err(crate::error)?;
+    // Written under a temporary name and renamed, so a stopped program never leaves half a record.
+    sam_domain::safe_files::write_replace(&path, &bytes)
+}
+
+#[cfg(feature = "local-store")]
+fn read_journal(path: &Path) -> Result<LastImport> {
+    let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let plain = sam_domain::text_input::utf8_bytes(&bytes)?;
+    serde_json::from_slice(&plain).map_err(|e| format!("{} could not be read: {e}", path.display()))
 }
 
 /// The import Undo Last Import would take back, or None when there is none (or it was already undone).
+#[cfg(feature = "local-store")]
 pub fn last_import(store: &Workspace) -> Result<Option<LastImport>> {
-    let path = journal_path(store);
-    let bytes = match std::fs::read(&path) {
-        Ok(bytes) => bytes,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-        Err(e) => return Err(format!("{}: {e}", path.display())),
-    };
-    let journal: LastImport = serde_json::from_slice(&bytes).map_err(|e| format!("{} could not be read: {e}", path.display()))?;
-    Ok((!journal.undone).then_some(journal))
+    // A workspace with no ID has never been imported into by a SAM that keeps this record.
+    let Some(id) = store.workspace_id_if_any()? else { return Ok(None) };
+    let own = journal_path(store, &id);
+    if own.is_file() {
+        let journal = read_journal(&own)?;
+        // A record that names another workspace is never used for this one.
+        if !journal.workspace_id.is_empty() && journal.workspace_id != id {
+            return Ok(None);
+        }
+        return Ok((!journal.undone).then_some(journal));
+    }
+    // The one record an older SAM kept for every workspace in the folder: used only when the backup written just before
+    // that import carries this workspace's ID.
+    let older = store.automatic_backup_folder().join(JOURNAL);
+    if !older.is_file() {
+        return Ok(None);
+    }
+    let Ok(journal) = read_journal(&older) else { return Ok(None) };
+    let ours = sam_storage::records::workspace_id_of_file(Path::new(&journal.backup)).as_deref() == Some(id.as_str());
+    Ok((ours && !journal.undone).then_some(journal))
 }
 
 /// One project of the undo, in plain words.
@@ -137,6 +173,7 @@ pub struct UndoPreview {
 }
 
 /// What Undo Last Import would do now. Writes nothing.
+#[cfg(feature = "local-store")]
 pub fn preview_undo(store: &Workspace) -> Result<UndoPreview> {
     let journal = last_import(store)?.ok_or("There is no import to undo. Undo Last Import takes back the most recent import into this workspace, once.")?;
     let stored: std::collections::BTreeMap<String, i64> = store.list()?.into_iter().map(|p| (p.id, p.revision)).collect();
@@ -200,6 +237,7 @@ pub struct UndoReceipt {
 }
 
 /// Undo the import the Preview described, only if the Preview is still exactly what would happen now.
+#[cfg(feature = "local-store")]
 pub fn commit_undo(store: &mut Workspace, approved: &str) -> Result<UndoReceipt> {
     let preview = preview_undo(store)?;
     if preview.preview_sha256 != approved {
@@ -233,6 +271,8 @@ pub fn commit_undo(store: &mut Workspace, approved: &str) -> Result<UndoReceipt>
     let mut done = journal;
     done.undone = true;
     write_journal(store, &done)?;
+    // The backup is named by its whole path, like every other file the commands report.
+    let backup = std::path::absolute(&backup).unwrap_or(backup);
     Ok(UndoReceipt { removed, restored, backup: backup.display().to_string() })
 }
 
@@ -279,6 +319,25 @@ mod tests {
         assert_eq!(receipt.removed, ["N1"]);
         assert!(store.list().unwrap().is_empty());
         assert!(last_import(&store).unwrap().is_none(), "an import is undone once");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Two workspaces in one folder each have their own Undo Last Import record, and a record of the other workspace is refused.
+    #[test]
+    fn undo_last_import_is_kept_per_workspace() {
+        let dir = std::env::temp_dir().join(format!("sam-undo-import-two-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut a = Workspace::create(&dir.join("A.db")).unwrap();
+        let mut b = Workspace::create(&dir.join("B.db")).unwrap();
+        import_workspace_projects(&mut a, vec![new_document("A1", "Alpha", "2160-01-07 08:00").unwrap()]).unwrap();
+        import_workspace_projects(&mut b, vec![new_document("B1", "Beta", "2160-01-07 08:00").unwrap()]).unwrap();
+        assert_eq!(last_import(&a).unwrap().unwrap().projects[0].project_id, "A1");
+        assert_eq!(last_import(&b).unwrap().unwrap().projects[0].project_id, "B1");
+        let (a_id, b_id) = (a.workspace_id().unwrap(), b.workspace_id().unwrap());
+        std::fs::copy(journal_path(&b, &b_id), journal_path(&a, &a_id)).unwrap();
+        assert!(last_import(&a).unwrap().is_none(), "a record that names another workspace is not used");
+        assert_eq!(last_import(&b).unwrap().unwrap().projects[0].project_id, "B1");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

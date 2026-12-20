@@ -11,6 +11,7 @@ use sam_domain::{
 };
 use sam_domain::leveling::{ActivityPriority, GroupLevelingMember};
 use sam_exchange::source_leveling::{self, ACTIVITY_PRIORITY_ASCENDING};
+#[cfg(feature = "local-store")]
 use sam_storage::{Record, Workspace};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, path::Path};
@@ -80,6 +81,7 @@ fn effective_options(state: &ProjectState) -> Result<SavedLevelingOptions> {
     })
 }
 
+#[cfg(feature = "local-store")]
 pub fn save_options(store: &mut Workspace, request: OptionsRequest) -> Result<OptionsReceipt> {
     if request.projects.len() < 2 {
         return Err("Open at least two projects before saving group Level settings.".into());
@@ -142,6 +144,7 @@ fn check_heads<'a>(
     Ok(())
 }
 
+#[cfg(feature = "local-store")]
 fn load_level_members(store: &Workspace, request: &GroupLevelingRequest) -> Result<Vec<Record>> {
     if request.projects.len() < 2 {
         return Err("Group Level requires at least two open projects.".into());
@@ -245,6 +248,7 @@ pub fn prepare_from_heads(request: GroupLevelingRequest, heads: &[LevelingHead<'
     })
 }
 
+#[cfg(feature = "local-store")]
 pub fn prepare_leveling(store: &Workspace, request: GroupLevelingRequest) -> Result<GroupLevelingProposal> {
     let records = load_level_members(store, &request)?;
     let heads: Vec<_> = records.iter().map(|record| (record.revision, &record.state)).collect();
@@ -310,6 +314,7 @@ pub fn accepted_states(
     }).collect()
 }
 
+#[cfg(feature = "local-store")]
 pub fn accept_leveling(
     store: &mut Workspace,
     proposal: GroupLevelingProposal,

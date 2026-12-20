@@ -97,8 +97,7 @@ mod tests {
 
     #[tokio::test]
     async fn postgres_revisions_share_one_verified_blob_and_rollback_together() {
-        let Ok(url) = std::env::var("SAM_TEST_DATABASE_URL") else { return };
-        let store = crate::store::Store::connect(&url).unwrap();
+        let Some(store) = crate::store::Store::connect_test_database().await else { return };
         let id = format!("R7-XER-SOURCE-{}", std::process::id());
         let document = sam_commands::new_document(&id, "Source storage", "2026-11-09 08:00").unwrap();
         let mut state = sam_commands::Session::new(document).unwrap().state().clone();

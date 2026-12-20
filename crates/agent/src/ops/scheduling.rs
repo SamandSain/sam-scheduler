@@ -144,7 +144,7 @@ fn check(project: &Project, request: &Value) -> Result<Value, AgentError> {
         }
     };
     let checks = sam_commands::check_schedule_report(project.session.state(), &settings).map_err(AgentError::from_command)?;
-    Ok(json!({"project": project.id, "revision": project.revision(), "checks": util::to_json(&checks)?}))
+    Ok(json!({"project": project.id, "revision": project.revision(), "checks": util::to_json(&checks)?, "notes": sam_commands::check_schedule_notes(project.session.state())}))
 }
 
 fn longest_path(project: &Project, request: &Value) -> Result<Value, AgentError> {

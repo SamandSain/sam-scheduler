@@ -121,7 +121,7 @@ enum Operation {
 fn operation(action: &str, args: &[&str]) -> Result<Operation, String> {
     match (action, args) {
         ("row", [table, key]) => {
-            let text = std::fs::read_to_string(key).map_err(|error| format!("Could not read the row key: {error}"))?;
+            let text = sam_compare::read_text(std::path::Path::new(key))?;
             let key = serde_json::from_str(&text).map_err(|error| format!("The row key is not valid: {error}"))?;
             Ok(Operation::Row((*table).to_owned(), key))
         }
@@ -146,7 +146,7 @@ fn operation(action: &str, args: &[&str]) -> Result<Operation, String> {
 }
 
 fn read_plan(path: &str) -> Result<Plan, String> {
-    let text = std::fs::read_to_string(path).map_err(|error| format!("Could not read the write plan: {error}"))?;
+    let text = sam_compare::read_text(std::path::Path::new(path))?;
     serde_json::from_str(&text).map_err(|error| format!("The write plan is not valid: {error}"))
 }
 
@@ -263,7 +263,7 @@ fn dispatch(
             let parts: Vec<&str> = request.iter().map(String::as_str).collect();
             let plan = compat_database::project_plan(provider, &actor, &stamp, &parts)?;
             let text = serde_json::to_string_pretty(&plan).map_err(|error| error.to_string())?;
-            std::fs::write(&out, text).map_err(|error| format!("Could not write the plan: {error}"))?;
+            sam_domain::safe_files::write_new(Path::new(&out), text.as_bytes())?;
             println!("{} change(s) written to {out}; review it with write-preview", plan.changes.len());
         }
         Operation::Fingerprint => println!("{}", compat_database::database_fingerprint(provider)?),

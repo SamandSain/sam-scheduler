@@ -7,7 +7,7 @@ use eframe::egui;
 use sam_domain::mail_settings::{Captured, Change, Mail, PasswordChange, Protocol, Security, Settings, TestMessage};
 use sam_lan_client::Client;
 use serde_json::Value;
-use std::sync::mpsc::{self, Receiver, TryRecvError};
+use std::sync::mpsc::{Receiver, TryRecvError};
 
 enum Operation { Read, Save(Change), Test(TestMessage) }
 
@@ -17,34 +17,34 @@ struct Snapshot { mail: Mail, captured: Vec<Captured>, note: String }
 fn unread(error: serde_json::Error) -> String { format!("The server's E-Mail answer was not understood: {error}") }
 fn field(value: &Value, key: &str) -> Value { value.get(key).cloned().unwrap_or(Value::Null) }
 
-fn run_request(client: &Client, operation: Operation) -> Result<Snapshot, String> {
+#[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
+#[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
+async fn run_request(client: &Client, operation: Operation) -> Result<Snapshot, String> {
     let note = match operation {
         Operation::Read => "E-Mail settings loaded.".to_string(),
         Operation::Save(change) => {
-            let saved: Value = client.account_post("/api/v1/me/mail", &change).map_err(|e| e.to_string())?;
+            let saved: Value = client.account_post("/api/v1/me/mail", &change).await.map_err(|e| e.to_string())?;
             let lines: Vec<String> = serde_json::from_value(field(&saved, "lines")).map_err(unread)?;
             let revision = serde_json::from_value::<Mail>(field(&saved, "mail")).map_err(unread)?.revision;
             format!("E-Mail settings saved. {}", lines.join(" "))
         }
         Operation::Test(request) => {
-            client.account_post::<Value>("/api/v1/me/mail/test", &request).map_err(|e| e.to_string())?;
+            client.account_post::<Value>("/api/v1/me/mail/test", &request).await.map_err(|e| e.to_string())?;
             "A test message was recorded in the local mail capture. Nothing was sent.".to_string()
         }
     };
-    let mail: Mail = client.account_get("/api/v1/me/mail").map_err(|e| e.to_string())?;
-    let list: Value = client.account_get("/api/v1/me/mail/test").map_err(|e| e.to_string())?;
+    let mail: Mail = client.account_get("/api/v1/me/mail").await.map_err(|e| e.to_string())?;
+    let list: Value = client.account_get("/api/v1/me/mail/test").await.map_err(|e| e.to_string())?;
     Ok(Snapshot { mail, captured: serde_json::from_value(field(&list, "messages")).map_err(unread)?, note })
 }
 
 fn start(ctx: &egui::Context, origin: String, operation: Operation) -> Result<Receiver<Result<Snapshot, String>>, String> {
-    let (tx, rx) = mpsc::channel();
-    let context = ctx.clone();
-    std::thread::Builder::new().name("sam-mail-settings".into()).spawn(move || {
-        let reply = Client::from_env(&origin).and_then(|client| run_request(&client, operation));
-        let _ = tx.send(reply);
-        context.request_repaint();
-    }).map_err(|error| format!("Could not start the E-Mail request: {error}"))?;
-    Ok(rx)
+    crate::jobs::spawn("sam-mail-settings", ctx, crate::jobs::job!(move {
+        match Client::from_env(&origin) {
+            Ok(client) => crate::jobs::wait!(run_request(&client, operation)),
+            Err(error) => Err(error),
+        }
+    })).map_err(|error| format!("Could not start the E-Mail request: {error}"))
 }
 
 #[derive(Debug)]

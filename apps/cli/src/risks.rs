@@ -14,14 +14,14 @@ use std::path::Path;
 fn emit(report: &serde_json::Value, tail: &[&str], usage: &str) -> Result<u8, String> {
     match tail {
         [] => super::print_json(report)?,
-        [output] => super::write_new(Path::new(output), &serde_json::to_vec_pretty(report).map_err(|e| e.to_string())?)?,
+        [output] => super::write_report(Path::new(output), &serde_json::to_vec_pretty(report).map_err(|e| e.to_string())?)?,
         _ => return Err(usage.into()),
     }
     Ok(0)
 }
 
 fn read_request(file: &str) -> Result<Request, String> {
-    sam_domain::strict_json::parse(&sam_compare::read_bounded(Path::new(file))?)
+    sam_compare::read_json(Path::new(file))
 }
 
 /// The reviewed request an imported register makes (risks-from-xer, risks-from-xml): the file's matrix when it holds
@@ -63,7 +63,7 @@ pub fn workspace(args: &[&str]) -> Option<Result<u8, String>> {
             let approval = match (*op, tail) {
                 ("preview-risks", []) => None,
                 ("commit-risks", [identity]) => Some(*identity),
-                _ => return Err("Use preview-risks DB ID REQUEST.json or commit-risks DB ID REQUEST.json PREVIEW_SHA256.".to_string()),
+                _ => return Err("Use preview-risks DB ID REQUEST.json or commit-risks DB ID REQUEST.json APPROVAL_CODE.".to_string()),
             };
             let store = Workspace::open_read_only(Path::new(path))?;
             let current = Session::open(&store, id)?;

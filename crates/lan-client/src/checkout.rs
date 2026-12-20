@@ -9,28 +9,13 @@ use sam_commands::{
 use sam_commands::checkout_transfer::CheckoutCopy;
 use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
-
-/// A lock as the server reports it. `yours` is true when the caller's own account holds it.
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
-pub struct RemoteLock {
-    pub project_id: String,
-    pub kind: String,
-    pub holder: String,
-    pub base_revision: i64,
-    pub yours: bool,
-}
+/// The lock read lives in `lock_state` (every target); its names stay reachable here as before.
+pub use super::lock_state::{LockStatus, RemoteLock};
 
 impl RemoteLock {
     pub fn kind(&self) -> Option<LockKind> {
         LockKind::parse(&self.kind)
     }
-}
-
-#[derive(Debug, Deserialize)]
-pub struct LockStatus {
-    pub project_id: String,
-    pub revision: i64,
-    pub lock: Option<RemoteLock>,
 }
 
 #[derive(Deserialize)]
@@ -48,6 +33,9 @@ pub struct Released {
 pub struct CheckedIn {
     pub checked_in: bool,
     pub revision: i64,
+    /// True when the copy held no change: no revision was saved, the lock was released.
+    #[serde(default)]
+    pub unchanged: bool,
 }
 
 #[derive(Serialize)]
@@ -75,11 +63,6 @@ impl CheckinStage {
 }
 
 impl Client {
-    /// Who holds the project, if anyone.
-    pub fn lock_status(&self, id: &str) -> Result<LockStatus, RequestError> {
-        self.project_response(self.send(self.http.get(self.project_url(id, Some("lock"))?))?)
-    }
-
     /// Take exclusive access: others can read the project but not commit it until it is released.
     pub fn take_exclusive(&self, id: &str) -> Result<Taken, RequestError> {
         self.edit_request(id, "lock-exclusive", &Empty {})
@@ -131,7 +114,7 @@ impl Client {
     }
 
     pub fn preview_checkin(&self, path: &Path) -> Result<CheckinStage, String> {
-        let path = path.canonicalize().map_err(|e| e.to_string())?;
+        let path = path.canonicalize().map_err(|e| sam_domain::file_messages::cannot_open(path, &e))?;
         let (copy, _, generation) = CheckoutCopy::read_manifest(&path)?;
         let origin = copy.origin.as_deref().ok_or("This copy belongs to a standalone workspace.")?;
         if super::server_origin(origin)? != self.origin {

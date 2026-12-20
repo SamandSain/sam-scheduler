@@ -808,6 +808,14 @@ impl Shared {
         }
     }
 
+    /// The shared EPS manager as Enterprise > EPS opens it: finds the namespaces this account manages and opens the
+    /// directory straight away when there is only one.
+    pub(crate) fn opened(origin: String) -> Self {
+        let mut shared = Self::new(origin);
+        shared.want = Some(Want { namespace: None, project: None, step: Step::Discover });
+        shared
+    }
+
     /// Re-select one shared project's EPS node from the catalog: the same review as the node editor.
     pub(crate) fn for_project(origin: String, namespace: Option<String>, project: String) -> Self {
         let mut shared = Self::new(origin);
@@ -920,8 +928,10 @@ impl Shared {
         if let Some((request, preview)) = &self.review {
             return self.show_review(app, ui, ctx, request.clone(), preview.clone());
         }
+        // The browser's server is the page's own address: shown, not editable.
+        self.origin = crate::sign_in_ui::fixed_origin(std::mem::take(&mut self.origin));
         let origin = self.origin.clone();
-        labelled_edit(ui, "SAM Server", &mut self.origin, true);
+        labelled_edit(ui, "SAM Server", &mut self.origin, cfg!(not(target_arch = "wasm32")));
         if self.origin != origin {
             *self = Self::new(self.origin.clone());
         }

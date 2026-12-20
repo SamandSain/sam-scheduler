@@ -171,3 +171,25 @@ fn the_progress_headline_counts_starts_and_finishes_independently() {
     assert!(page.meta.iter().any(|m| m.starts_with("2 started, 2 finished, 1 moved on")), "{:?}", page.meta);
     assert!(page.meta.iter().any(|m| m.contains("both a start and a finish")));
 }
+
+/// r38: a date given with `from` is the period's first day, so a start or a finish on that day itself counts; the last
+/// end day counts too. Hand-made dates: A starts on 5 May and finishes on 6 May.
+#[test]
+fn a_from_date_counts_starts_and_finishes_on_that_day() {
+    let mut s = Session::new(sam_commands::new_document_at_dates("INV", "Invented", "2027-04-19 08:00", "2027-05-31 08:00").unwrap()).unwrap();
+    activity(&mut s, "A", 8);
+    exec(&mut s, json!({"command":"activity_progress","id":"A","status":"completed","actual_start":"2027-05-05 08:00","actual_finish":"2027-05-06 16:00","remaining_duration_hours":0}));
+    s.schedule().unwrap();
+    let counts = |from: &str, to: &str| {
+        let mut o = Options::new(ReportKind::ProgressThisPeriod);
+        o.period = Some(Period::FromTo { from: Some(from.into()), to: Some(to.into()) });
+        match build(s.state(), None, &o).unwrap() {
+            Report::ProgressThisPeriod(r) => (r.started, r.finished),
+            _ => panic!("not a progress report"),
+        }
+    };
+    assert_eq!(counts("2027-05-05", "2027-05-31"), (1, 1), "the start day is counted");
+    assert_eq!(counts("2027-05-06", "2027-05-31"), (0, 1), "the finish day is counted");
+    assert_eq!(counts("2027-05-07", "2027-05-31"), (0, 0), "a period that begins after both counts neither");
+    assert_eq!(counts("2027-05-01", "2027-05-05"), (1, 0), "the end day is counted");
+}

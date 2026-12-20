@@ -1,5 +1,5 @@
 //! Reviewed admission from an intact retained XER into a separate editable project.
-use crate::{Result, Session, finance_network::{budget_admission, period_admission}, identity, json, name, project_identity, resource_identity};
+use crate::{Result, Session, finance_network::{budget_admission, period_admission}, identity, json, name, project_identity, resource_identity, saved_resource_identity};
 use sam_domain::{
     assignments::{AssignmentKind, ResourceAssignment},
     costs::{self, Money},
@@ -13,7 +13,21 @@ use sam_exchange::{
     resource_import::{self, Cell, DecimalText, ResourceAssignmentRecord, ResourceRateRecord, ResourceRecord},
     source_leveling::{self, SourceLevelingSelection},
 };
+#[cfg(feature = "local-store")]
 use sam_storage::Workspace;
+/// Without the local workspace (the browser build) Schedule's own typing still calls `build` with no store. This
+/// stand-in keeps that one signature; it has no values, so `store` is always None there.
+#[cfg(not(feature = "local-store"))]
+enum Workspace {}
+#[cfg(not(feature = "local-store"))]
+impl Workspace {
+    fn global_dictionaries(&self) -> std::result::Result<sam_domain::global_dictionaries::GlobalDictionaries, String> {
+        match *self {}
+    }
+    fn revision_payload(&self, _id: &str, _revision: i64) -> std::result::Result<String, String> {
+        match *self {}
+    }
+}
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -260,6 +274,7 @@ pub struct Receipt {
     pub review_sha256: String,
 }
 
+#[cfg(feature = "local-store")]
 pub fn prepare(store: &Workspace, project: &str, mapping: Mapping) -> Result<Plan> {
     let source = Session::open(store, project)?;
     build(Some(store), &source, mapping).map(|(plan, _)| plan)
@@ -296,6 +311,12 @@ pub fn retained_assignment_rows(doc: &sam_domain::workspace::ProjectDocument) ->
 /// project scheduled before (or edited since) still types them; the engine checks them against the current
 /// activities.
 pub fn schedule_projection(doc: &sam_domain::workspace::ProjectDocument) -> Result<ScheduleProjection> {
+    // A project read from a Microsoft Project file holds its own typed resources and assignments (its retained file has no
+    // TASKRSRC rows to type them from): they are the schedule's input, as an adopted project's are. Typing from the file gave a
+    // Resource Dependent activity no assignment and no resource calendar.
+    if sam_exchange::msp_xml::is_xml_origin(doc) {
+        return Ok(ScheduleProjection { input: doc.input.clone(), directory: doc.resource_directory.clone(), extra: BTreeMap::new(), skipped: Vec::new() });
+    }
     // The typing is kept for the last document it was made from: a Schedule Preview, its Commit and the
     // check of a saved calculation each ask again for the same project, and re-reading the retained XER each time
     // cost seconds on a large project. The key covers everything the typing reads, so a cached answer is the one a
@@ -451,6 +472,17 @@ fn type_assignments(doc: &sam_domain::workspace::ProjectDocument, wanted: Option
     // is the one the project's open and export share.
     let context = ImportContext::from_settings(&doc.settings);
     let globals = sam_exchange::project_import::current_global_data();
+    // The browser cannot start a thread: the same two reads, one after the other, give the same results.
+    #[cfg(target_arch = "wasm32")]
+    let (preview, parsed) = {
+        let preview = sam_exchange::project_import::preview_source_cached(&archive.bytes, encoding, &context);
+        let parsed = {
+            let _scope = globals.as_ref().map(sam_exchange::project_import::enter_global_data);
+            XerDocument::parse_as_compat_loads_shared(&archive.bytes, encoding)
+        };
+        (preview, parsed)
+    };
+    #[cfg(not(target_arch = "wasm32"))]
     let (preview, parsed) = std::thread::scope(|scope| {
         let parse = std::thread::Builder::new().stack_size(16 << 20).spawn_scoped(scope, || {
             let _scope = globals.as_ref().map(sam_exchange::project_import::enter_global_data);
@@ -583,6 +615,7 @@ fn type_assignments(doc: &sam_domain::workspace::ProjectDocument, wanted: Option
     })
 }
 
+#[cfg(feature = "local-store")]
 pub fn apply(store: &mut Workspace, project: &str, reviewed: &[u8], expected_hash: &str) -> Result<Receipt> {
     if sha256(reviewed) != expected_hash {
         return Err("The reviewed resource-copy report checksum differs.".into());
@@ -628,7 +661,7 @@ fn build(store: Option<&Workspace>, source: &Session, map: Mapping) -> Result<(P
     // resource the copy would refuse is typed by ID, name and type (`minimal_resource`); an assignment the copy would
     // refuse for its pricing is typed without it; one whose dates SAM cannot place (a lag) gets no typed result.
     let lenient = store.is_none() && !doc.input.activities.iter().any(|a| a.activity_type == "resource_dependent");
-    project_identity(&map.destination_id)?;
+    crate::new_project_identity(&map.destination_id)?;
     name(&map.destination_name)?;
     if project.eq_ignore_ascii_case(&map.destination_id) {
         return Err("Choose a different ID for the editable resource copy.".into());
@@ -675,6 +708,9 @@ fn build(store: Option<&Workspace>, source: &Session, map: Mapping) -> Result<(P
         }
     }
     // The two serializations are independent: made side by side.
+    #[cfg(target_arch = "wasm32")]
+    let (read_json, current_json) = (json(&preview.document), json(doc));
+    #[cfg(not(target_arch = "wasm32"))]
     let (read_json, current_json) = std::thread::scope(|scope| {
         let read = std::thread::Builder::new().stack_size(16 << 20).spawn_scoped(scope, || json(&preview.document));
         let current = json(doc);
@@ -832,7 +868,10 @@ fn build(store: Option<&Workspace>, source: &Session, map: Mapping) -> Result<(P
     for row in &projection.resources {
         let id = text(&row.rsrc_id, "RSRC identity")?;
         let mapping = map.resources.get(id).ok_or_else(|| format!("Resource {id} has no reviewed mapping."))?;
-        resource_identity(&mapping.target_resource_id)?;
+        // A copy's new resource ID is a NEW ID (strict). The Schedule and the views of an imported file (`store` is None) type the
+        // resource under the ID the retained file already gives it, so a project saved by an earlier build with a hidden character
+        // in a resource ID keeps its assignments in the calculation.
+        if store.is_none() { saved_resource_identity(&mapping.target_resource_id)?; } else { resource_identity(&mapping.target_resource_id)?; }
         if !targets.insert(mapping.target_resource_id.to_ascii_lowercase()) {
             return Err("Reviewed resources must have distinct destination IDs.".into());
         }
@@ -2296,8 +2335,9 @@ fn review_roles(xer: &XerDocument, map: &Mapping, data_date: &str, start: &str) 
         return Ok(review);
     };
     let (id_at, name_at) = (roles.field("role_id")?, roles.field("role_name")?);
-    let currency = xer.header.get(8).filter(|c| c.len() == 3 && c.bytes().all(|b| b.is_ascii_uppercase()))
-.ok_or("Role rates need the three-letter base currency in the XER header.")?;
+    // The base currency is needed only by a role rate (a file of roles without rates carries none in its header).
+    let base_currency = xer.header.get(8).filter(|c| c.len() == 3 && c.bytes().all(|b| b.is_ascii_uppercase()));
+    let currency = || -> Result<String> { base_currency.cloned().ok_or_else(|| "Role rates need the three-letter base currency in the XER header.".to_string()) };
     if roles.rows.len() != map.roles.len() {
         return Err("Review must cover every role (ROLES row) in the XER.".into());
     }
@@ -2374,7 +2414,7 @@ fn review_roles(xer: &XerDocument, map: &Mapping, data_date: &str, start: &str) 
                         None => others.push(None),
                         Some(value) => {
                             costs::decimal(value).map_err(|e| format!("Role rate {rate_id} {name}: {e}"))?;
-                            let price = Money { currency: (*currency).clone(), amount: value.to_owned() };
+                            let price = Money { currency: currency()?, amount: value.to_owned() };
                             price.validate()?;
                             others.push(Some(price));
                         }
@@ -2424,7 +2464,7 @@ fn review_roles(xer: &XerDocument, map: &Mapping, data_date: &str, start: &str) 
         }
         if !own.is_empty() {
             let rate_rows = own.iter().map(|(_, start, capacity, price, others)| {
-                let money = Money { currency: (*currency).clone(), amount: price.clone() };
+                let money = Money { currency: currency()?, amount: price.clone() };
                 money.validate()?;
                 Ok(RoleRate { effective: start.clone(), price_per_hour: money, max_units_per_hour: capacity.clone(), other_prices: others.clone() })
             }).collect::<Result<Vec<_>>>()?;
@@ -2613,7 +2653,12 @@ pub fn typed_baseline(original: &sam_domain::workspace::ProjectDocument, current
     }
     adopt_families(&mut typed);
     crate::adopt::keep_what_document_can_hold(&mut typed, current);
-    typed_in_place(&typed).then_some(typed)
+    // A file with no RSRC table (the retained projection of a Microsoft Project file holds none) types no resource at all: every
+    // resource and assignment the document holds is new to it, so its typing is the empty one the document is compared with.
+    // Without it the assignments were written and the resources they name were not (Microsoft Project XML lost its assignments).
+    let file_has_resources = original.source_xer.as_ref().is_some_and(|source| source.bytes.windows(8).any(|w| &w[..7] == b"%T\tRSRC" && matches!(w[7], b'\r' | b'\n')));
+    let document_typed = !current.resource_directory.is_empty() || current.input.activities.iter().any(|a| !a.resources.is_empty());
+    (typed_in_place(&typed) || (!file_has_resources && document_typed)).then_some(typed)
 }
 
 /// Lets the XER writer compare an adopted project's assignments with the file's own typing (E-4). Called before an export.

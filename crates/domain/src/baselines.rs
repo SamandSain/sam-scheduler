@@ -135,7 +135,7 @@ impl BaselineMeta {
     /// is "YYYY-MM-DD HH:MM".
     pub fn validate(&self) -> Result<(), String> {
         if let Some(name) = &self.baseline_type
-            && (name.trim().is_empty() || name.trim() != name || name.chars().count() > 100 || name.chars().any(char::is_control))
+            && (name.trim().is_empty() || name.trim() != name || name.chars().count() > 100 || name.chars().any(crate::safe_files::is_disguising))
         {
             return Err(format!("Baseline type {name:?} is not a valid Baseline Types name."));
         }
@@ -242,7 +242,7 @@ impl Baseline {
         let name = v["name"]
 .as_str()
 .ok_or_else(|| format!("Baseline {id}: missing name"))?;
-        if name.trim().is_empty() || name.len() > 256 || name.chars().any(char::is_control) {
+        if name.trim().is_empty() || name.len() > 256 || name.chars().any(crate::safe_files::is_disguising) {
             return Err(format!("Baseline {id}: invalid name"));
         }
         if v["source_revision"].as_i64().is_none_or(|n| n < 1) {

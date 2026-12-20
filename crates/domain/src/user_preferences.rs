@@ -766,16 +766,27 @@ impl Settings {
 }
 
 impl Preferences {
+    /// What a Change would do. A Change that matches what is saved is not an error here: it previews with no
+    /// lines and the saved preferences, and the save (`approved`) still refuses it, so no revision is ever added for it.
     pub fn preview(&self, change: &Change) -> Result<Preview, String> {
+        if change.expected_revision == self.revision && change.settings.validate().is_ok() && change.settings.lines_against(&self.settings).is_empty() {
+            let lines: Vec<String> = Vec::new();
+            let bytes = serde_json::to_vec(&("sam-user-preferences-v1", self, self, &lines)).map_err(|error| error.to_string())?;
+            return Ok(Preview { preferences: self.clone(), lines, next: Some("Nothing changes in User Preferences. There is nothing to save and nothing to approve. Nothing was saved.".into()), preview_sha256: crate::sha256(&bytes) });
+        }
+        self.staged(change)
+    }
+
+    fn staged(&self, change: &Change) -> Result<Preview, String> {
         let (preferences, lines) = self.apply(change)?;
         let bytes = serde_json::to_vec(&("sam-user-preferences-v1", self, &preferences, &lines))
 .map_err(|error| error.to_string())?;
-        Ok(Preview { preferences, lines, preview_sha256: crate::sha256(&bytes) })
+        Ok(Preview { preferences, lines, next: None, preview_sha256: crate::sha256(&bytes) })
     }
 
     /// Legacy saves may update display choices. The assistance warning requires a bound review.
     pub fn approved(&self, change: &Change, approval: Option<&str>) -> Result<Preview, String> {
-        let preview = self.preview(change)?;
+        let preview = self.staged(change)?;
         match approval {
             Some(hash) if hash == preview.preview_sha256 => Ok(preview),
             Some(_) => Err("User Preferences preview mismatch. Nothing was saved.".into()),
@@ -814,6 +825,8 @@ impl Preferences {
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Preview {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next: Option<String>,
     pub preferences: Preferences,
     pub lines: Vec<String>,
     pub preview_sha256: String,
@@ -1394,6 +1407,17 @@ mod tests {
             format_amount("123456789012345678901234567890.5", "", &Currency { decimal_places: 1, group_thousands: false, ..c }).unwrap(),
             "123456789012345678901234567890,5", "decimal comma is still on from above"
 );
+    }
+
+    /// Round 7 (X-C): a Preview of what is already saved is an answer with no lines, never an error; the save still refuses it.
+    #[test]
+    fn a_preview_of_the_saved_preferences_has_no_lines_and_the_save_still_refuses() {
+        let saved = Preferences::default();
+        let same = Change { expected_revision: saved.revision, settings: saved.settings.clone() };
+        let preview = saved.preview(&same).unwrap();
+        assert!(preview.lines.is_empty() && preview.preferences == saved);
+        assert!(preview.next.as_deref().unwrap().contains("nothing to save"));
+        assert!(saved.approved(&same, Some(&preview.preview_sha256)).unwrap_err().contains("Nothing changed"));
     }
 
     #[test]

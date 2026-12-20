@@ -4,6 +4,7 @@
 use crate::lan::PreviewCommit;
 use sam_domain::finance::Record;
 use sam_domain::finance_dictionary::{Change, Saved, dangling_references};
+#[cfg(feature = "local-store")]
 use sam_storage::Workspace;
 use serde::{Deserialize, Serialize};
 
@@ -28,6 +29,7 @@ pub fn identity(request: &Request, before: &Saved, after: &Saved) -> Result<Stri
     Ok(sam_domain::sha256(&serde_json::to_vec(&input).map_err(|e| e.to_string())?))
 }
 
+#[cfg(feature = "local-store")]
 pub fn read(workspace: &Workspace) -> Result<Saved, String> {
     workspace.finance_dictionary()
 }
@@ -39,12 +41,14 @@ pub fn preview_against(before: &Saved, request: &Request) -> Result<Preview, Str
     Ok(Preview { before: before.clone(), after: plan.after, lines: plan.lines, preview_sha256 })
 }
 
+#[cfg(feature = "local-store")]
 pub fn preview(workspace: &Workspace, request: &Request) -> Result<Preview, String> {
     preview_against(&workspace.finance_dictionary()?, request)
 }
 
 /// Save the reviewed change. The Preview is recomputed from what is saved now; if it differs from the one the
 /// author approved, nothing is saved.
+#[cfg(feature = "local-store")]
 pub fn commit(workspace: &mut Workspace, commit: PreviewCommit<Request>) -> Result<Saved, String> {
     let current = preview(workspace, &commit.request)?;
     if current.preview_sha256 != commit.preview_sha256 {
@@ -72,6 +76,7 @@ pub fn removal_refusals(documents: &[&sam_domain::workspace::ProjectDocument], a
 }
 
 /// `commit`, but a change that removes an enterprise source still named by a project in `documents` saves nothing.
+#[cfg(feature = "local-store")]
 pub fn commit_checked(
     workspace: &mut Workspace,
     request: PreviewCommit<Request>,
@@ -89,6 +94,7 @@ pub fn commit_checked(
 }
 
 /// `commit_checked` over every project saved in the workspace: the dictionary dialog's local Commit.
+#[cfg(feature = "local-store")]
 pub fn commit_in_workspace(workspace: &mut Workspace, request: PreviewCommit<Request>) -> Result<Saved, String> {
     let summaries = workspace.list()?;
     let ids: Vec<&str> = summaries.iter().map(|s| s.id.as_str()).collect();
@@ -130,6 +136,7 @@ pub fn project_finance(document: &sam_domain::workspace::ProjectDocument, eps_no
 
 /// The enterprise budget and funding report over every project of the workspace (FIN-BUDGET-3): EPS budget
 /// distribution over the EPS tree and each funding source's allocation to projects.
+#[cfg(feature = "local-store")]
 pub fn enterprise_report_in_workspace(workspace: &Workspace) -> Result<serde_json::Value, String> {
     let saved = workspace.finance_dictionary()?;
     let eps = workspace.eps_directory()?;
@@ -155,11 +162,13 @@ pub fn enterprise_report_in_workspace(workspace: &Workspace) -> Result<serde_jso
 /// A new or imported project takes the enterprise default financial period calendar and its periods (the standard behaviour: the default
 /// calendar is the one a project gets when it is created or imported). Does nothing when the dictionary has no default or
 /// the project already holds a financial calendar. True when the calendar was copied in.
+#[cfg(feature = "local-store")]
 pub fn seed_default_calendar(path: &std::path::Path, project_id: &str) -> Result<bool, String> {
     seed_default_calendar_in(&mut Workspace::open(path)?, project_id)
 }
 
 /// `seed_default_calendar` on an open workspace (the desktop's own store; the CLI and the wizard open one by path).
+#[cfg(feature = "local-store")]
 pub fn seed_default_calendar_in(store: &mut Workspace, project_id: &str) -> Result<bool, String> {
     let saved = store.finance_dictionary()?;
     let Some(calendar) = saved.dictionary.period_calendars.iter().find(|c| c.default) else { return Ok(false) };

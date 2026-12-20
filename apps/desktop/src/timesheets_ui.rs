@@ -15,16 +15,16 @@ use sam_lan_client::Client;
 use std::{
     collections::BTreeSet,
     fmt,
-    sync::mpsc::{self, Receiver, TryRecvError},
+    sync::mpsc::{Receiver, TryRecvError},
 };
 
 fn utc_now() -> String {
-    let seconds = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
+    let seconds = sam_domain::clock::system_time_now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
     chrono::DateTime::from_timestamp(seconds, 0).map(|t| t.format("%Y-%m-%d %H:%M:%S").to_string()).unwrap_or_default()
 }
 
 fn request_key() -> String {
-    let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
+    let nanos = sam_domain::clock::system_time_now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
     format!("desktop-{}-{nanos}", std::process::id())
 }
 
@@ -104,29 +104,25 @@ impl Timesheets {
         self.error = None;
         self.message = None;
         if let Some(origin) = self.origin.clone() {
-            let (send, receive) = mpsc::channel();
-            let context = ctx.clone();
-            let started = std::thread::Builder::new().name("sam-timesheets".into()).spawn(move || {
-                let reply = match Client::from_env(&origin) {
+            let started = crate::jobs::spawn("sam-timesheets", ctx, crate::jobs::job!(move {
+                match Client::from_env(&origin) {
                     Err(error) => match operation {
                         Operation::Read => Reply::Read(Err(error)),
                         Operation::Preview(request) => Reply::Preview(request, Err(error)),
                         Operation::Commit(_) => Reply::Commit(Err(error)),
                     },
                     Ok(client) => match operation {
-                        Operation::Read => Reply::Read(client.timesheet_approvals().map_err(|e| e.to_string())),
+                        Operation::Read => Reply::Read(crate::jobs::wait!(client.timesheet_approvals()).map_err(|e| e.to_string())),
                         Operation::Preview(request) => {
-                            let result = client.preview_timesheet_approval(&request).map_err(|e| e.to_string());
+                            let result = crate::jobs::wait!(client.preview_timesheet_approval(&request)).map_err(|e| e.to_string());
                             Reply::Preview(request, result)
                         }
-                        Operation::Commit(approval) => Reply::Commit(client.commit_timesheet_approval(&approval).map_err(|e| e.to_string())),
+                        Operation::Commit(approval) => Reply::Commit(crate::jobs::wait!(client.commit_timesheet_approval(&approval)).map_err(|e| e.to_string())),
                     },
-                };
-                let _ = send.send(reply);
-                context.request_repaint();
-            });
+                }
+            }));
             match started {
-                Ok(_) => self.waiting = Some(receive),
+                Ok(receive) => self.waiting = Some(receive),
                 Err(error) => self.error = Some(error.to_string()),
             }
             return;

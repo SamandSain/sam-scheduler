@@ -2,6 +2,56 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.3]
+
+AI agents can now connect to your team's cloud or shared server with one address and a sign-in (remote MCP). You can create personal access tokens for scripts and sign in from the command line with `sam-scheduler login`.
+
+### Connecting an AI agent
+
+- Open **Tools > Connect an AI Agent** in SAM. Copy the MCP address into Claude, ChatGPT, Cursor, VS Code or Codex and sign in.
+- Agents see only projects you can open. Read-only access lets them preview changes. If you allow edits, project history shows your name and the app that saved the change.
+- You can revoke access in the same window. Copy each personal token when you create it. SAM shows it only once.
+
+### Opening and saving files
+
+- XML keeps 24-hour calendars, calendar exceptions and resource assignment dates. Before, a seven-day calendar could come back as Monday to Friday.
+- You can export several projects together as XML even if their XER files used the same internal project number.
+- XER exports switch to UTF-8 when the original file would turn letters in names or IDs into question marks.
+- The default XLSX workbook now has one sheet per subject so you can import it again.
+- SAM refuses SDEF files missing the final `END` record. They may be missing relationships too.
+
+### Scheduling and tracking progress
+
+- You can report progress on an activity without updating each resource assignment separately.
+- On work in progress with resource curves, Schedule and the calculated export now agree on remaining duration. Reopening the XML no longer applies the curve twice.
+- Time Impact Analysis leaves out links into finished activities and lists them in the report. A delay can no longer pass through finished work and push back the forecast finish.
+- In the browser try-out you can capture a baseline and download a comparison as a PDF or CSV.
+
+### Working on the shared server
+
+- When you reconnect after working offline, SAM recalculates the merged project if automatic scheduling is on.
+- You can import XER, XML and XLSX files of about 12 MB, up from about 5 MB.
+- Checking in an unchanged project releases the lock without adding a revision.
+- Restore Baseline checks locks and permissions before asking for approval. The preview explains that the baseline moves from the original project into a new one.
+
+### Using the command line
+
+- `sam-scheduler login SERVER` opens your browser. `sam-scheduler logout SERVER` ends that sign-in. Your desktop sign-in stays separate.
+- `workspace apply`, `workspace save-report` and `lan capture-baseline` now preview changes on the first run. To save, repeat the command with `--approve CODE`. Scripts can read `approval_code` from the preview.
+- Use `lan import-file` to put a project on the server without writing a request file.
+
+### Keeping your data safe
+
+- Undo Last Import uses the open workspace's own record, even when two workspaces share a folder.
+- Backups and exports get their final names only when complete.
+- SAM rejects hidden characters and certain look-alike letters in new IDs. Older projects with hidden characters still open and export.
+
+### Good to know
+
+- On upgrade, SAM replaces project IDs `.` and `..` with `_`, adding a number if needed. This happens once. History keeps the old ID. Run Schedule again for affected local projects.
+- Desktop printouts and PDF reports now show Arabic, Hebrew, Greek and Cyrillic names. When you copy a name that mixes Arabic or Hebrew with English or numbers, some PDF readers may reorder words or drop spaces. The page itself always shows them right, and the CSV and Excel exports carry the exact text.
+- Server backups keep app names in project history. After a restore, reconnect your apps and create fresh tokens for scripts.
+
 ## [0.4.2]
 
 0.4.2 fills in parts of features SAM already has.
@@ -29,7 +79,7 @@ All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://
 - The disk space needed is about 300 MB, not 150.
 
 ### Fixed while walking SAM's hands-on course
-- Two updates of one project can sit side by side. Create New Project on a project whose ID is already in the workspace adds a copy named ID-1, then ID-2, and leaves the stored project as it is. This works for XER and Microsoft Project XML files, on the command line, for agents and on a shared server.
+- Two updates of one project can sit side by side. Create New Project on a project whose ID is already in the workspace adds a copy named ID-1, then ID-2, and leaves the stored project as it is. This works for XER and MSPDI XML files, on the command line, for agents and on a shared server.
 - The desktop's XML import and the shared-server import let you choose Replace Project or Add as copy for each project in the file that is already stored.
 - XER export writes project IDs of up to 40 characters, as the file holds; it refused IDs longer than 20 before.
 - Calendars show their names, for example "Standard 5 Day", instead of "Calendar 1001: Standard 5 Day". Files keep the calendar's ID as before, and layout filters saved on the Calendar column still match.
@@ -108,7 +158,6 @@ All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://
 ## [0.2.10]
 
 ### Changed
-- Every test of the program was run and the failures fixed; every window was opened and every button in it pressed by an automatic walk.
 - Fill Down (Ctrl+E) and range copy / paste (Shift+Ctrl+C / V) now work in the tables.
 - A plain Schedule after Apply Actuals keeps the prices Apply Actuals gave; a second Apply Actuals at the same date says there is nothing to apply.
 - Restoring one project keeps its responsible managers.
@@ -142,7 +191,7 @@ First release of the open-source project.
 ### Added
 - Native desktop application for Windows and Apple Silicon Macs (`sam-desktop`) with Projects, Activities and Gantt, WBS, Resource Assignments, Resources, Tracking, Reports, Trace Logic, network view and usage views.
 - Scheduling engine: forward and backward pass, FS, SS, FF and SF relationships with lag, constraints, calendars, resource-dependent activities, Level of Effort, WBS summaries, progress, float and multiple float paths, resource leveling.
-- File exchange: XER and XML import and export with the original source retained, Microsoft Project XML, MPX and XLSX.
+- File exchange: XER and XML import and export with the original source retained, MSPDI XML, MPX and XLSX.
 - Local SQLite workspaces with backup, restore and checked revisions; optional shared server.
 - Command-line tool (`sam-scheduler`) including an MCP tool server for agents.
 - Windows installer (`SAM-Scheduler-0.2.7-x64.msi`) and macOS disk image for Apple Silicon (`SAM-Scheduler-0.2.7-macos-arm64.dmg`).

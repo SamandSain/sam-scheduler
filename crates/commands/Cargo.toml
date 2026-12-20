@@ -7,7 +7,8 @@ license.workspace = true
 [dependencies]
 sam-domain.workspace = true
 sam-engine.workspace = true
-sam-storage.workspace = true
+# Optional: the browser build leaves the local workspace (SQLite, SQL Server, the database) out (feature `local-store`).
+sam-storage = { workspace = true, optional = true }
 sam-exchange.workspace = true
 sam-compare.workspace = true
 serde.workspace = true
@@ -16,9 +17,18 @@ chrono = { workspace = true, features = ["clock"] }
 calamine.workspace = true
 rust_xlsxwriter.workspace = true
 pdf-writer.workspace = true
+harfrust.workspace = true
+skrifa.workspace = true
+unicode-bidi.workspace = true
+miniz_oxide.workspace = true
 zip.workspace = true
 base64.workspace = true
 [dev-dependencies]
 rusqlite.workspace = true
+[features]
+# Everything that opens, reads or writes a local workspace file or a database. On by default, so the desktop, the command line
+# and the server build as before; the browser build (wasm32) turns it off.
+default = ["local-store"]
+local-store = ["dep:sam-storage"]
 [lints]
 workspace = true

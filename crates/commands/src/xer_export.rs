@@ -114,6 +114,27 @@ impl Session {
         approved: &str,
         ready: impl FnOnce() -> Result<bool>,
 ) -> Result<Option<ExportReport>> {
+        let Some((report, bytes)) = self.commit_xer_export_version_after_bytes(path, date, currency, obs, mode, version, approved, ready)? else {
+            return Ok(None);
+        };
+        publish(path, &bytes)?;
+        Ok(Some(report))
+    }
+
+    /// `commit_xer_export_version_after` up to the publish: the approved file's bytes with its report, and nothing
+    /// written (the browser downloads the bytes). `None` when `ready` says the caller must open the project again.
+    #[allow(clippy::too_many_arguments)]
+    pub fn commit_xer_export_version_after_bytes(
+        &self,
+        path: &Path,
+        date: &str,
+        currency: &str,
+        obs: Option<&sam_domain::obs::Directory>,
+        mode: Mode,
+        version: &str,
+        approved: &str,
+        ready: impl FnOnce() -> Result<bool>,
+) -> Result<Option<(ExportReport, Vec<u8>)>> {
         let staged = self.stage_xer_export_version(path, date, currency, obs, mode, version);
         if !ready()? {
             return Ok(None);
@@ -121,11 +142,10 @@ impl Session {
         let (preview, bytes) = staged?;
         if preview.approval_sha256 != approved {
             return Err(
-                "The export preview changed. Review it again before saving the XER.".into(),
+                "The export preview changed. Review it again before saving the XER. Nothing was saved.".into(),
 );
         }
-        publish(path, &bytes)?;
-        Ok(Some(preview.report))
+        Ok(Some((preview.report, bytes)))
     }
 
     /// Like `commit_xer_export`, for one of the standard XER file versions.
@@ -139,14 +159,31 @@ impl Session {
         version: &str,
         approved: &str,
 ) -> Result<ExportReport> {
+        let (report, bytes) = self.commit_xer_export_version_bytes(path, date, currency, obs, mode, version, approved)?;
+        publish(path, &bytes)?;
+        Ok(report)
+    }
+
+    /// `commit_xer_export_version` up to the publish: the approved file's bytes with its report, and nothing
+    /// written (the browser downloads the bytes). The preview must be the one approved.
+    #[allow(clippy::too_many_arguments)]
+    pub fn commit_xer_export_version_bytes(
+        &self,
+        path: &Path,
+        date: &str,
+        currency: &str,
+        obs: Option<&sam_domain::obs::Directory>,
+        mode: Mode,
+        version: &str,
+        approved: &str,
+) -> Result<(ExportReport, Vec<u8>)> {
         let (preview, bytes) = self.stage_xer_export_version(path, date, currency, obs, mode, version)?;
         if preview.approval_sha256 != approved {
             return Err(
-                "The export preview changed. Review it again before saving the XER.".into(),
+                "The export preview changed. Review it again before saving the XER. Nothing was saved.".into(),
 );
         }
-        publish(path, &bytes)?;
-        Ok(preview.report)
+        Ok((preview.report, bytes))
     }
 
     pub fn commit_xer_export(
@@ -161,7 +198,7 @@ impl Session {
         let (preview, bytes) = self.stage_xer_export(path, date, currency, obs, mode)?;
         if preview.approval_sha256 != approved {
             return Err(
-                "The export preview changed. Review it again before saving the XER.".into(),
+                "The export preview changed. Review it again before saving the XER. Nothing was saved.".into(),
 );
         }
         publish(path, &bytes)?;
@@ -192,7 +229,7 @@ impl Session {
         if !sam_exchange::xer_version::is_known(version) {
             return Err(format!(
                 "XER version {version} is not one of the supported export versions ({}).",
-                sam_exchange::xer_version::VERSIONS.join(", ")
+                sam_exchange::xer_version::accepted_words()
 ));
         }
         require_new_destination(path)?;
@@ -223,6 +260,13 @@ impl Session {
         version: &str,
 ) -> Result<(Export, bool)> {
         let version = sam_exchange::xer_version::canonical(version);
+        // An imported project ignores the export date and currency (its file keeps its own dates and currency), so
+        // they were never checked; every project now checks them, and an imported one says they are not used. Calls
+        // that pass neither (the base-version probe) are not choices a person made.
+        let imported_choices = self.document().source_xer.is_some() && !(date.is_empty() && currency.is_empty());
+        if imported_choices {
+            sam_exchange::project_export::require_export_choices(date, currency)?;
+        }
         let mut export = self.build_xer(date, currency, obs, mode)?;
         let state = self.state();
         if mode == Mode::Calculated && self.compat_leveled_calculation()?.is_some() {
@@ -275,6 +319,10 @@ impl Session {
             export.report.sha256 = sha256(&export.bytes);
             export.report.bytes = export.bytes.len();
             export.report.warnings.push(format!("File header: version {} (a newer header is refused by release {}).", limit.label(), limit.label()));
+        }
+        // Last, so a stored base (built without choices) gets the same warning in the same place (export_from_base).
+        if imported_choices {
+            export.report.warnings.push(imported_choices_warning(date, currency));
         }
         Ok((export, converted))
     }
@@ -444,13 +492,28 @@ pub(crate) fn require_new_destination(path: &Path) -> Result<()> {
     if path.file_name().is_none() {
         return Err("Choose a new XER filename.".into());
     }
-    match fs::symlink_metadata(path) {
-        Ok(_) => Err(format!(
-            "{} already exists. Choose a new filename.",
-            path.display()
+    sam_domain::safe_files::check_output_path(path)?;
+    // The browser has no file system to look in: the file downloads under the name given, so nothing can be there.
+    #[cfg(target_arch = "wasm32")]
+    {
+        Ok(())
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        match fs::symlink_metadata(path) {
+            Ok(_) => Err(format!(
+                "{} already exists. Choose a new filename.",
+                path.display()
 )),
-        Err(error) if error.kind() == ErrorKind::NotFound => Ok(()),
-        Err(error) => Err(format!("{}: {error}", path.display())),
+            Err(error) if error.kind() == ErrorKind::NotFound => {
+                // The Preview refuses a folder that is not there, as the save would.
+                match path.parent().filter(|folder| !folder.as_os_str().is_empty()) {
+                    Some(folder) if !folder.is_dir() => Err(sam_domain::file_messages::cannot_create(path, &error)),
+                    _ => Ok(()),
+                }
+            }
+            Err(error) => Err(format!("{}: {error}", path.display())),
+        }
     }
 }
 
@@ -458,7 +521,10 @@ pub(crate) fn require_new_destination(path: &Path) -> Result<()> {
 /// the complete file atomically while refusing an existing destination.
 pub(crate) fn publish(path: &Path, bytes: &[u8]) -> Result<()> {
     static NEXT: AtomicU64 = AtomicU64::new(0);
+    sam_domain::safe_files::check_output_path(path)?;
     let parent = path.parent().ok_or("Choose an XER destination")?;
+    // The leftovers of a killed write into this folder are cleaned first, as every other writer does.
+    sam_domain::safe_files::remove_stale_leftovers(parent);
     let (staged, mut file) = loop {
         let staged = parent.join(format!(
             ".sam-xer-{}-{}.partial",
@@ -472,7 +538,8 @@ pub(crate) fn publish(path: &Path, bytes: &[u8]) -> Result<()> {
         {
             Ok(file) => break (staged, file),
             Err(error) if error.kind() == ErrorKind::AlreadyExists => continue,
-            Err(error) => return Err(format!("{}: {error}", path.display())),
+            // A folder that does not exist says so (the shared words for an output file), not "choose a new filename".
+            Err(error) => return Err(sam_domain::file_messages::cannot_create(path, &error)),
         }
     };
     let written = file.write_all(bytes).and_then(|()| file.sync_all());
@@ -485,6 +552,13 @@ pub(crate) fn publish(path: &Path, bytes: &[u8]) -> Result<()> {
             path.display()
 )
     })
+}
+
+/// The warning an imported project's export carries when a date and currency were chosen: its file keeps its own.
+pub(crate) fn imported_choices_warning(date: &str, currency: &str) -> String {
+    format!(
+        "Export date and currency: this project was imported from a file, so the file keeps its own dates and currency; the date {date} and currency {currency} you chose are not used."
+)
 }
 
 /// The approval digest of an export: the same for a file just built and for one served from a stored base.
@@ -511,6 +585,7 @@ const BASE_SOURCE_LIMIT: usize = 96 << 20;
 impl Session {
     /// The base to store with a Schedule save of this session's state: the calculated export of an imported
     /// project in the default file version, or None when this export cannot be kept (see DESIGN-export-base.md).
+    #[cfg(feature = "local-store")]
     pub fn new_export_base(&self, obs: Option<&sam_domain::obs::Directory>) -> Option<sam_storage::export_base::NewExportBase> {
         let doc = self.document();
         let source = doc.source_xer.as_ref()?;
@@ -538,6 +613,7 @@ impl Session {
 /// An export served from a stored base: the Preview and the file, when the base was made for this mode, version, OBS
 /// directory and engine (the caller has already matched it to the project's head); None when it does not apply.
 #[allow(clippy::too_many_arguments)]
+#[cfg(feature = "local-store")]
 pub fn export_from_base(
     base: sam_storage::export_base::StoredExportBase, path: &Path, date: &str, currency: &str, mode: Mode, version: Option<&str>,
     obs: Option<&sam_domain::obs::Directory>,
@@ -552,7 +628,16 @@ pub fn export_from_base(
         return Ok(None);
     }
     require_new_destination(path)?;
-    let report = ExportReport::from_json(&base.report).map_err(|_| "The stored export report could not be read.".to_owned())?;
+    // The same date and currency checks and warning as a build from the project (staged_export): a base is always an
+    // imported project's, and its report was made without the choices, so preview and commit agree on one report.
+    let choices = !(date.is_empty() && currency.is_empty());
+    if choices {
+        sam_exchange::project_export::require_export_choices(date, currency)?;
+    }
+    let mut report = ExportReport::from_json(&base.report).map_err(|_| "The stored export report could not be read.".to_owned())?;
+    if choices {
+        report.warnings.push(imported_choices_warning(date, currency));
+    }
     let approval_sha256 = export_approval(path, base.revision, &base.state_digest, mode, date, currency, &base.version, &report)?;
     Ok(Some((Preview { approval_sha256, revision: base.revision, report }, base.bytes)))
 }
@@ -573,8 +658,16 @@ pub fn base_marker_path(workspace: &Path, project: &str) -> std::path::PathBuf {
 }
 
 /// Records that the base of `revision` is about to be built (before the builder starts, so there is no gap).
-pub fn mark_base_pending(workspace: &Path, project: &str, revision: i64) {
-    let _ = fs::write(base_marker_path(workspace, project), revision.to_string());
+pub fn mark_base_pending(workspace: &Path, project: &str, revision: i64) -> Option<fs::File> {
+    let path = base_marker_path(workspace, project);
+    let mut marker = OpenOptions::new().read(true).write(true).create(true).truncate(false).open(path).ok()?;
+    if marker.try_lock().is_ok() {
+        marker.set_len(0).ok()?;
+        marker.write_all(revision.to_string().as_bytes()).ok()?;
+        marker.unlock().ok()?;
+    }
+    marker.try_lock_shared().ok()?;
+    Some(marker)
 }
 
 /// How long a marker may go untouched before its builder is taken as gone.
@@ -590,18 +683,22 @@ pub fn base_build_in_flight(workspace: &Path, project: &str, revision: i64) -> b
         return false;
     }
     fs::metadata(&path).and_then(|m| m.modified()).ok()
-.and_then(|at| std::time::SystemTime::now().duration_since(at).ok())
+.and_then(|at| sam_domain::clock::system_time_now().duration_since(at).ok())
 .is_some_and(|age| age < MARKER_FRESH)
 }
 
 /// Waits while a base build of `revision` is in flight; true when one was waited for (the caller then looks for the base
 /// again). Returns at once when there is none.
 pub fn wait_for_base_build(workspace: &Path, project: &str, revision: i64) -> bool {
-    let start = std::time::Instant::now();
+    let start = sam_domain::clock::Instant::now();
     let mut waited = false;
     while base_build_in_flight(workspace, project, revision) && start.elapsed() < MARKER_WAIT {
         waited = true;
+        // The browser cannot sleep (and holds no export build of its own): look again at once.
+        #[cfg(not(target_arch = "wasm32"))]
         std::thread::sleep(std::time::Duration::from_millis(40));
+        #[cfg(target_arch = "wasm32")]
+        break;
     }
     waited
 }
@@ -609,13 +706,14 @@ pub fn wait_for_base_build(workspace: &Path, project: &str, revision: i64) -> bo
 /// Keeps a build's marker fresh while it lives and removes it at the end.
 struct MarkerGuard {
     path: std::path::PathBuf,
+    held: Option<fs::File>,
     stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
 }
 
 impl MarkerGuard {
     fn start(workspace: &Path, project: &str, revision: i64) -> Self {
         let path = base_marker_path(workspace, project);
-        let _ = fs::write(&path, revision.to_string());
+        let held = mark_base_pending(workspace, project, revision);
         let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
         let (beat, flag) = (path.clone(), stop.clone());
         let _ = std::thread::Builder::new().name("export-base-heartbeat".into()).spawn(move || {
@@ -626,20 +724,26 @@ impl MarkerGuard {
                 std::thread::sleep(std::time::Duration::from_millis(400));
             }
         });
-        Self { path, stop }
+        Self { path, held, stop }
     }
 }
 
 impl Drop for MarkerGuard {
     fn drop(&mut self) {
         self.stop.store(true, std::sync::atomic::Ordering::Relaxed);
-        let _ = fs::remove_file(&self.path);
+        drop(self.held.take());
+        if let Ok(marker) = OpenOptions::new().read(true).write(true).open(&self.path)
+            && marker.try_lock().is_ok()
+        {
+            let _ = fs::remove_file(&self.path);
+        }
     }
 }
 
 /// Builds the calculated XER of a project's head and stores it as the head's export base. The workspace is
 /// opened here (trying again for a few seconds while another process closes it); the base is stored only if the head is
 /// still what it was read as, so a save in between leaves nothing. Ok(false) when nothing was stored.
+#[cfg(feature = "local-store")]
 pub fn build_export_base(workspace: &Path, project: &str) -> Result<bool> {
     let mut attempt = 0;
     let mut store = loop {
@@ -664,6 +768,7 @@ pub fn build_export_base(workspace: &Path, project: &str) -> Result<bool> {
 
 /// The wire form of a stored export base for the shared server: an 8-byte big-endian length of the metadata
 /// JSON, the metadata, then the file bytes. The metadata carries the SHA-256 of the bytes, checked on decode.
+#[cfg(feature = "local-store")]
 pub fn encode_base_wire(base: &sam_storage::export_base::StoredExportBase) -> Result<Vec<u8>> {
     let meta = json(&serde_json::json!({
         "revision": base.revision, "mode": base.mode, "version": base.version, "obs_sha256": base.obs_sha256,
@@ -678,6 +783,7 @@ pub fn encode_base_wire(base: &sam_storage::export_base::StoredExportBase) -> Re
 }
 
 /// Reads `encode_base_wire` back; an altered or short body is refused.
+#[cfg(feature = "local-store")]
 pub fn decode_base_wire(body: &[u8]) -> Result<sam_storage::export_base::StoredExportBase> {
     let bad = || "The server's stored export could not be read.".to_owned();
     let length: [u8; 8] = body.get(..8).and_then(|b| b.try_into().ok()).ok_or_else(bad)?;
@@ -696,12 +802,14 @@ pub fn decode_base_wire(body: &[u8]) -> Result<sam_storage::export_base::StoredE
     })
 }
 
+#[cfg(feature = "local-store")]
 pub use sam_storage::export_base::{NewExportBase, StoredExportBase};
 
 impl Session {
     /// The base to keep for a shared project's saved head: `new_export_base` without an OBS directory (the
     /// shared export uses none), only for a project whose read scope names no other project and whose source is not a
     /// XML file (that export is refused).
+#[cfg(feature = "local-store")]
     pub fn new_shared_export_base(&self) -> Option<NewExportBase> {
         if !crate::lan::project_read_scope(self.state()).ok()?.is_empty() {
             return None;

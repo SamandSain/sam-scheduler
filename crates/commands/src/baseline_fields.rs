@@ -320,6 +320,7 @@ pub struct EpsProject {
 
 /// Read one subtree of a standalone workspace using its saved EPS placements and one
 /// project-group snapshot. LAN callers need their own enterprise and cost access checks.
+#[cfg(feature = "local-store")]
 pub fn eps_fields_in_workspace(
     store: &sam_storage::Workspace,
     id: &str,

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connect an app to SAM Scheduler</title>
+<style nonce="SAM_NONCE">
+body{margin:0;background:#f3f6fa;color:#182d45;font:16px/1.5 system-ui}
+main{max-width:30rem;margin:7vh auto;background:white;border:1px solid #d1dce8;border-radius:14px;padding:2rem;overflow-wrap:anywhere}
+h1{font-size:1.55rem;line-height:1.2}small{color:#496078}b{unicode-bidi:isolate}
+label{display:block;margin:1rem 0}button,input,select{font:inherit;padding:.55rem;border:1px solid #9badbf;border-radius:6px}
+input:not([type=checkbox]),select{display:block;box-sizing:border-box;width:100%}
+button{cursor:pointer;background:white;color:#164887;margin:.3rem .3rem .3rem 0}
+.primary{background:#155499;color:white;border-color:#155499}#message{color:#8c3511}
+</style>
+<main>
+<strong>SAM Scheduler</strong>
+<h1>Connect <b id="app">an app</b></h1>
+<p id="message" role="status">Checking the app…</p>
+<small id="callback"></small>
+<form id="login" hidden>
+<label>Sign in with<select id="method"><option value="login">SAM password</option><option value="ldap-login">Company directory</option></select></label>
+<label>Account<input id="user" autocomplete="username" required></label>
+<label>Password<input type="password" id="password" autocomplete="current-password" required></label>
+<button class="primary">Sign in</button>
+<button id="cloud" type="button" hidden>Sign in with your cloud account</button>
+</form>
+<section id="notice" hidden>
+<h2>Account notice</h2>
+<p id="terms"></p>
+<button id="accept" class="primary">Acknowledge notice</button>
+</section>
+<section id="consent" hidden>
+<p>Signed in as <b id="account"></b> on <b id="host"></b>.</p>
+<p id="access">Read and preview your projects. Every save asks you first in the app, except on projects your administrator has cleared for automatic saves.</p>
+<label><input type="checkbox" id="readonly" checked> Read only. Allow previews but never save.</label>
+<p>Only connect an app you trust. The app supplies its own name. Check the return address above.</p>
+<button id="allow" class="primary">Allow access</button><button id="deny">Cancel</button>
+</section>
+</main>
+<script nonce="SAM_NONCE">
+"use strict";
+const el = id => document.getElementById(id);
+const message = text => el("message").textContent = text;
+const fail = e => message(e.message || "Sign-in stopped. Start again from the app.");
+const key = "sam.oauth.cloud";
+let ask, nameOfApp, session, site;
+async function post(path, data, token) {
+    const headers = {"Content-Type":"application/json"};
+    if (token) headers.Authorization = "Bearer " + token;
+    const result = await fetch(path, {method:"POST", headers, body:JSON.stringify(data), redirect:"error", credentials:"omit"});
+    const reply = await result.json().catch(()=>({}));
+    if (!result.ok) throw Error(reply.message || "SAM could not complete this step. Start again from the app.");
+    return reply;
+}
+async function signedIn(result) {
+    session = result.token;
+    el("account").textContent = result.account_id;
+    el("host").textContent = location.host;
+    el("login").hidden = true;
+    const response = await fetch("/api/v1/consent",{headers:{Authorization:"Bearer "+session},redirect:"error"});
+    if (!response.ok) throw Error("Could not read the account notice. Sign in again.");
+    const status = await response.json();
+    if (status.acknowledgement_required) {
+        el("notice").hidden = false;
+        el("terms").textContent = status.notice.message;
+        el("accept").onclick = async () => {
+            try {
+                await post("/api/v1/consent/acknowledge",{version:status.notice.version},session);
+                el("notice").hidden = true;
+                el("consent").hidden = false;
+                message("");
+            } catch(e) { fail(e); }
+        };
+    } else {
+        el("consent").hidden = false;
+    }
+    message("");
+}
+const encode = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll("+","-").replaceAll("/","_").replaceAll("=","");
+const random = () => encode(crypto.getRandomValues(new Uint8Array(32)));
+async function start() {
+    let returning;
+    const fragment = new URLSearchParams(location.hash.slice(1));
+    if (location.pathname === "/") {
+        returning = JSON.parse(sessionStorage.getItem(key));
+        if (!returning || !fragment.has("code") || fragment.get("state") !== returning.state) {
+            location.replace("/"); return;
+        }
+        sessionStorage.removeItem(key);
+        ask = returning.ask;
+        history.replaceState(null,"","/oauth/authorize");
+    } else {
+        const query = new URLSearchParams(location.search);
+        for (const k of query.keys()) if (query.getAll(k).length !== 1) throw Error("Repeated sign-in parameter.");
+        ask = Object.fromEntries(query);
+    }
+    const info = await post("/oauth/client",ask);
+    nameOfApp = info.name;
+    el("app").textContent = nameOfApp;
+    el("callback").textContent = "Return address " + ask.redirect_uri + (ask.client_id.startsWith("https://") ? " · App ID " + ask.client_id : "");
+    if (ask.scope !== undefined && !ask.scope.split(/\s+/).includes("preview")) {
+        el("readonly").disabled = true;
+        el("access").hidden = true;
+    }
+    const methods = await (await fetch("/api/v1/session/methods")).json();
+    if (methods.cloud && new URL(methods.cloud.address).origin === location.origin) {
+        site = new URL(methods.cloud.site).origin;
+        el("cloud").hidden = false;
+    }
+    if (returning && site) {
+        const result = await post(site+"/api/connect/token",{code:fragment.get("code"),verifier:returning.verifier});
+        if (new URL(result.address).origin !== location.origin) throw Error("This sign-in is for another server.");
+        await signedIn(await post("/api/v1/session/cloud-login",{pass:result.pass}));
+    } else {
+        el("login").hidden = false;
+        message("");
+    }
+}
+el("cloud").onclick = async () => {
+    try {
+        const verifier = random(), state = random();
+        const challenge = encode(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
+        sessionStorage.setItem(key,JSON.stringify({ask,verifier,state}));
+        document.cookie = "__Host-sam-connect=1; Path=/; Max-Age=600; SameSite=Lax; Secure";
+        location.assign(site+"/connect?"+new URLSearchParams({org:location.hostname.split(".")[0],challenge,state,redirect:location.origin+"/"}));
+    } catch (e) { fail(e); }
+};
+el("login").onsubmit = async event => {
+    event.preventDefault();
+    try {
+        const data = {username:el("user").value,password:el("password").value};
+        el("password").value = "";
+        await signedIn(await post("/api/v1/session/"+el("method").value,data));
+    } catch (e) { fail(e); }
+};
+async function decide(allow) {
+    el("allow").disabled = el("deny").disabled = true;
+    try {
+        const result = await post("/oauth/authorize",{request:ask,name:nameOfApp,read_only:el("readonly").checked,allow},session);
+        await post("/api/v1/session/logout",{},session).catch(()=>{});
+        session = null;
+        location.replace(result.redirect);
+    } catch (e) { fail(e); el("allow").disabled = el("deny").disabled = false; }
+}
+el("allow").onclick = () => decide(true);
+el("deny").onclick = () => decide(false);
+start().catch(fail);
+</script>
+</html>

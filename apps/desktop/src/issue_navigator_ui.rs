@@ -40,7 +40,7 @@ impl ControlWindows {
 
 /// Now as `YYYY-MM-DD HH:MM` in UTC, the time an added note records.
 pub(crate) fn utc_minute() -> String {
-    let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    let secs = sam_domain::clock::system_time_now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
     chrono::DateTime::from_timestamp(secs as i64, 0).map(|t| t.format("%Y-%m-%d %H:%M").to_string()).unwrap_or_default()
 }
 

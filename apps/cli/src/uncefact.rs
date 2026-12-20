@@ -10,7 +10,7 @@ pub const HELP: &str = "  sam-scheduler workspace export-uncefact DB ID NEW_XML 
 
 fn template(file: Option<&&str>) -> Result<Template, String> {
     match file {
-        Some(path) => Template::from_json(&sam_compare::read_bounded(Path::new(path))?),
+        Some(path) => Template::from_json(&sam_compare::read_json_bytes(Path::new(path))?),
         None => Ok(Template::default()),
     }
 }
@@ -40,7 +40,7 @@ pub fn run(args: &[&str]) -> Result<u8, String> {
             export_session(&Session::open(&store, id)?, file, rest.first())?;
         }
         ["uncefact-check", file] => {
-            super::print_json(&uncefact::validate(&sam_compare::read_bounded(Path::new(file))?)?)?;
+            super::print_json(&uncefact::validate(&sam_compare::read_json_bytes(Path::new(file))?)?)?;
         }
         _ => return Err(format!("Incorrect UN/CEFACT command arguments.\n{HELP}")),
     }

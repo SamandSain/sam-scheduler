@@ -1,5 +1,5 @@
 //! Document integrity is independent of the calculation profile.
-use crate::{Result, name, project_identity, resource_identity};
+use crate::{Result, name, saved_project_identity as project_identity, saved_resource_identity as resource_identity};
 use chrono::{Datelike, NaiveDateTime};
 use sam_domain::workspace::ProjectDocument;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -87,6 +87,125 @@ pub(crate) fn validate_calendar_edit(cal: &sam_domain::schedule::Calendar) -> Re
         date(&format!("{} 00:00",item.date)).map_err(|e| format!("{label}: {e}"))?;
         calendar_intervals(&item.work_intervals).map_err(|e| format!("{label}: {e}"))?;
         if !dates.insert(item.date) { return Err(format!("{label}: duplicate calendar exception date")); }
+    }
+    Ok(())
+}
+
+/// The IDs of a document: project, WBS, activity (the short-ID rule) and resource (the resource rule).
+fn ids_of(doc: &ProjectDocument) -> (BTreeSet<&str>, BTreeSet<&str>) {
+    let short = std::iter::once(doc.input.project.id.as_str())
+.chain(doc.input.wbs.iter().map(|w| w.id.as_str()))
+.chain(doc.input.activities.iter().map(|a| a.id.as_str()))
+.collect();
+    let resources = doc.resource_directory.iter().map(|r| r.id.as_str()).collect();
+    (short, resources)
+}
+
+/// Every ID of a document that is made now (a new project, an import, a project file) holds no hidden or look-alike
+/// character: the strict rule for new IDs (`crate::project_identity`, `crate::resource_identity`). A saved project's own
+/// IDs are checked by `validate` with the lenient rule, so a project made by an earlier build still opens.
+pub fn validate_new_ids(doc: &ProjectDocument) -> Result<()> {
+    new_ids_since(None, doc)
+}
+
+/// The IDs `after` holds that `before` does not (added, renamed or copied by an edit) hold no hidden or look-alike
+/// character. IDs already in `before` are left alone, so an edit of a project made by an earlier build never fails on an
+/// ID it did not add.
+pub fn validate_added_ids(before: &ProjectDocument, after: &ProjectDocument) -> Result<()> {
+    new_ids_since(Some(before), after)
+}
+
+/// The Resource IDs of the XER a document retains (RSRC.rsrc_short_name) when the document is being imported now: each holds no
+/// hidden, format or look-alike character, as every other new ID. An imported XER keeps its resources in
+/// the retained file, not in the document's resource directory, so `validate_new_ids` cannot see them; this reads that table
+/// directly (no full parse) and refuses the import in plain words. Only the characters are judged here, not the length or outer
+/// spaces, which XER files have always carried. A project already saved is never passed through this, so a saved resource ID
+/// from an earlier build keeps calculating (`resource_copy::build` types it under its own ID).
+pub fn validate_new_source_resources(doc: &ProjectDocument) -> Result<()> {
+    let Some(source) = doc.source_xer.as_ref() else { return Ok(()) };
+    let windows_1252 = matches!(sam_exchange::TextEncoding::parse(&source.encoding), Ok(sam_exchange::TextEncoding::Windows1252));
+    match source_resource_problem(&source.bytes, windows_1252) {
+        Some(problem) => Err(problem),
+        None => Ok(()),
+    }
+}
+
+/// The first Resource ID (RSRC.rsrc_short_name) of an XER's bytes that holds a hidden, format or look-alike character, as the
+/// sentence that refuses it; None when there is none (or no RSRC table).
+pub(crate) fn source_resource_problem(bytes: &[u8], windows_1252: bool) -> Option<String> {
+    let marker = b"%T\tRSRC";
+    let mut from = 0usize;
+    let start = loop {
+        let found = bytes[from..].windows(marker.len()).position(|w| w == marker)?;
+        let begin = from + found;
+        let end = begin + marker.len();
+        if (begin == 0 || bytes[begin - 1] == b'\n') && matches!(bytes.get(end), None | Some(b'\r' | b'\n')) {
+            break end;
+        }
+        from = end;
+    };
+    let rest = &bytes[start..];
+    let stop = rest.windows(4).position(|w| w == b"\n%T\t").unwrap_or(rest.len());
+    let table = &rest[..stop];
+    let text: String = if windows_1252 {
+        table.iter().map(|b| if (0x80..=0x9F).contains(b) { '\u{2022}' } else { char::from(*b) }).collect()
+    } else {
+        String::from_utf8_lossy(table).into_owned()
+    };
+    let mut column = None;
+    for line in text.lines() {
+        let cells: Vec<&str> = line.split('\t').collect();
+        match cells[0] {
+            "%F" => column = cells.iter().position(|cell| *cell == "rsrc_short_name"),
+            "%R" => {
+                if let Some(id) = column.and_then(|index| cells.get(index)).filter(|id| !id.is_empty()) {
+                    if let Some(problem) = sam_domain::workspace::new_id_character_problem("Resource IDs", id) {
+                        return Some(problem);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+/// The short IDs (project, WBS, activity) and Resource IDs a document holds at one moment, to tell later which IDs an edit
+/// added (`validate_added_since`).
+pub struct IdSnapshot {
+    short: BTreeSet<String>,
+    resources: BTreeSet<String>,
+}
+
+pub fn id_snapshot(doc: &ProjectDocument) -> IdSnapshot {
+    let (short, resources) = ids_of(doc);
+    IdSnapshot { short: short.into_iter().map(str::to_owned).collect(), resources: resources.into_iter().map(str::to_owned).collect() }
+}
+
+/// The one place every edit of a session passes (`Session::execute_inner`: the workspace, lan and agent routes all end
+/// there): an ID that `after` holds and the snapshot does not (added, renamed or copied by the edit) holds no hidden,
+/// format, noncharacter or look-alike character and keeps the standard length. IDs already in the snapshot are left alone, so a
+/// project saved by an earlier build still edits, schedules and exports.
+pub fn validate_added_since(known: &IdSnapshot, after: &ProjectDocument) -> Result<()> {
+    let (short, resources) = ids_of(after);
+    let project = after.input.project.id.as_str();
+    for id in short.iter().filter(|id| !known.short.contains(**id)) {
+        if *id == project { crate::new_project_identity(id)?; } else { crate::project_identity(id)?; }
+    }
+    for id in resources.iter().filter(|id| !known.resources.contains(**id)) {
+        crate::resource_identity(id)?;
+    }
+    Ok(())
+}
+
+fn new_ids_since(before: Option<&ProjectDocument>, after: &ProjectDocument) -> Result<()> {
+    let (old_short, old_resources) = before.map(ids_of).unwrap_or_default();
+    let (short, resources) = ids_of(after);
+    for id in short.difference(&old_short) {
+        if *id == after.input.project.id.as_str() { crate::new_project_identity(id)?; } else { crate::project_identity(id)?; }
+    }
+    for id in resources.difference(&old_resources) {
+        crate::resource_identity(id)?;
     }
     Ok(())
 }
@@ -391,8 +510,9 @@ pub fn validate(doc: &ProjectDocument) -> Result<()> {
 );
         }
         if !allows_parallel_links && !keys.insert((&r.predecessor, &r.successor)) {
+            // XML of an XER with parallel links did not read back); a Microsoft Project or SDEF file holds one link per pair.
             allows_parallel_links = compat_rules && doc.source_xer.as_ref()
-.is_some_and(|source| sam_exchange::xml_import::refuse_xer_export(source).is_ok());
+.is_some_and(|source| sam_exchange::xml_import::xer_export_guard(source).is_ok());
             if !allows_parallel_links {
                 return Err("Duplicate relationship".into());
             }
@@ -453,4 +573,40 @@ pub fn validate(doc: &ProjectDocument) -> Result<()> {
         sam_engine::resource_distribution_report(doc)?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod new_resource_id_tests {
+    use super::source_resource_problem;
+
+    fn xer(id: &str) -> Vec<u8> {
+        format!("ERMHDR\t20.12\r\n%T\tPROJECT\r\n%F\tproj_id\r\n%R\t1\r\n%T\tRSRC\r\n%F\trsrc_id\trsrc_short_name\trsrc_name\r\n%R\t7\t{id}\tCrew\r\n%T\tTASKRSRC\r\n%F\ttask_id\r\n%E\r\n").into_bytes()
+    }
+
+    /// Round 6, R-B 3: a new XER's Resource ID is judged by the rule every other new ID follows; a plain, accented or one-script
+    /// ID passes, and the sentence names the character.
+    #[test]
+    fn a_new_xer_resource_id_with_a_hidden_or_look_alike_character_is_refused() {
+        for bad in ["CO\u{202E}NC", "CO\u{200B}NC", "CO\u{A0}NC", "CO\u{AD}NC", "CO\u{2800}NC", "CO\u{E0041}NC", "CO\u{E000}NC", "CO\u{70F}NC", "CO\u{600}NC", "CO\u{FF21}NC", "CO\u{410}NC"] {
+            let problem = source_resource_problem(&xer(bad), false).unwrap_or_else(|| panic!("{bad:?} was accepted"));
+            assert!(problem.contains("U+"), "{problem}");
+        }
+        for good in ["CONC", "caf\u{E9}-1", "\u{645}\u{634}\u{631}\u{648}\u{639}1", "\u{410}\u{411}\u{412}1", "CREW (day) & night"] {
+            assert_eq!(source_resource_problem(&xer(good), false), None, "{good:?}");
+        }
+        assert_eq!(source_resource_problem(b"ERMHDR\t20.12\r\n%T\tPROJECT\r\n", false), None, "no RSRC table");
+    }
+
+    /// A Windows-1252 file: a no-break space (0xA0) and a soft hyphen (0xAD) are found, an accented letter is not.
+    #[test]
+    fn a_windows_1252_xer_resource_id_is_read_by_its_bytes() {
+        let mut bytes = xer("CO#NC");
+        let at = bytes.iter().position(|b| *b == b'#').unwrap();
+        bytes[at] = 0xA0;
+        assert!(source_resource_problem(&bytes, true).is_some());
+        bytes[at] = 0xAD;
+        assert!(source_resource_problem(&bytes, true).is_some());
+        bytes[at] = 0xE9;
+        assert_eq!(source_resource_problem(&bytes, true), None);
+    }
 }

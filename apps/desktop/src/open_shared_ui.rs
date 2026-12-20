@@ -21,6 +21,82 @@ enum Pressed {
     CheckLock,
 }
 
+/// The browser cannot block the window on a server call, so the calls this window makes run as jobs. The window's own
+/// state (the `Picker`) lives in shared_catalog.rs, so the receivers of the running calls are kept here, one set for the
+/// page (the browser has one thread and one of these windows at a time). Polled each frame in `show`.
+#[cfg(target_arch = "wasm32")]
+#[derive(Default)]
+struct Pending {
+    portfolios: Option<std::sync::mpsc::Receiver<Result<sam_domain::portfolios::Listing, String>>>,
+    lock: Option<std::sync::mpsc::Receiver<String>>,
+    sign_out: Option<std::sync::mpsc::Receiver<Result<String, String>>>,
+}
+
+#[cfg(target_arch = "wasm32")]
+thread_local! {
+    static PENDING: std::cell::RefCell<Pending> = std::cell::RefCell::new(Pending::default());
+}
+
+/// Takes the answer of a running call when it has arrived: Some(Some(answer)) arrived, Some(None) the call stopped,
+/// None still running (or none started).
+#[cfg(target_arch = "wasm32")]
+fn arrived<T>(slot: &mut Option<std::sync::mpsc::Receiver<T>>, ctx: &egui::Context) -> Option<Option<T>> {
+    use std::sync::mpsc::TryRecvError;
+    match slot.as_ref()?.try_recv() {
+        Ok(answer) => {
+            *slot = None;
+            Some(Some(answer))
+        }
+        Err(TryRecvError::Empty) => {
+            ctx.request_repaint_after(std::time::Duration::from_millis(100));
+            None
+        }
+        Err(TryRecvError::Disconnected) => {
+            *slot = None;
+            Some(None)
+        }
+    }
+}
+
+/// Applies the answers of the calls started from this window (browser only); the status line to show, if any.
+#[cfg(target_arch = "wasm32")]
+fn poll_pending(picker: &mut Picker, ctx: &egui::Context) -> Option<Result<String, String>> {
+    const STOPPED: &str = "The request stopped before the server answered. Try again.";
+    PENDING.with(|cell| {
+        let mut pending = cell.borrow_mut();
+        let mut outcome = None;
+        match arrived(&mut pending.portfolios, ctx) {
+            Some(Some(Ok(l))) => picker.portfolios = Some(l.portfolios.iter().map(|p| (p.id.clone(), p.name.clone(), l.members.get(&p.id).cloned().unwrap_or_default())).collect()),
+            Some(Some(Err(e))) => outcome = Some(Err(e)),
+            Some(None) => outcome = Some(Err(STOPPED.into())),
+            None => {}
+        }
+        match arrived(&mut pending.lock, ctx) {
+            Some(Some(line)) => picker.lock_note = Some(line),
+            Some(None) => picker.lock_note = Some(STOPPED.into()),
+            None => {}
+        }
+        match arrived(&mut pending.sign_out, ctx) {
+            Some(Some(result)) => outcome = Some(result),
+            Some(None) => outcome = Some(Err(STOPPED.into())),
+            None => {}
+        }
+        outcome
+    })
+}
+
+/// True while the portfolios are being read (the browser; the desktop reads them on the spot).
+fn portfolios_busy() -> bool {
+    #[cfg(target_arch = "wasm32")]
+    {
+        PENDING.with(|cell| cell.borrow().portfolios.is_some())
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        false
+    }
+}
+
 /// What the window asked for this frame.
 #[derive(Default)]
 pub(crate) struct Shown {
@@ -33,6 +109,12 @@ pub(crate) struct Shown {
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin: &mut String, id: &mut String, together: &mut bool, picker: &mut Picker) -> Shown {
     let mut shown = Shown::default();
+    // However this window was opened, the browser's server is the page's own address.
+    *origin = crate::sign_in_ui::fixed_origin(std::mem::take(origin));
+    #[cfg(target_arch = "wasm32")]
+    {
+        shown.outcome = poll_pending(picker, ctx);
+    }
     // The list reads itself once when the window opens (and after Sign In, which reopens the window).
     if !picker.asked && !origin.trim().is_empty() && !app.lan.busy() {
         picker.asked = true;
@@ -47,11 +129,20 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
     let old_origin = origin.clone();
     crate::layout::form_grid("open-shared-server").show(ui, |ui| {
         let caption = ui.label("SAM server");
-        // A fixed size: a box that only asks for "up to" a width never widens its grid column (end test pass).
-        ui.add_enabled_ui(!open_here, |ui| ui.add_sized([crate::layout::W_LONG + 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(origin).hint_text("https://sam.example:8443")))
+        // The browser's server is the page's own address: shown, not editable.
+        #[cfg(target_arch = "wasm32")]
+        {
+            ui.add_sized([crate::layout::W_LONG + 60., ui.spacing().interact_size.y], egui::Label::new(origin.as_str()))
+.labelled_by(caption.id);
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            // A fixed size: a box that only asks for "up to" a width never widens its grid column (end test pass).
+            ui.add_enabled_ui(!open_here, |ui| ui.add_sized([crate::layout::W_LONG + 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(origin).hint_text("https://sam.example:8443")))
 .inner
 .labelled_by(caption.id)
 .on_disabled_hover_text("Close the open shared projects to use another server.");
+        }
         ui.end_row();
     });
     if *origin != old_origin {
@@ -97,7 +188,12 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
             if col.button(Btn::new("&Open").default().enabled(can_open).why(if *together { "Select two or more projects to open together." } else { "Select a project." })) {
                 pressed = Some(Pressed::Open);
             }
-            if col.button(Btn::new("Cancel")) {
+            // The browser has nothing to go back to until a project is open.
+            #[cfg(target_arch = "wasm32")]
+            let can_cancel = app.session.is_some() || open_here;
+            #[cfg(not(target_arch = "wasm32"))]
+            let can_cancel = true;
+            if can_cancel && col.button(Btn::new("Cancel")) {
                 pressed = Some(Pressed::Cancel);
             }
             col.gap();
@@ -130,7 +226,20 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
             shown.close = true;
         }
         Some(Pressed::SignOut) => {
-            shown.outcome = Some(crate::sign_in_ui::sign_out(origin));
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                shown.outcome = Some(crate::sign_in_ui::sign_out(origin));
+            }
+            #[cfg(target_arch = "wasm32")]
+            {
+                shown.outcome = Some(match crate::sign_in_ui::start_sign_out(origin, ctx) {
+                    Ok(receive) => {
+                        PENDING.with(|cell| cell.borrow_mut().sign_out = Some(receive));
+                        Ok("Signing out…".into())
+                    }
+                    Err(error) => Err(error),
+                });
+            }
             *picker = Picker::default();
             picker.asked = true;
         }
@@ -143,7 +252,16 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
             shown.replacement = Some(Dialog::NewProject { wizard: Box::new(crate::new_project_ui::Wizard::for_server(origin.trim().into(), ctx)) });
             shown.close = true;
         }
+        #[cfg(not(target_arch = "wasm32"))]
         Some(Pressed::CheckLock) => picker.lock_note = Some(lock_line(origin.trim(), &selected[0])),
+        #[cfg(target_arch = "wasm32")]
+        Some(Pressed::CheckLock) => {
+            picker.lock_note = Some("Checking the lock…".into());
+            match start_lock_line(origin.trim(), &selected[0], ctx) {
+                Ok(receive) => PENDING.with(|cell| cell.borrow_mut().lock = Some(receive)),
+                Err(error) => picker.lock_note = Some(error),
+            }
+        }
         None => {}
     }
     if let Some(bar) = &panel.display {
@@ -162,10 +280,22 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
                         }
                     }
                 }
+                None if portfolios_busy() => {
+                    ui.label(egui::RichText::new("Reading the portfolios…").color(theme::SECONDARY));
+                }
                 None => {
                     if ui.button("Read the portfolios…").clicked() {
-                        match sam_lan_client::Client::from_env(origin.trim()).and_then(|c| c.portfolios().map_err(|e| e.to_string())) {
-                            Ok(l) => picker.portfolios = Some(l.portfolios.iter().map(|p| (p.id.clone(), p.name.clone(), l.members.get(&p.id).cloned().unwrap_or_default())).collect()),
+                        #[cfg(not(target_arch = "wasm32"))]
+                        {
+                            // web: blocking server call on the UI thread
+                            match sam_lan_client::Client::from_env(origin.trim()).and_then(|c| ui_blocking!([sam_domain::portfolios::Listing] c.portfolios().map_err(|e| e.to_string()))) {
+                                Ok(l) => picker.portfolios = Some(l.portfolios.iter().map(|p| (p.id.clone(), p.name.clone(), l.members.get(&p.id).cloned().unwrap_or_default())).collect()),
+                                Err(e) => shown.outcome = Some(Err(e)),
+                            }
+                        }
+                        #[cfg(target_arch = "wasm32")]
+                        match start_portfolios(origin.trim(), ctx) {
+                            Ok(receive) => PENDING.with(|cell| cell.borrow_mut().portfolios = Some(receive)),
                             Err(e) => shown.outcome = Some(Err(e)),
                         }
                     }
@@ -194,19 +324,55 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
 }
 
 /// Who holds the project, in one plain line (ADMINISTRATION-004).
-fn lock_line(origin: &str, project: &str) -> String {
-    match sam_lan_client::Client::from_env(origin).and_then(|c| c.lock_status(project).map_err(|e| e.to_string())) {
-        Ok(s) => match s.lock {
-            None => format!("Project {} (revision {}) is not locked.", s.project_id, s.revision),
-            Some(l) => format!(
-                "Project {} is {} by {}{} (since revision {}). You can open it to read.",
-                l.project_id,
-                if l.kind == "checked_out" { "checked out" } else { "opened exclusively" },
-                l.holder,
-                if l.yours { " (you)" } else { "" },
-                l.base_revision
+fn lock_text(s: sam_lan_client::lock_state::LockStatus) -> String {
+    match s.lock {
+        None => format!("Project {} (revision {}) is not locked.", s.project_id, s.revision),
+        Some(l) => format!(
+            "Project {} is {} by {}{} (since revision {}). You can open it to read.",
+            l.project_id,
+            if l.kind == "checked_out" { "checked out" } else { "opened exclusively" },
+            l.holder,
+            if l.yours { " (you)" } else { "" },
+            l.base_revision
 ),
-        },
+    }
+}
+
+/// Who holds the project, in one plain line (ADMINISTRATION-004).
+#[cfg(not(target_arch = "wasm32"))]
+fn lock_line(origin: &str, project: &str) -> String {
+    // web: blocking server call on the UI thread
+    match sam_lan_client::Client::from_env(origin).and_then(|c| c.lock_status(project).map_err(|e| e.to_string())) {
+        Ok(s) => lock_text(s),
         Err(e) => e,
     }
+}
+
+/// The browser's Check Lock: the same server call as a job; its line arrives on the receiver.
+#[cfg(target_arch = "wasm32")]
+fn start_lock_line(origin: &str, project: &str, ctx: &egui::Context) -> Result<std::sync::mpsc::Receiver<String>, String> {
+    let (origin, project) = (origin.to_owned(), project.to_owned());
+    crate::jobs::spawn("sam-check-lock", ctx, crate::jobs::job!(move {
+        match sam_lan_client::Client::from_env(&origin) {
+            Ok(c) => match crate::jobs::wait!(c.lock_status(&project)) {
+                Ok(s) => lock_text(s),
+                Err(e) => e.to_string(),
+            },
+            Err(e) => e,
+        }
+    }))
+.map_err(|error| format!("Could not start the request: {error}"))
+}
+
+/// The browser's Read the portfolios: the same server call as a job.
+#[cfg(target_arch = "wasm32")]
+fn start_portfolios(origin: &str, ctx: &egui::Context) -> Result<std::sync::mpsc::Receiver<Result<sam_domain::portfolios::Listing, String>>, String> {
+    let origin = origin.to_owned();
+    crate::jobs::spawn("sam-portfolios", ctx, crate::jobs::job!(move {
+        match sam_lan_client::Client::from_env(&origin) {
+            Ok(c) => crate::jobs::wait!(c.portfolios()).map_err(|e| e.to_string()),
+            Err(e) => Err(e),
+        }
+    }))
+.map_err(|error| format!("Could not start the request: {error}"))
 }

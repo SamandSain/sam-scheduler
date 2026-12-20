@@ -201,13 +201,28 @@ pub fn export_csv_with_mode(
     current: ProjectRevision, name: &str, definition: &ReportDefinition, path: &std::path::Path,
     mode: sam_domain::baselines::MatchMode,
 ) -> Result<JobExport, String> {
+    let (csv, export) = export_csv_bytes_with_mode(current, name, definition, mode)?;
+    crate::write_new(path, &csv)?;
+    Ok(export)
+}
+
+/// `export_csv`, as the CSV bytes with what the job records of them; nothing is written (the browser downloads the bytes).
+pub fn export_csv_bytes(current: ProjectRevision, name: &str, definition: &ReportDefinition) -> Result<(Vec<u8>, JobExport), String> {
+    export_csv_bytes_with_mode(current, name, definition, Default::default())
+}
+
+/// `export_csv_with_mode`, as the CSV bytes with what the job records of them; nothing is written.
+pub fn export_csv_bytes_with_mode(
+    current: ProjectRevision, name: &str, definition: &ReportDefinition,
+    mode: sam_domain::baselines::MatchMode,
+) -> Result<(Vec<u8>, JobExport), String> {
     let sheet = run_shared_with_mode(current, name, definition, mode)?;
     let csv = sheet.csv()?;
-    crate::write_new(path, csv.as_bytes())?;
-    Ok(JobExport {
+    let export = JobExport {
         sha256: sam_domain::sha256(csv.as_bytes()), bytes: csv.len(), rows: sheet.rows.len(), activities: sheet.activity_count,
         baseline_header: sheet.baseline_context.as_ref().map(|_| sheet.baseline_page_text(&sheet.header)),
         baseline_footer: sheet.baseline_context.as_ref().map(|_| sheet.baseline_page_text(&sheet.footer)),
         baseline_context: sheet.baseline_context,
-    })
+    };
+    Ok((csv.into_bytes(), export))
 }

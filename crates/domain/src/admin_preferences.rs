@@ -121,10 +121,16 @@ impl IdLengths {
     /// edit existing codes", so IDs already stored are never checked.
     pub fn check(&self, kind: IdKind, id: &str) -> Result<(), String> {
         let (max, count) = (self.max(kind) as usize, id.chars().count());
+        if matches!(kind, IdKind::Project) && (count == 0 || id.trim() != id) {
+            if let Some(problem) = crate::workspace::new_id_character_problem("Project ID", id) {
+                return Err(problem);
+            }
+            return Err(format!("Enter a Project ID of 1 to {max} characters without outer spaces, as set in Admin Preferences, ID Lengths. Nothing was saved."));
+        }
         if count > max {
             let (subject, setting) = kind.words();
             return Err(format!(
-                "{subject} {id:?} has {count} characters; Admin Preferences, ID Lengths allows {max} ({setting} maximum characters). Nothing was changed."
+                "{subject} {id:?} has {count} characters; Admin Preferences, ID Lengths allows {max} ({setting} maximum characters). Nothing was saved."
 ));
         }
         Ok(())
@@ -729,6 +735,16 @@ mod tests {
         assert_eq!(s.data_limits.role_levels, 20);
         assert_eq!(s.reports[2].custom, "User Variable 3");
         assert_eq!(s.rate_types[4], "Price / Unit5");
+    }
+
+    #[test]
+    fn an_empty_project_id_uses_the_configured_maximum() {
+        let mut lengths = Preferences::default().settings.id_lengths;
+        lengths.project = 17;
+        for id in ["", "  ", "123456789012345678"] {
+            let error = lengths.check(IdKind::Project, id).unwrap_err();
+            assert!(error.contains("17") && !error.contains("40"), "{error}");
+        }
     }
 
     #[test]

@@ -365,3 +365,30 @@ fn projects_and_activities_are_readable_resources() {
     let unknown = client.request("resources/read", json!({"uri": "sam://elsewhere/projects"}));
     assert_eq!(unknown["error"]["data"]["code"], "not_found", "{unknown}");
 }
+
+#[test]
+fn unreadable_input_gets_a_json_rpc_error_and_the_next_request_is_still_answered() {
+    let (_dir, db) = workspace(&[]);
+    let mut client = Client::start(&["--workspace", &db]);
+    // Not JSON, then cut off, then JSON that is no message: each is answered, with id null.
+    for (line, code) in [("this is not json", -32700), ("{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"tools/li", -32700), ("[1,2]", -32600)] {
+        let stdin = client.stdin.as_mut().unwrap();
+        writeln!(stdin, "{line}").unwrap();
+        stdin.flush().unwrap();
+        let reply: Value = serde_json::from_str(&client.lines.recv_timeout(TIMEOUT).expect("an unreadable line must be answered")).unwrap();
+        assert_eq!(reply["error"]["code"], code, "{reply}");
+        assert!(reply["id"].is_null(), "{reply}");
+    }
+    // Invalid UTF-8 and a line over the limit are answered too.
+    let stdin = client.stdin.as_mut().unwrap();
+    stdin.write_all(&[0xff, 0xfe, b'\n']).unwrap();
+    let mut long = vec![b'x'; 13 * 1024 * 1024];
+    long.push(b'\n');
+    stdin.write_all(&long).unwrap();
+    stdin.flush().unwrap();
+    for code in [-32700, -32600] {
+        let reply: Value = serde_json::from_str(&client.lines.recv_timeout(TIMEOUT).expect("answered")).unwrap();
+        assert_eq!(reply["error"]["code"], code, "{reply}");
+    }
+    assert!(!client.tools().is_empty(), "the server still answers a good request");
+}

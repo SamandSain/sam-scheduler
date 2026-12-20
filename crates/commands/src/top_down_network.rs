@@ -26,7 +26,7 @@ pub fn writes_assignments(op: &Op) -> bool {
 
 pub fn stage(current: ProjectRevision, r: &Request) -> Result<Session> {
     if current.revision != r.expected_revision {
-        return Err(format!("Revision conflict: currently {}", current.revision));
+        return Err(format!("Revision conflict: currently {}. Nothing was saved. Preview the change again on the current revision.", current.revision));
     }
     let mut s = Session::from_persisted_state(current.state, current.revision)?;
     if s.dirty() {

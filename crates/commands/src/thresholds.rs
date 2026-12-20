@@ -40,7 +40,7 @@ pub struct Preview {
 
 pub fn stage(current: ProjectRevision, r: &Request) -> Result<Session> {
     if current.revision != r.expected_revision {
-        return Err(format!("Revision conflict: currently {}", current.revision));
+        return Err(format!("Revision conflict: currently {}. Nothing was saved. Preview the change again on the current revision.", current.revision));
     }
     if r.changes.is_empty() {
         return Err("Enter at least one threshold change; use thresholds-report for a read-only view".into());
@@ -530,7 +530,7 @@ impl Session {
         let mut new_managers = Vec::new();
         // The day the check runs: the "current date" anchor of window expressions and the Date Identified of each
         // generated issue (CONTROLS-010). A Preview and a Commit on different days differ and the Commit is refused.
-        let today = std::time::SystemTime::now()
+        let today = sam_domain::clock::system_time_now()
 .duration_since(std::time::UNIX_EPOCH)
 .ok()
 .and_then(|d| chrono::DateTime::from_timestamp(i64::try_from(d.as_secs()).ok()?, 0))

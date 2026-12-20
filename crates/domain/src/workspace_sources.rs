@@ -114,6 +114,16 @@ fn verify(digest: &str, bytes: &[u8]) -> Result<(), String> {
     Ok(())
 }
 
+/// The checks a save makes of the document's retained XER files (encoding name, size, SHA-256), so a preview can refuse
+/// what the commit would refuse.
+pub fn check_attachments(document: &ProjectDocument) -> Result<(), String> {
+    for source in attachments(document).into_iter().flatten() {
+        verify_encoding(&source.encoding)?;
+        verify(&source.sha256, &source.bytes)?;
+    }
+    Ok(())
+}
+
 fn verify_encoding(encoding: &str) -> Result<(), String> {
     if !matches!(encoding, "utf8" | "windows1252") {
         return Err("Stored XER attachment has an unsupported encoding".into());

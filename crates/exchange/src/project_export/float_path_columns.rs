@@ -94,7 +94,7 @@ pub fn export_with_float_paths(
             return Err(format!("Float path of activity {id}: the path and its order start at 1"));
         }
     }
-    let (text, _, _) = encoding_rs::WINDOWS_1252.decode(&out.bytes);
+    let (text, _) = crate::TextEncoding::decode_written(&out.bytes);
     let tasks = task::ordered(doc);
     let by_task: BTreeMap<String, &str> = task::ids(&tasks).into_iter().map(|(id, n)| (n.to_string(), id)).collect();
     let cell = |task_id: &str| by_task.get(task_id).and_then(|id| paths.get(*id)).copied();
@@ -130,7 +130,10 @@ pub fn export_with_float_paths(
         lines.push(parts.join("\t"));
     }
     let joined = lines.join("\r\n");
-    let (bytes, _) = crate::TextEncoding::windows_1252_as_compat(&joined);
+    let (bytes, written_as) = crate::TextEncoding::encode_written(&joined);
+    if matches!(written_as, crate::TextEncoding::Utf8) {
+        out.report.encoding = "utf8";
+    }
     out.bytes = bytes;
     out.report.bytes = out.bytes.len();
     out.report.sha256 = sha256(&out.bytes);

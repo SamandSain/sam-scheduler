@@ -1,0 +1,22 @@
+[package]
+name = "sam-commands-web"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "sam-commands for the browser build of the desktop: the same names, plus the functions that need a local workspace, which answer that there is none."
+
+[lib]
+name = "sam_commands_web"
+path = "src/lib.rs"
+
+[dependencies]
+sam-commands = { path = "../commands", default-features = false }
+sam-storage-web = { path = "../storage-web" }
+sam-domain.workspace = true
+sam-exchange.workspace = true
+sam-compare.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

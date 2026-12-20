@@ -22,22 +22,33 @@ pub fn install(program: &'static str, version: &'static str) {
 pub fn install_into(program: &'static str, version: &'static str, folder: Option<PathBuf>) {
     let previous = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
-        if let Some(folder) = &folder {
+        // A closed output pipe or console is a normal end, not a crash: no report.
+        if let Some(folder) = folder.as_ref().filter(|_| !is_closed_output(&panic_message(info))) {
             let _ = write_report(folder, program, version, info);
         }
         previous(info);
     }));
 }
 
-/// Write one report for `info` into `folder` and prune to the newest 20. Returns the report's path.
-pub fn write_report(folder: &Path, program: &str, version: &str, info: &std::panic::PanicHookInfo<'_>) -> Result<PathBuf, String> {
-    let message = if let Some(text) = info.payload().downcast_ref::<&str>() {
+/// True for the message Rust's print macros panic with when the reader of the output has gone away (a pipe closed by
+/// `head`, a closed console).
+pub fn is_closed_output(message: &str) -> bool {
+    message.starts_with("failed printing to stdout") || message.starts_with("failed printing to stderr")
+}
+
+fn panic_message(info: &std::panic::PanicHookInfo<'_>) -> String {
+    if let Some(text) = info.payload().downcast_ref::<&str>() {
         (*text).to_owned()
     } else if let Some(text) = info.payload().downcast_ref::<String>() {
         text.clone()
     } else {
         "(no message)".to_owned()
-    };
+    }
+}
+
+/// Write one report for `info` into `folder` and prune to the newest 20. Returns the report's path.
+pub fn write_report(folder: &Path, program: &str, version: &str, info: &std::panic::PanicHookInfo<'_>) -> Result<PathBuf, String> {
+    let message = panic_message(info);
     let place = info.location().map(|l| format!("{}:{}:{}", l.file(), l.line(), l.column())).unwrap_or_else(|| "(unknown place)".into());
     let thread = std::thread::current().name().unwrap_or("(unnamed)").to_owned();
     let backtrace = std::backtrace::Backtrace::force_capture();
@@ -60,7 +71,7 @@ fn write_text(folder: &Path, program: &str, version: &str, message: &str, place:
          This report stays on this computer; SAM sends nothing anywhere. Send it to support only if you choose to.\r\n\r\nBacktrace:\r\n{backtrace}\r\n",
         when.format("%Y-%m-%d %H:%M:%S"),
 );
-    std::fs::write(&path, text).map_err(|e| format!("{}: {e}", path.display()))?;
+    sam_domain::safe_files::write_replace(&path, text.as_bytes())?;
     prune(folder);
     Ok(path)
 }
@@ -113,12 +124,25 @@ mod tests {
     /// notice shows once, and only the newest 20 stay.
     #[test]
     fn the_hook_writes_a_report_and_keeps_the_newest_twenty() {
+        // A panic hook belongs to the entire process. Keep other tests' panics and
+        // the test harness's own hook out of both the crash and closed-pipe cases.
+        const CHILD: &str = "SAM_CRASH_REPORT_TEST_DIR";
+        if let Some(dir) = std::env::var_os(CHILD) {
+            let dir = PathBuf::from(dir);
+            install_into("SAM Scheduler", "9.9.9", Some(dir.clone()));
+            let pipe = std::panic::catch_unwind(|| panic!("{}", String::from("failed printing to stdout: Broken pipe (os error 32)")));
+            assert!(pipe.is_err());
+            assert!(reports(&dir).is_empty(), "no report for a closed pipe");
+            assert!(std::panic::catch_unwind(|| panic!("the test panic")).is_err());
+            return;
+        }
         let dir = std::env::temp_dir().join(format!("sam-crash-report-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        install_into("SAM Scheduler", "9.9.9", Some(dir.clone()));
-        let caught = std::panic::catch_unwind(|| panic!("the test panic"));
-        assert!(caught.is_err());
-        let _ = std::panic::take_hook();
+        let child = std::process::Command::new(std::env::current_exe().unwrap())
+.args(["--exact", "crash_report::tests::the_hook_writes_a_report_and_keeps_the_newest_twenty"])
+.env(CHILD, &dir)
+.output().unwrap();
+        assert!(child.status.success(), "{}{}", String::from_utf8_lossy(&child.stdout), String::from_utf8_lossy(&child.stderr));
         let written = reports(&dir);
         assert_eq!(written.len(), 1);
         let text = std::fs::read_to_string(&written[0]).unwrap();
@@ -131,5 +155,12 @@ mod tests {
         }
         assert_eq!(reports(&dir).len(), KEEP_CRASH_REPORTS);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_closed_output_pipe_is_recognized() {
+        assert!(is_closed_output("failed printing to stdout: Broken pipe (os error 32)"));
+        assert!(is_closed_output("failed printing to stderr: The pipe is being closed. (os error 232)"));
+        assert!(!is_closed_output("index out of bounds"));
     }
 }

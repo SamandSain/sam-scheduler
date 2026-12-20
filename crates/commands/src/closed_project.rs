@@ -1,4 +1,6 @@
-use super::{ProjectDocument, Result, Session, Workspace};
+use super::{ProjectDocument, Result, Session};
+#[cfg(feature = "local-store")]
+use super::Workspace;
 use sam_domain::workspace::{ClosedPeerEvents, ClosedProjectLink, InterprojectEndpoint, InterprojectRelationship};
 
 fn peer_for<'a>(
@@ -66,6 +68,7 @@ pub(super) fn peer_events(doc: &ProjectDocument, relationship: &InterprojectRela
     saved_events(peer, endpoint, successor)
 }
 
+#[cfg(feature = "local-store")]
 pub(super) fn capture(doc: &ProjectDocument, workspace: Option<&Workspace>) -> Result<Vec<ClosedProjectLink>> {
     let available = if doc.settings.ignore_external_relationships { Vec::new() } else { workspace.map(Workspace::list).transpose()?.unwrap_or_default() };
     let mut peers = std::collections::BTreeMap::new();
@@ -79,6 +82,11 @@ pub(super) fn capture(doc: &ProjectDocument, workspace: Option<&Workspace>) -> R
             Ok(None)
         }
     })
+}
+
+/// `capture` with no workspace: no peer is opened, so a link falls back to the saved dates the project retains.
+pub(super) fn capture_standalone(doc: &ProjectDocument) -> Result<Vec<ClosedProjectLink>> {
+    capture_with(doc, |_, _| Ok(None))
 }
 
 pub(super) fn capture_with(

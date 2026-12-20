@@ -12,7 +12,7 @@ pub fn run(args: &[&str]) -> Result<u8, String> {
     if log_path.exists() {
         return Err(format!("{}: the log already exists; choose a new log filename.", log_path.display()));
     }
-    let bytes = sam_compare::read_bounded(config_path)?;
+    let bytes = sam_compare::read_json_bytes(config_path)?;
     let config = sam_commands::xer_batch::parse(&bytes)?;
     let base = config_path.parent().unwrap_or(Path::new("."));
     let workspace = if Path::new(&config.workspace).is_absolute() { Path::new(&config.workspace).to_path_buf() } else { base.join(&config.workspace) };

@@ -5,9 +5,10 @@
 //! request names. SAM's own screen: The standard behaviour keeps Global calendars in one database, which SAM's server mirrors by
 //! namespace. Standalone projects keep their calendars in Enterprise > Calendars.
 use eframe::egui;
+use crate::jobs::wait;
 use sam_lan_client::Client;
 use serde_json::{Value, json};
-use std::sync::mpsc::{self, Receiver, TryRecvError};
+use std::sync::mpsc::{Receiver, TryRecvError};
 
 enum Reply {
     Read(Result<Value, String>),
@@ -16,21 +17,43 @@ enum Reply {
     Commit(Result<Value, String>),
 }
 
+/// A job that gets the client: the closure on the desktop, an async block in the browser (same body either way).
+#[cfg(not(target_arch = "wasm32"))]
+macro_rules! with_client {
+    (move |$client:ident| $body:expr) => {
+        move |$client: Client| $body
+    };
+}
+#[cfg(target_arch = "wasm32")]
+macro_rules! with_client {
+    (move |$client:ident| $body:expr) => {
+        move |$client: Client| async move { $body }
+    };
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 fn start(ctx: &egui::Context, origin: String, job: impl FnOnce(Client) -> Reply + Send + 'static) -> Result<Receiver<Reply>, String> {
-    let (tx, rx) = mpsc::channel();
-    let context = ctx.clone();
-    std::thread::Builder::new()
-.name("sam-company-calendars".into())
-.spawn(move || {
-            let reply = match Client::from_env(&origin) {
-                Ok(client) => job(client),
-                Err(error) => Reply::Read(Err(error)),
-            };
-            let _ = tx.send(reply);
-            context.request_repaint();
-        })
-.map_err(|error| format!("Could not start the Company Calendars request: {error}"))?;
-    Ok(rx)
+    crate::jobs::spawn("sam-company-calendars", ctx, crate::jobs::job!(move {
+        let reply = match Client::from_env(&origin) {
+            Ok(client) => wait!(job(client)),
+            Err(error) => Reply::Read(Err(error)),
+        };
+        reply
+    }))
+.map_err(|error| format!("Could not start the Company Calendars request: {error}"))
+}
+#[cfg(target_arch = "wasm32")]
+fn start<F: std::future::Future<Output = Reply> + 'static>(
+    ctx: &egui::Context, origin: String, job: impl FnOnce(Client) -> F + 'static,
+) -> Result<Receiver<Reply>, String> {
+    crate::jobs::spawn("sam-company-calendars", ctx, crate::jobs::job!(move {
+        let reply = match Client::from_env(&origin) {
+            Ok(client) => wait!(job(client)),
+            Err(error) => Reply::Read(Err(error)),
+        };
+        reply
+    }))
+.map_err(|error| format!("Could not start the Company Calendars request: {error}"))
 }
 
 const WEEKDAYS: [(u32, &str); 7] = [(1, "Mon"), (2, "Tue"), (3, "Wed"), (4, "Thu"), (5, "Fri"), (6, "Sat"), (7, "Sun")];
@@ -103,9 +126,9 @@ fn words(value: &Value) -> String {
 }
 
 fn read_calendars(ctx: &egui::Context, origin: String, namespace: String) -> Result<Receiver<Reply>, String> {
-    start(ctx, origin, move |client| {
-        Reply::Read(client.company_calendars(&namespace).map_err(|error| error.to_string()))
-    })
+    start(ctx, origin, with_client!(move |client| {
+        Reply::Read(wait!(client.company_calendars(&namespace)).map_err(|error| error.to_string()))
+    }))
 }
 
 fn show_lifecycle_preview(ui: &mut egui::Ui, receipt: &Value) {
@@ -372,9 +395,9 @@ impl CompanyCalendars {
                     Err(e) => self.error = Some(format!("The request could not be read: {e}")),
                     Ok(request) => {
                         self.notice = None;
-                        match start(ctx, origin.clone(), move |c| {
-                            Reply::Preview(c.preview_company_calendar(&request).map(|p| (request, p)).map_err(|e| e.to_string()))
-                        }) {
+                        match start(ctx, origin.clone(), with_client!(move |c| {
+                            Reply::Preview(wait!(c.preview_company_calendar(&request)).map(|p| (request, p)).map_err(|e| e.to_string()))
+                        })) {
                             Ok(rx) => self.waiting = Some(rx),
                             Err(e) => self.error = Some(e),
                         }
@@ -385,7 +408,7 @@ impl CompanyCalendars {
             if ui.add_enabled(can && approval.is_some(), crate::kit::cmd("Commit")).clicked()
                 && let (Some((request, _)), Some(approval)) = (self.review.clone(), approval)
             {
-                match start(ctx, origin.clone(), move |c| Reply::Commit(c.commit_company_calendar(&request, &approval).map_err(|e| e.to_string()))) {
+                match start(ctx, origin.clone(), with_client!(move |c| Reply::Commit(wait!(c.commit_company_calendar(&request, &approval)).map_err(|e| e.to_string())))) {
                     Ok(rx) => self.waiting = Some(rx),
                     Err(e) => self.error = Some(e),
                 }
@@ -412,9 +435,9 @@ impl CompanyCalendars {
                     let id = self.usage_id.trim().to_owned();
                     if let Some(origin) = self.origin.clone() {
                         let namespace = self.namespace.trim().to_owned();
-                        match start(ui.ctx(), origin, move |client| {
-                            Reply::Usage(client.company_calendar_used_by(&namespace, &id).map_err(|e| e.to_string()))
-                        }) {
+                        match start(ui.ctx(), origin, with_client!(move |client| {
+                            Reply::Usage(wait!(client.company_calendar_used_by(&namespace, &id)).map_err(|e| e.to_string()))
+                        })) {
                             Ok(rx) => self.waiting = Some(rx),
                             Err(error) => self.error = Some(error),
                         }

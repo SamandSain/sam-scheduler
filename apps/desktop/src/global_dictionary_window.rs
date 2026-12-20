@@ -193,21 +193,6 @@ impl GlobalDictionaryWindow {
     }
 }
 
-#[cfg(feature = "headless-qa")]
-impl GlobalDictionaryWindow {
-    /// r17 looks: rows as a planner has them (ID, name, detail) in the list shown, the first one chosen, for the window's pictures.
-    pub(crate) fn walk_rows(&mut self, rows: &[(&str, &str, &str)]) {
-        for (id, name, detail) in rows {
-            let extra = if self.kind == Kind::Fields { "text".to_owned() } else { String::new() };
-            self.rows.push(Row { id: (*id).into(), name: (*name).into(), detail: (*detail).into(), extra, scope: self.filter.clone(), at: None });
-        }
-        self.selected = self.rows.iter().position(|r| r.scope == self.filter).unwrap_or(0);
-    }
-    /// r17 looks: the chosen row's editor open or closed.
-    pub(crate) fn walk_edit(&mut self, on: bool) {
-        self.editing = on;
-    }
-}
 
 /// The standard Activity Step Templates lists as edited: the templates, the chosen template and step, and the standard HTML
 /// editor on the chosen step's description while open. The workspace window edits the workspace's list; a shared

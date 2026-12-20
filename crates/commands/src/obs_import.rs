@@ -2,6 +2,7 @@
 use crate::{Result, Session, obs_xer::{ObsRow, rows_from_xer}};
 use sam_domain::{obs::{Change, Directory, ImportPolicy, Node}, workspace::{ProjectDocument, ProjectState}};
 use sam_exchange::{TextEncoding, XerDocument};
+#[cfg(feature = "local-store")]
 use sam_storage::Workspace;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -13,9 +14,59 @@ type Members = Vec<(i64, ProjectDocument)>;
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "format", rename_all = "snake_case", deny_unknown_fields)]
 pub enum FileSource {
-    Xer { bytes: Vec<u8>, encoding: String, policy: ImportPolicy },
-    Xml { bytes: Vec<u8> },
-    Xlsx { bytes: Vec<u8>, template: Option<sam_exchange::xlsx_template::Template> },
+    Xer { #[serde(with = "wire_bytes")] bytes: Vec<u8>, encoding: String, policy: ImportPolicy },
+    Xml { #[serde(with = "wire_bytes")] bytes: Vec<u8> },
+    Xlsx { #[serde(with = "wire_bytes")] bytes: Vec<u8>, template: Option<sam_exchange::xlsx_template::Template> },
+}
+
+/// A file's bytes on the wire: base64 text (a third larger than the file, instead of the three or four characters a
+/// JSON list of numbers takes per byte, so a file of about 12 MB fits the shared server's 16 MiB request limit where
+/// one of about 5 MB did). A list of numbers, as earlier builds sent, is still read.
+mod wire_bytes {
+    use base64::{Engine, engine::general_purpose::STANDARD};
+    use serde::{Deserializer, Serializer, de::{self, SeqAccess, Visitor}};
+    use std::fmt;
+
+    pub fn serialize<S: Serializer>(bytes: &[u8], serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(&STANDARD.encode(bytes))
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Vec<u8>, D::Error> {
+        struct BytesVisitor;
+        impl<'de> Visitor<'de> for BytesVisitor {
+            type Value = Vec<u8>;
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("the file's bytes as base64 text")
+            }
+            fn visit_str<E: de::Error>(self, text: &str) -> Result<Vec<u8>, E> {
+                STANDARD.decode(text).map_err(|_| E::custom("the file's bytes are not valid base64 text"))
+            }
+            fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Vec<u8>, A::Error> {
+                let mut bytes = Vec::new();
+                while let Some(byte) = seq.next_element::<u8>()? {
+                    bytes.push(byte);
+                }
+                Ok(bytes)
+            }
+        }
+        deserializer.deserialize_any(BytesVisitor)
+    }
+}
+
+/// The name a server gives in its `/health` answer (`"reads": [...]`) when it reads a file's bytes as base64 text. A server
+/// that does not say it only reads the older list of numbers.
+pub const READS_FILE_BASE64: &str = "file-base64";
+
+/// A request body (a `FileRequest`, or a `PreviewCommit` holding one) as JSON for a server that does not read base64: the
+/// file's bytes become the older list of numbers. A body with no file bytes is left as it is.
+pub fn bytes_as_list(body: &mut serde_json::Value) {
+    let source = if body.get("request").is_some() { body.get_mut("request").and_then(|request| request.get_mut("source")) } else { body.get_mut("source") };
+    let Some(bytes) = source.and_then(|source| source.get_mut("bytes")) else { return };
+    let Some(text) = bytes.as_str() else { return };
+    use base64::{Engine, engine::general_purpose::STANDARD};
+    if let Ok(decoded) = STANDARD.decode(text) {
+        *bytes = serde_json::Value::Array(decoded.into_iter().map(serde_json::Value::from).collect());
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -107,6 +158,7 @@ impl FileRequest {
         Ok(sam_domain::sha256(&payload))
     }
 
+    #[cfg(feature = "local-store")]
     pub fn preview_local_workbook(&self, store: &Workspace) -> Result<Preview> {
         if !self.is_xlsx() {
             return Err("Choose an XLSX workbook.".into());
@@ -117,6 +169,7 @@ impl FileRequest {
         Ok(preview)
     }
 
+    #[cfg(feature = "local-store")]
     pub fn commit_local_workbook(&self, store: &mut Workspace, approved: &str) -> Result<Preview> {
         if !self.is_xlsx() {
             return Err("Choose an XLSX workbook.".into());
@@ -433,10 +486,19 @@ fn source_links(document: &ProjectDocument, xml: Option<Vec<u8>>) -> Result<(Res
 }
 
 /// Returns no extra review for a source with no OBS or XML baseline workflows.
+#[cfg(feature = "local-store")]
 pub fn preview(store: &Workspace, members: &[(i64, ProjectDocument)]) -> Result<Option<Preview>> {
     preview_with_policy(store, members, ImportPolicy::default())
 }
 
+/// The Import Preview of a project import even when it has nothing to say about managers or baselines (a plain new project).
+/// Its `preview_sha256` is the approval code `commit_with_policy` takes, so an import with no other review still has the two steps.
+#[cfg(feature = "local-store")]
+pub fn preview_always(store: &Workspace, members: &[(i64, ProjectDocument)], policy: ImportPolicy) -> Result<Preview> {
+    Ok(stage_local(store, members.iter().map(|(revision, doc)| (*revision, doc)), policy)?.into_preview())
+}
+
+#[cfg(feature = "local-store")]
 pub fn preview_with_policy(store: &Workspace, members: &[(i64, ProjectDocument)], policy: ImportPolicy) -> Result<Option<Preview>> {
     let local = stage_local(store, members.iter().map(|(revision, doc)| (*revision, doc)), policy)?;
     Ok(local.into_review_details())
@@ -466,6 +528,7 @@ impl LocalStage {
         has_details(self.preview()).then(|| self.into_preview())
     }
 
+    #[cfg(feature = "local-store")]
     pub(crate) fn save(&self, store: &mut Workspace) -> Result<Vec<i64>> {
         let change = (!self.staged.change.upsert.is_empty()).then_some(&self.staged.change);
         let members = self.preview().projects.iter().zip(&self.staged.states)
@@ -487,6 +550,7 @@ impl LocalStage {
     }
 }
 
+#[cfg(feature = "local-store")]
 pub(crate) fn stage_local<'a>(
     store: &Workspace,
     members: impl IntoIterator<Item = (i64, &'a ProjectDocument)>,
@@ -513,6 +577,9 @@ pub(crate) fn stage_local<'a>(
 fn require_revision(id: &str, expected: i64, actual: i64) -> Result<()> {
     if expected == actual {
         return Ok(());
+    }
+    if expected == 0 {
+        return Err(format!("Project {id} already exists at revision {actual}. Use a different Project ID or import into a separate workspace. Nothing was saved."));
     }
     Err(format!("{id} changed since Import Preview (expected {expected}, found {actual}). Review the import again."))
 }
@@ -635,7 +702,23 @@ fn stage_members(
                 let next_revision = revision.checked_add(1).ok_or("Project revisions exhausted")?;
                 Some(crate::xml_baseline_import::stage(&mut session, saved.map(|(_, s)| s), next_revision, bytes)?)
             }
-            None => None,
+            None => {
+                // Baselines and their assignments belong to the project, not to the file: a replacement keeps the
+                // ones captured in SAM (round-2 finding R5-3). If they cannot be kept the Preview says so plainly.
+                if let Some((_, old)) = saved.filter(|(_, old)| !old.baselines.is_empty() || !old.baseline_assignments.is_empty()) {
+                    let mut next = session.state().clone();
+                    next.baselines.clone_from(&old.baselines);
+                    next.baseline_assignments.clone_from(&old.baseline_assignments);
+                    match crate::baselines::validate_saved(&next) {
+                        Ok(()) => {
+                            notes.push(format!("{project}: the project's {} saved baseline(s) and its baseline assignment(s) stay with it; a replacement does not remove them.", old.baselines.len()));
+                            session.replace(next);
+                        }
+                        Err(error) => notes.push(format!("{project}: the project's {} saved baseline(s) and its baseline assignment(s) cannot be kept with the new file ({error}), so this replacement removes them. They stay in the earlier revision in Revision History.", old.baselines.len())),
+                    }
+                }
+                None
+            }
         };
         let state = session.state().clone();
         let data_bytes = serde_json::to_vec(&state).map_err(crate::error)?.len()
@@ -667,10 +750,12 @@ fn stage_members(
     Ok(Staged { preview, change, states })
 }
 
+#[cfg(feature = "local-store")]
 pub fn commit(store: &mut Workspace, members: Members, approved: &str) -> Result<Preview> {
     commit_with_policy(store, members, ImportPolicy::default(), approved)
 }
 
+#[cfg(feature = "local-store")]
 pub fn commit_with_policy(store: &mut Workspace, members: Members, policy: ImportPolicy, approved: &str) -> Result<Preview> {
     let local = stage_local(store, members.iter().map(|(revision, doc)| (*revision, doc)), policy)?;
     if local.preview().preview_sha256 != approved {
@@ -684,6 +769,12 @@ pub fn commit_with_policy(store: &mut Workspace, members: Members, policy: Impor
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn first_import_distinguishes_an_existing_id_from_a_stale_revision() {
+        assert!(require_revision("A", 0, 2).unwrap_err().contains("already exists at revision 2"));
+        assert!(require_revision("A", 1, 2).unwrap_err().contains("changed since"));
+    }
 
     fn row(id: &str, name: &str, parent: Option<&str>) -> ObsRow {
         ObsRow {
@@ -708,5 +799,41 @@ mod tests {
         let mapped = SourceDirectory::new(&other).resolve("2", &mut tree, false).unwrap();
         assert_eq!(tree.nodes[&mapped].name, "Independent");
         assert!(source.resolve("2", &mut tree, false).is_err());
+    }
+
+    /// Round 3 H-D: a file's bytes travel as base64 text (a 12 MB file fits the 16 MiB request limit), and the list of
+    /// numbers earlier builds sent is still read.
+    #[test]
+    fn a_files_bytes_go_over_the_wire_as_base64_and_the_older_list_is_still_read() {
+        let source = FileSource::Xml { bytes: (0..=255u8).collect() };
+        let text = serde_json::to_string(&source).unwrap();
+        assert!(text.contains("\"bytes\":\"AAECAw"), "{text}");
+        assert!(text.len() < 400, "256 bytes take well under the 900 characters of a list of numbers: {}", text.len());
+        match serde_json::from_str::<FileSource>(&text).unwrap() {
+            FileSource::Xml { bytes } => assert_eq!(bytes, (0..=255u8).collect::<Vec<_>>()),
+            other => panic!("read back as {other:?}"),
+        }
+        match serde_json::from_str::<FileSource>(r#"{"format":"xml","bytes":[60,80,62]}"#).unwrap() {
+            FileSource::Xml { bytes } => assert_eq!(bytes, b"<P>"),
+            other => panic!("read back as {other:?}"),
+        }
+        assert!(serde_json::from_str::<FileSource>(r#"{"format":"xml","bytes":"!!!"}"#).is_err());
+    }
+
+    /// Round 4 J-D: a body for a server that does not read base64 carries the older list of numbers, bare or inside the
+    /// approval envelope, and still reads back as the same file.
+    #[test]
+    fn an_older_server_is_sent_the_list_form_of_a_files_bytes() {
+        let source = FileSource::Xml { bytes: b"<P>".to_vec() };
+        let mut bare = serde_json::json!({ "source": serde_json::to_value(&source).unwrap() });
+        bytes_as_list(&mut bare);
+        assert_eq!(bare["source"]["bytes"], serde_json::json!([60, 80, 62]));
+        let mut approval = serde_json::json!({ "request": { "source": serde_json::to_value(&source).unwrap() }, "preview_sha256": "x" });
+        bytes_as_list(&mut approval);
+        assert_eq!(approval["request"]["source"]["bytes"], serde_json::json!([60, 80, 62]));
+        match serde_json::from_value::<FileSource>(approval["request"]["source"].clone()).unwrap() {
+            FileSource::Xml { bytes } => assert_eq!(bytes, b"<P>"),
+            other => panic!("read back as {other:?}"),
+        }
     }
 }

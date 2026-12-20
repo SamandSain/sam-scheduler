@@ -86,7 +86,8 @@ impl Store {
 .start().await?;
         authz::authorize_active(&tx, account).await?;
         let rows = tx.query(
-            "SELECT p.project_id, p.head_revision, cardinality(sp.privileges) > 1, r.state_payload,
+            "SELECT p.project_id, p.head_revision, sp.privileges && ARRAY['edit_activities', 'schedule', 'edit_resources', 'edit_costs', 'edit_codes',
+                                           'edit_baselines', 'edit_layouts']::text[], r.state_payload,
                     e.source_namespace, e.eps_source_id, creation_revision.editor_account_id,
                     to_char(creation_revision.saved_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
              FROM sam_active_credentials a

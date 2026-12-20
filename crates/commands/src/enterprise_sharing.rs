@@ -39,6 +39,7 @@ use sam_domain::{
     workspace::{LocalResource, ProjectDocument, ProjectState},
 };
 use sam_exchange::enterprise_identity::{self as ei, FileIdentities, Kind};
+#[cfg(feature = "local-store")]
 use sam_storage::Workspace;
 use serde_json::{Value, json as value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -984,6 +985,7 @@ pub fn review_lines(followers: &[Follower]) -> Vec<ReviewLine> {
 
 /// Standalone SQLite: the other projects of the workspace that follow saving `state` over its stored head `expected`.
 /// A project not stored yet, or no longer at `expected` (its save refuses on the revision anyway), has none.
+#[cfg(feature = "local-store")]
 pub fn followers_in(store: &Workspace, expected: i64, state: &ProjectState) -> Result<Vec<Follower>> {
     if expected <= 0 || !crate::adopt::eligible(&state.document) {
         return Ok(Vec::new());
@@ -999,6 +1001,7 @@ pub fn followers_in(store: &Workspace, expected: i64, state: &ProjectState) -> R
 /// The followers of `after` over its saved `stored` state, among the workspace's projects other than `members`. The
 /// other projects are read one at a time (each may hold a large retained file), and only when the change touches an
 /// object a file holds.
+#[cfg(feature = "local-store")]
 pub fn followers_over(store: &Workspace, stored: &ProjectState, after: &ProjectState, members: &[&str]) -> Result<Vec<Follower>> {
     let Some(plan) = plan(stored, after)? else { return Ok(Vec::new()) };
     let mut followers = Vec::new();
@@ -1018,6 +1021,7 @@ pub fn followers_over(store: &Workspace, stored: &ProjectState, after: &ProjectS
 
 /// Standalone SQLite Commit of `members` with their followers in one transaction: each project at the revision its
 /// Preview read, or nothing is saved.
+#[cfg(feature = "local-store")]
 pub fn save_group(store: &mut Workspace, members: &[(i64, &ProjectState, bool)], followers: &[Follower]) -> Result<Vec<i64>> {
     let all = members.iter().copied().chain(followers.iter().map(|f| (f.revision, &f.state, f.changed)));
     store.save_project_group(all).map_err(|error| {

@@ -263,11 +263,11 @@ pub fn to_html(r: &Report) -> String {
     let s = &r.summary;
     let _ = write!(
         o,
-        "<p>{} {} &middot; {} updates, {} windows &middot; counted in {}</p>",
+        "<p>{} {} &middot; {}, {} &middot; counted in {}</p>",
         esc(&r.project_id),
         esc(&r.project_name),
-        s.updates,
-        s.windows,
+        super::counted(s.updates, "update", "updates"),
+        super::counted(s.windows, "window", "windows"),
         match r.settings.unit {
             Unit::WorkingDays => "working days",
             Unit::CalendarDays => "calendar days",

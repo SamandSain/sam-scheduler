@@ -142,7 +142,13 @@ fn new_workspace_id() -> Result<String, String> {
 /// Open a finished database file (a backup) to read it, writing nothing beside it: read only and immutable, so SQLite
 /// makes no -wal, -shm or -journal file even for a backup an older SAM left in write-ahead journal mode.
 fn open_finished_file(path: &Path) -> rusqlite::Result<Connection> {
-    let mut text = path.to_string_lossy().replace('\\', "/");
+    // A relative path (a backup folder given as `bk`) must be made absolute first: `file:/bk/...` would name the root of
+    // the current drive, the file would not open and its ID would read as missing.
+    let absolute = std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf());
+    let mut text = absolute.to_string_lossy().replace('\\', "/");
+    if let Some(rest) = text.strip_prefix("//?/") {
+        text = rest.to_owned(); // the extended-length prefix is not part of a file URI
+    }
     if !text.starts_with('/') {
         text.insert(0, '/'); // file:/D:/... on Windows
     }

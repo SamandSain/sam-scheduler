@@ -63,7 +63,7 @@ pub(crate) fn planner_projects_look_id() -> egui::Id {
 
 /// Where the Projects window's saved look is handed to the table drawing (gantt::show_layout) for one frame.
 pub(crate) fn projects_look_id() -> egui::Id {
-    egui::Id::new("projects-table-look")
+    sam_ui_kit::gantt::projects_look_id()
 }
 
 fn save(ctx: &egui::Context, workspace: &Path, window: &str, look: TableLook) -> Result<(), String> {

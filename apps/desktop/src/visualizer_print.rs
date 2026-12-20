@@ -3,11 +3,11 @@
 //! cut by it. Nothing here reads or writes project data.
 use crate::app::App;
 use crate::gantt_bars::{chart_range, parse_color, ticks};
-use crate::print::{expand, fit_text, rgb, text, winansi, Fit, Order, PageSetup, Paper, BAND, F1, F2, MAX_PAGES, MM, PX_DAY};
+use crate::print::{expand, fit_text, rgb, Ink, Fit, Order, PageSetup, Paper, BAND, F1, F2, MAX_PAGES, MM, PX_DAY};
 use crate::visualizer::{curtain_spans, curtain_tint, heights, Plan, HEADER_HEIGHT, LANE_PAD, LANE_WIDTH, SUMMARY_HEIGHT};
 use chrono::NaiveDateTime;
 use eframe::egui;
-use pdf_writer::{Content, Name, Pdf, Rect, Ref, Str, TextStr};
+use pdf_writer::{Content, Name, Pdf, Rect, Ref, TextStr};
 use sam_domain::layouts::{BarKind, GanttSettings, VisualizerSettings};
 use std::collections::BTreeMap;
 use std::io::Write as _;
@@ -125,6 +125,8 @@ pub fn render(job: &VizJob, setup: &PageSetup) -> Result<VizPrintout, String> {
     let (catalog, tree, f1, f2, info) = (Ref::new(1), Ref::new(2), Ref::new(3), Ref::new(4), Ref::new(5));
     let pages = cut.pages();
     let mut pdf = Pdf::new();
+    let mut ink = Ink::default();
+    let font_base = 10 + 2 * pages as i32;
     pdf.catalog(catalog).pages(tree);
     pdf.type1_font(f1).base_font(Name(b"Helvetica")).encoding_predefined(Name(b"WinAnsiEncoding"));
     pdf.type1_font(f2).base_font(Name(b"Helvetica-Bold")).encoding_predefined(Name(b"WinAnsiEncoding"));
@@ -163,11 +165,11 @@ pub fn render(job: &VizJob, setup: &PageSetup) -> Result<VizPrintout, String> {
         let fill = |t: &str| expand(t, job.project, n + 1, pages, job.printed);
         if !setup.header.is_empty() {
             let line = fit_text(&fill(&setup.header), 9., false, body_w);
-            c.begin_text().set_font(Name(F2), 9.).next_line(margin, ph - margin - 11.).show(Str(&winansi(&line))).end_text();
+            ink.draw(c, F2, 9., margin, ph - margin - 11., false, &line);
         }
         if !setup.footer.is_empty() {
             let line = fit_text(&fill(&setup.footer), 8., false, body_w);
-            c.begin_text().set_font(Name(F1), 8.).next_line(margin, margin + 4.).show(Str(&winansi(&line))).end_text();
+            ink.draw(c, F1, 8., margin, margin + 4., false, &line);
         }
         c.save_state();
         c.rect(margin, body_top - body_h, body_w, body_h).clip_nonzero().end_path();
@@ -195,11 +197,11 @@ pub fn render(job: &VizJob, setup: &PageSetup) -> Result<VizPrintout, String> {
             c.set_stroke_rgb(0.75, 0.78, 0.8).set_line_width(0.6);
             c.move_to(0., top + height).line_to(sheet.width, top + height).stroke();
             c.set_fill_rgb(0.13, 0.2, 0.27);
-            text(c, F2, 9., 6., top + LANE_PAD + 8., &fit_text(&lane.title, 9., true, LANE_WIDTH - 12.));
+            ink.draw(c, F2, 9., 6., top + LANE_PAD + 8., true, &fit_text(&lane.title, 9., true, LANE_WIDTH - 12.));
             if !job.settings.gantt_view {
                 c.set_fill_rgb(0.4, 0.45, 0.5);
                 let count = format!("{} activit{}", lane.bars.len(), if lane.bars.len() == 1 { "y" } else { "ies" });
-                text(c, F1, 7.5, 6., top + LANE_PAD + 20., &count);
+                ink.draw(c, F1, 7.5, 6., top + LANE_PAD + 20., true, &count);
             }
             if job.settings.show_lane_summary() {
                 rgb(c, color(BarKind::WbsSummary), true);
@@ -227,7 +229,7 @@ pub fn render(job: &VizJob, setup: &PageSetup) -> Result<VizPrintout, String> {
                 };
                 if !bar.label.is_empty() {
                     c.set_fill_rgb(0.13, 0.2, 0.27);
-                    text(c, F1, 7., right + 3., mid + 2.5, &fit_text(&bar.label, 7., false, 180.));
+                    ink.draw(c, F1, 7., right + 3., mid + 2.5, true, &fit_text(&bar.label, 7., false, 180.));
                 }
             }
         }
@@ -253,10 +255,10 @@ pub fn render(job: &VizJob, setup: &PageSetup) -> Result<VizPrintout, String> {
             c.set_fill_rgb(0.13, 0.2, 0.27);
             // A tier's label is empty where it would not fit (gantt_bars::ticks).
             if !t.major.is_empty() {
-                text(c, F2, 8., x + 2., 12., &t.major);
+                ink.draw(c, F2, 8., x + 2., 12., true, &t.major);
             }
             if !t.minor.is_empty() {
-                text(c, F1, 7., x + 2., 27., &t.minor);
+                ink.draw(c, F1, 7., x + 2., 27., true, &t.minor);
             }
         }
         c.restore_state();
@@ -264,8 +266,12 @@ pub fn render(job: &VizJob, setup: &PageSetup) -> Result<VizPrintout, String> {
         pdf.stream(content_id, &content.finish());
         let mut p = pdf.page(page_ids[n]);
         p.parent(tree).media_box(Rect::new(0., 0., pw, ph)).contents(content_id);
-        p.resources().fonts().pair(Name(F1), f1).pair(Name(F2), f2);
+        let mut resources = p.resources();
+        let mut fonts = resources.fonts();
+        fonts.pair(Name(F1), f1).pair(Name(F2), f2);
+        ink.fonts(&mut fonts, font_base);
     }
+    ink.write(&mut pdf, font_base);
     Ok(VizPrintout { pdf: pdf.finish(), cut })
 }
 
@@ -345,12 +351,7 @@ impl App {
                 return Err("Choose a .pdf path for the printout.".to_string());
             }
             let out = render(&job, setup)?;
-            let mut file = std::fs::OpenOptions::new()
-.write(true)
-.create_new(true)
-.open(path.as_str())
-.map_err(|e| format!("Cannot create {path}: {e}"))?;
-            file.write_all(&out.pdf).map_err(|e| format!("Cannot write {path}: {e}"))?;
+            crate::files::write_new_io(path.as_str(), &out.pdf).map_err(|e| format!("Cannot create {path}: {e}"))?;
             Ok(format!("Printed the Visualizer, {} page{}, to {path}.", out.cut.pages(), if out.cut.pages() == 1 { "" } else { "s" }))
         });
         (cancel, outcome)

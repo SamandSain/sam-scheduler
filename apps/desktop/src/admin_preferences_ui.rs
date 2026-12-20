@@ -11,8 +11,9 @@ use sam_domain::admin_preferences::{
     BaselineEarnedValue, CostSpread, EtcTechnique, Industry, PercentCompleteTechnique, Preferences, Settings,
     SummaryInterval, Weekday, Change, Site, RATE_TYPE_DEFAULT_TITLES,
 };
+use crate::jobs::wait;
 use sam_lan_client::Client;
-use std::sync::mpsc::{self, Receiver, TryRecvError};
+use std::sync::mpsc::{Receiver, TryRecvError};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Tab { General, DataLimits, IdLengths, TimePeriods, EarnedValue, Reports, Options, RateTypes, Industry, ExceptionSites }
@@ -59,9 +60,7 @@ enum Reply {
 }
 
 fn start(ctx: &egui::Context, origin: String, operation: Operation) -> Result<Receiver<Reply>, String> {
-    let (tx, rx) = mpsc::channel();
-    let context = ctx.clone();
-    std::thread::Builder::new().name("sam-admin-preferences".into()).spawn(move || {
+    crate::jobs::spawn("sam-admin-preferences", ctx, crate::jobs::job!(move {
         let reply = match Client::from_env(&origin) {
             Err(error) => match operation {
                 Operation::Read => Reply::Read(Err(error)),
@@ -69,19 +68,17 @@ fn start(ctx: &egui::Context, origin: String, operation: Operation) -> Result<Re
                 Operation::Commit(_) => Reply::Commit(Err(error)),
             },
             Ok(client) => match operation {
-                Operation::Read => Reply::Read(client.admin_get("/api/v1/admin/preferences").map_err(|e| e.to_string())),
+                Operation::Read => Reply::Read(wait!(client.admin_get("/api/v1/admin/preferences")).map_err(|e| e.to_string())),
                 Operation::Preview(request) => Reply::Preview(
-                    client.admin_post("/api/v1/admin/preferences-preview", &request).map_err(|e| e.to_string())),
+                    wait!(client.admin_post("/api/v1/admin/preferences-preview", &request)).map_err(|e| e.to_string())),
                 Operation::Commit(commit) => Reply::Commit(
-                    client.admin_post::<serde_json::Value>("/api/v1/admin/preferences", &commit).map_err(|e| e.to_string())
+                    wait!(client.admin_post::<serde_json::Value>("/api/v1/admin/preferences", &commit)).map_err(|e| e.to_string())
 .and_then(|v| serde_json::from_value::<Preferences>(v["after"].clone())
 .map_err(|_| "The server returned an unexpected answer. Read the preferences again.".to_string()))),
             },
         };
-        let _ = tx.send(reply);
-        context.request_repaint();
-    }).map_err(|error| format!("Could not start the Admin Preferences request: {error}"))?;
-    Ok(rx)
+        reply
+    })).map_err(|error| format!("Could not start the Admin Preferences request: {error}"))
 }
 
 #[derive(Debug)]

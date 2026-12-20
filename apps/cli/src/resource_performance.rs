@@ -6,7 +6,7 @@ use serde::de::DeserializeOwned;
 use std::path::Path;
 
 fn request<T: DeserializeOwned>(path: &str) -> Result<T, String> {
-    sam_domain::strict_json::parse(&sam_compare::read_bounded(Path::new(path))?)
+    sam_compare::read_json(Path::new(path))
 }
 
 fn csv(session: &Session, output: &str) -> Result<(), String> {
@@ -24,7 +24,12 @@ pub fn workspace(args: &[&str]) -> Option<Result<u8, String>> {
             ["preview-user-preferences", path, file] => {
                 super::print_json(&user_preferences::preview(&open(path)?, &request(file)?)?)
             }
+            // Without a code the command shows its Preview, as every two-step command does; `--approve CODE` and a bare code both save.
+            ["commit-user-preferences", path, file] => {
+                super::print_json(&user_preferences::preview(&open(path)?, &request(file)?)?)
+            }
             ["commit-user-preferences", path, file, hash] => {
+                super::direct_review::check_shape(hash)?;
                 let approval = PreviewCommit {
                     request: request(file)?,
                     preview_sha256: (*hash).into(),
@@ -56,7 +61,7 @@ pub fn workspace(args: &[&str]) -> Option<Result<u8, String>> {
                     _ => Err("Use workspace performance-fields DB ID [NEW_CSV]".into()),
                 }
             }
-            _ => Err("Check the argument list with workspace help.".into()),
+            _ => Err("Check the argument list: sam-scheduler help workspace shows every workspace command with its arguments.".into()),
         }
     };
     matches!(

@@ -15,7 +15,7 @@
 //! `TASK_CODES` and `RESOURCE_CODES` hold only the codes the retained samples settle; notes (71 for the task
 //! before it, 51 for the resource before it) are read into the neutral model and kept as activity notebook and
 //! resource notes. A quoted field may run over several lines; its line breaks are kept as written.
-use super::{Assignment, Calendar, Link, Project, Resource, Result, Task};
+use super::{Assignment, Calendar, Link, Project, Resource, Result, SamTypes, Task};
 use std::collections::BTreeMap;
 
 fn decode(bytes: &[u8]) -> String {
@@ -300,12 +300,18 @@ enum Owner {
 }
 
 pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
+    if crate::xml::is_mpp(bytes) {
+        return Err(crate::xml::mpp_message());
+    }
     let text = decode(bytes);
     let first = text.lines().find(|l| !l.trim().is_empty()).ok_or("The MPX file is empty")?;
     if !first.starts_with("MPX") {
         return Err("The file does not start with MPX; it is not an MPX file".into());
     }
     let sep = first.chars().nth(3).ok_or("The MPX header line has no field separator")?;
+    // A file SAM wrote ("MPX,SAM Scheduler,...") keeps the Activity ID in Text1, the activity's own calendar in Text2 and
+    // its types in Text3 (Microsoft Project's MPX has no field for them); a file from elsewhere keeps its own Text fields.
+    let by_sam = first.get(3 + sep.len_utf8()..).and_then(|rest| rest.split(sep).next()).map(str::trim) == Some("SAM Scheduler");
     let mut p = Project { name: "MPX project".into(), days_per_month: 20, minutes_per_day: 480, minutes_per_week: 2400, default_calendar: 1, ..Project::default() };
     // The named (60, 40) and numeric (61, 41) field models; `model` below lines them up.
     let (mut task_names, mut task_codes, mut resource_names, mut resource_codes): (Option<Vec<String>>, Option<Vec<String>>, Option<Vec<String>>, Option<Vec<String>>) = (None, None, None, None);
@@ -482,7 +488,8 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
     for (n, name) in model.iter().enumerate() {
         const READ: &[&str] = &["id", "uniqueid", "name", "outlinelevel", "duration", "remainingduration", "start", "actualstart", "actualfinish", "percentcomplete", "predecessors", "uniqueidpredecessors", "constrainttype", "constraintdate", "milestone", "summary", "wbs", "outlinenumber"];
         let filled = rows.iter().filter(|r| r.get(n).is_some_and(|v| !v.trim().is_empty())).count();
-        if !READ.contains(&name.as_str()) && filled > 0 {
+        let sam_text = by_sam && matches!(name.as_str(), "text1" | "text2" | "text3");
+        if !READ.contains(&name.as_str()) && !sam_text && filled > 0 {
             *p.ignored.entry(label("task", name.as_str(), unknown_task_codes.as_slice())).or_default() += filled;
         }
     }
@@ -506,6 +513,12 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
         let mut t = Task { uid, id: if id_text.is_empty() { uid.to_string() } else { id_text.clone() }, name: get(row, "name"), outline_level: 1, task_type: 0, ..Task::default() };
         if let Some(v) = Some(get(row, "outlinelevel")).filter(|v| !v.is_empty()) {
             t.outline_level = v.parse().map_err(|_| format!("{what}: Outline Level {v:?} is not a whole number"))?;
+        }
+        if by_sam {
+            if let Some(code) = Some(get(row, "text1")).filter(|v| !v.is_empty()) {
+                t.id = code;
+            }
+            t.sam = Some(get(row, "text3")).filter(|v| !v.is_empty()).map(|v| SamTypes::parse(&v));
         }
         t.milestone = yes(&get(row, "milestone"));
         t.summary = yes(&get(row, "summary"));
@@ -537,7 +550,7 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
         let text = get(row, if by_uid { "uniqueidpredecessors" } else { "predecessors" });
         for (target, kind, lag) in predecessors(&text, &format!("Task {} predecessors", t.uid))? {
             let uid = if by_uid { known.get(&target).copied() } else { ids.get(&target).copied() }
-.ok_or_else(|| format!("Task {}: predecessor {target} is not a task of the file", t.uid))?;
+.ok_or_else(|| format!("Task {}: predecessor {target} is not a task of the file. The file may be cut off before that task, or the link may be wrong; export it again from Microsoft Project", t.uid))?;
             t.links.push(Link { uid, kind, lag });
         }
     }
@@ -554,6 +567,10 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
         let field = |i: usize| h.get(i).map(|v| v.trim().to_owned()).unwrap_or_default();
         if !field(0).is_empty() {
             p.name = field(0);
+        }
+        // SAM writes the project's ID into the header's Comments field (the ninth).
+        if by_sam {
+            p.id = field(8).strip_prefix("SAM project ID: ").map(|id| id.trim().to_owned()).filter(|id| !id.is_empty());
         }
         header_calendar = Some(field(3)).filter(|v| !v.is_empty());
         if let Some(s) = read_date(field(4), "Project header Start Date")? {
@@ -592,6 +609,18 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
                 p.default_calendar = uid;
             }
             p.calendars.push(Calendar { uid, name: if name.is_empty() { format!("Calendar {uid}") } else { name }, days, holidays, special, exceptions: vec![] });
+        }
+    }
+    // The activity's own calendar (SAM's Text2), by the name the file's calendar records give it.
+    if by_sam {
+        let uid_of: BTreeMap<String, i64> = p.calendars.iter().map(|c| (c.name.clone(), c.uid)).collect();
+        for (t, row) in tasks.iter_mut().zip(&rows) {
+            let named = get(row, "text2");
+            match uid_of.get(&named) {
+                Some(uid) => t.calendar = Some(*uid),
+                None if !named.is_empty() => p.notes.push(format!("Activity {}: its calendar {named:?} (Text2) is no calendar of the file, so it uses the project calendar.", t.id)),
+                None => {}
+            }
         }
     }
     // Resources (40, 50) and assignments (75).
@@ -639,7 +668,12 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
             };
             let w = work(1 + 1, "Work")?.unwrap_or(0);
             let actual = work(4, "Actual Work")?;
-            p.assignments.push(Assignment { task_uid: task.uid, resource_uid, work: w, remaining: None, actual, ..Assignment::default() });
+            // Units are a percentage of the resource ("50%"); 1 is 100%.
+            let units = field(1).trim_end_matches('%').trim().parse::<f64>().ok().filter(|v| v.is_finite() && *v > 0.0).map(|v| format!("{}", v / 100.0));
+            if !field(1).is_empty() && units.is_none() {
+                p.notes.push(format!("Task {} ({}): the assignment Units {:?} are not a percentage above 0, so its Units/Time was worked out from the work over the duration.", task.uid, if task.id.is_empty() { task.name.as_str() } else { task.id.as_str() }, field(1)));
+            }
+            p.assignments.push(Assignment { task_uid: task.uid, resource_uid, work: w, remaining: None, actual, units, ..Assignment::default() });
         }
     } else if !assignment_rows.is_empty() {
         return Err("The file holds assignments (record 75) but no resources (record 50)".into());

@@ -150,6 +150,29 @@ fn replace_saves_the_next_revision_and_keeps_the_earlier_one() {
     assert_eq!(store.load_revision("ACT-3", 1).unwrap().document.input.activities.len(), 1);
 }
 
+/// Round-2 finding R5-3: a baseline captured in SAM belongs to the project, not to the file, so replacing the project with
+/// a later update keeps it and its assignment, and the Preview says so.
+#[test]
+fn replace_keeps_the_projects_saved_baselines_and_their_assignment() {
+    let mut store = workspace_with("ACT-3B", &["A1000"]);
+    let mut s = Session::open(&store, "ACT-3B").unwrap();
+    let baseline = s.capture_baseline("Contract baseline").unwrap();
+    s.save(&mut store).unwrap();
+    s.assign_baseline(sam_domain::baselines::BaselineSlot::Primary, Some(&baseline)).unwrap();
+    s.save(&mut store).unwrap();
+    let before = store.load("ACT-3B").unwrap().state;
+    assert_eq!(before.baselines.len(), 1);
+    let incoming = vec![preview("ACT-3B", &["A1000", "A1010"])];
+    let reviewed = review(&store, &incoming, &one("ACT-3B", ImportAction::Replace)).unwrap();
+    let notes = reviewed.obs.as_ref().map(|o| o.notes.join(" ")).unwrap_or_default();
+    assert!(notes.contains("saved baseline") && notes.contains("stay with it"), "the Preview says the baselines are kept: {notes}");
+    commit_reviewed(&mut store, incoming, &one("ACT-3B", ImportAction::Replace), &reviewed.preview_sha256).unwrap();
+    let head = store.load("ACT-3B").unwrap().state;
+    assert_eq!(head.document.input.activities.len(), 2, "the project is the new update");
+    assert_eq!(head.baselines.keys().collect::<Vec<_>>(), before.baselines.keys().collect::<Vec<_>>(), "the captured baseline is still there");
+    assert_eq!(head.baseline_assignments, before.baseline_assignments, "and so is its assignment");
+}
+
 #[test]
 fn replace_with_nothing_stored_and_unknown_choices_are_refused() {
     let mut store = Workspace::create(&path("db")).unwrap();

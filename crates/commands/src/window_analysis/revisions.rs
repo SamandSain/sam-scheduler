@@ -44,7 +44,8 @@ pub(crate) fn words(field: Option<&str>, v: &serde_json::Value) -> String {
             if let (Some(kind), Some(date)) = (text("type").or_else(|| text("kind")), text("date")) {
                 return format!("{} {date}", code_words(&kind));
             }
-            map.iter().filter(|(k, _)| k.as_str() != "kind").map(|(k, x)| format!("{}: {}", code_words(k), words(Some(k), x))).collect::<Vec<_>>().join(", ")
+            // An empty field inside a record is left out, not printed as "None" (an added activity read "Actual finish: None").
+            map.iter().filter(|(k, x)| k.as_str() != "kind" && !x.is_null() && !matches!(x, Value::Array(items) if items.is_empty())).map(|(k, x)| format!("{}: {}", code_words(k), words(Some(k), x))).collect::<Vec<_>>().join(", ")
         }
     }
 }
@@ -62,7 +63,7 @@ pub(crate) fn code_words(s: &str) -> String {
 
 /// The later update as the earlier one names things, for the comparison only (in memory; the update is never written).
 /// A series saved as one project per update (the real-series check) carries, besides its own project ID, WBS codes that
-/// start with that ID ("ACT-002.1.3" then "...202512.1.3") and new numbers for the same calendars ("Calendar
+/// start with that ID ("10840-24207-202511.1.3" then "...202512.1.3") and new numbers for the same calendars ("Calendar
 /// 41: Day Shift" then "Calendar 57: Day Shift"): read so, every activity's WBS and calendar looked revised.
 pub(crate) fn as_earlier(a: &ProjectDocument, b: &ProjectDocument) -> ProjectDocument {
     let mut d = b.clone();

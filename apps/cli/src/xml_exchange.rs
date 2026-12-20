@@ -6,10 +6,33 @@ use sam_exchange::{project_import::ImportContext, xml_import};
 use sam_storage::Workspace;
 use std::path::Path;
 
-pub const HELP: &str = "  sam-scheduler workspace preview-xml FILE CONTEXT.json\n  sam-scheduler workspace import-xml DB FILE CONTEXT.json [replace=REVISION|replace=CODE:REVISION[,CODE:REVISION]|copy=CODE[,CODE]] [PREVIEW_SHA256]\n  sam-scheduler workspace export-xml DB ID[,ID...] NEW_FILE\n  sam-scheduler lan export-xml ORIGIN PROJECT_ID[,PROJECT_ID...] NEW_FILE\nXML file of one or several projects (a plain .xml, or a .zip holding one; an export to a name ending .zip is zipped). Each project takes its own part of the file with the baselines it owns. Import prints the reviewed projects and Project baseline plans before saving. copy=CODE adds the project as a new one named CODE-1, CODE-2, ... when the workspace already stores CODE (copy=* for every project). Several IDs export one file. Outputs create-only.";
+pub const HELP: &str = "  sam-scheduler workspace preview-xml FILE CONTEXT.json\n  sam-scheduler workspace import-xml DB FILE CONTEXT.json [replace=REVISION|replace=CODE:REVISION[,CODE:REVISION]|copy=CODE[,CODE]] [APPROVAL_CODE]\n  sam-scheduler workspace export-xml DB ID[,ID...] NEW_FILE\n  sam-scheduler lan export-xml ORIGIN PROJECT_ID[,PROJECT_ID...] NEW_FILE\nXML file of one or several projects (a plain .xml, or a .zip holding one; an export to a name ending .zip is zipped). Each project takes its own part of the file with the baselines it owns. Import prints the reviewed projects and Project baseline plans before saving. copy=CODE adds the project as a new one named CODE-1, CODE-2, ... when the workspace already stores CODE (copy=* for every project). Several IDs export one file. Outputs create-only.";
+
+pub(super) fn project_ids(list: &str) -> Result<Vec<&str>, String> {
+    let mut seen = std::collections::BTreeSet::new();
+    let mut ids = Vec::new();
+    for id in list.split(',') {
+        if id.trim().is_empty() {
+            return Err("A project ID is missing. Put one ID between commas and remove any extra comma. Nothing was written.".into());
+        }
+        if !seen.insert(id.to_ascii_lowercase()) {
+            return Err(format!("Project {id} is listed twice. Choose each project once. Nothing was written."));
+        }
+        ids.push(id);
+    }
+    Ok(ids)
+}
+
+#[test]
+fn xml_lists_require_distinct_nonempty_project_ids() {
+    for list in ["A,", ",A", "A,,B", "A,a"] {
+        assert!(project_ids(list).is_err());
+    }
+    assert_eq!(project_ids("A,B").unwrap(), ["A", "B"]);
+}
 
 fn context(path: &str) -> Result<ImportContext, String> {
-    sam_domain::strict_json::parse(&sam_compare::read_bounded(Path::new(path))?)
+    sam_compare::read_json(Path::new(path))
 }
 
 /// Write the project's XML to a new file (or a one-entry.zip): the retained bytes when nothing changed, or the
@@ -67,7 +90,18 @@ pub fn run(args: &[&str]) -> Result<u8, String> {
             let (revisions, approved) = match options {
                 [option, rest @ ..] if option.starts_with("replace=") => (replacements(&option[8..], &projects)?, rest),
                 [option, rest @ ..] if option.starts_with("copy=") => {
-                    copies = if &option[5..] == "*" { projects.iter().cloned().collect() } else { option[5..].split(',').map(str::to_owned).collect() };
+                    copies = if &option[5..] == "*" { projects.iter().cloned().collect() } else {
+                        let mut named = std::collections::BTreeSet::new();
+                        for piece in option[5..].split(',') {
+                            if piece.trim().is_empty() {
+                                return Err(format!("{option} has a comma with no project ID beside it. Give project IDs separated by single commas, or *. Nothing was saved."));
+                            }
+                            if !named.insert(piece.to_owned()) {
+                                return Err(format!("{option} names project {piece} more than once. Name each project once. Nothing was saved."));
+                            }
+                        }
+                        named
+                    };
                     (Default::default(), rest)
                 }
                 _ => (Default::default(), options),
@@ -81,17 +115,17 @@ pub fn run(args: &[&str]) -> Result<u8, String> {
             let stored = store.list()?.into_iter().map(|p| p.id).collect();
             sam_commands::obs_import::add_copies(&mut members, &copies, &stored)?;
             if super::workspace::obs_import_review(&mut store, members.clone(), Default::default(), approved)? { return Ok(0); }
-            // Without review details, a single new project saves through its Session as before; a packet always reviews.
-            let ([(0, document)], [preview]) = (members.as_slice(), previews.as_slice()) else {
+            // Without review details there is still a Preview and an approval code (round-2 finding R1): a single new project
+            // shows its import report and the code, saves nothing, and is saved by the same command with the code added.
+            let ([(0, _)], [preview]) = (members.as_slice(), previews.as_slice()) else {
                 return Err("This XML import needs the reviewed Preview. Nothing was saved.".into());
             };
-            let mut session = Session::new(document.clone())?;
-            let revision = session.save(&mut store)?;
-            super::print_json(&serde_json::json!({"revision": revision, "import": preview.report}))?;
+            let shown = sam_commands::obs_import::preview_always(&store, &members, Default::default())?;
+            super::print_json(&serde_json::json!({"preview_sha256": shown.preview_sha256, "import": preview.report, "written": false, "next": "Nothing was saved. To save exactly this, run the same command again with --approve and the preview_sha256 added at the end."}))?;
         }
         ["workspace", "export-xml", db, ids, file] if ids.contains(',') => {
             let store = Workspace::open(Path::new(db))?;
-            let sessions = ids.split(',').map(|id| Session::open(&store, id)).collect::<Result<Vec<_>, _>>()?;
+            let sessions = project_ids(ids)?.into_iter().map(|id| Session::open(&store, id)).collect::<Result<Vec<_>, _>>()?;
             super::print_json(&sam_commands::xml_exchange::export_xml_set(&sessions, Path::new(file))?)?;
         }
         ["workspace", "export-xml", db, id, file] => {

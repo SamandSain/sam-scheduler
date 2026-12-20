@@ -18,6 +18,10 @@ use serde_json::Value;
 
 /// The switch as the target holds it now: the projects agents may commit on there without asking.
 pub fn allowed_without_asking(target: &TargetSpec) -> Result<AgentCommits, AgentError> {
+    allowed(&Context::unrestricted(false), target)
+}
+
+fn allowed(context: &Context, target: &TargetSpec) -> Result<AgentCommits, AgentError> {
     let preferences = match target {
         TargetSpec::Workspace(path) => {
             if !path.is_file() {
@@ -28,7 +32,7 @@ pub fn allowed_without_asking(target: &TargetSpec) -> Result<AgentCommits, Agent
 .admin_preferences()
 .map_err(AgentError::from_storage)?
         }
-        TargetSpec::Server(origin) => sam_lan_client::Client::from_saved_session(origin)
+        TargetSpec::Server(origin) => context.client(origin)
 .map_err(|e| AgentError::sign_in(origin, e))?
 .project_creation_preferences()
 .map_err(|e| AgentError::from_server(&e))?,
@@ -48,7 +52,7 @@ pub fn registered_targets(context: &Context) -> Vec<TargetSpec> {
 /// be read now (a missing sign-in, a server out of reach) counts as listing none.
 pub fn any_allowed_without_asking(context: &Context) -> bool {
     !context.read_only()
-        && registered_targets(context).iter().any(|target| allowed_without_asking(target).is_ok_and(|set| !set.is_default()))
+        && registered_targets(context).iter().any(|target| allowed(context, target).is_ok_and(|set| !set.is_default()))
 }
 
 /// The request a Commit body stages: its own `request`, or the request of the Preview this context remembers by the
@@ -75,7 +79,7 @@ pub fn commit_without_asking(registry: &Registry, context: &Context, body: Value
     let project = common.project.clone().ok_or_else(|| AgentError::new(Code::NotAllowed,
         "This Commit names no project, so it is never committed without asking. Use sam_commit, which asks a person."))?;
     let target = context.resolve_target(common.workspace.as_deref(), common.server.as_deref())?;
-    if !allowed_without_asking(&target)?.allows(&project) {
+    if !allowed(context, &target)?.allows(&project) {
         return Err(AgentError::new(Code::NotAllowed, format!(
             "Project {project} is not one an administrator lets agents commit on without asking (Admin Preferences, Options, Agents). \
              Use sam_commit, which asks a person.",

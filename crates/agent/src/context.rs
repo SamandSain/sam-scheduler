@@ -36,24 +36,31 @@ pub enum TargetSpec {
 /// How many Previews a long-running context (the MCP server) keeps so a Commit may leave the request out.
 const REMEMBERED_PREVIEWS: usize = 64;
 
+/// A transport can keep previews across requests without keeping a bearer token.
+#[derive(Clone, Default)]
+pub struct PreviewCache(std::sync::Arc<Mutex<Vec<(String, String, Value)>>>);
+
+type ClientFactory = Box<dyn Fn() -> Result<sam_lan_client::Client, String> + Send + Sync>;
+
 pub struct Context {
+    bound: Option<ClientFactory>,
     scope: Scope,
     restricted: bool,
     /// (fingerprint, operation, the Preview's request): newest last.
-    previews: Mutex<Vec<(String, String, Value)>>,
+    previews: PreviewCache,
 }
 
 impl Context {
     /// The command line's default: a request may name any workspace, server or new output file.
     pub fn unrestricted(read_only: bool) -> Self {
-        Self { scope: Scope { read_only, ..Scope::default() }, restricted: false, previews: Mutex::new(vec![]) }
+        Self { scope: Scope { read_only, ..Scope::default() }, restricted: false, bound: None, previews: PreviewCache::default() }
     }
 
     /// `unrestricted`, keeping the scope's read-only flag and scratch folder (the command line's options that do not
     /// narrow what a request may name).
     pub fn unrestricted_with(scope: Scope) -> Self {
         let scope = Scope { read_only: scope.read_only, scratch: scope.scratch, ..Scope::default() };
-        Self { scope, restricted: false, previews: Mutex::new(vec![]) }
+        Self { scope, restricted: false, bound: None, previews: PreviewCache::default() }
     }
 
     /// Only what is registered: workspaces, servers and export folders are fixed here, never by a request.
@@ -63,7 +70,23 @@ impl Context {
         scope.in_dirs = scope.in_dirs.iter().map(|path| canonical(path)).collect();
         scope.hosts = scope.hosts.iter().map(|host| host.trim().to_ascii_lowercase()).collect();
         scope.servers = scope.servers.iter().map(|origin| normal_origin(origin)).collect();
-        Self { scope, restricted: true, previews: Mutex::new(vec![]) }
+        Self { scope, restricted: true, bound: None, previews: PreviewCache::default() }
+    }
+
+    /// HTTP calls only ever open the server that received them. No local sign-in fallback.
+    pub fn remote(origin: String, read_only: bool, previews: PreviewCache,
+        open: impl Fn() -> Result<sam_lan_client::Client, String> + Send + Sync + 'static,
+) -> Self {
+        Self { bound: Some(Box::new(open)), previews,
+..Self::restricted(Scope { servers: vec![origin], read_only, ..Scope::default() }) }
+    }
+
+    pub(crate) fn client(&self, origin: &str) -> Result<sam_lan_client::Client, String> {
+        match &self.bound {
+            Some(open) if self.scope.servers.iter().any(|s| s == origin) => open(),
+            Some(_) => Err("This connection is for another server.".into()),
+            None => sam_lan_client::Client::from_saved_session(origin),
+        }
     }
 
     pub fn scope(&self) -> &Scope {
@@ -82,6 +105,9 @@ impl Context {
         match (workspace, server) {
             (Some(_), Some(_)) => Err(AgentError::invalid("Name either a workspace or a server, not both.")),
             (Some(path), None) => {
+                if self.bound.is_some() {
+                    return Err(AgentError::new(Code::NotAllowed, "This agent can only use the shared server."));
+                }
                 let path = canonical(Path::new(path));
                 if self.restricted && !self.scope.workspaces.iter().any(|allowed| same_path(allowed, &path)) {
                     return Err(AgentError::new(Code::NotAllowed, format!(
@@ -112,6 +138,16 @@ impl Context {
     /// The new file an export writes: inside a registered export folder when restricted (a relative name goes into
     /// the first one), never an existing file (outputs are create-only).
     pub fn output_path(&self, file: &str) -> Result<PathBuf, AgentError> {
+        self.output_path_of(file, None)
+    }
+
+    /// [`Self::output_path`] for a tool that makes only certain file types: a restricted agent's file name must be a
+    /// plain file name ending in one of `extensions` (written without the dot, for example `"xer"`).
+    pub fn output_path_ext(&self, file: &str, extensions: &[&str]) -> Result<PathBuf, AgentError> {
+        self.output_path_of(file, Some(extensions))
+    }
+
+    fn output_path_of(&self, file: &str, extensions: Option<&[&str]>) -> Result<PathBuf, AgentError> {
         let given = Path::new(file);
         let path = if self.restricted {
             let Some(first) = self.scope.out_dirs.first() else {
@@ -126,8 +162,11 @@ impl Context {
                     joined.display(), list(self.scope.out_dirs.iter().map(|p| p.display().to_string())),
 )));
             }
+            check_file_name(name, extensions)?;
             parent.join(name)
         } else {
+            // The same name check the command line makes (device names, a colon after the drive, hidden direction characters).
+            sam_domain::safe_files::check_output_path(given).map_err(AgentError::invalid)?;
             given.to_path_buf()
         };
         if path.exists() {
@@ -187,6 +226,9 @@ impl Context {
     /// folder, else the first export folder, else the folder of `near` (the output file or the workspace concerned).
     /// Never the system temp folder.
     pub fn scratch(&self, near: &Path) -> Result<Scratch, AgentError> {
+        if self.bound.is_some() {
+            return Err(AgentError::new(Code::NotAllowed, "A remote agent cannot create files on the server."));
+        }
         let base = match (&self.scope.scratch, self.scope.out_dirs.first()) {
             (Some(dir), _) => dir.clone(),
             (None, Some(dir)) => dir.clone(),
@@ -200,7 +242,7 @@ impl Context {
     }
 
     pub(crate) fn remember_preview(&self, fingerprint: &str, op: &str, request: &Value) {
-        let Ok(mut previews) = self.previews.lock() else { return };
+        let Ok(mut previews) = self.previews.0.lock() else { return };
         previews.retain(|(known, _, _)| known != fingerprint);
         previews.push((fingerprint.to_owned(), op.to_owned(), request.clone()));
         if previews.len() > REMEMBERED_PREVIEWS {
@@ -211,12 +253,12 @@ impl Context {
 
     /// The operation and request of a Preview this context made, by its fingerprint.
     pub(crate) fn recall_preview(&self, fingerprint: &str) -> Option<(String, Value)> {
-        let previews = self.previews.lock().ok()?;
+        let previews = self.previews.0.lock().ok()?;
         previews.iter().rev().find(|(known, _, _)| known == fingerprint).map(|(_, op, request)| (op.clone(), request.clone()))
     }
 
     pub(crate) fn forget_preview(&self, fingerprint: &str) {
-        if let Ok(mut previews) = self.previews.lock() {
+        if let Ok(mut previews) = self.previews.0.lock() {
             previews.retain(|(known, _, _)| known != fingerprint);
         }
     }
@@ -282,4 +324,35 @@ impl Drop for Scratch {
             let _ = std::fs::remove_dir(root);
         }
     }
+}
+
+/// A file name an agent may create: plain letters, digits and ordinary punctuation, no characters Windows reserves, not
+/// a device name, and (when the tool makes only some file types) ending in one of `extensions`.
+fn check_file_name(name: &std::ffi::OsStr, extensions: Option<&[&str]>) -> Result<(), AgentError> {
+    let Some(text) = name.to_str() else {
+        return Err(AgentError::invalid("The file name must be plain text. Use letters, digits, spaces, dashes, underscores and dots."));
+    };
+    let bad_char = text.chars().find(|c| c.is_control() || "<>:\"/\\|?*".contains(*c));
+    if let Some(c) = bad_char {
+        return Err(AgentError::invalid(format!("The file name {text:?} has the character {c:?}, which a file name cannot hold. Use letters, digits, spaces, dashes, underscores and dots.")));
+    }
+    if text.chars().count() > 120 || text.ends_with('.') || text.ends_with(' ') || text.starts_with(' ') {
+        return Err(AgentError::invalid(format!("The file name {text:?} is not a plain file name (at most 120 characters, no space at either end, no dot at the end). Choose a shorter, simpler name.")));
+    }
+    let stem = text.split('.').next().unwrap_or("").trim_end().to_ascii_uppercase();
+    let reserved = matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
+        || ((stem.starts_with("COM") || stem.starts_with("LPT")) && stem.len() == 4 && stem.as_bytes()[3].is_ascii_digit());
+    if reserved {
+        return Err(AgentError::invalid(format!("{text:?} is a name Windows reserves for a device. Choose another file name.")));
+    }
+    // The shared name check (hidden text-direction characters, device names written in other ways, trailing dots).
+    sam_domain::safe_files::check_name(text).map_err(AgentError::invalid)?;
+    if let Some(allowed) = extensions {
+        let extension = Path::new(text).extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase();
+        if !allowed.iter().any(|a| a.eq_ignore_ascii_case(&extension)) {
+            let words = allowed.iter().map(|a| format!(".{a}")).collect::<Vec<_>>().join(", ");
+            return Err(AgentError::invalid(format!("This tool writes only {words} files, so the file {text:?} cannot be created. Name the file with {words} at the end.")));
+        }
+    }
+    Ok(())
 }

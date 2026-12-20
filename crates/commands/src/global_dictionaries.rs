@@ -19,6 +19,7 @@ use sam_domain::{
     global_dictionaries::GlobalDictionaries,
     structure_codes::{CodeType, Subject},
 };
+#[cfg(feature = "local-store")]
 use sam_storage::{GlobalCalendar, Workspace};
 use serde::{Deserialize, Serialize};
 
@@ -62,12 +63,14 @@ pub fn preview_against(before: &GlobalDictionaries, request: &Request) -> Result
     Ok(Preview { before: before.clone(), after, lines, preview_sha256 })
 }
 
+#[cfg(feature = "local-store")]
 pub fn preview(workspace: &Workspace, request: &Request) -> Result<Preview, String> {
     preview_against(&workspace.global_dictionaries()?, request)
 }
 
 /// Save the reviewed lists; if the recomputed Preview differs from the approved one nothing is saved. The save itself
 /// rechecks the revision and the lists in one immediate transaction.
+#[cfg(feature = "local-store")]
 pub fn commit(workspace: &mut Workspace, commit: PreviewCommit<Request>) -> Result<GlobalDictionaries, String> {
     let current = preview(workspace, &commit.request)?;
     if current.preview_sha256 != commit.preview_sha256 {
@@ -79,6 +82,7 @@ pub fn commit(workspace: &mut Workspace, commit: PreviewCommit<Request>) -> Resu
 }
 
 /// Every enterprise dictionary of the workspace, read once for a window.
+#[cfg(feature = "local-store")]
 #[derive(Clone, Debug)]
 pub struct WorkspaceDictionaries {
     pub lists: GlobalDictionaries,
@@ -87,6 +91,7 @@ pub struct WorkspaceDictionaries {
     pub calendars: Vec<(String, GlobalCalendar)>,
 }
 
+#[cfg(feature = "local-store")]
 pub fn workspace_view(workspace: &Workspace) -> Result<WorkspaceDictionaries, String> {
     Ok(WorkspaceDictionaries {
         lists: workspace.global_dictionaries()?,

@@ -22,19 +22,21 @@ pub struct Preview {
     pub preview_sha256: String,
 }
 
+#[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
+#[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
 impl Client {
-    pub fn global_security(&self) -> Result<GlobalSecurity, RequestError> {
+    pub async fn global_security(&self) -> Result<GlobalSecurity, RequestError> {
         let url = self.origin.join("/api/v1/admin/global-security")
 .map_err(|error| RequestError::new(None, None, format!("Invalid SAM server URL: {error}")))?;
-        self.project_response(self.send(self.http.get(url))?)
+        self.project_response(self.send(self.http.get(url)).await?).await
     }
 
-    pub fn preview_global_security(&self, change: &Change) -> Result<Preview, RequestError> {
-        self.admin_post("/api/v1/admin/global-security-preview", change)
+    pub async fn preview_global_security(&self, change: &Change) -> Result<Preview, RequestError> {
+        self.admin_post("/api/v1/admin/global-security-preview", change).await
     }
 
-    pub fn commit_global_security(&self, approval: &PreviewCommit<Change>) -> Result<Settings, RequestError> {
-        let answer: Committed = self.admin_post("/api/v1/admin/global-security", approval)?;
+    pub async fn commit_global_security(&self, approval: &PreviewCommit<Change>) -> Result<Settings, RequestError> {
+        let answer: Committed = self.admin_post("/api/v1/admin/global-security", approval).await?;
         Ok(answer.settings)
     }
 }

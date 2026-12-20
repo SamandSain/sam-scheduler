@@ -17,11 +17,30 @@ pub fn run(args: &[&str]) -> Result<u8, String> {
         window_analysis::run_plain(&request, store.as_ref()).map(|report| report)
     })?;
     export::write(&report, Path::new(&out))?;
-    println!("Window analysis written to {out}: {} updates, {} windows; the forecast finish moved {}.",
-        report.summary.updates,
-        report.summary.windows,
+    println!("Window analysis written to {out}: {}, {}; the forecast finish moved {}.",
+        sam_commands::window_analysis::counted(report.summary.updates, "update", "updates"),
+        sam_commands::window_analysis::counted(report.summary.windows, "window", "windows"),
         report.summary.total_movement.as_ref().map_or("by an amount that could not be measured".to_owned(), |m| format!("{:+} {}", m.days, match report.settings.unit { Unit::WorkingDays => "working days", Unit::CalendarDays => "calendar days" })));
     Ok(0)
+}
+
+/// `YYYY-MM-DD` naming a day that exists (2027-02-30 does not).
+fn is_calendar_date(text: &str) -> bool {
+    let parts: Vec<&str> = text.split('-').collect();
+    let [y, m, d] = parts.as_slice() else { return false };
+    if y.len() != 4 || m.len() != 2 || d.len() != 2 || !text.bytes().all(|b| b == b'-' || b.is_ascii_digit()) {
+        return false;
+    }
+    let (Ok(y), Ok(m), Ok(d)) = (y.parse::<u32>(), m.parse::<u32>(), d.parse::<u32>()) else { return false };
+    let leap = y % 4 == 0 && (y % 100 != 0 || y % 400 == 0);
+    let last = match m {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if leap => 29,
+        2 => 28,
+        _ => return false,
+    };
+    (1..=last).contains(&d)
 }
 
 /// The request, the workspace path and the output file named by the arguments.
@@ -49,12 +68,24 @@ pub fn parse(args: &[&str]) -> Result<(Request, Option<String>, Option<String>),
             "--no-half-step" => request.settings.half_step = false,
             "--use-file-dates" => request.settings.basis = Basis::FileDates,
             "--near" => request.settings.near_days = value(&mut i, "--near")?.parse().map_err(|_| "--near needs a whole number of days.".to_owned())?,
-            "--name" => request.name = Some(value(&mut i, "--name")?),
-            "--window-end-date" => request.settings.window_ends.push(value(&mut i, "--window-end-date")?),
+            "--name" => {
+                let name = value(&mut i, "--name")?;
+                if name.trim().is_empty() {
+                    return Err("--name needs a name for the analysis, not an empty one. Give it words, or leave --name out.".into());
+                }
+                request.name = Some(name);
+            }
+            "--window-end-date" => {
+                let date = value(&mut i, "--window-end-date")?;
+                if !is_calendar_date(date.trim()) {
+                    return Err(format!("{date} is not a date. Write --window-end-date as YYYY-MM-DD, for example 2027-03-01. For a milestone use --window-end-milestone ID."));
+                }
+                request.settings.window_ends.push(date.trim().to_owned());
+            }
             "--window-end-milestone" => request.settings.window_ends.push(value(&mut i, "--window-end-milestone")?),
             "--import-context" => {
                 let path = value(&mut i, "--import-context")?;
-                let bytes = std::fs::read(&path).map_err(|e| format!("{path}: {e}"))?;
+                let bytes = sam_compare::read_json_bytes(std::path::Path::new(&path))?;
                 request.settings.import_context = Some(serde_json::from_slice(&bytes).map_err(|e| format!("{path}: {e}"))?);
             }
             "--out" => out = Some(value(&mut i, "--out")?),

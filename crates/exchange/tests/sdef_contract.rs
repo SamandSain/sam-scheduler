@@ -56,6 +56,18 @@ fn refused(bytes: Vec<u8>) -> String {
 }
 
 #[test]
+fn missing_end_and_wrong_file_kinds_are_named() {
+    let text = String::from_utf8(good()).unwrap();
+    for stop in ["PRED", "END"] {
+        let cut = text.split_once(stop).unwrap().0;
+        assert!(refused(cut.as_bytes().to_vec()).contains("END record"));
+    }
+    for (bytes, kind) in [("{}", "JSON"), ("hello", "plain text"), ("SQLite format 3\0", "SQLite")] {
+        assert!(refused(bytes.as_bytes().to_vec()).contains(kind));
+    }
+}
+
+#[test]
 fn good_file_imports_as_a_project() {
     let p = import(good()).expect("good SDEF imports");
     assert_eq!(p.report.profile, "sdef-single-project-v1");

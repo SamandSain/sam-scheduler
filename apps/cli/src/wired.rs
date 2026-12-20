@@ -56,36 +56,36 @@ pub const WIRED: &[Wired] = &[
     w("top-down", "workspace", Read, "Top Down Estimation", "DB ID [NEW_JSON]", false),
     w("top-down-compare", "workspace", Read, "Top Down Estimation", "DB ID REQUEST.json", false),
     w("preview-top-down", "workspace", Preview, "Top Down Estimation", "DB ID REQUEST.json", false),
-    w("commit-top-down", "workspace", Commit, "Top Down Estimation", "DB ID REQUEST.json PREVIEW_SHA256", false),
+    w("commit-top-down", "workspace", Commit, "Top Down Estimation", "DB ID REQUEST.json APPROVAL_CODE", false),
     w("tracking", "workspace", Read, "Tracking Layouts", "DB ID [LAYOUT [NEW_JSON]] [--text]", false),
     w("admin-categories", "workspace", Read, "Admin Categories", "DB", false),
     w("preview-admin-categories", "workspace", Preview, "Admin Categories", "DB REQUEST.json", true),
-    w("commit-admin-categories", "workspace", Commit, "Admin Categories", "DB REQUEST.json PREVIEW_SHA256", true),
+    w("commit-admin-categories", "workspace", Commit, "Admin Categories", "DB REQUEST.json APPROVAL_CODE", true),
     w("admin-preferences", "workspace", Read, "Admin Preferences", "DB", false),
     w("preview-admin-preferences", "workspace", Preview, "Admin Preferences", "DB REQUEST.json", true),
-    w("commit-admin-preferences", "workspace", Commit, "Admin Preferences", "DB REQUEST.json PREVIEW_SHA256", true),
+    w("commit-admin-preferences", "workspace", Commit, "Admin Preferences", "DB REQUEST.json APPROVAL_CODE", true),
     w("funding-dictionary", "workspace", Read, "Enterprise Funding Sources", "DB", false),
     w("preview-funding-dictionary", "workspace", Preview, "Enterprise Funding Sources", "DB REQUEST.json", true),
-    w("commit-funding-dictionary", "workspace", Commit, "Enterprise Funding Sources", "DB REQUEST.json PREVIEW_SHA256", true),
+    w("commit-funding-dictionary", "workspace", Commit, "Enterprise Funding Sources", "DB REQUEST.json APPROVAL_CODE", true),
     w("financial-period-calendars", "workspace", Read, "Financial Period Calendars", "DB", false),
     w("top-down", "lan", Read, "Top Down Estimation", "ORIGIN ID [NEW_JSON]", false),
     w("top-down-compare", "lan", Read, "Top Down Estimation", "ORIGIN ID REQUEST.json", false),
     w("preview-top-down", "lan", Preview, "Top Down Estimation", "ORIGIN ID REQUEST.json", false),
-    w("commit-top-down", "lan", Commit, "Top Down Estimation", "ORIGIN ID REQUEST.json PREVIEW_SHA256", false),
+    w("commit-top-down", "lan", Commit, "Top Down Estimation", "ORIGIN ID REQUEST.json APPROVAL_CODE", false),
     w("tracking", "lan", Read, "Tracking Layouts", "ORIGIN ID [LAYOUT [NEW_JSON]] [--text]", false),
     w("admin-categories", "lan", Read, "Admin Categories", "ORIGIN", false),
     w("preview-admin-categories", "lan", Preview, "Admin Categories", "ORIGIN REQUEST.json", true),
-    w("commit-admin-categories", "lan", Commit, "Admin Categories", "ORIGIN REQUEST.json PREVIEW_SHA256", true),
+    w("commit-admin-categories", "lan", Commit, "Admin Categories", "ORIGIN REQUEST.json APPROVAL_CODE", true),
     w("admin-preferences", "lan", Read, "Admin Preferences", "ORIGIN", true),
     w("preview-admin-preferences", "lan", Preview, "Admin Preferences", "ORIGIN REQUEST.json", true),
-    w("commit-admin-preferences", "lan", Commit, "Admin Preferences", "ORIGIN REQUEST.json PREVIEW_SHA256", true),
+    w("commit-admin-preferences", "lan", Commit, "Admin Preferences", "ORIGIN REQUEST.json APPROVAL_CODE", true),
     w("funding-dictionary", "lan", Read, "Enterprise Funding Sources", "ORIGIN", false),
     w("preview-funding-dictionary", "lan", Preview, "Enterprise Funding Sources", "ORIGIN REQUEST.json", true),
-    w("commit-funding-dictionary", "lan", Commit, "Enterprise Funding Sources", "ORIGIN REQUEST.json PREVIEW_SHA256", true),
+    w("commit-funding-dictionary", "lan", Commit, "Enterprise Funding Sources", "ORIGIN REQUEST.json APPROVAL_CODE", true),
     w("financial-period-calendars", "lan", Read, "Financial Period Calendars", "ORIGIN", false),
     w("mail", "lan", Read, "E-Mail Settings", "ORIGIN", false),
     w("preview-mail", "lan", Preview, "E-Mail Settings", "ORIGIN CHANGE.json", false),
-    w("commit-mail", "lan", Commit, "E-Mail Settings", "ORIGIN CHANGE.json PREVIEW_SHA256", false),
+    w("commit-mail", "lan", Commit, "E-Mail Settings", "ORIGIN CHANGE.json APPROVAL_CODE", false),
     w("mail-captured", "lan", Read, "E-Mail Settings", "ORIGIN", false),
     w("mail-test", "lan", Capture, "E-Mail Settings", "ORIGIN REQUEST.json", false),
 ];
@@ -101,13 +101,13 @@ pub fn help() -> String {
         }
     }
     out.push_str(
-        "  Each preview-X prints the exact lines and a PREVIEW_SHA256 and writes nothing; commit-X takes the same request file and\n  that fingerprint and saves only if it still matches what is saved now. Top Down REQUEST.json is {\"expected_revision\":N,\"op\":{\"operation\":\"set_wbs_weight\"|\"set_activity_weight\"|\"save_estimate\"|\"remove_estimate\"|\"apply\"|\"apply_saved\"|\"apply_estimate\"|\"save_estimate_as\"|\"apply_history\"|\"remove_history\",...}}.\n  Admin Categories, Admin Preferences and Funding REQUEST.json files are the same change the desktop dialogs send. E-Mail CHANGE.json is {\"expected_revision\",\"settings\",\"password\":{\"action\":\"keep\"|\"clear\"|\"set\",\"value\"}}; mail-test records a message in the local capture list and sends nothing.\n",
+        "  Each preview-X prints the exact lines and a APPROVAL_CODE and writes nothing; commit-X takes the same request file and\n  that fingerprint and saves only if it still matches what is saved now. Top Down REQUEST.json is {\"expected_revision\":N,\"op\":{\"operation\":\"set_wbs_weight\"|\"set_activity_weight\"|\"save_estimate\"|\"remove_estimate\"|\"apply\"|\"apply_saved\"|\"apply_estimate\"|\"save_estimate_as\"|\"apply_history\"|\"remove_history\",...}}.\n  Admin Categories, Admin Preferences and Funding REQUEST.json files are the same change the desktop dialogs send. E-Mail CHANGE.json is {\"expected_revision\",\"settings\",\"password\":{\"action\":\"keep\"|\"clear\"|\"set\",\"value\"}}; mail-test records a message in the local capture list and sends nothing.\n",
 );
     out
 }
 
 fn request<T: DeserializeOwned>(file: &str) -> Result<T, String> {
-    sam_domain::strict_json::parse(&sam_compare::read_bounded(Path::new(file))?)
+    sam_compare::read_json(Path::new(file))
 }
 
 fn emit(value: &impl serde::Serialize, output: Option<&str>) -> Result<(), String> {
@@ -127,7 +127,7 @@ fn approval<'a>(op: &str, preview_name: &str, tail: &[&'a str]) -> Result<Option
         (true, []) => Ok(None),
         (false, [sha]) => Ok(Some(*sha)),
         _ => Err(format!(
-            "Use {preview_name} ... REQUEST.json, then {} ... REQUEST.json PREVIEW_SHA256.",
+            "Use {preview_name} ... REQUEST.json, then {} ... REQUEST.json APPROVAL_CODE.",
             preview_name.replacen("preview-", "commit-", 1)
 )),
     }
@@ -250,7 +250,7 @@ fn workspace_run(args: &[&str]) -> Result<u8, String> {
             let commit = PreviewCommit { request: request(file)?, preview_sha256: (*sha).into() };
             emit(&finance_dictionary::commit_in_workspace(&mut Workspace::open(Path::new(path))?, commit)?, None)?;
         }
-        _ => return Err("Check the argument list with workspace help.".into()),
+        _ => return Err("Check the argument list: sam-scheduler help workspace shows every workspace command with its arguments.".into()),
     }
     Ok(0)
 }

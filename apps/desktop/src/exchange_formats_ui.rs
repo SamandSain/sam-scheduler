@@ -6,6 +6,10 @@
 //! `export_uncefact`, `xlsx_exchange`), so both refuse the same things. Imports preview first and stage the project
 //! like the expected result XML (Commit Changes saves it); outputs are create-only. An export of a shared project writes from the
 //! saved revision, as `lan export-*` does. SAM's own build for each format: no parity is claimed.
+#[cfg(target_arch = "wasm32")]
+use sam_commands::SessionLocal as _;
+#[cfg(target_arch = "wasm32")]
+use sam_commands::obs_import::FileRequestLocal as _;
 use crate::{
     app::{Action, App},
     dialogs::{Dialog, FileAction},
@@ -116,7 +120,7 @@ impl Format {
             (Self::IpmdarSpd, _) => "Writes the saved schedule and the project baseline as an IPMDAR Schedule Performance Dataset 1.0 ZIP. Export only. Nothing is written if the project has not been scheduled, the schedule is out of date (schedule it first), a calendar has 24-hour lags, or the data does not fit the format.",
             (Self::IpmdarCpd, _) => "Writes an IPMDAR Contract Performance Dataset 1.0 from the saved earned-value inputs, the baseline's planned value and the budget-rate estimate at completion. Export only. Nothing is written if the project has no saved or up-to-date performance inputs, no completed activity, or figures in more than one currency. An activity with unknown figures is left out and named in the result.",
             (Self::Uncefact, _) => "Writes the saved schedule and the project baseline as a UN/CEFACT CostScheduleReportDocument XML file. Export only. The creation time is the time of the export (UTC). Nothing is written if the project has not been scheduled, the schedule is out of date, or the project has nothing the report can describe (for example no activities).",
-            (Self::Sdef, Direction::Export) => "Writes one project as SDEF (Standard Data Exchange Format), flat, without resources. Nothing is written if the project has resources or assignments, links to other projects, Level of Effort or WBS Summary activities, a constraint other than Start On or After and Finish On or Before (or more than one), Start to Finish links, a duration over 999 days, an activity ID over ten characters, text outside printable ASCII, dates outside 1950 to 2049, baselines kept only in this workspace, or accepted leveling.",
+            (Self::Sdef, Direction::Export) => "Writes one project as SDEF (Standard Data Exchange Format), flat, without resources. Nothing is written if the project has resources or assignments, links to other projects, Level of Effort or WBS Summary activities, a constraint other than Start On or After and Finish On or Before (or more than one), Start to Finish links, a duration over 999 days, an activity ID over ten characters, text outside printable ASCII, dates outside 1950 to 2049, or accepted leveling. Baselines stay in SAM.",
             (Self::Sdef, Direction::Import) => "Previews an SDEF file as one new project without resources. Commit Changes (F10) saves it. Anything that cannot be taken is rejected with the reason, and the preview rejects exactly what the import rejects.",
             (Self::Xlsx, Direction::Export) => "Writes the project as an Excel workbook: one worksheet per subject, or only a template's worksheets and columns. Nothing is written in the cases where an XER export would not write (baselines kept only in this workspace, accepted leveling, an out-of-date schedule, a project that came from SDEF or Microsoft Project). A SAM project also needs the export date and the currency code.",
             (Self::MspXml, Direction::Export) => "Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.",
@@ -154,7 +158,7 @@ pub(crate) enum ImportTab {
 pub(crate) fn import_tabs(ui: &mut egui::Ui, current: ImportTab, path: &str, shared: bool) -> Option<Dialog> {
     let mut next = None;
     ui.horizontal_wrapped(|ui| {
-        if !shared && ui.selectable_label(current == ImportTab::Sam, "SAM project (.sam.json)").clicked() && current != ImportTab::Sam {
+        if !shared && !crate::app::in_tryout() && ui.selectable_label(current == ImportTab::Sam, "SAM project (.sam.json)").clicked() && current != ImportTab::Sam {
             next = Some(Dialog::File { action: FileAction::Import, path: path.to_owned(), export_date: String::new(), currency: String::new(), xer_inputs_only: false, xer_preview: None });
         }
         if ui.selectable_label(current == ImportTab::Xer, "Source project (.xer)").clicked() && current != ImportTab::Xer {
@@ -225,13 +229,7 @@ fn retarget(from: &str, suffix: &str, fallback_stem: &str) -> String {
 }
 
 pub(crate) fn read_bounded(path: &Path, cap: u64) -> Result<Vec<u8>, String> {
-    use std::io::Read;
-    let mut bytes = Vec::new();
-    std::fs::File::open(path)
-.map_err(|e| read_error(path, &e))?
-.take(cap + 1)
-.read_to_end(&mut bytes)
-.map_err(|e| read_error(path, &e))?;
+    let bytes = crate::files::read_capped(path, cap).map_err(|e| read_error(path, &e))?;
     if bytes.len() as u64 > cap {
         return Err(format!("{} is larger than {} MiB.", path.display(), cap / 1024 / 1024));
     }
@@ -309,6 +307,41 @@ pub(crate) struct Outcome {
     pub(crate) replacement: Option<Dialog>,
 }
 
+/// One export written to `target`: the desktop calls the session's own writer (create-only, the crate's own sentences);
+/// the browser builds the same bytes and downloads them under the name of `target`, with the same report.
+fn write_out<R>(
+    target: &Path,
+    desktop: impl FnOnce(&Path) -> Result<R, String>,
+    bytes: impl FnOnce() -> Result<(Vec<u8>, R), String>,
+) -> Result<R, String> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = bytes;
+        desktop(target)
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let _ = desktop;
+        let (bytes, report) = bytes()?;
+        crate::files::write_new(target, &bytes)?;
+        Ok(report)
+    }
+}
+
+/// The OBS an IPMDAR export names managers from: none when it cannot be read (as before); in the browser the export
+/// waits while the server has not answered.
+fn obs_for_export(app: &App) -> Result<Option<sam_domain::obs::Directory>, String> {
+    match crate::obs_ui::load(app) {
+        Err(e) if crate::dialogs::browser_call::is_busy(&e) => Err(e),
+        answer => Ok(answer.ok()),
+    }
+}
+
+/// True while a server call this window made is in flight: the window runs its button's code again until it ends.
+fn replaying(ctx: &egui::Context) -> bool {
+    ["wbs-preview", "excel-template", "obs-load", "shared-import-preview"].iter().any(|key| crate::dialogs::browser_call::working(ctx, key))
+}
+
 fn commit_wbs(
     app: &mut App,
     request: &sam_commands::wbs_xlsx::Request,
@@ -327,8 +360,17 @@ fn commit_wbs(
             return Err("The shared destination changed. Preview the workbook again.".into());
         }
         let client = sam_lan_client::Client::from_env(origin)?;
-        client.commit_wbs_xlsx(&id, &sam_commands::wbs_xlsx::approval(request.clone(), &review.preview_sha256))
-.map_err(|e| e.to_string())?;
+        #[cfg(not(target_arch = "wasm32"))]
+        ui_blocking!(client.commit_wbs_xlsx(&id, &sam_commands::wbs_xlsx::approval(request.clone(), &review.preview_sha256))
+.map_err(|e| e.to_string()))?;
+        // The browser sends it as a job; the window runs this again each frame until the server has answered.
+        #[cfg(target_arch = "wasm32")]
+        {
+            let approval = sam_commands::wbs_xlsx::approval(request.clone(), &review.preview_sha256);
+            crate::dialogs::browser_call::call("wbs-commit", || async move {
+                client.commit_wbs_xlsx(&id, &approval).await.map(|_| ()).map_err(|e| e.to_string())
+            })?;
+        }
         if let Err(error) = app.start_shared_refresh(ctx) {
             return Ok(format!("Committed WBS changes. Refresh the project to see them ({error})."));
         }
@@ -341,6 +383,8 @@ fn commit_wbs(
 }
 
 impl Page {
+    pub(crate) fn path(&self) -> &str { &self.path }
+
     pub(crate) fn new(direction: Direction, format: Format, from_path: &str) -> Self {
         let path = match direction {
             Direction::Import => from_path.to_owned(),
@@ -355,7 +399,7 @@ impl Page {
             // r28 walk G1: an export starts with today's date (this computer's clock) and the base currency.
             export_date: crate::date_picker::local_today().format("%Y-%m-%d").to_string(),
             currency: crate::rate_display::base_currency(),
-            layout: Layout::Compat,
+            layout: Layout::Subjects,
             template: String::new(),
             context: default_context(),
             preview: None,
@@ -409,39 +453,53 @@ impl Page {
         let notes = |notices: &[String]| if notices.is_empty() { String::new() } else { format!(" {}", notices.join(" ")) };
         Ok(match self.format {
             Format::WbsXlsx => {
-                session.export_wbs_xlsx(target)?;
+                write_out(target, |t| session.export_wbs_xlsx(t), || session.export_wbs_xlsx_bytes().map(|bytes| (bytes, ())))?;
                 format!("Exported WBS workbook to {path}.")
             }
             Format::Cpp => return Err("Preview the CPP package before creating it.".into()),
             Format::IpmdarSpd => {
-                let report = session.export_ipmdar_spd_with_obs(target, Units::parse(&self.units)?, &self.metadata()?, crate::obs_ui::load(app).ok().as_ref())?;
+                let (units, metadata) = (Units::parse(&self.units)?, self.metadata()?);
+                let obs = obs_for_export(app)?;
+                let report = write_out(
+                    target,
+                    |t| session.export_ipmdar_spd_with_obs(t, units, &metadata, obs.as_ref()),
+                    || session.export_ipmdar_spd_bytes(units, &metadata, obs.as_ref()),
+)?;
                 format!("Exported the IPMDAR Schedule Performance Dataset ({} bytes): {path}.{}", report.bytes, notes(&report.notices))
             }
             Format::IpmdarCpd => {
-                let report = session.export_ipmdar_cpd_with_obs(target, &self.metadata()?, crate::obs_ui::load(app).ok().as_ref())?;
+                let metadata = self.metadata()?;
+                let obs = obs_for_export(app)?;
+                let report = write_out(
+                    target,
+                    |t| session.export_ipmdar_cpd_with_obs(t, &metadata, obs.as_ref()),
+                    || session.export_ipmdar_cpd_bytes(&metadata, obs.as_ref()),
+)?;
                 let left_out = if report.excluded.is_empty() { String::new() } else { format!(" {} activities were left out: {}.", report.excluded.len(), report.excluded.join("; ")) };
                 format!("Exported the IPMDAR Contract Performance Dataset ({} work packages, {}, {} bytes): {path}.{left_out}{}", report.work_packages, report.currency, report.bytes, notes(&report.notices))
             }
             Format::Uncefact => {
-                let report = session.export_uncefact(target, &self.uncefact_template()?, &sam_commands::uncefact_exchange::now_stamp()?)?;
+                let (template, stamp) = (self.uncefact_template()?, sam_commands::uncefact_exchange::now_stamp()?);
+                let report = write_out(target, |t| session.export_uncefact(t, &template, &stamp), || session.export_uncefact_bytes(&template, &stamp))?;
                 format!("Exported UN/CEFACT XML ({} bytes): {path}.{}", report.bytes, notes(&report.notices))
             }
             Format::Sdef => {
-                let report = session.export_sdef(target)?;
+                let report = write_out(target, |t| session.export_sdef(t), || session.export_sdef_bytes())?;
+                let snapshots = if report.baselines_left_out == 0 { "" } else { " Baselines stayed in SAM." };
                 format!(
-                    "Exported SDEF ({} activities, {} relationships, {} calendars, {} bytes): {path}. {} values rounded to whole days, {} names shortened. {}",
+                    "Exported SDEF ({} activities, {} relationships, {} calendars, {} bytes): {path}.{snapshots} {} values rounded to whole days, {} names shortened. {}",
                     report.activities, report.relationships, report.calendars, report.bytes, report.rounded_values, report.names_shortened, report.note
 )
             }
             Format::MspXml => {
-                let report = session.export_msp_version(target, self.msp_version)?;
+                let report = write_out(target, |t| session.export_msp_version(t, self.msp_version), || session.export_msp_version_bytes(self.msp_version))?;
                 format!(
                     "Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {path}. {}",
                     self.msp_version.label(), report.activities, report.summary_tasks, report.relationships, report.calendars, report.notes_left_out, report.bytes, report.note
 )
             }
             Format::Mpx => {
-                let report = session.export_mpx(target, false)?;
+                let report = write_out(target, |t| session.export_mpx(t, false), || session.export_mpx_bytes(false))?;
                 format!(
                     "Exported MPX ({} activities, {} relationships, {} calendars, {} notes written, {} notes left out, {} bytes): {path}. {}",
                     report.activities, report.relationships, report.calendars, report.notes_written, report.notes_left_out, report.bytes, report.note
@@ -453,10 +511,13 @@ impl Page {
                 }
                 let (date, currency) = (self.export_date.trim(), self.currency.trim());
                 let report = match self.layout {
-                    Layout::Tables => session.export_xlsx(target, date, currency)?,
-                    Layout::Subjects => session.export_xlsx_subjects(target, date, currency)?,
-                    Layout::Compat => session.export_xlsx_compat(target, date, currency)?,
-                    Layout::Template => session.export_xlsx_template(target, date, currency, &self.workbook_template(app)?.ok_or("Choose an Excel template.")?)?,
+                    Layout::Tables => write_out(target, |t| session.export_xlsx(t, date, currency), || session.export_xlsx_bytes(date, currency))?,
+                    Layout::Subjects => write_out(target, |t| session.export_xlsx_subjects(t, date, currency), || session.export_xlsx_subjects_bytes(date, currency))?,
+                    Layout::Compat => write_out(target, |t| session.export_xlsx_compat(t, date, currency), || session.export_xlsx_compat_bytes(date, currency))?,
+                    Layout::Template => {
+                        let template = self.workbook_template(app)?.ok_or("Choose an Excel template.")?;
+                        write_out(target, |t| session.export_xlsx_template(t, date, currency, &template), || session.export_xlsx_template_bytes(date, currency, &template))?
+                    }
                 };
                 format!("Exported the workbook ({} worksheets, {} bytes): {path}.", report.sheets.len(), report.bytes)
             }
@@ -471,6 +532,10 @@ impl Page {
         }
         wizards::check_path(Direction::Import, path)?;
         let stored = || -> Result<std::collections::BTreeSet<String>, String> {
+            // The browser try-out holds no stored projects: what comes in replaces the open project.
+            if crate::app::in_tryout() {
+                return Ok(Default::default());
+            }
             Ok(app.store.as_ref().ok_or("No workspace")?.list()?.into_iter().map(|p| p.id).collect())
         };
         let exists = "A project with that ID already exists. Import does not overwrite existing projects.";
@@ -525,6 +590,17 @@ impl Page {
                 if previews.is_empty() {
                     return Err("The workbook holds no project. Nothing was imported.".into());
                 }
+                if crate::app::in_tryout() {
+                    // One project opens in memory (a workbook of several needs the company's workspace).
+                    if previews.len() > 1 {
+                        return Err(crate::app::tryout_locked("Importing a file of several projects at once").unwrap_or_default());
+                    }
+                    let Some(p) = previews.into_iter().next() else { return Err("The workbook holds no project. Nothing was imported.".into()) };
+                    sam_commands::Session::new(p.document.clone()).map_err(|e| format!("Workbook: {e}. The workbook was not imported."))?;
+                    let mut lines = vec![format!("{} bytes, {} worksheets, 1 project", report.workbook_bytes, report.sheets.len())];
+                    lines.extend(report.notes.iter().cloned());
+                    return Ok(Preview::Single { document: Box::new(p.document), lines });
+                }
                 let stored = stored()?;
                 for p in &previews {
                     if stored.contains(&p.document.input.project.id) {
@@ -557,7 +633,17 @@ impl Page {
                     let (origin, active_id) = app.lan.target();
                     if id != &active_id || app.lan.group_active() { return Err("Open a single shared destination project.".into()); }
                     let client = sam_lan_client::Client::from_env(&origin)?;
-                    (client.preview_wbs_xlsx(id, &request).map_err(|e| e.to_string())?, Some(origin))
+                    #[cfg(not(target_arch = "wasm32"))]
+                    let review = ui_blocking!(client.preview_wbs_xlsx(id, &request).map_err(|e| e.to_string()))?;
+                    // The browser sends it as a job; the window runs this again each frame until the server answers.
+                    #[cfg(target_arch = "wasm32")]
+                    let review = {
+                        let (id, request) = (id.clone(), request.clone());
+                        crate::dialogs::browser_call::call("wbs-preview", || async move {
+                            client.preview_wbs_xlsx(&id, &request).await.map_err(|e| e.to_string())
+                        })?
+                    };
+                    (review, Some(origin))
                 } else {
                     let current = sam_commands::lan::ProjectRevision { revision: session.revision(), state: session.state().clone() };
                     (sam_commands::wbs_xlsx::stage(current, &request)?.1, None)
@@ -575,9 +661,8 @@ impl Page {
         crate::kit::rule(ui);
         wizards::show(ui, self.direction);
         if exporting {
-            let shared = app.lan.active();
             ui.horizontal_wrapped(|ui| {
-                if !shared && ui.add(crate::kit::cmd("SAM project, schedule table and source files...")).clicked() {
+                if !crate::app::in_tryout() && ui.add(crate::kit::cmd("SAM project, schedule table and source files...")).clicked() {
                     out.replacement = Some(Dialog::File { action: FileAction::ExportSam, path: retarget(&self.path, ".sam.json", "project"), export_date: String::new(), currency: String::new(), xer_inputs_only: false, xer_preview: None });
                 }
                 if let Some(next) = export_tabs(ui, Some(self.format), &self.path) {
@@ -645,12 +730,13 @@ impl Page {
             }
             let (ok, cancel) = crate::dialogs::footer(ui, "Import Project");
             out.close = cancel;
-            if ok {
+            if ok || crate::dialogs::browser_call::working(ui.ctx(), "wbs-commit") {
                 match preview {
                     Preview::Single { document, .. } => out.action = Some(Action::ImportDocument(document.clone())),
                     Preview::Xlsx { request, approval, .. } => out.action = Some(Action::CommitLocalWorkbook(Box::new(request.clone()), approval.clone())),
                     Preview::Wbs { request, review, origin } => {
-                        out.result = Some(commit_wbs(app, request, review, origin.as_deref(), ui.ctx()));
+                        out.result = Some(commit_wbs(app, request, review, origin.as_deref(), ui.ctx()))
+.filter(|r| !matches!(r, Err(e) if crate::dialogs::browser_call::is_busy(e)));
                         out.close = out.result.as_ref().is_some_and(Result::is_ok);
                     }
                 }
@@ -662,30 +748,37 @@ impl Page {
             return out;
         }
         self.fields(app, ui);
+        if exporting && self.format == Format::Sdef && app.session.as_ref().is_some_and(|s| !s.state().baselines.is_empty()) {
+            ui.label("SDEF includes the current schedule only. Your baselines stay in SAM.");
+        }
         let (ok, cancel) = crate::dialogs::footer(ui, if exporting { "Save" } else { "Preview Import" });
         out.close = cancel;
-        if ok {
+        crate::dialogs::browser_call::show_working(ui);
+        if ok || replaying(ui.ctx()) {
             if exporting {
-                out.result = Some(self.export(app));
+                out.result = Some(self.export(app)).filter(|r| !matches!(r, Err(e) if crate::dialogs::browser_call::is_busy(e)));
             } else if self.format == Format::Xlsx && app.lan.active() {
                 let result = (|| {
                     let path = self.path.trim();
                     wizards::check_path(Direction::Import, path)?;
                     let bytes = read_bounded(Path::new(path), MAX_INPUT_BYTES)?;
                     let template = self.workbook_template(app)?;
-                    app.preview_shared_compat_import(sam_commands::obs_import::FileRequest {
+                    let context = self.context.clone();
+                    app.preview_shared_compat_import_from(move || Ok(sam_commands::obs_import::FileRequest {
                         source: sam_commands::obs_import::FileSource::Xlsx { bytes, template },
-                        context: self.context.clone(),
+                        context,
                         expected_revisions: Default::default(), new_copies: Default::default(),
-                    }, self.replace_shared)
+                    }), self.replace_shared)
                 })();
                 match result {
                     Ok(dialog) => out.replacement = Some(dialog),
+                    Err(e) if crate::dialogs::browser_call::is_busy(&e) => {}
                     Err(e) => out.result = Some(Err(e)),
                 }
             } else {
                 match self.check_import(app) {
                     Ok(preview) => self.preview = Some(preview),
+                    Err(e) if crate::dialogs::browser_call::is_busy(&e) => {}
                     Err(e) => out.result = Some(Err(e)),
                 }
             }
@@ -699,7 +792,14 @@ impl Page {
         if spec.starts_with("shared:") || spec.starts_with("personal:") {
             let (origin, _) = app.lan.target();
             if origin.is_empty() { return Err("Choose a template file; catalog templates are not available.".into()); }
-            return sam_lan_client::Client::from_env(&origin)?.excel_template(spec).map(Some);
+            #[cfg(not(target_arch = "wasm32"))]
+            return ui_blocking!([sam_commands::exchange_templates::ExcelTemplate] sam_lan_client::Client::from_env(&origin)?.excel_template(spec)).map(Some);
+            // The browser asks as a job; the window runs this again each frame until the server answers.
+            #[cfg(target_arch = "wasm32")]
+            {
+                let (client, spec) = (sam_lan_client::Client::from_env(&origin)?, spec.to_owned());
+                return crate::dialogs::browser_call::call("excel-template", || async move { client.excel_template(&spec).await }).map(Some);
+            }
         }
         load_template(spec).map(Some)
     }
@@ -708,7 +808,11 @@ impl Page {
         let exporting = self.direction == Direction::Export;
         let native = app.session.as_ref().is_none_or(|s| s.document().source_xer.is_none());
         crate::layout::form_grid("exchange-format-fields").num_columns(2).show(ui, |ui| {
-            let label = ui.label("Full file path");
+            let label = ui.label(match (crate::app::in_tryout(), exporting) {
+                (true, false) => "File to bring in",
+                (true, true) => "File name",
+                _ => "Full file path",
+            });
             let kind = if exporting { crate::file_picker::Kind::Save } else { crate::file_picker::Kind::Open };
             crate::file_picker::path_box(ui, &mut self.path, kind, self.format.label(), 420.).labelled_by(label.id);
             ui.end_row();
@@ -738,11 +842,11 @@ impl Page {
 .selected_text(match self.layout {
                             Layout::Tables => "XER tables, one worksheet each",
                             Layout::Subjects => "One worksheet per subject",
-                            Layout::Compat => "Source default template (Activities, Relationships, Expenses, Resources, Assignments)",
+                            Layout::Compat => "Source template (export only)",
                             Layout::Template => "A SAM template",
                         })
 .show_ui(ui, |ui| {
-                            ui.selectable_value(&mut self.layout, Layout::Compat, "Source default template (Activities, Relationships, Expenses, Resources, Assignments)");
+                            ui.selectable_value(&mut self.layout, Layout::Compat, "Source template (export only)");
                             ui.selectable_value(&mut self.layout, Layout::Tables, "XER tables, one worksheet each");
                             ui.selectable_value(&mut self.layout, Layout::Subjects, "One worksheet per subject");
                             ui.selectable_value(&mut self.layout, Layout::Template, "A SAM template");
@@ -814,6 +918,13 @@ mod tests {
         // Compared as paths: on Windows the new name is joined with a backslash.
         assert_eq!(Path::new(&retarget("/x/job.xer", ".zip", "project")), Path::new("/x/job.zip"));
         assert!(retarget("/x/", ".sdef", "project").ends_with("project.sdef"));
+    }
+
+    #[test]
+    fn workbook_export_starts_with_a_layout_sam_can_read() {
+        let page = Page::new(Direction::Export, Format::Xlsx, "project.xer");
+        assert_eq!(page.layout, Layout::Subjects);
+        assert_eq!(page.path, "project.xlsx");
     }
 
     #[test]

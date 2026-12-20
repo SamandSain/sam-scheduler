@@ -157,8 +157,7 @@ mod tests {
 
     #[tokio::test]
     async fn scoped_catalog_and_external_layout_commits_recheck_access() {
-        let Ok(url) = std::env::var("SAM_TEST_DATABASE_URL") else { return; };
-        let store = Store::connect(&url).unwrap();
+        let Some(store) = Store::connect_test_database().await else { return };
         let tag = std::process::id();
         let alice_id = format!("layout-alice-{tag}");
         let bob_id = format!("layout-bob-{tag}");

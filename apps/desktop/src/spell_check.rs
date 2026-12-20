@@ -5,8 +5,7 @@
 //! `spellbook` crate. Accepted replacements are staged in the dialog, then applied together
 //! through the Global Change preview and apply route (`Session::preview_global_names` /
 //! `apply_global_names_preview`), the same reviewed route as Edit > Replace, so a Spell Check is
-//! one undoable step and shares every refusal of Global Change (retained source projects,
-//! unfinished drafts, shared projects).
+//! one undoable step, including on imported schedules.
 //!
 //! Eligible text: activity names. Skipped: activity IDs, WBS names, notes and any text with
 //! digits, e-mail addresses, web addresses, underscores or only capital letters (codes and

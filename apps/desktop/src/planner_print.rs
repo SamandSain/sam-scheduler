@@ -176,7 +176,7 @@ pub(crate) fn print_controls(app: &mut App, ui: &mut egui::Ui, view: View, setup
         if ui.add(crate::kit::cmd("Save PDF")).clicked() {
             let path = Path::new(&path);
             let result = if path.extension().and_then(|ext| ext.to_str()).is_some_and(|ext| ext.eq_ignore_ascii_case("pdf")) {
-                sam_commands::write_new(path, &job.pdf()).map(|_| format!("Saved {} page(s) to {}.", pages, path.display()))
+                crate::files::write_new(path, &job.pdf()).map(|_| format!("Saved {} page(s) to {}.", pages, path.display()))
             } else { Err("Choose a new .pdf path.".into()) };
             app.report(result);
         }

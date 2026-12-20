@@ -7,12 +7,12 @@ use sam_domain::{
     sha256,
     workspace::{CalculatedSchedule, ClosedProjectLink, LinkedScheduleContext, LocalResource, ProjectDocument, ProjectState, ResourceType, ScheduleTransition},
 };
+#[cfg(feature = "local-store")]
 use sam_storage::Workspace;
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, BTreeSet},
-    fs::OpenOptions,
-    io::{Read, Write},
+    io::Read,
     path::Path,
 };
 
@@ -25,20 +25,26 @@ pub mod path_order;
 pub mod editing_batches;
 pub mod import_safety;
 pub mod admin_preferences;
+#[cfg(feature = "local-store")]
 pub mod compat_database;
 mod period_figures;
 /// Database Configuration's Load sample data.
+#[cfg(feature = "local-store")]
 pub mod sample_projects;
 /// Database Configuration's Test, Save and the standard command line.
+#[cfg(feature = "local-store")]
 pub mod database_configuration;
 pub mod eppm;
 pub mod timesheet_approval;
+#[cfg(feature = "local-store")]
 pub mod compat_security;
+#[cfg(feature = "local-store")]
 pub mod compat_settings;
 pub mod external_report;
 pub mod user_preferences;
 pub mod assignment_preferences;
 pub mod admin_categories;
+#[cfg(feature = "local-store")]
 pub mod project_copy;
 pub mod new_project;
 pub mod currencies;
@@ -66,6 +72,7 @@ pub mod risk_network;
 pub mod risk_analysis;
 pub mod summaries;
 pub mod tracking;
+#[cfg(feature = "local-store")]
 pub mod reflection_project;
 pub mod reflections;
 pub mod baseline_controls;
@@ -116,9 +123,16 @@ mod expenses;
 mod planned_value;
 mod schedule_indicators;
 pub use expenses::require_edit as require_expense_edit;
+#[cfg(feature = "local-store")]
 pub use sam_storage::locks as project_locks;
+#[cfg(feature = "local-store")]
 pub use sam_storage::checkout_transfer;
+#[cfg(feature = "local-store")]
 pub use sam_storage::offline;
+/// The record-level reconcile is plain JSON work (no database): a build without the local store takes the same source file.
+#[cfg(not(feature = "local-store"))]
+#[path = "../../storage/src/offline.rs"]
+pub mod offline;
 /// Record-level merging of concurrent shared edits.
 pub mod record_merge;
 pub use schedule_indicators::{WbsIndicatorAmounts, WbsIndicatorReport, WbsIndicatorRow};
@@ -210,7 +224,7 @@ mod desktop_review;
 pub use desktop_review::{ReviewLine, ReviewPreview, ReviewRoute, manual_status_activity};
 mod command_stack;
 pub use command_stack::on_command_stack;
-pub use check_schedule::{CheckRow, ScheduleCheckReport, ScheduleViewCheck, check_schedule_report, check_schedule_view_activities, parse_check_duration, validate_check_schedule};
+pub use check_schedule::{CheckRow, ScheduleCheckReport, report_notes as check_schedule_notes, ScheduleViewCheck, check_schedule_report, check_schedule_view_activities, parse_check_duration, validate_check_schedule};
 pub use baseline_compare::{BaselineComparison, BaselineComparisonRow, ComparisonValues};
 mod leveling;
 mod closed_project;
@@ -219,6 +233,27 @@ mod resource_usage;
 mod shifts;
 pub use leveling::preview_leveling;
 pub use resource_usage::{require_capacity_edit, resource_usage};
+/// Who this process is when it records a change on its own (the lock holder of a standalone workspace, the author of a
+/// description or a mark): SAM_ACTOR when set, else the operating system user, else "local-user". The browser has no
+/// process environment, so it answers "local-user" there.
+pub(crate) fn local_actor() -> String {
+    #[cfg(feature = "local-store")]
+    {
+        sam_storage::locks::local_actor()
+    }
+    #[cfg(not(feature = "local-store"))]
+    {
+        for key in ["SAM_ACTOR", "USERNAME", "USER"] {
+            if let Ok(value) = std::env::var(key) {
+                let value = value.trim();
+                if !value.is_empty() {
+                    return value.to_owned();
+                }
+            }
+        }
+        "local-user".to_owned()
+    }
+}
 pub const MAX_FILE_BYTES: u64 = 16 * 1024 * 1024;
 type Result<T> = std::result::Result<T, String>;
 fn error(e: impl std::fmt::Display) -> String {
@@ -276,14 +311,27 @@ fn identity(id: &str) -> Result<()> {
 fn project_identity(id: &str) -> Result<()> {
     sam_domain::workspace::check_compat_id(id)
 }
+/// A NEW Project ID (`sam_domain::workspace::check_new_project_id`): `project_identity` and no path-like name.
+fn new_project_identity(id: &str) -> Result<()> {
+    sam_domain::workspace::check_new_project_id(id)
+}
 /// A Resource ID as the standard behaviour keeps it (`sam_domain::workspace::check_compat_resource_id`): 1 to 255 characters, as the standard
 /// files hold parentheses, "&" and accented letters in them.
 fn resource_identity(id: &str) -> Result<()> {
     sam_domain::workspace::check_compat_resource_id(id)
 }
+/// An ID already saved in a project (`sam_domain::workspace::check_saved_compat_id`): a project made by an earlier build that
+/// let a hidden character into an ID still opens, schedules, exports and can be renamed.
+fn saved_project_identity(id: &str) -> Result<()> {
+    sam_domain::workspace::check_saved_compat_id(id)
+}
+/// A Resource ID already saved in a project (`sam_domain::workspace::check_saved_compat_resource_id`).
+fn saved_resource_identity(id: &str) -> Result<()> {
+    sam_domain::workspace::check_saved_compat_resource_id(id)
+}
 fn name(value: &str) -> Result<()> {
-    if value.trim().is_empty() || value.len() > 256 || value.chars().any(char::is_control) {
-        return Err("Names must contain 1 to 256 bytes of text without control characters".into());
+    if value.trim().is_empty() || value.len() > 256 || sam_domain::safe_files::first_disguising(value).is_some() {
+        return Err("Names must contain 1 to 256 bytes of text without control characters or hidden text-direction characters".into());
     }
     Ok(())
 }
@@ -395,6 +443,7 @@ pub fn new_document_at_dates(id: &str, project_name: &str, start: &str, data_dat
         wbs_details: None,
     };
     validate(&document)?;
+    validation::validate_new_ids(&document)?;
     Ok(document)
 }
 mod validation;
@@ -1208,9 +1257,6 @@ fn change(doc: &mut ProjectDocument, command: Command) -> Result<()> {
         Command::CheckThresholds { .. } => return Err("Threshold checks require a Session".into()),
         Command::Summarize { .. } | Command::ClearSummary => return Err("Summarization requires a Session".into()),
         Command::GlobalNames { changes } => {
-            if doc.source_xer.is_some() {
-                return Err("Global name changes support local projects only; retained source schedule is unchanged".into());
-            }
             if changes.is_empty() {
                 return Err("Select at least one activity".into());
             }
@@ -1223,7 +1269,7 @@ fn change(doc: &mut ProjectDocument, command: Command) -> Result<()> {
 .ok_or("Unknown activity")?;
                 let old = doc.activity_names.get(&row.activity_id).ok_or("Activity name is unavailable")?;
                 if old != &row.old_name {
-                    return Err("Activity name changed since preview; preview again".into());
+                    return Err("Activity name changed since the Preview. Preview again".into());
                 }
                 if row.old_name == row.new_name {
                     return Err("Each selected activity must have a changed name".into());
@@ -1759,8 +1805,9 @@ fn change(doc: &mut ProjectDocument, command: Command) -> Result<()> {
                     return Err("Original duration is retained on progressed activities; edit Remaining in Status".into());
                 }
                 if a.remaining_duration_hours.is_some() && a.status == "not_started" {
-                    if doc.source_xer.is_some() {
-                        return Err("Explicit remaining input retained; source-backed General editing is unavailable".into());
+                    // A name-only edit leaves all retained scheduling inputs alone.
+                    if doc.source_xer.is_some() && (id != old || duration_hours != a.duration_hours || wbs != a.wbs || activity_type.is_some()) {
+                        return Err("Explicit remaining input retained. Only the activity name can change here.".into());
                     }
                     if id != old || duration_hours != a.duration_hours {
                         return Err("Explicit remaining input retained; local name and WBS edits preserve it, but ID and duration changes require reset".into());
@@ -1871,11 +1918,11 @@ fn change(doc: &mut ProjectDocument, command: Command) -> Result<()> {
             }
         }
         Command::SetActivityAutoComputeActuals { id, enabled } => {
-            let a = doc.input.activities.iter_mut().find(|a| a.id == id).ok_or("Unknown activity")?;
+            let a = doc.input.activities.iter_mut().find(|a| a.id == id).ok_or_else(|| format!("Unknown activity {id}: this project has no activity with that Activity ID. Check the ID against the activity list."))?;
             a.auto_compute_actuals = enabled;
         }
         Command::SetActivityLevelingPriority { id, priority } => {
-            let a = doc.input.activities.iter_mut().find(|a| a.id == id).ok_or("Unknown activity")?;
+            let a = doc.input.activities.iter_mut().find(|a| a.id == id).ok_or_else(|| format!("Unknown activity {id}: this project has no activity with that Activity ID. Check the ID against the activity list."))?;
             a.leveling_priority = priority;
         }
         Command::SetActivityPercentComplete { id, percent_complete_type, physical_percent_complete } => {
@@ -1883,7 +1930,7 @@ fn change(doc: &mut ProjectDocument, command: Command) -> Result<()> {
             if let Some(value) = &physical_percent_complete {
                 sam_domain::percent_complete::validate_physical(value)?;
             }
-            let a = doc.input.activities.iter_mut().find(|a| a.id == id).ok_or("Unknown activity")?;
+            let a = doc.input.activities.iter_mut().find(|a| a.id == id).ok_or_else(|| format!("Unknown activity {id}: this project has no activity with that Activity ID. Check the ID against the activity list."))?;
             a.percent_complete_type = percent_complete_type;
             a.physical_percent_complete = physical_percent_complete.filter(|v| !sam_domain::assignments::zero_hours(v));
         }
@@ -2350,6 +2397,7 @@ impl Session {
     /// the project, but every edit, calculation and save refuses (`require_whole`) until the planner reads it whole
     /// with `open`, so a placeholder can never be stored, exported from a command or scheduled over. Returns the
     /// session; `deferral` names what was left out.
+    #[cfg(feature = "local-store")]
     pub fn open_deferred(store: &Workspace, id: &str) -> Result<Self> {
         let provider = project_provider::WorkspaceProvider(store);
         let opened = project_provider::DetailProvider::open(&provider, id, true)?;
@@ -2374,15 +2422,18 @@ impl Session {
         }
         Ok(())
     }
+    #[cfg(feature = "local-store")]
     pub fn open(store: &Workspace, id: &str) -> Result<Self> {
         Self::open_with(store, id, false).map(|(session, _)| session)
     }
     /// `open` without the check of the saved calculation against a fresh one. The flag is true when the
     /// project has saved results whose check is still owed: the caller runs `check_pending_calculation` on the
     /// session's state, beside its own work, and uses nothing the work produced unless the check says `true`.
+    #[cfg(feature = "local-store")]
     pub fn open_unverified(store: &Workspace, id: &str) -> Result<(Self, bool)> {
         Self::open_with(store, id, true)
     }
+    #[cfg(feature = "local-store")]
     fn open_with(store: &Workspace, id: &str, defer: bool) -> Result<(Self, bool)> {
         // A deferred open leaves the workspace's integrity check to the caller (it runs beside the export's build).
         let record = if defer { store.load_deferred(id)? } else { store.load(id)? };
@@ -2443,7 +2494,26 @@ impl Session {
         // their outcomes are read in the order the steps ran one after the other, so the same error comes first.
         // The check only counts when the saved results are current, as before.
         let globals = sam_exchange::project_import::current_global_data();
-        let (checked, calc_state) = std::thread::scope(|scope| {
+        let (checked, calc_state) = if cfg!(target_arch = "wasm32") {
+            // The browser cannot start a thread: the same two pieces of work, one after the other, give the same
+            // outcomes in the same order (the checks' error first, then the saved bytes').
+            let calc_state = state.calculation.as_ref().filter(|_| !defer).map(|calc| {
+                let doc = &state.document;
+                match current(doc, calc) {
+                    Ok(true) => verify_saved_calculation(doc, calc).map(|verdict| (true, verdict)),
+                    Ok(false) => Ok((false, None)),
+                    Err(e) => Err(e),
+                }
+            });
+            let checked = (|| {
+                validate(&state.document)?;
+                sam_domain::summaries::validate_state(&state.summaries)?;
+                reflections::validate_saved(&state)?;
+                json(&state)
+            })();
+            (checked, calc_state)
+        } else {
+            std::thread::scope(|scope| {
             let calc_state = state.calculation.as_ref().filter(|_| !defer).and_then(|calc| {
                 std::thread::Builder::new().stack_size(16 << 20).spawn_scoped(scope, || {
                     let _scope = globals.as_ref().map(sam_exchange::project_import::enter_global_data);
@@ -2471,7 +2541,8 @@ impl Session {
                 None => None,
             };
             (checked, calc_state)
-        });
+        })
+        };
         let saved_bytes = checked?;
         // Old builds never lend their saved dates to a new engine version.
         let mut changed = false;
@@ -2588,6 +2659,7 @@ impl Session {
     }
     /// Recover even when the current payload cannot be decoded. The head revision
     /// comes from metadata, and the later save still uses compare-and-swap.
+    #[cfg(feature = "local-store")]
     pub fn recover(store: &Workspace, id: &str, revision: i64) -> Result<Self> {
         let head = store
 .list()?
@@ -2683,6 +2755,14 @@ impl Session {
         sam_domain::reflections::require_unchanged_by_recovery(head_reflections.as_deref(), &state.reflections)?;
         baselines::validate_saved(&state)?;
         validate(&state.document)?;
+        // Compare before discarding saved results. A damaged head must still be recoverable from history.
+        if let Ok(current) = store.load(id)
+            && current.revision == head.revision && json(&current.state)? == json(&state)?
+            && let Ok(mut unchanged) = Self::from_persisted_state(current.state, current.revision)
+        {
+            unchanged.dirty = false;
+            return Ok(unchanged);
+        }
         state.calculation = None;
         state.prior_options_schedule_v1 = None;
         let mut notices = leveling::reconcile_saved(&mut state, revision)?;
@@ -2739,6 +2819,7 @@ impl Session {
         self.require_whole()?;
         let (next, notes) = project_rename::rename_state(&self.state, new_id)?;
         self.require_id_lengths(&next.document)?;
+        validation::validate_added_ids(&self.state.document, &next.document)?;
         if json(&next)? == json(&self.state)? {
             return Err(format!("The project's ID is already {new_id}."));
         }
@@ -3108,12 +3189,16 @@ impl Session {
         let options_only = matches!(&command, Command::SaveScheduleOptions { .. });
         let mut next = self.state.clone();
         let mut adopted_base: Option<ProjectDocument> = None;
+        // The IDs the project holds before the command changes it (after the file's own records are typed in, which are
+        // saved IDs); every ID the command adds passes the new-ID rule below, for every route.
+        let known_ids: validation::IdSnapshot;
         match command {
             // Apply Template also reads the workspace's Activity Step Templates.
             Command::EditActivityDetails { edit } => {
                 // The file's steps are typed first, so an edit of a step works on them.
                 resource_copy::adopt_families(&mut next.document);
                 adopted_base = adopt::eligible(&next.document).then(|| next.document.clone());
+                known_ids = validation::id_snapshot(&next.document);
                 activity_details::apply_with(&mut next.document, edit, &self.workspace_step_templates)?;
                 validate(&next.document)?;
             }
@@ -3153,6 +3238,7 @@ impl Session {
                 adopted_base = adopt::eligible(&next.document).then(|| next.document.clone());
                 let compat = next.document.has_compat_source() && !sam_exchange::msp_xml::is_xml_origin(&next.document);
                 let held = compat.then(|| (next.document.resource_directory.clone(), next.document.resource_details.clone()));
+                known_ids = validation::id_snapshot(&next.document);
                 change(&mut next.document, command)?;
                 if let Some((directory, details)) = held {
                     // else is refused by what it changed (review S-1), so no edit is silently lost and the project stays as
@@ -3161,6 +3247,7 @@ impl Session {
             }
         }
         self.require_id_lengths(&next.document)?;
+        validation::validate_added_since(&known_ids, &next.document)?;
         self.require_resource_review(&next.document, cascade, adopted_base.as_ref())?;
         if sam_domain::resource_distribution::manual_present(&self.state.document.input)
             && sam_domain::resource_distribution::manual_present(&next.document.input)
@@ -3272,9 +3359,10 @@ impl Session {
     /// Data date and calculated state are committed together, or neither changes.
     pub fn schedule_at(&mut self, data_date: &str) -> Result<()> {
         // Trusted in-memory calculation used by reviewed resource/network staging.
-        self.schedule_with_peer_events(Some(data_date), |document| closed_project::capture(document, None))
+        self.schedule_with_peer_events(Some(data_date), |document| closed_project::capture_standalone(document))
     }
 
+    #[cfg(feature = "local-store")]
     pub fn schedule_in_workspace(&mut self, workspace: Option<&Workspace>, data_date: Option<&str>) -> Result<()> {
         self.require_whole()?;
         // The desktop Schedule dialog stages here before F10 saves. It has no
@@ -3453,6 +3541,7 @@ impl Session {
         self.replace(next);
         self.notices.extend(notices);
     }
+    #[cfg(feature = "local-store")]
     pub fn save(&mut self, store: &mut Workspace) -> Result<i64> {
         self.require_whole()?;
         if !self.dirty() {
@@ -3519,6 +3608,7 @@ impl Session {
     /// `save`, also storing the project's export base: the calculated XER file is built while the revision
     /// is written and goes into the same transaction. Only the plain single-project save does this; any other shape of
     /// save is `save`.
+    #[cfg(feature = "local-store")]
     pub fn save_with_export_base(&mut self, store: &mut Workspace, obs: Option<&sam_domain::obs::Directory>) -> Result<i64> {
         self.require_whole()?;
         let simple = self.dirty() && self.state.calculation.as_ref().is_some_and(|c| c.closed_links_v1.is_none())
@@ -3551,6 +3641,7 @@ impl Session {
 
     /// The other projects of the workspace that hold an enterprise object this save changes, each with the same change
     /// made. None for a native project, a new one, or a save that changes no shared record.
+    #[cfg(feature = "local-store")]
     fn shared_followers(&self, store: &Workspace) -> Result<Vec<enterprise_sharing::Follower>> {
         if self.shares_nothing_new() {
             return Ok(Vec::new());
@@ -3568,6 +3659,7 @@ impl Session {
         self.pending_leveling_cleanup = false;
     }
     /// Stage a recovery as an ordinary undoable edit; the next save creates a new revision.
+    #[cfg(feature = "local-store")]
     pub fn restore(&mut self, store: &Workspace, revision: i64) -> Result<()> {
         self.require_whole()?;
         resource_distribution::require_unplanned_recovery(self.document())?;
@@ -3584,6 +3676,9 @@ impl Session {
         sam_domain::reflections::require_unchanged_by_recovery(Some(&self.state.reflections), &previous.reflections)?;
         baselines::validate_saved(&previous)?;
         validate(&previous.document)?;
+        if (!self.dirty() && revision == self.revision()) || json(&previous)? == json(&self.state)? {
+            return Ok(());
+        }
         previous.calculation = None;
         previous.prior_options_schedule_v1 = None;
         let mut notices = leveling::reconcile_saved(&mut previous, revision)?;
@@ -3637,6 +3732,10 @@ impl Session {
         Ok(preview.report)
     }
     pub fn export_project(&self, path: &Path) -> Result<()> {
+        write_new(path, &self.export_project_bytes()?)
+    }
+    /// The document-only export as bytes; refuses what it cannot retain. Nothing is written (the browser downloads it).
+    pub fn export_project_bytes(&self) -> Result<Vec<u8>> {
         if self.state.performance_inputs.is_some() {
             return Err("Document-only export cannot retain saved performance inputs. Use workspace backup/export-revision, or explicit CLI workspace export sam for inputs only.".into());
         }
@@ -3646,23 +3745,32 @@ impl Session {
         if !self.state.baselines.is_empty() {
             return Err("This document-only export cannot retain local baselines. Use workspace backup/export-revision, or explicit CLI workspace export sam for inputs only.".into());
         }
-        self.export_document_only(path)
+        self.export_document_only_bytes()
     }
     /// Explicit input-only export. Caller must disclose that workspace baselines,
     /// assignments and calculations are excluded; ordinary UI export uses the guard above.
     pub fn export_document_only(&self, path: &Path) -> Result<()> {
+        write_new(path, &self.export_document_only_bytes()?)
+    }
+    /// The input-only export as bytes; nothing is written.
+    pub fn export_document_only_bytes(&self) -> Result<Vec<u8>> {
         // Use the same compact representation bounded by validate/import. Pretty
         // printing a retained byte array can otherwise exceed our own read limit.
-        write_new(path, &json(self.document())?)
+        json(self.document())
     }
     pub fn export_xer_names(
         &self,
         path: &Path,
 ) -> Result<sam_exchange::source_names::ExportReport> {
+        let (bytes, report) = self.export_xer_names_bytes()?;
+        write_new(path, &bytes)?;
+        Ok(report)
+    }
+    /// The edited-names XER as bytes, with its report; nothing is written (the browser downloads the bytes).
+    pub fn export_xer_names_bytes(&self) -> Result<(Vec<u8>, sam_exchange::source_names::ExportReport)> {
         validate(self.document())?;
-        let mut export = sam_exchange::source_names::export(self.document())?;
-        write_new(path, &export.bytes)?;
-        Ok(export.report)
+        let export = sam_exchange::source_names::export(self.document())?;
+        Ok((export.bytes, export.report))
     }
     pub fn export_original_xer(&self, path: &Path) -> Result<()> {
         validate(self.document())?;
@@ -3680,12 +3788,21 @@ impl Session {
         &self,
         path: &Path,
 ) -> Result<sam_exchange::source_names::ExportReport> {
+        let (bytes, report) = self.export_xer_source_edits_bytes()?;
+        write_new(path, &bytes)?;
+        Ok(report)
+    }
+    /// The source-edits XER as bytes, with its report; nothing is written (the browser downloads the bytes).
+    pub fn export_xer_source_edits_bytes(&self) -> Result<(Vec<u8>, sam_exchange::source_names::ExportReport)> {
         validate(self.document())?;
-        let mut export = sam_exchange::source_codes::export(self.document())?;
-        write_new(path, &export.bytes)?;
-        Ok(export.report)
+        let export = sam_exchange::source_codes::export(self.document())?;
+        Ok((export.bytes, export.report))
     }
     pub fn export_csv(&self, path: &Path) -> Result<()> {
+        write_new(path, &self.export_csv_bytes()?)
+    }
+    /// The dated-results CSV as bytes; nothing is written (the browser downloads the bytes).
+    pub fn export_csv_bytes(&self) -> Result<Vec<u8>> {
         let scheduled = self
 .state
 .calculation
@@ -3852,7 +3969,7 @@ impl Session {
             }
             rows.push(values.iter().map(|s| cell(s)).collect::<Vec<_>>().join(","));
         }
-        write_new(path, (rows.join("\r\n") + "\r\n").as_bytes())
+        Ok((rows.join("\r\n") + "\r\n").into_bytes())
     }
 }
 /// True when every resource the edit adds, removes or changes is named nowhere an assignment, a resource detail or the
@@ -3970,7 +4087,24 @@ pub(crate) fn calculate_one(d: &ProjectDocument, group_finish: Option<&str>) -> 
     if let Some(projection) = &projected {
         finish_projected_outcome(d, projection, &mut outcome)?;
     }
+    carry_scheduled_remaining(d, &mut outcome);
     Ok(outcome)
+}
+
+/// A curved In Progress Task Dependent Fixed Units or Fixed Units/Time activity leaves Schedule with the Remaining Duration its remaining
+/// units give over their Units/Time, as the reference's own Schedule leaves it.
+/// The dates, float and every other result stay what the calculation gave. The updated activity is the document's own with that duration,
+/// so the Activities table, the saved project and the calculated export agree (`sam_exchange::source_schedule::scheduled_remaining_durations`).
+fn carry_scheduled_remaining(d: &ProjectDocument, outcome: &mut sam_engine::ScheduleOutcome) {
+    for (id, hours) in sam_exchange::source_schedule::scheduled_remaining_durations(d) {
+        let Some(own) = d.input.activities.iter().find(|a| a.id == id) else { continue };
+        let mut updated = outcome.updated_activities.get(&id).cloned().unwrap_or_else(|| own.clone());
+        updated.remaining_duration_hours = Some(hours);
+        if let Some(result) = outcome.activities.iter_mut().find(|r| r.key.activity == id) {
+            result.values.insert("remain_drtn_hr_cnt".into(), hours.to_string());
+        }
+        outcome.updated_activities.insert(id, updated);
+    }
 }
 fn current(doc: &ProjectDocument, calc: &CalculatedSchedule) -> Result<bool> {
     if compat_conversion::is_legacy(doc) {
@@ -3981,11 +4115,27 @@ fn current(doc: &ProjectDocument, calc: &CalculatedSchedule) -> Result<bool> {
     } else {
         require_source_support(doc)
     };
-    Ok(support.is_ok()
-        && calc.input_sha256 == input_fingerprint(doc)?
-        && calc.settings_sha256 == sha256(&json(&doc.settings)?)
-        && calc.engine_source_sha256 == sam_engine::source_hash()
-        && calc.profile == sam_engine::profile(&doc.settings))
+    if support.is_err()
+        || calc.input_sha256 != input_fingerprint(doc)?
+        || calc.settings_sha256 != sha256(&json(&doc.settings)?)
+        || calc.profile != sam_engine::profile(&doc.settings)
+    {
+        return Ok(false);
+    }
+    if calc.engine_source_sha256 == sam_engine::source_hash() {
+        return Ok(true);
+    }
+    // The source stamp includes workspace.rs. Changes to ID validation changed it
+    // even for identical schedules. Only accept these builds after replaying the
+    // entire calculation, including any transition, with today's rules.
+    const PREVIOUS: [&str; 3] = [
+        // The published 0.4.2 (public tree _pub042c): 0.4.3 changed only ID validation in workspace.rs and expenses.rs.
+        "64431cabc143b10aa48be29c500980aee523c1b94df2a494e199d82dd96161bc",
+        "8b6fcf169cbae02f23fefc8aea75257dfc47331696ab90f7f301e04fa21f89bc",
+        "337749efae0fd64179cbec2cfadbce34d47b62e19153a09f89be6d20abd9f640",
+    ];
+    Ok(PREVIOUS.contains(&calc.engine_source_sha256.as_str())
+        && verify_saved_calculation(doc, calc)? == Some(true))
 }
 
 fn verify_saved_calculation(doc: &ProjectDocument, calc: &CalculatedSchedule) -> Result<Option<bool>> {
@@ -3997,7 +4147,7 @@ fn verify_saved_calculation(doc: &ProjectDocument, calc: &CalculatedSchedule) ->
         && (doc.settings.float_end_date != "all_projects"
             || finishes.len() < 2
             || !finishes.contains_key(&doc.input.project.id)
-            || finishes.iter().any(|(id, finish)| project_identity(id).is_err() || validation::date(finish).is_err()))
+            || finishes.iter().any(|(id, finish)| saved_project_identity(id).is_err() || validation::date(finish).is_err()))
     {
         return Ok(Some(false));
     }
@@ -4099,6 +4249,12 @@ pub(crate) fn require_source_support(doc: &ProjectDocument) -> Result<()> {
     require_retained_source_schedule_support(doc)
 }
 
+/// The status indicator uses the same retained-input check as Schedule. Source
+/// Report also describes the original import and can have separate diagnostics.
+pub fn source_blocks_schedule(doc: &ProjectDocument) -> bool {
+    doc.source_xer.is_some() && require_retained_source_schedule_support(doc).is_err()
+}
+
 fn require_retained_source_schedule_support(doc: &ProjectDocument) -> Result<()> {
     if doc.source_xer.is_some() {
         let report = report_retained_source(doc)?;
@@ -4116,9 +4272,13 @@ pub fn preview_xer(
     encoding: sam_exchange::TextEncoding,
     context: sam_exchange::project_import::ImportContext,
 ) -> Result<sam_exchange::project_import::Preview> {
-    let preview = sam_exchange::project_import::preview(read_xer(path)?, encoding, context)?;
+    let bytes = read_xer(path)?;
+    sam_exchange::check_incoming_xer(&bytes, Some(encoding))?;
+    let preview = sam_exchange::project_import::preview(bytes, encoding, context)?;
     sam_exchange::require_whole_file(&preview.report.notes)?;
     validate(&preview.document)?;
+    validation::validate_new_ids(&preview.document)?;
+    validation::validate_new_source_resources(&preview.document)?;
     Ok(preview)
 }
 
@@ -4134,6 +4294,7 @@ pub fn preview_workspace_xer(
 /// The global records a workspace already holds, as the database an XER import goes into: its global
 /// calendar catalog, each calendar found by its catalog ID. Resources and roles of a workspace are per project, so
 /// none is listed. Actions are the standard wizard defaults (Keep Existing).
+#[cfg(feature = "local-store")]
 pub fn workspace_global_data(store: &Workspace) -> Result<sam_exchange::project_import::GlobalData> {
     let mut data = sam_exchange::project_import::GlobalData::default();
     for (id, entry) in store.global_calendars()? {
@@ -4163,7 +4324,7 @@ pub fn with_environment_global_data(mut data: sam_exchange::project_import::Glob
     let added = match spec.trim() {
         "" | "none" => return Ok(data),
         name if sam_domain::legacy_names::is_new_database_choice(name) => sam_exchange::project_import::GlobalData::compat_new_database(),
-        path => sam_domain::strict_json::parse(&std::fs::read(path).map_err(error)?)?,
+        path => sam_compare::read_json(Path::new(path))?,
     };
     for c in added.calendars {
         if !data.calendars.iter().any(|e| e.name == c.name) { data.calendars.push(c); }
@@ -4192,14 +4353,19 @@ fn preview_workspace_xer_bytes(
     encoding: sam_exchange::TextEncoding,
     context: sam_exchange::project_import::ImportContext,
 ) -> Result<Vec<sam_exchange::project_import::Preview>> {
-    let previews = sam_exchange::project_import::preview_workspace(sam_exchange::xer_zip::unpack_if_zip(bytes)?, encoding, context)?;
+    let bytes = sam_exchange::xer_zip::unpack_if_zip(bytes)?;
+    sam_exchange::check_incoming_xer(&bytes, Some(encoding))?;
+    let previews = sam_exchange::project_import::preview_workspace(bytes, encoding, context)?;
     for preview in &previews {
         sam_exchange::require_whole_file(&preview.report.notes)?;
         validate(&preview.document)?;
+        validation::validate_new_ids(&preview.document)?;
+        validation::validate_new_source_resources(&preview.document)?;
     }
     Ok(previews)
 }
 
+#[cfg(feature = "local-store")]
 pub fn import_workspace_projects(
     store: &mut Workspace,
     documents: Vec<ProjectDocument>,
@@ -4231,10 +4397,10 @@ fn read_xer_file(path: &Path) -> Result<Vec<u8>> {
     // A ZIP archive may be larger than the XER it holds, so read up to the archive limit and unpack it
     // (EXCHANGE-001 part 3, sam_exchange::xer_zip). Plain XER has a separate semantic limit.
     std::fs::File::open(path)
-.map_err(error)?
+.map_err(|e| sam_domain::file_messages::cannot_open(path, &e))?
 .take(sam_exchange::xer_zip::MAX_ARCHIVE_BYTES as u64 + 1)
 .read_to_end(&mut bytes)
-.map_err(error)?;
+.map_err(|e| sam_domain::file_messages::cannot_open(path, &e))?;
     Ok(bytes)
 }
 
@@ -4243,16 +4409,17 @@ pub fn import_project(path: &Path) -> Result<ProjectDocument> {
     import_safety::note_source(path);
     let mut bytes = vec![];
     std::fs::File::open(path)
-.map_err(error)?
+.map_err(|e| sam_domain::file_messages::cannot_open(path, &e))?
 .take(MAX_PROJECT_JSON_BYTES as u64 + 1)
 .read_to_end(&mut bytes)
-.map_err(error)?;
+.map_err(|e| sam_domain::file_messages::cannot_open(path, &e))?;
     if bytes.len() > MAX_PROJECT_JSON_BYTES {
         return Err(format!("Project exceeds the {MAX_PROJECT_JSON_BYTES}-byte JSON import limit"));
     }
     let doc = sam_domain::strict_json::parse_bounded(&bytes, MAX_PROJECT_JSON_BYTES)?;
     resource_distribution::require_unplanned_recovery(&doc)?;
     validate(&doc)?;
+    validation::validate_new_ids(&doc)?;
     sam_domain::structure_codes::require_reviewed_admission(&doc)?;
     sam_domain::thresholds::require_reviewed_admission(&doc)?;
     sam_domain::subject_udf::require_reviewed_admission(&doc)?;
@@ -4270,6 +4437,7 @@ pub struct RecoveryExport {
 /// Export without decoding or scheduling the document. Never alters the head,
 /// revision, or destination if it exists. This is a recovery archive, not an
 /// editable Sam project export and not evidence of calculated dates.
+#[cfg(feature = "local-store")]
 pub fn export_revision(
     store: &Workspace,
     id: &str,
@@ -4286,15 +4454,10 @@ pub fn export_revision(
         note: "Exact checksum-checked stored state. May require migration or repair before use; stored dates are not independently verified.",
     })
 }
+/// A new output file, through the one shared writer: the name is checked, the bytes are written under a temporary name and
+/// the file is given its own only when complete, and an existing file is never replaced.
 pub fn write_new(path: &Path, bytes: &[u8]) -> Result<()> {
-    let mut file = OpenOptions::new()
-.write(true)
-.create_new(true)
-.open(path)
-.map_err(|e| format!("{}: {e}. Choose a new filename.", path.display()))?;
-    file.write_all(bytes)
-.and_then(|()| file.sync_all())
-.map_err(|e| format!("Incomplete output retained at {}: {e}", path.display()))
+    sam_domain::safe_files::write_new(path, bytes)
 }
 
 /// Opaque assignment records cannot prove which resource IDs they reference.
@@ -4357,7 +4520,10 @@ pub mod xer_import_actions;
 pub mod privilege_checks;
 pub mod privilege_templates;
 pub mod xml_exchange;
+#[cfg(feature = "local-store")]
 pub mod xer_batch;
+/// File > Send Project writes the XER through the batch exporter and hands a draft to the computer's mail program.
+#[cfg(feature = "local-store")]
 pub mod send_project;
 pub mod activity_summary;
 pub mod new_activity_wizard;

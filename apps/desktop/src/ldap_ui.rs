@@ -14,7 +14,7 @@ use sam_lan_client::{
 use std::{
     collections::BTreeMap,
     fmt,
-    sync::mpsc::{self, Receiver, TryRecvError},
+    sync::mpsc::{Receiver, TryRecvError},
 };
 
 /// A password typed into this window. Its Debug text never shows it.
@@ -46,14 +46,13 @@ fn password(ui: &mut egui::Ui, label: &str, value: &mut Typed) {
     });
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn run<T: Send + 'static>(ctx: &egui::Context, name: &str, work: impl FnOnce() -> Result<T, String> + Send + 'static) -> Result<Receiver<Result<T, String>>, String> {
-    let (tx, rx) = mpsc::channel();
-    let context = ctx.clone();
-    std::thread::Builder::new().name(name.into()).spawn(move || {
-        let _ = tx.send(work());
-        context.request_repaint();
-    }).map_err(|error| format!("Could not start the request: {error}"))?;
-    Ok(rx)
+    crate::jobs::spawn(name, ctx, work).map_err(|error| format!("Could not start the request: {error}"))
+}
+#[cfg(target_arch = "wasm32")]
+fn run<T: 'static>(ctx: &egui::Context, name: &str, work: impl std::future::Future<Output = Result<T, String>> + 'static) -> Result<Receiver<Result<T, String>>, String> {
+    crate::jobs::spawn(name, ctx, work).map_err(|error| format!("Could not start the request: {error}"))
 }
 
 fn poll<T>(waiting: &mut Option<Receiver<Result<T, String>>>) -> Option<Result<T, String>> {
@@ -99,10 +98,10 @@ impl LdapSignIn {
             if ui.add_enabled(ready, crate::kit::cmd("Sign In")).clicked() {
                 let (origin, username, secret) = (self.origin.trim().to_owned(), self.username.trim().to_owned(), self.password.take());
                 let shown = origin.clone();
-                match run(ctx, "sam-ldap-sign-in", move || {
-                    Client::sign_in_ldap(&origin, &username, &secret)
+                match run(ctx, "sam-ldap-sign-in", crate::jobs::job!(move {
+                    crate::jobs::wait!(Client::sign_in_ldap(&origin, &username, &secret))
 .map(|account| format!("Signed in to {shown} as {account} through the directory."))
-                }) {
+                })) {
                     Ok(rx) => {
                         self.waiting = Some(rx);
                         outcome = Some(Ok("Signing in through the directory…".into()));
@@ -230,8 +229,8 @@ impl LdapSettings {
             Some(Ok(Done::Saved)) => {
                 self.review = None;
                 let origin = self.origin.trim().to_owned();
-                match run(ctx, "sam-ldap-settings", move || Client::from_env(&origin)?.ldap_settings()
-.map(|r| Done::Read(Box::new(r))).map_err(|e| e.to_string())) {
+                match run(ctx, "sam-ldap-settings", crate::jobs::job!(move { crate::jobs::wait!(Client::from_env(&origin)?.ldap_settings())
+.map(|r| Done::Read(Box::new(r))).map_err(|e| e.to_string()) })) {
                     Ok(rx) => self.waiting = Some(rx),
                     Err(error) => return (false, Some(Err(error))),
                 }
@@ -251,8 +250,8 @@ impl LdapSettings {
             ui.add(egui::TextEdit::singleline(&mut self.origin)).labelled_by(label.id);
             if ui.add_enabled(!busy && !self.origin.trim().is_empty(), crate::kit::cmd("Load")).clicked() {
                 let origin = self.origin.trim().to_owned();
-                match run(ctx, "sam-ldap-settings", move || Client::from_env(&origin)?.ldap_settings()
-.map(|r| Done::Read(Box::new(r))).map_err(|e| e.to_string())) {
+                match run(ctx, "sam-ldap-settings", crate::jobs::job!(move { crate::jobs::wait!(Client::from_env(&origin)?.ldap_settings())
+.map(|r| Done::Read(Box::new(r))).map_err(|e| e.to_string()) })) {
                     Ok(rx) => self.waiting = Some(rx),
                     Err(error) => outcome = Some(Err(error)),
                 }
@@ -274,8 +273,8 @@ impl LdapSettings {
                     && let Some((request, preview)) = self.review.clone()
                 {
                     let origin = self.origin.trim().to_owned();
-                    match run(ctx, "sam-ldap-save", move || Client::from_env(&origin)?.commit_ldap(&request, &preview.preview_sha256)
-.map(|_| Done::Saved).map_err(|e| e.to_string())) {
+                    match run(ctx, "sam-ldap-save", crate::jobs::job!(move { crate::jobs::wait!(Client::from_env(&origin)?.commit_ldap(&request, &preview.preview_sha256))
+.map(|_| Done::Saved).map_err(|e| e.to_string()) })) {
                         Ok(rx) => self.waiting = Some(rx),
                         Err(error) => outcome = Some(Err(error)),
                     }
@@ -330,8 +329,8 @@ impl LdapSettings {
                     Ok(request) => {
                         let origin = self.origin.trim().to_owned();
                         let sent = request.clone();
-                        match run(ctx, "sam-ldap-preview", move || Client::from_env(&origin)?.preview_ldap(&sent)
-.map(Done::Previewed).map_err(|e| e.to_string())) {
+                        match run(ctx, "sam-ldap-preview", crate::jobs::job!(move { crate::jobs::wait!(Client::from_env(&origin)?.preview_ldap(&sent))
+.map(Done::Previewed).map_err(|e| e.to_string()) })) {
                             Ok(rx) => {
                                 self.waiting = Some(rx);
                                 self.review = Some((request, LdapPreview::default()));

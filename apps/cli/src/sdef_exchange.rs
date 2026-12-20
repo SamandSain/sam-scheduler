@@ -6,10 +6,10 @@ use sam_exchange::{msp_xml, project_import::ImportContext};
 use sam_storage::Workspace;
 use std::path::Path;
 
-pub const HELP: &str = "  sam-scheduler workspace preview-sdef FILE CONTEXT.json\n  sam-scheduler workspace import-sdef DB FILE CONTEXT.json\n  sam-scheduler workspace export-sdef DB ID NEW_SDEF\n  sam-scheduler lan export-sdef ORIGIN PROJECT_ID NEW_SDEF\nSDEF (Standard Data Exchange Format), one project, no resources; anything SDEF cannot carry is refused. Outputs create-only. See the project documentation.";
+pub const HELP: &str = "  sam-scheduler workspace preview-sdef FILE CONTEXT.json\n  sam-scheduler workspace import-sdef DB FILE CONTEXT.json [APPROVAL_CODE]\n  sam-scheduler workspace export-sdef DB ID NEW_SDEF\n  sam-scheduler lan export-sdef ORIGIN PROJECT_ID NEW_SDEF\nSDEF (Standard Data Exchange Format), one current schedule without resources. Baselines stay in SAM. Unsupported schedule data stops the export. Outputs create-only. See the project documentation.";
 
 fn checked(file: &str, context: &str) -> Result<(msp_xml::MspPreview, Session), String> {
-    let context: ImportContext = sam_domain::strict_json::parse(&sam_compare::read_bounded(Path::new(context))?)?;
+    let context: ImportContext = sam_compare::read_json(Path::new(context))?;
     sam_commands::sdef_exchange::import_check(sam_compare::read_bounded(Path::new(file))?, context)
 }
 
@@ -20,9 +20,18 @@ pub fn export_session(session: &Session, path: &Path) -> Result<(), String> {
 
 pub fn run(args: &[&str]) -> Result<u8, String> {
     match args {
-        ["workspace", "preview-sdef", file, context] => super::print_json(&checked(file, context)?.0.report)?,
-        ["workspace", "import-sdef", db, file, context] => {
+        ["workspace", "preview-sdef", file, context] => {
+            let (imported, session) = checked(file, context)?;
+            let approval = sam_commands::msp_exchange::approval(&imported, &session)?;
+            super::print_json(&serde_json::json!({"import": imported.report, "preview_sha256": approval}))?;
+        }
+        ["workspace", "import-sdef", db, file, context, approved] => {
+            super::direct_review::check_shape(approved)?;
             let (imported, mut session) = checked(file, context)?;
+            if sam_commands::msp_exchange::approval(&imported, &session)? != *approved {
+                return Err("SDEF import changed. Review the current Preview. Nothing was saved.".into());
+            }
+            super::direct_review::require_new_project(db, &session.document().input.project.id)?;
             let mut store = Workspace::open(Path::new(db))?;
             let revision = session.save(&mut store)?;
             super::print_json(&serde_json::json!({"revision": revision, "import": imported.report}))?;
@@ -30,6 +39,15 @@ pub fn run(args: &[&str]) -> Result<u8, String> {
         ["workspace", "export-sdef", db, id, file] => {
             let store = Workspace::open(Path::new(db))?;
             export_session(&Session::open(&store, id)?, Path::new(file))?;
+        }
+        ["workspace", "import-sdef", db, file, context] => {
+            let (imported, session) = checked(file, context)?;
+            super::direct_review::require_new_project(db, &session.document().input.project.id)?;
+            let approval = sam_commands::msp_exchange::approval(&imported, &session)?;
+            super::print_json(&serde_json::json!({
+                "import": imported.report, "preview_sha256": approval, "saved": false,
+                "next": format!("Nothing was saved. To save exactly this, run the same command again with --approve {approval} added at the end."),
+            }))?;
         }
         _ => return Err(format!("Incorrect SDEF exchange command arguments.\n{HELP}")),
     }

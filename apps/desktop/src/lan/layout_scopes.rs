@@ -12,7 +12,7 @@ use sam_domain::layout_scopes::{Change, Listing, Preview, Receipt, Record, Reque
 use sam_domain::layouts::ActivityLayout;
 use sam_domain::plf::LayoutView;
 use sam_lan_client::Client;
-use std::sync::mpsc::{self, Receiver, TryRecvError};
+use std::sync::mpsc::{Receiver, TryRecvError};
 
 /// The biggest PLF file the page will read, the same limit the file format has.
 const MAX_FILE: u64 = 4 << 20;
@@ -119,15 +119,10 @@ fn read_import(scope: Scope, account: &str, path: &str) -> Result<Request, Strin
     sam_lan_client::layouts::import_request(scope, account, &bytes)
 }
 
-/// Write bytes to a new file; an existing file is never overwritten.
+/// Write bytes to a new file through the shared safe writer (temporary name, then rename; an existing file is never
+/// overwritten; a name Windows would misread is refused).
 fn write_new(path: &str, bytes: &[u8]) -> Result<(), String> {
-    use std::io::Write;
-    let mut file = std::fs::OpenOptions::new()
-.write(true)
-.create_new(true)
-.open(path)
-.map_err(|e| format!("Could not create {path} (an existing file is not overwritten): {e}"))?;
-    file.write_all(bytes).map_err(|e| format!("Could not write {path}: {e}"))
+    sam_domain::safe_files::write_new(std::path::Path::new(path), bytes)
 }
 
 impl Panel {
@@ -135,20 +130,24 @@ impl Panel {
         self.rx.is_some()
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
     fn start(&mut self, ctx: &egui::Context, job: impl FnOnce() -> Reply + Send + 'static) {
-        let (tx, rx) = mpsc::channel();
-        let context = ctx.clone();
-        match std::thread::Builder::new().name("sam-layout-scopes".into()).spawn(move || {
-            let _ = tx.send(job());
-            context.request_repaint();
-        }) {
-            Ok(_) => self.rx = Some(rx),
+        match crate::jobs::spawn("sam-layout-scopes", ctx, job) {
+            Ok(rx) => self.rx = Some(rx),
+            Err(error) => self.error = Some(format!("Could not start the layouts request: {error}")),
+        }
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    fn start(&mut self, ctx: &egui::Context, job: impl std::future::Future<Output = Reply> + 'static) {
+        match crate::jobs::spawn("sam-layout-scopes", ctx, job) {
+            Ok(rx) => self.rx = Some(rx),
             Err(error) => self.error = Some(format!("Could not start the layouts request: {error}")),
         }
     }
 
     fn refresh(&mut self, ctx: &egui::Context, client: Client) {
-        self.start(ctx, move || Reply::List(client.layout_scopes().map_err(|e| e.to_string())));
+        self.start(ctx, crate::jobs::job!(move { Reply::List(crate::jobs::wait!(client.layout_scopes()).map_err(|e| e.to_string())) }));
     }
 
     fn poll(&mut self, ctx: &egui::Context, client: &Client) {
@@ -204,9 +203,9 @@ impl Panel {
     fn preview(&mut self, ctx: &egui::Context, client: Client, request: Request) {
         self.notice = None;
         self.error = None;
-        self.start(ctx, move || {
-            Reply::Preview(client.preview_layout_scope(&request).map(|p| (request, p)).map_err(|e| e.to_string()))
-        });
+        self.start(ctx, crate::jobs::job!(move {
+            Reply::Preview(crate::jobs::wait!(client.preview_layout_scope(&request)).map(|p| (request, p)).map_err(|e| e.to_string()))
+        }));
     }
 
     /// Read a PLF file, check it whole, then ask the server to review the import.
@@ -214,11 +213,14 @@ impl Panel {
         self.notice = None;
         self.error = None;
         let (scope, account, path) = (self.scope, target_account(self.scope, &self.account), self.file_path.trim().to_owned());
-        self.start(ctx, move || {
-            Reply::Preview(read_import(scope, &account, &path).and_then(|request| {
-                client.preview_layout_scope(&request).map(|p| (request, p)).map_err(|e| e.to_string())
-            }))
-        });
+        self.start(ctx, crate::jobs::job!(move {
+            Reply::Preview(match read_import(scope, &account, &path) {
+                Ok(request) => {
+                    crate::jobs::wait!(client.preview_layout_scope(&request)).map(|p| (request, p)).map_err(|e| e.to_string())
+                }
+                Err(error) => Err(error),
+            })
+        }));
     }
 
     /// Write what this account sees to a new file.
@@ -226,13 +228,13 @@ impl Panel {
         self.notice = None;
         self.error = None;
         let path = self.file_path.trim().to_owned();
-        self.start(ctx, move || {
-            let result = client
-.layout_scopes_plf()
-.map_err(|e| e.to_string())
-.and_then(|bytes| write_new(&path, &bytes).map(|()| path.clone()));
+        self.start(ctx, crate::jobs::job!(move {
+            let result = match crate::jobs::wait!(client.layout_scopes_plf()).map_err(|e| e.to_string()) {
+                Ok(bytes) => write_new(&path, &bytes).map(|()| path.clone()),
+                Err(error) => Err(error),
+            };
             Reply::Exported(result)
-        });
+        }));
     }
 
     /// Draw the page. `name` and `layout` are the dialog's draft: Open loads a layout into them and Save sends them.
@@ -358,7 +360,7 @@ impl Panel {
             if approve {
                 let approval = PreviewCommit { request: review.request.clone(), preview_sha256: review.preview.preview_sha256.clone() };
                 let client = client.clone();
-                self.start(&ctx, move || Reply::Commit(client.commit_layout_scope(&approval).map_err(|e| e.to_string())));
+                self.start(&ctx, crate::jobs::job!(move { Reply::Commit(crate::jobs::wait!(client.commit_layout_scope(&approval)).map_err(|e| e.to_string())) }));
             } else if cancel {
                 self.review = None;
                 self.notice = Some("Review cancelled. Nothing was saved.".into());

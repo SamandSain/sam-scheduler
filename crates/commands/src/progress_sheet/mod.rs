@@ -2,8 +2,10 @@
 //! back as a preview that changes nothing, and turn the preview's changes into the ordinary activity edits staged
 //! through Review Changes. See CODEMAP.md "Excel progress sheet".
 //!
-//! - `export::summary` / `build` / `write_new`: the export window's counts and the workbook.
-//! - `import::preview` / `preview_file`: the import window's list; never changes the workbook or the project.
+//! - `export::summary` / `build` / `build_new` / `write_new`: the export window's counts and the workbook (`write_new` writes
+//!   what `build_new` makes; the browser downloads it).
+//! - `import::preview` / `preview_file`: the import window's list; never changes the workbook or the project
+//!   (`preview_bytes_at` takes the sheet's bytes, for the browser).
 //! - `apply::changes` / `request` / `stage`: the staged edits.
 mod common;
 mod types;
@@ -29,6 +31,12 @@ pub fn export(session: &Session, options: &ExportOptions) -> Result<ExportReport
     export::write_new(session.state(), session.revision(), options, &export::exported_now())
 }
 
+/// `export` without writing a file: the workbook's bytes for the new file `options.file` names, and what it holds (the
+/// browser downloads the bytes). The project is only read.
+pub fn export_bytes(session: &Session, options: &ExportOptions) -> Result<(Vec<u8>, ExportReport), String> {
+    export::build_new(session.state(), session.revision(), options, &export::exported_now())
+}
+
 /// Reads a progress sheet and says what it would do; changes neither the workbook nor the project. A refused sheet is
 /// `Ok` with `refused` set; `Err` only for a file that cannot be read.
 pub fn preview(session: &Session, path: &std::path::Path) -> Result<ImportPreview, String> {
@@ -39,6 +47,11 @@ pub fn preview(session: &Session, path: &std::path::Path) -> Result<ImportPrevie
 /// need you, and `apply` moves the project's data date there first. See `ImportPreview::suggested_data_date`.
 pub fn preview_at(session: &Session, path: &std::path::Path, new_data_date: Option<&str>) -> Result<ImportPreview, String> {
     import::preview_file_at(session.state(), session.revision(), path, new_data_date)
+}
+
+/// `preview_at` for a sheet already read into memory (the browser has no path to read): `file` is the name shown for it.
+pub fn preview_bytes_at(session: &Session, bytes: &[u8], file: &str, new_data_date: Option<&str>) -> Result<ImportPreview, String> {
+    import::preview_at(session.state(), session.revision(), bytes, file, new_data_date)
 }
 
 /// The preview's changes as the ordinary edit commands, in order (a data date move first when the preview was made at one), for Review Changes or a Preview then Commit.

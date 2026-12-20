@@ -6,11 +6,11 @@ use sam_exchange::{msp_xml, project_import::ImportContext};
 use sam_storage::Workspace;
 use std::path::Path;
 
-pub const HELP: &str = "  sam-scheduler workspace preview-msp xml|mpx FILE CONTEXT.json\n  sam-scheduler workspace import-msp xml DB FILE CONTEXT.json PREVIEW_SHA256\n  sam-scheduler workspace import-msp mpx DB FILE CONTEXT.json\n  sam-scheduler workspace export-msp DB ID NEW_XML\n  sam-scheduler workspace export-mpx DB ID NEW_MPX [--resources-only]\n  sam-scheduler lan export-msp ORIGIN PROJECT_ID NEW_XML\n  sam-scheduler lan export-mpx ORIGIN PROJECT_ID NEW_MPX [--resources-only]\nMicrosoft Project XML and MPX, import and export, one project with its resources and assignments; anything else is refused. Outputs create-only.";
+pub const HELP: &str = "  sam-scheduler workspace preview-msp xml|mpx FILE CONTEXT.json\n  sam-scheduler workspace import-msp xml DB FILE CONTEXT.json [APPROVAL_CODE]\n  sam-scheduler workspace import-msp mpx DB FILE CONTEXT.json [APPROVAL_CODE]\n  sam-scheduler workspace export-msp DB ID NEW_XML\n  sam-scheduler workspace export-mpx DB ID NEW_MPX [--resources-only]\n  sam-scheduler lan export-msp ORIGIN PROJECT_ID NEW_XML\n  sam-scheduler lan export-mpx ORIGIN PROJECT_ID NEW_MPX [--resources-only]\nMicrosoft Project XML and MPX, import and export, one project with its resources and assignments; anything else is refused. Outputs create-only.";
 
 fn checked(format: &str, file: &str, context: &str) -> Result<(msp_xml::MspPreview, Session), String> {
     let format = msp_xml::Format::parse(format)?;
-    let context: ImportContext = sam_domain::strict_json::parse(&sam_compare::read_bounded(Path::new(context))?)?;
+    let context: ImportContext = sam_compare::read_json(Path::new(context))?;
     sam_commands::msp_exchange::import_check(format, sam_compare::read_bounded(Path::new(file))?, context)
 }
 
@@ -29,26 +29,32 @@ pub fn came_from_msp(db: &str, id: &str) -> bool {
 
 pub fn run(args: &[&str]) -> Result<u8, String> {
     match args {
-        ["workspace", "preview-msp", "xml", file, context] => {
-            let (imported, session) = checked("xml", file, context)?;
+        ["workspace", "preview-msp", format, file, context] => {
+            let (imported, session) = checked(format, file, context)?;
             let approval = sam_commands::msp_exchange::approval(&imported, &session)?;
             super::print_json(&serde_json::json!({"import": imported.report, "preview_sha256": approval}))?;
         }
-        ["workspace", "preview-msp", format, file, context] => super::print_json(&checked(format, file, context)?.0.report)?,
-        ["workspace", "import-msp", "xml", db, file, context, approved] => {
-            let (imported, mut session) = checked("xml", file, context)?;
+        ["workspace", "import-msp", format @ ("xml" | "mpx"), db, file, context, approved] => {
+            super::direct_review::check_shape(approved)?;
+            let (imported, mut session) = checked(format, file, context)?;
             if sam_commands::msp_exchange::approval(&imported, &session)? != *approved {
-                return Err("Microsoft Project XML import changed. Review the current Preview. No project was saved.".into());
+                return Err(format!("Microsoft Project {} import changed. Review the current Preview. Nothing was saved.", if *format == "mpx" { "MPX" } else { "XML" }));
             }
+            super::direct_review::require_new_project(db, &session.document().input.project.id)?;
             let mut store = Workspace::open(Path::new(db))?;
             let revision = session.save(&mut store)?;
             super::print_json(&serde_json::json!({"revision": revision, "import": imported.report}))?;
         }
-        ["workspace", "import-msp", format @ "mpx", db, file, context] => {
-            let (imported, mut session) = checked(format, file, context)?;
-            let mut store = Workspace::open(Path::new(db))?;
-            let revision = session.save(&mut store)?;
-            super::print_json(&serde_json::json!({"revision": revision, "import": imported.report}))?;
+        // The first run of the import is its Preview, as for every other import: it shows what would be added and the code, and
+        // saves nothing.
+        ["workspace", "import-msp", format, db, file, context] => {
+            let (imported, session) = checked(format, file, context)?;
+            super::direct_review::require_new_project(db, &session.document().input.project.id)?;
+            let approval = sam_commands::msp_exchange::approval(&imported, &session)?;
+            super::print_json(&serde_json::json!({
+                "import": imported.report, "preview_sha256": approval, "saved": false,
+                "next": format!("Nothing was saved. To save exactly this, run the same command again with --approve {approval} added at the end."),
+            }))?;
         }
         ["workspace", "export-msp", db, id, file] => {
             let store = Workspace::open(Path::new(db))?;
@@ -126,5 +132,13 @@ mod tests {
         assert_eq!(saved.document().activity_names["1"], "Dig");
         drop(store);
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    /// nothing for writing, so a missing file stops it and no workspace is created.
+    #[test]
+    fn an_mpx_import_without_its_code_is_a_preview_and_saves_nothing() {
+        let error = run(&["workspace", "import-msp", "mpx", "missing-workspace.db", "missing.mpx", "missing.json"]).unwrap_err();
+        assert!(!error.is_empty(), "{error}");
+        assert!(!std::path::Path::new("missing-workspace.db").exists());
     }
 }

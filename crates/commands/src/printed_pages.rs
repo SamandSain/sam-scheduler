@@ -282,7 +282,7 @@ pub fn window_analysis_pages(r: &crate::window_analysis::report::Report) -> Vec<
     let project_line = format!("{} · {}", r.project_name, r.project_id);
     let mut first = Page::new(&format!("Window Analysis: {}", r.name), &project_line, &printed);
     first.meta = vec![
-        format!("{} updates, {} windows", r.summary.updates, r.summary.windows),
+        format!("{}, {}", crate::window_analysis::counted(r.summary.updates, "update", "updates"), crate::window_analysis::counted(r.summary.windows, "window", "windows")),
         format!("First finish {}, last finish {}", day(&r.summary.first_finish), day(&r.summary.last_finish)),
     ];
     let tone = |a: &Option<crate::window_analysis::report::Amount>| match a.map(|a| a.minutes.signum()) {

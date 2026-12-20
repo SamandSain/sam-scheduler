@@ -380,7 +380,7 @@ impl Record {
                 percent_complete,
                 description,
             } => {
-                crate::workspace::check_compat_id(activity_id)?;
+                crate::workspace::check_saved_compat_id(activity_id)?;
                 validate_step(identity, name, *weight)?;
                 crate::activity_steps::check_description(description)?;
                 if let Some(percent) = percent_complete {
@@ -431,7 +431,7 @@ impl Record {
 ..
             } => {
                 if !activity_id.is_empty() {
-                    crate::workspace::check_compat_id(activity_id)?;
+                    crate::workspace::check_saved_compat_id(activity_id)?;
                 } else if wbs_id.is_none() {
                     return Err("Choose an activity or WBS for the document link".into());
                 }
@@ -445,7 +445,7 @@ impl Record {
                 text: body,
                 unread,
             } => {
-                crate::workspace::check_compat_id(activity_id)?;
+                crate::workspace::check_saved_compat_id(activity_id)?;
                 id(identity)?;
                 text(body, 65536, false)?;
                 text(resource_id, 256, true)?;
@@ -454,7 +454,7 @@ impl Record {
                 }
             }
             Self::ConstraintDescription { activity_id, description, changed_by, changed_at, .. } => {
-                crate::workspace::check_compat_id(activity_id)?;
+                crate::workspace::check_saved_compat_id(activity_id)?;
                 text(description, CONSTRAINT_DESCRIPTION_MAX, false)
 .map_err(|_| format!("A constraint description has 1 to {CONSTRAINT_DESCRIPTION_MAX} bytes and no control characters other than line breaks and tabs"))?;
                 if changed_by.trim().is_empty() || changed_by.len() > 256 || changed_by.chars().any(char::is_control) {

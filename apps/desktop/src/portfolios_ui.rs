@@ -20,6 +20,17 @@ pub(crate) struct Portfolios {
     error: Option<String>,
     note: Option<String>,
     loaded: bool,
+    /// Browser only: a reload or a save the server has not answered yet; the window asks again each frame.
+    #[cfg(target_arch = "wasm32")]
+    loading: bool,
+    #[cfg(target_arch = "wasm32")]
+    pending_save: Option<Change>,
+}
+
+#[cfg(target_arch = "wasm32")]
+thread_local! {
+    /// The project list the browser last read from the shared server (server address, projects), for the project picker.
+    static PROJECTS_KEPT: std::cell::RefCell<Option<(String, Vec<(String, String)>)>> = const { std::cell::RefCell::new(None) };
 }
 
 const OPERATORS: [(Operator, &str); 7] = [
@@ -54,11 +65,29 @@ fn client(app: &App) -> Result<sam_lan_client::Client, String> {
 impl Portfolios {
     fn load(&mut self, app: &App) {
         self.loaded = true;
+        #[cfg(target_arch = "wasm32")]
+        PROJECTS_KEPT.with(|k| *k.borrow_mut() = None);
         let result = if app.lan.active() {
-            client(app).and_then(|c| c.portfolios().map_err(|e| e.to_string()))
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                client(app).and_then(|c| ui_blocking!(c.portfolios().map_err(|e| e.to_string())))
+            }
+            // The browser asks as a job; the window asks again each frame until the server answers.
+            #[cfg(target_arch = "wasm32")]
+            {
+                client(app).and_then(|c| crate::dialogs::browser_call::call("portfolios-load", || async move { c.portfolios().await.map_err(|e| e.to_string()) }))
+            }
         } else {
             app.store.as_ref().ok_or("No workspace is open".to_string()).and_then(|s| s.portfolio_listing())
         };
+        #[cfg(target_arch = "wasm32")]
+        {
+            if matches!(&result, Err(e) if crate::dialogs::browser_call::is_busy(e)) {
+                self.loading = true;
+                return;
+            }
+            self.loading = false;
+        }
         match result {
             Ok(l) => {
                 self.listing = l;
@@ -70,13 +99,31 @@ impl Portfolios {
 
     fn save(&mut self, app: &mut App, change: Change) {
         let result = if app.lan.active() {
-            client(app).and_then(|c| c.commit_portfolios(&change).map_err(|e| e.to_string())).map(|_| ())
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                client(app).and_then(|c| ui_blocking!([sam_domain::portfolios::Listing] c.commit_portfolios(&change).map_err(|e| e.to_string()))).map(|_| ())
+            }
+            #[cfg(target_arch = "wasm32")]
+            {
+                client(app).and_then(|c| {
+                    let sent = change.clone();
+                    crate::dialogs::browser_call::call("portfolios-save", || async move { c.commit_portfolios(&sent).await.map_err(|e| e.to_string()) })
+                }).map(|_| ())
+            }
         } else {
             match app.store.as_mut() {
                 Some(s) => s.apply_portfolios(&change).map(|_| ()),
                 None => Err("No workspace is open".into()),
             }
         };
+        #[cfg(target_arch = "wasm32")]
+        {
+            if matches!(&result, Err(e) if crate::dialogs::browser_call::is_busy(e)) {
+                self.pending_save = Some(change);
+                return;
+            }
+            self.pending_save = None;
+        }
         match result {
             Ok(()) => {
                 self.note = Some("Saved.".into());
@@ -91,15 +138,45 @@ impl Portfolios {
 
     fn projects(app: &App) -> Vec<(String, String)> {
         if app.lan.active() {
+            #[cfg(not(target_arch = "wasm32"))]
             return client(app)
-.and_then(|c| c.project_catalog().map_err(|e| e.to_string()))
+.and_then(|c| ui_blocking!([sam_commands::lan::ProjectCatalog] c.project_catalog().map_err(|e| e.to_string())))
 .map(|cat| cat.projects.into_iter().map(|p| (p.id, p.name)).collect())
 .unwrap_or_default();
+            // The browser asks as a job and keeps the answer until Refresh (this list is drawn every frame).
+            #[cfg(target_arch = "wasm32")]
+            {
+                let origin = app.lan.target().0;
+                if let Some(kept) = PROJECTS_KEPT.with(|k| k.borrow().as_ref().filter(|(o, _)| *o == origin).map(|(_, p)| p.clone())) {
+                    return kept;
+                }
+                let answer = client(app)
+.and_then(|c| crate::dialogs::browser_call::call("portfolios-projects", || async move { c.project_catalog().await.map_err(|e| e.to_string()) }));
+                if matches!(&answer, Err(e) if crate::dialogs::browser_call::is_busy(e)) {
+                    return Vec::new();
+                }
+                let projects: Vec<(String, String)> = answer
+.map(|cat| cat.projects.into_iter().map(|p| (p.id, p.name)).collect())
+.unwrap_or_default();
+                PROJECTS_KEPT.with(|k| *k.borrow_mut() = Some((origin, projects.clone())));
+                return projects;
+            }
         }
         app.store.as_ref().and_then(|s| s.list().ok()).unwrap_or_default().into_iter().map(|p| (p.id, p.name)).collect()
     }
 
     pub(crate) fn show(&mut self, app: &mut App, ui: &mut egui::Ui, _ctx: &egui::Context) -> (bool, Option<Result<String, String>>) {
+        #[cfg(target_arch = "wasm32")]
+        {
+            crate::dialogs::browser_call::set_ctx(ui.ctx());
+            if self.loading {
+                self.load(app);
+            }
+            if let Some(change) = self.pending_save.take() {
+                self.save(app, change);
+            }
+        }
+        crate::dialogs::browser_call::show_working(ui);
         if !self.loaded {
             self.load(app);
         }

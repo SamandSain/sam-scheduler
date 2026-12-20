@@ -37,13 +37,13 @@ pub const WIRED_READS: &[Wired] = &[
     w("wbs-schedule-indicators", Read, "Schedule Indicators", "ORIGIN ID REQUEST.json", false),
     w("project-record", Read, "Project Details", "ORIGIN ID", false),
     w("preview-project-record", Preview, "Project Details", "ORIGIN ID REQUEST.json", false),
-    w("commit-project-record", Commit, "Project Details", "ORIGIN ID REQUEST.json PREVIEW_SHA256", false),
+    w("commit-project-record", Commit, "Project Details", "ORIGIN ID REQUEST.json APPROVAL_CODE", false),
     w("currency-dictionary", Read, "Currencies", "ORIGIN", false),
     w("preview-currency-dictionary", Preview, "Currencies", "ORIGIN REQUEST.json", true),
-    w("commit-currency-dictionary", Commit, "Currencies", "ORIGIN REQUEST.json PREVIEW_SHA256", true),
+    w("commit-currency-dictionary", Commit, "Currencies", "ORIGIN REQUEST.json APPROVAL_CODE", true),
     w("enterprise-codes", Read, "Enterprise Codes", "ORIGIN", false),
     w("preview-enterprise-codes", Preview, "Enterprise Codes", "ORIGIN REQUEST.json", true),
-    w("commit-enterprise-codes", Commit, "Enterprise Codes", "ORIGIN REQUEST.json PREVIEW_SHA256", true),
+    w("commit-enterprise-codes", Commit, "Enterprise Codes", "ORIGIN REQUEST.json APPROVAL_CODE", true),
 ];
 
 /// The help lines for these commands, generated from `WIRED_READS`.
@@ -56,7 +56,7 @@ pub fn help() -> String {
 }
 
 fn request<T: DeserializeOwned>(file: &str) -> Result<T, String> {
-    sam_domain::strict_json::parse(&sam_compare::read_bounded(Path::new(file))?)
+    sam_compare::read_json(Path::new(file))
 }
 
 fn server(e: sam_lan_client::RequestError) -> String {

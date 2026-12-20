@@ -125,7 +125,11 @@ pub(crate) fn parse_setup_arguments(args: &[&str]) -> Result<SetupArguments, Str
 /// The password from the file (without its final line break) or, with no file, from one line of standard input.
 pub(crate) fn read_password(file: Option<&Path>) -> Result<String, String> {
     let text = match file {
-        Some(file) => fs::read_to_string(file).map_err(|error| format!("The password file {} could not be read: {error}", file.display()))?,
+        // The shared reader accepts UTF-8 and UTF-16 with a byte-order mark (Windows PowerShell writes both).
+        Some(file) => {
+            let bytes = fs::read(file).map_err(|error| format!("The password file {} could not be read: {error}", file.display()))?;
+            sam_domain::text_input::text(&bytes).map_err(|why| format!("The password file {}: {why}", file.display()))?
+        }
         None => {
             let input = std::io::stdin();
             if input.is_terminal() {
@@ -136,7 +140,9 @@ pub(crate) fn read_password(file: Option<&Path>) -> Result<String, String> {
             line
         }
     };
-    let password = text.strip_suffix('\n').unwrap_or(&text);
+    // A leading byte-order mark (Windows PowerShell 5.1 writes one with -Encoding UTF8) is not part of the password.
+    let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
+    let password = text.strip_suffix('\n').unwrap_or(text);
     let password = password.strip_suffix('\r').unwrap_or(password);
     if password.is_empty() { return Err("The password is empty.".into()); }
     passwords::check_length(password).map_err(|failure| failure.to_string())?;
@@ -226,7 +232,9 @@ async fn create_first_administrator(store: &Store, name: &str, password: String)
 /// `sam-server setup`: safe to run again. Prints what is ready and what is left.
 pub(crate) async fn setup(arguments: SetupArguments) -> Result<(), Failure> {
     // What can be refused without a database is refused first.
-    let password = match &arguments.password_file { Some(file) => Some(read_password(Some(file)).map_err(Failure::Invalid)?), None => None };
+    // A file that cannot be used is refused only when a password is needed: on a server that already has an administrator
+    // setup reads no password, so it says it is already set up.
+    let password = arguments.password_file.as_deref().map(|file| read_password(Some(file)));
     println!("SAM server setup");
     match settings::file_used() {
         Some(file) => println!("  Settings file: {}", file.display()),
@@ -253,7 +261,7 @@ pub(crate) async fn setup(arguments: SetupArguments) -> Result<(), Failure> {
     match administrator_exists(&store).await? {
         Some(existing) => println!("  First administrator: already set up ({existing}). Nothing was changed; no password was read."),
         None => {
-            let password = match password { Some(password) => password, None => read_password(None).map_err(Failure::Invalid)? };
+            let password = match password { Some(password) => password.map_err(Failure::Invalid)?, None => read_password(None).map_err(Failure::Invalid)? };
             if create_first_administrator(&store, &arguments.administrator, password).await? {
                 println!("  First administrator: made the account {} with the password you gave. Sign in with it from the desktop (File > Open Shared Project...).", arguments.administrator);
             } else {
@@ -284,6 +292,34 @@ pub(crate) fn shown(name: &str, value: &str) -> String {
         }
         _ => value.to_string(),
     }
+}
+
+/// A plain-words problem with `SAM_XER_EXPORT_DATE`, for `sam-server check-settings` and `serve` (one check for both, as for the
+/// time zone); `None` when it is not set or is a date written YYYY-MM-DD.
+pub(crate) fn export_date_problem() -> Option<String> {
+    export_date_problem_of(&settings::var("SAM_XER_EXPORT_DATE")?)
+}
+
+/// A plain-words problem with `SAM_XER_EXPORT_CURRENCY`: a three-letter uppercase code such as USD, the rule the XER
+/// export itself applies; `None` when it is not set or is one.
+pub(crate) fn export_currency_problem() -> Option<String> {
+    export_currency_problem_of(&settings::var("SAM_XER_EXPORT_CURRENCY")?)
+}
+
+fn export_currency_problem_of(value: &str) -> Option<String> {
+    if value.is_empty() {
+        return None;
+    }
+    let valid = value.len() == 3 && value.bytes().all(|c| c.is_ascii_uppercase());
+    (!valid).then(|| format!("SAM_XER_EXPORT_CURRENCY must be a three-letter uppercase currency code such as USD; {value:?} is not."))
+}
+
+fn export_date_problem_of(value: &str) -> Option<String> {
+    if value.is_empty() {
+        return None;
+    }
+    let valid = chrono::NaiveDate::parse_from_str(value, "%Y-%m-%d").is_ok_and(|date| date.format("%Y-%m-%d").to_string() == value);
+    (!valid).then(|| format!("SAM_XER_EXPORT_DATE must be a date written YYYY-MM-DD (for example 2027-03-01); {value:?} is not a date."))
 }
 
 /// `sam-server check-settings`: lists every setting in force and where it comes from, and checks what can be checked
@@ -319,6 +355,8 @@ pub(crate) async fn check_settings() -> Result<(), Failure> {
     for (what, file) in &secret_files {
         if let Some(problem) = open_secret_file_problem(what, file) { problems.push(problem); }
     }
+    if let Some(problem) = export_date_problem() { problems.push(problem); }
+    if let Some(problem) = export_currency_problem() { problems.push(problem); }
     if let Some(at) = settings::var("SAM_BACKUP_AT") {
         if let Err(error) = parse_backup_at(&at) { problems.push(error); }
         if settings::var_os("SAM_BACKUP_DIR").is_none() { problems.push("SAM_BACKUP_AT is set but SAM_BACKUP_DIR is not.".into()); }
@@ -329,8 +367,27 @@ pub(crate) async fn check_settings() -> Result<(), Failure> {
     if let Some(tick) = settings::var("SAM_JOB_TICK_MS") {
         if tick.trim().parse::<u64>().is_err() { problems.push(format!("SAM_JOB_TICK_MS must be a whole number of milliseconds, not {tick:?}.")); }
     }
+    // The time zone is only known to the database (its list of names), so a set SAM_JOB_TIME_ZONE is checked with the same
+    // function `serve` uses; when the database cannot be asked, the check says so instead of calling the zone good.
+    let mut zone_unchecked = false;
+    if settings::var_os("SAM_JOB_TIME_ZONE").is_some() && settings::var("SAM_DATABASE_URL").is_some() {
+        match crate::configured_store() {
+            Ok(store) => match crate::jobs::check_server_zone(&store).await {
+                Ok(_) => {}
+                Err(error) if matches!(error, Failure::Invalid(_)) => problems.push(error.to_string()),
+                Err(_) => zone_unchecked = true,
+            },
+            Err(_) => zone_unchecked = true,
+        }
+    }
     if problems.is_empty() {
-        println!("The settings are consistent. (This check does not connect to the database.)");
+        if zone_unchecked {
+            println!("The settings are consistent. SAM_JOB_TIME_ZONE could not be checked because the database could not be reached; start the server (or run check-settings again once the database is up) to confirm it. (Everything else was checked without connecting to the database.)");
+        } else if settings::var_os("SAM_JOB_TIME_ZONE").is_some() {
+            println!("The settings are consistent, and the database knows the time zone in SAM_JOB_TIME_ZONE.");
+        } else {
+            println!("The settings are consistent. (This check does not connect to the database.)");
+        }
         Ok(())
     } else {
         Err(invalid(format!("Problems found:\n  - {}", problems.join("\n  - "))))
@@ -392,17 +449,17 @@ pub(crate) fn self_signed_pem(hosts: &[&str], now_seconds: u64) -> Result<(Strin
 }
 
 fn write_new(path: &Path, text: &str, private: bool) -> Result<(), String> {
-    use std::io::Write;
     if let Some(folder) = path.parent().filter(|folder| !folder.as_os_str().is_empty() && !folder.exists()) {
         fs::create_dir_all(folder).map_err(|error| format!("The folder {} for {} does not exist and could not be made: {error}", folder.display(), path.display()))?;
     }
-    // A private file is made already locked down (see sam_service_host::create_new_private): no moment where other users can read it.
-    let created = if private { sam_service_host::create_new_private(path) } else { fs::OpenOptions::new().write(true).create_new(true).open(path) };
-    let mut file = created.map_err(|error| {
-        if error.kind() == std::io::ErrorKind::AlreadyExists { format!("{} already exists; an existing file is never replaced: {error}", path.display()) }
-        else { format!("{} could not be created: {error}", path.display()) }
-    })?;
-    file.write_all(text.as_bytes()).and_then(|()| file.sync_all()).map_err(|error| format!("{} could not be written: {error}", path.display()))
+    // The shared safe writer (sam_domain::safe_files): a temporary name beside the file, then the final name; an existing file is
+    // never replaced. A private file is made already locked down (see sam_service_host::create_new_private): no moment where
+    // other users can read it, and the final name is the same file.
+    if private {
+        sam_domain::safe_files::write_new_with(path, text.as_bytes(), sam_service_host::create_new_private)
+    } else {
+        sam_domain::safe_files::write_new(path, text.as_bytes())
+    }
 }
 
 /// `sam-server new-certificate CERT.pem KEY.pem HOST...`
@@ -420,4 +477,65 @@ pub(crate) fn new_certificate(certificate: &Path, key: &Path, hosts: &[&str]) ->
     println!("To use it: set SAM_TLS_CERT_PEM and SAM_TLS_KEY_PEM to these two files. The key file was made locked down: only administrators, the account that ran this command and the service account can read it. See it with icacls (Windows) or ls -l (Linux).");
     println!("Each desktop must trust the certificate: install {} in the computer's Trusted Root Certification Authorities store (Windows: certutil -addstore -f Root FILE, from an administrator prompt).", certificate.display());
     Ok(())
+}
+
+#[cfg(test)]
+mod password_file_tests {
+    use super::read_password;
+
+    /// A password file saved with a UTF-8 byte-order mark (Windows PowerShell 5.1 -Encoding UTF8), with Windows line ends, a
+    /// plain line end or none, gives the password as typed.
+    #[test]
+    fn a_byte_order_mark_is_not_part_of_the_password() {
+        let file = std::env::temp_dir().join(format!("sam-server-password-bom-{}.txt", std::process::id()));
+        for (bytes, label) in [(&b"\xff\xfeB\0o\0m\0A\0d\0m\0i\0n\0P\0a\0s\0s\0w\0o\0r\0d\0-\0R\03\0-\0l\0o\0n\0g\0\r\0\n\0"[..], "UTF-16 with BOM and CRLF"), (&b"\xef\xbb\xbfBomAdminPassword-R3-long\r\n"[..], "BOM and CRLF"), (b"\xef\xbb\xbfBomAdminPassword-R3-long", "BOM, no line end"), (b"BomAdminPassword-R3-long\n", "no BOM")] {
+            std::fs::write(&file, bytes).unwrap();
+            assert_eq!(read_password(Some(&file)).unwrap(), "BomAdminPassword-R3-long", "{label}");
+        }
+        std::fs::remove_file(&file).unwrap();
+    }
+
+    /// A password file that is missing, too short or empty is refused in words (setup reads it only when a first
+    #[test]
+    fn a_missing_short_or_empty_password_file_is_refused_in_words() {
+        let dir = std::env::temp_dir().join(format!("sam-server-password-rules-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let missing = dir.join("missing.txt");
+        assert!(read_password(Some(&missing)).unwrap_err().contains("could not be read"));
+        let short = dir.join("short.txt");
+        std::fs::write(&short, b"too short\n").unwrap();
+        assert!(read_password(Some(&short)).unwrap_err().contains("at least 15 characters"));
+        let empty = dir.join("empty.txt");
+        std::fs::write(&empty, b"\n").unwrap();
+        assert!(read_password(Some(&empty)).unwrap_err().contains("password is empty"));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod export_date_tests {
+    use super::{export_currency_problem_of, export_date_problem_of};
+
+    /// Round 6: SAM_XER_EXPORT_CURRENCY is checked with the date, for `check-settings` and `serve` alike.
+    #[test]
+    fn a_bad_xer_export_currency_is_a_problem_and_a_good_one_is_not() {
+        for good in ["", "USD", "EUR"] {
+            assert_eq!(export_currency_problem_of(good), None, "{good:?}");
+        }
+        for bad in ["usd", "USDX", "12", "US D", "US", "\u{00c9}UR"] {
+            let problem = export_currency_problem_of(bad).unwrap_or_default();
+            assert!(problem.contains("SAM_XER_EXPORT_CURRENCY") && problem.contains("USD"), "{bad:?}: {problem}");
+        }
+    }
+
+    #[test]
+    fn a_bad_xer_export_date_is_a_problem_and_a_good_one_is_not() {
+        for good in ["", "2027-03-01", "2028-02-29"] {
+            assert_eq!(export_date_problem_of(good), None, "{good:?}");
+        }
+        for bad in ["notadate", "2027-02-30", "2027-3-1", "01/03/2027", "2027-03-01 "] {
+            let problem = export_date_problem_of(bad).unwrap_or_default();
+            assert!(problem.contains("SAM_XER_EXPORT_DATE") && problem.contains("YYYY-MM-DD"), "{bad:?}: {problem}");
+        }
+    }
 }

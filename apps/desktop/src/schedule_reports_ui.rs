@@ -280,7 +280,7 @@ impl ScheduleReports {
             Out::Excel => sam_commands::report_page::xlsx(&pages)?,
             _ => sam_commands::report_page::pdf(&sam_commands::report_page::lay_out(&pages, self.paper), name),
         };
-        std::fs::write(&path, bytes).map_err(|e| format!("Could not write {}: {e}", path.display()))?;
+        crate::files::write_io(&path, &bytes).map_err(|e| format!("Could not write {}: {e}", path.display()))?;
         Ok(format!("Wrote {}.", path.display()))
     }
 }
@@ -371,7 +371,7 @@ impl ReportPreview {
                     let suggested = folder.join(format!("{}.pdf", self.name));
                     if let Some(path) = crate::file_picker::pick(crate::file_picker::Kind::Save, &format!("Save {}", self.name), &suggested.display().to_string()).map(std::path::PathBuf::from) {
                         let bytes = sam_commands::report_page::pdf(&self.laid, &self.name);
-                        self.status = Some(std::fs::write(&path, bytes).map(|_| format!("Wrote {}.", path.display())).map_err(|e| format!("Could not write {}: {e}", path.display())));
+                        self.status = Some(crate::files::write_io(&path, &bytes).map(|_| format!("Wrote {}.", path.display())).map_err(|e| format!("Could not write {}: {e}", path.display())));
                     }
                 }
                 col.gap();

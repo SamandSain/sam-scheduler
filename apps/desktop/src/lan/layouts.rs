@@ -10,7 +10,7 @@ use sam_commands::lan::PreviewCommit;
 use sam_commands::shared_layouts::{Action, Listing, Preview, Receipt, Record, Request, Scope};
 use sam_domain::layouts::ActivityLayout;
 use sam_lan_client::Client;
-use std::sync::mpsc::{self, Receiver, TryRecvError};
+use std::sync::mpsc::{Receiver, TryRecvError};
 
 #[derive(Debug)]
 pub(crate) enum Reply {
@@ -86,20 +86,24 @@ impl Panel {
         self.error.as_deref()
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
     fn start(&mut self, ctx: &egui::Context, job: impl FnOnce() -> Reply + Send + 'static) {
-        let (tx, rx) = mpsc::channel();
-        let context = ctx.clone();
-        match std::thread::Builder::new().name("sam-layouts".into()).spawn(move || {
-            let _ = tx.send(job());
-            context.request_repaint();
-        }) {
-            Ok(_) => self.rx = Some(rx),
+        match crate::jobs::spawn("sam-layouts", ctx, job) {
+            Ok(rx) => self.rx = Some(rx),
+            Err(error) => self.error = Some(format!("Could not start the layouts request: {error}")),
+        }
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    fn start(&mut self, ctx: &egui::Context, job: impl std::future::Future<Output = Reply> + 'static) {
+        match crate::jobs::spawn("sam-layouts", ctx, job) {
+            Ok(rx) => self.rx = Some(rx),
             Err(error) => self.error = Some(format!("Could not start the layouts request: {error}")),
         }
     }
 
     fn refresh(&mut self, ctx: &egui::Context, client: Client, id: String) {
-        self.start(ctx, move || Reply::List(client.shared_layouts(&id).map_err(|e| e.to_string())));
+        self.start(ctx, crate::jobs::job!(move { Reply::List(crate::jobs::wait!(client.shared_layouts(&id)).map_err(|e| e.to_string())) }));
     }
 
     fn poll(&mut self, ctx: &egui::Context, target: &Option<(Client, String)>) {
@@ -165,12 +169,12 @@ impl Panel {
             || self.listing.as_ref().is_some_and(|listing| sam_commands::shared_layouts::touches_reviewed_layout(&request, &listing.records))
             || source_uses_estimates
         {
-            self.start(ctx, move || {
-                let result = client.preview_shared_layout(&id, &request).map_err(|e| plain(&e));
+            self.start(ctx, crate::jobs::job!(move {
+                let result = crate::jobs::wait!(client.preview_shared_layout(&id, &request)).map_err(|e| plain(&e));
                 Reply::Preview(request, result)
-            });
+            }));
         } else {
-            self.start(ctx, move || Reply::Own(client.save_own_layout(&id, &request).map_err(|e| plain(&e))));
+            self.start(ctx, crate::jobs::job!(move { Reply::Own(crate::jobs::wait!(client.save_own_layout(&id, &request)).map_err(|e| plain(&e))) }));
         }
     }
 
@@ -317,7 +321,7 @@ impl Panel {
             if approve {
                 let approval = PreviewCommit { request: review.request.clone(), preview_sha256: review.preview.preview_sha256.clone() };
                 let (client, id) = (client.clone(), id.clone());
-                self.start(&ctx, move || Reply::Commit(client.commit_shared_layout(&id, &approval).map_err(|e| plain(&e))));
+                self.start(&ctx, crate::jobs::job!(move { Reply::Commit(crate::jobs::wait!(client.commit_shared_layout(&id, &approval)).map_err(|e| plain(&e))) }));
             } else if cancel {
                 self.review = None;
                 self.notice = Some("Review cancelled. Nothing was saved.".into());

@@ -35,7 +35,7 @@ pub(super) const WRITTEN: &[&str] = &[
 ];
 
 const RESOURCE_TYPE: &[(&str, &str)] = &[("RT_Labor", "Labor"), ("RT_Equip", "Nonlabor"), ("RT_Mat", "Material")];
-const RATE_SOURCE: &[(&str, &str)] = &[("ST_Rsrc", "Resource"), ("ST_Role", "Role"), ("ST_Override", "Override")];
+const RATE_SOURCE: &[(&str, &str)] = &[("ST_Rsrc", "Resource"), ("ST_Role", "Role"), ("ST_Override", "Override"), ("ST_Custom", "Override")];
 const ACCRUAL: &[(&str, &str)] = &[("CL_Start", "Start of Activity"), ("CL_End", "End of Activity"), ("CL_Uniform", "Uniform Over Activity")];
 
 /// The standard Proficiency label for an XER skill level (blank is the standard default, Skilled).
@@ -165,7 +165,7 @@ fn rate_fields<'a>(r: &Row, id: &'a str, owner: &'static str, owner_id: &'a str,
 }
 
 /// ResourceCurve, Role, RoleRateNew, RoleRate, RoleLimit, Resource and ResourceRate, after the calendars.
-pub(super) fn after_calendars(out: &mut Out, xer: &XerDocument) -> Result<()> {
+pub(super) fn after_calendars(out: &mut Out, xer: &XerDocument, currencies: &BTreeSet<String>) -> Result<()> {
     for c in rows(xer, "RSRCCURVDATA") {
         let fields = BTreeMap::from([("Name", text(g(&c, "curv_name"))), ("ObjectId", text(g(&c, "curv_id")))]);
         out.object(1, "ResourceCurve", "", &fields, |out, d| {
@@ -221,7 +221,7 @@ pub(super) fn after_calendars(out: &mut Out, xer: &XerDocument) -> Result<()> {
             ("AutoComputeActuals", flag_or(g(&r, "auto_compute_act_flag"), "0")),
             ("CalculateCostFromUnits", flag_or(g(&r, "def_cost_qty_link_flag"), "1")),
             ("CalendarObjectId", opt(g(&r, "clndr_id"))),
-            ("CurrencyObjectId", opt(g(&r, "curr_id"))),
+            ("CurrencyObjectId", if currencies.contains(g(&r, "curr_id")) { opt(g(&r, "curr_id")) } else { V::Nil }),
             ("DefaultUnitsPerTime", num(g(&r, "def_qty_per_hr"), text("1"))),
             ("EmailAddress", opt(g(&r, "email_addr"))),
             ("EmployeeId", opt(g(&r, "employee_code"))),
@@ -242,7 +242,8 @@ pub(super) fn after_calendars(out: &mut Out, xer: &XerDocument) -> Result<()> {
             ("ShiftObjectId", opt(g(&r, "shift_id"))),
             ("TimesheetApprovalManagerObjectId", V::Nil),
             ("Title", opt(g(&r, "rsrc_title_name"))),
-            ("UnitOfMeasureObjectId", opt(g(&r, "unit_id"))),
+            // A unit of measure belongs to Material resources only (the reader refuses it on any other kind).
+            ("UnitOfMeasureObjectId", if g(&r, "rsrc_type") == "RT_Mat" { opt(g(&r, "unit_id")) } else { V::Nil }),
             ("UseTimesheets", flag_or(g(&r, "timesheet_flag"), "0")),
             ("UserObjectId", opt(g(&r, "user_id"))),
         ]);

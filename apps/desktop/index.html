@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SAM Scheduler</title>
+  <!-- Trunk builds the Rust program and adds the loading script here. -->
+  <link data-trunk rel="rust" href="Cargo.toml" data-bin="sam-desktop" data-wasm-opt="2" />
+  <link data-trunk rel="css" href="../web/sam.css" />
+</head>
+<body>
+  <canvas id="sam_canvas"></canvas>
+  <div id="sam_loading">Opening SAM Scheduler…</div>
+  <div id="sam_status" role="alert" hidden></div>
+  <noscript>
+    <div class="sam-message">SAM Scheduler runs in the browser and needs JavaScript. Turn JavaScript on for this page, then reload it.</div>
+  </noscript>
+</body>
+</html>

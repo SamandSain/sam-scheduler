@@ -299,7 +299,7 @@ pub(super) async fn reviewed_receipt<T: DeserializeOwned>(
 ).await?;
     let Some(row) = row else { return Ok(None) };
     if row.get::<_, &[u8]>(0) != digest {
-        return Err(invalid("This migration batch ID already identifies different reviewed bytes."));
+        return Err(invalid("This import was already saved earlier with that approval code, or the code belongs to a different file or choice. Nothing was saved this time. Run the import again without the code for a new Preview."));
     }
     Ok(Some(serde_json::from_value(row.get(1))?))
 }

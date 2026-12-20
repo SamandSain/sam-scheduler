@@ -92,7 +92,7 @@ impl ActivityExpense {
     }
     pub fn validate(&self) -> Result<(), String> {
         identity(&self.id)?;
-        crate::workspace::check_compat_id(&self.activity_id)?;
+        crate::workspace::check_saved_compat_id(&self.activity_id)?;
         if let Some(crate::cost_accounts::AccountAssignment::Account { id }) = &self.cost_account {
             identity(id)?;
         }

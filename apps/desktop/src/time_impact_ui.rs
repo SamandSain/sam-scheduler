@@ -280,12 +280,13 @@ impl TiaWizard {
                     match self.request() {
                         Ok(request) => {
                             self.error = None;
-                            let (tx, rx) = mpsc::channel();
                             let workspace = app.workspace_path.clone();
-                            std::thread::spawn(move || {
-                                let _ = tx.send(Msg::Done(engine::run(&request, &workspace)));
-                            });
-                            self.running = Some(rx);
+                            match crate::jobs::spawn("sam-time-impact", ctx, crate::jobs::job!(move {
+                                Msg::Done(engine::run(&request, &workspace))
+                            })) {
+                                Ok(rx) => self.running = Some(rx),
+                                Err(error) => self.error = Some(format!("Could not start the request: {error}")),
+                            }
                         }
                         Err(e) => self.error = Some(e),
                     }
@@ -744,6 +745,7 @@ mod engine {
 
     /// The saved analyses: the workspace's own, or the team's on a shared project (their path is empty; open by name).
     pub(super) fn saved(app: &App) -> Vec<(String, PathBuf)> {
+        // web: blocking server call on the UI thread
         match app.record_store() {
             Ok(store) => sam_commands::time_impact::saved::list_in(&store).unwrap_or_default().into_iter().map(|l| (l.name, PathBuf::new())).collect(),
             Err(_) => Vec::new(),
@@ -751,6 +753,7 @@ mod engine {
     }
 
     pub(super) fn load(name: &str, _path: &Path, app: &App) -> Result<Report, String> {
+        // web: blocking server call on the UI thread
         let (saved, revision) = sam_commands::time_impact::saved::load_in(&app.record_store()?, name, Some(app.workspace_path.as_path()))?;
         if let Some(r) = revision {
             REVISIONS.with(|m| m.borrow_mut().insert(name.to_owned(), r));
@@ -760,8 +763,12 @@ mod engine {
 
     /// Saves the analysis; returns an empty path (it is kept by name) and the status line.
     pub(super) fn save(app: &App, report: &Report) -> Result<(PathBuf, String), String> {
+        // web: blocking server call on the UI thread
         let store = app.record_store()?;
         let opened = REVISIONS.with(|m| m.borrow().get(&report.name).copied());
+        if opened.is_none() && sam_commands::time_impact::saved::exists_in(&store, &report.name)? {
+            return Err(format!("A saved analysis named \"{}\" already exists, so nothing was saved. Open that one to change it, or give this analysis another name.", report.name));
+        }
         let name = sam_commands::time_impact::saved::save_in(&store, report, opened)?;
         if let Ok((_, Some(revision))) = sam_commands::time_impact::saved::open_in(&store, &name, Some(app.workspace_path.as_path())) {
             REVISIONS.with(|m| m.borrow_mut().insert(name.clone(), revision));
@@ -769,7 +776,7 @@ mod engine {
         let words = if app.lan.active() {
             format!("Saved as \"{name}\" on the shared project, for the whole team.")
         } else {
-            format!("Saved as \"{name}\" in this workspace. A backup of the workspace carries it.")
+            if crate::app::in_tryout() { format!("Saved as \"{name}\". It is kept in this browser while you work.") } else { format!("Saved as \"{name}\" in this workspace. A backup of the workspace carries it.") }
         };
         Ok((PathBuf::new(), words))
     }
@@ -783,10 +790,14 @@ mod engine {
         };
         let ext = path.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
         let written = match ext.as_str() {
-            "xlsx" => sam_commands::time_impact::export::xlsx(report, &path),
-            "json" => sam_commands::time_impact::export::json(report, &path),
-            "pdf" => sam_commands::time_impact::export::pdf(report, &path),
-            _ => sam_commands::time_impact::export::html(report, &path),
+            "xlsx" => sam_commands::time_impact::export::to_xlsx(report).and_then(|bytes| crate::files::write_new(&path, &bytes)),
+            "json" => sam_commands::time_impact::export::to_json(report).and_then(|bytes| crate::files::write_new(&path, &bytes)),
+            "pdf" => {
+                let pages = sam_commands::printed_pages::time_impact_pages(report);
+                let marks = sam_commands::report_page::lay_out(&pages, sam_commands::report_page::Paper::default());
+                crate::files::write_new(&path, &sam_commands::report_page::pdf(&marks, &format!("Time Impact Analysis: {}", report.event)))
+            }
+            _ => crate::files::write_new(&path, sam_commands::time_impact::export::to_html(report).as_bytes()),
         };
         written.map(|_| format!("Wrote {}.", path.display())).map_err(|e| format!("Could not write {}: {e}", path.display()))
     }

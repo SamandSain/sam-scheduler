@@ -1,8 +1,53 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#[cfg(not(target_arch = "wasm32"))]
 #[global_allocator]
 static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+// The browser has no local workspace: the same `sam_storage::...` paths resolve to a crate that says so.
+#[cfg(target_arch = "wasm32")]
+extern crate sam_storage_web as sam_storage;
+#[cfg(target_arch = "wasm32")]
+extern crate sam_commands_web as sam_commands;
+/// The stand-in for the windows that need a local workspace or database: the browser has neither (dialogs.rs).
+#[cfg(target_arch = "wasm32")]
+mod browser_absent {
+    #[derive(Debug)]
+    pub struct Absent;
+}
+/// A blocking server call made on the UI thread (the sites marked `// web: blocking server call on the UI thread`): the
+/// desktop runs it exactly as written; the browser cannot block, so it refuses until each site becomes a job.
+#[cfg(not(target_arch = "wasm32"))]
+macro_rules! ui_blocking {
+    ([$ok:ty] $call:expr) => {
+        $call
+    };
+    ($call:expr) => {
+        $call
+    };
+}
+#[cfg(target_arch = "wasm32")]
+macro_rules! ui_blocking {
+    ([$ok:ty] $call:expr) => {
+        Err::<$ok, String>("This is not available in the browser yet.".to_owned())
+    };
+    ($call:expr) => {
+        Err::<_, String>("This is not available in the browser yet.".to_owned())
+    };
+}
+/// The settings the desktop keeps in files, kept in the browser's localStorage (browser only).
+#[cfg(target_arch = "wasm32")]
+mod browser_storage;
+/// Background work written once for a thread (desktop) and a task (browser).
+mod jobs;
+/// The browser try-out: SAM in the browser with no account (its plain parts are also built for the unit tests).
+#[cfg(any(target_arch = "wasm32", test))]
+mod tryout;
+/// The try-out's strip and pop-ups.
+#[cfg(any(target_arch = "wasm32", test))]
+mod tryout_popups;
 mod activity_udf_ui;
 mod file_picker;
+/// Every read of a chosen file and write of a new file (the desktop's std::fs, the browser's uploads and downloads).
+mod files;
 mod udf_ui;
 mod admin_preferences_ui;
 mod currency_ui;
@@ -13,23 +58,34 @@ mod outside_saves;
 mod funding_dictionary_ui;
 mod calendar_copy_ui;
 mod company_calendars_ui;
+#[cfg(not(target_arch = "wasm32"))]
 mod workspace_admin_ui;
 mod admin_ui;
 mod sign_in_ui;
 mod open_shared_ui;
 mod password_ui;
 mod privilege_ui;
+#[cfg(not(target_arch = "wasm32"))]
 mod checkout_ui;
+#[cfg(not(target_arch = "wasm32"))]
 mod connection_settings_ui;
+#[cfg(not(target_arch = "wasm32"))]
 mod compat_admin_ui;
+#[cfg(not(target_arch = "wasm32"))]
 mod compat_database_ui;
 /// Database Configuration and the sign-in window.
+#[cfg(not(target_arch = "wasm32"))]
 mod database_configuration_ui;
+#[cfg(not(target_arch = "wasm32"))]
 mod eppm_ui;
+#[cfg(not(target_arch = "wasm32"))]
 mod status_review_ui;
 mod timesheets_ui;
+#[cfg(not(target_arch = "wasm32"))]
 mod project_copy_ui;
+#[cfg(not(target_arch = "wasm32"))]
 mod undo_import_ui;
+#[cfg(not(target_arch = "wasm32"))]
 mod window_memory;
 mod new_project_ui;
 mod planner_profiles;
@@ -43,7 +99,9 @@ mod project_tabs;
 mod planner_print;
 #[cfg(windows)]
 mod windows_print;
+#[cfg(not(target_arch = "wasm32"))]
 mod send_project_ui;
+#[cfg(not(target_arch = "wasm32"))]
 mod offline_ui;
 mod record_merge_ui;
 /// LDAP settings page and directory sign-in.
@@ -54,8 +112,8 @@ mod welcome_ui;
 mod compat_behaviour;
 mod compat_pickers;
 mod bar_chart_options;
-mod font_faces;
-mod bar_style;
+pub use sam_ui_kit::font_faces;
+pub use sam_ui_kit::bar_style;
 mod compat_windows;
 mod print_setup;
 mod expenses_window;
@@ -113,7 +171,7 @@ mod cost_accounts;
 mod dictionary_clipboard;
 mod compat_dictionary;
 mod list_dialog;
-mod layout;
+pub use sam_ui_kit::layout;
 mod primary_resource_ui;
 mod resource_shifts_ui;
 mod material_ui;
@@ -131,8 +189,8 @@ mod float_path_columns;
 mod summaries_ui;
 mod top_down_ui;
 mod expenses;
-mod gantt;
-mod gantt_bars;
+pub use sam_ui_kit::gantt;
+pub use sam_ui_kit::gantt_bars;
 mod gantt_drag;
 mod gantt_link;
 mod print;
@@ -142,7 +200,7 @@ mod report_batch_ui;
 mod website_ui;
 mod import_export_wizards;
 mod file_wizard;
-mod file_grid;
+pub use sam_ui_kit::file_grid;
 mod portfolio_select_ui;
 mod new_activity_wizard;
 mod exchange_formats_ui;
@@ -151,9 +209,9 @@ mod layouts;
 mod column_picker;
 mod leveling;
 mod leveling_group_ui;
-mod menus;
-mod icons;
-mod kit;
+pub use sam_ui_kit::menus;
+pub use sam_ui_kit::icons;
+pub use sam_ui_kit::kit;
 mod command_reasons;
 mod menu_commands;
 mod chart_boxes;
@@ -175,21 +233,22 @@ mod columns_window;
 /// View > Filters... in the 25.12 release's Filters and Filter windows.
 mod filters_window;
 mod pcf_ui;
+#[cfg(not(target_arch = "wasm32"))]
 mod reflection_ui;
 mod global_change_editor;
 mod global_change_ui;
 mod find_replace;
 mod spell_check;
 mod performance;
-mod probe;
+pub use sam_ui_kit::probe;
 mod planned_value;
 mod progress_dialog;
 mod rate_display;
-mod compat_fields;
+pub use sam_ui_kit::compat_fields;
 mod activity_form;
 mod activity_details_tabs;
 /// The one date and date-time field (the standard date edit with its calendar button), used by every dialog date.
-mod date_picker;
+pub use sam_ui_kit::date_picker;
 mod preferences_ui;
 mod mail_ui;
 mod resource_usage;
@@ -199,7 +258,7 @@ mod usage_profile;
 mod curve_dictionary;
 mod resources;
 mod assignment_window;
-pub(crate) mod grid_role;
+pub use sam_ui_kit::grid_role;
 mod role_prices_ui;
 mod role_print;
 mod assign_activity_codes;
@@ -233,13 +292,13 @@ mod eps_ui;
 mod company_codes_ui;
 mod schedule_options_ui;
 mod schedule_window;
-mod table;
+pub use sam_ui_kit::table;
 mod tracking_ui;
 mod wbs_ui;
 mod resource_clip;
 mod editing_dialogs;
 /// In-cell editing of the planner tables as edits them (one layer; table_cells.rs holds the App side).
-mod cell_edit;
+pub use sam_ui_kit::cell_edit;
 mod table_cells;
 mod resource_pool;
 // The shared rules every edit path follows: one route, one Undo step per action, views follow, read-only.
@@ -251,11 +310,13 @@ mod theme;
 mod accessibility;
 mod help;
 mod frame_tabs;
+#[cfg(not(target_arch = "wasm32"))]
 mod renderer;
 #[cfg(test)]
 mod test_dir;
 #[cfg(test)]
 mod named_controls_guard;
+#[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result {
     // r23-import (B3): a crash writes a report to SAM's crash-reports folder (nothing is sent); the next start says so.
     sam_storage::crash_report::install("SAM Scheduler", env!("CARGO_PKG_VERSION"));
@@ -284,4 +345,75 @@ fn main() -> eframe::Result {
         }
     };
     renderer::launch(&path)
+}
+
+/// The id of the page's canvas (see index.html).
+#[cfg(target_arch = "wasm32")]
+const CANVAS_ID: &str = "sam_canvas";
+
+/// What the page shows outside the canvas (index.html): hides the "Opening SAM Scheduler…" line, and puts `status`, when
+/// given, in the page's alert box.
+#[cfg(target_arch = "wasm32")]
+fn page_status(status: Option<&str>) {
+    let Some(document) = web_sys::window().and_then(|window| window.document()) else { return };
+    if let Some(loading) = document.get_element_by_id("sam_loading") {
+        let _ = loading.set_attribute("hidden", "");
+    }
+    if let (Some(text), Some(alert)) = (status, document.get_element_by_id("sam_status")) {
+        alert.set_text_content(Some(text));
+        let _ = alert.remove_attribute("hidden");
+    }
+}
+
+/// The browser entry: the same `App` on the page's canvas.
+#[cfg(target_arch = "wasm32")]
+fn main() {
+    use wasm_bindgen::JsCast as _;
+    // log::... messages go to the browser's console.
+    let _ = eframe::WebLogger::init(log::LevelFilter::Info);
+    wasm_bindgen_futures::spawn_local(async {
+        let canvas = web_sys::window()
+.and_then(|window| window.document())
+.and_then(|document| document.get_element_by_id(CANVAS_ID))
+.and_then(|element| element.dyn_into::<web_sys::HtmlCanvasElement>().ok());
+        let Some(canvas) = canvas else {
+            log::error!("SAM could not find its drawing area on this page.");
+            page_status(Some("SAM Scheduler could not find its drawing area on this page. Reload the page."));
+            return;
+        };
+        // WebRunner::new installs eframe's panic handler (it logs the panic to the console); the hook set after it also
+        // tells the person, then hands on to eframe's.
+        let runner = eframe::WebRunner::new();
+        let previous = std::panic::take_hook();
+        std::panic::set_hook(Box::new(move |info| {
+            page_status(Some("SAM Scheduler stopped because of an error. Reload the page to open it again. What you saved to the server is safe; changes not yet saved are lost."));
+            previous(info);
+        }));
+        let started = runner
+.start(
+                canvas,
+                eframe::WebOptions::default(),
+                Box::new(|cc| {
+                    theme::install(&cc.egui_ctx);
+                    let mut app = app::App::new(std::path::PathBuf::new());
+                    // The browser has no local workspace: SAM starts at the sign-in to the page's own SAM server,
+                    // or, on the try-out page (the body says so), straight into the sample with no sign-in.
+                    tryout::init();
+                    if tryout::active() {
+                        tryout::start(&mut app, &cc.egui_ctx);
+                    } else {
+                        app.open_browser_start(&cc.egui_ctx);
+                    }
+                    Ok(Box::new(app))
+                }),
+)
+.await;
+        match started {
+            Ok(()) => page_status(None),
+            Err(error) => {
+                log::error!("SAM could not start: {error:?}");
+                page_status(Some("SAM Scheduler could not start in this browser. It needs WebGL; try an up-to-date Chrome, Edge, Firefox or Safari."));
+            }
+        }
+    });
 }

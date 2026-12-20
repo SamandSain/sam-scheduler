@@ -102,16 +102,16 @@ impl App {
         if let Some(approval) = self.lan.queued_udfs_commit.take() {
             let Some(remote) = self.lan.remote.as_ref() else { return };
             let (client, id) = (remote.client.clone(), remote.id.clone());
-            let started = self.lan.start(ctx, move || {
+            let started = self.lan.start(ctx, crate::jobs::job!(move {
                 let preview_sha256 = approval.preview_sha256.clone();
                 let result = match &approval.route {
                     Route::Activity(request) => {
-                        client.commit_activity_udfs(&id, &PreviewCommit { request: request.clone(), preview_sha256 })
+                        crate::jobs::wait!(client.commit_activity_udfs(&id, &PreviewCommit { request: request.clone(), preview_sha256 }))
                     }
-                    Route::Subject(request) => client.commit_udfs(&id, &PreviewCommit { request: request.clone(), preview_sha256 }),
+                    Route::Subject(request) => crate::jobs::wait!(client.commit_udfs(&id, &PreviewCommit { request: request.clone(), preview_sha256 })),
                 };
                 Reply::UdfsCommit(Box::new(CommitReply { approval, result }))
-            });
+            }));
             match started {
                 Ok(()) => self.report(Ok("Committing the shared change\u{2026}".into())),
                 Err(error) => self.report(Err(error)),
@@ -133,15 +133,15 @@ impl App {
             Ok(prepared) => prepared,
             Err(error) => return self.report(Err(error)),
         };
-        let started = self.lan.start(ctx, move || {
+        let started = self.lan.start(ctx, crate::jobs::job!(move {
             let result = match &route {
-                Route::Activity(request) => client
-.preview_activity_udfs(&id, request)
+                Route::Activity(request) => crate::jobs::wait!(client
+.preview_activity_udfs(&id, request))
 .map(|p| (p.project, p.definitions_report, p.preview_sha256)),
-                Route::Subject(request) => client.preview_udfs(&id, request).map(|p| (p.project, p.udf_report, p.preview_sha256)),
+                Route::Subject(request) => crate::jobs::wait!(client.preview_udfs(&id, request)).map(|p| (p.project, p.udf_report, p.preview_sha256)),
             };
             Reply::UdfsPreview(Box::new(PreviewReply { route, commands: vec![command], result }))
-        });
+        }));
         match started {
             Ok(()) => self.report(Ok("Reading the shared Preview\u{2026}".into())),
             Err(error) => self.report(Err(error)),

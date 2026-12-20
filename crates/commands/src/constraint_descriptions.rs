@@ -41,12 +41,12 @@ pub(crate) fn actor_override() -> Option<String> {
 
 /// Who a description change is recorded against.
 pub fn actor() -> String {
-    ACTOR.with(|a| a.borrow().clone()).unwrap_or_else(sam_storage::locks::local_actor)
+    ACTOR.with(|a| a.borrow().clone()).unwrap_or_else(crate::local_actor)
 }
 
 fn now() -> String {
     // The workspace builds chrono without its `clock` feature, so the time comes from the standard library.
-    chrono::DateTime::<chrono::Utc>::from(std::time::SystemTime::now()).format("%Y-%m-%dT%H:%M:%SZ").to_string()
+    chrono::DateTime::<chrono::Utc>::from(sam_domain::clock::system_time_now()).format("%Y-%m-%dT%H:%M:%SZ").to_string()
 }
 
 fn is_description_of(row: &serde_json::Value, activity: &str, slot: Option<ConstraintSlot>) -> bool {

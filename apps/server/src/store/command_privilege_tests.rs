@@ -1,7 +1,7 @@
 //! A privilege bounds what a request writes, not only which route it enters (A5 fix round, impl-39b).
 //!
 //! These drive the real router (middleware, door check, handler, transaction) in process against a
-//! disposable PostgreSQL schema that `sam-server migrate` already prepared: set SAM_TEST_DATABASE_URL
+//! disposable PostgreSQL schema that the tests migrate at startup: set SAM_TEST_DATABASE_URL
 //! (loopback only). Without it they pass without running. Each case builds a profile that holds `view` plus
 //! exactly the privilege its route names, sends the commands of another privilege through that route and
 //! expects a refusal that names the missing privilege with nothing written (the revision ledger of the
@@ -58,8 +58,7 @@ fn state(id: &str) -> (sam_domain::workspace::ProjectState, String) {
 
 impl Lab {
     async fn new() -> Option<Self> {
-        let url = std::env::var("SAM_TEST_DATABASE_URL").ok()?;
-        let store = Store::connect(&url).unwrap();
+        let store = Store::connect_test_database().await?;
         let pid = std::process::id();
         let admin_id = format!("cpa-{pid}-{}", NEXT.fetch_add(1, Ordering::SeqCst));
         let (_, digest) = Self::token_for(pid);
@@ -160,10 +159,10 @@ impl Lab {
         self.ledger(project).await.split(':').next().unwrap().parse().unwrap()
     }
 
-    /// Preview with an account that holds everything, so a lacking account can try the same Commit.
-    async fn approve(&self, editor: &str, project: &str, route: &str, request: &Value) -> String {
-        let (status, body) = self.call(editor, &format!("/api/v1/projects/{project}/{route}-preview"), request.clone()).await;
-        assert_eq!(status, StatusCode::OK, "the Editor's Preview of {route}: {body}");
+    /// Get the approval code with an account that may preview this request.
+    async fn approve(&self, token: &str, project: &str, route: &str, request: &Value) -> String {
+        let (status, body) = self.call(token, &format!("/api/v1/projects/{project}/{route}-preview"), request.clone()).await;
+        assert_eq!(status, StatusCode::OK, "Preview of {route}: {body}");
         match body.get("preview_sha256") {
             Some(sha) => sha.as_str().unwrap().to_string(),
             None => body.as_str().expect("a preview identity").to_string(),
@@ -429,12 +428,21 @@ async fn a_duration_edit_through_the_schedule_route_needs_edit_activities() {
     let revision = lab.head(&project.id).await;
     let duration_edit = json!({"expected_revision": revision, "edit": {"activity_id": "A", "duration_hours": 48}});
     lab.refused(&user, &editor, &project.id, "schedule", duration_edit.clone(), ACTIVITIES).await;
-    // Scheduling alone stays with the schedule privilege.
-    lab.admitted(&user, &project.id, "schedule", json!({"expected_revision": revision})).await;
+    // Scheduling alone is allowed. The fixture is already scheduled, so this must leave every revision intact.
+    let before = lab.ledger(&project.id).await;
+    let request = json!({"expected_revision": revision});
+    let sha = lab.approve(&user, &project.id, "schedule", &request).await;
+    let (status, body) = lab.call(&user, &format!("/api/v1/projects/{}/schedule", project.id),
+        json!({"request": request, "preview_sha256": sha})).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["revision"], revision);
+    assert_eq!(lab.ledger(&project.id).await, before);
     let both = lab.profile("Schedule and activities", &["schedule", "edit_activities"]).await;
     let owner = lab.user(&project.id, &both).await;
-    let revision = lab.head(&project.id).await;
-    lab.admitted(&owner, &project.id, "schedule", json!({"expected_revision": revision, "edit": {"activity_id": "A", "duration_hours": 48}})).await;
+    lab.admitted(&owner, &project.id, "schedule", duration_edit).await;
+    let saved = lab.reopen(&project.id).await;
+    let activity = saved.state.document.input.activities.iter().find(|a| a.id == "A").unwrap();
+    assert_eq!(activity.duration_hours.minutes(), 48 * 60);
 }
 
 // The legacy edit-schedule route edits a duration and calculates the schedule.

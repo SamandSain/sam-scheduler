@@ -6,7 +6,8 @@
 //! A merge saves a whole project state, so it needs what a check-in and an offline reconnect need: the route's
 //! write privilege, every project privilege and full visibility (SAM's choice; a narrower editor refreshes and makes
 //! the change again). Preview writes nothing. Commit repeats the merge under the project's row lock and saves only
-//! when the project is still at the revision the Preview merged onto and the digest matches.
+//! when the project is still at the revision the Preview merged onto and the digest matches. A project set to schedule
+//! automatically has its dates calculated before the merge is saved (`calculated`).
 use crate::{
     authz::{Privilege, authorize_project},
     checkout::require_whole_project,
@@ -14,7 +15,7 @@ use crate::{
     offline::{admit, head_for_update},
     store::{Account, Store},
 };
-use sam_commands::lan::ProjectRevision;
+use sam_commands::lan::{ProjectRevision, ScheduleRequest};
 use sam_commands::record_merge::{self, Commit, Preview, Request};
 use sam_domain::workspace::ProjectState;
 use tokio_postgres::Transaction;
@@ -37,6 +38,21 @@ async fn planned(
     let theirs = if head == request.base_revision { base.clone() } else { state_at(tx, project_id, head).await? };
     record_merge::plan(project_id, &account.id, request.base_revision, head, &base, mine, &theirs, &request.resolutions)
 .map_err(Failure::Invalid)
+}
+
+/// The merged project with its dates calculated when the project is set to schedule automatically. A client that edits
+/// such a project calculates before it saves, and the server's own saves (jobs, Apply Actuals) do the same with this
+/// one engine call (`sam_commands::lan::schedule_project`, the project's own options and data date). A project that is
+/// not set to schedule automatically is saved uncalculated, as an ordinary edit of it is: Schedule is a separate,
+/// reviewed step. A calculation that cannot be made (for example a resource review is still required) leaves the merge
+/// saved uncalculated rather than refusing it; the saved project then says so (`record_merge::schedule_note`).
+pub(crate) fn calculated(merged: ProjectState, head: i64) -> ProjectState {
+    if !merged.document.settings.automatic_scheduling {
+        return merged;
+    }
+    let current = ProjectRevision { revision: head, state: merged.clone() };
+    let request = ScheduleRequest { expected_revision: head, edit: None, data_date: None, options: None };
+    sam_commands::lan::schedule_project(current, request, Default::default()).unwrap_or(merged)
 }
 
 impl Store {
@@ -76,7 +92,7 @@ impl Store {
                 "{} conflicts still need a choice (mine or theirs). Nothing was saved.", planned.preview.unresolved.len()
 )));
         };
-        let merged = admit(merged, head)?;
+        let merged = calculated(admit(merged, head)?, head);
         let saved = Self::save_in(&tx, project_id, account, head, merged, planned.preview.changes_project).await?;
         tx.commit().await?;
         Ok(saved)

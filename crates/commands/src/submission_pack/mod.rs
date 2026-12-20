@@ -8,6 +8,9 @@
 //! `submission_pack.build`, so all three write the same file list. Nothing is written into the project; the build writes
 //! files outside it (the pack folder, the record and the pack settings beside the workspace) and refuses to write over a
 //! file that exists, naming it.
+// The build, the comparison and the narrative do not need the local store: a build without it (the browser) makes the same
+// files in memory (`build_in_memory`), with the settings of the project and the standard defaults where the local
+// workspace would have supplied its own.
 mod build;
 mod choices;
 mod changes;
@@ -15,8 +18,10 @@ mod narrative;
 pub mod record;
 pub mod settings;
 
-pub use build::{build, build_with, layout_file_name, layouts_chosen, plan, plan_with, setup, setup_with, size_text};
-pub use choices::{Choices, resolve};
+pub use build::{InMemory, build, build_in_memory, build_with, layout_file_name, layouts_chosen, plan, plan_with, setup, setup_in_memory, setup_with, size_text};
+pub use choices::Choices;
+#[cfg(feature = "local-store")]
+pub use choices::resolve;
 pub use settings::PackSettings;
 
 use serde::{Deserialize, Serialize};

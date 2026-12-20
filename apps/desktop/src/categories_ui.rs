@@ -13,9 +13,10 @@ use eframe::egui;
 use crate::grid_role::GridRole;
 use sam_commands::{admin_categories::{self, Preview, Request}, lan::PreviewCommit};
 use sam_domain::categories::{Change, Dictionary, NotebookTopic, Saved, Usage, MAX_ROWS};
+use crate::jobs::wait;
 use sam_lan_client::Client;
 use sam_storage::Workspace;
-use std::sync::mpsc::{self, Receiver, TryRecvError};
+use std::sync::mpsc::{Receiver, TryRecvError};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Tab { Baseline, Expense, Wbs, Documents, Status, Risk, Notebook, Units }
@@ -43,9 +44,7 @@ enum Reply {
 }
 
 fn start(ctx: &egui::Context, origin: String, operation: Operation) -> Result<Receiver<Reply>, String> {
-    let (tx, rx) = mpsc::channel();
-    let context = ctx.clone();
-    std::thread::Builder::new().name("sam-admin-categories".into()).spawn(move || {
+    crate::jobs::spawn("sam-admin-categories", ctx, crate::jobs::job!(move {
         let reply = match Client::from_env(&origin) {
             Err(error) => match operation {
                 Operation::Read => Reply::Read(Err(error)),
@@ -53,20 +52,18 @@ fn start(ctx: &egui::Context, origin: String, operation: Operation) -> Result<Re
                 Operation::Commit(_) => Reply::Commit(Err(error)),
             },
             Ok(client) => match operation {
-                Operation::Read => Reply::Read(client.admin_categories().map_err(|e| e.to_string())),
+                Operation::Read => Reply::Read(wait!(client.admin_categories()).map_err(|e| e.to_string())),
                 Operation::Preview(request) => Reply::Preview(
-                    client.admin_post::<serde_json::Value>("/api/v1/admin/admin-categories-preview", &request)
+                    wait!(client.admin_post::<serde_json::Value>("/api/v1/admin/admin-categories-preview", &request))
 .map_err(|e| e.to_string()).and_then(parse_preview)),
                 Operation::Commit(commit) => Reply::Commit(
-                    client.admin_post::<serde_json::Value>("/api/v1/admin/admin-categories", &commit).map_err(|e| e.to_string())
+                    wait!(client.admin_post::<serde_json::Value>("/api/v1/admin/admin-categories", &commit)).map_err(|e| e.to_string())
 .and_then(|v| serde_json::from_value::<Saved>(v["after"].clone())
 .map_err(|_| "The server returned an unexpected answer. Read the categories again.".to_string()))),
             },
         };
-        let _ = tx.send(reply);
-        context.request_repaint();
-    }).map_err(|error| format!("Could not start the Admin Categories request: {error}"))?;
-    Ok(rx)
+        reply
+    })).map_err(|error| format!("Could not start the Admin Categories request: {error}"))
 }
 
 /// The server's Preview answer: the Preview itself plus `refusals` (what the assignment guard would refuse now).

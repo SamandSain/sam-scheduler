@@ -16,7 +16,7 @@ fn load_template(spec: &str, client: Option<&Client>) -> Result<xlsx_template::T
     }
     match spec.strip_prefix("builtin:") {
         Some(name) => xlsx_template::builtin(name),
-        None => xlsx_template::Template::parse(&sam_compare::read_bounded(Path::new(spec))?),
+        None => xlsx_template::Template::parse(&sam_compare::read_json_bytes(Path::new(spec))?),
     }
 }
 
@@ -30,7 +30,7 @@ fn import_template(extra: &[&str], client: Option<&Client>) -> Result<Option<xls
 }
 
 fn preview(file: &str, context: &str, template: Option<&xlsx_template::Template>) -> Result<(Vec<sam_exchange::project_import::Preview>, xlsx::XlsxImportReport), String> {
-    let context: ImportContext = sam_domain::strict_json::parse(&sam_compare::read_bounded(Path::new(context))?)?;
+    let context: ImportContext = sam_compare::read_json(Path::new(context))?;
     let bytes = sam_compare::read_bounded(Path::new(file))?;
     match template {
         Some(template) => project::preview_workspace_xlsx_template(&bytes, template, context),
@@ -81,7 +81,7 @@ pub fn run_lan(args: &[&str]) -> Result<(), String> {
 }
 
 pub(crate) fn workbook_request(file: &str, context: &str, extra: &[&str], client: Option<&Client>) -> Result<sam_commands::obs_import::FileRequest, String> {
-    let context: ImportContext = sam_domain::strict_json::parse(&sam_compare::read_bounded(Path::new(context))?)?;
+    let context: ImportContext = sam_compare::read_json(Path::new(context))?;
     Ok(sam_commands::obs_import::FileRequest {
         source: sam_commands::obs_import::FileSource::Xlsx {
             bytes: sam_compare::read_bounded(Path::new(file))?,

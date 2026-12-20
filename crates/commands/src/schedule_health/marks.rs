@@ -18,9 +18,10 @@ struct MarksFile {
     marks: Vec<Mark>,
 }
 
-/// The time now, UTC, `YYYY-MM-DD HH:MM`.
+/// The time now, UTC, labelled: `YYYY-MM-DD HH:MM UTC`. Every time SAM records in a saved record (a mark, a saved analysis,
+/// a submission pack, a shared record) is written this way, so the zone is never a guess.
 pub fn now() -> String {
-    chrono::Utc::now().format("%Y-%m-%d %H:%M").to_string()
+    chrono::Utc::now().format("%Y-%m-%d %H:%M UTC").to_string()
 }
 
 /// The checks an item can be marked on (the 12 that list items) and the kind of subject each takes.
@@ -38,6 +39,8 @@ fn build_mark(check: u32, subject: MarkSubject, reason: &str, by: &str) -> Resul
     if reason.is_empty() {
         return Err("Give the reason it is deliberate: the reviewer reads it beside the item.".into());
     }
+    sam_domain::safe_files::refuse_disguising("The reason", reason)?;
+    sam_domain::safe_files::refuse_disguising("The name of the person", by)?;
     let relationship = matches!(subject, MarkSubject::Relationship { .. });
     match check_takes_relationships(check) {
         None => return Err(format!("Check {check} lists no items to mark. Items can be marked on checks 1 to 11 and 14.")),
@@ -63,7 +66,7 @@ fn with_mark(mut marks: Vec<Mark>, new: &Mark) -> Vec<Mark> {
 
 /// Who is marking: the operating system user, as the other records SAM keeps beside a project name them.
 pub fn actor() -> String {
-    sam_storage::locks::local_actor()
+    crate::local_actor()
 }
 
 /// The marks of a project in a local workspace; none when it has never had one.

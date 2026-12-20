@@ -108,7 +108,10 @@ pub fn documents_folder() -> Option<std::path::PathBuf> {
 .or_else(|| {
                     std::env::var_os("USERPROFILE").map(|p| std::path::PathBuf::from(p).join("Documents"))
                 });
-            #[cfg(not(windows))]
+            // The browser has no home folder or environment: the same "none" the lookup gives when the shell says nothing.
+            #[cfg(target_arch = "wasm32")]
+            let documents: Option<std::path::PathBuf> = None;
+            #[cfg(all(not(windows), not(target_arch = "wasm32")))]
             let documents = std::env::var_os("HOME").map(|p| std::path::PathBuf::from(p).join("Documents"));
             documents
         })

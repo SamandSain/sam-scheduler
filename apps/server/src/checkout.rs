@@ -61,6 +61,14 @@ pub(crate) async fn require_no_lock_in_preview(tx: &Transaction<'_>, project_id:
     refuse_any_lock(project_id, lock)
 }
 
+/// The Preview's own look at the lock the save looks at: another account's exclusive access, or any check-out,
+/// refuses a Preview of a change to the project at once, in the words of the save. Read-only, so it runs in a Preview's
+/// read-only transaction; the Commit checks again under the head row lock (`require_unlocked`).
+pub(crate) async fn require_writable_in_preview(tx: &Transaction<'_>, project_id: &str, account: &Account) -> Result<(), Failure> {
+    let lock = read_lock(tx, project_id, false).await?;
+    project_locks::write_gate(lock.as_ref(), &account.id).map_err(refuse)
+}
+
 fn refuse_any_lock(project_id: &str, lock: Option<Lock>) -> Result<(), Failure> {
     match lock {
         None => Ok(()),
@@ -187,6 +195,11 @@ impl Store {
         let (review, state) = stage_checkin(&tx, account, project_id, approval.request).await?;
         require_review(&review, &approval.preview_sha256)?;
         tx.execute("DELETE FROM sam_project_locks WHERE project_id = $1", &[&project_id]).await?;
+        if review.payload_sha256 == review.source.sha256 {
+            // A copy with no change since the check-out saves no revision: the lock is released and nothing else.
+            tx.commit().await?;
+            return Ok(json!({"checked_in": true, "revision": review.source.revision, "unchanged": true}));
+        }
         let saved: ProjectRevision = Self::save_in(&tx, project_id, account, review.source.revision, state, true).await?;
         tx.commit().await?;
         Ok(json!({"checked_in": true, "revision": saved.revision}))

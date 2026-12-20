@@ -242,7 +242,7 @@ fn a_utf8_file_with_a_byte_order_mark_opens_when_windows_1252_is_chosen() {
 
 #[test]
 fn patch_stamps_and_releases_after_the_newest_known_open_with_a_note() {
-    for (stamp, words) in [("19.12.0.0", "read as release 19.12"), ("25.12.0.54843", "read as release 25.12"), ("27.1", "newer than any release")] {
+    for (stamp, words) in [("22.12.1", "read as release 22.12"), ("19.12.0.0", "read as release 19.12"), ("25.12.0.54843", "read as release 25.12"), ("27.1", "newer than any release")] {
         let preview = open(stamp, &base_tables());
         assert!(noted(&preview, words), "{stamp}: {:?}", preview.report.notes);
         assert!(preview.report.calculation_blockers.is_empty(), "{stamp}");
@@ -426,4 +426,17 @@ fn an_activity_calendar_sam_cannot_read_opens_with_schedule_blocked() {
     assert!(noted(&preview, "Calendar \"Standard\" (ID 10) could not be read"), "{:?}", preview.report.notes);
     assert!(preview.report.calculation_blockers.is_empty(), "{:?}", preview.report.calculation_blockers);
     assert!(noted(&preview, "SAM uses the default calendar"), "{:?}", preview.report.notes);
+}
+
+#[test]
+fn inspection_names_the_broken_line_and_the_encoding_choice() {
+    use sam_exchange::{TextEncoding, XerDocument};
+    let bad = b"ERMHDR\t22.12\r\n%T\tPROJECT\r\n%R\t\xff".to_vec();
+    let error = XerDocument::parse(bad, TextEncoding::Utf8).err().unwrap();
+    assert!(error.contains("line 3") && error.contains("windows1252"), "{error}");
+    let bom = b"\xef\xbb\xbfERMHDR\t22.12\r\n%T\tPROJECT\r\n%F\tproj_id\r\n%R\t1\r\n%E\r\n".to_vec();
+    let error = XerDocument::parse(bom.clone(), TextEncoding::Windows1252).err().unwrap();
+    assert!(error.contains("byte order mark") && error.contains("utf8"), "{error}");
+    let (_, note) = XerDocument::parse_detected(bom).unwrap();
+    assert!(note.unwrap().contains("UTF-8 byte order mark"));
 }

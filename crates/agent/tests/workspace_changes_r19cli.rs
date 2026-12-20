@@ -189,3 +189,21 @@ fn a_resource_copy_with_a_wrong_mapping_is_refused_in_plain_words() {
     assert_eq!(error.code, Code::InvalidRequest);
     assert!(error.message.contains("mapping"), "{}", error.message);
 }
+
+#[test]
+fn an_agent_writes_only_the_file_types_a_tool_makes_and_only_plain_file_names() {
+    let (dir, db) = workspace();
+    let context = context(&dir, &db);
+    for name in ["z.exe", "backup", "plans-backup.db.exe", "CON.db", "a:hidden.db", "dots..", "bad|name.db"] {
+        let refused = call(&context, "workspace.backup.preview", json!({"workspace": db, "file": name})).unwrap_err();
+        // On Windows "a:hidden.db" names drive A:, so it is refused as outside the export folder; either refusal writes nothing.
+        assert!(matches!(refused.code, Code::InvalidRequest | Code::NotAllowed), "{name}: {refused:?}");
+    }
+    let long = format!("{}.db", "n".repeat(200));
+    assert_eq!(call(&context, "workspace.backup.preview", json!({"workspace": db, "file": long})).unwrap_err().code, Code::InvalidRequest);
+    // Absolute and nested names inside the export folder follow the same rule.
+    let inside = dir.path().join("out").join("x.exe").display().to_string();
+    assert_eq!(call(&context, "workspace.backup.preview", json!({"workspace": db, "file": inside})).unwrap_err().code, Code::InvalidRequest);
+    // Its own file type is accepted, in any letter case.
+    call(&context, "workspace.backup.preview", json!({"workspace": db, "file": "Fine-Backup.DB"})).unwrap();
+}

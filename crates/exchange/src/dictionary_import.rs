@@ -2,7 +2,7 @@
 //! (ROLES) of a file that holds no project. It is the reading side of `project_export::export_dictionary`, and it reads
 //! The standard resource-only and role-only files by the same column names. Only each row's ID, name and the resource type
 //! are read; rates, calendars, shifts, curves and role links stay in the file (the reviewed route says so).
-use crate::{TextEncoding, XerDocument};
+use crate::XerDocument;
 use sam_domain::workspace::ResourceType;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -31,7 +31,7 @@ fn cell(table: &crate::Table, row: &[String], field: &str) -> Result<String, Str
 
 /// The resources and roles of a dictionary-only XER. A file with a PROJECT table is a project file and is refused.
 pub fn read(bytes: &[u8]) -> Result<DictionaryFile, String> {
-    let xer = XerDocument::parse(bytes.to_vec(), TextEncoding::Windows1252)?;
+    let (xer, _) = XerDocument::parse_detected(bytes.to_vec())?;
     if xer.table("PROJECT").is_ok() || xer.table("TASK").is_ok() {
         return Err("This file holds a project. Import it with XER File, Project.".into());
     }

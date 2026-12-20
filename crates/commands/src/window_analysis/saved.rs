@@ -57,18 +57,20 @@ pub struct Loaded {
 
 /// The name an analysis is kept under: 1 to 80 letters, digits, spaces, dashes, underscores or dots.
 pub fn clean_name(name: &str) -> Result<String> {
+    sam_domain::safe_files::refuse_changed_characters("The analysis name", name, &['-', '_', '.'])?;
     let clean: String = name.trim().chars().map(|c| if c.is_alphanumeric() || matches!(c, ' ' | '-' | '_' | '.') { c } else { '_' }).collect();
     let clean = clean.trim_matches(|c| c == '.' || c == ' ').to_owned();
     if clean.is_empty() || clean.chars().count() > 80 {
-        return Err("Name the analysis with 1 to 80 letters, digits, spaces, dashes or underscores.".into());
+        return Err("Name the analysis with 1 to 80 letters, digits, spaces, dashes, underscores or dots; any other character is refused, not changed.".into());
     }
+    sam_domain::safe_files::check_name(&clean)?;
     Ok(clean)
 }
 
-/// The time now, UTC, `YYYY-MM-DD HH:MM`.
+/// The time now, UTC, labelled: `YYYY-MM-DD HH:MM UTC`.
 fn now() -> String {
-    let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
-    chrono::DateTime::from_timestamp(secs, 0).map(|t| t.format("%Y-%m-%d %H:%M").to_string()).unwrap_or_default()
+    let secs = sam_domain::clock::system_time_now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
+    chrono::DateTime::from_timestamp(secs, 0).map(|t| t.format("%Y-%m-%d %H:%M UTC").to_string()).unwrap_or_default()
 }
 
 /// The workspace's records. Window Analyses belong to a local workspace; the shared server does not hold them.
@@ -109,6 +111,12 @@ pub fn save_in(store: &RecordStore, name: &str, request: &Request, report: Optio
     Ok(clean)
 }
 
+/// Whether an analysis is already saved under this name (the name is cleaned the way a save cleans it).
+pub fn exists_in(store: &RecordStore, name: &str) -> Result<bool> {
+    let clean = clean_name(name)?;
+    Ok(records_of(store)?.read(Kind::WindowAnalysis, &clean)?.is_some())
+}
+
 /// The saved analyses, by name.
 pub fn list_in(store: &RecordStore) -> Result<Vec<Listed>> {
     let mut out: Vec<Listed> = records_of(store)?
@@ -132,17 +140,22 @@ pub fn list_in(store: &RecordStore) -> Result<Vec<Listed>> {
 /// when the workspace is named.
 pub fn load_in(store: &RecordStore, name: &str, workspace: Option<&Path>) -> Result<(Request, Option<Report>, Vec<ChangedSource>)> {
     let (_, _, saved) = read_in(store, name)?;
+    // A workspace revision is read from the local workspace; the browser has none.
+    #[cfg(feature = "local-store")]
     let opened = workspace.and_then(|w| sam_storage::Workspace::open_read_only(w).ok());
+    #[cfg(not(feature = "local-store"))]
+    let _ = workspace;
     let mut changed = vec![];
     for update in saved.report.iter().flat_map(|r| &r.updates) {
         let now = match &update.source {
-            Source::File { path } => match std::fs::read(path) {
+            Source::File { path } => match super::updates::read_file_bytes(Path::new(path)) {
                 Ok(bytes) => Some(sha256(&bytes)),
                 Err(_) => {
                     changed.push(ChangedSource { label: update.label.clone(), reason: format!("{path} is missing or cannot be read.") });
                     continue;
                 }
             },
+            #[cfg(feature = "local-store")]
             Source::Revision { project_id, revision: Some(r) } => opened.as_ref().and_then(|s| s.revision_payload(project_id, *r).ok()).map(|p| sha256(p.as_bytes())),
             _ => None,
         };

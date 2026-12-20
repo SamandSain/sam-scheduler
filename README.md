@@ -37,11 +37,18 @@ SAM Scheduler is a critical-path scheduler for planners. It runs on your own mac
 </p>
 <p align="center"><sub>Activities and Gantt chart, Riverside Footbridge sample project.</sub></p>
 
+## Try it
+
+Install SAM (below), then open the two example updates in [examples](examples): a made-up community centre, one month apart. **File > Import** the 1 March update, then **Tools > Window Analysis** with both updates. SAM shows that the finish moved 10 working days, from 21 June to 5 July 2027, and that the steel shop drawings review drove it.
+
+Nothing to install yet? [Try SAM in your browser](https://cloud.samandsain.com/try/): the same community centre sample opens there, ready to schedule.
+
 ## Why SAM
 
 - **Your file, untouched.** SAM keeps the original bytes of every file it imports. Every export is a new file.
-- **Math you can check.** The scheduling engine is open code with published test results.
+- **Math you can check.** The scheduling engine is open code you can read and run yourself.
 - **On your machine.** Projects live in a local SQLite workspace. A shared server is optional.
+- **Nothing sent in the background.** No telemetry; SAM connects only to addresses you give it. See [PRIVACY.md](PRIVACY.md).
 - **Open about what's left.** Every known difference is listed with its cause in [docs/known-differences.md](docs/known-differences.md).
 
 ## What it does
@@ -51,10 +58,10 @@ SAM Scheduler is a critical-path scheduler for planners. It runs on your own mac
 | **Schedule** | Forward and backward pass, all four relationship types with signed lag, constraints and mandatory dates, calendars and exceptions, resource calendars, Level of Effort and WBS summary activities, progress with retained logic or progress override, total and free float, longest path and multiple float paths |
 | **Resources and cost** | Resources and roles, assignments and spreads, rates and dated prices, expenses, cost accounts, baselines and planned value, earned value, resource leveling |
 | **Screens** | Projects, Activities with Gantt, WBS, Resource Assignments, Resources, Tracking, Reports, Trace Logic, network view, usage profile and spreadsheet, layouts, grouping and filters, Activity details tabs |
-| **Exchange** | Import and export XER and XML, Microsoft Project XML, MPX, XLSX. Unknown tables and columns are reported, not dropped silently |
+| **Exchange** | Import and export XER and XML, MSPDI XML, MPX, XLSX, and SDEF. Unknown tables and columns are reported, not dropped silently. A file SAM writes as MSPDI XML or MPX comes back with its Activity IDs, links, calendars and dates; MPX has no field for an activity's calendar, so SAM keeps it in a text field its own reader understands ([details](docs/xer-xml-compatibility.md)) |
 | **Output** | Print preview, page setup, PDF and report output |
 | **Data** | Local SQLite workspaces with backup and restore, checked revisions so a save never silently overwrites another person's edit, optional shared server (PostgreSQL) |
-| **Agents** | `sam-scheduler mcp` exposes SAM as an MCP tool server; 162 tools, every Commit is approved by a person |
+| **Agents** | `sam-scheduler mcp` exposes SAM as an MCP tool server; 180 tools, every Commit is approved by a person |
 
 <table>
   <tr>
@@ -75,37 +82,28 @@ SAM Scheduler is a critical-path scheduler for planners. It runs on your own mac
   </tr>
 </table>
 
-## Test results
+## Good to know
 
-Every build is checked against test schedules with known expected results. A schedule passes only when every compared value matches. Final pass, 26 November 2026:
-
-| Test set | Schedules | Pass | Differ |
-|---|---:|---:|---:|
-| Real-world project files | 18 | **18** | 0 |
-| Schedule-calculation cases | 348 | **348** | 0 |
-| Coverage cases | 223 | **218** | 5 |
-| Public XER files | 558 | **479** | 79 |
-| Resource leveling cases | 56 | **32** | 24 |
-| Generated stress cases | 143 | **61** | 82 |
-
-- **557 of 558** public XER files get the expected project finish date.
-- **645,743** values in the real-world files came back unchanged after importing, scheduling and exporting them twice.
-- Every remaining difference has a known cause, mostly uncommon setups: crews on calendars different from the activity's, night shifts, Expected Finish dates, lags on resource assignments, and how near-critical float paths are numbered. See [docs/known-differences.md](docs/known-differences.md).
+- SAM runs on 64-bit Windows 10 and 11 and on Apple Silicon Macs. There is no Intel Mac or Linux download yet.
+- The installers aren't code-signed yet, so Windows and macOS ask you to confirm the first time you open SAM.
+- Native .mpp files can't be opened. Save as MSPDI XML or MPX first.
+- MPX has no place for an activity's own calendar, so other planners may see every activity on the project calendar.
+- A few results can still differ on uncommon setups. They're listed, by cause, in [known differences](docs/known-differences.md).
 
 ## Install
 
 1. Open the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest).
-2. Download `SAM-Scheduler-0.4.2-x64.msi`.
+2. Download `SAM-Scheduler-0.4.3-x64.msi`.
 3. Check the SHA-256 against `SHA256SUMS.txt` on the same page.
 4. Run the installer. SAM Scheduler appears in the Start menu.
 
-Requirements: 64-bit Windows 10 or 11, and a graphics driver with OpenGL 2.0 or later. The Microsoft Visual C++ runtime SAM needs is included. The installer is not yet code-signed, so Windows SmartScreen may ask you to confirm.
+Requirements: 64-bit Windows 10 or 11, and a graphics driver with OpenGL 2.0 or later. The Visual C++ runtime SAM needs is included. The installer is not yet code-signed, so Windows SmartScreen may ask you to confirm.
 
 ### macOS (Apple Silicon)
 
-1. Download `SAM-Scheduler-0.4.2-macos-arm64.dmg` from the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest) and check its SHA-256 against `SHA256SUMS.txt`.
+1. Download `SAM-Scheduler-0.4.3-macos-arm64.dmg` from the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest) and check its SHA-256 against `SHA256SUMS.txt`.
 2. Open the disk image and drag **SAM Scheduler** onto **Applications**.
-3. The app is not yet signed or notarized by Apple, so the first time you open it macOS will refuse. Open **System Settings > Privacy & Security**, scroll to the message about SAM Scheduler, and choose **Open Anyway**.
+3. The app is not yet signed or notarized, so the first time you open it macOS will refuse. Open **System Settings > Privacy & Security**, scroll to the message about SAM Scheduler, and choose **Open Anyway**.
 
 Requirements: a Mac with Apple Silicon (M1 or later). Intel Macs are not supported by this download. Shortcuts use the Command key (Cmd+N, Cmd+O and so on).
 
@@ -123,20 +121,24 @@ cargo build --locked --release -p sam-scheduler -p sam-desktop
 
 The desktop app is `target\release\sam-desktop.exe` and the command-line tool is `target\release\sam-scheduler.exe`. `tools\cargo.ps1` is an optional wrapper that keeps all caches and build output under `.local\` in the repository.
 
-The workspace is portable Rust; Windows and macOS on Apple Silicon are built and checked. Check that everything compiles with `cargo check --workspace --all-targets --locked`. The shared server (`sam-server`) needs PostgreSQL 17 only if you run it.
+The workspace is portable Rust; it builds on Windows and macOS on Apple Silicon. Check that everything compiles with `cargo check --workspace --all-targets --locked`. The shared server (`sam-server`) needs PostgreSQL 17 only if you run it.
 
 Command-line examples:
 
 ```powershell
+sam-scheduler version
 sam-scheduler inspect-xer FILE.xer utf8
-sam-scheduler workspace export-xer DB PROJECT_ID 2026-11-26 USD NEW.xer
+sam-scheduler workspace export-xer DB PROJECT_ID 2026-11-26 USD NEW.xer calculated
+sam-scheduler workspace export-xer DB PROJECT_ID 2026-11-26 USD NEW.xer calculated APPROVAL_CODE
 ```
+
+The first export command only shows what it would write and prints an approval code; the second, with that code at the end, writes the new file. Use `inputs` instead of `calculated` to export only what a planner entered.
 
 ### Command line and MCP server
 
-`sam-scheduler` works without the desktop window in three ways, all on the same workspace file: the command line (`sam-scheduler help` for a short overview, `help all` for every command), the agent call (`sam-scheduler call OPERATION REQUEST.json`: one JSON request in, one JSON result out) and an MCP server for AI agents (`sam-scheduler mcp --workspace plans.db --out-dir exports --in-dir incoming`).
+`sam-scheduler` works without the desktop window in three ways, all on the same workspace file: the command line (`sam-scheduler help` for a short overview, `help all` for every command, `sam-scheduler version` for the version; a wrong command prints only its own usage), the agent call (`sam-scheduler call OPERATION REQUEST.json`: one JSON request in, one JSON result out) and an MCP server for AI agents (`sam-scheduler mcp --workspace plans.db --out-dir exports --in-dir incoming`).
 
-Every change is two steps: a preview shows the exact lines that would change and writes nothing, then a commit repeats the preview's approval code and saves only if the project is still at the revision you read. A command never overwrites a file; every file it writes must be new. The MCP server reaches only the workspaces and folders it is started with, offers a tool for every read and every preview (162 tools, each with a plain description), and one commit tool that a person approves every time. An agent can import, schedule, edit through a reviewed preview, report, compare, level, back up and export.
+Every change to a workspace, a project or a saved record is two steps: a preview shows the exact lines that would change and writes nothing, then a commit repeats the preview's approval code and saves only if the project is still at the revision you read. A command never overwrites a file; every file it writes must be new. The MCP server reaches only the workspaces and folders it is started with, offers a tool for every read and every preview (179 tools, each with a plain description), and one commit tool that a person approves every time. An agent can import, schedule, edit through a reviewed preview, report, compare, level, back up and export.
 
 The full guide, with an example agent session, the tool list and the error codes, is [docs/COMMAND-LINE-AND-MCP.md](docs/COMMAND-LINE-AND-MCP.md).
 
@@ -188,7 +190,7 @@ Ideas are welcome in Discussions.
 
 ## Contributing
 
-Bug reports, calculation difference reports and pull requests are welcome. The most useful report is a small input file, the result you expected and the result SAM gave. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+Bug reports, calculation difference reports and pull requests are welcome. The most useful report is a small input file, the result you expected and the result SAM gave. A schedule that SAM reads or calculates wrongly helps most: send it privately to hello@samandsain.com with anything confidential removed. We never post it. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 

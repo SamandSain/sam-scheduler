@@ -21,7 +21,9 @@ use measure::{CalcView, Measure};
 use report::*;
 use sam_domain::workspace::ProjectDocument;
 use sam_exchange::project_import::ImportContext;
+#[cfg(feature = "local-store")]
 use sam_storage::Workspace;
+pub use updates::{FileReader, hold_open_project, set_file_reader};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -157,6 +159,17 @@ pub struct Step {
 
 /// Run an analysis, reading a workspace (when the updates name one) from `workspace`. Nothing is written. `progress` is
 /// told each step with its real counts; setting `cancel` stops the run between steps and nothing is saved.
+/// "1 window", "3 windows", "1 update": the count and its word, so no line reads "1 windows" (r38: the report's
+/// first line said "2 updates, 1 windows").
+pub fn counted(n: usize, one: &str, many: &str) -> String {
+    format!("{n} {}", if n == 1 { one } else { many })
+}
+
+/// Without the local store (the browser) there is no workspace: this type has no value, so an update is a file the page
+/// holds or the open project it keeps in memory (updates.rs).
+#[cfg(not(feature = "local-store"))]
+pub enum Workspace {}
+
 pub fn run(request: &Request, workspace: Option<&Path>, progress: &mut dyn FnMut(Step), cancel: &AtomicBool) -> Result<Report> {
     let store = open_store(workspace)?;
     run_in(request, store.as_ref(), progress, cancel)
@@ -167,8 +180,14 @@ pub fn run_plain(request: &Request, store: Option<&Workspace>) -> Result<Report>
     run_in(request, store, &mut |_| {}, &AtomicBool::new(false))
 }
 
+#[cfg(feature = "local-store")]
 fn open_store(workspace: Option<&Path>) -> Result<Option<Workspace>> {
     workspace.map(Workspace::open).transpose()
+}
+
+#[cfg(not(feature = "local-store"))]
+fn open_store(_workspace: Option<&Path>) -> Result<Option<Workspace>> {
+    Ok(None)
 }
 
 pub const CANCELLED: &str = "Cancelled. Nothing was saved.";
@@ -395,6 +414,17 @@ pub fn run_in(request: &Request, store: Option<&Workspace>, progress: &mut dyn F
             return Err("An update left out of the analysis needs a reason.".into());
         }
     }
+    if let Some(name) = &request.name {
+        sam_domain::safe_files::refuse_disguising("The analysis name", name)?;
+    }
+    for u in &request.updates {
+        if let Some(label) = &u.label {
+            sam_domain::safe_files::refuse_disguising("The update name", label)?;
+        }
+        if let Some(reason) = &u.left_out_reason {
+            sam_domain::safe_files::refuse_disguising("The reason an update is left out", reason)?;
+        }
+    }
     let (context, import) = import_context(settings);
 
     // 1. Read the updates, read only.
@@ -462,6 +492,19 @@ pub fn run_in(request: &Request, store: Option<&Workspace>, progress: &mut dyn F
         return Err("Fewer than two updates are left in the analysis. Include at least two updates.".into());
     }
     let docs: Vec<&ProjectDocument> = loaded.iter().map(|(_, _, l)| &l.document).collect();
+    // accepted and ignored). One that only some updates hold stays a warning on those updates.
+    let unknown: Vec<&str> = settings
+.milestones
+.iter()
+.map(String::as_str)
+.filter(|id| !docs.iter().any(|d| d.input.activities.iter().any(|a| a.id == *id)))
+.collect();
+    if !unknown.is_empty() {
+        return Err(format!(
+            "The milestone {} is not in any of the updates, so there is nothing to measure. Check the activity ID, or leave --milestone out to measure none.",
+            unknown.join(", ")
+));
+    }
     let pairs = window_pairs(settings, &included, &docs, &rows)?;
     let mut windows: Vec<Window> = vec![];
     let mut cumulative = Cumulative::default();
@@ -539,7 +582,13 @@ fn window_pairs(settings: &RequestSettings, included: &[usize], docs: &[&Project
             }
             let mut bounds = vec![included[0]];
             for end in &settings.window_ends {
-                // A date is YYYY-MM-DD; anything else is a milestone's Activity ID.
+                // A date is YYYY-MM-DD; anything else is a milestone's Activity ID. Something shaped like a date that is not one
+                // (2027-02-30) is said to be no date, not looked up as a milestone.
+                let date_shaped = end.len() == 10
+                    && end.bytes().enumerate().all(|(i, b)| if i == 4 || i == 7 { b == b'-' } else { b.is_ascii_digit() });
+                if date_shaped && measure::parse_day(end).is_err() {
+                    return Err(format!("{end} is not a date. Write a window end as YYYY-MM-DD, for example 2027-03-01."));
+                }
                 let at = if end.len() == 10 && measure::parse_day(end).is_ok() {
                     included
 .iter()

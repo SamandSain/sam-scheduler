@@ -2034,18 +2034,18 @@ impl ActivityLayouts {
             if name.is_empty()
                 || name.trim() != name
                 || name.len() > 256
-                || name.chars().any(char::is_control)
+                || name.chars().any(crate::safe_files::is_disguising)
             {
-                return Err("Layout names require 1-256 bytes without outer whitespace or control characters".into());
+                return Err("Layout names require 1-256 bytes without outer whitespace, control characters or hidden text-direction characters".into());
             }
             layout.validate()?;
         }
-        if self
-.active
-.as_ref()
-.is_some_and(|n| !self.saved.contains_key(n))
-        {
-            return Err("Active layout references an unknown saved name".into());
+        if let Some(missing) = self.active.as_ref().filter(|n| !self.saved.contains_key(*n)) {
+            let have = self.saved.keys().map(|n| format!("{n:?}")).collect::<Vec<_>>().join(", ");
+            return Err(format!(
+                "Active layout references an unknown saved name {missing:?}. {}",
+                if have.is_empty() { "There are no saved layouts.".to_owned() } else { format!("The saved layouts are: {have}.") }
+));
         }
         Ok(())
     }

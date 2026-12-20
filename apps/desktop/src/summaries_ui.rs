@@ -11,6 +11,8 @@
 //!
 //! The row, spread and report text are pure functions of the stored values, kept apart from egui so
 //! the unit tests at the end of this file read them without a window.
+#[cfg(target_arch = "wasm32")]
+use sam_commands::SessionLocal as _;
 use crate::{app::App, theme::*};
 use eframe::egui;
 use sam_commands::{Command, summaries};

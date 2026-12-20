@@ -157,6 +157,10 @@ pub fn is_xml_source_label(label: &str) -> bool {
 
 /// The value of an environment variable under its current name, else under the name earlier versions used.
 pub fn env_var(current: &str) -> Option<String> {
+    // The browser has no process environment: every name is unset there, as on a machine that sets none of them.
+    if cfg!(target_arch = "wasm32") {
+        return None;
+    }
     std::env::var(current).ok().or_else(|| {
         let earlier = match current {
             "SAM_RULES_RELEASE" => ["SAM_P6_RELEASE", "SAM_COMPAT_RELEASE"],

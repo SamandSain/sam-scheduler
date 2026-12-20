@@ -59,7 +59,10 @@ fn read_request(source: &str) -> Result<Value, AgentError> {
 .map_err(|e| AgentError::new(Code::IoError, format!("Standard input: {e}")))?;
         bytes
     } else {
-        sam_compare::read_bounded(std::path::Path::new(source)).map_err(|e| AgentError::new(Code::IoError, e))?
+        sam_compare::read_bounded(std::path::Path::new(source)).map_err(|e| {
+            // A request file that is not there is a not-found answer (exit 3), not a failure of SAM.
+            AgentError::new(if std::path::Path::new(source).exists() { Code::IoError } else { Code::NotFound }, e)
+        })?
     };
     // Strict JSON: a duplicate key is refused, as in every SAM request file.
     sam_domain::strict_json::parse(&bytes).map_err(|e| AgentError::new(Code::InvalidRequest, format!("The request is not valid JSON: {e}")))

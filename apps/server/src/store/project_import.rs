@@ -185,8 +185,12 @@ impl Store {
             &settings,
             &access_changes,
 ))?);
+        // One approval code only: the inner Preview carries the same code the Commit accepts (a reader of the printed
+        // Preview used to find two different codes and the inner one failed the Commit with preview_mismatch).
+        let mut import = staged.preview;
+        import.preview_sha256 = preview_sha256.clone();
         let preview = SharedPreview {
-            import: staged.preview,
+            import,
             access_changes,
             workbook: match &request.source {
                 FileSource::Xlsx { bytes, .. } => Some(WorkbookReview {
@@ -212,6 +216,15 @@ impl Store {
             }
             for (project, state) in preview.import.projects.iter().zip(&staged.states) {
                 let id = &project.project;
+                // A project set to schedule automatically is calculated when it is saved, as every later save is
+                //.
+                let calculated;
+                let state = if state.calculation.is_none() && state.document.settings.automatic_scheduling {
+                    calculated = crate::record_merge::calculated(state.clone(), project.expected_revision);
+                    &calculated
+                } else {
+                    state
+                };
                 let bytes = serde_json::to_vec(state)?;
                 if project.expected_revision == 0 {
                     if !insert_initial_project(&tx, id, &bytes).await? {

@@ -45,8 +45,11 @@ use super::{Options, Period, PeriodUsed};
 use crate::Result;
 use crate::report_page::{Align, Cell, Column, Page, Row};
 
-/// The period's start and where it came from: the last recorded submission's data date, else the date given.
-fn resolve(ctx: &Ctx, opts: &Options) -> Result<(String, String, String)> {
+/// The period's start and where it came from: the last recorded submission's data date, else the date given. The last
+/// submission's data date is the day that submission already reported, so the period begins after it; a date given with
+/// `from` is the period's first day, so the day itself counts (r38: starts and finishes on it were left out). The
+/// last value says which: true when the start day is counted.
+fn resolve(ctx: &Ctx, opts: &Options) -> Result<(String, String, String, bool)> {
     let data_date = day(ctx.data_date()).to_owned();
     let (from_given, to_given) = match &opts.period {
         Some(Period::FromTo { from, to }) => (from.clone(), to.clone()),
@@ -57,25 +60,27 @@ fn resolve(ctx: &Ctx, opts: &Options) -> Result<(String, String, String)> {
         None => data_date,
     };
     parse_day(&to)?;
-    let (from, source) = match from_given {
+    let (from, source, from_counts) = match from_given {
         Some(f) => {
             parse_day(&f)?;
-            (day(&f).to_owned(), "the date you gave".to_owned())
+            (day(&f).to_owned(), "the date you gave (that day included)".to_owned(), true)
         }
         None => match last_submission(ctx.workspace, ctx.records, &ctx.doc.input.project.id) {
-            Some((date, pack)) => (date, format!("the last submission ({pack})")),
+            Some((date, pack)) => (date, format!("the last submission ({pack})"), false),
             None => return Err("There is no recorded submission to start from. Give the period's start (from a date).".into()),
         },
     };
     if to < from {
         return Err(format!("The period ends ({}) before it starts ({}). Swap the two dates.", show(&to), show(&from)));
     }
-    Ok((from, to, source))
+    Ok((from, to, source, from_counts))
 }
 
 pub(super) fn build(ctx: &Ctx, opts: &Options) -> Result<ProgressReport> {
-    let (from, to, source) = resolve(ctx, opts)?;
-    let within = |d: &str| -> bool { !d.is_empty() && day(d) > from.as_str() && day(d) <= to.as_str() };
+    let (from, to, source, from_counts) = resolve(ctx, opts)?;
+    let within = |d: &str| -> bool {
+        !d.is_empty() && (day(d) > from.as_str() || (from_counts && day(d) == from.as_str())) && day(d) <= to.as_str()
+    };
     let mut rows: Vec<(String, ProgressRow)> = vec![];
     let (mut started, mut finished, mut progressed) = (0, 0, 0);
     for act in &ctx.doc.input.activities {

@@ -2,6 +2,7 @@
 //! global settings and column labels. Anything SAM does not recognise stays visible as
 //! unsupported and is retained as read. Nothing here writes to the standard behaviour.
 
+#[cfg(feature = "local-store")]
 use sam_storage::compat_admin::{Grid, TableSet};
 use serde::Serialize;
 use std::collections::BTreeMap;

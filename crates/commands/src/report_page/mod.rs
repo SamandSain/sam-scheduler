@@ -6,12 +6,13 @@ mod html_out;
 mod layout;
 mod pdf_out;
 mod text;
+mod unicode_text;
 mod xlsx_out;
 
 pub use html_out::{html, html_document};
 pub use layout::lay_out;
-pub use pdf_out::pdf;
-pub use text::{fit_text, text_width, winansi};
+pub use pdf_out::{pdf, take_missing_letters_note, PdfInk};
+pub use text::{fit_text, is_winansi_text, text_width, winansi};
 pub use xlsx_out::xlsx;
 
 use serde::{Deserialize, Serialize};

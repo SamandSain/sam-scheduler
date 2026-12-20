@@ -131,7 +131,7 @@ fn refused_new_ids_change_nothing_in_the_project_or_the_workspace() {
     let before = stored(&w);
     let state = serde_json::to_value(a.state()).unwrap();
     // The standard ID rule: 1-40 characters, no outer spaces.
-    for (id, why) in [("x".repeat(41), "1–40 characters"), (" PRJ-A2".into(), "outer spaces"), (String::new(), "1–40 characters")] {
+    for (id, why) in [("x".repeat(41), "40 characters"), (" PRJ-A2".into(), "outer spaces"), (String::new(), "40 characters")] {
         let refused = a.route_for_review(Command::RenameProject { new_id: id.clone() }).unwrap_err();
         assert!(refused.contains(why), "{id:?}: {refused}");
     }

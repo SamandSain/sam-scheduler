@@ -6,39 +6,41 @@ use sam_commands::lan::PreviewCommit;
 use sam_domain::layout_scopes::{Change, Listing, Preview, Receipt, Request, Scope};
 use sam_domain::plf::PlfFile;
 
+#[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
+#[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
 impl Client {
     /// The layouts this account sees (all users' and the ones handed to it) and whether it is an
     /// administrator, who alone may change them.
-    pub fn layout_scopes(&self) -> Result<Listing, RequestError> {
+    pub async fn layout_scopes(&self) -> Result<Listing, RequestError> {
         let url = self.layout_scopes_url("/api/v1/layout-scopes")?;
-        self.project_response(self.send(self.http.get(url))?)
+        self.project_response(self.send(self.http.get(url)).await?).await
     }
 
     /// What this account sees as a SAM PLF file, checked here before it is returned: a file the server
     /// sent that does not read back is refused, never handed on.
-    pub fn layout_scopes_plf(&self) -> Result<Vec<u8>, RequestError> {
+    pub async fn layout_scopes_plf(&self) -> Result<Vec<u8>, RequestError> {
         let url = self.layout_scopes_url("/api/v1/layout-scopes/plf")?;
-        let response = self.send(self.http.get(url))?;
+        let response = self.send(self.http.get(url)).await?;
         let status = response.status();
         if !status.is_success() {
             // Reads the server's own refusal; a failed status always comes back as the Err.
-            return self.project_response::<Listing>(response).map(|_| Vec::new());
+            return self.project_response::<Listing>(response).await.map(|_| Vec::new());
         }
-        let bytes = response.bytes().map_err(|error| RequestError::new(Some(status.as_u16()), None,
+        let bytes = response.bytes().await.map_err(|error| RequestError::new(Some(status.as_u16()), None,
             format!("Read the layout file from the server: {error}").replace(&self.token, "[redacted]")))?;
         PlfFile::from_bytes(&bytes).map_err(|message| RequestError::new(Some(status.as_u16()), None, message))?;
         Ok(bytes.to_vec())
     }
 
     /// Ask the server to review a change to all users' layouts or to the layouts of one user. Nothing is written.
-    pub fn preview_layout_scope(&self, request: &Request) -> Result<Preview, RequestError> {
-        self.admin_post("/api/v1/admin/layout-scopes-preview", request)
+    pub async fn preview_layout_scope(&self, request: &Request) -> Result<Preview, RequestError> {
+        self.admin_post("/api/v1/admin/layout-scopes-preview", request).await
     }
 
     /// Commit exactly the approved Preview. A commit whose answer is lost has an unknown outcome:
     /// read the layouts again with `layout_scopes` before sending it a second time.
-    pub fn commit_layout_scope(&self, approval: &PreviewCommit<Request>) -> Result<Receipt, RequestError> {
-        self.admin_post("/api/v1/admin/layout-scopes", approval)
+    pub async fn commit_layout_scope(&self, approval: &PreviewCommit<Request>) -> Result<Receipt, RequestError> {
+        self.admin_post("/api/v1/admin/layout-scopes", approval).await
     }
 
     fn layout_scopes_url(&self, path: &str) -> Result<reqwest::Url, RequestError> {

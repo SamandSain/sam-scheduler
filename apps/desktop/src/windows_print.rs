@@ -29,7 +29,7 @@ pub(crate) fn submit_pdf(title: &str, pdf: &[u8], setup: &PageSetup, pages: usiz
 /// Run one of the fixed, embedded print scripts with the job on stdin; its receipt is "Cancel" or "Printed:N".
 fn run(script: &str, bytes: &[u8], pages: usize) -> Result<Option<usize>, String> {
     // r19: the test and headless builds never open Windows' Print box (the window walk pressed Print and the real box
-    if cfg!(any(feature = "headless-qa", test)) {
+    if cfg!(test) {
         let _ = (script, bytes, pages);
         return Err("Windows printing is not started in this build.".into());
     }

@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 pub const HELP: &str = "LDAP sign-in for a SAM server (OFF by default; administrators):
   ldap settings SERVER_ORIGIN
   ldap preview SERVER_ORIGIN REQUEST.json
-  ldap commit SERVER_ORIGIN REQUEST.json PREVIEW_SHA256
+  ldap commit SERVER_ORIGIN REQUEST.json APPROVAL_CODE
 REQUEST.json: {\"expected_revision\": N, \"settings\": {\"enabled\": true, \"servers\": [{\"url\": \"ldap://127.0.0.1:3389\",
 \"base_dn\": \"ou=people,dc=example,dc=com\", \"bind_dn\": \"cn=search,dc=example,dc=com\", \"user_attribute\": \"uid\"}]},
 \"bind_password\": {\"action\": \"keep\"|\"clear\"|\"set\"}, \"accounts\": {\"SAM_ACCOUNT\": \"directory name\"}}.
@@ -15,8 +15,7 @@ The server has no TLS client yet: it accepts ldap:// only to this machine (for e
 shape shown above.";
 
 fn request(path: &str) -> Result<Value, String> {
-    let bytes = sam_compare::read_bounded(std::path::Path::new(path))?;
-    let mut value: Value = sam_domain::strict_json::parse(&bytes)?;
+    let mut value: Value = sam_compare::read_json(std::path::Path::new(path))?;
     let wants_prompt = value.pointer("/bind_password/action").and_then(Value::as_str) == Some("set")
         && value.pointer("/bind_password/value").is_none();
     if wants_prompt {

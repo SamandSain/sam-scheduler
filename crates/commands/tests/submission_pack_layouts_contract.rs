@@ -152,5 +152,5 @@ fn the_command_line_choices_name_only_layouts_the_project_has() {
 .find(|p| p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.ends_with("contents.txt")))
 .expect("the pack has a contents.txt");
     let contents = std::fs::read_to_string(listing).unwrap();
-    assert!(contents.contains("Full schedule, Longest path") && contents.contains("printed by the desktop"), "{contents}");
+    assert!(contents.contains("Full schedule, Longest path") && contents.contains("Only the desktop draws a layout"), "{contents}");
 }

@@ -4,6 +4,20 @@ This guide is for the person who installs, secures, backs up and upgrades the SA
 
 Short version of a first install on Windows: install PostgreSQL, create the database and its login, unpack the server, write the settings file, run `sam-server setup`, add a certificate, open the firewall port, install the service. The sections below give each step.
 
+## Connect an AI app to your cloud or shared server
+
+1. Sign in to SAM in your browser or open a shared project in the desktop app. Choose **Tools > Connect an AI Agent** and copy the address. It is your server address followed by `/mcp`, for example `https://team.example/mcp`.
+2. In Claude or ChatGPT, add a connector. In Cursor, VS Code or Codex, add an HTTP MCP server. Paste the address, sign in and check the app, return address and account before you allow access.
+3. Keep **Read only** for questions and previews. To allow saves, clear it and set the AI app to ask before every save. The app must show the preview first. SAM checks the changes and revision again. Only projects listed under **Admin Preferences > Options > Agents** allow the automatic save tool.
+
+The agent sees the same saved projects as you, within your permissions. Refresh an open project to see a new revision. The agent cannot manage accounts, read files on the server or switch to another server.
+
+For a script or an app that accepts a header, make a named personal token in the same window. Choose its access and an expiry of 1 to 365 days, copy it once and keep it private. Use `Authorization: Bearer <token>` in the app’s protected header settings. Never paste a token into a chat or command. The window shows the prefix, last use and expiry. Choose **Revoke** to disconnect. After a password reset, connect again. Administrators can also select a person in **SAM Accounts** and open **Connected apps**.
+
+If an app uses an HTTPS address as its OAuth client ID, SAM needs outbound HTTPS on port 443 to that host to check the app name and return address. It reads a public document of up to 32 KiB, connects directly to a public IPv4 address and follows no redirects. If sign-in fails, check that the address serves the document directly and that the server can reach it.
+
+After upgrading, run the server migration. Keep the original host name when forwarding HTTPS to SAM. Forward the paths `/mcp`, `/.well-known/`, `/oauth/` and `/api/v1/`. Keep authorization headers and request bodies out of logs. A full restore keeps the app name on each saved revision. Backups made before app names were recorded still verify and restore with that field empty. Users must reconnect their apps and make new tokens after a restore.
+
 ## 1. What the server is and what it stores
 
 The SAM Scheduler server lets several schedulers work on the same projects. Each scheduler uses the SAM Scheduler desktop program on their own computer; the desktop talks to this server over HTTPS. The server is one program, `sam-server`, with its own PostgreSQL database. It is separate from every other system at the company, and it never connects to another scheduling database.
@@ -57,9 +71,9 @@ Reload PostgreSQL. Make sure PostgreSQL is not reachable beyond this computer: i
 
 Unpack the server zip into `C:\Program Files\SAM Scheduler Server`:
 
-    Expand-Archive -Path .\SAM-Scheduler-Server-0.4.2-windows.zip -DestinationPath "C:\Program Files\SAM Scheduler Server"
+    Expand-Archive -Path .\SAM-Scheduler-Server-0.4.3-windows.zip -DestinationPath "C:\Program Files\SAM Scheduler Server"
 
-The folder holds `sam-server.exe` and `vcruntime140.dll` (keep the two side by side), `server.conf.example`, this guide (`SERVER-SETUP.md`), the Linux unit file `sam-server.service`, `MANIFEST.json` (the list of the files and their checksums), `LICENSE` and `THIRD-PARTY-NOTICES.md`. Check the file first: compare the SHA-256 of the zip (`Get-FileHash .\SAM-Scheduler-Server-0.4.2-windows.zip`) with the line for it in `SHA256SUMS.txt` from the same download. Once Sam&Sain's code signing is set up, `sam-server.exe` carries a signature too (right-click, Properties, Digital Signatures) and you check that before you run it; until then the program shows as not signed (`Get-AuthenticodeSignature` says NotSigned) and that is expected.
+The folder holds `sam-server.exe` and `vcruntime140.dll` (keep the two side by side), `server.conf.example`, this guide (`SERVER-SETUP.md`), the Linux unit file `sam-server.service`, `MANIFEST.json` (the list of the files and their checksums), `LICENSE` and `THIRD-PARTY-NOTICES.md`. Check the file first: compare the SHA-256 of the zip (`Get-FileHash .\SAM-Scheduler-Server-0.4.3-windows.zip`) with the line for it in `SHA256SUMS.txt` from the same download. Once Sam&Sain's code signing is set up, `sam-server.exe` carries a signature too (right-click, Properties, Digital Signatures) and you check that before you run it; until then the program shows as not signed (`Get-AuthenticodeSignature` says NotSigned) and that is expected.
 
 The folder is not on the command path, so every `sam-server` command in this guide is run from inside it: in the administrator prompt `cd "C:\Program Files\SAM Scheduler Server"` and type `.\sam-server.exe` where the guide says `sam-server` (or add the folder to the system `PATH`).
 
@@ -73,7 +87,7 @@ Make the folder for the settings, logs and certificate files, its `tls` folder, 
 
 Copy `server.conf.example` to `C:\ProgramData\SAM Scheduler Server\server.conf` and edit it. The server reads this file by default when it exists; any command can be pointed at another file with `sam-server --config FILE COMMAND`. Each line is `NAME=value`; a line that starts with `#` is a comment; a value set in the process environment wins over the file; an empty value means "not set"; a name the server does not know is refused with the line number. A relative path in the file is taken from the folder the file is in.
 
-These are all the settings:
+These are the settings every server needs or may use. The settings for editor seats (`SAM_MAX_EDITORS`, `SAM_SEAT_EXEMPT`), a proxy in front of the server (`SAM_TRUSTED_PROXY`), the browser app (`SAM_WEB_DIR`) and sign-in with Sam&Sain Cloud (`SAM_CLOUD_SIGNIN_KEYS`, `SAM_CLOUD_SIGNIN_ADDRESS`, `SAM_CLOUD_SIGNIN_SITE`) are described in sections 4.2 to 4.5; `sam-server check-settings` lists every setting the server knows and where each value comes from:
 
 | Name | What it does |
 | --- | --- |
@@ -136,7 +150,7 @@ If IT runs the service under another account, give that account read access to t
 
 A key from your certificate authority, a settings file, and any file made by an older version are not made by the program: lock them down by hand with `icacls FILE /inheritance:r /grant:r "SYSTEM:F" "Administrators:F" "NT AUTHORITY\LOCAL SERVICE:R"` (Linux: `chmod 600 FILE`). `sam-server check-settings` reports any key file or secret key file named in the settings that other users can read, and prints the one command that fixes it.
 
-Then run `sam-server check-settings`. It lists every setting in force and where each value comes from, hides the database password, and checks what it can without the database: the listener, that the certificate and key load, the secret key file, that those two files are not readable by other users, and the backup settings. It should end with "The settings are consistent."
+Then run `sam-server check-settings`. It lists every setting in force and where each value comes from, hides the database password, and checks the listener, that the certificate and key load, the secret key file, that those two files are not readable by other users, the backup settings and that `SAM_XER_EXPORT_DATE` (when set) is a date written YYYY-MM-DD. Only the time zone in `SAM_JOB_TIME_ZONE` is asked of the database. It should end with a line that starts "The settings are consistent.": with no time zone set it adds "(This check does not connect to the database.)", with one set and the database up it adds "and the database knows the time zone in SAM_JOB_TIME_ZONE", and with the database unreachable it says the time zone could not be checked, which is not a problem in the settings.
 
 ### 3.6 Firewall
 
@@ -185,9 +199,71 @@ Accounts live on the server; the desktops sign in to them. The first administrat
 - On a desktop, File > Open Shared Project... connects to the server (its address, for example `https://sam.company.example:8443`) and asks for the account name and password. A sign-in lasts 12 hours, then the desktop asks again.
 - Admin > SAM Accounts... (administrators only) creates accounts, sets and resets passwords, disables and re-enables accounts, makes and removes administrators, and shows the audit log. Every change is shown in a preview first and applied only when the administrator confirms it.
 - Project Access (in the same window and from the project) gives an account a security profile on a project (Viewer, Editor, or another profile the administrators define), optionally limited to some resources. An account sees and opens only the projects it has been given.
-- The server-machine commands do the same from the command line when no desktop is available: `sam-server admin ACCOUNT grant|revoke`, `sam-server role PROJECT ACCOUNT viewer|editor`, `sam-server profile PROJECT ACCOUNT PROFILE`.
+- The server-machine commands do the same from the command line when no desktop is available: `sam-server admin ACCOUNT grant|revoke`, `sam-server role PROJECT ACCOUNT viewer|editor`, `sam-server profile PROJECT ACCOUNT PROFILE`. These three are the server machine's own administration: they save at once, with no preview and no approval code, and they work only where the server's database settings are available (the server machine). The same changes made from a desktop or `sam-scheduler lan` are previewed first.
+
+### 4.1 Putting a project on the server, from an empty server
+
+The server starts empty: only the first administrator exists and no project. These steps put one project on it and let a second person open it. They use the command-line program `sam-scheduler` (installed beside the desktop app, on the administrator's computer), not `sam-server`. Every JSON file these steps write (`context.json`, `REQUEST.json`, `REVIEW.json`) and the password file may be saved by any editor or by Windows PowerShell (`>`, `Set-Content -Encoding UTF8`, `Out-File`): SAM reads plain UTF-8, UTF-8 with a byte-order mark and UTF-16 with a byte-order mark alike.
+
+1. Sign in as the administrator. Either set the environment variable `SAM_LAN_TOKEN` to a token (SAM Accounts > New Token), or type the password into a file (one line; delete it afterwards) and run `sam-scheduler lan sign-in https://sam.company.example:8443 ADMIN-NAME --password-file C:\path\to\password.txt`. `--password-stdin` takes the line from standard input instead. The password is never typed on the command line.
+2. Write `context.json`, the four local calculation choices: `{"automatic_scheduling": false, "level_during_scheduling": false, "recalculate_assignment_costs": false, "admin_use_assigned_calendar_conversions": true}`.
+3. Preview: `sam-scheduler lan import-file https://sam.company.example:8443 plan.xer context.json encoding=windows1252`. Nothing is saved. It prints what would be added and one approval code (`preview_sha256`). If the server already holds a project with the same ID, add `replace=ID` (a new revision of the stored project) or `copy=ID` (a new project under the next free ID).
+4. Save: run the same command again with the approval code added at the end. The project is now on the server and the administrator is its Editor. A `.xml` file name is read as a SAM XML file; anything else as an XER.
+5. Make the second person's account: write `REQUEST.json` as `{"action": "create", "account_id": "maria", "expected_revision": 0}`, run `sam-scheduler lan preview-account ORIGIN REQUEST.json`, then `sam-scheduler lan commit-account ORIGIN REQUEST.json APPROVAL_CODE`. A token account is shown its token once; for a password account use `lan preview-account-password ORIGIN REQUEST.json --password-file FILE` and then `lan commit-account-password ORIGIN REVIEW.json`. (Admin > SAM Accounts... does the same with a Review Changes step.)
+6. Give her the project: `{"action": "grant", "account_id": "maria", "expected_revision": N, "project_id": "PRJ", "profile": "Editor"}` (N is the revision `sam-scheduler lan accounts ORIGIN` shows for her; `profile` is Editor or Viewer), previewed and committed the same way.
+7. Check: `sam-scheduler lan projects ORIGIN` lists the project (a Viewer is shown without edit rights). She opens it with File > Open Shared Project... in the desktop.
+
+Size limit: the server takes at most 16 MiB (16,777,216 bytes) in one request. A project file sent by `lan import-file` (or File > Import on the desktop) travels as text a third larger than the file, so one import holds a file of about 12 MB. (A server older than this program reads a file only as a list of numbers, so it holds about 4 MB; this program asks the server's /health which form it reads, sends the larger text form only to a server that says it reads it, and otherwise says to update the server.) A bigger file is refused with the plain sentence "SAM request exceeds ... encoded JSON bytes. An imported file travels as text a third larger than the file ..." before any change is made; split the project into several files. Other requests (an edit, a merge, a reconnect) have the same 16 MiB limit, and a request that previews first keeps 96 bytes of it free for the approval. If a web server or proxy sits in front, its own limit may be lower: the server then answers the same refusal in short form ("The server or proxy refused the request size").
 
 Passwords are at least 15 characters. An account that gets its password wrong is slowed down (one attempt a second per name), and the answer for an unknown name takes as long as for a wrong password, so a name cannot be guessed from the speed.
+
+### 4.2 Seats: editors and viewers
+
+Every account has a seat, `editor` (the default) or `viewer`. A viewer seat can be given read-only profiles only: the built-in Editor profile, a profile that allows any change, and the administrator role are refused for it. An editor seat can have any profile.
+
+- Admin > SAM Accounts... shows each account's seat. The preview-and-confirm account request `set-seat` changes it (`"action": "set-seat", "seat": "viewer"`); creating an account may name a seat too. Moving an account to a viewer seat is refused while it is an administrator or holds a profile that allows changes; change those first. Editing a profile so that it allows changes is refused while a viewer-seat account holds it.
+- `SAM_MAX_EDITORS` (a whole number, 0 or more) limits how many enabled editor accounts the server has. Without it there is no limit. When the limit is full, creating an editor account, enabling a disabled editor and giving an account an editor seat are refused with the error code `seat_limit`; viewer accounts are always allowed. Lowering the limit below the current number removes nobody; it only stops new editors.
+- `SAM_SEAT_EXEMPT` lists account names, separated by commas, that are not counted (for example an account used only to manage accounts). The names are compared ignoring letter case.
+- `GET /api/v1/admin/seats` (administrators) answers how many editors are in use, the limit, how many are free, how many viewers there are and the exempt names.
+
+Accounts that existed before seats were added are editors. The server-machine commands `sam-server role`, `profile` and `admin` follow the same rules.
+
+### 4.3 Running behind a proxy on the same computer
+
+To let a web server on the same computer do the HTTPS (for example to use certificates that renew themselves), run SAM Scheduler Server on a loopback address and put the web server in front of it.
+
+1. Set `SAM_LISTEN=127.0.0.1:8080` (or another port). A listener on a loopback address needs no certificate and speaks plain HTTP, which only programs on this computer can reach. Do not open that port in the firewall.
+2. Configure the web server to pass every request on to that address and to add the client's address in the `X-Forwarded-For` header. Most web servers do this by default; check that yours replaces the header rather than keeping what the client sent.
+3. Set `SAM_TRUSTED_PROXY=loopback`. The server then reads the client's address from the right-most entry of `X-Forwarded-For`, but only for connections that come from this computer. A connection from any other address is taken as it is and the header is ignored, so nobody can invent an address. Without this setting the header is always ignored.
+4. The desktops connect to the web server's `https://` address. The database must still be on this same computer.
+
+The server uses the client's address in its log (failed sign-ins) and to limit sign-ins: after 10 wrong passwords from one address within 5 minutes, further sign-ins from that address are refused until the 5 minutes end (an IPv6 address counts together with the rest of its /64). This comes on top of the one-attempt-a-second limit for each name, and applies to directory sign-in too. The server tracks at most 1,024 sign-in names at a time; when that is full it drops the oldest, so a flood of made-up names cannot lock out real users.
+
+### 4.4 The browser app (optional)
+
+SAM can also run in a browser, from the server's own address. The browser app is a folder of static files (an `index.html`, a `.wasm` file, `.js` and `.css` files) that comes with each SAM release. To serve it:
+
+1. Put the release's browser files in a folder on the server computer, for example `/opt/sam-web` or `C:\ProgramData\SAM Scheduler Server\web`.
+2. Set `SAM_WEB_DIR` to that folder (in the settings file or the environment) and restart the server. `sam-server check-settings` says so when the folder does not exist or has no `index.html`.
+3. People open the server's address in a browser, for example `https://sam.company.example:8443/`. The server answers `/` with `index.html` and every other file at `/web/<file name>`; the API under `/api` is the same as before.
+
+The Linux server package (`sam-server-<version>-linux-x86_64.tar.zst`) holds the browser app too, in its `web/` folder, when it was made together with the browser package. Copy `web/` to `/usr/local/share/sam-server/web` and add the unit add-on `sam-server-web.conf` from the package, which sets `SAM_WEB_DIR` to that folder; its first lines say how. A package without a `web/` folder serves the API only.
+
+To make the packages on a Linux computer, run `tools/package-web.sh` (it checks for the wasm32 target of `rustup`, `trunk` and `wasm-bindgen-cli` at the version `Cargo.lock` names, prints the install command for any that is missing, builds the browser app and writes `dist/sam-web-<version>.tar.zst` and its `.sha256` file). Then run `tools/package-server-linux.sh`: when it finds that package in the same output folder it adds it to the server package as `web/`; `--no-web` leaves it out.
+
+Details: files are sent with their right types (`application/wasm` for `.wasm`, `text/javascript` for `.js`, `text/css` for `.css`). A file whose name carries a content hash (for example `sam_web-3fa9c01b.wasm`) is cached by the browser for a year; `index.html` and every other file is sent with `no-cache`, so a new release shows at the next visit. The page and the API share one address, so the server adds no cross-origin (CORS) permission, and sign-in uses the same accounts and seats as the desktop. Without `SAM_WEB_DIR` the server serves the API only, as before. If a proxy runs in front (section 4.3), it passes `/` and `/web/` on like every other path.
+
+### 4.5 Sign-in with Sam&Sain Cloud (servers run by the cloud service)
+
+A server that Sam&Sain Cloud runs for a company lets its people sign in with their cloud account. The cloud site signs the person in and gives SAM a pass; the server checks the pass itself and then starts a normal SAM session of 12 hours. The pass names one account on one server, works once and lives two minutes at most. It carries no rights: seat, role and project access are always the ones saved on this server. SAM passwords and LDAP keep working beside it.
+
+| Setting | What it is |
+|---|---|
+| `SAM_CLOUD_SIGNIN_KEYS` | The cloud site's public key (64 hexadecimal characters). Two, separated by a comma, while the site changes its key. Without it this sign-in is off. |
+| `SAM_CLOUD_SIGNIN_ADDRESS` | This server's own address, for example `https://acme.cloud.samandsain.com`. |
+| `SAM_CLOUD_SIGNIN_SITE` | The cloud site's address. The default is `https://cloud.samandsain.com`. |
+
+A server you run yourself needs none of these. `GET /api/v1/session/methods` says which sign-ins a server offers.
 
 ## 5. Monitoring
 
@@ -217,8 +293,9 @@ A restore always goes into a new, empty database; it never overwrites a database
 
 1. Create a new empty database as in 3.1 (for example `sam_restored`, owner `sam_server`).
 2. Point `SAM_DATABASE_URL` at it (in the settings file or just for this command).
-3. Run `sam-server restore-backup "D:\SAM Backups\backup-...-runN"`. It verifies the backup, brings the tables to the right version, loads every table and checks the result against the backup. It prints how many tables and rows it restored.
-4. Put the original secret key file back at the place SAM_SECRET_KEY_FILE names. Start the server and sign in from a desktop.
+3. Put the original secret key file back at the place SAM_SECRET_KEY_FILE names. The restore refuses to start until that file exists, and without the original key the restored passwords and sign-ins cannot be used.
+4. Run `sam-server restore-backup "D:\SAM Backups\backup-...-runN"`. It verifies the backup, brings the tables to the right version, loads every table and checks the result against the backup. It prints how many tables and rows it restored.
+5. Start the server and sign in from a desktop.
 
 ### 6.4 Restore one project
 
@@ -236,12 +313,15 @@ A backup that has never been restored is not yet a backup you can rely on.
 
 ## 7. Upgrade
 
+When the server starts or upgrades a database, it repairs older Project IDs that contain a folder step. This includes projects brought back from a backup. Each `.` or `..` on its own or between slashes gets an underscore in front. For example, `..` becomes `_..`. If that ID is taken, SAM tries `_..-2`, then `_..-3`. Look for the old and new IDs in the server log and audit log. The project keeps its earlier revisions. Use the new ID from the project list to open or export it.
+
 1. Tell the schedulers to save and close their shared projects.
 2. Make a backup (run the `nightly-backup` job once) and `verify-backup` it.
 3. Stop the service: `sc.exe stop SAMSchedulerServer` (Linux: `sudo systemctl stop sam-server`).
-4. Replace `sam-server.exe` with the new version (check its signature).
+4. Replace `sam-server.exe` with the new version (check its SHA-256 against `SHA256SUMS.txt` on the release page).
 5. Run `sam-server migrate`. It brings the database tables to the new version in one transaction; if it fails, nothing changes. The server refuses to start while the tables and the program disagree, and an older program refuses a database a newer one has already upgraded.
 6. Start the service and check `/health` (it reports the new version).
+7. Then install the same version of the desktop on the schedulers' computers. Upgrade the server first: a newer desktop may send what an older server cannot read (for example, a file imported onto the server).
 
 To go back: stop the service, put the old program back, restore the backup into a new empty database (6.3) and point the settings at it. Install the matching desktop version on the schedulers' computers; the desktop and the server of one release belong together.
 
@@ -254,8 +334,8 @@ To go back: stop the service, put the old program back, restore the backup into 
 
 ## 9. Security facts, as the program does them
 
-- Passwords: stored only as PBKDF2-HMAC-SHA256 hashes, 600,000 iterations, a random 32-byte salt per password, the hash 32 bytes. The password itself is never stored or logged. A password is 15 to 1024 bytes. Checks take the same work for unknown, disabled and wrong-password cases. At most two password calculations run at the same time, so a flood of sign-in attempts cannot take the server down; sign-in attempts for one name are limited to one a second.
-- Sign-in: a successful sign-in gives a random session token, stored only as a SHA-256 digest, valid for 12 hours. Disabling an account, changing its password or an administrator revoking its sessions ends its sessions at once; every request is checked against the database, so this applies to connections that are already open.
+- Passwords: stored only as PBKDF2-HMAC-SHA256 hashes, 600,000 iterations, a random 32-byte salt per password, the hash 32 bytes. The password itself is never stored or logged. A password is 15 to 1024 bytes. Checks take the same work for unknown, disabled and wrong-password cases. At most two password calculations run at the same time, so a flood of sign-in attempts cannot take the server down; sign-in attempts for one name are limited to one a second, and when the server sits behind a proxy on the same computer (section 4.3) also by address.
+- Sign-in: a successful sign-in gives a random session token, stored only as a SHA-256 digest, valid for 12 hours. Disabling an account, an administrator setting its password or revoking its sessions ends all its sessions at once; a person changing their own password keeps the sign-in they changed it from and ends every other password session of the account; every request is checked against the database, so this applies to connections that are already open.
 - Transport: HTTPS with TLS 1.2 and 1.3 (the server's TLS library does not offer older versions). A listener beyond this computer will not start without a certificate and key. The listener on 127.0.0.1 without a certificate exists only for tests. The database connection is plain but only to a database on the same computer, over a loopback address; the server refuses any other database address.
 - Access: every request is checked for the account's profile on the project; a route the program does not know has no access (default deny). Administrator actions need the administrator right.
 - Audit log: every account change (create, disable, enable, password set or changed, grants and role changes, administrator granted or removed, sessions revoked, delete) and every password sign-in is recorded with who did it, which account, what, the account's revision before and after, and a plain-words summary. Passwords, tokens and hashes are never written to it. It cannot be edited from the desktop. Project changes are recorded as revisions with the saving account.
@@ -270,11 +350,12 @@ To go back: stop the service, put the old program back, restore the backup into 
 | --- | --- |
 | `sam-server --config FILE COMMAND` | Runs any command with the settings from FILE. |
 | `sam-server setup ADMIN-NAME [--password-file FILE]` | First install, safe to repeat: database check, tables, secret key file, first administrator, backup schedule, what is left. |
-| `sam-server check-settings` | Lists the settings in force and checks them (no database needed). |
+| `sam-server check-settings` | Lists the settings in force and checks them (it asks the database only for the job time zone, and says so when it cannot). |
 | `sam-server new-certificate CERT.pem KEY.pem HOST...` | Self-signed certificate for a trial. |
 | `sam-server install-service` / `uninstall-service` / `service-status` | The Windows service. |
 | `sam-server serve` | Runs the server in the console (the service runs the same). |
 | `sam-server migrate` | Brings the tables to this program's version (upgrade). |
+| `sam-server backup-now` | Writes and checks a backup now, in `SAM_BACKUP_DIR`, the same way the nightly job does (copy folder and how many to keep included). Prints the backup folder, and nothing else, on standard output; exits with an error unless the backup verified. |
 | `sam-server verify-backup FOLDER` | Checks a backup against its manifest. |
 | `sam-server restore-backup FOLDER` | Restores a whole backup into a new empty database. |
 | `sam-server restore-project FOLDER PROJECT-ID [REVISION]` | Brings one project back as a new revision. |

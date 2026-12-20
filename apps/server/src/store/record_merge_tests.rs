@@ -1,5 +1,5 @@
 //! Focused checks for record-level merging of concurrent shared edits. They need a disposable
-//! PostgreSQL schema that `sam-server migrate` already prepared: set SAM_TEST_DATABASE_URL (loopback only). Without it
+//! PostgreSQL schema that the tests migrate at startup: set SAM_TEST_DATABASE_URL (loopback only). Without it
 //! they pass without running. The project carries a real project state: revision 1 is the base, revision 2 another
 //! user's save, and the edit made at revision 1 is merged onto revision 2.
 use super::{Account, Store, token_digest};
@@ -7,10 +7,6 @@ use crate::{authz::{Need, Privilege}, error::Failure};
 use sam_commands::record_merge::{Commit, Request};
 use sam_domain::workspace::ProjectState;
 use std::collections::BTreeMap;
-
-fn test_store() -> Option<Store> {
-    std::env::var("SAM_TEST_DATABASE_URL").ok().map(|url| Store::connect(&url).unwrap())
-}
 
 async fn account(store: &Store, tag: &str) -> Account {
     let id = format!("merge-{tag}");
@@ -42,7 +38,7 @@ fn renamed(state: &ProjectState, activity: &str, name: &str) -> ProjectState {
 
 #[tokio::test]
 async fn an_edit_to_another_record_merges_onto_the_newer_revision_and_a_stale_or_altered_commit_saves_nothing() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let pid = std::process::id();
     let ann = account(&store, &format!("ann{pid}")).await;
     let project = format!("PJ-merge-{pid}");
@@ -80,7 +76,7 @@ async fn an_edit_to_another_record_merges_onto_the_newer_revision_and_a_stale_or
 
 #[tokio::test]
 async fn the_same_record_changed_by_both_needs_a_choice_and_a_viewer_cannot_merge() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let pid = std::process::id();
     let (ann, val) = (account(&store, &format!("cat{pid}")).await, account(&store, &format!("val{pid}")).await);
     let project = format!("PJ-merge2-{pid}");
@@ -108,4 +104,42 @@ async fn the_same_record_changed_by_both_needs_a_choice_and_a_viewer_cannot_merg
     let chosen = store.record_merge_preview(&ann, &project, request.clone()).await.unwrap();
     assert!(chosen.unresolved.is_empty());
     assert!(store.record_merge_preview(&val, &project, request).await.is_err(), "a viewer cannot merge");
+}
+
+/// Put `base` at revision 1 and `theirs` at revision 2 under `project`, with `account` as its Editor.
+async fn seed_two_revisions(store: &Store, project: &str, account: &Account, base: &ProjectState, theirs: &ProjectState) {
+    let mut client = store.pool().get().await.unwrap();
+    let tx = client.transaction().await.unwrap();
+    tx.execute("INSERT INTO sam_projects (project_id, head_revision) VALUES ($1, 2)", &[&project]).await.unwrap();
+    for (revision, state) in [(1_i64, base), (2, theirs)] {
+        tx.execute(
+            "INSERT INTO sam_project_revisions (project_id, revision, state_payload) VALUES ($1, $2, $3)",
+            &[&project, &revision, &serde_json::to_vec(state).unwrap()],
+).await.unwrap();
+    }
+    tx.commit().await.unwrap();
+    client.execute("INSERT INTO sam_project_memberships (project_id, account_id, profile) VALUES ($1, $2, 'Editor')", &[&project, &account.id]).await.unwrap();
+}
+
+#[tokio::test]
+async fn a_merge_is_calculated_only_for_a_project_set_to_schedule_automatically() {
+    let Some(store) = Store::connect_test_database().await else { return };
+    let pid = std::process::id();
+    let ann = account(&store, &format!("dee{pid}")).await;
+    for (automatic, tag) in [(true, "auto"), (false, "manual")] {
+        let project = format!("PJ-merge-{tag}-{pid}");
+        let mut base = project_state(&project);
+        base.document.settings.automatic_scheduling = automatic;
+        let theirs = renamed(&base, "B", "Theirs");
+        seed_two_revisions(&store, &project, &ann, &base, &theirs).await;
+        let request = Request { base_revision: 1, state: renamed(&base, "A", "Mine"), resolutions: BTreeMap::new() };
+        let preview = store.record_merge_preview(&ann, &project, request.clone()).await.unwrap();
+        let commit = Commit { request, head_revision: 2, preview_sha256: preview.preview_sha256 };
+        let saved = store.record_merge_commit(&ann, &project, commit).await.unwrap();
+        assert_eq!(saved.revision, 3);
+        assert_eq!(saved.state.document.activity_names["A"], "Mine");
+        assert_eq!(saved.state.document.activity_names["B"], "Theirs");
+        assert_eq!(saved.state.calculation.is_some(), automatic, "{tag}: the merge calculates exactly when the project schedules automatically");
+        assert_eq!(sam_commands::record_merge::schedule_note(&saved.state).is_none(), automatic);
+    }
 }

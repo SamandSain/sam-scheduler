@@ -213,7 +213,11 @@ impl<T: Transport> RestSession<T> {
             match retry_after(&response) {
                 Some(delay) if attempt < READ_RETRIES => {
                     attempt += 1;
+                    // The browser cannot sleep: it tries again at once (the same final error after the same retries).
+                    #[cfg(not(target_arch = "wasm32"))]
                     std::thread::sleep(delay);
+                    #[cfg(target_arch = "wasm32")]
+                    let _ = delay;
                 }
                 _ => return if response.success() { Ok(response) } else { Err(status_error(&response)) },
             }

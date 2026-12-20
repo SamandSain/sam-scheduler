@@ -4,8 +4,7 @@
 //!
 //! Replace and Replace All stage their edits through the Global Change preview and apply route
 //! (`Session::preview_global_names` / `apply_global_names_preview`), so each press is one reviewed, undoable step and
-//! shares every refusal of Global Change (retained source projects, unfinished drafts, shared projects); Commit
-//! saves them. Only activity names are changed; IDs, WBS names and notes are not.
+//! checks for unfinished drafts. It changes activity names only, including those on imported schedules.
 use crate::grid_role::CellWidth;
 
 use crate::app::App;

@@ -23,6 +23,9 @@ pub fn run(args: &[&str]) -> Result<u8, String> {
     };
     super::write_new(Path::new(&out), &bytes)?;
     println!("{} written to {out}.", options.kind.title());
+    if let Some(note) = sam_commands::report_page::take_missing_letters_note() {
+        println!("{note}");
+    }
     Ok(0)
 }
 

@@ -103,7 +103,7 @@ impl ActivityNote {
         Ok(note)
     }
     pub fn validate(&self) -> Result<(), String> {
-        crate::workspace::check_compat_id(&self.activity_id).map_err(|_| "Invalid Activity ID")?;
+        crate::workspace::check_saved_compat_id(&self.activity_id).map_err(|_| "Invalid Activity ID")?;
         crate::expenses::identity(&self.topic_id).map_err(|_| "Invalid topic ID")?;
         if self.topic.is_empty()
             || self.topic.trim() != self.topic

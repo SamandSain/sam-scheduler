@@ -20,11 +20,26 @@ pub(crate) struct State {
     error: Option<String>,
 }
 
+/// The error to show for `result`: none while the browser waits for the server (it asks again each frame).
+fn calm(result: Result<(), String>) -> Option<String> {
+    result.err().filter(|e| !crate::dialogs::browser_call::is_busy(e))
+}
+
 impl State {
     fn load(&mut self, origin: String) -> Result<(), String> {
-        self.catalog = Client::from_env(&origin)?
+        #[cfg(not(target_arch = "wasm32"))]
+        let catalog = ui_blocking!(Client::from_env(&origin)?
 .exchange_templates()
-.map_err(|error| error.to_string())?;
+.map_err(|error| error.to_string()))?;
+        // The browser asks as a job; the window runs this again each frame until the server answers.
+        #[cfg(target_arch = "wasm32")]
+        let catalog = {
+            let client = Client::from_env(&origin)?;
+            crate::dialogs::browser_call::call("templates-load", || async move {
+                client.exchange_templates().await.map_err(|error| error.to_string())
+            })?
+        };
+        self.catalog = catalog;
         self.loaded_origin = Some(origin);
         self.selected = None;
         self.review = None;
@@ -37,6 +52,7 @@ impl State {
         ui: &mut egui::Ui,
 ) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Exchange Templates");
+        crate::dialogs::browser_call::show_working(ui);
         let (origin, _) = app.lan.target();
         if origin.is_empty() {
             ui.label("Open a shared project to manage its server's templates.");
@@ -47,10 +63,11 @@ impl State {
             self.catalog = Catalog::default();
             self.selected = None;
             self.review = None;
-            self.error = self.load(origin.clone()).err();
+            self.error = calm(self.load(origin.clone()));
         }
-        if ui.add(crate::kit::cmd("Reload Catalog")).clicked() {
-            self.error = self.load(origin.clone()).err();
+        let reloading = crate::dialogs::browser_call::working(ui.ctx(), "templates-load");
+        if ui.add(crate::kit::cmd("Reload Catalog")).clicked() || reloading {
+            self.error = calm(self.load(origin.clone()));
         }
         if let Some((request, preview)) = &self.review {
             ui.label(format!(
@@ -70,20 +87,30 @@ impl State {
 );
                     }
                 });
-            if ui.add(crate::kit::cmd("Commit Template Change")).clicked() {
+            let committing = crate::dialogs::browser_call::working(ui.ctx(), "templates-commit");
+            if ui.add(crate::kit::cmd("Commit Template Change")).clicked() || committing {
                 let approved = PreviewCommit {
                     request: request.clone(),
                     preview_sha256: preview.preview_sha256.clone(),
                 };
+                #[cfg(not(target_arch = "wasm32"))]
                 let result = Client::from_env(&origin).and_then(|client| {
-                    client
+                    ui_blocking!([sam_commands::exchange_templates::Preview] client
 .commit_exchange_template(&approved)
-.map_err(|error| error.to_string())
+.map_err(|error| error.to_string()))
+                });
+                // The browser sends it as a job and asks again each frame until the server has answered.
+                #[cfg(target_arch = "wasm32")]
+                let result = Client::from_env(&origin).and_then(|client| {
+                    crate::dialogs::browser_call::call("templates-commit", || async move {
+                        client.commit_exchange_template(&approved).await.map_err(|error| error.to_string())
+                    })
                 });
                 match result {
+                    Err(error) if crate::dialogs::browser_call::is_busy(&error) => {}
                     Ok(saved) => {
                         self.review = None;
-                        self.error = self.load(origin).err();
+                        self.error = calm(self.load(origin));
                         return (
                             false,
                             Some(Ok(format!(
@@ -159,6 +186,7 @@ impl State {
             crate::layout::button_strip(ui, |ui| {
                 let occupied =
                     self.loaded_origin.as_deref() == Some(origin.as_str()) && !key.name.is_empty();
+                let editing = crate::dialogs::browser_call::working(ui.ctx(), "templates-preview-edit");
                 if ui
 .add_enabled(
                         occupied,
@@ -169,10 +197,12 @@ impl State {
                         }),
 )
 .clicked()
+                    || editing
                 {
                     let result = self.definition(key.family).and_then(|definition| {
                         self.preview(
                             &origin,
+                            "templates-preview-edit",
                             if existing {
                                 Change::Edit {
                                     key: key.clone(),
@@ -186,29 +216,31 @@ impl State {
                             },
 )
                     });
-                    self.error = result.err();
+                    self.error = calm(result);
                 }
+                let deleting = crate::dialogs::browser_call::working(ui.ctx(), "templates-preview-delete");
                 if ui
 .add_enabled(occupied && existing, crate::kit::cmd("Preview Delete").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.)))
 .clicked()
+                    || deleting
                 {
-                    self.error = self
-.preview(&origin, Change::Delete { key: key.clone() })
-.err();
+                    self.error = calm(self.preview(&origin, "templates-preview-delete", Change::Delete { key: key.clone() }));
                 }
                 if let Some(from) = self
 .selected
 .clone()
 .filter(|from| from.family == key.family && from.scope != key.scope)
                 {
+                    let copying = crate::dialogs::browser_call::working(ui.ctx(), "templates-preview-copy");
                     if ui
 .add_enabled(
                             occupied && !existing,
                             crate::kit::cmd("Preview Copy Across Scopes").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.)),
 )
 .clicked()
+                        || copying
                     {
-                        self.error = self.preview(&origin, Change::Copy { from, key }).err();
+                        self.error = calm(self.preview(&origin, "templates-preview-copy", Change::Copy { from, key }));
                     }
                 }
             });
@@ -230,14 +262,26 @@ impl State {
         }
     }
 
-    fn preview(&mut self, origin: &str, change: Change) -> Result<(), String> {
+    /// `replay_key` names this call for the browser, which asks again each frame until the server answers.
+    fn preview(&mut self, origin: &str, replay_key: &str, change: Change) -> Result<(), String> {
         let request = Request {
             expected_revision: self.catalog.revision,
             change,
         };
-        let result = Client::from_env(origin)?
+        #[cfg(not(target_arch = "wasm32"))]
+        let result = {
+            let _ = replay_key;
+            ui_blocking!(Client::from_env(origin)?
 .preview_exchange_template(&request)
-.map_err(|e| e.to_string())?;
+.map_err(|e| e.to_string()))?
+        };
+        #[cfg(target_arch = "wasm32")]
+        let result = {
+            let (client, request) = (Client::from_env(origin)?, request.clone());
+            crate::dialogs::browser_call::call(replay_key, || async move {
+                client.preview_exchange_template(&request).await.map_err(|e| e.to_string())
+            })?
+        };
         self.review = Some((request, result));
         Ok(())
     }

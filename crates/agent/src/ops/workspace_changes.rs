@@ -448,7 +448,7 @@ struct BackupRequest {
 fn stage_backup(ask: &TargetAsk<'_>) -> Result<Staged, AgentError> {
     let (path, store) = local(ask, "workspace.backup")?;
     let request: BackupRequest = parse(ask.request)?;
-    let target = ask.context.output_path(&request.file)?;
+    let target = ask.context.output_path_ext(&request.file, &["db", "sam"])?;
     if target.exists() {
         return Err(AgentError::new(Code::FileExists, format!("{} already exists; choose a new file name.", target.display())));
     }
@@ -464,7 +464,7 @@ fn stage_backup(ask: &TargetAsk<'_>) -> Result<Staged, AgentError> {
 fn run_backup(ask: &TargetAsk<'_>, _identity: &str) -> Result<Value, AgentError> {
     let (_, store) = local(ask, "workspace.backup")?;
     let request: BackupRequest = parse(ask.request)?;
-    let target = ask.context.output_path(&request.file)?;
+    let target = ask.context.output_path_ext(&request.file, &["db", "sam"])?;
     if target.exists() {
         return Err(AgentError::new(Code::FileExists, format!("{} already exists; choose a new file name.", target.display())));
     }
@@ -667,7 +667,7 @@ struct GroupLevelRequest {
 fn group_level_proposal(ask: &TargetAsk<'_>) -> Result<(sam_domain::leveling::GroupLevelingProposal, std::path::PathBuf), AgentError> {
     let request: GroupLevelRequest = parse(ask.request)?;
     let (_, store) = local(ask, "group.level")?;
-    let backup = ask.context.output_path(&request.backup_file)?;
+    let backup = ask.context.output_path_ext(&request.backup_file, &["db", "sam"])?;
     if backup.exists() {
         return Err(AgentError::new(Code::FileExists, format!("{} already exists; choose a new file name for the backup.", backup.display())));
     }
@@ -791,8 +791,9 @@ pub(crate) static REPORT_BUILTIN_EXPORT: Reviewed = Reviewed {
 
 fn builtin_run(ask: &Ask<'_>) -> Result<(BuiltinExportRequest, std::path::PathBuf, sam_commands::compat_builtin_reports::BuiltinReportOutput, sam_commands::compat_builtin_reports::BuiltinReportFile), AgentError> {
     let request: BuiltinExportRequest = parse(ask.request)?;
-    let path = ask.context.output_path(&request.file)?;
     let file = command(sam_commands::compat_builtin_reports::file_kind(&request.kind))?;
+    let allowed: &[&str] = if request.kind == "html" { &["html", "htm"] } else { &["txt", "csv", "tsv"] };
+    let path = ask.context.output_path_ext(&request.file, allowed)?;
     let date = command(sam_commands::compat_builtin_reports::run_date(request.run_date.as_deref()))?;
     let output = command(ask.project.session.run_builtin_report(&request.report, date))?;
     Ok((request, path, output, file))

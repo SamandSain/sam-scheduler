@@ -11,6 +11,7 @@ use sam_domain::{
     discussions::{self, MarkRead, NewPost, OwnerRequest, Post},
     layouts::ActivityColumn,
 };
+use crate::jobs::wait;
 use sam_lan_client::{
     Client,
     discussion::{DiscussionSummary, DiscussionView, OwnerReceipt, ReadPosition},
@@ -98,27 +99,27 @@ impl Hub {
             }
             (client, project, inner.epoch)
         };
-        let (hub, ctx) = (self.clone(), ctx.clone());
-        std::thread::spawn(move || {
+        let hub = self.clone();
+        // The repaint after the job is the job layer's own (it was `ctx.request_repaint` at the end of the thread).
+        let _ = crate::jobs::spawn("sam-discussions", ctx, crate::jobs::job!(move {
             let outcome = match job {
-                Job::Summary => Outcome::Summary(client.discussion_summary(&project).map_err(|e| e.to_string())),
+                Job::Summary => Outcome::Summary(wait!(client.discussion_summary(&project)).map_err(|e| e.to_string())),
                 Job::Detail(key) => {
-                    let result = client
-.read_discussion(&project, &key.activity, FILTERS[key.filter].0, SORTS[key.sort].0)
+                    let result = wait!(client
+.read_discussion(&project, &key.activity, FILTERS[key.filter].0, SORTS[key.sort].0))
 .map_err(|e| e.to_string());
                     Outcome::Detail(key, result)
                 }
-                Job::Post(post) => Outcome::Posted(client.post_comment(&project, &post).map_err(|e| e.to_string())),
-                Job::Mark(mark) => Outcome::Marked(client.mark_discussion_read(&project, &mark).map_err(|e| e.to_string())),
-                Job::Owner(request) => Outcome::Owner(client.set_activity_owner(&project, &request).map_err(|e| e.to_string())),
+                Job::Post(post) => Outcome::Posted(wait!(client.post_comment(&project, &post)).map_err(|e| e.to_string())),
+                Job::Mark(mark) => Outcome::Marked(wait!(client.mark_discussion_read(&project, &mark)).map_err(|e| e.to_string())),
+                Job::Owner(request) => Outcome::Owner(wait!(client.set_activity_owner(&project, &request)).map_err(|e| e.to_string())),
             };
             let mut inner = hub.lock();
             if inner.epoch == epoch {
                 inner.apply(outcome);
             }
             drop(inner);
-            ctx.request_repaint();
-        });
+        }));
     }
 }
 

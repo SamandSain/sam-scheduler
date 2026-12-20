@@ -24,14 +24,6 @@ pub(crate) struct GroupSort {
     help: bool,
 }
 
-#[cfg(feature = "headless-qa")]
-impl GroupSort {
-    /// r17 looks: the Sort window opened over the window, as Sort... opens it.
-    pub(crate) fn walk_open_sort(&mut self) {
-        let keys: Vec<ActivitySort> = self.layout.sort.iter().chain(self.layout.sort_then.iter()).cloned().collect();
-        self.sort = Some(SortDraft { keys, at: 0, help: false });
-    }
-}
 
 /// The Sort window as edited: the sort keys in order and the chosen one.
 struct SortDraft {

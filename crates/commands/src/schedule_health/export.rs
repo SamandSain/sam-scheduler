@@ -16,7 +16,7 @@ pub fn format_for_path(path: &Path) -> Result<ExportFormat> {
         "html" | "htm" => Ok(ExportFormat::Html),
         "xlsx" => Ok(ExportFormat::Xlsx),
         "pdf" => Ok(ExportFormat::Pdf),
-        _ => Err(format!("{}: choose a file ending in .json, .html or .xlsx.", path.display())),
+        _ => Err(format!("{}: choose a file ending in .json, .html, .xlsx or .pdf.", path.display())),
     }
 }
 

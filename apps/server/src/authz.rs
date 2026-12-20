@@ -90,7 +90,7 @@ pub(crate) fn route_need(pattern: &str) -> Option<Need> {
             | "/issue-notify" | "/issue-notify-members" | "/issue-notify-history" => project(View),
             "/reports-preview" | "/reports-reviewed" => project(EditLayouts),
             "/cpp-export-preview" | "/cpp-export" => project(View),
-            "/baselines" | "/baseline-maintenance-preview" | "/baseline-maintenance" | "/restore-baseline"
+            "/baselines" | "/baseline-maintenance-preview" | "/baseline-maintenance" | "/restore-baseline" | "/restore-baseline-preview"
             | "/baseline-conversion-preview" | "/baseline-conversion" => project(EditBaselines),
             "/finance-network-preview" | "/finance-network" | "/cost-network-preview" | "/cost-network" => project(EditCosts),
             "/udfs-preview" | "/udfs" | "/codes-preview" | "/codes" | "/activity-codes-preview" | "/activity-codes"
@@ -131,7 +131,7 @@ pub(crate) fn route_need(pattern: &str) -> Option<Need> {
         | "/api/v1/planner-profiles" | "/api/v1/planner-profiles-preview" => Some(Need::Authenticated),
         "/api/v1/projects" | "/api/v1/eps" | "/api/v1/currencies" | "/api/v1/layout-scopes" | "/api/v1/layout-scopes/plf"
         | "/api/v1/preferences" | "/api/v1/enterprise-codes" | "/api/v1/company-calendar-used-by" => Some(Need::Authenticated),
-        "/api/v1/session/login" | "/api/v1/session/ldap-login" => Some(Need::PasswordLogin),
+        "/api/v1/session/login" | "/api/v1/session/ldap-login" | "/api/v1/session/cloud-login" | "/api/v1/session/methods" => Some(Need::PasswordLogin),
         "/api/v1/session/logout" | "/api/v1/me/password" | "/api/v1/me/password-preview" => Some(Need::Authenticated),
         // Portfolios (STRUCTURE-002): each account reads and changes its own; the handler decides ownership.
         "/api/v1/portfolios" | "/api/v1/cpp-templates" => Some(Need::Authenticated),
@@ -160,7 +160,7 @@ pub(crate) fn route_need(pattern: &str) -> Option<Need> {
         "/api/v1/admin/company-activity-codes" | "/api/v1/admin/company-activity-codes-preview" => Some(Need::EpsManager),
         "/api/v1/admin/jobs" | "/api/v1/admin/jobs-preview" | "/api/v1/admin/jobs/{id}/run" | "/api/v1/admin/job-runs"
         | "/api/v1/admin/job-runs/{run}" | "/api/v1/admin/job-runs/{run}/cancel" | "/api/v1/admin/job-runs/{run}/retry"
-        | "/api/v1/admin/accounts" | "/api/v1/admin/accounts-preview" | "/api/v1/admin/accounts/password-preview"
+        | "/api/v1/admin/accounts" | "/api/v1/admin/accounts-preview" | "/api/v1/admin/accounts/password-preview" | "/api/v1/admin/seats"
         | "/api/v1/admin/profiles" | "/api/v1/admin/profiles-preview"
         | "/api/v1/admin/currencies" | "/api/v1/admin/currencies-preview"
         | "/api/v1/admin/admin-categories" | "/api/v1/admin/admin-categories-preview"
@@ -360,8 +360,14 @@ pub(crate) async fn authorize_eps_manager(
     if !credential_is_active(tx, account, lock).await? { return Err(Failure::EpsForbidden); }
     let sql = "SELECT 1 FROM sam_eps_managers WHERE source_namespace = $1 AND account_id = $2";
     let query = if lock { format!("{sql} FOR SHARE") } else { sql.to_owned() };
-    tx.query_opt(&query, &[&namespace, &account.id]).await?.ok_or(Failure::EpsForbidden)?;
-    Ok(())
+    if tx.query_opt(&query, &[&namespace, &account.id]).await?.is_some() { return Ok(()); }
+    // An administrator manages every EPS namespace of the server (a customer's administrators are made later
+    // through the admin API, and the setup account is the operations account), so no manager row is needed.
+    match authorize_admin(tx, account, lock).await {
+        Ok(()) => Ok(()),
+        Err(Failure::AdminRequired) => Err(Failure::EpsForbidden),
+        Err(error) => Err(error),
+    }
 }
 
 /// Check the credential after taking the account lock. Reset, disable and logout take the
@@ -381,6 +387,9 @@ async fn credential_is_active(tx: &Transaction<'_>, account: &Account, lock: boo
             "SELECT 1 FROM sam_password_sessions WHERE account_id = $1 AND token_digest = $2
              AND expires_at > statement_timestamp() FOR SHARE",
             params,
+).await?.is_some() || tx.query_opt(
+            "SELECT 1 FROM sam_agent_grants WHERE account_id = $1 AND token_digest = $2
+             AND least(access_until, expires_at) > statement_timestamp() FOR SHARE", params,
 ).await?.is_some());
     }
     Ok(tx.query_opt(
@@ -539,6 +548,33 @@ mod tests {
         assert_eq!(need("/api/v1/projects/{id}/record-merge"), Need::Project(EditActivities));
         assert_eq!(need("/api/v1/admin/offline"), Need::Administrator);
         assert_eq!(need("/api/v1/projects"), Need::Authenticated);
+    }
+
+    /// Round 2 R3 finding 2: an account with no grants reads nothing it should not. Every /api/v1/admin route needs an
+    /// administrator (or an EPS manager) except the two timesheet-approval routes, which are open to any enabled account
+    /// because the store answers each with only the sheets and delegates that account owns, manages or was given.
+    #[test]
+    fn every_admin_route_refuses_an_account_with_no_grants_except_the_scoped_timesheet_routes() {
+        let source = include_str!("api.rs");
+        let admin_routes: Vec<&str> = source.lines().filter_map(|line| {
+            let rest = line.trim_start().strip_prefix(".route(\"")?;
+            let path = &rest[..rest.find('"')?];
+            path.starts_with("/api/v1/admin/").then_some(path)
+        }).collect();
+        assert!(admin_routes.len() >= 30, "found {}", admin_routes.len());
+        let scoped_by_the_store = ["/api/v1/admin/timesheet-approvals", "/api/v1/admin/timesheet-approvals-preview"];
+        for path in &admin_routes {
+            let need = route_need(path).unwrap_or_else(|| panic!("{path} has no privilege mapping"));
+            if scoped_by_the_store.contains(path) {
+                assert_eq!(need, Need::Authenticated, "{path}");
+            } else {
+                assert!(matches!(need, Need::Administrator | Need::EpsManager), "{path} must be refused to an account with no grants, found {need:?}");
+            }
+        }
+        // The one open read answers a stranger with nothing: no timesheet and no delegate, whatever the book holds.
+        let book = sam_domain::timesheets::Book { revision: 3, ..Default::default() };
+        let seen = sam_commands::timesheet_approval::visible(&book, "no-grant-account");
+        assert!(seen.timesheets.is_empty() && seen.delegates.is_empty());
     }
 
     #[test]

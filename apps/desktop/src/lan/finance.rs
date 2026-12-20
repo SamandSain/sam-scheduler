@@ -74,10 +74,10 @@ impl App {
         if let Some(approval) = self.lan.queued_finance_commit.take() {
             let Some(remote) = self.lan.remote.as_ref() else { return };
             let (client, id) = (remote.client.clone(), remote.id.clone());
-            let started = self.lan.start(ctx, move || {
-                let result = client.commit_finance(&id, &approval);
+            let started = self.lan.start(ctx, crate::jobs::job!(move {
+                let result = crate::jobs::wait!(client.commit_finance(&id, &approval));
                 Reply::FinanceCommit(Box::new(CommitReply { approval, result }))
-            });
+            }));
             match started {
                 Ok(()) => self.report(Ok("Committing the shared change\u{2026}".into())),
                 Err(error) => self.report(Err(error)),
@@ -95,10 +95,10 @@ impl App {
             Ok(prepared) => prepared,
             Err(error) => return self.report(Err(error)),
         };
-        let started = self.lan.start(ctx, move || {
-            let result = client.preview_finance(&id, &request);
+        let started = self.lan.start(ctx, crate::jobs::job!(move {
+            let result = crate::jobs::wait!(client.preview_finance(&id, &request));
             Reply::FinancePreview(Box::new(PreviewReply { request, commands: vec![command], result }))
-        });
+        }));
         match started {
             Ok(()) => self.report(Ok("Reading the shared Preview\u{2026}".into())),
             Err(error) => self.report(Err(error)),

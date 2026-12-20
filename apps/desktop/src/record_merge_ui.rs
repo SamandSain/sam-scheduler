@@ -10,13 +10,14 @@ use sam_domain::workspace::ProjectState;
 use sam_lan_client::Client;
 use std::{
     collections::BTreeMap,
-    sync::mpsc::{self, Receiver, TryRecvError},
+    sync::mpsc::{Receiver, TryRecvError},
 };
 
 #[derive(Debug)]
 enum Done {
     Previewed(Box<Preview>),
-    Saved(i64),
+    /// The saved revision and, when the saved project has no calculated dates, the note that says to run Schedule.
+    Saved(i64, Option<&'static str>),
 }
 
 #[derive(Debug)]
@@ -49,15 +50,20 @@ impl RecordMerge {
         Request { base_revision: self.base_revision, state: (*self.state).clone(), resolutions: self.choices.clone() }
     }
 
-    fn start(&mut self, ctx: &egui::Context, work: impl FnOnce(Client) -> Result<Done, String> + Send + 'static) {
-        let (tx, rx) = mpsc::channel();
-        let (server, context) = (self.server.clone(), ctx.clone());
-        let spawned = std::thread::Builder::new().name("sam-record-merge".into()).spawn(move || {
-            let _ = tx.send(Client::from_env(&server).and_then(work));
-            context.request_repaint();
-        });
+    #[cfg(not(target_arch = "wasm32"))]
+    fn start(&mut self, ctx: &egui::Context, work: impl FnOnce() -> Result<Done, String> + Send + 'static) {
+        let spawned = crate::jobs::spawn("sam-record-merge", ctx, work);
         match spawned {
-            Ok(_) => self.waiting = Some(rx),
+            Ok(rx) => self.waiting = Some(rx),
+            Err(error) => self.status = Some(format!("Could not start the merge request: {error}")),
+        }
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    fn start(&mut self, ctx: &egui::Context, work: impl std::future::Future<Output = Result<Done, String>> + 'static) {
+        let spawned = crate::jobs::spawn("sam-record-merge", ctx, work);
+        match spawned {
+            Ok(rx) => self.waiting = Some(rx),
             Err(error) => self.status = Some(format!("Could not start the merge request: {error}")),
         }
     }
@@ -76,9 +82,10 @@ impl RecordMerge {
                 self.preview = Some(*preview);
                 Ok(text)
             }
-            Ok(Done::Saved(revision)) => {
+            Ok(Done::Saved(_revision, note)) => {
                 self.reopen = true;
-                Ok(format!("Merge of {} saved. The project opens again to show it.", self.project))
+                let note = note.map(|note| format!(" {note}")).unwrap_or_default();
+                Ok(format!("Merge of {} saved. The project opens again to show it.{note}", self.project))
             }
             Err(error) => Err(error),
         })
@@ -137,8 +144,12 @@ impl RecordMerge {
             if ui.add_enabled(!busy, crate::kit::cmd("Preview Merge")).clicked() {
                 self.status = None;
                 let (id, request) = (self.project.clone(), self.request());
-                self.start(ctx, move |client| client.record_merge_preview(&id, &request)
-.map(|preview| Done::Previewed(Box::new(preview))).map_err(|e| e.to_string()));
+                let server = self.server.clone();
+                self.start(ctx, crate::jobs::job!(move { match Client::from_env(&server) {
+                    Ok(client) => crate::jobs::wait!(client.record_merge_preview(&id, &request))
+.map(|preview| Done::Previewed(Box::new(preview))).map_err(|e| e.to_string()),
+                    Err(error) => Err(error),
+                } }));
                 outcome = Some(Ok("Previewing the merge…".into()));
             }
             let ready = self.preview.as_ref().filter(|p| p.unresolved.is_empty());
@@ -149,8 +160,12 @@ impl RecordMerge {
                     request: self.request(), head_revision: preview.head_revision, preview_sha256: preview.preview_sha256.clone(),
                 };
                 let id = self.project.clone();
-                self.start(ctx, move |client| client.record_merge_commit(&id, &commit)
-.map(|saved| Done::Saved(saved.revision)).map_err(|e| e.to_string()));
+                let server = self.server.clone();
+                self.start(ctx, crate::jobs::job!(move { match Client::from_env(&server) {
+                    Ok(client) => crate::jobs::wait!(client.record_merge_commit(&id, &commit))
+.map(|saved| Done::Saved(saved.revision, sam_commands::record_merge::schedule_note(&saved.state))).map_err(|e| e.to_string()),
+                    Err(error) => Err(error),
+                } }));
                 outcome = Some(Ok("Saving the merge…".into()));
             }
             if ui.add_enabled(!busy, crate::kit::cmd("Close")).clicked() {

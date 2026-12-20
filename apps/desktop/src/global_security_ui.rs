@@ -30,6 +30,11 @@ pub(crate) struct GlobalSecurity {
     error: Option<String>,
     note: Option<String>,
     loaded: bool,
+    /// Browser only: the server has not answered the reload yet / the OBS list is still to be read.
+    #[cfg(target_arch = "wasm32")]
+    loading: bool,
+    #[cfg(target_arch = "wasm32")]
+    obs_waiting: bool,
     approval: Option<(Change, sam_lan_client::global_security::Preview)>,
 }
 
@@ -45,7 +50,22 @@ impl GlobalSecurity {
     fn reload(&mut self, app: &App) {
         self.loaded = true;
         self.approval = None;
-        match client(app).and_then(|c| c.global_security().map_err(|e| e.to_string())) {
+        #[cfg(not(target_arch = "wasm32"))]
+        let answer = client(app).and_then(|c| ui_blocking!([sam_lan_client::global_security::GlobalSecurity] c.global_security().map_err(|e| e.to_string())));
+        // The browser asks as a job; the window comes back each frame until the server answers.
+        #[cfg(target_arch = "wasm32")]
+        let answer = client(app).and_then(|c| {
+            crate::dialogs::browser_call::call("security-load", || async move { c.global_security().await.map_err(|e| e.to_string()) })
+        });
+        #[cfg(target_arch = "wasm32")]
+        {
+            if matches!(&answer, Err(e) if crate::dialogs::browser_call::is_busy(e)) {
+                self.loading = true;
+                return;
+            }
+            self.loading = false;
+        }
+        match answer {
             Ok(g) => {
                 self.saved = Some(g.settings.clone());
                 self.draft = Some(g.settings);
@@ -55,7 +75,28 @@ impl GlobalSecurity {
             }
             Err(e) => self.error = Some(e),
         }
-        self.obs = crate::obs_ui::load(app)
+        #[cfg(target_arch = "wasm32")]
+        {
+            self.obs_waiting = true;
+            self.read_obs(app);
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.obs = crate::obs_ui::load(app)
+.map(|d| d.tree().into_iter().map(|(depth, id)| { let n = d.nodes[&id].name.clone(); (depth, id, n) }).collect())
+.unwrap_or_default();
+        }
+    }
+
+    /// Browser only: the OBS list, once the server has answered.
+    #[cfg(target_arch = "wasm32")]
+    fn read_obs(&mut self, app: &App) {
+        let answer = crate::obs_ui::load(app);
+        if matches!(&answer, Err(e) if crate::dialogs::browser_call::is_busy(e)) {
+            return;
+        }
+        self.obs_waiting = false;
+        self.obs = answer
 .map(|d| d.tree().into_iter().map(|(depth, id)| { let n = d.nodes[&id].name.clone(); (depth, id, n) }).collect())
 .unwrap_or_default();
     }
@@ -95,7 +136,18 @@ impl GlobalSecurity {
             }
             return (close, None);
         }
+        #[cfg(target_arch = "wasm32")]
+        {
+            crate::dialogs::browser_call::set_ctx(ui.ctx());
+            if self.loading {
+                self.reload(app);
+            } else if self.obs_waiting {
+                self.read_obs(app);
+            }
+        }
+        crate::dialogs::browser_call::show_working(ui);
         if !self.loaded {
+            crate::obs_ui::forget_kept();
             self.reload(app);
         }
         ui.horizontal(|ui| {
@@ -250,12 +302,21 @@ impl GlobalSecurity {
         }
         ui.horizontal(|ui| {
             if let Some((request, preview)) = &self.approval {
-                if ui.add(crate::kit::cmd("Commit Global Security")).clicked() {
+                let committing = crate::dialogs::browser_call::working(ui.ctx(), "security-commit");
+                if ui.add(crate::kit::cmd("Commit Global Security")).clicked() || committing {
                     let approval = sam_commands::lan::PreviewCommit {
                         request: request.clone(),
                         preview_sha256: preview.preview_sha256.clone(),
                     };
-                    match client(app).and_then(|c| c.commit_global_security(&approval).map_err(|e| e.to_string())) {
+                    #[cfg(not(target_arch = "wasm32"))]
+                    let sent = client(app).and_then(|c| ui_blocking!([sam_domain::global_security::Settings] c.commit_global_security(&approval).map_err(|e| e.to_string())));
+                    // The browser sends it as a job and asks again each frame until the server answers.
+                    #[cfg(target_arch = "wasm32")]
+                    let sent = client(app).and_then(|c| {
+                        crate::dialogs::browser_call::call("security-commit", || async move { c.commit_global_security(&approval).await.map_err(|e| e.to_string()) })
+                    });
+                    match sent {
+                        Err(e) if crate::dialogs::browser_call::is_busy(&e) => {}
                         Ok(s) => {
                             self.saved = Some(s.clone());
                             self.draft = Some(s);
@@ -267,8 +328,18 @@ impl GlobalSecurity {
                     }
                 }
             } else if let Some(change) = change {
-                if ui.add(crate::kit::cmd("Preview Global Security")).clicked() {
-                    match client(app).and_then(|c| c.preview_global_security(&change).map_err(|e| e.to_string())) {
+                let previewing = crate::dialogs::browser_call::working(ui.ctx(), "security-preview");
+                if ui.add(crate::kit::cmd("Preview Global Security")).clicked() || previewing {
+                    #[cfg(not(target_arch = "wasm32"))]
+                    let sent = client(app).and_then(|c| ui_blocking!(c.preview_global_security(&change).map_err(|e| e.to_string())));
+                    // The browser sends it as a job and asks again each frame until the server answers.
+                    #[cfg(target_arch = "wasm32")]
+                    let sent = client(app).and_then(|c| {
+                        let change = change.clone();
+                        crate::dialogs::browser_call::call("security-preview", || async move { c.preview_global_security(&change).await.map_err(|e| e.to_string()) })
+                    });
+                    match sent {
+                        Err(e) if crate::dialogs::browser_call::is_busy(&e) => {}
                         Ok(preview) => {
                             self.approval = Some((change, preview));
                             self.error = None;
@@ -278,6 +349,7 @@ impl GlobalSecurity {
                 }
             }
             if ui.add(crate::kit::cmd("Reload")).clicked() {
+                crate::obs_ui::forget_kept();
                 self.reload(app);
             }
             if crate::list_dialog::close_button(ui) {

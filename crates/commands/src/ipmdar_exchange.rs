@@ -14,6 +14,12 @@ impl Session {
     }
     /// The same export with the enterprise OBS, so each task names its responsible OBS element (the standard OBSElementID).
     pub fn export_ipmdar_spd_with_obs(&self, path: &Path, units: Units, metadata: &Metadata, obs: Option<&sam_domain::obs::Directory>) -> Result<Report> {
+        let (bytes, report) = self.export_ipmdar_spd_bytes(units, metadata, obs)?;
+        write_new(path, &bytes)?;
+        Ok(report)
+    }
+    /// The Schedule Performance Dataset as bytes, with its report; nothing is written (the browser downloads the bytes).
+    pub fn export_ipmdar_spd_bytes(&self, units: Units, metadata: &Metadata, obs: Option<&sam_domain::obs::Directory>) -> Result<(Vec<u8>, Report)> {
         let doc = self.document();
         let calc = match &self.state.calculation {
             Some(calc) if current(doc, calc)? => calc,
@@ -26,8 +32,7 @@ impl Session {
         };
         let input = baseline.as_ref().map(|b| BaselineInput { document: &b.document, calculation: b.calculation.as_ref() });
         let export = ipmdar::export(&Request { document: doc, calculation: Some(calc), baseline: input, units, metadata, obs })?;
-        write_new(path, &export.bytes)?;
-        Ok(export.report)
+        Ok((export.bytes, export.report))
     }
 
     /// Write the Contract Performance Dataset (EXCHANGE-008 part 2) to a new file from the saved
@@ -38,6 +43,12 @@ impl Session {
     }
     /// The same export with the enterprise OBS, so control accounts point to their responsible managers (STRUCTURE-004).
     pub fn export_ipmdar_cpd_with_obs(&self, path: &Path, metadata: &Metadata, obs: Option<&sam_domain::obs::Directory>) -> Result<CpdReport> {
+        let (bytes, report) = self.export_ipmdar_cpd_bytes(metadata, obs)?;
+        write_new(path, &bytes)?;
+        Ok(report)
+    }
+    /// The Contract Performance Dataset as bytes, with its report; nothing is written (the browser downloads the bytes).
+    pub fn export_ipmdar_cpd_bytes(&self, metadata: &Metadata, obs: Option<&sam_domain::obs::Directory>) -> Result<(Vec<u8>, CpdReport)> {
         let earned = self.saved_earned_value()?;
         let planned = self.planned_value(&PlannedValueRequest {
             baseline_id: earned.baseline_id.clone(),
@@ -65,7 +76,6 @@ impl Session {
             });
         }
         let export = ipmdar_cpd::export(&CpdRequest { document: self.document(), calculation, activities: &activities, metadata, obs })?;
-        write_new(path, &export.bytes)?;
-        Ok(export.report)
+        Ok((export.bytes, export.report))
     }
 }

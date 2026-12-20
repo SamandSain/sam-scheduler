@@ -138,6 +138,19 @@ const COMPAT_TABLES: &[&str] = &[
     "WBSSTEP",
 ];
 
+/// The admitted release stamps: 1.0, 5.0 through 23.12 with a release number of 0 to 12, and the months 24.1 onwards.
+#[cfg(test)]
+#[test]
+fn only_real_releases_are_admitted_and_the_message_lists_them() {
+    for admitted in ["1.0", "5.0", "7.0", "8.4", "15.2", "17.12", "22.12", "22.12.0", "23.12", "24.1", "25.12.0.54843", "40.12"] {
+        assert!(version(admitted).is_ok(), "{admitted}");
+    }
+    for refused in ["22.13", "7.13", "23.13", "24.0", "24.13", "41.1", "99.9", "4.0", "22", "abc"] {
+        let message = version(refused).unwrap_err();
+        assert!(message.contains("not a release SAM recognises") && message.contains(&crate::xer_version::import_releases_text()), "{refused}: {message}");
+    }
+}
+
 #[cfg(test)]
 #[test]
 fn every_compat_load_table_is_in_vendors_map_or_a_retained_format_extension() {
@@ -190,13 +203,18 @@ pub(super) fn version(v: &str) -> Result<()> {
     // adds blocks Schedule until SAM classifies it (`newer_than_known`, the importer's unmodeled-data blockers).
     match (major, minor) {
         _ if v == "1.0" => Ok(()),
-        (Some(a), Some(b)) if supported_suffix && (5, 0) <= (a, b) && (a, b) <= (23, 12) => Ok(()),
-        (Some(24..=99), Some(1..=12)) if supported_suffix => Ok(()),
+        (Some(a), Some(b)) if supported_suffix && crate::xer_version::is_import_release(a, b) => Ok(()),
+        (Some(24..=NEWEST_ADMITTED_MAJOR), Some(1..=12)) if supported_suffix => Ok(()),
         _ => Err(format!(
-            "XER version {v:?} is unsupported (expected 1.0, 5.0 through 23.12, or releases 24.1 and later, each optionally followed by patch and build numbers); original file is unchanged"
+            "XER version {v:?} is not a release SAM recognises (it reads 1.0, {}, and every month from 24.1 through {NEWEST_ADMITTED_MAJOR}.12, each optionally followed by patch and build numbers). Export the file from one of those releases, or ask for SAM to be updated; original file is unchanged",
+            crate::xer_version::import_releases_text()
 )),
     }
 }
+
+/// The newest release year SAM admits (the guide: a file from a release SAM does not recognise is refused with an
+/// explanation). Releases are named for their year (22.12, 25.12, 26.4), so a stamp such as 99.9 is no release.
+const NEWEST_ADMITTED_MAJOR: u32 = 40;
 
 /// The newest release whose XER tables and columns SAM knows (`xer_compat_format.tsv`: The standard 26 data map guide).
 const NEWEST_KNOWN_LAYOUT: sam_domain::compat_version::Release = sam_domain::compat_version::Release::new(26, 4);
@@ -944,11 +962,11 @@ mod tests {
             "5.0", "6.0", "6.0.0", "6.2", "7.0", "8.0", "8.1",
             "8.2.0", "8.3", "8.4", "12.0", "17.0", "19.12", "20.12", "21.12", "22.12", "22.12.0",
             "23.12", "24.1", "24.12", "25.12", "26.1", "26.11", "26.11.0", "1.0",
-            "6.2.1", "19.12.0.0", "22.12.1", "25.12.0.0", "25.12.0.54843", "26.12", "27.1", "30.4",
+            "6.2.1", "19.12.0.0", "22.12.1", "25.12.0.0", "25.12.0.54843", "26.12", "27.1", "30.4", "40.12",
         ] {
             assert!(version(v).is_ok(), "{v}");
         }
-        for v in ["0", "1", "4.0", "4.9", "5", "23.13", "24.0", "25.13", "100.1",
+        for v in ["0", "1", "4.0", "4.9", "5", "23.13", "24.0", "25.13", "100.1", "99.9", "41.1",
             "x", "22.", "25.12.00", "25.012", "+25.12", "19.12.0.x", "19.12..0"] {
             assert!(version(v).is_err(), "{v}");
         }

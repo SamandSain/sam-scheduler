@@ -2,6 +2,16 @@
 
 A scheduling team can keep its projects in one SAM database on the company's SAM server, so several planners open the same projects, see each other's saved changes and keep one set of records. IT installs and looks after the server (docs/SERVER-SETUP.md); this page is for the planners.
 
+## Connect an AI app to your cloud or shared server
+
+1. Sign in to SAM in your browser or open a shared project in the desktop app. Choose **Tools > Connect an AI Agent** and copy the address. It is your server address followed by `/mcp`, for example `https://team.example/mcp`.
+2. In Claude or ChatGPT, add a connector. In Cursor, VS Code or Codex, add an HTTP MCP server. Paste the address, sign in and check the app, return address and account before you allow access.
+3. Keep **Read only** for questions and previews. To allow saves, clear it and set the AI app to ask before every save. The app must show the preview first. SAM checks the changes and revision again. Only projects listed under **Admin Preferences > Options > Agents** allow the automatic save tool.
+
+The agent sees the same saved projects as you, within your permissions. Refresh an open project to see a new revision. The agent cannot manage accounts, read files on the server or switch to another server.
+
+For a script or an app that accepts a header, make a named personal token in the same window. Choose its access and an expiry of 1 to 365 days, copy it once and keep it private. Use `Authorization: Bearer <token>` in the app’s protected header settings. Never paste a token into a chat or command. The window shows the prefix, last use and expiry. Choose **Revoke** to disconnect. After a password reset, connect again. Administrators can also select a person in **SAM Accounts** and open **Connected apps**.
+
 ## Signing in and opening a project
 
 1. File > Open Shared Project... Type the server's address the first time (IT gives it, for example `https://sam.yourcompany.local:8443`); SAM remembers it.
@@ -10,11 +20,16 @@ A scheduling team can keep its projects in one SAM database on the company's SAM
 
 If the list says you are not signed in, choose Sign In. If SAM says the server's certificate is not trusted, IT has not yet installed the server's certificate (or the company's certificate authority) on your computer.
 
+## Getting a project onto the server
+
+A project gets onto the server when an administrator imports it: File > Import while you are connected to the shared server (the desktop's import then goes to the server and shows its preview first), or from the command line `sam-scheduler lan import-file ORIGIN FILE CONTEXT.json encoding=windows1252`, which shows a preview and one approval code, then the same command with the code at the end saves it. The administrator becomes the project's Editor; give everyone else Viewer or Editor in Admin > SAM Accounts... > Project Roles. The steps from an empty server are in docs/SERVER-SETUP.md section 4.
+
 ## Editing and saving
 
 - Your changes go through Review Changes as on your own computer, and Save (Commit Changes, F10) sends them to the server. Refresh Data (F5) reads what others saved.
 - If someone saved the project after you opened it, SAM refuses your save in plain words and writes nothing, so nobody's work is overwritten: Refresh Data (F5) reads theirs, then make your change again.
-- A Viewer reads and prints but cannot save. An administrator gives roles in Admin > SAM Accounts... > Project Roles.
+- A Viewer reads and prints but cannot save, and the project list labels a Viewer as a Viewer. An administrator gives roles in Admin > SAM Accounts... > Project Roles.
+- When two people changed the same project, a merge keeps both sets of changes where they touch different records. A merged project is calculated only when the project is set to schedule automatically; otherwise SAM says the merged project has no calculated dates yet, so press F9. Reconnecting after working offline says plainly when your offline copy added nothing.
 - Admin > Project Access... shows who holds a project and lets you take exclusive access (only you save while others read) and release it; an administrator can end someone else's.
 
 ## What the team shares
@@ -29,7 +44,7 @@ The files you make (sheets, PDFs, the pack's folder, exports) are written where 
 
 ## Accounts and passwords
 
-- Change your own password: Edit > User Preferences > Password > Change Password... (the current one, the new one twice, then Confirm). Changing it signs that account out everywhere else.
+- Change your own password: Edit > User Preferences > Password > Change Password... (the current one, the new one twice, then Confirm). Changing it keeps the sign-in you changed it from open and signs the account out of every other password sign-in (another computer, another window or a script that signed in with the password); a script's account token is not a password sign-in and keeps working. An administrator who sets someone's password with Set Password... ends all of that account's password sign-ins.
 - Administrators: Admin > SAM Accounts... lists every account (how it signs in, administrator, active or disabled, project roles). Add..., Set Password..., Disable, End Sessions (signs the account out everywhere), Make Administrator, Project Roles..., and tokens for scripts (New Token shows it once). Every change shows the server's preview first. Profiles... lists the named sets of project privileges (Viewer and Editor are built in).
 
 ## Signing out

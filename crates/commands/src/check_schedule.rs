@@ -12,6 +12,24 @@ pub struct ScheduleCheckReport {
     pub project: String,
     pub revision: i64,
     pub checks: Vec<CheckRow>,
+    /// What the figures need to be read with (for example that the project has no baseline); none when there is nothing to add.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub notes: Vec<String>,
+}
+
+impl ScheduleCheckReport {
+    pub fn new(project: String, revision: i64, checks: Vec<CheckRow>, state: &ProjectState) -> Self {
+        Self { project, revision, checks, notes: report_notes(state) }
+    }
+}
+
+/// The notes a Check Schedule report carries: with no project baseline, Late Activities and the Baseline Execution Index are
+/// still counted, against the project's own planned dates, so they are informal figures.
+pub fn report_notes(state: &ProjectState) -> Vec<String> {
+    if state.baseline_assignments.contains_key(&sam_domain::baselines::BaselineSlot::Project) {
+        return vec![];
+    }
+    vec!["This project has no baseline assigned. Late Activities and the Baseline Execution Index are counted against the project's own planned dates, so read them as informal figures; assign a baseline for a true comparison. Schedule Health does not count them without a baseline.".to_owned()]
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]

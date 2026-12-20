@@ -99,7 +99,7 @@ fn contents_matches_every_files_sha256_and_the_zip_holds_the_same_bytes() {
     assert!(!submission_pack::record::xer_copy_in(&store, &records[0]).unwrap().is_empty());
     assert!(!dir.path().join("submissions").exists(), "nothing is written to a submissions folder beside the workspace");
     // The command line's layouts note, since no desktop printed them.
-    assert!(contents.contains("printed by the desktop"));
+    assert!(contents.contains("Layouts not printed") && contents.contains("Only the desktop draws a layout"), "{contents}");
 }
 
 fn sheet_text(bytes: &[u8]) -> String {
@@ -290,6 +290,32 @@ fn the_preview_lists_exactly_the_files_the_build_writes() {
     assert!(built.files.iter().any(|f| f.name == "INV Activities.pdf"));
     let contents = std::fs::read_to_string(Path::new(&built.folder).join("UP02 contents.txt")).unwrap();
     assert!(!contents.contains("printed by the desktop"));
+}
+
+/// Round-2 finding R5 (CONFUSING) and R4 N6: a Preview that passes means the build will pass. A folder that already
+/// holds an earlier pack's file, and a Window Analysis that is not saved, are refused by the Preview as the build refuses
+/// them, and the Preview writes nothing.
+#[test]
+fn the_preview_refuses_what_the_build_refuses() {
+    let dir = TempDir::new();
+    let db = workspace(&dir);
+    let s = project();
+    let mut first = request(&s, &db, &Choices::default());
+    first.folder = dir.path().join("UP01").display().to_string();
+    submission_pack::build(&s, &db, &first).unwrap();
+    // A second pack into the folder of the first: its schedule file has the same name there.
+    let mut again = request(&s, &db, &Choices { name: Some("UP02, June 2027".into()), ..Choices::default() });
+    again.folder = first.folder.clone();
+    let preview = submission_pack::plan(&s, &db, &again).unwrap_err();
+    assert!(preview.contains("already exists") && preview.contains("was not built"), "{preview}");
+    let build = submission_pack::build(&s, &db, &again).unwrap_err();
+    assert!(build.contains("already exists"), "{build}");
+    // A Window Analysis that is not saved for the project: refused already when the choices are read, so no
+    // Preview or build can start from it, and nothing is written.
+    let missing = submission_pack::resolve(&s, &db, &Choices { name: Some("UP03, July 2027".into()), window_analysis: Some("nothere".into()), ..Choices::default() });
+    let refused = missing.unwrap_err();
+    assert!(refused.contains("nothere") && refused.contains("Nothing was saved"), "{refused}");
+    assert!(!dir.path().join("UP03").exists(), "nothing is written");
 }
 
 #[test]

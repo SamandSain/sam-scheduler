@@ -1,0 +1,35 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #ffffff;
+  color: #223746;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+/* The canvas is the whole window; SAM draws everything on it. */
+#sam_canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#sam_loading,
+#sam_status,
+.sam-message {
+  position: fixed;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 34em;
+  padding: 0 1em;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+#sam_status {
+  color: #b84237;
+}

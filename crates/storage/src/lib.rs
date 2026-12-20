@@ -59,7 +59,6 @@ pub use calendars::GlobalCalendar;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, Transaction, TransactionBehavior, params};
 use sam_domain::{sha256, workspace::ProjectState};
 use std::{
-    fs::OpenOptions as FileOptions,
     path::{Path, PathBuf},
     time::Duration,
 };
@@ -106,6 +105,14 @@ pub struct SaveStatus {
     pub head_is_approved: Option<bool>,
 }
 /// The digest that identifies a project state: the same text digest a save stores.
+static WROTE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Whether this process committed any write to a workspace it opened for writing: the command line says
+/// "Nothing was saved" after a failure only when this is false.
+pub fn wrote_in_this_process() -> bool {
+    WROTE.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 pub fn state_digest(state: &ProjectState) -> Result<String, String> {
     serde_json::to_string(state).map(|payload| sha256(payload.as_bytes())).map_err(error)
 }
@@ -149,16 +156,20 @@ pub struct Workspace {
     integrity: std::sync::Mutex<Option<std::thread::JoinHandle<Result<(), String>>>>,
 }
 fn error(e: impl std::fmt::Display) -> String {
-    e.to_string()
+    sam_domain::file_messages::library_words(&e.to_string())
 }
-fn reserve(path: &Path) -> Result<(), String> {
-    FileOptions::new()
-.write(true)
-.create_new(true)
-.open(path)
-.map_err(|e| format!("{}: {e}. Choose a new filename.", path.display()))?
-.sync_all()
-.map_err(error)
+/// A workspace that cannot be opened: the file, what is wrong with it, and what to do.
+fn open_failure(path: &Path, e: &rusqlite::Error) -> String {
+    sam_domain::file_messages::workspace_not_opened(path, &e.to_string())
+}
+/// Remove a temporary workspace file and any journal files SQLite left beside it.
+fn remove_with_sidecars(path: &Path) {
+    let _ = std::fs::remove_file(path);
+    for suffix in ["-journal", "-wal", "-shm"] {
+        let mut side = path.as_os_str().to_owned();
+        side.push(suffix);
+        let _ = std::fs::remove_file(PathBuf::from(side));
+    }
 }
 fn integrity(payload: &str, digest: &str) -> Result<(), String> {
     integrity_bounded(payload, digest, MAX_PAYLOAD)
@@ -259,19 +270,62 @@ fn decode_state(payload: &str, id: &str) -> Result<ProjectState, String> {
     }
     Ok(state)
 }
+/// Builders hold a shared lock. A killed process releases it immediately,
+/// even if its last heartbeat was only a fraction of a second ago.
+fn remove_stale_build_markers(workspace: &Path) {
+    let Some(name) = workspace.file_name().and_then(|n| n.to_str()) else { return };
+    let parent = match workspace.parent() {
+        Some(parent) if !parent.as_os_str().is_empty() => parent,
+        _ => Path::new("."),
+    };
+    let prefix = format!("{name}.base-");
+    let Ok(entries) = std::fs::read_dir(parent) else { return };
+    for entry in entries.flatten() {
+        let file = entry.file_name();
+        let Some(file) = file.to_str() else { continue };
+        let Some(tag) = file.strip_prefix(&prefix).and_then(|s| s.strip_suffix(".building")) else { continue };
+        if tag.len() != 16 || !tag.bytes().all(|b| b.is_ascii_hexdigit())
+            || !entry.file_type().is_ok_and(|ty| ty.is_file())
+        {
+            continue;
+        }
+        let path = entry.path();
+        if let Ok(marker) = std::fs::OpenOptions::new().read(true).write(true).open(&path)
+            && marker.try_lock().is_ok()
+        {
+            let _ = std::fs::remove_file(&path);
+        }
+    }
+}
+
 impl Workspace {
     /// Create only. A failed initialization never replaces another file.
     pub fn create(path: &Path) -> Result<Self, String> {
-        reserve(path)?;
-        let mut connection =
-            Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_WRITE).map_err(error)?;
-        let tx = connection
+        sam_domain::safe_files::check_output_path(path)?;
+        if std::fs::symlink_metadata(path).is_ok() {
+            return Err(sam_domain::file_messages::cannot_create(path, &std::io::Error::from(std::io::ErrorKind::AlreadyExists)));
+        }
+        // The new workspace is made under a temporary name beside it and given its own name only when it holds its
+        // tables, so a program stopped half way leaves no half-made workspace under the final name.
+        let (staged, file) = sam_domain::safe_files::create_staged(path)?;
+        drop(file);
+        let made = (|| -> Result<(), String> {
+            let mut connection =
+                Connection::open_with_flags(&staged, OpenFlags::SQLITE_OPEN_READ_WRITE).map_err(|e| open_failure(path, &e))?;
+            let tx = connection
 .transaction_with_behavior(TransactionBehavior::Exclusive)
 .map_err(error)?;
-        tx.execute_batch(include_str!("../migrations/001.sql"))
+            tx.execute_batch(include_str!("../migrations/001.sql"))
 .map_err(error)?;
-        tx.commit().map_err(error)?;
-        drop(connection);
+            tx.commit().map_err(error)?;
+            drop(connection);
+            Ok(())
+        })();
+        if let Err(reason) = made {
+            remove_with_sidecars(&staged);
+            return Err(reason);
+        }
+        sam_domain::safe_files::publish_staged(&staged, path)?;
         let mut workspace = Self::open(path)?;
         // A new database holds the standard default global data, here its 17 currencies (xerformat3): the first saved dictionary.
         // Workspaces made before this keep the built-in dictionary until someone saves one.
@@ -330,13 +384,21 @@ impl Workspace {
         } else {
             OpenFlags::SQLITE_OPEN_READ_WRITE
         };
-        let connection = Connection::open_with_flags(path, flags).map_err(error)?;
+        let connection = Connection::open_with_flags(path, flags).map_err(|e| open_failure(path, &e))?;
+        if !read_only {
+            // Round 5: a command that fails after it saved must not say "Nothing was saved"; every committed write of a
+            // writable workspace is noted for the whole process (`wrote_in_this_process`).
+            let _ = connection.commit_hook(Some(|| {
+                WROTE.store(true, std::sync::atomic::Ordering::Relaxed);
+                false
+            }));
+        }
         let app: i32 = connection
 .query_row("PRAGMA application_id", [], |r| r.get(0))
-.map_err(error)?;
+.map_err(|e| open_failure(path, &e))?;
         let version: i32 = connection
 .query_row("PRAGMA user_version", [], |r| r.get(0))
-.map_err(error)?;
+.map_err(|e| open_failure(path, &e))?;
         if app != APP_ID || !(SCHEMA..=RECORDS_SCHEMA).contains(&version) {
             return Err(format!(
                 "This is not a supported SAM workspace (application {app}, schema {version}). File left unchanged."
@@ -345,7 +407,7 @@ impl Workspace {
         if !defer_check {
             let check: String = connection
 .query_row("PRAGMA quick_check", [], |r| r.get(0))
-.map_err(error)?;
+.map_err(|e| open_failure(path, &e))?;
             if check != "ok" {
                 return Err(format!("Workspace integrity check failed: {check}"));
             }
@@ -360,11 +422,26 @@ impl Workspace {
 )
 .map_err(error)?;
         }
-        Ok(Self {
+        // temporary files of backups, imports and exports were never cleaned): the markers of this workspace, and the
+        // temporary files of SAM's own naming in its folder and in its automatic backups folder.
+        remove_stale_build_markers(path);
+        if !read_only {
+            let folder = match path.parent() {
+                Some(parent) if !parent.as_os_str().is_empty() => parent.to_path_buf(),
+                _ => PathBuf::from("."),
+            };
+            sam_domain::safe_files::remove_stale_leftovers(&folder);
+            sam_domain::safe_files::remove_stale_leftovers(&folder.join("backups").join("automatic"));
+        }
+        let mut workspace = Self {
             connection,
             path: path.to_path_buf(),
             integrity: std::sync::Mutex::new(None),
-        })
+        };
+        if !read_only {
+            workspace.repair_project_ids()?;
+        }
+        Ok(workspace)
     }
     fn workspace_identity(&self) -> Result<String, String> {
         self.path.canonicalize().map_err(error)?.into_os_string().into_string()
@@ -423,7 +500,10 @@ impl Workspace {
         conn: &Connection, project: &str, revision: i64, expected: Option<&str>,
         settings: &sam_domain::check_schedule::Settings,
 ) -> Result<(String, String), String> {
-        let head: i64 = conn.query_row("SELECT revision FROM projects WHERE project_id=?1", [project], |row| row.get(0)).map_err(error)?;
+        let head: i64 = conn.query_row("SELECT revision FROM projects WHERE project_id=?1", [project], |row| row.get(0)).map_err(|e| match e {
+            rusqlite::Error::QueryReturnedNoRows => Self::no_such_project(conn, project),
+            other => error(other),
+        })?;
         if head != revision { return Err("The project revision changed. Reopen Check Schedule.".into()); }
         if Self::read_check_schedule_settings(conn, project)?.as_ref().map(|(_, digest)| digest.as_str()) != expected {
             return Err("Check Schedule settings changed in another session. Reopen the dialog.".into());
@@ -515,7 +595,40 @@ impl Workspace {
                 params![id, MAX_PROJECT_JSON_BYTES as i64],
                 |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
 )
-.map_err(error)
+.map_err(|e| match e {
+                rusqlite::Error::QueryReturnedNoRows => Self::no_such_project(connection, id),
+                other => error(other),
+            })
+    }
+    /// What a project ID the workspace does not hold says: so, and which IDs it does hold (r38: "Query returned no rows").
+    fn no_such_project(connection: &Connection, id: &str) -> String {
+        let held: Vec<String> = connection
+.prepare("SELECT project_id FROM projects ORDER BY project_id")
+.and_then(|mut q| {
+                let rows = q.query_map([], |r| r.get::<_, String>(0))?.collect::<Result<Vec<_>, _>>();
+                rows
+            })
+.unwrap_or_default();
+        sam_domain::file_messages::no_such_project(id, &held)
+    }
+    /// The revisions of a project the workspace holds; a project it does not hold is refused like every other command
+    /// refuses one.
+    pub fn history_of_known_project(&self, id: &str) -> Result<Vec<i64>, String> {
+        let held = self.history(id)?;
+        if held.is_empty() {
+            return Err(Self::no_such_project(&self.connection, id));
+        }
+        Ok(held)
+    }
+    /// "Query returned no rows" for `time-impact --revision 99`).
+    fn no_such_revision(&self, id: &str, revision: i64) -> String {
+        match self.history(id) {
+            Ok(held) if !held.is_empty() => {
+                let held: Vec<String> = held.iter().map(i64::to_string).collect();
+                format!("Project {id} has no revision {revision}. Its revisions are: {}.", held.join(", "))
+            }
+            _ => Self::no_such_project(&self.connection, id),
+        }
     }
     pub fn history(&self, id: &str) -> Result<Vec<i64>, String> {
         let mut q = self
@@ -537,7 +650,10 @@ impl Workspace {
                 params![id, revision, MAX_PROJECT_JSON_BYTES as i64],
                 |r| Ok((r.get(0)?, r.get(1)?)),
 )
-.map_err(error)?;
+.map_err(|e| match e {
+                rusqlite::Error::QueryReturnedNoRows => self.no_such_revision(id, revision),
+                other => error(other),
+            })?;
         let payload = unpack_history(payload)?;
         let saved_as = project_rename::identity_at(&tx, id, revision)?;
         let state = decode(&tx, payload, digest, &saved_as)?;
@@ -771,6 +887,16 @@ impl Workspace {
     fn save_payload_in_transaction(
         tx: &Transaction<'_>, expected: i64, state: &ProjectState, reviewed_payload: Option<(&str, &str)>,
 ) -> Result<i64, String> {
+        if expected != 0 {
+            locks::require_writable_in(tx, &state.document.input.project.id)?;
+        }
+        Self::store_revision(tx, expected, state, reviewed_payload)
+    }
+
+    // Startup repairs preserve existing locks, including a check-out. A stale copy cannot replace the new head.
+    fn store_revision(
+        tx: &Transaction<'_>, expected: i64, state: &ProjectState, reviewed_payload: Option<(&str, &str)>,
+) -> Result<i64, String> {
         // The one funnel every project save passes (single, group, copy, rename, EPS, checkout): a deferred open's
         // placeholder text is never stored, whichever command or route built the state.
         sam_domain::deferred_text::require_none(&state.document)?;
@@ -808,9 +934,6 @@ impl Workspace {
         sam_domain::earned_value::validate_saved(state)?;
         state.validate_leveling_options()?;
         sam_domain::baselines::validate(state)?;
-        if expected != 0 {
-            locks::require_writable_in(tx, &state.document.input.project.id)?;
-        }
         if expected == 0 {
             sam_domain::baselines::require_readable_admission(state)?;
         }
@@ -939,15 +1062,31 @@ impl Workspace {
         Ok(revision)
     }
     /// A consistent SQLite backup, not a copy of a possibly incomplete WAL database.
+    ///
+    /// The copy is made under a temporary name beside the new file and given its own name only when it is complete and
+    /// checked, so a program stopped half way leaves no partial backup under the final name. It is written in the
+    /// ordinary single-file form (no -wal or -shm file beside it). An existing file is never replaced.
     pub fn backup(&self, path: &Path) -> Result<(), String> {
-        reserve(path)?;
+        sam_domain::safe_files::check_output_path(path)?;
+        if std::fs::symlink_metadata(path).is_ok() {
+            return Err(sam_domain::file_messages::cannot_create(path, &std::io::Error::from(std::io::ErrorKind::AlreadyExists)));
+        }
+        let (staged, file) = sam_domain::safe_files::create_staged(path)?;
+        drop(file);
+        if let Err(reason) = self.backup_into(&staged) {
+            remove_with_sidecars(&staged);
+            return Err(reason);
+        }
+        sam_domain::safe_files::publish_staged(&staged, path)
+    }
+    fn backup_into(&self, path: &Path) -> Result<(), String> {
         let mut destination =
-            Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_WRITE).map_err(error)?;
+            Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_WRITE).map_err(|e| open_failure(path, &e))?;
         {
             let backup =
                 rusqlite::backup::Backup::new(&self.connection, &mut destination).map_err(error)?;
             if backup.step(-1).map_err(error)? != rusqlite::backup::StepResult::Done {
-                return Err("Backup could not acquire a consistent snapshot. Incomplete destination retained; choose a new filename to retry.".into());
+                return Err("Backup could not acquire a consistent snapshot. Nothing was written; try again.".into());
             }
         }
         let check: String = destination
@@ -958,12 +1097,36 @@ impl Workspace {
         }
         // "Verified" includes the saved records: their count and content must match the workspace's.
         self.verify_records_copied(&destination)?;
+        // One file: a copy of a workspace in write-ahead mode would otherwise ask for -wal and -shm files beside it.
+        let _mode: String = destination.query_row("PRAGMA journal_mode=DELETE", [], |r| r.get(0)).map_err(error)?;
         Ok(())
     }
 }
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn opening_cleans_abandoned_markers_but_keeps_live_builds_and_other_files() {
+        let db = path("markers");
+        drop(Workspace::create(&db).unwrap());
+        let marker = |tag: &str| db.with_file_name(format!("{}.base-{tag}.building", db.file_name().unwrap().to_string_lossy()));
+        let dead = marker("deadbeef00000000");
+        let live = marker("0123456789abcdef");
+        let other = marker("notes");
+        for file in [&dead, &live, &other] {
+            std::fs::write(file, "21").unwrap();
+        }
+        let builder = std::fs::File::open(&live).unwrap();
+        builder.lock_shared().unwrap();
+        drop(Workspace::open_read_only(&db).unwrap());
+        assert!(!dead.exists() && live.exists() && other.exists());
+        drop(builder);
+        drop(Workspace::open(&db).unwrap());
+        assert!(!live.exists() && other.exists());
+        let _ = std::fs::remove_file(other);
+        let _ = std::fs::remove_file(db);
+    }
+
     #[test]
     fn large_history_payloads_are_stored_deflated_and_read_back_exactly() {
         let small = "{\"a\":1}".to_owned();

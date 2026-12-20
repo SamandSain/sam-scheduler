@@ -34,7 +34,37 @@ pub const LEGACY_DEFAULT: &str = "25.12 or later";
 
 /// The list entry `version` names: the old name of the default entry becomes `DEFAULT`, any other text is unchanged.
 pub fn canonical(version: &str) -> &str {
-    if version == LEGACY_DEFAULT { DEFAULT } else { version }
+    // "22.12" alone is the number in the entry's name ("22.12 and later"), and the way a command line writes it without
+    // quotes (`version=22.12`): the same entry. So is each later release the entry stands for.
+    if version == LEGACY_DEFAULT || LATER_RELEASES.contains(&version) { DEFAULT } else { version }
+}
+
+/// The number in the default entry's name, accepted for the entry on its own (`version=22.12`).
+pub const DEFAULT_NUMBER: &str = "22.12";
+
+/// The releases from 22.12 on that SAM knows by name; each is another way to write the default entry (the file SAM writes
+/// opens in every one of them).
+pub const LATER_RELEASES: [&str; 4] = [DEFAULT_NUMBER, "23.12", "24.12", "25.12"];
+
+/// What the refusal of an unknown version prints: exactly the words `canonical` and `is_known` accept.
+pub fn accepted_words() -> String {
+    format!("{DEFAULT} (or just {}), {}", LATER_RELEASES.join(", "), VERSIONS[1..].join(", "))
+}
+
+/// The releases an XER may come from before the month-named ones: 5.0 through 23.12, with a release number of 0 to 12
+/// (impossible numbers such as 22.13 are refused). A list of only the yearly releases would refuse real files from the
+/// monthly releases between them.
+pub const FIRST_RELEASE: (u32, u32) = (5, 0);
+pub const LAST_NUMBERED_RELEASE: (u32, u32) = (23, 12);
+
+/// Whether `major.minor` is a release SAM recognises before 24.1.
+pub fn is_import_release(major: u32, minor: u32) -> bool {
+    FIRST_RELEASE <= (major, minor) && (major, minor) <= LAST_NUMBERED_RELEASE && minor <= 12
+}
+
+/// The releases `is_import_release` admits, as the import refusal prints them.
+pub fn import_releases_text() -> String {
+    format!("{}.{} through {}.{}", FIRST_RELEASE.0, FIRST_RELEASE.1, LAST_NUMBERED_RELEASE.0, LAST_NUMBERED_RELEASE.1)
 }
 
 /// The standard message box when an entry below "25.12 or later" is chosen (OK only), in the standard wording.
@@ -70,7 +100,7 @@ pub fn convert(text: &str, version: &str, export_date: &str) -> Result<String, S
     if !is_known(version) {
         return Err(format!(
             "XER version {version} is not one of the supported export versions ({}).",
-            VERSIONS.join(", ")
+            accepted_words()
 ));
     }
     // A file that is already in the older layout (an imported 15.2 project's retained source) is first put back in the
@@ -241,9 +271,13 @@ pub fn limit_header(bytes: &[u8], release: sam_domain::compat_version::Release) 
 
 /// `convert` on Windows-1252 bytes, the encoding of every XER SAM writes.
 pub fn convert_bytes(bytes: &[u8], version: &str, export_date: &str) -> Result<Vec<u8>, String> {
-    let (text, _, _) = encoding_rs::WINDOWS_1252.decode(bytes);
+    // A file written as UTF-8 (it holds letters Windows-1252 cannot write) stays UTF-8.
+    let (text, encoding) = crate::TextEncoding::decode_written(bytes);
     let converted = convert(&text, version, export_date)?;
-    Ok(crate::TextEncoding::windows_1252_as_compat(&converted).0)
+    Ok(match encoding {
+        crate::TextEncoding::Utf8 => converted.into_bytes(),
+        crate::TextEncoding::Windows1252 => crate::TextEncoding::windows_1252_as_compat(&converted).0,
+    })
 }
 
 fn cell<'a>(row: &[&'a str], at: usize) -> &'a str {
@@ -416,6 +450,31 @@ mod tests {
     #[test]
     fn default_version_is_unchanged() {
         assert_eq!(convert(SAMPLE, DEFAULT, "2026-11-22").unwrap(), SAMPLE);
+    }
+
+    #[test]
+    fn the_bare_number_of_the_default_entry_is_the_default_entry() {
+        assert!(is_known("22.12") && is_known("22.12 and later"));
+        assert_eq!(canonical("22.12"), DEFAULT);
+        assert_eq!(convert(SAMPLE, "22.12", "2026-11-22").unwrap(), SAMPLE);
+        // The refusal lists exactly the words that are accepted.
+        let refused = convert(SAMPLE, "9.0", "2026-11-22").unwrap_err();
+        assert!(refused.contains("22.12 and later (or just 22.12, 23.12, 24.12, 25.12), 15.2,"), "{refused}");
+        let words = accepted_words();
+        let (entry, rest) = words.split_once(" (or just ").unwrap();
+        let (later, older) = rest.split_once("), ").unwrap();
+        for word in std::iter::once(entry).chain(later.split(", ")).chain(older.split(", ")) {
+            assert!(is_known(word), "{word}");
+        }
+        // Each later release the entry stands for is another way to write it; a release that does not exist is not.
+        assert!(is_known("22.12") && is_known("23.12") && is_known("24.12") && is_known("25.12"));
+        assert!(!is_known("22.13") && !is_known("26.12"));
+        assert!(is_import_release(22, 12) && is_import_release(8, 4) && is_import_release(20, 6) && !is_import_release(22, 13) && !is_import_release(4, 9) && !is_import_release(24, 1));
+        assert_eq!(import_releases_text(), "5.0 through 23.12");
+        for version in &VERSIONS[1..] {
+            let (major, minor) = version.split_once('.').unwrap();
+            assert!(is_import_release(major.parse().unwrap(), minor.parse().unwrap()), "{version}");
+        }
     }
 
     #[test]

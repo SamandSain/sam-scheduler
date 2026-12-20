@@ -37,16 +37,7 @@ pub(crate) fn plain_check_error(error: &str) -> String {
     }
 }
 
-/// Drops group rows that no longer have an activity under them.
-pub(crate) fn drop_empty_groups(rows: &mut Vec<crate::gantt::Row>) {
-    let keep: Vec<bool> = (0..rows.len()).map(|i| {
-        if !rows[i].group { return true; }
-        let depth = rows[i].depth;
-        rows[i + 1..].iter().take_while(|r| r.depth > depth).any(|r| !r.group)
-    }).collect();
-    let mut it = keep.into_iter();
-    rows.retain(|_| it.next().unwrap_or(true));
-}
+pub(crate) use sam_ui_kit::report_rows::{drop_empty_groups, fill_chart_sources, rows_for_report};
 
 /// The name of a View > Check Schedule check, as its menu item reads.
 pub(crate) fn schedule_check_name(check: sam_commands::ScheduleViewCheck) -> &'static str {
@@ -75,106 +66,6 @@ pub struct Draft {
     pub file_replace: bool,
     pub local_review: Option<(sam_commands::LayoutChange, sam_commands::LayoutReview)>,
 }
-/// The rows a layout's report shows, built the way the Activities view builds them and File > Print draws them: the layout's
-/// rows and bands, Hide if empty, Show Summaries Only, the Gantt baselines, the % Complete progress points and the chart's
-/// sources. One function for the screen (`App::refresh_layout`) and for printing a named layout (the Submission Pack), so
-/// the two cannot differ. What only the screen holds (Check Schedule filter, collapsed bands, Find, the critical path
-/// view) is applied by `refresh_layout` after this.
-pub(crate) fn rows_for_report(source: &gantt::Rows, report: &sam_commands::ActivityReport, session: &sam_commands::Session) -> gantt::Rows {
-    let mut rows = gantt::layout_rows(source, report);
-    // Group and Sort > Group By Options > Hide if empty (r17): bands with no activity under them are left out.
-    if report.layout.group_display.hide_empty && report.layout.is_grouped() {
-        drop_empty_groups(&mut rows.items);
-    }
-    // Group and Sort > Show Summaries Only (r17): the bands alone, no activity rows.
-    if report.layout.group_display.summaries_only && report.layout.is_grouped() && !report.layout.group_display.hide_group_totals {
-        rows.items.retain(|row| row.group);
-    }
-    crate::gantt_bars::fill_baselines(&mut rows, &report.layout.gantt, session);
-    // The progress line's % Complete points: each activity's % Complete by its type.
-    let options = &report.layout.gantt.options;
-    if options.progress_line && options.progress_points == sam_domain::layouts::ProgressPoints::PercentComplete {
-        rows.percent = session.document().input.activities.iter()
-.filter_map(|a| {
-                let pct = sam_domain::percent_complete::activity_percent(a).ok().flatten()?.parse::<f64>().ok()?;
-                Some((a.id.clone(), pct / 100.))
-            })
-.collect();
-    }
-    let gantt = report.layout.gantt.clone();
-    fill_chart_sources(&mut rows, &gantt, session);
-    rows
-}
-
-/// What the chart reads from the project for the layout's settings: the progress line's baseline
-/// (Project or Primary), the notes of a bar's notebook topic, the Shift Calendar's periods and the Financial Period
-/// Calendar's periods. Each is read only when the layout uses it.
-pub fn fill_chart_sources(rows: &mut gantt::Rows, gantt: &sam_domain::layouts::GanttSettings, session: &sam_commands::Session) {
-    use sam_domain::layouts::{BarKind, LowerTier, ProgressBaseline, SightInterval};
-    let doc = session.document();
-    let o = &gantt.options;
-    if o.progress_line {
-        rows.progress_baselines = if o.progress_baseline == ProgressBaseline::Project && !rows.baselines.is_empty() {
-            rows.baselines.clone()
-        } else {
-            crate::gantt_bars::baseline_dates_for(session, o.progress_baseline.slot()).unwrap_or_default()
-        };
-    }
-    let topics: std::collections::BTreeSet<String> = BarKind::ALL.into_iter().filter_map(|k| gantt.resolved(k).notebook).collect();
-    if !topics.is_empty() {
-        rows.notes = doc
-.activity_notes
-.iter()
-.filter_map(|v| sam_domain::activity_notebook::read_record(v).ok())
-.filter(|n| topics.contains(&n.topic))
-.map(|n| ((n.activity_id, n.topic), n.text))
-.collect();
-    }
-    let scale = &gantt.timescale;
-    let lower = scale.tiers.map(|t| t.lower());
-    let shift_lines = [&o.major_columns, &o.minor_columns].into_iter().flatten().any(|v| v.interval == SightInterval::Shift);
-    if lower == Some(LowerTier::Shift) || shift_lines {
-        let shifts = sam_domain::shifts::catalog(doc);
-        let chosen = scale.shift_calendar.as_ref().and_then(|id| shifts.iter().find(|s| &s.id == id)).or(shifts.first());
-        rows.tick_sources.shift_starts = chosen.map(|s| s.period_starts.clone()).unwrap_or_default();
-    }
-    if lower == Some(LowerTier::FinancialPeriod) {
-        use sam_domain::finance::Record;
-        let records = sam_domain::finance::read(doc).unwrap_or_default();
-        let calendars: Vec<&str> = records.iter().filter_map(|r| if let Record::Calendar { id, .. } = r { Some(id.as_str()) } else { None }).collect();
-        let calendar = scale.financial_calendar.as_deref().filter(|id| calendars.contains(id)).or(calendars.first().copied());
-        let mut periods: Vec<(chrono::NaiveDate, chrono::NaiveDate, String)> = records
-.iter()
-.filter_map(|r| match r {
-                Record::Period { calendar_id, name, start, end, .. } if Some(calendar_id.as_str()) == calendar => {
-                    Some((sam_domain::finance::date(start).ok()?, sam_domain::finance::date(end).ok()?, name.clone()))
-                }
-                _ => None,
-            })
-.collect();
-        periods.sort();
-        rows.tick_sources.periods = periods;
-    }
-    if scale.ordinal {
-        let calendar = scale.ordinal_calendar.as_deref().and_then(|id| doc.input.calendars().find(|c| c.id == id)).unwrap_or(&doc.input.calendar);
-        rows.tick_sources.work_weekdays = calendar.working_weekdays.clone();
-        // The 25.12 release's Ordinal Start (PS by default: the project's start) and Ordinal Date Interval (Month by default).
-        let day = |text: &str| chrono::NaiveDate::parse_from_str(text.get(..10).unwrap_or(""), "%Y-%m-%d").ok();
-        let anchors = sam_domain::layouts::TimescaleAnchors {
-            project_start: day(&doc.input.project.planned_start),
-            project_finish: rows.items.iter().filter_map(|r| day(&r.finish)).max(),
-            data_date: day(&doc.input.project.data_date),
-            today: crate::date_picker::local_today(),
-            week_start: crate::date_picker::chrono_weekday(crate::rate_display::first_day_of_week()),
-        };
-        rows.tick_sources.ordinal_origin = scale.ordinal_start_with(&anchors);
-        rows.tick_sources.ordinal_unit = scale.ordinal_interval().interval();
-    }
-    if lower == Some(LowerTier::Shift) || lower == Some(LowerTier::Hour) {
-        rows.tick_sources.twelve_hour = crate::rate_display::date_format().is_some_and(|d| !d.clock_24_hour);
-    }
-}
-
 /// What the Activities window says when its layout applies the standard Longest Path filter or shows the Longest Path column
 /// and the last Schedule did not calculate the longest path.
 pub(crate) const LONGEST_PATH_NOT_CALCULATED: &str = "The last Schedule did not calculate the longest path, so the Longest Path filter and column show nothing. Choose Longest Path under Define critical activities as in Tools > Schedule > Options..., then Schedule.";
@@ -186,33 +77,8 @@ pub(crate) fn longest_path_calculated(state: &sam_domain::workspace::ProjectStat
     })
 }
 
-pub fn empty_message(report: &sam_commands::ActivityReport) -> String {
-    // r17: a project with activities that a filter hides all of says so, by the filter's
-    // name, never "No activities in this project"; Longest Path says it is known only once the project is scheduled.
-    let named: Vec<String> = report.layout.selection.keys.iter().map(|k| filter_caption(&report.layout, k)).collect();
-    let filtered = !report.layout.filter.is_empty() || !named.is_empty() || report.layout.active_filter.is_some();
-    let find = !report.quick_find.is_empty();
-    if report.total_activity_count == 0 {
-        return "No activities in this project.".into();
-    }
-    let what = if named.is_empty() { "the layout filter".to_owned() } else { format!("the filter {}", named.join(", ")) };
-    let mut said = match (filtered, find) {
-        (true, true) => format!("No activities match {what} and Find."),
-        (true, false) => format!("No activities match {what}."),
-        (false, true) => "No activities match Find.".to_owned(),
-        (false, false) => "No activities to show.".to_owned(),
-    };
-    let longest = report.layout.selection.keys.iter().any(|k| k == sam_domain::layouts::LONGEST_PATH_FILTER_KEY);
-    if longest && report.calculation.is_none() {
-        said.push_str(" Longest Path is known once the project is scheduled: press F9 (Tools > Schedule).");
-    }
-    said
-}
-
-/// A filter's name as the reference shows it: a Default filter's own name ("Longest Path"), else the layout's filter name.
-pub(crate) fn filter_caption(layout: &ActivityLayout, key: &str) -> String {
-    sam_domain::layouts::default_filter(key).map_or_else(|| key.trim_start_matches('\u{001f}').to_owned(), |(name, _)| name.to_owned())
-}
+pub use sam_ui_kit::report_rows::empty_message;
+pub(crate) use sam_ui_kit::report_rows::filter_caption;
 impl App {
     pub fn visible_layout(&self) -> ActivityLayout {
         self.layout_preview.clone().unwrap_or_else(|| {
@@ -277,18 +143,7 @@ impl App {
         }
         if self.visible_layout().is_grouped() && !self.collapsed_activity_groups.is_empty() && self.critical_path.is_none() {
             // The rows each collapsed band hides are kept with it for the standard Show bar when collapsed.
-            let mut hidden: Option<(usize, String)> = None;
-            let mut collapsed: std::collections::BTreeMap<String, Vec<crate::gantt::Row>> = std::collections::BTreeMap::new();
-            self.activity_rows.items.retain(|row| {
-                if hidden.as_ref().is_some_and(|(depth, _)| row.depth <= *depth) { hidden = None; }
-                if let Some((_, band)) = &hidden {
-                    collapsed.entry(band.clone()).or_default().push(row.clone());
-                    return false;
-                }
-                if row.group && self.collapsed_activity_groups.contains(&row.id) { hidden = Some((row.depth, row.id.clone())); }
-                true
-            });
-            self.activity_rows.collapsed = collapsed;
+            sam_ui_kit::report_rows::collapse_bands(&mut self.activity_rows, &self.collapsed_activity_groups);
         }
     }
     fn ensure_schedule_view_project(&mut self) -> Result<(), String> {
@@ -772,12 +627,7 @@ impl App {
                         }
                         let bytes = self.session.as_ref().ok_or("No open project")?.export_layouts_plf()?;
                         use std::io::Write;
-                        let mut file = std::fs::OpenOptions::new()
-.write(true)
-.create_new(true)
-.open(&path)
-.map_err(|e| format!("Could not create {path} (an existing file is not overwritten): {e}"))?;
-                        file.write_all(&bytes).map_err(|e| format!("Could not write {path}: {e}"))?;
+                        crate::files::write_new_io(&path, &bytes).map_err(|e| format!("Could not create {path} (an existing file is not overwritten): {e}"))?;
                         Ok(format!("Saved layouts written to {path}."))
                     })());
                 }
@@ -790,7 +640,7 @@ impl App {
                         if std::path::Path::new(&path).extension().and_then(|ext| ext.to_str()).is_some_and(|ext| ext.eq_ignore_ascii_case("vlf")) {
                             return Err("Native Visualizer VLF has no verified SAM reader.".into());
                         }
-                        let bytes = std::fs::read(&path).map_err(|e| format!("Could not read {path}: {e}"))?;
+                        let bytes = crate::files::read(&path).map_err(|e| format!("Could not read {path}: {e}"))?;
                         let text = String::from_utf8_lossy(&bytes).into_owned();
                         let (name, notes) = self.session.as_mut().ok_or("No open project")?.import_layout_compat(&text, None, replace).map_err(|e| e.to_string())?;
                         self.refresh_layout();
@@ -807,9 +657,7 @@ impl App {
                         }
                         let text = self.session.as_ref().ok_or("No open project")?.export_layout_compat()?;
                         use std::io::Write;
-                        let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(&path)
-.map_err(|e| format!("Could not create {path} (an existing file is not overwritten): {e}"))?;
-                        file.write_all(text.as_bytes()).map_err(|e| format!("Could not write {path}: {e}"))?;
+                        crate::files::write_new_io(&path, text.as_bytes()).map_err(|e| format!("Could not create {path} (an existing file is not overwritten): {e}"))?;
                         Ok(format!("Source layout written to {path}."))
                     })());
                 }
@@ -838,11 +686,11 @@ impl App {
                     let path = draft.file_path.trim().to_owned();
                     let replace = draft.file_replace;
                     result = (|| {
-                        let meta = std::fs::metadata(&path).map_err(|e| format!("Could not read {path}: {e}"))?;
-                        if meta.len() > sam_domain::plf::MAX_PLF_BYTES as u64 {
+                        let len = crate::files::len(&path).map_err(|e| format!("Could not read {path}: {e}"))?;
+                        if len > sam_domain::plf::MAX_PLF_BYTES as u64 {
                             return Err(format!("A layout file is at most {} MiB.", sam_domain::plf::MAX_PLF_BYTES >> 20));
                         }
-                        let bytes = std::fs::read(&path).map_err(|e| format!("Could not read {path}: {e}"))?;
+                        let bytes = crate::files::read(&path).map_err(|e| format!("Could not read {path}: {e}"))?;
                         sam_domain::plf::PlfFile::from_bytes(&bytes)
                     })().map_or_else(
                         |error| Some(Err(error)),

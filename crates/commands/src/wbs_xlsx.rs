@@ -37,13 +37,18 @@ pub struct Preview {
 
 impl Session {
     pub fn export_wbs_xlsx(&self, path: &Path) -> Result<()> {
-        crate::write_new(path, &xlsx_wbs::export(self.document())?)
+        crate::write_new(path, &self.export_wbs_xlsx_bytes()?)
+    }
+
+    /// The WBS workbook as bytes; nothing is written (the browser downloads them).
+    pub fn export_wbs_xlsx_bytes(&self) -> Result<Vec<u8>> {
+        xlsx_wbs::export(self.document())
     }
 }
 
 pub fn stage(current: ProjectRevision, request: &Request) -> Result<(Session, Preview)> {
     if current.revision != request.expected_revision {
-        return Err(format!("Revision conflict: currently {}", current.revision));
+        return Err(format!("Revision conflict: currently {}. Nothing was saved. Preview the change again on the current revision.", current.revision));
     }
     let doc = &current.state.document;
     let id = doc.input.project.id.clone();
@@ -244,6 +249,7 @@ fn plan(doc: &ProjectDocument, imported: Vec<(usize, Node)>) -> Result<Plan> {
     Ok((changes, original, input_rows))
 }
 
+#[cfg(feature = "local-store")]
 pub fn local(
     store: &mut sam_storage::Workspace,
     id: &str,

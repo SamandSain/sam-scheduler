@@ -37,28 +37,30 @@ pub struct OwnerReceipt {
     pub owner: Option<String>,
 }
 
+#[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
+#[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
 impl Client {
     /// `filter` is all, received or sent; `sort` is newest or oldest. Reading marks nothing read.
-    pub fn read_discussion(&self, id: &str, activity: &str, filter: &str, sort: &str) -> Result<DiscussionView, RequestError> {
+    pub async fn read_discussion(&self, id: &str, activity: &str, filter: &str, sort: &str) -> Result<DiscussionView, RequestError> {
         let mut url = self.project_url(id, Some("discussion"))?;
         url.query_pairs_mut().append_pair("activity", activity).append_pair("filter", filter).append_pair("sort", sort);
-        self.project_response(self.send(self.http.get(url))?)
+        self.project_response(self.send(self.http.get(url)).await?).await
     }
 
     /// Post one comment as the caller. A lost answer has an unknown outcome: read the discussion before posting again.
-    pub fn post_comment(&self, id: &str, request: &NewPost) -> Result<Post, RequestError> {
-        self.project_response(self.send(self.http.post(self.project_url(id, Some("discussion"))?).json(request))?)
+    pub async fn post_comment(&self, id: &str, request: &NewPost) -> Result<Post, RequestError> {
+        self.project_response(self.send(self.http.post(self.project_url(id, Some("discussion"))?).json(request)).await?).await
     }
 
-    pub fn mark_discussion_read(&self, id: &str, request: &MarkRead) -> Result<ReadPosition, RequestError> {
-        self.project_response(self.send(self.http.post(self.project_url(id, Some("discussion-read"))?).json(request))?)
+    pub async fn mark_discussion_read(&self, id: &str, request: &MarkRead) -> Result<ReadPosition, RequestError> {
+        self.project_response(self.send(self.http.post(self.project_url(id, Some("discussion-read"))?).json(request)).await?).await
     }
 
-    pub fn discussion_summary(&self, id: &str) -> Result<DiscussionSummary, RequestError> {
-        self.project_response(self.send(self.http.get(self.project_url(id, Some("discussion-summary"))?))?)
+    pub async fn discussion_summary(&self, id: &str) -> Result<DiscussionSummary, RequestError> {
+        self.project_response(self.send(self.http.get(self.project_url(id, Some("discussion-summary"))?)).await?).await
     }
 
-    pub fn set_activity_owner(&self, id: &str, request: &OwnerRequest) -> Result<OwnerReceipt, RequestError> {
-        self.project_response(self.send(self.http.post(self.project_url(id, Some("activity-owner"))?).json(request))?)
+    pub async fn set_activity_owner(&self, id: &str, request: &OwnerRequest) -> Result<OwnerReceipt, RequestError> {
+        self.project_response(self.send(self.http.post(self.project_url(id, Some("activity-owner"))?).json(request)).await?).await
     }
 }

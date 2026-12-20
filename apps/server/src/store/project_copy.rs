@@ -234,6 +234,7 @@ impl Store {
             return Err(Failure::Invalid(format!("Project {id} already exists. Nothing was copied.")));
         }
         tx.execute("UPDATE sam_project_revisions SET editor_account_id = $2 WHERE project_id = $1 AND revision = 1", &[&id, &account.id]).await?;
+        crate::agents::attribute(&tx, account, id, 1).await?;
         tx.execute(
             "INSERT INTO sam_project_memberships (project_id, account_id, profile, resource_roots)
              SELECT $1, account_id, profile, resource_roots FROM sam_project_memberships WHERE project_id = $2 AND account_id = $3",

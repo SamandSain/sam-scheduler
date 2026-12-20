@@ -492,11 +492,11 @@ impl App {
 
     /// Import...: a layout file read into the project's layouts (a SAM layout file, else a source layout file).
     fn import_layout_file(&mut self, path: &str) -> Result<String, String> {
-        let meta = std::fs::metadata(path).map_err(|e| format!("Could not read {path}: {e}"))?;
-        if meta.len() > sam_domain::plf::MAX_PLF_BYTES as u64 {
+        let len = crate::files::len(path).map_err(|e| format!("Could not read {path}: {e}"))?;
+        if len > sam_domain::plf::MAX_PLF_BYTES as u64 {
             return Err(format!("A layout file is at most {} MiB.", sam_domain::plf::MAX_PLF_BYTES >> 20));
         }
-        let bytes = std::fs::read(path).map_err(|e| format!("Could not read {path}: {e}"))?;
+        let bytes = crate::files::read(path).map_err(|e| format!("Could not read {path}: {e}"))?;
         let session = self.session.as_mut().ok_or("No open project")?;
         let said = if sam_domain::plf::PlfFile::from_bytes(&bytes).is_ok() {
             let n = session.import_layouts_plf(&bytes, false).map_err(|e| e.to_string())?;
@@ -522,8 +522,7 @@ impl App {
         }
         let text = sam_domain::compat_layout::write(pick.name(), &layout);
         use std::io::Write;
-        let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(path).map_err(|e| format!("Could not create {path} (an existing file is not overwritten): {e}"))?;
-        file.write_all(text.as_bytes()).map_err(|e| format!("Could not write {path}: {e}"))?;
+        crate::files::write_new_io(path, text.as_bytes()).map_err(|e| format!("Could not create {path} (an existing file is not overwritten): {e}"))?;
         Ok(format!("Layout \"{}\" written to {path}.", pick.name()))
     }
 }

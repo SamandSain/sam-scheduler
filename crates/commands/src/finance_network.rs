@@ -145,7 +145,7 @@ pub fn finance_report(s: &Session) -> Result<FinanceReport, String> {
 }
 pub fn stage(current: ProjectRevision, r: &Request) -> Result<Session, String> {
     if current.revision != r.expected_revision {
-        return Err(format!("Revision conflict: currently {}", current.revision));
+        return Err(format!("Revision conflict: currently {}. Nothing was saved. Preview the change again on the current revision.", current.revision));
     }
     if r.changes.is_empty()
         && r.capture_baseline.is_none()

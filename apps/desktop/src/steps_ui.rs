@@ -216,6 +216,11 @@ impl App {
         }
         let rows = match activity_steps::edit_document(doc) {
             Ok(rows) => rows,
+            Err(_) if crate::app::in_tryout() && doc.source_xer.is_some() => {
+                // The browser try-out's sample comes from a file: its steps are kept as they were and not edited here.
+                ui.label("This project's steps come from the file it was imported from, so they cannot be changed in the browser. Install SAM free to edit steps; add steps to a project made with File > New.");
+                return;
+            }
             Err(error) => {
                 ui.colored_label(crate::theme::CRITICAL, error);
                 ui.label("The original records are kept; editing is not available.");

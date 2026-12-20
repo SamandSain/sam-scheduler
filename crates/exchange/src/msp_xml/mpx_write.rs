@@ -20,7 +20,7 @@ use sam_domain::{activity_notebook, sha256, workspace::ProjectDocument};
 use std::collections::BTreeMap;
 
 pub const PROFILE_MPX_EXPORT: &str = "sam_mpx_export_v1";
-const NOTE: &str = "SAM's own MPX writing from the published Microsoft Project 4.0 record layouts; not opened in Microsoft Project, so no parity is claimed. Dates and float are not written. Notes are written as plain text with line breaks as 0x7F (not confirmed against Microsoft Project).";
+const NOTE: &str = "SAM's own MPX writing from the published Microsoft Project 4.0 record layouts; not opened in Microsoft Project, so no parity is claimed. Dates and float are not written. Notes are written as plain text with line breaks as 0x7F (not confirmed against Microsoft Project). MPX has no field for an Activity ID, an activity's own calendar or its activity and duration types, so SAM keeps them in the task fields Text1, Text2 and Text3 and the project's ID in the header's Comments: SAM reads them back, Microsoft Project shows them as plain text and does not apply them (every activity then runs on the project calendar).";
 
 /// A note as one MPX field: each line break (CR LF, CR or LF) becomes 0x7F, which SAM's reader reads back as a
 /// line break. SAM's notes hold no 0x7F of their own (it is a control character, which notes refuse).
@@ -65,10 +65,44 @@ fn line(out: &mut String, fields: &[String]) {
     out.push_str(&fields.iter().map(|f| cell(f)).collect::<Vec<_>>().join(","));
     out.push_str("\r\n");
 }
+/// A units-per-hour figure (1 is one resource) as MPX's percentage of the resource, without trailing zeros: 0.5 is "50%".
+fn percent_text(units: f64) -> String {
+    let s = format!("{:.4}", units * 100.0);
+    format!("{}%", s.trim_end_matches('0').trim_end_matches('.'))
+}
+/// The activity and duration types SAM keeps in Text3 (see `NOTE`), as SAM's own codes.
+fn own_types(a: &sam_domain::schedule::Activity) -> String {
+    let task = match a.activity_type.as_str() {
+        "task_dependent" => "TT_Task",
+        "resource_dependent" => "TT_Rsrc",
+        "start_milestone" => "TT_Mile",
+        "finish_milestone" => "TT_FinMile",
+        _ => "",
+    };
+    let duration = match a.duration_type.as_str() {
+        "fixed_duration_and_units" => "DT_FixedDUR2",
+        "fixed_units" => "DT_FixedQty",
+        "fixed_duration" => "DT_FixedDrtn",
+        "fixed_units_per_time" => "DT_FixedRate",
+        _ => "",
+    };
+    let percent = match a.percent_complete_type.as_str() {
+        "physical" => "CP_Phys",
+        "units" => "CP_Units",
+        _ => "CP_Drtn",
+    };
+    format!("{task}|{duration}|{percent}")
+}
 fn hours_text(minutes: i64) -> String {
     let h = minutes as f64 / 60.0;
     let s = format!("{h:.2}");
     format!("{}h", s.trim_end_matches('0').trim_end_matches('.'))
+}
+
+/// A calendar's name in the MPX file: its ID with "Calendar" before it, unless the ID already begins so (an imported
+/// calendar's ID is "Calendar 1001: Standard"), which gave "Calendar Calendar 1001: Standard".
+fn calendar_name(id: &str) -> String {
+    if id.starts_with("Calendar ") { id.to_owned() } else { format!("Calendar {id}") }
 }
 
 /// The project (or only its resources) as MPX text, from the typed project alone.
@@ -107,7 +141,7 @@ pub fn export_mpx_with_xer(doc: &ProjectDocument, resources_only: bool, xer: Opt
     if !resources_only {
         for c in input.calendars() {
             calendars += 1;
-            let mut rec = vec!["20".to_string(), format!("Calendar {}", c.id)];
+            let mut rec = vec!["20".to_string(), calendar_name(&c.id)];
             // MPX days run Sunday 1 to Saturday 7; SAM's ISO weekdays run Monday 1 to Sunday 7.
             let iso = |mpx_day: u32| if mpx_day == 1 { 7 } else { mpx_day - 1 };
             let shifts_of = |d: u32| -> Vec<[String; 2]> {
@@ -158,11 +192,13 @@ pub fn export_mpx_with_xer(doc: &ProjectDocument, resources_only: bool, xer: Opt
                 doc.name.clone(),
                 String::new(),
                 String::new(),
-                format!("Calendar {}", primary.id),
+                calendar_name(&primary.id),
                 input.project.planned_start.clone(),
                 String::new(),
                 "0".into(),
                 input.project.data_date.clone(),
+                // Comments: SAM keeps the project's ID here (MPX has no field for it beside the title).
+                format!("SAM project ID: {}", input.project.id),
             ],
 );
     }
@@ -221,7 +257,7 @@ pub fn export_mpx_with_xer(doc: &ProjectDocument, resources_only: bool, xer: Opt
         }
         line(
             &mut out,
-            &["60", "ID", "Unique ID", "Name", "Outline Level", "Duration", "Remaining Duration", "Actual Start", "Actual Finish", "Percent Complete", "Milestone", "Summary", "WBS", "Constraint Type", "Constraint Date", "Unique ID Predecessors"]
+            &["60", "ID", "Unique ID", "Name", "Outline Level", "Duration", "Remaining Duration", "Actual Start", "Actual Finish", "Percent Complete", "Milestone", "Summary", "WBS", "Constraint Type", "Constraint Date", "Unique ID Predecessors", "Text1", "Text2", "Text3"]
 .map(String::from),
 );
         // WBS as summary tasks, depth first; activities under their node (as the XML writer orders them).
@@ -247,7 +283,7 @@ pub fn export_mpx_with_xer(doc: &ProjectDocument, resources_only: bool, xer: Opt
             match activity {
                 None => {
                     let title = doc.wbs_names.get(*id).cloned().unwrap_or_else(|| (*id).to_owned());
-                    line(&mut out, &["70".into(), uid.to_string(), uid.to_string(), title, depth.to_string(), String::new(), String::new(), String::new(), String::new(), String::new(), "No".into(), "Yes".into(), (*id).to_owned(), String::new(), String::new(), String::new()]);
+                    line(&mut out, &["70".into(), uid.to_string(), uid.to_string(), title, depth.to_string(), String::new(), String::new(), String::new(), String::new(), String::new(), "No".into(), "Yes".into(), (*id).to_owned(), String::new(), String::new(), String::new(), String::new(), String::new(), String::new()]);
                 }
                 Some(a) => {
                     activities += 1;
@@ -307,10 +343,13 @@ pub fn export_mpx_with_xer(doc: &ProjectDocument, resources_only: bool, xer: Opt
                             percent,
                             if milestone { "Yes" } else { "No" }.into(),
                             "No".into(),
-                            a.id.clone(),
+                            a.wbs.clone(),
                             ctype,
                             cdate,
                             preds.join(","),
+                            a.id.clone(),
+                            calendar_name(&a.calendar),
+                            own_types(a),
                         ],
 );
                     // The task's notes (71) directly after its row, before its assignments.
@@ -331,7 +370,8 @@ pub fn export_mpx_with_xer(doc: &ProjectDocument, resources_only: bool, xer: Opt
                         let actual = number_of(src.get("act_reg_qty")) + number_of(src.get("act_ot_qty"));
                         let total = if src.get("remain_qty").is_empty() { number_of(src.get("target_qty")) } else { actual + number_of(src.get("remain_qty")) };
                         let minutes = |h: f64| (h * 60.0).round() as i64;
-                        line(&mut out, &["75".into(), rid.to_string(), "100%".into(), hours_text(minutes(total)), String::new(), hours_text(minutes(actual)), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), rid.to_string()]);
+                        let units = Some(number_of(src.get("target_qty_per_hr"))).filter(|v| *v > 0.0).map_or_else(|| "100%".to_owned(), percent_text);
+                        line(&mut out, &["75".into(), rid.to_string(), units, hours_text(minutes(total)), String::new(), hours_text(minutes(actual)), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), rid.to_string()]);
                         assignments += 1;
                     }
                     for v in &a.resources {
@@ -342,7 +382,8 @@ pub fn export_mpx_with_xer(doc: &ProjectDocument, resources_only: bool, xer: Opt
                         let actual = r.actual_units_hours.as_deref().map(minutes).transpose()?.unwrap_or(0);
                         // 75: resource ID, units, work, planned work, actual work, overtime work, cost, planned cost,
                         // actual cost, start, finish, delay, resource unique ID.
-                        line(&mut out, &["75".into(), rid.to_string(), "100%".into(), hours_text(work), String::new(), hours_text(actual), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), rid.to_string()]);
+                        let units = r.fixed_units_per_hour.as_deref().and_then(|v| v.parse::<f64>().ok()).filter(|v| *v > 0.0).map_or_else(|| "100%".to_owned(), percent_text);
+                        line(&mut out, &["75".into(), rid.to_string(), units, hours_text(work), String::new(), hours_text(actual), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), rid.to_string()]);
                         assignments += 1;
                     }
                 }

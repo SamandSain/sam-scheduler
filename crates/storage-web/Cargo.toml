@@ -1,0 +1,21 @@
+[package]
+name = "sam-storage-web"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The names the desktop uses from sam-storage, for the browser build: there is no local workspace in the browser, so each one says so."
+
+[lib]
+name = "sam_storage_web"
+path = "src/lib.rs"
+
+[dependencies]
+sam-domain.workspace = true
+sam-commands = { path = "../commands", default-features = false }
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+
+[lints]
+workspace = true

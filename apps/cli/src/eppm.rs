@@ -340,7 +340,7 @@ fn read_through(book: &str, name: &str, request: &ReadRequest) -> Result<Vec<Obj
 }
 
 fn read(path: &str) -> Result<String, String> {
-    std::fs::read_to_string(path).map_err(|error| format!("Could not read {path}: {error}"))
+    sam_compare::read_text(std::path::Path::new(path))
 }
 
 fn parse<T: serde::de::DeserializeOwned>(path: &str) -> Result<T, String> {

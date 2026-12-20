@@ -145,7 +145,9 @@ pub(crate) fn export_members(
         let active = if working.sha256 == archive.sha256 && working.encoding == archive.encoding {
             packet
         } else {
-            parsed = XerDocument::parse_as_compat_loads(working.bytes.clone(), encoding)?.0;
+            // The working file's own encoding: a copy given an ID outside Windows-1252 is held as UTF-8 (source_names::working_bytes),
+            // and reading it as the archive's Windows-1252 turned the ID's bytes into other letters.
+            parsed = XerDocument::parse_as_compat_loads(working.bytes.clone(), verify(working)?)?.0;
             &parsed
         };
         crate::trace_phase("member preview_source done");
@@ -193,6 +195,7 @@ pub(crate) fn export_members(
                     (day_hours >= 10.0).then(|| first[id].clone())
                 });
                 calculated.driven.extend(file_driven(active, &doc.input.project.id));
+                calculated.duration_agrees.extend(file_duration_agrees(active, &doc.input.project.id));
                 calculated
             })).transpose()?,
             step_percent: std::sync::OnceLock::new(),
@@ -240,7 +243,12 @@ pub(crate) fn export_members(
         crate::project_import::global_data::conform_currencies(&mut overlay);
     }
     crate::trace_phase("conformed");
-    let bytes = compat_file_form(overlay.finish(encoding)?);
+    let (written, written_as) = overlay.finish_as(encoding)?;
+    if matches!(written_as, TextEncoding::Utf8) && matches!(encoding, TextEncoding::Windows1252) {
+        warnings.insert("A name or ID in this project holds letters Windows-1252 cannot write, so the whole file is written as UTF-8 and labelled utf8 (no letter became ?). SAM reads it back to the same IDs and names; a program that reads only Windows-1252 will show those letters wrongly.".into());
+    }
+    let encoding = written_as;
+    let bytes = compat_file_form(written);
     crate::trace_phase("overlay finished");
     let report = project_export::ExportReport {
         profile: "retained-round-trip-v2",
@@ -360,6 +368,30 @@ fn file_driven(xer: &XerDocument, project: &str) -> Vec<String> {
     for rows in xer.assignment_tables() {
         let (Ok(rtask), Ok(flag)) = (rows.field("task_id"), rows.field("rollup_dates_flag")) else { continue };
         out.extend(rows.rows.iter().filter(|r| r[flag] == "Y").filter_map(|r| codes.get(r[rtask].as_str()).map(|c| (*c).to_owned())));
+    }
+    out
+}
+
+/// The project's activities (task_code) whose driving assignment in the file holds the activity's own Planned Duration (TASKRSRC
+/// target_qty in hours equals TASK target_drtn_hr_cnt), for `Calculated::duration_agrees`: a completed activity's assignments live
+/// only in the retained file, not on the activity, so the document cannot tell (MG29 A3030: 32 units for 32 h over a two-day
+/// Planned span, whose duration a calculated export must keep).
+fn file_duration_agrees(xer: &XerDocument, project: &str) -> Vec<String> {
+    let (Ok(projects), Ok(tasks)) = (xer.table("PROJECT"), xer.table("TASK")) else { return Vec::new() };
+    let (Ok(name), Ok(pid)) = (projects.field("proj_short_name"), projects.field("proj_id")) else { return Vec::new() };
+    let Some(proj_id) = projects.rows.iter().find(|r| r[name] == project).map(|r| r[pid].clone()) else { return Vec::new() };
+    let (Ok(tid), Ok(tproj), Ok(code), Ok(planned)) =
+        (tasks.field("task_id"), tasks.field("proj_id"), tasks.field("task_code"), tasks.field("target_drtn_hr_cnt")) else { return Vec::new() };
+    let minutes = |text: &str| text.trim().parse::<f64>().ok().filter(|h| h.is_finite() && *h > 0.0).map(|h| (h * 60.0).round() as i64);
+    let by_task: BTreeMap<&str, (&str, Option<i64>)> = tasks.rows.iter().filter(|r| r[tproj] == proj_id)
+.map(|r| (r[tid].as_str(), (r[code].as_str(), minutes(&r[planned])))).collect();
+    let mut out = Vec::new();
+    for rows in xer.assignment_tables() {
+        let (Ok(rtask), Ok(flag), Ok(units)) = (rows.field("task_id"), rows.field("rollup_dates_flag"), rows.field("target_qty")) else { continue };
+        out.extend(rows.rows.iter().filter(|r| r[flag] == "Y").filter_map(|r| {
+            let (task_code, task_minutes) = by_task.get(r[rtask].as_str())?;
+            (minutes(&r[units]) == *task_minutes && task_minutes.is_some()).then(|| (*task_code).to_owned())
+        }));
     }
     out
 }
@@ -801,7 +833,12 @@ impl MemberPlan<'_> {
             let crews = self.calc.as_ref().map(|c| c.resource_calendars.clone()).unwrap_or_default();
             let crew_of = |rsrc_id: &str| -> Option<sam_domain::schedule::Calendar> { crews.get(resource_names.get(rsrc_id)?).map(|c| (**c).clone()) };
             let leveled = self.calc.as_ref().is_some_and(|c| c.leveled);
-            curve_progress(overlay, pid, record.options.recalc_actuals_on_percent, &data_date, &calendar_of, &crew_of, leveled, &own_spans, prior_state, crate::project_import::retained_unscheduled(self.doc))?;
+            // The Remaining Durations Schedule gave Task Dependent Fixed Units activities (`scheduled_remaining_durations`) were spread
+            // from the Remaining Duration the activity held before it: the units here follow that one, the duration is Schedule's.
+            let scheduled: BTreeMap<String, f64> = activity_of.iter()
+.filter_map(|(task_id, id)| Some((task_id.to_string(), *self.calc.as_ref()?.before_schedule_remaining.get(*id)?)))
+.collect();
+            curve_progress(overlay, pid, record.options.recalc_actuals_on_percent, &data_date, &calendar_of, &crew_of, leveled, &own_spans, prior_state, crate::project_import::retained_unscheduled(self.doc), &scheduled)?;
             let unprinted = self.calc.as_ref().map(|c| c.unprinted.borrow().clone());
             roll_up_work(overlay, pid, unprinted.as_ref())?;
             crate::xer_calculated::actual_this_period(overlay, pid, warnings)?;
@@ -1304,6 +1341,7 @@ fn curve_progress(
     calendar_of: &dyn Fn(&str) -> Option<sam_domain::schedule::Calendar>, crew_of: &dyn Fn(&str) -> Option<sam_domain::schedule::Calendar>,
     leveled: bool, own_spans: &BTreeMap<String, (String, String)>,
     prior_state: Option<(&BTreeSet<String>, &dyn Fn(&str) -> Option<(String, f64)>)>, lengthen: bool,
+    scheduled: &BTreeMap<String, f64>,
 ) -> Result<()> {
     if !enabled {
         return Ok(());
@@ -1347,7 +1385,7 @@ fn curve_progress(
                     let (date, remaining) = prior(&task_id)?;
                     (date, remaining)
                 }
-                (None, date) => (date?.to_owned(), number(get(task, "remain_drtn_hr_cnt"))?),
+                (None, date) => (date?.to_owned(), scheduled.get(&task_id).copied().or_else(|| number(get(task, "remain_drtn_hr_cnt")))?),
             };
             Some((date, remaining, get(task, "duration_type").to_owned()))
         });
@@ -1375,7 +1413,7 @@ fn curve_progress(
         // its four rows were two from a project that does not recalculate actuals from percent (fz-s2169792 A1670, held anyway) and two
         // read from the standard export, whose remaining duration the standard behaviour had already lengthened. From the TRUE input spreads the curve: fz-s2491689
         // A1750 Back Loaded, 104 of 120 h = 82.67%: 198.4 of 240, remaining 41.6 and 20.8 h (`duration_from_units`); A2570 58.8, 181.2.)
-        let fits = units_fit_duration(row, number(get(task, "remain_drtn_hr_cnt")));
+        let fits = units_fit_duration(row, scheduled.get(&task_id).copied().or_else(|| number(get(task, "remain_drtn_hr_cnt"))));
         if curved_units(row, usage, done, remaining_hours, &duration_type, again) {
             changed = true;
             if lengthen && fits && units_drive_duration(&duration_type) {
@@ -1386,13 +1424,104 @@ fn curve_progress(
     if changed {
         let mut tasks = overlay.rows("TASK");
         let finish = |task_id: &str, start: &str, minutes: i64| sam_engine::compat::finish_after(&calendar_of(task_id)?, start, minutes).ok();
-        duration_from_units(&mut tasks, &rows, &touched, pid, &finish);
+        duration_from_units(&mut tasks, &rows, &touched, &scheduled.keys().cloned().collect(), pid, &finish);
         overlay.replace("TASKRSRC", rows);
         if !touched.is_empty() {
             overlay.replace("TASK", tasks);
         }
     }
     Ok(())
+}
+
+/// An In Progress Task Dependent activity whose Fixed Units or Fixed Units/Time type lets a curve lengthen its Remaining Duration.
+fn lengthens_by_curve(a: &sam_domain::schedule::Activity) -> bool {
+    a.activity_type == "task_dependent" && a.status == "in_progress" && matches!(a.duration_type.as_str(), "fixed_units" | "fixed_units_per_time")
+}
+
+/// Run 8: the Remaining Duration the 25.12 release's Schedule gives an In Progress Task Dependent Fixed Units or Fixed Units/Time
+/// activity whose resource curve spreads its units (rsp-hi-dt A1030 16 h to 12 h, rsn-dt 71.3167 h), by Activity ID. The command layer's
+/// Schedule carries it into the activity (its result: the Activities table, the saved project and the export agree); the early dates and
+/// float stay the calculation's, which ran before the Remaining Duration moved. It is the rule `duration_from_units` holds, run on the
+/// retained file at the Data Date over the activity's own progress, so the export that follows reads the value and writes its remaining
+/// finish. Empty for a project without a retained file, one already scheduled, or Level resources during scheduling.
+pub fn scheduled_remaining_durations(document: &ProjectDocument) -> BTreeMap<String, sam_domain::schedule::Hours> {
+    let mut found = BTreeMap::new();
+    // After Update Progress or Apply Actuals the units are spread by their own rules (`curve_to_row`), not by this first Schedule's.
+    let progressed = document.assignment_pricing.as_ref().is_some_and(|p| p.apply_actuals_date.is_some());
+    if document.settings.level_during_scheduling
+        || progressed
+        || !document.input.activities.iter().any(lengthens_by_curve)
+        || !crate::project_import::retained_unscheduled(document)
+    {
+        return found;
+    }
+    let Some(source) = &document.source_xer else { return found };
+    let Ok((xer, pid)) = crate::retained_project(source, Some(&document.input.project.id)) else { return found };
+    let mut overlay = Overlay::new(&xer);
+    let by_code: BTreeMap<&str, &sam_domain::schedule::Activity> = document.input.activities.iter()
+.map(|a| (document.activity_source_codes.get(&a.id).map_or(a.id.as_str(), String::as_str), a))
+.collect();
+    // The activities' progress as the document holds it, over the file's rows.
+    let mut tasks = overlay.rows("TASK");
+    let mut task_activity: BTreeMap<String, &sam_domain::schedule::Activity> = BTreeMap::new();
+    let mut held: BTreeMap<String, i64> = BTreeMap::new();
+    for row in tasks.iter_mut().filter(|r| get(r, "proj_id") == pid) {
+        let Some(activity) = by_code.get(get(row, "task_code")).copied() else { continue };
+        let task_id = get(row, "task_id").to_owned();
+        if activity.status == "in_progress" {
+            let minutes = i64::from(activity.remaining_duration_hours.unwrap_or(activity.duration_hours).minutes());
+            set(row, "status_code", "TK_Active");
+            set(row, "remain_drtn_hr_cnt", &sam_domain::work_time::format_minutes(minutes));
+            set(row, "act_start_date", activity.actual_start.as_deref().unwrap_or_default());
+            set(row, "suspend_date", activity.suspend_date.as_deref().unwrap_or_default());
+            set(row, "resume_date", activity.resume_date.as_deref().unwrap_or_default());
+            held.insert(task_id.clone(), minutes);
+        } else if get(row, "status_code") == "TK_Active" {
+            set(row, "status_code", "TK_NotStart");
+        }
+        task_activity.insert(task_id, activity);
+    }
+    overlay.replace("TASK", tasks);
+    let calendar_of = |task_id: &str| -> Option<sam_domain::schedule::Calendar> {
+        let activity = task_activity.get(task_id)?;
+        document.input.calendars().find(|c| c.id == activity.calendar).and_then(|c| document.input.resolved(c).ok())
+    };
+    let no_crew = |_: &str| -> Option<sam_domain::schedule::Calendar> { None };
+    let record = sam_domain::project_record::effective(document);
+    if curve_progress(
+        &mut overlay, &pid, record.options.recalc_actuals_on_percent, &document.input.project.data_date,
+        &calendar_of, &no_crew, false, &BTreeMap::new(), None, true, &BTreeMap::new(),
+).is_err() {
+        return found;
+    }
+    for row in overlay.rows("TASK").iter().filter(|r| get(r, "proj_id") == pid) {
+        let task_id = get(row, "task_id");
+        let (Some(activity), Some(was)) = (task_activity.get(task_id), held.get(task_id)) else { continue };
+        if !lengthens_by_curve(activity) {
+            continue;
+        }
+        // The duration as the calculation prints it (15 digits), to the minute.
+        let Ok(hours) = get(row, "remain_drtn_hr_cnt").trim().parse::<f64>() else { continue };
+        let minutes = (hours * 60.0).round() as i64;
+        if minutes > 0 && minutes != *was && let Ok(minutes) = u32::try_from(minutes) {
+            found.insert(activity.id.clone(), sam_domain::schedule::Hours::from_minutes(minutes));
+        }
+    }
+    found
+}
+
+/// The Remaining Duration (hours) each activity held before the Schedule that gave it `scheduled_remaining_durations`' value, from the
+/// calculation's transition; what the activity's curve was spread over.
+pub(crate) fn before_schedule_remaining(document: &ProjectDocument, calc: &CalculatedSchedule) -> BTreeMap<String, f64> {
+    let Some(transition) = &calc.transition_v1 else { return BTreeMap::new() };
+    let now: BTreeMap<&str, &sam_domain::schedule::Activity> = document.input.activities.iter().map(|a| (a.id.as_str(), a)).collect();
+    transition.before_activities.iter()
+.filter_map(|(id, before)| {
+            let current = now.get(id.as_str())?;
+            (lengthens_by_curve(current) && current.remaining_duration_hours != before.remaining_duration_hours)
+.then(|| (id.clone(), f64::from(before.remaining_duration_hours.unwrap_or(before.duration_hours).minutes()) / 60.0))
+        })
+.collect()
 }
 
 /// Updprog 3: The 25.12 release writes a Fixed Units / Fixed Units/Time activity's Remaining Duration as its remaining units over the
@@ -1402,7 +1531,7 @@ fn curve_progress(
 /// (the standard export keeps early finish 4-May beside 50.28 h) and only the Remaining Duration and the remaining finish (`reend_date`:
 /// restart plus that duration on the activity calendar, A1080 6-May 10:17, A1020 5-May 15:51) follow. The longest of the activity's
 /// assignments sets it. `finish` gives the end of `minutes` of work from a start for a task id.
-fn duration_from_units(tasks: &mut [Cells], assignments: &[Cells], touched: &BTreeSet<String>, pid: &str, finish: &dyn Fn(&str, &str, i64) -> Option<String>) {
+fn duration_from_units(tasks: &mut [Cells], assignments: &[Cells], touched: &BTreeSet<String>, carried: &BTreeSet<String>, pid: &str, finish: &dyn Fn(&str, &str, i64) -> Option<String>) {
     if touched.is_empty() {
         return;
     }
@@ -1419,7 +1548,8 @@ fn duration_from_units(tasks: &mut [Cells], assignments: &[Cells], touched: &BTr
         let Some(hours) = longest else { continue };
         let minutes = (hours * 60.0).round() as i64;
         let held = number(get(task, "remain_drtn_hr_cnt")).map(|h| (h * 60.0).round() as i64);
-        if minutes <= 0 || held == Some(minutes) {
+        // A task Schedule already gave this Remaining Duration (`scheduled_remaining_durations`) holds it; only its remaining finish follows.
+        if minutes <= 0 || (held == Some(minutes) && !carried.contains(&task_id)) {
             continue;
         }
         set(task, "remain_drtn_hr_cnt", &crate::xer_calculated::compat_number(minutes as f64 / 60.0));
@@ -2217,7 +2347,8 @@ fn dated_rate_costs(
             }
         }
     };
-    let workers = std::thread::available_parallelism().map_or(1, |n| n.get()).clamp(1, 8);
+    // The browser has one worker (the chunks below then run here, with no thread started).
+    let workers = if cfg!(target_arch = "wasm32") { 1 } else { std::thread::available_parallelism().map_or(1, |n| n.get()).clamp(1, 8) };
     let chunk = assignments.len().div_ceil(workers).max(256);
     std::thread::scope(|scope| {
         let mut chunks = assignments.chunks_mut(chunk);
@@ -3177,7 +3308,7 @@ impl MemberPlan<'_> {
             // Run8-lev: Link off, a Resource Dependent activity's Planned Finish reaches its lagged assignments' planned points.
             let mut task_rows = overlay.rows("TASK");
             let finish = |task_id: &str, start: &str, minutes: i64| sam_engine::compat::finish_after(&*calendar_of(task_id)?, start, minutes).ok();
-            duration_from_units(&mut task_rows, &assignments, &units_moved, pid, &finish);
+            duration_from_units(&mut task_rows, &assignments, &units_moved, &BTreeSet::new(), pid, &finish);
             calc.rd_planned_reach(&mut task_rows, &assignments, pid);
             overlay.replace("TASKRSRC", assignments);
             overlay.replace("TASK", task_rows);

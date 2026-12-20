@@ -1,3 +1,7 @@
+#[cfg(target_arch = "wasm32")]
+use sam_commands::SessionLocal as _;
+#[cfg(target_arch = "wasm32")]
+use sam_commands::obs_import::FileRequestLocal as _;
 use crate::theme::HintResponse;
 use crate::{
     dialogs::{Dialog, FileAction},
@@ -127,6 +131,51 @@ fn dock_tile(ui: &mut egui::Ui, icon: Option<crate::icons::IconId>, caption: &st
     }
     painter.galley(egui::pos2(rect.center().x, icon_rect.bottom() + gap), galley, color);
     response
+}
+/// Keep the status bar to one line even for an export with many warnings.
+/// The original text stays available on hover.
+fn status_summary(text: &str) -> String {
+    let mut chars = text.chars();
+    let mut summary: String = chars.by_ref().take(180).collect();
+    if chars.next().is_some() {
+        summary.push('…');
+    }
+    summary.replace(['\r', '\n'], " ")
+}
+
+#[test]
+fn export_details_do_not_expand_the_status_bar() {
+    let text = "Exported XML.\r\n".to_owned() + &"Activity dates were left out. ".repeat(200);
+    let summary = status_summary(&text);
+    assert_eq!(summary.lines().count(), 1);
+    assert!(summary.starts_with("Exported XML.") && summary.ends_with('…'));
+    assert!(summary.chars().count() <= 181);
+}
+
+/// Whether this is the browser try-out (tryout.rs); never on the desktop.
+pub(crate) fn in_tryout() -> bool {
+    #[cfg(target_arch = "wasm32")]
+    {
+        crate::tryout::active()
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        false
+    }
+}
+/// In the browser try-out: the plain sentence for something the try-out leaves out (`what` starts it), and the
+/// matching app or subscription pop-up. Everywhere else None.
+#[allow(unused_variables)]
+pub(crate) fn tryout_locked(what: &str) -> Option<String> {
+    #[cfg(target_arch = "wasm32")]
+    if crate::tryout::active() {
+        return Some(crate::tryout::locked(what));
+    }
+    None
+}
+/// Words for the desktop, or the other words for the browser try-out (which has no workspace to mention).
+pub(crate) fn words_for<'a>(desktop: &'a str, tryout: &'a str) -> &'a str {
+    if in_tryout() { tryout } else { desktop }
 }
 #[derive(Clone)]
 pub enum Action {
@@ -458,7 +507,8 @@ impl App {
             dialog_error: None,
             use_new_activity_wizard: None,
             pending: None,
-            message: "Create a project with File → New, or open a saved project.".into(),
+            // In the browser projects live on the company's server: File > New is a local workspace's command there.
+            message: if cfg!(target_arch = "wasm32") { "Open a project, or create one, in File → Open Shared Project…" } else { "Create a project with File → New, or open a saved project." }.into(),
             failure: false,
             source_blocked: false,
             allow_exit: false,
@@ -493,7 +543,14 @@ impl App {
             app.refresh_projects()
         })();
         if let Err(e) = result {
-            app.report(Err(e));
+            // In the browser having no local workspace is normal, not a failure: the Sign In is already on screen.
+            #[cfg(target_arch = "wasm32")]
+            let normal = sam_storage::is_no_workspace(&e);
+            #[cfg(not(target_arch = "wasm32"))]
+            let normal = false;
+            if !normal {
+                app.report(Err(e));
+            }
         }
         app
     }
@@ -512,7 +569,13 @@ impl App {
             Dialog::Baselines { .. } | Dialog::AssignBaselines { .. }
             | Dialog::BaselineComparison { .. } | Dialog::PlannedValue { .. }
 );
-        if self.lan.active() && !shared_baseline_dialog && !matches!(&dialog,
+        // File imports into the shared server (Import..., and the codes and thresholds of an XER or XML): their windows and
+        // the review of what they read are open to a shared project, in the browser and on the desktop alike.
+        let browser_import_dialog = matches!(&dialog,
+            Dialog::ImportXer { .. } | Dialog::ImportXml { .. } | Dialog::ReviewedSharedCompatImport { .. }
+            | Dialog::File { action: FileAction::ImportCodesXer | FileAction::ImportCodesXml | FileAction::ImportThresholdsXer, .. }
+);
+        if self.lan.active() && !shared_baseline_dialog && !browser_import_dialog && !matches!(&dialog,
             Dialog::OpenShared { .. } | Dialog::SharedDuration { .. } | Dialog::SharedSchedule { .. } | Dialog::SharedOptions { .. }
             | Dialog::NewProject { .. } | Dialog::PlannerLayouts(_) | Dialog::PlannerPrint { .. }
             | Dialog::CustomizeDetails { .. }
@@ -560,6 +623,9 @@ impl App {
             | Dialog::ScheduleHealth(_) | Dialog::HealthMark(_) | Dialog::HealthExport(_) | Dialog::ScheduleReports(_) | Dialog::ReportPreview(_)
             | Dialog::SubmissionPack(_) | Dialog::PackBuilt(_) | Dialog::TimeImpact(_) | Dialog::TimeImpactResult(_) | Dialog::ProgressExport(_)
             | Dialog::ProgressImport(_)
+            // A shared project's own file exports (XER, XML, CSV,.sam.json) read only the open project, written from its saved
+            // version (browser walkthrough 2, W5; desktop and browser alike).
+            | Dialog::File { action: FileAction::ExportSam | FileAction::ExportCsv | FileAction::ExportXer | FileAction::ExportXml, .. }
             // The shared server's own windows (design\0.4\SHARED-SERVER.md, end test pass): signing in and changing one's
             // own password belong to a shared project above all.
             | Dialog::SignIn(_) | Dialog::ChangePassword(_)
@@ -664,9 +730,7 @@ impl App {
         self.source_blocked = match (&self.session, self.source_blocked_memo) {
             (Some(s), Some((stamp, blocked))) if stamp == s.change_stamp() => blocked,
             (Some(s), _) => {
-                let blocked = s.document().source_xer.is_some()
-                    && sam_commands::source_report(s.document())
-.map_or(true, |r| !r.calculation_blockers.is_empty());
+                let blocked = sam_commands::source_blocks_schedule(s.document());
                 self.source_blocked_memo = Some((s.change_stamp(), blocked));
                 blocked
             }
@@ -764,7 +828,8 @@ impl App {
         self.planner_eps = Default::default();
         self.project_errors.clear();
         self.list_error = None;
-        if self.lan.active() {
+        // The browser try-out has no workspace to list: the Projects window shows the projects it holds in memory.
+        if self.lan.active() || crate::app::in_tryout() {
             self.update_open_project_row();
             return Ok(());
         }
@@ -946,7 +1011,7 @@ impl App {
         if self.notebook_draft.has_changes() || self.step_draft.has_changes() {
             return Err("Add or replace the notebook entry and step you are editing, or discard them, before exporting the SAM project.".into());
         }
-        self.session.as_ref().ok_or_else(|| "No open project".to_owned())?.export_project(path)
+        crate::dialogs::export_project_file(self.session.as_ref().ok_or_else(|| "No open project".to_owned())?, path)
     }
     pub fn project_root(&self) -> String {
         self.session
@@ -962,6 +1027,10 @@ impl App {
         mode: sam_commands::xer_export::Mode, version: &str, obs: Option<&sam_domain::obs::Directory>,
 ) -> Result<Option<(sam_commands::xer_export::Preview, Vec<u8>)>, String> {
         if mode != sam_commands::xer_export::Mode::Calculated || session.dirty() {
+            return Ok(None);
+        }
+        // A shared project's export base is not in the local workspace (one may be open beside it on the desktop).
+        if self.lan.active() {
             return Ok(None);
         }
         let Some(store) = &self.store else { return Ok(None) };
@@ -984,13 +1053,19 @@ impl App {
             return;
         }
         let (path, id) = (store.path().to_path_buf(), session.document().input.project.id.clone());
-        sam_commands::xer_export::mark_base_pending(&path, &id, session.revision());
+        let _pending = sam_commands::xer_export::mark_base_pending(&path, &id, session.revision());
         let _ = std::thread::Builder::new().name("export-base".into()).spawn(move || {
             let _ = sam_commands::xer_export::build_export_base(&path, &id);
         });
     }
 
     pub fn save(&mut self) -> Result<String, String> {
+        // The browser try-out keeps its work in the browser as it goes: Commit is its Save pop-up (tryout.rs).
+        #[cfg(target_arch = "wasm32")]
+        if crate::tryout::active() {
+            crate::tryout::save_requested();
+            return Ok(crate::tryout::SAVE_LINE.to_owned());
+        }
         if self.lan.busy() { return Err("A shared workspace request is still running.".into()); }
         if self.lan.active() {
             return Err("Use Commit Changes for the shared workspace.".into());
@@ -1058,12 +1133,12 @@ impl App {
     }
     /// An XER read for a reviewed import into the open project (Windows-1252, the standard default), at most 256 MiB.
     fn read_xer(path: &std::path::Path) -> Result<sam_exchange::XerDocument, String> {
-        let size = std::fs::metadata(path).map_err(|e| crate::exchange_formats_ui::read_error(path, &e))?.len();
+        let size = crate::files::len(path).map_err(|e| crate::exchange_formats_ui::read_error(path, &e))?;
         if size > 256 * 1024 * 1024 {
             return Err("The XER is larger than 256 MiB.".into());
         }
-        let bytes = std::fs::read(path).map_err(|e| crate::exchange_formats_ui::read_error(path, &e))?;
-        sam_exchange::XerDocument::parse(bytes, sam_exchange::TextEncoding::Windows1252)
+        let bytes = crate::files::read(path).map_err(|e| crate::exchange_formats_ui::read_error(path, &e))?;
+        sam_exchange::XerDocument::parse_detected(bytes).map(|(document, _)| document)
     }
 
     /// File > Import Codes from XER… (B31 follow-up): the file's project, resource and role code types, values and
@@ -1102,11 +1177,11 @@ impl App {
 
     /// File > Import OBS from XML….
     pub(crate) fn import_obs_xml(&self, path: &std::path::Path) -> Result<Dialog, String> {
-        let size = std::fs::metadata(path).map_err(|e| crate::exchange_formats_ui::read_error(path, &e))?.len();
+        let size = crate::files::len(path).map_err(|e| crate::exchange_formats_ui::read_error(path, &e))?;
         if size > 256 * 1024 * 1024 {
             return Err("The XML is larger than 256 MiB.".into());
         }
-        let bytes = std::fs::read(path).map_err(|e| crate::exchange_formats_ui::read_error(path, &e))?;
+        let bytes = crate::files::read(path).map_err(|e| crate::exchange_formats_ui::read_error(path, &e))?;
         let current = crate::obs_ui::load(self)?;
         let (change, notes) = sam_commands::obs_xer::change_from_xml(&current, bytes).map_err(|e| e.to_string())?;
         self.review_obs_directory(&current, change, notes)
@@ -1120,30 +1195,123 @@ impl App {
 ) -> Result<Dialog, String> {
         let preview = if self.lan.active() {
             let (origin, _) = self.lan.target();
-            sam_lan_client::Client::from_env(&origin)?.preview_obs_import(&change).map_err(|e| e.to_string())?
+            ui_blocking!(sam_lan_client::Client::from_env(&origin)?.preview_obs_import(&change).map_err(|e| e.to_string()))?
         } else {
             sam_commands::obs_xer::preview_import(current, &change)?
         };
         Ok(Dialog::ReviewedObsDirectory { change, notes, preview })
     }
 
+    /// The server a file import goes to: the open shared project's, and in the browser the page's own server once
+    /// signed in, so an import can start a team's first project from a file with no project open.
+    pub(crate) fn import_server(&self) -> Option<String> {
+        if self.lan.active() {
+            return Some(self.lan.target().0);
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let origin = crate::sign_in_ui::fixed_origin(String::new());
+            return (!origin.is_empty() && crate::sign_in_ui::signed_in_as(&origin).is_some()).then_some(origin);
+        }
+        #[allow(unreachable_code)]
+        None
+    }
+
+    /// The review of a file import into the shared server. `build` reads the file into its request (run once). The
+    /// desktop asks the server on the spot; the browser asks as a job and answers `BUSY` until the server has
+    /// answered, so the window asks again each frame (`browser_call`).
+    pub(crate) fn preview_shared_compat_import_from(
+        &self,
+        build: impl FnOnce() -> Result<sam_commands::obs_import::FileRequest, String> + 'static,
+        replace: bool,
+) -> Result<Dialog, String> {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.preview_shared_compat_import(build()?, replace)
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let origin = self.import_server().ok_or("Sign in to the server first.")?;
+            let sent_origin = origin.clone();
+            let (request, preview) = crate::dialogs::browser_call::call("shared-import-preview", || async move {
+                let mut request = build()?;
+                let client = sam_lan_client::Client::from_env(&sent_origin)?;
+                if replace {
+                    let (members, _) = request.members()?;
+                    let catalog = client.project_catalog().await.map_err(|e| e.to_string())?;
+                    for project in catalog.projects {
+                        if members.iter().any(|(_, doc)| doc.input.project.id == project.id) {
+                            request.expected_revisions.insert(project.id, project.revision);
+                        }
+                    }
+                }
+                let preview = client.preview_compat_import(&request).await.map_err(|e| e.to_string())?;
+                Ok((request, preview))
+            })?;
+            Ok(Dialog::ReviewedSharedCompatImport { origin, request, preview })
+        }
+    }
+
     /// r36-A: a project file imported to a shared server. The projects of the file whose ID the server already holds
     /// are listed for a choice, one by one (replace or add as a copy); a file with none goes straight to the server's
-    /// Preview. A workbook never takes copies, so it keeps `preview_shared_compat_import`.
-    pub(crate) fn begin_shared_compat_import(&self, request: sam_commands::obs_import::FileRequest) -> Result<Dialog, String> {
-        let (origin, _) = self.lan.target();
-        let client = sam_lan_client::Client::from_env(&origin)?;
-        let (members, _) = request.members()?;
-        let file_ids: Vec<String> = members.into_iter().map(|(_, doc)| doc.input.project.id).collect();
-        let catalog = client.project_catalog().map_err(|e| e.to_string())?;
-        let stored: std::collections::BTreeSet<String> = catalog.projects.iter().map(|p| p.id.clone()).collect();
-        let held: std::collections::BTreeMap<String, i64> = catalog.projects.iter()
-.filter(|p| file_ids.contains(&p.id)).map(|p| (p.id.clone(), p.revision)).collect();
-        if held.is_empty() {
-            return self.finish_shared_compat_import(request, &held, &Default::default());
+    /// Preview. A workbook never takes copies, so it keeps `preview_shared_compat_import`. `build` reads the file into its
+    /// request (run once); in the browser the server is asked as a job, which answers `BUSY` until it is done.
+    pub(crate) fn begin_shared_compat_import(
+        &self,
+        build: impl FnOnce() -> Result<sam_commands::obs_import::FileRequest, String> + 'static,
+) -> Result<Dialog, String> {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let request = build()?;
+            let (origin, _) = self.lan.target();
+            let client = sam_lan_client::Client::from_env(&origin)?;
+            let file_ids = Self::shared_import_ids(&request)?;
+            let catalog = client.project_catalog().map_err(|e| e.to_string())?;
+            let (held, stored) = Self::held_on_server(&file_ids, &catalog);
+            if held.is_empty() {
+                return self.finish_shared_compat_import(request, &held, &Default::default());
+            }
+            let copies = held.keys().cloned().collect();
+            Ok(Dialog::SharedImportChoices { request, file_ids, held, stored, copies })
         }
-        let copies = held.keys().cloned().collect();
-        Ok(Dialog::SharedImportChoices { request, file_ids, held, stored, copies })
+        #[cfg(target_arch = "wasm32")]
+        {
+            let origin = self.import_server().ok_or("Sign in to the server first.")?;
+            let sent_origin = origin.clone();
+            let (request, file_ids, held, stored, preview) = crate::dialogs::browser_call::call("shared-import-preview", || async move {
+                let request = build()?;
+                let client = sam_lan_client::Client::from_env(&sent_origin)?;
+                let file_ids = Self::shared_import_ids(&request)?;
+                let catalog = client.project_catalog().await.map_err(|e| e.to_string())?;
+                let (held, stored) = Self::held_on_server(&file_ids, &catalog);
+                let preview = if held.is_empty() {
+                    Some(client.preview_compat_import(&request).await.map_err(|e| e.to_string())?)
+                } else {
+                    None
+                };
+                Ok((request, file_ids, held, stored, preview))
+            })?;
+            if let Some(preview) = preview {
+                return Ok(Dialog::ReviewedSharedCompatImport { origin, request, preview });
+            }
+            let copies = held.keys().cloned().collect();
+            Ok(Dialog::SharedImportChoices { request, file_ids, held, stored, copies })
+        }
+    }
+
+    fn shared_import_ids(request: &sam_commands::obs_import::FileRequest) -> Result<Vec<String>, String> {
+        Ok(request.members()?.0.into_iter().map(|(_, doc)| doc.input.project.id).collect())
+    }
+
+    /// The file's projects the server holds (with their stored revision) and every project ID it holds.
+    fn held_on_server(
+        file_ids: &[String],
+        catalog: &sam_commands::lan::ProjectCatalog,
+) -> (std::collections::BTreeMap<String, i64>, std::collections::BTreeSet<String>) {
+        (
+            catalog.projects.iter().filter(|p| file_ids.contains(&p.id)).map(|p| (p.id.clone(), p.revision)).collect(),
+            catalog.projects.iter().map(|p| p.id.clone()).collect(),
+)
     }
 
     /// The request with each held project either replaced (its stored revision) or added as a copy, then the server's
@@ -1154,12 +1322,26 @@ impl App {
         held: &std::collections::BTreeMap<String, i64>,
         copies: &std::collections::BTreeSet<String>,
 ) -> Result<Dialog, String> {
-        let (origin, _) = self.lan.target();
-        let client = sam_lan_client::Client::from_env(&origin)?;
         request.expected_revisions = held.iter().filter(|(id, _)| !copies.contains(*id)).map(|(id, r)| (id.clone(), *r)).collect();
         request.new_copies = held.keys().filter(|id| copies.contains(*id)).cloned().collect();
-        let preview = client.preview_compat_import(&request).map_err(|e| e.to_string())?;
-        Ok(Dialog::ReviewedSharedCompatImport { origin, request, preview })
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let (origin, _) = self.lan.target();
+            let client = sam_lan_client::Client::from_env(&origin)?;
+            let preview = client.preview_compat_import(&request).map_err(|e| e.to_string())?;
+            Ok(Dialog::ReviewedSharedCompatImport { origin, request, preview })
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let origin = self.import_server().ok_or("Sign in to the server first.")?;
+            let sent_origin = origin.clone();
+            let (request, preview) = crate::dialogs::browser_call::call("shared-import-choices", || async move {
+                let client = sam_lan_client::Client::from_env(&sent_origin)?;
+                let preview = client.preview_compat_import(&request).await.map_err(|e| e.to_string())?;
+                Ok((request, preview))
+            })?;
+            Ok(Dialog::ReviewedSharedCompatImport { origin, request, preview })
+        }
     }
 
     /// A workbook import (it never takes copies): with `replace`, each project the server holds is replaced; without it,
@@ -1173,21 +1355,21 @@ impl App {
         let client = sam_lan_client::Client::from_env(&origin)?;
         if replace {
             let (members, _) = request.members()?;
-            let catalog = client.project_catalog().map_err(|e| e.to_string())?;
+            let catalog = ui_blocking!([sam_commands::lan::ProjectCatalog] client.project_catalog().map_err(|e| e.to_string()))?;
             for project in catalog.projects {
                 if members.iter().any(|(_, doc)| doc.input.project.id == project.id) {
                     request.expected_revisions.insert(project.id, project.revision);
                 }
             }
         }
-        let preview = client.preview_compat_import(&request).map_err(|e| e.to_string())?;
+        let preview = ui_blocking!(client.preview_compat_import(&request).map_err(|e| e.to_string()))?;
         Ok(Dialog::ReviewedSharedCompatImport { origin, request, preview })
     }
 
     pub(crate) fn commit_obs_directory(&mut self, change: &sam_domain::obs::Change, approved: &str) -> Result<String, String> {
         let saved = if self.lan.active() {
             let (origin, _) = self.lan.target();
-            sam_lan_client::Client::from_env(&origin)?.commit_obs_import(change, approved).map_err(|e| e.to_string())?
+            ui_blocking!(sam_lan_client::Client::from_env(&origin)?.commit_obs_import(change, approved).map_err(|e| e.to_string()))?
         } else {
             let store = self.store.as_mut().ok_or("No workspace is open")?;
             sam_commands::obs_xer::commit_import(store, change, approved)?
@@ -1328,7 +1510,12 @@ impl App {
             return;
         }
         let focus_open = matches!(&action, Action::Open(id) if self.open_projects.other.contains_key(id));
-        if self.dirty() && !focus_open {
+        // The browser try-out keeps every change in this browser as it is made, so nothing is left unsaved to ask about.
+        #[cfg(target_arch = "wasm32")]
+        let kept_here = crate::tryout::active();
+        #[cfg(not(target_arch = "wasm32"))]
+        let kept_here = false;
+        if self.dirty() && !focus_open && !kept_here {
             self.pending = Some(action);
             self.open_dialog(Dialog::Unsaved);
         } else {
@@ -1378,6 +1565,16 @@ impl App {
         self.threshold_notice = None;
         self.docked = Default::default();
         self.control_windows.close_project();
+        // The browser try-out holds the open project in memory: choosing it in the Projects window shows its activities.
+        if let Action::Open(id) = &action
+            && crate::app::in_tryout()
+            && self.session.as_ref().is_some_and(|s| s.document().input.project.id == *id)
+        {
+            self.view = View::Activities;
+            self.message = format!("Opened {id}");
+            self.failure = false;
+            return Ok(());
+        }
         match action {
             Action::New => self.open_dialog(Dialog::NewProject {
                 wizard: Box::new(crate::new_project_ui::Wizard::new(self, ctx)),
@@ -1456,9 +1653,11 @@ impl App {
                 self.view = View::Activities;
                 self.detail = crate::menus::detail_index(Pane::Activities, crate::menus::Body::General);
                 self.refresh_rows();
-                self.message = format!(
-                    "Revision {revision} recovered. Commit creates a new revision. Schedule recalculates CPM; an unchanged Data Date preserves the accepted scenario."
-);
+                self.message = if self.session.as_ref().is_some_and(|session| !session.dirty()) {
+                    format!("The project already holds revision {revision}'s contents. There is nothing to save.")
+                } else {
+                    format!("Revision {revision} recovered. Commit creates a new revision. Schedule recalculates CPM.")
+                };
                 self.failure = false;
             }
             Action::Close => {
@@ -1472,6 +1671,9 @@ impl App {
                 self.refresh_layout();
                 self.rows = Rows::default();
                 self.view = View::Projects;
+                #[cfg(target_arch = "wasm32")]
+                if crate::tryout::active() { let _ = self.refresh_projects(); } else { self.refresh_projects()?; }
+                #[cfg(not(target_arch = "wasm32"))]
                 self.refresh_projects()?;
                 self.message = "Project closed".into();
                 self.failure = false;
@@ -1489,6 +1691,7 @@ impl App {
                     Workspace::open(&path)?
                 };
                 crate::rate_display::refresh_from(&store);
+                #[cfg(not(target_arch = "wasm32"))]
                 crate::workspace_admin_ui::remember(&path);
                 // Saved work an older SAM kept in folders beside the workspace is copied into it, once; the open receipt says so.
                 let brought_in = sam_commands::local_records::bring_in_side_folders(&store).ok().flatten();
@@ -1523,6 +1726,8 @@ impl App {
                 self.stage_import(*doc)?;
             }
             Action::ImportProjects(documents) => {
+                #[cfg(target_arch = "wasm32")]
+                if crate::tryout::active() { return crate::tryout::open_first(self, documents); }
                 let count = documents.len();
                 let first = documents.first().ok_or("No projects to import")?.input.project.id.clone();
                 let store = self.store.as_mut().ok_or("No workspace")?;
@@ -1568,6 +1773,8 @@ impl App {
                     receipt.projects.len(), receipt.additions.len(), receipt.updates.len());
             }
             Action::ImportWithActions(projects, choices, policy, approval) => {
+                #[cfg(target_arch = "wasm32")]
+                if crate::tryout::active() { return Err(crate::tryout::locked("Importing a file of several projects at once")); }
                 let store = self.store.as_mut().ok_or("No workspace")?;
                 let outcome = sam_commands::xer_import_actions::commit_reviewed_with_policy(store, projects, &choices, policy, &approval)?;
                 let first = outcome.imported.first().ok_or("No projects imported")?.project_id.clone();
@@ -1686,6 +1893,8 @@ impl App {
     }
 
     fn review_obs_import(&mut self, members: Vec<(i64, sam_domain::workspace::ProjectDocument)>, policy: sam_domain::obs::ImportPolicy) -> Result<bool, String> {
+        #[cfg(target_arch = "wasm32")]
+        if self.store.is_none() && crate::tryout::active() { return Ok(false); }
         let store = self.store.as_ref().ok_or("No workspace")?;
         let Some(preview) = sam_commands::obs_import::preview_with_policy(store, &members, policy)? else {
             return Ok(false);
@@ -1694,8 +1903,14 @@ impl App {
         Ok(true)
     }
 
-    fn stage_import(&mut self, doc: sam_domain::workspace::ProjectDocument) -> Result<(), String> {
-        let stored: Vec<String> = self.store.as_ref().ok_or("No workspace")?.list()?.into_iter().map(|p| p.id).collect();
+    pub(crate) fn stage_import(&mut self, doc: sam_domain::workspace::ProjectDocument) -> Result<(), String> {
+        let stored: Vec<String> = match self.store.as_ref() {
+            Some(store) => store.list()?.into_iter().map(|p| p.id).collect(),
+            // The browser try-out holds projects in memory with no workspace.
+            #[cfg(target_arch = "wasm32")]
+            None if crate::tryout::active() => Vec::new(),
+            None => return Err("No workspace".into()),
+        };
         // A project ID the workspace already holds is added as a copy, ID-1, ID-2,... (the stored project is untouched).
         let (doc, copied_from) = if stored.iter().any(|id| *id == doc.input.project.id) {
             let taken: std::collections::BTreeSet<String> = stored.iter().map(|id| id.to_lowercase()).collect();
@@ -1726,6 +1941,11 @@ impl App {
             None => "Project imported. Commit Changes (F10) to save it.".into(),
         };
         self.failure = false;
+        #[cfg(target_arch = "wasm32")]
+        if crate::tryout::active() {
+            self.message = "Project opened. It is kept in this browser as you work.".into();
+            crate::tryout::imported(self);
+        }
         Ok(())
     }
     pub fn edit_activity(&mut self, existing: bool) {
@@ -1843,7 +2063,14 @@ impl App {
     /// Draws one menu from the shared list in menus.rs. A menu taller than the window scrolls (crate::theme::menu_scroll),
     /// so every item stays reachable at 960x640 and at larger text sizes.
     fn menu_entries(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, entries: &'static [Entry]) {
-        crate::theme::menu_scroll(ui, |ui| self.menu_rows(ui, ctx, entries));
+        crate::theme::menu_scroll(ui, |ui| {
+            self.menu_rows(ui, ctx, entries);
+            // The browser try-out adds File > Samples and Start over at the end of the File menu (tryout.rs).
+            #[cfg(target_arch = "wasm32")]
+            if crate::tryout::active() && entries.iter().any(|e| matches!(e, Entry::Item { cmd: Cmd::Commit, .. })) {
+                crate::tryout::file_menu_rows(self, ui, ctx);
+            }
+        });
     }
     fn menu_rows(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, entries: &'static [Entry]) {
         // A group whose every item is hidden (menus::SHARED_SERVER_UI) leaves no empty gap behind its separator.
@@ -2284,7 +2511,11 @@ impl App {
             return self.session.is_some() && (cmd == Cmd::CopyActivities || self.can_edit_project());
         }
         if matches!(cmd, Cmd::UnlinkActivities | Cmd::LinkActivities) && self.selected_activities.len() < 2 { return false; }
-        if cmd == Cmd::New { return self.store.is_some() || self.lan.active(); }
+        if cmd == Cmd::New {
+            #[cfg(target_arch = "wasm32")]
+            if crate::tryout::active() { return true; }
+            return self.store.is_some() || self.lan.active();
+        }
         // The standard printing items need a printer in Windows.
         if matches!(cmd, Cmd::Print | Cmd::PrintSetup | Cmd::PageSetup | Cmd::PrintPreview) && crate::print_setup::printer_installed() == Some(false) {
             return false;
@@ -2371,7 +2602,12 @@ impl App {
             // the local Review Changes; a shared project says so).
             Cmd::ScheduleHealth | Cmd::ScheduleReports | Cmd::SubmissionPack | Cmd::ExportProgressSheet => self.session.is_some(),
             Cmd::TimeImpact => true,
-            Cmd::ImportProgressSheet => false,
+            // A shared project's progress sheet import, its codes and thresholds imports and its file exports go through the
+            // server's own routes (the browser's upload and download, files.rs); the same code on the desktop (browser
+            // walkthrough 2 showed them working; the root-class rule: the desktop's shared project gets them too).
+            Cmd::ImportProgressSheet => self.lan.can_edit() && self.session.is_some(),
+            Cmd::ImportCodesXer | Cmd::ImportCodesXml | Cmd::ImportThresholdsXer => self.lan.can_edit() && self.session.is_some(),
+            Cmd::Export => self.session.is_some(),
             Cmd::Print | Cmd::PageSetup | Cmd::PrintPreview | Cmd::AssignmentsWindow | Cmd::ActivityReport | Cmd::ExpenseReport | Cmd::EarnedCost => self.session.is_some(),
             Cmd::ProjectPortfolios | Cmd::SelectProjectPortfolio | Cmd::EnterpriseObs | Cmd::GlobalSecurity | Cmd::ExchangeTemplates | Cmd::JobServices | Cmd::Import | Cmd::ImportObsXer | Cmd::ImportObsXml => true,
             Cmd::UserDefinedFields => self.can_view_retained_activity_fields(),
@@ -2414,6 +2650,9 @@ impl App {
     pub(crate) fn run(&mut self, cmd: Cmd, ctx: &egui::Context) {
         // The first release shows the standalone app only: nothing that sends a hidden command runs it.
         if !crate::menus::shown(cmd) { return; }
+        // The browser try-out answers the commands that need a workspace or a server itself (tryout.rs).
+        #[cfg(target_arch = "wasm32")]
+        if crate::tryout::intercept(self, cmd, ctx) { return; }
         if !self.command_available(cmd) {
             // N32 hydration: a command that needs the whole project, refused only because large text is still
             // deferred, starts the full read now; the planner chooses it again once every detail is read.
@@ -2444,23 +2683,33 @@ impl App {
             Cmd::Open => self.open_dialog(Dialog::OpenProject),
             Cmd::OpenShared => {
                 let (origin, id) = self.lan.target();
+                // The browser's server is always the page's own address.
+                let origin = crate::sign_in_ui::fixed_origin(origin);
                 self.open_dialog(Dialog::OpenShared { origin, id, together: self.lan.group_active(), picker: Default::default() });
             }
+#[cfg(not(target_arch = "wasm32"))]
             Cmd::DatabaseConnectionSettings => match crate::connection_settings_ui::ConnectionSettings::new(self.workspace_path.clone()) {
                 Ok(draft) => self.open_dialog(Dialog::DatabaseConnectionSettings(draft)),
                 Err(error) => self.report(Err(error)),
             },
+#[cfg(not(target_arch = "wasm32"))]
             Cmd::OpenCompatDatabase => self.open_dialog(Dialog::OpenCompatDatabase(Box::new(crate::compat_database_ui::OpenCompatDatabase::new(&self.workspace_path)))),
+#[cfg(not(target_arch = "wasm32"))]
             Cmd::EppmConnections => self.open_dialog(Dialog::EppmConnections(Box::new(crate::eppm_ui::EppmConnections::new()))),
+#[cfg(not(target_arch = "wasm32"))]
             Cmd::StatusUpdates => self.open_dialog(Dialog::StatusUpdates(Box::new(crate::status_review_ui::StatusUpdates::new(&self.workspace_path)))),
             Cmd::Timesheets => {
                 let origin = if self.lan.active() { Some(self.lan.target().0) } else { None };
                 self.open_dialog(Dialog::Timesheets(Box::new(crate::timesheets_ui::Timesheets::new(origin))));
             }
+#[cfg(not(target_arch = "wasm32"))]
             Cmd::ProjectAccess => self.open_dialog(Dialog::ProjectAccess(crate::checkout_ui::Access::new(self))),
             Cmd::SetDefaultProject => self.open_default_project(),
+#[cfg(not(target_arch = "wasm32"))]
             Cmd::ProjectCopyDelete => self.open_dialog(Dialog::ProjectCopyDelete(crate::project_copy_ui::CopyDelete::new(self))),
+#[cfg(not(target_arch = "wasm32"))]
             Cmd::SendProject => self.open_dialog(Dialog::SendProject(crate::send_project_ui::SendProject::new(self))),
+#[cfg(not(target_arch = "wasm32"))]
             Cmd::WorkOffline => self.open_dialog(Dialog::WorkOffline(crate::offline_ui::WorkOffline::new(self))),
             Cmd::ManageAccounts => {
                 let (origin, _) = self.lan.target();
@@ -2498,12 +2747,13 @@ impl App {
                 let r = if self.lan.active() { self.start_shared_commit(ctx) } else { self.save() };
                 self.report(r);
             }
-            Cmd::Import if self.lan.active() => self.open_dialog(Dialog::ImportXer {
+            Cmd::Import if self.import_server().is_some() => self.open_dialog(Dialog::ImportXer {
                 path: String::new(), encoding: "windows1252".into(),
                 context: crate::exchange_formats_ui::default_context(), manager_policy: None, globals: Default::default(),
             }),
             Cmd::Import if self.lan.active() => self.open_dialog(Dialog::file(FileAction::Import, &self.workspace_path)),
             Cmd::Import => self.open_file_wizard(crate::import_export_wizards::Direction::Import),
+#[cfg(not(target_arch = "wasm32"))]
             Cmd::UndoLastImport => self.open_dialog(Dialog::UndoImport(crate::undo_import_ui::UndoImport::new(self))),
             Cmd::ImportCodesXer => self.open_dialog(Dialog::file(FileAction::ImportCodesXer, &self.workspace_path)),
             Cmd::ImportCodesXml => self.open_dialog(Dialog::file(FileAction::ImportCodesXml, &self.workspace_path)),
@@ -2575,9 +2825,16 @@ impl App {
                 let page = crate::schedule_comparison_ui::ScheduleComparison::new(self);
                 self.open_dialog(Dialog::ScheduleComparison(Box::new(page)));
             }
+#[cfg(not(target_arch = "wasm32"))]
             Cmd::WorkspaceAdmin => {
                 let admin = crate::workspace_admin_ui::WorkspaceAdmin::new(&self.workspace_path);
                 self.open_dialog(Dialog::WorkspaceAdmin(Box::new(admin)));
+            }
+            // These need a local workspace or database, which the browser does not have.
+            #[cfg(target_arch = "wasm32")]
+            Cmd::DatabaseConnectionSettings | Cmd::OpenCompatDatabase | Cmd::EppmConnections | Cmd::StatusUpdates | Cmd::ProjectAccess
+            | Cmd::ProjectCopyDelete | Cmd::SendProject | Cmd::WorkOffline | Cmd::UndoLastImport | Cmd::Reflections | Cmd::WorkspaceAdmin => {
+                self.report(Err("This is not available in the browser.".into()));
             }
             Cmd::Exit => self.request(Action::Exit, ctx),
             Cmd::Undo => self.undo_redo(false),
@@ -2906,6 +3163,7 @@ impl App {
                 self.open_dialog(Dialog::GlobalNames { draft: Box::new(draft) });
             }
             Cmd::GlobalChangeRules => self.open_dialog(Dialog::GlobalChangeRules(Box::new(crate::global_change_ui::GlobalChangeRules::new(self)))),
+#[cfg(not(target_arch = "wasm32"))]
             Cmd::Reflections => self.open_dialog(Dialog::Reflections(Box::new(crate::reflection_ui::Reflections::new(self)))),
             Cmd::GlobalChangeFile => {
                 let Some(session) = self.session.as_ref() else {
@@ -3169,8 +3427,13 @@ impl App {
             self.request(Action::Close, ctx);
         }
         if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F10)) {
-            let r = self.save();
-            self.report(r);
+            // In the browser try-out Save is the try-out's own (its pop-up), as from the menu.
+            if in_tryout() {
+                self.run(Cmd::Commit, ctx);
+            } else {
+                let r = self.save();
+                self.report(r);
+            }
         }
         if ctx.input_mut(|i| i.consume_key(Modifiers::SHIFT, Key::F9)) {
             self.leveling_dialog();
@@ -3498,8 +3761,11 @@ impl eframe::App for App {
         let ctx = ui.ctx().clone();
         crate::accessibility::apply(&ctx, self.display);
         crate::theme::sync_scale(&ctx);
+        #[cfg(not(target_arch = "wasm32"))]
         crate::window_memory::observe(&ctx);
         self.accept_dropped_files(&ctx);
+        #[cfg(target_arch = "wasm32")]
+        crate::tryout::tick(self, &ctx);
         { let _p = crate::probe::span("app: polls and outside-saves watch");
         self.poll_shared(&ctx);
         self.watch_outside_saves(&ctx);
@@ -3597,22 +3863,31 @@ impl eframe::App for App {
         egui::Panel::top("menu")
 .frame(egui::Frame::NONE.fill(crate::theme::BLUE).inner_margin(egui::Margin::symmetric(6, 3)))
 .show(ui, |ui| { let _p = crate::probe::span("app: menus"); self.menus(ui, &ctx) });
+        // The browser try-out's strip under the menu band, and its pop-ups (tryout_popups.rs).
+        #[cfg(target_arch = "wasm32")]
+        if crate::tryout::active() {
+            crate::tryout_popups::strip(ui, self, &ctx);
+            crate::tryout_popups::show(self, &ctx);
+        }
         egui::Panel::top("toolbars")
 .frame(egui::Frame::NONE.fill(crate::theme::CANVAS).inner_margin(egui::Margin::symmetric(6, 3)))
 .show(ui, |ui| { let _p = crate::probe::span("app: toolbars"); self.top_toolbars(ui, &ctx) });
         self.outside_saves_strip(ui, &ctx);
         if self.status_visible { egui::Panel::bottom("status").show(ui, |ui| {
+            let status_line = |ui: &mut egui::Ui, text: &str, color| {
+                ui.add(egui::Label::new(egui::RichText::new(status_summary(text)).color(color)).truncate())
+.on_hover_text(text);
+            };
             if let Some(s) = &self.session {
-                for notice in s.notices() {
-                    ui.colored_label(COPPER_TEXT, notice);
+                if !s.notices().is_empty() {
+                    status_line(ui, &s.notices().join("\n"), COPPER_TEXT);
                 }
             }
-            ui.horizontal_wrapped(|ui| {
-                ui.colored_label(if self.failure { CRITICAL } else { INK }, &self.message);
-            });
+            status_line(ui, &self.message, if self.failure { CRITICAL } else { INK });
             ui.horizontal(|ui| {
                 match self.lan.description() {
                     Some(text) => { ui.small(text); }
+                    None if in_tryout() => { ui.small("Try-out: kept in this browser"); }
                     None => {
                         // The workspace's name; the full path shows on hover (a raw path in running text reads as clutter).
                         let name = self.workspace_path.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "Workspace".into());
@@ -3623,8 +3898,9 @@ impl eframe::App for App {
                     // State chips (DESIGN-MEMORY.md "Look"): the project, whether it is saved, whether it is scheduled.
                     crate::kit::rule(ui);
                     chip(ui, &format!("{} • {} activities", s.document().input.project.id, s.document().input.activities.len()), Chip::Slate);
-                    let saved = self.project_save_status();
-                    chip(ui, saved, if saved == "Saved" { Chip::Green } else { Chip::Copper });
+                    // The try-out keeps every change in the browser as it is made, so there is nothing unsaved to warn about.
+                    let saved = if in_tryout() { "Kept in this browser" } else { self.project_save_status() };
+                    chip(ui, saved, if saved == "Saved" || in_tryout() { Chip::Green } else { Chip::Copper });
                     let (schedule, kind) = if s.state().calculation.is_some() {
                         ("Scheduled", Chip::Blue)
                     } else if s.state().prior_options_schedule_v1.is_some() {
@@ -3735,10 +4011,12 @@ impl eframe::App for App {
                 });
             }
             if !self.view.docked() { crate::layout::button_strip(ui, |ui| {
-                if self.view == View::Projects && crate::menus::later_ui()
+                if self.view == View::Projects
                     && ui.add_enabled(!self.lan.busy(), crate::kit::cmd("Manage Shared EPS…").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked()
                 {
-                    self.open_dialog(Dialog::SharedEps(crate::eps_ui::Shared::new(self.lan.target().0)));
+                    let origin = crate::sign_in_ui::fixed_origin(self.lan.target().0);
+                    let shared = if origin.is_empty() { crate::eps_ui::Shared::new(origin) } else { crate::eps_ui::Shared::opened(origin) };
+                    self.open_dialog(Dialog::SharedEps(shared));
                 }
                 if self.view == View::Projects && self.store.is_some() && !self.lan.active() {
                     if let Some((id, _)) = self.portfolio_filter.clone() {
@@ -4077,6 +4355,7 @@ impl eframe::App for App {
         self.show_global_dictionary_window(&ctx);
         self.show_layout_window(&ctx);
         self.publish_critical_path_numbers(&ctx);
+        crate::gantt::publish_extra_cell_text(&ctx, extra_cell_text);
         self.show_external_applications(&ctx);
         self.show_launch_warning(&ctx);
         self.show_issue_history(&ctx);
@@ -4396,5 +4675,13 @@ mod menu_source {
         assert!(printed.iter().any(|label| label == "Open Shared Project…"));
         assert!(printed.iter().any(|label| label == "Import Codes from XML..."));
         assert_eq!(drawn, printed, "the window's File menu must be the list dump_menus prints");
+    }
+}
+
+/// critical path number.
+fn extra_cell_text(ctx: &egui::Context, column: sam_domain::layouts::ActivityColumn, activity: &str) -> String {
+    match column {
+        sam_domain::layouts::ActivityColumn::CriticalPathNumber => crate::activity_critical_path::number_text(ctx, activity),
+        _ => crate::discussions_ui::column_text(ctx, column, activity),
     }
 }

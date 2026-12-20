@@ -23,10 +23,17 @@ pub(crate) fn open_export(app: &mut App) {
 pub(crate) fn open_import(app: &mut App) {
     // A shared project takes the sheet too (4 Dec 2026): its changes go through the shared project's Review Changes and
     // the server checks each one (activity progress, percent complete, the notes and the data date move).
-    let folder = app.workspace_path.parent().map(Path::to_path_buf).unwrap_or_default();
-    let Some(path) = crate::file_picker::pick(crate::file_picker::Kind::Open, "Import Progress Sheet", &folder.display().to_string()).map(PathBuf::from) else { return };
-    let window = ProgressImport::read(app, path);
-    app.open_dialog(Dialog::ProgressImport(Box::new(window)));
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let folder = app.workspace_path.parent().map(Path::to_path_buf).unwrap_or_default();
+        let Some(path) = crate::file_picker::pick(crate::file_picker::Kind::Open, "Import Progress Sheet", &folder.display().to_string()).map(PathBuf::from) else { return };
+        let window = ProgressImport::read(app, path);
+        app.open_dialog(Dialog::ProgressImport(Box::new(window)));
+    }
+    // The browser has no file dialog to ask first: the window opens with the upload box (Browse... brings the sheet in), and
+    // Read Sheet then shows the same preview.
+    #[cfg(target_arch = "wasm32")]
+    app.open_dialog(Dialog::ProgressImport(Box::new(ProgressImport::choosing())));
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -160,6 +167,9 @@ pub(crate) struct ProgressImport {
     /// Review Changes (on by default; off leaves those rows needing you).
     move_to: Option<String>,
     move_data_date: bool,
+    /// The browser's first step: the upload box's text, until the sheet is read (always None on the desktop, which asks
+    /// for the file before the window opens).
+    choosing: Option<String>,
     pub(crate) next: Option<Dialog>,
 }
 
@@ -178,7 +188,51 @@ impl ProgressImport {
             Some(date) => engine::preview(app, &path, Some(date)),
             None => first,
         };
-        Self { path, preview, only_needs_you: false, move_data_date: move_to.is_some(), move_to, next: None }
+        Self { path, preview, only_needs_you: false, move_data_date: move_to.is_some(), move_to, choosing: None, next: None }
+    }
+
+    /// The browser's window before a sheet is chosen: the upload box and Read Sheet.
+    #[cfg(target_arch = "wasm32")]
+    fn choosing() -> Self {
+        Self { path: PathBuf::new(), preview: Err(String::new()), only_needs_you: false, move_to: None, move_data_date: false, choosing: Some(String::new()), next: None }
+    }
+
+    /// The window while the sheet is still to be chosen (the browser): the box to bring it in with, and Read Sheet, which
+    /// reads it and turns this window into the preview.
+    fn show_choosing(&mut self, app: &mut App, ui: &mut egui::Ui) -> (bool, Option<Result<String, String>>) {
+        let mut close = false;
+        let mut read = false;
+        let mut chosen = self.choosing.take().unwrap_or_default();
+        theme::heading(ui, "Import Progress Sheet");
+        ui.horizontal_top(|ui| {
+            ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
+            ui.vertical(|ui| {
+                ui.set_width(880.);
+                ui.spacing_mut().item_spacing.y = SP_XS + 2.;
+                ui.horizontal(|ui| {
+                    let caption = ui.label("File");
+                    let w = crate::layout::Width::Long.points(ui);
+                    crate::file_picker::path_box(ui, &mut chosen, crate::file_picker::Kind::Open, "Import Progress Sheet", w).labelled_by(caption.id);
+                });
+                ui.label(egui::RichText::new("Bring in the filled-in Excel sheet with Browse..., then Read Sheet. SAM shows what would change; nothing changes until you apply it.").color(theme::SECONDARY));
+            });
+            kit::command_column(ui, |col| {
+                if col.button(Btn::new("&Read Sheet").default().enabled(!chosen.trim().is_empty()).why("Bring the sheet in with Browse... first.")) {
+                    read = true;
+                }
+                if col.button(Btn::new("Close")) {
+                    close = true;
+                }
+                col.gap();
+                crate::dialog_help::column_help(col, "dlg-progress-sheet");
+            });
+        });
+        if read {
+            *self = Self::read(app, PathBuf::from(chosen.trim()));
+        } else {
+            self.choosing = Some(chosen);
+        }
+        (close, None)
     }
 
     #[cfg(test)]
@@ -187,6 +241,9 @@ impl ProgressImport {
     }
 
     pub(crate) fn show(&mut self, app: &mut App, ui: &mut egui::Ui, _ctx: &egui::Context) -> (bool, Option<Result<String, String>>) {
+        if self.choosing.is_some() {
+            return self.show_choosing(app, ui);
+        }
         let mut close = false;
         let mut outcome = None;
         theme::heading(ui, "Import Progress Sheet");
@@ -361,11 +418,31 @@ mod engine {
     }
 
     pub(super) fn export(app: &App, options: &ExportOptions) -> Result<String, String> {
-        sam_commands::progress_sheet::export(session(app)?, options).map(|r| r.text)
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            sam_commands::progress_sheet::export(session(app)?, options).map(|r| r.text)
+        }
+        // The browser has no folder to write to: the workbook is made in memory and downloads under the file name.
+        #[cfg(target_arch = "wasm32")]
+        {
+            let (bytes, report) = sam_commands::progress_sheet::export_bytes(session(app)?, options)?;
+            crate::files::write_new(Path::new(&options.file), &bytes)?;
+            Ok(report.text)
+        }
     }
 
     pub(super) fn preview(app: &App, path: &Path, new_data_date: Option<&str>) -> Result<ImportPreview, String> {
-        sam_commands::progress_sheet::preview_at(session(app)?, path, new_data_date)
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            sam_commands::progress_sheet::preview_at(session(app)?, path, new_data_date)
+        }
+        // The sheet was brought into the page (an upload): its bytes go to the same preview.
+        #[cfg(target_arch = "wasm32")]
+        {
+            let session = session(app)?;
+            let bytes = crate::files::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+            sam_commands::progress_sheet::preview_bytes_at(session, &bytes, &path.display().to_string(), new_data_date)
+        }
     }
 
     /// Apply...: every change as the ordinary activity edits, gathered into one Review Changes.

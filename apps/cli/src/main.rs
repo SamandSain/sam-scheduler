@@ -12,6 +12,7 @@ mod agent;
 mod mcp;
 mod batch;
 mod checkout;
+mod direct_review;
 mod connection_settings;
 mod eps_order;
 mod exchange_shared;
@@ -19,6 +20,7 @@ mod ipmdar;
 mod cpp;
 mod uncefact;
 mod lan;
+mod lan_import_file;
 mod lan_passwords;
 mod msp_exchange;
 mod sdef_exchange;
@@ -49,18 +51,20 @@ mod undo_import;
 mod xml;
 mod xml_exchange;
 mod xlsx_exchange;
-use std::{collections::BTreeSet, fs::OpenOptions, io::Write, path::Path, process::ExitCode};
+use std::{collections::BTreeSet, path::Path, process::ExitCode};
 
 const OVERVIEW: &str = "SAM Scheduler command line
 
   sam-scheduler help            this overview
   sam-scheduler help all        every command with its arguments
   sam-scheduler help --json     every agent operation with its input format and an example, as JSON
+  sam-scheduler version         the program's version (also --version)
 
 A workspace is one file that holds projects. Most commands work on a workspace file (DB) and a project ID (ID).
-A command never overwrites a file: every file it writes must be new. The reviewed commands change a project in
-two steps: a preview (it writes nothing and shows what would change), then a commit that repeats the preview's
-approval code and checks the project's revision.
+A command never overwrites a file: every file it writes must be new. Every command that changes a workspace, a project
+or a saved record is two steps: a preview (it writes nothing and shows what would change and an approval code), then
+the same command again with --approve CODE added at the end, which checks the project's revision and saves exactly
+that. A command that only writes a new file (an export other than export-xer, a backup) writes it at once.
 
 Everyday work
   workspace create DB                            make a new workspace
@@ -68,7 +72,7 @@ Everyday work
   workspace preview-xer FILE ENCODING CONTEXT.json
   workspace import-xer DB FILE ENCODING CONTEXT.json [APPROVAL]   import an XER file (preview, then repeat with the approval code)
   workspace list DB                              the projects, with their revisions
-  workspace schedule DB ID REVISION [DATA_DATE]  preview a schedule (F9); workspace commit-schedule saves it
+  workspace schedule DB ID REVISION [DATA_DATE]  use YYYY-MM-DD HH:MM to preview a schedule (F9); workspace commit-schedule saves it
   workspace preview-network / commit-network     add, change and delete activities and relationships
   workspace set-constraints, capture-baseline, prepare-leveling, accept-leveling
   workspace criticality-report, longest-path-report, costs-report, resources-report, check-schedule
@@ -77,13 +81,15 @@ Everyday work
 
 For AI agents
   call OPERATION REQUEST.json                    one operation as JSON in, JSON out (help --json lists them)
+  login ORIGIN    sign in through your browser for lan and mcp
+  logout [ORIGIN]    forget a sign-in (the most recent if you omit the address)
   mcp --workspace DB --out-dir DIR [--in-dir DIR]   an MCP server over standard input and output
 
 Other: lan (a shared SAM server), access, offline, merge, planner, project-copy, reflection-project,
 connection-settings, calculate and the other file tools. Run help all for each one.
 Exit codes: 0 success; 1 mismatch; 2 invalid input, file error or refused change; 3 blocked; 4 a report holds errors.";
 
-const HELP: &str = "SAM Scheduler command-line tools 0.4.2\n\n  sam-scheduler calculate INPUT SETTINGS NEW_JSON NEW_LOG\n  sam-scheduler inspect-xer FILE ENCODING\n  sam-scheduler inspect-resources FILE ENCODING\n  sam-scheduler copy-xer FILE ENCODING NEW_FILE\n  sam-scheduler snapshot-xer FILE ENCODING INPUT SETTINGS SOURCE_BUILD NEW_JSON\n  sam-scheduler compare CASE_JSON\n  sam-scheduler hash FILE\n\nENCODING: utf8 or windows1252. Outputs are create-only: an existing file is never overwritten.\nExit: 0 success or match; 1 mismatch; 2 invalid input, file error or refused change; 3 blocked; 4 a resource report holds errors.\ncalculate schedules a project from JSON files. It accepts whole-hour calendars and the scheduling profile described, and refuses anything else with a message saying what it cannot do. Several activity calendars are accepted only for unstarted tasks with finish-to-start links.";
+const HELP: &str = "  sam-scheduler calculate INPUT SETTINGS NEW_JSON NEW_LOG\n  sam-scheduler inspect-xer FILE ENCODING\n  sam-scheduler inspect-resources FILE ENCODING\n  sam-scheduler copy-xer FILE ENCODING NEW_FILE\n  sam-scheduler snapshot-xer FILE ENCODING INPUT SETTINGS SOURCE_BUILD NEW_JSON\n  sam-scheduler compare CASE_JSON\n  sam-scheduler hash FILE\n\nENCODING: utf8 or windows1252. Outputs are create-only: an existing file is never overwritten.\nExit: 0 success or match; 1 mismatch; 2 invalid input, file error or refused change; 3 blocked; 4 a resource report holds errors.\ncalculate schedules a project from JSON files. It accepts whole-hour calendars and the scheduling profile described, and refuses anything else with a message saying what it cannot do. Several activity calendars are accepted only for unstarted tasks with finish-to-start links.";
 /// Every command with its arguments (`sam-scheduler help all`).
 /// Every command's help, as `sam-scheduler help all` prints it.
 fn full_help() -> String {
@@ -95,6 +101,8 @@ fn full_help() -> String {
             out.push('\n');
         }};
     }
+    // The version is the crate's, the one `version` prints (one source).
+    println!("SAM Scheduler command-line tools {}\n", env!("CARGO_PKG_VERSION"));
     println!("{HELP}");
             println!(
                 "  sam-scheduler resource-usage DOCUMENT NEW_JSON\nReports the remaining resource demand of the current project against the capacity you give. It only reads; it does not level."
@@ -113,6 +121,8 @@ fn full_help() -> String {
             println!("{}", record_merge::HELP);
             println!("{}", ldap::HELP);
             println!("{}", agent::HELP);
+            println!("  sam-scheduler login ORIGIN    Sign in through your browser for lan and mcp.");
+            println!("  sam-scheduler logout [ORIGIN]    Forget the sign-in for this server or the most recent one.");
             println!("{}", mcp::HELP);
             println!(
                 "  workspace preview-global-names DB ID EXPECTED_REVISION COMMAND_JSON\nShows the old and new rows without saving anything, and returns a preview token. Local projects only.\n  workspace apply-preview-global-names DB ID EXPECTED_REVISION COMMAND_JSON PREVIEW_TOKEN\nApplies exactly the previewed rows, then saves with a revision check."
@@ -169,33 +179,104 @@ fn command_help(command: &str) -> Option<String> {
     }
     (!out.is_empty()).then(|| out.join("\n"))
 }
-fn print_json(value: &impl serde::Serialize) -> Result<(), String> {
-    println!(
-        "{}",
-        serde_json::to_string_pretty(value).map_err(|e| e.to_string())?
+/// The usage of the command the words started: its own form (`workspace export-xer...`) when the second word names
+/// one, else the command's usage when that is short. None when the help names no such command, or a whole family.
+fn usage_for(words: &[&str]) -> Option<String> {
+    let first = words.first()?;
+    if let Some(second) = words.get(1)
+        && !second.starts_with('-')
+        && let Some(usage) = command_help(&format!("{first} {second}"))
+    {
+        return Some(usage);
+    }
+    command_help(first).filter(|usage| usage.lines().count() <= 25)
+}
+/// What a wrong command prints: only the usage of that command and where to see all (r38: a missing word printed the
+/// whole 700-line help as the error).
+fn usage_error(words: &[&str]) -> String {
+    let first = words.first().copied().unwrap_or("");
+    if let Some(usage) = usage_for(words) {
+        return format!(
+            "The words after `{first}` do not fit it. The usage is:\n{usage}\nsam-scheduler help all shows every command."
 );
+    }
+    if command_help(first).is_some() {
+        return format!(
+            "`{first}` has no form like that. sam-scheduler help all shows every `{first}` command with its arguments."
+);
+    }
+    format!("`{first}` is not a command. sam-scheduler help lists the commands; sam-scheduler version prints the version.")
+}
+/// True when an error text is a pasted dump of usage lines (a module's whole help), not a message.
+fn is_usage_dump(error: &str) -> bool {
+    error
+.lines()
+.filter(|line| line.starts_with("  sam-scheduler ") || line.starts_with("  workspace "))
+.count()
+        >= 4
+}
+fn print_json(value: &impl serde::Serialize) -> Result<(), String> {
+    let text = serde_json::to_string_pretty(value).map_err(|e| e.to_string())?;
+    println!("{}", add_approval_code(text));
     Ok(())
 }
+/// One name for the approval code in every Preview the command line prints: a printed object that carries the code
+/// under one of its older names (`preview_sha256`, `approval_sha256`, `fingerprint`) also carries it as `approval_code`,
+/// the name every guide uses. The older names stay for scripts. The text is changed in place (one added line before the
+/// older key), so the order and the form of everything else in the output are exactly what they were.
+fn add_approval_code(mut text: String) -> String {
+    // A run that saved (`"saved": true`) is not a Preview: no code and no "Nothing was saved" line are added to it.
+    if text.contains("\n  \"next\": \"Nothing changes") || text.contains("\n  \"approval_code\":") || text.contains("\n  \"saved\": true") {
+        return text;
+    }
+    for key in ["preview_sha256", "approval_sha256", "fingerprint"] {
+        let marker = format!("\n  \"{key}\": \"");
+        if let Some(at) = text.find(&marker) {
+            let start = at + marker.len();
+            if let Some(code) = text.get(start..start + 64)
+                && direct_review::is_code(code)
+                && text[start + 64..].starts_with('"')
+            {
+                let mut line = format!("\n  \"approval_code\": \"{code}\",");
+                // export-xer and preview-network printed neither); one with a refusal has nothing to approve.
+                if !text.contains("\n  \"refusal\": \"") {
+                    if !text.contains("\n  \"saved\":") {
+                        line.push_str("\n  \"saved\": false,");
+                    }
+                    if !text.contains("\n  \"next\":") && text.contains("\n  \"note\": \"Nothing changes") {
+                        // A Preview of a change that changes nothing has nothing to approve.
+                        line.push_str("\n  \"next\": \"Nothing was saved, and nothing would be: the project already holds this, so there is nothing to approve.\",");
+                    } else if !text.contains("\n  \"next\":") {
+                        line.push_str(&format!("\n  \"next\": \"Nothing was saved. To save exactly this, run the same command again with --approve {code} added at the end.\","));
+                    }
+                }
+                text.insert_str(at, &line);
+                return text;
+            }
+        }
+    }
+    text
+}
+/// A new output file: its name is checked (no device names, no colon after the drive, no hidden direction characters), it
+/// is written under a temporary name and given its own only when complete, and an existing file is never replaced.
 fn write_new(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    let mut file = OpenOptions::new()
-.write(true)
-.create_new(true)
-.open(path)
-.map_err(|e| format!("{}: {e}; choose a new output filename", path.display()))?;
-    file.write_all(bytes)
-.and_then(|()| file.sync_all())
-.map_err(|e| {
-            format!(
-                "{}: incomplete output may remain; source is unchanged: {e}",
-                path.display()
-)
-        })
+    sam_domain::safe_files::write_new(path, bytes)
+}
+/// `write_new` for a report the command was asked to put in a file: it says where the file went (r38: the command
+/// printed nothing when it wrote the file, so a user could not tell it had worked).
+fn write_report(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    write_new(path, bytes)?;
+    println!("Written: {}", path.display());
+    Ok(())
 }
 fn load_xer(file: &str, encoding: &str) -> Result<XerDocument, String> {
-    XerDocument::parse(
+    let doc = XerDocument::parse(
         read_bounded(Path::new(file))?,
         TextEncoding::parse(encoding)?,
-)
+)?;
+    // The release stamp is checked against the same table every import uses.
+    sam_exchange::project_import::known_version(&doc.header[1])?;
+    Ok(doc)
 }
 fn run(args: &[String]) -> Result<u8, String> {
     // r23-import (B3): a crash writes a report to SAM's crash-reports folder (nothing is sent).
@@ -206,7 +287,15 @@ fn run(args: &[String]) -> Result<u8, String> {
 .collect::<Vec<_>>()
 .as_slice()
     {
-        [] | ["--help"] | ["help"] => {
+        ["version" | "--version" | "-V"] => {
+            println!("sam-scheduler {}", env!("CARGO_PKG_VERSION"));
+            Ok(0)
+        }
+        // `version extra` is refused as what it is.
+        ["version" | "--version" | "-V", ..] if !args.iter().any(|word| word == "--help" || word == "-h") => {
+            Err("`version` takes no other words. sam-scheduler version prints the version.".into())
+        }
+        [] | ["--help" | "-h"] | ["help"] => {
             println!("{OVERVIEW}");
             Ok(0)
         }
@@ -214,9 +303,27 @@ fn run(args: &[String]) -> Result<u8, String> {
             print_full_help();
             Ok(0)
         }
+        // `help version` is the version command's own help.
+        ["help", "version" | "--version" | "-V"] => {
+            println!("  sam-scheduler version    the program's version (also --version or -V)");
+            Ok(0)
+        }
+        // `sam-scheduler help COMMAND...`: that command's usage (the same words as `COMMAND --help`); a word that is no
+        // command is said so instead of printing the agent paragraph.
+        ["help", first, rest @ ..] if *first != "--json" => {
+            let words: Vec<&str> = std::iter::once(*first).chain(rest.iter().copied()).collect();
+            match usage_for(&words).or_else(|| command_help(first)) {
+                Some(usage) => {
+                    println!("{usage}");
+                    Ok(0)
+                }
+                None => Err(usage_error(&words)),
+            }
+        }
         // `sam-scheduler COMMAND... --help`: that command's usage and words.
-        [command, .., "--help" | "-h"] if command_help(command).is_some() => {
-            println!("{}", command_help(command).unwrap_or_default());
+        [command, rest @ .., "--help" | "-h"] if command_help(command).is_some() => {
+            let requested = std::iter::once(*command).chain(rest.iter().copied()).collect::<Vec<_>>();
+            println!("{}", usage_for(&requested).or_else(|| command_help(command)).unwrap_or_default());
             Ok(0)
         }
         // Agent forms: JSON in, JSON out, through the one operation registry (crates/agent).
@@ -224,6 +331,16 @@ fn run(args: &[String]) -> Result<u8, String> {
         ["call", tail @ ..] => agent::call(tail),
         ["help", "--json", tail @ ..] => agent::help_json(tail),
         // The MCP server: the same registry as tools and resources over standard input and output.
+        ["login", origin] => {
+            sam_lan_client::agent_login::login(origin)?;
+            println!("Signed in. You can now use lan and mcp with this server.");
+            Ok(0)
+        }
+        ["logout"] | ["logout", _] => {
+            sam_lan_client::agent_login::logout(args.get(1).map(String::as_str))?;
+            println!("Command-line sign-in forgotten.");
+            Ok(0)
+        }
         ["mcp", tail @ ..] => mcp::run(tail),
         ["hash", file] => {
             println!("{}", sha256(&read_bounded(Path::new(file))?));
@@ -234,7 +351,7 @@ fn run(args: &[String]) -> Result<u8, String> {
         ["usage-grid", document, tail @ ..] => {
             let (request, out) = usage_grid::parse(tail)?;
             let out = out.ok_or("Use usage-grid DOCUMENT TIMESCALE ... NEW_JSON")?;
-            let doc = serde_json::from_slice(&read_bounded(Path::new(document))?)
+            let doc = serde_json::from_slice(&sam_compare::read_json_bytes(Path::new(document))?)
 .map_err(|e| e.to_string())?;
             let report = sam_commands::usage_grid::report(&doc, &request)?;
             write_new(
@@ -244,7 +361,7 @@ fn run(args: &[String]) -> Result<u8, String> {
             Ok(0)
         }
         ["resource-usage", document, out] => {
-            let doc = serde_json::from_slice(&read_bounded(Path::new(document))?)
+            let doc = serde_json::from_slice(&sam_compare::read_json_bytes(Path::new(document))?)
 .map_err(|e| e.to_string())?;
             let report = sam_commands::resource_usage(&doc)?;
             write_new(
@@ -254,7 +371,7 @@ fn run(args: &[String]) -> Result<u8, String> {
             Ok(0)
         }
         ["dated-costs", document, out] => {
-            let doc = sam_domain::strict_json::parse(&read_bounded(Path::new(document))?)?;
+            let doc = sam_compare::read_json(Path::new(document))?;
             let report = sam_commands::dated_costs(&doc)?;
             write_new(
                 Path::new(out),
@@ -264,8 +381,8 @@ fn run(args: &[String]) -> Result<u8, String> {
         }
         ["preview-leveling", document, request, out] => {
             let report = sam_commands::preview_leveling(
-                &read_bounded(Path::new(document))?,
-                &read_bounded(Path::new(request))?,
+                &sam_compare::read_json_bytes(Path::new(document))?,
+                &sam_compare::read_json_bytes(Path::new(request))?,
 )?;
             write_new(
                 Path::new(out),
@@ -331,8 +448,8 @@ fn run(args: &[String]) -> Result<u8, String> {
             {
                 return Err("Calculation needs two distinct, new output filenames".into());
             }
-            let input_bytes = read_bounded(Path::new(input))?;
-            let settings_bytes = read_bounded(Path::new(settings))?;
+            let input_bytes = sam_compare::read_json_bytes(Path::new(input))?;
+            let settings_bytes = sam_compare::read_json_bytes(Path::new(settings))?;
             let snapshot: ProjectSnapshot = serde_json::from_slice(&input_bytes)
 .map_err(|e| format!("Invalid scheduling input: {e}"))?;
             let options: ScheduleSettings = serde_json::from_slice(&settings_bytes)
@@ -391,8 +508,8 @@ fn run(args: &[String]) -> Result<u8, String> {
                 return Err("Exact source build is required".into());
             }
             let doc = load_xer(file, encoding)?;
-            let input_bytes = read_bounded(Path::new(input))?;
-            let settings_bytes = read_bounded(Path::new(settings))?;
+            let input_bytes = sam_compare::read_json_bytes(Path::new(input))?;
+            let settings_bytes = sam_compare::read_json_bytes(Path::new(settings))?;
             let snapshot: ProjectSnapshot = serde_json::from_slice(&input_bytes)
 .map_err(|e| format!("Invalid input snapshot: {e}"))?;
             let options: ScheduleSettings = serde_json::from_slice(&settings_bytes)
@@ -436,12 +553,241 @@ fn run(args: &[String]) -> Result<u8, String> {
             print_json(&report)?;
             Ok(code)
         }
-        _ => Err(format!(
-            "Unknown command or incorrect argument count.\n{HELP}"
-)),
+        words => Err(usage_error(words)),
     }
 }
+/// True for the message Rust's print macros panic with when the reader of the output has gone away (a pipe closed by
+/// `head`, a closed console): the command has nothing left to tell anyone, so it ends quietly instead of panicking.
+fn is_closed_output(message: &str) -> bool {
+    message.starts_with("failed printing to stdout") || message.starts_with("failed printing to stderr")
+}
+
+/// One shared fix for every command that prints: a closed output pipe ends the program without a panic message.
+fn end_quietly_when_output_is_closed() {
+    let default = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        let payload = info.payload();
+        let message = payload.downcast_ref::<String>().map(String::as_str).or_else(|| payload.downcast_ref::<&str>().copied()).unwrap_or("");
+        if is_closed_output(message) {
+            std::process::exit(1);
+        }
+        default(info);
+    }));
+}
+
+#[cfg(test)]
+mod round7_words_tests {
+    /// Round 7 (X-C): an unknown command word is named; a known one with too few words shows its own usage lines.
+    #[test]
+    fn an_unknown_command_word_is_named_and_a_short_one_shows_its_usage() {
+        let help = "  lan open ORIGIN ID\n  lan projects ORIGIN";
+        assert!(super::unknown_command("lan", &["frobnicate"], help).contains("`lan frobnicate`"));
+        let short = super::unknown_command("lan", &["projects"], help);
+        assert!(short.contains("lan projects ORIGIN") && !short.contains("lan open"), "{short}");
+    }
+
+    #[test]
+    fn focused_help_names_the_time_only_where_needed() {
+        let list = super::usage_for(&["workspace", "list"]).unwrap();
+        assert!(list.contains("workspace list DB") && !list.contains("workspace schedule"));
+        assert!(super::usage_for(&["workspace", "schedule"]).unwrap().contains("YYYY-MM-DD HH:MM"));
+    }
+
+    /// A no-op Preview has nothing to approve: its next line says so.
+    #[test]
+    fn a_no_op_preview_has_nothing_to_approve() {
+        let code = "a".repeat(64);
+        let preferences = format!("{{\n  \"next\": \"Nothing changes in User Preferences. There is nothing to save.\",\n  \"preview_sha256\": \"{code}\"\n}}");
+        assert_eq!(super::add_approval_code(preferences.clone()), preferences);
+        let text = format!("{{\n  \"note\": \"Nothing changes: x\",\n  \"preview_sha256\": \"{code}\"\n}}");
+        let shown = super::add_approval_code(text);
+        assert!(shown.contains("nothing to approve") && !shown.contains("To save exactly this"), "{shown}");
+    }
+}
+
+#[cfg(test)]
+mod closed_output_tests {
+    #[test]
+    fn a_closed_output_pipe_is_not_reported_as_a_panic() {
+        assert!(super::is_closed_output("failed printing to stdout: The pipe is being closed. (os error 232)"));
+        assert!(super::is_closed_output("failed printing to stderr: Broken pipe (os error 32)"));
+        assert!(!super::is_closed_output("index out of bounds: the len is 3 but the index is 5"));
+    }
+}
+
+/// One name for the approval code: `--approve CODE` anywhere in a `workspace`, `lan`,
+/// `progress-sheet` or `undo-import` command is the same as CODE as its last word, which is where those commands read it. The
+/// commands that read `--approve` themselves (time-impact, health, access, submission-pack) are not touched.
+/// A word given with `--approve` that is not a code SAM prints (64 lowercase letters a-f and digits) is refused here in the
+/// words every command uses, so it is never read as one more argument of the command.
+fn approve_to_end(args: &mut Vec<String>) -> Result<(), String> {
+    if !matches!(args.first().map(String::as_str), Some("workspace" | "lan" | "progress-sheet" | "undo-import")) {
+        return Ok(());
+    }
+    if let Some(at) = args.iter().position(|word| word == "--approve") {
+        // export-xml writes its new file at once: it has no Preview, so no word after --approve is a code.
+        if args.get(1).map(String::as_str) == Some("export-xml") {
+            return Err("export-xml writes a new file at once and takes no approval code. Run it without --approve. Nothing was written.".into());
+        }
+        if at + 1 >= args.len() {
+            return Err("--approve needs the approval code the Preview printed. Nothing was saved.".into());
+        }
+        let code = args.remove(at + 1);
+        args.remove(at);
+        direct_review::check_shape(&code)?;
+        args.push(code);
+    }
+    Ok(())
+}
+
+/// True for a command that, with the right approval, saves to a workspace, a project, a saved record or a lock: every refusal
+/// it gives says "Nothing was saved". The server's `lan` commands say it in their own words.
+fn saving_command(args: &[String]) -> bool {
+    let word = |at: usize| args.get(at).map(String::as_str).unwrap_or("");
+    match word(0) {
+        "workspace" => {
+            let sub = word(1);
+            let by_name = ["save-", "remove-", "commit", "apply", "restore", "import", "set-", "delete-", "clear-", "capture-", "assign-", "select-", "reset-", "eps-", "accept-", "preview-network", "upgrade", "group-leveling-options", "export-xer"]
+.iter()
+.any(|prefix| sub.starts_with(prefix));
+            (by_name && sub != "apply-actuals-report") || matches!(sub, "new" | "schedule" | "preview-schedule")
+        }
+        "undo-import" | "commit-user-preferences" | "import-xml" | "import-msp" | "import-sdef" => true,
+        "access" => matches!(word(1), "check-out" | "check-in" | "release" | "break" | "take-exclusive" | "lan-check-out" | "lan-check-in" | "lan-release" | "lan-break" | "lan-take-exclusive"),
+        "health" => args.iter().any(|a| a == "mark" || a == "unmark"),
+        "time-impact" => args.iter().any(|a| a == "--save" || a == "--delete" || a == "--replace"),
+        "submission-pack" => word(1) == "settings" || args.iter().any(|a| a == "settings"),
+        "progress-sheet" => word(1) == "apply",
+        // Every project-copy refusal says nothing was saved: a Preview writes only its review file.
+        "project-copy" => true,
+        _ => false,
+    }
+}
+
+/// How many words a `workspace` command takes before its optional approval code (only the commands whose form is fixed).
+fn words_before_approval(sub: &str) -> Option<usize> {
+    Some(match sub {
+        "import" | "apply-eps" => 2,
+        "reset-layout" | "import-baselines" | "clear-performance" | "clear-leveling" => 3,
+        "new" | "select-layout" | "delete-layout" | "capture-baseline" | "remove-baseline" | "delete-report" | "remove-issue" | "restore" | "save-performance" => 4,
+        "assign-baseline" | "restore-baseline" | "save-note" | "save-step" | "save-issue" | "remove-note" | "remove-step" => 5,
+        "save-layout" | "save-report" => 6,
+        _ => return None,
+    })
+}
+
+/// One answer for a bare last word that is not the approval code: `workspace new` said "changed after Preview",
+/// the layout commands "does not fit", `schedule` and `set-constraints` read it as a date or a constraint. The word is
+/// refused here, before any command reads it, in the words every command uses.
+fn refuse_bare_word(args: &[String]) -> Result<(), String> {
+    if args.first().map(String::as_str) != Some("workspace") {
+        return Ok(());
+    }
+    let (Some(sub), Some(last)) = (args.get(1).map(String::as_str), args.last()) else { return Ok(()) };
+    if args.len() < 4 || direct_review::is_code(last) || last.starts_with('-') {
+        return Ok(());
+    }
+    let bare = last.bytes().all(|b| b.is_ascii_lowercase() || b == b'_');
+    let refused = match sub {
+        "schedule" | "preview-schedule" | "commit-schedule" => (args.len() == 6 || args.len() == 7) && !last.starts_with(|c: char| c.is_ascii_digit()),
+        "set-constraints" => {
+            const KINDS: [&str; 10] = ["none", "mandatory_start", "mandatory_finish", "as_late_as_possible", "finish_on", "start_on", "start_on_or_after", "start_on_or_before", "finish_on_or_before", "finish_on_or_after"];
+            let before_is_option = args.get(args.len().wrapping_sub(2)).is_some_and(|w| w.starts_with("--"));
+            bare && !KINDS.contains(&last.as_str()) && !before_is_option && (args.len() >= 8 || (args.len() == 7 && args[5] == "as_late_as_possible"))
+        }
+        other => words_before_approval(other).is_some_and(|n| args.len() == 2 + n + 1),
+    };
+    if refused { Err(direct_review::not_a_code(last)) } else { Ok(()) }
+}
+
+/// A Preview passes only where the save passes: the commands that save a project of a local workspace look at
+/// the lock the save looks at, so another person's exclusive access or check-out is refused at the Preview, naming the
+/// holder, instead of after a code was printed. Anything the check cannot read (no such file, no such project) is left to
+/// the command's own words.
+fn refuse_locked_preview(args: &[String]) -> Result<(), String> {
+    let word = |at: usize| args.get(at).map(String::as_str).unwrap_or("");
+    // The project's place in the command: restore-project names the backup file first.
+    let project_at = if word(0) == "workspace" && word(1) == "restore-project" { 4 } else { 3 };
+    let saves_project = match word(0) {
+        "workspace" => {
+            let sub = word(1);
+            let by_name = ["restore", "apply", "save-", "remove-", "delete-", "reset-", "set-", "clear-", "capture-", "assign-", "select-", "import-baselines", "accept-leveling", "schedule", "preview-schedule", "commit-schedule", "preview-network", "commit-network"]
+.iter()
+.any(|prefix| sub.starts_with(prefix));
+            by_name && !matches!(sub, "apply-eps" | "apply-actuals-report" | "save-status" | "apply-portfolios" | "apply-obs" | "apply-resource-copy" | "schedule-log" | "schedule-comparison" | "schedule-group" | "schedule-indicators" | "saved-schedule-indicators" | "schedule-in-workspace")
+        }
+        "progress-sheet" => word(1) == "apply",
+        _ => false,
+    };
+    if !saves_project || word(2).is_empty() || word(project_at).is_empty() || !Path::new(word(2)).is_file() {
+        return Ok(());
+    }
+    let Ok(store) = sam_storage::Workspace::open_read_only(Path::new(word(2))) else { return Ok(()) };
+    store.require_local_project_writable(word(project_at)).map_err(|refusal| format!("{refusal} Nothing was saved."))
+}
+
+/// One answer for a command word a family does not read: `lan frobnicate`, `access lan-foo` and `offline take ORIGIN`
+/// printed the whole usage list or "Unknown... command" without naming the word. A word the family knows with too few words
+/// after it prints that command's own usage lines; a word it does not know is named.
+pub(crate) fn unknown_command(family: &str, args: &[&str], help: &str) -> String {
+    let Some(word) = args.first() else {
+        return format!("`{family}` needs a command. `sam-scheduler help all` lists them.\n{help}");
+    };
+    let own = format!("{family} {word}");
+    let usage: Vec<&str> = help
+.lines()
+.filter(|line| {
+            let line = line.trim_start();
+            line == own || line.starts_with(&format!("{own} "))
+        })
+.collect();
+    if usage.is_empty() {
+        format!("`{family} {word}` is not a command SAM reads. `sam-scheduler help all` lists the commands.")
+    } else {
+        format!("`{family} {word}` needs more words than were given. Its usage:\n{}", usage.join("\n"))
+    }
+}
+
+/// The last words of a refusal from a command that saves: it always says nothing was saved, and a bare word where the
+/// approval code goes is named as that instead of "Preview mismatch".
+fn final_words(args: &[String], error: String) -> String {
+    // A pack folder that vanished before the build began wrote nothing: say so.
+    if args.first().map(String::as_str) == Some("submission-pack") && error.contains("The folder for") && error.contains("does not exist") && !error.to_ascii_lowercase().contains("nothing was saved") {
+        return format!("{} Nothing was saved.", error.trim_end());
+    }
+    if !saving_command(args) {
+        return error;
+    }
+    if error.contains("preview mismatch. Run Preview again") {
+        if let Some(last) = args.last().filter(|w| !direct_review::is_code(w) && !w.starts_with('-')) {
+            return direct_review::not_a_code(last);
+        }
+    }
+    let lower = error.to_ascii_lowercase();
+    if lower.contains("nothing was saved") || lower.contains("nothing was written") || lower.contains("nothing was changed") || lower.contains("no project was saved") {
+        return error;
+    }
+    let mut text = error.trim_end().to_owned();
+    if !text.ends_with(['.', '!', '?']) {
+        text.push('.');
+    }
+    // A command that saved and then failed at a later step must not say nothing was saved.
+    if sam_storage::wrote_in_this_process() {
+        // Where the change can be seen: a saved analysis is in its own list, not in the workspace's revision history.
+        let shows = match args.first().map(String::as_str) {
+            Some("time-impact") => "time-impact --list --workspace DB shows the saved analysis",
+            Some("health") => "health marks --workspace DB --project ID shows the marks",
+            Some("submission-pack") => "submission-pack list --workspace DB --project ID shows the settings and packs",
+            _ => "workspace history shows it",
+        };
+        return format!("{text} A change was saved before this step failed: {shows}.");
+    }
+    format!("{text} Nothing was saved.")
+}
+
 fn main() -> ExitCode {
+    end_quietly_when_output_is_closed();
+    sam_lan_client::agent_login::enable();
     // SAM_IMPORT_GLOBAL_DATA names the database every command works in (the global calendars and currencies a new
     // database holds): imports reuse its records and a calculated XER export writes them as expected.
     let _database = match sam_commands::with_environment_global_data(Default::default()) {
@@ -454,10 +800,32 @@ fn main() -> ExitCode {
     };
     let mut args = std::env::args().skip(1).collect::<Vec<_>>();
     sam_domain::legacy_names::normalise_args(&mut args);
+    if let Err(e) = approve_to_end(&mut args) {
+        eprintln!("sam-scheduler: {e}");
+        return ExitCode::from(2);
+    }
+    if let Err(e) = refuse_bare_word(&args) {
+        eprintln!("sam-scheduler: {e}");
+        return ExitCode::from(2);
+    }
+    if let Err(e) = refuse_locked_preview(&args) {
+        eprintln!("sam-scheduler: {e}");
+        return ExitCode::from(2);
+    }
     match run(&args) {
         Ok(code) => ExitCode::from(code),
         Err(e) => {
-            eprintln!("sam-scheduler: {}", sam_agent::plain_words(&e));
+            let e = if is_usage_dump(&e) {
+                usage_error(&args.iter().map(String::as_str).collect::<Vec<_>>())
+            } else {
+                e
+            };
+            // The desktop's words for a lost save race talk of edits that stay open; a command has none.
+            let e = e.replace(
+                "Your edits remain open; export them or reload the stored project.",
+                "Nothing was saved: the project was saved by someone else first. Run the command again without a code for a new Preview of the project as it is now.",
+);
+            eprintln!("sam-scheduler: {}", final_words(&args, sam_agent::plain_words(&e)));
             ExitCode::from(2)
         }
     }
@@ -466,7 +834,7 @@ fn main() -> ExitCode {
 
 fn check_schedule_settings(path: Option<&str>) -> Result<sam_domain::check_schedule::Settings, String> {
     match path {
-        Some(path) => sam_domain::strict_json::parse(&sam_compare::read_bounded(std::path::Path::new(path))?),
+        Some(path) => sam_compare::read_json(std::path::Path::new(path)),
         None => Ok(sam_domain::check_schedule::Settings::default()),
     }
 }
@@ -480,4 +848,75 @@ fn checker_output(report: &sam_commands::project_checker::Report, output: Option
         print_json(report)?;
     }
     Ok(0)
+}
+
+#[cfg(test)]
+mod round5_words_tests {
+    fn words(list: &[&str]) -> Vec<String> {
+        list.iter().map(|w| (*w).to_owned()).collect()
+    }
+    const CODE: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+
+    /// Round 5 (M-B): a bare last word that is no approval code gets one answer in every command with a fixed form.
+    #[test]
+    fn a_bare_word_where_the_code_goes_is_refused_in_one_set_of_words() {
+        for list in [
+            &["workspace", "new", "p.db", "ID", "Name", "2026-01-05 08:00", "banana"][..],
+            &["workspace", "save-layout", "p.db", "ID", "3", "L", "create", "l.json", "banana"],
+            &["workspace", "delete-layout", "p.db", "ID", "3", "L", "banana"],
+            &["workspace", "schedule", "p.db", "ID", "3", "banana"],
+            &["workspace", "set-constraints", "p.db", "ID", "3", "A1000", "start_on", "2026-01-05 08:00", "banana"],
+        ] {
+            let message = super::refuse_bare_word(&words(list)).unwrap_err();
+            assert!(message.contains("is not the approval code") && message.contains("Nothing was saved"), "{list:?}: {message}");
+        }
+        // A code, a date and an option text are not refused.
+        for list in [
+            &["workspace", "new", "p.db", "ID", "Name", "2026-01-05 08:00", CODE][..],
+            &["workspace", "schedule", "p.db", "ID", "3", "2026-01-05 08:00"],
+            &["workspace", "set-constraints", "p.db", "ID", "3", "A1000", "start_on", "2026-01-05 08:00", "--primary-description", "banana"],
+            &["workspace", "list", "p.db"],
+        ] {
+            assert!(super::refuse_bare_word(&words(list)).is_ok(), "{list:?}");
+        }
+    }
+
+    /// Every refusal of a command that saves says nothing was saved; a read-only command's words are left alone.
+    #[test]
+    fn a_refusal_of_a_saving_command_says_nothing_was_saved() {
+        let apply = words(&["workspace", "apply-eps", "p.db", "c.json", CODE]);
+        assert_eq!(super::final_words(&apply, "EPS revision conflict: currently 4.".into()), "EPS revision conflict: currently 4. Nothing was saved.");
+        assert_eq!(super::final_words(&apply, "Already said. Nothing was saved.".into()), "Already said. Nothing was saved.");
+        let show = words(&["workspace", "show", "p.db", "ID"]);
+        assert_eq!(super::final_words(&show, "No such project".into()), "No such project");
+        let bare = words(&["workspace", "commit-network", "p.db", "ID", "n.json", "banana"]);
+        let message = super::final_words(&bare, "Activity network preview mismatch. Run Preview again before committing.".into());
+        assert!(message.contains("is not the approval code") && message.contains("Nothing was saved"), "{message}");
+        for list in [&["access", "release", "p.db", "ID"][..], &["undo-import", "p.db"], &["time-impact", "--save", "X"], &["health", "--workspace", "p.db", "mark"]] {
+            assert!(super::saving_command(&words(list)), "{list:?}");
+        }
+    }
+
+    /// Every Preview that prints a code also says it saved nothing and how to save it.
+    #[test]
+    fn a_preview_with_a_code_says_saved_false_and_next() {
+        let text = format!("{{\n  \"project\": \"X\",\n  \"preview_sha256\": \"{CODE}\"\n}}");
+        let shown = super::add_approval_code(text);
+        assert!(shown.contains(&format!("\"approval_code\": \"{CODE}\"")) && shown.contains("\"saved\": false") && shown.contains("--approve"), "{shown}");
+        let done = super::add_approval_code(format!("{{\n  \"saved\": true,\n  \"preview_sha256\": \"{CODE}\"\n}}"));
+        assert_eq!(done.matches("\"saved\"").count(), 1, "{done}");
+    }
+    /// Round 6 (R-A): a saved run is not given a Preview's code and "Nothing was saved" line; a project-copy refusal and a pack
+    /// folder that vanished say nothing was saved; a change saved before a failure is pointed to where it can be seen.
+    #[test]
+    fn round6_words_for_saved_runs_and_refusals() {
+        let saved = super::add_approval_code(format!("{{\n  \"preview_sha256\": \"{CODE}\",\n  \"saved\": true\n}}"));
+        assert!(!saved.contains("approval_code") && !saved.contains("Nothing was saved"), "{saved}");
+        let copy = words(&["project-copy", "commit", "p.db", "r.json", "banana"]);
+        assert!(super::final_words(&copy, "Use something else".into()).ends_with("Nothing was saved."));
+        let pack = words(&["submission-pack", "build", "--workspace", "p.db", "--project", "ID"]);
+        let said = super::final_words(&pack, "The folder for D:\\x\\r.pdf does not exist. Make the folder first.".into());
+        assert!(said.ends_with("Nothing was saved."), "{said}");
+        assert!(super::saving_command(&words(&["project-copy", "preview", "p.db", "A", "B", "N", "r.json"])));
+    }
 }

@@ -64,6 +64,8 @@ mod tests {
     fn every_raw_combo_box_names_itself() {
         let mut files = Vec::new();
         sources(&Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut files);
+        // The drawing code the desktop shares with the browser build.
+        sources(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../crates/ui-kit/src"), &mut files);
         let mut nameless = Vec::new();
         for path in files {
             let file = path.file_name().and_then(|n| n.to_str()).unwrap_or_default();

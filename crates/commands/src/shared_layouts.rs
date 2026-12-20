@@ -160,8 +160,8 @@ fn owner_of(scope: Scope, actor: &Actor) -> String {
 }
 
 pub fn check_name(name: &str) -> Result<(), Refusal> {
-    if name.is_empty() || name.trim() != name || name.len() > 256 || name.chars().any(char::is_control) {
-        return Err(Refusal::Invalid("Layout names require 1-256 bytes without outer whitespace or control characters".into()));
+    if name.is_empty() || name.trim() != name || name.len() > 256 || name.chars().any(sam_domain::safe_files::is_disguising) {
+        return Err(Refusal::Invalid("Layout names require 1-256 bytes without outer whitespace, control characters or hidden text-direction characters".into()));
     }
     Ok(())
 }

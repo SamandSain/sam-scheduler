@@ -308,6 +308,7 @@ impl Session {
     }
 
     /// Preview the exact Schedule before a working copy or workspace is changed.
+    #[cfg(feature = "local-store")]
     pub fn preview_schedule(&self, workspace: Option<&sam_storage::Workspace>, data_date: Option<&str>) -> Result<ReviewPreview> {
         crate::compat_conversion::require_scheduling(self.document())?;
         let date = data_date.unwrap_or(&self.document().input.project.data_date).to_owned();
@@ -315,6 +316,48 @@ impl Session {
             None
         } else {
             Some(crate::closed_project::capture(self.document(), workspace)?)
+        };
+        self.preview_schedule_operation(Operation::Schedule(date, links))
+    }
+
+    /// `preview_schedule` with no workspace (the browser): a link to another project uses the dates the project keeps
+    /// for it, as a Schedule with no workspace does (19 Dec 2026: the browser try-out's Schedule refused).
+    pub fn preview_schedule_standalone(&self, data_date: Option<&str>) -> Result<ReviewPreview> {
+        crate::compat_conversion::require_scheduling(self.document())?;
+        let date = data_date.unwrap_or(&self.document().input.project.data_date).to_owned();
+        let links = if self.document().interproject_relationships.is_empty() {
+            None
+        } else {
+            Some(crate::closed_project::capture_standalone(self.document())?)
+        };
+        self.preview_schedule_operation(Operation::Schedule(date, links))
+    }
+
+    fn preview_schedule_operation(&self, operation: Operation) -> Result<ReviewPreview> {
+        let mut staged = self.staging_copy();
+        staged.run_operation(&operation)?;
+        match self.finish_preview(&staged, vec![operation], false)? {
+            ReviewRoute::Review(mut preview) => {
+                preview.staged = Some(StagedResult {
+                    state: staged.state,
+                    notices: staged.notices,
+                    pending_leveling_cleanup: staged.pending_leveling_cleanup,
+                });
+                Ok(preview)
+            }
+            ReviewRoute::Direct => unreachable!("finish_preview always returns a review"),
+        }
+    }
+
+    /// The Schedule preview of a project held in memory with no workspace (the browser try-out): the same review as
+    /// `preview_schedule`, a link to another project taking the saved dates the project retains.
+    pub fn preview_schedule_in_memory(&self, data_date: Option<&str>) -> Result<ReviewPreview> {
+        crate::compat_conversion::require_scheduling(self.document())?;
+        let date = data_date.unwrap_or(&self.document().input.project.data_date).to_owned();
+        let links = if self.document().interproject_relationships.is_empty() {
+            None
+        } else {
+            Some(crate::closed_project::capture_standalone(self.document())?)
         };
         let operation = Operation::Schedule(date, links);
         let mut staged = self.staging_copy();
@@ -332,6 +375,7 @@ impl Session {
         }
     }
 
+    #[cfg(feature = "local-store")]
     pub fn route_schedule_for_review(&self, workspace: Option<&sam_storage::Workspace>, data_date: Option<&str>) -> Result<ReviewRoute> {
         self.preview_schedule(workspace, data_date).map(ReviewRoute::Review)
     }
@@ -613,6 +657,7 @@ impl Session {
     }
 
     /// Commit the persisted desktop conversion against the exact reviewed head.
+    #[cfg(feature = "local-store")]
     pub fn commit_conversion_preview(&mut self, store: &mut sam_storage::Workspace, preview: ReviewPreview) -> Result<i64> {
         if !preview.is_persisted_conversion() {
             return Err("Preview a saved project's conversion before committing.".into());
@@ -630,6 +675,7 @@ impl Session {
     /// record naming it move in one workspace transaction. It is one Undo step: Undo stages the old ID again, and
     /// Commit writes that back the same way. The working copy must hold no other unsaved change, so the commit is
     /// exactly the reviewed rename.
+    #[cfg(feature = "local-store")]
     pub fn commit_project_rename_preview(&mut self, store: &mut sam_storage::Workspace, preview: ReviewPreview) -> Result<i64> {
         if !preview.is_project_rename() {
             return Err("Preview a saved project's new Project ID before committing it.".into());
@@ -726,6 +772,7 @@ impl Session {
     /// Preview changes (a resource's code or field, a code type, a Global or EPS activity code): Commit makes the same
     /// change in each of them, in the same transaction. Empty when the Preview changes no shared record. Only a code or
     /// field edit is staged again to find out; a Schedule or any other edit lists nothing more.
+    #[cfg(feature = "local-store")]
     pub fn shared_review_lines(&self, store: &sam_storage::Workspace, preview: &ReviewPreview) -> Result<Vec<ReviewLine>> {
         let shares = preview.operations.iter().any(|operation| matches!(operation, Operation::Command(
             Command::EditStructureCodes { .. } | Command::EditSubjectUdfs { .. } | Command::SaveActivityCodeDefinition { .. }

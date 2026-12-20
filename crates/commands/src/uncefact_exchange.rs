@@ -14,7 +14,7 @@ pub fn stamp(seconds: i64) -> Result<String> {
 
 /// The CreationDateTime for an export made now (UTC).
 pub fn now_stamp() -> Result<String> {
-    let since = std::time::SystemTime::now()
+    let since = sam_domain::clock::system_time_now()
 .duration_since(std::time::UNIX_EPOCH)
 .map_err(|e| format!("The clock is before 1970: {e}"))?;
     stamp(i64::try_from(since.as_secs()).map_err(|_| "The clock is outside the supported date range".to_string())?)
@@ -25,6 +25,13 @@ impl Session {
     /// supplied by the caller from the clock at export time (`now_stamp`). Refuses an unscheduled or
     /// stale project; writes nothing then.
     pub fn export_uncefact(&self, path: &Path, template: &Template, created_at: &str) -> Result<Report> {
+        let (bytes, report) = self.export_uncefact_bytes(template, created_at)?;
+        write_new(path, &bytes)?;
+        Ok(report)
+    }
+
+    /// The report's XML as bytes, with its report; refuses an unscheduled or stale project. Nothing is written.
+    pub fn export_uncefact_bytes(&self, template: &Template, created_at: &str) -> Result<(Vec<u8>, Report)> {
         let doc = self.document();
         match &self.state.calculation {
             Some(calc) if current(doc, calc)? => {}
@@ -37,8 +44,7 @@ impl Session {
         let _ = template;
         let xer = self.xer_export_bytes(created_at.get(..10).unwrap_or(created_at), "USD")?;
         let export = sam_exchange::uncefact_compat::export(&xer, created_at)?;
-        write_new(path, &export.bytes)?;
-        Ok(export.report)
+        Ok((export.bytes, export.report))
     }
 }
 

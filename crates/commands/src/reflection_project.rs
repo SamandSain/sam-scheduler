@@ -8,6 +8,7 @@
 //! source, not the reflection's changed network.
 use crate::{Result, lan::PreviewCommit, project_copy::{CopyPreview, CopyReceipt, CopyRequest, Options, copy_preview_from_state}};
 use sam_domain::workspace::ProjectState;
+#[cfg(feature = "local-store")]
 use sam_storage::Workspace;
 use serde::{Deserialize, Serialize};
 
@@ -70,6 +71,7 @@ pub fn stage_from_state(
     copy_preview_from_state(new_id_taken, &swapped, source_revision, &request.copy_request(), &all)
 }
 
+#[cfg(feature = "local-store")]
 fn build(workspace: &Workspace, request: &Request) -> Result<(CopyPreview, ProjectState, i64)> {
     let taken = workspace.list()?.iter().any(|p| p.id == request.new_id);
     let record = workspace.load(&request.source)?;
@@ -77,12 +79,14 @@ fn build(workspace: &Workspace, request: &Request) -> Result<(CopyPreview, Proje
     Ok((preview, state, record.revision))
 }
 
+#[cfg(feature = "local-store")]
 pub fn preview(workspace: &Workspace, request: &Request) -> Result<CopyPreview> {
     build(workspace, request).map(|(preview, _, _)| preview)
 }
 
 /// Store the reviewed project. The Preview is recomputed from what is stored now; if it differs from the one the
 /// author approved (the source, the reflection or the settings changed), nothing is stored.
+#[cfg(feature = "local-store")]
 pub fn commit(workspace: &mut Workspace, approval: PreviewCommit<Request>) -> Result<CopyReceipt> {
     let (preview, state, revision) = build(workspace, &approval.request)?;
     if preview.preview_sha256 != approval.preview_sha256 {

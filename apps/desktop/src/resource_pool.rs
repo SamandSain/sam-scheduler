@@ -5,6 +5,8 @@
 //! every project and of the enterprise list, written by the ordinary dictionary export. A resource keeps its ID, name,
 //! type, hierarchy, contact, notes, prices and limits; its project calendar and shift are left out (they name records
 //! of its own project, which the pool does not hold).
+#[cfg(target_arch = "wasm32")]
+use sam_commands::SessionLocal as _;
 use sam_commands::Session;
 use sam_domain::resource_details::Record;
 use sam_domain::workspace::ProjectDocument;

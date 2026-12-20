@@ -420,7 +420,7 @@ impl App {
             let store = self.store.as_mut().ok_or("No workspace is open.")?;
             if add {
                 let Some(path) = crate::file_picker::pick(crate::file_picker::Kind::Open, "Open", "") else { return Ok(None) };
-                let bytes = std::fs::read(&path).map_err(|e| format!("Could not read {path}: {e}"))?;
+                let bytes = crate::files::read(&path).map_err(|e| format!("Could not read {path}: {e}"))?;
                 let at = m.images.add(&path, &bytes)?;
                 m.selected = Some(at);
                 m.save(store)?;
@@ -433,7 +433,7 @@ impl App {
             }
             if save_file && let Some(image) = m.selected.and_then(|i| m.images.images.get(i)) {
                 let Some(path) = crate::file_picker::pick(crate::file_picker::Kind::Save, "Save", &image.file_name) else { return Ok(None) };
-                sam_commands::write_new(std::path::Path::new(&path), &image.bytes()?).map_err(|e| e.to_string())?;
+                crate::files::write_new(std::path::Path::new(&path), &image.bytes()?).map_err(|e| e.to_string())?;
                 return Ok(Some(format!("Saved {} to {path}.", image.name)));
             }
             if close && m.dirty {
@@ -548,12 +548,15 @@ pub(crate) fn project_users(store: &sam_storage::Workspace, open_here: &[String]
 }
 
 /// Project Users read from the SAM server: every project the account can see and the holder of its lock.
-pub(crate) fn project_users_from_server(origin: &str) -> Result<Vec<ProjectUser>, String> {
+#[cfg(not(target_arch = "wasm32"))]
+#[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
+#[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
+pub(crate) async fn project_users_from_server(origin: &str) -> Result<Vec<ProjectUser>, String> {
     let client = sam_lan_client::Client::from_env(origin)?;
-    let catalog = client.project_catalog().map_err(|e| e.to_string())?;
+    let catalog = client.project_catalog().await.map_err(|e| e.to_string())?;
     let mut out = Vec::new();
     for project in catalog.projects {
-        let status = client.lock_status(&project.id).map_err(|e| e.to_string())?;
+        let status = client.lock_status(&project.id).await.map_err(|e| e.to_string())?;
         if let Some(lock) = status.lock {
             let access = if lock.kind() == Some(sam_commands::project_locks::LockKind::CheckedOut) { "Checked out" } else { "Exclusive" };
             let user = if lock.yours { format!("{} (you)", lock.holder) } else { lock.holder.clone() };
@@ -561,6 +564,12 @@ pub(crate) fn project_users_from_server(origin: &str) -> Result<Vec<ProjectUser>
         }
     }
     Ok(out)
+}
+
+/// The browser has no lock reading yet (the client's lock status lives with the desktop's check-out code).
+#[cfg(target_arch = "wasm32")]
+pub(crate) async fn project_users_from_server(_origin: &str) -> Result<Vec<ProjectUser>, String> {
+    Err("This is not available in the browser yet.".to_owned())
 }
 
 /// The open Project Users window.

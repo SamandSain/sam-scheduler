@@ -1,13 +1,9 @@
 //! Focused checks for project locks (ADMINISTRATION-004 / -005, part 1). They need a disposable PostgreSQL schema that
-//! `sam-server migrate` already prepared: set SAM_TEST_DATABASE_URL (loopback only). Without it they pass without running.
+//! the tests migrate at startup: set SAM_TEST_DATABASE_URL (loopback only). Without it they pass without running.
 //! The project here has a placeholder payload, so these cover exclusive access, release, break, the write gate and
 //! status; check-out and check-in carry a real project state and are for the end-of-build testing (BUILT.md).
 use super::{Account, Store, token_digest};
 use crate::{checkout::require_unlocked, error::Failure};
-
-fn test_store() -> Option<Store> {
-    std::env::var("SAM_TEST_DATABASE_URL").ok().map(|url| Store::connect(&url).unwrap())
-}
 
 async fn account(store: &Store, tag: &str, admin: bool) -> Account {
     let id = format!("lock-{tag}");
@@ -31,6 +27,15 @@ async fn project_for(store: &Store, project: &str, accounts: &[&Account]) {
     }
 }
 
+async fn assert_restore_preview_locked(store: &Store, project: &str, account: &Account) {
+    let need = crate::authz::route_need("/api/v1/projects/{id}/restore-baseline-preview").unwrap();
+    let request = sam_commands::lan::BaselineRestoreRequest {
+        expected_revision: 1, baseline_id: "BASE".into(), destination_id: "COPY".into(),
+    };
+    let result = store.prepare_baseline_restore(project, &account.needing(need), &request).await;
+    assert!(matches!(result, Err(Failure::ProjectLocked(_))));
+}
+
 async fn gate(store: &Store, project: &str, who: &Account) -> Result<(), Failure> {
     let mut client = store.pool().get().await.unwrap();
     let tx = client.transaction().await.unwrap();
@@ -41,7 +46,7 @@ async fn gate(store: &Store, project: &str, who: &Account) -> Result<(), Failure
 
 #[tokio::test]
 async fn exclusive_access_lets_only_its_holder_write_until_it_is_released_or_broken() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let pid = std::process::id();
     let (ann, bob) = (account(&store, &format!("ann{pid}"), false).await, account(&store, &format!("bob{pid}"), false).await);
     let root = account(&store, &format!("root{pid}"), true).await;
@@ -50,6 +55,7 @@ async fn exclusive_access_lets_only_its_holder_write_until_it_is_released_or_bro
     assert!(gate(&store, &project, &bob).await.is_ok(), "free project");
     let taken = store.take_exclusive(&ann, &project).await.unwrap();
     assert_eq!(taken["lock"]["holder"], ann.id);
+    assert_restore_preview_locked(&store, &project, &bob).await;
     assert!(gate(&store, &project, &ann).await.is_ok(), "holder writes");
     assert!(matches!(gate(&store, &project, &bob).await, Err(Failure::ProjectLocked(_))), "other refused");
     assert!(matches!(store.take_exclusive(&bob, &project).await, Err(Failure::ProjectLocked(_))));
@@ -67,7 +73,7 @@ async fn exclusive_access_lets_only_its_holder_write_until_it_is_released_or_bro
 
 #[tokio::test]
 async fn a_viewer_cannot_take_a_lock_and_a_checked_out_project_refuses_everyone() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let pid = std::process::id();
     let (ann, viewer) = (account(&store, &format!("cann{pid}"), false).await, account(&store, &format!("view{pid}"), false).await);
     let project = format!("PJ-lock2-{pid}");
@@ -77,6 +83,7 @@ async fn a_viewer_cannot_take_a_lock_and_a_checked_out_project_refuses_everyone(
     // A real check-out reads the project; here the row is written directly to test the gate.
     store.pool().get().await.unwrap().execute(
         "INSERT INTO sam_project_locks (project_id, kind, holder_account_id, base_revision) VALUES ($1, 'checked_out', $2, 1)", &[&project, &ann.id]).await.unwrap();
+    assert_restore_preview_locked(&store, &project, &ann).await;
     assert!(matches!(gate(&store, &project, &ann).await, Err(Failure::ProjectLocked(_))), "holder too");
     assert!(matches!(gate(&store, &project, &viewer).await, Err(Failure::ProjectLocked(_))));
     assert!(matches!(store.take_exclusive(&ann, &project).await, Err(Failure::ProjectLocked(_))), "check in first");
@@ -94,7 +101,7 @@ async fn shared_transfers_recheck_approval_and_permissions_before_writing() {
         new_document,
     };
 
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let pid = std::process::id();
     let ann = account(&store, &format!("transfer{pid}"), false).await;
     let project = format!("PJ-transfer-{pid}");

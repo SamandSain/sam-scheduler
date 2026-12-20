@@ -66,6 +66,14 @@ async fn stage(tx: &Transaction<'_>, account: &Account, old: &str, request: &Req
     let target = new.to_owned();
     let (renamed, notes) = tokio::task::spawn_blocking(move || project_rename::rename_state(&state, &target))
 .await.map_err(Failure::internal)?.map_err(Failure::Invalid)?;
+    let peers = carry_peers(tx, Some(account), old, new).await?;
+    let preview = project_rename::shared_preview(old, request.expected_revision, renamed.clone(), notes, &peers).map_err(Failure::Invalid)?;
+    Ok(Staged { preview, renamed, peers: peers.into_iter().map(|(id, revision, state, _)| (id, revision, state)).collect() })
+}
+
+async fn carry_peers(
+    tx: &Transaction<'_>, account: Option<&Account>, old: &str, new: &str,
+) -> Result<Vec<(String, i64, ProjectState, Vec<String>)>, Failure> {
     // Every other head whose saved text names the old ID, or whose retained file holds the ID as text (its file
     let quoted = serde_json::to_string(old)?;
     let (utf8, ansi) = (sam_commands::lan::TextEncoding::Utf8.encode(old), sam_commands::lan::TextEncoding::Windows1252.encode(old));
@@ -89,13 +97,14 @@ async fn stage(tx: &Transaction<'_>, account: &Account, old: &str, request: &Req
         let carried = tokio::task::spawn_blocking(move || project_rename::carry_peer(&state, &from, &to))
 .await.map_err(Failure::internal)?.map_err(Failure::Invalid)?;
         if let Some((state, lines)) = carried {
-            refuse_held(tx, account, &id).await
+            if let Some(account) = account {
+                refuse_held(tx, account, &id).await
 .map_err(|_| Failure::Invalid(format!("Project {id} names {old} and is held by another account or offline; it cannot follow now. Nothing was changed.")))?;
+            }
             peers.push((id, revision, state, lines));
         }
     }
-    let preview = project_rename::shared_preview(old, request.expected_revision, renamed.clone(), notes, &peers).map_err(Failure::Invalid)?;
-    Ok(Staged { preview, renamed, peers: peers.into_iter().map(|(id, revision, state, _)| (id, revision, state)).collect() })
+    Ok(peers)
 }
 
 /// The standard behaviour "Exclusive": refused while another account holds the project exclusively, anyone has it checked out, or an
@@ -122,7 +131,7 @@ async fn refuse_held(tx: &Transaction<'_>, account: &Account, project: &str) -> 
 }
 
 /// Move every row from `old` to `new`. Run after the Preview was recomputed under the locks.
-async fn rekey(tx: &Transaction<'_>, account: &Account, old: &str, new: &str) -> Result<(), Failure> {
+async fn rekey(tx: &Transaction<'_>, actor: Option<&str>, old: &str, new: &str) -> Result<(), Failure> {
     tx.batch_execute(
         "CREATE TEMP TABLE sam_rename_head (LIKE sam_projects) ON COMMIT DROP;
          CREATE TEMP TABLE sam_rename_xer_sources (LIKE sam_revision_xer_sources) ON COMMIT DROP;
@@ -167,8 +176,8 @@ async fn rekey(tx: &Transaction<'_>, account: &Account, old: &str, new: &str) ->
             directory.validate().map_err(Failure::Invalid)?;
             let digest = sam_domain::sha256(&serde_json::to_vec(&directory)?);
             tx.execute(
-                "UPDATE sam_portfolios SET revision = $1, payload = $2, sha256 = $3, updated_by = $4, updated_at = statement_timestamp() WHERE only_row",
-                &[&directory.revision, &serde_json::to_value(&directory)?, &digest, &account.id],
+                "UPDATE sam_portfolios SET revision = $1, payload = $2, sha256 = $3, updated_by = coalesce($4, updated_by), updated_at = statement_timestamp() WHERE only_row",
+                &[&directory.revision, &serde_json::to_value(&directory)?, &digest, &actor],
 ).await?;
         }
     }
@@ -190,11 +199,14 @@ async fn rekey(tx: &Transaction<'_>, account: &Account, old: &str, new: &str) ->
         if booked {
             book.revision = row.get::<_, i64>(0).checked_add(1).ok_or(Failure::Invariant("Timesheet revisions exhausted."))?;
             tx.execute(
-                "UPDATE sam_timesheet_approvals SET revision = $1, payload = $2, updated_by = $3 WHERE only_row",
-                &[&book.revision, &serde_json::to_value(&book)?, &account.id],
+                "UPDATE sam_timesheet_approvals SET revision = $1, payload = $2, updated_by = coalesce($3, updated_by) WHERE only_row",
+                &[&book.revision, &serde_json::to_value(&book)?, &actor],
 ).await?;
         }
     }
+    // A startup transaction can repair more than one project.
+    tx.batch_execute("DROP TABLE pg_temp.sam_rename_head, pg_temp.sam_rename_xer_sources,
+        pg_temp.sam_rename_projections, pg_temp.sam_rename_baseline_history").await?;
     Ok(())
 }
 
@@ -209,7 +221,81 @@ async fn require_moved(tx: &Transaction<'_>, old: &str) -> Result<(), Failure> {
     Ok(())
 }
 
+/// System revisions have no human editor. Keep the original payloads and source
+/// attachments in history, just as for an approved change of Project ID.
+async fn append_upgrade(tx: &Transaction<'_>, id: &str, revision: i64, state: &ProjectState) -> Result<i64, Failure> {
+    if state.document.input.project.id != id {
+        return Err(Failure::Invariant("Project identity changed during upgrade."));
+    }
+    let next = revision.checked_add(1).ok_or(Failure::Invariant("Project revisions exhausted."))?;
+    if tx.execute("UPDATE sam_projects SET head_revision=$3 WHERE project_id=$1 AND head_revision=$2",
+        &[&id, &revision, &next]).await? != 1 {
+        return Err(Failure::Invariant("Project changed during upgrade."));
+    }
+    xer_sources::insert_revision(tx, id, next, &serde_json::to_vec(state)?, state, None).await?;
+    Ok(next)
+}
+
+pub(super) async fn repair_ids(tx: &Transaction<'_>) -> Result<Vec<String>, Failure> {
+    use sam_domain::workspace::repaired_project_id;
+    let mut messages = Vec::new();
+    let ids: Vec<String> = tx.query("SELECT project_id FROM sam_projects ORDER BY project_id", &[])
+.await?.into_iter().map(|row| row.get(0)).collect();
+    if !ids.iter().any(|id| sam_domain::workspace::has_folder_step(id)) {
+        return Ok(messages);
+    }
+    let mut taken = ids.iter().map(|id| id.to_lowercase()).collect::<std::collections::BTreeSet<_>>();
+    tx.query_one("SELECT pg_advisory_xact_lock($1)", &[&BATCH_LOCK]).await?;
+    for old in ids {
+        let Some(new) = repaired_project_id(&old, &taken) else { continue };
+        // A converted baseline is an archive, not an addressable project. Its ID remains reserved.
+        if tx.query_opt("SELECT 1 FROM sam_projects WHERE project_id=$1 AND converted_into IS NOT NULL", &[&old]).await?.is_some() {
+            continue;
+        }
+        let row = tx.query_one(
+            "SELECT p.head_revision, r.state_payload FROM sam_projects p JOIN sam_project_revisions r
+             ON (p.project_id, p.head_revision) = (r.project_id, r.revision) WHERE p.project_id=$1 FOR UPDATE OF p",
+            &[&old],
+).await?;
+        let revision: i64 = row.get(0);
+        let payload = xer_sources::materialize(tx, row.get(1)).await?;
+        let state: ProjectState = serde_json::from_slice(&payload)?;
+        if state.document.input.project.id != old {
+            return Err(Failure::Invariant("The saved project does not match its Project ID."));
+        }
+        let target = new.clone();
+        let (renamed, notes) = tokio::task::spawn_blocking(move || project_rename::rename_state(&state, &target))
+.await.map_err(Failure::internal)?.map_err(Failure::Invalid)?;
+        let peers = carry_peers(tx, None, &old, &new).await?;
+        rekey(tx, None, &old, &new).await?;
+        let next = append_upgrade(tx, &new, revision, &renamed).await?;
+        for (id, head, state, _) in peers {
+            append_upgrade(tx, &id, head, &state).await?;
+        }
+        require_moved(tx, &old).await?;
+        let message = format!("SAM upgraded Project ID {} to {} at revision {next}. {}",
+            sam_domain::safe_files::quoted(&old), sam_domain::safe_files::quoted(&new), notes.join(" "));
+        crate::identity::record_audit(tx, "SAM upgrade", "SAM upgrade", "project_id_repair", revision, next, message.trim_end()).await?;
+        messages.push(message);
+        taken.insert(new.to_lowercase());
+    }
+    Ok(messages)
+}
+
 impl Store {
+    /// Also runs on a current-schema database populated by restoring an older backup.
+    pub(crate) async fn repair_project_ids(&self) -> Result<(), Failure> {
+        let mut client = self.pool().get().await?;
+        let tx = client.transaction().await?;
+        tx.query_one("SELECT pg_advisory_xact_lock($1)", &[&super::MIGRATION_LOCK]).await?;
+        let messages = repair_ids(&tx).await?;
+        tx.commit().await?;
+        for message in messages {
+            crate::logging::line(message.trim_end());
+        }
+        Ok(())
+    }
+
     /// What a new Project ID would change, and every reason it is refused; stores nothing.
     pub(crate) async fn preview_project_rename(&self, account: &Account, old: &str, request: &Request) -> Result<Preview, Failure> {
         let mut client = self.pool().get().await?;
@@ -232,7 +318,7 @@ impl Store {
             return Err(Failure::PreviewMismatch);
         }
         let new = staged.preview.new_id.clone();
-        rekey(&tx, account, old, &new).await?;
+        rekey(&tx, Some(&account.id), old, &new).await?;
         fault_point!("pg:rename-after-rekey")?;
         let saved = Store::save_in(&tx, &new, account, commit.request.expected_revision, staged.renamed, true).await?;
         let mut peers = Vec::with_capacity(staged.peers.len());

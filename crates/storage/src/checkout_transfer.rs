@@ -631,7 +631,7 @@ impl Workspace {
     }
 
     pub fn preview_check_in_copy(&self, path: &Path, actor: &str) -> Result<CheckIn, String> {
-        let path = path.canonicalize().map_err(error)?;
+        let path = path.canonicalize().map_err(|e| sam_domain::file_messages::cannot_open(path, &e))?;
         let archive = CheckoutCopy::read_envelope(&path)?;
         if archive.origin.is_some() {
             return Err("This copy belongs to a SAM server.".into());
@@ -748,12 +748,17 @@ impl Workspace {
             [&source.project],
 )
 .map_err(error)?;
-        let revision = Workspace::save_payload_in_transaction(
-            &tx,
-            source.revision,
-            &stage.payload.state,
-            Some((&stage.payload.text, &stage.payload.sha256)),
-)?;
+        // one); the revision returned is then the one the project already is at.
+        let revision = if source.sha256 == approved.payload_sha256 {
+            source.revision
+        } else {
+            Workspace::save_payload_in_transaction(
+                &tx,
+                source.revision,
+                &stage.payload.state,
+                Some((&stage.payload.text, &stage.payload.sha256)),
+)?
+        };
         match Workspace::finish_commit(tx) {
             Ok(()) => Ok(revision),
             Err(e) => {
@@ -802,6 +807,10 @@ pub struct PreparedFiles {
 impl PreparedFiles {
     pub fn require_free(path: &Path) -> Result<(), String> {
         for candidate in [path.to_owned(), CheckoutCopy::work_path(path)] {
+            // Both files of a copy (the copy and its editable workspace) are made at the end by publishing, not through
+            // the shared writer, so the name is checked here, before anything is staged or locked: no reserved device
+            // name, no hidden or look-alike character, no colon.
+            sam_domain::safe_files::check_output_path(&candidate)?;
             if candidate.try_exists().map_err(error)? {
                 return Err(format!(
                     "{} already exists. Choose a new copy file.",

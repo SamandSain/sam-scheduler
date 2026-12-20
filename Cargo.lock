@@ -757,8 +757,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1aa79e62e7697b8e29b513a68abacf485adcd1fe8284a4316c5ae868e6633327"
 dependencies = [
  "iana-time-zone",
+ "js-sys",
  "num-traits",
  "serde",
+ "wasm-bindgen",
  "windows-link",
 ]
 
@@ -2497,6 +2499,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3"
 
 [[package]]
+name = "maybe-async"
+version = "0.2.11"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "746873a384ad60adc5db74471dfaba74bd278afbdcfd81db93fafcdfc8b5ca0c"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
 name = "md-5"
 version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3845,6 +3858,8 @@ version = "0.102.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ca3d0e879a578c1313c2800ab0c6c029d38eed18098675e50341a30d32372ed"
 dependencies = [
+ "js-sys",
+ "wasm-bindgen",
  "zip",
 ]
 
@@ -4000,8 +4015,9 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 
 [[package]]
 name = "sam-agent"
-version = "0.4.2"
+version = "0.4.3"
 dependencies = [
+ "rmcp",
  "sam-commands",
  "sam-domain",
  "sam-exchange",
@@ -4009,15 +4025,18 @@ dependencies = [
  "sam-storage",
  "serde",
  "serde_json",
+ "tokio",
 ]
 
 [[package]]
 name = "sam-commands"
-version = "0.4.2"
+version = "0.4.3"
 dependencies = [
  "base64 0.22.1",
  "calamine",
  "chrono",
+ "harfrust",
+ "miniz_oxide 0.8.9",
  "pdf-writer",
  "rusqlite",
  "rust_xlsxwriter",
@@ -4028,12 +4047,26 @@ dependencies = [
  "sam-storage",
  "serde",
  "serde_json",
+ "skrifa",
+ "unicode-bidi",
  "zip",
 ]
 
 [[package]]
+name = "sam-commands-web"
+version = "0.4.3"
+dependencies = [
+ "sam-commands",
+ "sam-compare",
+ "sam-domain",
+ "sam-exchange",
+ "sam-storage-web",
+ "serde_json",
+]
+
+[[package]]
 name = "sam-compare"
-version = "0.4.2"
+version = "0.4.3"
 dependencies = [
  "sam-domain",
  "serde",
@@ -4042,40 +4075,48 @@ dependencies = [
 
 [[package]]
 name = "sam-desktop"
-version = "0.4.2"
+version = "0.4.3"
 dependencies = [
  "chrono",
  "eframe",
  "egui_tiles",
  "log",
+ "maybe-async",
  "mimalloc",
  "pdf-writer",
  "rusqlite",
  "rust_xlsxwriter",
  "sam-commands",
+ "sam-commands-web",
  "sam-domain",
  "sam-engine",
  "sam-exchange",
  "sam-lan-client",
  "sam-storage",
+ "sam-storage-web",
+ "sam-ui-kit",
  "serde_json",
  "spellbook",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
 ]
 
 [[package]]
 name = "sam-domain"
-version = "0.4.2"
+version = "0.4.3"
 dependencies = [
  "base64 0.22.1",
  "chrono",
  "serde",
  "serde_json",
  "sha2 0.10.9",
+ "web-time",
 ]
 
 [[package]]
 name = "sam-engine"
-version = "0.4.2"
+version = "0.4.3"
 dependencies = [
  "chrono",
  "sam-domain",
@@ -4085,7 +4126,7 @@ dependencies = [
 
 [[package]]
 name = "sam-exchange"
-version = "0.4.2"
+version = "0.4.3"
 dependencies = [
  "calamine",
  "chrono",
@@ -4101,19 +4142,25 @@ dependencies = [
 
 [[package]]
 name = "sam-lan-client"
-version = "0.4.2"
+version = "0.4.3"
 dependencies = [
+ "base64 0.22.1",
+ "getrandom 0.3.4",
+ "maybe-async",
  "reqwest",
  "sam-commands",
  "sam-compare",
  "sam-domain",
+ "security-framework 3.7.0",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
+ "wasm-bindgen-futures",
 ]
 
 [[package]]
 name = "sam-scheduler"
-version = "0.4.2"
+version = "0.4.3"
 dependencies = [
  "mimalloc",
  "rmcp",
@@ -4133,10 +4180,11 @@ dependencies = [
 
 [[package]]
 name = "sam-server"
-version = "0.4.2"
+version = "0.4.3"
 dependencies = [
  "axum",
  "axum-server",
+ "base64 0.22.1",
  "chrono",
  "deadpool-postgres",
  "http-body",
@@ -4144,10 +4192,13 @@ dependencies = [
  "lettre",
  "mimalloc",
  "rcgen",
+ "reqwest",
  "ring",
  "rustls 0.23.46",
+ "sam-agent",
  "sam-commands",
  "sam-domain",
+ "sam-lan-client",
  "sam-service-host",
  "serde",
  "serde_json",
@@ -4156,11 +4207,12 @@ dependencies = [
  "tokio-postgres",
  "tokio-rustls 0.26.6",
  "tower",
+ "url",
 ]
 
 [[package]]
 name = "sam-service-host"
-version = "0.4.2"
+version = "0.4.3"
 dependencies = [
  "windows-service",
  "windows-sys 0.61.2",
@@ -4168,7 +4220,7 @@ dependencies = [
 
 [[package]]
 name = "sam-storage"
-version = "0.4.2"
+version = "0.4.3"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -4176,11 +4228,49 @@ dependencies = [
  "ring",
  "rusqlite",
  "sam-domain",
+ "sam-exchange",
  "serde",
  "serde_json",
  "tiberius",
  "tokio",
  "tokio-util",
+]
+
+[[package]]
+name = "sam-storage-web"
+version = "0.4.3"
+dependencies = [
+ "chrono",
+ "sam-commands",
+ "sam-domain",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "sam-ui-kit"
+version = "0.4.3"
+dependencies = [
+ "chrono",
+ "eframe",
+ "js-sys",
+ "sam-commands",
+ "sam-domain",
+ "sam-engine",
+]
+
+[[package]]
+name = "sam-web"
+version = "0.4.3"
+dependencies = [
+ "eframe",
+ "sam-commands",
+ "sam-domain",
+ "sam-lan-client",
+ "sam-ui-kit",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
 ]
 
 [[package]]

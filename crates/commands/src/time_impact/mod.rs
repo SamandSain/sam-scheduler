@@ -20,7 +20,10 @@ use report::*;
 use sam_domain::schedule::{Hours, SignedHours};
 use sam_domain::workspace::ProjectDocument;
 use sam_exchange::project_import::ImportContext;
+#[cfg(feature = "local-store")]
 use sam_storage::Workspace;
+#[cfg(not(feature = "local-store"))]
+use crate::window_analysis::Workspace;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
@@ -39,9 +42,15 @@ fn import_context(request: &Request) -> ImportContext {
     }
 }
 
+#[cfg(feature = "local-store")]
 fn open_store(workspace: Option<&Path>) -> Result<Option<Workspace>> {
     // Read only: the workspace is opened for reading and never written.
     workspace.map(Workspace::open_read_only).transpose()
+}
+
+#[cfg(not(feature = "local-store"))]
+fn open_store(_workspace: Option<&Path>) -> Result<Option<Workspace>> {
+    Ok(None)
 }
 
 fn load(request: &Request, store: Option<&Workspace>) -> Result<Loaded> {
@@ -101,16 +110,29 @@ pub fn check(request: &Request, workspace: Option<&Path>) -> Result<Vec<String>>
 
 fn hours_per_day(doc: &ProjectDocument, calendar: Option<&str>) -> Option<i64> {
     let cal = match calendar {
-        Some(id) => doc.input.calendar_by_id(id)?,
+        Some(id) => measure::find_calendar(doc, id)?,
         None => &doc.input.calendar,
     };
     let minutes = i64::from(cal.hours_per_day.minutes());
     Some(if minutes > 0 { minutes } else { 8 * 60 })
 }
 
+/// The ID of the calendar a fragment activity names (its ID, number or name), else the update's default calendar.
+fn calendar_id_of(doc: &ProjectDocument, named: Option<&str>) -> String {
+    named
+.and_then(|c| measure::find_calendar(doc, c))
+.map_or_else(|| named.map_or_else(|| doc.input.calendar.id.clone(), str::to_owned), |c| c.id.clone())
+}
+
 fn is_tie_type(t: &str) -> bool {
     matches!(t, "FS" | "SS" | "FF" | "SF")
 }
+
+/// The most new activities a fragment may hold: the calculation re-checks the whole schedule for each one, and a
+/// fragment of 500 already takes about ten seconds.
+pub const MAX_FRAGMENT_ACTIVITIES: usize = 500;
+/// The most ties a fragment may hold.
+pub const MAX_FRAGMENT_TIES: usize = 2000;
 
 fn day(d: f64) -> String {
     if d.fract() == 0.0 { format!("{}d", d as i64) } else { format!("{d:.2}d") }
@@ -123,11 +145,22 @@ fn refusals(request: &Request, doc: &ProjectDocument) -> Vec<String> {
     if request.event.trim().is_empty() {
         out.push("Name the event (for example the instruction or notice that caused the delay).".to_owned());
     }
+    if let Err(e) = sam_domain::safe_files::refuse_disguising("The event name", &request.event) {
+        out.push(e);
+    }
     if chrono::NaiveDate::parse_from_str(request.notice_date.trim(), "%Y-%m-%d").is_err() {
         out.push(format!("The notice date {:?} is not a date written YYYY-MM-DD.", request.notice_date));
     }
     if f.activities.is_empty() {
         out.push("The fragment has no new activities. Add at least one activity that the event adds to the work.".to_owned());
+    }
+    if f.activities.len() > MAX_FRAGMENT_ACTIVITIES || f.ties.len() > MAX_FRAGMENT_TIES {
+        out.push(format!(
+            "The fragment has {} new activities and {} ties; a Time Impact Analysis takes at most {MAX_FRAGMENT_ACTIVITIES} new activities and {MAX_FRAGMENT_TIES} ties. Describe the event with fewer, larger activities.",
+            f.activities.len(),
+            f.ties.len()
+));
+        return out;
     }
     let existing: BTreeSet<String> = doc.input.activities.iter().map(|a| a.id.to_ascii_lowercase()).collect();
     let mut own: BTreeSet<String> = BTreeSet::new();
@@ -139,6 +172,12 @@ fn refusals(request: &Request, doc: &ProjectDocument) -> Vec<String> {
         }
         if id.trim() != id {
             out.push(format!("The ID {id:?} starts or ends with a space. Remove it."));
+        }
+        if let Err(e) = sam_domain::safe_files::refuse_hidden("The new activity ID", id) {
+            out.push(e);
+        }
+        if let Err(e) = sam_domain::safe_files::refuse_disguising("The name of the new activity", &a.name) {
+            out.push(e);
         }
         if existing.contains(&id.to_ascii_lowercase()) {
             out.push(format!("{id} is already an activity in the update. Give the new activity an ID the update does not use."));
@@ -155,14 +194,22 @@ fn refusals(request: &Request, doc: &ProjectDocument) -> Vec<String> {
         if let Some(c) = a.calendar.as_deref()
             && hours_per_day(doc, Some(c)).is_none()
         {
-            out.push(format!("{id} uses the calendar {c}, which the update does not have. Choose one of its calendars."));
+            out.push(format!("{id} uses the calendar {c}, which the update does not have. Its calendars are: {}. Give the ID, the number or the name of one of them.", measure::calendar_choices(doc)));
         }
     }
     let new_end = |id: &str| f.activities.iter().any(|a| a.id == id);
     let known = |id: &str| new_end(id) || doc.input.activities.iter().any(|a| a.id == id);
     let mut seen_ties: BTreeSet<(String, String)> = BTreeSet::new();
+    let mut repeated: BTreeMap<(String, String), usize> = BTreeMap::new();
     for t in &f.ties {
         let (p, s) = (t.predecessor.as_str(), t.successor.as_str());
+        // Every reason is reported together.
+        if !is_tie_type(&t.tie_type) {
+            out.push(format!("The tie {p} to {s} has the type {:?}. Use FS, SS, FF or SF.", t.tie_type));
+        }
+        if !t.lag_days.is_finite() {
+            out.push(format!("The tie {p} to {s} has a lag that is not a number."));
+        }
         let mut bad = false;
         for end in [p, s] {
             if !known(end) {
@@ -176,18 +223,16 @@ fn refusals(request: &Request, doc: &ProjectDocument) -> Vec<String> {
         if p == s {
             out.push(format!("{p} is tied to itself. A tie joins two different activities."));
         }
-        if !is_tie_type(&t.tie_type) {
-            out.push(format!("The tie {p} to {s} has the type {:?}. Use FS, SS, FF or SF.", t.tie_type));
-        }
-        if !t.lag_days.is_finite() {
-            out.push(format!("The tie {p} to {s} has a lag that is not a number."));
-        }
         if !new_end(p) && !new_end(s) {
             out.push(format!("The tie {p} to {s} joins two activities that are already in the update. A tie of the fragment has at least one new activity at an end."));
         }
         if !seen_ties.insert((p.to_owned(), s.to_owned())) {
-            out.push(format!("{p} is tied to {s} more than once. Keep one tie between them."));
+            *repeated.entry((p.to_owned(), s.to_owned())).or_insert(1usize) += 1;
         }
+    }
+    // Each repeated tie is said once, with how many times it is listed (not one line per repeat).
+    for ((p, s), times) in &repeated {
+        out.push(format!("{p} is tied to {s} {times} times. Keep one tie between them."));
     }
     for m in &request.milestones {
         if !doc.input.activities.iter().any(|a| a.id == *m) {
@@ -197,7 +242,7 @@ fn refusals(request: &Request, doc: &ProjectDocument) -> Vec<String> {
     if let Some(c) = request.calendar.as_deref()
         && hours_per_day(doc, Some(c)).is_none()
     {
-        out.push(format!("The calendar {c} is not in the update, so working days cannot be counted on it. Choose one of its calendars."));
+        out.push(format!("The calendar {c} is not in the update, so working days cannot be counted on it. Its calendars are: {}. Give the ID, the number or the name of one of them.", measure::calendar_choices(doc)));
     }
     if out.is_empty()
         && let Some(found) = fragment_loop(request)
@@ -275,8 +320,10 @@ fn added_days(request: &Request) -> f64 {
     acts.iter().enumerate().map(|(i, a)| start[i] + a.duration_days).fold(0.0, f64::max)
 }
 
-/// A copy of `doc` with the fragment inserted, built through the same commands the editor uses.
-fn with_fragment(doc: &ProjectDocument, request: &Request) -> Result<Session> {
+/// A copy of `doc` with the fragment inserted, built through the same commands the editor uses, and the ties left out.
+/// A tie into an activity that is already finished is left out: its dates are fixed, so nothing can push it. Kept, the
+/// update's own retained logic would carry the tie through the finished activity into its unfinished successors (found
+fn with_fragment(doc: &ProjectDocument, request: &Request) -> Result<(Session, Vec<(String, String)>)> {
     let mut session = Session::new(doc.clone())?;
     let wbs = doc
 .input
@@ -288,7 +335,7 @@ fn with_fragment(doc: &ProjectDocument, request: &Request) -> Result<Session> {
 .ok_or("The update has no WBS to put the new activities in.")?;
     let default_calendar = doc.input.calendar.id.clone();
     for a in &request.fragment.activities {
-        let calendar = a.calendar.clone().unwrap_or_else(|| default_calendar.clone());
+        let calendar = calendar_id_of(doc, a.calendar.as_deref());
         let per_day = hours_per_day(doc, Some(&calendar)).ok_or_else(|| format!("{} uses the calendar {calendar}, which the update does not have.", a.id))?;
         let minutes = (a.duration_days * per_day as f64).round() as u32;
         session.execute(Command::UpsertActivityPrecise {
@@ -303,7 +350,12 @@ fn with_fragment(doc: &ProjectDocument, request: &Request) -> Result<Session> {
             session.execute(Command::AssignActivityCalendar { activity_id: a.id.clone(), calendar_id: calendar })?;
         }
     }
+    let mut left_out: Vec<(String, String)> = Vec::new();
     for t in &request.fragment.ties {
+        if doc.input.activities.iter().any(|a| a.id == t.successor && a.actual_finish.is_some()) {
+            left_out.push((t.predecessor.clone(), t.successor.clone()));
+            continue;
+        }
         // A lag is counted in the working days of the successor's calendar.
         let calendar = session.document().input.activities.iter().find(|a| a.id == t.successor).map(|a| a.calendar.clone());
         let per_day = hours_per_day(doc, calendar.as_deref()).unwrap_or(8 * 60);
@@ -314,7 +366,7 @@ fn with_fragment(doc: &ProjectDocument, request: &Request) -> Result<Session> {
             lag_hours: SignedHours::from_minutes((t.lag_days * per_day as f64).round() as i32),
         })?;
     }
-    Ok(session)
+    Ok((session, left_out))
 }
 
 fn is_milestone(doc: &ProjectDocument, id: &str) -> bool {
@@ -341,13 +393,12 @@ fn settings_used(doc: &ProjectDocument, measure: &Measure, request: &Request) ->
 }
 
 fn row_lists(request: &Request, doc: &ProjectDocument, measure: &Measure) -> (Vec<ActivityRow>, Vec<TieRow>) {
-    let default_calendar = doc.input.calendar.id.clone();
     let activities = request
 .fragment
 .activities
 .iter()
 .map(|a| {
-            let calendar = a.calendar.clone().unwrap_or_else(|| default_calendar.clone());
+            let calendar = calendar_id_of(doc, a.calendar.as_deref());
             let per_day = hours_per_day(doc, Some(&calendar)).unwrap_or(8 * 60);
             // Shown in days of the activity's own calendar.
             let minutes = (a.duration_days * per_day as f64).round() as i64;
@@ -468,7 +519,12 @@ fn blank_report(request: &Request, l: &Loaded, measure: &Measure, refusals: Vec<
 /// The analysis on an update already read. A refused fragment gives a report with the refusals and no figures.
 pub(crate) fn run_on(request: &Request, l: &Loaded) -> Result<Report> {
     let doc = &l.document;
-    let measure = Measure::new(Unit::WorkingDays, request.calendar.as_deref(), doc, doc)?;
+    // neither update of the window"); the report that carries the refusal counts on the update's default calendar.
+    let measure = match Measure::new(Unit::WorkingDays, request.calendar.as_deref(), doc, doc) {
+        Ok(measure) => measure,
+        Err(_) if request.calendar.is_some() => Measure::new(Unit::WorkingDays, None, doc, doc)?,
+        Err(e) => return Err(e),
+    };
     let refused = refusals(request, doc);
     if !refused.is_empty() {
         return Ok(blank_report(request, l, &measure, refused));
@@ -476,7 +532,7 @@ pub(crate) fn run_on(request: &Request, l: &Loaded) -> Result<Report> {
     let data_date = doc.input.project.data_date.clone();
     // Without: SAM's calculation of a copy of the update. With: the same copy plus the fragment.
     let without = measure::recalculate(doc, &data_date).map_err(|e| format!("The update could not be calculated without the event: {e}"))?;
-    let mut session = with_fragment(doc, request)?;
+    let (mut session, left_out) = with_fragment(doc, request)?;
     if let Err(e) = session.schedule_at(&data_date) {
         return Err(if e.contains("cycle") {
             format!("The fragment's ties make a loop with the update's logic. {e}")
@@ -495,7 +551,8 @@ pub(crate) fn run_on(request: &Request, l: &Loaded) -> Result<Report> {
     if let (Some(a), Some(b)) = (&without.finish, &with.finish) {
         let delay = measure.amount(a, b)?;
         let added = report.added.minutes;
-        report.float_used = Some(measure.span((added - delay.minutes).clamp(0, added)));
+        // A fragment with no ties uses no float: nothing joins it to the schedule.
+        report.float_used = (!request.fragment.ties.is_empty()).then(|| measure.span((added - delay.minutes).clamp(0, added)));
         report.delay = Some(delay);
     } else {
         report.notes.push("The calculation gave no forecast finish, so the delay cannot be measured.".into());
@@ -537,6 +594,35 @@ pub(crate) fn run_on(request: &Request, l: &Loaded) -> Result<Report> {
         } else if !request.fragment.ties.iter().any(|t| t.predecessor == a.id) {
             report.notes.push(format!("{} has no successor, so it ends with no effect on the finish.", a.id));
         }
+    }
+    // Ties only to finished work: a completed activity's dates are fixed, so a tie to one pushes nothing. The finish can still
+    // move because the fragment's own last activity ends after it (an open end), and the warning then says that, not that
+    // nothing can move.
+    let finished = |id: &str| doc.input.activities.iter().any(|a| a.id == id && a.actual_finish.is_some());
+    for (p, s) in &left_out {
+        report.notes.push(format!("The tie {p} to {s} was left out of the calculation: {s} is already finished and its dates are fixed, so nothing can push it. The finish is measured without this tie."));
+    }
+    let own_ids: BTreeSet<&str> = request.fragment.activities.iter().map(|a| a.id.as_str()).collect();
+    let outside: Vec<&str> = request
+.fragment
+.ties
+.iter()
+.flat_map(|t| [t.predecessor.as_str(), t.successor.as_str()])
+.filter(|id| !own_ids.contains(id))
+.collect();
+    let later_work: Vec<&str> =
+        request.fragment.ties.iter().filter(|t| own_ids.contains(t.predecessor.as_str()) && !own_ids.contains(t.successor.as_str())).map(|t| t.successor.as_str()).collect();
+    let moved_days = report.delay.filter(|d| d.minutes > 0).map(|d| d.days);
+    if !outside.is_empty() && outside.iter().all(|id| finished(id)) {
+        report.notes.push(match moved_days {
+            Some(days) => format!("Warning: every tie of the fragment is to an activity that is already finished, and a finished activity's dates are fixed, so the fragment pushes no unfinished work. The finish moves {} only because the fragment's own last activity ends after the update's finish; tie the fragment to unfinished work that follows it to measure what the event delays.", day(days)),
+            None => "Warning: every tie of the fragment is to an activity that is already finished. A finished activity's dates are fixed, so this fragment cannot move the finish; tie it to work that is not finished.".into(),
+        });
+    } else if !later_work.is_empty() && later_work.iter().all(|id| finished(id)) {
+        report.notes.push(match moved_days {
+            Some(days) => format!("Warning: the only work the fragment is tied to after it is already finished, and a finished activity's dates are fixed, so the fragment pushes no unfinished work. The finish moves {} only because the fragment's own last activity ends after the update's finish; tie the fragment to unfinished work that follows it to measure what the event delays.", day(days)),
+            None => "Warning: the only work the fragment is tied to after it is already finished. A finished activity's dates are fixed, so nothing after the fragment can be pushed; tie it to unfinished work that follows it.".into(),
+        });
     }
     if report.delay.is_some_and(|d| d.minutes == 0) {
         report.notes.push(format!("The event does not move the finish: the fragment's {} of work fits in float.", day(report.added.days)));

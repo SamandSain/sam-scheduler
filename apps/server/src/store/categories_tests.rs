@@ -1,5 +1,5 @@
 //! Focused checks for the shared Admin Categories (ADMINISTRATION-014, part 2). They need a disposable PostgreSQL schema
-//! that `sam-server migrate` already prepared: set SAM_TEST_DATABASE_URL (loopback only). Without it they pass without
+//! that the tests migrate at startup: set SAM_TEST_DATABASE_URL (loopback only). Without it they pass without
 //! running. They are written to be compiled now and run at the end of the whole build (BUILT.md).
 use super::{Account, Store, token_digest};
 use crate::error::Failure;
@@ -9,10 +9,6 @@ use sam_domain::categories::{Change, NotebookTopic, Saved};
 /// The Admin Categories are one server-wide set with one revision, so these tests take turns (as authz_tests does for
 /// the global security settings); run in parallel, one test's Commit makes the other's Preview stale.
 static CATEGORIES_TEST: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
-
-fn test_store() -> Option<Store> {
-    std::env::var("SAM_TEST_DATABASE_URL").ok().map(|url| Store::connect(&url).unwrap())
-}
 
 async fn account(store: &Store, tag: &str, admin: bool) -> Account {
     let id = format!("cat-{tag}");
@@ -35,7 +31,7 @@ async fn with_topic(store: &Store, actor: &Account, name: &str) -> (Saved, Reque
 
 #[tokio::test]
 async fn only_an_administrator_changes_the_set_and_a_stale_revision_is_refused() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let _turn = CATEGORIES_TEST.lock().await;
     let pid = std::process::id();
     let (ann, root) = (account(&store, &format!("ann{pid}"), false).await, account(&store, &format!("root{pid}"), true).await);
@@ -57,7 +53,7 @@ async fn only_an_administrator_changes_the_set_and_a_stale_revision_is_refused()
 
 #[tokio::test]
 async fn a_changed_preview_saves_nothing() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let _turn = CATEGORIES_TEST.lock().await;
     let pid = std::process::id();
     let root = account(&store, &format!("rootb{pid}"), true).await;
@@ -68,7 +64,7 @@ async fn a_changed_preview_saves_nothing() {
 
 #[tokio::test]
 async fn a_notebook_topic_a_stored_project_uses_cannot_be_removed() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let _turn = CATEGORIES_TEST.lock().await;
     let pid = std::process::id();
     let root = account(&store, &format!("rootc{pid}"), true).await;

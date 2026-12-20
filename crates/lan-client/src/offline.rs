@@ -83,6 +83,23 @@ pub struct Reconciliation {
     pub sentence: String,
 }
 
+impl Reconciliation {
+    /// True when the reconnect made no new revision: the saved revision is the one the project already had.
+    pub fn changed_nothing(&self) -> bool {
+        self.reconciled && self.revision.is_some() && self.revision == self.head_before
+    }
+
+    /// The closing line after a reconnect that settled everything, for the command line and the desktop.
+    pub fn closing_line(&self, project_id: &str) -> String {
+        let revision = self.revision.map_or_else(|| "?".to_owned(), |r| r.to_string());
+        if self.changed_nothing() {
+            format!("Nothing was changed: {project_id} stays at revision {revision}. The offline cache was removed and the offline session is closed.")
+        } else {
+            format!("Saved {project_id} as revision {revision}. The offline cache was removed and the offline session is closed.")
+        }
+    }
+}
+
 #[derive(Serialize)]
 struct Empty {}
 
@@ -114,45 +131,61 @@ pub struct OfflineSession {
     pub base_revision: i64,
 }
 
+#[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
+#[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
 impl Client {
     /// Whether this account may work offline on the project, its open offline session, what needs the server, and the
     /// reconciliation history.
-    pub fn offline_status(&self, id: &str) -> Result<OfflineStatus, RequestError> {
-        self.project_response(self.send(self.http.get(self.project_url(id, Some("offline"))?))?)
+    pub async fn offline_status(&self, id: &str) -> Result<OfflineStatus, RequestError> {
+        self.project_response(self.send(self.http.get(self.project_url(id, Some("offline"))?)).await?).await
     }
 
     /// Take the offline copy. The server refuses unless the administrator enabled the project and this account.
-    pub fn offline_start(&self, id: &str) -> Result<OfflineStarted, RequestError> {
-        self.edit_request(id, "offline-start", &Empty {})
+    pub async fn offline_start(&self, id: &str) -> Result<OfflineStarted, RequestError> {
+        self.edit_request(id, "offline-start", &Empty {}).await
     }
 
     /// Give the offline session up; the shared project is untouched.
-    pub fn offline_cancel(&self, id: &str) -> Result<OfflineCancelled, RequestError> {
-        self.edit_request(id, "offline-cancel", &Empty {})
+    pub async fn offline_cancel(&self, id: &str) -> Result<OfflineCancelled, RequestError> {
+        self.edit_request(id, "offline-cancel", &Empty {}).await
     }
 
     /// Reconcile the edited copy. With no `resolutions` a project that moved since `base_revision` may answer with
     /// conflicts and save nothing; send the answer again with a choice for each listed path.
-    pub fn offline_reconnect(
+    pub async fn offline_reconnect(
         &self, id: &str, base_revision: i64, state: &ProjectState, resolutions: &BTreeMap<String, Side>,
 ) -> Result<Reconciliation, RequestError> {
         let resolutions = resolutions.iter().map(|(path, side)| (path.as_str(), side.id())).collect();
-        self.edit_request(id, "offline-reconnect", &ReconnectBody { base_revision, state, resolutions })
+        self.edit_request(id, "offline-reconnect", &ReconnectBody { base_revision, state, resolutions }).await
+    }
+
+    /// The warning for a reconnect of an offline copy of an automatically scheduled project to a server that is older than
+    /// this program (its `/health` does not list `reads`): that server saves the merge without calculating it, so the
+    /// project shows no calculated dates until the server is updated and the project is scheduled. None when the copy is
+    /// not automatically scheduled or the server is current. Asked before the reconnect so the words can follow its result.
+    pub async fn reconnect_server_warning(&self, working: &ProjectState, revision: i64) -> Option<String> {
+        let automatic = sam_commands::Session::from_persisted_state(working.clone(), revision)
+.map(|session| session.document().settings.automatic_scheduling)
+.unwrap_or(false);
+        if !automatic || self.reads_file_base64().await {
+            return None;
+        }
+        Some("This server is older than this program, so it saved the merged project without calculating it: its dates are not calculated. Update the server (it must be the same version as SAM), then open the project and run Schedule.".to_owned())
     }
 
     /// Administrator: the enabled projects and accounts and the open offline sessions.
-    pub fn admin_offline(&self) -> Result<OfflineAdminListing, RequestError> {
-        self.admin_get("/api/v1/admin/offline")
+    pub async fn admin_offline(&self) -> Result<OfflineAdminListing, RequestError> {
+        self.admin_get("/api/v1/admin/offline").await
     }
 
     /// Administrator: enable or disable offline editing for a project.
-    pub fn admin_offline_project(&self, project_id: &str, enabled: bool) -> Result<OfflineAdminListing, RequestError> {
-        self.admin_post("/api/v1/admin/offline", &SetBody { kind: "project", id: project_id, enabled })
+    pub async fn admin_offline_project(&self, project_id: &str, enabled: bool) -> Result<OfflineAdminListing, RequestError> {
+        self.admin_post("/api/v1/admin/offline", &SetBody { kind: "project", id: project_id, enabled }).await
     }
 
     /// Administrator: enable or disable offline editing for an account.
-    pub fn admin_offline_account(&self, account_id: &str, enabled: bool) -> Result<OfflineAdminListing, RequestError> {
-        self.admin_post("/api/v1/admin/offline", &SetBody { kind: "account", id: account_id, enabled })
+    pub async fn admin_offline_account(&self, account_id: &str, enabled: bool) -> Result<OfflineAdminListing, RequestError> {
+        self.admin_post("/api/v1/admin/offline", &SetBody { kind: "account", id: account_id, enabled }).await
     }
 }
 
@@ -174,5 +207,16 @@ mod tests {
         let answer: Reconciliation = serde_json::from_str(r#"{"reconciled": true, "revision": 8, "head_before": 7,
             "offline_changes": 3, "conflicts": [], "sentence": "saved"}"#).unwrap();
         assert!(answer.reconciled && answer.revision == Some(8) && answer.offline_changes == Some(3));
+        assert!(!answer.changed_nothing() && answer.closing_line("MGCC").starts_with("Saved MGCC as revision 8."));
+    }
+
+    #[test]
+    fn a_reconnect_that_made_no_revision_says_nothing_was_changed() {
+        let answer: Reconciliation = serde_json::from_str(r#"{"reconciled": true, "revision": 8, "head_before": 8,
+            "offline_changes": 0, "conflicts": [], "sentence": "nothing"}"#).unwrap();
+        assert!(answer.changed_nothing());
+        let line = answer.closing_line("MGCC");
+        assert!(line.starts_with("Nothing was changed: MGCC stays at revision 8."), "{line}");
+        assert!(!line.contains("Saved"), "{line}");
     }
 }

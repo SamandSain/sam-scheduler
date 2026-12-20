@@ -67,6 +67,36 @@ fn mspdi_imports_wbs_activities_links_constraints_and_milestones() {
 }
 
 #[test]
+fn assignment_records_match_resource_uids_and_bad_fixed_rates_use_work_instead() {
+    let declarations = "<ExtendedAttributes><ExtendedAttribute><FieldID>188743740</FieldID><FieldName>Text4</FieldName><Alias>SAM Assignment</Alias></ExtendedAttribute></ExtendedAttributes>";
+    let task = r#"<Task><UID>2</UID><Name>Dig</Name><Type>1</Type><Duration>PT8H0M0S</Duration>
+        <ExtendedAttribute><FieldID>188743740</FieldID><Value>{
+          "7":{"kind":"sam_resource_assignment_v1","planned_units_hours":"4","remaining_units_hours":"13.5","fixed_units_per_hour":"0.5"},
+          "9":{"kind":"sam_resource_assignment_v1","planned_units_hours":"8","remaining_units_hours":"8","fixed_units_per_hour":"1","primary":true},
+          "10":false
+        }</Value></ExtendedAttribute></Task>"#;
+    let rows = "<Resources><Resource><UID>7</UID><Name>Team</Name></Resource><Resource><UID>9</UID><Name>Lead</Name></Resource></Resources>
+        <Assignments>
+        <Assignment><TaskUID>2</TaskUID><ResourceUID>9</ResourceUID><Work>PT8H0M0S</Work></Assignment>
+        <Assignment><TaskUID>2</TaskUID><ResourceUID>7</ResourceUID><RemainingWork>PT13H30M0S</RemainingWork><Units>0.5</Units><Work>PT4H0M0S</Work></Assignment>
+        </Assignments></Project>";
+    let xml = String::from_utf8(mspdi(declarations, "", task)).unwrap().replace("</Project>", rows);
+    for file in [xml.clone(), xml.replace(r#""7":{"kind":"sam_resource_assignment_v1","planned_units_hours":"4","remaining_units_hours":"13.5","fixed_units_per_hour":"0.5"}"#, r#""7":false"#)] {
+        let read = msp_xml::preview(Format::Xml, file.into_bytes(), context()).unwrap();
+        let task = &read.document.input.activities[0];
+        assert_eq!(task.resources.len(), 2);
+        let lead = sam_domain::assignments::ResourceAssignment::read(&task.resources[0]).unwrap();
+        assert!(lead.primary);
+        assert_eq!(lead.resource_id, "Lead");
+        let team = sam_domain::assignments::ResourceAssignment::read(&task.resources[1]).unwrap();
+        assert_eq!(team.resource_id, "Team");
+        assert_eq!(team.remaining_units_per_hour.as_deref(), Some("1.6875"));
+        sam_engine::validate_fixed_duration_assignment(task, &team).unwrap();
+        assert!(read.report.notes.iter().any(|n| n.contains("Team") && n.contains("saved assignment")));
+    }
+}
+
+#[test]
 fn mspdi_project_has_no_original_xer() {
     let p = import_good();
     let source = p.document.source_xer.as_ref().expect("retained slot");
@@ -92,7 +122,8 @@ fn mspdi_refuses_what_it_cannot_keep() {
     refused("", "", &GOOD_TASKS.replace("PT40H0M0S</Duration>", "PT40H0M30S</Duration>"), "seconds");
     refused("", "", &GOOD_TASKS.replace("<ConstraintDate>2026-11-09T08:00:00</ConstraintDate>", ""), "ConstraintDate");
     refused("", "", &GOOD_TASKS.replace("<Name>Pour</Name>", "<Name>Po\tur</Name>"), "tab");
-    refused("", "", &GOOD_TASKS.replace("<ID>3</ID>", "<ID>2</ID>"), "repeated");
+    refused("", "", &GOOD_TASKS.replace("<ID>3</ID>", "<ID>2</ID>"),
+        "Task 3 (Pour): the activity ID \"2\" is already used by an earlier task");
     let from_finish = String::from_utf8(mspdi("", "", GOOD_TASKS)).unwrap().replace("<ScheduleFromStart>1", "<ScheduleFromStart>0");
     assert!(msp_xml::preview(Format::Xml, from_finish.into_bytes(), context()).unwrap_err().contains("finish date"));
 }

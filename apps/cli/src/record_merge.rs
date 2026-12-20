@@ -7,15 +7,14 @@ use std::collections::BTreeMap;
 
 pub const HELP: &str = "Record merge of a shared edit refused because another user saved first (SAM only):
   merge preview SERVER_ORIGIN PROJECT_ID BASE_REVISION STATE.json [PATH=mine|theirs ...]
-  merge commit SERVER_ORIGIN PROJECT_ID BASE_REVISION STATE.json HEAD_REVISION PREVIEW_SHA256 [PATH=mine|theirs ...]
+  merge commit SERVER_ORIGIN PROJECT_ID BASE_REVISION STATE.json HEAD_REVISION APPROVAL_CODE [PATH=mine|theirs ...]
 STATE.json is the whole project as your edit made it at BASE_REVISION. `preview` merges it onto the project as it is now
 and lists the conflicts (a value both sides changed differently); it writes nothing. `commit` saves the reviewed merge as
 the next revision, and saves nothing when the project moved again, the digest differs or a conflict has no choice.
 Merging needs every project privilege and full visibility on the project (SAM's rule). SAM_LAN_TOKEN names the account.";
 
 fn state(path: &str) -> Result<ProjectState, String> {
-    let bytes = sam_compare::read_bounded(std::path::Path::new(path))?;
-    sam_domain::strict_json::parse(&bytes)
+    sam_compare::read_json(std::path::Path::new(path))
 }
 
 fn revision(text: &str, what: &str) -> Result<i64, String> {
@@ -64,6 +63,9 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
             };
             let saved = Client::from_env(origin)?.record_merge_commit(id, &commit).map_err(|e| e.to_string())?;
             println!("Saved the merge of {id} as revision {}.", saved.revision);
+            if let Some(note) = sam_commands::record_merge::schedule_note(&saved.state) {
+                println!("{note}");
+            }
             Ok(0)
         }
         _ => Err(HELP.into()),

@@ -21,13 +21,15 @@ use sam_domain::{
     workspace::{CalculatedSchedule, ProjectDocument, ProjectState},
     sha256,
 };
+#[cfg(feature = "local-store")]
 use sam_storage::Workspace;
+use sam_exchange::source_names::{carry_baselines, carry_leveling_options, carry_project_subjects, carry_source_project_id};
 use serde_json::Value;
 use std::collections::BTreeMap;
 
 /// The standard rule for a Project ID.
 pub fn check_project_id(id: &str) -> Result<()> {
-    sam_domain::workspace::check_compat_id(id).map_err(|e| format!("Project ID {id:?}: {e}. Nothing was changed."))
+    sam_domain::workspace::check_new_project_id(id).map_err(|e| format!("Project ID {id:?}: {}. Nothing was changed.", e.trim_end_matches('.')))
 }
 
 /// `new` must name no other project, ignoring letter case (`old` may change only its case).
@@ -91,21 +93,7 @@ fn rename(state: &ProjectState, new: &str) -> Result<(ProjectState, Vec<String>)
     // file finds the project by its new ID and the XER write-backs export it, as the standard behaviour exports a renamed project.
     // `source_project_ids` remembers the ID the file gives it, for the records read from the archive.
     // A project that keeps its XML: the XML's working copy is rewritten (its Project Id; ObjectIds stay) and read back.
-    let retained_xml = match &next.document.source_xer {
-        Some(source) => sam_exchange::xml_import::retained_xml(source)
-.map_err(|e| format!("Project {old}: {e} Nothing was changed."))?
-.is_some(),
-        None => false,
-    };
-    if retained_xml {
-        let working = sam_exchange::xml_export::rename_project_source(&next.document, new)
-.map_err(|e| format!("Project {old}: {e} Nothing was changed."))?;
-        next.document.source_xer = Some(working);
-    } else if next.document.source_xer.is_some() {
-        let file_code = sam_exchange::source_names::rename_project_source(&mut next.document, new)
-.map_err(|e| format!("Project {old}: {e} Nothing was changed."))?;
-        carry_source_project_id(&mut next.document, &old, new, Some(&file_code))?;
-    }
+    sam_exchange::source_names::carry_working_project(&mut next.document, new)?;
     // Its relationships with other projects' activities name it by its ID (links by internal key: they follow).
     for link in &mut next.document.interproject_relationships {
         link.rekey_project(&old, new);
@@ -149,40 +137,6 @@ fn rename(state: &ProjectState, new: &str) -> Result<(ProjectState, Vec<String>)
         return Err(format!("Project ID {old} is still named at {path}, which SAM cannot carry to a new Project ID. Nothing was changed."));
     }
     Ok((next, notes))
-}
-
-/// The retained files' record of project `old` is read as project `new` from now on (`source_project_ids`,
-/// another project's code is a copy of that project (Project Copy, a restored baseline): the file's project stays
-/// that other project. For another project, the files' projects are searched for `old`. True when its files name it.
-fn carry_source_project_id(doc: &mut ProjectDocument, old: &str, new: &str, own: Option<&str>) -> Result<bool> {
-    let mapped = doc.source_project_ids.iter().find(|(_, sam)| sam.as_str() == old).map(|(file, _)| file.clone());
-    let file_code = match (mapped, own) {
-        (Some(file), _) => file,
-        (None, Some(code)) if code == old => code.to_owned(),
-        (None, Some(_)) => return Ok(false),
-        (None, None) => {
-            let codes = sam_exchange::source_names::archive_project_codes(doc)?;
-            if !codes.iter().any(|code| code == old) || doc.source_project_ids.contains_key(old) {
-                return Ok(false);
-            }
-            old.to_owned()
-        }
-    };
-    // Another project of the file has the new ID there: SAM would read two of the file's projects as `new`.
-    if own.is_none() {
-        let codes = sam_exchange::source_names::archive_project_codes(doc)?;
-        if codes.iter().any(|code| code == new && *code != file_code) && !doc.source_project_ids.contains_key(new) {
-            return Err(format!(
-                "Project {}'s original source file has another project with the ID {new}, and SAM reads that file's projects by their IDs. Nothing was changed.",
-                doc.input.project.id,
-));
-        }
-    }
-    doc.source_project_ids.remove(&file_code);
-    if file_code != new {
-        doc.source_project_ids.insert(file_code, new.to_owned());
-    }
-    Ok(true)
 }
 
 /// Another project's state with its references to `old` carried to `new`: the baselines restored from it, saved
@@ -290,6 +244,7 @@ pub struct Plan {
 }
 
 /// The other projects of a standalone workspace that name `old`, carried to `new`.
+#[cfg(feature = "local-store")]
 pub fn plan(store: &Workspace, old: &str, new: &str) -> Result<Plan> {
     check_project_id(new)?;
     let all = store.project_ids_with_retired()?;
@@ -309,6 +264,7 @@ pub fn plan(store: &Workspace, old: &str, new: &str) -> Result<Plan> {
 }
 
 /// Write the session's renamed state in one transaction of the standalone workspace (Session::save).
+#[cfg(feature = "local-store")]
 pub(crate) fn save_renamed(store: &mut Workspace, stored_id: &str, expected: i64, state: &ProjectState) -> Result<i64> {
     let new = state.document.input.project.id.as_str();
     let plan = plan(store, stored_id, new)?;
@@ -324,6 +280,7 @@ pub(crate) fn save_renamed(store: &mut Workspace, stored_id: &str, expected: i64
 
 /// The Review's lines for what follows outside the project itself: other projects, the EPS placement, portfolios,
 /// global calendar bindings, timesheets and the lock.
+#[cfg(feature = "local-store")]
 pub fn workspace_lines(store: &Workspace, old: &str, new: &str) -> Result<Vec<crate::ReviewLine>> {
     let plan = plan(store, old, new)?;
     let mut lines = Vec::new();
@@ -428,76 +385,6 @@ pub fn shared_preview(
 }
 
 // ---- the carries ------------------------------------------------------------------------------------------------
-
-/// {"subject": "project", "subject_id": <Project ID>}: the project's own codes and fields.
-fn carry_project_subjects(value: &mut Value, old: &str, new: &str) {
-    match value {
-        Value::Object(map) => {
-            if map.get("subject").and_then(Value::as_str) == Some("project")
-                && map.get("subject_id").and_then(Value::as_str) == Some(old)
-            {
-                map.insert("subject_id".into(), Value::String(new.to_owned()));
-            }
-            for child in map.values_mut() {
-                carry_project_subjects(child, old, new);
-            }
-        }
-        Value::Array(rows) => rows.iter_mut().for_each(|row| carry_project_subjects(row, old, new)),
-        _ => {}
-    }
-}
-
-/// Saved Level settings of an open project group name its members. True when anything changed.
-fn carry_leveling_options(state: &mut ProjectState, old: &str, new: &str) -> bool {
-    let Some(group) = state.leveling_options.as_mut().and_then(|o| o.open_group.as_mut()) else { return false };
-    let mut changed = false;
-    if group.options_from == old {
-        group.options_from = new.to_owned();
-        changed = true;
-    }
-    if group.member_ids.iter().any(|id| id == old) {
-        for id in &mut group.member_ids {
-            if id == old {
-                *id = new.to_owned();
-            }
-        }
-        group.member_ids.sort();
-        changed = true;
-    }
-    changed
-}
-
-/// Baseline capsules keep their snapshot bytes (their ID is its digest); the Project ID they were captured under is
-/// recorded beside them (`captured_as`) when it differs from the project they now belong to. `own`: the renamed
-/// project's own state, whose own capsules (no `inherited_from`) were captured under `old`. Returns how many capsules
-/// of another project that were restored from `old` now name `new`.
-fn carry_baselines(state: &mut ProjectState, old: &str, new: &str, own: bool) -> Result<usize> {
-    let owner_after = if own { new.to_owned() } else { state.document.input.project.id.clone() };
-    let owner_before = if own { old.to_owned() } else { owner_after.clone() };
-    let mut restored = 0;
-    for (id, capsule) in state.baselines.iter_mut() {
-        if capsule.converted_from.as_deref() == Some(old) {
-            return Err(format!("Baseline {id} was converted from project {old}, which is archived and keeps its ID. Nothing was changed."));
-        }
-        let readable = capsule.verify(id, &owner_before).is_ok();
-        let mine = capsule.inherited_from.is_none() && own;
-        let from_old = capsule.inherited_from.as_deref() == Some(old);
-        if !mine && !from_old {
-            continue;
-        }
-        let captured = capsule.captured_as.clone().unwrap_or_else(|| old.to_owned());
-        if from_old {
-            capsule.inherited_from = Some(new.to_owned());
-            restored += 1;
-        }
-        capsule.captured_as = (captured != new).then_some(captured);
-        // A capsule that was readable must stay readable; an unreadable one stays as it was (export only).
-        if readable && let Err(e) = capsule.verify(id, &owner_after) {
-            return Err(format!("Baseline {id} could not follow the new Project ID ({e}). Nothing was changed."));
-        }
-    }
-    Ok(restored)
-}
 
 /// The saved results under the new ID, or `None` when they cannot be carried exactly. The engine's results do not
 /// depend on the Project ID; each result is keyed by it and the saved input digests cover it, so those follow, and

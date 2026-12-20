@@ -48,6 +48,23 @@ pub(crate) fn show(ui: &mut egui::Ui, has_projects: bool) -> Option<Choice> {
 }
 
 impl crate::app::App {
+    /// The browser's start (SAM in the browser, stage 4): straight to the sign-in to the page's own SAM server, the
+    /// server fixed to the page's address; after the sign-in the same flow as File > Open Shared Project lists the
+    /// projects this account can open. No Welcome window and no local choices. Called once by the browser's entry point.
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) fn open_browser_start(&mut self, ctx: &eframe::egui::Context) {
+        let Some(origin) = crate::browser_storage::page_origin() else {
+            self.report(Err("SAM could not find the address of the server this page came from. Reload the page.".into()));
+            return;
+        };
+        let mut window = crate::sign_in_ui::SignIn::new(origin);
+        // Back from the cloud site: finish that sign-in instead of asking again.
+        if let Some((fragment, kept)) = crate::browser_storage::back_from_sign_in() {
+            window.finish_in_browser(ctx, fragment, kept);
+        }
+        self.open_dialog(crate::dialogs::Dialog::SignIn(Box::new(window)));
+    }
+
     /// Called once by the real launch (renderer.rs), never by the headless harness, so scripted checks start as before.
     /// The preference is the standalone workspace's; a shared account's preference is read only once connected.
     pub(crate) fn open_welcome_at_startup(&mut self) {

@@ -6,8 +6,10 @@ use sam_domain::{
     },
     workspace::{ProjectDocument, ProjectState},
 };
+#[cfg(feature = "local-store")]
 use sam_storage::Workspace;
 use std::path::Path;
+#[cfg(feature = "local-store")]
 #[path = "leveling_closed.rs"]
 mod closed;
 
@@ -145,6 +147,7 @@ pub(crate) type SchedulePeers = (sam_domain::leveling::ClosedProjectScope, Vec<s
 /// assignments in other projects (SCHEDOPTIONS level_outer_assign_flag Y, level_outer_assign_priority), read as Tools >
 /// Level Resources reads them (the 25.12 release levels around them when Schedule levels). None when it does not consider them or
 /// no other project shares a Labor resource.
+#[cfg(feature = "local-store")]
 pub(crate) fn schedule_peers(store: &Workspace, state: &ProjectState) -> Result<Option<SchedulePeers>> {
     let document = &state.document;
     let Some(source) = document.source_xer.as_ref() else { return Ok(None) };
@@ -264,9 +267,61 @@ impl Session {
 
     /// Binds the existing pure proposal to a committed Session. No history/cache writes.
     pub fn prepare_leveling(&self, request: &[u8]) -> Result<WorkspaceLevelingProposal> {
-        self.prepare_leveling_inner(request, None)
+        #[cfg(feature = "local-store")]
+        {
+            self.prepare_leveling_inner(request, None)
+        }
+        #[cfg(not(feature = "local-store"))]
+        {
+            self.require_saved_leveling()?;
+            if parse_request(request)?.closed_projects.is_some() {
+                return Err("Closed-project leveling requires a saved workspace preview.".into());
+            }
+            self.leveling_proposal(request, Vec::new())
+        }
     }
 
+    /// The browser try-out holds its project in memory with no workspace and nothing to Commit first: the proposal for
+    /// the project's own resources as it is now (other projects' assignments need a workspace and are refused).
+    pub fn prepare_leveling_in_memory(&self, request: &[u8]) -> Result<WorkspaceLevelingProposal> {
+        if parse_request(request)?.closed_projects.is_some() {
+            return Err("Other projects' assignments are not part of this project's leveling here.".into());
+        }
+        self.leveling_proposal(request, Vec::new())
+    }
+
+    /// The browser try-out's acceptance of a proposal from `prepare_leveling_in_memory`: the same checks as the
+    /// workspace's acceptance (the project is the one the proposal was made from, the build is the same, the leveled
+    /// dates recompute identically), then the scenario is kept with the project in memory as one undoable step.
+    pub fn accept_leveling_in_memory(&mut self, proposal: &[u8]) -> Result<()> {
+        let proposal: WorkspaceLevelingProposal = sam_domain::strict_json::parse(proposal)?;
+        if proposal.open_group.is_some() || !proposal.closed_project_demand.is_empty() {
+            return Err("Accept this Level proposal for its entire open project group.".into());
+        }
+        if proposal.revision != self.revision()
+            || proposal.state_sha256 != sam_domain::sha256(&json(self.state())?)
+        {
+            return Err("Leveling revision/state conflict: prepare a new proposal from the project as it is now".into());
+        }
+        if proposal.guard_source_sha256 != guard_source_hash()
+            || proposal.report.engine_source_sha256 != sam_engine::source_hash()
+        {
+            return Err("Leveling source identity conflict: prepare a new proposal with this build".into());
+        }
+        let recomputed = preview_with_closed_demand(&json(self.document())?, proposal.request_json.as_bytes(), &[])?;
+        if recomputed != proposal.report {
+            return Err("Leveling proposal does not match independent recomputation".into());
+        }
+        let mut next = self.state.clone();
+        next.accepted_leveling = Some(AcceptedLeveling {
+            kind: AcceptedLevelingKind::Accepted,
+            proposal,
+        });
+        self.replace(next);
+        Ok(())
+    }
+
+    #[cfg(feature = "local-store")]
     pub fn prepare_workspace_leveling(&self, store: &Workspace, request: &[u8]) -> Result<WorkspaceLevelingProposal> {
         self.prepare_leveling_inner(request, Some(store))
     }
@@ -295,6 +350,7 @@ impl Session {
     /// Level Resources' "Consider assignments in other projects with priority equal/higher than": the
     /// workspace's other projects sharing a Labor resource with this one (by Resource ID), as the request's
     /// closed-project scope (None when no other project shares one).
+    #[cfg(feature = "local-store")]
     pub fn other_projects_scope(
         &self,
         store: &Workspace,
@@ -303,6 +359,7 @@ impl Session {
         closed::other_projects(store, self.document(), priority_cutoff)
     }
 
+    #[cfg(feature = "local-store")]
     fn prepare_leveling_inner(&self, request: &[u8], store: Option<&Workspace>) -> Result<WorkspaceLevelingProposal> {
         self.require_saved_leveling()?;
         let parsed = parse_request(request)?;
@@ -312,6 +369,11 @@ impl Session {
         } else {
             Vec::new()
         };
+        self.leveling_proposal(request, closed_project_demand)
+    }
+
+    /// The proposal for `request` over this committed Session, with the closed-project demand already resolved.
+    fn leveling_proposal(&self, request: &[u8], closed_project_demand: Vec<sam_domain::leveling::ClosedProjectDemand>) -> Result<WorkspaceLevelingProposal> {
         let report = preview_with_closed_demand(&json(self.document())?, request, &closed_project_demand)?;
         Ok(WorkspaceLevelingProposal {
             kind: WorkspaceLevelingKind::Proposal,
@@ -327,6 +389,7 @@ impl Session {
 
     /// Validate/recompute, create a consistent backup, then CAS commit. Failure never
     /// changes this Session. A backup can remain if another writer wins the CAS.
+    #[cfg(feature = "local-store")]
     pub fn accept_leveling(
         &mut self,
         store: &mut Workspace,

@@ -15,6 +15,8 @@ mod ops;
 mod registry;
 mod review;
 pub mod schema;
+pub mod mcp;
+pub use context::PreviewCache;
 mod target;
 mod unattended;
 

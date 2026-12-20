@@ -15,7 +15,7 @@ use sam_domain::{
     },
 };
 use sam_lan_client::Client;
-use std::sync::mpsc::{self, Receiver, TryRecvError};
+use std::sync::mpsc::{Receiver, TryRecvError};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Tab { TimeUnits, Dates, Currency, Application, Assistance, Calculations, ResourceAnalysis, StartupFilters, RoleProfile, Password }
@@ -46,35 +46,33 @@ enum Reply {
 }
 
 fn start(ctx: &egui::Context, origin: String, operation: Operation) -> Result<Receiver<Reply>, String> {
-    let (tx, rx) = mpsc::channel();
-    let context = ctx.clone();
-    std::thread::Builder::new().name("sam-user-preferences".into()).spawn(move || {
-        let reply = match Client::from_env(&origin) {
+    crate::jobs::spawn("sam-user-preferences", ctx, crate::jobs::job!(move {
+        match Client::from_env(&origin) {
             Err(error) => match operation {
                 Operation::Read => Reply::Read(Err(error)),
                 Operation::Preview(_) => Reply::Preview(Err(error)),
                 Operation::Save(_) | Operation::Commit(_) => Reply::Save(Err(error)),
             },
             Ok(client) => {
-                // The administrative time-period factors every duration is converted with.
-                let factors = || client.account_get::<AdminPreferences>("/api/v1/preferences")
-.map(|p| p.settings.time_periods).map_err(|e| e.to_string());
                 match operation {
-                    Operation::Read => Reply::Read(client.account_get::<Preferences>("/api/v1/me/preferences")
-.map_err(|e| e.to_string()).and_then(|p| factors().map(|f| (p, f)))),
-                    Operation::Save(change) => Reply::Save(client.account_post("/api/v1/me/preferences", &change)
+                    Operation::Read => Reply::Read(match crate::jobs::wait!(client.account_get::<Preferences>("/api/v1/me/preferences"))
+.map_err(|e| e.to_string())
+                    {
+                        // The administrative time-period factors every duration is converted with.
+                        Ok(p) => crate::jobs::wait!(client.account_get::<AdminPreferences>("/api/v1/preferences"))
+.map(|a| a.settings.time_periods).map_err(|e| e.to_string()).map(|f| (p, f)),
+                        Err(e) => Err(e),
+                    }),
+                    Operation::Save(change) => Reply::Save(crate::jobs::wait!(client.account_post("/api/v1/me/preferences", &change))
 .map_err(|e| e.to_string())),
-                    Operation::Preview(change) => Reply::Preview(client.account_post("/api/v1/me/preferences/preview", &change)
+                    Operation::Preview(change) => Reply::Preview(crate::jobs::wait!(client.account_post("/api/v1/me/preferences/preview", &change))
 .map(|preview| (change, preview)).map_err(|e| e.to_string())),
-                    Operation::Commit(approval) => Reply::Save(client.account_post("/api/v1/me/preferences/commit", &approval)
+                    Operation::Commit(approval) => Reply::Save(crate::jobs::wait!(client.account_post("/api/v1/me/preferences/commit", &approval))
 .map_err(|e| e.to_string())),
                 }
             }
-        };
-        let _ = tx.send(reply);
-        context.request_repaint();
-    }).map_err(|error| format!("Could not start the User Preferences request: {error}"))?;
-    Ok(rx)
+        }
+    })).map_err(|error| format!("Could not start the User Preferences request: {error}"))
 }
 
 #[derive(Debug)]

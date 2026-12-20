@@ -291,7 +291,7 @@ pub(crate) fn write_print(workspace: &Path, stem: &str, html: &str) -> Result<St
         n += 1;
         path = folder.join(format!("{stem}-{n}.html"));
     }
-    std::fs::write(&path, html).map_err(|e| format!("Could not write {}: {e}", path.display()))?;
+    crate::files::write_io(&path, html.as_bytes()).map_err(|e| format!("Could not write {}: {e}", path.display()))?;
     Ok(format!("{stem} written to {}; open it in a browser to print.", path.display()))
 }
 

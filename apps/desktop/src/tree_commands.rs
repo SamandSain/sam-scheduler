@@ -119,18 +119,26 @@ impl App {
             self.open_eps_placement(id, target);
             self.project_clip = None;
         } else {
-            let window = crate::project_copy_ui::CopyDelete::for_project(self, &id);
-            self.open_dialog(Dialog::ProjectCopyDelete(window));
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                let window = crate::project_copy_ui::CopyDelete::for_project(self, &id);
+                self.open_dialog(Dialog::ProjectCopyDelete(window));
+            }
+            #[cfg(target_arch = "wasm32")]
+            self.report(Err("This is not available in the browser.".into()));
         }
     }
 
     /// Projects window Delete: the selected project through the reviewed Copy or Delete Project window.
     pub(crate) fn delete_project(&mut self) {
         match self.selected_project_row() {
+            #[cfg(not(target_arch = "wasm32"))]
             Some(id) => {
                 let window = crate::project_copy_ui::CopyDelete::for_project(self, &id);
                 self.open_dialog(Dialog::ProjectCopyDelete(window));
             }
+            #[cfg(target_arch = "wasm32")]
+            Some(_) => self.report(Err("This is not available in the browser.".into())),
             None => self.report(Err("Select a project row first.".into())),
         }
     }

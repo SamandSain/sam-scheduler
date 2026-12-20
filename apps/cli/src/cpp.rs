@@ -11,16 +11,16 @@ use std::path::Path;
 pub const HELP: &str = "\
   workspace cpp-templates DB
   workspace cpp-template-preview DB CHANGE.json
-  workspace cpp-template-commit DB CHANGE.json APPROVAL_SHA256
-  workspace export-cpp DB PROJECT REVISION TEMPLATE BASELINE_ID|none NEW_ZIP [APPROVAL_SHA256]
+  workspace cpp-template-commit DB CHANGE.json APPROVAL_CODE
+  workspace export-cpp DB PROJECT REVISION TEMPLATE BASELINE_ID|none NEW_ZIP [APPROVAL_CODE]
   lan cpp-templates ORIGIN
   lan cpp-template-preview ORIGIN CHANGE.json
-  lan cpp-template-commit ORIGIN CHANGE.json APPROVAL_SHA256
-  lan export-cpp ORIGIN PROJECT REVISION TEMPLATE BASELINE_ID|none NEW_ZIP [APPROVAL_SHA256]
+  lan cpp-template-commit ORIGIN CHANGE.json APPROVAL_CODE
+  lan export-cpp ORIGIN PROJECT REVISION TEMPLATE BASELINE_ID|none NEW_ZIP [APPROVAL_CODE]
 Export CPP reads the specified saved project revision. Run without a hash to review the package. The same command with the hash publishes the complete ZIP to a new file.";
 
 fn change(filename: &str) -> Result<Change, String> {
-    sam_domain::strict_json::parse(&sam_compare::read_bounded(Path::new(filename))?)
+    sam_compare::read_json(Path::new(filename))
 }
 
 fn request(library: Library, rev: &str, template: &str, baseline: &str) -> Result<Request, String> {

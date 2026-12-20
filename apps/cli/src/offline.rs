@@ -208,17 +208,20 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
                 raw.insert(path.to_owned(), side.to_owned());
             }
             let choices = offline::parse_choices(&raw)?;
-            let answer = Client::from_env(origin)?
+            let client = Client::from_env(origin)?;
+            let older_server = client.reconnect_server_warning(&cache.working, cache.base_revision);
+            let answer = client
 .offline_reconnect(id, cache.base_revision, &cache.working, &choices)
 .map_err(|e| e.to_string())?;
             println!("{}", answer.sentence);
             print_conflicts(&answer.conflicts);
             if answer.reconciled {
                 OfflineCache::remove(&cache_dir(), origin, id)?;
-                println!(
-                    "Saved {id} as revision {}. The offline cache was removed and the offline session is closed.",
-                    answer.revision.map_or_else(|| "?".to_owned(), |r| r.to_string())
-);
+                println!("{}", answer.closing_line(id));
+                // A reconnect that saved nothing has no uncalculated merge to warn about.
+                if let Some(warning) = older_server.filter(|_| !answer.changed_nothing()) {
+                    println!("Warning: {warning}");
+                }
             } else {
                 println!("Nothing was saved and the offline cache is kept. Run reconnect again with a choice for each of:");
                 for path in &answer.unresolved {
@@ -236,7 +239,7 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
                 if cancelled { "The offline session was closed." } else { "The server had no open offline session." }
 );
         }
-        _ => return Err(format!("Unknown offline command.\n{HELP}")),
+        _ => return Err(super::unknown_command("offline", args, HELP)),
     }
     Ok(0)
 }
@@ -256,7 +259,11 @@ mod tests {
     }
 
     #[test]
-    fn an_unknown_command_prints_the_help() {
-        assert!(run_inner(&["nonsense"]).unwrap_err().contains("offline take SERVER_ORIGIN"));
+    fn an_unknown_command_is_named_and_a_short_command_gets_its_own_usage() {
+        let unknown = run_inner(&["nonsense"]).unwrap_err();
+        assert!(unknown.contains("`offline nonsense` is not a command SAM reads"), "{unknown}");
+        assert!(unknown.contains("sam-scheduler help all") && !unknown.contains("SERVER_ORIGIN"), "{unknown}");
+        let short = run_inner(&["take"]).unwrap_err();
+        assert!(short.contains("offline take SERVER_ORIGIN PROJECT_ID") && !short.contains("offline admin"), "{short}");
     }
 }

@@ -1,0 +1,13 @@
+# Builds the whole desktop application for the browser into apps/desktop/dist: index.html, the loading script, the.wasm file and the stylesheet.
+# Run `trunk build --release` in this folder, or run tools/package-web.sh to build and pack it. Point the server's SAM_WEB_DIR at the dist folder.
+[build]
+# The page Trunk starts from. It names the program (Cargo.toml) and the stylesheet.
+target = "index.html"
+# The output folder, relative to this one. Trunk empties it at the start of each build.
+dist = "dist"
+# The server sends index.html at / and every other file at /web/<name>, so the page asks for its script,.wasm and stylesheet under /web/.
+public_url = "/web/"
+# The release build is the only one that is shipped: full optimisation, and wasm-opt (level 2, set on the program link in index.html) makes the.wasm smaller.
+release = true
+# Every file name carries a hash of its content (Trunk's default, kept on purpose): the server lets the browser keep such a file for a year, and a new release has new names.
+filehash = true

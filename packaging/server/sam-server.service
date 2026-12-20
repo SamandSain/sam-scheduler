@@ -2,6 +2,7 @@
 # Install:  sudo cp sam-server.service /etc/systemd/system/
 #           sudo systemctl daemon-reload && sudo systemctl enable --now sam-server
 # The program is expected at /usr/local/bin/sam-server and the settings at /etc/sam-server/server.conf.
+# To serve the browser app, use the add-on sam-server-web.conf of a package that holds web/ (its header says how), or set SAM_WEB_DIR in the settings file.
 # The service runs as its own account "sam-server" (create it first: sudo useradd --system --home /var/lib/sam-server --shell /usr/sbin/nologin sam-server)
 # and may write only /var/lib/sam-server (backups, exports) and /var/log/sam-server.
 [Unit]

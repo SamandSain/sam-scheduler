@@ -300,15 +300,18 @@ pub fn stage(book: &Book, actor: &str, request: &Request) -> Result<(Book, Previ
 }
 
 /// Local workspace: the book as the actor may see it.
+#[cfg(feature = "local-store")]
 pub fn read(workspace: &sam_storage::Workspace, actor: &str) -> Result<Book, String> {
     Ok(visible(&workspace.timesheet_book()?, actor))
 }
 
+#[cfg(feature = "local-store")]
 pub fn preview(workspace: &sam_storage::Workspace, actor: &str, request: &Request) -> Result<Preview, String> {
     stage(&workspace.timesheet_book()?, actor, request).map(|(_, preview)| preview)
 }
 
 /// Local workspace: save only if the request still stages to the reviewed Preview.
+#[cfg(feature = "local-store")]
 pub fn commit(workspace: &mut sam_storage::Workspace, actor: &str, approval: &PreviewCommit<Request>) -> Result<Preview, String> {
     let request = approval.request.clone();
     let reviewed = approval.preview_sha256.clone();
@@ -373,7 +376,9 @@ pub struct EppmTimesheet {
 }
 
 /// Reads the EPPM timesheets of one period through the P1 reader (one rolled-back transaction).
+#[cfg(feature = "local-store")]
 pub fn read_eppm(provider: &dyn crate::compat_database::Provider, period: i64) -> Result<Vec<EppmTimesheet>, String> {
+    #[cfg(feature = "local-store")]
     use sam_storage::compat_write::Row;
     let writer = provider.writer().ok_or("This kind of database has no transaction reader yet")?;
     let key = |pairs: &[(&str, String)]| -> Row { pairs.iter().map(|(k, v)| ((*k).to_owned(), Some(v.clone()))).collect() };

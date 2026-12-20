@@ -3,11 +3,11 @@
 pub fn trace_phase(label: &str) {
     use std::sync::OnceLock;
     static ON: OnceLock<bool> = OnceLock::new();
-    static START: OnceLock<std::time::Instant> = OnceLock::new();
+    static START: OnceLock<sam_domain::clock::Instant> = OnceLock::new();
     if !*ON.get_or_init(|| std::env::var_os("SAM_TRACE_PHASES").is_some()) {
         return;
     }
-    let start = START.get_or_init(std::time::Instant::now);
+    let start = START.get_or_init(sam_domain::clock::Instant::now);
     eprintln!("[phase {:8.3}] {label} ({:?})", start.elapsed().as_secs_f64(), std::thread::current().id());
 }
 
@@ -154,6 +154,26 @@ impl TextEncoding {
             }
         }
         (out, replaced)
+    }
+    /// The text of an XER SAM wrote and the encoding it is in: UTF-8 when the file holds a letter Windows-1252 cannot write
+    /// (`encode_written`), else Windows-1252. Every writer that reads an export back to add to it reads it with this.
+    pub(crate) fn decode_written(bytes: &[u8]) -> (String, Self) {
+        if !bytes.is_ascii() && let Ok(text) = std::str::from_utf8(bytes) {
+            return (text.to_owned(), Self::Utf8);
+        }
+        let (text, _) = encoding_rs::WINDOWS_1252.decode_without_bom_handling(bytes);
+        (text.into_owned(), Self::Windows1252)
+    }
+    /// The bytes of an XER written as Windows-1252, or, when `text` holds a letter outside Windows-1252 (Arabic, Hebrew,
+    /// Greek, Chinese...), the whole file as UTF-8 so no letter becomes "?" and no file mixes two encodings. Returns the
+    /// encoding the bytes are in; the caller labels the file with it.
+    pub(crate) fn encode_written(text: &str) -> (Vec<u8>, Self) {
+        let (bytes, replaced) = Self::windows_1252_as_compat(text);
+        if replaced == 0 {
+            (bytes, Self::Windows1252)
+        } else {
+            (text.as_bytes().to_vec(), Self::Utf8)
+        }
     }
     /// The bytes `text` has in a file of this encoding (a character Windows-1252 lacks is written as an HTML number
     pub fn encode(self, text: &str) -> Vec<u8> {
@@ -377,6 +397,50 @@ mod repeated_activity_id_tests {
 }
 
 #[cfg(test)]
+mod cut_off_words_tests {
+    use super::*;
+
+    const HEAD: &str = "ERMHDR\t22.12\n%T\tTASK\n%F\ttask_id\tproj_id\ttask_code\n";
+
+    /// A file cut right after a complete row (its empty last value kept as a trailing tab) is not "in the middle of a row".
+    #[test]
+    fn a_file_cut_after_a_complete_row_is_not_said_to_be_mid_row() {
+        let bytes = format!("{HEAD}%R\t1\t9\t\n%R\t2\t9\t").into_bytes();
+        let message = check_incoming_xer(&bytes, Some(TextEncoding::Utf8)).unwrap_err();
+        assert!(message.starts_with(CUT_OFF_MESSAGE) && !message.contains("in the middle of a row"), "{message}");
+        let mid = format!("{HEAD}%R\t1\t9\tA\n%R\t2").into_bytes();
+        let message = check_incoming_xer(&mid, Some(TextEncoding::Utf8)).unwrap_err();
+        assert!(message.contains("in the middle of a row"), "{message}");
+    }
+
+    /// Round 6: a file of another kind is named as that kind, and a last line without its line end is cut off.
+    #[test]
+    fn a_file_of_another_kind_is_named_and_a_missing_last_line_end_is_cut_off() {
+        let message = check_incoming_xer(b"%PDF-1.4\n1 0 obj\n<<>>\n", Some(TextEncoding::Utf8)).unwrap_err();
+        assert!(message.contains("a PDF document") && !message.contains("cut off"), "{message}");
+        let message = XerDocument::parse(b"VOLM    1\nPROJ    x\n".to_vec(), TextEncoding::Utf8).err().unwrap();
+        assert!(message.contains("an SDEF file") && !message.contains("Missing ERMHDR"), "{message}");
+        let message = XerDocument::parse(b"MPX,Microsoft Project\n".to_vec(), TextEncoding::Utf8).err().unwrap();
+        assert!(message.contains("an MPX file"), "{message}");
+        let cut = format!("{HEAD}%R\t1\t9\tA\r\n%E\r").into_bytes();
+        let message = XerDocument::parse(cut, TextEncoding::Utf8).err().unwrap();
+        assert!(message.starts_with(CUT_OFF_MESSAGE), "{message}");
+    }
+
+    /// The strict reader (inspect-xer, copy-xer, xer-to-xlsx) says a file cut mid-row may be cut off, as the import does.
+    #[test]
+    fn the_strict_reader_says_a_cut_off_file_may_be_cut_off() {
+        let mid = format!("{HEAD}%R\t1\t9\tA\n%R\t2").into_bytes();
+        let message = XerDocument::parse(mid, TextEncoding::Utf8).err().unwrap();
+        assert!(message.starts_with(CUT_OFF_MESSAGE), "{message}");
+        // A wrong row in a file that does end properly keeps the row message.
+        let whole = format!("{HEAD}%R\t1\t9\n%E\n").into_bytes();
+        let message = XerDocument::parse(whole, TextEncoding::Utf8).err().unwrap();
+        assert!(message.contains("Row field count differs"), "{message}");
+    }
+}
+
+#[cfg(test)]
 mod project_creation_tests {
     use super::*;
     use sam_domain::workspace::XerSource;
@@ -453,6 +517,98 @@ pub fn require_whole_file(notes: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// Where a file with no end line stops, in plain words: the line number, the table it was in, and whether the last
+/// row is shorter than the table's field line (a row cut in the middle). `None` when the last non-blank line is the
+/// `%E` end line, an `ERM...` end line, or a line that is no record (the reader decides those).
+fn cut_off_place(bytes: &[u8]) -> Option<String> {
+    // A last line whose line feed is missing (it ends in a lone carriage return) is cut off too: the strict readers called
+    // its "%E" an unsupported record.
+    if bytes.ends_with(b"\r") {
+        let number = bytes.iter().filter(|b| **b == b'\n').count() + 1;
+        return Some(format!("{CUT_OFF_MESSAGE} It stops at line {number}: the line end after its last line is missing."));
+    }
+    let (mut last, mut table, mut want): (Option<(usize, &[u8])>, Option<&[u8]>, Option<usize>) = (None, None, None);
+    for (index, line) in bytes.split(|b| *b == b'\n').enumerate() {
+        // Only the line break is dropped: the tabs of empty trailing values belong to a complete row.
+        let line = line.strip_suffix(b"\r").unwrap_or(line);
+        if line.trim_ascii().is_empty() {
+            continue;
+        }
+        if let Some(name) = line.strip_prefix(b"%T\t") {
+            table = Some(name);
+            want = None;
+        } else if line.starts_with(b"%F\t") {
+            want = Some(line.iter().filter(|b| **b == b'\t').count());
+        }
+        last = Some((index + 1, line));
+    }
+    let (number, line) = last?;
+    if line.trim_ascii_end() == b"%E" || line.starts_with(b"ERM") || !line.starts_with(b"%") {
+        return None;
+    }
+    let table = table.map(|name| format!(" in table {}", String::from_utf8_lossy(name)));
+    let table = table.unwrap_or_default();
+    let tabs = line.iter().filter(|b| **b == b'\t').count();
+    let middle = line.starts_with(b"%R\t") && want.is_some_and(|fields| tabs < fields);
+    Some(if middle {
+        format!("{CUT_OFF_MESSAGE} It stops at line {number}{table}, in the middle of a row, and has no %E end line.")
+    } else {
+        format!("{CUT_OFF_MESSAGE} It stops at line {number}{table} and has no %E end line.")
+    })
+}
+
+/// Plain words for a file that is plainly not an XER text file: UTF-16 text, a Microsoft Project `.mpp`, a zip package
+/// (a workbook), or any file holding NUL bytes. None for a file that may be an XER.
+pub(crate) fn not_an_xer_words(raw: &[u8]) -> Option<String> {
+    if raw.starts_with(&[0xff, 0xfe]) || raw.starts_with(&[0xfe, 0xff]) {
+        return Some("This file is saved as UTF-16 text, which SAM does not read. Save it again as UTF-8 (or Windows-1252) text, then use it.".into());
+    }
+    if raw.starts_with(&[0xd0, 0xcf, 0x11, 0xe0]) {
+        return Some("This is a Microsoft Project .mpp file, not an XER, and SAM does not read .mpp files. In Microsoft Project use File > Save As and choose XML Format, then import that.".into());
+    }
+    if raw.starts_with(b"PK\x03\x04") {
+        return Some("This is a zip package (a workbook or a zipped file), not an XER text file. Unzip it, or choose the XER inside.".into());
+    }
+    if raw.contains(&0) {
+        return Some("This file holds NUL bytes, so it is a binary file, not an XER text file. Choose the XER the scheduling program exported.".into());
+    }
+    // A PDF, a web page, an XML, SDEF or MPX file: said as what it is, by the one list every reader shares.
+    sam_domain::file_messages::not_kind_words(raw, "an XER file")
+}
+
+fn invalid_xer_text(bytes: &[u8], error: std::str::Utf8Error) -> String {
+    let line = bytes[..error.valid_up_to()].iter().filter(|b| **b == b'\n').count() + 1;
+    format!("The file was declared as utf8 but line {line} holds a byte that is not valid UTF-8. If it was written in Windows-1252, choose windows1252. Otherwise export it again as UTF-8.")
+}
+
+/// The checks every XER a person brings in passes before it is read, on every path (desktop File > Import, command
+/// line, agent operations, batches and the shared server's import): the size limit, text that is not valid in the
+/// chosen encoding, and a file that stops before its end line. `encoding` is `None` where the caller works out the
+/// encoding itself. Invalid text is never replaced silently: a file declared utf8 with a byte that is not UTF-8 is
+/// refused, as the command-line inspection refuses it.
+pub fn check_incoming_xer(bytes: &[u8], encoding: Option<TextEncoding>) -> Result<(), String> {
+    let limit = sam_domain::workspace::MAX_XER_SOURCE_BYTES;
+    if bytes.len() > limit {
+        return Err(format!(
+            "The file is larger than {} MiB; SAM imports an XER of at most {} MiB. Original file is unchanged.",
+            limit >> 20,
+            limit >> 20
+));
+    }
+    if let Some(words) = not_an_xer_words(bytes) {
+        return Err(words);
+    }
+    if matches!(encoding, Some(TextEncoding::Utf8))
+        && let Err(error) = std::str::from_utf8(bytes)
+    {
+        return Err(invalid_xer_text(bytes, error));
+    }
+    if let Some(message) = cut_off_place(bytes) {
+        return Err(message);
+    }
+    Ok(())
+}
+
 impl XerDocument {
     pub(crate) fn encode_tables<'a>(
         header: &[String],
@@ -473,6 +629,12 @@ impl XerDocument {
                 Ok(TextEncoding::windows_1252_as_compat(&text).0)
             }
         }
+    }
+
+    /// Readers with no encoding option follow the same detection rules as file import.
+    pub fn parse_detected(raw: Vec<u8>) -> Result<(Self, Option<String>), String> {
+        let (encoding, note) = TextEncoding::Windows1252.for_import(&raw);
+        Self::parse(raw, encoding).map(|document| (document, note))
     }
 
     pub fn parse(raw: Vec<u8>, encoding: TextEncoding) -> Result<Self, String> {
@@ -519,14 +681,17 @@ impl XerDocument {
         if raw.len() > LIMIT {
             return Err(format!("XER inspection limit is {} MiB", LIMIT >> 20));
         }
+        if let Some(words) = not_an_xer_words(&raw) {
+            return Err(words);
+        }
         let text = match encoding {
             TextEncoding::Utf8 => std::str::from_utf8(&raw)
-.map_err(|_| "Invalid UTF-8; specify the source encoding")?
+.map_err(|e| invalid_xer_text(&raw, e))?
 .trim_start_matches('\u{feff}')
 .to_owned(),
             TextEncoding::Windows1252 => {
                 if raw.starts_with(&[0xef, 0xbb, 0xbf]) {
-                    return Err("UTF-8 BOM conflicts with windows1252".into());
+                    return Err("The file starts with a UTF-8 byte order mark. Read it as UTF-8 (choose utf8) instead of Windows-1252.".into());
                 }
                 let (text, errors) = encoding_rs::WINDOWS_1252.decode_without_bom_handling(&raw);
                 if errors {
@@ -545,7 +710,23 @@ impl XerDocument {
             || header.len() < 2
             || header[1].is_empty()
         {
-            return Err("Missing ERMHDR version header".into());
+            // Say what the file is.
+            let start = first.trim_start_matches('\u{feff}').trim_start();
+            let kind = if start.starts_with("%PDF") {
+                Some("a PDF document")
+            } else if start.starts_with("PK") {
+                Some("a zip package (an Excel workbook or an archive)")
+            } else if start.to_ascii_lowercase().starts_with("<!doctype html") || start.to_ascii_lowercase().starts_with("<html") {
+                Some("a web page (HTML)")
+            } else if start.starts_with("<?xml") || start.starts_with('<') {
+                Some("an XML file")
+            } else {
+                None
+            };
+            return Err(match kind {
+                Some(kind) => format!("This file is {kind}, not an XER file: an XER file starts with a line that begins ERMHDR. Use the command for that kind of file, or export the schedule as XER."),
+                None => "Missing ERMHDR version header: an XER file starts with a line that begins ERMHDR. This file does not, so it is not an XER file, or its first line was cut off.".into(),
+            });
         }
         let mut tables: Vec<Table> = Vec::new();
         let mut names = BTreeSet::new();
@@ -556,7 +737,11 @@ impl XerDocument {
         let mut end_line: Option<String> = None;
         for (index, line) in lines {
             let fail = |message: &str| format!("XER line {}: {message}", index + 1);
-            if lenient && line.trim().is_empty() {
+            // A file that stops before its end line is told so in the import's words, not as a bad row.
+            let cut = |message: String| cut_off_place(&raw).unwrap_or(message);
+            // Blank lines are read as expected; after the %E line they are accepted on every reader (a trailing
+            // blank line is what an editor adds), never refused by the strict ones alone.
+            if (lenient || ended) && line.trim().is_empty() {
                 if pending.is_some() {
                     gap += 1;
                 } else {
@@ -592,7 +777,7 @@ impl XerDocument {
                 continue;
             }
             if let Some((at, row)) = pending.take() {
-                commit_row(&mut tables, row, lenient, &mut short, &mut long, at)?;
+                commit_row(&mut tables, row, lenient, &mut short, &mut long, at).map_err(cut)?;
                 blank += gap;
                 gap = 0;
             }
@@ -654,11 +839,11 @@ impl XerDocument {
                     end_line = Some(tag.chars().take(32).collect::<String>());
                     ended = true;
                 }
-                _ => return Err(fail("Unsupported record tag; source is unchanged")),
+                _ => return Err(cut_off_place(&raw).unwrap_or_else(|| fail("Unsupported record tag; source is unchanged"))),
             }
         }
         if let Some((at, row)) = pending.take() {
-            commit_row(&mut tables, row, lenient, &mut short, &mut long, at)?;
+            commit_row(&mut tables, row, lenient, &mut short, &mut long, at).map_err(|e| cut_off_place(&raw).unwrap_or(e))?;
             blank += gap;
         }
         let mut notes = vec![];
@@ -850,10 +1035,10 @@ impl XerDocument {
 /// A file without a table a step needs, in plain words (r19: "Missing SCHEDOPTIONS table" reached planners and agents).
 pub fn missing_table(name: &str) -> String {
     let what = match name {
-        "PROJECT" => "a project",
+        "PROJECT" => "project",
         "TASK" => "activities",
         "TASKPRED" => "relationships",
-        "PROJWBS" => "a WBS",
+        "PROJWBS" => "WBS elements",
         "CALENDAR" => "calendars",
         "SCHEDOPTIONS" => "schedule options",
         "RSRC" => "resources",

@@ -12,6 +12,7 @@
 //! established, so no parity is claimed.
 use crate::{Result, Session, xer_import_actions::{ImportAction, import_with_actions}};
 use sam_exchange::{TextEncoding, project_import::ImportContext, xml_import};
+#[cfg(feature = "local-store")]
 use sam_storage::Workspace;
 use serde::{Deserialize, Serialize};
 use std::{collections::{BTreeMap, BTreeSet}, path::{Path, PathBuf}};
@@ -226,6 +227,7 @@ fn resolve(base: &Path, file: &str) -> PathBuf {
     if path.is_absolute() { path.to_path_buf() } else { base.join(path) }
 }
 
+#[cfg(feature = "local-store")]
 fn run_import(store: &mut Workspace, base: &Path, job: &Job, out: &mut JobResult) -> Result<()> {
     let Job::ImportXer { file, encoding, context, projects, existing, preview_sha256, .. } = job else { return Err("Not an import job.".into()) };
     let path = resolve(base, file);
@@ -262,6 +264,7 @@ fn run_import(store: &mut Workspace, base: &Path, job: &Job, out: &mut JobResult
     Ok(())
 }
 
+#[cfg(feature = "local-store")]
 fn run_export(store: &Workspace, base: &Path, job: &Job, out: &mut JobResult) -> Result<()> {
     let Job::ExportXer { project, route, export_date, currency, preview_sha256, file, .. } = job else { return Err("Not an export job.".into()) };
     let session = Session::open(store, project)?;
@@ -296,7 +299,7 @@ fn run_export(store: &Workspace, base: &Path, job: &Job, out: &mut JobResult) ->
 pub fn export_session(session: &Session, route: Route, date: Option<&str>, currency: Option<&str>, path: &Path) -> Result<()> {
     session.document().source_xer.as_ref().map_or(Ok(()), xml_import::xer_export_guard)?;
     match route {
-        Route::Source => session.export_original_xer(path),
+        Route::Source => session.export_unchanged_source(path),
         Route::Names => session.export_xer_names(path).map(|_| ()),
         Route::ActivityIds => session.export_xer_source_edits(path).map(|_| ()),
         Route::Schedule => {
@@ -315,6 +318,7 @@ fn export_fields<'a>(session: &Session, date: Option<&'a str>, currency: Option<
 }
 
 /// Run a validated batch against the workspace. `base` is the folder relative paths resolve against.
+#[cfg(feature = "local-store")]
 pub fn run(config: &Config, config_bytes: &[u8], base: &Path, store: &mut Workspace) -> Report {
     let mut jobs = Vec::new();
     let mut stopped = false;

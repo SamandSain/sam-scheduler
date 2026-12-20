@@ -7,6 +7,7 @@
 //! is refused with a message and drops it.
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
+#[cfg_attr(target_arch = "wasm32", allow(unused_imports))]
 use std::path::{Path, PathBuf};
 
 /// Most workspaces the file remembers (the least recently used go first).
@@ -49,7 +50,12 @@ pub(crate) fn use_file_for_test(file: Option<PathBuf>) {
     TEST_FILE.with(|f| *f.borrow_mut() = file);
 }
 
+/// The browser keeps the same settings text in the browser's storage under this key (browser_storage.rs).
+#[cfg(target_arch = "wasm32")]
+const STORAGE_KEY: &str = "recent-projects.json";
+
 /// The settings file: recent-projects.json in SAM's settings folder (sam_storage::platform).
+#[cfg(not(target_arch = "wasm32"))]
 fn settings_file() -> Option<PathBuf> {
     #[cfg(test)]
     {
@@ -66,6 +72,7 @@ fn key(workspace: &Path) -> String {
     workspace.display().to_string()
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn read_book(file: &Path) -> Book {
     std::fs::read_to_string(file)
 .ok()
@@ -103,12 +110,39 @@ fn with_list(mut book: Book, workspace: &Path, list: &[String]) -> Book {
 
 /// The recent list of `workspace` kept from earlier sessions (empty when there is none or the file is unreadable).
 pub(crate) fn load(workspace: &Path) -> Vec<String> {
-    settings_file().map(|f| list_in(&read_book(&f), workspace)).unwrap_or_default()
+    #[cfg(target_arch = "wasm32")]
+    {
+        browser_book().map(|book| list_in(&book, workspace)).unwrap_or_default()
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        settings_file().map(|f| list_in(&read_book(&f), workspace)).unwrap_or_default()
+    }
+}
+
+/// The book kept in the browser's storage (None when there is none or it cannot be read).
+#[cfg(target_arch = "wasm32")]
+fn browser_book() -> Option<Book> {
+    let text = crate::browser_storage::get(STORAGE_KEY)?;
+    serde_json::from_str::<Value>(&text).ok().map(|v| Book::from_value(&v))
 }
 
 /// Keeps `list` as the workspace's recent list. A failure to write is not reported: the list is a convenience of the
 /// menu, never a record (as recent-workspaces.txt).
 pub(crate) fn save(workspace: &Path, list: &[String]) {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let book = with_list(browser_book().unwrap_or_default(), workspace, list);
+        if let Ok(text) = serde_json::to_string_pretty(&book.to_value()) {
+            let _ = crate::browser_storage::set(STORAGE_KEY, &text);
+        }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    save_to_file(workspace, list);
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn save_to_file(workspace: &Path, list: &[String]) {
     let Some(file) = settings_file() else { return };
     let book = with_list(read_book(&file), workspace, list);
     if let Some(dir) = file.parent() {

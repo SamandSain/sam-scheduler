@@ -26,6 +26,25 @@ fn refused(actor: &str, args: &[&str]) -> String {
     format!("{err}{out}")
 }
 
+/// changes a lock, a check-out or a check-in is a Preview first).
+fn code_in(preview: &str) -> String {
+    let at = preview.find("approval_code").unwrap_or_else(|| panic!("no approval_code in: {preview}")) + "approval_code".len();
+    let after = &preview[at..];
+    let start = after.find(|c: char| c.is_ascii_hexdigit()).unwrap();
+    let code: String = after[start..].chars().take_while(char::is_ascii_hexdigit).collect();
+    assert_eq!(code.len(), 64, "the printed approval is a SHA-256: {preview}");
+    code
+}
+
+/// An access command's two steps: the Preview, then the same command with --approve and its code.
+fn approved(actor: &str, args: &[&str]) -> String {
+    let preview = ok(actor, args);
+    let code = code_in(&preview);
+    let mut with = args.to_vec();
+    with.extend(["--approve", code.as_str()]);
+    ok(actor, &with)
+}
+
 fn workspace(dir: &Path) -> String {
     let db = dir.join("es.db");
     let mut store = Workspace::create(&db).unwrap();
@@ -43,7 +62,7 @@ fn integration_administration_004_sam_access_ui() {
     let temp = test_temp::TempDir::new();
     let db = workspace(temp.path());
     assert!(ok("ann", &["status", &db, PROJECT]).contains("open to everyone"));
-    let taken = ok("ann", &["take-exclusive", &db, PROJECT]);
+    let taken = approved("ann", &["take-exclusive", &db, PROJECT]);
     assert!(taken.contains("ann"), "{taken}");
     let held = fingerprint(&db);
     let message = refused("bob", &["take-exclusive", &db, PROJECT]);
@@ -52,11 +71,11 @@ fn integration_administration_004_sam_access_ui() {
     assert!(fingerprint(&db) == held, "a refused access command wrote to the workspace");
     let status = ok("bob", &["status", &db, PROJECT]);
     assert!(status.contains("ann"), "status does not name the holder: {status}");
-    let released = ok("ann", &["release", &db, PROJECT]);
+    let released = approved("ann", &["release", &db, PROJECT]);
     assert!(released.contains("Released"), "{released}");
     assert!(ok("bob", &["status", &db, PROJECT]).contains("open to everyone"));
-    ok("bob", &["take-exclusive", &db, PROJECT]);
-    let broken = ok("ann", &["break", &db, PROJECT]);
+    approved("bob", &["take-exclusive", &db, PROJECT]);
+    let broken = approved("ann", &["break", &db, PROJECT]);
     assert!(broken.contains("Broke the lock") && broken.contains("bob"), "{broken}");
     assert!(ok("ann", &["status", &db, PROJECT]).contains("open to everyone"));
 }
@@ -71,11 +90,10 @@ fn integration_administration_005_sam_checkout_ui() {
     let copy = temp.path().join("work.json").display().to_string();
     let untouched = fingerprint(&db);
     let preview = ok("ann", &["check-out", &db, PROJECT, &copy]);
-    assert!(preview.contains("Approve with --approve"), "{preview}");
+    assert!(preview.contains("approval_code"), "{preview}");
     assert!(fingerprint(&db) == untouched, "the check-out Preview wrote to the workspace");
     assert!(!Path::new(&copy).exists(), "the check-out Preview wrote the copy");
-    let sha = preview.rsplit("--approve ").next().unwrap().trim().to_string();
-    assert_eq!(sha.len(), 64, "the printed approval is a SHA-256: {preview}");
+    let sha = code_in(&preview);
     refused("ann", &["check-out", &db, PROJECT, &copy, "--approve", &"0".repeat(64)]);
     assert!(fingerprint(&db) == untouched, "a wrong approval wrote to the workspace");
     let out = ok("ann", &["check-out", &db, PROJECT, &copy, "--approve", &sha]);
@@ -86,9 +104,9 @@ fn integration_administration_005_sam_checkout_ui() {
     refused("bob", &["take-exclusive", &db, PROJECT]);
     let held = fingerprint(&db);
     let in_preview = ok("ann", &["check-in", &db, &copy]);
-    assert!(in_preview.contains("Approve with --approve"), "{in_preview}");
+    assert!(in_preview.contains("approval_code"), "{in_preview}");
     assert!(fingerprint(&db) == held, "the check-in Preview wrote to the workspace");
-    let in_sha = in_preview.rsplit("--approve ").next().unwrap().trim().to_string();
+    let in_sha = code_in(&in_preview);
     refused("bob", &["check-in", &db, &copy, "--approve", &in_sha]);
     let done = ok("ann", &["check-in", &db, &copy, "--approve", &in_sha]);
     assert!(done.contains("Checked in"), "{done}");

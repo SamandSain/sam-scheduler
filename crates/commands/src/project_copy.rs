@@ -5,7 +5,8 @@
 //! Delete: Preview lists what goes with the project and every reason it is refused (a lock, relationships
 //! from other projects); Commit deletes it, its history, its EPS placement and its calendar bindings together.
 //! The part lists come from `sam_storage::project_copy`, which destructures the project types exhaustively.
-use crate::{Result, Session, input_fingerprint, lan::PreviewCommit, project_identity, verify_saved_calculation};
+use crate::{Result, Session, input_fingerprint, lan::PreviewCommit, new_project_identity, verify_saved_calculation};
+#[cfg(feature = "local-store")]
 use sam_storage::{Workspace, project_copy::{CopyOptions, Part}};
 use serde::{Deserialize, Serialize};
 
@@ -94,6 +95,7 @@ fn identity(tag: &str, request: &impl Serialize, revision: i64, digest: &str, li
     Ok(sam_domain::sha256(&serde_json::to_vec(&input).map_err(|e| e.to_string())?))
 }
 
+#[cfg(feature = "local-store")]
 fn build(workspace: &Workspace, request: &CopyRequest) -> Result<Built> {
     let taken = workspace.list()?.iter().any(|p| p.id == request.new_id);
     // A new project's ID fits Admin Preferences, ID Lengths.
@@ -105,10 +107,13 @@ fn build(workspace: &Workspace, request: &CopyRequest) -> Result<Built> {
 /// The copy of a stored project state, wherever the state came from (a standalone workspace or SAM's server).
 /// `new_id_taken` says whether the store already holds a project with the copy's ID.
 fn build_from(new_id_taken: bool, source_state: &sam_domain::workspace::ProjectState, source_revision: i64, request: &CopyRequest) -> Result<Built> {
-    project_identity(&request.new_id)?;
+    new_project_identity(&request.new_id)?;
     let name = request.new_name.as_str();
-    if name.trim().is_empty() || name.len() > 256 || name.chars().any(char::is_control) {
+    if name.trim().is_empty() || name.len() > 256 {
         return Err("The copy needs a name of at most 256 characters.".into());
+    }
+    if name.chars().any(char::is_control) {
+        return Err("The copy's name holds a control character (a line break, tab or similar). Use plain letters, digits and punctuation.".into());
     }
     if request.new_id == request.source {
         return Err("A copy needs a project ID different from the source project's.".into());
@@ -179,6 +184,7 @@ fn copy_lines(request: &CopyRequest, built: &Built) -> Vec<String> {
     lines
 }
 
+#[cfg(feature = "local-store")]
 pub fn copy_preview(workspace: &Workspace, request: &CopyRequest) -> Result<CopyPreview> {
     let built = build(workspace, request)?;
     preview_of(request, &built, &[])
@@ -210,6 +216,7 @@ pub fn copy_preview_from_state(
 
 /// Store the reviewed copy. The Preview is recomputed from what is stored now; if it differs from the one
 /// the author approved, nothing is stored.
+#[cfg(feature = "local-store")]
 pub fn copy_commit(workspace: &mut Workspace, commit: PreviewCommit<CopyRequest>) -> Result<CopyReceipt> {
     let built = build(workspace, &commit.request)?;
     let parts: Vec<PartLine> = built.parts.iter().map(PartLine::from).collect();
@@ -265,6 +272,7 @@ pub struct DeleteFacts {
     pub resource_bindings: Vec<String>,
 }
 
+#[cfg(feature = "local-store")]
 pub fn delete_preview(workspace: &Workspace, request: &DeleteRequest) -> Result<DeletePreview> {
     let plan = workspace.plan_project_delete(&request.project)?;
     let state = workspace.load(&request.project)?.state;
@@ -307,6 +315,7 @@ pub fn delete_preview_from_facts(request: &DeleteRequest, plan: DeleteFacts, sta
 }
 
 /// Delete the reviewed project. Nothing is deleted if the Preview no longer holds or it has a refusal.
+#[cfg(feature = "local-store")]
 pub fn delete_commit(workspace: &mut Workspace, commit: PreviewCommit<DeleteRequest>) -> Result<DeleteReceipt> {
     let current = delete_preview(workspace, &commit.request)?;
     if current.preview_sha256 != commit.preview_sha256 {

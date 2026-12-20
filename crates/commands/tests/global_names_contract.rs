@@ -57,3 +57,30 @@ fn preview_receipt_cancels_and_rejects_uncommitted_intervening_edit() {
     assert!(session.undo());
     assert_eq!(json!(session.state()), intervening);
 }
+
+#[test]
+fn imported_names_can_be_replaced_singly_or_together_without_editing_the_source() {
+    let mut local = Session::new(new_document("NAMES", "Names", "2026-11-09 08:00").unwrap()).unwrap();
+    for id in ["A1000", "A1010"] {
+        local.execute(Command::UpsertActivity { previous_id: None, id: id.into(), name: format!("Old {id}"), wbs: "ROOT".into(), duration_hours: 8 }).unwrap();
+    }
+    let bytes = sam_exchange::project_export::export(local.document(), "2026-11-09", "CAD").unwrap().bytes;
+    let context = sam_exchange::project_import::ImportContext {
+        automatic_scheduling: false, level_during_scheduling: false,
+        recalculate_assignment_costs: false, admin_use_assigned_calendar_conversions: true,
+    };
+    let imported = sam_exchange::project_import::preview(bytes.clone(), sam_exchange::TextEncoding::Utf8, context).unwrap();
+    let mut session = Session::new(imported.document).unwrap();
+    for count in [1, 2] {
+        let rows = ["A1000", "A1010"].into_iter().take(count).map(|id| GlobalNameChange {
+            activity_id: id.into(), old_name: format!("Old {id}"), new_name: format!("New {id}"),
+        }).collect();
+        let approved = session.preview_global_names(rows).unwrap();
+        session.apply_global_names_preview(approved).unwrap();
+        assert_eq!(session.document().activity_names["A1000"], "New A1000");
+        assert_eq!(session.document().activity_names["A1010"], if count == 1 { "Old A1010" } else { "New A1010" });
+        assert_eq!(session.document().source_xer.as_ref().unwrap().bytes, bytes);
+        assert!(session.undo());
+        assert_eq!(session.document().activity_names["A1000"], "Old A1000");
+    }
+}

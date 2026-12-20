@@ -58,7 +58,7 @@ pub struct Replacement { pub from:String, pub to:String }
 #[derive(Serialize,Deserialize)]
 pub struct Preview { pub project:ProjectRevision, pub baseline_report:Report, pub preview_sha256:String }
 pub fn stage(current:ProjectRevision,r:&Request)->Result<(Session,Report),String>{
- if current.revision!=r.expected_revision{return Err(format!("Revision conflict: currently {}",current.revision));}
+ if current.revision!=r.expected_revision{return Err(format!("Revision conflict: currently {}. Nothing was saved. Preview the change again on the current revision.",current.revision));}
  if r.changes.is_empty()||r.changes.len()>MAX_CHANGES{return Err("Baseline maintenance requires 1..32 changes; no partial batch accepted".into());}
  let mut s=Session::from_persisted_state(current.state,current.revision)?;
  if s.dirty(){return Err("Save current project state before changing baselines".into());}
@@ -120,6 +120,7 @@ pub fn identity(r:&Request,state:&sam_domain::workspace::ProjectState,report:&Re
  Ok(sam_domain::sha256(&serde_json::to_vec(&("sam_baseline_maintenance_v1",r,state,report)).map_err(|e|e.to_string())?))
 }
 
+#[cfg(feature = "local-store")]
 pub fn preview_workspace(
     workspace: &sam_storage::Workspace, id: &str, request: &Request,
 ) -> Result<Preview, String> {
@@ -130,6 +131,7 @@ pub fn preview_workspace(
 .map(|(review, _)| review)
 }
 
+#[cfg(feature = "local-store")]
 pub fn commit_workspace(
     workspace: &mut sam_storage::Workspace, id: &str, approval: &PreviewCommit<Request>,
 ) -> Result<ProjectRevision, String> {

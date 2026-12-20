@@ -317,7 +317,13 @@ impl App {
 
     fn open_enterprise_project_structure(&mut self) {
         if self.lan.active() {
-            self.open_dialog(Dialog::SharedEps(crate::eps_ui::Shared::new(self.lan.target().0)));
+            self.open_dialog(Dialog::SharedEps(crate::eps_ui::Shared::opened(crate::sign_in_ui::fixed_origin(self.lan.target().0))));
+        } else if self.store.is_none() {
+            // No local workspace (always so in the browser): the EPS is the server's.
+            match crate::sign_in_ui::signed_in_origin() {
+                Some(origin) => self.open_dialog(Dialog::SharedEps(crate::eps_ui::Shared::opened(origin))),
+                None => self.report(Err("Sign in to a SAM server first (File > Open Shared Project...).".into())),
+            }
         } else {
             self.open_eps(None);
         }
@@ -423,7 +429,7 @@ impl App {
         let Some(path) = crate::file_picker::pick(crate::file_picker::Kind::Save, "Export to Excel", &name) else { return };
         let path = if path.to_lowercase().ends_with(".xlsx") { path } else { format!("{path}.xlsx") };
         let result = sam_exchange::xlsx_table::workbook("Activities", &headers, &rows)
-.and_then(|bytes| sam_commands::write_new(std::path::Path::new(&path), &bytes).map_err(|e| e.to_string()))
+.and_then(|bytes| crate::files::write_new(std::path::Path::new(&path), &bytes).map_err(|e| e.to_string()))
 .map(|()| format!("Exported {} rows to {path}", rows.len()));
         self.report(result);
     }

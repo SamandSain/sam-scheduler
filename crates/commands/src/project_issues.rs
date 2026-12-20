@@ -31,7 +31,7 @@ pub fn remove(doc: &mut ProjectDocument, id: &str) -> Result<()> {
     let i = rows
 .iter()
 .position(|r| r.id.eq_ignore_ascii_case(id))
-.ok_or("Unknown issue")?;
+.ok_or_else(|| format!("Unknown issue {id}: this project has no issue with that ID. workspace issues DB PROJECT_ID lists the issues."))?;
     doc.project_issues.remove(i);
     // A removed generated issue takes its threshold provenance with it.
     sam_domain::thresholds::forget_issue(doc, &rows[i].id);
@@ -41,7 +41,7 @@ pub fn remove(doc: &mut ProjectDocument, id: &str) -> Result<()> {
 /// The subject and body Notify starts from for one issue of the document (CONTROLS-017); the user edits both.
 pub fn notify_draft(doc: &ProjectDocument, id: &str) -> Result<(String, String)> {
     let rows = project_issues::edit_document(doc)?;
-    let issue = rows.iter().find(|r| r.id.eq_ignore_ascii_case(id)).ok_or("Unknown issue")?;
+    let issue = rows.iter().find(|r| r.id.eq_ignore_ascii_case(id)).ok_or_else(|| format!("Unknown issue {id}: this project has no issue with that ID. workspace issues DB PROJECT_ID lists the issues."))?;
     let owner = issue.owner_resource_id.as_ref().map(|rid| {
         doc.resource_directory.iter().find(|r| &r.id == rid).map_or_else(|| rid.clone(), |r| format!("{} | {}", r.id, r.name))
     });

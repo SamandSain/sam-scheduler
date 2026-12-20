@@ -77,6 +77,7 @@ pub(crate) struct Wizard {
     /// Whether the open project is ticked in the page of projects.
     export_current: bool,
     path: String,
+    suggested_path: String,
     /// The wizard's last refusal, shown under the page.
     error: Option<String>,
 }
@@ -90,7 +91,7 @@ impl Wizard {
     pub(crate) fn new(direction: Direction, workspace: &std::path::Path) -> Self {
         let file = match direction {
             Direction::Import => FileAction::Import,
-            Direction::Export => FileAction::ExportSam,
+            Direction::Export => FileAction::ExportXer,
         };
         let path = match Dialog::file(file, workspace) {
             Dialog::File { path, .. } => path,
@@ -105,6 +106,7 @@ impl Wizard {
             msp_type: 0,
             kind: Kind::Project,
             export_current: true,
+            suggested_path: path.clone(),
             path,
             error: None,
         }
@@ -130,6 +132,16 @@ impl Wizard {
 
     /// The choices of the format page in the standard order, then SAM's own.
     fn choices(&self) -> &'static [Choice] {
+        // The browser try-out has no workspace file to bring in or write out: no SAM project file choice there.
+        if crate::app::in_tryout() {
+            return match self.direction {
+                Direction::Import => &[Choice::PmXer, Choice::CompatXml, Choice::Xlsx, Choice::Msp, Choice::Sdef],
+                Direction::Export => &[
+                    Choice::PmXer, Choice::ContractorXer, Choice::CompatXml, Choice::Xlsx, Choice::Msp, Choice::Uncefact, Choice::Ipmdar,
+                    Choice::Cpp, Choice::Csv, Choice::Sdef,
+                ],
+            };
+        }
         match self.direction {
             Direction::Import => &[Choice::PmXer, Choice::CompatXml, Choice::Xlsx, Choice::Msp, Choice::Sam, Choice::Sdef],
             Direction::Export => &[
@@ -156,16 +168,22 @@ impl Wizard {
     }
 
     /// The SAM page this wizard hands over to on Finish.
-    fn target(&self, app: &mut App) -> Result<Dialog, String> {
+    fn target(&self, workspace: &std::path::Path) -> Result<Dialog, String> {
         if let Some(why) = self.refusal() {
             return Err(why);
         }
-        let path = self.path.trim().to_owned();
+        let suggested = self.direction == Direction::Export && self.path == self.suggested_path;
+        let path = if suggested {
+            let Dialog::File { path, .. } = Dialog::file(FileAction::ExportXer, workspace) else { unreachable!() };
+            path
+        } else {
+            self.path.trim().to_owned()
+        };
         let direction = self.direction;
         let page = |format: Format| Dialog::Formats(Box::new(Page::new(direction, format, &path)));
         let with_path = |mut dialog: Dialog| {
             if let Dialog::File { path: shown, .. } = &mut dialog {
-                if !path.is_empty() {
+                if !suggested && !path.is_empty() {
                     *shown = path.clone();
                 }
             }
@@ -174,7 +192,7 @@ impl Wizard {
         Ok(match (direction, self.choice) {
             (Direction::Import, Choice::PmXer) if self.kind != Kind::Project => {
                 let action = if self.kind == Kind::ResourceOnly { FileAction::ImportResourcesXer } else { FileAction::ImportRolesXer };
-                with_path(Dialog::file(action, &app.workspace_path))
+                with_path(Dialog::file(action, workspace))
             }
             (Direction::Import, Choice::PmXer) => Dialog::ImportXer {
                 path: path.clone(),
@@ -192,28 +210,15 @@ impl Wizard {
                 Some((_, format, _)) => page(*format),
                 None => page(Format::MspXml),
             },
-            (Direction::Import, Choice::Sam) => with_path(Dialog::file(FileAction::Import, &app.workspace_path)),
+            (Direction::Import, Choice::Sam) => with_path(Dialog::file(FileAction::Import, workspace)),
             (Direction::Import, Choice::Sdef) => page(Format::Sdef),
             (Direction::Import, _) => return Err("SAM has no import for that choice.".into()),
             (Direction::Export, Choice::PmXer) if self.kind != Kind::Project => {
                 let action = if self.kind == Kind::ResourceOnly { FileAction::ExportResourcesXer } else { FileAction::ExportRolesXer };
-                with_path(Dialog::file(action, &app.workspace_path))
+                with_path(Dialog::file(action, workspace))
             }
-            (Direction::Export, Choice::PmXer) => {
-                app.xer_export_version = if self.xer_version == sam_exchange::xer_version::DEFAULT { String::new() } else { self.xer_version.clone() };
-                app.xer_version_notice = !app.xer_export_version.is_empty();
-                with_path(Dialog::file(FileAction::ExportXer, &app.workspace_path))
-            }
-            // The standard Contractor - (XER): The standard behaviour writes the XER of the same project with the chosen version
-            // in the header, so
-            // it takes the PM export page with the version list entry "6.1" (from "6.1 or later") or "5.0".
-            (Direction::Export, Choice::ContractorXer) => {
-                let version = if self.contractor_version == CONTRACTOR_VERSIONS[0] { "6.1" } else { self.contractor_version.as_str() };
-                app.xer_export_version = version.to_owned();
-                app.xer_version_notice = false;
-                with_path(Dialog::file(FileAction::ExportXer, &app.workspace_path))
-            }
-            (Direction::Export, Choice::CompatXml) => with_path(Dialog::file(FileAction::ExportXml, &app.workspace_path)),
+            (Direction::Export, Choice::PmXer | Choice::ContractorXer) => with_path(Dialog::file(FileAction::ExportXer, workspace)),
+            (Direction::Export, Choice::CompatXml) => with_path(Dialog::file(FileAction::ExportXml, workspace)),
             (Direction::Export, Choice::Xlsx) => page(Format::Xlsx),
             (Direction::Export, Choice::Msp) => match crate::exchange_formats_ui::msp_types(Direction::Export).get(self.msp_type) {
                 Some((_, format, version)) => Dialog::Formats(Box::new(Page::new(direction, *format, &path).with_msp_version(version.unwrap_or(MspVersion::Xml2002_3)))),
@@ -222,10 +227,24 @@ impl Wizard {
             (Direction::Export, Choice::Uncefact) => page(Format::Uncefact),
             (Direction::Export, Choice::Ipmdar) => page(Format::IpmdarSpd),
             (Direction::Export, Choice::Cpp) => page(Format::Cpp),
-            (Direction::Export, Choice::Sam) => with_path(Dialog::file(FileAction::ExportSam, &app.workspace_path)),
-            (Direction::Export, Choice::Csv) => with_path(Dialog::file(FileAction::ExportCsv, &app.workspace_path)),
+            (Direction::Export, Choice::Sam) => with_path(Dialog::file(FileAction::ExportSam, workspace)),
+            (Direction::Export, Choice::Csv) => with_path(Dialog::file(FileAction::ExportCsv, workspace)),
             (Direction::Export, Choice::Sdef) => page(Format::Sdef),
         })
+    }
+
+    /// Use the same file names on both pages. Going back to change the format
+    /// updates an untouched suggestion and leaves a typed name alone.
+    fn suggest_export_path(&mut self, workspace: &std::path::Path) {
+        if self.direction != Direction::Export || self.path != self.suggested_path {
+            return;
+        }
+        self.path = match self.target(workspace) {
+            Ok(Dialog::File { path, .. }) => path,
+            Ok(Dialog::Formats(page)) => page.path().to_owned(),
+            _ => return,
+        };
+        self.suggested_path.clone_from(&self.path);
     }
 
     /// Draws the wizard. Returns whether to close, and the dialog to show in its place.
@@ -262,12 +281,25 @@ impl Wizard {
                 self.error = Some(why);
             } else {
                 self.page += 1;
+                if self.page == self.last_page() { self.suggest_export_path(&app.workspace_path); }
                 self.error = None;
             }
         }
         if clicks.finish {
-            match self.target(app) {
-                Ok(dialog) => replacement = Some(dialog),
+            match self.target(&app.workspace_path) {
+                Ok(dialog) => {
+                    if matches!(&dialog, Dialog::File { action: FileAction::ExportXer, .. }) {
+                        if self.choice == Choice::ContractorXer {
+                            let version = if self.contractor_version == CONTRACTOR_VERSIONS[0] { "6.1" } else { self.contractor_version.as_str() };
+                            app.xer_export_version = version.to_owned();
+                            app.xer_version_notice = false;
+                        } else {
+                            app.xer_export_version = if self.xer_version == sam_exchange::xer_version::DEFAULT { String::new() } else { self.xer_version.clone() };
+                            app.xer_version_notice = !app.xer_export_version.is_empty();
+                        }
+                    }
+                    replacement = Some(dialog);
+                }
                 Err(why) => self.error = Some(why),
             }
         }
@@ -404,4 +436,20 @@ impl App {
         let wizard = Wizard::new(direction, &self.workspace_path);
         self.open_dialog(Dialog::FileWizard(Box::new(wizard)));
     }
+}
+
+#[test]
+fn export_suggests_the_selected_format_before_finish_and_keeps_typed_names() {
+    let workspace = std::path::Path::new("work.db");
+    let mut wizard = Wizard::new(Direction::Export, workspace);
+    assert_eq!(wizard.path, "project.xer");
+    wizard.choice = Choice::Xlsx;
+    wizard.suggest_export_path(workspace);
+    assert_eq!(wizard.path, "project.xlsx");
+    wizard.choice = Choice::Csv;
+    wizard.suggest_export_path(workspace);
+    assert_eq!(wizard.path, "schedule.csv");
+    wizard.path = "my-plan.csv".into();
+    wizard.suggest_export_path(workspace);
+    assert_eq!(wizard.path, "my-plan.csv");
 }

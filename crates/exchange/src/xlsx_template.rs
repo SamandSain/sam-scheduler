@@ -180,8 +180,12 @@ pub fn export(xer: &[u8], template: &Template) -> Result<XlsxExport> {
     template.check()?;
     let (document, encoding) = match XerDocument::parse(xer.to_vec(), TextEncoding::Utf8) {
         Ok(document) => (document, "utf8"),
+        // A file with a UTF-8 byte order mark is UTF-8: its own error is told, not a Windows-1252 complaint about the mark.
+        Err(first) if xer.starts_with(&[0xef, 0xbb, 0xbf]) => return Err(first),
         Err(_) => (XerDocument::parse(xer.to_vec(), TextEncoding::Windows1252)?, "windows1252"),
     };
+    // The release stamp is checked against the same table every import uses.
+    crate::project_import::known_version(&document.header[1])?;
     let mut notes = vec![format!(
         "Written from the SAM template \"{}\"; a template is SAM's own, not a source template file, and no compatibility claim is claimed.",
         template.name

@@ -342,6 +342,15 @@ fn calendar_of<'a>(state: &'a ProjectState, a: &Activity) -> Result<&'a Calendar
     input.additional_calendars.iter().find(|c| c.id == a.calendar).ok_or_else(|| format!("its calendar {} is unknown", a.calendar))
 }
 
+/// The Remaining Duration a curved In Progress Task Dependent Fixed Units or Fixed Units/Time activity held before the last Schedule gave
+/// it the one its remaining units over their Units/Time make (`carry_scheduled_remaining`): progress is measured from the duration the
+/// file's units were spread over, as it was before that Schedule carried the value into the activity.
+fn held_remaining(state: &ProjectState, a: &Activity) -> Option<sam_domain::schedule::Hours> {
+    let before = state.calculation.as_ref()?.transition_v1.as_ref()?.before_activities.get(&a.id)?;
+    let curved = a.activity_type == "task_dependent" && a.status == "in_progress" && matches!(a.duration_type.as_str(), "fixed_units" | "fixed_units_per_time");
+    (curved && before.remaining_duration_hours != a.remaining_duration_hours).then(|| before.remaining_duration_hours.unwrap_or(before.duration_hours))
+}
+
 fn progress_of(a: &Activity) -> Progress {
     Progress {
         status: a.status.clone(),
@@ -737,7 +746,7 @@ pub(crate) fn plan_for(state: &ProjectState, data_date: &str, selected: Option<&
             continue;
         } else {
             let old = if started {
-                a.remaining_duration_hours.and_then(|h| h.whole()).ok_or_else(|| refuse("its Remaining Duration is not whole hours.".into()))?
+                held_remaining(state, a).or(a.remaining_duration_hours).and_then(|h| h.whole()).ok_or_else(|| refuse("its Remaining Duration is not whole hours.".into()))?
             } else {
                 a.duration_hours.whole().ok_or_else(|| refuse("its Original Duration is not whole hours.".into()))?
             };

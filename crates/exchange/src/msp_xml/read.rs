@@ -3,7 +3,7 @@
 //! Read through the same strict parser as XML (no DTD, no entities beyond the five, no foreign
 //! encodings). Everything SAM has no place for and that would change the schedule is refused;
 //! display and computed elements are counted in `ignored` and reported.
-use super::{Assignment, Calendar, Link, Project, Resource, Result, Task, sam_date};
+use super::{Assignment, Calendar, Link, Project, Resource, Result, SamTypes, Task, sam_date};
 use crate::xml::CompatXmlDocument;
 use sam_domain::mspdi::{Exception, Rate, RateSheet};
 
@@ -19,6 +19,11 @@ impl Doc {
     }
     fn text(&self, i: usize, name: &str) -> Option<String> {
         self.kid(i, name).map(|k| self.0.text_of(k).trim().to_owned())
+    }
+    fn custom_value(&self, node: usize, field: &str) -> Option<String> {
+        self.0.kids(node).iter().copied()
+.find(|&x| self.named(x) == Some("ExtendedAttribute") && self.text(x, "FieldID").as_deref() == Some(field))
+.and_then(|x| self.text(x, "Value")).filter(|v| !v.is_empty())
     }
     fn at(&self, i: usize, message: &str) -> String {
         format!("{message} (byte {})", self.0.start_of(i))
@@ -60,11 +65,17 @@ fn flag(text: &str) -> bool {
 }
 fn clock(text: &str, what: &str) -> Result<String> {
     let t = text.trim();
-    let ok = t.len() == 8 && t.as_bytes()[2] == b':' && t.as_bytes()[5] == b':' && &t[6..] == "00" && t[..2].parse::<u32>().is_ok_and(|h| h < 24) && t[3..5].parse::<u32>().is_ok_and(|m| m < 60);
+    // 24:00:00 is the end of the day (SAM's own export writes a shift that ends at midnight so).
+    let ok = t.len() == 8 && t.as_bytes()[2] == b':' && t.as_bytes()[5] == b':' && &t[6..] == "00"
+        && (t[..5] == *"24:00" || (t[..2].parse::<u32>().is_ok_and(|h| h < 24) && t[3..5].parse::<u32>().is_ok_and(|m| m < 60)));
     if !ok {
-        return Err(format!("{what} {text:?} is not a time such as 08:00:00 (a shift ending at midnight is not imported)"));
+        return Err(format!("{what} {text:?} is not a time such as 08:00:00"));
     }
     Ok(t[..5].to_owned())
+}
+/// A shift that ends at 00:00 (Microsoft Project's way) or 24:00 ends at midnight, the end of its day.
+fn shift_end(to: String) -> String {
+    if to == "00:00" { "24:00".to_owned() } else { to }
 }
 
 const PROJECT_READ: &[&str] = &[
@@ -73,7 +84,7 @@ const PROJECT_READ: &[&str] = &[
 ];
 const TASK_READ: &[&str] = &[
     "UID", "ID", "Name", "Active", "Type", "IsNull", "WBS", "OutlineNumber", "OutlineLevel", "Summary", "Milestone", "Duration", "RemainingDuration",
-    "ActualStart", "ActualFinish", "PercentComplete", "ConstraintType", "ConstraintDate", "CalendarUID", "PredecessorLink", "ExtendedAttribute",
+    "ActualStart", "ActualFinish", "PercentComplete", "PhysicalPercentComplete", "ConstraintType", "ConstraintDate", "CalendarUID", "PredecessorLink", "ExtendedAttribute",
 ];
 
 pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
@@ -114,6 +125,24 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
     }
     p.default_calendar = number(&d.text(root, "CalendarUID").ok_or("The project names no CalendarUID")?, "CalendarUID")?;
     p.currency = d.text(root, "CurrencyCode").filter(|c| !c.trim().is_empty());
+    // The aliases that carry the SAM activity ID and SAM's own types on export (Text1 and Text2 extended attributes
+    // named "Activity ID" and "SAM Types"); the project summary task's "Activity ID" is the project's own ID.
+    let (mut id_field, mut types_field, mut settings_field, mut assignment_field) = (None, None, None, None);
+    if let Some(x) = d.kid(root, "ExtendedAttributes") {
+        for &a in d.0.kids(x) {
+            // A project code may share a SAM alias. Older files have no FieldName.
+            if d.text(a, "FieldName").is_some_and(|s| s.starts_with("Outline Code")) {
+                continue;
+            }
+            match d.text(a, "Alias").as_deref() {
+                Some("Activity ID") => id_field = d.text(a, "FieldID"),
+                Some("SAM Types") => types_field = d.text(a, "FieldID"),
+                Some("SAM Settings") => settings_field = d.text(a, "FieldID"),
+                Some("SAM Assignment") => assignment_field = d.text(a, "FieldID"),
+                _ => {}
+            }
+        }
+    }
     // Resources and assignments (EXCHANGE-005). Microsoft Project's unnamed resource (UID 0) and its
     // "unassigned" assignments (ResourceUID -65535) carry nothing and are counted, not imported.
     if let Some(r) = d.kid(root, "Resources") {
@@ -158,16 +187,10 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
                 actual: minutes("ActualWork")?,
                 rate_table: optional_number(&d, asg, "CostRateTable")?.unwrap_or(0),
                 actual_cost: d.text(asg, "ActualCost").filter(|v| !v.is_empty()),
+                units: d.text(asg, "Units").filter(|v| !v.is_empty()),
+                // Earlier exports put a single record on the assignment itself.
+                sam: assignment_field.as_deref().and_then(|field| d.custom_value(asg, field)),
             });
-        }
-    }
-    // The alias that carries the SAM activity ID on export (a Text1 extended attribute named "Activity ID").
-    let mut id_field = None;
-    if let Some(x) = d.kid(root, "ExtendedAttributes") {
-        for &a in d.0.kids(x) {
-            if d.text(a, "Alias").as_deref() == Some("Activity ID") {
-                id_field = d.text(a, "FieldID");
-            }
         }
     }
     if let Some(c) = d.kid(root, "Calendars") {
@@ -181,15 +204,49 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
         return Err("The file holds no base calendar".into());
     }
     if let Some(t) = d.kid(root, "Tasks") {
+        // Match by both UIDs. A missing assignment stays deleted even if its task still has a saved record.
+        let mut records = std::collections::BTreeMap::new();
         for &task in d.0.kids(t) {
-            if let Some(read) = self::task(&d, task, id_field.as_deref(), &mut p)? {
+            if let Some(read) = self::task(&d, task, id_field.as_deref(), types_field.as_deref(), &mut p)? {
+                if let Some(text) = assignment_field.as_deref().and_then(|field| d.custom_value(task, field)) {
+                    match serde_json::from_str::<std::collections::BTreeMap<i64, serde_json::Value>>(&text) {
+                        Ok(rows) => {
+                            for (uid, row) in rows {
+                                records.insert((read.uid, uid), row);
+                            }
+                        }
+                        Err(_) => p.notes.push(format!("Activity {}: SAM could not read the saved assignments. Check the work and duration fields before saving.", read.id)),
+                    }
+                }
                 p.tasks.push(read);
             }
         }
+        for a in &mut p.assignments {
+            if let Some(row) = records.remove(&(a.task_uid, a.resource_uid)) {
+                a.sam = Some(row.to_string());
+            }
+        }
     }
+    // The calculation settings SAM wrote on the project summary task (its "SAM Settings" field): `name=value` words.
+    if let (Some(field), Some(summary)) = (settings_field.as_deref(), d.kid(root, "Tasks").and_then(|t| d.0.kids(t).iter().copied().find(|&k| d.text(k, "UID").as_deref() == Some("0")))) {
+        for &x in d.0.kids(summary) {
+            if d.named(x) == Some("ExtendedAttribute") && d.text(x, "FieldID").as_deref() == Some(field) {
+                for word in d.text(x, "Value").unwrap_or_default().split('|') {
+                    let Some((name, value)) = word.split_once('=') else { continue };
+                    let name = name.trim();
+                    if super::SETTING_NAMES.contains(&name) || name.starts_with("cal.") {
+                        p.settings.insert(name.to_owned(), value.trim().to_owned());
+                    }
+                }
+            }
+        }
+    }
+    p.id = p.tasks.iter().find(|t| t.uid == 0 || t.outline_level == 0).and_then(|t| t.ext_id.clone());
     p.notes.push("Microsoft Project's own start, finish, slack and cost results are not imported: SAM calculates dates itself when you schedule.".into());
-    p.notes.push("Task types map to SAM duration types as Fixed Units to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time and Fixed Work to Fixed Units; constraints map Must Start On to Start On and Must Finish On to Finish On, and the No Earlier/No Later types to On or After/On or Before.".into());
-    p.notes.push("A milestone becomes a Start Milestone, or a Finish Milestone when its constraint is a finish one. The lag calendar is SAM's default (the predecessor's calendar).".into());
+    p.notes.push("Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.".into());
+    if !p.settings.contains_key("sched_calendar_on_relationship_lag") {
+        p.notes.push("No lag calendar was supplied. SAM uses the predecessor's calendar.".into());
+    }
     Ok(p)
 }
 
@@ -252,7 +309,7 @@ fn calendar(d: &Doc, i: usize, p: &mut Project) -> Result<Option<Calendar>> {
                 if let Some(times) = d.kid(x, "WorkingTimes") {
                     for &wt in d.0.kids(times) {
                         let from = clock(&d.text(wt, "FromTime").unwrap_or_default(), &format!("Calendar {uid} exception FromTime"))?;
-                        let to = clock(&d.text(wt, "ToTime").unwrap_or_default(), &format!("Calendar {uid} exception ToTime"))?;
+                        let to = shift_end(clock(&d.text(wt, "ToTime").unwrap_or_default(), &format!("Calendar {uid} exception ToTime"))?);
                         if to <= from {
                             return Err(d.at(wt, &format!("Calendar {uid}: an exception shift {from} to {to} does not end after it starts")));
                         }
@@ -306,7 +363,7 @@ fn calendar(d: &Doc, i: usize, p: &mut Project) -> Result<Option<Calendar>> {
                 if let Some(times) = d.kid(w, "WorkingTimes") {
                     for &wt in d.0.kids(times) {
                         let from = clock(&d.text(wt, "FromTime").unwrap_or_default(), &format!("Calendar {uid} exception FromTime"))?;
-                        let to = clock(&d.text(wt, "ToTime").unwrap_or_default(), &format!("Calendar {uid} exception ToTime"))?;
+                        let to = shift_end(clock(&d.text(wt, "ToTime").unwrap_or_default(), &format!("Calendar {uid} exception ToTime"))?);
                         if to <= from {
                             return Err(d.at(wt, &format!("Calendar {uid}: an exception shift {from} to {to} does not end after it starts")));
                         }
@@ -354,7 +411,7 @@ fn calendar(d: &Doc, i: usize, p: &mut Project) -> Result<Option<Calendar>> {
             if let Some(times) = d.kid(w, "WorkingTimes") {
                 for &wt in d.0.kids(times) {
                     let from = clock(&d.text(wt, "FromTime").unwrap_or_default(), &format!("Calendar {uid} FromTime"))?;
-                    let to = clock(&d.text(wt, "ToTime").unwrap_or_default(), &format!("Calendar {uid} ToTime"))?;
+                    let to = shift_end(clock(&d.text(wt, "ToTime").unwrap_or_default(), &format!("Calendar {uid} ToTime"))?);
                     if to <= from {
                         return Err(d.at(wt, &format!("Calendar {uid}: a shift {from} to {to} does not end after it starts")));
                     }
@@ -395,7 +452,7 @@ fn calendar(d: &Doc, i: usize, p: &mut Project) -> Result<Option<Calendar>> {
     Ok(Some(Calendar { uid, name, days: all.map(Option::unwrap_or_default), holidays, special, exceptions }))
 }
 
-fn task(d: &Doc, i: usize, id_field: Option<&str>, p: &mut Project) -> Result<Option<Task>> {
+fn task(d: &Doc, i: usize, id_field: Option<&str>, types_field: Option<&str>, p: &mut Project) -> Result<Option<Task>> {
     let uid: i64 = number(&d.text(i, "UID").ok_or_else(|| d.at(i, "A Task has no UID"))?, "Task UID")?;
     if d.text(i, "IsNull").is_some_and(|v| flag(&v)) {
         *p.ignored.entry("Tasks/Task (blank row)".into()).or_default() += 1;
@@ -422,7 +479,17 @@ fn task(d: &Doc, i: usize, id_field: Option<&str>, p: &mut Project) -> Result<Op
         for &x in d.0.kids(i) {
             if d.named(x) == Some("ExtendedAttribute") && d.text(x, "FieldID").as_deref() == Some(field) {
                 if let Some(v) = d.text(x, "Value").filter(|v| !v.is_empty()) {
-                    t.id = v;
+                    t.id.clone_from(&v);
+                    t.ext_id = Some(v);
+                }
+            }
+        }
+    }
+    if let Some(field) = types_field {
+        for &x in d.0.kids(i) {
+            if d.named(x) == Some("ExtendedAttribute") && d.text(x, "FieldID").as_deref() == Some(field) {
+                if let Some(v) = d.text(x, "Value").filter(|v| !v.is_empty()) {
+                    t.sam = Some(SamTypes::parse(&v));
                 }
             }
         }
@@ -438,6 +505,7 @@ fn task(d: &Doc, i: usize, id_field: Option<&str>, p: &mut Project) -> Result<Op
         *slot = d.text(i, field).filter(|v| !v.is_empty() && v != "NA").map(|v| sam_date(&v, &format!("{what} {field}"))).transpose()?;
     }
     t.percent = number(&d.text(i, "PercentComplete").unwrap_or_else(|| "0".into()), "PercentComplete")?;
+    t.physical = d.text(i, "PhysicalPercentComplete").filter(|v| !v.is_empty()).map(|v| number::<u32>(&v, "PhysicalPercentComplete")).transpose()?.unwrap_or(0).min(100);
     t.constraint = number(&d.text(i, "ConstraintType").unwrap_or_else(|| "0".into()), "ConstraintType")?;
     t.constraint_date = d.text(i, "ConstraintDate").filter(|v| !v.is_empty() && v != "NA").map(|v| sam_date(&v, &format!("{what} ConstraintDate"))).transpose()?;
     t.calendar = d.text(i, "CalendarUID").map(|v| number(&v, "Task CalendarUID")).transpose()?;

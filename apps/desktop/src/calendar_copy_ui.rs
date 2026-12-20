@@ -6,10 +6,11 @@ use sam_commands::{
     lan::PreviewCommit,
 };
 use sam_domain::{calendars::CalendarType, schedule::Calendar};
+use crate::jobs::wait;
 use sam_lan_client::Client;
 use sam_storage::Workspace;
 use serde_json::{Value, json};
-use std::{path::{Path, PathBuf}, sync::mpsc::{self, Receiver, TryRecvError}};
+use std::{path::{Path, PathBuf}, sync::mpsc::{Receiver, TryRecvError}};
 
 #[derive(Clone)]
 enum Target {
@@ -49,13 +50,15 @@ impl Default for CopyPanel {
     }
 }
 
-fn preview(path: &Path, origin: Option<&str>, source: CopySource, id: String, project: String,
+#[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
+#[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
+async fn preview(path: &Path, origin: Option<&str>, source: CopySource, id: String, project: String,
     namespace: String, destination: CalendarType) -> Result<Reply, String> {
     let fail = |error: sam_lan_client::RequestError| error.to_string();
     let (target, calendar, approval) = if !project.is_empty() {
         let client = origin.map(Client::from_env).transpose()?;
         let revision = match &client {
-            Some(client) => client.open(&project).map_err(fail)?.project.revision,
+            Some(client) => client.open(&project).await.map_err(fail)?.project.revision,
             None => Workspace::open_read_only(path)?.load(&project)?.revision,
         };
         let request = Request {
@@ -63,7 +66,7 @@ fn preview(path: &Path, origin: Option<&str>, source: CopySource, id: String, pr
             changes: vec![Change::CopyProjectCalendar { source, new_id: id.clone(), destination_type: destination }],
         };
         let preview = match client {
-            Some(client) => client.preview_calendars(&project, &request).map_err(fail)?,
+            Some(client) => client.preview_calendars(&project, &request).await.map_err(fail)?,
             None => calendars::preview_workspace(&Workspace::open_read_only(path)?, &project, &request)?,
         };
         let calendar = preview.project.state.document.input.calendar_by_id(&id)
@@ -74,7 +77,7 @@ fn preview(path: &Path, origin: Option<&str>, source: CopySource, id: String, pr
         let batch_id = format!("calendar-copy-{}", sam_domain::sha256(&serde_json::to_vec(&(&id, &copy)).map_err(|e| e.to_string())?));
         let request = json!({"source_namespace":namespace,"batch_id":batch_id,"expected_revision":0,
             "copy":{"calendar_id":id,"source":copy.source,"destination_type":copy.destination_type},"projects":[]});
-        let response: Value = Client::from_env(origin)?.preview_company_calendar(&request).map_err(fail)?;
+        let response: Value = Client::from_env(origin)?.preview_company_calendar(&request).await.map_err(fail)?;
         let calendar = serde_json::from_value(response["result"]["receipt"]["copied_calendar"].clone()).map_err(|e| e.to_string())?;
         let approval = response["preview_sha256"].as_str().ok_or("Preview is missing its approval.")?.to_owned();
         (Target::Company(request), calendar, approval)
@@ -90,12 +93,14 @@ fn preview(path: &Path, origin: Option<&str>, source: CopySource, id: String, pr
     Ok(Reply::Preview(Review { target, preview: calendar, approval }))
 }
 
-fn commit(path: &Path, origin: Option<&str>, review: Review) -> Result<Reply, String> {
+#[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
+#[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
+async fn commit(path: &Path, origin: Option<&str>, review: Review) -> Result<Reply, String> {
     let approval = review.approval;
     match review.target {
         Target::Project { id, request } => {
             if let Some(origin) = origin {
-                Client::from_env(origin)?.commit_calendars(&id, &PreviewCommit { request, preview_sha256: approval })
+                Client::from_env(origin)?.commit_calendars(&id, &PreviewCommit { request, preview_sha256: approval }).await
 .map_err(|e| e.to_string())?;
             } else {
                 calendars::commit_workspace(path, &id, &request, &approval)?;
@@ -108,22 +113,61 @@ fn commit(path: &Path, origin: Option<&str>, review: Review) -> Result<Reply, St
         }
         Target::Company(request) => {
             let _: Value = Client::from_env(origin.ok_or("The shared server is unavailable.")?)?
-.commit_company_calendar(&request, &approval).map_err(|e| e.to_string())?;
+.commit_company_calendar(&request, &approval).await.map_err(|e| e.to_string())?;
             Ok(Reply::Saved(None))
         }
     }
 }
 
+/// The work of a copy request: the closure on the desktop (run on the command stack), an async block in the browser.
+#[cfg(not(target_arch = "wasm32"))]
+macro_rules! copy_work {
+    (move |$path:ident, $origin:ident| $body:expr) => {
+        move |$path: &Path, $origin: Option<&str>| $body
+    };
+}
+#[cfg(target_arch = "wasm32")]
+macro_rules! copy_work {
+    (move |$path:ident, $origin:ident| $body:expr) => {
+        move |$path: PathBuf, $origin: Option<String>| async move {
+            let $path = $path.as_path();
+            let $origin = $origin.as_deref();
+            $body
+        }
+    };
+}
+#[cfg(not(target_arch = "wasm32"))]
+macro_rules! on_stack {
+    ($work:expr) => {
+        sam_commands::on_command_stack(|| $work)
+    };
+}
+#[cfg(target_arch = "wasm32")]
+macro_rules! on_stack {
+    ($work:expr) => {
+        $work.await
+    };
+}
+
 impl CopyPanel {
+    #[cfg(not(target_arch = "wasm32"))]
     fn start(&mut self, ctx: &egui::Context, path: PathBuf, origin: Option<String>,
         work: impl FnOnce(&Path, Option<&str>) -> Result<Reply, String> + Send + 'static) -> Result<(), String> {
-        let (tx, rx) = mpsc::channel();
-        let ctx = ctx.clone();
-        std::thread::Builder::new().name("sam-copy-calendar".into()).spawn(move || {
-            let result = sam_commands::on_command_stack(|| work(&path, origin.as_deref()));
-            let _ = tx.send(result);
-            ctx.request_repaint();
-        }).map_err(|e| e.to_string())?;
+        let rx = crate::jobs::spawn("sam-copy-calendar", ctx, crate::jobs::job!(move {
+            let result = on_stack!(work(&path, origin.as_deref()));
+            result
+        })).map_err(|e| e.to_string())?;
+        self.waiting = Some(rx);
+        Ok(())
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    fn start<F: std::future::Future<Output = Result<Reply, String>> + 'static>(&mut self, ctx: &egui::Context,
+        path: PathBuf, origin: Option<String>, work: impl FnOnce(PathBuf, Option<String>) -> F + 'static) -> Result<(), String> {
+        let rx = crate::jobs::spawn("sam-copy-calendar", ctx, crate::jobs::job!(move {
+            let result = on_stack!(work(path, origin));
+            result
+        })).map_err(|e| e.to_string())?;
         self.waiting = Some(rx);
         Ok(())
     }
@@ -188,7 +232,7 @@ impl CopyPanel {
                 ui.horizontal(|ui| {
                     if ui.add_enabled(enabled, crate::kit::cmd("Commit copy")).clicked() {
                         let started = self.start(ui.ctx(), app.workspace_path.clone(), origin.map(str::to_owned),
-                            move |path, origin| commit(path, origin, review));
+                            copy_work!(move |path, origin| wait!(commit(path, origin, review))));
                         result = started.err().map(Err);
                     }
                     if ui.add(crate::kit::cmd("Cancel copy preview")).clicked() { self.review = None; }
@@ -227,7 +271,7 @@ impl CopyPanel {
                 let namespace = namespace.to_owned();
                 let destination = self.destination;
                 let started = self.start(ui.ctx(), app.workspace_path.clone(), origin.map(str::to_owned),
-                    move |path, origin| preview(path, origin, source, id, project, namespace, destination));
+                    copy_work!(move |path, origin| wait!(preview(path, origin, source, id, project, namespace, destination))));
                 result = started.err().map(Err);
             }
         });

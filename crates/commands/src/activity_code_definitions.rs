@@ -164,7 +164,7 @@ pub fn stage_with_verified_company_sources(current: ProjectRevision, r: &Request
 
 fn stage_inner(current: ProjectRevision, r: &Request) -> Result<Staged> {
     if current.revision != r.expected_revision {
-        return Err(format!("Revision conflict: currently {}", current.revision));
+        return Err(format!("Revision conflict: currently {}. Nothing was saved. Preview the change again on the current revision.", current.revision));
     }
     if r.changes.is_empty() {
         return Err("Enter at least one code definition change; use workspace activity-codes for a read-only view".into());

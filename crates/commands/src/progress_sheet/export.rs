@@ -336,20 +336,21 @@ pub fn build(state: &ProjectState, revision: i64, options: &ExportOptions, expor
     Ok((bytes, report))
 }
 
-/// Builds the workbook and writes it to the new file (an existing file is never replaced).
-pub fn write_new(state: &ProjectState, revision: i64, options: &ExportOptions, exported_at: &str) -> Result<ExportReport> {
-    use std::io::Write;
+/// The workbook for the new file `options.file` names, as bytes (the name must end in.xlsx), and what it holds: what
+/// `write_new` makes before it writes, for a caller with no file system (the browser downloads the bytes).
+pub fn build_new(state: &ProjectState, revision: i64, options: &ExportOptions, exported_at: &str) -> Result<(Vec<u8>, ExportReport)> {
     let path = std::path::Path::new(&options.file);
     if path.extension().and_then(|e| e.to_str()).is_none_or(|e| !e.eq_ignore_ascii_case("xlsx")) {
         return Err("Name the file with .xlsx at the end. Nothing was exported.".into());
     }
-    let (bytes, report) = build(state, revision, options, exported_at)?;
-    let mut file = std::fs::OpenOptions::new()
-.write(true)
-.create_new(true)
-.open(path)
-.map_err(|e| if e.kind() == std::io::ErrorKind::AlreadyExists { format!("{} already exists. Choose a new file name; SAM never replaces a file.", options.file) } else { format!("{}: {e}", options.file) })?;
-    file.write_all(&bytes).and_then(|()| file.sync_all()).map_err(|e| format!("{}: {e}", options.file))?;
+    build(state, revision, options, exported_at)
+}
+
+/// Builds the workbook and writes it to the new file (an existing file is never replaced).
+pub fn write_new(state: &ProjectState, revision: i64, options: &ExportOptions, exported_at: &str) -> Result<ExportReport> {
+    let path = std::path::Path::new(&options.file);
+    let (bytes, report) = build_new(state, revision, options, exported_at)?;
+    sam_domain::safe_files::write_new(path, &bytes)?;
     Ok(report)
 }
 

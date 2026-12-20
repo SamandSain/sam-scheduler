@@ -1260,6 +1260,12 @@ fn integration_exchange_009() {
 fn integration_exchange_007() {
     let bench = Bench::rich();
     bench.schedule(None);
+    let source = imported(&serialize(native_xer()));
+    let held = source.open();
+    assert!(held.export_xlsx_bytes("2027-02-30", CURRENCY).is_err());
+    assert!(held.export_xlsx_subjects_bytes(EXPORT_DATE, "usd").is_err());
+    let (_, report) = held.export_xlsx_bytes(EXPORT_DATE, CURRENCY).unwrap();
+    assert!(report.notes.iter().any(|note| note.contains("not used")));
     let (table_file, subject_file) = (bench.fresh_path("export", "xlsx"), bench.fresh_path("subjects", "xlsx"));
     let session = bench.open();
     let table_report = session.export_xlsx(&table_file, EXPORT_DATE, CURRENCY).unwrap();

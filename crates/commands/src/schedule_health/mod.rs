@@ -23,6 +23,7 @@ use sam_domain::{
     work_time::parse_minutes,
     workspace::{CalculatedSchedule, ProjectDocument, ProjectState},
 };
+#[cfg(feature = "local-store")]
 use sam_storage::Workspace;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -38,6 +39,7 @@ pub struct Request {
 
 /// Run on a project as stored: the saved Check Schedule settings come from `store` (a local workspace) when it has them,
 /// else from the project; the deliberate marks come from the workspace folder. Nothing is written.
+#[cfg(feature = "local-store")]
 pub fn run_plain(state: &ProjectState, store: Option<&Workspace>, request: &Request) -> Result<Report> {
     let records = store.map(|s| crate::shared_records::RecordStore::local(s.path()));
     run_plain_with(state, store, records.as_ref(), request)
@@ -45,6 +47,7 @@ pub fn run_plain(state: &ProjectState, store: Option<&Workspace>, request: &Requ
 
 /// `run_plain` with the deliberate marks read through a records store (the workspace's files, or a shared project's
 /// server records).
+#[cfg(feature = "local-store")]
 pub fn run_plain_with(state: &ProjectState, store: Option<&Workspace>, records: Option<&crate::shared_records::RecordStore>, request: &Request) -> Result<Report> {
     let project_id = state.document.input.project.id.clone();
     let settings = match (&request.settings, store) {
@@ -853,6 +856,7 @@ pub fn require_failing(report: &Report, check: u32, subject: &MarkSubject) -> Re
 
 /// Mark an item deliberate on a workspace project: the item must be one the check lists as failing now and the reason is
 /// required. Writes only the marks file beside the workspace, never the project.
+#[cfg(feature = "local-store")]
 pub fn mark_item(state: &ProjectState, store: &Workspace, check: u32, subject: MarkSubject, reason: &str) -> Result<Mark> {
     mark_item_in(state, store.path(), check, subject, reason)
 }
@@ -872,6 +876,7 @@ pub fn mark_item_with(state: &ProjectState, records: &crate::shared_records::Rec
 }
 
 /// Take a mark back (Remove Mark). Returns whether there was one. Writes only the marks file.
+#[cfg(feature = "local-store")]
 pub fn unmark_item(store: &Workspace, project_id: &str, check: u32, subject: &MarkSubject) -> Result<bool> {
     marks::remove(store.path(), project_id, check, subject)
 }

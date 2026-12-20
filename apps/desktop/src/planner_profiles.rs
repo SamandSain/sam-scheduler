@@ -27,28 +27,43 @@ pub(crate) struct Profiles {
 }
 
 impl Profiles {
-    fn start(&mut self, ctx: &egui::Context, work: impl FnOnce(Target) -> Result<Reply, String> + Send + 'static) {
-        let Some(target) = self.target.clone() else { return; };
-        let ctx = ctx.clone();
-        let (sender, receiver) = mpsc::channel();
-        std::thread::spawn(move || { let _ = sender.send(work(target)); ctx.request_repaint(); });
-        self.work = Some(receiver);
-        self.error = None;
+    #[cfg(not(target_arch = "wasm32"))]
+    fn start(&mut self, ctx: &egui::Context, work: impl FnOnce() -> Result<Reply, String> + Send + 'static) {
+        match crate::jobs::spawn("sam-planner-profiles", ctx, work) {
+            Ok(receiver) => {
+                self.work = Some(receiver);
+                self.error = None;
+            }
+            Err(error) => self.error = Some(format!("Could not start the request: {error}")),
+        }
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    fn start(&mut self, ctx: &egui::Context, work: impl std::future::Future<Output = Result<Reply, String>> + 'static) {
+        match crate::jobs::spawn("sam-planner-profiles", ctx, work) {
+            Ok(receiver) => {
+                self.work = Some(receiver);
+                self.error = None;
+            }
+            Err(error) => self.error = Some(format!("Could not start the request: {error}")),
+        }
     }
 
     pub fn busy(&self) -> bool { self.work.is_some() }
 
     fn refresh(&mut self, ctx: &egui::Context) {
         self.shared_projects = None;
-        self.start(ctx, |target| match target {
-            Target::Local(path) => Ok(Reply::Read(Workspace::open_read_only(&path)?.planner_profiles()?, None)),
-            Target::Shared(origin) => {
-                let client = Client::from_env(&origin)?;
-                let listing = client.planner_profiles().map_err(|e| e.to_string())?;
-                let projects = client.project_catalog().map(planner_table::catalog_rows).map_err(|e| e.to_string())?;
-                Ok(Reply::Read(listing, Some(projects)))
-            }
-        });
+        if let Some(target) = self.target.clone() {
+            self.start(ctx, crate::jobs::job!(move { match target {
+                Target::Local(path) => Ok(Reply::Read(Workspace::open_read_only(&path)?.planner_profiles()?, None)),
+                Target::Shared(origin) => {
+                    let client = Client::from_env(&origin)?;
+                    let listing = crate::jobs::wait!(client.planner_profiles()).map_err(|e| e.to_string())?;
+                    let projects = crate::jobs::wait!(client.project_catalog()).map(planner_table::catalog_rows).map_err(|e| e.to_string())?;
+                    Ok(Reply::Read(listing, Some(projects)))
+                }
+            } }));
+        }
     }
 
     pub(crate) fn refresh_if_idle(&mut self, ctx: &egui::Context) {
@@ -96,13 +111,15 @@ impl Profiles {
         let Some(listing) = &self.listing else { return; };
         let request = Request { scope, expected_revision: listing.book(scope).revision, change };
         self.review = None;
-        self.start(ctx, move |target| {
-            let checked = match target {
-                Target::Local(path) => Workspace::open_read_only(&path)?.preview_planner_profiles(&request)?,
-                Target::Shared(origin) => Client::from_env(&origin)?.preview_planner_profiles(&request).map_err(|e| e.to_string())?,
-            };
-            Ok(Reply::Review(request, checked))
-        });
+        if let Some(target) = self.target.clone() {
+            self.start(ctx, crate::jobs::job!(move {
+                let checked = match target {
+                    Target::Local(path) => Workspace::open_read_only(&path)?.preview_planner_profiles(&request)?,
+                    Target::Shared(origin) => crate::jobs::wait!(Client::from_env(&origin)?.preview_planner_profiles(&request)).map_err(|e| e.to_string())?,
+                };
+                Ok(Reply::Review(request, checked))
+            }));
+        }
     }
 
     pub fn review_controls(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) -> bool {
@@ -125,22 +142,24 @@ impl Profiles {
             });
         }
         if commit && let Some((request, preview)) = self.review.take() {
-            self.start(ctx, move |target| {
-                let approval = PreviewCommit { request, preview_sha256: preview.preview_sha256 };
-                let saved = match target {
-                    Target::Local(path) => {
-                        let mut workspace = Workspace::open(&path)?;
-                        workspace.commit_planner_profiles(&approval.request, &approval.preview_sha256)?;
-                        workspace.planner_profiles()?
-                    }
-                    Target::Shared(origin) => {
-                        let client = Client::from_env(&origin)?;
-                        client.commit_planner_profiles(&approval).map_err(|e| e.to_string())?;
-                        client.planner_profiles().map_err(|e| e.to_string())?
-                    }
-                };
-                Ok(Reply::Saved(saved))
-            });
+            if let Some(target) = self.target.clone() {
+                self.start(ctx, crate::jobs::job!(move {
+                    let approval = PreviewCommit { request, preview_sha256: preview.preview_sha256 };
+                    let saved = match target {
+                        Target::Local(path) => {
+                            let mut workspace = Workspace::open(&path)?;
+                            workspace.commit_planner_profiles(&approval.request, &approval.preview_sha256)?;
+                            workspace.planner_profiles()?
+                        }
+                        Target::Shared(origin) => {
+                            let client = Client::from_env(&origin)?;
+                            crate::jobs::wait!(client.commit_planner_profiles(&approval)).map_err(|e| e.to_string())?;
+                            crate::jobs::wait!(client.planner_profiles()).map_err(|e| e.to_string())?
+                        }
+                    };
+                    Ok(Reply::Saved(saved))
+                }));
+            }
         }
         if cancel { self.review = None; }
         true
@@ -594,7 +613,7 @@ impl Panel {
                 if ui.add(crate::kit::cmd("Export Source Layout")).clicked() {
                     let name = if self.name.trim().is_empty() { view.label().to_owned() } else { self.name.trim().to_owned() };
                     let text = sam_domain::compat_table_layout::write(&name, view, &self.layout);
-                    let result = sam_commands::write_new(std::path::Path::new(&self.path), text.as_bytes()).map_err(|e| e.to_string());
+                    let result = crate::files::write_new(std::path::Path::new(&self.path), text.as_bytes()).map_err(|e| e.to_string());
                     app.report(result.map(|_| "Source layout file written (columns, groups and sorts the file format has fields for).".into()));
                 }
             });
@@ -608,7 +627,7 @@ impl Panel {
             }
             if ui.add(crate::kit::cmd("Export Layout")).clicked() {
                 let result = serde_json::to_vec_pretty(&self.layout).map_err(|e| e.to_string())
-.and_then(|bytes| sam_commands::write_new(std::path::Path::new(&self.path), &bytes));
+.and_then(|bytes| crate::files::write_new(std::path::Path::new(&self.path), &bytes));
                 app.report(result.map(|_| "Layout file written.".into()));
             }
         };

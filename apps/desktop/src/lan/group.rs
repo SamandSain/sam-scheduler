@@ -134,30 +134,34 @@ impl App {
         }).collect();
         let request = SharedOptionsRequest { projects: expected.clone(), options_from: source.into(), choice };
         self.open_projects.options_from = source.into();
-        self.lan.start(ctx, move || super::Reply::Group(Reply::Options {
+        self.lan.start(ctx, crate::jobs::job!(move { super::Reply::Group(Reply::Options {
             choice,
             expected,
-            result: client.save_group_options(&PreviewCommit { request, preview_sha256 })
-.map(|saved| (saved, client.open_group(ids))),
-        }))
+            result: match crate::jobs::wait!(client.save_group_options(&PreviewCommit { request, preview_sha256 })) {
+                Ok(saved) => Ok((saved, crate::jobs::wait!(client.open_group(ids)))),
+                Err(error) => Err(error),
+            },
+        }) }))
     }
 
     pub(crate) fn start_group_level_options(&mut self, ctx: &egui::Context, request: OptionsRequest) -> Result<(), String> {
         let (client, ids) = self.level_group_client()?;
         let expected = request.projects.clone();
-        self.lan.start(ctx, move || super::Reply::Group(Reply::LevelWrite {
+        self.lan.start(ctx, crate::jobs::job!(move { super::Reply::Group(Reply::LevelWrite {
             accepted: false,
             expected,
-            result: client.save_group_leveling_options(&request)
-.map(|saved| (saved.projects, client.open_group(ids))),
-        }))
+            result: match crate::jobs::wait!(client.save_group_leveling_options(&request)) {
+                Ok(saved) => Ok((saved.projects, crate::jobs::wait!(client.open_group(ids)))),
+                Err(error) => Err(error),
+            },
+        }) }))
     }
 
     pub(crate) fn start_group_level_preview(&mut self, ctx: &egui::Context, request: GroupLevelingRequest) -> Result<(), String> {
         let (client, _) = self.level_group_client()?;
-        self.lan.start(ctx, move || super::Reply::Group(Reply::LevelPreview(
-            client.preview_group_leveling(&request),
-)))
+        self.lan.start(ctx, crate::jobs::job!(move { super::Reply::Group(Reply::LevelPreview(
+            crate::jobs::wait!(client.preview_group_leveling(&request)),
+)) }))
     }
 
     pub(crate) fn start_group_level_accept(
@@ -168,14 +172,17 @@ impl App {
             id: member.project_id.clone(),
             revision: member.revision,
         }).collect();
-        self.lan.start(ctx, move || super::Reply::Group(Reply::LevelWrite {
+        self.lan.start(ctx, crate::jobs::job!(move { super::Reply::Group(Reply::LevelWrite {
             accepted: true,
             expected,
-            result: client.accept_group_leveling(&request).map(|saved| {
-                let receipt = saved.into_iter().map(|member| ExpectedProject { id: member.id, revision: member.revision }).collect();
-                (receipt, client.open_group(ids))
-            }),
-        }))
+            result: match crate::jobs::wait!(client.accept_group_leveling(&request)) {
+                Ok(saved) => {
+                    let receipt = saved.into_iter().map(|member| ExpectedProject { id: member.id, revision: member.revision }).collect();
+                    Ok((receipt, crate::jobs::wait!(client.open_group(ids))))
+                }
+                Err(error) => Err(error),
+            },
+        }) }))
     }
 
     fn level_group_client(&self) -> Result<(Client, Vec<String>), String> {
@@ -211,14 +218,14 @@ impl App {
             return Err("Enter at least two distinct project IDs.".into());
         }
         let original = self.open_checkpoint()?;
-        self.lan.start(ctx, move || super::Reply::Group(Reply::Open {
+        self.lan.start(ctx, crate::jobs::job!(move { super::Reply::Group(Reply::Open {
             original,
-            result: (|| {
+            result: crate::jobs::attempt!({
                 let client = Client::from_env(&origin)?;
-                let saved = client.open_group(ids.clone()).map_err(|error| error.to_string())?;
+                let saved = crate::jobs::wait!(client.open_group(ids.clone())).map_err(|error| error.to_string())?;
                 Ok(Group { origin, ids, client, saved, preview: None, refresh_required: false })
-            })(),
-        }))?;
+            }),
+        }) }))?;
         self.report(Ok("Opening shared projects…".into()));
         Ok(())
     }
@@ -226,7 +233,7 @@ impl App {
     pub(crate) fn start_group_refresh(&mut self, ctx: &egui::Context) -> Result<(), String> {
         let group = self.lan.group.as_ref().ok_or("No shared group is open.")?;
         let (client, ids) = (group.client.clone(), group.ids.clone());
-        self.lan.start(ctx, move || super::Reply::Group(Reply::Refresh(client.open_group(ids))))?;
+        self.lan.start(ctx, crate::jobs::job!(move { super::Reply::Group(Reply::Refresh(crate::jobs::wait!(client.open_group(ids)))) }))?;
         self.report(Ok("Reading the current shared group…".into()));
         Ok(())
     }
@@ -265,9 +272,12 @@ impl App {
         let group = self.lan.group.as_ref().ok_or("No shared group is open.")?;
         let request = group.preview.clone().ok_or("Run Schedule (F9) before committing the shared group.")?;
         let (client, ids) = (group.client.clone(), group.ids.clone());
-        self.lan.start(ctx, move || super::Reply::Group(Reply::Commit(
-            client.commit_group(&request).map(|saved| (saved, client.open_group(ids))),
-)))?;
+        self.lan.start(ctx, crate::jobs::job!(move { super::Reply::Group(Reply::Commit(
+            match crate::jobs::wait!(client.commit_group(&request)) {
+                Ok(saved) => Ok((saved, crate::jobs::wait!(client.open_group(ids)))),
+                Err(error) => Err(error),
+            },
+)) }))?;
         Ok("Committing the shared project group…".into())
     }
 

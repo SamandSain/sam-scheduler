@@ -4,8 +4,10 @@ use sam_commands::{
     lan::PreviewCommit,
 };
 
+#[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
+#[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
 impl Client {
-    pub fn excel_template(&self, spec: &str) -> Result<ExcelTemplate, String> {
+    pub async fn excel_template(&self, spec: &str) -> Result<ExcelTemplate, String> {
         use sam_commands::exchange_templates::{Definition, Family, Scope};
         let (scope, name) = spec
 .split_once(':')
@@ -16,7 +18,7 @@ impl Client {
             _ => return Err("Use shared:NAME or personal:NAME.".into()),
         };
         let catalog = self
-.exchange_templates()
+.exchange_templates().await
 .map_err(|error| error.to_string())?;
         catalog
 .entries
@@ -34,24 +36,24 @@ impl Client {
 .ok_or_else(|| format!("Excel catalog template {spec} was not found."))
     }
 
-    pub fn exchange_templates(&self) -> Result<Catalog, RequestError> {
+    pub async fn exchange_templates(&self) -> Result<Catalog, RequestError> {
         let url = self
 .origin
 .join("/api/v1/exchange-templates")
 .map_err(|error| {
                 RequestError::new(None, None, format!("Invalid SAM server URL: {error}"))
             })?;
-        self.project_response(self.send(self.http.get(url))?)
+        self.project_response(self.send(self.http.get(url)).await?).await
     }
 
-    pub fn preview_exchange_template(&self, request: &Request) -> Result<Preview, RequestError> {
-        self.admin_post("/api/v1/exchange-templates-preview", request)
+    pub async fn preview_exchange_template(&self, request: &Request) -> Result<Preview, RequestError> {
+        self.admin_post("/api/v1/exchange-templates-preview", request).await
     }
 
-    pub fn commit_exchange_template(
+    pub async fn commit_exchange_template(
         &self,
         approval: &PreviewCommit<Request>,
 ) -> Result<Preview, RequestError> {
-        self.admin_post("/api/v1/exchange-templates", approval)
+        self.admin_post("/api/v1/exchange-templates", approval).await
     }
 }

@@ -170,6 +170,31 @@ impl<'a> Overlay<'a> {
     }
 
     pub(crate) fn finish(self, encoding: TextEncoding) -> Result<Vec<u8>> {
+        self.finish_as(encoding).map(|(bytes, _)| bytes)
+    }
+
+    /// True when a changed table holds a letter Windows-1252 cannot write (Arabic, Hebrew, Greek, Chinese...).
+    fn holds_letters_outside_1252(&self) -> bool {
+        self.changed.values().any(|table| {
+            table.rows.iter().flatten().any(|cell| !cell.is_ascii() && TextEncoding::windows_1252_as_compat(cell).1 > 0)
+        })
+    }
+
+    /// The file and the encoding it is written in. A Windows-1252 file that must hold a letter outside Windows-1252 is
+    /// written whole as UTF-8 (the unchanged lines are decoded from Windows-1252 first), so no letter becomes "?" and the
+    /// file never mixes two encodings; the caller labels the file with the encoding returned.
+    pub(crate) fn finish_as(self, encoding: TextEncoding) -> Result<(Vec<u8>, TextEncoding)> {
+        if matches!(encoding, TextEncoding::Windows1252) && self.holds_letters_outside_1252() {
+            let (text, _) = encoding_rs::WINDOWS_1252.decode_without_bom_handling(self.base.original_bytes());
+            let mut widened = self.base.clone();
+            widened.raw = text.as_bytes().to_vec();
+            let overlay = Overlay { base: &widened, changed: self.changed };
+            return overlay.finish_in(TextEncoding::Utf8).map(|bytes| (bytes, TextEncoding::Utf8));
+        }
+        self.finish_in(encoding).map(|bytes| (bytes, encoding))
+    }
+
+    fn finish_in(self, encoding: TextEncoding) -> Result<Vec<u8>> {
         if self.changed.is_empty() {
             return Ok(self.base.original_bytes().to_vec());
         }
@@ -248,7 +273,8 @@ impl<'a> Overlay<'a> {
             let mut done = BTreeMap::new();
             for (name, table) in &self.changed {
                 let blank = trailing_blank_header.contains(name.as_str());
-                if table.rows.len() >= 1000 {
+                // The browser cannot start a thread: every table is rendered here, in the same order and to the same bytes.
+                if cfg!(not(target_arch = "wasm32")) && table.rows.len() >= 1000 {
                     spawned.push((name.as_str(), scope.spawn(move || render(table, blank))));
                 } else {
                     done.insert(name.as_str(), render(table, blank));

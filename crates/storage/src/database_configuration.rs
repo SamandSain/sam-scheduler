@@ -308,8 +308,8 @@ impl Book {
 
     /// The saved aliases; no file yet is an empty book.
     pub fn load(path: &Path) -> Result<Self, String> {
-        let text = match std::fs::read_to_string(path) {
-            Ok(text) => text,
+        let text = match std::fs::read(path) {
+            Ok(bytes) => sam_domain::text_input::text(&bytes).map_err(|e| format!("{}: {e}", path.display()))?,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Self::default()),
             Err(e) => return Err(format!("{}: {e}", path.display())),
         };
@@ -329,9 +329,7 @@ impl Book {
             std::fs::create_dir_all(parent).map_err(error)?;
         }
         let text = serde_json::to_string_pretty(self).map_err(error)?;
-        let temporary = path.with_extension("json.tmp");
-        std::fs::write(&temporary, text).map_err(|e| format!("{}: {e}", temporary.display()))?;
-        std::fs::rename(&temporary, path).map_err(|e| format!("{}: {e}", path.display()))
+        sam_domain::safe_files::write_replace(path, text.as_bytes())
     }
 
     pub fn check(&self) -> Result<(), String> {

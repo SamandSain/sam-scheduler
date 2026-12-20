@@ -1,10 +1,11 @@
-use crate::{Result, Session, current, input_fingerprint, json, name, project_identity, validate, verify_saved_calculation, write_new};
+use crate::{Result, Session, current, input_fingerprint, json, name, new_project_identity, validate, verify_saved_calculation, write_new};
 use sam_domain::{
     baselines::{Baseline, BaselineContent, BaselineKind, BaselineMeta, BaselineSlot, LeveledDates},
     workspace::ProjectState,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
+#[cfg(feature = "local-store")]
 use sam_storage::Workspace;
 use std::path::Path;
 
@@ -72,7 +73,7 @@ fn default_copy_name(state: &ProjectState) -> String {
 
 fn require_detachable(state: &ProjectState, id: &str) -> Result<()> {
     if state.baseline_assignments.values().any(|value| value == id) {
-        return Err("Clear every baseline assignment before removing this snapshot".into());
+        return Err("Clear every baseline assignment of this snapshot before removing or restoring it (assign-baseline with the word current clears a slot)".into());
     }
     if state.performance_inputs.as_ref().is_some_and(|saved| saved.request.baseline_id == id) {
         return Err("Clear saved performance inputs before removing their baseline".into());
@@ -137,11 +138,20 @@ impl Session {
     }
     /// `capture_baseline` with the standard details kept beside the snapshot.
     pub fn capture_baseline_with(&mut self, label: &str, meta: BaselineMeta) -> Result<String> {
+        self.capture_baseline_inner(label, meta, true)
+    }
+    /// `capture_baseline_with` for the browser try-out, where the project is held in memory as it goes and there is
+    /// no commit: the baseline is a copy of the project as it is now.
+    pub fn capture_baseline_in_memory(&mut self, label: &str, meta: BaselineMeta) -> Result<String> {
+        self.capture_baseline_inner(label, meta, false)
+    }
+    fn capture_baseline_inner(&mut self, label: &str, meta: BaselineMeta, committed_only: bool) -> Result<String> {
         self.require_whole()?;
         meta.validate()?;
         name(label)?;
+        sam_domain::safe_files::refuse_disguising("The baseline name", label)?;
         let label = label.trim();
-        if self.dirty() || self.revision() < 1 {
+        if committed_only && (self.dirty() || self.revision() < 1) {
             return Err("Commit current changes before capturing a baseline".into());
         }
         if self
@@ -156,12 +166,17 @@ impl Session {
         if let Some(calc) = &self.state.calculation
             && !current(self.document(), calc)?
         {
-            return Err("Current calculation is stale; Schedule and Commit before capture".into());
+            return Err(if committed_only {
+                "Current calculation is stale; Schedule and Commit before capture".into()
+            } else {
+                "The schedule is out of date. Schedule the project (F9), then add the baseline.".to_string()
+            });
         }
         let baseline = Baseline::capture(&BaselineContent {
             kind: BaselineKind::Snapshot,
             name: label.into(),
-            source_revision: self.revision(),
+            // A snapshot's source revision is at least 1; the in-memory project has none until it is saved.
+            source_revision: self.revision().max(1),
             document: self.document().clone(),
             calculation: self.state.calculation.clone(),
             leveled: self.leveled_dates()?,
@@ -250,7 +265,7 @@ impl Session {
     /// `copy_baseline` with the copy's Date Added; the copy keeps the source's Baseline Type.
     pub fn copy_baseline_with(&mut self, source_id: &str, label: Option<&str>, added: Option<&str>) -> Result<String> {
         self.require_whole()?;
-        let source = self.state.baselines.get(source_id).ok_or("Unknown baseline snapshot ID")?;
+        let source = self.state.baselines.get(source_id).ok_or_else(|| format!("This project holds no saved baseline with the ID {source_id:?}. `workspace baselines DB ID` lists them."))?;
         source
 .read(source_id, &self.document().input.project.id)
 .map_err(|e| format!("Only a readable snapshot can be copied: {e}"))?;
@@ -343,6 +358,7 @@ impl Session {
         self.require_whole()?;
         self.updatable(id)?;
         name(label)?;
+        sam_domain::safe_files::refuse_disguising("The baseline name", label)?;
         let label = label.trim();
         if self.state.baselines.iter().any(|(other, b)| other != id && b.raw_name().is_some_and(|n| n.trim() == label)) {
             return Err("Baseline name already exists; choose a new name".into());
@@ -371,7 +387,7 @@ impl Session {
     }
     /// A snapshot this project owns and can read, with no saved performance input on it.
     pub(crate) fn updatable(&self, id: &str) -> Result<BaselineContent> {
-        let capsule = self.state.baselines.get(id).ok_or("Unknown baseline snapshot ID")?;
+        let capsule = self.state.baselines.get(id).ok_or_else(|| format!("This project holds no saved baseline with the ID {id:?}. `workspace baselines DB ID` lists them."))?;
         if capsule.inherited_from.is_some() {
             return Err("Update or rename the snapshot from its owning project".into());
         }
@@ -425,7 +441,7 @@ impl Session {
     pub fn set_baseline_meta(&mut self, id: &str, meta: BaselineMeta) -> Result<()> {
         self.require_whole()?;
         meta.validate()?;
-        let capsule = self.state.baselines.get(id).ok_or("Unknown baseline snapshot ID")?;
+        let capsule = self.state.baselines.get(id).ok_or_else(|| format!("This project holds no saved baseline with the ID {id:?}. `workspace baselines DB ID` lists them."))?;
         if capsule.meta() == meta {
             return Ok(());
         }
@@ -464,14 +480,15 @@ impl Session {
         Ok(())
     }
 
-    /// Restore the selected immutable local snapshot as an editable project.
-    pub fn restore_baseline_project(
-        store: &mut Workspace,
+    /// Every check of a restore, in memory: the revision, the baseline, the new project's ID and the historical revision the
+    #[cfg(feature = "local-store")]
+    fn restore_plan(
+        store: &Workspace,
         owner_id: &str,
         expected_revision: i64,
         baseline_id: &str,
         destination_id: &str,
-) -> Result<(i64, i64)> {
+) -> Result<(ProjectState, ProjectState)> {
         let record = store.load(owner_id)?;
         if record.revision != expected_revision {
             return Err(format!("Restore conflict: expected revision {expected_revision}, stored revision {}.", record.revision).into());
@@ -480,8 +497,36 @@ impl Session {
         // The restored project's ID fits Admin Preferences, ID Lengths.
         store.admin_preferences()?.settings.id_lengths.check(sam_domain::admin_preferences::IdKind::Project, destination_id)?;
         let captured = store.load_revision(owner_id, restore.source_revision())?;
-        let (owner, restored) = restore.finish(captured)?;
+        restore.finish(captured)
+    }
+
+    /// Restore the selected immutable local snapshot as an editable project.
+    #[cfg(feature = "local-store")]
+    pub fn restore_baseline_project(
+        store: &mut Workspace,
+        owner_id: &str,
+        expected_revision: i64,
+        baseline_id: &str,
+        destination_id: &str,
+) -> Result<(i64, i64)> {
+        let (owner, restored) = Self::restore_plan(store, owner_id, expected_revision, baseline_id, destination_id)?;
         Ok(store.save_baseline_restore(expected_revision, &owner, &restored)?)
+    }
+
+    /// What `restore_baseline_project` would refuse, without saving: a Preview that passes is a restore that passes.
+    #[cfg(feature = "local-store")]
+    pub fn check_restore_baseline_project(
+        store: &Workspace,
+        owner_id: &str,
+        expected_revision: i64,
+        baseline_id: &str,
+        destination_id: &str,
+) -> Result<()> {
+        Self::restore_plan(store, owner_id, expected_revision, baseline_id, destination_id)?;
+        if store.list()?.iter().any(|row| row.id == destination_id) {
+            return Err(format!("The workspace already holds a project {destination_id}. Choose another ID for the restored project. Nothing was created.").into());
+        }
+        Ok(())
     }
 }
 
@@ -497,11 +542,11 @@ impl BaselineRestore {
     pub fn prepare(mut owner: ProjectState, baseline_id: &str, destination_id: &str) -> Result<Self> {
         crate::resource_distribution::require_unplanned_recovery(&owner.document)?;
         let owner_id = &owner.document.input.project.id;
-        project_identity(destination_id)?;
+        new_project_identity(destination_id)?;
         if owner_id == destination_id {
             return Err("Restore requires a distinct destination project ID".into());
         }
-        let capsule = owner.baselines.get(baseline_id).ok_or("Unknown baseline snapshot ID")?;
+        let capsule = owner.baselines.get(baseline_id).ok_or_else(|| format!("This project holds no saved baseline with the ID {baseline_id:?}. `workspace baselines DB ID` lists them."))?;
         if capsule.converted_from.is_some() {
             return Err("This baseline's source is retained in the conversion archive. Restore requires archive recovery.".into());
         }
@@ -623,7 +668,7 @@ impl Session {
 .state
 .baselines
 .get(id)
-.ok_or_else(|| "Unknown baseline snapshot ID".to_string())?
+.ok_or_else(|| format!("Unknown baseline snapshot ID {id}: this project has no baseline with that ID. workspace baselines DB PROJECT_ID lists them."))?
 .read(id, &self.document().input.project.id)?;
         dated_content(content)
     }
@@ -697,12 +742,15 @@ impl Session {
 .collect()
     }
     pub fn export_baseline(&self, id: &str, path: &Path) -> Result<()> {
+        write_new(path, self.baseline_bytes(id)?)
+    }
+    pub fn baseline_bytes(&self, id: &str) -> Result<&[u8]> {
         let b = self
 .state
 .baselines
 .get(id)
-.ok_or("Unknown baseline snapshot ID")?;
-        write_new(path, b.snapshot_json.as_bytes())
+.ok_or_else(|| format!("Unknown baseline snapshot ID {id}: this project has no baseline with that ID. workspace baselines DB PROJECT_ID lists them."))?;
+        Ok(b.snapshot_json.as_bytes())
     }
     // The standard XER export carries no baseline,
     // so SAM's XER exports write none and say nothing about them (baselinexml). XML writes each baseline as a

@@ -3,6 +3,7 @@
 //! stored work still uses saves nothing (the assignment guard).
 use crate::lan::PreviewCommit;
 use sam_domain::categories::{Change, Saved, Usage};
+#[cfg(feature = "local-store")]
 use sam_storage::Workspace;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -28,6 +29,7 @@ pub fn identity(request: &Request, before: &Saved, after: &Saved) -> Result<Stri
     Ok(sam_domain::sha256(&serde_json::to_vec(&input).map_err(|e| e.to_string())?))
 }
 
+#[cfg(feature = "local-store")]
 pub fn read(workspace: &Workspace) -> Result<Saved, String> {
     workspace.admin_categories()
 }
@@ -39,12 +41,14 @@ pub fn preview_against(before: &Saved, request: &Request) -> Result<Preview, Str
     Ok(Preview { before: before.clone(), after: plan.after, lines: plan.lines, preview_sha256 })
 }
 
+#[cfg(feature = "local-store")]
 pub fn preview(workspace: &Workspace, request: &Request) -> Result<Preview, String> {
     preview_against(&workspace.admin_categories()?, request)
 }
 
 /// Save the reviewed change. The Preview is recomputed from what is saved now; if it differs from the one the
 /// author approved, nothing is saved.
+#[cfg(feature = "local-store")]
 pub fn commit(workspace: &mut Workspace, commit: PreviewCommit<Request>) -> Result<Saved, String> {
     let current = preview(workspace, &commit.request)?;
     if current.preview_sha256 != commit.preview_sha256 {
@@ -83,6 +87,7 @@ pub fn refusals(before: &Saved, request: &Request, usage: &Usage) -> Vec<String>
 }
 
 /// `commit`, but a change that removes or renames a value still in `usage` saves nothing.
+#[cfg(feature = "local-store")]
 pub fn commit_checked(workspace: &mut Workspace, request: PreviewCommit<Request>, usage: &Usage) -> Result<Saved, String> {
     let before = workspace.admin_categories()?;
     let reasons = refusals(&before, &request.request, usage);
@@ -93,6 +98,7 @@ pub fn commit_checked(workspace: &mut Workspace, request: PreviewCommit<Request>
 }
 
 /// The values stored work in every project saved in this workspace still uses (the local assignment guard).
+#[cfg(feature = "local-store")]
 pub fn workspace_usage(workspace: &Workspace) -> Result<Usage, String> {
     let summaries = workspace.list()?;
     let ids: Vec<&str> = summaries.iter().map(|s| s.id.as_str()).collect();
@@ -107,6 +113,7 @@ pub fn workspace_usage(workspace: &Workspace) -> Result<Usage, String> {
 }
 
 /// `preview` plus what the assignment guard would refuse right now (the local Preview of the dialog).
+#[cfg(feature = "local-store")]
 pub fn preview_in_workspace(workspace: &Workspace, request: &Request) -> Result<(Preview, Vec<String>), String> {
     let preview = preview(workspace, request)?;
     let refusals = refusals(&preview.before, request, &workspace_usage(workspace)?);
@@ -114,6 +121,7 @@ pub fn preview_in_workspace(workspace: &Workspace, request: &Request) -> Result<
 }
 
 /// `commit_checked` over every project saved in the workspace: the local Commit.
+#[cfg(feature = "local-store")]
 pub fn commit_in_workspace(workspace: &mut Workspace, request: PreviewCommit<Request>) -> Result<Saved, String> {
     let usage = workspace_usage(workspace)?;
     commit_checked(workspace, request, &usage)

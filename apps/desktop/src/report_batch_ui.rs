@@ -22,10 +22,29 @@ pub struct Draft {
     /// The review of the change in front of the user, with the hash that binds it.
     review: Option<(Vec<String>, String)>,
     error: Option<String>,
+    /// Browser only: the project's members are still being read from the server.
+    #[cfg(target_arch = "wasm32")]
+    members_pending: Option<String>,
 }
 
 impl Draft {
     pub fn new() -> Self { Self::default() }
+
+    /// Browser only: ask the server for the project's members (again each frame until it answers) and fill the list
+    /// exactly as the desktop does.
+    #[cfg(target_arch = "wasm32")]
+    fn read_members(&mut self, origin: &str, project: &str) {
+        let answer = sam_lan_client::Client::from_env(origin).and_then(|c| {
+            let project = project.to_owned();
+            crate::dialogs::browser_call::call("report-batch-members", || async move { c.notify_members(&project).await.map_err(|e| e.to_string()) })
+        });
+        match answer {
+            Err(e) if crate::dialogs::browser_call::is_busy(&e) => return,
+            Ok(list) => self.members = list.members.into_iter().filter_map(|m| m.address.map(|a| (m.account_id, a))).collect(),
+            Err(e) => self.error = Some(format!("Project members could not be read ({e}); type an address instead.")),
+        }
+        self.members_pending = None;
+    }
 }
 
 impl App {
@@ -35,9 +54,16 @@ impl App {
         // Select Recipient offers the shared project's members that have a sender address (the same list Issue Notify uses).
         if self.lan.active() {
             let (origin, project) = self.lan.target();
-            match sam_lan_client::Client::from_env(&origin).map_err(|e| e.to_string()).and_then(|c| c.notify_members(&project).map_err(|e| e.to_string())) {
+            #[cfg(not(target_arch = "wasm32"))]
+            match sam_lan_client::Client::from_env(&origin).map_err(|e| e.to_string()).and_then(|c| ui_blocking!([sam_lan_client::notify::Members] c.notify_members(&project).map_err(|e| e.to_string()))) {
                 Ok(list) => draft.members = list.members.into_iter().filter_map(|m| m.address.map(|a| (m.account_id, a))).collect(),
                 Err(e) => draft.error = Some(format!("Project members could not be read ({e}); type an address instead.")),
+            }
+            // The browser asks as a job; the window finishes the list when the server answers.
+            #[cfg(target_arch = "wasm32")]
+            {
+                draft.members_pending = Some(project.clone());
+                draft.read_members(&origin, &project);
             }
         }
         self.open_dialog(crate::dialogs::Dialog::ReportBatches { draft: Box::new(draft) });
@@ -45,6 +71,12 @@ impl App {
 
     pub fn report_batches_body(&mut self, ui: &mut egui::Ui, draft: &mut Draft) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Batch Reports");
+        #[cfg(target_arch = "wasm32")]
+        if let Some(project) = draft.members_pending.clone() {
+            crate::dialogs::browser_call::set_ctx(ui.ctx());
+            let origin = self.lan.target().0;
+            draft.read_members(&origin, &project);
+        }
         let Some(session) = self.session.as_ref() else {
             ui.label("Open a project to keep report batches.");
             return (crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(), None);

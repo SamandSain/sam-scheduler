@@ -134,7 +134,7 @@ pub fn check_description(text: &str) -> Result<(), String> {
 
 impl ActivityStep {
     pub fn validate(&self) -> Result<(), String> {
-        crate::workspace::check_compat_id(&self.activity_id)?;
+        crate::workspace::check_saved_compat_id(&self.activity_id)?;
         crate::expenses::identity(&self.id).map_err(
             |_| "Step ID must use 1-40 ASCII letters, digits, dots, underscores or hyphens",
 )?;

@@ -9,13 +9,18 @@
 pub mod alias;
 pub mod contract;
 pub mod objects;
+#[cfg(feature = "local-store")]
 pub mod pmdb;
 pub mod review;
 pub mod rest;
 pub mod rest_catalog;
+#[cfg(feature = "local-store")]
 pub mod status_review;
+#[cfg(feature = "local-store")]
 pub mod views;
+#[cfg(feature = "local-store")]
 pub mod web_fields;
+#[cfg(feature = "local-store")]
 pub mod workflows;
 
 pub use contract::{Change, Error, Filter, HttpRequest, HttpResponse, JobPlan, JobReceipt, Literal, Method, ObjectRow, Operation, Plan, ProviderKind, ReadRequest, Remote, Transport, TransportError};

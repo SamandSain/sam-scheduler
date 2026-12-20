@@ -62,6 +62,51 @@ pub(super) fn identity_at(connection: &Connection, project: &str, revision: i64)
     Ok(former.unwrap_or_else(|| project.to_owned()))
 }
 
+/// Update live project references only. Keep names, source archives, captured snapshots
+/// and the complete previous calculation in the historical revision.
+fn carry_upgrade(state: &mut ProjectState, old: &str, new: &str, own: bool) -> Result<bool, String> {
+    use sam_exchange::source_names;
+    let doc = &mut state.document;
+    let mut changed = own;
+    if own {
+        let mut fields = serde_json::to_value(&*doc).map_err(error)?;
+        source_names::carry_project_subjects(&mut fields, old, new);
+        *doc = serde_json::from_value(fields).map_err(error)?;
+        source_names::carry_working_project(doc, new)?;
+        doc.input.project.id = new.to_owned();
+        if doc.settings.default_project == old {
+            doc.settings.default_project = new.to_owned();
+        }
+    } else if doc.source_xer.is_some() || doc.original_source_xer.is_some() {
+        changed |= source_names::carry_source_project_id(doc, old, new, None)?;
+    }
+    for link in &mut doc.interproject_relationships {
+        if link.predecessor.project == old || link.successor.project == old {
+            link.rekey_project(old, new);
+            changed = true;
+        }
+    }
+    changed |= source_names::carry_leveling_options(state, old, new);
+    changed |= source_names::carry_baselines(state, old, new, own)? > 0;
+    // Group results can name a peer even when no link remains in this document.
+    let names_old = |calc: &sam_domain::workspace::CalculatedSchedule| {
+        calc.open_project_finishes_v1.as_ref().is_some_and(|map| map.contains_key(old))
+            || calc.linked_schedule_v1.as_ref().is_some_and(|group| group.peers.iter().any(|p| p.input.project.id == old))
+            || calc.closed_links_v1.iter().flatten().any(|link| {
+                link.relationship.predecessor.project == old || link.relationship.successor.project == old
+            })
+    };
+    if changed || state.calculation.as_ref().is_some_and(names_old)
+        || state.prior_options_schedule_v1.as_ref().is_some_and(|prior| names_old(&prior.calculation))
+    {
+        state.calculation = None;
+        state.prior_options_schedule_v1 = None;
+        state.accepted_leveling = None;
+        return Ok(true);
+    }
+    Ok(false)
+}
+
 /// A reviewed new Project ID, with everything the caller carried.
 pub struct ProjectRename<'a> {
     /// The ID the project is stored under now.
@@ -139,7 +184,7 @@ impl Workspace {
     fn rename_in_transaction(tx: &Transaction<'_>, rename: &ProjectRename<'_>) -> Result<i64, String> {
         let (old, expected) = (rename.old_id, rename.expected_revision);
         let new = rename.state.document.input.project.id.as_str();
-        sam_domain::workspace::check_compat_id(new)?;
+        sam_domain::workspace::check_new_project_id(new)?;
         Self::require_active_project(tx, old)?;
         // The project is still where the rename was made from.
         Self::require_revision(tx, expected, old)?;
@@ -178,19 +223,7 @@ impl Workspace {
             }
             locks::require_writable_in(tx, id).map_err(|refusal| format!("Project {id} names {old} and cannot follow: {refusal}"))?;
         }
-        // Foreign keys are checked when the transaction commits, so the key and every row naming it move together.
-        tx.execute_batch("PRAGMA defer_foreign_keys = ON;").map_err(error)?;
-        tx.execute_batch(LEDGER).map_err(error)?;
-        for (table, column) in KEYED {
-            if table_exists(tx, table)? {
-                tx.execute(&format!("UPDATE {table} SET {column}=?2 WHERE {column}=?1"), params![old, new]).map_err(error)?;
-            }
-        }
-        let revision = expected.checked_add(1).ok_or("Revision limit reached")?;
-        tx.execute("INSERT INTO project_id_changes(project_id, revision, former_id) VALUES (?1, ?2, ?3)", params![new, revision, old])
-.map_err(error)?;
-        fault_point!("sqlite:rename-after-rekey")?;
-        Self::carry_workspace_records(tx, old, new)?;
+        let revision = Self::rekey(tx, old, new, expected)?;
         // The renamed head, as the next revision under the new key (the save's own checks and locks apply).
         let saved = Self::save_in_transaction(tx, expected, rename.state)?;
         if saved != revision {
@@ -211,6 +244,68 @@ impl Workspace {
             }
         }
         Ok(revision)
+    }
+
+    fn rekey(tx: &Transaction<'_>, old: &str, new: &str, expected: i64) -> Result<i64, String> {
+        // Foreign keys are checked when the transaction commits, so the key and every row naming it move together.
+        tx.execute_batch("PRAGMA defer_foreign_keys = ON;").map_err(error)?;
+        tx.execute_batch(LEDGER).map_err(error)?;
+        for (table, column) in KEYED {
+            if table_exists(tx, table)? {
+                tx.execute(&format!("UPDATE {table} SET {column}=?2 WHERE {column}=?1"), params![old, new]).map_err(error)?;
+            }
+        }
+        let revision = expected.checked_add(1).ok_or("Revision limit reached")?;
+        tx.execute("INSERT INTO project_id_changes(project_id, revision, former_id) VALUES (?1, ?2, ?3)", params![new, revision, old])
+.map_err(error)?;
+        fault_point!("sqlite:rename-after-rekey")?;
+        Self::carry_workspace_records(tx, old, new)?;
+        Ok(revision)
+    }
+
+    /// Only writable opens upgrade. Re-read the IDs under the writer lock so concurrent opens
+    /// cannot both rename the same project. An archived baseline keeps its original source ID.
+    pub(super) fn repair_project_ids(&mut self) -> Result<(), String> {
+        use sam_domain::workspace::repaired_project_id;
+        if !self.project_ids_with_retired()?.iter().any(|id| sam_domain::workspace::has_folder_step(id)) {
+            return Ok(());
+        }
+        let tx = self.connection.transaction_with_behavior(TransactionBehavior::Immediate).map_err(error)?;
+        let mut ids = {
+            let mut q = tx.prepare("SELECT project_id FROM projects ORDER BY project_id").map_err(error)?;
+            q.query_map([], |row| row.get::<_, String>(0)).map_err(error)?.collect::<Result<Vec<_>, _>>().map_err(error)?
+        };
+        let mut taken = ids.iter().map(|id| id.to_lowercase()).collect();
+        let mut messages = Vec::new();
+        for index in 0..ids.len() {
+            let old = &ids[index];
+            let Some(new) = repaired_project_id(old, &taken) else { continue };
+            if Self::project_is_baseline(&tx, old)? {
+                continue;
+            }
+            let mut head = Self::load_head(&tx, old)?;
+            carry_upgrade(&mut head.state, old, &new, true)?;
+            Self::rekey(&tx, old, &new, head.revision)?;
+            let next = Self::store_revision(&tx, head.revision, &head.state, None)?;
+            for peer in &ids {
+                if peer == old || Self::project_is_baseline(&tx, peer)? {
+                    continue;
+                }
+                let mut record = Self::load_head(&tx, peer)?;
+                if carry_upgrade(&mut record.state, old, &new, false)? {
+                    Self::store_revision(&tx, record.revision, &record.state, None)?;
+                }
+            }
+            messages.push(format!("SAM upgraded Project ID {} to {} at revision {next}. Earlier revisions are in history.",
+                sam_domain::safe_files::quoted(old), sam_domain::safe_files::quoted(&new)));
+            taken.insert(new.to_lowercase());
+            ids[index] = new;
+        }
+        tx.commit().map_err(error)?;
+        for message in messages {
+            eprintln!("{message}");
+        }
+        Ok(())
     }
 
     /// The EPS placement, portfolios, global-calendar bindings and timesheets name the project by its ID.
@@ -359,6 +454,38 @@ mod tests {
 
     fn rename<'a>(state: &'a ProjectState, expected: i64) -> ProjectRename<'a> {
         ProjectRename { old_id: OLD, expected_revision: expected, state, peers: Vec::new(), others: BTreeMap::new() }
+    }
+
+    #[test]
+    fn opening_repairs_folder_steps_once_and_keeps_history_and_taken_ids() {
+        let file = path("upgrade-folder-steps");
+        let mut ws = Workspace::create(&file).unwrap();
+        for id in ["..", "_..", "_..-2", r"A\.\B"] {
+            ws.save(0, &renamed(&sample(), id)).unwrap();
+        }
+        drop(ws);
+        assert!(Workspace::open_read_only(&file).unwrap().load("..").is_ok());
+        for _ in 0..2 {
+            let ws = Workspace::open(&file).unwrap();
+            assert_eq!(ws.load("_..-3").unwrap().revision, 2);
+            assert_eq!(ws.load_revision("_..-3", 1).unwrap().document.input.project.id, "..");
+            assert_eq!(ws.load("_..").unwrap().revision, 1);
+            assert_eq!(ws.load(r"A\_.\B").unwrap().revision, 2);
+            assert!(ws.load("..").is_err());
+        }
+    }
+
+    #[test]
+    fn a_failed_upgrade_keeps_the_old_key_and_payload() {
+        let file = path("upgrade-rollback");
+        let mut ws = Workspace::create(&file).unwrap();
+        ws.save(0, &renamed(&sample(), ".")).unwrap();
+        ws.connection.execute_batch("CREATE TRIGGER fail_upgrade BEFORE INSERT ON revisions BEGIN SELECT RAISE(ABORT,'disk full'); END;").unwrap();
+        drop(ws);
+        assert!(Workspace::open(&file).is_err());
+        let ws = Workspace::open_read_only(&file).unwrap();
+        assert_eq!(ws.load(".").unwrap().revision, 1);
+        assert!(ws.load("_.").is_err());
     }
 
     #[test]

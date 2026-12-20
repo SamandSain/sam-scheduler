@@ -65,3 +65,39 @@ fn the_help_names_time_impact_and_the_operation_is_listed() {
     assert!(String::from_utf8_lossy(&help.stdout).contains("time-impact"));
     assert!(Command::new(BIN).args(["help", "--json", "time_impact.run"]).output().unwrap().status.success());
 }
+
+#[test]
+fn a_fragment_tied_only_to_finished_work_is_warned_about() {
+    let temp = test_temp::TempDir::new();
+    // The third update has P1 complete.
+    let update = case::write_updates(temp.path()).remove(2);
+    let db = temp.path().join("ti.db").display().to_string();
+    assert!(Command::new(BIN).args(["workspace", "create", &db]).output().unwrap().status.success());
+    let request = |fragment: Value| json!({"workspace": db, "request": {
+        "update": {"kind": "file", "path": update}, "event": "Extra", "notice_date": "2027-02-01", "fragment": fragment}});
+    let (code, called) = call(&request(json!({"activities": [{"id": "G1", "name": "Extra", "duration_days": 2}], "ties": [{"predecessor": "P1", "successor": "G1"}]})));
+    assert_eq!(code, 0, "{called}");
+    let notes = called["data"]["notes"].to_string();
+    assert!(notes.contains("already finished") && notes.contains("cannot move the finish"), "{notes}");
+    // Tied to work that is not finished: no such warning.
+    let (_, called) = call(&request(json!({"activities": [{"id": "G1", "name": "Extra", "duration_days": 2}], "ties": [{"predecessor": "Q1", "successor": "G1"}]})));
+    assert!(!called["data"]["notes"].to_string().contains("already finished"), "{called}");
+}
+
+#[test]
+fn a_very_large_fragment_is_refused_up_front_with_the_limit_in_words() {
+    let temp = test_temp::TempDir::new();
+    let update = case::write_updates(temp.path()).remove(0);
+    let db = temp.path().join("ti.db").display().to_string();
+    assert!(Command::new(BIN).args(["workspace", "create", &db]).output().unwrap().status.success());
+    let activities: Vec<Value> = (0..501).map(|n| json!({"id": format!("Z{n}"), "name": "Bulk", "duration_days": 1})).collect();
+    let started = std::time::Instant::now();
+    let (_, called) = call(&json!({"workspace": db, "request": {
+        "update": {"kind": "file", "path": update}, "event": "Big", "notice_date": "2027-01-06",
+        "fragment": {"activities": activities, "ties": []}}}));
+    assert!(started.elapsed() < std::time::Duration::from_secs(30), "refused without calculating");
+    assert!(called.to_string().contains("at most 500 new activities"), "{called}");
+    assert!(called["data"]["delay"].is_null(), "no figures for a refused fragment: {called}");
+    let help = Command::new(BIN).args(["help", "--json", "time_impact.run"]).output().unwrap();
+    assert!(String::from_utf8_lossy(&help.stdout).contains("at most 500 new activities"), "the tool description states the limit");
+}

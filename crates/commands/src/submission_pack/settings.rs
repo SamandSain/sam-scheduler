@@ -95,7 +95,14 @@ pub fn file_safe(name: &str) -> String {
     let kept: String = name.chars().filter(|c| *c != ',').map(|c| if c.is_alphanumeric() || matches!(c, ' ' | '-' | '_' | '.') { c } else { '_' }).collect();
     let kept = kept.split_whitespace().collect::<Vec<_>>().join(" ");
     let kept = kept.trim_matches(|c| c == '.' || c == ' ').to_owned();
-    if kept.is_empty() { "_".into() } else { kept }
+    if kept.is_empty() {
+        "_".into()
+    } else if sam_domain::safe_files::check_name(&kept).is_err() {
+        // A name Windows reserves for a device (CON, NUL, COM1...) cannot be a file name: it gets an underscore in front.
+        format!("_{kept}")
+    } else {
+        kept
+    }
 }
 
 /// The project's pack settings in a local workspace; the defaults when it has none. A record from a newer SAM is refused.

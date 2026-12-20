@@ -9,6 +9,21 @@ pub fn parse<T: DeserializeOwned>(bytes: &[u8]) -> Result<T, String> {
     parse_bounded(bytes, crate::request_policy::MAX_REQUEST_BYTES)
 }
 
+/// `parse` for the contents of a named file: an error says which file, and that a file which is not JSON is not JSON
+/// (instead of "expected value at line 1 column 1").
+pub fn parse_named<T: DeserializeOwned>(bytes: &[u8], file: &str) -> Result<T, String> {
+    // A file saved by Windows PowerShell may start with a UTF-8 or UTF-16 byte-order mark: read it as plain UTF-8.
+    let plain = crate::text_input::utf8_bytes(bytes).map_err(|e| format!("The file {file}: {e}"))?;
+    let bytes: &[u8] = &plain;
+    if bytes.len() <= crate::request_policy::MAX_REQUEST_BYTES
+        && let Err(e) = serde_json::from_slice::<Value>(bytes)
+        && (e.is_syntax() || e.is_eof())
+    {
+        return Err(crate::file_messages::not_json(file, &e, bytes));
+    }
+    parse(bytes).map_err(|e| format!("The file {file}: {e}"))
+}
+
 pub fn parse_bounded<T: DeserializeOwned>(bytes: &[u8], max_bytes: usize) -> Result<T, String> {
     if bytes.len() > max_bytes {
         let limit = if max_bytes % (1 << 20) == 0 {
@@ -18,7 +33,8 @@ pub fn parse_bounded<T: DeserializeOwned>(bytes: &[u8], max_bytes: usize) -> Res
         };
         return Err(format!("JSON exceeds {limit}"));
     }
-    let mut unique: UniqueValue = serde_json::from_slice(bytes).map_err(|e| e.to_string())?;
+    let plain = crate::text_input::utf8_bytes(bytes)?;
+    let mut unique: UniqueValue = serde_json::from_slice(&plain).map_err(|e| e.to_string())?;
     crate::legacy_names::translate(&mut unique.0);
     serde_json::from_value(unique.0).map_err(|e| e.to_string())
 }
@@ -79,5 +95,28 @@ impl<'de> Deserialize<'de> for UniqueValue {
             }
         }
         d.deserialize_any(UniqueVisitor)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A JSON file saved by Windows PowerShell (UTF-8 or UTF-16 with a byte-order mark) reads like plain UTF-8, through
+    /// every entry point the command line and the server use.
+    #[test]
+    fn json_with_a_byte_order_mark_is_read() {
+        let text = "{\"name\":\"Plan\",\"n\":3}";
+        let mut utf8 = vec![0xEF, 0xBB, 0xBF];
+        utf8.extend_from_slice(text.as_bytes());
+        let mut utf16 = vec![0xFF, 0xFE];
+        utf16.extend(text.encode_utf16().flat_map(u16::to_le_bytes));
+        for bytes in [text.as_bytes().to_vec(), utf8, utf16] {
+            let value: Value = parse(&bytes).unwrap();
+            assert_eq!(value["n"], 3);
+            let named: Value = parse_named(&bytes, "REQUEST.json").unwrap();
+            assert_eq!(named["name"], "Plan");
+        }
+        assert!(parse_named::<Value>(b"\xEF\xBB\xBF{not json", "REQUEST.json").unwrap_err().contains("REQUEST.json"));
     }
 }

@@ -20,7 +20,7 @@ mod critical_paths {
     }
 }
 
-#[path = "../src/menus.rs"]
+#[path = "../../../crates/ui-kit/src/menus.rs"]
 #[allow(dead_code)] // the window's half of the lists (commands, enable rules) is unused here
 mod menus;
 

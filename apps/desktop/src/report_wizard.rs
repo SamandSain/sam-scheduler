@@ -6,9 +6,9 @@
 //! `workspace run-report` show the same rows. The standard wizard (the database 22.12 help, not captured from
 //! the installed application) has more subject areas; those are part 2.
 use crate::app::App;
-use crate::print::{fit_text, winansi, Paper};
+use crate::print::{fit_text, Ink, Paper};
 use eframe::egui;
-use pdf_writer::{Content, Name, Pdf, Rect, Ref, Str, TextStr};
+use pdf_writer::{Content, Name, Pdf, Rect, Ref, TextStr};
 use sam_commands::{ReportSheet, SheetRow};
 use sam_domain::layouts::{ActivityColumn, ActivityLayout, ActivitySort, GroupBy, GroupLevel, MAX_GROUP_LEVELS};
 use sam_domain::reports::{ReportDefinition, ReportSubject};
@@ -62,8 +62,8 @@ pub(crate) fn shown_sheet(sheet: &ReportSheet, columns: &[ActivityColumn]) -> Re
     out
 }
 
-fn put(c: &mut Content, font: &'static [u8], size: f32, x: f32, y: f32, s: &str) {
-    c.begin_text().set_font(Name(font), size).next_line(x, y).show(Str(&winansi(s))).end_text();
+fn put(c: &mut Content, ink: &mut Ink, font: &'static [u8], size: f32, x: f32, y: f32, s: &str) {
+    ink.draw(c, font, size, x, y, false, s);
 }
 
 /// Draw the sheet as a PDF: the title block on the first page, the column headings on every
@@ -127,6 +127,8 @@ pub fn render(sheet: &ReportSheet, paper: Paper, margin_mm: f32, printed: &str) 
     let pages = chunks.len();
     let (catalog, tree, f1, f2, info) = (Ref::new(1), Ref::new(2), Ref::new(3), Ref::new(4), Ref::new(5));
     let mut pdf = Pdf::new();
+    let mut ink = Ink::default();
+    let font_base = 10 + 2 * pages as i32;
     pdf.catalog(catalog).pages(tree);
     pdf.type1_font(f1).base_font(Name(b"Helvetica")).encoding_predefined(Name(b"WinAnsiEncoding"));
     pdf.type1_font(f2).base_font(Name(b"Helvetica-Bold")).encoding_predefined(Name(b"WinAnsiEncoding"));
@@ -140,16 +142,16 @@ pub fn render(sheet: &ReportSheet, paper: Paper, margin_mm: f32, printed: &str) 
         c.set_fill_rgb(0.13, 0.2, 0.27);
         if !sheet.header.is_empty() {
             let line = fit_text(&sheet.page_text(&sheet.header, n + 1, pages, printed), 9., false, body_w);
-            put(c, F2, 9., margin, ph - margin - 11., &line);
+            put(c, &mut ink, F2, 9., margin, ph - margin - 11., &line);
         }
         if !sheet.footer.is_empty() {
             let line = fit_text(&sheet.page_text(&sheet.footer, n + 1, pages, printed), 8., false, body_w);
-            put(c, F1, 8., margin, margin + 4., &line);
+            put(c, &mut ink, F1, 8., margin, margin + 4., &line);
         }
         let mut y = body_top;
         if n == 0 {
             for (text, size, bold, advance) in &block {
-                put(c, if *bold { F2 } else { F1 }, *size, margin, y - size, text);
+                put(c, &mut ink, if *bold { F2 } else { F1 }, *size, margin, y - size, text);
                 y -= advance;
             }
             y -= 6.;
@@ -158,7 +160,7 @@ pub fn render(sheet: &ReportSheet, paper: Paper, margin_mm: f32, printed: &str) 
         c.set_fill_rgb(0.93, 0.95, 0.96).rect(margin, y - HEAD_ROW_H, body_w.min(widths.iter().sum::<f32>()), HEAD_ROW_H).fill_nonzero();
         c.set_fill_rgb(0.13, 0.2, 0.27);
         for (i, name) in sheet.headings.iter().enumerate() {
-            put(c, F2, 8., xs[i] + 3., y - 12., &fit_text(name, 8., true, widths[i] - 6.));
+            put(c, &mut ink, F2, 8., xs[i] + 3., y - 12., &fit_text(name, 8., true, widths[i] - 6.));
         }
         y -= HEAD_ROW_H;
         for row in rows.iter() {
@@ -172,7 +174,7 @@ pub fn render(sheet: &ReportSheet, paper: Paper, margin_mm: f32, printed: &str) 
                     }
                     c.set_fill_rgb(0.13, 0.2, 0.27);
                     for (i, cell) in cells.iter().enumerate().take(xs.len()) {
-                        put(c, F1, 8., xs[i] + 3., top - 10., &fit_text(cell, 8., false, widths[i] - 6.));
+                        put(c, &mut ink, F1, 8., xs[i] + 3., top - 10., &fit_text(cell, 8., false, widths[i] - 6.));
                     }
                 }
                 SheetRow::Group { level, label, count, cells } => {
@@ -182,10 +184,10 @@ pub fn render(sheet: &ReportSheet, paper: Paper, margin_mm: f32, printed: &str) 
                     let stop = cells.iter().enumerate().skip(1).find(|(_, t)| !t.is_empty()).map_or(xs.len(), |(i, _)| i);
                     let indent = *level as f32 * 8.;
                     let room = xs.get(stop).copied().unwrap_or(margin + widths.iter().sum::<f32>()) - xs[0] - indent - 6.;
-                    put(c, F2, 8., xs[0] + 3. + indent, top - 10., &fit_text(&format!("{label} ({count})"), 8., true, room));
+                    put(c, &mut ink, F2, 8., xs[0] + 3. + indent, top - 10., &fit_text(&format!("{label} ({count})"), 8., true, room));
                     for (i, cell) in cells.iter().enumerate().skip(stop).take(xs.len()) {
                         if !cell.is_empty() {
-                            put(c, F2, 8., xs[i] + 3., top - 10., &fit_text(cell, 8., true, widths[i] - 6.));
+                            put(c, &mut ink, F2, 8., xs[i] + 3., top - 10., &fit_text(cell, 8., true, widths[i] - 6.));
                         }
                     }
                 }
@@ -195,8 +197,12 @@ pub fn render(sheet: &ReportSheet, paper: Paper, margin_mm: f32, printed: &str) 
         pdf.stream(content_id, &content.finish());
         let mut p = pdf.page(page_ids[n]);
         p.parent(tree).media_box(Rect::new(0., 0., pw, ph)).contents(content_id);
-        p.resources().fonts().pair(Name(F1), f1).pair(Name(F2), f2);
+        let mut resources = p.resources();
+        let mut fonts = resources.fonts();
+        fonts.pair(Name(F1), f1).pair(Name(F2), f2);
+        ink.fonts(&mut fonts, font_base);
     }
+    ink.write(&mut pdf, font_base);
     Ok(Rendered { pdf: pdf.finish(), pages })
 }
 
@@ -299,8 +305,7 @@ fn path_has(path: &str, ext: &str) -> bool {
     std::path::Path::new(path).extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case(ext))
 }
 fn write_new_file(path: &str, bytes: &[u8]) -> Result<(), String> {
-    let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(path).map_err(|e| format!("Cannot create {path}: {e}"))?;
-    file.write_all(bytes).map_err(|e| format!("Cannot write {path}: {e}"))
+    crate::files::write_new_io(path, bytes).map_err(|e| format!("Cannot create {path}: {e}"))
 }
 
 enum Action {

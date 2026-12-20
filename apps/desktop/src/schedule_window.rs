@@ -100,6 +100,9 @@ pub(crate) fn log_file_row(ui: &mut egui::Ui, log: &mut LogOptions, width: f32) 
             log.path = chosen;
         }
     });
+    if crate::app::in_tryout() {
+        ui.small("In the browser the log is downloaded as a file with this name.");
+    }
 }
 
 /// Log to file, As Html, the log file with "...", and Overwrite existing / Append to existing.
@@ -135,11 +138,43 @@ pub(crate) fn report_bytes(text: &str, html: bool, starts_file: bool) -> Vec<u8>
     if starts_file { bytes } else { bytes[3..].to_vec() }
 }
 
+/// The last log the browser try-out made: its file name and bytes. The browser has no folder to write to, so the log is
+/// downloaded as a file; the last one is kept here for Append to existing and for View Log.
+static TRYOUT_LOG: std::sync::Mutex<Option<(String, Vec<u8>)>> = std::sync::Mutex::new(None);
+
+/// The file name of a log path (the part after the last slash), or SchedLog.txt when the box holds none.
+fn tryout_log_name(path: &str) -> String {
+    let name = path.replace('\\', "/");
+    let name = name.rsplit('/').next().unwrap_or("").trim().to_owned();
+    if name.is_empty() { "SchedLog.txt".to_owned() } else { name }
+}
+
+/// The browser try-out's log: made in memory and downloaded as a file named as the log box says.
+fn write_log_tryout(log: &LogOptions, text: &str) -> Result<String, String> {
+    let name = tryout_log_name(log.path.trim());
+    let mut last = TRYOUT_LOG.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let bytes = match last.as_ref() {
+        Some((previous_name, previous)) if log.append && *previous_name == name => {
+            let mut all = previous.clone();
+            all.extend_from_slice(b"\r\n");
+            all.extend_from_slice(&report_bytes(text, log.html, false));
+            all
+        }
+        _ => report_bytes(text, log.html, true),
+    };
+    crate::files::write_new(Path::new(&name), &bytes)?;
+    *last = Some((name.clone(), bytes));
+    Ok(format!("Scheduling log downloaded as {name}."))
+}
+
 /// Writes `text` to the log file as the options say. Returns what the status bar reports.
 pub(crate) fn write_log(log: &LogOptions, text: &str) -> Result<String, String> {
     let path = log.path.trim();
     if path.is_empty() {
         return Err("Enter the log file, or turn Log to file off.".into());
+    }
+    if crate::app::in_tryout() {
+        return write_log_tryout(log, text);
     }
     let path = Path::new(path);
     let existing = path.is_file() && std::fs::metadata(path).is_ok_and(|m| m.len() > 0);
@@ -156,6 +191,17 @@ pub(crate) fn write_log(log: &LogOptions, text: &str) -> Result<String, String> 
 
 /// View Log: the log file opened with the program Windows uses for it (a text editor, or the browser for HTML).
 pub(crate) fn view_log(ctx: &egui::Context, log: &LogOptions) -> Result<String, String> {
+    if crate::app::in_tryout() {
+        // The browser has no log file to open: the last log is downloaded again.
+        let last = TRYOUT_LOG.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).clone();
+        return match last {
+            Some((name, bytes)) => {
+                crate::files::write_new(Path::new(&name), &bytes)?;
+                Ok(format!("The last log was downloaded again as {name}."))
+            }
+            None => Err("No log has been made yet. Turn Log to file on and schedule: the log downloads as a file.".into()),
+        };
+    }
     let path = log.path.trim();
     if path.is_empty() || !Path::new(path).is_file() {
         return Err(if path.is_empty() {

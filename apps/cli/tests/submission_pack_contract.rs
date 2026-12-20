@@ -72,7 +72,14 @@ fn settings_are_shown_and_saved_and_the_help_says_what_the_command_does() {
     let db = temp.path().join("sp.db");
     make_workspace(&db);
     let db = db.display().to_string();
-    let saved = Process::new(BIN).args(["submission-pack", "settings", "--workspace", &db, "--project", "SP", "--no-zip", "--reports", "milestones"]).output().unwrap();
+    // A settings change is two steps: the first run shows the settings and a code and saves nothing.
+    let change = ["submission-pack", "settings", "--workspace", &db, "--project", "SP", "--no-zip", "--reports", "milestones"];
+    let preview = Process::new(BIN).args(change).output().unwrap();
+    assert!(preview.status.success(), "{}", String::from_utf8_lossy(&preview.stderr));
+    let preview: Value = serde_json::from_slice(&preview.stdout).unwrap();
+    assert_eq!(preview["saved"], false);
+    let code = preview["preview_sha256"].as_str().unwrap().to_owned();
+    let saved = Process::new(BIN).args(change).args(["--approve", code.as_str()]).output().unwrap();
     assert!(saved.status.success(), "{}", String::from_utf8_lossy(&saved.stderr));
     let shown = Process::new(BIN).args(["submission-pack", "settings", "--workspace", &db, "--project", "SP"]).output().unwrap();
     let settings: Value = serde_json::from_slice(&shown.stdout).unwrap();

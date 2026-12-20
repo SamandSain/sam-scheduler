@@ -143,7 +143,7 @@ pub fn open_target(context: &Context, common: &Common, targets: Targets, writabl
             if !targets.shared() {
                 return Err(AgentError::new(Code::NotSupported, "This operation works only on a local workspace; name a workspace."));
             }
-            let client = Client::from_saved_session(&origin).map_err(|e| AgentError::sign_in(&origin, e))?;
+            let client = context.client(&origin).map_err(|e| AgentError::sign_in(&origin, e))?;
             Ok(Opened::Shared { origin, client })
         }
     }

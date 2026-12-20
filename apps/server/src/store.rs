@@ -111,9 +111,25 @@ pub(crate) const MIGRATIONS: &[(&str, &str)] = migrations![
     "073-xer-source-limit.sql",
     "074-export-base.sql",
     "075-shared-records.sql",
+    "076-account-seats.sql",
+    "077-cloud-sign-in.sql",
+    "078-agent-access.sql",
 ];
+/// The EPS every server starts with when it has none: the namespace, and its one root node.
+pub(crate) const DEFAULT_EPS_NAMESPACE: &str = "Company";
+pub(crate) const DEFAULT_EPS_NODE_ID: &str = "Projects";
+pub(crate) const DEFAULT_EPS_NODE_NAME: &str = "Projects";
+
 pub(crate) const SCHEMA_VERSION: i32 = MIGRATIONS.len() as i32;
 pub(crate) const MIGRATION_LOCK: i64 = 0x5341_4d50_364c_414e;
+
+// Check the objects used by sign-in and revision writes, including when the
+// database already reports the current version. No rows are read.
+const CHECK_AGENT_SCHEMA: &str =
+    "SELECT r.via_app, c.client_id, a.digest, g.token_digest, s.grant_id, v.account_id
+     FROM sam_project_revisions r, sam_agent_clients c, sam_agent_codes a,
+          sam_agent_grants g, sam_spent_refresh s, sam_active_credentials v
+     WHERE false";
 
 /// Schema versions count applied migrations. The file prefix is independent of that count.
 pub(crate) fn schema_before_migration(file: &str) -> i32 {
@@ -252,6 +268,20 @@ impl Store {
         &self.pool
     }
 
+    /// Each test runtime gets its own pool. Migrate the shared disposable schema once
+    /// before any test uses it, even when many tests start together.
+    #[cfg(test)]
+    pub(crate) async fn connect_test_database() -> Option<Self> {
+        static READY: tokio::sync::OnceCell<()> = tokio::sync::OnceCell::const_new();
+        let url = std::env::var("SAM_TEST_DATABASE_URL").ok()?;
+        let store = Self::connect(&url).unwrap();
+        READY.get_or_init(|| async {
+            store.migrate().await.unwrap();
+            store.check_schema().await.unwrap();
+        }).await;
+        Some(store)
+    }
+
     pub(crate) fn connect(database_url: &str) -> Result<Self, Failure> {
         let config: Config = database_url.parse().map_err(|_| {
             Failure::Invalid("SAM_DATABASE_URL is not a valid PostgreSQL connection string.".into())
@@ -306,7 +336,21 @@ impl Store {
         for (_, migration) in &MIGRATIONS[current as usize..] {
             tx.batch_execute(migration).await?;
         }
+        tx.batch_execute(CHECK_AGENT_SCHEMA).await?;
         let sealed = crate::mail::seal_plaintext_passwords(&tx, self.secret_key()).await?;
+        // A server with no EPS gets a plain one to start from, so a team working only in the browser can make its
+        // first project. A server that already has an EPS is left alone, so running this again changes nothing.
+        let started = tx.execute(
+            "INSERT INTO sam_migration_eps_directories (source_namespace, revision)
+             SELECT $1, 1 WHERE NOT EXISTS (SELECT 1 FROM sam_migration_eps_directories)",
+            &[&DEFAULT_EPS_NAMESPACE],
+).await?;
+        if started == 1 {
+            tx.execute(
+                "INSERT INTO sam_migration_eps_nodes (source_namespace, source_id, name, parent_source_id) VALUES ($1, $2, $3, NULL)",
+                &[&DEFAULT_EPS_NAMESPACE, &DEFAULT_EPS_NODE_ID, &DEFAULT_EPS_NODE_NAME],
+).await?;
+        }
         if current != SCHEMA_VERSION {
             tx.execute(
                 "INSERT INTO sam_schema_version (only_row, version) VALUES (true, $1)
@@ -314,7 +358,11 @@ impl Store {
                 &[&SCHEMA_VERSION],
 ).await?;
         }
+        let repairs = project_rename::repair_ids(&tx).await?;
         tx.commit().await?;
+        for message in repairs {
+            crate::logging::line(message.trim_end());
+        }
         Ok(sealed)
     }
 
@@ -326,7 +374,9 @@ impl Store {
         let version = row.ok_or(Failure::Invariant(
             "Run sam-server migrate for this database.",
 ))?;
-        require_schema_version(version.get(0))
+        require_schema_version(version.get(0))?;
+        client.batch_execute(CHECK_AGENT_SCHEMA).await?;
+        Ok(())
     }
 
     pub(crate) async fn account(&self, digest: [u8; 32]) -> Result<Account, Failure> {
@@ -478,6 +528,10 @@ impl Store {
             held.require_all(&account.also)?;
             held.require_extras(account)?;
         }
+        if access == ProjectAccess::Write {
+            // A change another person's lock would refuse at the save is refused at its Preview too.
+            crate::checkout::require_writable_in_preview(tx, project_id, account).await?;
+        }
         let row = tx
 .query_opt(
                 "SELECT p.head_revision, r.state_payload
@@ -525,10 +579,10 @@ impl Store {
 
     pub(crate) async fn save_schedule(
         &self, id: &str, account: &Account, expected: i64, state: ProjectState,
-        peers: &BTreeMap<String, i64>,
+        peers: &BTreeMap<String, i64>, changed: bool,
 ) -> Result<ProjectRevision, Failure> {
         if peers.is_empty() {
-            let saved = self.save(id, account, expected, state).await?;
+            let saved = self.save_checked(id, account, expected, state, changed).await?;
             self.keep_export_base_after_save(id, &saved);
             return Ok(saved);
         }
@@ -560,7 +614,7 @@ impl Store {
             let loaded = Self::load_in(&tx, peer, account, ProjectAccess::FullRead).await?;
             require_read_scope(&tx, account, &loaded.project.state, true).await?;
         }
-        let saved = Self::save_in(&tx, id, account, expected, state, true).await?;
+        let saved = Self::save_in(&tx, id, account, expected, state, changed).await?;
         fault_point!("pg:before-commit")?;
         tx.commit().await?;
         fault_point!("pg:after-commit")?;
@@ -744,6 +798,7 @@ impl Store {
         }
         fault_point!("pg:after-head-update")?;
         xer_sources::insert_revision(tx, project_id, next, &bytes, &state, Some(&account.id)).await?;
+        crate::agents::attribute(tx, account, project_id, next).await?;
         fault_point!("pg:after-history-insert")?;
         // A changed responsible manager moves the OBS-derived grants with it (ADMINISTRATION-002).
         crate::global_security::sync(tx, Some((project_id, &state))).await?;
@@ -825,9 +880,20 @@ impl Store {
         if tx.query_opt("SELECT 1 FROM sam_accounts WHERE account_id = $1 AND deleted_at IS NULL", &[&account]).await?.is_none() {
             return Err(Failure::Invalid(format!("There is no current SAM account {account}.")));
         }
+        if tx.query_opt("SELECT 1 FROM sam_projects WHERE project_id = $1", &[&project]).await?.is_none() {
+            // Round 2: an unknown project reached the person as "db error" (the foreign key's refusal).
+            let held: Vec<String> = tx.query("SELECT project_id FROM sam_projects ORDER BY project_id LIMIT 20", &[]).await?
+.iter().map(|row| row.get::<_, String>(0)).collect();
+            return Err(Failure::Invalid(if held.is_empty() {
+                format!("There is no project {project} on this server, and it holds no projects yet.")
+            } else {
+                format!("There is no project {project} on this server. It holds: {}.", held.join(", "))
+            }));
+        }
         if tx.query_opt("SELECT 1 FROM sam_security_profiles WHERE profile_name = $1 FOR SHARE", &[&profile]).await?.is_none() {
             return Err(Failure::Invalid(format!("There is no security profile {profile}.")));
         }
+        crate::seats::require_profile_fits(&tx, account, profile).await?;
         tx.execute(
             "INSERT INTO sam_project_memberships (project_id, account_id, profile) VALUES ($1, $2, $3)
              ON CONFLICT (project_id, account_id) DO UPDATE SET profile = excluded.profile",
@@ -939,6 +1005,17 @@ fn require_schema_version(version: i32) -> Result<(), Failure> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn shared_test_store_is_ready_for_agent_access() {
+        let Some(store) = Store::connect_test_database().await else { return };
+        store.check_schema().await.unwrap();
+        let client = store.pool().get().await.unwrap();
+        let version: i32 = client.query_one(
+            "SELECT version FROM sam_schema_version WHERE only_row", &[],
+).await.unwrap().get(0);
+        assert!(version > schema_before_migration("078-agent-access.sql"));
+    }
 
     #[test]
     fn accepts_only_canonical_synthetic_tokens() {

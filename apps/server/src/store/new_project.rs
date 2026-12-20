@@ -56,6 +56,7 @@ impl Store {
             "UPDATE sam_project_revisions SET editor_account_id = $2 WHERE project_id = $1 AND revision = 1",
             &[&id, &actor.id],
 ).await?;
+        crate::agents::attribute(&tx, actor, id, 1).await?;
         tx.execute(
             "INSERT INTO sam_project_memberships (project_id, account_id, profile) VALUES ($1, $2, 'Editor')",
             &[&id, &actor.id],

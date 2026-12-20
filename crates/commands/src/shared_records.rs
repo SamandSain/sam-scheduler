@@ -203,8 +203,8 @@ pub fn check_name(kind: Kind, name: &str) -> std::result::Result<(), String> {
     if trimmed.is_empty() || trimmed != name {
         return Err("Name the record with 1 to 256 characters, with no space at the start or the end.".into());
     }
-    if name.chars().count() > MAX_NAME_CHARS || name.chars().any(char::is_control) {
-        return Err("Name the record with 1 to 256 characters and no control characters.".into());
+    if name.chars().count() > MAX_NAME_CHARS || name.chars().any(|c| if matches!(kind, Kind::Submission | Kind::TimeImpact | Kind::WindowAnalysis) { sam_domain::safe_files::is_hidden_or_control(c) } else { sam_domain::safe_files::is_disguising(c) }) {
+        return Err("Name the record with 1 to 256 characters and no control, hidden, text-direction or look-alike space characters.".into());
     }
     Ok(())
 }
@@ -411,9 +411,9 @@ impl std::fmt::Debug for RecordStore {
     }
 }
 
-/// The time now, UTC, `YYYY-MM-DD HH:MM`.
+/// The time now, UTC, labelled: `YYYY-MM-DD HH:MM UTC` (the one rule for every time a saved record carries).
 pub fn now() -> String {
-    chrono::Utc::now().format("%Y-%m-%d %H:%M").to_string()
+    chrono::Utc::now().format("%Y-%m-%d %H:%M UTC").to_string()
 }
 
 /// Read a record's body as the feature's type; a body that is not that type is refused in plain words.

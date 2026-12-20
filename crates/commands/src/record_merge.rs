@@ -179,6 +179,17 @@ pub fn plan(
     })
 }
 
+/// What to tell the person after a merge was saved: a merge of a project set to schedule automatically is calculated before it is
+/// saved; any other merged project is saved as an edit leaves it, without calculated dates, and needs Schedule. None when
+/// the dates are current.
+pub fn schedule_note(saved: &ProjectState) -> Option<&'static str> {
+    if saved.calculation.is_some() {
+        None
+    } else {
+        Some("The merged project has no calculated dates yet: run Schedule to calculate them (a merge calculates them itself only for a project set to schedule automatically).")
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -199,6 +210,12 @@ mod tests {
         let id = next.document.input.activities[activity].id.clone();
         next.document.activity_names.insert(id, name.into());
         next
+    }
+
+    #[test]
+    fn a_merged_project_without_a_calculation_says_it_needs_scheduling() {
+        let note = schedule_note(&state()).expect("an unscheduled state needs scheduling");
+        assert!(note.contains("run Schedule"), "{note}");
     }
 
     #[test]

@@ -258,7 +258,7 @@ pub fn editable(doc: &ProjectDocument) -> Result<Vec<Record>, String> {
 /// Role, unit, shift and curve IDs and the activities resource details name, as the standard behaviour allows its short IDs
 ///; resource IDs as expected.
 fn id(s: &str) -> Result<(), String> {
-    crate::workspace::check_compat_id(s)
+    crate::workspace::check_saved_compat_id(s)
 }
 fn quantity(s: &str) -> Result<(), String> {
     costs::decimal(s).map(|_| ())
@@ -300,7 +300,7 @@ pub fn validate(doc: &ProjectDocument) -> Result<(), String> {
             return Err("Duplicate resource detail identity".into());
         }
         if let Some(r) = row.resource() {
-            crate::workspace::check_compat_resource_id(r)?;
+            crate::workspace::check_saved_compat_resource_id(r)?;
             if !resources.contains_key(r) {
                 return Err("Resource detail references unknown resource".into());
             }

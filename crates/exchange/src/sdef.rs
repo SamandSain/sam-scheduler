@@ -78,8 +78,18 @@ fn count(p: &mut Project, key: &str) {
 
 /// Read an SDEF file into the neutral project model. Refuses what it cannot keep, naming the line.
 pub(crate) fn read(bytes: &[u8]) -> Result<Project> {
+    if let Some(words) = sam_domain::file_messages::not_kind_words(bytes, "an SDEF file") {
+        return Err(words);
+    }
     let text = std::str::from_utf8(bytes).map_err(|_| "An SDEF file is ASCII text; this file holds other characters".to_owned())?;
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
+    let first = text.lines().find(|line| !line.trim().is_empty()).unwrap_or_default();
+    if first.is_empty() {
+        return Err("The file is empty. Choose an SDEF file starting with VOLM or PROJ.".into());
+    }
+    if !matches!(first.get(..4).unwrap_or(first).trim(), "VOLM" | "PROJ" | "CLDR" | "HOLI" | "ACTV" | "PRED" | "PROG" | "UNIT" | "END") {
+        return Err("This looks like plain text. Choose an SDEF file starting with VOLM or PROJ.".into());
+    }
     let mut p = Project { minutes_per_day: DAY, minutes_per_week: DAY * 5, days_per_month: 20, ..Project::default() };
     let mut calendars: Vec<(char, Calendar)> = vec![];
     let mut tasks: Vec<Task> = vec![];
@@ -252,6 +262,9 @@ pub(crate) fn read(bytes: &[u8]) -> Result<Project> {
     if !proj_seen {
         return Err("The file has no PROJ record".into());
     }
+    if !ended {
+        return Err("The SDEF file has no END record and may be cut off. Export the whole file again, including all PRED records.".into());
+    }
     if calendars.is_empty() {
         return Err("The file has no CLDR (calendar) record".into());
     }
@@ -331,6 +344,8 @@ pub struct SdefExportReport {
     /// Durations and lags that were not a whole number of the calendar's days and were rounded to the nearest day.
     pub rounded_values: usize,
     pub names_shortened: usize,
+    /// Saved snapshots are separate from the current schedule.
+    pub baselines_left_out: usize,
     pub note: &'static str,
 }
 pub struct SdefExport {
@@ -579,6 +594,7 @@ pub fn export(doc: &ProjectDocument) -> Result<SdefExport> {
         calendar_codes: ordered.iter().map(|c| (code_of[c.id.as_str()].to_string(), c.id.clone())).collect(),
         rounded_values: rounded,
         names_shortened: shortened,
+        baselines_left_out: 0,
         note: NOTE,
     };
     Ok(SdefExport { bytes, report })

@@ -87,7 +87,7 @@ pub(crate) static EXPORT: Reviewed = Reviewed {
 
 fn export_options(ask: &Ask<'_>) -> Result<ExportOptions, AgentError> {
     let request: ExportRequest = parse(ask.request)?;
-    let path = ask.context.output_path(&request.file)?;
+    let path = ask.context.output_path_ext(&request.file, &["xlsx"])?;
     let state = ask.project.session.state();
     let activities = match request.activities {
         Some(a) => a,

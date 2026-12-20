@@ -44,7 +44,8 @@ fn preflight_and_reader_offsets_are_original_bytes() {
 );
     let s = doc("<Project><bad></Project>");
     let e = CompatXmlDocument::parse(s.as_bytes().to_vec()).unwrap_err();
-    assert!(e.contains("[byte "), "{e}");
+    assert!(e.contains("[byte ") && e.contains("line 2") && e.contains("closing tags"), "{e}");
+    assert!(!sam_domain::file_messages::library_words(&e).contains("[byte "));
 }
 #[test]
 fn parent_mismatch_and_ambiguous_ids() {

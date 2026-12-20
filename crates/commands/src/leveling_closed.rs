@@ -5,9 +5,11 @@ use sam_domain::{
     workspace::{ProjectDocument, ResourceType},
 };
 use sam_exchange::{TextEncoding, project_import::{ImportContext, preview_source}, source_leveling};
+#[cfg(feature = "local-store")]
 use sam_storage::{Record, Workspace};
 use std::collections::{BTreeMap, BTreeSet};
 
+#[cfg(feature = "local-store")]
 pub(super) fn resolve(
     store: &Workspace,
     document: &ProjectDocument,
@@ -302,6 +304,7 @@ fn demand_from_windows(
 /// retained file is read from that file (each RSRC rsrc_id whose rsrc_short_name is one of this project's Labor
 /// Resource IDs maps to it). A project sharing no Labor resource holds nothing to consider and is left out, as in the standard behaviour.
 /// A project made in SAM is read from its own Schedule (`own_demand`), its own Resource IDs mapping to the same IDs.
+#[cfg(feature = "local-store")]
 pub(super) fn other_projects(
     store: &Workspace,
     document: &ProjectDocument,

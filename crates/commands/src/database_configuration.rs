@@ -259,7 +259,7 @@ pub fn write_log(log: &Path, args: &[String], outcome: &Outcome) -> Result<(), S
         std::fs::create_dir_all(folder).map_err(|e| format!("{}: {e}", folder.display()))?;
     }
     let mut file = std::fs::OpenOptions::new().create(true).append(true).open(log).map_err(|e| format!("{}: {e}", log.display()))?;
-    let stamp = chrono::DateTime::<chrono::Utc>::from(std::time::SystemTime::now()).format("%Y-%m-%dT%H:%M:%SZ");
+    let stamp = chrono::DateTime::<chrono::Utc>::from(sam_domain::clock::system_time_now()).format("%Y-%m-%dT%H:%M:%SZ");
     let mut text = format!("{stamp} SAM Scheduler Database Configuration {}\n", redacted(args));
     for line in &outcome.lines {
         text.push_str("  ");

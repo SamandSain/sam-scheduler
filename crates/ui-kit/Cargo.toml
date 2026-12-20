@@ -1,0 +1,31 @@
+[package]
+name = "sam-ui-kit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "SAM's look and the activity table and Gantt drawing, shared by the desktop application and the browser build."
+
+[dependencies]
+sam-domain.workspace = true
+sam-engine.workspace = true
+# No local storage: the drawing code only reads the session it is handed (the browser build has no database).
+sam-commands = { path = "../commands", default-features = false }
+chrono.workspace = true
+
+# The desktop keeps today's windowing features through the workspace entry.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+eframe.workspace = true
+
+# The browser needs a renderer named (eframe refuses to build for the web without one); the web app adds the fonts.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+eframe = { version = "0.37.0", default-features = false, features = ["glow"] }
+js-sys = "0.3"
+
+[features]
+# Per-thread display state instead of process-wide state, so parallel tests do not see each other's preferences (the
+# desktop's tests turn it on; it is also on in this crate's own tests).
+test-state = []
+
+[lints]
+workspace = true

@@ -4,7 +4,7 @@
 use sam_lan_client::Client;
 use std::path::Path;
 
-pub const HELP: &str = "  lan export-xer ORIGIN PROJECT_ID source|names|activity-ids NEW_XER\n  lan export-xer ORIGIN PROJECT_ID schedule NEW_XER EXPORT_DATE CURRENCY calculated|inputs [version=XER_VERSION] [APPROVAL_SHA256]";
+pub const HELP: &str = "  lan export-xer ORIGIN PROJECT_ID source|names|activity-ids NEW_XER\n  lan export-xer ORIGIN PROJECT_ID schedule NEW_XER EXPORT_DATE CURRENCY calculated|inputs [version=XER_VERSION] [APPROVAL_CODE]";
 
 pub const XML_HELP: &str = "  lan export-xml ORIGIN PROJECT_ID[,PROJECT_ID...] NEW_XML";
 
@@ -13,9 +13,10 @@ pub const XML_HELP: &str = "  lan export-xml ORIGIN PROJECT_ID[,PROJECT_ID...] N
 pub fn run_xml(args: &[&str]) -> Result<(), String> {
     let [origin, ids, file] = args else { return Err(format!("Use:
 {XML_HELP}")) };
+    let ids = super::xml_exchange::project_ids(ids)?;
     let client = Client::from_env(origin)?;
-    let sessions = ids.split(',').map(|id| {
-        let opened = client.open(id).map_err(|e| e.to_string())?.project;
+    let sessions = ids.into_iter().map(|id| {
+        let opened = client.open(id).map_err(|e| super::lan::lan_words(&["open", origin, id], e.to_string()))?.project;
         sam_commands::Session::from_persisted_state(opened.state, opened.revision)
     }).collect::<Result<Vec<_>, String>>()?;
     match sessions.as_slice() {
@@ -45,7 +46,7 @@ pub fn run(args: &[&str]) -> Result<(), String> {
     let path = Path::new(file);
     match (route, rest) {
         ("source", []) => {
-            session.export_original_xer(path)?;
+            session.export_unchanged_source(path)?;
             println!("Exported unchanged original source: {file}");
         }
         ("schedule", [date, currency, mode, approval @ ..]) => review(&session, path, date, currency, None, mode, approval)?,
@@ -72,7 +73,11 @@ pub(crate) fn review(
     };
     match approval {
         [] => super::print_json(&session.preview_xer_export_version(path, date, currency, obs, mode, version)?),
-        [approved] => super::print_json(&session.commit_xer_export_version(path, date, currency, obs, mode, version, approved)?),
+        // A last word that is no code is named as that, as in every other command.
+        [approved] => {
+            super::direct_review::check_shape(approved)?;
+            super::print_json(&session.commit_xer_export_version(path, date, currency, obs, mode, version, approved)?)
+        }
         _ => Err("Supply one XER export approval SHA-256.".into()),
     }
 }
@@ -96,6 +101,9 @@ pub(crate) fn review_overlapped(
     };
     if approval.len() > 1 {
         return Err("Supply one XER export approval SHA-256.".into());
+    }
+    if let [approved] = approval {
+        super::direct_review::check_shape(approved)?;
     }
     let globals = sam_exchange::project_import::current_global_data();
     std::thread::scope(|scope| {
@@ -172,8 +180,9 @@ pub(crate) fn export_from_base(
     match approval {
         [] => super::print_json(&preview).map(|()| true),
         [approved] => {
+            super::direct_review::check_shape(approved)?;
             if preview.approval_sha256 != *approved {
-                return Err("The export preview changed. Review it again before saving the XER.".into());
+                return Err("The export preview changed. Review it again before saving the XER. Nothing was saved.".into());
             }
             sam_commands::xer_export::publish_export(path, &bytes)?;
             super::print_json(&preview.report).map(|()| true)
@@ -201,8 +210,9 @@ fn serve_base(
     match approval {
         [] => super::print_json(&preview).map(|()| true),
         [approved] => {
+            super::direct_review::check_shape(approved)?;
             if preview.approval_sha256 != *approved {
-                return Err("The export preview changed. Review it again before saving the XER.".into());
+                return Err("The export preview changed. Review it again before saving the XER. Nothing was saved.".into());
             }
             sam_commands::xer_export::publish_export(path, &bytes)?;
             super::print_json(&preview.report).map(|()| true)

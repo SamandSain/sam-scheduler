@@ -5,21 +5,43 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 [dependencies]
-mimalloc.workspace = true
 sam-domain.workspace = true
 sam-engine.workspace = true
-sam-storage.workspace = true
-sam-commands.workspace = true
-sam-lan-client.workspace = true
+sam-ui-kit.workspace = true
 sam-exchange.workspace = true
 serde_json.workspace = true
 chrono.workspace = true
-eframe.workspace = true
 log = { version = "0.4", features = ["std"] }
 egui_tiles.workspace = true
 pdf-writer.workspace = true
 spellbook.workspace = true
+# Helpers that call the SAM server are written once: blocking on the desktop, async in the browser (jobs.rs).
+maybe-async = "0.2"
+# The desktop: exactly the dependencies it has always had.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+mimalloc.workspace = true
+sam-storage.workspace = true
+sam-commands.workspace = true
+sam-lan-client.workspace = true
+eframe.workspace = true
+
+# The browser: no local workspace (no SQLite), no server client with blocking calls, the glow renderer and bundled fonts only.
+# sam-storage-web offers the names the desktop uses from sam-storage (main.rs renames it) and says "not in the browser".
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+sam-storage-web = { path = "../../crates/storage-web" }
+# sam-commands-web is sam-commands plus the names that need a local workspace (main.rs renames it).
+sam-commands-web = { path = "../../crates/commands-web" }
+sam-lan-client = { path = "../../crates/lan-client", default-features = false }
+eframe = { version = "0.37.0", default-features = false, features = ["default_fonts", "glow"] }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+# rust_xlsxwriter stamps each workbook with the time; its "wasm" feature reads it from the browser (std::time panics there).
+rust_xlsxwriter = { workspace = true, features = ["wasm"] }
+web-sys = { version = "0.3", features = ["Window", "Document", "Location", "History", "Crypto", "Element", "HtmlElement", "HtmlCanvasElement", "Node", "Storage", "Blob", "BlobPropertyBag", "File", "FileList", "Url", "HtmlAnchorElement", "HtmlInputElement", "Event", "EventTarget", "CssStyleDeclaration", "Response", "IdbFactory", "IdbDatabase", "IdbOpenDbRequest", "IdbRequest", "IdbTransaction", "IdbTransactionMode", "IdbObjectStore"] }
+
 [dev-dependencies]
+# The tests keep per-thread display state, as they did when this code lived in the desktop itself.
+sam-ui-kit = { workspace = true, features = ["test-state"] }
 rusqlite.workspace = true
 # 0.4 walkthrough: a filled progress sheet, written as the field would return it.
 rust_xlsxwriter.workspace = true

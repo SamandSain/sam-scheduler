@@ -100,7 +100,10 @@ fn explicit_note_step_and_issue_saves_preview_commit_and_reopen() {
     commit_new.push(&hash);
     assert!(ws(&commit_new).starts_with("Saved revision 1"));
     let activity = file(dir, "activity.json", json!({"command":"upsert_activity","previous_id":null,"id":"A","name":"Alpha","wbs":"ROOT","duration_hours":8}));
-    ws(&["apply", db, "EXP1", "1", &activity]);
+    // `apply` is two steps like every saving command: the Preview, then the same command with its code.
+    let apply_preview: Value = serde_json::from_str(&ws(&["apply", db, "EXP1", "1", &activity])).unwrap();
+    let apply_code = apply_preview["approval_code"].as_str().unwrap().to_string();
+    ws(&["apply", db, "EXP1", "1", &activity, &apply_code]);
 
     let note = file(dir, "note.json", json!({"activity_id":"A","topic_id":"SITE","topic":"Site","text":"Gate code"}));
     let after = reviewed(db, &["save-note", "create", &note], 0, 1);

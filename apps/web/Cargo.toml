@@ -1,0 +1,32 @@
+[package]
+name = "sam-web"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "SAM Scheduler in the browser (viewer): sign in, open a project read-only, see the activity table and the Gantt chart."
+
+[lib]
+name = "sam_web"
+path = "src/lib.rs"
+
+[[bin]]
+name = "sam-web"
+path = "src/main.rs"
+
+# Everything is for the browser. On any other target the crate is empty, so a workspace check on Windows, macOS or Linux
+# builds exactly what it did before.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+sam-ui-kit.workspace = true
+sam-domain.workspace = true
+sam-commands = { path = "../../crates/commands", default-features = false }
+# No default features: its default turns on sam-commands' local workspace (SQLite, SQL Server), which the browser has not.
+sam-lan-client = { path = "../../crates/lan-client", default-features = false }
+# Only what the browser needs: the glow renderer (WebGL) and the bundled fonts. No windowing or accessibility backends.
+eframe = { version = "0.37.0", default-features = false, features = ["default_fonts", "glow"] }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = ["Window", "Document", "Location", "Element", "HtmlElement", "HtmlCanvasElement", "Node"] }
+
+[lints]
+workspace = true

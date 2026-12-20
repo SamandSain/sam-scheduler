@@ -3,7 +3,7 @@
 use eframe::egui;
 use sam_lan_client::Client;
 use serde_json::{Value, json};
-use std::sync::mpsc::{self, Receiver};
+use std::sync::mpsc::Receiver;
 
 pub(crate) enum Operation {
     List,
@@ -27,10 +27,8 @@ pub(crate) enum Reply {
 }
 
 pub(crate) fn start(ctx: &egui::Context, origin: String, operation: Operation) -> Result<Receiver<Reply>, String> {
-    let (tx, rx) = mpsc::channel();
-    let context = ctx.clone();
-    std::thread::Builder::new().name("sam-accounts".into()).spawn(move || {
-        let reply = match Client::from_env(&origin) {
+    crate::jobs::spawn("sam-accounts", ctx, crate::jobs::job!(move {
+        match Client::from_env(&origin) {
             Err(error) => match operation {
                 Operation::List => Reply::List(Err(error)),
                 Operation::Preview(_) | Operation::PreviewPassword(..) => Reply::Preview(Err(error)),
@@ -40,19 +38,16 @@ pub(crate) fn start(ctx: &egui::Context, origin: String, operation: Operation) -
                 Operation::CommitProfile(..) => Reply::ProfileCommit(Err(error)),
             },
             Ok(client) => match operation {
-                Operation::List => Reply::List(client.admin_get("/api/v1/admin/accounts").map_err(|e| e.to_string())),
-                Operation::Preview(request) => Reply::Preview(client.admin_post("/api/v1/admin/accounts-preview", &request).map_err(|e| e.to_string())),
-                Operation::PreviewPassword(request, password) => Reply::Preview(client.preview_account_password(&request, &password).map_err(|e| e.to_string())),
+                Operation::List => Reply::List(crate::jobs::wait!(client.admin_get("/api/v1/admin/accounts")).map_err(|e| e.to_string())),
+                Operation::Preview(request) => Reply::Preview(crate::jobs::wait!(client.admin_post("/api/v1/admin/accounts-preview", &request)).map_err(|e| e.to_string())),
+                Operation::PreviewPassword(request, password) => Reply::Preview(crate::jobs::wait!(client.preview_account_password(&request, &password)).map_err(|e| e.to_string())),
                 Operation::Commit(request, sha) => Reply::Commit(
-                    client.admin_post("/api/v1/admin/accounts", &json!({"request": request, "preview_sha256": sha})).map_err(|e| e.to_string())),
-                Operation::ListProfiles => Reply::Profiles(client.admin_get("/api/v1/admin/profiles").map_err(|e| e.to_string())),
-                Operation::PreviewProfile(request) => Reply::ProfilePreview(client.admin_post("/api/v1/admin/profiles-preview", &request).map_err(|e| e.to_string())),
+                    crate::jobs::wait!(client.admin_post("/api/v1/admin/accounts", &json!({"request": request, "preview_sha256": sha}))).map_err(|e| e.to_string())),
+                Operation::ListProfiles => Reply::Profiles(crate::jobs::wait!(client.admin_get("/api/v1/admin/profiles")).map_err(|e| e.to_string())),
+                Operation::PreviewProfile(request) => Reply::ProfilePreview(crate::jobs::wait!(client.admin_post("/api/v1/admin/profiles-preview", &request)).map_err(|e| e.to_string())),
                 Operation::CommitProfile(request, sha) => Reply::ProfileCommit(
-                    client.admin_post("/api/v1/admin/profiles", &json!({"request": request, "preview_sha256": sha})).map_err(|e| e.to_string())),
+                    crate::jobs::wait!(client.admin_post("/api/v1/admin/profiles", &json!({"request": request, "preview_sha256": sha}))).map_err(|e| e.to_string())),
             },
-        };
-        let _ = tx.send(reply);
-        context.request_repaint();
-    }).map_err(|error| format!("Could not start the accounts request: {error}"))?;
-    Ok(rx)
+        }
+    })).map_err(|error| format!("Could not start the accounts request: {error}"))
 }

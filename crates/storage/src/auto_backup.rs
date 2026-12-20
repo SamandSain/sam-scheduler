@@ -70,6 +70,12 @@ impl Workspace {
         }
         for old in found(&folder, &stem, &id)?.mine.into_iter().skip(KEEP_AUTOMATIC_BACKUPS) {
             std::fs::remove_file(&old).map_err(|e| format!("Backup made at {}, but the older backup {} could not be removed: {e}", target.display(), old.display()))?;
+            // Journal files an earlier read-only open may have left beside it go with it.
+            for suffix in ["-wal", "-shm", "-journal"] {
+                let mut side = old.clone().into_os_string();
+                side.push(suffix);
+                let _ = std::fs::remove_file(PathBuf::from(side));
+            }
         }
         Ok(target)
     }
@@ -182,6 +188,26 @@ mod tests {
         let kept = workspace.automatic_backups().unwrap();
         assert_eq!(kept.len(), KEEP_AUTOMATIC_BACKUPS);
         assert!(!first.exists(), "the oldest was removed");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A backup is one file: no -wal or -shm beside it, no temporary file left, and a backup named like an existing file or
+    /// with a device name is refused.
+    #[test]
+    fn a_backup_is_one_whole_file_and_bad_names_are_refused() {
+        let dir = folder("one-file");
+        let workspace = Workspace::create(&dir.join("plans.sam")).unwrap();
+        let made = workspace.automatic_backup("an import").unwrap();
+        // Opening it read only (as the check inside the backup did) must not have left journal files.
+        let _ = Workspace::open_read_only(&made).unwrap().list().unwrap();
+        let names: Vec<String> = std::fs::read_dir(made.parent().unwrap()).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+        assert_eq!(names.len(), 1, "{names:?}");
+        assert!(names[0].ends_with(".sambackup"), "{names:?}");
+        assert!(workspace.backup(&made).unwrap_err().contains("already exists"));
+        assert!(workspace.backup(&dir.join("NUL.sambackup")).is_err());
+        assert!(workspace.backup(&dir.join("x.sambackup:evil")).is_err());
+        let leftovers = std::fs::read_dir(&dir).unwrap().filter(|e| e.as_ref().unwrap().file_name().to_string_lossy().ends_with(".partial")).count();
+        assert_eq!(leftovers, 0);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

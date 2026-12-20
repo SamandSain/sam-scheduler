@@ -28,10 +28,44 @@ pub fn path_box(ui: &mut egui::Ui, value: &mut String, kind: Kind, title: &str, 
             (ui.available_width() - button_room).max(120.)
         };
         // The picker title names the box for a screen reader.
-        let response = ui.add(egui::TextEdit::singleline(value).desired_width(width).hint_text(if kind == Kind::Open { "Choose a file with Browse..." } else { "" })).accessible_name(title);
+        let hint = if kind == Kind::Open { "Choose a file with Browse..." } else { "" };
+        #[cfg(target_arch = "wasm32")]
+        let hint = match kind {
+            Kind::Open => "Choose a file with Browse...",
+            Kind::Save => "A file name",
+            Kind::Folder => "",
+        };
+        let response = ui.add(egui::TextEdit::singleline(value).desired_width(width).hint_text(hint)).accessible_name(title);
+        #[cfg(not(target_arch = "wasm32"))]
         if ui.add(crate::kit::cmd("Browse...")).on_hover_text("Choose with this computer's file picker").clicked() {
             if let Some(chosen) = pick(kind, title, value) {
                 *value = chosen;
+            }
+        }
+        // The browser has no file system. Open: Browse... brings a file from this computer into the page; the box then
+        // shows its name under upload/. Save and Folder: the box holds a file name, and the file downloads to the
+        // browser's download folder, so there is nothing to browse.
+        #[cfg(target_arch = "wasm32")]
+        {
+            let key = response.id.value();
+            if let Some(chosen) = browser::take_chosen(key) {
+                *value = chosen;
+            }
+            match kind {
+                Kind::Open => {
+                    if ui.add(crate::kit::cmd("Browse...")).on_hover_text("Choose a file on this computer to bring into the browser").clicked() {
+                        browser::choose_file(ui.ctx(), key);
+                    }
+                    if let Some(note) = browser::status(key) {
+                        ui.label(egui::RichText::new(note));
+                    }
+                }
+                Kind::Save => {
+                    ui.label(egui::RichText::new("Downloads to the browser's download folder.").weak());
+                }
+                Kind::Folder => {
+                    ui.label(egui::RichText::new("Each file downloads to the browser's download folder.").weak());
+                }
             }
         }
         response
@@ -39,8 +73,114 @@ pub fn path_box(ui: &mut egui::Ui, value: &mut String, kind: Kind, title: &str, 
 .inner
 }
 
+/// The browser's side of the file box: the file chooser and the answer it leaves for the box to take on the next frame.
+#[cfg(target_arch = "wasm32")]
+mod browser {
+    use eframe::egui;
+    use std::cell::RefCell;
+    use std::collections::HashMap;
+    use wasm_bindgen::{closure::Closure, JsCast};
+
+    thread_local! {
+        /// The virtual path of a file read for the box with this id, until the box takes it.
+        static CHOSEN: RefCell<HashMap<u64, String>> = RefCell::new(HashMap::new());
+        /// What each box last said about its file (reading, too large, not read).
+        static STATUS: RefCell<HashMap<u64, String>> = RefCell::new(HashMap::new());
+    }
+
+    pub(super) fn take_chosen(key: u64) -> Option<String> {
+        CHOSEN.with(|c| c.borrow_mut().remove(&key))
+    }
+
+    pub(super) fn status(key: u64) -> Option<String> {
+        STATUS.with(|s| s.borrow().get(&key).cloned())
+    }
+
+    fn say(key: u64, text: impl Into<String>) {
+        STATUS.with(|s| s.borrow_mut().insert(key, text.into()));
+    }
+
+    /// Opens the browser's own file chooser. The input is made and clicked inside the click handler, so the browser
+    /// allows it; the file's bytes are read when the person has chosen, and kept for the page.
+    pub(super) fn choose_file(ctx: &egui::Context, key: u64) {
+        let Some(document) = web_sys::window().and_then(|w| w.document()) else {
+            say(key, "The browser would not open its file chooser.");
+            return;
+        };
+        let Some(input) = document.create_element("input").ok().and_then(|e| e.dyn_into::<web_sys::HtmlInputElement>().ok()) else {
+            say(key, "The browser would not open its file chooser.");
+            return;
+        };
+        input.set_type("file");
+        let ctx = ctx.clone();
+        let reader = input.clone();
+        let on_change = Closure::<dyn FnMut(web_sys::Event)>::new(move |_event: web_sys::Event| {
+            let Some(file) = reader.files().and_then(|files| files.get(0)) else { return };
+            let name = file.name();
+            if file.size() > crate::files::MAX_UPLOAD_BYTES as f64 {
+                say(key, format!("{name} is larger than {} MiB.", crate::files::MAX_UPLOAD_BYTES / 1024 / 1024));
+                ctx.request_repaint();
+                return;
+            }
+            say(key, format!("Reading {name}\u{2026}"));
+            ctx.request_repaint();
+            let ctx = ctx.clone();
+            wasm_bindgen_futures::spawn_local(async move {
+                match wasm_bindgen_futures::JsFuture::from(file.array_buffer()).await {
+                    Ok(buffer) => {
+                        let bytes = web_sys::js_sys::Uint8Array::new(&buffer).to_vec();
+                        let path = crate::files::keep_upload(&name, bytes);
+                        STATUS.with(|s| s.borrow_mut().remove(&key));
+                        CHOSEN.with(|c| c.borrow_mut().insert(key, path));
+                    }
+                    Err(_) => say(key, format!("The browser could not read {name}.")),
+                }
+                ctx.request_repaint();
+            });
+        });
+        let _ = input.add_event_listener_with_callback("change", on_change.as_ref().unchecked_ref());
+        // The closure lives as long as the page: a handful of small allocations per file chosen.
+        on_change.forget();
+        input.click();
+    }
+}
+
+/// The browser: opens its file chooser for a window that has no path box of its own (an Add Files button). The file read is
+/// kept for the page, and `take_upload(key)` gives its virtual path on a later frame. On the desktop this does nothing.
+#[allow(unused_variables)]
+pub(crate) fn choose_upload(ctx: &egui::Context, key: u64) {
+    #[cfg(target_arch = "wasm32")]
+    browser::choose_file(ctx, key);
+}
+
+/// The virtual path of the file the browser's chooser brought in for `key` (once), or None.
+pub(crate) fn take_upload(key: u64) -> Option<String> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        browser::take_chosen(key)
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = key;
+        None
+    }
+}
+
+/// What the chooser last said for `key` (reading, too large, not read), or None.
+pub(crate) fn upload_status(key: u64) -> Option<String> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        browser::status(key)
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = key;
+        None
+    }
+}
+
 /// The picker's start folder: the folder of what is typed, or the typed folder itself.
-#[cfg_attr(test, allow(dead_code))]
+#[cfg_attr(any(test, target_arch = "wasm32"), allow(dead_code))]
 fn start_folder(current: &str) -> String {
     let typed = Path::new(current.trim());
     if typed.is_dir() {
@@ -86,7 +226,7 @@ pub fn pick(kind: Kind, title: &str, current: &str) -> Option<String> {
 /// The macOS and Linux pickers: Finder's own chooser through `osascript`, or `zenity` / `kdialog` where one is
 /// installed. The title and start folder travel as script arguments, never as script text. A cancelled or missing
 /// picker leaves the box as it was, and the box stays typeable.
-#[cfg(all(not(windows), not(test)))]
+#[cfg(all(not(windows), not(test), not(target_arch = "wasm32")))]
 pub fn pick(kind: Kind, title: &str, current: &str) -> Option<String> {
     use std::process::{Command, Stdio};
     let folder = start_folder(current);
@@ -134,6 +274,18 @@ pub fn pick(kind: Kind, title: &str, current: &str) -> Option<String> {
     (output.status.success() && !chosen.is_empty()).then_some(chosen)
 }
 
+/// The browser has no system picker. Save: the suggested file name stands for the choice, and what is written then
+/// downloads under that name. Open and Folder choose nothing here (a file is brought in with a path box's Browse...).
+#[cfg(all(target_arch = "wasm32", not(test)))]
+pub fn pick(kind: Kind, _title: &str, current: &str) -> Option<String> {
+    if kind != Kind::Save {
+        return None;
+    }
+    let name = current.replace('\\', "/");
+    let name = name.rsplit('/').next().unwrap_or("").trim().to_owned();
+    (!name.is_empty()).then_some(name)
+}
+
 /// Test builds never open a real picker: a headless walkthrough (or H6's screen dump, which presses every "Browse..."
 /// button) must not open a dialog and wait on it; a cancelled picker behaves the same way.
 #[cfg(test)]
@@ -173,7 +325,15 @@ fn local_date() -> (u16, u16, u16) {
     local.map(|d| { use chrono::Datelike; (d.year() as u16, d.month() as u16, d.day() as u16) }).unwrap_or_else(utc_date)
 }
 
-#[cfg(all(not(windows), not(test)))]
+/// The browser reads the page's clock (chrono's browser clock is on).
+#[cfg(target_arch = "wasm32")]
+fn local_date() -> (u16, u16, u16) {
+    use chrono::Datelike;
+    let today = chrono::Local::now().date_naive();
+    (today.year() as u16, today.month() as u16, today.day() as u16)
+}
+
+#[cfg(all(not(windows), not(test), not(target_arch = "wasm32")))]
 fn local_date() -> (u16, u16, u16) {
     let local = std::process::Command::new("date")
 .arg("+%Y-%m-%d")
@@ -188,8 +348,9 @@ fn local_date() -> (u16, u16, u16) {
     utc_date()
 }
 
+#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
 fn utc_date() -> (u16, u16, u16) {
-    let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    let secs = sam_domain::clock::system_time_now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
     let date = chrono::DateTime::from_timestamp(secs as i64, 0).map(|t| t.date_naive()).unwrap_or_default();
     use chrono::Datelike;
     (date.year() as u16, date.month() as u16, date.day() as u16)

@@ -35,6 +35,8 @@ pub(super) fn run(args: &[&str]) -> Result<u8, String> {
 struct Review<'a, T> {
     request: &'a T,
     preview_sha256: &'a str,
+    /// The same code under the name every Preview uses; the commit reads the review file, not a typed code.
+    approval_code: &'a str,
     lines: &'a [String],
 }
 
@@ -45,17 +47,20 @@ struct Approved<T> {
 }
 
 pub(super) fn write_review<T: Serialize>(path: &str, request: &T, sha: &str, lines: &[String]) -> Result<(), String> {
+    // The review file is written first, so a name that cannot be used (a device, a hidden character, a file that exists) is
+    // refused before the plan is shown.
+    let bytes = serde_json::to_vec_pretty(&Review { request, preview_sha256: sha, approval_code: sha, lines }).map_err(|e| e.to_string())?;
+    super::write_new(Path::new(path), &bytes).map_err(|e| format!("{e} Nothing was saved."))?;
     for line in lines {
         println!("{line}");
     }
-    let bytes = serde_json::to_vec_pretty(&Review { request, preview_sha256: sha, lines }).map_err(|e| e.to_string())?;
-    super::write_new(Path::new(path), &bytes)?;
-    println!("Review file: {path}. Run the commit command with it to apply exactly this.");
+    println!("Nothing was saved. approval_code: {sha}");
+    println!("Review file: {path}. To save exactly this, run the commit command with it: it holds the approval code, so none is typed after it.");
     Ok(())
 }
 
 pub(super) fn read_review<T: DeserializeOwned>(path: &str) -> Result<PreviewCommit<T>, String> {
-    let bytes = sam_compare::read_bounded(Path::new(path))?;
+    let bytes = sam_compare::read_json_bytes(Path::new(path))?;
     let approved: Approved<T> = serde_json::from_slice(&bytes).map_err(|e| format!("{path} is not a review file: {e}"))?;
     Ok(PreviewCommit { request: approved.request, preview_sha256: approved.preview_sha256 })
 }
@@ -138,7 +143,7 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
                 receipt.calendar_bindings_released
 );
         }
-        _ => return Err("Use project-copy preview|commit|delete-preview|delete-commit, or the lan- forms. Run help for the arguments.".into()),
+        _ => return Err("These words do not fit any project-copy form. Use project-copy preview|commit|delete-preview|delete-commit, or the lan- forms; the commit forms take the review file the preview wrote (it holds the approval code), with no code or --approve after it. sam-scheduler help project-copy shows the arguments. Nothing was saved.".into()),
     }
     Ok(0)
 }

@@ -49,7 +49,11 @@ impl SubmissionPack {
         let session = app.session.as_ref().ok_or("Open the update to pack first.")?;
         // The recorded submissions and pack settings are the team's on a shared project (the server's records).
         let store = app.record_store()?;
+        #[cfg(not(target_arch = "wasm32"))]
         let setup = sam_commands::submission_pack::setup_with(session, &app.workspace_path, &store)?;
+        // The browser has no local workspace: the same setup from the project and the team's records.
+        #[cfg(target_arch = "wasm32")]
+        let setup = sam_commands::submission_pack::setup_in_memory(session, &store)?;
         let settings_revision = sam_commands::submission_pack::settings::load_with_revision_in(&store, &setup.project_id).map(|(_, r)| r).unwrap_or(None);
         let request = setup.default_request.clone();
         // The layouts remembered for this project that still exist; the layout on screen when nothing is remembered. A
@@ -95,12 +99,18 @@ impl SubmissionPack {
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
                 self.form(ui);
                 self.what_goes_in(ui, app);
-                ui.horizontal(|ui| {
-                    let caption = kit::label_cell(ui, "Save to");
-                    let w = crate::layout::Width::Long.points(ui);
-                    crate::file_picker::path_box(ui, &mut self.request.folder, crate::file_picker::Kind::Folder, "Folder for the pack", w).labelled_by(caption.id);
-                });
-                ui.checkbox(&mut self.request.settings.zip, "Also as one .zip, ready to send");
+                // The browser has no folder: the pack always leaves as one.zip download.
+                #[cfg(not(target_arch = "wasm32"))]
+                {
+                    ui.horizontal(|ui| {
+                        let caption = kit::label_cell(ui, "Save to");
+                        let w = crate::layout::Width::Long.points(ui);
+                        crate::file_picker::path_box(ui, &mut self.request.folder, crate::file_picker::Kind::Folder, "Folder for the pack", w).labelled_by(caption.id);
+                    });
+                    ui.checkbox(&mut self.request.settings.zip, "Also as one .zip, ready to send");
+                }
+                #[cfg(target_arch = "wasm32")]
+                ui.label(egui::RichText::new("The pack downloads as one .zip, ready to send.").color(theme::SECONDARY));
                 if let Some(warning) = &self.setup.health_warning {
                     egui::Frame::new()
 .fill(theme::AMBER_PANEL)
@@ -278,7 +288,15 @@ impl SubmissionPack {
         let request = self.with_layouts(app, true)?;
         let session = app.session.as_ref().ok_or("Open the update first.")?;
         let store = app.record_store()?;
+        #[cfg(not(target_arch = "wasm32"))]
         let built = sam_commands::submission_pack::build_with(session, &app.workspace_path, &store, &request)?;
+        // The browser has no folder to write: the pack is made in memory, recorded, and downloads as one.zip.
+        #[cfg(target_arch = "wasm32")]
+        let built = {
+            let pack = sam_commands::submission_pack::build_in_memory(session, &store, &request, Some(&crate::rate_display::base_currency()))?;
+            crate::files::write_new(&pack.zip.0, &pack.zip.1)?;
+            pack.built
+        };
         if let Err(e) = self.save_settings(app, &request.settings) {
             self.error = Some(e);
         }
@@ -322,6 +340,7 @@ impl std::fmt::Debug for PackBuilt {
 impl PackBuilt {
     pub(crate) fn show(&mut self, _app: &mut App, ui: &mut egui::Ui, _ctx: &egui::Context) -> (bool, Option<Result<String, String>>) {
         let mut close = false;
+        #[cfg_attr(target_arch = "wasm32", allow(unused_mut))]
         let mut outcome = None;
         let b = &self.built;
         theme::heading(ui, "Submission Pack built");
@@ -348,6 +367,8 @@ impl PackBuilt {
                 }
             });
             kit::command_column(ui, |col| {
+                // The browser's pack is a download, not a folder to open.
+                #[cfg(not(target_arch = "wasm32"))]
                 if col.button(Btn::new("&Open Folder").default()) {
                     outcome = Some(crate::featviews::start(&b.folder).map(|()| format!("Opened {}", b.folder)));
                 }

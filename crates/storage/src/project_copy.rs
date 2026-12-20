@@ -475,6 +475,7 @@ pub struct BaselineConversionSource {
 
 /// The validators every stored project passes, for a Preview to run on a copy before anything is stored.
 pub fn check_copy(state: &ProjectState) -> Result<(), String> {
+    sam_domain::workspace_sources::check_attachments(&state.document)?;
     sam_domain::expenses::validate(&state.document)?;
     sam_domain::activity_steps::validate_document(&state.document)?;
     sam_domain::activity_details::validate(&state.document)?;

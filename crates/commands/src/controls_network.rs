@@ -26,7 +26,7 @@ pub struct Preview {
     pub preview_sha256:String,
 }
 pub fn stage(current:ProjectRevision,r:&Request)->Result<Session,String>{
-    if current.revision!=r.expected_revision{return Err(format!("Revision conflict: currently {}",current.revision));}
+    if current.revision!=r.expected_revision{return Err(format!("Revision conflict: currently {}. Nothing was saved. Preview the change again on the current revision.",current.revision));}
     if r.changes.is_empty(){return Err("Enter at least one issue or baseline assignment change; use controls-report for a read-only comparison".into());}
     let mut s=Session::from_persisted_state(current.state,current.revision)?;
     if s.dirty(){return Err("Save current state before controls editing".into());}

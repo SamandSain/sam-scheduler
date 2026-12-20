@@ -7,7 +7,7 @@
 //! stored only as a SHA-256 digest. Every request is checked against the database, so a disabled
 //! account, a revoked token or a replaced token is refused on the next request, also on a connection
 //! that is already open.
-use crate::{error::Failure, store::{Account, Store, builtin_profile_for_role, token_digest}};
+use crate::{error::Failure, seats, store::{Account, Store, builtin_profile_for_role, token_digest}};
 use sam_commands::lan::PreviewCommit;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -40,6 +40,9 @@ pub(crate) struct AccountRequest {
     /// The resource IDs a grant is limited to (set-resource-roots); absent or empty means every resource.
     #[serde(default)]
     pub(crate) resource_roots: Option<Vec<String>>,
+    /// The seat, editor or viewer: given for set-seat, and optionally for create (the default is editor).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) seat: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
@@ -96,6 +99,8 @@ pub(crate) struct AccountView {
     has_token: bool,
     has_password: bool,
     administrator: bool,
+    /// editor or viewer (an account that was never given a seat is an editor).
+    seat: String,
     revision: i64,
     grants: Vec<Grant>,
 }
@@ -113,6 +118,10 @@ pub(crate) struct AccountPreview {
 }
 
 fn invalid(message: impl Into<String>) -> Failure { Failure::Invalid(message.into()) }
+/// "an" before a seat name that starts with a vowel ("an editor"), "a" before the rest ("a viewer").
+fn seat_article(seat: &str) -> &'static str {
+    if seat.starts_with(['a', 'e', 'i', 'o', 'u']) { "an" } else { "a" }
+}
 
 /// The rule for a new account name: 1 to 64 characters, letters, digits, dot, dash, underscore or at sign,
 /// starting with a letter or digit. Names are unique ignoring letter case.
@@ -133,7 +142,7 @@ fn validate(request: &AccountRequest) -> Result<(), Failure> {
             }
         }
         ("disable" | "enable" | "rotate-token" | "revoke-token" | "set-password" | "change-password"
-         | "revoke-password" | "revoke-sessions" | "make-admin" | "remove-admin" | "delete", None, None) => {}
+         | "revoke-password" | "revoke-sessions" | "make-admin" | "remove-admin" | "set-seat" | "delete", None, None) => {}
         ("grant" | "change-role", Some(project), Some(role)) => {
             if project.is_empty() { return Err(invalid("Give the project ID.")); }
             let _ = role;
@@ -149,11 +158,19 @@ fn validate(request: &AccountRequest) -> Result<(), Failure> {
         ("grant" | "change-role", _, _) => return Err(invalid("A grant and a role change take a project ID and a role (viewer or editor) or a profile name.")),
         ("remove-grant", _, _) => return Err(invalid("Removing a project role takes a project ID and no role.")),
         ("create" | "disable" | "enable" | "rotate-token" | "revoke-token" | "set-password" | "change-password"
-         | "revoke-password" | "revoke-sessions" | "make-admin" | "remove-admin" | "delete", _, _) => {
+         | "revoke-password" | "revoke-sessions" | "make-admin" | "remove-admin" | "set-seat" | "delete", _, _) => {
             return Err(invalid("This action takes an account ID only: leave out the project ID and the role."));
         }
-        _ => return Err(invalid("Unknown SAM account action.")),
+        _ => return Err(invalid(format!("Unknown SAM account action {:?}. Nothing was saved.", request.action))),
     }
+    match (request.action.as_str(), request.seat.as_deref()) {
+        ("create", None) => {}
+        ("create" | "set-seat", Some(seat)) if seats::valid_seat(seat) => {}
+        ("create" | "set-seat", _) => return Err(invalid("The seat is editor or viewer.")),
+        (_, Some(_)) => return Err(invalid("A seat belongs to the actions create and set-seat only.")),
+        (_, None) => {}
+    }
+    if request.action == "set-seat" && request.seat.is_none() { return Err(invalid("Give the seat: editor or viewer.")); }
     if request.resource_roots.is_some() && request.action != "set-resource-roots" {
         return Err(invalid("A resource access list belongs to the action set-resource-roots only."));
     }
@@ -178,13 +195,14 @@ async fn view(tx: &Transaction<'_>, id: &str, lock: bool, lock_grants: bool) -> 
                 deleted_at IS NOT NULL
          FROM sam_accounts WHERE account_id = $1{suffix}"), &[&id]).await? else { return Ok(None) };
     let administrator = tx.query_opt("SELECT 1 FROM sam_admins WHERE account_id = $1", &[&id]).await?.is_some();
+    let seat = seats::seat_of(tx, id).await?;
     let grant_suffix = if lock_grants { " FOR UPDATE" } else { "" };
     let grants = tx.query(&format!("SELECT project_id, profile, resource_roots FROM sam_project_memberships
         WHERE account_id = $1 ORDER BY project_id COLLATE \"C\"{grant_suffix}"), &[&id]).await?
 .iter().map(|r| Grant { resource_roots: r.get(2), ..grant_of(r.get(0), r.get(1)) }).collect();
     Ok(Some(AccountView {
         account_id: row.get(0), disabled: row.get(1), has_token: row.get(2),
-        administrator, revision: row.get(3), has_password: row.get(4), deleted: row.get(5), grants,
+        administrator, seat, revision: row.get(3), has_password: row.get(4), deleted: row.get(5), grants,
     }))
 }
 
@@ -249,9 +267,11 @@ async fn stage(tx: &Transaction<'_>, actor: &Account, request: &AccountRequest, 
         if request.expected_revision != 0 { return Err(invalid("A new account expects revision 0.")); }
         let has_password = request.credential_ref.is_some();
         let credential = if has_password { "a SAM password" } else { "a new token that is shown once when you commit" };
-        effects.push(format!("Creates account {id} at revision 1, enabled, with no project roles and {credential}."));
+        let seat = request.seat.clone().unwrap_or_else(|| seats::EDITOR.to_string());
+        if seat == seats::EDITOR { seats::require_room(tx, id).await?; }
+        effects.push(format!("Creates account {id} at revision 1, enabled, with {} {seat} seat, no project roles and {credential}.", seat_article(&seat)));
         AccountView { account_id: id.into(), disabled: false, deleted: false, has_token: !has_password, has_password,
-            administrator: false, revision: 1, grants: Vec::new() }
+            administrator: false, seat, revision: 1, grants: Vec::new() }
     } else {
         let Some(current) = before.clone() else { return Err(invalid(format!("There is no account {id}."))) };
         if request.expected_revision != current.revision { return Err(Failure::AccountConflict(current.revision)); }
@@ -289,6 +309,7 @@ async fn stage(tx: &Transaction<'_>, actor: &Account, request: &AccountRequest, 
             }
             "enable" => {
                 if !current.disabled { return Err(invalid(format!("Account {id} is not disabled."))); }
+                if current.seat == seats::EDITOR { seats::require_room(tx, id).await?; }
                 after.disabled = false;
                 effects.push(if current.has_token || current.has_password {
                     format!("Enables account {id}. Its existing credentials can be used to sign in.")
@@ -310,7 +331,11 @@ async fn stage(tx: &Transaction<'_>, actor: &Account, request: &AccountRequest, 
                 if action == "change-password" && !current.has_password { return Err(Failure::InvalidPassword); }
                 after.has_password = true;
                 let operation = if current.has_password { "Replaces the password" } else { "Sets the initial password" };
-                effects.push(format!("{operation} for {id} and ends all its password sessions."));
+                if action == "change-password" {
+                    effects.push(format!("{operation} for {id}. The sign-in that makes this change stays open; every other password session of the account ends."));
+                } else {
+                    effects.push(format!("{operation} for {id} and ends all its password sessions."));
+                }
             }
             "revoke-password" => {
                 if !current.has_password { return Err(invalid("This account has no password to revoke.")); }
@@ -330,6 +355,7 @@ async fn stage(tx: &Transaction<'_>, actor: &Account, request: &AccountRequest, 
                         if !project_exists { return Err(invalid(format!("There is no project {project}."))); }
                         let role = requested_profile(request)?.unwrap_or_default();
                         require_profile(tx, &role, lock).await?;
+                        seats::require_profile_fits(tx, id, &role).await?;
                         effects.push(format!("Gives account {id} the profile {role} on project {project}, with its privileges as the profile holds them at Commit."));
                         after.grants.push(grant_of(project.into(), role));
                         after.grants.sort_by(|a, b| a.project_id.as_bytes().cmp(b.project_id.as_bytes()));
@@ -339,6 +365,7 @@ async fn stage(tx: &Transaction<'_>, actor: &Account, request: &AccountRequest, 
                         let role = requested_profile(request)?.unwrap_or_default();
                         if old == role { return Err(invalid(format!("Account {id} already has the profile {role} on project {project}."))); }
                         require_profile(tx, &role, lock).await?;
+                        seats::require_profile_fits(tx, id, &role).await?;
                         effects.push(format!("Changes the profile of account {id} on project {project} from {old} to {role}."));
                         for grant in after.grants.iter_mut().filter(|g| g.project_id == project) {
                             *grant = Grant { resource_roots: grant.resource_roots.take(), ..grant_of(project.into(), role.clone()) };
@@ -367,8 +394,21 @@ async fn stage(tx: &Transaction<'_>, actor: &Account, request: &AccountRequest, 
             }
             "make-admin" => {
                 if current.administrator { return Err(invalid(format!("Account {id} is already an administrator."))); }
+                seats::require_admin_allowed(tx, id).await?;
                 after.administrator = true;
                 effects.push(format!("Makes account {id} a SAM administrator."));
+            }
+            "set-seat" => {
+                let seat = request.seat.clone().unwrap_or_default();
+                if current.seat == seat { return Err(invalid(format!("Account {id} already has {} {seat} seat.", seat_article(&seat)))); }
+                if seat == seats::EDITOR {
+                    if !current.disabled { seats::require_room(tx, id).await?; }
+                    effects.push(format!("Gives account {id} an editor seat, so it can be given write rights."));
+                } else {
+                    seats::require_can_become_viewer(tx, id).await?;
+                    effects.push(format!("Gives account {id} a viewer seat: it can be given read-only profiles only and cannot be an administrator."));
+                }
+                after.seat = seat;
             }
             "remove-admin" => {
                 if !current.administrator { return Err(invalid(format!("Account {id} is not an administrator."))); }
@@ -430,6 +470,16 @@ impl Store {
         Ok(Value::Array(views))
     }
 
+    /// The editor count against SAM_MAX_EDITORS, for an administrator.
+    pub(crate) async fn seat_summary(&self, actor: &Account) -> Result<Value, Failure> {
+        let mut client = self.pool().get().await?;
+        let tx = client.build_transaction().isolation_level(IsolationLevel::RepeatableRead).read_only(true).start().await?;
+        require_admin(&tx, actor, false).await?;
+        let summary = seats::summary(&tx).await?;
+        tx.commit().await?;
+        Ok(summary)
+    }
+
     pub(crate) async fn preview_account(&self, actor: &Account, request: &AccountRequest) -> Result<Value, Failure> {
         if request.credential_ref.is_some() { return Err(Failure::PreviewMismatch); }
         self.preview_account_in(actor, request, AccountScope::Administration).await
@@ -469,7 +519,7 @@ impl Store {
     pub(crate) async fn preview_own_password(&self, actor: &Account, current_password: String, password: String) -> Result<Value, Failure> {
         let revision = self.verify_current_password(actor, current_password).await?;
         let request = AccountRequest { action: "change-password".into(), account_id: actor.id.clone(), expected_revision: revision,
-            credential_ref: None, project_id: None, role: None, profile: None, resource_roots: None };
+            credential_ref: None, project_id: None, role: None, profile: None, resource_roots: None, seat: None };
         self.preview_password(actor, request, password, AccountScope::OwnPassword).await
     }
 
@@ -495,9 +545,11 @@ impl Store {
                 if let Some(password) = &password {
                     tx.execute("INSERT INTO sam_accounts (account_id) VALUES ($1)", &[&id]).await?;
                     password.save(&tx, id).await?;
+                    seats::save_seat(&tx, id, &preview.after.seat).await?;
                 } else {
                     let (made, digest) = new_token(&tx).await?;
                     tx.execute("INSERT INTO sam_accounts (account_id, token_digest) VALUES ($1, $2)", &[&id, &digest.as_slice()]).await?;
+                    seats::save_seat(&tx, id, &preview.after.seat).await?;
                     token = Some(made);
                 }
             }
@@ -520,7 +572,12 @@ impl Store {
                     "revoke-token" => { tx.execute("UPDATE sam_accounts SET token_digest = NULL WHERE account_id = $1", &[&id]).await?; }
                     "set-password" | "change-password" => {
                         password.as_ref().ok_or(Failure::PreviewMismatch)?.save(&tx, id).await?;
-                        crate::passwords::revoke_sessions(&tx, id).await?;
+                        if action == "change-password" {
+                            // The person changing their own password keeps the sign-in they changed it from.
+                            crate::passwords::revoke_other_sessions(&tx, id, &actor.token_digest).await?;
+                        } else {
+                            crate::passwords::revoke_sessions(&tx, id).await?;
+                        }
                     }
                     "revoke-password" => {
                         tx.execute("UPDATE sam_accounts SET password_algorithm = NULL, password_iterations = NULL,
@@ -540,6 +597,7 @@ impl Store {
                         let roots = canonical_roots(request)?;
                         tx.execute("UPDATE sam_project_memberships SET resource_roots = $3 WHERE project_id = $1 AND account_id = $2", &[&project, &id, &roots]).await?;
                     }
+                    "set-seat" => seats::save_seat(&tx, id, &preview.after.seat).await?,
                     "make-admin" => { tx.execute("INSERT INTO sam_admins (account_id) VALUES ($1)", &[&id]).await?; }
                     "remove-admin" => { tx.execute("DELETE FROM sam_admins WHERE account_id = $1", &[&id]).await?; }
                     _ => return Err(Failure::Invariant("Unknown staged account action.")),
@@ -568,7 +626,7 @@ mod tests {
     use super::*;
 
     fn request(action: &str, project: Option<&str>, role: Option<&str>) -> AccountRequest {
-        AccountRequest { action: action.into(), account_id: "ann".into(), expected_revision: 1, credential_ref: None, project_id: project.map(Into::into), role: role.map(Into::into), profile: None, resource_roots: None }
+        AccountRequest { action: action.into(), account_id: "ann".into(), expected_revision: 1, credential_ref: None, project_id: project.map(Into::into), role: role.map(Into::into), profile: None, resource_roots: None, seat: None }
     }
 
     #[test]

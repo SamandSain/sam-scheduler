@@ -223,6 +223,7 @@ fn project_xer(state: &ProjectState) -> Result<Vec<u8>, String> {
     Ok(export.bytes)
 }
 
+#[cfg(feature = "local-store")]
 pub fn read_workspace(
     workspace: &sam_storage::Workspace,
     request: &Request,

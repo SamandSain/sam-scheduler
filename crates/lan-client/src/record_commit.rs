@@ -6,7 +6,7 @@
 //! and per-project pins and are receipted by batch, so a lost answer there gets a plain statement that the
 //! same reviewed request may be sent again instead of a revision statement.
 use crate::{Client, RequestError, outcome_unknown};
-use reqwest::blocking::RequestBuilder;
+use crate::RequestBuilder;
 use serde::Deserialize;
 
 /// Where the read answer of a record holds its revision.
@@ -138,10 +138,12 @@ pub(crate) fn calendars_sentence() -> &'static str {
     "Not confirmed: the company calendar commit may or may not have been applied. Sending the same reviewed request again is safe: it is applied once, or the server answers that this batch was already applied (repeated) and writes nothing more, or it is refused with nothing written if the calendar or a bound project changed since. Or read the company calendars and the projects bound to them again first."
 }
 
+#[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
+#[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
 impl Client {
     /// A company-wide record commit whose answer never arrived (or arrived unreadable) has an unknown
     /// outcome: read the record again and say plainly what the server holds. `body` is the sent body.
-    pub(crate) fn after_record_commit<T>(
+    pub(crate) async fn after_record_commit<T>(
         &self, result: Result<T, RequestError>, commit_path: &str, query: &[(&str, &str)], body: Option<&[u8]>,
 ) -> Result<T, RequestError> {
         let Err(error) = &result else { return result };
@@ -154,7 +156,7 @@ impl Client {
             let (Some(record), Some(before)) = (record_for(commit_path), body.and_then(expected_revision)) else {
                 return result;
             };
-            match self.record_revision(record, query) {
+            match self.record_revision(record, query).await {
                 Ok(now) => record_status_sentence(record.name, before, now),
                 Err(check) => format!(
                     "The outcome for {} could not be checked ({check}). Read it again before sending the change a second time; an approval reviewed against revision {before} is refused once the revision has moved.",
@@ -169,7 +171,7 @@ impl Client {
         })
     }
 
-    fn record_revision(&self, record: &Record, query: &[(&str, &str)]) -> Result<i64, RequestError> {
+    async fn record_revision(&self, record: &Record, query: &[(&str, &str)]) -> Result<i64, RequestError> {
         let mut url = self.origin.join(record.read).map_err(|e| RequestError::new(None, None, format!("Invalid SAM server URL: {e}")))?;
         if !query.is_empty() {
             let mut pairs = url.query_pairs_mut();
@@ -177,11 +179,11 @@ impl Client {
                 pairs.append_pair(key, value);
             }
         }
-        let response = self.send(self.http.get(url))?;
+        let response = self.send(self.http.get(url)).await?;
         if !response.status().is_success() {
-            return self.project_response(response);
+            return self.project_response(response).await;
         }
-        let answer = response.bytes().map_err(|e| RequestError::new(None, None, format!("read the answer: {e}")))?;
+        let answer = response.bytes().await.map_err(|e| RequestError::new(None, None, format!("read the answer: {e}")))?;
         revision_in(record.revision, &answer)
 .ok_or_else(|| RequestError::new(None, None, format!("the answer for {} has no revision", record.name)))
     }

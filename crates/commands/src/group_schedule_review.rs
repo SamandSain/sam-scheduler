@@ -8,8 +8,11 @@
 //! that approved result. A Preview made against an older state, or whose recomputation differs,
 //! refuses and nothing changes. Any other refusal of the gate, and every refusal of group Schedule
 //! and group leveling, still applies on this route.
-use crate::project_group::{Request, SavedProject, commit, schedule_reviewed};
+use crate::project_group::{Request, SavedProject, schedule_reviewed};
+#[cfg(feature = "local-store")]
+use crate::project_group::commit;
 use crate::{Result, Session, desktop_review::hash_state, lan::preview_identity};
+#[cfg(feature = "local-store")]
 use sam_storage::Workspace;
 use serde::{Deserialize, Serialize};
 
@@ -180,6 +183,7 @@ impl GroupSchedulePreview {
 // ---- saved (SQLite) workspace: Preview, then Commit only the approved result ----
 
 /// Read-only: stage the saved group and report the exact values and the Commit identity.
+#[cfg(feature = "local-store")]
 pub fn preview_saved(store: &Workspace, request: Request) -> Result<GroupSchedulePreview> {
     let sessions = crate::project_group::open_expected_projects(store, request.projects.clone())?;
     let refs: Vec<&Session> = sessions.iter().collect();
@@ -187,6 +191,7 @@ pub fn preview_saved(store: &Workspace, request: Request) -> Result<GroupSchedul
 }
 
 /// Commit the saved group only when its recomputed result is the previewed one.
+#[cfg(feature = "local-store")]
 pub fn commit_saved(store: &mut Workspace, request: Request, preview_sha256: &str) -> Result<Vec<SavedProject>> {
     let mut sessions = crate::project_group::open_expected_projects(store, request.projects.clone())?;
     {

@@ -1,0 +1,34 @@
+# systemd template unit for one SAM Scheduler server per instance name (Linux), for a computer that runs several servers.
+# The instance name is written after the @, for example: systemctl enable --now sam-server@acme
+# Each instance has:
+#   its settings in /etc/samcloud/tenants/NAME.env (NAME=value lines, the same names as server.conf; keep it readable by root only),
+#   its own account sam-NAME (sudo useradd --system --home /var/lib/samcloud/NAME --shell /usr/sbin/nologin sam-NAME),
+#   its data (backups, exports, logs) under /var/lib/samcloud/NAME, the only place it may write.
+# Install:  sudo cp sam-server@.service /etc/systemd/system/ && sudo systemctl daemon-reload
+# To serve the browser app, add SAM_WEB_DIR=/usr/local/share/sam-server/web to its env file, or use the add-on sam-server-web.conf of a package that holds web/.
+# The program is expected at /usr/local/bin/sam-server. Give each instance its own SAM_LISTEN port and its own database in its env file.
+[Unit]
+Description=SAM Scheduler shared server (%i)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sam-%i
+Group=sam-%i
+EnvironmentFile=/etc/samcloud/tenants/%i.env
+ExecStart=/usr/local/bin/sam-server serve
+Restart=on-failure
+RestartSec=60
+# The server writes its log to the journal (journalctl -u sam-server@NAME).
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/samcloud/%i
+# The account's own folder; systemd makes it with the right owner when it is missing.
+StateDirectory=samcloud/%i
+StateDirectoryMode=0700
+
+[Install]
+WantedBy=multi-user.target

@@ -1,3 +1,5 @@
+#[cfg(target_arch = "wasm32")]
+use sam_commands::SessionLocal as _;
 use crate::{
     app::App,
     exchange_formats_ui::Outcome,
@@ -27,11 +29,21 @@ pub(crate) struct Page {
 
 fn library(app: &App) -> Result<Library, String> {
     if app.lan.active() {
-        app.lan
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            ui_blocking!(app.lan
 .cpp_client()?
 .0
 .cpp_templates()
-.map_err(|e| e.to_string())
+.map_err(|e| e.to_string()))
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let client = app.lan.cpp_client()?.0.clone();
+            crate::dialogs::browser_call::call("cpp-library", || async move {
+                client.cpp_templates().await.map_err(|e| e.to_string())
+            })
+        }
     } else {
         app.store
 .as_ref()
@@ -63,6 +75,7 @@ impl Page {
         path: &mut String,
         mut out: Outcome,
 ) -> Outcome {
+        crate::dialogs::browser_call::set_ctx(ui.ctx());
         if self.library.is_none() {
             match library(app) {
                 Ok(library) => self.library = Some(library),
@@ -86,9 +99,10 @@ impl Page {
                     }
                 });
             let (commit, back) = crate::dialogs::footer(ui, "Commit Template Change");
-            if commit {
+            if commit || crate::dialogs::browser_call::working(ui.ctx(), "cpp-commit") {
                 let result = commit_template(app, change, review);
                 match result {
+                    Err(e) if crate::dialogs::browser_call::is_busy(&e) => {}
                     Ok(library) => {
                         self.selected = match &change.edit {
                             Edit::Delete { .. } => None,
@@ -133,13 +147,14 @@ impl Page {
                 ui.small(notice);
             }
             let (write, back) = crate::dialogs::footer(ui, "Create CPP Package");
-            if write {
-                out.result = Some(
-                    write_package(app, target, request, review)
-.map(|()| format!("Exported CPP package to {target}.")),
-);
-                if out.result.as_ref().is_some_and(Result::is_ok) {
-                    out.close = true;
+            if write || crate::dialogs::browser_call::working(ui.ctx(), "cpp-read") {
+                let written = write_package(app, target, request, review)
+.map(|()| format!("Exported CPP package to {target}."));
+                if !matches!(&written, Err(e) if crate::dialogs::browser_call::is_busy(e)) {
+                    out.result = Some(written);
+                    if out.result.as_ref().is_some_and(Result::is_ok) {
+                        out.close = true;
+                    }
                 }
             }
             if back {
@@ -165,7 +180,7 @@ impl Page {
                 });
             }
             let (preview, back) = crate::dialogs::footer(ui, "Preview Template Change");
-            if preview {
+            if preview || crate::dialogs::browser_call::working(ui.ctx(), "cpp-stage") {
                 let template = draft.clone();
                 let edit = if self.editing {
                     Edit::Replace {
@@ -175,7 +190,7 @@ impl Page {
                 } else {
                     Edit::Create { template }
                 };
-                out.result = self.stage(app, edit).err().map(Err);
+                out.result = self.stage(app, edit).err().filter(|e| !crate::dialogs::browser_call::is_busy(e)).map(Err);
             }
             if back {
                 self.draft = None;
@@ -237,14 +252,15 @@ impl Page {
             }
             return out;
         }
-        if delete {
+        if delete || crate::dialogs::browser_call::working(ui.ctx(), "cpp-stage") {
             let name = self.selected.clone().unwrap_or_default();
-            out.result = self.stage(app, Edit::Delete { name }).err().map(Err);
+            out.result = self.stage(app, Edit::Delete { name }).err().filter(|e| !crate::dialogs::browser_call::is_busy(e)).map(Err);
             return out;
         }
-        if refresh {
+        if refresh || crate::dialogs::browser_call::working(ui.ctx(), "cpp-library") {
             match library(app) {
                 Ok(state) => self.library = Some(state),
+                Err(e) if crate::dialogs::browser_call::is_busy(&e) => {}
                 Err(e) => out.result = Some(Err(e)),
             }
             return out;
@@ -272,10 +288,11 @@ impl Page {
         let (preview, close) =
             crate::dialogs::footer_enabled(ui, "Preview CPP Package", selected.is_some());
         out.close = close;
-        if preview {
+        if preview || crate::dialogs::browser_call::working(ui.ctx(), "cpp-preview") {
             if let Some(template) = selected {
                 match plan(app, path.trim(), template, self.baseline.clone()) {
                     Ok(review) => self.export_review = Some(review),
+                    Err(e) if crate::dialogs::browser_call::is_busy(&e) => {}
                     Err(e) => out.result = Some(Err(e)),
                 }
             }
@@ -293,11 +310,22 @@ impl Page {
             edit,
         };
         let review = if app.lan.active() {
-            app.lan
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                ui_blocking!(app.lan
 .cpp_client()?
 .0
 .preview_cpp_templates(&change)
-.map_err(|e| e.to_string())?
+.map_err(|e| e.to_string()))?
+            }
+            #[cfg(target_arch = "wasm32")]
+            {
+                let client = app.lan.cpp_client()?.0.clone();
+                let change = change.clone();
+                crate::dialogs::browser_call::call("cpp-stage", || async move {
+                    client.preview_cpp_templates(&change).await.map_err(|e| e.to_string())
+                })?
+            }
         } else {
             app.store
 .as_ref()
@@ -311,14 +339,28 @@ impl Page {
 
 fn commit_template(app: &mut App, change: &Change, review: &Review) -> Result<Library, String> {
     if app.lan.active() {
-        app.lan
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            ui_blocking!(app.lan
 .cpp_client()?
 .0
 .commit_cpp_templates(&PreviewCommit {
+                    request: change.clone(),
+                    preview_sha256: review.preview_sha256.clone(),
+                })
+.map_err(|e| e.to_string()))
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let client = app.lan.cpp_client()?.0.clone();
+            let commit = PreviewCommit {
                 request: change.clone(),
                 preview_sha256: review.preview_sha256.clone(),
+            };
+            crate::dialogs::browser_call::call("cpp-commit", || async move {
+                client.commit_cpp_templates(&commit).await.map_err(|e| e.to_string())
             })
-.map_err(|e| e.to_string())
+        }
     } else {
         app.store
 .as_mut()
@@ -352,9 +394,19 @@ fn plan(
     };
     let review = if app.lan.active() {
         let (client, id) = app.lan.cpp_client()?;
-        client
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            ui_blocking!(client
 .preview_cpp(id, &request)
-.map_err(|e| e.to_string())?
+.map_err(|e| e.to_string()))?
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let (client, id, request) = (client.clone(), id.to_owned(), request.clone());
+            crate::dialogs::browser_call::call("cpp-preview", || async move {
+                client.preview_cpp(&id, &request).await.map_err(|e| e.to_string())
+            })?
+        }
     } else {
         session.plan_cpp(&request)?.preview
     };
@@ -362,13 +414,38 @@ fn plan(
 }
 
 fn write_package(app: &App, path: &str, request: &Request, review: &Preview) -> Result<(), String> {
+    // In the browser the template check and the download are one job (the desktop does them one after the other).
+    #[cfg(target_arch = "wasm32")]
+    if app.lan.active() {
+        let (client, id) = app.lan.cpp_client()?;
+        let (client, id) = (client.clone(), id.to_owned());
+        let (expected, sha256) = (request.template.clone(), review.report.sha256.clone());
+        let commit = PreviewCommit {
+            request: request.clone(),
+            preview_sha256: review.preview_sha256.clone(),
+        };
+        let bytes = crate::dialogs::browser_call::call("cpp-read", || async move {
+            let library = client.cpp_templates().await.map_err(|e| e.to_string())?;
+            if library.templates.get(&expected.name.to_lowercase()) != Some(&expected) {
+                return Err("The saved template changed. Preview the CPP package again.".to_owned());
+            }
+            let bytes = client.read_cpp(&id, &commit).await.map_err(|e| e.to_string())?;
+            if sam_domain::sha256(&bytes) != sha256 {
+                return Err("The received CPP package differs from the approved Preview.".to_owned());
+            }
+            Ok(bytes)
+        })?;
+        return cpp_export::publish(Path::new(path), &bytes);
+    }
     let library = library(app)?;
     if library.templates.get(&request.template.name.to_lowercase()) != Some(&request.template) {
         return Err("The saved template changed. Preview the CPP package again.".into());
     }
     if app.lan.active() {
+        #[cfg(not(target_arch = "wasm32"))]
         let (client, id) = app.lan.cpp_client()?;
-        let bytes = client
+        #[cfg(not(target_arch = "wasm32"))]
+        let bytes = ui_blocking!([Vec<u8>] client
 .read_cpp(
                 id,
                 &PreviewCommit {
@@ -376,7 +453,9 @@ fn write_package(app: &App, path: &str, request: &Request, review: &Preview) -> 
                     preview_sha256: review.preview_sha256.clone(),
                 },
 )
-.map_err(|e| e.to_string())?;
+.map_err(|e| e.to_string()))?;
+        #[cfg(target_arch = "wasm32")]
+        let bytes: Vec<u8> = unreachable!("the browser downloaded the package above");
         if sam_domain::sha256(&bytes) != review.report.sha256 {
             return Err("The received CPP package differs from the approved Preview.".into());
         }

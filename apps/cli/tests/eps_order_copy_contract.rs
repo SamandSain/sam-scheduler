@@ -15,6 +15,16 @@ fn ok(args: &[&str]) -> serde_json::Value {
     serde_json::from_slice(&out.stdout).unwrap()
 }
 
+/// A command that saves is two steps: the first run is its Preview (a code, nothing saved), the second adds the code.
+fn two_steps(args: &[&str]) -> serde_json::Value {
+    let shown = ok(args);
+    assert_eq!(shown["saved"], false, "{shown}");
+    let code = shown["preview_sha256"].as_str().expect("a Preview carries its approval code").to_owned();
+    let mut with = args.to_vec();
+    with.push(&code);
+    ok(&with)
+}
+
 fn children(directory: &serde_json::Value, parent: Option<&str>) -> Vec<String> {
     let order: Vec<String> = directory["order"].as_array().map(|o| o.iter()
 .map(|v| v.as_str().unwrap().to_string()).collect()).unwrap_or_default();
@@ -37,11 +47,11 @@ fn eps_move_and_copy_save_through_the_workspace() {
         "A":{{"name":"Alpha","parent_source_id":null}},
         "B":{{"name":"Beta","parent_source_id":null}},
         "A1":{{"name":"Alpha one","parent_source_id":"A"}}}}}}"#)).unwrap();
-    let seeded = ok(&["workspace", "apply-eps", db, seed.to_str().unwrap()]);
+    let seeded = two_steps(&["workspace", "apply-eps", db, seed.to_str().unwrap()]);
     assert_eq!(children(&seeded, None), ["A", "B"]);
 
     // Move Down puts A after B and saves a new revision; Move Down again is refused at the edge.
-    let moved = ok(&["workspace", "eps-move", db, "A", "down"]);
+    let moved = two_steps(&["workspace", "eps-move", db, "A", "down"]);
     assert_eq!(children(&moved["directory"], None), ["B", "A"]);
     assert_eq!(moved["directory"]["revision"], seeded["revision"].as_i64().unwrap() + 1);
     let again = run(&["workspace", "eps-move", db, "A", "down"]);
@@ -51,7 +61,7 @@ fn eps_move_and_copy_save_through_the_workspace() {
     assert_eq!(children(&read, None), ["B", "A"]);
 
     // Copy beside: new IDs, "Copy of" name on the root only, same shape, placed after the original.
-    let copied = ok(&["workspace", "eps-copy", db, "A"]);
+    let copied = two_steps(&["workspace", "eps-copy", db, "A"]);
     assert_eq!(copied["created"], serde_json::json!(["A-COPY", "A1-COPY"]));
     let directory = &copied["directory"];
     assert_eq!(directory["nodes"]["A-COPY"]["name"], "Copy of Alpha");
@@ -61,10 +71,10 @@ fn eps_move_and_copy_save_through_the_workspace() {
     assert!(directory["placements"].as_object().unwrap().is_empty());
 
     // Copy under another node; a second copy of the same node takes -COPY-2.
-    let under = ok(&["workspace", "eps-copy", db, "B", "A"]);
+    let under = two_steps(&["workspace", "eps-copy", db, "B", "A"]);
     assert_eq!(under["created"], serde_json::json!(["B-COPY"]));
     assert_eq!(under["directory"]["nodes"]["B-COPY"]["parent_source_id"], "A");
-    let second = ok(&["workspace", "eps-copy", db, "B", "A"]);
+    let second = two_steps(&["workspace", "eps-copy", db, "B", "A"]);
     assert_eq!(second["created"], serde_json::json!(["B-COPY-2"]));
     assert!(!Path::new(db).as_os_str().is_empty());
 }

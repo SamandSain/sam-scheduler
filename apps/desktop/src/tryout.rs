@@ -1,0 +1,1135 @@
+//! The browser try-out: SAM in the browser with no account. One module holds the mode and everything the try-out adds, so
+//! the rest of the app makes one call each (app.rs, dialogs.rs, new_project_ui.rs and main.rs call the functions of the
+//! `web` part below; nothing here runs on the desktop).
+//!
+//! The mode is read once from the page: `<body data-sam-mode="tryout">` (set by tools/package-tryout.sh), never from a
+//! server. In the mode SAM skips the sign-in, opens the Maple Grove 1 March sample scheduled, works on projects held in
+//! memory with no workspace, keeps the open projects in the browser's IndexedDB as they change (restored on the next
+//! visit), and answers anything that needs a workspace or a server with one plain sentence (`locked`).
+//!
+//! The first part (the page's mode switch, the sample list, the record kept in IndexedDB, the save delay) is plain code
+//! that also builds for the unit tests. The second part (`web`) is the browser's.
+#![allow(dead_code)]
+
+/// The attribute of the page's body that turns the try-out on, and its value.
+pub(crate) const MODE_ATTRIBUTE: &str = "data-sam-mode";
+pub(crate) const MODE_VALUE: &str = "tryout";
+
+/// Whether the page's mode attribute (None when the body has none) names the try-out.
+pub(crate) fn mode_from_attribute(value: Option<&str>) -> bool {
+    value.is_some_and(|v| v.trim().eq_ignore_ascii_case(MODE_VALUE))
+}
+
+/// A sample project the page holds in its own examples folder (the same files as the public examples).
+pub(crate) struct Sample {
+    /// What File > Samples shows.
+    pub name: &'static str,
+    /// The file's name in the page's examples folder (and the name a file window finds it by, once fetched).
+    pub file: &'static str,
+}
+
+/// The samples, in the order File > Samples lists them; the first one opens at the start.
+pub(crate) const SAMPLES: [Sample; 2] = [
+    Sample { name: "Maple Grove, 1 March update", file: "Maple Grove - 1 March.xer" },
+    Sample { name: "Maple Grove, 29 March update", file: "Maple Grove - 29 March.xer" },
+];
+
+/// The folder of the samples, beside the page.
+pub(crate) const EXAMPLES_FOLDER: &str = "examples";
+
+/// Percent-encodes a file name for an address (spaces, commas and the like); letters, digits and `-_.~` stay.
+pub(crate) fn encode_file_name(name: &str) -> String {
+    let mut out = String::with_capacity(name.len() * 2);
+    for byte in name.bytes() {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
+            out.push(byte as char);
+        } else {
+            out.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    out
+}
+
+/// The address a sample is fetched from, relative to the page (so a page served at /try/ asks /try/examples/...).
+pub(crate) fn sample_address(sample: &Sample) -> String {
+    format!("{EXAMPLES_FOLDER}/{}", encode_file_name(sample.file))
+}
+
+// ---------------------------------------------------------------- what is kept in the browser
+
+/// The IndexedDB database, its one object store and the key of the one record the try-out keeps.
+pub(crate) const DB_NAME: &str = "sam-tryout";
+pub(crate) const DB_VERSION: u32 = 1;
+pub(crate) const STORE: &str = "kv";
+pub(crate) const KEY: &str = "state";
+
+/// What the record says it is, and its layout version. A record of another version is not read (SAM starts from the
+/// sample instead), never half-read.
+pub(crate) const RECORD_FORMAT: &str = "sam-tryout";
+pub(crate) const RECORD_VERSION: u64 = 1;
+
+/// One open project as it is kept: its ID, its revision and its whole state as JSON text.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct KeptProject {
+    pub id: String,
+    pub revision: i64,
+    pub state: String,
+}
+
+/// Everything the try-out keeps: which project is the active one, whether the person has started their own project
+/// (the pop-up shows once), and the open projects.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Kept {
+    pub active: String,
+    pub own_started: bool,
+    pub projects: Vec<KeptProject>,
+}
+
+/// The record as text for IndexedDB.
+pub(crate) fn encode_record(kept: &Kept) -> String {
+    let projects: Vec<serde_json::Value> = kept
+.projects
+.iter()
+.map(|p| serde_json::json!({ "id": p.id, "revision": p.revision, "state": p.state }))
+.collect();
+    serde_json::json!({
+        "format": RECORD_FORMAT,
+        "version": RECORD_VERSION,
+        "active": kept.active,
+        "own_started": kept.own_started,
+        "projects": projects,
+    })
+.to_string()
+}
+
+/// The record read back; a plain sentence when it is not one of SAM's or is of another version.
+pub(crate) fn decode_record(text: &str) -> Result<Kept, String> {
+    const UNREADABLE: &str = "What this browser kept for SAM could not be read.";
+    let value: serde_json::Value = serde_json::from_str(text).map_err(|_| UNREADABLE.to_owned())?;
+    if value.get("format").and_then(|v| v.as_str()) != Some(RECORD_FORMAT) {
+        return Err(UNREADABLE.to_owned());
+    }
+    if value.get("version").and_then(|v| v.as_u64()) != Some(RECORD_VERSION) {
+        return Err("What this browser kept for SAM was made by another version.".to_owned());
+    }
+    let active = value.get("active").and_then(|v| v.as_str()).unwrap_or_default().to_owned();
+    let own_started = value.get("own_started").and_then(|v| v.as_bool()).unwrap_or(false);
+    let mut projects = Vec::new();
+    for entry in value.get("projects").and_then(|v| v.as_array()).ok_or_else(|| UNREADABLE.to_owned())? {
+        let id = entry.get("id").and_then(|v| v.as_str()).ok_or_else(|| UNREADABLE.to_owned())?.to_owned();
+        let revision = entry.get("revision").and_then(|v| v.as_i64()).ok_or_else(|| UNREADABLE.to_owned())?;
+        let state = entry.get("state").and_then(|v| v.as_str()).ok_or_else(|| UNREADABLE.to_owned())?.to_owned();
+        projects.push(KeptProject { id, revision, state });
+    }
+    Ok(Kept { active, own_started, projects })
+}
+
+/// How long after the latest change the open projects are written to IndexedDB (a run of edits is one write).
+pub(crate) const SAVE_DELAY_SECONDS: f64 = 1.5;
+
+/// Whether a change made at `changed_at` is old enough to write at `now` (both in seconds on the same clock).
+pub(crate) fn save_due(changed_at: f64, now: f64) -> bool {
+    now - changed_at >= SAVE_DELAY_SECONDS
+}
+
+// ---------------------------------------------------------------- the words
+
+pub(crate) const OWN_PROJECT_LINE: &str = "Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.";
+pub(crate) const SAVE_LINE: &str = "In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.";
+
+pub(crate) const SHARED_PROJECT: &str = "Opening a shared project";
+pub(crate) const ACCOUNTS: &str = "Using SAM accounts";
+pub(crate) const ACCESS: &str = "Setting project access";
+pub(crate) const OFFLINE: &str = "Working offline";
+pub(crate) const DATABASE: &str = "Connecting to a database";
+pub(crate) const TIMESHEETS: &str = "Using timesheets";
+pub(crate) const AGENT: &str = "Connecting an AI agent";
+
+/// Only the shared services need a subscription. Unlisted features and file
+/// operations use the free app, including messages from the browser store.
+pub(crate) fn locked_kind(what: &str) -> crate::tryout_popups::Kind<'_> {
+    use crate::tryout_popups::Kind;
+    match what {
+        SHARED_PROJECT | ACCOUNTS | ACCESS | OFFLINE | DATABASE | TIMESHEETS => Kind::Locked(what),
+        _ => Kind::App(what),
+    }
+}
+
+pub(crate) fn locked_line(what: &str) -> String {
+    format!("{}.", crate::tryout_popups::words(locked_kind(what)).title)
+}
+
+/// What every "not part of the try-out" sentence contains (the pop-up is raised for a message that holds it).
+pub(crate) const LOCKED_MARK: &str = " is not part of the browser try-out.";
+
+/// Whether a message is one of the desktop's words about a workspace or a server, which a person in the try-out has
+/// neither of: it is shown as the try-out's own sentence instead.
+pub(crate) fn mentions_workspace_or_server(text: &str) -> bool {
+    let lower = text.to_ascii_lowercase();
+    [
+        "no workspace",
+        "a workspace first",
+        "a local workspace",
+        "local workspace",
+        "workspace is open",
+        "workspace is closed",
+        "no local workspace",
+        "sign in to the server",
+        "sign in to a sam server",
+        "open shared project",
+        "company's sam server",
+        "the company's server",
+        "is not available in the browser",
+        "cannot be made in the browser",
+    ]
+.iter()
+.any(|marker| lower.contains(marker))
+}
+
+/// A status line in the try-out's words: the desktop's "F10 commits" and "Commit saves it" become "kept in this browser",
+/// since the try-out keeps the work as it goes and there is nothing to commit.
+pub(crate) fn tryout_words(text: &str) -> String {
+    const SWAPS: &[(&str, &str)] = &[
+        ("Review Status, then F10 commits the results.", "Review Status; the results are kept in this browser."),
+        ("F9 recalculates; F10 commits.", "F9 recalculates; your work is kept in this browser."),
+        ("F9 recalculates and F10 commits", "F9 recalculates and your work is kept in this browser"),
+        ("F10 commits them together.", "They are kept in this browser."),
+        ("Review it, then Commit saves it;", "Review it; it is kept in this browser;"),
+        ("Review it, then Commit saves.", "Review it; the change is kept in this browser."),
+        ("Commit (F10) saves it;", "It is kept in this browser;"),
+        ("Commit (F10) saves them;", "They are kept in this browser;"),
+        ("Commit (F10) saves it.", "It is kept in this browser."),
+        ("Commit saves it;", "It is kept in this browser;"),
+        ("Commit saves them;", "They are kept in this browser;"),
+        ("Commit saves it.", "It is kept in this browser."),
+        ("Commit saves them.", "They are kept in this browser."),
+        ("Commit saves the project.", "The project is kept in this browser."),
+        ("Commit saves changes", "The change is kept in this browser"),
+        ("Commit saves.", "It is kept in this browser."),
+        ("Commit to keep it.", "It is kept in this browser."),
+        ("Commit to keep them.", "They are kept in this browser."),
+        ("Commit keeps it.", "It is kept in this browser."),
+        ("Commit keeps them.", "They are kept in this browser."),
+        ("; Commit saves", "; it is kept in this browser"),
+        ("F10 commits", "your work is kept in this browser"),
+        ("Commit saves", "this browser keeps it"),
+        ("Commit keeps", "this browser keeps"),
+    ];
+    let mut out = text.to_owned();
+    for (from, to) in SWAPS {
+        if out.contains(from) {
+            out = out.replace(from, to);
+        }
+    }
+    out
+}
+
+/// The commands the try-out leaves out, and what each is called in its sentence. None for a command that works.
+pub(crate) fn locked_command(cmd: crate::menus::Cmd) -> Option<&'static str> {
+    use crate::menus::Cmd;
+    Some(match cmd {
+        Cmd::OpenShared => SHARED_PROJECT,
+        Cmd::ManageAccounts => ACCOUNTS,
+        Cmd::ProjectAccess => ACCESS,
+        Cmd::NewWorkspace | Cmd::OpenWorkspace | Cmd::BackupWorkspace | Cmd::WorkspaceAdmin => "Managing projects and backups",
+        Cmd::UndoLastImport => "Undoing an import",
+        Cmd::ImportObsXer | Cmd::ImportObsXml => "Importing the organization chart",
+        Cmd::Website => "Publishing a project website",
+        Cmd::OpenCompatDatabase | Cmd::DatabaseConnectionSettings | Cmd::EppmConnections | Cmd::StatusUpdates => DATABASE,
+        Cmd::WorkOffline => OFFLINE,
+        Cmd::ConnectAiAgent => AGENT,
+        Cmd::ProjectCopyDelete => "Copying and deleting projects",
+        Cmd::Reflections => "Using reflection projects",
+        Cmd::AdminPreferences | Cmd::AdminCategories | Cmd::MailSettings | Cmd::GlobalSecurity | Cmd::JobServices | Cmd::ExchangeTemplates => "Using the administration settings",
+        Cmd::UserPreferences => "Setting user preferences",
+        Cmd::Currencies | Cmd::UnitsOfMeasure | Cmd::FundingDictionary | Cmd::FinancialPeriodCalendars | Cmd::CompanyCalendars => "Using the company's shared lists",
+        Cmd::EnterpriseObs | Cmd::Eps | Cmd::ProjectPortfolios | Cmd::SelectProjectPortfolio => "Using the company's project structure",
+        Cmd::Timesheets => TIMESHEETS,
+        Cmd::SummarizeAll => "Summarizing all your projects",
+        Cmd::RevisionHistory => "Using revision history",
+        _ => return None,
+    })
+}
+
+// ================================================================ the browser
+
+#[cfg(target_arch = "wasm32")]
+pub(crate) use web::*;
+
+#[cfg(target_arch = "wasm32")]
+mod web {
+    use super::*;
+    use crate::app::{Action, App};
+    use eframe::egui;
+    use sam_commands::Session;
+    use std::cell::{Cell, RefCell};
+    use std::sync::mpsc::{Receiver, TryRecvError};
+    use wasm_bindgen::{JsCast, JsValue, closure::Closure};
+    use wasm_bindgen_futures::{JsFuture, spawn_local};
+
+    /// app shows the matching one-line notice.
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub(crate) enum Popup {
+        /// The person opened their own file or made a new project (the first time).
+        OwnProject,
+        /// The person pressed Commit / Save (F10).
+        Save,
+        /// Something the try-out locks; the text names what was tried ("Opening a shared project"), for the pop-up's title.
+        Locked(String),
+    }
+
+    /// What the start read: the kept record (or why it could not be read) and each sample's bytes.
+    struct Started {
+        kept: Result<Option<String>, String>,
+        samples: Vec<Result<Vec<u8>, String>>,
+    }
+
+    #[derive(Default)]
+    struct State {
+        loading: Option<Receiver<Started>>,
+        sample_fetch: Option<(usize, Receiver<Result<Vec<u8>, String>>)>,
+        /// The person has opened their own file or made their own project (kept in the record).
+        own_started: bool,
+        popup: Option<Popup>,
+        line: Option<String>,
+        /// The open project and change stamp the analyses were last given (Window Analysis and Time Impact read it).
+        held: Option<(String, u64)>,
+        /// Writing to IndexedDB is allowed (the start is done and the browser keeps data for this page).
+        ready: bool,
+        /// The projects and change stamps the last frame saw.
+        seen: Vec<(String, u64)>,
+        /// When the latest change was seen (egui time).
+        pending: Option<f64>,
+        force_save: bool,
+        confirm_start_over: bool,
+        starting_over: bool,
+        /// The red message showing and the (egui) time it was first seen, for `fade_stale_error`.
+        error_seen: Option<(String, f64)>,
+    }
+
+    thread_local! {
+        static MODE: Cell<Option<bool>> = const { Cell::new(None) };
+        static OPENING_SAMPLE: Cell<bool> = const { Cell::new(false) };
+        static STATE: RefCell<State> = RefCell::new(State::default());
+    }
+
+    /// How long a red message may stay in the status line (seconds on the page's clock) before it is cleared.
+    const STALE_ERROR_SECONDS: f64 = 12.;
+
+    const NO_STORE: &str = "This browser would not keep your work for SAM (private browsing can do this). SAM works, but nothing is kept when you leave.";
+
+    // ------------------------------------------------------------ the mode
+
+    /// Reads the page's mode once (the first call); later calls keep the first answer.
+    pub(crate) fn init() {
+        if MODE.with(Cell::get).is_some() {
+            return;
+        }
+        let attribute = web_sys::window()
+.and_then(|window| window.document())
+.and_then(|document| document.body())
+.and_then(|body| body.get_attribute(MODE_ATTRIBUTE));
+        let on = mode_from_attribute(attribute.as_deref());
+        MODE.with(|mode| mode.set(Some(on)));
+        // The stand-in storage crate then answers "no workspace" in the try-out's words.
+        sam_storage::set_tryout(on);
+        if on {
+            // Window Analysis and Time Impact read the files the person brought into the page.
+            sam_commands::window_analysis::set_file_reader(|path| crate::files::read(path));
+        }
+    }
+
+    /// Whether this page is the try-out.
+    pub(crate) fn active() -> bool {
+        MODE.with(Cell::get).unwrap_or(false)
+    }
+
+    // ------------------------------------------------------------ the hooks
+
+    fn raise(popup: Popup, line: String) {
+        STATE.with(|state| {
+            let mut state = state.borrow_mut();
+            state.popup = Some(popup);
+            state.line = Some(line);
+        });
+    }
+
+    /// The person opened their own file or made a new project: the first time only.
+    pub(crate) fn own_project_started() {
+        let first = STATE.with(|state| {
+            let mut state = state.borrow_mut();
+            let first = !state.own_started;
+            state.own_started = true;
+            state.force_save = state.force_save || first;
+            first
+        });
+        if first {
+            raise(Popup::OwnProject, OWN_PROJECT_LINE.to_owned());
+        }
+    }
+
+    /// The person pressed Commit / Save (F10) in the try-out.
+    pub(crate) fn save_requested() {
+        raise(Popup::Save, SAVE_LINE.to_owned());
+    }
+
+    /// Something the try-out locks (`what` starts the sentence, for example "Opening a shared project"). Returns the
+    /// sentence so a flow can use it as its error.
+    pub(crate) fn locked(what: &str) -> String {
+        let line = locked_line(what);
+        raise(Popup::Locked(what.to_owned()), line.clone());
+        line
+    }
+
+    /// Whether the person has opened their own file or made their own project (the Install button then downloads it).
+    pub(crate) fn own_started() -> bool {
+        STATE.with(|state| state.borrow().own_started)
+    }
+
+    /// The pop-up waiting to be shown, if any.
+    pub(crate) fn popup() -> Option<Popup> {
+        STATE.with(|state| state.borrow().popup.clone())
+    }
+
+    /// The pop-up has been shown or dismissed.
+    pub(crate) fn dismiss_popup() {
+        STATE.with(|state| state.borrow_mut().popup = None);
+    }
+
+    /// Commands the try-out answers itself. True when `cmd` was handled (the caller does nothing more).
+    pub(crate) fn intercept(app: &mut App, cmd: crate::menus::Cmd, ctx: &egui::Context) -> bool {
+        use crate::menus::Cmd;
+        if !active() {
+            return false;
+        }
+        let what = match cmd {
+            Cmd::Commit => {
+                save_requested();
+                return true;
+            }
+            Cmd::Open => {
+                // No workspace to open from: bringing a file is how a project comes in.
+                app.run(Cmd::Import, ctx);
+                return true;
+            }
+            Cmd::Refresh => {
+                app.message = "Nothing to refresh: the project is held in this browser.".into();
+                app.failure = false;
+                return true;
+            }
+            // What the desktop writes beside the project is a download here: the same Export window.
+            Cmd::ExportSource | Cmd::SendProject => {
+                app.run(Cmd::Export, ctx);
+                return true;
+            }
+            Cmd::PrintSetup => {
+                app.run(Cmd::PageSetup, ctx);
+                return true;
+            }
+            Cmd::Exit => {
+                app.message = "Close this browser tab to leave SAM. Your work is kept in this browser.".into();
+                app.failure = false;
+                return true;
+            }
+            _ => match locked_command(cmd) {
+                Some(what) => what,
+                None => return false,
+            },
+        };
+        app.message = locked(what);
+        app.failure = false;
+        true
+    }
+
+    // ------------------------------------------------------------ opening projects
+
+    /// The projects of an XER (a ZIP of one is unpacked) as documents, read the way the shared import reads them.
+    fn documents_from_bytes(bytes: Vec<u8>, encoding: sam_exchange::TextEncoding) -> Result<Vec<sam_domain::workspace::ProjectDocument>, String> {
+        let bytes = sam_exchange::xer_zip::unpack_if_zip(bytes)?;
+        sam_exchange::check_incoming_xer(&bytes, Some(encoding))?;
+        let previews = sam_exchange::project_import::preview_workspace(bytes, encoding, crate::exchange_formats_ui::default_context())?;
+        for preview in &previews {
+            sam_exchange::require_whole_file(&preview.report.notes)?;
+        }
+        Ok(previews.into_iter().map(|preview| preview.document).collect())
+    }
+
+    fn documents_from_xer(bytes: Vec<u8>) -> Result<Vec<sam_domain::workspace::ProjectDocument>, String> {
+        documents_from_bytes(bytes, sam_exchange::TextEncoding::Windows1252)
+    }
+
+    /// The Import window's Preview in the try-out: the chosen file (brought with Browse...) as one project. A file of
+    /// several projects needs the workspace's import review, so it is locked here.
+    pub(crate) fn import_xer_file(path: &std::path::Path, encoding: &str) -> Result<sam_domain::workspace::ProjectDocument, String> {
+        let encoding = sam_exchange::TextEncoding::parse(encoding)?;
+        let bytes = crate::files::read_xer(path)?;
+        let mut documents = documents_from_bytes(bytes, encoding)?.into_iter();
+        match (documents.next(), documents.next()) {
+            (Some(document), None) => Ok(document),
+            (Some(_), Some(_)) => Err(locked("Importing a file of several projects at once")),
+            (None, _) => Err("The file holds no project. Nothing was imported.".into()),
+        }
+    }
+
+    /// Several projects arriving together (a file of several): the try-out opens one project at a time.
+    pub(crate) fn open_first(app: &mut App, documents: Vec<sam_domain::workspace::ProjectDocument>) -> Result<(), String> {
+        let mut documents = documents.into_iter();
+        match (documents.next(), documents.next()) {
+            (Some(document), None) => app.stage_import(document),
+            (Some(_), Some(_)) => Err(locked("Importing a file of several projects at once")),
+            (None, _) => Err("No projects to import".into()),
+        }
+    }
+
+    /// Called at the end of an import (App::stage_import): a project the person brought is their own; a sample is not.
+    pub(crate) fn imported(_app: &mut App) {
+        if !OPENING_SAMPLE.with(Cell::get) {
+            own_project_started();
+        }
+    }
+
+    /// File > New in the try-out, after the wizard's review: the new project opens in memory.
+    pub(crate) fn new_project(app: &mut App, request: &sam_domain::new_project::Request) -> Result<(), String> {
+        let state = sam_commands::new_project::state(request)?;
+        let session = Session::new(state.document)?;
+        app.open_projects = Default::default();
+        app.show_local_session(session);
+        app.message = format!("Created {}. It is kept in this browser as you work.", request.id);
+        app.failure = false;
+        own_project_started();
+        Ok(())
+    }
+
+    /// The wizard's review lines for a new project (nothing is saved by it).
+    pub(crate) fn preview_new_project(request: &sam_domain::new_project::Request) -> Result<sam_domain::new_project::Preview, String> {
+        sam_commands::new_project::state(request)?;
+        let lines = vec![
+            format!("Project {} \u{b7} {}", request.id, request.name),
+            format!("Planned Start and initial Data Date: {}", request.planned_start),
+            format!("Must Finish By: {}", request.must_finish_by.as_deref().unwrap_or("None")),
+            "It is kept in this browser as you work.".to_owned(),
+        ];
+        let preview_sha256 = sam_domain::sha256(lines.join("\n").as_bytes());
+        Ok(sam_domain::new_project::Preview { lines, preview_sha256 })
+    }
+
+    /// Opens a sample from its bytes and schedules it.
+    fn open_sample_bytes(app: &mut App, ctx: &egui::Context, index: usize, bytes: Vec<u8>) {
+        let name = SAMPLES[index].name;
+        let document = match documents_from_xer(bytes).and_then(|docs| docs.into_iter().next().ok_or_else(|| "The sample holds no project.".to_owned())) {
+            Ok(document) => document,
+            Err(error) => {
+                app.report(Err(format!("{name} could not be opened: {error}")));
+                return;
+            }
+        };
+        let id = document.input.project.id.clone();
+        OPENING_SAMPLE.with(|flag| flag.set(true));
+        app.request(Action::ImportDocument(Box::new(document)), ctx);
+        OPENING_SAMPLE.with(|flag| flag.set(false));
+        let opened = app.session.as_ref().is_some_and(|session| session.document().input.project.id == id);
+        if !opened {
+            return;
+        }
+        let scheduled = app.session.as_mut().map(Session::schedule);
+        app.refresh_rows();
+        app.message = match scheduled {
+            Some(Ok(())) | None => format!("{name} is open and scheduled. Everything here works on your own copy, kept in this browser."),
+            Some(Err(error)) => format!("{name} is open. It could not be scheduled yet: {error}"),
+        };
+        app.failure = false;
+    }
+
+    /// File > Samples: opens sample `index` (fetched from the page's examples folder when not held yet).
+    pub(crate) fn open_sample(app: &mut App, ctx: &egui::Context, index: usize) {
+        let Some(sample) = SAMPLES.get(index) else { return };
+        if let Ok(bytes) = crate::files::read(crate::files::upload_path(sample.file)) {
+            open_sample_bytes(app, ctx, index, bytes);
+            return;
+        }
+        let address = sample_address(sample);
+        match crate::jobs::spawn("tryout-sample", ctx, async move { fetch_bytes(&address).await }) {
+            Ok(receiver) => {
+                STATE.with(|state| state.borrow_mut().sample_fetch = Some((index, receiver)));
+                app.message = format!("Opening {}\u{2026}", sample.name);
+                app.failure = false;
+            }
+            Err(error) => app.report(Err(format!("The sample could not be fetched: {error}"))),
+        }
+    }
+
+    // ------------------------------------------------------------ the browser's storage and files
+
+    async fn fetch_bytes(address: &str) -> Result<Vec<u8>, String> {
+        let cannot = || format!("The browser could not fetch {address}.");
+        let window = web_sys::window().ok_or_else(cannot)?;
+        let response = JsFuture::from(window.fetch_with_str(address)).await.map_err(|_| cannot())?;
+        let response: web_sys::Response = response.dyn_into().map_err(|_| cannot())?;
+        if !response.ok() {
+            return Err(cannot());
+        }
+        let buffer = JsFuture::from(response.array_buffer().map_err(|_| cannot())?).await.map_err(|_| cannot())?;
+        Ok(web_sys::js_sys::Uint8Array::new(&buffer).to_vec())
+    }
+
+    /// Waits for an IndexedDB request and gives its result.
+    async fn request_result(request: &web_sys::IdbRequest) -> Result<JsValue, String> {
+        let promise = web_sys::js_sys::Promise::new(&mut |resolve, reject| {
+            let source = request.clone();
+            let done = Closure::once(move |_event: web_sys::Event| {
+                let _ = resolve.call1(&JsValue::NULL, &source.result().unwrap_or(JsValue::UNDEFINED));
+            });
+            let failed = Closure::once(move |_event: web_sys::Event| {
+                let _ = reject.call1(&JsValue::NULL, &JsValue::from_str("failed"));
+            });
+            request.set_onsuccess(Some(done.as_ref().unchecked_ref()));
+            request.set_onerror(Some(failed.as_ref().unchecked_ref()));
+            done.forget();
+            failed.forget();
+        });
+        JsFuture::from(promise).await.map_err(|_| NO_STORE.to_owned())
+    }
+
+    /// Waits for an IndexedDB transaction to finish (the write is then kept).
+    async fn transaction_done(transaction: &web_sys::IdbTransaction) -> Result<(), String> {
+        let promise = web_sys::js_sys::Promise::new(&mut |resolve, reject| {
+            let reject_again = reject.clone();
+            let done = Closure::once(move |_event: web_sys::Event| {
+                let _ = resolve.call0(&JsValue::NULL);
+            });
+            let failed = Closure::once(move |_event: web_sys::Event| {
+                let _ = reject.call1(&JsValue::NULL, &JsValue::from_str("failed"));
+            });
+            let stopped = Closure::once(move |_event: web_sys::Event| {
+                let _ = reject_again.call1(&JsValue::NULL, &JsValue::from_str("stopped"));
+            });
+            transaction.set_oncomplete(Some(done.as_ref().unchecked_ref()));
+            transaction.set_onerror(Some(failed.as_ref().unchecked_ref()));
+            transaction.set_onabort(Some(stopped.as_ref().unchecked_ref()));
+            done.forget();
+            failed.forget();
+            stopped.forget();
+        });
+        JsFuture::from(promise).await.map(|_| ()).map_err(|_| NO_STORE.to_owned())
+    }
+
+    async fn open_db() -> Result<web_sys::IdbDatabase, String> {
+        let factory = web_sys::window()
+.and_then(|window| window.indexed_db().ok().flatten())
+.ok_or_else(|| NO_STORE.to_owned())?;
+        let request = factory.open_with_u32(DB_NAME, DB_VERSION).map_err(|_| NO_STORE.to_owned())?;
+        let source = request.clone();
+        let upgrade = Closure::once(move |_event: web_sys::Event| {
+            if let Ok(result) = source.result()
+                && let Ok(db) = result.dyn_into::<web_sys::IdbDatabase>()
+            {
+                let _ = db.create_object_store(STORE);
+            }
+        });
+        request.set_onupgradeneeded(Some(upgrade.as_ref().unchecked_ref()));
+        upgrade.forget();
+        let result = request_result(&request).await?;
+        result.dyn_into::<web_sys::IdbDatabase>().map_err(|_| NO_STORE.to_owned())
+    }
+
+    async fn db_get(key: &str) -> Result<Option<String>, String> {
+        let db = open_db().await?;
+        let transaction = db.transaction_with_str(STORE).map_err(|_| NO_STORE.to_owned())?;
+        let store = transaction.object_store(STORE).map_err(|_| NO_STORE.to_owned())?;
+        let request = store.get(&JsValue::from_str(key)).map_err(|_| NO_STORE.to_owned())?;
+        let value = request_result(&request).await;
+        db.close();
+        Ok(value?.as_string())
+    }
+
+    async fn db_put(key: &str, value: &str) -> Result<(), String> {
+        let db = open_db().await?;
+        let transaction = db
+.transaction_with_str_and_mode(STORE, web_sys::IdbTransactionMode::Readwrite)
+.map_err(|_| NO_STORE.to_owned())?;
+        let store = transaction.object_store(STORE).map_err(|_| NO_STORE.to_owned())?;
+        store.put_with_key(&JsValue::from_str(value), &JsValue::from_str(key)).map_err(|_| NO_STORE.to_owned())?;
+        let done = transaction_done(&transaction).await;
+        db.close();
+        done
+    }
+
+    async fn db_delete(key: &str) -> Result<(), String> {
+        let db = open_db().await?;
+        let transaction = db
+.transaction_with_str_and_mode(STORE, web_sys::IdbTransactionMode::Readwrite)
+.map_err(|_| NO_STORE.to_owned())?;
+        let store = transaction.object_store(STORE).map_err(|_| NO_STORE.to_owned())?;
+        store.delete(&JsValue::from_str(key)).map_err(|_| NO_STORE.to_owned())?;
+        let done = transaction_done(&transaction).await;
+        db.close();
+        done
+    }
+
+    // ------------------------------------------------------------ start
+
+    /// Starts the try-out: no sign-in. Reads what this browser kept and fetches the samples as one job; `tick` finishes
+    /// the start when the job answers.
+    pub(crate) fn start(app: &mut App, ctx: &egui::Context) {
+        let job = async move {
+            let kept = match db_get(KEY).await {
+                Ok(text) => Ok(text),
+                Err(error) => Err(error),
+            };
+            let mut samples = Vec::new();
+            for sample in &SAMPLES {
+                samples.push(fetch_bytes(&sample_address(sample)).await);
+            }
+            Started { kept, samples }
+        };
+        match crate::jobs::spawn("tryout-start", ctx, job) {
+            Ok(receiver) => STATE.with(|state| state.borrow_mut().loading = Some(receiver)),
+            Err(error) => app.report(Err(format!("SAM could not start the try-out: {error}"))),
+        }
+        app.message = "Opening the sample\u{2026}".into();
+        app.failure = false;
+    }
+
+    /// Puts a record's projects back (the active one shown, the others held open).
+    fn restore(app: &mut App, kept: &Kept) -> Result<(), String> {
+        let mut sessions = Vec::new();
+        for project in &kept.projects {
+            let state: sam_domain::workspace::ProjectState = serde_json::from_str(&project.state).map_err(|e| e.to_string())?;
+            sessions.push((project.id.clone(), Session::from_persisted_state(state, project.revision)?));
+        }
+        if sessions.is_empty() {
+            return Err("Nothing was kept.".into());
+        }
+        let at = sessions.iter().position(|(id, _)| *id == kept.active).unwrap_or(0);
+        let (_, active) = sessions.remove(at);
+        app.open_projects = Default::default();
+        for (id, session) in sessions {
+            app.open_projects.other.insert(id, session);
+        }
+        app.show_local_session(active);
+        Ok(())
+    }
+
+    fn finish_start(app: &mut App, ctx: &egui::Context, started: Started) {
+        for (sample, bytes) in SAMPLES.iter().zip(started.samples) {
+            if let Ok(bytes) = bytes {
+                crate::files::keep_upload(sample.file, bytes);
+            }
+        }
+        let storage_ok = started.kept.is_ok();
+        let mut note = started.kept.as_ref().err().cloned();
+        let mut restored = false;
+        if let Ok(Some(text)) = &started.kept {
+            match decode_record(text).and_then(|kept| restore(app, &kept).map(|()| kept)) {
+                Ok(kept) => {
+                    STATE.with(|state| state.borrow_mut().own_started = kept.own_started);
+                    app.message = "Welcome back. Your work is restored from this browser.".into();
+                    app.failure = false;
+                    restored = true;
+                }
+                Err(error) => note = Some(format!("{error} SAM opened the sample instead.")),
+            }
+        }
+        if !restored {
+            open_sample(app, ctx, 0);
+        }
+        if let Some(note) = note {
+            app.message = note;
+        }
+        let seen = fingerprint(app);
+        STATE.with(|state| {
+            let mut state = state.borrow_mut();
+            state.ready = storage_ok;
+            state.seen = seen;
+        });
+    }
+
+    // ------------------------------------------------------------ keeping work
+
+    /// Each open project's ID and change stamp: it moves when the project changes.
+    fn fingerprint(app: &App) -> Vec<(String, u64)> {
+        let mut out = Vec::new();
+        if let Some(session) = &app.session {
+            out.push((session.document().input.project.id.clone(), session.change_stamp()));
+        }
+        for (id, session) in &app.open_projects.other {
+            out.push((id.clone(), session.change_stamp()));
+        }
+        out
+    }
+
+    /// The open projects as the record kept in IndexedDB.
+    fn collect(app: &App, own_started: bool) -> Kept {
+        let mut projects = Vec::new();
+        let mut add = |id: &str, session: &Session| {
+            if let Ok(state) = serde_json::to_string(session.state()) {
+                projects.push(KeptProject { id: id.to_owned(), revision: session.revision(), state });
+            }
+        };
+        let mut active = String::new();
+        if let Some(session) = &app.session {
+            active = session.document().input.project.id.clone();
+            add(&active, session);
+        }
+        for (id, session) in &app.open_projects.other {
+            add(id, session);
+        }
+        Kept { active, own_started, projects }
+    }
+
+    fn autosave(app: &mut App, ctx: &egui::Context) {
+        let now = ctx.input(|input| input.time);
+        let (ready, starting_over) = STATE.with(|state| {
+            let state = state.borrow();
+            (state.ready, state.starting_over)
+        });
+        if !ready || starting_over {
+            return;
+        }
+        let current = fingerprint(app);
+        let due = STATE.with(|state| {
+            let mut state = state.borrow_mut();
+            if current != state.seen || state.force_save {
+                state.seen = current;
+                state.force_save = false;
+                state.pending = Some(now);
+            }
+            match state.pending {
+                Some(at) if save_due(at, now) => {
+                    state.pending = None;
+                    Some(state.own_started)
+                }
+                Some(_) => {
+                    ctx.request_repaint_after(std::time::Duration::from_secs_f64(SAVE_DELAY_SECONDS));
+                    None
+                }
+                None => None,
+            }
+        });
+        if let Some(own_started) = due {
+            let text = encode_record(&collect(app, own_started));
+            spawn_local(async move {
+                if let Err(error) = db_put(KEY, &text).await {
+                    STATE.with(|state| state.borrow_mut().line = Some(error));
+                }
+            });
+        }
+    }
+
+    /// Called every frame by App::ui in the try-out: finishes the start, finishes a sample fetch, shows the one-line
+    /// notices and keeps the work.
+    pub(crate) fn tick(app: &mut App, ctx: &egui::Context) {
+        if !active() {
+            return;
+        }
+        let started = STATE.with(|state| state.borrow().loading.as_ref().map(|receiver| receiver.try_recv()));
+        match started {
+            Some(Ok(started)) => {
+                STATE.with(|state| state.borrow_mut().loading = None);
+                finish_start(app, ctx, started);
+            }
+            Some(Err(TryRecvError::Disconnected)) => {
+                STATE.with(|state| state.borrow_mut().loading = None);
+                app.report(Err("SAM could not open the sample. Reload the page.".into()));
+            }
+            Some(Err(TryRecvError::Empty)) | None => {}
+        }
+        let fetched = STATE.with(|state| state.borrow().sample_fetch.as_ref().map(|(index, receiver)| (*index, receiver.try_recv())));
+        match fetched {
+            Some((index, Ok(answer))) => {
+                STATE.with(|state| state.borrow_mut().sample_fetch = None);
+                match answer {
+                    Ok(bytes) => {
+                        crate::files::keep_upload(SAMPLES[index].file, bytes.clone());
+                        open_sample_bytes(app, ctx, index, bytes);
+                    }
+                    Err(error) => app.report(Err(error)),
+                }
+            }
+            Some((_, Err(TryRecvError::Disconnected))) => {
+                STATE.with(|state| state.borrow_mut().sample_fetch = None);
+                app.report(Err("The sample could not be fetched.".into()));
+            }
+            Some((_, Err(TryRecvError::Empty))) | None => {}
+        }
+        if let Some(line) = STATE.with(|state| state.borrow_mut().line.take()) {
+            app.message = line;
+            app.failure = false;
+        }
+        plain_message(app);
+        fade_stale_error(app, ctx);
+        hold_open_project(app);
+        autosave(app, ctx);
+    }
+
+    /// A red message does not stay for ever: after a while with the same words showing, the line is cleared, so an old
+    /// error is not left beside later work.
+    fn fade_stale_error(app: &mut App, ctx: &egui::Context) {
+        let now = ctx.input(|input| input.time);
+        STATE.with(|state| {
+            let mut state = state.borrow_mut();
+            if !app.failure || app.message.is_empty() {
+                state.error_seen = None;
+                return;
+            }
+            let same = state.error_seen.as_ref().is_some_and(|(text, _)| *text == app.message);
+            if !same {
+                state.error_seen = Some((app.message.clone(), now));
+                ctx.request_repaint_after(std::time::Duration::from_secs(STALE_ERROR_SECONDS as u64 + 1));
+                return;
+            }
+            let since = state.error_seen.as_ref().map_or(now, |(_, since)| *since);
+            if now - since >= STALE_ERROR_SECONDS {
+                app.message.clear();
+                app.failure = false;
+                state.error_seen = None;
+            } else {
+                ctx.request_repaint_after(std::time::Duration::from_secs(1));
+            }
+        });
+    }
+
+    /// Whatever put a sentence in the status line, the person in the try-out never reads about a workspace or a server:
+    /// the desktop's words for those become the try-out's sentence (with its pop-up), and a "not part of the try-out"
+    /// sentence from the stand-in crates raises the pop-up once and is not shown in red.
+    fn plain_message(app: &mut App) {
+        // The error a window shows inside itself reads the same way.
+        if app.dialog_error.as_deref().is_some_and(|text| mentions_workspace_or_server(text) && !text.contains(LOCKED_MARK)) {
+            app.dialog_error = Some(locked("Using this feature"));
+        }
+        if app.message.is_empty() {
+            return;
+        }
+        let kept_words = tryout_words(&app.message);
+        if kept_words != app.message {
+            app.message = kept_words;
+        }
+        if mentions_workspace_or_server(&app.message) && !app.message.contains(LOCKED_MARK) {
+            app.message = locked("Using this feature");
+            app.failure = false;
+            return;
+        }
+        if app.message.contains(LOCKED_MARK) {
+            // Replace the store marker so the same message opens the pop-up only once.
+            let what = app.message.split(LOCKED_MARK).next().unwrap_or("Using this feature").to_owned();
+            let line = locked_line(&what);
+            raise(Popup::Locked(what), line.clone());
+            app.message = line;
+            app.failure = false;
+        }
+    }
+
+    /// Gives the analyses (Window Analysis, Time Impact) the open project as it is now, when it has changed: with no
+    /// workspace, "the open project" is the page's own copy.
+    fn hold_open_project(app: &mut App) {
+        let now = app.session.as_ref().map(|session| (session.document().input.project.id.clone(), session.change_stamp()));
+        let (changed, other_project) = STATE.with(|state| {
+            let mut state = state.borrow_mut();
+            if state.held == now {
+                (false, false)
+            } else {
+                let other = state.held.as_ref().map(|(id, _)| id) != now.as_ref().map(|(id, _)| id);
+                state.held = now;
+                (true, other)
+            }
+        });
+        if changed {
+            sam_commands::window_analysis::hold_open_project(app.session.as_ref().map(|session| session.state().clone()));
+            // The Projects window lists the project held in memory (there is no workspace to list).
+            if other_project {
+                app.projects = Default::default();
+            }
+            app.update_open_project_row();
+        }
+    }
+
+    // ------------------------------------------------------------ File menu
+
+    /// The try-out's own rows at the end of the File menu: Samples, and Start over.
+    pub(crate) fn file_menu_rows(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context) {
+        ui.separator();
+        ui.menu_button("Samples", |ui| {
+            for (index, sample) in SAMPLES.iter().enumerate() {
+                if ui.button(sample.name).clicked() {
+                    ui.close();
+                    open_sample(app, ctx, index);
+                }
+            }
+        });
+        let confirming = STATE.with(|state| state.borrow().confirm_start_over);
+        let caption = if confirming { "Start over: choose again to clear this browser's copy" } else { "Start over\u{2026}" };
+        if ui.button(caption).clicked() {
+            ui.close();
+            start_over(app);
+        }
+    }
+
+    /// File > Start over: the first choice asks, the second clears what this browser kept and reloads the page, which
+    /// opens the sample again.
+    fn start_over(app: &mut App) {
+        let confirmed = STATE.with(|state| std::mem::replace(&mut state.borrow_mut().confirm_start_over, true));
+        if !confirmed {
+            app.message = "Choose File > Start over again to clear everything this browser keeps for SAM. Nothing is cleared yet.".into();
+            app.failure = false;
+            return;
+        }
+        STATE.with(|state| state.borrow_mut().starting_over = true);
+        app.message = "Clearing what this browser kept\u{2026}".into();
+        app.failure = false;
+        spawn_local(async move {
+            let _ = db_delete(KEY).await;
+            if let Some(window) = web_sys::window() {
+                let _ = window.location().reload();
+            }
+        });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_mode_is_on_only_for_the_tryout_value() {
+        assert!(mode_from_attribute(Some("tryout")));
+        assert!(mode_from_attribute(Some("  TryOut ")));
+        assert!(!mode_from_attribute(None));
+        assert!(!mode_from_attribute(Some("")));
+        assert!(!mode_from_attribute(Some("try")));
+        assert!(!mode_from_attribute(Some("server")));
+    }
+
+    #[test]
+    fn the_sample_list_names_the_two_maple_grove_files() {
+        assert_eq!(SAMPLES.len(), 2);
+        assert_eq!(SAMPLES[0].file, "Maple Grove - 1 March.xer");
+        assert_eq!(SAMPLES[1].file, "Maple Grove - 29 March.xer");
+        for sample in &SAMPLES {
+            assert!(sample.file.ends_with(".xer"));
+            assert!(!sample.name.is_empty());
+        }
+    }
+
+    #[test]
+    fn a_sample_is_fetched_from_the_pages_own_examples_folder() {
+        assert_eq!(sample_address(&SAMPLES[0]), "examples/Maple%20Grove%20-%201%20March.xer");
+        assert_eq!(encode_file_name("a b,c.xer"), "a%20b%2Cc.xer");
+        assert_eq!(encode_file_name("plain-name_1.xer"), "plain-name_1.xer");
+    }
+
+    fn kept() -> Kept {
+        Kept {
+            active: "MG1".into(),
+            own_started: true,
+            projects: vec![
+                KeptProject { id: "MG1".into(), revision: 3, state: "{\"a\":\"quote \\\" and \\\\ slash\"}".into() },
+                KeptProject { id: "MG2".into(), revision: 0, state: "{}".into() },
+            ],
+        }
+    }
+
+    #[test]
+    fn the_kept_record_reads_back_exactly() {
+        let record = kept();
+        assert_eq!(decode_record(&encode_record(&record)), Ok(record));
+    }
+
+    #[test]
+    fn the_kept_record_names_its_format_and_version() {
+        let value: serde_json::Value = serde_json::from_str(&encode_record(&kept())).unwrap();
+        assert_eq!(value["format"], RECORD_FORMAT);
+        assert_eq!(value["version"], RECORD_VERSION);
+        assert_eq!(DB_NAME, "sam-tryout");
+        assert_eq!(KEY, "state");
+    }
+
+    #[test]
+    fn a_record_that_is_not_samss_or_is_another_version_is_refused() {
+        assert!(decode_record("not json").is_err());
+        assert!(decode_record("{}").is_err());
+        assert!(decode_record("{\"format\":\"other\",\"version\":1,\"projects\":[]}").is_err());
+        let newer = encode_record(&kept()).replace("\"version\":1", "\"version\":2");
+        assert!(decode_record(&newer).unwrap_err().contains("another version"));
+        let broken = "{\"format\":\"sam-tryout\",\"version\":1,\"projects\":[{\"id\":\"A\"}]}";
+        assert!(decode_record(broken).is_err());
+    }
+
+    #[test]
+    fn an_empty_record_has_no_projects() {
+        let empty = Kept { active: String::new(), own_started: false, projects: vec![] };
+        assert_eq!(decode_record(&encode_record(&empty)), Ok(empty));
+    }
+
+    #[test]
+    fn a_change_is_written_after_the_delay_not_before() {
+        assert!(!save_due(10.0, 10.0));
+        assert!(!save_due(10.0, 11.4));
+        assert!(save_due(10.0, 11.5));
+        assert!(save_due(10.0, 30.0));
+    }
+
+    #[test]
+    fn the_desktops_words_about_a_workspace_or_server_are_caught() {
+        assert!(mentions_workspace_or_server("No workspace is open"));
+        assert!(mentions_workspace_or_server("Open a workspace first: the calendars are kept in it."));
+        assert!(mentions_workspace_or_server("There is no local workspace in the browser."));
+        assert!(mentions_workspace_or_server("Sign in to the server first (File > Open Shared Project...)."));
+        assert!(!mentions_workspace_or_server("Scheduled. Review Status, then F10 commits the results."));
+        assert!(!mentions_workspace_or_server(&locked_line("Workspaces and backups")));
+        assert!(!locked_line("X").contains(LOCKED_MARK));
+    }
+
+    #[test]
+    fn the_commands_the_tryout_leaves_out_are_named_and_the_others_work() {
+        use crate::menus::Cmd;
+        assert_eq!(locked_command(Cmd::OpenShared), Some("Opening a shared project"));
+        assert!(locked_command(Cmd::ManageAccounts).is_some());
+        assert!(locked_command(Cmd::Schedule).is_none());
+        assert!(locked_command(Cmd::LevelResources).is_none());
+        assert!(locked_command(Cmd::TimeImpact).is_none());
+        assert!(locked_command(Cmd::WindowAnalysis).is_none());
+        assert!(locked_command(Cmd::CheckSchedule).is_none());
+    }
+
+    #[test]
+    fn the_desktops_commit_words_become_kept_in_this_browser() {
+        assert_eq!(tryout_words("Scheduled. Review Status, then F10 commits the results."), "Scheduled. Review Status; the results are kept in this browser.");
+        assert_eq!(tryout_words("Layout applied. Commit to keep it."), "Layout applied. It is kept in this browser.");
+        assert_eq!(tryout_words("Code changed. Commit saves it; Undo and Redo are available."), "Code changed. It is kept in this browser; Undo and Redo are available.");
+        assert!(!tryout_words("Calendar assigned. F9 recalculates; F10 commits.").contains("F10"));
+        assert_eq!(tryout_words("Nothing to say."), "Nothing to say.");
+    }
+
+    #[test]
+    fn every_locked_name_reads_as_a_subject_that_takes_one_verb() {
+        use crate::menus::Cmd;
+        for cmd in [Cmd::ManageAccounts, Cmd::Currencies, Cmd::Timesheets, Cmd::AdminPreferences, Cmd::ProjectCopyDelete] {
+            let what = locked_command(cmd).unwrap();
+            assert!(!what.contains("workspace"), "{what}");
+            assert!(what.split(' ').next().unwrap_or("").ends_with("ing"), "{what}");
+        }
+    }
+
+    #[test]
+    fn shared_features_offer_plans_and_agents_also_offer_the_free_app() {
+        use crate::menus::Cmd;
+        use crate::tryout_popups::{Action, words};
+        for cmd in [Cmd::OpenShared, Cmd::ManageAccounts, Cmd::ProjectAccess, Cmd::WorkOffline,
+                    Cmd::DatabaseConnectionSettings, Cmd::Timesheets] {
+            let what = locked_command(cmd).unwrap();
+            assert!(locked_line(what).ends_with("comes with a subscription."));
+            assert_eq!(words(locked_kind(what)).actions[0].0, Action::Plans);
+        }
+        let agent = locked_command(Cmd::ConnectAiAgent).unwrap();
+        assert_eq!(locked_line(agent), "Connect an AI agent.");
+        assert_eq!(words(locked_kind(agent)).actions.iter().map(|a| a.0).collect::<Vec<_>>(),
+                   [Action::Install, Action::Plans]);
+        for cmd in [Cmd::BackupWorkspace, Cmd::Currencies, Cmd::UserPreferences,
+                    Cmd::Reflections, Cmd::Website, Cmd::RevisionHistory] {
+            let what = locked_command(cmd).unwrap();
+            assert!(locked_line(what).ends_with("comes with the app."));
+            assert_eq!(words(locked_kind(what)).actions[0].0, Action::Install);
+        }
+        assert_eq!(locked_line("Using this feature"), "Using this feature comes with the app.");
+    }
+}

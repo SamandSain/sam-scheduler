@@ -4,6 +4,8 @@
 //! Text qualifier) and Output File. Advanced tab: the Project Information and Activity Information
 //! data types. Run writes the report file and shows the counts. Read-only. In a shared project the
 //! choices are the open project and its baselines (other shared projects: `lan schedule-comparison`).
+#[cfg(target_arch = "wasm32")]
+use sam_commands::SessionLocal as _;
 use crate::app::App;
 use eframe::egui;
 use sam_commands::schedule_comparison::{
@@ -68,8 +70,9 @@ impl ScheduleComparison {
 
     /// Projects the user may pick: every workspace project standalone, the open project when shared.
     fn projects(app: &App) -> Vec<(String, String)> {
-        if app.lan.active() {
-            return app.session.iter().map(|s| (s.document().input.project.id.clone(), s.document().name.clone())).collect();
+        // The browser try-out holds its projects in memory: the open ones, and their baselines.
+        if app.lan.active() || crate::app::in_tryout() {
+            return app.session.iter().chain(app.open_projects.other.values()).map(|s| (s.document().input.project.id.clone(), s.document().name.clone())).collect();
         }
         app.store.as_ref().and_then(|s| s.list().ok()).unwrap_or_default().into_iter().map(|p| (p.id, p.name)).collect()
     }
@@ -78,6 +81,9 @@ impl ScheduleComparison {
     fn with_session<T>(app: &App, id: &str, f: impl FnOnce(&Session) -> T) -> Result<T, String> {
         if let Some(s) = app.session.as_ref().filter(|s| s.document().input.project.id == id) {
             return Ok(f(s));
+        }
+        if crate::app::in_tryout() {
+            return app.open_projects.other.get(id).map(f).ok_or_else(|| "Open that project first, or compare the open project with its baselines.".to_owned());
         }
         if app.lan.active() {
             return Err("In a shared project, compare the open project and its baselines; use lan schedule-comparison for other shared projects.".into());
@@ -162,7 +168,7 @@ impl ScheduleComparison {
             Self::with_session(app, &self.revised.0, |r| sam_commands::schedule_comparison::run(o, r, &request).map_err(|e| e.to_string()))
         })???;
         let path = std::path::PathBuf::from(self.path.trim());
-        std::fs::write(&path, bytes).map_err(|e| format!("Could not write {}: {e}", path.display()))?;
+        crate::files::write_io(&path, &bytes).map_err(|e| format!("Could not write {}: {e}", path.display()))?;
         self.bars = report.bars.clone();
         let s = &report.summary;
         let mut text = format!(

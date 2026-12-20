@@ -55,6 +55,23 @@
 # The folder the scheduled report export job writes into (only if you use that job).
 #SAM_REPORT_EXPORT_DIR=D:\SAM Exports\reports
 
+# The most editor accounts the server allows (a whole number, 0 or more). Without it there is no limit. Accounts named in
+# SAM_SEAT_EXEMPT are not counted. A lower number removes nobody; it only stops new editors.
+#SAM_MAX_EDITORS=25
+
+# Account names, separated by commas, that do not count toward SAM_MAX_EDITORS.
+#SAM_SEAT_EXEMPT=
+
+# Set to loopback when a web server on this same computer passes requests to the server (it does the HTTPS). The client's
+# address is then read from the right-most entry of X-Forwarded-For, only for connections from this computer.
+#SAM_TRUSTED_PROXY=loopback
+
+# The folder that holds SAM's browser app (its index.html and the files it loads). When it is set, the server also
+# serves the browser app at its own address: index.html at / and the other files at /web/. Without it the server
+# serves the API only.
+# A server package that holds web/ expects it at /usr/local/share/sam-server/web.
+#SAM_WEB_DIR=/usr/local/share/sam-server/web
+
 # A folder the server also writes its log into, one file a day; the newest 30 are kept. The Windows service uses
 # the logs folder next to the settings file when this is not set.
 #SAM_LOG_DIR=C:\ProgramData\SAM Scheduler Server\logs

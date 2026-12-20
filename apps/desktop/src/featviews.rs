@@ -60,9 +60,6 @@ pub(crate) struct Additional {
     pub layout: Option<String>,
     cache: Option<(Rows, Result<sam_commands::ActivityReport, String>)>,
 }
-impl std::fmt::Debug for Rows {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { write!(f, "Rows({})", self.items.len()) }
-}
 
 /// The Activity Usage Spreadsheet's choices (right-click > Spreadsheet Fields, timescale) and its data.
 #[derive(Debug)]

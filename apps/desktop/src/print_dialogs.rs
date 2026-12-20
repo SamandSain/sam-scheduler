@@ -743,7 +743,7 @@ impl App {
                     return (false, None, Some(Err("Choose a .pdf path for the printout.".into())));
                 }
                 let pdf = print::pdf_of(laid, &title);
-                let result = sam_commands::write_new(std::path::Path::new(&path), &pdf)
+                let result = crate::files::write_new(std::path::Path::new(&path), &pdf)
 .map(|_| format!("Printed {} page{} to {path}.", laid.pages.len(), if laid.pages.len() == 1 { "" } else { "s" }));
                 return (false, None, Some(result));
             }

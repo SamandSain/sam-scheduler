@@ -285,8 +285,12 @@ fn pending_reason(subject: Subject) -> &'static str {
 /// The reference source of one field for one subject.
 pub fn reference_source(field: &Field, subject: Subject) -> ReferenceSource {
     if let Some(stored) = STORED.iter().find(|s| s.field == field.id && s.subjects.contains(&subject)) {
+        // Which columns SAM's database readers read is storage's list; a build without the local store has no readers.
+        #[cfg(feature = "local-store")]
         let read = sam_storage::compat_source::d1_columns(stored.table)
 .is_some_and(|columns| columns.contains(&stored.column));
+        #[cfg(not(feature = "local-store"))]
+        let read = false;
         if !read {
             return ReferenceSource::EvidencePending { reason: "the bound column is not read by SAM's D1 providers" };
         }

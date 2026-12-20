@@ -187,6 +187,9 @@ async fn credential_reviews_fail_closed_and_sessions_use_live_scopes() {
     let (status, reset_login) = login(&lab, "planner", RESET_SECRET).await;
     assert_eq!(status, StatusCode::OK);
     let reset_token = reset_login["token"].as_str().unwrap();
+    let (status, elsewhere_login) = login(&lab, "planner", RESET_SECRET).await;
+    assert_eq!(status, StatusCode::OK);
+    let elsewhere = elsewhere_login["token"].as_str().unwrap();
     let before = state(&store).await;
     let own_body = |current: &str| json!({"current_password": current, "password": NEW_SECRET});
     let separate_app = crate::api::router(lab.store());
@@ -204,7 +207,9 @@ async fn credential_reviews_fail_closed_and_sessions_use_live_scopes() {
     let parallel = second_login["token"].as_str().unwrap();
     assert_eq!(call(&app, Method::POST, "/api/v1/session/logout", Some(fresh), None).await.0, StatusCode::OK);
     assert_eq!(call(&app, Method::GET, "/api/v1/projects", Some(fresh), None).await.0, StatusCode::UNAUTHORIZED);
-    assert_eq!(call(&app, Method::GET, "/api/v1/projects", Some(reset_token), None).await.0, StatusCode::UNAUTHORIZED);
+    // Round 3 H-D: the sign-in that changed the password stays open; every other password session ends.
+    assert_eq!(call(&app, Method::GET, "/api/v1/projects", Some(elsewhere), None).await.0, StatusCode::UNAUTHORIZED);
+    assert_eq!(call(&app, Method::GET, "/api/v1/projects", Some(reset_token), None).await.0, StatusCode::OK);
     assert_eq!(call(&app, Method::GET, "/api/v1/projects", Some(parallel), None).await.0, StatusCode::OK);
     change(&app, operator_session, action("revoke-sessions", "planner", 7)).await;
     assert_eq!(call(&app, Method::GET, "/api/v1/projects", Some(parallel), None).await.0, StatusCode::UNAUTHORIZED);
@@ -270,6 +275,10 @@ async fn restore_keeps_passwords_audit_and_revision_authors_and_excludes_session
          converted_placement = 'fixture-placement' WHERE project_id = 'A3C'",
         &[],
 ).await.unwrap();
+    client.execute(
+        "UPDATE sam_project_revisions SET via_app = 'Planner app' WHERE project_id = 'A3B' AND revision = 2",
+        &[],
+).await.unwrap();
     let checkout = serde_json::to_value(sam_commands::checkout_transfer::Generation {
         id: "c4".repeat(32),
         selection: sam_commands::checkout_transfer::Baselines::All,
@@ -292,8 +301,13 @@ async fn restore_keeps_passwords_audit_and_revision_authors_and_excludes_session
     assert!(!accounts.contains(session_token));
     assert!(!path.join("sam_password_sessions.jsonl").exists());
     let restored = destination.store();
+    // A new server that was set up first (it then has the built-in profiles and the starter EPS) is still empty...
+    restored.migrate().await.unwrap();
     let digests = crate::backup::restore(&restored, &path).await.unwrap();
     assert_eq!(digests, crate::backup::table_digests(&store).await.unwrap());
+    //...and one that holds data is refused, untouched.
+    assert!(crate::backup::restore(&restored, &path).await.is_err());
+    assert_eq!(digests, crate::backup::table_digests(&restored).await.unwrap());
     let restored_app = crate::api::router(restored.clone());
     assert_eq!(call(&restored_app, Method::GET, "/api/v1/projects", Some(session_token), None).await.0, StatusCode::UNAUTHORIZED);
     assert_eq!(login(&destination, "operator", OPERATOR_SECRET).await.0, StatusCode::OK);
@@ -305,13 +319,20 @@ async fn restore_keeps_passwords_audit_and_revision_authors_and_excludes_session
     let authors: String = client.query_one("SELECT editor_account_id FROM sam_project_revisions WHERE project_id = 'A3B' AND revision = 2", &[])
 .await.unwrap().get(0);
     assert_eq!(authors, "operator");
+    let via_app: Option<String> = client.query_one(
+        "SELECT via_app FROM sam_project_revisions WHERE project_id = 'A3B' AND revision = 2", &[],
+).await.unwrap().get(0);
+    assert_eq!(via_app.as_deref(), Some("Planner app"));
     let audit: i64 = client.query_one("SELECT count(*) FROM sam_account_audit WHERE action = 'set-password' AND actor = 'operator'", &[])
 .await.unwrap().get(0);
     assert_eq!(audit, 1);
     drop(client);
 
-    // Recreate the pre-062 snapshot with the original PostgreSQL JSON encoding.
-    let legacy_profiles: Vec<String> = store.pool().get().await.unwrap().query(
+    // Recreate historical rows with the writer's UTC snapshot. A session's local
+    // offset would spell saved_at differently and change the manifest digest.
+    let mut client = store.pool().get().await.unwrap();
+    let snapshot = crate::backup::snapshot(&mut client).await.unwrap();
+    let legacy_profiles: Vec<String> = snapshot.query(
         "SELECT to_jsonb(p)::text FROM sam_security_profiles p WHERE profile_name <> 'Project Superuser'
          ORDER BY profile_name COLLATE \"C\"", &[],
 ).await.unwrap().iter().map(|row| row.get(0)).collect();
@@ -325,28 +346,46 @@ async fn restore_keeps_passwords_audit_and_revision_authors_and_excludes_session
         entry["sha256"] = json!(sam_domain::sha256(contents.as_bytes()));
         std::fs::write(path.join(format!("{table}.jsonl")), contents).unwrap();
     };
-    let legacy_projects: Vec<String> = store.pool().get().await.unwrap().query(
+    let legacy_revisions: Vec<String> = snapshot.query(
+        "SELECT (to_jsonb(r) - 'via_app')::text FROM sam_project_revisions r ORDER BY project_id COLLATE \"C\", revision", &[],
+).await.unwrap().iter().map(|row| row.get(0)).collect();
+    replace_rows(&mut manifest, "sam_project_revisions", &legacy_revisions);
+    let legacy_projects: Vec<String> = snapshot.query(
         "SELECT (to_jsonb(p) - ARRAY['converted_into', 'converted_baseline', 'converted_placement'])::text
          FROM sam_projects p ORDER BY project_id COLLATE \"C\"", &[],
 ).await.unwrap().iter().map(|row| row.get(0)).collect();
     // Before 065 company objects have no retired column.
-    let legacy_objects: Vec<String> = store.pool().get().await.unwrap().query(
+    let legacy_objects: Vec<String> = snapshot.query(
         "SELECT (to_jsonb(o) - 'retired')::text FROM sam_company_objects o
          ORDER BY source_namespace COLLATE \"C\", kind COLLATE \"C\", source_id COLLATE \"C\"", &[],
 ).await.unwrap().iter().map(|row| row.get(0)).collect();
 
     // Before 068 accounts have no deleted_at column (A3 account deletion).
-    let pre_deletion_accounts: Vec<String> = store.pool().get().await.unwrap().query(
+    let pre_deletion_accounts: Vec<String> = snapshot.query(
         "SELECT (to_jsonb(a) - 'deleted_at')::text FROM sam_accounts a ORDER BY account_id COLLATE \"C\"", &[],
 ).await.unwrap().iter().map(|row| row.get(0)).collect();
     // The two oldest supported schemas use pre-password account JSON. Use PostgreSQL's JSON
     // encoding so restore can check the original digest.
-    let old_rows: Vec<String> = store.pool().get().await.unwrap().query(
+    let old_rows: Vec<String> = snapshot.query(
         "SELECT (to_jsonb(a) - ARRAY['password_algorithm', 'password_iterations', 'password_salt', 'password_hash', 'deleted_at'])::text
          FROM sam_accounts a ORDER BY account_id COLLATE \"C\"", &[],
 ).await.unwrap().iter().map(|row| row.get(0)).collect();
-    for migration in ["075-shared-records.sql", "072-timesheet-approvals.sql", "071-ldap-sign-in.sql", "068-account-deletion.sql", "067-cpp-templates.sql", "066-exchange-templates.sql", "065-company-calendar-retirement.sql", "064-checkout-generations.sql", "063-baseline-conversion.sql", "062-project-checker-profile.sql", "061-account-passwords.sql", "060-xer-sources.sql"] {
-        manifest["schema_version"] = json!(crate::store::schema_before_migration(migration));
+    snapshot.commit().await.unwrap();
+    drop(client);
+    for migration in [
+        "078-agent-access.sql", "077-cloud-sign-in.sql", "076-account-seats.sql",
+        "075-shared-records.sql", "072-timesheet-approvals.sql", "071-ldap-sign-in.sql",
+        "068-account-deletion.sql", "067-cpp-templates.sql", "066-exchange-templates.sql",
+        "065-company-calendar-retirement.sql", "064-checkout-generations.sql", "063-baseline-conversion.sql",
+        "062-project-checker-profile.sql", "061-account-passwords.sql", "060-xer-sources.sql",
+    ] {
+        let version = crate::store::schema_before_migration(migration);
+        manifest["schema_version"] = json!(version);
+        // A backup written before the seats has no seat table; every account is then an editor.
+        if migration == "076-account-seats.sql" {
+            std::fs::remove_file(path.join("sam_account_seats.jsonl")).unwrap();
+            manifest["tables"].as_array_mut().unwrap().retain(|entry| entry["table"] != "sam_account_seats");
+        }
         // r25 (end test pass, 4 Dec 2026): a backup written before the shared records has neither of their tables.
         if migration == "075-shared-records.sql" {
             for table in ["sam_shared_records", "sam_shared_record_log"] {
@@ -400,7 +439,8 @@ async fn restore_keeps_passwords_audit_and_revision_authors_and_excludes_session
         std::fs::write(&manifest_path, serde_json::to_vec(&manifest).unwrap()).unwrap();
         let legacy_destination = Lab::new().await.unwrap();
         let legacy = legacy_destination.store();
-        crate::backup::restore(&legacy, &path).await.unwrap();
+        crate::backup::verify_backup(&path).unwrap();
+        crate::backup::restore(&legacy, &path).await.unwrap_or_else(|e| panic!("before {migration}: {e}"));
         assert!(legacy.account(token_digest(&token).unwrap()).await.is_ok());
         let expected = if matches!(migration, "061-account-passwords.sql" | "060-xer-sources.sql") {
             StatusCode::UNAUTHORIZED
@@ -409,17 +449,21 @@ async fn restore_keeps_passwords_audit_and_revision_authors_and_excludes_session
         };
         assert_eq!(login(&legacy_destination, "operator", OPERATOR_SECRET).await.0, expected);
         let client = legacy.pool().get().await.unwrap();
+        let via_app: Option<String> = client.query_one(
+            "SELECT via_app FROM sam_project_revisions WHERE project_id = 'A3B' AND revision = 2", &[],
+).await.unwrap().get(0);
+        assert_eq!(via_app, None, "before {migration}");
         let generations: i64 = client.query_one("SELECT count(*) FROM sam_checkout_generations", &[]).await.unwrap().get(0);
-        if !matches!(migration, "075-shared-records.sql" | "072-timesheet-approvals.sql" | "071-ldap-sign-in.sql" | "068-account-deletion.sql" | "067-cpp-templates.sql" | "066-exchange-templates.sql" | "065-company-calendar-retirement.sql") {
+        if version <= crate::store::schema_before_migration("064-checkout-generations.sql") {
             assert_eq!(generations, 0);
         }
         let templates: i64 = client.query_one("SELECT count(*) FROM sam_exchange_template_catalog", &[]).await.unwrap().get(0);
-        if !matches!(migration, "075-shared-records.sql" | "072-timesheet-approvals.sql" | "071-ldap-sign-in.sql" | "068-account-deletion.sql" | "067-cpp-templates.sql") {
+        if version <= crate::store::schema_before_migration("066-exchange-templates.sql") {
             assert_eq!(templates, 0);
         }
         let cpp_templates: i64 = client.query_one("SELECT count(*) FROM sam_cpp_templates", &[]).await.unwrap().get(0);
         // Backups from before 071 and 072 already hold the CPP templates, as one from before 068 does.
-        if !matches!(migration, "075-shared-records.sql" | "072-timesheet-approvals.sql" | "071-ldap-sign-in.sql" | "068-account-deletion.sql") {
+        if version <= crate::store::schema_before_migration("067-cpp-templates.sql") {
             assert_eq!(cpp_templates, 0);
         }
         let deleted: i64 = client.query_one("SELECT count(*) FROM sam_accounts WHERE deleted_at IS NOT NULL", &[]).await.unwrap().get(0);
@@ -434,7 +478,7 @@ async fn restore_keeps_passwords_audit_and_revision_authors_and_excludes_session
             "SELECT converted_into IS NULL AND converted_baseline IS NULL AND converted_placement IS NULL
              FROM sam_projects WHERE project_id = 'A3C'", &[],
 ).await.unwrap().get(0);
-        assert_eq!(conversion_absent, !matches!(migration, "075-shared-records.sql" | "072-timesheet-approvals.sql" | "071-ldap-sign-in.sql" | "068-account-deletion.sql" | "067-cpp-templates.sql" | "066-exchange-templates.sql" | "065-company-calendar-retirement.sql" | "064-checkout-generations.sql"));
+        assert_eq!(conversion_absent, version <= crate::store::schema_before_migration("063-baseline-conversion.sql"));
         drop(client);
         legacy_destination.finish().await;
     }
@@ -618,4 +662,249 @@ async fn deletion_refuses_changed_access_stale_revision_lost_permission_and_last
     assert_eq!((admins, deletions), (1, 1));
     drop(client);
     lab.finish().await;
+}
+
+// ---- Seats, the editor limit and the sign-in limit per address (cloud round r32) ----
+
+async fn seat_admin(store: &Store, token: &str, project: &str) {
+    bootstrap(store, "operator", token, true).await;
+    let session = sam_commands::Session::new(sam_commands::new_document(project, "Seat contract", "2027-01-04 08:00").unwrap()).unwrap();
+    store.seed(session.state().clone()).await.unwrap();
+}
+
+async fn seat_of(app: &Router, token: &str, name: &str) -> Value {
+    let (status, list) = call(app, Method::GET, ACCOUNTS, Some(token), None).await;
+    assert_eq!(status, StatusCode::OK);
+    list.as_array().unwrap().iter().find(|account| account["account_id"] == name).unwrap()["seat"].clone()
+}
+
+async fn preview_error(app: &Router, token: &str, request: Value) -> (StatusCode, Value) {
+    let (status, body) = post(app, "/api/v1/admin/accounts-preview", token, request).await;
+    (status, body["error"].clone())
+}
+
+fn account_with(action_name: &str, id: &str, revision: i64, seat: Option<&str>) -> Value {
+    let mut request = action(action_name, id, revision);
+    if let Some(seat) = seat { request["seat"] = json!(seat); }
+    request
+}
+
+#[tokio::test]
+async fn seat_viewer_seat_is_refused_an_editor_grant_a_writing_profile_and_the_administrator_role() {
+    let Some(lab) = Lab::new().await else { return };
+    let store = lab.store();
+    store.migrate().await.unwrap();
+    let app = crate::api::router(store.clone());
+    let token = "d3".repeat(32);
+    seat_admin(&store, &token, "S1").await;
+
+    change(&app, &token, account_with("create", "vera", 0, Some("viewer"))).await;
+    assert_eq!(seat_of(&app, &token, "vera").await, "viewer");
+    assert_eq!(seat_of(&app, &token, "operator").await, "editor", "an account made before seats existed is an editor");
+
+    // The built-in Editor profile.
+    let mut grant = action("grant", "vera", 1);
+    grant["project_id"] = json!("S1");
+    grant["profile"] = json!("Editor");
+    assert_eq!(preview_error(&app, &token, grant.clone()).await, (StatusCode::UNPROCESSABLE_ENTITY, json!("viewer_seat")));
+    // The Commit enforces it too, whatever the Preview said.
+    let actor = store.account(token_digest(&token).unwrap()).await.unwrap().needing(crate::authz::Need::Administrator);
+    let forced = sam_commands::lan::PreviewCommit { request: serde_json::from_value(grant.clone()).unwrap(), preview_sha256: "0".repeat(64) };
+    assert!(matches!(store.commit_account(&actor, &forced).await, Err(Failure::ViewerSeat(_))));
+    // A custom profile with a write privilege.
+    let profile = |action_name: &str, revision: i64, privileges: &[&str]| json!({"action": action_name, "profile_name": "Layout sharer", "expected_revision": revision, "privileges": privileges});
+    let (status, preview) = post(&app, "/api/v1/admin/profiles-preview", &token, profile("create", 0, &["view", "edit_layouts"])).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(post(&app, "/api/v1/admin/profiles", &token, approval(&preview)).await.0, StatusCode::OK);
+    grant["profile"] = json!("Layout sharer");
+    assert_eq!(preview_error(&app, &token, grant.clone()).await.1, json!("viewer_seat"));
+    // The administrator role.
+    assert_eq!(preview_error(&app, &token, action("make-admin", "vera", 1)).await.1, json!("viewer_seat"));
+    assert_eq!(post(&app, "/api/v1/admin/accounts-preview", &token, action("make-admin", "vera", 1)).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+    // A read-only profile is fine, and editing that profile to write is refused while the viewer holds it.
+    let (status, preview) = post(&app, "/api/v1/admin/profiles-preview", &token,
+        json!({"action": "create", "profile_name": "Read only plus", "expected_revision": 0, "privileges": ["view", "see_costs"]})).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(post(&app, "/api/v1/admin/profiles", &token, approval(&preview)).await.0, StatusCode::OK);
+    grant["profile"] = json!("Read only plus");
+    change(&app, &token, grant).await;
+    let (status, edit) = post(&app, "/api/v1/admin/profiles-preview", &token,
+        json!({"action": "edit", "profile_name": "Read only plus", "expected_revision": 1, "privileges": ["view", "edit_costs"]})).await;
+    assert_eq!((status, edit["error"].clone()), (StatusCode::UNPROCESSABLE_ENTITY, json!("viewer_seat")));
+    // Moving to an editor seat lifts every one of these; moving back needs the write rights gone first.
+    change(&app, &token, account_with("set-seat", "vera", 2, Some("editor"))).await;
+    let mut change_role = action("change-role", "vera", 3);
+    change_role["project_id"] = json!("S1");
+    change_role["role"] = json!("editor");
+    change(&app, &token, change_role).await;
+    assert_eq!(preview_error(&app, &token, account_with("set-seat", "vera", 4, Some("viewer"))).await.1, json!("viewer_seat"));
+    let mut back = action("change-role", "vera", 4);
+    back["project_id"] = json!("S1");
+    back["role"] = json!("viewer");
+    change(&app, &token, back).await;
+    change(&app, &token, account_with("set-seat", "vera", 5, Some("viewer"))).await;
+    assert_eq!(seat_of(&app, &token, "vera").await, "viewer");
+    // An administrator cannot be moved to a viewer seat.
+    assert_eq!(preview_error(&app, &token, account_with("set-seat", "operator", 1, Some("viewer"))).await.1, json!("viewer_seat"));
+    lab.finish().await;
+}
+
+#[tokio::test]
+async fn seat_editor_limit_refuses_the_next_editor_and_allows_a_viewer() {
+    let Some(lab) = Lab::new().await else { return };
+    let store = lab.store();
+    store.migrate().await.unwrap();
+    let app = crate::api::router(store.clone());
+    let token = "e3".repeat(32);
+    seat_admin(&store, &token, "S2").await;
+    // One editor is allowed and the administrator account already is one.
+    crate::seats::TEST_SEATS.scope((Some(1), Vec::new()), async {
+        assert_eq!(preview_error(&app, &token, account_with("create", "ann", 0, None)).await, (StatusCode::CONFLICT, json!("seat_limit")));
+        assert_eq!(preview_error(&app, &token, account_with("create", "ann", 0, Some("editor"))).await.1, json!("seat_limit"));
+        change(&app, &token, account_with("create", "vera", 0, Some("viewer"))).await;
+        assert_eq!(preview_error(&app, &token, account_with("set-seat", "vera", 1, Some("editor"))).await.1, json!("seat_limit"));
+        let (status, seats) = call(&app, Method::GET, "/api/v1/admin/seats", Some(&token), None).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!((seats["editors_used"].clone(), seats["editor_limit"].clone(), seats["editors_free"].clone(), seats["viewers"].clone()), (json!(1), json!(1), json!(0), json!(1)));
+        // The Commit enforces it too.
+        let actor = store.account(token_digest(&token).unwrap()).await.unwrap().needing(crate::authz::Need::Administrator);
+        let forced = sam_commands::lan::PreviewCommit { request: serde_json::from_value(account_with("set-seat", "vera", 1, Some("editor"))).unwrap(), preview_sha256: "0".repeat(64) };
+        assert!(matches!(store.commit_account(&actor, &forced).await, Err(Failure::SeatLimit(_))));
+    }).await;
+    // Lowering the limit below the count removes nobody and only stops new editors.
+    crate::seats::TEST_SEATS.scope((Some(0), Vec::new()), async {
+        let (status, list) = call(&app, Method::GET, ACCOUNTS, Some(&token), None).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(list.as_array().unwrap().len(), 2);
+        assert_eq!(call(&app, Method::GET, "/api/v1/projects", Some(&token), None).await.0, StatusCode::OK);
+        assert_eq!(preview_error(&app, &token, account_with("create", "bob", 0, None)).await.1, json!("seat_limit"));
+    }).await;
+    // No setting, no limit.
+    crate::seats::TEST_SEATS.scope((None, Vec::new()), async {
+        change(&app, &token, account_with("create", "bob", 0, None)).await;
+        assert_eq!(seat_of(&app, &token, "bob").await, "editor");
+    }).await;
+    // A disabled editor does not count; enabling it is refused when the limit is full.
+    crate::seats::TEST_SEATS.scope((Some(1), Vec::new()), async {
+        change(&app, &token, account_with("disable", "bob", 1, None)).await;
+        assert_eq!(preview_error(&app, &token, account_with("enable", "bob", 2, None)).await.1, json!("seat_limit"));
+    }).await;
+    lab.finish().await;
+}
+
+#[tokio::test]
+async fn seat_exempt_accounts_are_not_counted() {
+    let Some(lab) = Lab::new().await else { return };
+    let store = lab.store();
+    store.migrate().await.unwrap();
+    let app = crate::api::router(store.clone());
+    let token = "f3".repeat(32);
+    seat_admin(&store, &token, "S3").await;
+    // The administrator is exempt (the name is compared ignoring case), so one editor fits under a limit of one.
+    crate::seats::TEST_SEATS.scope((Some(1), vec!["operator".to_string()]), async {
+        change(&app, &token, account_with("create", "ann", 0, None)).await;
+        assert_eq!(preview_error(&app, &token, account_with("create", "bob", 0, None)).await.1, json!("seat_limit"));
+        change(&app, &token, account_with("create", "svc", 0, Some("viewer"))).await;
+        let (_, seats) = call(&app, Method::GET, "/api/v1/admin/seats", Some(&token), None).await;
+        assert_eq!((seats["editors_used"].clone(), seats["exempt"].clone()), (json!(1), json!(["operator"])));
+    }).await;
+    crate::seats::TEST_SEATS.scope((Some(1), vec!["operator".to_string(), "svc".to_string()]), async {
+        // An exempt account can be made an editor although the limit is full.
+        change(&app, &token, account_with("set-seat", "svc", 1, Some("editor"))).await;
+        assert_eq!(seat_of(&app, &token, "svc").await, "editor");
+    }).await;
+    lab.finish().await;
+}
+
+async fn login_from(app: &Router, peer: &str, forwarded: Option<&str>, username: &str, password: &str) -> StatusCode {
+    let mut request = Request::builder().method(Method::POST).uri("/api/v1/session/login").header(header::CONTENT_TYPE, "application/json");
+    if let Some(forwarded) = forwarded { request = request.header("x-forwarded-for", forwarded); }
+    let mut request = request.body(Body::from(serde_json::to_vec(&json!({"username": username, "password": password})).unwrap())).unwrap();
+    request.extensions_mut().insert(axum::extract::ConnectInfo(peer.parse::<std::net::SocketAddr>().unwrap()));
+    app.clone().oneshot(request).await.unwrap().status()
+}
+
+#[tokio::test]
+async fn sign_in_limit_per_address_ignores_forwarded_for_from_a_peer_that_is_not_this_computer() {
+    let Some(lab) = Lab::new().await else { return };
+    let store = lab.store();
+    store.migrate().await.unwrap();
+    let app = crate::api::router(store.clone());
+    let token = "a4".repeat(32);
+    bootstrap(&store, "operator", &token, true).await;
+    let preview = preview_password(&app, &token, action("set-password", "operator", 1), OPERATOR_SECRET).await;
+    assert_eq!(post(&app, ACCOUNTS, &token, approval(&preview)).await.0, StatusCode::OK);
+    // Ten wrong passwords from one address, each under a different name (the per-name pacing is separate) and each with a
+    // different made-up forwarded address that must not matter.
+    for attempt in 0..ADDRESS_FAILURES {
+        let forwarded = format!("198.51.100.{attempt}");
+        assert_eq!(login_from(&app, "203.0.113.9:50000", Some(&forwarded), &format!("nobody{attempt}"), RESET_SECRET).await, StatusCode::UNAUTHORIZED);
+    }
+    // The address is now refused, even with the right password and a fresh made-up forwarded address.
+    assert_eq!(login_from(&app, "203.0.113.9:50001", Some("198.51.100.99"), "operator", OPERATOR_SECRET).await, StatusCode::TOO_MANY_REQUESTS);
+    // A different address is not affected. An IPv6 address stands for its whole /64.
+    assert_eq!(login_from(&app, "203.0.113.10:50000", None, "operator", OPERATOR_SECRET).await, StatusCode::OK);
+    for attempt in 0..ADDRESS_FAILURES {
+        let peer = format!("[2001:db8:1:2::{}]:50000", attempt + 1);
+        assert_eq!(login_from(&app, &peer, None, &format!("nobody6{attempt}"), RESET_SECRET).await, StatusCode::UNAUTHORIZED);
+    }
+    assert_eq!(login_from(&app, "[2001:db8:1:2:ffff::7]:50000", None, "operator", OPERATOR_SECRET).await, StatusCode::TOO_MANY_REQUESTS);
+    // The per-name pacing of the account that signed in a moment ago is one second; wait it out.
+    tokio::time::sleep(Duration::from_millis(1200)).await;
+    assert_eq!(login_from(&app, "[2001:db8:1:3::7]:50000", None, "operator", OPERATOR_SECRET).await, StatusCode::OK);
+    lab.finish().await;
+}
+
+#[tokio::test]
+async fn sign_in_limit_per_address_uses_the_forwarded_address_from_a_trusted_proxy_on_this_computer() {
+    let Some(lab) = Lab::new().await else { return };
+    let store = lab.store();
+    store.migrate().await.unwrap();
+    let app = crate::api::router(store.clone());
+    let token = "b4".repeat(32);
+    bootstrap(&store, "operator", &token, true).await;
+    let preview = preview_password(&app, &token, action("set-password", "operator", 1), OPERATOR_SECRET).await;
+    assert_eq!(post(&app, ACCOUNTS, &token, approval(&preview)).await.0, StatusCode::OK);
+    crate::client_address::TEST_TRUSTED_PROXY.scope(true, async {
+        // The proxy (loopback) reports the client; the left-most entries are the client's own claims and do not count.
+        for attempt in 0..ADDRESS_FAILURES {
+            let forwarded = format!("10.0.0.{attempt}, 198.51.100.20");
+            assert_eq!(login_from(&app, "127.0.0.1:41000", Some(&forwarded), &format!("nobody{attempt}"), RESET_SECRET).await, StatusCode::UNAUTHORIZED);
+        }
+        assert_eq!(login_from(&app, "127.0.0.1:41001", Some("10.0.0.77, 198.51.100.20"), "operator", OPERATOR_SECRET).await, StatusCode::TOO_MANY_REQUESTS);
+        // Other clients behind the same proxy are not affected.
+        assert_eq!(login_from(&app, "127.0.0.1:41002", Some("198.51.100.21"), "operator", OPERATOR_SECRET).await, StatusCode::OK);
+    }).await;
+    lab.finish().await;
+}
+
+#[test]
+fn seat_address_throttle_counts_failures_in_a_window_and_forgets_them() {
+    let mut throttle = AddressThrottle::default();
+    let (address, other): (IpAddr, IpAddr) = ("203.0.113.9".parse().unwrap(), "203.0.113.10".parse().unwrap());
+    let start = Instant::now();
+    for attempt in 1..=ADDRESS_FAILURES {
+        assert!(!throttle.blocked(address, start));
+        assert_eq!(throttle.failed(address, start), attempt == ADDRESS_FAILURES);
+    }
+    assert!(throttle.blocked(address, start));
+    assert!(!throttle.blocked(other, start));
+    assert!(throttle.blocked(address, start + ADDRESS_WINDOW - Duration::from_secs(1)));
+    assert!(!throttle.blocked(address, start + ADDRESS_WINDOW), "the window has ended");
+    // An IPv6 address stands for its /64.
+    let (one, same, different): (IpAddr, IpAddr, IpAddr) = ("2001:db8:1:2::1".parse().unwrap(), "2001:db8:1:2:aaaa::9".parse().unwrap(), "2001:db8:1:3::1".parse().unwrap());
+    for _ in 0..ADDRESS_FAILURES { throttle.failed(one, start); }
+    assert!(throttle.blocked(same, start) && !throttle.blocked(different, start));
+}
+
+#[test]
+fn seat_a_flood_of_names_cannot_block_a_real_user() {
+    let state = State::default();
+    for index in 0..3000 {
+        state.throttle_verification(&format!("flood{index}")).unwrap_or_else(|_| panic!("name {index} was refused"));
+    }
+    assert!(state.next_attempt.lock().unwrap().len() <= MAX_TRACKED_NAMES);
+    state.throttle_verification("a real user").expect("a real user is not refused because of other names");
+    // The same name twice in a row is still paced.
+    assert!(matches!(state.throttle_verification("a real user"), Err(Failure::PasswordBusy)));
 }

@@ -4,6 +4,9 @@ use sam_domain::{ActivityKey, ActivityResult, Calculation, Producer, RunOutput, 
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
+/// The most elements one XML may hold: a 128 MiB file cannot hold many more (an element is at least about 40 bytes).
+const MAX_ELEMENTS: usize = 3_000_000;
+
 pub const COMPAT_NAMESPACE: &str = concat!(crate::xml_ns_prefix!(), "22.12/API/BusinessObjects");
 pub(crate) const XSI_NAMESPACE: &str = "http://www.w3.org/2001/XMLSchema-instance";
 pub const XML_RESULT_FIELDS: &[&str] = &[
@@ -72,8 +75,38 @@ pub struct XmlInspection {
     pub warning: String,
 }
 
-fn located(message: &str, offset: usize) -> String {
-    format!("{message} [byte {offset}]")
+/// What a person is told when the file they chose is a Microsoft Project.mpp (a binary file SAM does not read).
+pub(crate) fn mpp_message() -> String {
+    "This is a Microsoft Project .mpp file, which SAM does not read. In Microsoft Project use File > Save As and choose XML Format (or MPX), then import that file. Nothing was imported.".into()
+}
+/// True when the bytes begin like a Microsoft Project.mpp (an OLE compound file).
+pub(crate) fn is_mpp(raw: &[u8]) -> bool {
+    raw.starts_with(&[0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1])
+}
+/// A plain reason when the file is plainly not XML (a.mpp, or text that does not start with a tag), before the XML
+/// reader's own words ("Only UTF-8 XML is supported [byte 0]") could mislead. UTF-16 files keep the reader's message.
+fn not_xml_reason(raw: &[u8]) -> Option<String> {
+    if is_mpp(raw) {
+        return Some(mpp_message());
+    }
+    if raw.starts_with(&[0xFF, 0xFE]) || raw.starts_with(&[0xFE, 0xFF]) {
+        return Some("This file is saved as UTF-16 text, which SAM does not read. Save it again as UTF-8 (in a text editor choose Save As, encoding UTF-8), then use it. Nothing was imported.".into());
+    }
+    let body = raw.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(raw);
+    let Some(first) = body.iter().find(|b| !b.is_ascii_whitespace()) else {
+        return Some("The file is empty: it holds no XML. Choose the exported XML file. Nothing was imported.".into());
+    };
+    let head: String = body.iter().take(256).map(|b| char::from(*b).to_ascii_lowercase()).collect();
+    let head = head.trim_start();
+    if head.starts_with("<!doctype html") || head.starts_with("<html") {
+        return Some("This file is a web page (HTML), not XML. Choose the exported XML file, not a saved or downloaded page. Nothing was imported.".into());
+    }
+    (*first != b'<').then(|| "This file is not XML: it does not start with an XML tag. Check that you chose the exported XML file, not another kind of file. Nothing was imported.".into())
+}
+
+fn located(raw: &[u8], message: &str, offset: usize) -> String {
+    let line = 1 + raw[..offset.min(raw.len())].iter().filter(|&&b| b == b'\n').count();
+    format!("XML line {line}: {message} [byte {offset}]")
 }
 fn parse_context(nodes: &[Node], stack: &[usize], message: String) -> String {
     let mut parts = Vec::new();
@@ -167,9 +200,13 @@ impl CompatXmlDocument {
         let root = &doc.nodes[0];
         // Any release's V<major>.<minor> schema namespace (V22.12, V25.12, V8.2,...): the elements are the same names.
         let release = schema_release(&root.namespace);
+        if root.name == "Project" {
+            return Err("This is a Microsoft Project XML file, not the XML SAM's XML commands read (the file SAM's own XML export writes). Use workspace preview-msp or import-msp xml for a Microsoft Project file.".into());
+        }
         if root.name != "APIBusinessObjects" || release.is_none() {
             return Err(located(
-                "Expected an APIBusinessObjects root in a V<release> namespace (for example V22.12 or V25.12)",
+                &doc.raw,
+                "This XML file does not start with the schedule and release information SAM needs. Choose a schedule XML export with an APIBusinessObjects root and a release such as V22.12 or V25.12.",
                 root.start,
 ));
         }
@@ -196,10 +233,13 @@ impl CompatXmlDocument {
         if raw.len() > 128 * 1024 * 1024 {
             return Err("XML inspection limit is 128 MiB".into());
         }
+        if let Some(reason) = not_xml_reason(&raw) {
+            return Err(reason);
+        }
         let text = std::str::from_utf8(&raw)
-.map_err(|e| located("Only UTF-8 XML is supported", e.valid_up_to()))?;
-        if let Some((offset, _)) = text.char_indices().find(|(_, c)| !valid_char(*c)) {
-            return Err(located("Invalid XML 1.0 character", offset));
+.map_err(|e| located(&raw, "Save the XML file as UTF-8 and try again.", e.valid_up_to()))?;
+        if let Some((offset, character)) = text.char_indices().find(|(_, c)| !valid_char(*c)) {
+            return Err(located(&raw, &format!("Invalid XML 1.0 character U+{:04X}. Remove it and try again.", u32::from(character)), offset));
         }
         let bom = if text.starts_with('\u{feff}') { 3 } else { 0 };
         let mut reader = NsReader::from_str(text.strip_prefix('\u{feff}').unwrap_or(text));
@@ -213,11 +253,17 @@ impl CompatXmlDocument {
             let event = match reader.read_event() {
                 Ok(event) => event,
                 Err(e) => {
+                    // A file that ends inside a tag is told as cut off, without a byte number or an element name.
+                    let said = e.to_string();
+                    if said.contains("not found before end of input") || said.contains("tag not closed") || said.contains("unexpected end") {
+                        return Err("The XML file may be cut off (it ends in the middle of a tag); export it again and use the new file. Nothing was imported.".into());
+                    }
                     return Err(parse_context(
                         &nodes,
                         &stack,
                         located(
-                            &format!("Invalid XML: {e}"),
+                            &raw,
+                            &format!("Invalid XML. Check the opening and closing tags or export the file again. Details: {e}"),
                             reader.error_position() as usize + bom,
 ),
 ));
@@ -234,8 +280,8 @@ impl CompatXmlDocument {
                         if stack.len() >= 128 {
                             return Err("XML nesting exceeds inspection limit".into());
                         }
-                        if nodes.len() >= 1_000_000 {
-                            return Err("XML element count exceeds inspection limit".into());
+                        if nodes.len() >= MAX_ELEMENTS {
+                            return Err("The XML holds more than 3,000,000 elements, which SAM does not read. Split the project into several files".into());
                         }
                         let (ns, local) = reader.resolver().resolve_element(e.name());
                         let ns = namespace(ns)?;
@@ -382,18 +428,18 @@ impl CompatXmlDocument {
                 Ok(())
             })()
 .map_err(|e| {
-                parse_context(&nodes, &stack, located(&e, event_position as usize + bom))
+                parse_context(&nodes, &stack, located(&raw, &e, event_position as usize + bom))
             })?;
             if eof {
                 break;
             }
         }
         if !stack.is_empty() {
-            return Err(located("Truncated XML document", raw.len()));
+            return Err("The XML file may be cut off (it ends before its last closing tag); export it again and use the new file".into());
         }
         let root = nodes
 .first()
-.ok_or_else(|| located("Empty XML document", raw.len()))?;
+.ok_or_else(|| located(&raw, "Empty XML document", raw.len()))?;
         let _ = root;
         Ok(Self { raw, nodes, source_namespace: None, unlisted: Default::default() })
     }
@@ -509,7 +555,7 @@ impl CompatXmlDocument {
         } else {
             format!(" [{}]", context.join(", "))
         };
-        format!("{}{suffix}", located(message, self.nodes[at].start))
+        format!("{}{suffix}", located(&self.raw, message, self.nodes[at].start))
     }
     // ---- read access for the semantic profile (xml_import / xml_export) ----
     pub(crate) fn kids(&self, i: usize) -> &[usize] {
@@ -548,7 +594,7 @@ impl CompatXmlDocument {
     pub(crate) fn content_span(&self, i: usize) -> Result<(usize, usize, bool), String> {
         let n = &self.nodes[i];
         if !self.plain_leaf(i) || n.nil {
-            return Err(located(&format!("{} is not a plain text element", n.name), n.start));
+            return Err(located(&self.raw, &format!("{} is not a plain text element", n.name), n.start));
         }
         let raw = &self.raw;
         let mut at = n.start;
@@ -576,7 +622,7 @@ impl CompatXmlDocument {
                 pos += 1;
             }
         }
-        Err(located("Element end not found", n.start))
+        Err(located(&self.raw, "Element end not found", n.start))
     }
     pub fn inspect(&self) -> XmlInspection {
         let mut counts = BTreeMap::new();

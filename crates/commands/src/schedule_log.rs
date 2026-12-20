@@ -480,7 +480,7 @@ pub fn stamp_of(time: chrono::NaiveDateTime) -> String {
 /// UTC, said so, because chrono is built without its clock here and the crate forbids the unsafe call to read the
 /// local zone.
 pub fn now_stamp() -> String {
-    let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+    let secs = sam_domain::clock::system_time_now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
     chrono::DateTime::from_timestamp(i64::try_from(secs).unwrap_or(0), 0)
 .map_or_else(String::new, |t| format!("{} UTC", stamp_of(t.naive_utc())))
 }

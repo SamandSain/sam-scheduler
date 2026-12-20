@@ -73,11 +73,13 @@ pub(crate) enum Response {
     Commit(Result<enterprise::Preview, sam_lan_client::RequestError>),
 }
 
-pub(crate) fn run(client: &sam_lan_client::Client, operation: Operation) -> Response {
+#[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
+#[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
+pub(crate) async fn run(client: &sam_lan_client::Client, operation: Operation) -> Response {
     match operation {
-        Operation::Read => Response::Read(client.enterprise_codes()),
-        Operation::Preview(request) => Response::Preview(client.admin_post("/api/v1/admin/enterprise-codes-preview", &request)),
-        Operation::Commit(approval) => Response::Commit(client.admin_post("/api/v1/admin/enterprise-codes", &approval)),
+        Operation::Read => Response::Read(client.enterprise_codes().await),
+        Operation::Preview(request) => Response::Preview(client.admin_post("/api/v1/admin/enterprise-codes-preview", &request).await),
+        Operation::Commit(approval) => Response::Commit(client.admin_post("/api/v1/admin/enterprise-codes", &approval).await),
     }
 }
 

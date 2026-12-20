@@ -233,6 +233,12 @@ fn num(v: &str, empty: V) -> V {
     }
     v.parse::<f64>().ok().filter(|x| x.is_finite()).map_or_else(|| text(v), number)
 }
+/// Hours written as a whole number of minutes (at most six decimals), the only form SAM's own XML reader admits for a
+/// duration; a value finer than a minute is rounded to the nearest minute.
+fn whole_minutes(v: &str) -> V {
+    let hours = value(v);
+    text(&sam_domain::work_time::format_minutes((hours * 60.0).round() as i64))
+}
 fn value(v: &str) -> f64 {
     v.parse::<f64>().ok().filter(|x| x.is_finite()).unwrap_or(0.0)
 }
@@ -250,7 +256,9 @@ const STATUS: &[(&str, &str)] = &[("TK_NotStart", "Not Started"), ("TK_Active", 
 const CONSTRAINT: &[(&str, &str)] = &[("CS_MSO", "Start On"), ("CS_MSOA", "Start On or After"), ("CS_MSOB", "Start On or Before"), ("CS_MEO", "Finish On"), ("CS_MEOA", "Finish On or After"), ("CS_MEOB", "Finish On or Before"), ("CS_MANDSTART", "Mandatory Start"), ("CS_MANDFIN", "Mandatory Finish"), ("CS_ALAP", "As Late As Possible")];
 const PRIORITY: &[(&str, &str)] = &[("PT_Top", "Top"), ("PT_High", "High"), ("PT_Normal", "Normal"), ("PT_Low", "Low"), ("PT_Lowest", "Lowest")];
 const LINK: &[(&str, &str)] = &[("PR_FS", "Finish to Start"), ("PR_SS", "Start to Start"), ("PR_FF", "Finish to Finish"), ("PR_SF", "Start to Finish")];
-const FLOAT_TYPE: &[(&str, &str)] = &[("FT_Min", "Smallest of Start Float and Finish Float"), ("FT_SS", "Start Float = Late Start - Early Start"), ("FT_FF", "Finish Float = Late Finish - Early Finish")];
+const FLOAT_TYPE: &[(&str, &str)] = &[("FT_Min", "Smallest of Start Float and Finish Float"), ("FT_SS", "Start Float = Late Start - Early Start"), ("FT_FF", "Finish Float = Late Finish - Early Finish"),
+    // FT_Start and FT_Total are read as Finish Float (project_import), so they are written as it.
+    ("FT_Start", "Finish Float = Late Finish - Early Finish"), ("FT_Total", "Finish Float = Late Finish - Early Finish")];
 const LAG_CALENDAR: &[(&str, &str)] = &[("rcal_Predecessor", "Predecessor Activity Calendar"), ("rcal_Successor", "Successor Activity Calendar"), ("rcal_24Hour", "24 Hour Calendar"), ("rcal_ProjDefault", "Project Default Calendar")];
 const CRITICAL: &[(&str, &str)] = &[("CT_TotFloat", "Critical Float"), ("CT_DrivPath", "Longest Path")];
 /// PROJECT.def_qty_type (the project's default price time unit) and the 25.12 release XML's DefaultPriceTimeUnits: Hour in all 399 XER/XML
@@ -569,9 +577,24 @@ struct Costs {
     nonlabor: [f64; 4],
 }
 
+fn use_early_finish(x: &Row, assignments: &[&Row]) -> bool {
+    g(x, "status_code") == "TK_Active"
+        && g(x, "task_type") == "TT_Task"
+        && matches!(g(x, "duration_type"), "DT_FixedQty" | "DT_FixedRate")
+        && assignments.iter().any(|a| !g(a, "curv_id").is_empty())
+        && !g(x, "early_end_date").is_empty()
+}
+
 fn activity_fields(x: &Row, cal: Option<&Cal>, data_date: &str, root_wbs: &str, assignments: &[&Row], notes: &mut BTreeSet<String>) -> Result<BTreeMap<&'static str, V>> {
     let (act_start, act_end) = (g(x, "act_start_date"), g(x, "act_end_date"));
-    let (restart, reend) = (g(x, "restart_date"), g(x, "reend_date"));
+    // A curve can change the remaining duration after the early dates have
+    // been calculated. Keep that finish alongside the new duration.
+    let restart = g(x, "restart_date");
+    let reend = if use_early_finish(x, assignments) {
+        g(x, "early_end_date")
+    } else {
+        g(x, "reend_date")
+    };
     let start = if act_start.is_empty() { restart } else { act_start };
     let finish = if act_end.is_empty() { reend } else { act_end };
     let status = g(x, "status_code");
@@ -662,7 +685,7 @@ fn activity_fields(x: &Row, cal: Option<&Cal>, data_date: &str, root_wbs: &str, 
         ("PercentComplete", number(percent)),
         ("PercentCompleteType", choice(PERCENT_TYPE, g(x, "complete_pct_type"))),
         ("PhysicalPercentComplete", number(value(g(x, "phys_complete_pct")) / 100.0)),
-        ("PlannedDuration", qty("target_drtn_hr_cnt")),
+        ("PlannedDuration", whole_minutes(g(x, "target_drtn_hr_cnt"))),
         ("PlannedFinishDate", date(g(x, "target_end_date"))),
         ("PlannedLaborCost", number(costs.labor[2])),
         ("PlannedLaborUnits", qty("target_work_qty")),
@@ -673,7 +696,7 @@ fn activity_fields(x: &Row, cal: Option<&Cal>, data_date: &str, root_wbs: &str, 
         ("PrimaryConstraintType", choice(CONSTRAINT, g(x, "cstr_type"))),
         ("PrimaryResourceObjectId", opt(g(x, "rsrc_id"))),
         ("ProjectObjectId", text(g(x, "proj_id"))),
-        ("RemainingDuration", qty("remain_drtn_hr_cnt")),
+        ("RemainingDuration", whole_minutes(g(x, "remain_drtn_hr_cnt"))),
         ("RemainingEarlyFinishDate", date(reend)),
         ("RemainingEarlyStartDate", date(restart)),
         ("RemainingLaborCost", number(costs.labor[1])),
@@ -715,7 +738,7 @@ fn relationship_fields(r: &Row) -> BTreeMap<&'static str, V> {
     let pred_project = if g(r, "pred_proj_id").is_empty() { g(r, "proj_id") } else { g(r, "pred_proj_id") };
     BTreeMap::from([
         ("Comments", opt(g(r, "comments"))),
-        ("Lag", num(g(r, "lag_hr_cnt"), text("0"))),
+        ("Lag", whole_minutes(g(r, "lag_hr_cnt"))),
         ("ObjectId", text(g(r, "task_pred_id"))),
         ("PredecessorActivityObjectId", text(g(r, "pred_task_id"))),
         ("PredecessorProjectObjectId", text(pred_project)),
@@ -734,7 +757,7 @@ fn schedule_options_fields(s: &Row, p: &Row) -> BTreeMap<&'static str, V> {
     } else {
         "Actual Dates"
     };
-    BTreeMap::from([
+    let mut fields = BTreeMap::from([
         ("CalculateFloatBasedOnFinishDate", flag(g(s, "sched_use_project_end_date_for_float"))),
         ("ComputeTotalFloatType", choice(FLOAT_TYPE, g(s, "sched_float_type"))),
         ("CriticalActivityFloatThreshold", text("0")),
@@ -759,7 +782,11 @@ fn schedule_options_fields(s: &Row, p: &Row) -> BTreeMap<&'static str, V> {
         ("ResourceList", text("")),
         ("StartToStartLagCalculationType", flag(g(s, "sched_lag_early_start_flag"))),
         ("UseExpectedFinishDates", flag(g(s, "sched_use_expect_end_flag"))),
-    ])
+    ]);
+    // The XML names one out-of-sequence mode, so a file with Retained Logic and Progress Override both set reads back as Retained
+    // Logic, as the reference's own XML does (decided 19 Dec 2026: SAM writes no element of its own into this format, which other
+    // programs may refuse).
+    fields
 }
 
 /// The XML of `written` for the schema namespace of `release`. Only
@@ -1062,6 +1089,34 @@ fn map_global_ids(xer: &mut XerDocument, main: &XerDocument, next_free: &mut u64
     }
 }
 
+/// Independent files can reuse project numbers. Allocate a distinct number
+/// before emitting the project list, its records and the baseline references.
+pub fn number_for_packet(xer: &mut XerDocument, code: &str, baselines: &[BaselineSource], last: &mut u64) -> Result<()> {
+    let project = project_row(xer, code)?;
+    let pid = g(&project, "proj_id");
+    let mut high = *last;
+    for source in std::iter::once(&*xer).chain(baselines.iter().map(|b| &b.xer)) {
+        high = high.max(numeric_ids(source, ID_GROUPS[0]).into_iter().max().unwrap_or(0));
+    }
+    let new = high.checked_add(1).ok_or("No project numbers left for the XML file.")?;
+    *last = new.checked_add(baselines.len() as u64).ok_or("No baseline numbers left for the XML file.")?;
+    for table in &mut xer.tables {
+        for (column, field) in table.fields.iter().enumerate() {
+            if !ID_GROUPS[0].contains(&field.as_str()) {
+                continue;
+            }
+            for row in &mut table.rows {
+                if let Some(value) = row.get_mut(column)
+                    && value.trim() == pid
+                {
+                    *value = new.to_string();
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 fn project_row(xer: &XerDocument, code: &str) -> Result<Row> {
     let projects = rows(xer, "PROJECT");
     projects
@@ -1307,8 +1362,8 @@ fn write(xer: &XerDocument, project_code: &str, risks: &[sam_domain::risk::Proje
     }
     out.line(2, "</Project>".into());
     out.line(1, "</ProjectList>".into());
-    if let Some(c) = currency {
-        let fields = BTreeMap::from([
+    let currency_fields = |c: &Row| {
+        BTreeMap::from([
             ("DecimalPlaces", text(g(c, "decimal_digit_cnt"))),
             ("DecimalSymbol", choice(SYMBOL, g(c, "decimal_symbol"))),
             ("DigitGroupingSymbol", choice(SYMBOL, g(c, "digit_group_symbol"))),
@@ -1319,12 +1374,36 @@ fn write(xer: &XerDocument, project_code: &str, risks: &[sam_domain::risk::Proje
             ("ObjectId", text(g(c, "curr_id"))),
             ("PositiveSymbol", text(g(c, "pos_curr_fmt_type"))),
             ("Symbol", text(g(c, "curr_symbol"))),
-        ]);
+        ])
+    };
+    // The currencies the file's Currency elements hold: the display (base) currency and, when the base is at exchange rate 1
+    // (how the reader tells the base apart), each other currency a resource uses at a rate other than 1. A resource naming any
+    // other currency is written without one, so every CurrencyObjectId names a Currency of the file.
+    let mut written_currencies: BTreeSet<String> = BTreeSet::new();
+    let mut extra_currencies: Vec<&Row> = Vec::new();
+    if let Some(c) = currency {
+        written_currencies.insert(g(c, "curr_id").to_owned());
+        if value(g(c, "base_exch_rate")) == 1.0 {
+            let used: BTreeSet<String> = rows(xer, "RSRC").iter().map(|r| g(r, "curr_id").to_owned()).filter(|id| !id.is_empty()).collect();
+            for other in &currencies {
+                let id = g(other, "curr_id");
+                if used.contains(id) && !written_currencies.contains(id) && !g(other, "curr_short_name").is_empty() && value(g(other, "base_exch_rate")) != 1.0 {
+                    written_currencies.insert(id.to_owned());
+                    extra_currencies.push(other);
+                }
+            }
+        }
+    }
+    if let Some(c) = currency {
+        let fields = currency_fields(c);
         out.line(1, "<DisplayCurrency>".into());
         out.plain(2, "Currency", &fields);
         out.line(1, "</DisplayCurrency>".into());
         resources::before_currency(&mut out, xer);
         out.plain(1, "Currency", &fields);
+        for other in extra_currencies {
+            out.plain(1, "Currency", &currency_fields(other));
+        }
     } else {
         resources::before_currency(&mut out, xer);
         notes.insert("CURRTYPE: the file has no currency, so DisplayCurrency and Currency are not written.".into());
@@ -1346,7 +1425,7 @@ fn write(xer: &XerDocument, project_code: &str, risks: &[sam_domain::risk::Proje
             calendar_object(&mut out, 1, row, cal)?;
         }
     }
-    resources::after_calendars(&mut out, xer)?;
+    resources::after_calendars(&mut out, xer, &written_currencies)?;
     let code_types = rows(xer, "ACTVTYPE");
     let enterprise_type = |t: &Row| matches!(g(t, "actv_code_type_scope"), "AS_Global" | "AS_EPS");
     let project_type = |t: &Row| g(t, "actv_code_type_scope") == "AS_Project" && g(t, "proj_id") == pid;
@@ -1382,7 +1461,14 @@ fn write(xer: &XerDocument, project_code: &str, risks: &[sam_domain::risk::Proje
     let wbs_ids: BTreeSet<&str> = wbs.iter().map(|w| g(w, "wbs_id")).collect();
     let root_wbs = g(root, "wbs_id").to_owned();
     let options: Vec<Row> = if matches!(role, Role::Baseline(_)) { vec![] } else { rows(xer, "SCHEDOPTIONS").into_iter().filter(|s| g(s, "proj_id") == pid).collect() };
-    let links: Vec<Row> = rows(xer, "TASKPRED").into_iter().filter(|r| g(r, "proj_id") == pid).collect();
+    let mut links: Vec<Row> = rows(xer, "TASKPRED").into_iter().filter(|r| g(r, "proj_id") == pid).collect();
+    // A relationship to an activity of another project cannot be read back from a single project's XML (the other project is not in
+    // the file), so it is left out and the report says so; the activities' external dates stay as the file has them.
+    let before = links.len();
+    links.retain(|r| g(r, "pred_proj_id").is_empty() || g(r, "pred_proj_id") == pid);
+    if links.len() < before {
+        notes.insert(format!("{} relationships to activities of another project are not written: SAM's XML keeps only the links inside each project, even when the file holds several projects.", before - links.len()));
+    }
     let steps: Vec<Row> = rows(xer, "TASKPROC").into_iter().filter(|r| g(r, "proj_id") == pid).collect();
     let mut activity_notes = BTreeSet::new();
     let mut activities = Vec::with_capacity(tasks.len());
@@ -1395,6 +1481,9 @@ fn write(xer: &XerDocument, project_code: &str, risks: &[sam_domain::risk::Proje
     let mut unwritten: BTreeMap<&str, usize> = BTreeMap::new();
     for t in &tasks {
         for (column, value) in t {
+            if column == "early_end_date" && use_early_finish(t, assignments.get(g(t, "task_id")).map(Vec::as_slice).unwrap_or(&[])) {
+                continue;
+            }
             if !value.is_empty() && column != TABLE_TAG && !TASK_READ.contains(&column.as_str()) {
                 *unwritten.entry(column.as_str()).or_default() += 1;
             }

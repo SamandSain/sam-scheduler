@@ -23,21 +23,23 @@ pub struct Receipt {
     pub captured: Vec<i64>,
 }
 
+#[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
+#[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
 impl Client {
     /// The project's members, each with the SMTP address of their own E-Mail settings when they have one.
-    pub fn notify_members(&self, id: &str) -> Result<Members, RequestError> {
-        self.project_response(self.send(self.http.get(self.project_url(id, Some("issue-notify-members"))?))?)
+    pub async fn notify_members(&self, id: &str) -> Result<Members, RequestError> {
+        self.project_response(self.send(self.http.get(self.project_url(id, Some("issue-notify-members"))?)).await?).await
     }
 
     /// Record a notification about one issue. A lost answer has an unknown outcome: read the history before again.
-    pub fn notify_issue(&self, id: &str, request: &Notify) -> Result<Receipt, RequestError> {
-        self.project_response(self.send(self.http.post(self.project_url(id, Some("issue-notify"))?).json(request))?)
+    pub async fn notify_issue(&self, id: &str, request: &Notify) -> Result<Receipt, RequestError> {
+        self.project_response(self.send(self.http.post(self.project_url(id, Some("issue-notify"))?).json(request)).await?).await
     }
 
     /// One issue's notification history, newest first.
-    pub fn notify_history(&self, id: &str, issue: &str) -> Result<History, RequestError> {
+    pub async fn notify_history(&self, id: &str, issue: &str) -> Result<History, RequestError> {
         let mut url = self.project_url(id, Some("issue-notify-history"))?;
         url.query_pairs_mut().append_pair("issue", issue);
-        self.project_response(self.send(self.http.get(url))?)
+        self.project_response(self.send(self.http.get(url)).await?).await
     }
 }

@@ -1,13 +1,8 @@
-//! A new Project ID on the shared server. They need a disposable PostgreSQL schema that `sam-server migrate`
-//! already prepared: set SAM_TEST_DATABASE_URL (loopback only). Without it they pass without running, as the other
-//! store tests do.
+//! A new Project ID on the shared server. Set SAM_TEST_DATABASE_URL to a disposable
+//! loopback database. The tests migrate it at startup and skip if the variable is absent.
 use super::{Account, Store, token_digest};
 use crate::{authz::{Need, Privilege}, error::Failure};
 use sam_commands::{Session, lan::PreviewCommit, new_document, project_rename::Request};
-
-fn test_store() -> Option<Store> {
-    std::env::var("SAM_TEST_DATABASE_URL").ok().map(|url| Store::connect(&url).unwrap())
-}
 
 async fn account(store: &Store, tag: &str) -> Account {
     let id = format!("ren-{tag}");
@@ -41,7 +36,7 @@ async fn rows_naming(store: &Store, id: &str) -> i64 {
 
 #[tokio::test]
 async fn a_new_project_id_moves_the_head_history_and_grants_in_one_commit() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let pid = std::process::id();
     let ann = account(&store, &format!("ann{pid}")).await;
     let (old, new) = (format!("REN-OLD-{pid}"), format!("REN NEW/{pid}"));
@@ -68,7 +63,7 @@ async fn a_new_project_id_moves_the_head_history_and_grants_in_one_commit() {
 
 #[tokio::test]
 async fn a_taken_id_another_users_lock_and_a_stale_preview_change_nothing() {
-    let Some(store) = test_store() else { return };
+    let Some(store) = Store::connect_test_database().await else { return };
     let pid = std::process::id();
     let (ann, bob) = (account(&store, &format!("lann{pid}")).await, account(&store, &format!("lbob{pid}")).await);
     let (old, other) = (format!("REN-A-{pid}"), format!("REN-B-{pid}"));
@@ -92,4 +87,33 @@ async fn a_taken_id_another_users_lock_and_a_stale_preview_change_nothing() {
     let viewer = account(&store, &format!("lview{pid}")).await;
     store.set_profile(&old, &viewer.id, "Viewer").await.unwrap();
     assert!(store.preview_project_rename(&editor(&viewer), &old, &request).await.is_err());
+}
+
+#[tokio::test]
+async fn startup_repairs_old_project_ids_once_and_keeps_the_original_revision() {
+    let Some(store) = Store::connect_test_database().await else { return };
+    let old = format!("legacy-{}/..", std::process::id());
+    let taken = old.replace("/..", "/_..");
+    let new = format!("{taken}-2");
+    let mut client = store.pool().get().await.unwrap();
+    let tx = client.transaction().await.unwrap();
+    for id in [&old, &taken] {
+        let doc = new_document("SOURCE", "Older backup", "2026-04-01 08:00").unwrap();
+        let mut state = Session::new(doc).unwrap().state().clone();
+        state.document.input.project.id = id.clone();
+        state.document.settings.default_project = id.clone();
+        tx.execute("INSERT INTO sam_projects(project_id, head_revision) VALUES($1, 1)", &[id]).await.unwrap();
+        super::xer_sources::insert_revision(&tx, id, 1, &serde_json::to_vec(&state).unwrap(), &state, None).await.unwrap();
+    }
+    let messages = super::project_rename::repair_ids(&tx).await.unwrap();
+    assert!(messages.iter().any(|line| line.contains(&old) && line.contains(&new)));
+    assert!(super::project_rename::repair_ids(&tx).await.unwrap().is_empty());
+    let history = tx.query("SELECT state_payload FROM sam_project_revisions WHERE project_id=$1 ORDER BY revision", &[&new]).await.unwrap();
+    assert_eq!(history.len(), 2);
+    for (row, id) in history.iter().zip([&old, &new]) {
+        let state: sam_domain::workspace::ProjectState = serde_json::from_slice(row.get(0)).unwrap();
+        assert_eq!(&state.document.input.project.id, id);
+    }
+    assert!(tx.query_opt("SELECT 1 FROM sam_account_audit WHERE action='project_id_repair' AND position($1 in summary)>0", &[&new]).await.unwrap().is_some());
+    tx.rollback().await.unwrap();
 }

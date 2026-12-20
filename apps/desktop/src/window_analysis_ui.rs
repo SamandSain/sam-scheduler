@@ -175,8 +175,11 @@ fn draw_view(state: &mut WaState, ui: &mut egui::Ui) -> Option<Act> {
         // r28 walk L2: the line keeps clear of the commands and chips at the right of the row (it ran under "Half-step split
         // on" at 1440 wide); what does not fit ends in "..." and shows whole on hover.
         let line = format!(
-            "{} \u{b7} {span} \u{b7} {} updates, {} windows \u{b7} {}",
-            report.project_name, report.summary.updates, report.summary.windows, unit_words(report)
+            "{} \u{b7} {span} \u{b7} {}, {} \u{b7} {}",
+            report.project_name,
+            sam_commands::window_analysis::counted(report.summary.updates, "update", "updates"),
+            sam_commands::window_analysis::counted(report.summary.windows, "window", "windows"),
+            unit_words(report)
 );
         let room = (ui.available_width() - 470.).max(160.);
         ui.allocate_ui(egui::vec2(room, ui.spacing().interact_size.y), |ui| {

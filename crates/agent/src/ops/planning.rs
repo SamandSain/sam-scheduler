@@ -100,7 +100,7 @@ pub(crate) static PROGRESS: Reviewed = Reviewed {
     area: Area::Activities,
     targets: Targets::Both,
     effect: Effect::Project,
-    summary: "Record one activity's progress: its status (not started, in progress or completed), actual start and finish dates and the hours of duration still remaining. An activity that has resource assignments also needs the progress of each assignment (assignments).",
+    summary: "Record one activity's progress: its status (not started, in progress or completed), actual start and finish dates and the hours of duration still remaining. An activity that has resource assignments can be given the progress of each assignment (assignments); without it the assignments follow the activity's progress.",
     schema: || object(json!({
         "id": string("The Activity ID."),
         "status": one_of(&["not_started", "in_progress", "completed"], "Where the activity stands."),
@@ -112,7 +112,7 @@ pub(crate) static PROGRESS: Reviewed = Reviewed {
             "actual_units_hours": string("Units worked so far, in hours, as text (for example \"4\")."),
             "remaining_units_hours": string("Units still to work, in hours, as text."),
         }), &["resource_id", "actual_units_hours", "remaining_units_hours"], "One assignment's progress."),
-            "Needed when the activity has resource assignments: the progress of every assignment, recorded together with the activity's."),
+            "The progress of every assignment, recorded together with the activity's; leave it out and the assignments follow the activity's progress."),
     }), &["id", "status", "remaining_duration_hours"]),
     example: || json!({"id": "A1020", "status": "in_progress", "actual_start": "2026-12-01 08:00", "remaining_duration_hours": 40}),
     stage: stage_progress,

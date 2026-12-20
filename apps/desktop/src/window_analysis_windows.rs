@@ -2,6 +2,8 @@
 //! Analysis wizard (WA-UPD, WA-UPD-EMPTY, WA-UPD-ERROR, WA-WIN, WA-SET) with Update Checks (WA-CHECKS) and Running
 //! (WA-RUN), and Export Window Analysis (WA-EXPORT). The engine (`sam_commands::window_analysis`) reads, checks, runs,
 //! saves and exports; these windows only ask and show. The updates are never written.
+#[cfg(target_arch = "wasm32")]
+use sam_commands::SessionLocal as _;
 use crate::app::{App, View};
 use crate::dialogs::Dialog;
 use crate::kit::{self, Btn, Col};
@@ -43,6 +45,15 @@ fn source_words(source: &Source) -> String {
     }
 }
 
+thread_local! {
+    /// The browser try-out: the updates listed when New Window Analysis was last open, so closing the window and opening
+    /// it again does not empty the list.
+    static KEPT_UPDATES: std::cell::RefCell<Vec<Row>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// The key the Add Files chooser answers to (a number of its own, so no path box shares it).
+const ADD_FILES_KEY: u64 = 0x5741_4144_4446;
+
 /// Puts an analysis in the main window's Window Analysis view.
 fn show_in_view(app: &mut App, report: wa::report::Report, saved: Option<String>) {
     app.window_analysis = crate::window_analysis_ui::WaState { report: Some(report), chosen: 0, tab: 0, saved, unsaved_notes: false };
@@ -73,7 +84,7 @@ impl WaList {
         let heads = ["Analysis", "Project", "Updates", "Windows", "Last run"];
         let cols: Vec<Col> = heads.iter().enumerate().map(|(i, h)| Col::fit(ui, h, rows.iter().map(|r| r[i].as_str()))).collect();
         let chosen = self.chosen.min(self.listed.len().saturating_sub(1));
-        let empty = self.listed.is_empty().then_some("There are no window analyses in this workspace yet. New... compares a project's schedule updates one period at a time.");
+        let empty = self.listed.is_empty().then_some(crate::app::words_for("There are no window analyses in this workspace yet. New... compares a project's schedule updates one period at a time.", "There are no window analyses yet. New... compares a project's schedule updates one period at a time."));
         let mut open = false;
         let (_, (do_open, do_new, do_delete, do_copy)) = kit::list_window(ui, "wa-list", &cols, 8, Some("Display: All Analyses"), empty, |ui| {
             for (i, r) in rows.iter().enumerate() {
@@ -102,7 +113,7 @@ impl WaList {
             (o, n, d, c)
         });
         if self.listed.get(chosen).is_some() {
-            ui.label(egui::RichText::new("Kept in this workspace; a backup of the workspace carries it.").color(theme::SECONDARY));
+            ui.label(egui::RichText::new(crate::app::words_for("Kept in this workspace; a backup of the workspace carries it.", "Kept in this browser while you work.")).color(theme::SECONDARY));
         }
         if (open || do_open) && let Some(l) = self.listed.get(chosen).cloned() {
             match wa::saved::load_in(&sam_commands::shared_records::RecordStore::local(&app.workspace_path), &l.name, Some(app.workspace_path.as_path())) {
@@ -253,6 +264,7 @@ fn baselines_of(app: &App, project: &str) -> Vec<(String, String)> {
 
 impl WaWizard {
     pub(crate) fn new(app: &App, again: Option<(Request, Option<String>)>) -> Self {
+        let fresh = again.is_none();
         let (request, saved) = again.map_or((None, None), |(r, p)| (Some(r), p));
         let name = request.as_ref().and_then(|r| r.name.clone()).unwrap_or_else(|| {
             app.session.as_ref().map(|s| format!("{} updates", s.document().input.project.id)).unwrap_or_default()
@@ -274,6 +286,10 @@ impl WaWizard {
             new_milestone: String::new(),
             problem: None,
         };
+        // The browser try-out keeps the list the person made when the window closes.
+        if fresh && crate::app::in_tryout() {
+            wizard.rows = KEPT_UPDATES.with(|kept| kept.borrow().iter().map(|r| Row { request: r.request.clone(), read: None }).collect());
+        }
         if !wizard.rows.is_empty() {
             wizard.read_all(app);
         }
@@ -285,9 +301,10 @@ impl WaWizard {
         let refs: Vec<UpdateRef> = self.rows.iter().map(|r| UpdateRef { source: r.request.source.clone(), label: r.request.label.clone() }).collect();
         let workspace = app.workspace_path.clone();
         let (tx, rx) = mpsc::channel();
-        std::thread::spawn(move || {
+        // The page repaints every 80 ms while it waits, so the job needs no repaint of its own.
+        let _ = crate::jobs::spawn("sam-window-analysis-read", &egui::Context::default(), crate::jobs::job!(move {
             let _ = tx.send(Msg::Read(wa::read_updates(&refs, Some(workspace.as_path()))));
-        });
+        }));
         self.reading = Some(rx);
     }
 
@@ -333,7 +350,7 @@ impl WaWizard {
             return Some("The updates are still being read.".into());
         }
         if self.page == 2 && self.name.trim().is_empty() {
-            return Some("Name the analysis: it is saved with the workspace under its name.".into());
+            return Some(crate::app::words_for("Name the analysis: it is saved with the workspace under its name.", "Name the analysis: it is kept in this browser under its name.").into());
         }
         let refused = self.refused().len();
         if refused > 0 {
@@ -393,6 +410,9 @@ impl WaWizard {
         if clicks.finish && blocked.is_none() {
             self.start(app);
         }
+        if crate::app::in_tryout() {
+            KEPT_UPDATES.with(|kept| *kept.borrow_mut() = self.rows.clone());
+        }
         self.checks_window(ctx);
         self.from_workspace_window(app, ctx);
         if let Some(done) = self.running_window(ctx) {
@@ -400,12 +420,18 @@ impl WaWizard {
                 Ok(report) => {
                     let request = self.request();
                     let keep_as = self.saved.clone().unwrap_or_else(|| self.name.clone());
-                    let saved = wa::saved::save_in(&sam_commands::shared_records::RecordStore::local(&app.workspace_path), &keep_as, &request, Some(&report));
+                    let store = sam_commands::shared_records::RecordStore::local(&app.workspace_path);
+                    // Re-running a saved analysis keeps its name; a new one never replaces another of the same name.
+                    let saved = if self.saved.is_none() && wa::saved::exists_in(&store, &keep_as).unwrap_or(false) {
+                        Err(format!("a saved Window Analysis named \"{keep_as}\" already exists, so nothing was replaced. Run the analysis again under another name, or open that one to run it again"))
+                    } else {
+                        wa::saved::save_in(&store, &keep_as, &request, Some(&report))
+                    };
                     let name = report.name.clone();
                     match saved {
                         Ok(p) => {
                             show_in_view(app, report, Some(p));
-                            outcome = Some(Ok(format!("{name}: the analysis is ready and saved with the workspace.")));
+                            outcome = Some(Ok(format!("{name}: the analysis is ready and {}.", crate::app::words_for("saved with the workspace", "kept in this browser"))));
                         }
                         Err(e) => {
                             show_in_view(app, report, None);
@@ -427,11 +453,12 @@ impl WaWizard {
         let cancel = Arc::new(AtomicBool::new(false));
         let stop = cancel.clone();
         let (tx, rx) = mpsc::channel();
-        std::thread::spawn(move || {
+        // The page repaints every 80 ms while it waits, so the job needs no repaint of its own.
+        let _ = crate::jobs::spawn("sam-window-analysis", &egui::Context::default(), crate::jobs::job!(move {
             let step_tx = tx.clone();
             let result = wa::run(&request, Some(workspace.as_path()), &mut |s| { let _ = step_tx.send(Msg::Step(s)); }, &stop);
             let _ = tx.send(Msg::Done(result));
-        });
+        }));
         self.problem = None;
         self.running = Some(Running { rx, cancel, steps: Vec::new() });
     }
@@ -474,19 +501,20 @@ impl WaWizard {
         }).collect();
         let chosen = self.chosen.min(self.rows.len().saturating_sub(1));
         let empty = self.rows.is_empty().then_some(
-            "No updates yet. Add two or more schedule updates of the same project: XER or XML files, or the project's saved revisions in this workspace. Each pair of updates next to each other in time becomes one window.",
+            crate::app::words_for("No updates yet. Add two or more schedule updates of the same project: XER or XML files, or the project's saved revisions in this workspace. Each pair of updates next to each other in time becomes one window.", "No updates yet. Add two or more schedule updates of the same project: XER or XML files (the samples are under File > Samples), or the open project as it is now. Each pair of updates next to each other in time becomes one window."),
 );
         let any = !self.rows.is_empty();
         // 0.4: the open project's recorded Submission Packs, each as the update it submitted (the pack's own XER copy).
         // The team's recorded submissions on a shared project (the server's records), the workspace's files otherwise.
         if self.submissions.is_none() {
+            // web: blocking server call on the UI thread
             self.submissions = Some(match (app.session.as_ref(), app.record_store()) {
                 (Some(s), Ok(store)) => sam_commands::submission_pack::record::list_in(&store, &s.document().input.project.id).unwrap_or_default(),
                 _ => Vec::new(),
             });
         }
         let submissions = self.submissions.clone().unwrap_or_default();
-        let (_, (add_files, add_ws, add_subs, remove, check)) = kit::list_window(ui, "wa-updates", &cols, 8, None, empty, |ui| {
+        let (_, (add_files, add_samples, add_ws, add_subs, remove, check)) = kit::list_window(ui, "wa-updates", &cols, 8, None, empty, |ui| {
             for (i, (r, row)) in rows.iter().zip(&self.rows).enumerate() {
                 let tone = if row.refusal().is_some() || (row.read.is_some() && !row.usable()) { theme::LATE_TEXT } else if row.read.as_ref().and_then(|x| x.row.as_ref()).is_some_and(|x| x.warnings + x.differences > 0) { theme::COPPER_TEXT } else { theme::INK };
                 let cells: Vec<(&str, Color32)> = r.iter().enumerate().map(|(c, t)| (t.as_str(), if c == 5 { tone } else { theme::INK })).collect();
@@ -496,14 +524,21 @@ impl WaWizard {
             }
         }, |col| {
             let f = col.button(Btn::new("Add &Files..."));
-            let w = col.button(Btn::new("Add &Revisions...").enabled(app.store.is_some()).why("Open a workspace first."));
+            // The browser try-out's visitor has no sample files on their disk: both samples are offered here.
+            let m = crate::app::in_tryout() && col.button(Btn::new("Add &Samples"));
+            // The browser try-out has no saved revisions to choose from: the open project, as it is now, is the one to add.
+            let w = if crate::app::in_tryout() {
+                col.button(Btn::new("Add &Open Project").enabled(app.session.is_some()).why("Open a project first."))
+            } else {
+                col.button(Btn::new("Add &Revisions...").enabled(app.store.is_some()).why("Open a workspace first."))
+            };
             let s = col.button(Btn::new("Add Su&bmissions").enabled(!submissions.is_empty()).why("The open project has no recorded Submission Pack."));
             col.gap();
             let r = col.button(Btn::new("&Remove").enabled(any).why("Choose an update in the list."));
             let c = col.button(Btn::new("&Check...").enabled(self.rows.get(chosen).is_some_and(Row::usable)).why("Choose an update that could be read."));
             col.gap();
             crate::dialog_help::column_help(col, "dlg-window-analysis");
-            (f, w, s, r, c)
+            (f, m, w, s, r, c)
         });
         let refused = self.refused();
         if !refused.is_empty() {
@@ -515,13 +550,43 @@ impl WaWizard {
         } else if let Some(first) = self.rows.iter().find_map(|r| r.read.as_ref().and_then(|x| x.row.as_ref())) {
             let usable = self.usable_count();
             ui.label(egui::RichText::new(format!(
-                "Project {} {} \u{b7} {usable} updates make {} windows \u{b7} sorted by data date",
-                first.project_id, first.name, usable.saturating_sub(1)
+                "Project {} {} \u{b7} {} make {} \u{b7} sorted by data date",
+                first.project_id,
+                first.name,
+                sam_commands::window_analysis::counted(usable, "update", "updates"),
+                sam_commands::window_analysis::counted(usable.saturating_sub(1), "window", "windows")
 )).color(theme::SECONDARY));
         } else if self.rows.is_empty() {
             ui.label(egui::RichText::new("Next stays off until two updates are listed.").color(theme::SECONDARY));
         }
-        if add_files && let Some(path) = crate::file_picker::pick(crate::file_picker::Kind::Open, "Add a schedule update (XER or XML)", "") {
+        if crate::app::in_tryout() {
+            // The browser's chooser answers on a later frame: the file brought in becomes the next row.
+            if add_files {
+                crate::file_picker::choose_upload(ui.ctx(), ADD_FILES_KEY);
+            }
+            if let Some(path) = crate::file_picker::take_upload(ADD_FILES_KEY) {
+                if !self.rows.iter().any(|r| matches!(&r.request.source, Source::File { path: listed } if *listed == path)) {
+                    self.rows.push(Row { request: UpdateRequest::file(&path), read: None });
+                }
+                self.read_all(app);
+            }
+            if let Some(note) = crate::file_picker::upload_status(ADD_FILES_KEY) {
+                ui.label(egui::RichText::new(note).color(theme::SECONDARY));
+            }
+            if add_samples {
+                // The samples exist only in the browser try-out (and its unit tests).
+                #[cfg(any(target_arch = "wasm32", test))]
+                for sample in &crate::tryout::SAMPLES {
+                    let path = format!("upload/{}", sample.file);
+                    let mut request = UpdateRequest::file(&path);
+                    request.label = Some(sample.name.to_owned());
+                    if !self.rows.iter().any(|r| matches!(&r.request.source, Source::File { path: listed } if *listed == path)) {
+                        self.rows.push(Row { request, read: None });
+                    }
+                }
+                self.read_all(app);
+            }
+        } else if add_files && let Some(path) = crate::file_picker::pick(crate::file_picker::Kind::Open, "Add a schedule update (XER or XML)", "") {
             self.rows.push(Row { request: UpdateRequest::file(&path), read: None });
             self.read_all(app);
         }
@@ -529,6 +594,7 @@ impl WaWizard {
             // Each submission once, oldest first, named as it was submitted; one already listed is not added again.
             // Each submitted schedule is the workspace's (or the server's) kept copy, written out again as a file beside the
             // workspace so the analysis can read it as an update; the workspace stays the only place the record lives.
+            // web: blocking server call on the UI thread
             let store = app.record_store().ok();
             let folder = app.workspace_path.parent().map(|p| p.join(if app.lan.active() { "Shared Submissions" } else { "Submission Schedule Copies" })).unwrap_or_default();
             for record in submissions.iter().rev() {
@@ -551,7 +617,15 @@ impl WaWizard {
             }
             self.read_all(app);
         }
-        if add_ws && let Some(store) = app.store.as_ref() {
+        if add_ws && crate::app::in_tryout() {
+            if let Some(session) = app.session.as_ref() {
+                let source = Source::Revision { project_id: session.document().input.project.id.clone(), revision: None };
+                if !self.rows.iter().any(|r| r.request.source == source) {
+                    self.rows.push(Row { request: UpdateRequest::of(source), read: None });
+                    self.read_all(app);
+                }
+            }
+        } else if add_ws && let Some(store) = app.store.as_ref() {
             let project = app.session.as_ref().map(|s| s.document().input.project.id.clone())
 .or_else(|| store.list().ok().and_then(|l| l.first().map(|p| p.id.clone()))).unwrap_or_default();
             self.from_workspace = Some(FromWorkspace::of(app, project));
@@ -573,7 +647,7 @@ impl WaWizard {
         kit::option_group(ui, "Windows", |ui| {
             let usable = self.usable_count();
             let mut chosen = self.settings.windows == "chosen";
-            let between = ui.radio_value(&mut chosen, false, format!("Between each pair of updates next to each other in time ({} windows)", usable.saturating_sub(1))).changed();
+            let between = ui.radio_value(&mut chosen, false, format!("Between each pair of updates next to each other in time ({})", sam_commands::window_analysis::counted(usable.saturating_sub(1), "window", "windows"))).changed();
             let at = ui.radio_value(&mut chosen, true, "At chosen dates and milestones").changed();
             if between || at {
                 self.settings.windows = if chosen { "chosen".into() } else { "consecutive".into() };
@@ -987,13 +1061,13 @@ impl WaExport {
                     let Some(report) = app.window_analysis.report.as_ref() else { return };
                     let path = PathBuf::from(self.path.trim());
                     let written = match self.format {
-                        Format::Html => wa::export::html(report, &path),
-                        Format::Xlsx => wa::export::xlsx(report, &path),
-                        Format::Json => wa::export::json(report, &path),
+                        Format::Html => crate::files::write_new(&path, wa::export::to_html(report).as_bytes()),
+                        Format::Xlsx => wa::export::to_xlsx(report).and_then(|bytes| crate::files::write_new(&path, &bytes)),
+                        Format::Json => wa::export::to_json(report).and_then(|bytes| crate::files::write_new(&path, &bytes)),
                         Format::Pdf => {
                             let pages = sam_commands::printed_pages::window_analysis_pages(report);
                             let marks = sam_commands::report_page::lay_out(&pages, sam_commands::report_page::Paper::default());
-                            std::fs::write(&path, sam_commands::report_page::pdf(&marks, "Window Analysis")).map_err(|e| e.to_string().into())
+                            crate::files::write_io(&path, &sam_commands::report_page::pdf(&marks, "Window Analysis")).map_err(|e| e.to_string().into())
                         }
                     };
                     outcome = Some(written.map(|_| format!("Wrote {}.", path.display())).map_err(|e| format!("Could not write {}: {e}", path.display())));

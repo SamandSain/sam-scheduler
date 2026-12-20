@@ -11,8 +11,9 @@ use eframe::egui;
 use crate::grid_role::GridRole;
 use sam_commands::{finance_dictionary::{self, Preview, Request}, lan::PreviewCommit};
 use sam_domain::finance_dictionary::{Change, Dictionary, MAX_SOURCES, Saved, Source};
+use crate::jobs::wait;
 use sam_lan_client::Client;
-use std::sync::mpsc::{self, Receiver, TryRecvError};
+use std::sync::mpsc::{Receiver, TryRecvError};
 
 enum Operation {
     Read,
@@ -27,9 +28,7 @@ enum Reply {
 }
 
 fn start(ctx: &egui::Context, origin: String, operation: Operation) -> Result<Receiver<Reply>, String> {
-    let (tx, rx) = mpsc::channel();
-    let context = ctx.clone();
-    std::thread::Builder::new().name("sam-funding-dictionary".into()).spawn(move || {
+    crate::jobs::spawn("sam-funding-dictionary", ctx, crate::jobs::job!(move {
         let reply = match Client::from_env(&origin) {
             Err(error) => match operation {
                 Operation::Read => Reply::Read(Err(error)),
@@ -37,15 +36,13 @@ fn start(ctx: &egui::Context, origin: String, operation: Operation) -> Result<Re
                 Operation::Commit(_) => Reply::Commit(Err(error)),
             },
             Ok(client) => match operation {
-                Operation::Read => Reply::Read(client.funding_dictionary().map_err(|e| e.to_string())),
-                Operation::Preview(request) => Reply::Preview(client.preview_funding_dictionary(&request).map_err(|e| e.to_string())),
-                Operation::Commit(commit) => Reply::Commit(client.commit_funding_dictionary(&commit).map_err(|e| e.to_string())),
+                Operation::Read => Reply::Read(wait!(client.funding_dictionary()).map_err(|e| e.to_string())),
+                Operation::Preview(request) => Reply::Preview(wait!(client.preview_funding_dictionary(&request)).map_err(|e| e.to_string())),
+                Operation::Commit(commit) => Reply::Commit(wait!(client.commit_funding_dictionary(&commit)).map_err(|e| e.to_string())),
             },
         };
-        let _ = tx.send(reply);
-        context.request_repaint();
-    }).map_err(|error| format!("Could not start the Enterprise Funding Sources request: {error}"))?;
-    Ok(rx)
+        reply
+    })).map_err(|error| format!("Could not start the Enterprise Funding Sources request: {error}"))
 }
 
 #[derive(Debug)]
@@ -710,7 +707,7 @@ fn next_period_id(periods: &[sam_domain::finance_dictionary::EnterprisePeriod]) 
 
 /// Today's date from the system clock (chrono's clock feature is not enabled here).
 fn today() -> chrono::NaiveDate {
-    let days = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() / 86_400) as i64;
+    let days = sam_domain::clock::system_time_now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() / 86_400) as i64;
     chrono::NaiveDate::from_ymd_opt(1970, 1, 1).map_or_else(Default::default, |e| e + chrono::Duration::days(days))
 }
 

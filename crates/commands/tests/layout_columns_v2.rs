@@ -253,8 +253,10 @@ fn catalog_columns_sort_with_blanks_last_and_report_without_a_calculation() {
     apply(&mut p, json!({"command":"upsert_activity","previous_id":null,"id":"Z","name":"Zulu","wbs":"ROOT","duration_hours":1}));
     save_reviewed(&mut p, "All", all_columns());
     let r = p.activity_report().unwrap();
-    assert_eq!(cell(&r, "Z", C::EarlyStart), (None, B::NotCalculated));
-    assert_eq!(cell(&r, "Z", C::FreeFloatHours), (None, B::NotCalculated));
+    // r29 (provisional dates): an activity not yet scheduled shows where it would start, from the data date, marked as
+    // the last Schedule's display dates, not as a calculation; a float is never shown as a number before a Schedule.
+    assert_eq!(cell(&r, "Z", C::EarlyStart), (Some("2116-01-06 08:00".into()), B::LastSchedule));
+    assert_eq!(cell(&r, "Z", C::FreeFloatHours).0, None);
 }
 
 #[test]

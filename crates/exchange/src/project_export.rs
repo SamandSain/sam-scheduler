@@ -295,6 +295,20 @@ pub(crate) fn checked_schedule_inputs(
     export_inner(doc, exported_on, currency, None, &[], obs, true, None)
 }
 
+/// The export date and currency a person types, checked the same way for every project (one made in SAM and one
+/// imported from a file): an exact YYYY-MM-DD date and a three-letter uppercase currency code. The words are the ones
+/// the SAM-made project's export has always given.
+pub fn require_export_choices(exported_on: &str, currency: &str) -> Result<(), String> {
+    let valid_date = NaiveDate::parse_from_str(exported_on, "%Y-%m-%d").is_ok_and(|date| date.format("%Y-%m-%d").to_string() == exported_on);
+    if !valid_date {
+        return Err(format!("Export date must be YYYY-MM-DD (for example 2027-03-01); {exported_on:?} is not a date."));
+    }
+    if currency.len() != 3 || !currency.bytes().all(|c| c.is_ascii_uppercase()) {
+        return Err(format!("Currency must be a three-letter uppercase code such as USD; {currency:?} is not."));
+    }
+    Ok(())
+}
+
 fn export_inner(
     doc: &ProjectDocument, exported_on: &str, currency: &str, dictionary: Option<&sam_domain::currencies::Dictionary>,
     enterprise: &[sam_domain::structure_codes::CodeType], obs: Option<&sam_domain::obs::Directory>,
@@ -472,9 +486,10 @@ fn export_inner(
     }
     lines.push("%E".into());
     let text = lines.join("\r\n") + "\r\n";
-    let (bytes, replaced) = crate::TextEncoding::windows_1252_as_compat(&text);
+    let (bytes, written_as) = crate::TextEncoding::encode_written(&text);
+    let utf8 = matches!(written_as, crate::TextEncoding::Utf8);
     let mut report=ExportReport {
-        profile:PROFILE,encoding:"windows1252",sha256:sha256(&bytes),bytes:bytes.len(),
+        profile:PROFILE,encoding:if utf8 {"utf8"} else {"windows1252"},sha256:sha256(&bytes),bytes:bytes.len(),
         activities:ctx.tasks.len(),relationships:relationships::count(&ctx),root_wbs_id_in_sam:root_wbs_id,root_wbs_code_in_xer:p.project.id.clone(),
         calculated_dates_included:false,
         target_version:"22.12".into(),
@@ -501,10 +516,8 @@ fn export_inner(
     if period_tables::wbs_quantity_rows(&ctx) > 0 {
         report.warnings.push(format!("WBS resource quantities are written as WBSRSRC and WBSRSRC_QTY rows ({} buckets); the WBSRSRC join, the date spelling and the two financial buckets are unverified against a captured export, and a bucket's source cells are not written (keep the SAM project to retain them).", period_tables::wbs_quantity_rows(&ctx)));
     }
-    if replaced > 0 {
-        report.warnings.push(format!(
-            "{replaced} character(s) outside Windows-1252 are written as ?. Keep SAM project (.sam.json) to retain them."
-));
+    if utf8 {
+        report.warnings.push("A name or ID in this project holds letters Windows-1252 cannot write, so the whole file is written as UTF-8 and labelled utf8 (no letter became ?). SAM reads it back to the same IDs and names; a program that reads only Windows-1252 will show those letters wrongly.".into());
     }
     if let Some(note) = risk_tables::note(&ctx) {
         report.warnings.push(note);

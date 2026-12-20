@@ -187,8 +187,13 @@ pub(super) async fn admit_capture_history(
 }
 
 fn records_capture(before: &ProjectState, mut after: ProjectState, id: &str, capsule: &Baseline) -> Result<bool, Failure> {
+    let Some(mut recorded) = after.baselines.remove(id) else { return Ok(false) };
+    // A later Project ID change records the original owner beside the unchanged snapshot.
+    if recorded.captured_as.is_none() && capsule.captured_as.as_ref() == Some(&before.document.input.project.id) {
+        recorded.captured_as = capsule.captured_as.clone();
+    }
     Ok(!before.baselines.contains_key(id)
-        && after.baselines.remove(id).as_ref() == Some(capsule)
+        && &recorded == capsule
         && serde_json::to_vec(before)? == serde_json::to_vec(&after)?)
 }
 
@@ -199,12 +204,23 @@ impl Store {
         account: &Account,
         request: BaselineRestoreRequest,
 ) -> Result<BaselineRestoreReceipt, Failure> {
+        let (owner, restored) = self.prepare_baseline_restore(owner_id, account, &request).await?;
+        self.publish_baseline_restore(owner_id, account, request, owner, restored).await
+    }
+
+    pub(crate) async fn prepare_baseline_restore(
+        &self, owner_id: &str, account: &Account, request: &BaselineRestoreRequest,
+) -> Result<(ProjectState, ProjectState), Failure> {
+        // Loading for write checks both locks before a caller can offer approval.
         let current = self.load(owner_id, account, ProjectAccess::Write).await?.project;
         if request.expected_revision != current.revision {
             return Err(Failure::Conflict(current.revision));
         }
         let capsule = current.state.baselines.get(&request.baseline_id)
-.ok_or_else(|| Failure::Invalid("Unknown baseline snapshot ID".into()))?.clone();
+.ok_or_else(|| Failure::Invalid(format!(
+                "Project {owner_id} holds no saved baseline with the ID {:?}. `workspace baselines DB ID` lists them. Nothing was saved.",
+                request.baseline_id
+)))?.clone();
         let restore = BaselineRestore::prepare(current.state, &request.baseline_id, &request.destination_id)
 .map_err(Failure::Invalid)?;
         let mut client = self.pool.get().await?;
@@ -257,6 +273,16 @@ impl Store {
         };
         let (owner, restored) = tokio::task::spawn_blocking(move || restore.finish(captured))
 .await.map_err(Failure::internal)?.map_err(Failure::Invalid)?;
+        if client.query_opt("SELECT 1 FROM sam_projects WHERE project_id = $1", &[&request.destination_id]).await?.is_some() {
+            return Err(Failure::Invalid("A project with that destination ID already exists. Choose another ID. Nothing was saved.".into()));
+        }
+        Ok((owner, restored))
+    }
+
+    async fn publish_baseline_restore(
+        &self, owner_id: &str, account: &Account, request: BaselineRestoreRequest, owner: ProjectState, restored: ProjectState,
+) -> Result<BaselineRestoreReceipt, Failure> {
+        let mut client = self.pool.get().await?;
         let bytes = serde_json::to_vec(&restored)?;
         let tx = client.transaction().await?;
         tx.query_one("SELECT pg_advisory_xact_lock($1)", &[&BATCH_LOCK]).await?;
@@ -270,6 +296,7 @@ impl Store {
             "UPDATE sam_project_revisions SET editor_account_id = $2 WHERE project_id = $1 AND revision = 1",
             &[destination, &account.id],
 ).await?;
+        crate::agents::attribute(&tx, account, destination, 1).await?;
         tx.execute(
             "INSERT INTO sam_project_memberships (project_id, account_id, profile)
              SELECT $2, account_id, profile FROM sam_project_memberships

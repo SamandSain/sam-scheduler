@@ -4,6 +4,7 @@
 //! Two projects opened together in a group schedule use linked scheduling instead of closed-peer dates.
 use super::{Result, Session};
 use sam_domain::workspace::{ClosedPeerEvents, InterprojectEndpoint, InterprojectRelationship, ProjectDocument};
+#[cfg(feature = "local-store")]
 use sam_storage::Workspace;
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -61,6 +62,7 @@ enum Found {
     Missing(String),
 }
 
+#[cfg(feature = "local-store")]
 fn find_dates(
     doc: &ProjectDocument,
     workspace: Option<&Workspace>,
@@ -99,11 +101,13 @@ fn find_dates(
 )))
 }
 
+#[cfg(feature = "local-store")]
 pub fn external_report(session: &Session, workspace: Option<&Workspace>) -> Result<ExternalReport> {
     external_report_for(session.document(), session.revision(), workspace)
 }
 
 /// The same report from a project document at a revision (it reads nothing else of the session).
+#[cfg(feature = "local-store")]
 pub fn external_report_for(doc: &ProjectDocument, revision: i64, workspace: Option<&Workspace>) -> Result<ExternalReport> {
     let project = doc.input.project.id.clone();
     let ignore = doc.settings.ignore_external_relationships;

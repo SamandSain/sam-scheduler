@@ -20,6 +20,8 @@
 //!   WBS category values; Select assigns, Clear removes (`Command::SetWbsCategory`, the WBS route). The standard behaviour opens it by
 //!   double-clicking the WBS category column of the WBS window; SAM's WBS table has no configurable columns yet, so
 //!   it opens from the WBS element's right-click menu.
+#[cfg(target_arch = "wasm32")]
+use sam_commands::SessionLocal as _;
 use crate::grid_role::CellWidth;
 use crate::app::App;
 use eframe::egui;
@@ -499,8 +501,20 @@ impl WbsCategoryPicker {
         };
         let name = doc.wbs_names.get(&self.id).cloned().unwrap_or_default();
         let current = doc.wbs_categories.get(&self.id).cloned();
+        crate::dialogs::browser_call::set_ctx(ui.ctx());
+        if self.values.as_ref().is_err_and(|e| crate::dialogs::browser_call::is_busy(e)) {
+            // Browser only: the server had not answered when the dialog opened.
+            let again = app.read_wbs_category_values();
+            if !again.as_ref().is_err_and(|e| crate::dialogs::browser_call::is_busy(e)) {
+                self.values = again;
+            }
+        }
         let (category, values) = match &self.values {
             Ok((category, values)) => (category.clone(), values.clone()),
+            Err(e) if crate::dialogs::browser_call::is_busy(e) => {
+                ui.label(e.as_str());
+                return (crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(), None);
+            }
             Err(e) => {
                 ui.colored_label(crate::theme::CRITICAL, format!("WBS category values unavailable: {e}"));
                 return (crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(), None);
@@ -566,11 +580,27 @@ impl App {
     /// may read them).
     fn read_wbs_category_values(&self) -> Result<(String, Vec<String>), String> {
         let saved: sam_domain::categories::Saved = if self.lan.active() {
-            sam_lan_client::Client::from_env(&self.lan.target().0)?
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                ui_blocking!(sam_lan_client::Client::from_env(&self.lan.target().0)?
 .admin_get("/api/v1/admin-categories")
-.map_err(|e| e.to_string())?
+.map_err(|e| e.to_string()))?
+            }
+            // The browser asks as a job; the picker asks again each frame until the answer arrives.
+            #[cfg(target_arch = "wasm32")]
+            {
+                let client = sam_lan_client::Client::from_env(&self.lan.target().0)?;
+                crate::dialogs::browser_call::call("wbs-categories", || async move {
+                    client.admin_get::<sam_domain::categories::Saved>("/api/v1/admin-categories").await.map_err(|e| e.to_string())
+                })?
+            }
         } else {
-            sam_commands::admin_categories::read(self.store.as_ref().ok_or("No workspace is open.")?)?
+            match self.store.as_ref() {
+                Some(store) => sam_commands::admin_categories::read(store)?,
+                // The browser try-out has no workspace lists: the project's own category only.
+                None if crate::app::in_tryout() => sam_domain::categories::Saved::default(),
+                None => return Err("No workspace is open.".into()),
+            }
         };
         Ok((saved.dictionary.wbs_category, saved.dictionary.wbs_values))
     }

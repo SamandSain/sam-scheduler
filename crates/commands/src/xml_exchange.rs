@@ -11,10 +11,10 @@ use std::path::Path;
 pub fn read_xml(path: &Path) -> Result<Vec<u8>> {
     let mut bytes = vec![];
     std::fs::File::open(path)
-.map_err(|e| format!("{}: {e}", path.display()))?
+.map_err(|e| sam_domain::file_messages::cannot_open(path, &e))?
 .take(xml_zip::MAX_ARCHIVE_BYTES as u64 + 1)
 .read_to_end(&mut bytes)
-.map_err(|e| format!("{}: {e}", path.display()))?;
+.map_err(|e| sam_domain::file_messages::cannot_open(path, &e))?;
     if bytes.len() > xml_zip::MAX_ARCHIVE_BYTES {
         return Err(format!("{} is larger than {} MiB.", path.display(), xml_zip::MAX_ARCHIVE_BYTES / 1024 / 1024));
     }
@@ -25,6 +25,8 @@ pub fn read_xml(path: &Path) -> Result<Vec<u8>> {
 /// duplicate relationships and the other project rules), so a preview never succeeds on a file the import then refuses.
 pub fn import_check(path: &Path, context: ImportContext) -> Result<(xml_import::XmlPreview, Session)> {
     let imported = xml_import::preview(read_xml(path)?, context)?;
+    crate::validation::validate_new_ids(&imported.document).map_err(|e| format!("XML: {}. The XML was not imported.", e.trim_end_matches('.')))?;
+    crate::validation::validate_new_source_resources(&imported.document).map_err(|e| format!("XML: {}. The XML was not imported.", e.trim_end_matches('.')))?;
     let session = Session::new(imported.document.clone()).map_err(|e| format!("XML: {e}. The XML was not imported."))?;
     Ok((imported, session))
 }
@@ -39,6 +41,8 @@ pub fn preview_xml(path: &Path, context: ImportContext) -> Result<xml_import::Xm
 pub fn import_packet_check(path: &Path, context: ImportContext) -> Result<Vec<xml_import::XmlPreview>> {
     let previews = xml_import::preview_packet(read_xml(path)?, context)?;
     for preview in &previews {
+        crate::validation::validate_new_ids(&preview.document).map_err(|e| format!("XML project {}: {}. The XML was not imported.", preview.report.project_id, e.trim_end_matches('.')))?;
+        crate::validation::validate_new_source_resources(&preview.document).map_err(|e| format!("XML project {}: {}. The XML was not imported.", preview.report.project_id, e.trim_end_matches('.')))?;
         Session::new(preview.document.clone()).map_err(|e| format!("XML project {}: {e}. The XML was not imported.", preview.report.project_id))?;
     }
     Ok(previews)
@@ -63,11 +67,17 @@ fn write_xml(path: &Path, bytes: &[u8]) -> Result<()> {
 /// X9: write several projects' XML as one file. Each project passes the same checks as its own export; then the
 /// parts are joined with one copy of each shared definition (`xml_export::export_set`). Nothing is written on a refusal.
 pub fn export_xml_set(sessions: &[Session], path: &Path) -> Result<xml_export::XmlSetExportReport> {
+    let mut last_number = 0;
     let parts = sessions
 .iter()
 .map(|session| {
             let code = session.document().input.project.id.clone();
-            session.export_xml_bytes().map(|export| (code.clone(), export)).map_err(|e| format!("{code}: {e}"))
+            let export = if sessions.len() > 1 && !session.came_from_xml() {
+                session.generated_xml(Some(&mut last_number))
+            } else {
+                session.export_xml_bytes()
+            };
+            export.map(|export| (code.clone(), export)).map_err(|e| format!("{code}: {e}"))
         })
 .collect::<Result<Vec<_>>>()?;
     let set = xml_export::export_set(parts)?;
@@ -79,6 +89,18 @@ impl Session {
     /// True when the open project came from XML (its XML is retained and the XER exports refuse it).
     pub fn came_from_xml(&self) -> bool {
         self.document().source_xer.as_ref().is_some_and(|source| matches!(xml_import::retained_xml(source), Ok(Some(_))))
+    }
+
+    /// The unchanged original source as a new XER file. A project made from SAM's XML has no XER source (its XER-shaped
+    /// projection is not what was imported), so it is refused in plain words, naming the XML export; every
+    /// "export source" caller (command line, agent, batches, desktop) goes through here.
+    pub fn export_unchanged_source(&self, path: &std::path::Path) -> crate::Result<()> {
+        let document = self.document();
+        let source = document.original_source_xer.as_ref().or(document.source_xer.as_ref());
+        if source.is_some_and(|s| matches!(xml_import::retained_xml(s), Ok(Some(_)))) {
+            return Err("This project was imported from an XML file, so it has no unchanged original XER. Nothing was written. Use export-xml to get the XML it came from.".into());
+        }
+        self.export_original_xer(path)
     }
 
     /// The project's XML without writing it. Baselines are written only when they are exactly the BaselineProjects of
@@ -108,6 +130,10 @@ impl Session {
     /// inputs, written with the standard XML rules. A SAM-native project's XER is dated at its Data Date with USD as its
     /// currency (the XML export takes no currency); a retained source keeps its own.
     fn compat_xml_from_xer(&self) -> Result<xml_export::XmlExport> {
+        self.generated_xml(None)
+    }
+
+    fn generated_xml(&self, packet_number: Option<&mut u64>) -> Result<xml_export::XmlExport> {
         use crate::xer_export::Mode;
         let state = self.state();
         let doc = self.document();
@@ -115,10 +141,13 @@ impl Session {
         let date = doc.input.project.data_date.get(..10).ok_or("Project Data Date has no date")?;
         let xer = self.build_xer(date, &money_currency(doc), None, mode)?;
         let encoding = sam_exchange::TextEncoding::parse(xer.report.encoding)?;
-        let document = sam_exchange::XerDocument::parse_as_compat_loads(xer.bytes.clone(), encoding)?.0;
+        let mut document = sam_exchange::XerDocument::parse_as_compat_loads(xer.bytes.clone(), encoding)?.0;
         // The project's risks as the standard Risk and ActivityRisk elements (gapsF2b).
         // Each local baseline as a BaselineProject after the Project, as the standard XML export writes baselines (baselinexml).
         let baselines = self.baseline_sources(date)?;
+        if let Some(number) = packet_number {
+            sam_exchange::compat_xml::number_for_packet(&mut document, &doc.input.project.id, &baselines, number)?;
+        }
         let written = sam_exchange::compat_xml::from_xer_with_baselines(&document, &doc.input.project.id, &sam_domain::risk::risks_of(doc)?, &baselines)?;
         // The schema namespace follows the release the project came from.
         let (written, release_note) = sam_exchange::compat_xml::for_release(written, self.source_release());

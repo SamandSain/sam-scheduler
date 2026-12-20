@@ -91,5 +91,6 @@ pub fn export_version(doc: &ProjectDocument, version: MspVersion) -> Result<MspE
     }
     let now = chrono::Utc::now().format("%Y-%m-%d %H:%M").to_string();
     let xer = crate::project_export::export(doc, &now[..10], "USD")?;
-    super::super::msp_compat::export(&xer.bytes, &now, version)
+    let records = super::assignment_records(&doc.input);
+    super::super::msp_compat::export_typed(&xer.bytes, &now, version, &records)
 }

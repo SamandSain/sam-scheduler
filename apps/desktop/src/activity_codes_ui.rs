@@ -270,7 +270,8 @@ impl App {
         let mut edit = false;
         {
             let (Some(store), Some(session)) = (&self.store, &self.session) else {
-                return (true, None);
+                // The browser try-out has no workspace of company-wide code types to show here.
+                return (true, crate::app::tryout_locked("Using the company's shared code types").map(Ok));
             };
             let doc = session.document();
             let loaded = sam_commands::global_dictionaries::workspace_view(store).and_then(|view| store.eps_directory().map(|eps| (view, eps)));

@@ -192,6 +192,31 @@ fn each_part_exports_its_own_bytes_and_a_changed_link_is_refused() {
 }
 
 #[test]
+fn independent_projects_with_the_same_source_numbers_export_together() {
+    let sessions: Vec<_> = ["ONE", "TWO"].into_iter().map(|id| {
+        let doc = sam_commands::new_document(id, id, "2027-04-12 08:00").unwrap();
+        let mut session = Session::new(doc).unwrap();
+        session.execute(sam_commands::Command::UpsertActivity {
+            previous_id: None, id: "A1000".into(), name: "Dig".into(), wbs: "ROOT".into(), duration_hours: 8,
+        }).unwrap();
+        let source = sam_exchange::project_export::export(session.document(), "2027-04-12", "USD").unwrap();
+        let preview = sam_exchange::project_import::preview(source.bytes, sam_exchange::TextEncoding::Windows1252, ctx()).unwrap();
+        Session::new(preview.document).unwrap()
+    }).collect();
+    let out = scratch("independent.xml");
+    sam_commands::xml_exchange::export_xml_set(&sessions, &out).unwrap();
+    let bytes = std::fs::read(&out).unwrap();
+    assert_eq!(String::from_utf8_lossy(&bytes).matches("<ProjectList>").count(), 1);
+    let packet = packet::split(bytes).unwrap();
+    assert_eq!(packet.members.len(), 2);
+    assert_ne!(packet.members[0].project_object_id, packet.members[1].project_object_id);
+    for member in packet.members {
+        let text = String::from_utf8(member.bytes).unwrap();
+        assert!(text.contains(&format!("<ProjectObjectId>{}</ProjectObjectId>", member.project_object_id)));
+    }
+}
+
+#[test]
 fn both_projects_and_their_baselines_are_reviewed_saved_together_and_export_as_one_file() {
     let path = scratch("packet.db");
     let mut store = Workspace::create(&path).unwrap();

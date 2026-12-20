@@ -78,6 +78,10 @@ fn a_fragment_that_does_not_reach_the_longest_path_gives_no_delay_and_all_its_le
 fn refusals_are_plain_and_complete() {
     let temp = test_temp::TempDir::new();
     let path = first_update(temp.path());
+    let mut invalid = request(&path, Fragment::default());
+    invalid.event = "E\u{202e}".into();
+    let message = time_impact::run(&invalid, None).unwrap().refusal_message();
+    assert!(message.starts_with("The event name") && message.contains("U+202E"), "{message}");
     // An ID the update already has, a tie to an unknown activity, a loop inside the fragment, an empty fragment.
     let report = time_impact::run(&request(&path, Fragment { activities: vec![act("P1", "Again", 2.0)], ties: vec![tie("P1", "F")] }), None).unwrap();
     assert!(report.refusals.iter().any(|r| r.contains("P1 is already an activity in the update")), "{:?}", report.refusals);
@@ -147,4 +151,50 @@ fn the_exports_carry_the_figures() {
     let pdf = temp.path().join("x.pdf");
     time_impact::export::write(&report, &pdf).unwrap();
     assert!(std::fs::read(&pdf).unwrap().starts_with(b"%PDF"));
+}
+
+// Round-3 H-C: the confusing edges of a fragment.
+#[test]
+fn a_repeated_tie_is_refused_once_with_its_count_and_a_fragment_without_ties_uses_no_float() {
+    let temp = test_temp::TempDir::new();
+    let path = first_update(temp.path());
+    let ties = vec![tie("P1", "G1"); 50];
+    let report = time_impact::run(&request(&path, Fragment { activities: vec![act("G1", "Side", 1.0)], ties }), None).unwrap();
+    let repeated: Vec<&String> = report.refusals.iter().filter(|r| r.contains("P1 is tied to G1")).collect();
+    assert_eq!(repeated.len(), 1, "{:?}", report.refusals);
+    assert!(repeated[0].contains("50 times"), "{}", repeated[0]);
+    let report = time_impact::run(&request(&path, Fragment { activities: vec![act("G1", "Alone", 5.0)], ties: vec![] }), None).unwrap();
+    assert!(report.float_used.is_none(), "nothing joins a fragment with no ties to the schedule");
+}
+
+#[test]
+fn a_calendar_is_taken_by_id_or_name_and_a_refusal_lists_the_choices() {
+    let temp = test_temp::TempDir::new();
+    let path = first_update(temp.path());
+    let fragment = || Fragment { activities: vec![act("G1", "Extra work", 3.0)], ties: vec![tie("Q1", "G1"), tie("G1", "F")] };
+    let mut asked = request(&path, fragment());
+    asked.calendar = Some("cal5".into());
+    let report = time_impact::run(&asked, None).unwrap();
+    assert!(report.refusals.is_empty(), "{:?}", report.refusals);
+    assert!(report.settings.calendar.id.ends_with("CAL5"), "{}", report.settings.calendar.id);
+    asked.calendar = Some("NOPE".into());
+    let report = time_impact::run(&asked, None).unwrap();
+    assert!(report.refusals.iter().any(|r| r.contains("NOPE") && r.contains("CAL5") && r.contains("CAL7")), "{:?}", report.refusals);
+}
+
+// Round-4 J-C: a tie into finished work. In the third update P1 is complete. G1 (1 day) starts with Q1 and is tied before P1;
+// P1's dates are fixed, so the tie pushes nothing: the finish does not move, the tie is left out and the note says so
+//.
+#[test]
+fn a_tie_into_finished_work_is_left_out_and_does_not_move_the_finish() {
+    let temp = test_temp::TempDir::new();
+    let path = case::write_updates(temp.path()).remove(2);
+    let into_finished = FragmentTie { predecessor: "Q1".into(), successor: "G1".into(), tie_type: "SS".into(), lag_days: 0.0 };
+    let fragment = Fragment { activities: vec![act("G1", "Side work", 1.0)], ties: vec![into_finished, tie("G1", "P1")] };
+    let report = time_impact::run(&request(&path, fragment), None).unwrap();
+    assert!(report.refusals.is_empty(), "{:?}", report.refusals);
+    assert_eq!(report.finish_with, report.finish_without);
+    assert_eq!(report.delay.unwrap().minutes, 0);
+    assert_eq!(report.ties.len(), 2, "both ties stay listed as entered");
+    assert!(report.notes.iter().any(|n| n.contains("G1 to P1 was left out") && n.contains("already finished")), "{:?}", report.notes);
 }

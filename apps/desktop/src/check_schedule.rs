@@ -39,7 +39,8 @@ impl App {
             let fallback = s.state().check_schedule.clone().unwrap_or_default();
             // A shared project's parameters are not kept: the report reads the downloaded
             // revision and writes only its own file, so the form starts from the project's defaults.
-            let loaded = if self.lan.active() {
+            // The browser try-out holds the project in memory with no workspace: it starts from the project's own settings.
+            let loaded = if self.lan.active() || crate::app::in_tryout() {
                 Ok(None)
             } else {
                 self.store
@@ -86,7 +87,8 @@ impl App {
 .as_ref()
 .map(|s| format!("{} - {}", s.document().input.project.id, s.document().name))
 .unwrap_or_default();
-        let shared = self.lan.active();
+        // No Save in a shared project, nor in the browser try-out (there is no workspace to keep the settings with).
+        let shared = self.lan.active() || crate::app::in_tryout();
         let mut action = 0;
         if crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked() {
             action = 4;
@@ -235,6 +237,10 @@ impl App {
                 session.document().input.project.data_date,
                 basis
 );
+            // The same notes the command line, server and agent give (for example: no baseline assigned).
+            for note in sam_commands::check_schedule_notes(session.state()) {
+                text.push_str(&format!("Note: {note}\n\n"));
+            }
             for row in &rows {
                 if let Some(reason) = &row.unavailable {
                     text.push_str(&format!("{}: N/A. {reason}\n", row.name));
@@ -286,7 +292,14 @@ impl App {
             let path = if settings.report_path.trim().is_empty() {
                 String::new()
             } else {
-                write_report(Path::new(settings.report_path.trim()), settings.overwrite, text.as_bytes())?.display().to_string()
+                // A file the browser downloads under an.html name is an HTML page, so it opens as one.
+                let page = settings.report_path.trim().to_ascii_lowercase();
+                let bytes = if crate::app::in_tryout() && (page.ends_with(".html") || page.ends_with(".htm")) {
+                    crate::schedule_window::report_html(&text).into_bytes()
+                } else {
+                    text.clone().into_bytes()
+                };
+                write_report(Path::new(settings.report_path.trim()), settings.overwrite, &bytes)?.display().to_string()
             };
             Ok(Some(Dialog::CheckScheduleReport { path, text }))
         })();
@@ -303,13 +316,13 @@ fn write_report(path: &Path, overwrite: bool, bytes: &[u8]) -> Result<PathBuf, S
     // r19: the window shows Overwrite Existing again (r18 pass 11, the reference's window), so the box does what it says: ticked replaces
     // the file at the path; cleared writes the report beside it as a new file (the Run 7 N36 behaviour).
     if overwrite && path.is_file() {
-        std::fs::write(path, bytes).map_err(|e| format!("Cannot write report: {e}"))?;
+        crate::files::write_io(path, bytes).map_err(|e| format!("Cannot write report: {e}"))?;
         return Ok(path.to_path_buf());
     }
     let target = if !path.exists() {
         path.to_path_buf()
     } else {
-        let stamp = std::time::SystemTime::now()
+        let stamp = sam_domain::clock::system_time_now()
 .duration_since(std::time::UNIX_EPOCH)
 .map_err(|e| format!("Cannot determine report timestamp: {e}"))?
 .as_secs();
@@ -336,6 +349,6 @@ fn write_report(path: &Path, overwrite: bool, bytes: &[u8]) -> Result<PathBuf, S
             i += 1;
         }
     };
-    sam_commands::write_new(&target, bytes)?;
+    crate::files::write_new(&target, bytes)?;
     Ok(target)
 }

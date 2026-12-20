@@ -1,0 +1,7 @@
+# Builds SAM in the browser into apps/web/dist: index.html, the loading script, the.wasm file and the stylesheet.
+# Run `trunk build --release` in this folder (see README.md). Point the server's SAM_WEB_DIR at the dist folder.
+[build]
+target = "index.html"
+dist = "dist"
+# Relative links, so the folder works at the server's root or in a sub-folder.
+public_url = "./"

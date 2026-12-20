@@ -140,8 +140,8 @@ impl AliasBook {
     }
 
     pub fn load(path: &Path) -> Result<Self, String> {
-        match std::fs::read_to_string(path) {
-            Ok(text) => Self::parse(&text),
+        match std::fs::read(path) {
+            Ok(bytes) => Self::parse(&sam_domain::text_input::text(&bytes).map_err(|e| format!("The alias book: {e}"))?),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(Self::default()),
             Err(error) => Err(format!("Could not read the alias book: {error}")),
         }
@@ -151,9 +151,7 @@ impl AliasBook {
     pub fn save(&self, path: &Path) -> Result<(), String> {
         self.check()?;
         let text = serde_json::to_string_pretty(self).map_err(|error| error.to_string())?;
-        let temporary = path.with_extension("json.saving");
-        std::fs::write(&temporary, text).map_err(|error| format!("Could not save the alias book: {error}"))?;
-        std::fs::rename(&temporary, path).map_err(|error| format!("Could not save the alias book: {error}"))
+        sam_domain::safe_files::write_replace(path, text.as_bytes())
     }
 
     /// Adds or replaces the alias with the same name.

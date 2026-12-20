@@ -136,8 +136,12 @@ pub(crate) fn hierarchy(doc: &XerDocument, table: &str, id: &str, short: &str, p
 pub fn export(xer: &[u8]) -> Result<XlsxExport> {
     let (doc, encoding) = match XerDocument::parse(xer.to_vec(), TextEncoding::Utf8) {
         Ok(d) => (d, "utf8"),
+        // A file with a UTF-8 byte order mark is UTF-8: its own error is told, not a Windows-1252 complaint about the mark.
+        Err(first) if xer.starts_with(&[0xef, 0xbb, 0xbf]) => return Err(first),
         Err(_) => (XerDocument::parse(xer.to_vec(), TextEncoding::Windows1252)?, "windows1252"),
     };
+    // The release stamp is checked against the same table every import uses.
+    crate::project_import::known_version(&doc.header[1])?;
     let tasks = Rows::of(&doc, "TASK").each();
     let wbs = hierarchy(&doc, "PROJWBS", "wbs_id", "wbs_short_name", "parent_wbs_id");
     let wbs_names: HashMap<String, String> = Rows::of(&doc, "PROJWBS").each().iter().map(|r| (r.get("wbs_id").to_owned(), r.get("wbs_name").to_owned())).collect();

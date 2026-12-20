@@ -127,7 +127,7 @@ ERMHDR	25.12	2026-11-24	Project	SAMREF	samref	dbxDatabaseNoName	Project Manageme
 %T	RSRC
 %F	rsrc_id	parent_rsrc_id	clndr_id	role_id	shift_id	user_id	pobs_id	guid	rsrc_seq_num	email_addr	employee_code	office_phone	other_phone	rsrc_name	rsrc_short_name	rsrc_title_name	def_qty_per_hr	cost_qty_type	ot_factor	active_flag	auto_compute_act_flag	def_cost_qty_link_flag	ot_flag	curr_id	unit_id	rsrc_type	location_id	rsrc_notes	load_tasks_flag	level_flag	last_checksum
 %R	1316		641	334	20			dhcBIhoHLUG6g2uOBNYNRw	0	crew1@capture.invalid	E-001			Res 1	RES1		1	QT_Hour	1	Y	Y	Y	N	1		RT_Labor					
-%R	1317		638	335	20			ekx+Ak+HxkG1cJQ6FMtN4Q	1		E-002			Res 2	RES2		1	QT_Hour	1	Y	Y	Y	N	1		RT_Labor					
+%R	1317		638	335	20			ekx+Ak+HxkG1cJP6FMtN4Q	1		E-002			Res 2	RES2		1	QT_Hour	1	Y	Y	Y	N	1		RT_Labor					
 %R	1318		638	334	21			itnslkltMEeMUgW4RTpEGA	2		E-003			Res 3	RES3		1	QT_Hour	1	Y	Y	Y	N	1		RT_Labor					
 %R	1319		638					PNqd+tIZ/UStMQmcGHAk5g	4					Excavator	EXC		1	QT_Hour	1	Y	Y	Y	N	1		RT_Equip					
 %T	ACTVTYPE

@@ -69,6 +69,5 @@ pub fn run(args: &[&str]) -> Result<u8, String> {
 }
 
 fn request_from(path: &str) -> Result<Request, String> {
-    let text = std::fs::read_to_string(path).map_err(|error| format!("Could not read {path}: {error}"))?;
-    sam_domain::strict_json::parse(text.as_bytes())
+    sam_compare::read_json(std::path::Path::new(path))
 }

@@ -305,8 +305,10 @@ impl App {
                     ui.label(format!("{} / {} · {} · {}: {} to {}", cell.activity, cell.resource, cell.measure, cell.bucket, crate::rate_display::units(&cell.before.to_string()), crate::rate_display::units(&cell.after.to_string())));
                 }
             });
-            if ui.add(crate::kit::cmd("Commit Range Paste")).clicked() {
+            let committing = crate::dialogs::browser_call::working(ui.ctx(), "usage-commit");
+            if ui.add(crate::kit::cmd("Commit Range Paste")).clicked() || committing {
                 match self.commit_usage_range(review, ui.ctx()) {
+                    Err(error) if crate::dialogs::browser_call::is_busy(&error) => crate::dialogs::browser_call::show_working(ui),
                     Ok(message) => {
                         self.report(Ok(message));
                         state.range = RangeState::default();
@@ -316,8 +318,10 @@ impl App {
                 }
             }
         } else if let Some(selection) = state.range.selection(displayed) {
-            if ui.add(crate::kit::cmd("Preview Range Paste")).clicked() {
+            let previewing = crate::dialogs::browser_call::working(ui.ctx(), "usage-preview");
+            if ui.add(crate::kit::cmd("Preview Range Paste")).clicked() || previewing {
                 match self.preview_usage_range(state, selection) {
+                    Err(error) if crate::dialogs::browser_call::is_busy(&error) => crate::dialogs::browser_call::show_working(ui),
                     Ok(review) => { state.range.review = Some(review); state.error = None; }
                     Err(error) => state.error = Some(error),
                 }
@@ -336,13 +340,31 @@ impl App {
             return Err("Use a single project with no pending shared edits or requests.".into());
         }
         let plan = spreadsheet_range::paste(session, &state.request, &state.grid, selection, state.financial.is_some(), &state.range.paste)?;
-        let (_, local) = spreadsheet_range::stage_local(session, &plan.request)?;
+        // The browser try-out holds the project in memory with edits not saved anywhere: the range is staged on a copy of
+        // it as it is now.
+        let clean;
+        let base = if crate::app::in_tryout() {
+            clean = sam_commands::Session::from_persisted_state(session.state().clone(), session.revision())?;
+            &clean
+        } else {
+            session
+        };
+        let (_, local) = spreadsheet_range::stage_local(base, &plan.request)?;
         let project = session.document().input.project.id.clone();
         let origin = if self.lan.active() {
             let (origin, id) = self.lan.target();
             if id != project { return Err("The shared destination changed.".into()); }
-            let remote = sam_lan_client::Client::from_env(&origin)?.preview_distribution(&id, &plan.request)
-.map_err(|e| e.to_string())?;
+            #[cfg(not(target_arch = "wasm32"))]
+            let remote = ui_blocking!([sam_commands::resource_network::Preview] sam_lan_client::Client::from_env(&origin)?.preview_distribution(&id, &plan.request)
+.map_err(|e| e.to_string()))?;
+            // The browser asks as a job; the window runs this again each frame until the server answers.
+            #[cfg(target_arch = "wasm32")]
+            let remote = {
+                let (client, id, request) = (sam_lan_client::Client::from_env(&origin)?, id.clone(), plan.request.clone());
+                crate::dialogs::browser_call::call("usage-preview", || async move {
+                    client.preview_distribution(&id, &request).await.map_err(|e| e.to_string())
+                })?
+            };
             if local.preview_sha256 != remote.preview_sha256 {
                 return Err("Local and server distribution previews differ. Nothing was saved.".into());
             }
@@ -356,7 +378,7 @@ impl App {
 
     fn commit_usage_range(&mut self, review: &RangeReview, ctx: &egui::Context) -> Result<String, String> {
         let session = self.session.as_ref().ok_or("Open the destination project.")?;
-        if session.dirty() || session.revision() != review.approval.request.expected_revision
+        if (session.dirty() && !crate::app::in_tryout()) || session.revision() != review.approval.request.expected_revision
             || session.document().input.project.id != review.project || self.lan.dirty() || self.lan.group_active() || self.lan.busy()
         {
             return Err("The project changed. Refresh and preview the range again.".into());
@@ -364,10 +386,30 @@ impl App {
         if let Some(origin) = &review.origin {
             let (current_origin, id) = self.lan.target();
             if &current_origin != origin || id != review.project { return Err("The shared destination changed.".into()); }
-            sam_lan_client::Client::from_env(origin)?.commit_distribution(&id, &review.approval).map_err(|e| e.to_string())?;
+            #[cfg(not(target_arch = "wasm32"))]
+            ui_blocking!(sam_lan_client::Client::from_env(origin)?.commit_distribution(&id, &review.approval).map_err(|e| e.to_string()))?;
+            // The browser sends it as a job; the window runs this again each frame until the server has answered.
+            #[cfg(target_arch = "wasm32")]
+            {
+                let (client, id, approval) = (sam_lan_client::Client::from_env(origin)?, id.clone(), review.approval.clone());
+                crate::dialogs::browser_call::call("usage-commit", || async move {
+                    client.commit_distribution(&id, &approval).await.map(|_| ()).map_err(|e| e.to_string())
+                })?;
+            }
             if let Err(error) = self.start_shared_refresh(ctx) {
                 return Ok(format!("Range committed. Refresh the project to see it ({error})."));
             }
+        } else if crate::app::in_tryout() {
+            let base = {
+                let current = self.session.as_ref().ok_or("Open the destination project.")?;
+                sam_commands::Session::from_persisted_state(current.state().clone(), current.revision())?
+            };
+            let (staged, result) = spreadsheet_range::stage_local(&base, &review.approval.request)?;
+            if result.preview_sha256 != review.approval.preview_sha256 {
+                return Err("The distribution result changed since Preview. Nothing was changed.".into());
+            }
+            self.session = Some(staged);
+            self.refresh_rows();
         } else {
             let store = self.store.as_mut().ok_or("Open a workspace.")?;
             spreadsheet_range::commit_local(store, &review.project, &review.approval)?;

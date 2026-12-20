@@ -5,7 +5,7 @@ use sam_commands::schedule_health::{self, export, report::{Contents, MarkSubject
 use sam_domain::check_schedule::Settings;
 use std::path::Path;
 
-pub const HELP: &str = "\nSchedule Health (the 14 standard schedule checks: what passes, what fails, which activities cause each failure and how to fix it):\n  sam-scheduler health (--workspace DB | --server ORIGIN) --project ID [--settings SETTINGS.json] [--out NEW_FILE] [--no-items] [--no-fix] [--no-review]\n  sam-scheduler health marks --workspace DB --project ID\n  sam-scheduler health mark --workspace DB --project ID --check N (--activity ID | --predecessor ID --successor ID --type FS) --reason TEXT\n  sam-scheduler health unmark --workspace DB --project ID --check N (--activity ID | --predecessor ID --successor ID --type FS)\nThe checks use the project's saved Check Schedule settings (or --settings, a Check Schedule settings file); checks 1 to 11 and 14 are Check Schedule's own, so the two never disagree. Check 12 adds 600 working days to the first unfinished activity on the longest path in a copy and sees whether the finish follows; check 13 is the critical path length index against the finish target. A check that cannot be counted (for example it needs a baseline) says so; it is never a silent pass or fail. The project is never changed. Without --out the report is printed as JSON; NEW_FILE ends in .json, .html, .xlsx or .pdf and must not exist. --no-items leaves out the activities behind each failed check, --no-fix the advice, --no-review the review items and the deliberate marks. A mark says an item is right on purpose and why; the item is still counted, and every output shows it as deliberate with the reason. Marks are kept inside the workspace file (a backup or copy of the workspace carries them); on a shared server they are kept with the project. Items can be marked on checks 1 to 11 and 14 (checks 2, 3 and 4 list relationships; the others list activities). Exit: 0 success; 2 invalid input or refusal.";
+pub const HELP: &str = "\nSchedule Health (the 14 standard schedule checks: what passes, what fails, which activities cause each failure and how to fix it):\n  sam-scheduler health (--workspace DB | --server ORIGIN) --project ID [--settings SETTINGS.json] [--out NEW_FILE] [--no-items] [--no-fix] [--no-review]\n  sam-scheduler health marks --workspace DB --project ID\n  sam-scheduler health mark --workspace DB --project ID --check N (--activity ID | --predecessor ID --successor ID --type FS) --reason TEXT [--approve APPROVAL_CODE]\n  sam-scheduler health unmark --workspace DB --project ID --check N (--activity ID | --predecessor ID --successor ID --type FS) [--approve APPROVAL_CODE]\nThe checks use the project's saved Check Schedule settings (or --settings, a Check Schedule settings file); checks 1 to 11 and 14 are Check Schedule's own, so the two never disagree. Check 12 adds 600 working days to the first unfinished activity on the longest path in a copy and sees whether the finish follows; check 13 is the critical path length index against the finish target. A check that cannot be counted (for example it needs a baseline) says so; it is never a silent pass or fail. The project is never changed. Without --out the report is printed as JSON; NEW_FILE ends in .json, .html, .xlsx or .pdf and must not exist. --no-items leaves out the activities behind each failed check, --no-fix the advice, --no-review the review items and the deliberate marks. A mark says an item is right on purpose and why; the item is still counted, and every output shows it as deliberate with the reason. mark and unmark first show what would change and a APPROVAL_CODE and save nothing; run the same command again with --approve APPROVAL_CODE to save exactly that. Marks are kept inside the workspace file (a backup or copy of the workspace carries them); on a shared server they are kept with the project. Items can be marked on checks 1 to 11 and 14 (checks 2, 3 and 4 list relationships; the others list activities). Exit: 0 success; 2 invalid input or refusal.";
 
 #[derive(Default)]
 struct Args {
@@ -20,6 +20,8 @@ struct Args {
     successor: Option<String>,
     kind: Option<String>,
     reason: Option<String>,
+    /// The approval code of a Preview (`--approve`) for mark and unmark.
+    approve: Option<String>,
     items: bool,
     fix: bool,
     review: bool,
@@ -30,7 +32,7 @@ fn parse(args: &[&str]) -> Result<Args, String> {
     let mut i = 0;
     let value = |i: &mut usize, name: &str| -> Result<String, String> {
         *i += 1;
-        args.get(*i).map(|v| (*v).to_owned()).ok_or_else(|| format!("{name} needs a value."))
+        args.get(*i).map(|v| (*v).to_owned()).ok_or_else(|| super::direct_review::needs_value(name))
     };
     while i < args.len() {
         match args[i] {
@@ -45,9 +47,12 @@ fn parse(args: &[&str]) -> Result<Args, String> {
             "--successor" => a.successor = Some(value(&mut i, "--successor")?),
             "--type" => a.kind = Some(value(&mut i, "--type")?.to_ascii_uppercase()),
             "--reason" => a.reason = Some(value(&mut i, "--reason")?),
+            "--approve" => a.approve = Some(value(&mut i, "--approve")?),
             "--no-items" => a.items = false,
             "--no-fix" => a.fix = false,
             "--no-review" => a.review = false,
+            // A bare word at the end is the one thing a person types after the Preview: it is no approval code.
+            other if !other.starts_with('-') && i + 1 == args.len() => return Err(super::direct_review::not_a_code(other)),
             other => return Err(format!("Unknown health option {other}. Run sam-scheduler help all for the options.")),
         }
         i += 1;
@@ -60,6 +65,15 @@ fn subject(a: &Args) -> Result<MarkSubject, String> {
         (Some(activity), None, None, None) => Ok(MarkSubject::Activity { activity: activity.clone() }),
         (None, Some(p), Some(s), Some(t)) => Ok(MarkSubject::Relationship { predecessor: p.clone(), successor: s.clone(), relationship_type: t.clone() }),
         _ => Err("Name the item: --activity ID for an activity, or --predecessor ID --successor ID --type FS for a relationship.".into()),
+    }
+}
+
+/// The item a mark names, in words.
+fn item_text(a: &Args) -> String {
+    match (&a.activity, &a.predecessor, &a.successor, &a.kind) {
+        (Some(activity), ..) => format!("activity {activity}"),
+        (None, Some(p), Some(s), Some(t)) => format!("the {t} relationship {p} to {s}"),
+        _ => "the item".to_owned(),
     }
 }
 
@@ -77,7 +91,7 @@ pub fn run(args: &[&str]) -> Result<u8, String> {
         return Err("Deliberate marks are kept beside a local workspace file; name the project with --workspace DB.".into());
     }
     let settings: Option<Settings> = match &a.settings {
-        Some(path) => Some(sam_domain::strict_json::parse(&sam_compare::read_bounded(Path::new(path))?)?),
+        Some(path) => Some(sam_compare::read_json(Path::new(path))?),
         None => None,
     };
     let request = schedule_health::Request { settings };
@@ -94,13 +108,45 @@ pub fn run(args: &[&str]) -> Result<u8, String> {
                 let store = store.as_ref().ok_or("Marks need a local workspace.")?;
                 let check = a_ref.check.ok_or("Name the check with --check N.")?;
                 let reason = a_ref.reason.clone().ok_or("Give the reason it is deliberate with --reason TEXT.")?;
-                let mark = schedule_health::mark_item(&state, store, check, subject(a_ref)?, &reason)?;
+                // The reason is checked in the Preview, as the save checks it.
+                if reason.trim().is_empty() {
+                    return Err("Give the reason it is deliberate with --reason TEXT: an empty or blank reason is not accepted. Nothing was saved.".to_owned());
+                }
+                // The save refuses a reason that disguises text (U+202E, a control character, the byte-order mark): the Preview does too.
+                sam_domain::safe_files::refuse_disguising("The reason", &reason).map_err(|e| format!("{e} Nothing was saved."))?;
+                let item = subject(a_ref)?;
+                // A mark changes what every Health report and submission says: a Preview and an approval code first.
+                let health = schedule_health::run_plain(&state, Some(store), &request)?;
+                schedule_health::require_failing(&health, check, &item)?;
+                let existing = health.deliberate.iter().find(|d| d.mark.check == check && d.mark.subject == item).map(|d| d.mark.reason.clone());
+                // The same reason again changes nothing: no code, no save.
+                if existing.as_deref() == Some(reason.trim()) {
+                    println!("Nothing changed: check {check} already holds the deliberate mark on {} with this reason. Nothing was saved.", item_text(a_ref));
+                    return Ok(0u8);
+                }
+                let lines = vec![match &existing {
+                    Some(old) => format!("Check {check}: change the deliberate mark on {} from \"{old}\" to \"{reason}\". The item is still counted; every report shows it as deliberate with the reason.", item_text(a_ref)),
+                    None => format!("Check {check}: mark {} as deliberate, with the reason \"{reason}\". The item is still counted; every report shows it as deliberate with the reason.", item_text(a_ref)),
+                }];
+                let binding = (&project, check, item_text(a_ref), &reason, &existing);
+                if !super::direct_review::confirmed("health-mark", &lines, &binding, a_ref.approve.as_deref())? {
+                    return Ok(0u8);
+                }
+                let mark = schedule_health::mark_item(&state, store, check, item, &reason)?;
                 super::print_json(&mark)?;
             }
             "unmark" => {
                 let store = store.as_ref().ok_or("Marks need a local workspace.")?;
                 let check = a_ref.check.ok_or("Name the check with --check N.")?;
-                let removed = schedule_health::unmark_item(store, &project, check, &subject(a_ref)?)?;
+                let item = subject(a_ref)?;
+                let health = schedule_health::run_plain(&state, Some(store), &request)?;
+                let existing = health.deliberate.iter().find(|d| d.mark.check == check && d.mark.subject == item).map(|d| d.mark.reason.clone()).ok_or("That item has no deliberate mark to remove. Run health marks --workspace DB --project ID to list the marks.")?;
+                let lines = vec![format!("Check {check}: take back the deliberate mark on {} (reason \"{existing}\"). The item is counted as an ordinary failure again.", item_text(a_ref))];
+                let binding = (&project, check, item_text(a_ref), &existing);
+                if !super::direct_review::confirmed("health-unmark", &lines, &binding, a_ref.approve.as_deref())? {
+                    return Ok(0u8);
+                }
+                let removed = schedule_health::unmark_item(store, &project, check, &item)?;
                 super::print_json(&serde_json::json!({"removed": removed}))?;
             }
             _ => {
@@ -111,6 +157,9 @@ pub fn run(args: &[&str]) -> Result<u8, String> {
                         let format = export::format_for_path(path)?;
                         export::write(&report, format, contents, path)?;
                         println!("Schedule Health written to {out}: {}.", report.summary.line);
+                        if let Some(note) = sam_commands::report_page::take_missing_letters_note() {
+                            println!("{note}");
+                        }
                     }
                     None => {
                         let bytes = export::to_json(&report, &contents)?;

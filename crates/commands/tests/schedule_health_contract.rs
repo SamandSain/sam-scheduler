@@ -218,3 +218,50 @@ fn the_exports_carry_the_report() {
     assert!(std::fs::read(&path).unwrap().starts_with(b"%PDF"));
     let _ = std::fs::remove_file(&path);
 }
+
+/// Run 8 fix F-E: on a progressed project, Schedule Health's checks 2 to 10 are Check Schedule's own rows, counts and
+/// results; check 1 Logic is Check Schedule's minus the project's one finish milestone with no successor (SCHEDULE-HEALTH.md).
+#[test]
+fn a_progressed_project_gives_the_same_counts_in_health_and_check_schedule() {
+    let mut s = Session::new(new_document("SHP", "Progressed", "2027-01-05 08:00").unwrap()).unwrap();
+    for (id, name, hours) in [("A1", "Mobilise", 8), ("A2", "Dig", 40)] {
+        s.execute(Command::UpsertActivity { previous_id: None, id: id.into(), name: name.into(), wbs: "ROOT".into(), duration_hours: hours }).unwrap();
+    }
+    s.execute(Command::UpsertTypedActivity {
+        previous_id: None,
+        id: "M9".into(),
+        name: "Finish".into(),
+        wbs: "ROOT".into(),
+        duration_hours: 0,
+        activity_type: "finish_milestone".into(),
+    })
+.unwrap();
+    for (p, q) in [("A1", "A2"), ("A2", "M9")] {
+        s.execute(Command::AddRelationship { predecessor: p.into(), successor: q.into(), relationship_type: "FS".into(), lag_hours: 0 }).unwrap();
+    }
+    let mut doc = s.document().clone();
+    let a1 = doc.input.activities.iter_mut().find(|a| a.id == "A1").unwrap();
+    a1.status = "completed".into();
+    a1.actual_start = Some("2027-01-04 08:00".into());
+    a1.actual_finish = Some("2027-01-04 17:00".into());
+    a1.remaining_duration_hours = Some(sam_domain::schedule::Hours::from_whole(0));
+    let mut s = Session::new(doc).unwrap();
+    s.schedule().unwrap();
+
+    let report = schedule_health::run_state(s.state(), None, &[]).unwrap();
+    let mut settings = sam_domain::check_schedule::Settings::default();
+    settings.enabled = [true; 14];
+    let rows = sam_commands::check_schedule_report(s.state(), &settings).unwrap();
+    let logic = rows.iter().find(|r| r.id == "logic").unwrap();
+    // A2 and M9 are the two unfinished activities: Check Schedule counts M9 (no successor), Health leaves the finish out.
+    assert_eq!((logic.count, logic.total), (1, 2), "Check Schedule counts the finish milestone");
+    assert_eq!(logic.failing_activities.iter().map(String::as_str).collect::<Vec<_>>(), vec!["M9"]);
+    assert_eq!((check(&report, 1).counted, check(&report, 1).total), (Some(0), Some(2)), "Health leaves out the project's finish");
+    for (number, id) in [(2, "negative_lags"), (3, "lags"), (4, "relationship_types"), (5, "hard_constraints"), (6, "large_float"), (7, "negative_float"), (8, "large_durations"), (9, "invalid_progress"), (10, "resource_cost")] {
+        let row = rows.iter().find(|r| r.id == id).unwrap();
+        let c = check(&report, number);
+        assert_eq!(c.counted, Some(row.count as u64), "check {number} counted");
+        assert_eq!(c.total, Some(row.total as u64), "check {number} total");
+        assert_eq!(c.state == State::Pass, row.passes == Some(true), "check {number} result");
+    }
+}

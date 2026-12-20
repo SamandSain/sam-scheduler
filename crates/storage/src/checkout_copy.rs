@@ -7,10 +7,7 @@ use crate::{Workspace, checkout_transfer::Generation};
 use sam_domain::workspace::ProjectState;
 use serde::Deserialize;
 use serde_json::{json, value::RawValue};
-use std::{
-    io::Write,
-    path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
 pub const FORMAT: &str = "sam-checkout-copy-1";
 
@@ -89,31 +86,19 @@ impl CheckoutCopy {
             "origin": self.origin, "local_origin": local_origin, "payload_sha256": digest, "checkout": generation,
         }).to_string();
         metadata.pop();
-        let mut file = std::fs::OpenOptions::new()
-.write(true)
-.create_new(true)
-.open(path)
-.map_err(|e| {
-                format!(
-                    "The checked-out copy {} could not be created: {e}. Choose a new file name.",
-                    path.display()
-)
-            })?;
-        let result = file
-.write_all(metadata.as_bytes())
-.and_then(|()| file.write_all(b",\"state\":"))
-.and_then(|()| file.write_all(text.as_bytes()))
-.and_then(|()| file.write_all(b"}"))
-.and_then(|()| file.sync_all());
-        if let Err(e) = result {
-            drop(file);
-            let _ = std::fs::remove_file(path);
-            return Err(format!(
-                "The checked-out copy {} could not be written: {e}",
-                path.display()
-));
-        }
-        Ok(())
+        let mut bytes = Vec::with_capacity(metadata.len() + text.len() + 16);
+        bytes.extend_from_slice(metadata.as_bytes());
+        bytes.extend_from_slice(b",\"state\":");
+        bytes.extend_from_slice(text.as_bytes());
+        bytes.push(b'}');
+        // One shared writer: the name is checked, the copy is written under a temporary name and given its own only when
+        // complete, and an existing file is never replaced.
+        sam_domain::safe_files::write_new(path, &bytes).map_err(|e| {
+            // The shared writer's refusal already names the file (a checked-out copy and an offline copy are written
+            // here alike), so it is shown once and as it is; only an answer that names no file gets the path added.
+            let name = path.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
+            if !name.is_empty() && e.contains(&name) { e } else { format!("The copy file {} could not be created: {e}", path.display()) }
+        })
     }
 
     pub fn read(path: &Path) -> Result<Self, String> {
@@ -308,7 +293,8 @@ mod tests {
         assert!(main.save(1, &state).is_err());
         // The planner edits the work workspace like any other; the check-in sends its current project.
         let mut editing = Workspace::open(&work).unwrap();
-        let edited = editing.load(&id).unwrap();
+        let mut edited = editing.load(&id).unwrap();
+        edited.state.document.name = "Edited while checked out".into();
         assert_eq!(editing.save(edited.revision, &edited.state).unwrap(), 2);
         drop(editing);
         let read = CheckoutCopy::read(&copy_path).unwrap();
@@ -320,6 +306,7 @@ mod tests {
             2
 );
         assert!(main.project_lock(&id).unwrap().is_none());
+        assert_eq!(main.load(&id).unwrap().state.document.name, edited.state.document.name);
         let _ = (
             std::fs::remove_file(&copy_path),
             std::fs::remove_file(&work),

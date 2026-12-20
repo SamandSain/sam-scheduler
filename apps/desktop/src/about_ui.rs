@@ -47,6 +47,10 @@ When you report a problem, please include the version number shown on the About 
 const TABS: [&str; 3] = ["About", "System", "Contact"];
 
 fn system_text(workspace: &str) -> String {
+    // The browser try-out has no workspace to name.
+    if crate::app::in_tryout() {
+        return format!("SAM Scheduler {VERSION}\nBrowser try-out");
+    }
     format!(
         "SAM Scheduler {}\nOperating system: {} {}\nWorkspace: {}",
         env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH, workspace

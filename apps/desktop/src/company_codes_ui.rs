@@ -72,11 +72,13 @@ pub(crate) fn encode(namespace: &str) -> String {
 }
 
 /// Run one operation against the server. Used by `App::start_company_codes` on the worker thread.
-pub(crate) fn run(client: &sam_lan_client::Client, operation: Operation) -> Response {
+#[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
+#[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
+pub(crate) async fn run(client: &sam_lan_client::Client, operation: Operation) -> Response {
     match operation {
-        Operation::Open(namespace) => Response::Open(client.admin_get(&format!("{PATH}?namespace={}", encode(&namespace)))),
-        Operation::Preview(request) => Response::Preview(client.admin_post(PREVIEW_PATH, &request)),
-        Operation::Save(approval) => Response::Save(client.admin_post(PATH, &approval)),
+        Operation::Open(namespace) => Response::Open(client.admin_get(&format!("{PATH}?namespace={}", encode(&namespace))).await),
+        Operation::Preview(request) => Response::Preview(client.admin_post(PREVIEW_PATH, &request).await),
+        Operation::Save(approval) => Response::Save(client.admin_post(PATH, &approval).await),
     }
 }
 

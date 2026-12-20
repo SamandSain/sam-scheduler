@@ -182,7 +182,7 @@ impl Workspace {
             return Err("Keep at least one backup.".into());
         }
         if !folder.is_dir() {
-            return Err(format!("{} is not a folder.", folder.display()));
+            return Err(format!("The folder {} does not exist (or is a file). backup-rotate does not make it: create the folder first, then run the command again. Nothing was backed up.", folder.display()));
         }
         let stem = self.path.file_stem().and_then(|s| s.to_str()).unwrap_or("workspace").to_owned();
         let id = self.workspace_id()?;
@@ -214,7 +214,7 @@ impl Workspace {
         let mut message = format!("Backup made at {}. Kept the newest {keep} of this workspace's backups here; removed {}.", target.display(), removed.len());
         if found.left_in_place > 0 {
             message.push_str(&format!(
-                " {} older backup{} of the same file name {} left in place: {} cannot be shown to belong to this workspace. Delete {} yourself if {} are not needed.",
+                " {} older backup{} of the same file name {} left in place: {} cannot be shown to belong to this workspace. Delete {} yourself if {} not needed.",
                 found.left_in_place,
                 if found.left_in_place == 1 { "" } else { "s" },
                 if found.left_in_place == 1 { "was" } else { "were" },

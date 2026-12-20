@@ -10,7 +10,7 @@ pub const HELP: &str = "  sam-scheduler workspace export-ipmdar-spd DB ID days|h
 
 fn metadata(file: Option<&&str>) -> Result<Metadata, String> {
     match file {
-        Some(path) => Metadata::from_json(&sam_compare::read_bounded(Path::new(path))?),
+        Some(path) => Metadata::from_json(&sam_compare::read_json_bytes(Path::new(path))?),
         None => Ok(Metadata::default()),
     }
 }
@@ -65,7 +65,7 @@ pub fn run(args: &[&str]) -> Result<u8, String> {
             export_cpd_session(&Session::open(&store, id)?, file, rest.first(), store.obs().ok().as_ref())?;
         }
         ["ipmdar-check", file] => {
-            super::print_json(&ipmdar::validate(&sam_compare::read_bounded(Path::new(file))?)?)?;
+            super::print_json(&ipmdar::validate(&sam_compare::read_json_bytes(Path::new(file))?)?)?;
         }
         _ => return Err(format!("Incorrect IPMDAR command arguments.\n{HELP}")),
     }

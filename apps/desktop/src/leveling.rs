@@ -14,6 +14,8 @@
 //! does: SAM's request carries one explicit priority per activity, numbered in the order the listed fields sort them; an
 //! empty list keeps each activity's Activity Leveling Priority, as before. The choices are kept for the session per
 //! project, as the standard behaviour keeps them with the project.
+#[cfg(target_arch = "wasm32")]
+use sam_commands::SessionLocal as _;
 use crate::grid_role::CellWidth;
 use crate::schedule_window::LogOptions;
 use crate::{app::App, dialogs::Dialog, grid_role::GridRole, theme::*};
@@ -356,6 +358,9 @@ impl App {
         let min_float = parse_min_float(&o.min_float)?;
         let mut notes = Vec::new();
         let closed_projects = if o.consider_other {
+            if let Some(line) = crate::app::tryout_locked("Leveling against other projects' assignments") {
+                return Err(line);
+            }
             let cutoff = parse_priority(&o.other_priority)?;
             let scope = s.other_projects_scope(self.store.as_ref().ok_or("No workspace")?, cutoff)?;
             if scope.is_none() {
@@ -392,7 +397,7 @@ impl App {
             draft.loaded = true;
         }
         let stale = draft.proposal.as_ref().is_some_and(|p| {
-            s.dirty() || p.revision != s.revision() || serde_json::to_vec(s.state()).map_or(true, |b| sam_domain::sha256(&b) != p.state_sha256)
+            (s.dirty() && !crate::app::in_tryout()) || p.revision != s.revision() || serde_json::to_vec(s.state()).map_or(true, |b| sam_domain::sha256(&b) != p.state_sha256)
         });
         if stale {
             draft.proposal = None;
@@ -416,7 +421,8 @@ impl App {
         let settings = doc.settings.clone();
         let mut auto_changed = None;
         let resources: Vec<(String, String)> = sam_commands::resource_copy::view_directory(doc).iter().map(|r| (r.id.clone(), r.name.clone())).collect();
-        let can_level = !s.dirty() && s.revision() > 0;
+        // The browser try-out's project is held in memory: nothing to Commit first.
+        let can_level = crate::app::in_tryout() || (!s.dirty() && s.revision() > 0);
         let accepted = s.state().accepted_leveling.as_ref()
 .map(|a| (a.proposal.report.unable_to_level.join(", "), a.proposal.report.overallocated_within_float.join(", ")));
         let cleanup = s.pending_leveling_cleanup();
@@ -589,6 +595,8 @@ impl App {
                 let s = self.session.as_ref().ok_or("No project")?;
                 let proposal = if request.closed_projects.is_some() {
                     s.prepare_workspace_leveling(self.store.as_ref().ok_or("No workspace")?, &bytes)
+                } else if crate::app::in_tryout() {
+                    s.prepare_leveling_in_memory(&bytes)
                 } else {
                     s.prepare_leveling(&bytes)
                 }?;
@@ -672,6 +680,9 @@ impl App {
         let Some(s) = &self.session else { return (true, None) };
         let Some(p) = draft.proposal.as_ref() else { return (false, None) };
         let names = &s.document().activity_names;
+        // Size the result for the four date columns, not the options page's text.
+        // A smaller window keeps the table's own horizontal scroll bar.
+        ui.set_width(review_width(crate::dialogs::dialog_room(ui).x));
         ui.label("The leveled dates, kept as a separate scenario once accepted:");
         for note in &draft.notes {
             ui.add(egui::Label::new(note.as_str()).truncate()).on_hover_text(note.as_str());
@@ -723,8 +734,11 @@ impl App {
                 }).as_grid(ui, "Assignment costs at the leveled dates");
             }
         });
-        let caption = ui.label("New backup path");
-        crate::file_picker::path_box(ui, &mut draft.backup, crate::file_picker::Kind::Save, "New backup path", 600.).labelled_by(caption.id);
+        // The browser try-out keeps the scenario in the project in memory: there is no backup file to name.
+        if !crate::app::in_tryout() {
+            let caption = ui.label("New backup path");
+            crate::file_picker::path_box(ui, &mut draft.backup, crate::file_picker::Kind::Save, "New backup path", 600.).labelled_by(caption.id);
+        }
         let (mut accept, mut cancel) = (false, false);
         ui.horizontal(|ui| {
             accept = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Accept and Commit"), crate::kit::cmd("Accept and Commit")).clicked();
@@ -742,7 +756,11 @@ impl App {
         let report = p.report.clone();
         let result = (|| {
             let bytes = serde_json::to_vec(draft.proposal.as_ref().ok_or("Level first")?).map_err(|e| e.to_string())?;
-            let revision = self.session.as_mut().ok_or("No project")?.accept_leveling(self.store.as_mut().ok_or("No workspace")?, &bytes, Path::new(&draft.backup))?;
+            if crate::app::in_tryout() {
+                self.session.as_mut().ok_or("No project")?.accept_leveling_in_memory(&bytes)?;
+            } else {
+                self.session.as_mut().ok_or("No project")?.accept_leveling(self.store.as_mut().ok_or("No workspace")?, &bytes, Path::new(&draft.backup))?;
+            }
             Ok::<_, String>(format!("Leveling scenario accepted. {CPM_NOTICE}"))
         })();
         self.refresh_rows();
@@ -758,12 +776,22 @@ impl App {
     }
 }
 
+fn review_width(room: f32) -> f32 {
+    room.min(820.)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     fn facts(id: &str, rank: i32, hours: u32) -> Facts {
         Facts { id: id.into(), name: format!("Name {id}"), rank, duration: sam_domain::schedule::Hours::from_whole(hours), ..Facts::default() }
+    }
+
+    #[test]
+    fn result_table_uses_the_room_available_for_all_seven_columns() {
+        assert_eq!(review_width(1200.), 820.);
+        assert_eq!(review_width(420.), 420.);
     }
 
     #[test]

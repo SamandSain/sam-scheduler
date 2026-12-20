@@ -6,12 +6,38 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
-reqwest = { version = "0.12.28", default-features = false, features = ["blocking", "json", "rustls-tls-webpki-roots", "rustls-tls-native-roots"] }
-sam-commands.workspace = true
+# default-features = false so a browser build can leave the local workspace out; the feature below turns it back on.
+sam-commands = { path = "../commands", default-features = false }
 sam-domain.workspace = true
 sam-compare.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+# One method body, compiled blocking (every target but the browser) and async (the browser): see lib.rs.
+maybe-async = "0.2"
+# Sign in with a Sam&Sain Cloud account (cloud_sign_in.rs).
+base64.workspace = true
+sha2.workspace = true
+
+# The desktop, the command line and the agent use the blocking client.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# Random values for the sign-in with a Sam&Sain Cloud account; the browser has its own. A version already in Cargo.lock.
+getrandom = "0.3"
+reqwest = { version = "0.12.28", default-features = false, features = ["blocking", "json", "rustls-tls-webpki-roots", "rustls-tls-native-roots"] }
+
+# The browser uses reqwest's fetch backend (no TLS or root certificates of its own: the page's address is the server).
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+reqwest = { version = "0.12.28", default-features = false, features = ["json"] }
+# Sends the browser's background record writes (records_cache.rs).
+wasm-bindgen-futures = "0.4"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = "3.7"
+
+[features]
+# On by default: the blocking client needs the local workspace types (offline, check-out). The browser build turns it off:
+# `cargo check --target wasm32-unknown-unknown -p sam-lan-client --no-default-features`.
+default = ["local-store"]
+local-store = ["sam-commands/local-store"]
 
 [dev-dependencies]
 serde_json.workspace = true

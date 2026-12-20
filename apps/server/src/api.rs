@@ -45,7 +45,10 @@ impl IntoResponse for Failure {
         let (status, error, current_revision) = match &self {
             Self::Unauthorized => (StatusCode::UNAUTHORIZED, "unauthorized", None),
             Self::InvalidPassword => (StatusCode::UNAUTHORIZED, "invalid_password", None),
+            Self::CloudPassRefused => (StatusCode::UNAUTHORIZED, "cloud_pass_refused", None),
             Self::PasswordBusy => (StatusCode::TOO_MANY_REQUESTS, "password_busy", None),
+            Self::SeatLimit(_) => (StatusCode::CONFLICT, "seat_limit", None),
+            Self::ViewerSeat(_) => (StatusCode::UNPROCESSABLE_ENTITY, "viewer_seat", None),
             Self::ProjectCheckerDisabled => (StatusCode::FORBIDDEN, "project_checker_disabled", None),
             Self::Forbidden => (StatusCode::FORBIDDEN, "read_only", None),
             // The older code stays for a profile that can change nothing, so read-only clients keep working.
@@ -59,7 +62,7 @@ impl IntoResponse for Failure {
             Self::JobConflict(revision) => (StatusCode::CONFLICT, "revision_conflict", Some(*revision)),
             Self::AccountConflict(revision) => (StatusCode::CONFLICT, "account_revision_conflict", Some(*revision)),
             Self::ProfileConflict(revision) => (StatusCode::CONFLICT, "profile_revision_conflict", Some(*revision)),
-            Self::PreferencesConflict(revision) => (StatusCode::CONFLICT, "preferences_revision_conflict", Some(*revision)),
+            Self::PreferencesConflict(revision) | Self::UserPreferencesConflict(revision) => (StatusCode::CONFLICT, "preferences_revision_conflict", Some(*revision)),
             Self::MailConflict(revision) => (StatusCode::CONFLICT, "mail_revision_conflict", Some(*revision)),
             Self::CurrencyConflict(revision) => (StatusCode::CONFLICT, "currency_revision_conflict", Some(*revision)),
             Self::CategoriesConflict(revision) => (StatusCode::CONFLICT, "categories_revision_conflict", Some(*revision)),
@@ -143,6 +146,11 @@ impl FromRequestParts<Store> for Account {
 }
 
 pub(crate) fn router(store: Store) -> Router {
+    let api = application_api(store.clone());
+    api.clone().merge(crate::agents::router(store, api))
+}
+
+fn application_api(store: Store) -> Router {
     let uploads = Arc::new(Semaphore::new(MAX_BUFFERED_REQUEST_BODIES));
     let login_uploads = Arc::new(Semaphore::new(MAX_BUFFERED_REQUEST_BODIES));
     Router::new()
@@ -156,11 +164,14 @@ pub(crate) fn router(store: Store) -> Router {
 .route("/api/v1/admin/job-runs/{run}/retry", post(admin_job_run_retry))
 .route("/api/v1/admin/accounts", get(admin_accounts).post(admin_account_commit))
 .route("/api/v1/admin/accounts-preview", post(admin_account_preview))
+.route("/api/v1/admin/seats", get(admin_seats))
 .route("/api/v1/admin/accounts/password-preview", post(admin_password_preview))
 .route("/api/v1/me/password-preview", post(own_password_preview))
 .route("/api/v1/me/password", post(own_password_commit))
 .route("/api/v1/session/login", post(password_login))
 .route("/api/v1/session/ldap-login", post(ldap_login))
+.route("/api/v1/session/cloud-login", post(cloud_login))
+.route("/api/v1/session/methods", get(sign_in_methods))
 .route("/api/v1/admin/ldap", get(ldap_read).post(ldap_commit))
 .route("/api/v1/admin/ldap-preview", post(ldap_preview))
 .route("/api/v1/session/logout", post(password_logout))
@@ -274,6 +285,7 @@ pub(crate) fn router(store: Store) -> Router {
 .route("/api/v1/projects/{id}/baseline-maintenance",post(save_baseline_maintenance))
 .route("/api/v1/projects/{id}/baseline-conversion-preview", post(preview_baseline_conversion))
 .route("/api/v1/projects/{id}/baseline-conversion", post(save_baseline_conversion))
+.route("/api/v1/projects/{id}/restore-baseline-preview", post(preview_baseline_restore))
 .route("/api/v1/projects/{id}/restore-baseline", post(restore_baseline))
 .route("/api/v1/projects/{id}/finance-network-preview", post(preview_finance_network))
 .route("/api/v1/projects/{id}/finance-network", post(save_finance_network))
@@ -356,10 +368,11 @@ pub(crate) fn router(store: Store) -> Router {
 }
 
 /// The monitoring check (r25-server-setup): no sign-in, no data. Answers "ok" and the server version when the database
-/// answers, and 503 "unavailable" when it does not.
+/// answers, and 503 "unavailable" when it does not. `reads` names the newer request forms this server understands, so an
+/// older or newer program sends the form this one reads (a file's bytes as base64 text: `file-base64`).
 async fn health(State(store): State<Store>) -> Response {
     let (status, body) = if store.answers().await {
-        (StatusCode::OK, serde_json::json!({ "status": "ok", "version": env!("CARGO_PKG_VERSION") }))
+        (StatusCode::OK, serde_json::json!({ "status": "ok", "version": env!("CARGO_PKG_VERSION"), "reads": [sam_commands::obs_import::READS_FILE_BASE64] }))
     } else {
         (StatusCode::SERVICE_UNAVAILABLE, serde_json::json!({ "status": "unavailable" }))
     };
@@ -374,19 +387,35 @@ async fn request_body_policy(
     State((store, slots, login_slots)): State<(Store, Arc<Semaphore>, Arc<Semaphore>)>, request: Request, next: Next,
 ) -> Response {
     let version = request.version();
-    if request.method() == axum::http::Method::POST
-        && request.extensions().get::<axum::extract::MatchedPath>()
-.and_then(|path| crate::authz::route_need(path.as_str())) == Some(crate::authz::Need::PasswordLogin)
-    {
+    // Signing in, and asking how one can, are open to anybody: there is no account yet.
+    let open = request.extensions().get::<axum::extract::MatchedPath>().is_some_and(|path| {
+        crate::authz::route_need(path.as_str()) == Some(crate::authz::Need::PasswordLogin)
+            && (request.method() == axum::http::Method::POST
+                || (request.method() == axum::http::Method::GET && path.as_str() == "/api/v1/session/methods"))
+    });
+    if open {
         return authenticated_body_policy(request, next, login_slots, REQUEST_BODY_TIMEOUT).await;
     }
     let Some(digest) = credential(request.headers()) else {
-        return close_unread(Failure::Unauthorized.into_response(), version);
+        return refuse_small_body(request, close_unread(Failure::Unauthorized.into_response(), version)).await;
     };
-    if let Err(error) = store.account(digest).await {
-        return close_unread(error.into_response(), version);
+    if let Err(error) = crate::agents::check_api(&store, digest, request.extensions().get(), request.method(), request.headers()).await {
+        return refuse_small_body(request, close_unread(error.into_response(), version)).await;
     }
     authenticated_body_policy(request, next, slots, REQUEST_BODY_TIMEOUT).await
+}
+/// The most of a refused request's body that is read before the refusal is sent, so a client still sending a small
+/// body is not cut off before it can read the answer (a dropped connection instead of the refusal text).
+const REFUSED_BODY_DRAIN: usize = 64 * 1024;
+/// Send a refusal for `request`: when its body is declared and small, read it first (bounded in size and to two
+/// seconds), so the client receives the answer and not a reset connection; a larger or undeclared body is left unread
+/// as before and the connection closes.
+async fn refuse_small_body(request: Request, response: Response) -> Response {
+    let declared = request.headers().get(header::CONTENT_LENGTH).and_then(|v| v.to_str().ok()).and_then(|v| v.parse::<usize>().ok());
+    if declared.is_some_and(|n| n <= REFUSED_BODY_DRAIN) {
+        let _ = tokio::time::timeout(Duration::from_secs(2), to_bytes(request.into_body(), REFUSED_BODY_DRAIN)).await;
+    }
+    response
 }
 fn close_unread(mut response: Response, version: axum::http::Version) -> Response {
     if version == axum::http::Version::HTTP_11 || version == axum::http::Version::HTTP_10 {
@@ -404,21 +433,23 @@ fn body_refusal(status: StatusCode, code: &'static str, message: String, version
 async fn authenticated_body_policy(request: Request, next: Next, slots: Arc<Semaphore>, timeout: Duration) -> Response {
     let version = request.version();
     let limit = match request.uri().path() {
-        "/api/v1/session/login" | "/api/v1/session/ldap-login" | "/api/v1/me/password-preview" | "/api/v1/admin/accounts/password-preview" => 16 * 1024,
+        "/api/v1/session/login" | "/api/v1/session/ldap-login" | "/api/v1/session/cloud-login" | "/api/v1/me/password-preview" | "/api/v1/admin/accounts/password-preview" => 16 * 1024,
         path => sam_domain::request_policy::limit_for_path(path),
     };
     if request.headers().get(header::CONTENT_LENGTH).and_then(|v| v.to_str().ok())
 .and_then(|v| v.parse::<u64>().ok()).is_some_and(|n| n > limit as u64) {
-        return body_refusal(StatusCode::PAYLOAD_TOO_LARGE, "request_too_large", sam_domain::request_policy::refusal(limit), version);
+        return body_refusal(StatusCode::PAYLOAD_TOO_LARGE, "request_too_large", sam_domain::request_policy::refusal_for_path(request.uri().path(), limit), version);
     }
     // Known-empty requests do not compete with uploads. Chunked/unknown-size bodies do.
     if axum::body::HttpBody::size_hint(request.body()).exact() == Some(0) {
         return next.run(request).await;
     }
     let Ok(_permit) = slots.try_acquire_owned() else {
-        return body_refusal(StatusCode::SERVICE_UNAVAILABLE, "request_body_busy",
-            "SAM is already processing two request bodies. Retry Preview after an upload finishes.".into(), version);
+        let busy = body_refusal(StatusCode::SERVICE_UNAVAILABLE, "request_body_busy",
+            "SAM is already processing two requests that carry data. Wait a moment, then send the same request again; nothing was changed by this one.".into(), version);
+        return refuse_small_body(request, busy).await;
     };
+    let path = request.uri().path().to_owned();
     let (parts, body) = request.into_parts();
     match tokio::time::timeout(timeout, to_bytes(body, limit)).await {
         Err(_) => body_refusal(StatusCode::REQUEST_TIMEOUT, "request_body_timeout",
@@ -428,7 +459,7 @@ async fn authenticated_body_policy(request: Request, next: Next, slots: Arc<Sema
             let too_large = std::error::Error::source(&error)
 .is_some_and(|cause| cause.is::<http_body_util::LengthLimitError>());
             if !too_large { return close_unread(Failure::Invalid("Could not read SAM request body".into()).into_response(), version); }
-            body_refusal(StatusCode::PAYLOAD_TOO_LARGE, "request_too_large", sam_domain::request_policy::refusal(limit), version)
+            body_refusal(StatusCode::PAYLOAD_TOO_LARGE, "request_too_large", sam_domain::request_policy::refusal_for_path(&path, limit), version)
         }
     }
 }
@@ -482,7 +513,7 @@ async fn check_schedule(
     if !held.visibility().is_full() { return Err(Failure::Forbidden); }
     let report = tokio::task::spawn_blocking(move || {
         let checks = sam_commands::check_schedule_report(&project.state, &settings).map_err(Failure::Invalid)?;
-        Ok::<_, Failure>(sam_commands::ScheduleCheckReport { project: id, revision: project.revision, checks })
+        Ok::<_, Failure>(sam_commands::ScheduleCheckReport::new(id, project.revision, checks, &project.state))
     }).await.map_err(Failure::internal)??;
     Ok(project_response(report))
 }
@@ -686,6 +717,14 @@ async fn save_baseline_conversion(
 ) -> Result<Response, Failure> {
     let approval = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
     Ok(project_response(store.commit_baseline_conversion(&id, &account, approval).await?))
+}
+
+async fn preview_baseline_restore(
+    State(store): State<Store>, account: Account, Path(id): Path<String>, body: Bytes,
+) -> Result<Response, Failure> {
+    let request: BaselineRestoreRequest = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
+    store.prepare_baseline_restore(&id, &account, &request).await?;
+    Ok(project_response(()))
 }
 
 async fn restore_baseline(
@@ -1700,6 +1739,8 @@ async fn save_project_schedule(
 struct StagedSchedule {
     preview: SchedulePreview,
     peer_revisions: BTreeMap<String, i64>,
+    /// False when the calculation left the saved project exactly as it was: no revision is saved.
+    changed: bool,
 }
 
 async fn commit_schedule(
@@ -1710,7 +1751,7 @@ async fn commit_schedule(
     let staged = stage_schedule(store, account, id, request).await?;
     check_preview(preview_sha256, &staged.preview.preview_sha256)?;
     let project = staged.preview.project;
-    let saved = store.save_schedule(id, account, project.revision, project.state, &staged.peer_revisions).await?;
+    let saved = store.save_schedule(id, account, project.revision, project.state, &staged.peer_revisions, staged.changed).await?;
     Ok(project_response(saved))
 }
 
@@ -1722,10 +1763,12 @@ async fn stage_schedule(
     let (current, peers) = store.load_schedule(id, account, expected, request.options.as_ref()).await?;
     tokio::task::spawn_blocking(move || {
         let peer_revisions = peers.iter().map(|(id, peer)| (id.clone(), peer.revision)).collect();
+        let before = serde_json::to_vec(&current.state).map_err(|error| Failure::Invalid(error.to_string()))?;
         let state = schedule_project(current, request, peers).map_err(Failure::Invalid)?;
+        let changed = serde_json::to_vec(&state).map_err(|error| Failure::Invalid(error.to_string()))? != before;
         let preview_sha256 = preview_identity([(expected, &state)]).map_err(Failure::Invalid)?;
         let preview = SchedulePreview { project: ProjectRevision { revision: expected, state }, preview_sha256 };
-        Ok(StagedSchedule { preview, peer_revisions })
+        Ok(StagedSchedule { preview, peer_revisions, changed })
     }).await.map_err(Failure::internal)?
 }
 
@@ -2153,6 +2196,11 @@ async fn admin_account_preview(State(store): State<Store>, account: Account, bod
     let request = password_body(&body)?;
     Ok(project_response(store.preview_account(&account, &request).await?))
 }
+/// The editor count against SAM_MAX_EDITORS (an administrator).
+async fn admin_seats(State(store): State<Store>, account: Account) -> Result<Response, Failure> {
+    Ok(project_response(store.seat_summary(&account).await?))
+}
+
 async fn admin_account_commit(State(store): State<Store>, account: Account, body: Bytes) -> Result<Response, Failure> {
     let commit = password_body(&body)?;
     Ok(project_response(store.commit_account(&account, &commit).await?))
@@ -2169,15 +2217,31 @@ struct PasswordLogin {
     password: String,
 }
 
-async fn password_login(State(store): State<Store>, body: Bytes) -> Result<Response, Failure> {
+async fn password_login(State(store): State<Store>, crate::client_address::ClientAddress(address): crate::client_address::ClientAddress, body: Bytes) -> Result<Response, Failure> {
     let PasswordLogin { username, password } = password_body(&body)?;
-    Ok(project_response(store.password_login(&username, password).await?))
+    Ok(project_response(store.limited_by_address(address, store.password_login(&username, password)).await?))
 }
 
 /// LDAP sign-in: the same body as a SAM password sign-in; refused while LDAP is off.
-async fn ldap_login(State(store): State<Store>, body: Bytes) -> Result<Response, Failure> {
+async fn ldap_login(State(store): State<Store>, crate::client_address::ClientAddress(address): crate::client_address::ClientAddress, body: Bytes) -> Result<Response, Failure> {
     let PasswordLogin { username, password } = password_body(&body)?;
-    Ok(project_response(store.ldap_login(&username, password).await?))
+    Ok(project_response(store.limited_by_address(address, store.ldap_login(&username, password)).await?))
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CloudLogin {
+    pass: String,
+}
+
+/// Sign-in with a pass from Sam&Sain Cloud (cloud_sign_in.rs); refused while SAM_CLOUD_SIGNIN_KEYS is not set.
+async fn cloud_login(State(store): State<Store>, body: Bytes) -> Result<Response, Failure> {
+    let CloudLogin { pass } = sam_domain::strict_json::parse(&body).map_err(|_| Failure::Invalid("The sign-in request has an invalid format.".into()))?;
+    Ok(project_response(store.cloud_login(&pass).await?))
+}
+
+async fn sign_in_methods() -> Result<Response, Failure> {
+    Ok(project_response(crate::cloud_sign_in::methods()?))
 }
 
 async fn ldap_read(State(store): State<Store>, account: Account) -> Result<Response, Failure> {
@@ -2692,9 +2756,8 @@ mod tests {
 
     #[tokio::test]
     async fn group_conversion_rechecks_schedule_permission_before_publishing_any_member() {
-        let Ok(url) = std::env::var("SAM_TEST_DATABASE_URL") else { return };
         use sam_commands::{compat_conversion, project_group::ExpectedProject};
-        let store = Store::connect(&url).unwrap();
+        let Some(store) = Store::connect_test_database().await else { return };
         let pid = std::process::id();
         let ids = [format!("E2A{pid}"), format!("E2B{pid}")];
         let writer = format!("e2-writer-{pid}");
@@ -2737,8 +2800,7 @@ mod tests {
 
     #[tokio::test]
     async fn group_options_require_the_review_and_recheck_permissions_for_every_member() {
-        let Ok(url) = std::env::var("SAM_TEST_DATABASE_URL") else { return };
-        let store = Store::connect(&url).unwrap();
+        let Some(store) = Store::connect_test_database().await else { return };
         let pid = std::process::id();
         let ids = [format!("A1OA{pid}"), format!("A1OB{pid}")];
         let writer = format!("a1-options-{pid}");
@@ -2775,8 +2837,7 @@ mod tests {
 
     #[tokio::test]
     async fn native_migration_create_requires_the_exact_preview_identity() {
-        let Ok(url) = std::env::var("SAM_TEST_DATABASE_URL") else { return };
-        let store = Store::connect(&url).unwrap();
+        let Some(store) = Store::connect_test_database().await else { return };
         let pid = std::process::id();
         let id = format!("E1N{pid}");
         let draft = Session::new(sam_commands::new_document(&id, "New project", "2027-01-04 08:00").unwrap()).unwrap();
@@ -2801,8 +2862,7 @@ mod tests {
 
     #[tokio::test]
     async fn e3_schedule_families_and_group_pin_the_common_calculation() {
-        let Ok(url) = std::env::var("SAM_TEST_DATABASE_URL") else { return };
-        let store = Store::connect(&url).unwrap();
+        let Some(store) = Store::connect_test_database().await else { return };
         let pid = std::process::id();
         let a = format!("E3A{pid}");
         let b = format!("E3B{pid}");
@@ -2859,8 +2919,7 @@ mod tests {
     async fn a_shared_range_cannot_commit_after_its_resource_privilege_is_lost() {
         use sam_commands::spreadsheet_range::{self, Line, Measure, Rectangle};
         use sam_domain::usage_grid::{Request, Timescale};
-        let Ok(url) = std::env::var("SAM_TEST_DATABASE_URL") else { return };
-        let store = Store::connect(&url).unwrap();
+        let Some(store) = Store::connect_test_database().await else { return };
         let process = std::process::id();
         let id = format!("N2RANGE{process}");
         let writer = format!("n2-range-{process}");
@@ -2906,8 +2965,7 @@ mod tests {
 
     #[tokio::test]
     async fn mandatory_longest_path_commit_pins_result_revision_and_schedule_permission() {
-        let Ok(url) = std::env::var("SAM_TEST_DATABASE_URL") else { return };
-        let store = Store::connect(&url).unwrap();
+        let Some(store) = Store::connect_test_database().await else { return };
         let process = std::process::id();
         let project = format!("E4LP{process}");
         let writer = format!("e4-writer-{process}");
@@ -2980,8 +3038,7 @@ mod tests {
     async fn open_defers_large_text_only_when_offered_and_the_account_option_is_on() {
         use sam_commands::project_payload::{self, Content, DeferredRevision, PROJECT_DEFERRED_MEDIA_TYPE};
         use sam_domain::user_preferences::{Change, Preferences};
-        let Ok(url) = std::env::var("SAM_TEST_DATABASE_URL") else { return };
-        let store = Store::connect(&url).unwrap();
+        let Some(store) = Store::connect_test_database().await else { return };
         let process = std::process::id();
         let id = format!("N32OPEN{process}");
         let reader = format!("n32-open-{process}");

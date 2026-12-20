@@ -6,6 +6,7 @@ use sam_domain::{
     schedule::{Hours, Relationship, SignedHours, Wbs},
     workspace::ProjectDocument,
 };
+#[cfg(feature = "local-store")]
 use sam_storage::Workspace;
 
 struct Plan {
@@ -125,6 +126,7 @@ pub fn sample_projects() -> Result<Vec<ProjectDocument>> {
 }
 
 /// Load sample data: save the sample projects into a new standalone database, as File > Import saves projects.
+#[cfg(feature = "local-store")]
 pub fn load_sample_projects(store: &mut Workspace) -> Result<usize> {
     let documents = sample_projects()?;
     let count = documents.len();

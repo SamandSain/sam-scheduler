@@ -66,23 +66,45 @@ pub(crate) fn csv_line<'a>(out: &mut String, cells: impl Iterator<Item = &'a str
     }
     out.push_str("\r\n");
 }
-/// A value a spreadsheet would run as a formula: one starting (after spaces) with `=`, `+`, `@` or `-`, or with a tab
-/// or line break among its leading spaces. A signed number or duration as the standard behaviour shows it ("-5", "-40h", "-1,234.50",
-/// "-3d", "-$120.00", "-12.5%") is written: The standard outputs carry negative float and variances, and a minus followed
-/// only by a number is no formula.
+/// Guard the beginning of a cell, allowing signed quantities and elapsed times
+/// made entirely of numeric parts. Operators and expressions still refuse export.
 pub(crate) fn spreadsheet_risky(v: &str) -> bool {
     if v.chars().take_while(|c| c.is_whitespace()).any(|c| matches!(c, '\t' | '\r' | '\n')) {
         return true;
     }
     let trimmed = v.trim_start_matches(char::is_whitespace);
-    if let Some(rest) = trimmed.strip_prefix('-') {
-        return !signed_number_tail(rest);
+    // A generated positive delta has the sign in the first position. Do not
+    // accept a plus hidden behind whitespace in a name or another text field.
+    if trimmed != v && trimmed.starts_with('+') {
+        return true;
     }
-    trimmed.starts_with(['=', '+', '-', '@'])
+    if let Some(rest) = trimmed.strip_prefix(['-', '+']) {
+        return !signed_number_tail(rest) && !elapsed_time_tail(rest);
+    }
+    trimmed.starts_with(['=', '@'])
 }
 
-/// After a leading minus: an optional currency sign, digits with at most one decimal point and thousands commas, then
-/// an optional unit of letters or a percent sign, and nothing else (no operator, bracket, space or second sign).
+/// Elapsed dates use spaces ("1d 3h 5m"). Duration sub-units run together
+/// ("1d3.5h"). Require a number and a short unit on each part.
+fn elapsed_time_tail(mut rest: &str) -> bool {
+    for _ in 0..3 {
+        let after_number = rest.trim_start_matches(|ch: char| ch.is_ascii_digit() || ch == '.');
+        let digits = &rest[..rest.len() - after_number.len()];
+        if !digits.starts_with(|ch: char| ch.is_ascii_digit()) || digits.matches('.').count() > 1 || digits.ends_with('.') {
+            return false;
+        }
+        let tail = after_number.trim_start_matches(|ch: char| ch.is_ascii_alphabetic());
+        if !(1..=3).contains(&(after_number.len() - tail.len())) {
+            return false;
+        }
+        if tail.is_empty() {
+            return true;
+        }
+        rest = tail.strip_prefix(' ').unwrap_or(tail);
+    }
+    false
+}
+
 fn signed_number_tail(rest: &str) -> bool {
     let rest = rest.strip_prefix(['$', '€', '£', '¥']).unwrap_or(rest);
     let digits_end = rest.find(|c: char| !(c.is_ascii_digit() || c == '.' || c == ',')).unwrap_or(rest.len());
@@ -238,11 +260,10 @@ impl Session {
         let exists = self.state.activity_layouts.reports.contains_key(name);
         if exists != replace {
             return Err(if exists {
-                "Report already exists; explicitly choose replace"
+                format!("A saved report named {name:?} already exists; choose replace to change it, or use another name. Nothing was saved.")
             } else {
-                "Cannot replace an unknown report; choose create"
-            }
-.into());
+                format!("There is no saved report named {name:?} to replace; choose create to save it as a new report. Nothing was saved.")
+            });
         }
         if !exists && self.state.activity_layouts.reports.len() >= MAX_REPORTS {
             return Err(format!("A project holds at most {MAX_REPORTS} saved reports."));
@@ -267,14 +288,14 @@ impl Session {
         }
         let mut next = self.state.clone();
         if next.activity_layouts.reports.remove(name).is_none() {
-            return Err("Unknown saved report".into());
+            return Err(format!("There is no saved report named {name:?}. The project's saved reports are listed by `workspace reports DB ID`. Nothing was deleted."));
         }
         self.replace(next);
         Ok(())
     }
     /// Run a saved report.
     pub fn run_report(&self, name: &str) -> Result<ReportSheet> {
-        let definition = self.state.activity_layouts.reports.get(name).ok_or("Unknown saved report")?;
+        let definition = self.state.activity_layouts.reports.get(name).ok_or_else(|| format!("There is no saved report named {name:?}."))?;
         self.run_report_definition(name, definition)
     }
     /// Run a definition that is not saved (the wizard's preview). Read-only; no revision or Undo.
@@ -330,5 +351,15 @@ impl Session {
     /// Write a saved report as CSV to a new file.
     pub fn export_report_csv(&self, name: &str, path: &Path) -> Result<()> {
         write_new(path, self.run_report(name)?.csv()?.as_bytes())
+    }
+}
+
+#[test]
+fn csv_accepts_activity_ids_and_signed_deltas_but_refuses_expressions() {
+    for safe in ["A1000", "Pour + finish", "+0h", "+1d3.5h", "+5080h", "+889d", "-1d 4h 5m", "+2h 3m", "-$120.00"] {
+        assert!(!spreadsheet_risky(safe), "{safe:?}");
+    }
+    for risky in ["=A1", "  +12", "+A1000", "-A1000", "@SUM(A1)", "\tA", "\rA", " +1+2", "-3h 4m+5", "+", "+1d 2h @A"] {
+        assert!(spreadsheet_risky(risky), "{risky:?}");
     }
 }

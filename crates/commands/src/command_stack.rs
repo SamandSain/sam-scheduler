@@ -15,6 +15,20 @@ pub fn on_command_stack<T: Send>(work: impl FnOnce() -> Result<T, String> + Send
     let actor = crate::constraint_descriptions::actor_override();
     // So is the database an import or export goes into.
     let database = sam_exchange::project_import::current_global_data();
+    // The browser cannot start a thread (the page's stack is all there is): the same work runs here, under the same
+    // description actor and import database.
+    if cfg!(target_arch = "wasm32") {
+        COMMAND_STACK.set(true);
+        let result = {
+            let _database = database.as_ref().map(sam_exchange::project_import::enter_global_data);
+            match &actor {
+                Some(actor) => crate::constraint_descriptions::with_actor(actor, work),
+                None => work(),
+            }
+        };
+        COMMAND_STACK.set(false);
+        return result;
+    }
     std::thread::scope(|scope| {
         std::thread::Builder::new().name("sam-command".into()).stack_size(COMMAND_STACK_BYTES)
 .spawn_scoped(scope, move || {

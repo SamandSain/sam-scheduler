@@ -329,7 +329,7 @@ fn xer_export_preserves_inputs_and_references_without_borrowed_dates() {
 }
 
 #[test]
-fn xer_export_rejects_unrepresentable_or_unsupported_inputs() {
+fn xer_export_preserves_unicode_and_rejects_invalid_or_unsupported_inputs() {
     let d = document();
     for (date, currency) in [
         ("2026-02-30", "CAD"),
@@ -338,13 +338,16 @@ fn xer_export_rejects_unrepresentable_or_unsupported_inputs() {
     ] {
         assert!(project_export::export(&d, date, currency).is_err());
     }
+    let mut unicode = d.clone();
+    let name = "Caf\u{e9} \u{1f600}";
+    unicode.activity_names.insert("A1000".into(), name.into());
+    let written = project_export::export(&unicode, "2026-11-07", "CAD").unwrap();
+    assert_eq!(written.report.encoding, "utf8");
+    assert!(written.report.warnings.iter().any(|w| w.contains("UTF-8")));
+    let reread = XerDocument::parse(written.bytes, TextEncoding::Utf8).unwrap();
+    let tasks = reread.table("TASK").unwrap();
+    assert_eq!(tasks.rows[0][tasks.field("task_name").unwrap()], name);
     let mut bad = d.clone();
-    bad.activity_names
-.insert("A1000".into(), "Lossy \u{1f600}".into());
-    // xerformat3 (the 25.12 release's own unicode export, compat-export-unicode.xer): a character Windows-1252 lacks is written as "?".
-    let lossy = project_export::export(&bad, "2026-11-07", "CAD").unwrap();
-    assert!(String::from_utf8_lossy(&lossy.bytes).contains("Lossy ?"));
-    bad = d.clone();
     bad.activity_names
 .insert("A1000".into(), "Injected\tfield".into());
     assert!(project_export::export(&bad, "2026-11-07", "CAD").is_err());
@@ -1369,4 +1372,93 @@ fn native_export_preflights_deadline_and_roundtrips_compat_float_and_external_op
     assert!(imported.settings.ignore_external_relationships);
     assert_eq!(imported.settings.float_end_date, "all_projects");
     assert_eq!(imported.settings.total_float_method, "start_float");
+}
+
+/// Round 6 (Q-A): a project saved by an earlier build with a hidden character (U+200B) in its Project ID and in its root
+/// WBS code reads its retained file back with the same WBS ID, so every export still finds the project root; the
+/// retained file renamed to a clean ID exports too.
+#[test]
+fn a_saved_project_id_with_a_hidden_character_still_exports() {
+    let hidden = "MG\u{200B}CC";
+    let original = document();
+    let bytes = project_export::export(&original, "2026-11-07", "USD").unwrap().bytes;
+    let text = String::from_utf8(bytes).unwrap();
+    // The ID the way an earlier build wrote it: in PROJECT proj_short_name and in the root node's wbs_short_name.
+    let (mut table, mut fields): (String, Vec<String>) = (String::new(), Vec::new());
+    let mut out = String::new();
+    for line in text.split_inclusive('\n') {
+        let content = line.trim_end_matches(['\r', '\n']);
+        let ending = &line[content.len()..];
+        if let Some(name) = content.strip_prefix("%T\t") {
+            table = name.to_owned();
+        } else if let Some(names) = content.strip_prefix("%F\t") {
+            fields = names.split('\t').map(str::to_owned).collect();
+        } else if content.starts_with("%R\t") {
+            let mut cells: Vec<String> = content[3..].split('\t').map(str::to_owned).collect();
+            let at = |name: &str| fields.iter().position(|f| f == name);
+            if table == "PROJECT" {
+                cells[at("proj_short_name").unwrap()] = hidden.into();
+            } else if table == "PROJWBS" && cells[at("proj_node_flag").unwrap()] == "Y" {
+                cells[at("wbs_short_name").unwrap()] = hidden.into();
+            }
+            out.push_str("%R\t");
+            out.push_str(&cells.join("\t"));
+            out.push_str(ending);
+            continue;
+        }
+        out.push_str(line);
+    }
+    let context = sam_exchange::project_import::ImportContext::from_settings(&original.settings);
+    let imported = sam_exchange::project_import::preview(out.into_bytes(), TextEncoding::Utf8, context).unwrap().document;
+    assert_eq!(imported.input.project.id, hidden);
+    let root = imported.input.wbs.iter().find(|w| w.parent.is_none()).unwrap();
+    assert_eq!(root.id, hidden, "the root WBS keeps the ID the file gives it, as it did when the project was saved");
+    let written = sam_exchange::source_schedule::export(&imported, None).expect("a saved project with a hidden character in its ID exports");
+    let written = XerDocument::parse(written.bytes, TextEncoding::Utf8).unwrap();
+    let wbs = written.table("PROJWBS").unwrap();
+    let (flag, code) = (wbs.field("proj_node_flag").unwrap(), wbs.field("wbs_short_name").unwrap());
+    assert!(wbs.rows.iter().any(|r| r[flag] == "Y" && r[code] == hidden));
+    // And the copy to a clean ID: the retained file is patched and still exports.
+    let mut copy = imported.clone();
+    sam_exchange::source_names::restore_project_source(&mut copy, "CLEANID", "Copy").unwrap();
+    copy.input.project.id = "CLEANID".into();
+    sam_exchange::source_schedule::export(&copy, None).expect("the copy to a clean ID exports");
+}
+
+/// Round 6 (Q-A): the working file of a project imported as Windows-1252 and copied to an ID outside Windows-1252 is held in
+/// an encoding the store accepts, and holds the new ID.
+#[test]
+fn a_windows_1252_file_copied_to_an_arabic_id_is_kept_in_a_stored_encoding() {
+    let original = document();
+    let bytes = project_export::export(&original, "2026-11-07", "USD").unwrap().bytes;
+    let context = sam_exchange::project_import::ImportContext::from_settings(&original.settings);
+    let mut doc = sam_exchange::project_import::preview(bytes, TextEncoding::Windows1252, context).unwrap().document;
+    let arabic = "\u{645}\u{634}\u{631}\u{648}\u{639}";
+    sam_exchange::source_names::restore_project_source(&mut doc, arabic, "Copy").unwrap();
+    let working = doc.source_xer.as_ref().unwrap();
+    assert_eq!(working.encoding, "utf8");
+    assert_eq!(doc.original_source_xer.as_ref().unwrap().encoding, "windows1252");
+    let reread = XerDocument::parse(working.bytes.clone(), TextEncoding::parse(&working.encoding).unwrap()).unwrap();
+    let project = reread.table("PROJECT").unwrap();
+    assert_eq!(project.rows[0][project.field("proj_short_name").unwrap()], arabic);
+    sam_domain::workspace_sources::check_attachments(&doc).expect("the store accepts the copy's retained files");
+}
+
+/// Round 7 (X-B 1): the retained export of a Windows-1252 project copied to an ID outside Windows-1252 is one file in one
+/// encoding: UTF-8, labelled utf8, holding the ID (it was "?" in one path and a mix of two encodings in another).
+#[test]
+fn the_export_of_a_windows_1252_project_with_an_arabic_id_is_utf8_and_keeps_the_id() {
+    let original = document();
+    let bytes = project_export::export(&original, "2026-11-07", "USD").unwrap().bytes;
+    let context = sam_exchange::project_import::ImportContext::from_settings(&original.settings);
+    let mut doc = sam_exchange::project_import::preview(bytes, TextEncoding::Windows1252, context).unwrap().document;
+    let arabic = "\u{645}\u{634}\u{631}\u{648}\u{639}";
+    sam_exchange::source_names::restore_project_source(&mut doc, arabic, "Copy").unwrap();
+    doc.input.project.id = arabic.into();
+    let written = sam_exchange::source_schedule::export(&doc, None).expect("the copy exports");
+    assert_eq!(written.report.encoding, "utf8");
+    assert!(written.report.warnings.iter().any(|w| w.contains("UTF-8")));
+    let reread = XerDocument::parse_as_compat_loads(written.bytes, TextEncoding::Utf8).expect("the file is valid UTF-8").0;
+    let project = reread.table("PROJECT").unwrap();
+    assert_eq!(project.rows[0][project.field("proj_short_name").unwrap()], arabic);
 }

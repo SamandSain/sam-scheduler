@@ -16,7 +16,7 @@ pub fn save(doc: &mut ProjectDocument, note: ActivityNote, replace: bool) -> Res
 
 pub fn remove(doc: &mut ProjectDocument, activity_id: &str, topic_id: &str) -> Result<()> {
     let rows = activity_notebook::edit_document(doc)?;
-    let i = rows.iter().position(|r| r.activity_id == activity_id && r.topic_id.eq_ignore_ascii_case(topic_id)).ok_or("Unknown note")?;
+    let i = rows.iter().position(|r| r.activity_id == activity_id && r.topic_id.eq_ignore_ascii_case(topic_id)).ok_or_else(|| format!("Unknown note: activity {activity_id} has no note with the topic {topic_id}. workspace notes DB PROJECT_ID lists the notes."))?;
     doc.activity_notes.remove(i);
     Ok(())
 }

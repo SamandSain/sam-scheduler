@@ -37,7 +37,7 @@ pub(crate) fn set_primary(doc: &mut ProjectDocument, id: &str, date: Option<Stri
     // Descriptions are kept as they are (N19): `None` keeps a slot's description while the slot keeps a constraint.
     let primary = ConstraintInput { kind: name.into(), date: Some(date), description: None };
     let secondary = {
-        let a = doc.input.activities.iter().find(|a| a.id == id).ok_or("Unknown activity")?;
+        let a = doc.input.activities.iter().find(|a| a.id == id).ok_or_else(|| format!("Unknown activity {id}: this project has no activity with that Activity ID. Check the ID against the activity list."))?;
         sam_engine::constraint_pair(a)?;
         a.constraints.get(1).and_then(|v| {
             let k = v.get("kind")?.as_str()?.strip_prefix("sam_")?.strip_suffix("_v1")?.to_string();
@@ -71,7 +71,7 @@ pub(crate) fn set_activity_constraints(
 .activities
 .iter_mut()
 .find(|a| a.id == id)
-.ok_or("Unknown activity")?;
+.ok_or_else(|| format!("Unknown activity {id}: this project has no activity with that Activity ID. Check the ID against the activity list."))?;
     // Recognition first: an opaque or malformed record blocks every edit of this field.
     sam_engine::constraint_pair(a)?;
     sam_engine::validate_compat_constraint_edit(a, primary.as_ref(), secondary.as_ref())?;

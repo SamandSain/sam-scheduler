@@ -29,8 +29,7 @@ mod tests {
 
     #[tokio::test]
     async fn resource_and_text_preference_commit_rechecks_result_revision_and_account() {
-        let Ok(url) = std::env::var("SAM_TEST_DATABASE_URL") else { return };
-        let store = Store::connect(&url).unwrap();
+        let Some(store) = Store::connect_test_database().await else { return };
         let pid = std::process::id();
         let id = format!("preferences-{pid}");
         let digest = crate::store::token_digest(&format!("{:064x}", (0x705_u64 << 32) | u64::from(pid))).unwrap();
@@ -55,7 +54,7 @@ mod tests {
         let saved = store.save_user_preferences(&actor, &request, Some(&shown.preview_sha256)).await.unwrap();
         assert_eq!(saved["preferences"], json!(shown.preferences));
         assert!(matches!(store.save_user_preferences(&actor, &request, Some(&shown.preview_sha256)).await,
-            Err(Failure::PreferencesConflict(1))));
+            Err(Failure::UserPreferencesConflict(1))));
         assert_eq!(store.read_user_preferences(&actor).await.unwrap(), saved["preferences"]);
     }
 }
@@ -74,7 +73,7 @@ impl Store {
         authorize_active(&tx, actor).await?;
         let before = load(&tx, &actor.id, false).await?;
         if change.expected_revision != before.revision {
-            return Err(Failure::PreferencesConflict(before.revision));
+            return Err(Failure::UserPreferencesConflict(before.revision));
         }
         let preview = before.preview(change).map_err(Failure::Invalid)?;
         tx.commit().await?;
@@ -100,7 +99,7 @@ impl Store {
         crate::authz::authorize_active_for_write(&tx, actor).await?;
         let before = load(&tx, &actor.id, true).await?;
         if change.expected_revision != before.revision {
-            return Err(Failure::PreferencesConflict(before.revision));
+            return Err(Failure::UserPreferencesConflict(before.revision));
         }
         let preview = before.approved(change, approval).map_err(Failure::Invalid)?;
         let (after, lines) = (preview.preferences, preview.lines);

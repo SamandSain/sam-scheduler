@@ -1,7 +1,7 @@
 {
   "family": "sdef",
   "source": "CLI apps/cli/src/sdef_exchange.rs preview-sdef FILE CONTEXT.json and import-sdef DB FILE CONTEXT.json; routed from apps/cli/src/main.rs ~163",
-  "blocked": "no Preview/Commit pair: import-sdef takes no approval and saves directly (preview-sdef prints only the import report, with no approval), so result-mismatch has nothing to vary; also no SDEF file exists in the repository to copy through \"files\".",
+  "blocked": "no SDEF file exists in the repository to copy through \"files\". import-sdef now takes the preview_sha256 that preview-sdef prints, so the family runs once a fixture is added.",
   "scope": "global",
   "projects": [],
   "setup": [],
@@ -17,8 +17,8 @@
   },
   "sqlite": {
     "preview": ["preview-sdef", "$TEMP/project.sdef", "$REQUEST_FILE"],
-    "commit": ["import-sdef", "$DB", "$TEMP/project.sdef", "$REQUEST_FILE"],
-    "sha": null,
+    "commit": ["import-sdef", "$DB", "$TEMP/project.sdef", "$REQUEST_FILE", "$SHA"],
+    "sha": "/preview_sha256",
     "state": null
   },
   "postgresql": null

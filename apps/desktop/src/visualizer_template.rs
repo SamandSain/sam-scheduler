@@ -11,18 +11,17 @@ pub fn save(path: &str, name: &str, settings: &VisualizerSettings) -> Result<Str
         return Err("Choose a .json path for the Visualizer template.".into());
     }
     let json = VisualizerTemplate::new(name, settings.clone())?.to_json()?;
-    let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(path).map_err(|e| format!("Cannot create {path}: {e}"))?;
-    file.write_all(json.as_bytes()).map_err(|e| format!("Cannot write {path}: {e}"))?;
+    crate::files::write_new_io(path, json.as_bytes()).map_err(|e| format!("Cannot create {path}: {e}"))?;
     Ok(format!("Saved Visualizer template \"{}\" to {path}.", name.trim()))
 }
 /// Read and check a template file.
 pub fn load(path: &str) -> Result<VisualizerTemplate, String> {
     let path = path.trim();
-    let metadata = std::fs::metadata(path).map_err(|e| format!("Cannot read {path}: {e}"))?;
-    if metadata.len() > sam_domain::plf::MAX_PLF_BYTES as u64 {
+    let len = crate::files::len(path).map_err(|e| format!("Cannot read {path}: {e}"))?;
+    if len > sam_domain::plf::MAX_PLF_BYTES as u64 {
         return Err("The Visualizer template is too large.".into());
     }
-    let text = std::fs::read_to_string(path).map_err(|e| format!("Cannot read {path}: {e}"))?;
+    let text = crate::files::read_to_string(path).map_err(|e| format!("Cannot read {path}: {e}"))?;
     VisualizerTemplate::from_json(&text)
 }
 

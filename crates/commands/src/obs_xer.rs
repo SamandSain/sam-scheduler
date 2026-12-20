@@ -63,6 +63,7 @@ pub fn preview_import(current: &Directory, change: &Change) -> Result<ImportPrev
     Ok(ImportPreview { after, preview_sha256: sam_domain::sha256(&payload) })
 }
 
+#[cfg(feature = "local-store")]
 pub fn commit_import(store: &mut sam_storage::Workspace, change: &Change, approved: &str) -> Result<Directory> {
     let before = store.obs()?;
     let preview = preview_import(&before, change)?;

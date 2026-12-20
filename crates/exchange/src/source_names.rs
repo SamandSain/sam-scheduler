@@ -2,6 +2,8 @@
 //! Numeric identities, other references, unknown data and imported results are retained.
 use crate::{TextEncoding, XerDocument, project_import};
 use sam_domain::{sha256, workspace::{ProjectDocument, XerSource}};
+use sam_domain::workspace::ProjectState;
+use serde_json::Value;
 use serde::Serialize;
 use std::collections::BTreeMap;
 
@@ -42,7 +44,7 @@ pub fn restore_project_source(doc: &mut ProjectDocument, destination: &str, name
     let archive = doc.original_source_xer.as_ref().unwrap_or(source);
     let packet = crate::retained_packet(archive)?;
     project_import::archive_project_code(packet.table("PROJECT")?, &source_id, destination)?;
-    let encoding = TextEncoding::parse(&source.encoding)?;
+    let (held, held_encoding, encoding) = working_bytes(source, &[destination, name])?;
     let project_index = xer.tables.iter().position(|table| table.name == "PROJECT")
 .ok_or("The working XER has no PROJECT table")?;
     let wbs_index = xer.tables.iter().position(|table| table.name == "PROJWBS")
@@ -63,11 +65,11 @@ pub fn restore_project_source(doc: &mut ProjectDocument, destination: &str, name
         ((project_index, 0, project.field("proj_short_name")?), encode_name(destination, 40, encoding)?),
         ((wbs_index, *root_index, wbs.field("wbs_name")?), encode_name(name, crate::MAX_WBS_NAME, encoding)?),
     ]);
-    let bytes = patch_cells(&source.bytes, &cells)?;
+    let bytes = patch_cells(&held, &cells)?;
     if bytes.len() > project_import::MAX_SOURCE_BYTES {
         return Err("Restored working XER exceeds the import size limit".into());
     }
-    let working = XerSource { sha256: sha256(&bytes), bytes, encoding: source.encoding.clone() };
+    let working = XerSource { sha256: sha256(&bytes), bytes, encoding: held_encoding };
     doc.original_source_xer = Some(archive.clone());
     doc.source_xer = Some(working);
     doc.wbs_names.insert(root.id.clone(), name.into());
@@ -92,7 +94,7 @@ pub fn rename_project_source(doc: &mut ProjectDocument, new: &str) -> Result<Str
     let archive_code = project_import::archive_project_code(projects, &source_id, &old)?.to_owned();
     // The new ID may not be another project's ID in the original file (the standard behaviour keeps Project IDs unique).
     project_import::archive_project_code(projects, &source_id, new)?;
-    let encoding = TextEncoding::parse(&source.encoding)?;
+    let (held, held_encoding, encoding) = working_bytes(source, &[new])?;
     let project_index = xer.tables.iter().position(|table| table.name == "PROJECT").ok_or("The working XER has no PROJECT table")?;
     let project = &xer.tables[project_index];
     let mut cells = BTreeMap::from([((project_index, 0, project.field("proj_short_name")?), encode_name(new, 40, encoding)?)]);
@@ -105,11 +107,11 @@ pub fn rename_project_source(doc: &mut ProjectDocument, new: &str) -> Result<Str
             }
         }
     }
-    let bytes = patch_cells(&source.bytes, &cells)?;
+    let bytes = patch_cells(&held, &cells)?;
     if bytes.len() > project_import::MAX_SOURCE_BYTES {
         return Err("The working XER with the new Project ID exceeds the import size limit".into());
     }
-    let working = XerSource { sha256: sha256(&bytes), bytes, encoding: source.encoding.clone() };
+    let working = XerSource { sha256: sha256(&bytes), bytes, encoding: held_encoding };
     doc.original_source_xer = Some(archive.clone());
     doc.source_xer = Some(working);
     Ok(archive_code)
@@ -131,6 +133,129 @@ pub fn archive_project_codes(doc: &ProjectDocument) -> Result<Vec<String>> {
     codes.sort();
     codes.dedup();
     Ok(codes)
+}
+
+/// A new working ID with the original archive and source mapping intact.
+pub fn carry_working_project(doc: &mut ProjectDocument, new: &str) -> Result<()> {
+    let old = doc.input.project.id.clone();
+    let retained_xml = match &doc.source_xer {
+        Some(source) => crate::xml_import::retained_xml(source)
+.map_err(|e| format!("Project {old}: {e} Nothing was changed."))?
+.is_some(),
+        None => false,
+    };
+    if retained_xml {
+        let working = crate::xml_export::rename_project_source(doc, new)
+.map_err(|e| format!("Project {old}: {e} Nothing was changed."))?;
+        doc.source_xer = Some(working);
+    } else if doc.source_xer.is_some() {
+        let file_code = rename_project_source(doc, new)
+.map_err(|e| format!("Project {old}: {e} Nothing was changed."))?;
+        carry_source_project_id(doc, &old, new, Some(&file_code))?;
+    }
+    Ok(())
+}
+
+/// Carry the mapping between a project's original source and its current ID.
+pub fn carry_source_project_id(doc: &mut ProjectDocument, old: &str, new: &str, own: Option<&str>) -> Result<bool> {
+    let mapped = doc.source_project_ids.iter().find(|(_, sam)| sam.as_str() == old).map(|(file, _)| file.clone());
+    let file_code = match (mapped, own) {
+        (Some(file), _) => file,
+        (None, Some(code)) if code == old => code.to_owned(),
+        (None, Some(_)) => return Ok(false),
+        (None, None) => {
+            let codes = archive_project_codes(doc)?;
+            if !codes.iter().any(|code| code == old) || doc.source_project_ids.contains_key(old) {
+                return Ok(false);
+            }
+            old.to_owned()
+        }
+    };
+    // Another project of the file has the new ID there: SAM would read two of the file's projects as `new`.
+    if own.is_none() {
+        let codes = archive_project_codes(doc)?;
+        if codes.iter().any(|code| code == new && *code != file_code) && !doc.source_project_ids.contains_key(new) {
+            return Err(format!(
+                "Project {}'s original source file has another project with the ID {new}, and SAM reads that file's projects by their IDs. Nothing was changed.",
+                doc.input.project.id,
+));
+        }
+    }
+    doc.source_project_ids.remove(&file_code);
+    if file_code != new {
+        doc.source_project_ids.insert(file_code, new.to_owned());
+    }
+    Ok(true)
+}
+
+/// {"subject": "project", "subject_id": <Project ID>}: the project's own codes and fields.
+pub fn carry_project_subjects(value: &mut Value, old: &str, new: &str) {
+    match value {
+        Value::Object(map) => {
+            if map.get("subject").and_then(Value::as_str) == Some("project")
+                && map.get("subject_id").and_then(Value::as_str) == Some(old)
+            {
+                map.insert("subject_id".into(), Value::String(new.to_owned()));
+            }
+            for child in map.values_mut() {
+                carry_project_subjects(child, old, new);
+            }
+        }
+        Value::Array(rows) => rows.iter_mut().for_each(|row| carry_project_subjects(row, old, new)),
+        _ => {}
+    }
+}
+
+/// Saved Level settings of an open project group name its members. True when anything changed.
+pub fn carry_leveling_options(state: &mut ProjectState, old: &str, new: &str) -> bool {
+    let Some(group) = state.leveling_options.as_mut().and_then(|o| o.open_group.as_mut()) else { return false };
+    let mut changed = false;
+    if group.options_from == old {
+        group.options_from = new.to_owned();
+        changed = true;
+    }
+    if group.member_ids.iter().any(|id| id == old) {
+        for id in &mut group.member_ids {
+            if id == old {
+                *id = new.to_owned();
+            }
+        }
+        group.member_ids.sort();
+        changed = true;
+    }
+    changed
+}
+
+/// Baseline capsules keep their snapshot bytes (their ID is its digest); the Project ID they were captured under is
+/// recorded beside them (`captured_as`) when it differs from the project they now belong to. `own`: the renamed
+/// project's own state, whose own capsules (no `inherited_from`) were captured under `old`. Returns how many capsules
+/// of another project that were restored from `old` now name `new`.
+pub fn carry_baselines(state: &mut ProjectState, old: &str, new: &str, own: bool) -> Result<usize> {
+    let owner_after = if own { new.to_owned() } else { state.document.input.project.id.clone() };
+    let owner_before = if own { old.to_owned() } else { owner_after.clone() };
+    let mut restored = 0;
+    for (id, capsule) in state.baselines.iter_mut() {
+        if capsule.converted_from.as_deref() == Some(old) {
+            return Err(format!("Baseline {id} was converted from project {old}, which is archived and keeps its ID. Nothing was changed."));
+        }
+        let readable = capsule.verify(id, &owner_before).is_ok();
+        let mine = capsule.inherited_from.is_none() && own;
+        let from_old = capsule.inherited_from.as_deref() == Some(old);
+        if !mine && !from_old {
+            continue;
+        }
+        let captured = capsule.captured_as.clone().unwrap_or_else(|| old.to_owned());
+        if from_old {
+            capsule.inherited_from = Some(new.to_owned());
+            restored += 1;
+        }
+        capsule.captured_as = (captured != new).then_some(captured);
+        // A capsule that was readable must stay readable; an unreadable one stays as it was (export only).
+        if readable && let Err(e) = capsule.verify(id, &owner_after) {
+            return Err(format!("Baseline {id} could not follow the new Project ID ({e}). Nothing was changed."));
+        }
+    }
+    Ok(restored)
 }
 
 fn value(v: &impl Serialize) -> Result<serde_json::Value> {
@@ -207,6 +332,18 @@ mod diagnostic_tests {
         ]);
         assert_eq!(patch_cells(source, &edits).unwrap(), b"%T\tX\r\n%F\ta\tb\tc\td\r\n%R\tONE\t\tC\tD\r\n%R\tTWO\tNEW\t\t\r\n%E\r\n");
     }
+}
+/// The bytes, the encoding name and the encoding a retained working file is patched in when it must hold `names`: the
+/// file as it is, unless it is Windows-1252 and a name holds a letter outside it (Arabic, Hebrew, Greek, Chinese...). That
+/// letter would become "?" in the file, the file would then name a different project from the one SAM holds, and the
+/// saved calculation would no longer match. Such a file is held as UTF-8 (every character kept; its lines are not changed).
+fn working_bytes(source: &XerSource, names: &[&str]) -> Result<(Vec<u8>, String, TextEncoding)> {
+    let encoding = TextEncoding::parse(&source.encoding)?;
+    if matches!(encoding, TextEncoding::Windows1252) && names.iter().any(|name| TextEncoding::windows_1252_as_compat(name).1 > 0) {
+        let (text, _, _) = encoding_rs::WINDOWS_1252.decode(&source.bytes);
+        return Ok((text.as_bytes().to_vec(), "utf8".to_owned(), TextEncoding::Utf8));
+    }
+    Ok((source.bytes.clone(), source.encoding.clone(), encoding))
 }
 fn encode_name(name: &str, max: usize, encoding: TextEncoding) -> Result<Vec<u8>> {
     if name.trim().is_empty() || name.chars().count() > max || name.chars().any(char::is_control) {

@@ -59,10 +59,10 @@ impl App {
         if let Some(Approval { approval, renamed }) = self.lan.queued_project_rename_commit.take() {
             let Some(remote) = self.lan.remote.as_ref() else { return };
             let (client, id) = (remote.client.clone(), remote.id.clone());
-            let started = self.lan.start(ctx, move || {
-                let result = client.commit_project_rename(&id, &approval);
+            let started = self.lan.start(ctx, crate::jobs::job!(move {
+                let result = crate::jobs::wait!(client.commit_project_rename(&id, &approval));
                 Reply::ProjectRenameCommit(Box::new(CommitReply { approval, renamed, result }))
-            });
+            }));
             match started {
                 Ok(()) => self.report(Ok("Saving the new Project ID\u{2026}".into())),
                 Err(error) => self.report(Err(error)),
@@ -79,10 +79,10 @@ impl App {
             Ok(prepared) => prepared,
             Err(error) => return self.report(Err(error)),
         };
-        let started = self.lan.start(ctx, move || {
-            let result = client.preview_project_rename(&id, &request);
+        let started = self.lan.start(ctx, crate::jobs::job!(move {
+            let result = crate::jobs::wait!(client.preview_project_rename(&id, &request));
             Reply::ProjectRenamePreview(Box::new(PreviewReply { request, result }))
-        });
+        }));
         match started {
             Ok(()) => self.report(Ok("Reading the shared Preview\u{2026}".into())),
             Err(error) => self.report(Err(error)),

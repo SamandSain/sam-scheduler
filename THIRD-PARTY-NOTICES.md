@@ -243,6 +243,7 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | log | 0.4.35 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | lru-slab | 0.1.3 | MIT OR Apache-2.0 OR Zlib | LICENSE-APACHE, LICENSE-MIT, LICENSE-ZLIB |
 | matchit | 0.8.4 | MIT AND BSD-3-Clause | LICENSE, LICENSE.httprouter |
+| maybe-async | 0.2.11 | MIT | LICENSE |
 | md-5 | 0.11.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | md5 | 0.6.1 | Apache-2.0/MIT | LICENSE.md |
 | memchr | 2.8.3 | Unlicense OR MIT | COPYING, LICENSE-MIT |

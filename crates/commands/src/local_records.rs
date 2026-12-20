@@ -10,18 +10,27 @@
 //!
 //! Folders of an older SAM beside the workspace (`schedule-health`, `time-impact`, `submissions`, `window-analyses`) are
 //! brought into the database once, the first time the workspace is used by this SAM; the old files are left as they were.
-use crate::Result;
-use crate::shared_records::{self as sr, Current, DeleteRequest, Kind, SharedRecords, Stored, Write, WriteRequest};
-use sam_storage::Workspace;
-use sam_storage::records::{META_SIDE_FOLDERS, RecordDecision, RecordMeta, RecordNew, RecordRow};
-use std::path::{Path, PathBuf};
-
 /// The "project" of a record that belongs to the whole workspace.
 pub const WORKSPACE_SCOPE: &str = "";
 /// The largest body a local workspace keeps, in bytes.
 pub const LOCAL_MAX_BODY_BYTES: usize = 256 * 1024 * 1024;
 /// The largest attached file (a submission's schedule copy) a local workspace keeps, in bytes.
 pub const LOCAL_MAX_ATTACHMENT_BYTES: usize = 512 * 1024 * 1024;
+
+// The records live in a local workspace's database (sam-storage); the browser build has no local workspace.
+#[cfg(feature = "local-store")]
+pub use local::*;
+#[cfg(not(feature = "local-store"))]
+pub use browser::LocalRecords;
+
+#[cfg(feature = "local-store")]
+mod local {
+use super::{LOCAL_MAX_ATTACHMENT_BYTES, LOCAL_MAX_BODY_BYTES, WORKSPACE_SCOPE};
+use crate::Result;
+use crate::shared_records::{self as sr, Current, DeleteRequest, Kind, SharedRecords, Stored, Write, WriteRequest};
+use sam_storage::Workspace;
+use sam_storage::records::{META_SIDE_FOLDERS, RecordDecision, RecordMeta, RecordNew, RecordRow};
+use std::path::{Path, PathBuf};
 
 /// One project's (or the whole workspace's) records in a local workspace's database.
 #[derive(Clone, Debug)]
@@ -278,4 +287,95 @@ pub fn bring_in_side_folders(store: &Workspace) -> Result<Option<String>> {
         return Ok(Some(note));
     }
     Ok(None)
+}
+}
+
+/// The browser build: no local workspace, so a local store answers that in plain words (a shared project's records are
+/// the server's, through `RecordStore::Shared`).
+#[cfg(not(feature = "local-store"))]
+mod browser {
+    use crate::Result;
+    use crate::shared_records::{Kind, SharedRecords, Stored};
+    use std::collections::BTreeMap;
+    use std::path::{Path, PathBuf};
+    use std::sync::Mutex;
+
+
+    #[derive(Clone, Debug)]
+    pub struct LocalRecords {
+        workspace: PathBuf,
+        project: String,
+    }
+
+    /// The browser has no workspace file: a project's records (saved analyses, health marks, submissions) are kept in
+    /// this page's memory while it is open (19 Dec 2026: the browser try-out's Schedule refused with "There is no local
+    /// workspace in the browser"). A company server's records go through `RecordStore::Shared` as before.
+    type Key = (String, String, Kind, String);
+    static RECORDS: Mutex<BTreeMap<Key, Stored>> = Mutex::new(BTreeMap::new());
+
+    impl LocalRecords {
+        pub fn new(workspace: &Path, project: &str) -> Self {
+            LocalRecords { workspace: workspace.to_path_buf(), project: project.to_owned() }
+        }
+
+        pub fn workspace(&self) -> &Path {
+            &self.workspace
+        }
+
+        fn key(&self, kind: Kind, name: &str) -> Key {
+            (self.workspace.display().to_string(), self.project.clone(), kind, name.to_owned())
+        }
+    }
+
+    fn records() -> std::sync::MutexGuard<'static, BTreeMap<Key, Stored>> {
+        RECORDS.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    impl SharedRecords for LocalRecords {
+        fn list(&self, kind: Kind) -> Result<Vec<Stored>> {
+            let (workspace, project) = (self.workspace.display().to_string(), self.project.clone());
+            Ok(records()
+.iter()
+.filter(|((w, p, k, _), _)| *w == workspace && *p == project && *k == kind)
+.map(|(_, stored)| Stored { attachment: None, ..stored.clone() })
+.collect())
+        }
+        fn read(&self, kind: Kind, name: &str) -> Result<Option<Stored>> {
+            Ok(records().get(&self.key(kind, name)).cloned())
+        }
+        fn write(&self, kind: Kind, name: &str, expected_revision: Option<i64>, body: &serde_json::Value, attachment: Option<&[u8]>) -> Result<Stored> {
+            let mut all = records();
+            let key = self.key(kind, name);
+            let revision = match (all.get(&key), expected_revision) {
+                (None, None) => 1,
+                (Some(_), None) => return Err(format!("{name} already exists. Nothing was saved.").into()),
+                (Some(old), Some(expected)) if old.revision == expected => old.revision + 1,
+                (Some(_), Some(_)) => return Err(format!("{name} was changed since it was read. Nothing was saved.").into()),
+                (None, Some(_)) => return Err(format!("{name} is no longer there. Nothing was saved.").into()),
+            };
+            let stored = Stored {
+                name: name.to_owned(),
+                revision,
+                updated_by: "you".into(),
+                updated_at: String::new(),
+                body: body.clone(),
+                attachment_bytes: attachment.map_or(0, |a| a.len() as u64),
+                attachment: attachment.map(<[u8]>::to_vec),
+            };
+            all.insert(key, stored.clone());
+            Ok(stored)
+        }
+        fn delete(&self, kind: Kind, name: &str, expected_revision: i64) -> Result<()> {
+            let mut all = records();
+            let key = self.key(kind, name);
+            match all.get(&key) {
+                Some(old) if old.revision == expected_revision => {
+                    all.remove(&key);
+                    Ok(())
+                }
+                Some(_) => Err(format!("{name} was changed since it was read. Nothing was deleted.").into()),
+                None => Err(format!("{name} is no longer there.").into()),
+            }
+        }
+    }
 }

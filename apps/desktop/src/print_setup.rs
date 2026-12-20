@@ -164,7 +164,7 @@ fn native_print_setup(job: &serde_json::Value) -> Result<Option<NativeChoice>, S
 impl App {
     /// File > Print Setup: Windows' own box on Windows, SAM's window elsewhere.
     pub(crate) fn open_print_setup(&mut self) {
-        #[cfg(all(windows, not(feature = "headless-qa"), not(test)))]
+        #[cfg(all(windows, not(test)))]
         {
             let page = self.layout_page_setup();
             let job = serde_json::json!({
@@ -185,9 +185,13 @@ impl App {
     fn open_print_setup_window(&mut self) {
         let (tx, rx) = channel();
         // The headless build never asks Windows (a hidden PowerShell that outlasts the walk's frames): the window says so.
-        if cfg!(any(feature = "headless-qa", test)) {
+        if cfg!(test) {
             let _ = tx.send(Err("The printer list is not read in this build.".to_owned()));
         } else {
+            // The browser starts no thread (and lists no printers): the answer is sent here.
+            #[cfg(target_arch = "wasm32")]
+            let _ = tx.send(list_printers());
+            #[cfg(not(target_arch = "wasm32"))]
             std::thread::spawn(move || { let _ = tx.send(list_printers()); });
         }
         self.print_setup = Some(PrintSetup { native: None, lookup: Some(rx), printers: None, chosen: chosen() });

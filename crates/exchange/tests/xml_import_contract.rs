@@ -231,6 +231,7 @@ fn refuses_what_the_profile_does_not_name_and_imports_nothing() {
     accepted(&base.replace("<Name>Prepare test work</Name>", "<Name>Prepare</Name><UserDefined>1</UserDefined>"));
     accepted(&base.replace("<RelationshipLagCalendar>Predecessor Activity Calendar", "<RelationshipLagCalendar>24 Hour Calendar"));
     refused(&base.replace("<Start>13:00:00</Start>", "<Start>13:00:30</Start>"), "Calendar");
+    refused(&base.replace("<Finish>16:59:00</Finish>", "<Finish>16:59:30</Finish>"), "Calendar");
     refused(&base.replace("<Finish>16:59:00</Finish>", "<Finish>17:00:00</Finish>"), "Calendar");
     accepted(&base.replace("<StandardWorkWeek>", "<HolidayOrException><Date>x</Date></HolidayOrException><StandardWorkWeek>"));
     refused(&base.replace("<ParentEPSObjectId>3667</ParentEPSObjectId>\n", ""), "ParentEPSObjectId");
@@ -391,30 +392,34 @@ fn xml_milestone_links_round_trip_all_four_types_and_signed_lag() {
 }
 
 #[test]
-fn the_size_limit_is_the_same_on_both_sides_of_the_boundary() {
+fn a_large_xml_is_kept_whole_up_to_the_xer_source_limit() {
+    // The XML is kept as an XER-shaped source, so its limit is the XER source limit (256 MiB), not a 2 MiB slot.
+    assert_eq!(xml_import::MAX_XML_SOURCE_BYTES, sam_exchange::project_import::MAX_SOURCE_BYTES);
     let base = fixture();
-    let with_padding = |n: usize| base.replacen("  <Project>\n", &format!("  <!--{}-->\n  <Project>\n", "x".repeat(n)), 1);
-    let (mut lo, mut hi) = (0usize, 3 * 1024 * 1024);
-    assert!(import(&with_padding(lo)).is_ok());
-    assert!(import(&with_padding(hi)).is_err());
-    while hi - lo > 1 {
-        let mid = (lo + hi) / 2;
-        if import(&with_padding(mid)).is_ok() { lo = mid } else { hi = mid }
-    }
-    // lo is the largest padding accepted; lo + 1 is the first refused, with SAM's own message.
-    let e = import(&with_padding(lo + 1)).err().unwrap();
-    assert!(e.contains("too large to keep beside an editable project") && e.contains("not imported"), "{e}");
-    let ok = import(&with_padding(lo)).unwrap();
+    // 6 MiB of padding (well past the old 1.5 MB limit) is read, kept byte for byte, and written back unchanged.
+    let big = base.replacen("  <Project>\n", &format!("  <!--{}-->\n  <Project>\n", "x".repeat(6 * 1024 * 1024)), 1);
+    let ok = import(&big).unwrap();
     let source = ok.document.source_xer.as_ref().unwrap();
-    let limit = sam_exchange::xml_import::MAX_XML_SOURCE_BYTES;
-    assert!(source.bytes.len() <= limit && source.bytes.len() + 4 > limit - 4, "{}", source.bytes.len());
-    // An edit that grows the file past the slot is still written (it is valid XML); SAM itself would not import that file again.
-    let mut grown = ok.document.clone();
-    grown.activity_names.insert("A1000".into(), "A much longer activity name than before".into());
-    let out = xml_export::export(&grown, false).unwrap();
-    assert!(out.bytes.len() > base.len() + lo + 9);
-    assert!(import(&String::from_utf8(out.bytes).unwrap()).err().unwrap().contains("too large"));
-    eprintln!("largest accepted padding {lo} bytes (file {} bytes), retained slot {} bytes", base.len() + lo + 9, source.bytes.len());
+    assert!(source.bytes.len() > big.len() && source.bytes.len() <= xml_import::MAX_XML_SOURCE_BYTES, "{}", source.bytes.len());
+    let out = xml_export::export(&ok.document, false).unwrap();
+    assert!(out.report.unchanged);
+    assert_eq!(out.bytes, big.as_bytes());
+    // An edit to a large file still patches only the edited element and the result imports again.
+    let mut edited = ok.document.clone();
+    edited.activity_names.insert("A1000".into(), "A much longer activity name than before".into());
+    let out = xml_export::export(&edited, false).unwrap();
+    assert!(out.bytes.len() > big.len());
+    assert!(import(&String::from_utf8(out.bytes).unwrap()).is_ok());
+}
+
+#[test]
+fn a_file_that_is_not_xml_is_said_so_in_plain_words() {
+    let mut mpp = vec![0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
+    mpp.extend_from_slice(&[0; 64]);
+    let e = xml_import::preview(mpp, ctx()).err().unwrap();
+    assert!(e.contains(".mpp") && e.contains("Save As") && !e.contains("[byte 0]"), "{e}");
+    let e = xml_import::preview(b"just some words".to_vec(), ctx()).err().unwrap();
+    assert!(e.contains("not XML") && !e.contains("[byte 0]"), "{e}");
 }
 
 /// Replaces `from` with `to` inside the nth `<Activity>` block only.
@@ -691,7 +696,6 @@ fn what_the_resource_profile_does_not_carry_is_refused_naming_it() {
         (replace(&base, "<Id>ENG</Id>", "<Id>ENG</Id>\n    <PrimaryRoleObjectId>3</PrimaryRoleObjectId>"), "PrimaryRoleObjectId"),
         (replace(&base, "<ResourceType>Labor</ResourceType>", "<ResourceType>Crew</ResourceType>"), "ResourceType"),
         (replace(&base, "<CurrencyObjectId>1</CurrencyObjectId>\n    <DefaultUnitsPerTime>", "<CurrencyObjectId>9</CurrencyObjectId>\n    <DefaultUnitsPerTime>"), "names no Currency"),
-        (replace(&base, "<UnitOfMeasureObjectId>7</UnitOfMeasureObjectId>", ""), "unit of measure"),
         (replace(&base, "<ResourceType>Labor</ResourceType>", "<ResourceType>Labor</ResourceType>\n    <UnitOfMeasureObjectId>7</UnitOfMeasureObjectId>"), "unit of measure"),
         (replace(&base, "<UnitOfMeasureObjectId>7</UnitOfMeasureObjectId>", "<UnitOfMeasureObjectId>8</UnitOfMeasureObjectId>"), "names no UnitOfMeasure"),
         (replace(&base, "<ResourceObjectId>502</ResourceObjectId>\n  </ResourceRate>", "<ResourceObjectId>599</ResourceObjectId>\n  </ResourceRate>"), "names no Resource"),
@@ -710,14 +714,16 @@ fn what_the_resource_profile_does_not_carry_is_refused_naming_it() {
     assert!(shifted.report.notes.iter().any(|n| n.contains("Shift 3 is not imported")), "{:?}", shifted.report.notes);
     accepted(&replace(&base, "<Id>ENG</Id>", "<Id>ENG</Id>\n    <Surprise>1</Surprise>"));
     accepted(&replace(&base, "<PricePerUnit>50</PricePerUnit>", "<PricePerUnit>50</PricePerUnit>\n    <ShiftPeriodObjectId>4</ShiftPeriodObjectId>"));
+    // A Material resource with no unit of measure is read as one with none (SAM's own export writes a nil unit for it).
+    accepted(&replace(&base, "<UnitOfMeasureObjectId>7</UnitOfMeasureObjectId>", ""));
     // A resource with no rate has no price and the standard behaviour reads its assignment unpriced (SAM's own XML export of one must import):
     // move the Material resource's only rate to the Labor resource.
     let no_rate = replace(&base, "<ResourceObjectId>502</ResourceObjectId>\n  </ResourceRate>", "<ResourceObjectId>501</ResourceObjectId>\n  </ResourceRate>");
     import(&no_rate).unwrap_or_else(|e| panic!("an assigned resource with no ResourceRate is read unpriced: {e}"));
-    // The same resource assigned twice to one activity is ambiguous.
+    // The same resource assigned twice to one activity is read (files from other programs carry it; each assignment keeps its own ObjectId).
     let twice = replace(&base, "<ActivityObjectId>35848</ActivityObjectId>", "<ActivityObjectId>35847</ActivityObjectId>");
     let twice = replace(&twice, "<ResourceObjectId>502</ResourceObjectId>\n    </ResourceAssignment>", "<ResourceObjectId>501</ResourceObjectId>\n    </ResourceAssignment>");
-    refused(&twice, "twice");
+    accepted(&twice);
 }
 
 /// where the reviewed resource copy types them. Not run yet.

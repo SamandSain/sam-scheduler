@@ -269,6 +269,8 @@ fn shown(op: &str, target: Value, project: Option<(&str, i64)>, fingerprint: &st
         "commit_op": format!("{op}.commit"),
         "target": target,
         "fingerprint": fingerprint,
+        // The one name the guides use for the code; `fingerprint` stays for scripts.
+        "approval_code": fingerprint,
         "line_count": staged.lines.len(),
         "lines_sha256": lines_sha256,
         "lines_complete": staged.lines.len() <= MAX_SHOWN_LINES,

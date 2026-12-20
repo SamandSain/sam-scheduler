@@ -194,6 +194,10 @@ impl Store {
 .map_err(|error| Failure::Invalid(format!("The reconciled project is not a valid project: {error}")))?;
         let merged = admit(merged, head)?;
         let changed = serde_json::to_value(&merged)? != head_value;
+        // No new revision is made when nothing differs: the sentence must not say one was saved.
+        let sentence = if changed { sentence } else { offline::unchanged_sentence(head) };
+        // The same rule as the online merge commit: a project set to schedule automatically is saved calculated.
+        let merged = crate::record_merge::calculated(merged, head);
         let saved = Self::save_in(&tx, project_id, account, head, merged, changed).await?;
         tx.execute("DELETE FROM sam_offline_sessions WHERE project_id = $1 AND account_id = $2", &[&project_id, &account.id]).await?;
         let settled = Value::Array(conflicts.clone());
@@ -308,8 +312,7 @@ mod tests {
     /// The same on the server's seed (PostgreSQL only).
     #[tokio::test]
     async fn the_server_seeds_a_resource_copy_holding_a_value_the_compat_rules_do_not_cover() {
-        let Ok(url) = std::env::var("SAM_TEST_DATABASE_URL") else { return };
-        let store = Store::connect(&url).unwrap();
+        let Some(store) = Store::connect_test_database().await else { return };
         let id = format!("M1SEED{}", std::process::id());
         assert_eq!(store.seed(resource_copy(&id)).await.unwrap(), id);
         let mut native = resource_copy(&format!("M1NATIVE{}", std::process::id()));

@@ -293,7 +293,14 @@ pub fn retained_unscheduled(document: &sam_domain::workspace::ProjectDocument) -
     let Some(source) = &document.source_xer else { return false };
     let Ok((xer, project)) = crate::retained_project(source, Some(&document.input.project.id)) else { return false };
     let Ok(task) = xer.table("TASK") else { return false };
-    let (Ok(owner), Ok(early)) = (task.field("proj_id"), task.field("early_start_date")) else { return true };
+    let (Ok(owner), Ok(early)) = (task.field("proj_id"), task.field("early_start_date")) else {
+        // The XML projection has no early date columns. A dated source
+        // already includes its curve adjustment. Do not spread it again.
+        if let Ok(Some(bytes)) = crate::xml_import::retained_xml(source) {
+            return !crate::xml_import::has_remaining_dates(bytes);
+        }
+        return true;
+    };
     !task.rows.iter().filter(|row| row[owner] == project).any(|row| !row[early].trim().is_empty())
 }
 
@@ -317,10 +324,7 @@ pub fn retained_planned_dates(
     }
     Ok(dates)
 }
-/// The longest remaining duration of each activity's assignments, in whole minutes (TASKRSRC remain_qty over
-/// remain_qty_per_hr, rounded to the minute), with the resource calendars (RSRC clndr_id, blank for a resource without
-/// one) of the rows that count, by TASK task_id. Rows without a positive rate or a readable number, and rows with an
-/// assignment lag, give none.
+
 /// The task ids with an assignment that drives its activity's dates (TASKRSRC rollup_dates_flag Y).
 /// Rows the load took out for naming a resource the file does not define count too (`XerDocument::assignment_tables`).
 fn driving_task_ids(xer: &XerDocument) -> BTreeSet<String> {
@@ -335,7 +339,12 @@ fn driving_task_ids(xer: &XerDocument) -> BTreeSet<String> {
     out
 }
 
-fn assignment_remaining(xer: &XerDocument) -> BTreeMap<String, (u32, BTreeSet<String>)> {
+/// The longest remaining duration of each activity's assignments, in whole minutes (TASKRSRC remain_qty over
+/// remain_qty_per_hr, rounded to the minute), with the resource calendars (RSRC clndr_id, blank for a resource without
+/// one) of the rows that count, by TASK task_id. Rows without a positive rate or a readable number, and rows with an
+/// assignment lag, give none.
+/// XML export must use the same rates and rounding as opening the calculated file.
+pub(crate) fn assignment_remaining(xer: &XerDocument) -> BTreeMap<String, (u32, BTreeSet<String>)> {
     let mut out = BTreeMap::new();
     for table in xer.assignment_tables() {
         assignment_remaining_of(xer, table, &mut out);
@@ -1203,8 +1212,11 @@ fn project_tables(
         // Keep the numeric identity distinct when a code or generated path
         // cannot serve as a SAM WBS ID.
         let generated = repeats[code.as_str()] > 1;
-        // The standard ID rule (sam_domain::workspace::compat_short_id): 40 characters, no character restricted.
-        let valid = sam_domain::workspace::compat_short_id(&candidate, sam_domain::workspace::MAX_COMPAT_ID_CHARS);
+        // The standard ID rule for an ID already in a file (sam_domain::workspace::saved_short_id): 40 characters, no outer spaces or
+        // control characters. The strict rule for a NEW ID must not apply here: a project saved with a hidden character in its ID
+        // reads its retained file back with the same WBS ID it was saved with, or its exports find no project root. A new import
+        // is refused for such a character by the commands' `validate_new_ids`.
+        let valid = sam_domain::workspace::saved_short_id(&candidate, sam_domain::workspace::MAX_COMPAT_ID_CHARS);
         let aliased = !valid || (generated && proposed_counts[&candidate] > 1);
         let sam_id = if aliased {
             let digest = sha256(id.as_bytes());

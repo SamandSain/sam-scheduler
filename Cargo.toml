@@ -1,10 +1,10 @@
 [workspace]
-members = ["crates/domain", "crates/exchange", "crates/compare", "crates/engine", "crates/storage", "crates/commands", "crates/lan-client", "crates/agent", "apps/cli", "apps/desktop", "apps/server", "crates/service-host"]
+members = ["crates/domain", "crates/exchange", "crates/compare", "crates/engine", "crates/storage", "crates/commands", "crates/lan-client", "crates/agent", "apps/cli", "apps/desktop", "apps/server", "crates/service-host", "crates/ui-kit", "apps/web", "crates/storage-web", "crates/commands-web"]
 resolver = "2"
 exclude = ["vendor"]
 
 [workspace.package]
-version = "0.4.2"
+version = "0.4.3"
 edition = "2024"
 rust-version = "1.99"
 license = "GPL-3.0-only"
@@ -24,11 +24,14 @@ sam-engine = { path = "crates/engine" }
 sam-storage = { path = "crates/storage" }
 sam-commands = { path = "crates/commands" }
 sam-lan-client = { path = "crates/lan-client" }
+sam-ui-kit = { path = "crates/ui-kit" }
 sam-agent = { path = "crates/agent" }
-rusqlite = { version = "0.40.2", features = ["bundled", "backup"] }
+rusqlite = { version = "0.40.2", features = ["bundled", "backup", "hooks"] }
 # "clipboard": copy and paste in every text box.
 eframe = { version = "0.37.0", default-features = false, features = ["default_fonts", "glow", "wgpu", "accesskit", "x11", "wayland", "clipboard"] }
 chrono = { version = "0.4", default-features = false, features = ["std"] }
+# web-time: the browser's clock behind std's Instant / SystemTime names.
+web-time = "1"
 # Added by DEPS-0-CRATES (the only bundle that edits the dependency lists). Each is used by the crate named.
 # zip: XER/XML/XLSX archives (sam-exchange); pure-Rust deflate only, no encryption or other codecs.
 zip = { version = "9.5.1", default-features = false, features = ["deflate"] }
@@ -39,6 +42,11 @@ rust_xlsxwriter = "0.102.0"
 lettre = { version = "0.11.23", default-features = false, features = ["smtp-transport", "builder", "rustls-tls"] }
 # pdf-writer: low-level PDF output for printing (apps/desktop).
 pdf-writer = "0.15.0"
+# Report PDFs that hold Arabic, Hebrew and other scripts the built-in font cannot draw: shaping, right-to-left order, font reading, compression.
+harfrust = "0.12.0"
+skrifa = "0.44.0"
+unicode-bidi = "0.3.18"
+miniz_oxide = "0.8.9"
 # spellbook: Hunspell-compatible spell checking; the dictionary files are data, not part of this crate (apps/desktop).
 spellbook = "0.4.2"
 # egui_tiles: dockable, splittable panes. 0.18.0 is the release built for egui 0.37 (egui_dock stops at egui 0.36) (apps/desktop).

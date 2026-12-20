@@ -45,3 +45,18 @@ fn what_the_export_writes_the_import_check_reads_back() {
         Err(_) => assert!(!path.exists()),
     }
 }
+
+#[test]
+fn snapshots_stay_in_sam_while_the_current_schedule_exports() {
+    let mut session = Session::new(new_document("SDX", "Export", "2026-11-09 08:00").unwrap()).unwrap();
+    session.execute(sam_commands::Command::UpsertActivity {
+        previous_id: None, id: "A1000".into(), name: "Pour".into(), wbs: "ROOT".into(), duration_hours: 8,
+    }).unwrap();
+    session.schedule().unwrap();
+    let before = session.export_sdef_bytes().unwrap().0;
+    session.capture_baseline_in_memory("Plan", Default::default()).unwrap();
+    let (bytes, report) = session.export_sdef_bytes().unwrap();
+    assert_eq!(bytes, before);
+    assert_eq!(report.baselines_left_out, 1);
+    assert_eq!(session.list_baselines().len(), 1);
+}

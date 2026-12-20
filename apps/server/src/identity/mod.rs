@@ -354,6 +354,8 @@ impl Store {
         for add in preview.plan.adds.iter().filter(|a| a.selected) {
             let id = add.account_id.as_str();
             let (token, token_digest) = new_token(&tx).await?;
+            // A new account has an editor seat: refuse it when the editor limit is full.
+            crate::seats::require_room(&tx, id).await?;
             tx.execute("INSERT INTO sam_accounts (account_id, token_digest) VALUES ($1, $2)", &[&id, &token_digest.as_slice()]).await?;
             tx.execute("INSERT INTO sam_account_info (account_id, display_name, email, source) VALUES ($1, $2, $3, 'ldif')",
                 &[&id, &add.fields.display_name, &add.fields.email]).await?;

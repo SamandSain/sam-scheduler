@@ -103,20 +103,22 @@ struct Commit<'a> {
     preview_sha256: &'a str,
 }
 
+#[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
+#[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
 impl Client {
     /// Administrator: the LDAP settings and the accounts that sign in through the directory.
-    pub fn ldap_settings(&self) -> Result<LdapReading, RequestError> {
-        self.admin_get("/api/v1/admin/ldap")
+    pub async fn ldap_settings(&self) -> Result<LdapReading, RequestError> {
+        self.admin_get("/api/v1/admin/ldap").await
     }
 
     /// Administrator: review a change; nothing is saved.
-    pub fn preview_ldap(&self, request: &LdapRequest) -> Result<LdapPreview, RequestError> {
-        self.admin_post("/api/v1/admin/ldap-preview", request)
+    pub async fn preview_ldap(&self, request: &LdapRequest) -> Result<LdapPreview, RequestError> {
+        self.admin_post("/api/v1/admin/ldap-preview", request).await
     }
 
     /// Administrator: save exactly the reviewed change (refused on another digest, revision or a lost administrator).
-    pub fn commit_ldap(&self, request: &LdapRequest, preview_sha256: &str) -> Result<(), RequestError> {
-        self.admin_post::<serde::de::IgnoredAny>("/api/v1/admin/ldap", &Commit { request, preview_sha256 }).map(|_| ())
+    pub async fn commit_ldap(&self, request: &LdapRequest, preview_sha256: &str) -> Result<(), RequestError> {
+        self.admin_post::<serde::de::IgnoredAny>("/api/v1/admin/ldap", &Commit { request, preview_sha256 }).await.map(|_| ())
     }
 }
 

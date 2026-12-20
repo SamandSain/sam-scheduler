@@ -6,24 +6,27 @@
 use crate::app::App;
 use eframe::egui;
 use sam_domain::issue_notify::{Member, Notify, Record};
+use crate::jobs::wait;
 use sam_lan_client::Client;
-use std::sync::mpsc::{self, Receiver, TryRecvError};
+use std::sync::mpsc::{Receiver, TryRecvError};
 
 /// What the server told the window after a request.
 struct Reply { members: Vec<Member>, history: Vec<Record>, note: String }
 
 enum Operation { Load, Send(Notify) }
 
-fn run(client: &Client, project: &str, issue: &str, operation: Operation) -> Result<Reply, String> {
+#[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
+#[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
+async fn run(client: &Client, project: &str, issue: &str, operation: Operation) -> Result<Reply, String> {
     let note = match operation {
         Operation::Load => "Recipients and history loaded.".to_string(),
         Operation::Send(request) => {
-            let receipt = client.notify_issue(project, &request).map_err(|e| e.to_string())?;
+            let receipt = client.notify_issue(project, &request).await.map_err(|e| e.to_string())?;
             format!("Notification {} recorded in the local mail capture for {} recipient(s). Nothing was sent.", receipt.seq, receipt.captured.len())
         }
     };
-    let members = client.notify_members(project).map_err(|e| e.to_string())?.members;
-    let history = client.notify_history(project, issue).map_err(|e| e.to_string())?.history;
+    let members = client.notify_members(project).await.map_err(|e| e.to_string())?.members;
+    let history = client.notify_history(project, issue).await.map_err(|e| e.to_string())?.history;
     Ok(Reply { members, history, note })
 }
 
@@ -49,12 +52,10 @@ impl IssueNotify {
     }
 
     fn start(&mut self, ctx: &egui::Context, operation: Operation) -> Result<(), String> {
-        let (tx, rx) = mpsc::channel();
-        let (client, project, issue, context) = (self.client.clone(), self.project.clone(), self.issue_id.clone(), ctx.clone());
-        std::thread::Builder::new().name("sam-issue-notify".into()).spawn(move || {
-            let _ = tx.send(run(&client, &project, &issue, operation));
-            context.request_repaint();
-        }).map_err(|error| format!("Could not start the Notify request: {error}"))?;
+        let (client, project, issue) = (self.client.clone(), self.project.clone(), self.issue_id.clone());
+        let rx = crate::jobs::spawn("sam-issue-notify", ctx, crate::jobs::job!(move {
+            wait!(run(&client, &project, &issue, operation))
+        })).map_err(|error| format!("Could not start the Notify request: {error}"))?;
         self.waiting = Some(rx);
         Ok(())
     }

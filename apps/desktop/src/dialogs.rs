@@ -70,7 +70,10 @@ pub enum Dialog {
     FundingDictionary(crate::funding_dictionary_ui::FundingDictionary),
     CompanyCalendars(Box<crate::company_calendars_ui::CompanyCalendars>),
     /// ADMIN-DB (B32).
+    #[cfg(not(target_arch = "wasm32"))]
     WorkspaceAdmin(Box<crate::workspace_admin_ui::WorkspaceAdmin>),
+    #[cfg(target_arch = "wasm32")]
+    WorkspaceAdmin(crate::browser_absent::Absent),
     ScheduleComparison(Box<crate::schedule_comparison_ui::ScheduleComparison>),
     /// Window Analysis (0.3, window_analysis_ui.rs): the analyst's note for one window.
     WindowAnalysisNote(Box<crate::window_analysis_ui::WaNote>),
@@ -99,22 +102,49 @@ pub enum Dialog {
     GlobalSecurity(Box<crate::global_security_ui::GlobalSecurity>),
     ExchangeTemplates(Box<crate::exchange_templates_ui::State>),
     Jobs(Box<crate::jobs_ui::Jobs>),
+    #[cfg(not(target_arch = "wasm32"))]
     ProjectAccess(crate::checkout_ui::Access),
+    #[cfg(target_arch = "wasm32")]
+    ProjectAccess(crate::browser_absent::Absent),
+    #[cfg(not(target_arch = "wasm32"))]
     DatabaseConnectionSettings(crate::connection_settings_ui::ConnectionSettings),
+    #[cfg(target_arch = "wasm32")]
+    DatabaseConnectionSettings(crate::browser_absent::Absent),
+    #[cfg(not(target_arch = "wasm32"))]
     OpenCompatDatabase(Box<crate::compat_database_ui::OpenCompatDatabase>),
+    #[cfg(target_arch = "wasm32")]
+    OpenCompatDatabase(crate::browser_absent::Absent),
+    #[cfg(not(target_arch = "wasm32"))]
     EppmConnections(Box<crate::eppm_ui::EppmConnections>),
+    #[cfg(target_arch = "wasm32")]
+    EppmConnections(crate::browser_absent::Absent),
+    #[cfg(not(target_arch = "wasm32"))]
     StatusUpdates(Box<crate::status_review_ui::StatusUpdates>),
+    #[cfg(target_arch = "wasm32")]
+    StatusUpdates(crate::browser_absent::Absent),
     Timesheets(Box<crate::timesheets_ui::Timesheets>),
+    #[cfg(not(target_arch = "wasm32"))]
     ProjectCopyDelete(crate::project_copy_ui::CopyDelete),
+    #[cfg(target_arch = "wasm32")]
+    ProjectCopyDelete(crate::browser_absent::Absent),
+    #[cfg(not(target_arch = "wasm32"))]
     UndoImport(crate::undo_import_ui::UndoImport),
+    #[cfg(target_arch = "wasm32")]
+    UndoImport(crate::browser_absent::Absent),
+    #[cfg(not(target_arch = "wasm32"))]
     SendProject(crate::send_project_ui::SendProject),
+    #[cfg(target_arch = "wasm32")]
+    SendProject(crate::browser_absent::Absent),
     /// File > Import / Export pages for IPMDAR, SDEF, UN/CEFACT and XLSX (X-a reference case).
     Formats(Box<crate::exchange_formats_ui::Page>),
     /// File > Import and File > Export as the standard wizard.
     FileWizard(Box<crate::file_wizard::Wizard>),
     /// File > Select Project Portfolio, and File > Open's "...".
     SelectPortfolio(Box<crate::portfolio_select_ui::SelectPortfolio>),
+    #[cfg(not(target_arch = "wasm32"))]
     WorkOffline(crate::offline_ui::WorkOffline),
+    #[cfg(target_arch = "wasm32")]
+    WorkOffline(crate::browser_absent::Absent),
     /// Merge with Latest Revision.
     RecordMerge(Box<crate::record_merge_ui::RecordMerge>),
     /// LDAP sign-in settings (administrators) and the directory sign-in.
@@ -169,7 +199,10 @@ pub enum Dialog {
     EnterpriseCodes { manager: Box<crate::enterprise_codes_ui::Manager> },
     GlobalNames { draft: Box<crate::global_names::Draft> },
     GlobalChangeFile { draft: Box<crate::pcf_ui::Draft> },
+    #[cfg(not(target_arch = "wasm32"))]
     Reflections(Box<crate::reflection_ui::Reflections>),
+    #[cfg(target_arch = "wasm32")]
+    Reflections(crate::browser_absent::Absent),
     GlobalChangeRules(Box<crate::global_change_ui::GlobalChangeRules>),
     PlannerLayouts(Box<crate::planner_profiles::Panel>),
     PlannerPrint {
@@ -594,9 +627,15 @@ fn text(ui: &mut egui::Ui, label: &str, value: &mut String, hint: &str) {
     ui.end_row();
 }
 pub(crate) fn path_text(ui: &mut egui::Ui, value: &mut String, kind: crate::file_picker::Kind) {
-    let label = ui.label("Full file path");
+    let label = ui.label(match (crate::app::in_tryout(), kind) {
+        (true, crate::file_picker::Kind::Open) => "File to bring in",
+        (true, _) => "File name",
+        _ => "Full file path",
+    });
     // A folder (the workspace's own) is not a file to read: an Open box starts empty rather than showing it.
     if kind == crate::file_picker::Kind::Open && !value.trim().is_empty() && std::path::Path::new(value.trim()).is_dir() { value.clear(); }
+    // The browser has no folder to start from: an Open box starts empty (Browse... fills it).
+    if crate::app::in_tryout() && kind == crate::file_picker::Kind::Open && !value.trim().is_empty() && !value.trim().starts_with("upload/") && value.trim().ends_with(['/', '\\']) { value.clear(); }
     // The box shows the whole path; the standard file pages carry no separate file-name line.
     crate::file_picker::path_box(ui, value, kind, "Choose a file", f32::INFINITY).labelled_by(label.id);
 }
@@ -781,13 +820,9 @@ fn column_key(ui: &egui::Ui) -> egui::Id {
     egui::Id::new("sam-dialog-button-column").with(ui.layer_id())
 }
 
-/// The widest a dialog's controls are drawn, left of the standard button column.
-pub(crate) const DIALOG_WIDTH: f32 = 690.;
+pub(crate) use sam_ui_kit::layout::{DIALOG_WIDTH, TEXT_MEASURE};
 /// The narrowest a dialog's body is drawn: enough for its title; below that the body is as wide as its controls (r18).
 pub(crate) const DIALOG_MIN_WIDTH: f32 = 260.;
-/// The width a dialog's notes wrap at when its controls are narrower (window rule 8: a readable measure, about the reference's
-/// dialog width at SAM's text size).
-pub(crate) const TEXT_MEASURE: f32 = 460.;
 
 /// Starts the standard button column for the dialog drawn in this frame (show_dialog, before the dialog's controls): its top is
 /// the dialog's first line, its left edge `x`, a fixed place right of the controls' widest extent.
@@ -1080,6 +1115,7 @@ fn project_import_review(ui: &mut egui::Ui, preview: &sam_commands::obs_import::
 
 impl App {
     pub fn show_dialog(&mut self, ctx: &egui::Context) {
+        browser_call::set_ctx(ctx);
         self.open_staged_review();
         let Some(mut dialog) = self.dialog.take() else {
             return;
@@ -1813,14 +1849,15 @@ impl App {
                     if users_clicked && self.lan.active() {
                         // With a SAM server open the holders come from the server, not the local workspace.
                         let origin = self.lan.target().0;
-                        let (tx, rx) = std::sync::mpsc::channel();
-                        let context = ctx.clone();
-                        std::thread::spawn(move || {
-                            let _ = tx.send(crate::compat_windows::project_users_from_server(&origin));
-                            context.request_repaint();
-                        });
-                        self.project_users_wait = Some(rx);
-                        self.project_users = Some(Ok(Vec::new()));
+                        match crate::jobs::spawn("sam-project-users", ctx, crate::jobs::job!(move {
+                            crate::jobs::wait!(crate::compat_windows::project_users_from_server(&origin))
+                        })) {
+                            Ok(rx) => {
+                                self.project_users_wait = Some(rx);
+                                self.project_users = Some(Ok(Vec::new()));
+                            }
+                            Err(error) => self.project_users = Some(Err(format!("Could not start the request: {error}"))),
+                        }
                     } else if users_clicked && let Some(store) = self.store.as_ref() {
                         let open: Vec<String> = self.session.iter().chain(self.open_projects.other.values())
 .map(|s| s.document().input.project.id.clone()).collect();
@@ -1906,6 +1943,7 @@ impl App {
                     (close, outcome) = draft.show(self, ui, ctx);
                     action = draft.take_action();
                 },
+                #[cfg(not(target_arch = "wasm32"))]
                 Dialog::WorkspaceAdmin(draft) => {
                     (close, outcome) = draft.show(self, ui, ctx);
                 },
@@ -1991,33 +2029,41 @@ impl App {
                 Dialog::MailSettings(draft) => {
                     (close, outcome) = draft.show(self, ui, ctx);
                 },
+                #[cfg(not(target_arch = "wasm32"))]
                 Dialog::DatabaseConnectionSettings(draft) => {
                     (close, outcome) = draft.show(ui);
                 },
+                #[cfg(not(target_arch = "wasm32"))]
                 Dialog::OpenCompatDatabase(draft) => {
                     close = draft.show(ui);
                 },
+                #[cfg(not(target_arch = "wasm32"))]
                 Dialog::EppmConnections(draft) => {
                     close = draft.show(ui);
                 },
+                #[cfg(not(target_arch = "wasm32"))]
                 Dialog::StatusUpdates(draft) => {
                     close = draft.show(ui);
                 },
                 Dialog::Timesheets(draft) => {
                     close = draft.show(self, ui, ctx);
                 },
+                #[cfg(not(target_arch = "wasm32"))]
                 Dialog::ProjectAccess(draft) => {
                     (close, outcome) = draft.show(self, ui, ctx);
                     if let Some(next) = draft.take_action() { action = Some(next); }
                 },
+                #[cfg(not(target_arch = "wasm32"))]
                 Dialog::ProjectCopyDelete(draft) => {
                     (close, outcome) = draft.show(self, ui, ctx);
                     if let Some(next) = draft.take_action() { action = Some(next); }
                 },
+                #[cfg(not(target_arch = "wasm32"))]
                 Dialog::UndoImport(draft) => {
                     (close, outcome) = draft.show(self, ui, ctx);
                     if let Some(next) = draft.take_action() { action = Some(next); }
                 },
+                #[cfg(not(target_arch = "wasm32"))]
                 Dialog::Reflections(draft) => {
                     (close, outcome) = draft.show(self, ui, ctx);
                     if let Some(next) = draft.take_action() { action = Some(next); }
@@ -2026,9 +2072,15 @@ impl App {
                     (close, outcome) = draft.show(self, ui, ctx);
                     if let Some(next) = draft.take_action() { action = Some(next); }
                 },
+                #[cfg(not(target_arch = "wasm32"))]
                 Dialog::SendProject(draft) => {
                     (close, outcome) = draft.show(self, ui);
                 },
+                // These windows work on a local workspace or database, which the browser does not have; they cannot be opened there.
+                #[cfg(target_arch = "wasm32")]
+                Dialog::WorkspaceAdmin(_) | Dialog::DatabaseConnectionSettings(_) | Dialog::OpenCompatDatabase(_) | Dialog::EppmConnections(_)
+                | Dialog::StatusUpdates(_) | Dialog::ProjectAccess(_) | Dialog::ProjectCopyDelete(_) | Dialog::UndoImport(_)
+                | Dialog::Reflections(_) | Dialog::SendProject(_) | Dialog::WorkOffline(_) => close = true,
                 Dialog::FileWizard(wizard) => {
                     let (done, next) = wizard.show(self, ui);
                     close = done;
@@ -2046,6 +2098,7 @@ impl App {
                     if let Some(next) = out.action { action = Some(next); }
                     if let Some(next) = out.replacement { replacement = Some(next); }
                 },
+                #[cfg(not(target_arch = "wasm32"))]
                 Dialog::WorkOffline(draft) => {
                     (close, outcome) = draft.show(ui, ctx);
                     if let Some(next) = draft.take_action() { action = Some(next); }
@@ -2449,12 +2502,12 @@ impl App {
                     });
                     crate::kit::rule(ui);
                     if let Some(direction)=match file_action {FileAction::Import=>Some(crate::import_export_wizards::Direction::Import),FileAction::ExportSam|FileAction::ExportCsv|FileAction::ExportXer|FileAction::ExportGroupXer|FileAction::ExportXerNames|FileAction::ExportXerSourceEdits|FileAction::ExportXml=>Some(crate::import_export_wizards::Direction::Export),_=>None} {crate::import_export_wizards::show(ui,direction);}
-                    if *file_action==FileAction::Import {if let Some(next)=crate::exchange_formats_ui::import_tabs(ui,crate::exchange_formats_ui::ImportTab::Sam,path,false){replacement=Some(next);}}
+                    if *file_action==FileAction::Import && !crate::app::in_tryout() {if let Some(next)=crate::exchange_formats_ui::import_tabs(ui,crate::exchange_formats_ui::ImportTab::Sam,path,false){replacement=Some(next);}}
                     if *file_action==FileAction::ExportSource {ui.label("Saves the file the project was imported from, exactly as it was. Your later edits and SAM's calculated dates are not included.");}
                     if matches!(file_action,FileAction::ExportSam|FileAction::ExportCsv|FileAction::ExportXer|FileAction::ExportGroupXer|FileAction::ExportXerNames|FileAction::ExportXerSourceEdits|FileAction::ExportXml) {
                         let previous=*file_action;
                         ui.horizontal_wrapped(|ui| {
-                            ui.selectable_value(file_action,FileAction::ExportSam,"SAM project (.sam.json)");
+                            if !crate::app::in_tryout() { ui.selectable_value(file_action,FileAction::ExportSam,"SAM project (.sam.json)"); }
                             ui.selectable_value(file_action,FileAction::ExportCsv,"Schedule table (.csv)");
                             if self.session.as_ref().is_some_and(|s|s.document().source_xer.is_some()) {
                                 ui.selectable_value(file_action,FileAction::ExportXer,"XER (.xer)");
@@ -2577,6 +2630,8 @@ impl App {
                             replacement=Some(next);
                         } else if let Some(Err(error)) = direction.map(|d|crate::import_export_wizards::check_path(d,path)) {
                             outcome=Some(Err(error));
+                        } else if let Some(refusal)=browser_file_refusal(*file_action) {
+                            outcome=Some(Err(refusal));
                         } else { match file_action {
                             FileAction::Import=>{action=Some(Action::Import(p));close=true;},
                             FileAction::ImportCodesXer=>{let r=self.import_codes_xer(&p);close=r.is_ok();outcome=Some(r);},
@@ -2598,21 +2653,23 @@ impl App {
                                 let version=if self.xer_export_version.is_empty() {self.session.as_ref().map_or(sam_exchange::xer_version::DEFAULT,|s|s.default_xer_version()).to_owned()} else {self.xer_export_version.clone()};
                                 let version=version.as_str();
                                 let result=self.session.as_ref().ok_or_else(||"No open project".to_owned()).and_then(|session|{
-                                    let obs=self.store.as_ref().map(|st|st.obs()).transpose()?;
+                                    // A shared project is not in the local workspace: its OBS and saved revision are not read there.
+                                    let shared=self.lan.active();
+                                    let obs=if shared {None} else {self.store.as_ref().map(|st|st.obs()).transpose()?};
                                     if let Some((approved,_))=xer_preview {
-                                        if let Some(store)=&self.store {
+                                        if let (Some(store),false)=(&self.store,shared) {
                                             if store.load(&session.document().input.project.id)?.revision!=session.revision() {
                                                 return Err("The saved project revision changed. Reopen it before exporting.".into());
                                             }
                                         }
                                         if let Some((preview,bytes))=self.stored_export_base(session,&p,export_date,currency,mode,version,obs.as_ref())? {
                                             if preview.approval_sha256!=*approved {
-                                                return Err("The export preview changed. Review it again before saving the XER.".into());
+                                                return Err("The export preview changed. Review it again before saving the XER. Nothing was saved.".into());
                                             }
                                             sam_commands::xer_export::publish_export(&p,&bytes)?;
                                             return Ok(Some(format!("Exported {} XER to {}.",if preview.report.calculated_dates_included {"calculated"} else {"inputs-only"},p.display())));
                                         }
-                                        let report=session.commit_xer_export_version(&p,export_date,currency,obs.as_ref(),mode,version,approved)?;
+                                        let report=commit_xer_file(session,&p,export_date,currency,obs.as_ref(),mode,version,approved)?;
                                         Ok(Some(format!("Exported {} XER to {}.",if report.calculated_dates_included {"calculated"} else {"inputs-only"},p.display())))
                                     } else {
                                         if let Some((preview,_))=self.stored_export_base(session,&p,export_date,currency,mode,version,obs.as_ref())? {
@@ -2639,13 +2696,13 @@ impl App {
                                     Err(error)=>{*xer_preview=None;outcome=Some(Err(error));}
                                 }
                             },
-                            FileAction::ExportSource=>outcome=Some(self.session.as_ref().ok_or_else(||"No open project".into()).and_then(|s|s.export_original_xer(&p)).map(|()|format!("Exported unchanged original source schedule: {}",p.display()))),
-                            FileAction::ExportXml=>outcome=Some(self.session.as_ref().ok_or_else(||"No open project".into()).and_then(|s|s.export_xml(&p)).map(|r|{let said=if r.unchanged { format!("Exported the imported XML unchanged: {}.",p.display()) } else { format!("Exported XML with {} edited elements: {}. Dates in the file are the imported ones; they are recalculated when the file is scheduled again.",r.edits.len(),p.display()) }; export_notes(said,&r.not_written)})),
-                            FileAction::ExportXerSourceEdits=>outcome=Some(self.session.as_ref().ok_or_else(||"No open project".into()).and_then(|s|s.export_xer_source_edits(&p)).map(|r|export_notes(format!("Exported {} source edits: {}. Dates remain reference values; no scheduling performed.",r.edits.len(),p.display()),&r.warnings))),
-                            FileAction::ExportXerNames=>outcome=Some(self.session.as_ref().ok_or_else(||"No open project".into()).and_then(|s|s.export_xer_names(&p)).map(|r|export_notes(format!("Exported {} source edits: {}. Other source schedule data is unchanged.",r.edits.len(),p.display()),&r.warnings))),
+                            FileAction::ExportSource=>outcome=Some(self.session.as_ref().ok_or_else(||"No open project".into()).and_then(|s|export_original_xer_file(s,&p)).map(|()|format!("Exported unchanged original source schedule: {}",p.display()))),
+                            FileAction::ExportXml=>outcome=Some(self.session.as_ref().ok_or_else(||"No open project".into()).and_then(|s|export_xml_file(s,&p)).map(|r|{let said=if r.unchanged { format!("Exported the imported XML unchanged: {}.",p.display()) } else { format!("Exported XML with {} edited elements: {}. Dates in the file are the imported ones; they are recalculated when the file is scheduled again.",r.edits.len(),p.display()) }; export_notes(said,&r.not_written)})),
+                            FileAction::ExportXerSourceEdits=>outcome=Some(self.session.as_ref().ok_or_else(||"No open project".into()).and_then(|s|export_xer_source_edits_file(s,&p)).map(|r|export_notes(format!("Exported {} source edits: {}. Dates remain reference values; no scheduling performed.",r.edits.len(),p.display()),&r.warnings))),
+                            FileAction::ExportXerNames=>outcome=Some(self.session.as_ref().ok_or_else(||"No open project".into()).and_then(|s|export_xer_names_file(s,&p)).map(|r|export_notes(format!("Exported {} source edits: {}. Other source schedule data is unchanged.",r.edits.len(),p.display()),&r.warnings))),
                             FileAction::ImportResourcesXer|FileAction::ImportRolesXer=>{
                                 let which=if *file_action==FileAction::ImportResourcesXer {sam_commands::dictionary_plan::Which::Resources} else {sam_commands::dictionary_plan::Which::Roles};
-                                let read=std::fs::read(&p).map_err(|e|format!("Could not read {}: {e}",p.display()));
+                                let read=crate::files::read(&p).map_err(|e|format!("Could not read {}: {e}",p.display()));
                                 let planned=read.and_then(|bytes|{
                                     let hash=sam_domain::sha256(&bytes);
                                     let session=self.session.as_ref().ok_or_else(||"No open project".to_owned())?;
@@ -2687,15 +2744,13 @@ impl App {
                                     (None,None)=>Err("No workspace is open".to_owned()),
                                 }.and_then(|doc|{
 let made=sam_exchange::project_export::export_dictionary(&doc,export_date,currency,which)?;
-                                    use std::io::Write;
-                                    let mut file=std::fs::OpenOptions::new().write(true).create_new(true).open(&p).map_err(|e|format!("Could not create {}: {e}. An existing file is never replaced.",p.display()))?;
-                                    file.write_all(&made.bytes).map_err(|e|e.to_string())?;
+                                    crate::files::write_new_io(&p,&made.bytes).map_err(|e|format!("Could not create {}: {e}. An existing file is never replaced.",p.display()))?;
                                     Ok(format!("Exported {} to {}.",if which==sam_exchange::project_export::Dictionary::Resources {"resources"} else {"roles"},p.display()))
                                 });
                                 outcome=Some(result);
                             },
                             FileAction::ExportSam=>outcome=Some(self.export_sam_project(&p).map(|()|format!("Exported {}",p.display()))),
-                            FileAction::ExportCsv=>outcome=Some(self.session.as_ref().ok_or_else(||"No open project".into()).and_then(|s|s.export_csv(&p)).map(|()|format!("Exported {}",p.display()))),
+                            FileAction::ExportCsv=>outcome=Some(self.session.as_ref().ok_or_else(||"No open project".into()).and_then(|s|export_csv_file(s,&p)).map(|()|format!("Exported {}",p.display()))),
                         }}
                     }
                 },
@@ -2752,7 +2807,7 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                 },
                 Dialog::ImportXer {path,encoding,context,manager_policy,globals}=>{
                     crate::theme::heading(ui, "Import");crate::kit::rule(ui);
-                    let shared = self.lan.active();
+                    let shared = self.import_server().is_some();
                     if let Some(next)=crate::exchange_formats_ui::import_tabs(ui,crate::exchange_formats_ui::ImportTab::Xer,path,shared){replacement=Some(next);}
                     path_text(ui,path,crate::file_picker::Kind::Open);
                     crate::layout::form_grid("xer-import").show(ui,|ui| {
@@ -2761,18 +2816,46 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                             ui.selectable_value(encoding,"windows1252".into(),"Windows-1252");ui.selectable_value(encoding,"utf8".into(),"UTF-8");
                         }).response.labelled_by(label.id);ui.end_row();
                     });
-                    ui.add_space(crate::layout::SP_SM);crate::theme::strong(ui, "Global Data");
+                    // The browser try-out has no workspace lists to keep or update: no Global Data choices there.
+                    if !crate::app::in_tryout() { ui.add_space(crate::layout::SP_SM);crate::theme::strong(ui, "Global Data"); }
+                    #[cfg(target_arch = "wasm32")]
+                    let mut waiting_policy = sam_domain::obs::ImportPolicy::default();
+                    #[cfg(target_arch = "wasm32")]
+                    let policy = {
+                        // The browser asks the server as a job; until it answers the choice shows its default.
+                        if manager_policy.is_none() {
+                            let loaded = if shared {
+                                match sam_lan_client::Client::from_env(&self.import_server().unwrap_or_default()).ok() {
+                                    Some(client) => match browser_call::call("xer-preferences", || async move {
+                                        client.admin_get::<sam_domain::admin_preferences::Preferences>("/api/v1/admin/preferences").await.map_err(|e| e.to_string())
+                                    }) {
+                                        Err(e) if browser_call::is_busy(&e) => None,
+                                        answer => Some(answer.ok().map(|p| p.settings.xer_responsible_manager).unwrap_or_default()),
+                                    },
+                                    None => Some(Default::default()),
+                                }
+                            } else {
+                                Some(self.store.as_ref().and_then(|store| store.admin_preferences().ok()).map(|p| p.settings.xer_responsible_manager).unwrap_or_default())
+                            };
+                            if let Some(loaded) = loaded { *manager_policy = Some(loaded); }
+                        }
+                        match manager_policy { Some(policy) => policy, None => &mut waiting_policy }
+                    };
+                    #[cfg(not(target_arch = "wasm32"))]
                     let policy = manager_policy.get_or_insert_with(|| {
                         let preferences = if shared {
+                            // web: blocking server call on the UI thread
                             sam_lan_client::Client::from_env(&self.lan.target().0).ok()
-.and_then(|client| client.admin_get::<sam_domain::admin_preferences::Preferences>("/api/v1/admin/preferences").ok())
+.and_then(|client| ui_blocking!([sam_domain::admin_preferences::Preferences] client.admin_get::<sam_domain::admin_preferences::Preferences>("/api/v1/admin/preferences")).ok())
                         } else {
                             self.store.as_ref().and_then(|store| store.admin_preferences().ok())
                         };
                         preferences.map(|p| p.settings.xer_responsible_manager).unwrap_or_default()
                     });
-                    responsible_manager_import_policy(ui, policy);
-                    global_data_actions(ui, globals);
+                    if !crate::app::in_tryout() {
+                        responsible_manager_import_policy(ui, policy);
+                        global_data_actions(ui, globals);
+                    }
                     ui.add_space(crate::layout::SP_SM);crate::theme::strong(ui, "Local calculation choices");
                     ui.small("These choices are not established by the imported XER fields.");
                     ui.checkbox(&mut context.automatic_scheduling,"Schedule automatically when a change affects dates");
@@ -2781,13 +2864,23 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                     ui.checkbox(&mut context.admin_use_assigned_calendar_conversions,"Use assigned calendar conversion factors");
                     let(ok,cancel)=footer(ui,"Preview Import");close=cancel;
                     let stored_ids:std::collections::BTreeSet<String>=self.store.as_ref().and_then(|s|s.list().ok()).map(|l|l.into_iter().map(|p|p.id).collect()).unwrap_or_default();
-                    if ok && shared {
+                    browser_call::show_working(ui);
+                    if (ok || browser_call::working(ui.ctx(), "shared-import-preview")) && shared {
                         use sam_commands::obs_import::{FileRequest, FileSource};
-                        match sam_commands::read_xer(Path::new(path)).and_then(|bytes| self.begin_shared_compat_import(FileRequest {
-                            source: FileSource::Xer { bytes, encoding: encoding.clone(), policy: *policy },
-                            context: context.clone(), expected_revisions: Default::default(), new_copies: Default::default(),
+                        let (file, encoding, policy, context) = (path.clone(), encoding.clone(), *policy, context.clone());
+                        match self.begin_shared_compat_import(move || crate::files::read_xer(Path::new(&file)).map(|bytes| FileRequest {
+                            source: FileSource::Xer { bytes, encoding, policy },
+                            context, expected_revisions: Default::default(), new_copies: Default::default(),
                         })) {
                             Ok(dialog) => replacement = Some(dialog),
+                            Err(error) if browser_call::is_busy(&error) => {}
+                            Err(error) => outcome = Some(Err(error)),
+                        }
+                    } else if ok && crate::app::in_tryout() {
+                        // The browser try-out reads the brought file into memory (no workspace review).
+                        #[cfg(target_arch = "wasm32")]
+                        match crate::tryout::import_xer_file(Path::new(path), encoding.as_str()) {
+                            Ok(document) => { action = Some(Action::ImportDocument(Box::new(document))); close = true; }
                             Err(error) => outcome = Some(Err(error)),
                         }
                     } else if ok {match sam_exchange::TextEncoding::parse(encoding).and_then(|e|{let existing=self.store.as_ref().and_then(|s|sam_commands::workspace_global_data(s).ok()).unwrap_or_default();sam_commands::preview_workspace_xer_into(Path::new(path),e,context.clone(),&existing.with_actions(*globals))}) {
@@ -2810,7 +2903,7 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                 },
                 Dialog::ImportXml {path,context}=>{
                     crate::theme::heading(ui, "Import");crate::kit::rule(ui);
-                    let shared = self.lan.active();
+                    let shared = self.import_server().is_some();
                     if let Some(next)=crate::exchange_formats_ui::import_tabs(ui,crate::exchange_formats_ui::ImportTab::Xml,path,shared){replacement=Some(next);}
                     ui.label(crate::xml_exchange_ui::IMPORT_HELP);
                     path_text(ui,path,crate::file_picker::Kind::Open);
@@ -2821,12 +2914,30 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                     ui.checkbox(&mut context.recalculate_assignment_costs,"Recalculate assignment costs after scheduling");
                     ui.checkbox(&mut context.admin_use_assigned_calendar_conversions,"Use assigned calendar conversion factors");
                     let(ok,cancel)=footer(ui,"Preview Import");close=cancel;
-                    if ok && shared {
+                    browser_call::show_working(ui);
+                    if (ok || browser_call::working(ui.ctx(), "shared-import-preview")) && shared {
                         use sam_commands::obs_import::{FileRequest, FileSource};
-                        match sam_commands::xml_exchange::read_xml(Path::new(path)).and_then(|bytes| self.begin_shared_compat_import(FileRequest {
-                            source: FileSource::Xml { bytes }, context: context.clone(), expected_revisions: Default::default(), new_copies: Default::default(),
+                        let (file, context) = (path.clone(), context.clone());
+                        match self.begin_shared_compat_import(move || crate::files::read_xml(Path::new(&file)).map(|bytes| FileRequest {
+                            source: FileSource::Xml { bytes }, context, expected_revisions: Default::default(), new_copies: Default::default(),
                         })) {
                             Ok(dialog) => replacement = Some(dialog),
+                            Err(error) if browser_call::is_busy(&error) => {}
+                            Err(error) => outcome = Some(Err(error)),
+                        }
+                    } else if ok && crate::app::in_tryout() {
+                        // The browser try-out reads the brought file into memory (no workspace review).
+                        let read = crate::files::read_xml(Path::new(path))
+.and_then(|bytes| sam_exchange::xml_import::preview_packet(bytes, context.clone()).map_err(|e| e.to_string()));
+                        match read {
+                            Ok(previews) if previews.len() == 1 => {
+                                if let Some(preview) = previews.into_iter().next() {
+                                    action = Some(Action::ImportDocument(Box::new(preview.document)));
+                                    close = true;
+                                }
+                            }
+                            Ok(previews) if previews.is_empty() => outcome = Some(Err("The file holds no project. Nothing was imported.".into())),
+                            Ok(_) => outcome = crate::app::tryout_locked("Importing a file of several projects at once").map(Ok),
                             Err(error) => outcome = Some(Err(error)),
                         }
                     } else if ok {match sam_commands::xml_exchange::import_packet_check(Path::new(path),context.clone()) {
@@ -2929,9 +3040,11 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                     if let Err(error) = &planned { ui.label(error.as_str()); }
                     let (ok, cancel) = footer(ui, "Preview Import");
                     close = cancel;
-                    if ok {
+                    browser_call::show_working(ui);
+                    if ok || browser_call::working(ui.ctx(), "shared-import-choices") {
                         match self.finish_shared_compat_import(request.clone(), held, copies) {
                             Ok(dialog) => { replacement = Some(dialog); }
+                            Err(error) if browser_call::is_busy(&error) => {}
                             Err(error) => outcome = Some(Err(error)),
                         }
                     }
@@ -3032,12 +3145,24 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                     });
                     let (ok, cancel) = footer(ui, "Commit Import");
                     close = cancel;
-                    if ok {
-                        let result = sam_lan_client::Client::from_env(origin).and_then(|client| {
-                            client.commit_compat_import(request.clone(), &preview.preview_sha256).map_err(|e| e.to_string())
-                        }).map(|receipt| format!("Imported {} shared project(s).", receipt.import.projects.len()));
-                        close = result.is_ok();
-                        outcome = Some(result);
+                    if ok || browser_call::working(ui.ctx(), "shared-import") {
+                        #[cfg(not(target_arch = "wasm32"))]
+                        let sent = sam_lan_client::Client::from_env(origin).and_then(|client| {
+                            ui_blocking!([sam_commands::obs_import::SharedPreview] client.commit_compat_import(request.clone(), &preview.preview_sha256).map_err(|e| e.to_string()))
+                        });
+                        // The browser sends it as a job and asks again each frame until the server answers.
+                        #[cfg(target_arch = "wasm32")]
+                        let sent = sam_lan_client::Client::from_env(origin).and_then(|client| {
+                            let (request, sha) = (request.clone(), preview.preview_sha256.clone());
+                            browser_call::call("shared-import", || async move {
+                                client.commit_compat_import(request, &sha).await.map_err(|e| e.to_string())
+                            })
+                        });
+                        if !matches!(&sent, Err(e) if browser_call::is_busy(e)) {
+                            let result = sent.map(|receipt| format!("Imported {} shared project(s).", receipt.import.projects.len()));
+                            close = result.is_ok();
+                            outcome = Some(result);
+                        }
                     }
                 },
                 Dialog::SourceReport {report}=>{
@@ -3148,7 +3273,12 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                 self.planner_profiles.discard_review();
             }
             // A manager dialog that staged the change comes back once its Preview is closed.
-            if let Dialog::Review { parent, .. } = &mut dialog {
+            if let Dialog::Review { parent, preview, shared, .. } = &mut dialog {
+                // Confirm consumes the preview. Cancel, Escape and closing the window leave it here.
+                if preview.is_some() {
+                    if *shared { self.lan.discard_network_approval(); }
+                    self.report(Ok("Review cancelled. Nothing changed.".into()));
+                }
                 self.dialog = parent.take().map(|p| *p);
             }
         } else {
@@ -3176,4 +3306,254 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
 /// baselines the export leaves out), so the planner sees it in the result (reviewfix, refusefix F7).
 fn export_notes(said: String, notes: &[String]) -> String {
     if notes.is_empty() { said } else { format!("{said} Not written: {}", notes.join(" ")) }
+}
+
+/// Server calls a window used to make on the UI thread, for the browser.
+///
+/// The desktop keeps its blocking call (`ui_blocking!`). The browser cannot block, so each such call becomes a job
+/// kept here under a key (one per call site). The window runs the same code every frame while the job is in flight
+/// (`working(key)` turns on the replay, so the click handler runs again as if it were clicked): `call` answers
+/// `Err(BUSY)` until the job's answer has arrived, then returns it once and forgets it, and the handler goes on exactly
+/// as it does on the desktop after the blocking call returns. A window must not report `BUSY` as an error: it checks
+/// `is_busy` and keeps waiting.
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod browser_call {
+    use eframe::egui;
+    use std::any::Any;
+    use std::cell::RefCell;
+    use std::collections::HashMap;
+    use std::future::Future;
+    use std::sync::mpsc::{Receiver, TryRecvError};
+
+    /// What `call` answers while the server has not answered yet.
+    pub(crate) const BUSY: &str = "Working\u{2026}";
+
+    thread_local! {
+        static SLOTS: RefCell<HashMap<String, Receiver<Box<dyn Any>>>> = RefCell::new(HashMap::new());
+        static CTX: RefCell<Option<egui::Context>> = const { RefCell::new(None) };
+    }
+
+    /// Remember the egui context (windows call this each frame) so a finished job repaints the screen.
+    pub(crate) fn set_ctx(ctx: &egui::Context) {
+        CTX.with(|c| {
+            let mut c = c.borrow_mut();
+            if c.is_none() {
+                *c = Some(ctx.clone());
+            }
+        });
+    }
+
+    pub(crate) fn is_busy(text: &str) -> bool {
+        text == BUSY
+    }
+
+    /// True while a job for `key` is in flight or its answer has not been taken yet: the window runs its handler again.
+    pub(crate) fn working(ctx: &egui::Context, key: &str) -> bool {
+        set_ctx(ctx);
+        SLOTS.with(|s| s.borrow().contains_key(key))
+    }
+
+    /// True while any job is in flight (a window shows "Working\u{2026}").
+    pub(crate) fn any_working() -> bool {
+        SLOTS.with(|s| !s.borrow().is_empty())
+    }
+
+    /// Show "Working\u{2026}" while any job is in flight.
+    pub(crate) fn show_working(ui: &mut egui::Ui) {
+        set_ctx(ui.ctx());
+        if any_working() {
+            ui.label(BUSY);
+        }
+    }
+
+    /// Start the job for `key` (once), or take its answer. `start` builds the job only when it is started.
+    pub(crate) fn call<T: 'static, F: Future<Output = Result<T, String>> + 'static>(
+        key: &str, start: impl FnOnce() -> F,
+) -> Result<T, String> {
+        let polled = SLOTS.with(|s| {
+            let mut s = s.borrow_mut();
+            let state = s.get(key).map(Receiver::try_recv);
+            match state {
+                Some(Ok(answer)) => {
+                    s.remove(key);
+                    Some(Ok(answer))
+                }
+                Some(Err(TryRecvError::Empty)) => Some(Err(BUSY.to_owned())),
+                Some(Err(TryRecvError::Disconnected)) => {
+                    s.remove(key);
+                    Some(Err("The request stopped before it finished.".to_owned()))
+                }
+                None => None,
+            }
+        });
+        match polled {
+            Some(Ok(answer)) => {
+                return *answer
+.downcast::<Result<T, String>>()
+.unwrap_or_else(|_| Box::new(Err("The request answered something unexpected.".to_owned())));
+            }
+            Some(Err(text)) => return Err(text),
+            None => {}
+        }
+        let Some(ctx) = CTX.with(|c| c.borrow().clone()) else {
+            return Err("This is not available in the browser yet.".to_owned());
+        };
+        let job = start();
+        match crate::jobs::spawn(key, &ctx, async move { Box::new(job.await) as Box<dyn Any> }) {
+            Ok(receiver) => {
+                SLOTS.with(|s| s.borrow_mut().insert(key.to_owned(), receiver));
+                Err(BUSY.to_owned())
+            }
+            Err(e) => Err(e.to_string()),
+        }
+    }
+}
+
+/// The desktop's side of `browser_call`: nothing is ever in flight, so every window runs exactly as it did.
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) mod browser_call {
+    use eframe::egui;
+
+    pub(crate) fn set_ctx(_ctx: &egui::Context) {}
+    pub(crate) fn is_busy(_text: &str) -> bool {
+        false
+    }
+    pub(crate) fn working(_ctx: &egui::Context, _key: &str) -> bool {
+        false
+    }
+    pub(crate) fn show_working(_ui: &mut egui::Ui) {}
+}
+
+/// File > Export > source schedule: the project's retained source written unchanged to a new file. The desktop calls
+/// the session's own writer; the browser builds the same bytes and downloads them.
+fn export_original_xer_file(session: &sam_commands::Session, path: &Path) -> Result<(), String> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        session.export_unchanged_source(path)
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let doc = session.document();
+        let source = doc.original_source_xer.as_ref().or(doc.source_xer.as_ref()).ok_or("This project has no attached source schedule")?;
+        sam_exchange::xml_import::xer_export_guard(source)?;
+        let bytes = match sam_exchange::xml_import::xer_form_of_source(source, &doc.input.project.data_date)? {
+            Some(form) => form.bytes,
+            None => source.bytes.clone(),
+        };
+        crate::files::write_new(path, &bytes)
+    }
+}
+
+/// File > Export > XML: the desktop calls the session's own writer; the browser builds the same bytes (a name ending
+/// in.zip holds the XML as one entry) and downloads them.
+fn export_xml_file(session: &sam_commands::Session, path: &Path) -> Result<sam_exchange::xml_export::XmlExportReport, String> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        session.export_xml(path)
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let export = session.export_xml_bytes()?;
+        let zipped = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("zip"));
+        let bytes = if zipped {
+            let stem = path.file_stem().and_then(|s| s.to_str()).filter(|s| !s.is_empty()).ok_or("Choose a file name for the archive.")?;
+            let entry = if stem.to_ascii_lowercase().ends_with(".xml") { stem.to_string() } else { format!("{stem}.xml") };
+            sam_exchange::xml_zip::pack(&entry, &export.bytes)?
+        } else {
+            export.bytes
+        };
+        crate::files::write_new(path, &bytes)?;
+        Ok(export.report)
+    }
+}
+
+/// The XER file of an approved export preview: the desktop publishes it (the new file appears whole or not at all);
+/// the browser downloads the same approved bytes.
+#[allow(clippy::too_many_arguments)]
+fn commit_xer_file(
+    session: &sam_commands::Session, path: &Path, date: &str, currency: &str, obs: Option<&sam_domain::obs::Directory>,
+    mode: sam_commands::xer_export::Mode, version: &str, approved: &str,
+) -> Result<sam_exchange::project_export::ExportReport, String> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        session.commit_xer_export_version(path, date, currency, obs, mode, version, approved)
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let (report, bytes) = session.commit_xer_export_version_bytes(path, date, currency, obs, mode, version, approved)?;
+        crate::files::write_new(path, &bytes)?;
+        Ok(report)
+    }
+}
+
+/// File > Export > XER with edited names: the desktop calls the session's own writer; the browser downloads the same bytes.
+fn export_xer_names_file(session: &sam_commands::Session, path: &Path) -> Result<sam_exchange::source_names::ExportReport, String> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        session.export_xer_names(path)
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let (bytes, report) = session.export_xer_names_bytes()?;
+        crate::files::write_new(path, &bytes)?;
+        Ok(report)
+    }
+}
+
+/// File > Export > XER with edited Activity IDs and codes: the desktop calls the session's own writer; the browser
+/// downloads the same bytes.
+fn export_xer_source_edits_file(session: &sam_commands::Session, path: &Path) -> Result<sam_exchange::source_names::ExportReport, String> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        session.export_xer_source_edits(path)
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let (bytes, report) = session.export_xer_source_edits_bytes()?;
+        crate::files::write_new(path, &bytes)?;
+        Ok(report)
+    }
+}
+
+/// File > Export > dated results as CSV: the desktop calls the session's own writer; the browser downloads the same bytes.
+fn export_csv_file(session: &sam_commands::Session, path: &Path) -> Result<(), String> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        session.export_csv(path)
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        crate::files::write_new(path, &session.export_csv_bytes()?)
+    }
+}
+
+/// File > Export > SAM project (document only): the desktop calls the session's own writer; the browser downloads the
+/// same bytes.
+pub(crate) fn export_project_file(session: &sam_commands::Session, path: &Path) -> Result<(), String> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        session.export_project(path)
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        crate::files::write_new(path, &session.export_project_bytes()?)
+    }
+}
+
+/// The exports that need the local workspace, which the browser does not have (a group of linked projects and the
+/// workspace backup): a plain sentence in the browser, nothing on the desktop.
+fn browser_file_refusal(action: FileAction) -> Option<String> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = action;
+        None
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        match action {
+            FileAction::ExportGroupXer => Some("A group of linked projects cannot be exported in the browser: it needs the local workspace. Export each project on its own.".to_owned()),
+            FileAction::Backup => Some("A workspace backup cannot be made in the browser: there is no local workspace. The company's SAM server keeps its own backups.".to_owned()),
+            _ => None,
+        }
+    }
 }

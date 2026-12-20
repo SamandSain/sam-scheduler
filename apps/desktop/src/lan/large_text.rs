@@ -76,10 +76,10 @@ impl Lan {
         let request = deferral.request(&object)?;
         let (client, id, revision) = (r.client.clone(), r.id.clone(), deferral.revision);
         r.large_text.details.insert(object.clone(), Detail::Loading);
-        let started = self.start(ctx, move || {
-            let result = client.project_detail(&id, &request).map_err(|error| error.to_string());
+        let started = self.start(ctx, crate::jobs::job!(move {
+            let result = crate::jobs::wait!(client.project_detail(&id, &request)).map_err(|error| error.to_string());
             Reply::LargeText(Box::new(DetailReply { object, revision, result }))
-        });
+        }));
         if started.is_err()
             && let Some(r) = self.remote.as_mut()
         {

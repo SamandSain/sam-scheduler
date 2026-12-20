@@ -365,7 +365,7 @@ impl App {
                 if button(ui, true, crate::kit::cmd("Import")).with_hint("Read a source layout file as a saved layout of this project").clicked() {
                     let path = copy.path.trim().to_owned();
                     let result = (|| {
-                        let bytes = std::fs::read(&path).map_err(|e| format!("Could not read {path}: {e}"))?;
+                        let bytes = crate::files::read(&path).map_err(|e| format!("Could not read {path}: {e}"))?;
                         let text = String::from_utf8_lossy(&bytes).into_owned();
                         let (name, _) = self.session.as_mut().ok_or("No open project")?.import_layout_compat(&text, None, false).map_err(|e| e.to_string())?;
                         Ok::<String, String>(format!("Source layout read as \"{name}\". Commit Changes to keep it."))
@@ -383,12 +383,7 @@ impl App {
                             return Err("Enter the path of the new layout file.".to_string());
                         }
                         use std::io::Write;
-                        let mut file = std::fs::OpenOptions::new()
-.write(true)
-.create_new(true)
-.open(&path)
-.map_err(|e| format!("Could not create {path} (an existing file is not overwritten): {e}"))?;
-                        file.write_all(text.as_bytes()).map_err(|e| format!("Could not write {path}: {e}"))?;
+                        crate::files::write_new_io(&path, text.as_bytes()).map_err(|e| format!("Could not create {path} (an existing file is not overwritten): {e}"))?;
                         Ok(format!("Source layout written to {path}."))
                     })());
                 }

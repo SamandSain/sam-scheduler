@@ -427,8 +427,9 @@ pub(crate) fn remaining_duration_edit(a: &mut Activity, old_minutes: i64) -> Res
         let (units, rate) = sam_engine::remaining_after_duration_edit(kind, &row.remaining_units_hours, held.as_deref(), old_minutes, new_minutes)
 .map_err(|e| format!("Activity {id}, resource {}: {e}", row.resource_id))?;
         row.remaining_units_hours = units;
-        // The remaining Units/Time is held apart from the planned one only when they differ.
-        row.remaining_units_per_hour = rate.filter(|r| row.fixed_units_per_hour.as_deref() != Some(r.as_str()));
+        // The remaining Units/Time is held apart from the planned one only when the assignment holds a planned Units/Time and they
+        // differ; with none held the rate is the units over the duration, derived, and a remaining rate beside no planned one is not valid.
+        row.remaining_units_per_hour = rate.filter(|r| row.fixed_units_per_hour.as_deref().is_some_and(|planned| planned != r.as_str()));
         if own.is_some() {
             row.remaining_duration_hours = a.remaining_duration_hours;
         }
@@ -637,7 +638,7 @@ pub fn validate(doc: &ProjectDocument) -> Result<()> {
             }
             let row = ResourceAssignment::read(v).map_err(|e| format!("Activity {}: {e}", a.id))?;
             validate_progress_units(a, &row)?;
-            crate::resource_identity(&row.resource_id)?;
+            crate::saved_resource_identity(&row.resource_id)?;
             if !ids.insert(row.resource_id.clone()) {
                 return Err(format!(
                     "Activity {} has duplicate local resource assignments",

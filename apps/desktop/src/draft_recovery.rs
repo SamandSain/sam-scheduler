@@ -118,10 +118,17 @@ impl App {
                     state: session.state().clone(),
                 };
                 let to = workspace.clone();
+                #[cfg(not(target_arch = "wasm32"))]
                 self.drafts.writing.push(std::thread::spawn(move || {
                     let result = drafts::write_standalone(&to, &draft);
                     (draft.project_id.clone(), stamp, result)
                 }));
+                // The browser starts no thread: the draft is written here and its result read at once.
+                #[cfg(target_arch = "wasm32")]
+                match drafts::write_standalone(&to, &draft) {
+                    Ok(()) => { self.drafts.written.insert(draft.project_id.clone(), stamp); }
+                    Err(error) => failure = Some(error),
+                }
                 live.insert(id);
             }
         }

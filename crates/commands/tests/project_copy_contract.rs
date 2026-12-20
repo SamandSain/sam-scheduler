@@ -147,3 +147,28 @@ fn deleting_the_source_leaves_a_copys_inherited_baselines_readable() {
         capsule.read(id, "CPY").unwrap();
     }
 }
+
+/// Round 6 (Q-A): a project imported as Windows-1252 copies to an ID outside Windows-1252: the Preview and the commit agree,
+/// the copy's retained file is stored in an encoding that holds its new ID and is read back.
+#[test]
+fn a_windows_1252_project_copies_to_ids_outside_windows_1252() {
+    let mut native = Session::new(new_document("SRC", "Source project", "2170-02-05 08:00").unwrap()).unwrap();
+    apply(&mut native, json!({"command":"upsert_activity","previous_id":null,"id":"A","name":"First","wbs":"ROOT","duration_hours":8}));
+    let bytes = sam_exchange::project_export::export(native.document(), "2170-02-05", "USD").unwrap().bytes;
+    let context = sam_exchange::project_import::ImportContext::from_settings(&native.document().settings);
+    let imported = sam_exchange::project_import::preview(bytes, sam_exchange::TextEncoding::Windows1252, context).unwrap().document;
+    assert_eq!(imported.source_xer.as_ref().unwrap().encoding, "windows1252");
+    let mut w = store();
+    let mut s = Session::new(imported).unwrap();
+    s.save(&mut w).unwrap();
+    for (n, id) in ["\u{645}\u{634}\u{631}\u{648}\u{639}", "\u{5E4}\u{5E8}\u{5D5}\u{5D9}\u{5E7}\u{5D8}", "\u{3A0}\u{3C1}\u{3BF}\u{3B9}", "\u{41F}\u{440}\u{43E}\u{435}\u{43A}\u{442}", "\u{9879}\u{76EE}", "Caf\u{E9}"].into_iter().enumerate() {
+        let request = copy_request("SRC", id, pc::Options::all());
+        let preview = pc::copy_preview(&w, &request).unwrap_or_else(|e| panic!("preview {n}: {e}"));
+        pc::copy_commit(&mut w, PreviewCommit { request, preview_sha256: preview.preview_sha256 }).unwrap_or_else(|e| panic!("commit {n}: {e}"));
+        let copy = w.load(id).unwrap().state;
+        let working = copy.document.source_xer.as_ref().expect("the copy keeps its file");
+        let read = sam_exchange::XerDocument::parse(working.bytes.clone(), sam_exchange::TextEncoding::parse(&working.encoding).unwrap()).unwrap();
+        let project = read.table("PROJECT").unwrap();
+        assert_eq!(project.rows[0][project.field("proj_short_name").unwrap()], id);
+    }
+}

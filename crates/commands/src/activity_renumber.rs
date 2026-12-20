@@ -103,7 +103,7 @@ fn split_suffix(id: &str) -> Result<(&str, &str, u64)> {
 pub fn renumber_proposal(ids: &[String], mode: &RenumberMode) -> Result<Vec<RenumberRow>> {
     let mut seen = BTreeSet::new();
     for id in ids {
-        project_identity(id)?;
+        crate::saved_project_identity(id)?;
         if !seen.insert(id.to_ascii_uppercase()) {
             return Err("Selected Activity IDs must be unique".into());
         }

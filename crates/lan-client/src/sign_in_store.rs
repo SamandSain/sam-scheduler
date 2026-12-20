@@ -13,15 +13,12 @@ struct Session { token: String, account_id: String }
 #[derive(Deserialize)]
 struct Refusal { message: String }
 
-#[derive(Serialize)]
-struct AdministrationPassword<'a, T> { request: &'a T, password: &'a str }
-
-#[derive(Serialize)]
-struct OwnPassword<'a> { current_password: &'a str, password: &'a str }
-
 impl Client {
     pub fn from_saved_session(origin: &str) -> Result<Self, String> {
         let url = server_origin(origin)?;
+        if let Some(token) = crate::agent_login::access(&url)? {
+            return Self::with_token(url.as_str(), &token);
+        }
         let token = saved(&url, "read", "")?.ok_or("Sign in with your SAM username and password, or set SAM_LAN_TOKEN.")?;
         Self::with_token(url.as_str(), &token)
     }
@@ -57,8 +54,30 @@ impl Client {
             }
             _ => return Err(format!("SAM sign-in failed with HTTP {status}.")),
         };
+        Self::keep_session(&origin, previous, session)
+    }
+
+    /// Sign in with a pass from Sam&Sain Cloud (cloud_sign_in.rs). The server checks it and issues the same SAM session as a
+    /// password sign-in; that session is kept exactly as `sign_in` keeps it.
+    pub(crate) fn sign_in_with_pass(origin: &str, pass: &str) -> Result<String, String> {
+        let origin = server_origin(origin)?;
+        let previous = saved(&origin, "read", "")?;
+        let response = http_client()?.post(origin.join("/api/v1/session/cloud-login").map_err(|_| "Invalid SAM sign-in URL.")?)
+.json(&serde_json::json!({ "pass": pass })).send()
+.map_err(|error| contact_failure(&error))?;
+        let status = response.status().as_u16();
+        if status != 200 {
+            let refusal: Option<Refusal> = response.json().ok();
+            return Err(refusal.map_or_else(|| format!("SAM sign-in failed with HTTP {status}."), |r| r.message));
+        }
+        let session: Session = response.json().map_err(|_| "The SAM sign-in response was invalid.")?;
+        Self::keep_session(&origin, previous, session)
+    }
+
+    /// Keeps a new session for this server and ends the one it replaces.
+    fn keep_session(origin: &Url, previous: Option<String>, session: Session) -> Result<String, String> {
         let client = Self::with_token(origin.as_str(), &session.token)?;
-        if let Err(error) = saved(&origin, "write", &session.token) {
+        if let Err(error) = saved(origin, "write", &session.token) {
             let _ = client.end_session();
             return Err(error);
         }
@@ -85,16 +104,6 @@ impl Client {
         }
         saved(&client.origin, "delete-matching", &client.token)?;
         Ok(())
-    }
-
-    pub fn preview_account_password<T: DeserializeOwned>(
-        &self, request: &impl Serialize, password: &str,
-) -> Result<T, RequestError> {
-        self.admin_post("/api/v1/admin/accounts/password-preview", &AdministrationPassword { request, password })
-    }
-
-    pub fn preview_own_password<T: DeserializeOwned>(&self, current_password: &str, password: &str) -> Result<T, RequestError> {
-        self.account_post("/api/v1/me/password-preview", &OwnPassword { current_password, password })
     }
 
     pub fn commit_own_password<T: DeserializeOwned>(&self, approval: &impl Serialize) -> Result<T, RequestError> {

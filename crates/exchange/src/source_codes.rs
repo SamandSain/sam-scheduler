@@ -33,7 +33,7 @@ pub fn export(doc: &ProjectDocument) -> Result<source_names::Export> {
             return Err("Activity IDs must be unique ignoring ASCII letter case".into());
         }
         // The standard rule (sam_domain::workspace::check_compat_id): 40 characters, no character restricted.
-        sam_domain::workspace::check_compat_id(&current)?;
+        sam_domain::workspace::check_saved_compat_id(&current)?;
         a.id.clone_from(original);
     }
     if doc

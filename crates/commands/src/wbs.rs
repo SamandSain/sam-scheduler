@@ -70,7 +70,7 @@ pub fn stage(current: ProjectRevision, request: &Request) -> Result<Session, Str
 
 pub(crate) fn stage_batch(current: ProjectRevision, request: &Request, allow_unchanged: bool) -> Result<Session, String> {
     if current.revision != request.expected_revision {
-        return Err(format!("Revision conflict: currently {}", current.revision));
+        return Err(format!("Revision conflict: currently {}. Nothing was saved. Preview the change again on the current revision.", current.revision));
     }
     if request.changes.is_empty() && !allow_unchanged {
         return Err("Enter at least one WBS change.".into());

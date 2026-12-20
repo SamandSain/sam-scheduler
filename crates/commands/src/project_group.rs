@@ -6,6 +6,7 @@ use sam_domain::{
     workspace::{ClosedProjectLink, InterprojectRelationship, LinkedScheduleContext, LinkedSchedulePeer, ProjectDocument, ProjectState},
 };
 use sam_engine::{LinkedScheduleMember, ScheduleOutcome, calculate_linked_schedule_with_member_options};
+#[cfg(feature = "local-store")]
 use sam_storage::Workspace;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -63,6 +64,7 @@ pub struct SavedProject {
     pub data_date: String,
 }
 
+#[cfg(feature = "local-store")]
 pub fn schedule_saved(store: &mut Workspace, request: Request) -> Result<Vec<SavedProject>> {
     let mut sessions = open_expected(store, request.projects)?;
     let mut members: Vec<_> = sessions.iter_mut().collect();
@@ -70,21 +72,25 @@ pub fn schedule_saved(store: &mut Workspace, request: Request) -> Result<Vec<Sav
     commit(store, &mut members)
 }
 
+#[cfg(feature = "local-store")]
 pub fn preview_saved_options(store: &Workspace, request: OptionsRequest, choice: SavedOptions) -> Result<OptionsPreview> {
     let mut sessions = open_expected(store, request.projects)?;
     preview_options(&sessions.iter_mut().collect::<Vec<_>>(), &request.options_from, choice)
 }
 
+#[cfg(feature = "local-store")]
 pub fn persist_saved_options(store: &mut Workspace, request: OptionsRequest, choice: SavedOptions, preview_sha256: &str) -> Result<Vec<SavedProject>> {
     let mut sessions = open_expected(store, request.projects)?;
     let mut members: Vec<_> = sessions.iter_mut().collect();
     persist_options(store, &mut members, &request.options_from, choice, preview_sha256)
 }
 
+#[cfg(feature = "local-store")]
 pub(crate) fn open_expected_projects(store: &Workspace, projects: Vec<ExpectedProject>) -> Result<Vec<Session>> {
     open_expected(store, projects)
 }
 
+#[cfg(feature = "local-store")]
 fn open_expected(store: &Workspace, projects: Vec<ExpectedProject>) -> Result<Vec<Session>> {
     let ids: Vec<_> = projects.iter().map(|project| project.id.as_str()).collect();
     let records = store.load_project_group(&ids)?;
@@ -103,6 +109,7 @@ fn open_expected(store: &Workspace, projects: Vec<ExpectedProject>) -> Result<Ve
     Ok(sessions)
 }
 
+#[cfg(feature = "local-store")]
 pub fn export_xer_saved(store: &Workspace, request: ExportRequest, path: &Path) -> Result<source_group::Report> {
     let (preview, bytes) = stage_xer_saved(store, request, path)?;
     crate::xer_export::publish(path, &bytes)?;
@@ -115,10 +122,12 @@ pub struct ExportPreview {
     pub report: source_group::Report,
 }
 
+#[cfg(feature = "local-store")]
 pub fn preview_xer_saved(store: &Workspace, request: ExportRequest, path: &Path) -> Result<ExportPreview> {
     stage_xer_saved(store, request, path).map(|(preview, _)| preview)
 }
 
+#[cfg(feature = "local-store")]
 pub fn commit_xer_saved(store: &Workspace, request: ExportRequest, path: &Path, approved: &str) -> Result<source_group::Report> {
     let (preview, bytes) = stage_xer_saved(store, request, path)?;
     if preview.approval_sha256 != approved {
@@ -133,6 +142,7 @@ pub fn commit_xer_saved(store: &Workspace, request: ExportRequest, path: &Path, 
 /// saved calculations are the group's own go back into that packet (`retained_group`, the captured route); any other
 /// set is written as each project's own export joined into one file (`joined_group`). The Preview is tied to every
 /// member's saved revision: a member saved since refuses the Commit with nothing written.
+#[cfg(feature = "local-store")]
 fn stage_xer_saved(store: &Workspace, request: ExportRequest, path: &Path) -> Result<(ExportPreview, Vec<u8>)> {
     crate::xer_export::require_new_destination(path)?;
     let requested = json(&request)?;
@@ -183,6 +193,7 @@ fn retained_group(sessions: &[Session]) -> Result<source_group::Export> {
 /// calculation is current, its inputs otherwise; an imported project from its retained file), in one XER with the
 /// shared dictionaries once and the relationships between the members (`sam_exchange::xer_join`). The file is dated
 /// today and priced in the workspace's base currency, as the standard behaviour writes an export.
+#[cfg(feature = "local-store")]
 fn joined_group(store: &Workspace, projects: &[ExpectedProject]) -> Result<source_group::Export> {
     use crate::xer_export::Mode;
     let date = chrono::Utc::now().date_naive().format("%Y-%m-%d").to_string();
@@ -755,6 +766,7 @@ pub fn preview_options(members: &[&mut Session], source: &str, choice: SavedOpti
     review_options(members, source, choice, &staged)
 }
 
+#[cfg(feature = "local-store")]
 fn stage_local_options(
     store: &Workspace, members: &[&mut Session], source: &str, choice: SavedOptions,
 ) -> Result<(OptionsPreview, Vec<(ProjectState, bool)>, Vec<Option<ProjectState>>)> {
@@ -782,6 +794,7 @@ fn stage_local_options(
     Ok((preview, updates, working))
 }
 
+#[cfg(feature = "local-store")]
 pub fn preview_local_options(
     store: &Workspace, members: &[&mut Session], source: &str, choice: SavedOptions,
 ) -> Result<OptionsPreview> {
@@ -790,6 +803,7 @@ pub fn preview_local_options(
 
 /// Publish the option change from the stored revisions. Apply it separately
 /// to the open copies so other staged edits stay uncommitted.
+#[cfg(feature = "local-store")]
 pub fn persist_options(
     store: &mut Workspace,
     members: &mut [&mut Session],
@@ -838,6 +852,7 @@ fn options_only(state: &ProjectState, source: &ScheduleSettings) -> Result<Optio
 }
 
 /// Keep every in-memory draft on failure, including a conflict in a clean member.
+#[cfg(feature = "local-store")]
 pub fn commit(store: &mut Workspace, members: &mut [&mut Session]) -> Result<Vec<SavedProject>> {
     let payloads = members.iter().map(|session| {
         session.dirty().then(|| json(session.state())).transpose()
@@ -930,6 +945,7 @@ pub fn default_report(members: &[&Session], default: &str) -> Result<DefaultRepo
 }
 
 /// Saved-group form for the command line: open the expected revisions, report ownership. Nothing is saved.
+#[cfg(feature = "local-store")]
 pub fn default_report_saved(store: &Workspace, request: DefaultRequest) -> Result<DefaultReport> {
     let sessions = open_expected(store, request.projects)?;
     let members: Vec<_> = sessions.iter().collect();

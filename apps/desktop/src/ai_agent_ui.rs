@@ -7,6 +7,7 @@
 //! stays with a person: every agent save asks in the AI tool, except on the projects Admin Preferences (Agents) name.
 use crate::app::App;
 use crate::dialogs::Dialog;
+pub(crate) mod connections;
 use crate::kit::{self, Btn};
 use crate::layout::{SP_SM, SP_XS};
 use crate::theme;
@@ -126,11 +127,12 @@ impl AiApp {
 }
 
 /// ChatGPT on the web reaches only servers on the internet, so it cannot start SAM's command line.
-const NOT_WEB: &str = "ChatGPT on the web takes only servers on the internet, so it cannot start SAM; use the ChatGPT desktop app.";
+const NOT_WEB: &str = "ChatGPT on the web takes only servers on the internet, so use the MCP address of your shared server there.";
 
 #[derive(Debug)]
 pub(crate) struct AiAgent {
     reach: Reach,
+    connections: connections::Panel,
     app: AiApp,
     /// The command-line program beside this app; None when it was not installed.
     program: Option<PathBuf>,
@@ -158,8 +160,8 @@ pub(crate) fn open(app: &mut App) {
 
 impl AiAgent {
     pub(crate) fn new(app: &App) -> Self {
-        let (reach, without_asking) = if app.lan.active() {
-            (Reach::Server(app.lan.target().0), None)
+        let (reach, without_asking) = if let Some(origin) = app.import_server() {
+            (Reach::Server(origin), None)
         } else {
             let path = app.store.as_ref().map(|s| s.path().to_path_buf()).unwrap_or_else(|| app.workspace_path.clone());
             let list = app.store.as_ref().and_then(|s| s.admin_preferences().ok()).map(|p| p.settings.agent_commits.projects);
@@ -168,6 +170,7 @@ impl AiAgent {
         let base = app.workspace_path.parent().map(Path::to_path_buf).unwrap_or_default();
         Self {
             reach,
+            connections: connections::Panel::default(),
             app: AiApp::ClaudeDesktop,
             program: installed_program(),
             out_dir: base.join("Agent exports").display().to_string(),
@@ -220,16 +223,9 @@ impl AiAgent {
         Some((program.display().to_string(), args))
     }
 
-    /// On a Mac the command line keeps no sign-in between runs (sam-lan-client keeps the session in memory there), so an
-    /// agent reaching a shared server from a Mac needs a token from SAM Accounts in its entry.
-    fn needs_token(&self) -> bool {
-        cfg!(target_os = "macos") && matches!(self.reach, Reach::Server(_))
-    }
-
     /// The chosen AI app's entry for SAM, in that app's own format; None without the command line.
     pub(crate) fn entry(&self) -> Option<String> {
         let (program, args) = self.command()?;
-        let token = self.needs_token();
         // Each option on one line with its value, as every MCP guide shows it.
         let pairs = |quote: &dyn Fn(&str) -> String| -> Vec<String> {
             let mut lines = vec![quote(&args[0])];
@@ -247,9 +243,8 @@ impl AiAgent {
                 // JSON-quoted, so paths with backslashes stay valid.
                 let q = |s: &str| serde_json::to_string(s).unwrap_or_default();
                 let kind = if typed { "\n      \"type\": \"stdio\"," } else { "" };
-                let env = if token { ",\n      \"env\": { \"SAM_LAN_TOKEN\": \"YOUR-TOKEN\" }" } else { "" };
                 format!(
-                    "{{\n  \"mcpServers\": {{\n    \"sam-scheduler\": {{{kind}\n      \"command\": {},\n      \"args\": [\n        {}\n      ]{env}\n    }}\n  }}\n}}",
+                    "{{\n  \"mcpServers\": {{\n    \"sam-scheduler\": {{{kind}\n      \"command\": {},\n      \"args\": [\n        {}\n      ]\n    }}\n  }}\n}}",
                     q(&program),
                     pairs(&q).join(",\n        ")
 )
@@ -257,9 +252,8 @@ impl AiAgent {
             Format::Toml => {
                 // A TOML literal string ('...') takes a Windows path as written; one holding a ' is a basic string instead.
                 let q = |s: &str| if s.contains('\'') { serde_json::to_string(s).unwrap_or_default() } else { format!("'{s}'") };
-                let env = if token { "\nenv = { SAM_LAN_TOKEN = 'YOUR-TOKEN' }" } else { "" };
                 format!(
-                    "[mcp_servers.sam-scheduler]\ncommand = {}\nargs = [\n  {}\n]\nstartup_timeout_sec = 30{env}",
+                    "[mcp_servers.sam-scheduler]\ncommand = {}\nargs = [\n  {}\n]\nstartup_timeout_sec = 30",
                     q(&program),
                     pairs(&q).join(",\n  ")
 )
@@ -267,9 +261,8 @@ impl AiAgent {
             Format::Command => {
                 // A command prompt and a Mac terminal both take a double-quoted path with spaces; backslashes stay as written.
                 let q = |s: &str| if s.contains(' ') || s.is_empty() { format!("\"{s}\"") } else { s.to_owned() };
-                let env = if token { " -e SAM_LAN_TOKEN=YOUR-TOKEN" } else { "" };
                 format!(
-                    "claude mcp add --transport stdio --scope user{env} sam-scheduler -- {} {}",
+                    "claude mcp add --transport stdio --scope user sam-scheduler -- {} {}",
                     q(&program),
                     args.iter().map(|a| q(a)).collect::<Vec<_>>().join(" ")
 )
@@ -277,10 +270,10 @@ impl AiAgent {
         })
     }
 
-    /// The one-time sign-in a shared server needs, for a command prompt; None on a Mac, where the entry carries a token.
+    /// The one-time sign-in a shared server needs, through the browser.
     pub(crate) fn sign_in(&self) -> Option<String> {
         match (&self.reach, &self.program) {
-            (Reach::Server(origin), Some(program)) if !self.needs_token() => Some(format!("\"{}\" lan sign-in {origin} USERNAME", program.display())),
+            (Reach::Server(origin), Some(program)) => Some(format!("\"{}\" login {origin}", program.display())),
             _ => None,
         }
     }
@@ -312,6 +305,29 @@ impl AiAgent {
     pub(crate) fn show(&mut self, app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context) -> (bool, Option<Result<String, String>>) {
         let mut close = false;
         theme::heading(ui, "Connect an AI Agent");
+        if let Reach::Server(origin) = &self.reach {
+            ui.set_max_width(crate::dialogs::TEXT_MEASURE + 140.);
+            let address = format!("{}/mcp", origin.trim_end_matches('/'));
+            ui.strong("1. Add this address to your AI app");
+            code_block(ui,&address);
+            if ui.button("Copy address").clicked() { ctx.copy_text(address); }
+            ui.label("Claude or ChatGPT — add a connector and paste the address.");
+            ui.label("Cursor, VS Code or Codex — add an HTTP MCP server and paste the address.");
+            ui.add_space(SP_SM);
+            ui.strong("2. Sign in once");
+            ui.label("Check the app and your account, then choose read only or allow reviewed saves.");
+            ui.label(self.saving());
+            if !cfg!(target_arch = "wasm32") && let Some(command) = self.sign_in() {
+                ui.collapsing("Use the command line", |ui| {
+                    code_block(ui,&command);
+                    if ui.button("Copy Sign-in").clicked() { ctx.copy_text(command); }
+                    ui.label("For a local agent, start sam-scheduler mcp --server with your server address after signing in.");
+                });
+            }
+            ui.separator();
+            self.connections.show(ui,ctx,origin,None);
+            return (ui.button("Close").clicked(),None);
+        }
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
@@ -365,17 +381,6 @@ impl AiAgent {
                         ui.colored_label(theme::CRITICAL, "The command line (sam-scheduler) is not installed with SAM Scheduler, so an AI tool has nothing to start. Run SAM Scheduler's Setup again, choose Change and include Command line.");
                     }
                 }
-                if let Some(command) = self.sign_in() {
-                    ui.add_space(SP_SM);
-                    ui.strong("Sign in once");
-                    ui.label(egui::RichText::new("The agent reaches the server with your saved sign-in, so no password goes in the entry. Run this once in a command prompt, with your SAM user name in place of USERNAME:").color(theme::SECONDARY));
-                    code_block(ui, &command);
-                }
-                if self.needs_token() && self.program.is_some() {
-                    ui.add_space(SP_SM);
-                    ui.strong("Your token");
-                    ui.label(egui::RichText::new("On a Mac the command line keeps no saved sign-in, so the entry carries a token instead. Ask your SAM administrator for one (SAM Accounts > New Token) and put it in place of YOUR-TOKEN. Keep the file to yourself: the token signs in as you.").color(theme::SECONDARY));
-                }
                 ui.add_space(SP_SM);
                 ui.strong("Saving");
                 ui.label(egui::RichText::new(self.saving()).color(theme::SECONDARY));
@@ -392,12 +397,6 @@ impl AiAgent {
             kit::command_column(ui, |col| {
                 if col.button(Btn::new("&Copy").default().enabled(installed).why("The command line is not installed")) {
                     self.status = Some(self.copy(ctx));
-                }
-                if matches!(self.reach, Reach::Server(_)) && !self.needs_token() && col.button(Btn::new("Copy Sign-in").enabled(installed).why("The command line is not installed")) {
-                    if let Some(command) = self.sign_in() {
-                        ctx.copy_text(command);
-                        self.status = Some(Ok("Sign-in command copied. Paste it into a command prompt and put your user name in place of USERNAME.".to_owned()));
-                    }
                 }
                 if col.button(Btn::new("Close")) {
                     close = true;

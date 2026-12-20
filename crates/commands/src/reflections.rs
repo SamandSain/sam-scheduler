@@ -89,7 +89,7 @@ pub struct Preview {
 
 pub fn stage(current: ProjectRevision, r: &Request) -> Result<Session> {
     if current.revision != r.expected_revision {
-        return Err(format!("Revision conflict: currently {}", current.revision));
+        return Err(format!("Revision conflict: currently {}. Nothing was saved. Preview the change again on the current revision.", current.revision));
     }
     if r.changes.is_empty() {
         return Err("Enter at least one reflection change; use reflection-report for a read-only view".into());

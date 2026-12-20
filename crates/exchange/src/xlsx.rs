@@ -248,8 +248,12 @@ pub fn export_subjects(xer: &[u8]) -> Result<XlsxExport> {
 fn export_layout(xer: &[u8], subjects: bool) -> Result<XlsxExport> {
     let (document, encoding) = match XerDocument::parse(xer.to_vec(), TextEncoding::Utf8) {
         Ok(document) => (document, "utf8"),
+        // A file with a UTF-8 byte order mark is UTF-8: its own error is told, not a Windows-1252 complaint about the mark.
+        Err(first) if xer.starts_with(&[0xef, 0xbb, 0xbf]) => return Err(first),
         Err(_) => (XerDocument::parse(xer.to_vec(), TextEncoding::Windows1252)?, "windows1252"),
     };
+    // The release stamp is checked against the same table every import uses.
+    crate::project_import::known_version(&document.header[1])?;
     let (bytes, sheets, counts) = tables_to_xlsx_layout(&document.header, &document.tables, subjects)?;
     let mut notes = vec![if subjects {
         "SAM's subjects layout (one worksheet per subject, display titles in row 1, the _SAM sheet maps worksheets to XER tables); modelled on the columns of other Excel exports but not their layout, and no compatibility claim is made.".to_owned()
@@ -333,6 +337,11 @@ pub fn sheets_text(bytes: &[u8]) -> Result<Vec<(String, Vec<Vec<String>>)>> {
 pub fn check_archive(bytes: &[u8]) -> Result<()> {
     if bytes.len() > MAX_XLSX_BYTES {
         return Err(format!("XLSX import limit is {} MiB", MAX_XLSX_BYTES / (1024 * 1024)));
+    }
+    if !bytes.starts_with(b"PK")
+        && let Some(words) = sam_domain::file_messages::not_kind_words(bytes, "an XLSX workbook")
+    {
+        return Err(words);
     }
     let mut archive = zip::ZipArchive::new(Cursor::new(bytes)).map_err(|e| format!("Not an XLSX workbook: {e}"))?;
     let mut total = 0u64;
@@ -626,6 +635,10 @@ mod tests {
         let plain = other.save_to_buffer().unwrap();
         assert!(to_xer(&plain).unwrap_err().contains(META_SHEET));
         assert!(to_xer(b"not a zip").is_err());
+        for (header, kind) in [("ERMHDR", "XER"), ("<root/>", "XML"), ("VOLM  1", "SDEF"), ("MPX,", "MPX")] {
+            let error = to_xer(header.as_bytes()).unwrap_err();
+            assert!(error.contains(kind) && error.contains("XLSX"), "{error}");
+        }
     }
 
     #[test]

@@ -172,9 +172,10 @@ pub(crate) async fn configured_zone(client: &impl tokio_postgres::GenericClient)
     client.query_opt(
         "SELECT name FROM pg_timezone_names WHERE name = COALESCE($1, current_setting('TimeZone'))",
         &[&configured],
-).await?.map(|row| row.get(0)).ok_or_else(|| invalid(
-        "Configure SAM_JOB_TIME_ZONE (or the database TimeZone) with an IANA name, such as America/Toronto.",
-))
+).await?.map(|row| row.get(0)).ok_or_else(|| invalid(match &configured {
+        Some(zone) => format!("SAM_JOB_TIME_ZONE is {zone:?}, which the database does not know as a time zone. Use an IANA name, such as America/Toronto."),
+        None => "Configure SAM_JOB_TIME_ZONE (or the database TimeZone) with an IANA name, such as America/Toronto.".to_string(),
+    }))
 }
 
 pub(crate) async fn check_server_zone(store: &Store) -> Result<String, Failure> {
@@ -451,6 +452,7 @@ impl Store {
             return Err(invalid(format!("There is no current SAM account {account}.")));
         }
         if grant {
+            crate::seats::require_admin_allowed(&tx, account).await?;
             tx.execute("INSERT INTO sam_admins (account_id) VALUES ($1) ON CONFLICT DO NOTHING", &[&account]).await?;
         } else {
             tx.execute("DELETE FROM sam_admins WHERE account_id = $1", &[&account]).await?;
@@ -816,7 +818,6 @@ mod tests {
 
     #[tokio::test]
     async fn recurrence_reopens_with_one_instant_in_a_gap_or_fold() {
-        let Ok(url) = std::env::var("SAM_TEST_DATABASE_URL") else { return };
         let mut definition = good();
         definition.recurrence = Some(Recurrence { every: "daily".into(), at: "02:30".into(), days: vec![], day: None });
         let spring = serde_json::to_value(definition.recurrence.as_ref().unwrap()).unwrap();
@@ -827,7 +828,7 @@ mod tests {
             (&fall, "2026-11-01T04:00:00Z", "2026-11-01T06:30:00Z", "2026-11-02T06:30:00Z"),
         ] {
             for (after, expected) in [(start, due), (due, following)] {
-                let store = Store::connect(&url).unwrap();
+                let Some(store) = Store::connect_test_database().await else { return };
                 let client = store.pool().get().await.unwrap();
                 let matched: bool = client.query_one(
                     "SELECT sam_job_next_due($1, 'America/Toronto', $2::text::timestamptz) = $3::text::timestamptz",
@@ -840,8 +841,7 @@ mod tests {
 
     #[tokio::test]
     async fn legacy_job_due_is_preserved_and_conversion_checks_review_revision_and_permission() {
-        let Ok(url) = std::env::var("SAM_TEST_DATABASE_URL") else { return };
-        let store = Store::connect(&url).unwrap();
+        let Some(store) = Store::connect_test_database().await else { return };
         let id = format!("zone-test-{}", std::process::id());
         store.provision_account(&id, [0x57; 32]).await.unwrap();
         store.set_admin(&id, true).await.unwrap();
@@ -881,7 +881,7 @@ mod tests {
         assert_eq!(saved["next_due"], preview["next_due"]);
         assert!(matches!(store.commit_job(&account, &approved).await, Err(Failure::JobConflict(2))));
 
-        let reopened = Store::connect(&url).unwrap().list_jobs(&account).await.unwrap();
+        let reopened = Store::connect_test_database().await.unwrap().list_jobs(&account).await.unwrap();
         let saved_row = reopened.as_array().unwrap().iter().find(|row| row["job_id"] == id).unwrap();
         assert_eq!(saved_row["time_zone"], saved["after"]["time_zone"]);
         assert_eq!(saved_row["next_due"], saved["next_due"]);

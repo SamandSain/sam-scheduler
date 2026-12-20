@@ -271,9 +271,11 @@ async fn a_backup_from_before_encryption_restores_and_its_password_is_encrypted(
     let manifest_path = path.join("manifest.json");
     let mut manifest: Value = serde_json::from_slice(&std::fs::read(&manifest_path).unwrap()).unwrap();
     manifest["schema_version"] = json!(schema_before_migration(SEALED_MIGRATION));
-    // A backup from before 070 also predates 071 (LDAP sign-in) and 072 (timesheet approvals): it has none of their
-    // tables.
-    for table in ["sam_ldap_settings", "sam_ldap_accounts", "sam_timesheet_approvals"] {
+    // The pre-070 schema predates LDAP, timesheet approvals, shared records and account seats.
+    for table in [
+        "sam_ldap_settings", "sam_ldap_accounts", "sam_timesheet_approvals",
+        "sam_shared_records", "sam_shared_record_log", "sam_account_seats",
+    ] {
         std::fs::remove_file(path.join(format!("{table}.jsonl"))).unwrap();
         manifest["tables"].as_array_mut().unwrap().retain(|entry| entry["table"] != table);
     }

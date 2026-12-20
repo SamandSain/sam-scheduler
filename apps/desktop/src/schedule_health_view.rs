@@ -17,7 +17,7 @@ fn settings(app: &App) -> Result<sam_domain::check_schedule::Settings, String> {
     let s = app.session.as_ref().ok_or("Open a project to check its schedule.")?;
     let project = s.document().input.project.id.clone();
     let fallback = s.state().check_schedule.clone().unwrap_or_default();
-    let saved = if app.lan.active() { None } else { app.store.as_ref().ok_or("No workspace is open")?.check_schedule_settings(&project)? };
+    let saved = if app.lan.active() || crate::app::in_tryout() { None } else { app.store.as_ref().ok_or("No workspace is open")?.check_schedule_settings(&project)? };
     Ok(saved.map(|(s, _)| s).unwrap_or(fallback))
 }
 
@@ -255,5 +255,6 @@ pub(crate) fn export(app: &App, window: &HealthExport, path: &Path) -> Result<()
         Format::Pdf => r::ExportFormat::Pdf,
         Format::Json => r::ExportFormat::Json,
     };
-    sam_commands::schedule_health::export::write(&rep, format, contents, path)
+    let bytes = sam_commands::schedule_health::export::to_bytes(&rep, format, &contents)?;
+    crate::files::write_new(path, &bytes)
 }

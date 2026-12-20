@@ -10,7 +10,7 @@ use super::util::parse;
 use crate::error::{AgentError, Code};
 use crate::registry::{Area, Builder, Effect, Read, ReadRun};
 use crate::review::{Line, ReviewedTarget, Staged, TargetAsk};
-use crate::schema::{array, object, open_object, string};
+use crate::schema::{array, boolean, object, open_object, string};
 use crate::target::{Opened, Targets};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -85,6 +85,9 @@ struct SaveBody {
     request: Value,
     #[serde(default)]
     notes: Vec<String>,
+    /// True to replace a saved analysis of this name (the command line's `--replace`); a name that exists is refused without it.
+    #[serde(default)]
+    replace: bool,
 }
 
 /// What a save writes: the name, the request and its result calculated now, the notes, and the analysis it replaces.
@@ -104,11 +107,20 @@ fn save_plan(ask: &TargetAsk<'_>) -> Result<(SavePlan, Option<tia::saved::Listed
     let analysis = analysis_request(ask.context, body.request)?;
     let mut report = tia::run_plain(&analysis, ask.opened.store()).map_err(AgentError::from_command)?;
     if !report.refusals.is_empty() {
-        return Err(AgentError::invalid(format!("The fragment was not calculated, so nothing is saved: {}", report.refusals.join(" "))));
+        return Err(AgentError::invalid(format!("{} Nothing was saved.", report.refusal_message())));
     }
     let notes: Vec<tia::report::AnalystNote> = body.notes.iter().map(|text| tia::report::AnalystNote { text: text.clone() }).collect();
     report.analyst_notes = notes.clone();
     let (digest, row) = saved_now(&workspace, &name);
+    // The same rule as the command line: a name that exists is replaced only when the request says "replace": true,
+    // and "replace": true names an analysis that exists.
+    let exists = digest.is_some() || row.is_some();
+    if exists && !body.replace {
+        return Err(AgentError::invalid(format!("A saved analysis named {name} already exists in the workspace, so nothing was saved. Choose another name, or send \"replace\": true to replace it.")));
+    }
+    if body.replace && !exists {
+        return Err(AgentError::invalid(format!("There is no saved analysis named {name} in the workspace to replace, so nothing was saved. Leave out \"replace\" to save it as a new analysis.")));
+    }
     let identity = sha256_json(&json!(["time_impact.save", workspace.display().to_string(), name, analysis, report, digest]))?;
     Ok((SavePlan { workspace, name, analysis, report, notes, identity }, row))
 }
@@ -148,11 +160,12 @@ pub(crate) static SAVE: ReviewedTarget = ReviewedTarget {
     area: Area::Reports,
     targets: Targets::Local,
     effect: Effect::File,
-    summary: "Keep a Time Impact Analysis in the workspace under a name, with its request, its result calculated now and the analyst's notes, as `sam-scheduler time-impact --save NAME` does. A saved analysis of the same name is replaced; the Preview says so. Nothing is saved when the fragment cannot be calculated. The update and the workspace's projects are never changed.",
+    summary: "Keep a Time Impact Analysis in the workspace under a name, with its request, its result calculated now and the analyst's notes, as `sam-scheduler time-impact --save NAME` does. A saved analysis of the same name is replaced only with \"replace\": true (as the command line needs --replace); the Preview says so. Nothing is saved when the fragment cannot be calculated. The update and the workspace's projects are never changed.",
     schema: || object(json!({
         "name": string("The name to keep it under (letters, digits, spaces and - _ . ( ); other characters become _)."),
         "request": open_object(json!({}), &["update", "event", "notice_date", "fragment"], "The analysis, exactly as time_impact.run takes it."),
         "notes": array(string("One note."), "The analyst's notes kept with it; none by default."),
+        "replace": boolean("True to replace the saved analysis of this name (required when the name exists, as --replace is on the command line)."),
     }), &["name", "request"]),
     example: || json!({"name": "RFI 118 pump bases", "request": {
         "update": {"kind": "revision", "project_id": "NYPS"},
@@ -216,11 +229,11 @@ pub(crate) fn register(builder: &mut Builder) {
         name: "time_impact.run",
         area: Area::Reports,
         targets: Targets::Local,
-        summary: "Time Impact Analysis: a fragment of new activities and ties (an event) inserted into a copy of an update (an XER or XML file, or a workspace project's revision or baseline), calculated by SAM without and with the fragment. Returns the finish without and with, the delay in working days, the float the fragment used, the milestones moved and the driving path through the event. Reads only; the update is never changed.",
+        summary: "Time Impact Analysis: a fragment of new activities and ties (an event) inserted into a copy of an update (an XER or XML file, or a workspace project's revision or baseline), calculated by SAM without and with the fragment. Returns the finish without and with, the delay in working days, the float the fragment used, the milestones moved and the driving path through the event. Reads only; the update is never changed. A fragment holds at most 500 new activities and 2000 ties.",
         schema: || {
             object(
                 json!({"request": open_object(json!({}), &["update", "event", "notice_date", "fragment"],
-                    "update: {kind: file, path} | {kind: revision, project_id, revision?} | {kind: baseline, project_id, baseline_id}; event: name; notice_date: YYYY-MM-DD; fragment: {activities: [{id, name, duration_days, calendar?}], ties: [{predecessor, successor, type? (FS, SS, FF, SF), lag_days?}]}; milestones?: [activity IDs] (none: every milestone); calendar?: calendar ID working days are counted on; name?.")}),
+                    "update: {kind: file, path} | {kind: revision, project_id, revision?} | {kind: baseline, project_id, baseline_id}; event: name; notice_date: YYYY-MM-DD; fragment: {activities: [{id, name, duration_days, calendar?}], ties: [{predecessor, successor, type? (FS, SS, FF, SF), lag_days?}]} (at most 500 new activities and 2000 ties; a larger fragment is refused); milestones?: [activity IDs] (none: every milestone); calendar?: calendar ID working days are counted on; name?.")}),
                 &["request"],
 )
         },
@@ -239,7 +252,12 @@ pub(crate) fn register(builder: &mut Builder) {
         run: ReadRun::ScopedTarget(|context, opened, request| {
             let body: Body = parse(request)?;
             let analysis = analysis_request(context, body.request)?;
-            show(tia::run_plain(&analysis, opened.store()))
+            let report = tia::run_plain(&analysis, opened.store()).map_err(AgentError::from_command)?;
+            // A refused fragment is an error, as time_impact.save treats it, not a success with an empty result.
+            if !report.refusals.is_empty() {
+                return Err(AgentError::invalid(report.refusal_message()));
+            }
+            show(Ok::<_, String>(report))
         }),
     });
     builder.read(Read {

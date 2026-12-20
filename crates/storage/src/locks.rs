@@ -58,8 +58,8 @@ pub enum Refusal {
     CheckedOutByYou,
     /// Release or check-in on a project nobody holds.
     NotHeld,
-    /// Only the holder may check in.
-    NotHolder { holder: String },
+    /// Only the holder may check in or release (`action` is the word for what was asked: "check in" or "release").
+    NotHolder { holder: String, action: &'static str },
     /// Check-in on a project that is only held exclusively (nothing was checked out).
     NotCheckedOut,
     /// The project is not at the revision it was checked out at.
@@ -75,7 +75,9 @@ impl Refusal {
                 "The project is checked out by {holder}. It cannot be changed here until it is checked in or the check-out is released."),
             Self::CheckedOutByYou => "You have this project checked out. Check it in or release the check-out before taking exclusive access.".into(),
             Self::NotHeld => "Nobody holds this project, so there is nothing to release or check in.".into(),
-            Self::NotHolder { holder } => format!("Only {holder}, who holds this project, can check it in."),
+            Self::NotHolder { holder, action } if *action == "release" => format!(
+                "{holder} holds this project, so only {holder} or a SAM administrator can release it. Ask {holder} to release it, or ask an administrator."),
+            Self::NotHolder { holder, action } => format!("Only {holder}, who holds this project, can {action} it."),
             Self::NotCheckedOut => "This project is held exclusively, not checked out, so it has nothing to check in. Release it instead.".into(),
             Self::Stale { base_revision, head } => format!(
                 "The project was checked out at revision {base_revision} but is now at revision {head}, so the check-in is refused. Nothing was changed."),
@@ -113,7 +115,7 @@ pub fn write_gate(existing: Option<&Lock>, actor: &str) -> Result<(), Refusal> {
 pub fn release(existing: Option<&Lock>, actor: &str, administrator: bool) -> Result<Lock, Refusal> {
     let lock = existing.ok_or(Refusal::NotHeld)?;
     if lock.holder != actor && !administrator {
-        return Err(Refusal::NotHolder { holder: lock.holder.clone() });
+        return Err(Refusal::NotHolder { holder: lock.holder.clone(), action: "release" });
     }
     Ok(lock.clone())
 }
@@ -122,7 +124,7 @@ pub fn release(existing: Option<&Lock>, actor: &str, administrator: bool) -> Res
 pub fn check_in(existing: Option<&Lock>, actor: &str, head: i64) -> Result<Lock, Refusal> {
     let lock = existing.ok_or(Refusal::NotHeld)?;
     if lock.holder != actor {
-        return Err(Refusal::NotHolder { holder: lock.holder.clone() });
+        return Err(Refusal::NotHolder { holder: lock.holder.clone(), action: "check in" });
     }
     if lock.kind != LockKind::CheckedOut {
         return Err(Refusal::NotCheckedOut);
@@ -277,7 +279,9 @@ mod tests {
     #[test]
     fn only_the_holder_or_an_administrator_releases() {
         let existing = lock(LockKind::CheckedOut, "ann", 4);
-        assert_eq!(release(Some(&existing), "bob", false), Err(Refusal::NotHolder { holder: "ann".into() }));
+        assert_eq!(release(Some(&existing), "bob", false), Err(Refusal::NotHolder { holder: "ann".into(), action: "release" }));
+        let said = release(Some(&existing), "bob", false).unwrap_err().message();
+        assert!(said.contains("ann holds this project") && said.contains("release") && !said.contains("check it in"), "{said}");
         assert!(release(Some(&existing), "ann", false).is_ok());
         assert!(release(Some(&existing), "root", true).is_ok());
         assert_eq!(release(None, "ann", true), Err(Refusal::NotHeld));
@@ -287,7 +291,7 @@ mod tests {
     fn check_in_needs_the_holders_check_out_at_the_same_revision() {
         let out = lock(LockKind::CheckedOut, "ann", 4);
         assert!(check_in(Some(&out), "ann", 4).is_ok());
-        assert_eq!(check_in(Some(&out), "bob", 4), Err(Refusal::NotHolder { holder: "ann".into() }));
+        assert_eq!(check_in(Some(&out), "bob", 4), Err(Refusal::NotHolder { holder: "ann".into(), action: "check in" }));
         assert_eq!(check_in(Some(&out), "ann", 5), Err(Refusal::Stale { base_revision: 4, head: 5 }));
         assert_eq!(check_in(Some(&lock(LockKind::Exclusive, "ann", 4)), "ann", 4), Err(Refusal::NotCheckedOut));
         assert_eq!(check_in(None, "ann", 4), Err(Refusal::NotHeld));
@@ -298,7 +302,8 @@ mod tests {
         let all = [
             Refusal::HeldBy { holder: "ann".into(), kind: LockKind::Exclusive },
             Refusal::HeldBy { holder: "ann".into(), kind: LockKind::CheckedOut },
-            Refusal::CheckedOutByYou, Refusal::NotHeld, Refusal::NotHolder { holder: "ann".into() }, Refusal::NotCheckedOut,
+            Refusal::CheckedOutByYou, Refusal::NotHeld, Refusal::NotHolder { holder: "ann".into(), action: "check in" }, Refusal::NotHolder { holder: "ann".into(), action: "release" },
+            Refusal::NotCheckedOut,
             Refusal::Stale { base_revision: 1, head: 2 },
         ];
         assert!(all.iter().all(|refusal| refusal.message().ends_with('.')));
@@ -319,14 +324,30 @@ mod tests {
         let out = workspace.take_project_lock(&id, LockKind::CheckedOut, "ann").unwrap();
         assert_eq!((out.kind, out.base_revision), (LockKind::CheckedOut, 1));
         assert!(workspace.require_project_writable(&id, "ann").is_err());
-        assert!(workspace.check_in_project(1, &state, "bob").is_err());
-        assert_eq!(workspace.check_in_project(1, &state, "ann").unwrap(), 2);
+        let mut edited = state.clone();
+        edited.document.name = "Returned edit".into();
+        assert!(workspace.check_in_project(1, &edited, "bob").is_err());
+        assert_eq!(workspace.load(&id).unwrap().revision, 1);
+        assert_eq!(workspace.check_in_project(1, &edited, "ann").unwrap(), 2);
+        assert_eq!(workspace.load(&id).unwrap().state.document.name, edited.document.name);
         assert!(workspace.project_lock(&id).unwrap().is_none());
         workspace.take_project_lock(&id, LockKind::CheckedOut, "ann").unwrap();
         workspace.release_project_lock(&id, "root", true).unwrap();
         assert!(workspace.project_lock(&id).unwrap().is_none());
         assert_eq!(workspace.load(&id).unwrap().revision, 2);
     }
+    #[test]
+    fn unchanged_check_in_releases_the_lock_without_a_duplicate_revision() {
+        let mut workspace = Workspace::create(&crate::tests::path("unchanged-check-in")).unwrap();
+        let state = crate::tests::sample();
+        let id = &state.document.input.project.id;
+        workspace.save(0, &state).unwrap();
+        workspace.take_project_lock(id, LockKind::CheckedOut, "ann").unwrap();
+        assert_eq!(workspace.check_in_project(1, &state, "ann").unwrap(), 1);
+        assert!(workspace.project_lock(id).unwrap().is_none());
+        assert_eq!(workspace.load(id).unwrap().revision, 1);
+    }
+
     #[test]
     fn a_standalone_save_is_refused_unless_this_process_holds_exclusive_access() {
         let mut workspace = Workspace::create(&crate::tests::path("locks-save-gate")).unwrap();

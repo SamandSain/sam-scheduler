@@ -16,7 +16,7 @@ use eframe::egui;
 use sam_commands::project_checker::{self, Category, Options, Report, Request};
 use std::{
     path::Path,
-    sync::mpsc::{self, Receiver, TryRecvError},
+    sync::mpsc::{Receiver, TryRecvError},
 };
 
 /// The choices the standard behaviour keeps between runs; SAM keeps them for the session (egui memory).
@@ -84,9 +84,9 @@ pub(crate) fn write_report(choices: &Choices, report: &Report) -> Result<String,
     let path = Path::new(path);
     let html = project_checker::html(report);
     if choices.overwrite {
-        std::fs::write(path, html.as_bytes()).map_err(|e| format!("Cannot write {}: {e}", path.display()))?;
+        crate::files::write_io(path, html.as_bytes()).map_err(|e| format!("Cannot write {}: {e}", path.display()))?;
     } else {
-        sam_commands::write_new(path, html.as_bytes())
+        crate::files::write_new(path, html.as_bytes())
 .map_err(|e| format!("{e} Tick Overwrite Existing to replace the report."))?;
     }
     Ok(path.display().to_string())
@@ -117,6 +117,10 @@ impl App {
             let project = self.lan.project_view().ok_or("Open a shared project before running Project Checker.")?;
             return Ok(vec![(project.project_view.id.clone(), project.project_view.name.clone())]);
         }
+        // The browser try-out checks the projects it holds in memory.
+        if crate::app::in_tryout() {
+            return Ok(self.session.iter().chain(self.open_projects.other.values()).map(|s| (s.document().input.project.id.clone(), s.document().name.clone())).collect());
+        }
         let store = self.store.as_ref().ok_or("Open a workspace before running Project Checker.")?;
         Ok(store.list()?.into_iter().map(|p| (p.id, p.name)).collect())
     }
@@ -125,6 +129,9 @@ impl App {
         let path = write_report(choices, report)?;
         open_report(ctx, &path);
         let found: usize = report.checks.iter().map(|c| c.findings.len()).sum();
+        if crate::app::in_tryout() {
+            return Ok(format!("Project Checker report downloaded as {path} ({found} finding(s))."));
+        }
         Ok(format!("Project Checker report saved to {path} ({found} finding(s)) and opened."))
     }
 
@@ -329,17 +336,23 @@ impl App {
                 request.validate()?;
                 if self.lan.active() {
                     let client = self.lan.project_checker_client().ok_or("Open a shared project before running Project Checker.")?;
-                    let repaint = ctx.clone();
-                    let (sender, receiver) = mpsc::channel();
-                    std::thread::Builder::new()
-.name("project-checker".into())
-.spawn(move || {
-                            let _ = sender.send(client.project_checker(&request).map_err(|error| error.to_string()));
-                            repaint.request_repaint();
-                        })
+                    // A background job: a thread on the desktop, a browser task in the browser (jobs.rs).
+                    let receiver = crate::jobs::spawn("project-checker", &ctx, crate::jobs::job!(move {
+                        crate::jobs::wait!(client.project_checker(&request)).map_err(|error| error.to_string())
+                    }))
 .map_err(|error| error.to_string())?;
                     draft.pending = Some(receiver);
                     Ok(None)
+                } else if crate::app::in_tryout() {
+                    let states: Vec<(i64, sam_domain::workspace::ProjectState)> = self
+.session
+.iter()
+.chain(self.open_projects.other.values())
+.filter(|s| request.projects.contains(&s.document().input.project.id))
+.map(|s| (s.revision(), s.state().clone()))
+.collect();
+                    let report = project_checker::run(&request, &states)?;
+                    self.finish_report(&ctx, &choices, &report).map(Some)
                 } else {
                     let store = self.store.as_ref().ok_or("Open a workspace before running Project Checker.")?;
                     let report = project_checker::read_workspace(store, &request)?;

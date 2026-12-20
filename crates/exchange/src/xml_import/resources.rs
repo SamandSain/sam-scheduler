@@ -164,13 +164,27 @@ pub(super) fn read(
         let per_hour = s.nonnegative("DefaultUnitsPerTime")?.unwrap_or_else(|| "1".into());
         // The 25.12 release writes OvertimeFactor 1 on every resource (RSRC.ot_factor).
         let ot_factor = s.nonnegative("OvertimeFactor")?.unwrap_or_default();
-        let currency = s.number("CurrencyObjectId")?;
-        if !currencies.iter().any(|c| c[0] == currency) {
+        // SAM's own export writes a nil CurrencyObjectId for a resource that names no currency; it reads back as none.
+        let mut currency = if s.opt("CurrencyObjectId")?.is_some() { s.number("CurrencyObjectId")? } else { String::new() };
+        // A resource that has rates and names no currency is priced in the file's base currency (the one at exchange rate 1),
+        // as a price needs a currency to be read by Schedule.
+        if currency.is_empty() && rate_nodes.iter().any(|&r| first(doc, r, "ResourceObjectId").as_deref() == Some(id.as_str())) {
+            let base: Vec<String> = currency_nodes.iter()
+.filter(|&&c| first(doc, c, "ExchangeRate").and_then(|v| v.trim().parse::<f64>().ok()) == Some(1.0))
+.filter_map(|&c| first(doc, c, "ObjectId"))
+.collect();
+            if let [only] = base.as_slice() {
+                currency = only.clone();
+            }
+        }
+        if !currency.is_empty() && !currencies.iter().any(|c| c[0] == currency) {
             return Err(at(doc, s.map["CurrencyObjectId"], &format!("{}: CurrencyObjectId {currency} names no Currency in the file", s.what)));
         }
         let unit = s.opt("UnitOfMeasureObjectId")?.unwrap_or_default();
-        if material == unit.is_empty() {
-            return Err(at(doc, n, &format!("{}: a unit of measure belongs to Material resources only, and a Material resource must name one", s.what)));
+        // A Material resource with no unit of measure reads as one with none, as an XER holds it (SAM's own export writes a nil
+        // UnitOfMeasureObjectId for it); a unit on any other kind is refused.
+        if !material && !unit.is_empty() {
+            return Err(at(doc, n, &format!("{}: a unit of measure belongs to Material resources only", s.what)));
         }
         if !unit.is_empty() && !units.iter().any(|u| u[0] == unit) {
             return Err(at(doc, s.map["UnitOfMeasureObjectId"], &format!("{}: UnitOfMeasureObjectId {unit} names no UnitOfMeasure in the file", s.what)));
@@ -274,9 +288,8 @@ pub(super) fn read(
             let name = t.resources.iter().find(|r| r[0] == resource).map_or(resource.as_str(), |r| r[7].as_str());
             notes.push(format!("{}: resource {name} has no ResourceRate, so the assignment is read with no price.", s.what));
         }
-        if t.assignments.iter().any(|a| a[1] == task && a[6] == resource && (!resource.is_empty() || a[4] == role)) {
-            return Err(at(doc, n, &format!("{}: the resource or role is assigned to the activity twice", s.what)));
-        }
+        // The same resource or role may be assigned to one activity twice (files from other programs carry it, and so does an XER);
+        // each assignment is its own ObjectId and is read as one.
         // xchgacct: the curve and the cost account, when the file holds them (a note otherwise; the standard behaviour leaves the link empty).
         let mut reference = |s: &mut Scope, name: &'static str, held: &BTreeSet<String>, what: &str| -> Result<String> {
             let Some(v) = s.opt(name)? else { return Ok(String::new()) };
@@ -292,8 +305,12 @@ pub(super) fn read(
         let skill = s.pick_opt("Proficiency", PROFICIENCY)?.filter(|level| level != "3").unwrap_or_default();
         let ot_factor = s.nonnegative("OvertimeFactor")?.unwrap_or_default();
         let (actual_start, actual_finish) = (s.opt_date("ActualStartDate")?, s.opt_date("ActualFinishDate")?);
+        // The assignment's own planned and remaining windows (TASKRSRC target_start_date, target_end_date, restart_date, reend_date): a
+        // Resource Dependent activity is scheduled from them, so an XML-origin project must hold them as the XER-origin one does.
+        let (planned_start, planned_finish) = (s.opt_date("PlannedStartDate")?, s.opt_date("PlannedFinishDate")?);
+        let (remaining_start, remaining_finish) = (s.opt_date("RemainingStartDate")?, s.opt_date("RemainingFinishDate")?);
         let rate_type = s.pick_opt("RateType", RATE_TYPES)?.unwrap_or_else(|| "COST_PER_QTY".into());
-        let source = match s.pick_opt("RateSource", &[("Resource", "ST_Rsrc"), ("Role", "ST_Role")])? {
+        let source = match s.pick_opt("RateSource", &[("Resource", "ST_Rsrc"), ("Role", "ST_Role"), ("Override", "ST_Override")])? {
             Some(source) => source,
             // A nil or empty RateSource (an imported file whose assignment holds no source type, written back as nil) is read
             // from the assignment: a role when it names no resource.
@@ -346,7 +363,7 @@ pub(super) fn read(
             id, task, pid.to_owned(), cost_link, role, account, resource, String::new(), skill, remaining, planned,
             remaining_rate, lags[0].clone(), planned_rate, actual_overtime, actual_regular, lags[1].clone(), ot_factor, price, planned_cost,
             actual_regular_cost, actual_overtime_cost, remaining_cost, driving, "N".into(), rate_type, "0.0000".into(), "0".into(),
-            curve, type_name, source, actual_start, actual_finish,
+            curve, type_name, source, actual_start, actual_finish, planned_start, planned_finish, remaining_start, remaining_finish,
         ]);
         count(kept, used, &s, "ResourceAssignment");
     }
@@ -371,5 +388,5 @@ pub(super) const TASKRSRC_FIELDS: &[&str] = &[
     "target_qty", "remain_qty_per_hr", "target_lag_drtn_hr_cnt", "target_qty_per_hr", "act_ot_qty", "act_reg_qty", "relag_drtn_hr_cnt",
     "ot_factor", "cost_per_qty", "target_cost", "act_reg_cost", "act_ot_cost", "remain_cost", "rollup_dates_flag", "ts_pend_act_end_flag",
     "rate_type", "act_this_per_cost", "act_this_per_qty", "curv_id", "rsrc_type", "cost_per_qty_source_type",
-    "act_start_date", "act_end_date",
+    "act_start_date", "act_end_date", "target_start_date", "target_end_date", "restart_date", "reend_date",
 ];

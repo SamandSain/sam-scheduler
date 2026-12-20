@@ -206,17 +206,19 @@ fn run(target: &Target, step: Step) -> Result<Done, String> {
         Step::Reconnect => {
             let cache = signed_in(target)?;
             let choices = parse_choices(&target.choices)?;
-            let answer = Client::from_env(server)?
+            let client = Client::from_env(server)?;
+            let older_server = client.reconnect_server_warning(&cache.working, cache.base_revision);
+            let answer = client
 .offline_reconnect(&cache.project_id, cache.base_revision, &cache.working, &choices)
 .map_err(fail)?;
             if answer.reconciled {
                 OfflineCache::remove(&target.folder, server, &cache.project_id)?;
+                let warning = older_server.filter(|_| !answer.changed_nothing()).map(|text| format!("\nWarning: {text}")).unwrap_or_default();
                 say(format!(
-                    "{}{}\nSaved {} as revision {}. The offline cache was removed and the offline session is closed; open the project again to see it.",
+                    "{}{}\n{} Open the project again to see it.{warning}",
                     answer.sentence,
                     conflicts_text(&answer.conflicts),
-                    cache.project_id,
-                    answer.revision.map_or_else(|| "?".to_owned(), |r| r.to_string())
+                    answer.closing_line(&cache.project_id)
 ))
             } else {
                 let lines: String = answer.unresolved.iter().map(|p| format!("\n{p}=mine  or  {p}=theirs")).collect();

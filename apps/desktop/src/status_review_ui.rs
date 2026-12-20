@@ -26,7 +26,7 @@ use std::{
 };
 
 fn utc_now() -> String {
-    let seconds = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
+    let seconds = sam_domain::clock::system_time_now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
     chrono::DateTime::from_timestamp(seconds, 0).map(|t| t.format("%Y-%m-%d %H:%M:%S").to_string()).unwrap_or_default()
 }
 
@@ -417,22 +417,18 @@ impl StatusUpdates {
         let secret = self.secret.clone();
         let agreement = if self.agreed { DirectWrites::CompanyAgreed } else { DirectWrites::NotAgreed };
         let core = self.core_writes.clone();
-        let (send, receive) = mpsc::channel();
-        let ctx = ctx.clone();
-        let task = std::thread::Builder::new().name("eppm-status-review".into()).spawn(move || {
-            let result = with_database(&alias, &secret, |provider| match job {
+        let task = crate::jobs::spawn("eppm-status-review", ctx, crate::jobs::job!(move {
+            with_database(&alias, &secret, |provider| match job {
                 Job::Load { projects, reviewer } => {
                     let reviewer = status_review::user_id(provider, &reviewer)?;
                     Ok(Outcome::Loaded { updates: status_review::queue(provider, &projects)?, reviewer })
                 }
                 Job::Preview(plan) => Ok(Outcome::Reviewed { committed: false, result: status_review::preview(provider, &plan, agreement, &core), plan }),
                 Job::Commit(plan, digest) => Ok(Outcome::Reviewed { committed: true, result: status_review::commit(provider, &plan, &digest, agreement, &core), plan }),
-            });
-            let _ = send.send(result);
-            ctx.request_repaint();
-        });
+            })
+        }));
         match task {
-            Ok(_) => self.pending = Some(receive),
+            Ok(receive) => self.pending = Some(receive),
             Err(error) => self.error = Some(error.to_string()),
         }
     }

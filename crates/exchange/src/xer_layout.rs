@@ -412,7 +412,8 @@ pub(crate) fn conform(overlay: &mut Overlay<'_>, profile: &sam_domain::compat_ve
             }
         }
     };
-    let helpers = std::thread::available_parallelism().map_or(1, |n| n.get()).clamp(1, 8).min(names.len()).saturating_sub(1);
+    // The browser starts no helper threads: the one `work` below does every table, to the same result.
+    let helpers = if cfg!(target_arch = "wasm32") { 0 } else { std::thread::available_parallelism().map_or(1, |n| n.get()).clamp(1, 8).min(names.len()).saturating_sub(1) };
     std::thread::scope(|scope| {
         for _ in 0..helpers {
             // A helper that cannot start leaves its share to the others.

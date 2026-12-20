@@ -53,13 +53,13 @@ impl App {
 .as_ref()
 .ok_or_else(|| "No project is open".to_string())
 .and_then(|s| global_change::pcf_export(s.document()))
-.and_then(|text| std::fs::write(&path, text).map_err(|e| format!("Could not write {}: {e}", path.display())))
+.and_then(|text| crate::files::write_io(&path, text.as_bytes()).map_err(|e| format!("Could not write {}: {e}", path.display())))
 .map(|()| format!("Exported rules to {}", path.display())),
 );
                 }
                 if ui.add(crate::kit::cmd("Read file to import")).clicked() {
                     let path = PathBuf::from(draft.path.trim());
-                    match std::fs::read_to_string(&path).map_err(|e| format!("Could not read {}: {e}", path.display())) {
+                    match crate::files::read_to_string(&path).map_err(|e| format!("Could not read {}: {e}", path.display())) {
                         Ok(text) => match self.pcf_review(&text, draft.policy) {
                             Ok(review) => {
                                 draft.review = review;

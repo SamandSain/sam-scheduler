@@ -7,6 +7,7 @@ use sam_domain::{
     baselines::{Baseline, BaselineContent, BaselineKind},
     workspace::ProjectState,
 };
+#[cfg(feature = "local-store")]
 use sam_storage::{Workspace, project_copy::BaselineConversionSource};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -150,6 +151,7 @@ pub fn stage(
     Ok((owner.state, preview))
 }
 
+#[cfg(feature = "local-store")]
 fn stage_workspace(
     workspace: &Workspace,
     owner: &str,
@@ -182,6 +184,7 @@ fn stage_workspace(
     stage(owner, request, sources)
 }
 
+#[cfg(feature = "local-store")]
 pub fn preview_workspace(
     workspace: &Workspace,
     owner: &str,
@@ -190,6 +193,7 @@ pub fn preview_workspace(
     stage_workspace(workspace, owner, request).map(|(_, preview)| preview)
 }
 
+#[cfg(feature = "local-store")]
 pub fn commit_workspace(
     workspace: &mut Workspace,
     owner: &str,

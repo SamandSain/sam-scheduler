@@ -122,6 +122,31 @@ fn rotation_keeps_another_workspaces_backups_when_two_plan_dbs_share_a_destinati
     }
 }
 
+/// Release test finding F2: a backup folder given as a relative path (`bk`) must still be rotated: SAM's own backups there
+/// are recognised by the ID read from each file, the newest `keep` stay and nothing is left in place as unrecognised.
+#[test]
+fn rotation_with_a_relative_folder_keeps_the_newest_and_removes_the_older_of_this_workspace() {
+    let temp = test_temp::TempDir::new();
+    let ws = Workspace::open(&new_workspace(&temp.path().join("w"), "plan.db")).unwrap();
+    let relative = PathBuf::from(format!("rotation-relative-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&relative);
+    std::fs::create_dir_all(&relative).unwrap();
+    let mut last = None;
+    for _ in 0..4 {
+        let made = ws.backup_rotated_report(&relative, 2).unwrap();
+        assert_eq!(made.older_left_in_place, 0, "{}", made.message);
+        assert!(!made.message.contains("cannot be shown"), "{}", made.message);
+        assert_eq!(sam_storage::records::workspace_id_of_file(&made.backup), Some(ws.workspace_id().unwrap()), "an ID is read through a relative path");
+        last = Some(made);
+        std::thread::sleep(std::time::Duration::from_millis(1100)); // the file name carries the UTC second
+    }
+    let left = std::fs::read_dir(&relative).unwrap().flatten().count();
+    let newest_exists = last.as_ref().unwrap().backup.exists();
+    let _ = std::fs::remove_dir_all(&relative);
+    assert_eq!(left, 2, "only the newest two backups stay");
+    assert!(newest_exists);
+}
+
 /// Audit finding 9: a backup whose workspace ID cannot be read (an older SAM made it) is never removed, and the output says so.
 #[test]
 fn an_older_backup_without_an_id_is_never_removed_and_is_counted() {

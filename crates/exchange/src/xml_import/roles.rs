@@ -163,7 +163,8 @@ pub(super) fn read(
                 super::date_cell(&v).map_err(|e| at(doc, s.map["EffectiveDate"], &format!("{}: element EffectiveDate {e}", s.what)))?
             }
         };
-        let max = s.nonnegative("MaxUnitsPerTime")?.ok_or_else(|| at(doc, n, &format!("{}: element MaxUnitsPerTime is missing", s.what)))?;
+        // SAM's own export writes a limit with no maximum as a nil MaxUnitsPerTime (its XER row holds none); it reads back as the same blank.
+        let max = s.nonnegative("MaxUnitsPerTime")?.unwrap_or_default();
         if limits.entry(role).or_default().insert(date.clone(), max).is_some() {
             return Err(at(doc, n, &format!("{}: two limits on {date}", s.what)));
         }

@@ -36,6 +36,9 @@ pub(crate) struct Jobs {
     error: Option<String>,
     note: Option<String>,
     loaded: bool,
+    /// Browser only: the server has not answered the last reload yet; the window asks again each frame.
+    #[cfg(target_arch = "wasm32")]
+    reloading: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -102,19 +105,56 @@ impl Jobs {
                 return;
             }
         };
-        match c.admin_get::<Value>("/api/v1/admin/jobs") {
-            Ok(Value::Array(a)) => self.jobs = a,
-            Ok(_) => {}
-            Err(e) => self.error = Some(e.to_string()),
+        // The browser asks for the jobs and the runs as one job (the desktop asks one after the other and uses both).
+        #[cfg(target_arch = "wasm32")]
+        {
+            let path = match &self.selected {
+                Some(id) => format!("/api/v1/admin/job-runs?job={id}"),
+                None => "/api/v1/admin/job-runs".into(),
+            };
+            let answer = crate::dialogs::browser_call::call("jobs-reload", || async move {
+                let jobs = c.admin_get::<Value>("/api/v1/admin/jobs").await.map_err(|e| e.to_string());
+                let runs = c.admin_get::<Value>(&path).await.map_err(|e| e.to_string());
+                Ok::<_, String>((jobs, runs))
+            });
+            match answer {
+                Err(e) if crate::dialogs::browser_call::is_busy(&e) => self.reloading = true,
+                Err(e) => {
+                    self.reloading = false;
+                    self.error = Some(e);
+                }
+                Ok((jobs, runs)) => {
+                    self.reloading = false;
+                    match jobs {
+                        Ok(Value::Array(a)) => self.jobs = a,
+                        Ok(_) => {}
+                        Err(e) => self.error = Some(e),
+                    }
+                    match runs {
+                        Ok(Value::Array(a)) => self.runs = a.into_iter().rev().collect(),
+                        Ok(_) => {}
+                        Err(e) => self.error = Some(e),
+                    }
+                }
+            }
+            return;
         }
-        let path = match &self.selected {
-            Some(id) => format!("/api/v1/admin/job-runs?job={id}"),
-            None => "/api/v1/admin/job-runs".into(),
-        };
-        match c.admin_get::<Value>(&path) {
-            Ok(Value::Array(a)) => self.runs = a.into_iter().rev().collect(),
-            Ok(_) => {}
-            Err(e) => self.error = Some(e.to_string()),
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            match ui_blocking!([Value] c.admin_get::<Value>("/api/v1/admin/jobs")) {
+                Ok(Value::Array(a)) => self.jobs = a,
+                Ok(_) => {}
+                Err(e) => self.error = Some(e.to_string()),
+            }
+            let path = match &self.selected {
+                Some(id) => format!("/api/v1/admin/job-runs?job={id}"),
+                None => "/api/v1/admin/job-runs".into(),
+            };
+            match ui_blocking!([Value] c.admin_get::<Value>(&path)) {
+                Ok(Value::Array(a)) => self.runs = a.into_iter().rev().collect(),
+                Ok(_) => {}
+                Err(e) => self.error = Some(e.to_string()),
+            }
         }
     }
 
@@ -150,8 +190,20 @@ impl Jobs {
         Ok(r)
     }
 
-    fn post(&mut self, app: &App, path: &str, body: Value) -> Option<Value> {
-        match client(app).and_then(|c| c.admin_post::<Value>(path, &body).map_err(|e| e.to_string())) {
+    /// `key` names this send for the browser, which asks again each frame (`working(key)`) until the server answers.
+    fn post(&mut self, app: &App, key: &str, path: &str, body: Value) -> Option<Value> {
+        #[cfg(not(target_arch = "wasm32"))]
+        let sent = {
+            let _ = key;
+            client(app).and_then(|c| ui_blocking!(c.admin_post::<Value>(path, &body).map_err(|e| e.to_string())))
+        };
+        #[cfg(target_arch = "wasm32")]
+        let sent = client(app).and_then(|c| {
+            let (path, body) = (path.to_owned(), body.clone());
+            crate::dialogs::browser_call::call(key, || async move { c.admin_post::<Value>(&path, &body).await.map_err(|e| e.to_string()) })
+        });
+        match sent {
+            Err(e) if crate::dialogs::browser_call::is_busy(&e) => None,
             Ok(v) => {
                 self.error = None;
                 Some(v)
@@ -173,6 +225,14 @@ impl Jobs {
             }
             return (close, None);
         }
+        #[cfg(target_arch = "wasm32")]
+        {
+            crate::dialogs::browser_call::set_ctx(ui.ctx());
+            if self.reloading {
+                self.reload(app);
+            }
+        }
+        crate::dialogs::browser_call::show_working(ui);
         if !self.loaded {
             self.reload(app);
         }
@@ -303,16 +363,26 @@ impl Jobs {
                 self.preview = None;
             }
             let action = if self.form.new { "create" } else { "edit" };
-            if ui.add(crate::kit::cmd("Preview")).clicked() {
+            let previewing = crate::dialogs::browser_call::working(ui.ctx(), "jobs-preview");
+            if ui.add(crate::kit::cmd("Preview")).clicked() || previewing {
                 match self.request(action) {
-                    Ok(r) => self.preview = self.post(app, "/api/v1/admin/jobs-preview", r),
+                    Ok(r) => self.preview = self.post(app, "jobs-preview", "/api/v1/admin/jobs-preview", r),
                     Err(e) => self.error = Some(e),
                 }
             }
             let sha = self.preview.as_ref().and_then(|p| p["preview_sha256"].as_str().map(str::to_owned));
-            if ui.add_enabled(sha.is_some(), crate::kit::cmd("Commit")).clicked() {
+            let committing = crate::dialogs::browser_call::working(ui.ctx(), "jobs-commit");
+            if ui.add_enabled(sha.is_some(), crate::kit::cmd("Commit")).clicked() || committing {
                 if let (Some(sha), Some(p)) = (sha, self.preview.take()) {
-                    if let Some(receipt) = self.post(app, "/api/v1/admin/jobs", json!({"request": p["request"], "preview_sha256": sha})) {
+                    #[cfg(target_arch = "wasm32")]
+                    let kept = p.clone();
+                    let receipt = self.post(app, "jobs-commit", "/api/v1/admin/jobs", json!({"request": p["request"], "preview_sha256": sha}));
+                    // The browser has not heard back yet: keep the preview for the next frame.
+                    #[cfg(target_arch = "wasm32")]
+                    if crate::dialogs::browser_call::working(ui.ctx(), "jobs-commit") {
+                        self.preview = Some(kept);
+                    }
+                    if let Some(receipt) = receipt {
                         if let Some(zone) = receipt["after"]["time_zone"].as_str() {
                             self.form.time_zone = zone.to_owned();
                             self.form.use_server_time_zone = false;
@@ -325,16 +395,18 @@ impl Jobs {
                     }
                 }
             }
-            if ui.add_enabled(!self.form.new, crate::kit::cmd("Run Now")).clicked() {
+            let running = crate::dialogs::browser_call::working(ui.ctx(), "jobs-run");
+            if ui.add_enabled(!self.form.new, crate::kit::cmd("Run Now")).clicked() || running {
                 let id = self.form.job_id.clone();
-                if self.post(app, &format!("/api/v1/admin/jobs/{id}/run"), Value::Null).is_some() {
+                if self.post(app, "jobs-run", &format!("/api/v1/admin/jobs/{id}/run"), Value::Null).is_some() {
                     self.note = Some(format!("Job {id} queued to run now."));
                     self.reload(app);
                 }
             }
-            if ui.add_enabled(!self.form.new, crate::kit::cmd("Delete…")).on_hover_text("Preview a delete; Commit to delete").clicked() {
+            let deleting = crate::dialogs::browser_call::working(ui.ctx(), "jobs-delete-preview");
+            if ui.add_enabled(!self.form.new, crate::kit::cmd("Delete…")).on_hover_text("Preview a delete; Commit to delete").clicked() || deleting {
                 match self.request("delete") {
-                    Ok(r) => self.preview = self.post(app, "/api/v1/admin/jobs-preview", r),
+                    Ok(r) => self.preview = self.post(app, "jobs-delete-preview", "/api/v1/admin/jobs-preview", r),
                     Err(e) => self.error = Some(e),
                 }
             }
@@ -378,13 +450,15 @@ impl Jobs {
                     } else if let Some(zone) = r["time_zone"].as_str() {
                         ui.label(format!("Job zone {zone}"));
                     }
-                    if matches!(state.as_str(), "queued" | "running") && ui.small_button("Cancel").clicked() {
-                        if self.post(app, &format!("/api/v1/admin/job-runs/{id}/cancel"), Value::Null).is_some() {
+                    let (cancel_key, retry_key) = (format!("jobs-cancel-{id}"), format!("jobs-retry-{id}"));
+                    let (cancelling, retrying) = (crate::dialogs::browser_call::working(ui.ctx(), &cancel_key), crate::dialogs::browser_call::working(ui.ctx(), &retry_key));
+                    if matches!(state.as_str(), "queued" | "running") && (ui.small_button("Cancel").clicked() || cancelling) {
+                        if self.post(app, &cancel_key, &format!("/api/v1/admin/job-runs/{id}/cancel"), Value::Null).is_some() {
                             self.reload(app);
                         }
                     }
-                    if state == "failed" && ui.small_button("Retry").clicked() {
-                        if self.post(app, &format!("/api/v1/admin/job-runs/{id}/retry"), Value::Null).is_some() {
+                    if state == "failed" && (ui.small_button("Retry").clicked() || retrying) {
+                        if self.post(app, &retry_key, &format!("/api/v1/admin/job-runs/{id}/retry"), Value::Null).is_some() {
                             self.reload(app);
                         }
                     }

@@ -80,29 +80,68 @@ fn client(app: &App) -> Result<sam_lan_client::Client, String> {
 /// The OBS of the open workspace or shared server.
 pub(crate) fn load(app: &App) -> Result<Directory, String> {
     if app.lan.active() {
-        return client(app)?.obs().map_err(|e| e.to_string());
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            return ui_blocking!(client(app)?.obs().map_err(|e| e.to_string()));
+        }
+        // The browser asks the server as a job. Many windows read the OBS every frame, so the answer is kept until
+        // Reload or Save (or another server) replaces it; while the server has not answered this is "Working...".
+        #[cfg(target_arch = "wasm32")]
+        {
+            let origin = app.lan.target().0;
+            if let Some(kept) = OBS_KEPT.with(|k| k.borrow().as_ref().filter(|(o, _)| *o == origin).map(|(_, d)| d.clone())) {
+                return Ok(kept);
+            }
+            let c = client(app)?;
+            let directory = crate::dialogs::browser_call::call("obs-load", || async move {
+                c.obs().await.map_err(|e| e.to_string())
+            })?;
+            OBS_KEPT.with(|k| *k.borrow_mut() = Some((origin, directory.clone())));
+            return Ok(directory);
+        }
     }
     app.store.as_ref().ok_or("No workspace is open")?.obs()
 }
 
+/// Browser only: drop the OBS answer kept from the server, so the next `load` asks again (the desktop always asks).
+pub(crate) fn forget_kept() {
+    #[cfg(target_arch = "wasm32")]
+    OBS_KEPT.with(|k| *k.borrow_mut() = None);
+}
+
+#[cfg(target_arch = "wasm32")]
+thread_local! {
+    /// The shared server's OBS the browser last read (server address, directory).
+    static OBS_KEPT: std::cell::RefCell<Option<(String, Directory)>> = const { std::cell::RefCell::new(None) };
+}
+
 /// EPS nodes the managers apply to: (key, label).
 fn eps_nodes(app: &App) -> Vec<(String, String)> {
+    eps_nodes_checked(app).unwrap_or_default()
+}
+
+/// `eps_nodes` that says why it has none (the browser asks the server as a job: "Working..." until it answers).
+fn eps_nodes_checked(app: &App) -> Result<Vec<(String, String)>, String> {
     if app.lan.active() {
-        return client(app)
-.and_then(|c| c.project_catalog().map_err(|e| e.to_string()))
-.map(|cat| {
-                cat.eps_nodes
+        #[cfg(not(target_arch = "wasm32"))]
+        let catalog = client(app)
+.and_then(|c| ui_blocking!([sam_commands::lan::ProjectCatalog] c.project_catalog().map_err(|e| e.to_string())));
+        #[cfg(target_arch = "wasm32")]
+        let catalog = client(app).and_then(|c| {
+            crate::dialogs::browser_call::call("obs-eps", || async move { c.project_catalog().await.map_err(|e| e.to_string()) })
+        });
+        return catalog.map(|cat| {
+            cat.eps_nodes
 .into_iter()
 .map(|n| (format!("{}/{}", n.id.source_namespace, n.id.source_id), n.name))
 .collect()
-            })
-.unwrap_or_default();
+        });
     }
-    app.store
+    Ok(app.store
 .as_ref()
 .and_then(|s| s.eps_directory().ok())
 .map(|d| d.nodes.into_iter().map(|(id, n)| (id, n.name)).collect())
-.unwrap_or_default()
+.unwrap_or_default())
 }
 
 #[derive(Debug, Default)]
@@ -117,6 +156,13 @@ pub(crate) struct Obs {
     error: Option<String>,
     note: Option<String>,
     loaded: bool,
+    /// Browser only: the EPS list has arrived; a Reload or Save is waiting on the server.
+    #[cfg(target_arch = "wasm32")]
+    eps_ready: bool,
+    #[cfg(target_arch = "wasm32")]
+    reloading: bool,
+    #[cfg(target_arch = "wasm32")]
+    saving: bool,
     eps: Vec<(String, String)>,
     /// The standard open Information box (its filter notice before the first Add, or the refusal to delete the last row).
     notice: Option<Notice>,
@@ -154,6 +200,38 @@ impl Pending {
 
 impl Obs {
     fn reload(&mut self, app: &App) {
+        // The browser asks the server as jobs, one after the other, and comes back each frame until both have answered.
+        #[cfg(target_arch = "wasm32")]
+        {
+            if !self.eps_ready {
+                match eps_nodes_checked(app) {
+                    Err(e) if crate::dialogs::browser_call::is_busy(&e) => return,
+                    answer => {
+                        self.eps = answer.unwrap_or_default();
+                        self.eps_ready = true;
+                    }
+                }
+            }
+            let answer = load(app);
+            if matches!(&answer, Err(e) if crate::dialogs::browser_call::is_busy(e)) {
+                return;
+            }
+            self.loaded = true;
+            self.eps_ready = false;
+            self.reloading = false;
+            match answer {
+                Ok(d) => {
+                    self.saved = d.clone();
+                    self.draft = d;
+                    self.removed.clear();
+                    self.error = None;
+                }
+                Err(e) => self.error = Some(e),
+            }
+            return;
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
         self.loaded = true;
         self.eps = eps_nodes(app);
         match load(app) {
@@ -164,6 +242,7 @@ impl Obs {
                 self.error = None;
             }
             Err(e) => self.error = Some(e),
+        }
         }
     }
 
@@ -192,13 +271,36 @@ impl Obs {
     fn save(&mut self, app: &mut App) {
         let change = self.change();
         let result = if app.lan.active() {
-            client(app).and_then(|c| c.commit_obs(&change).map_err(|e| e.to_string()))
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                client(app).and_then(|c| ui_blocking!(c.commit_obs(&change).map_err(|e| e.to_string())))
+            }
+            #[cfg(target_arch = "wasm32")]
+            {
+                client(app).and_then(|c| {
+                    let change = change.clone();
+                    crate::dialogs::browser_call::call("obs-commit", || async move { c.commit_obs(&change).await.map_err(|e| e.to_string()) })
+                })
+            }
         } else {
             match app.store.as_mut() {
                 Some(s) => s.apply_obs(&change),
                 None => Err("No workspace is open".into()),
             }
         };
+        #[cfg(target_arch = "wasm32")]
+        {
+            if matches!(&result, Err(e) if crate::dialogs::browser_call::is_busy(e)) {
+                self.saving = true;
+                return;
+            }
+            self.saving = false;
+            // The saved directory is the server's answer: keep it for the windows that read the OBS.
+            if let Ok(d) = &result {
+                let origin = app.lan.target().0;
+                OBS_KEPT.with(|k| *k.borrow_mut() = Some((origin, d.clone())));
+            }
+        }
         match result {
             Ok(d) => {
                 self.saved = d.clone();
@@ -212,6 +314,21 @@ impl Obs {
     }
 
     pub(crate) fn show(&mut self, app: &mut App, ui: &mut egui::Ui, _ctx: &egui::Context) -> (bool, Option<Result<String, String>>) {
+        #[cfg(target_arch = "wasm32")]
+        {
+            crate::dialogs::browser_call::set_ctx(ui.ctx());
+            if !self.loaded && !self.eps_ready && !self.reloading {
+                // Opening reads the server, not an answer kept from earlier.
+                OBS_KEPT.with(|k| *k.borrow_mut() = None);
+                self.reloading = true;
+            }
+            if self.saving {
+                self.save(app);
+            }
+            if self.reloading {
+                self.reload(app);
+            }
+        }
         if !self.loaded {
             self.reload(app);
         }
@@ -524,7 +641,17 @@ impl Obs {
                 self.save(app);
             }
             if ui.add(crate::kit::cmd("Reload")).clicked() {
+                // The browser reads the server again, not the answer it kept.
+                #[cfg(target_arch = "wasm32")]
+                {
+                    OBS_KEPT.with(|k| *k.borrow_mut() = None);
+                    self.reloading = true;
+                }
                 self.reload(app);
+            }
+            #[cfg(target_arch = "wasm32")]
+            if self.saving || self.reloading {
+                ui.label(crate::dialogs::browser_call::BUSY);
             }
         });
         (close, None)
