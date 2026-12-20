@@ -520,6 +520,16 @@ pub fn require_whole_file(notes: &[String]) -> Result<(), String> {
 /// Where a file with no end line stops, in plain words: the line number, the table it was in, and whether the last
 /// row is shorter than the table's field line (a row cut in the middle). `None` when the last non-blank line is the
 /// `%E` end line, an `ERM...` end line, or a line that is no record (the reader decides those).
+/// The 1-based number of a file's last non-blank line.
+fn last_line_number(bytes: &[u8]) -> Option<usize> {
+    bytes
+        .split(|b| *b == b'\n')
+        .enumerate()
+        .filter(|(_, line)| !line.strip_suffix(b"\r").unwrap_or(line).trim_ascii().is_empty())
+        .map(|(index, _)| index + 1)
+        .last()
+}
+
 fn cut_off_place(bytes: &[u8]) -> Option<String> {
     // A last line whose line feed is missing (it ends in a lone carriage return) is cut off too: the strict readers called
     // its "%E" an unsupported record.
@@ -777,7 +787,9 @@ impl XerDocument {
                 continue;
             }
             if let Some((at, row)) = pending.take() {
-                commit_row(&mut tables, row, lenient, &mut short, &mut long, at).map_err(cut)?;
+                // A bad row in the middle keeps its own words; only the file's last line can be cut off.
+                commit_row(&mut tables, row, lenient, &mut short, &mut long, at)
+                    .map_err(|e| if last_line_number(&raw) == Some(at + 1) { cut(e) } else { e })?;
                 blank += gap;
                 gap = 0;
             }
