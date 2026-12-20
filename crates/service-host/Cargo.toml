@@ -13,4 +13,4 @@ description = "Runs the SAM server as a Windows service and installs, removes an
 [target.'cfg(windows)'.dependencies]
 windows-service = "0.8"
 # r26-keys: the access-list calls for secret files. The version already in Cargo.lock (MIT OR Apache-2.0), no new licence kind.
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem"] }
+windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem"] }
