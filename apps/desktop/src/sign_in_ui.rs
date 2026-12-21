@@ -58,15 +58,65 @@ pub(crate) struct SignIn {
     in_browser: Option<InBrowser>,
 }
 
-/// Who signed in to which server in this run of SAM (the account name the server returned), for the Open Shared Project
-/// window's "Signed in as" line.
-fn accounts() -> &'static Mutex<HashMap<String, String>> {
-    static ACCOUNTS: OnceLock<Mutex<HashMap<String, String>>> = OnceLock::new();
+/// A server in the map is signed in. A saved session can give access without returning the account name.
+type Accounts = HashMap<String, Option<String>>;
+
+fn accounts() -> &'static Mutex<Accounts> {
+    static ACCOUNTS: OnceLock<Mutex<Accounts>> = OnceLock::new();
     ACCOUNTS.get_or_init(Default::default)
 }
 
 fn key(origin: &str) -> String {
-    origin.trim().trim_end_matches('/').to_ascii_lowercase()
+    let key = origin.trim().trim_end_matches('/').to_ascii_lowercase();
+    if key.starts_with("https://") && let Some(origin) = key.strip_suffix(":443") {
+        return origin.to_owned();
+    }
+    if key.starts_with("http://") && let Some(origin) = key.strip_suffix(":80") {
+        return origin.to_owned();
+    }
+    key
+}
+
+pub(crate) fn remember(origin: &str, account: &str) {
+    if let Ok(mut map) = accounts().lock() {
+        map.insert(key(origin), Some(account.to_owned()));
+    }
+}
+
+pub(crate) fn forget(origin: &str) {
+    if let Ok(mut map) = accounts().lock() {
+        map.remove(&key(origin));
+    }
+}
+
+/// A connection failure or refused project says nothing about the session.
+fn update_session<T>(map: &mut Accounts, origin: &str, result: &Result<T, sam_lan_client::RequestError>) {
+    match result {
+        Ok(_) => {
+            map.entry(key(origin)).or_default();
+        }
+        Err(error) if error.status == Some(401) => {
+            map.remove(&key(origin));
+        }
+        Err(_) => {}
+    }
+}
+
+/// Use the reply SAM already asked for, including when a project opens directly.
+pub(crate) fn server_reply<T>(origin: &str, result: Result<T, sam_lan_client::RequestError>) -> Result<T, String> {
+    if let Ok(mut map) = accounts().lock() {
+        update_session(&mut map, origin, &result);
+    }
+    result.map_err(|error| error.to_string())
+}
+
+/// After closing the last project, keep its server available for Sign Out. Never guess between servers.
+pub(crate) fn initial_server(origin: String) -> String {
+    let origin = fixed_origin(origin);
+    if origin.is_empty() && let Ok(map) = accounts().lock() && map.len() == 1 {
+        return map.keys().next().cloned().unwrap_or_default();
+    }
+    origin
 }
 
 /// The server SAM talks to: in the browser always the page's own address (the server the page came from), whatever was
@@ -97,7 +147,82 @@ pub(crate) fn signed_in_origin() -> Option<String> {
 
 /// The account signed in to `origin` in this run of SAM, if any.
 pub(crate) fn signed_in_as(origin: &str) -> Option<String> {
-    accounts().lock().ok()?.get(&key(origin)).cloned()
+    accounts().lock().ok()?.get(&key(origin)).cloned().flatten()
+}
+
+/// One rule for the command column, the password form, the browser and the directory form.
+pub(crate) struct Controls {
+    pub(crate) sign_in: Btn<'static>,
+    pub(crate) sign_out: Btn<'static>,
+}
+
+impl Controls {
+    pub(crate) fn new(signed: bool, has_server: bool, busy: bool, open: bool) -> Self {
+        let hold = if !has_server {
+            Some("Type the server address first.")
+        } else if open {
+            Some("Close the open shared projects first.")
+        } else if busy {
+            Some("Wait for the server to finish.")
+        } else {
+            None
+        };
+        let sign_in = if signed { Some("You are signed in. Sign out first to use another account.") } else { hold };
+        let sign_out = if signed { hold } else { Some("You are not signed in.") };
+        Self {
+            sign_in: Btn::new("Sign &In...").enabled(sign_in.is_none()).why(sign_in.unwrap_or_default()),
+            sign_out: Btn::new("Sign O&ut").enabled(sign_out.is_none()).why(sign_out.unwrap_or_default()),
+        }
+    }
+
+    pub(crate) fn submit(&self, caption: &'static str, filled: bool) -> Btn<'static> {
+        let why = if self.sign_in.enabled && !filled { "Type the account name and the password." } else { self.sign_in.why };
+        Btn::new(caption).enabled(self.sign_in.enabled && filled).why(why)
+    }
+}
+
+/// One accessible label, with the server's account in the theme's heavier face. The dot is decorative.
+fn status_text(origin: &str, account: Option<&str>, role: Option<&str>) -> egui::text::LayoutJob {
+    let server = key(origin);
+    let host = server.strip_prefix("https://").or_else(|| server.strip_prefix("http://")).unwrap_or(&server);
+    let mut job = egui::text::LayoutJob::default();
+    let plain = egui::text::TextFormat { font_id: theme::font(theme::HEADING), color: theme::INK, ..Default::default() };
+    job.append("Signed in", 0., plain.clone());
+    if let Some(name) = account {
+        job.append(" as ", 0., plain.clone());
+        job.append(name, 0., egui::text::TextFormat { font_id: theme::semibold(theme::HEADING), ..plain.clone() });
+    }
+    let link = if account.is_some() { "on" } else { "to" };
+    job.append(&format!(" {link} {host}"), 0., plain.clone());
+    if let Some(role) = role {
+        job.append(&format!(" ({role})"), 0., plain);
+    }
+    job
+}
+
+pub(crate) fn signed_line(ui: &mut egui::Ui, origin: &str, account: Option<&str>, role: Option<&str>) {
+    ui.horizontal(|ui| {
+        let (dot, _) = ui.allocate_exact_size(egui::Vec2::splat(crate::layout::SP_SM), egui::Sense::hover());
+        ui.painter().circle_filled(dot.center(), dot.width() / 2., theme::GREEN_TEXT);
+        ui.add(egui::Label::new(status_text(origin, account, role)).wrap());
+    });
+}
+
+/// A loaded catalog confirms access even when a saved session supplied no account name.
+pub(crate) fn catalog_status(ui: &mut egui::Ui, origin: &str, loaded: bool) -> bool {
+    let session = accounts().lock().ok().and_then(|map| map.get(&key(origin)).cloned());
+    if loaded || session.is_some() {
+        signed_line(ui, origin, session.flatten().as_deref(), None);
+        true
+    } else {
+        theme::strong(ui, "Not signed in");
+        false
+    }
+}
+
+/// Show the status for this address and return the same state to the buttons.
+pub(crate) fn status(ui: &mut egui::Ui, origin: &str) -> bool {
+    catalog_status(ui, origin, false)
 }
 
 /// Sign out of `origin`: the server ends the session and this computer forgets it.
@@ -105,8 +230,8 @@ pub(crate) fn signed_in_as(origin: &str) -> Option<String> {
 pub(crate) fn sign_out(origin: &str) -> Result<String, String> {
     // web: blocking server call on the UI thread
     let result = ui_blocking!([()] sam_lan_client::Client::sign_out(origin.trim()));
-    if let Ok(mut map) = accounts().lock() {
-        map.remove(&key(origin));
+    if result.is_ok() {
+        forget(origin);
     }
     result.map(|()| format!("Signed out of {}.", origin.trim()))
 }
@@ -118,9 +243,7 @@ pub(crate) fn start_sign_out(origin: &str, ctx: &egui::Context) -> Result<Receiv
     let origin = origin.trim().to_owned();
     crate::jobs::spawn("sam-sign-out", ctx, crate::jobs::job!(move {
         let result = crate::jobs::wait!(sam_lan_client::Client::sign_out(&origin));
-        if let Ok(mut map) = accounts().lock() {
-            map.remove(&key(&origin));
-        }
+        forget(&origin);
         result.map(|()| format!("Signed out of {origin}."))
     }))
 .map_err(|error| format!("Could not start the request: {error}"))
@@ -165,10 +288,8 @@ impl SignIn {
         let origin = self.origin.trim().to_owned();
         self.waiting = crate::jobs::spawn("sam-sign-in-browser", ctx, crate::jobs::job!(move {
             let result = crate::jobs::wait!(sam_lan_client::cloud_sign_in::come_back(&origin, &fragment, &kept));
-            if let Ok(id) = &result
-                && let Ok(mut map) = accounts().lock()
-            {
-                map.insert(key(&origin), id.clone());
+            if let Ok(id) = &result {
+                remember(&origin, id);
             }
             result
         }))
@@ -191,10 +312,8 @@ impl SignIn {
         let flag = cancelled.clone();
         match crate::jobs::spawn("sam-sign-in-browser", ctx, move || {
             let result = attempt.finish(&flag);
-            if let Ok(id) = &result
-                && let Ok(mut map) = accounts().lock()
-            {
-                map.insert(key(&origin), id.clone());
+            if let Ok(id) = &result {
+                remember(&origin, id);
             }
             result
         }) {
@@ -218,10 +337,8 @@ impl SignIn {
                 crate::jobs::wait!(sam_lan_client::Client::sign_in(&origin, &account, &password))
             };
             password.clear();
-            if let Ok(id) = &result
-                && let Ok(mut map) = accounts().lock()
-            {
-                map.insert(key(&origin), id.clone());
+            if let Ok(id) = &result {
+                remember(&origin, id);
             }
             result
         })) {
@@ -268,9 +385,12 @@ impl SignIn {
         };
         #[cfg(target_arch = "wasm32")]
         let in_browser = false;
-        let ready = !busy && !self.origin.trim().is_empty() && !self.account.trim().is_empty() && !self.password.0.is_empty();
         let mut submit = false;
         theme::heading(ui, "Sign In to SAM Server");
+        let signed = status(ui, &self.origin);
+        let controls = Controls::new(signed, !self.origin.trim().is_empty(), busy, false);
+        let sign_in = controls.submit("&Sign In", !self.account.trim().is_empty() && !self.password.0.is_empty());
+        let ready = sign_in.enabled;
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
@@ -278,7 +398,7 @@ impl SignIn {
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
                 ui.label(egui::RichText::new(format!("Server: {}", self.origin.trim())).color(theme::SECONDARY));
                 if offered {
-                    if kit::button(ui, Btn::new("Sign in &with Sam&&Sain").default().enabled(!busy)).clicked() {
+                    if kit::button(ui, controls.submit("Sign in &with Sam&&Sain", true).default()).clicked() {
                         open_browser = true;
                     }
                     ui.label(egui::RichText::new(if cfg!(target_arch = "wasm32") { "You need no SAM password." } else { "Opens your browser. You need no SAM password." }).color(theme::SECONDARY));
@@ -316,7 +436,6 @@ impl SignIn {
             });
             kit::command_column(ui, |col| {
                 // One main button: Sign In steps back when the cloud sign-in is offered above.
-                let sign_in = Btn::new("&Sign In").enabled(ready).why("Type the account name and the password.");
                 if col.button(if offered { sign_in } else { sign_in.default() }) {
                     submit = true;
                 }
@@ -342,4 +461,64 @@ impl SignIn {
 pub(crate) fn password_field(ui: &mut egui::Ui, caption: &str, value: &mut String) -> egui::Response {
     let label = ui.label(caption);
     ui.add_sized([crate::layout::W_LONG - 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(value).password(true)).labelled_by(label.id)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn session_buttons_offer_only_the_next_action() {
+        for signed in [false, true] {
+            for has_server in [false, true] {
+                for busy in [false, true] {
+                    for open in [false, true] {
+                        let buttons = Controls::new(signed, has_server, busy, open);
+                        let available = has_server && !busy && !open;
+                        assert_eq!(buttons.sign_in.enabled, available && !signed);
+                        assert_eq!(buttons.sign_out.enabled, available && signed);
+                        assert_eq!(buttons.submit("Sign In", true).enabled, buttons.sign_in.enabled);
+                        assert!(!buttons.submit("Sign In", false).enabled);
+                        for button in [buttons.sign_in, buttons.sign_out] {
+                            assert_eq!(button.why.is_empty(), button.enabled);
+                        }
+                    }
+                }
+            }
+        }
+        assert!(Controls::new(true, true, false, false).sign_in.why.contains("Sign out first"));
+    }
+
+    #[test]
+    fn saved_sessions_are_scoped_to_the_server_and_expire_on_unauthorized() {
+        let mut map = Accounts::new();
+        let first = "https://team.example";
+        let other = "https://other.example";
+        map.insert(key(first), Some("Alex".to_owned()));
+        update_session(&mut map, first, &Ok(()));
+        update_session(&mut map, other, &Ok(()));
+        assert_eq!(map[other], None);
+        for status in [None, Some(403), Some(503), Some(401)] {
+            let error = sam_lan_client::RequestError::new(status, None, "Unavailable");
+            update_session(&mut map, "https://TEAM.example:443/", &Err::<(), _>(error));
+            if status == Some(401) {
+                assert!(!map.contains_key(first));
+            } else {
+                assert_eq!(map[first].as_deref(), Some("Alex"));
+            }
+            assert!(map.contains_key(other));
+        }
+    }
+
+    #[test]
+    fn status_emphasizes_the_account_and_identifies_the_server() {
+        let job = status_text(" https://TEAM.example:8443/ ", Some("Alex"), None);
+        assert_eq!(job.text, "Signed in as Alex on team.example:8443");
+        // The account name is the one section in the heading's semibold face.
+        let bold: Vec<_> = job.sections.iter().filter(|section| section.format.font_id == theme::semibold(theme::HEADING)).collect();
+        assert_eq!(bold.len(), 1, "one emphasised section");
+        assert_eq!(status_text("https://team.example", None, None).text, "Signed in to team.example");
+        assert_eq!(key("https://TEAM.example:443/"), key("https://team.example"));
+        assert_ne!(key("https://team.example:8443"), key("https://team.example"));
+    }
 }

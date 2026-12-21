@@ -2,55 +2,22 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.4]
+
+- **Signing in to a shared or cloud server.** Every window with sign-in controls now shows clearly who you are signed in as and on which server, with a green mark and your account name. While you are signed in, Sign In is unavailable: sign out first to use another account. While you are signed out, Sign Out is unavailable.
+- **Importing XER files.** When a row in the middle of an XER file has more fields than its table, SAM now names that row's problem. Before, it could say the file might be cut off.
+
 ## [0.4.3]
 
-AI agents can now connect to your team's cloud or shared server with one address and a sign-in (remote MCP). You can create personal access tokens for scripts and sign in from the command line with `sam-scheduler login`.
-
-### Connecting an AI agent
-
-- Open **Tools > Connect an AI Agent** in SAM. Copy the MCP address into Claude, ChatGPT, Cursor, VS Code or Codex and sign in.
-- Agents see only projects you can open. Read-only access lets them preview changes. If you allow edits, project history shows your name and the app that saved the change.
-- You can revoke access in the same window. Copy each personal token when you create it. SAM shows it only once.
-
-### Opening and saving files
-
-- XML keeps 24-hour calendars, calendar exceptions and resource assignment dates. Before, a seven-day calendar could come back as Monday to Friday.
-- You can export several projects together as XML even if their XER files used the same internal project number.
-- XER exports switch to UTF-8 when the original file would turn letters in names or IDs into question marks.
-- The default XLSX workbook now has one sheet per subject so you can import it again.
-- SAM refuses SDEF files missing the final `END` record. They may be missing relationships too.
-
-### Scheduling and tracking progress
-
-- You can report progress on an activity without updating each resource assignment separately.
-- On work in progress with resource curves, Schedule and the calculated export now agree on remaining duration. Reopening the XML no longer applies the curve twice.
-- Time Impact Analysis leaves out links into finished activities and lists them in the report. A delay can no longer pass through finished work and push back the forecast finish.
-- In the browser try-out you can capture a baseline and download a comparison as a PDF or CSV.
-
-### Working on the shared server
-
-- When you reconnect after working offline, SAM recalculates the merged project if automatic scheduling is on.
-- You can import XER, XML and XLSX files of about 12 MB, up from about 5 MB.
-- Checking in an unchanged project releases the lock without adding a revision.
-- Restore Baseline checks locks and permissions before asking for approval. The preview explains that the baseline moves from the original project into a new one.
-
-### Using the command line
-
-- `sam-scheduler login SERVER` opens your browser. `sam-scheduler logout SERVER` ends that sign-in. Your desktop sign-in stays separate.
-- `workspace apply`, `workspace save-report` and `lan capture-baseline` now preview changes on the first run. To save, repeat the command with `--approve CODE`. Scripts can read `approval_code` from the preview.
-- Use `lan import-file` to put a project on the server without writing a request file.
-
-### Keeping your data safe
-
-- Undo Last Import uses the open workspace's own record, even when two workspaces share a folder.
-- Backups and exports get their final names only when complete.
-- SAM rejects hidden characters and certain look-alike letters in new IDs. Older projects with hidden characters still open and export.
-
-### Good to know
-
-- On upgrade, SAM replaces project IDs `.` and `..` with `_`, adding a number if needed. This happens once. History keeps the old ID. Run Schedule again for affected local projects.
-- Desktop printouts and PDF reports now show Arabic, Hebrew, Greek and Cyrillic names. When you copy a name that mixes Arabic or Hebrew with English or numbers, some PDF readers may reorder words or drop spaces. The page itself always shows them right, and the CSV and Excel exports carry the exact text.
-- Server backups keep app names in project history. After a restore, reconnect your apps and create fresh tokens for scripts.
+### Fixed
+- MSPDI XML and MPX keep Activity IDs, the project's ID, relationships, calendars, activity types and assignment rates through a round trip, and the re-imported project schedules. MPX keeps them in text fields of SAM's own files (it has no field for an activity's calendar). Other readers may show them as plain text. Start On and Finish On constraints are written as Must Start On and Must Finish On in MSPDI XML.
+- A finished activity keeps its original duration in calculated XER, XML and Excel exports. XML physical percent complete is read as a percent.
+- Every import path runs the same checks as inspect-xer: an unknown release stamp (such as 99.9), text that is not valid UTF-8 in a file declared utf8, and a file cut off before its end are refused with plain messages; XER import accepts up to 256 MiB (inspect-xer 128 MiB). Export date and currency are checked for every project. `version=22.12` is accepted.
+- Backup rotation removes the workspace's own older backups when the folder is a relative path. `time-impact --save` refuses an existing name unless `--replace` is given.
+- Progress This Period counts starts and finishes on the `--from` date.
+- Shared server: one approval code for an import; `lan import-file` puts a project file on the server; passwords from a file or standard input; a Viewer is not listed as an Editor; a merge of a project set to schedule automatically is calculated; reconnecting offline says when nothing was added; clearer lock and broken-pipe messages.
+- Command line: `version`, short usage for a wrong command, `import-xer-actions` named when a second update is refused, `Written: FILE` after reports, plain messages for missing files, non-JSON files and unknown projects, a short `progress-sheet apply`, contents.txt lists the zip.
+- Guides refreshed: saved records are inside the workspace file, agents can save and delete a Time Impact Analysis, the agent connection lists 180 tools, `progress_sheet.import.*` operation names, new notes on file-format limits and on putting a project on the server.
 
 ## [0.4.2]
 

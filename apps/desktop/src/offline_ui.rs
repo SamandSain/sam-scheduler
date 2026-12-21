@@ -271,6 +271,7 @@ pub(crate) struct WorkOffline {
 impl WorkOffline {
     pub(crate) fn new(app: &App) -> Self {
         let (server, shared_id) = app.lan.target();
+        let server = crate::sign_in_ui::initial_server(server);
         let folder = app.workspace_path.parent().map(Path::to_path_buf).unwrap_or_default();
         let copy = if shared_id.is_empty() { String::new() } else { folder.join(format!("{shared_id}-offline.json")).display().to_string() };
         Self {
@@ -306,6 +307,7 @@ impl WorkOffline {
 
     pub(crate) fn show(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Work Offline");
+        crate::sign_in_ui::status(ui, &self.server);
         let mut outcome = None;
         if let Some(receiver) = &self.waiting {
             match receiver.try_recv() {
@@ -333,7 +335,7 @@ impl WorkOffline {
         }
         ui.label(
             "Take a copy of a shared project away while an administrator has enabled offline editing for the project and \
-             your account. After a restart sign in to the copy with your account and token; no server is needed. Edit it, \
+             your account. Sign In to Copy checks your offline copy with your account and token, even without a server. Edit it, \
              then Reconnect: changes to different things merge, changes to the same thing are listed and nothing is saved \
              until you choose yours or the shared project's. Opening other projects, locks, server administration and \
              other users' history need the server.",

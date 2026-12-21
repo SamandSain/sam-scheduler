@@ -222,7 +222,7 @@ impl App {
             original,
             result: crate::jobs::attempt!({
                 let client = Client::from_env(&origin)?;
-                let saved = crate::jobs::wait!(client.open_group(ids.clone())).map_err(|error| error.to_string())?;
+                let saved = crate::sign_in_ui::server_reply(&origin, crate::jobs::wait!(client.open_group(ids.clone())))?;
                 Ok(Group { origin, ids, client, saved, preview: None, refresh_required: false })
             }),
         }) }))?;

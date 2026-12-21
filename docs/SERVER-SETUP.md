@@ -35,7 +35,7 @@ Outside the database the server keeps only files you choose: its settings file, 
 ## 2. Requirements
 
 - Operating system: Windows 10 or 11, Windows Server 2019 or newer (64-bit), or a current 64-bit Linux with systemd.
-- PostgreSQL: version 17 (the version SAM is tested with; 14 or newer should work), on the same computer as the server. The server connects only to a database on this computer, through a loopback address (127.0.0.1), and refuses anything else. The connection to the database does not use TLS because it never leaves the computer.
+- PostgreSQL: version 17 (14 or newer should work), on the same computer as the server. The server connects only to a database on this computer, through a loopback address (127.0.0.1), and refuses anything else. The connection to the database does not use TLS because it never leaves the computer.
 - Memory: 4 GB for the server and PostgreSQL together is enough for a few schedulers; use 8 GB or more for a larger group or very large projects.
 - Disk: room for the database and for the backups. A project with its full history is usually tens of megabytes; plan for the database plus the number of backups you keep (a backup holds the whole database as text files). Put the backups on a different disk from the database.
 - Network: one TCP port, 8443 in this guide (any port works). The desktops must reach it. Nothing else needs to be open. The server makes no connections out to the internet. The only connections it ever makes out are to the company's own mail server if someone sets up E-Mail in the desktop, and to the company's directory server if an administrator turns on directory sign-in. Both are off until an administrator sets them up.
@@ -71,9 +71,9 @@ Reload PostgreSQL. Make sure PostgreSQL is not reachable beyond this computer: i
 
 Unpack the server zip into `C:\Program Files\SAM Scheduler Server`:
 
-    Expand-Archive -Path .\SAM-Scheduler-Server-0.4.3-windows.zip -DestinationPath "C:\Program Files\SAM Scheduler Server"
+    Expand-Archive -Path .\SAM-Scheduler-Server-0.4.4-windows.zip -DestinationPath "C:\Program Files\SAM Scheduler Server"
 
-The folder holds `sam-server.exe` and `vcruntime140.dll` (keep the two side by side), `server.conf.example`, this guide (`SERVER-SETUP.md`), the Linux unit file `sam-server.service`, `MANIFEST.json` (the list of the files and their checksums), `LICENSE` and `THIRD-PARTY-NOTICES.md`. Check the file first: compare the SHA-256 of the zip (`Get-FileHash .\SAM-Scheduler-Server-0.4.3-windows.zip`) with the line for it in `SHA256SUMS.txt` from the same download. Once Sam&Sain's code signing is set up, `sam-server.exe` carries a signature too (right-click, Properties, Digital Signatures) and you check that before you run it; until then the program shows as not signed (`Get-AuthenticodeSignature` says NotSigned) and that is expected.
+The folder holds `sam-server.exe` and `vcruntime140.dll` (keep the two side by side), `server.conf.example`, this guide (`SERVER-SETUP.md`), the Linux unit file `sam-server.service`, `MANIFEST.json` (the list of the files and their checksums), `LICENSE` and `THIRD-PARTY-NOTICES.md`. Check the file first: compare the SHA-256 of the zip (`Get-FileHash .\SAM-Scheduler-Server-0.4.4-windows.zip`) with the line for it in `SHA256SUMS.txt` from the same download. Once Sam&Sain's code signing is set up, `sam-server.exe` carries a signature too (right-click, Properties, Digital Signatures) and you check that before you run it; until then the program shows as not signed (`Get-AuthenticodeSignature` says NotSigned) and that is expected.
 
 The folder is not on the command path, so every `sam-server` command in this guide is run from inside it: in the administrator prompt `cd "C:\Program Files\SAM Scheduler Server"` and type `.\sam-server.exe` where the guide says `sam-server` (or add the folder to the system `PATH`).
 
@@ -196,7 +196,7 @@ A healthy server answers 200 with `{"status":"ok","version":"..."}`. The answer 
 
 Accounts live on the server; the desktops sign in to them. The first administrator is the one `setup` made.
 
-- On a desktop, File > Open Shared Project... connects to the server (its address, for example `https://sam.company.example:8443`) and asks for the account name and password. A sign-in lasts 12 hours, then the desktop asks again.
+- On a desktop, choose **File > Open Shared Project...** and enter the server address, for example `https://sam.company.example:8443`. If the line at the top says **Not signed in**, choose **Sign In...**. A green dot shows an active sign-in, with the server and the account name when available. To switch accounts, close the shared projects and choose **Sign Out** first. A sign-in lasts 12 hours.
 - Admin > SAM Accounts... (administrators only) creates accounts, sets and resets passwords, disables and re-enables accounts, makes and removes administrators, and shows the audit log. Every change is shown in a preview first and applied only when the administrator confirms it.
 - Project Access (in the same window and from the project) gives an account a security profile on a project (Viewer, Editor, or another profile the administrators define), optionally limited to some resources. An account sees and opens only the projects it has been given.
 - The server-machine commands do the same from the command line when no desktop is available: `sam-server admin ACCOUNT grant|revoke`, `sam-server role PROJECT ACCOUNT viewer|editor`, `sam-server profile PROJECT ACCOUNT PROFILE`. These three are the server machine's own administration: they save at once, with no preview and no approval code, and they work only where the server's database settings are available (the server machine). The same changes made from a desktop or `sam-scheduler lan` are previewed first.

@@ -654,7 +654,7 @@ impl App {
     pub(crate) fn start_shared_catalog(&mut self, origin: String, ctx: &egui::Context) -> Result<String, String> {
         self.lan.start(ctx, crate::jobs::job!(move {
             let result = match Client::from_env(&origin) {
-                Ok(client) => crate::jobs::wait!(client.project_catalog()).map_err(|error| error.to_string()),
+                Ok(client) => crate::sign_in_ui::server_reply(&origin, crate::jobs::wait!(client.project_catalog())),
                 Err(error) => Err(error),
             }
 .and_then(crate::shared_catalog::flatten);
@@ -698,7 +698,7 @@ impl App {
             result: crate::jobs::attempt!({
                 let client = Client::from_env(&origin)?;
                 // N32/N33: the server defers large text only when this account's preference asks for it.
-                let opened = crate::jobs::wait!(client.open_visible_deferred(&id)).map_err(|error| error.to_string())?;
+                let opened = crate::sign_in_ui::server_reply(&origin, crate::jobs::wait!(client.open_visible_deferred(&id)))?;
                 let session = match &opened.read {
                     ProjectRead::Full(project) => Some(session_for(&id, project)?),
                     ProjectRead::Scoped(view) => { check_view(&id, view)?; None }

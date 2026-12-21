@@ -2684,7 +2684,7 @@ impl App {
             Cmd::OpenShared => {
                 let (origin, id) = self.lan.target();
                 // The browser's server is always the page's own address.
-                let origin = crate::sign_in_ui::fixed_origin(origin);
+                let origin = crate::sign_in_ui::initial_server(origin);
                 self.open_dialog(Dialog::OpenShared { origin, id, together: self.lan.group_active(), picker: Default::default() });
             }
 #[cfg(not(target_arch = "wasm32"))]
@@ -2713,7 +2713,7 @@ impl App {
             Cmd::WorkOffline => self.open_dialog(Dialog::WorkOffline(crate::offline_ui::WorkOffline::new(self))),
             Cmd::ManageAccounts => {
                 let (origin, _) = self.lan.target();
-                self.open_dialog(Dialog::Accounts(crate::admin_ui::Accounts::new(origin)));
+                self.open_dialog(Dialog::Accounts(crate::admin_ui::Accounts::new(crate::sign_in_ui::initial_server(origin))));
             }
             Cmd::AdminPreferences => {
                 let origin = if self.lan.active() { Some(self.lan.target().0) } else { None };

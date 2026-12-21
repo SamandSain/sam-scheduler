@@ -85,21 +85,26 @@ impl LdapSignIn {
         let mut outcome = poll(&mut self.waiting);
         let signed_in = matches!(outcome, Some(Ok(_)));
         crate::theme::heading(ui, "Directory (LDAP) Sign-In");
-        ui.label("Sign in to the SAM server with your company directory password. The server checks it against its LDAP servers; SAM keeps no copy of it.");
+        let busy = self.waiting.is_some();
         crate::layout::form_grid("ldap-sign-in").show(ui, |ui| {
             row(ui, "SAM Server", &mut self.origin, "https://sam.example:8443");
+        });
+        let signed = crate::sign_in_ui::status(ui, &self.origin);
+        let controls = crate::sign_in_ui::Controls::new(signed, !self.origin.trim().is_empty(), busy, false);
+        ui.label("Use your company directory password. The server checks it against its LDAP servers and SAM keeps no copy of it.");
+        crate::layout::form_grid("ldap-account").show(ui, |ui| {
             row(ui, "Username", &mut self.username, "");
         });
         password(ui, "Directory password", &mut self.password);
-        let busy = self.waiting.is_some();
-        let ready = !busy && !self.origin.trim().is_empty() && !self.username.trim().is_empty() && !self.password.0.is_empty();
+        let sign_in = controls.submit("Sign In", !self.username.trim().is_empty() && !self.password.0.is_empty());
         let mut back = signed_in;
         ui.horizontal(|ui| {
-            if ui.add_enabled(ready, crate::kit::cmd("Sign In")).clicked() {
+            if crate::kit::button(ui, sign_in.default()).clicked() {
                 let (origin, username, secret) = (self.origin.trim().to_owned(), self.username.trim().to_owned(), self.password.take());
                 let shown = origin.clone();
                 match run(ctx, "sam-ldap-sign-in", crate::jobs::job!(move {
                     crate::jobs::wait!(Client::sign_in_ldap(&origin, &username, &secret))
+.inspect(|account| crate::sign_in_ui::remember(&origin, account))
 .map(|account| format!("Signed in to {shown} as {account} through the directory."))
                 })) {
                     Ok(rx) => {
@@ -244,6 +249,7 @@ impl LdapSettings {
         };
         let busy = self.waiting.is_some();
         crate::theme::heading(ui, "LDAP Sign-In");
+        crate::sign_in_ui::status(ui, &self.origin);
         ui.small("LDAP authentication settings, kept by SAM's server. Off until an administrator turns it on.");
         ui.horizontal(|ui| {
             let label = ui.label("SAM Server");

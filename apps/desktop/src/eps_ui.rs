@@ -921,6 +921,8 @@ impl Shared {
 
     pub(crate) fn show(&mut self, app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Manage Shared EPS");
+        self.origin = crate::sign_in_ui::fixed_origin(std::mem::take(&mut self.origin));
+        crate::sign_in_ui::status(ui, &self.origin);
         if app.lan.busy() {
             ui.label("Contacting the SAM server…");
             return (false, None);
@@ -929,7 +931,6 @@ impl Shared {
             return self.show_review(app, ui, ctx, request.clone(), preview.clone());
         }
         // The browser's server is the page's own address: shown, not editable.
-        self.origin = crate::sign_in_ui::fixed_origin(std::mem::take(&mut self.origin));
         let origin = self.origin.clone();
         labelled_edit(ui, "SAM Server", &mut self.origin, cfg!(not(target_arch = "wasm32")));
         if self.origin != origin {

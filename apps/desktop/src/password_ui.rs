@@ -119,12 +119,12 @@ impl ChangePassword {
         let filled = !self.current.0.is_empty() && !self.new.0.is_empty() && !self.confirm.0.is_empty();
         let (mut review, mut confirm) = (false, false);
         theme::heading(ui, "Change Password");
+        crate::sign_in_ui::status(ui, &self.origin);
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
                 ui.set_width(400.);
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
-                ui.label(egui::RichText::new(format!("Your account on {}", self.origin.trim())).color(theme::SECONDARY));
                 if let Some((lines, _)) = &self.review {
                     kit::band_section(ui, "What the server will change", 400., |ui| {
                         for line in lines {
@@ -185,7 +185,9 @@ impl ChangePassword {
             let origin = self.origin.trim().to_owned();
             self.run(ctx, crate::jobs::job!(move {
                 Reply::Commit(match saved_client(&origin) {
-                    Ok(c) => crate::jobs::wait!(c.commit_own_password::<Value>(&approval)).map_err(|e| e.to_string()),
+                    Ok(c) => crate::jobs::wait!(c.commit_own_password::<Value>(&approval)).inspect(|_| {
+                        crate::sign_in_ui::forget(&origin);
+                    }).map_err(|e| e.to_string()),
                     Err(e) => Err(e),
                 })
             }));

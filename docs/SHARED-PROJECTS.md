@@ -14,11 +14,13 @@ For a script or an app that accepts a header, make a named personal token in the
 
 ## Signing in and opening a project
 
-1. File > Open Shared Project... Type the server's address the first time (IT gives it, for example `https://sam.yourcompany.local:8443`); SAM remembers it.
-2. Sign In... with your SAM account name and password. If your server is set up for it, tick "Use my company directory password" and use your usual company password. The password goes to the server over its encrypted connection and is not kept on this computer; on Windows the sign-in is remembered for your Windows account until you sign out, on a Mac until you close SAM.
+1. Choose **File > Open Shared Project...** and check the server address. If it is blank, enter the address from IT, for example `https://sam.yourcompany.local:8443`.
+2. Check the line at the top. A green dot means you are signed in. SAM shows the server and, when available, your account name in bold. If you see **Not signed in**, choose **Sign In...** and use the sign-in method your server offers. For a directory account, tick **Use my company directory password**. SAM sends the password over an encrypted connection and does not keep it on this computer.
 3. The list shows the projects you may open, in the server's project structure, with each project's status, data date and your access (Editor or Viewer). Select one and Open, or double-click it. Tick "Open projects together" to open several at once.
 
-If the list says you are not signed in, choose Sign In. If SAM says the server's certificate is not trusted, IT has not yet installed the server's certificate (or the company's certificate authority) on your computer.
+**Sign In...** is disabled while you are signed in. To switch accounts, close your shared projects, return to **File > Open Shared Project...** and choose **Sign Out**. When the line changes to **Not signed in**, choose **Sign In...** with the other account. **Sign Out** is disabled while you are signed out.
+
+On Windows, SAM can use your saved sign-in until it expires or you sign out. On a Mac, closing SAM also clears it. If SAM says the server's certificate is not trusted, ask IT to install the server's certificate or the company's certificate authority on your computer.
 
 ## Getting a project onto the server
 

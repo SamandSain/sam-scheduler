@@ -1873,6 +1873,7 @@ impl App {
                         Some(crate::welcome_ui::Choice::Open) => replacement = Some(Dialog::OpenProject),
                         Some(crate::welcome_ui::Choice::OpenShared) => {
                             let (origin, id) = self.lan.target();
+                            let origin = crate::sign_in_ui::initial_server(origin);
                             replacement = Some(Dialog::OpenShared { origin, id, together: false, picker: Default::default() });
                         }
                         Some(crate::welcome_ui::Choice::Close) => close = true,
@@ -3227,7 +3228,8 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
         if let Some(result) = outcome {
             self.dialog_error = result.as_ref().err().cloned();
             // r28 walk F1: Maintain Baselines stays open after Add New Baseline, showing the new baseline in its list.
-            let mut kept_list = false;
+            // Keep the server and its controls visible through a refresh or sign-out, including browser jobs.
+            let mut kept_list = matches!(&dialog, Dialog::OpenShared { .. });
             if let Dialog::Baselines { draft } = &mut dialog {
                 kept_list = std::mem::take(&mut draft.stay_open);
             }

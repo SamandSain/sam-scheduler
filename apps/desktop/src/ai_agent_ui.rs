@@ -307,6 +307,7 @@ impl AiAgent {
         theme::heading(ui, "Connect an AI Agent");
         if let Reach::Server(origin) = &self.reach {
             ui.set_max_width(crate::dialogs::TEXT_MEASURE + 140.);
+            crate::sign_in_ui::status(ui, origin);
             let address = format!("{}/mcp", origin.trim_end_matches('/'));
             ui.strong("1. Add this address to your AI app");
             code_block(ui,&address);
@@ -314,7 +315,7 @@ impl AiAgent {
             ui.label("Claude or ChatGPT — add a connector and paste the address.");
             ui.label("Cursor, VS Code or Codex — add an HTTP MCP server and paste the address.");
             ui.add_space(SP_SM);
-            ui.strong("2. Sign in once");
+            theme::strong(ui, "2. Sign in once through your AI app");
             ui.label("Check the app and your account, then choose read only or allow reviewed saves.");
             ui.label(self.saving());
             if !cfg!(target_arch = "wasm32") && let Some(command) = self.sign_in() {

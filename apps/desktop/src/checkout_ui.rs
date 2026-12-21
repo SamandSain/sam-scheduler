@@ -287,6 +287,9 @@ impl Access {
 
     pub(crate) fn show(&mut self, app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Project Access");
+        if !self.server.trim().is_empty() {
+            crate::sign_in_ui::status(ui, &self.server);
+        }
         let mut outcome = None;
         if let Some(receiver) = &self.waiting {
             match receiver.try_recv() {

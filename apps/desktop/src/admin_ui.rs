@@ -337,6 +337,7 @@ impl Accounts {
         let busy = self.waiting.is_some();
         if let Some((account, token)) = self.token.as_ref().map(|(a, t)| (a.clone(), t.0.clone())) {
             crate::theme::heading(ui, "New Token");
+            crate::sign_in_ui::status(ui, &self.origin);
             ui.horizontal_top(|ui| {
                 ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
                 kit::band_section(ui, &format!("The new token for {account}"), 560., |ui| {
@@ -354,6 +355,7 @@ impl Accounts {
         }
         if let Some(review) = self.review.as_ref().map(|r| (r.request.clone(), r.sha.clone(), r.lines.clone(), r.profile)) {
             crate::theme::heading(ui, "Review Changes");
+            crate::sign_in_ui::status(ui, &self.origin);
             let confirm_label = if review.0["action"] == "delete" && !review.3 { "&Delete Account" } else { "&Confirm" };
             let (mut confirm, mut cancel) = (false, false);
             ui.horizontal_top(|ui| {
@@ -377,6 +379,7 @@ impl Accounts {
             self.profiles_page(ui, &mut operation, &mut outcome, &mut close);
         } else {
             crate::theme::heading(ui, "SAM Accounts");
+            crate::sign_in_ui::status(ui, &self.origin);
             crate::layout::form_grid("sam-accounts-server").show(ui, |ui| {
                 let label = ui.label("SAM Server");
                 ui.add_sized([crate::layout::W_LONG + 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.origin).hint_text("Address of your SAM server")).labelled_by(label.id);
@@ -576,6 +579,7 @@ impl Accounts {
     /// kit: the profiles in a list panel, the command column at the right, the chosen action's inputs in a band under it.
     fn profiles_page(&mut self, ui: &mut egui::Ui, operation: &mut Option<Operation>, outcome: &mut Option<Result<String, String>>, close: &mut bool) {
         crate::theme::heading(ui, "Security Profiles");
+        crate::sign_in_ui::status(ui, &self.origin);
         ui.label(egui::RichText::new("SAM profiles are named sets of project privileges. Viewer and Editor are built in. Only a SAM administrator changes them.").color(crate::theme::SECONDARY));
         if self.profiles.is_none() && !self.profiles_asked && !self.origin.trim().is_empty() && self.waiting.is_none() {
             self.profiles_asked = true;

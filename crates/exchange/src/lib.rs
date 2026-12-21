@@ -523,11 +523,11 @@ pub fn require_whole_file(notes: &[String]) -> Result<(), String> {
 /// The 1-based number of a file's last non-blank line.
 fn last_line_number(bytes: &[u8]) -> Option<usize> {
     bytes
-        .split(|b| *b == b'\n')
-        .enumerate()
-        .filter(|(_, line)| !line.strip_suffix(b"\r").unwrap_or(line).trim_ascii().is_empty())
-        .map(|(index, _)| index + 1)
-        .last()
+.split(|b| *b == b'\n')
+.enumerate()
+.filter(|(_, line)| !line.strip_suffix(b"\r").unwrap_or(line).trim_ascii().is_empty())
+.map(|(index, _)| index + 1)
+.last()
 }
 
 fn cut_off_place(bytes: &[u8]) -> Option<String> {
@@ -787,9 +787,9 @@ impl XerDocument {
                 continue;
             }
             if let Some((at, row)) = pending.take() {
-                // A bad row in the middle keeps its own words; only the file's last line can be cut off.
+                // A bad row in the middle keeps its own words; only the file's last line can be cut off (CI, 20 Dec 2026).
                 commit_row(&mut tables, row, lenient, &mut short, &mut long, at)
-                    .map_err(|e| if last_line_number(&raw) == Some(at + 1) { cut(e) } else { e })?;
+.map_err(|e| if last_line_number(&raw) == Some(at + 1) { cut(e) } else { e })?;
                 blank += gap;
                 gap = 0;
             }

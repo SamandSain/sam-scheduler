@@ -238,7 +238,7 @@ impl Panel {
     }
 
     /// Draw the page. `name` and `layout` are the dialog's draft: Open loads a layout into them and Save sends them.
-    pub(crate) fn show(&mut self, client: &Client, ui: &mut egui::Ui, name: &mut String, layout: &mut ActivityLayout) -> ScopeExit {
+    pub(crate) fn show(&mut self, client: &Client, origin: &str, ui: &mut egui::Ui, name: &mut String, layout: &mut ActivityLayout) -> ScopeExit {
         let ctx = ui.ctx().clone();
         self.poll(&ctx, client);
         if !self.asked {
@@ -246,7 +246,6 @@ impl Panel {
             self.refresh(&ctx, client.clone());
         }
         crate::theme::heading(ui, "Layouts for all users and for one user");
-        ui.small("Layouts you share with the project. Layouts only change how things look; nothing here changes a project. The server checks each change before it is saved.");
         let mut exit = ScopeExit::Stay;
         let Some(listing) = self.listing.clone() else {
             match &self.error {
@@ -262,11 +261,9 @@ impl Panel {
             return exit;
         };
         let admin = listing.administrator;
-        ui.label(format!(
-            "Signed in as {} ({}).",
-            listing.account,
-            if admin { "SAM administrator" } else { "not an administrator" }
-));
+        let role = if admin { "SAM administrator" } else { "not an administrator" };
+        crate::sign_in_ui::signed_line(ui, origin, Some(&listing.account), Some(role));
+        ui.small("Layouts change how the project looks. The server checks each layout change before saving it.");
         if !admin {
             ui.colored_label(
                 crate::theme::COPPER_TEXT,

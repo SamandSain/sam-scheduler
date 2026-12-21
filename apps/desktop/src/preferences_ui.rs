@@ -235,7 +235,12 @@ impl UserPreferences {
                             }
                         });
                     }
-                    Tab::Password => password(ui),
+                    Tab::Password => {
+                        if let Some(origin) = &self.origin {
+                            crate::sign_in_ui::status(ui, origin);
+                        }
+                        password(ui);
+                    }
                     Tab::ResourceAnalysis => resource_analysis(ui, settings),
                     Tab::RoleProfile => role_profile(ui, settings),
                     Tab::StartupFilters => {

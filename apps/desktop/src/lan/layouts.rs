@@ -185,7 +185,7 @@ impl Panel {
         let Some((client, id)) = target.clone() else { return Exit::Back };
         if self.scopes_page {
             use super::layout_scopes::ScopeExit;
-            return match self.scopes.show(&client, ui, name, layout) {
+            return match self.scopes.show(&client, &lan.target().0, ui, name, layout) {
                 ScopeExit::Stay => Exit::Stay,
                 ScopeExit::Shared => { self.scopes_page = false; Exit::Stay }
                 ScopeExit::Editor => { self.scopes_page = false; Exit::Back }
@@ -213,7 +213,8 @@ impl Panel {
             return exit;
         };
         let editor = listing.role == "editor";
-        ui.label(format!("Signed in as {} ({}).", listing.account, if editor { "project Editor" } else { "project Viewer" }));
+        let role = if editor { "project Editor" } else { "project Viewer" };
+        crate::sign_in_ui::signed_line(ui, &lan.target().0, Some(&listing.account), Some(role));
         if !editor {
             ui.colored_label(
                 crate::theme::COPPER_TEXT,

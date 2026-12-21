@@ -38,7 +38,7 @@ pub(crate) fn start(ctx: &egui::Context, origin: String, operation: Operation) -
                 Operation::CommitProfile(..) => Reply::ProfileCommit(Err(error)),
             },
             Ok(client) => match operation {
-                Operation::List => Reply::List(crate::jobs::wait!(client.admin_get("/api/v1/admin/accounts")).map_err(|e| e.to_string())),
+                Operation::List => Reply::List(crate::sign_in_ui::server_reply(&origin, crate::jobs::wait!(client.admin_get("/api/v1/admin/accounts")))),
                 Operation::Preview(request) => Reply::Preview(crate::jobs::wait!(client.admin_post("/api/v1/admin/accounts-preview", &request)).map_err(|e| e.to_string())),
                 Operation::PreviewPassword(request, password) => Reply::Preview(crate::jobs::wait!(client.preview_account_password(&request, &password)).map_err(|e| e.to_string())),
                 Operation::Commit(request, sha) => Reply::Commit(

@@ -4015,7 +4015,7 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 
 [[package]]
 name = "sam-agent"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "rmcp",
  "sam-commands",
@@ -4030,7 +4030,7 @@ dependencies = [
 
 [[package]]
 name = "sam-commands"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "base64 0.22.1",
  "calamine",
@@ -4054,7 +4054,7 @@ dependencies = [
 
 [[package]]
 name = "sam-commands-web"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "sam-commands",
  "sam-compare",
@@ -4066,7 +4066,7 @@ dependencies = [
 
 [[package]]
 name = "sam-compare"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "sam-domain",
  "serde",
@@ -4075,7 +4075,7 @@ dependencies = [
 
 [[package]]
 name = "sam-desktop"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "chrono",
  "eframe",
@@ -4104,7 +4104,7 @@ dependencies = [
 
 [[package]]
 name = "sam-domain"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -4116,7 +4116,7 @@ dependencies = [
 
 [[package]]
 name = "sam-engine"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "chrono",
  "sam-domain",
@@ -4126,7 +4126,7 @@ dependencies = [
 
 [[package]]
 name = "sam-exchange"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "calamine",
  "chrono",
@@ -4142,7 +4142,7 @@ dependencies = [
 
 [[package]]
 name = "sam-lan-client"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "base64 0.22.1",
  "getrandom 0.3.4",
@@ -4160,7 +4160,7 @@ dependencies = [
 
 [[package]]
 name = "sam-scheduler"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "mimalloc",
  "rmcp",
@@ -4180,7 +4180,7 @@ dependencies = [
 
 [[package]]
 name = "sam-server"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "axum",
  "axum-server",
@@ -4212,7 +4212,7 @@ dependencies = [
 
 [[package]]
 name = "sam-service-host"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "windows-service",
  "windows-sys 0.61.2",
@@ -4220,7 +4220,7 @@ dependencies = [
 
 [[package]]
 name = "sam-storage"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -4238,7 +4238,7 @@ dependencies = [
 
 [[package]]
 name = "sam-storage-web"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "chrono",
  "sam-commands",
@@ -4249,7 +4249,7 @@ dependencies = [
 
 [[package]]
 name = "sam-ui-kit"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "chrono",
  "eframe",
@@ -4261,7 +4261,7 @@ dependencies = [
 
 [[package]]
 name = "sam-web"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "eframe",
  "sam-commands",

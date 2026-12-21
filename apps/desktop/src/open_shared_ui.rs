@@ -123,8 +123,9 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
         }
     }
     let busy = app.lan.busy();
+    #[cfg(target_arch = "wasm32")]
+    let busy = busy || PENDING.with(|cell| cell.borrow().sign_out.is_some());
     let open_here = app.lan.active();
-    let signed = crate::sign_in_ui::signed_in_as(origin);
     theme::heading(ui, "Open Shared Project");
     let old_origin = origin.clone();
     crate::layout::form_grid("open-shared-server").show(ui, |ui| {
@@ -149,21 +150,23 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
         *picker = Picker::default();
         id.clear();
     }
-    let who = match (&signed, picker.loaded()) {
-        (Some(account), _) => format!("Signed in as {account}."),
-        (None, true) => "Signed in on this computer.".to_owned(),
-        (None, false) if origin.trim().is_empty() => "Type your SAM server's address (IT gives it), then Sign In.".to_owned(),
-        (None, false) if busy => "Reading the projects you can open…".to_owned(),
-        (None, false) => "Not signed in: choose Sign In to list the projects you can open.".to_owned(),
-    };
-    ui.label(egui::RichText::new(who).color(theme::SECONDARY));
+    // Read the edited address and the session together, even on the frame the server changes.
+    let server_typed = !origin.trim().is_empty();
+    let signed = crate::sign_in_ui::catalog_status(ui, origin, picker.loaded());
+    let controls = crate::sign_in_ui::Controls::new(signed, server_typed, busy, open_here);
     ui.add_space(SP_XS);
     let cols = picker.columns(ui);
     let display = match picker.portfolio.as_ref().and_then(|p| picker.portfolios.as_ref()?.iter().find(|x| &x.0 == p)) {
         Some((_, name, _)) => format!("Display: Portfolio {name}"),
         None => "Display: All projects".to_owned(),
     };
-    let empty = if !picker.loaded() {
+    let empty = if !server_typed {
+        Some("Type your SAM server address, then choose Sign In.")
+    } else if busy && !picker.loaded() {
+        Some("Waiting for the server…")
+    } else if !signed {
+        Some("Choose Sign In to list the projects you can open.")
+    } else if !picker.loaded() {
         Some("No projects listed yet.")
     } else if picker.project_count() == 0 {
         Some("No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Shared Project...")
@@ -172,8 +175,6 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
     };
     let selected = picker.selected_ids();
     let can_open = !busy && !origin.trim().is_empty() && (if *together { selected.len() >= 2 } else { selected.len() == 1 });
-    let server_typed = !origin.trim().is_empty();
-    let signed_here = signed.is_some() || picker.loaded();
     let one = selected.len() == 1 && !*together;
     let (panel, pressed) = kit::list_window(
         ui,
@@ -185,7 +186,8 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
         |ui| picker.rows_ui(ui, &cols, *together).1,
         |col| {
             let mut pressed = None;
-            if col.button(Btn::new("&Open").default().enabled(can_open).why(if *together { "Select two or more projects to open together." } else { "Select a project." })) {
+            let open = Btn::new("&Open").enabled(can_open).why(if *together { "Select two or more projects to open together." } else { "Select a project." });
+            if col.button(if signed { open.default() } else { open }) {
                 pressed = Some(Pressed::Open);
             }
             // The browser has nothing to go back to until a project is open.
@@ -197,10 +199,10 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
                 pressed = Some(Pressed::Cancel);
             }
             col.gap();
-            if col.button(Btn::new("Sign &In...").enabled(server_typed && !open_here && !busy).why("Type the server's address; close the open shared projects to switch accounts.")) {
+            if col.button(if signed { controls.sign_in } else { controls.sign_in.default() }) {
                 pressed = Some(Pressed::SignIn);
             }
-            if col.button(Btn::new("Sign O&ut").enabled(signed_here && !open_here && !busy).why("Close the open shared projects first.")) {
+            if col.button(controls.sign_out) {
                 pressed = Some(Pressed::SignOut);
             }
             if col.button(Btn::new("&Refresh List").enabled(server_typed && !busy).why("Type the server's address.")) {
@@ -228,7 +230,12 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
         Some(Pressed::SignOut) => {
             #[cfg(not(target_arch = "wasm32"))]
             {
-                shown.outcome = Some(crate::sign_in_ui::sign_out(origin));
+                let result = crate::sign_in_ui::sign_out(origin);
+                if result.is_err() {
+                    shown.outcome = Some(result);
+                    return shown;
+                }
+                shown.outcome = Some(result);
             }
             #[cfg(target_arch = "wasm32")]
             {
