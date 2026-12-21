@@ -43,7 +43,6 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | axum | 0.8.9 | MIT | LICENSE |
 | axum-core | 0.5.6 | MIT | LICENSE |
 | axum-server | 0.9.2 | MIT | LICENSE |
-| base64 | 0.21.7 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | base64 | 0.22.1 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | base64 | 0.23.1 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | bit-set | 0.10.0 | Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT |
@@ -168,7 +167,6 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | futures-util | 0.3.34 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | generic-array | 0.14.7 | MIT | LICENSE |
 | gethostname | 1.1.0 | Apache-2.0 | LICENSE |
-| getrandom | 0.1.16 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | getrandom | 0.2.17 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | getrandom | 0.3.4 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | getrandom | 0.4.3 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
@@ -296,7 +294,6 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | objc2-uniform-type-identifiers | 0.2.2 | MIT | No top-level license file in crate archive; review before distribution |
 | objc2-user-notifications | 0.2.2 | MIT | No top-level license file in crate archive; review before distribution |
 | once_cell | 1.21.4 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
-| openssl-probe | 0.1.6 | MIT/Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | openssl-probe | 0.2.2 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | orbclient | 0.3.55 | MIT | LICENSE |
 | ordered-float | 5.5.1 | MIT | LICENSE-MIT |
@@ -333,7 +330,6 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | postgres-types | 0.2.14 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | potential_utf | 0.1.6 | Unicode-3.0 | LICENSE |
 | powerfmt | 0.2.1 | MIT OR Apache-2.0 | LICENSE-Apache, LICENSE-MIT |
-| ppv-lite86 | 0.2.21 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | presser | 0.3.1 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | pretty-hex | 0.3.0 | MIT | LICENSE |
 | proc-macro-crate | 3.5.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
@@ -351,11 +347,7 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | r-efi | 5.3.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | No top-level license file in crate archive; review before distribution |
 | r-efi | 6.0.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | No top-level license file in crate archive; review before distribution |
 | rand | 0.10.4 | MIT OR Apache-2.0 | COPYRIGHT, LICENSE-APACHE, LICENSE-MIT |
-| rand | 0.7.3 | MIT OR Apache-2.0 | COPYRIGHT, LICENSE-APACHE, LICENSE-MIT |
-| rand_chacha | 0.2.2 | MIT OR Apache-2.0 | COPYRIGHT, LICENSE-APACHE, LICENSE-MIT |
 | rand_core | 0.10.1 | MIT OR Apache-2.0 | COPYRIGHT, LICENSE-APACHE, LICENSE-MIT |
-| rand_core | 0.5.1 | MIT OR Apache-2.0 | COPYRIGHT, LICENSE-APACHE, LICENSE-MIT |
-| rand_hc | 0.2.0 | MIT/Apache-2.0 | COPYRIGHT, LICENSE-APACHE, LICENSE-MIT |
 | rand_pcg | 0.10.2 | MIT OR Apache-2.0 | COPYRIGHT, LICENSE-APACHE, LICENSE-MIT |
 | range-alloc | 0.1.5 | MIT OR Apache-2.0 | LICENSE.APACHE, LICENSE.MIT |
 | raw-window-handle | 0.6.2 | MIT OR Apache-2.0 OR Zlib | LICENSE-APACHE.md, LICENSE-MIT.md, LICENSE-ZLIB.md |
@@ -379,13 +371,9 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | rustc_version | 0.4.1 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | rustix | 0.38.44 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | COPYRIGHT, LICENSE-APACHE, LICENSE-Apache-2.0_WITH_LLVM-exception, LICENSE-MIT |
 | rustix | 1.1.6 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | COPYRIGHT, LICENSE-APACHE, LICENSE-Apache-2.0_WITH_LLVM-exception, LICENSE-MIT |
-| rustls | 0.21.12 | Apache-2.0 OR ISC OR MIT | LICENSE-APACHE, LICENSE-ISC, LICENSE-MIT |
 | rustls | 0.23.46 | Apache-2.0 OR ISC OR MIT | LICENSE-APACHE, LICENSE-ISC, LICENSE-MIT |
-| rustls-native-certs | 0.6.3 | Apache-2.0 OR ISC OR MIT | LICENSE, LICENSE-APACHE, LICENSE-ISC, LICENSE-MIT |
 | rustls-native-certs | 0.8.5 | Apache-2.0 OR ISC OR MIT | LICENSE, LICENSE-APACHE, LICENSE-ISC, LICENSE-MIT |
-| rustls-pemfile | 1.0.4 | Apache-2.0 OR ISC OR MIT | LICENSE, LICENSE-APACHE, LICENSE-ISC, LICENSE-MIT |
 | rustls-pki-types | 1.16.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
-| rustls-webpki | 0.101.7 | ISC | LICENSE |
 | rustls-webpki | 0.103.17 | ISC | LICENSE |
 | rustversion | 1.0.23 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | ryu | 1.0.23 | Apache-2.0 OR BSL-1.0 | LICENSE-APACHE, LICENSE-BOOST |
@@ -395,8 +383,6 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | schemars_derive | 1.2.3 | MIT | LICENSE |
 | scoped-tls | 1.0.1 | MIT/Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | scopeguard | 1.2.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
-| sct | 0.7.1 | Apache-2.0 OR ISC OR MIT | LICENSE, LICENSE-APACHE, LICENSE-ISC, LICENSE-MIT |
-| security-framework | 2.11.1 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | security-framework | 3.7.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | security-framework-sys | 2.17.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | self_cell | 1.3.0 | Apache-2.0 OR GPL-2.0-only | LICENSE-APACHE, LICENSE-GPLv2 |
@@ -452,7 +438,6 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | tokio | 1.54.1 | MIT | LICENSE |
 | tokio-macros | 2.7.2 | MIT | LICENSE |
 | tokio-postgres | 0.7.18 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
-| tokio-rustls | 0.24.1 | MIT/Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | tokio-rustls | 0.26.6 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | tokio-util | 0.7.20 | MIT | LICENSE |
 | toml_datetime | 1.1.3+spec-1.1.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
@@ -491,7 +476,6 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | want | 0.3.2 | MIT | LICENSE |
 | wasi | 0.11.1+wasi-snapshot-preview1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-Apache-2.0_WITH_LLVM-exception, LICENSE-MIT |
 | wasi | 0.14.7+wasi-0.2.4 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-Apache-2.0_WITH_LLVM-exception, LICENSE-MIT |
-| wasi | 0.9.0+wasi-snapshot-preview1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-Apache-2.0_WITH_LLVM-exception, LICENSE-MIT |
 | wasip2 | 1.0.4+wasi-0.2.12 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-Apache-2.0_WITH_LLVM-exception, LICENSE-MIT |
 | wasite | 1.0.2 | Apache-2.0 OR BSL-1.0 OR MIT | No top-level license file in crate archive; review before distribution |
 | wasm-bindgen | 0.2.130 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
@@ -529,7 +513,6 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | winapi-i686-pc-windows-gnu | 0.4.0 | MIT/Apache-2.0 | No top-level license file in crate archive; review before distribution |
 | winapi-util | 0.1.11 | Unlicense OR MIT | COPYING, LICENSE-MIT |
 | winapi-x86_64-pc-windows-gnu | 0.4.0 | MIT/Apache-2.0 | No top-level license file in crate archive; review before distribution |
-| winauth | 0.0.4 | MIT/Apache-2.0 | No top-level license file in crate archive; review before distribution |
 | windows | 0.62.2 | MIT OR Apache-2.0 | license-apache-2.0, license-mit |
 | windows-collections | 0.3.2 | MIT OR Apache-2.0 | license-apache-2.0, license-mit |
 | windows-core | 0.62.2 | MIT OR Apache-2.0 | license-apache-2.0, license-mit |

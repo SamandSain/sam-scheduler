@@ -9,16 +9,13 @@ use std::{
     pin::Pin,
     sync::Arc,
     task::{Context, Poll},
-    time::SystemTime,
 };
 use tokio_rustls::{
     rustls::{
-        client::{
-            HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier,
-            WantsTransparencyPolicyOrClientCert,
-        },
-        Certificate, ClientConfig, ConfigBuilder, DigitallySignedStruct, Error as RustlsError,
-        RootCertStore, ServerName, WantsVerifier,
+        client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier},
+        crypto::{ring, verify_tls12_signature, verify_tls13_signature, CryptoProvider},
+        pki_types::{pem::PemObject, CertificateDer, ServerName, UnixTime},
+        ClientConfig, DigitallySignedStruct, Error as RustlsError, RootCertStore, SignatureScheme,
     },
     TlsConnector,
 };
@@ -35,17 +32,23 @@ pub(crate) struct TlsStream<S: AsyncRead + AsyncWrite + Unpin + Send>(
     Compat<tokio_rustls::client::TlsStream<Compat<S>>>,
 );
 
-struct NoCertVerifier;
+/// SAM change: the crypto provider is rustls's `ring` provider, chosen explicitly so no process-wide
+/// default has to be installed and the `aws-lc-rs` build tools are not needed.
+fn provider() -> Arc<CryptoProvider> {
+    Arc::new(ring::default_provider())
+}
+
+#[derive(Debug)]
+struct NoCertVerifier(Arc<CryptoProvider>);
 
 impl ServerCertVerifier for NoCertVerifier {
     fn verify_server_cert(
         &self,
-        _end_entity: &Certificate,
-        _intermediates: &[Certificate],
-        _server_name: &ServerName,
-        _scts: &mut dyn Iterator<Item = &[u8]>,
+        _end_entity: &CertificateDer<'_>,
+        _intermediates: &[CertificateDer<'_>],
+        _server_name: &ServerName<'_>,
         _ocsp_response: &[u8],
-        _now: SystemTime,
+        _now: UnixTime,
     ) -> Result<ServerCertVerified, RustlsError> {
         Ok(ServerCertVerified::assertion())
     }
@@ -53,29 +56,52 @@ impl ServerCertVerifier for NoCertVerifier {
     fn verify_tls12_signature(
         &self,
         _message: &[u8],
-        _cert: &Certificate,
+        _cert: &CertificateDer<'_>,
         _dss: &DigitallySignedStruct,
     ) -> Result<HandshakeSignatureValid, RustlsError> {
         Ok(HandshakeSignatureValid::assertion())
     }
+
+    fn verify_tls13_signature(
+        &self,
+        message: &[u8],
+        cert: &CertificateDer<'_>,
+        dss: &DigitallySignedStruct,
+    ) -> Result<HandshakeSignatureValid, RustlsError> {
+        verify_tls13_signature(message, cert, dss, &self.0.signature_verification_algorithms)
+    }
+
+    fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
+        self.0.signature_verification_algorithms.supported_schemes()
+    }
 }
 
-/// SAM change: accepts exactly the end-entity certificate the pin accepts. The default
-/// `verify_tls12_signature` / `verify_tls13_signature` still check the handshake signature against
-/// that certificate's public key, so only the holder of the pinned certificate's key can finish it.
-struct PinnedCertVerifier(crate::client::config::CertificatePin);
+/// SAM change: accepts exactly the end-entity certificate the pin accepts. Both signature checks
+/// delegate to rustls's `verify_tls12_signature` / `verify_tls13_signature` with the provider's
+/// algorithms, so the handshake signature is still verified against that certificate's public key
+/// and only the holder of the pinned certificate's key can finish the handshake.
+#[derive(Debug)]
+struct PinnedCertVerifier {
+    pin: crate::client::config::CertificatePin,
+    provider: Arc<CryptoProvider>,
+}
+
+impl PinnedCertVerifier {
+    fn new(pin: crate::client::config::CertificatePin, provider: Arc<CryptoProvider>) -> Self {
+        Self { pin, provider }
+    }
+}
 
 impl ServerCertVerifier for PinnedCertVerifier {
     fn verify_server_cert(
         &self,
-        end_entity: &Certificate,
-        _intermediates: &[Certificate],
-        _server_name: &ServerName,
-        _scts: &mut dyn Iterator<Item = &[u8]>,
+        end_entity: &CertificateDer<'_>,
+        _intermediates: &[CertificateDer<'_>],
+        _server_name: &ServerName<'_>,
         _ocsp_response: &[u8],
-        _now: SystemTime,
+        _now: UnixTime,
     ) -> Result<ServerCertVerified, RustlsError> {
-        if (self.0 .0)(&end_entity.0) {
+        if (self.pin.0)(end_entity.as_ref()) {
             Ok(ServerCertVerified::assertion())
         } else {
             Err(RustlsError::General(
@@ -83,10 +109,32 @@ impl ServerCertVerifier for PinnedCertVerifier {
             ))
         }
     }
+
+    fn verify_tls12_signature(
+        &self,
+        message: &[u8],
+        cert: &CertificateDer<'_>,
+        dss: &DigitallySignedStruct,
+    ) -> Result<HandshakeSignatureValid, RustlsError> {
+        verify_tls12_signature(message, cert, dss, &self.provider.signature_verification_algorithms)
+    }
+
+    fn verify_tls13_signature(
+        &self,
+        message: &[u8],
+        cert: &CertificateDer<'_>,
+        dss: &DigitallySignedStruct,
+    ) -> Result<HandshakeSignatureValid, RustlsError> {
+        verify_tls13_signature(message, cert, dss, &self.provider.signature_verification_algorithms)
+    }
+
+    fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
+        self.provider.signature_verification_algorithms.supported_schemes()
+    }
 }
 
-fn get_server_name(config: &Config) -> crate::Result<ServerName> {
-    match (ServerName::try_from(config.get_host()), &config.trust) {
+fn get_server_name(config: &Config) -> crate::Result<ServerName<'static>> {
+    match (ServerName::try_from(config.get_host().to_string()), &config.trust) {
         (Ok(sn), _) => Ok(sn),
         (Err(_), TrustConfig::TrustAll | TrustConfig::Pinned(_)) => {
             Ok(ServerName::try_from("placeholder.domain.com").unwrap())
@@ -95,11 +143,42 @@ fn get_server_name(config: &Config) -> crate::Result<ServerName> {
     }
 }
 
+fn native_roots() -> RootCertStore {
+    let mut roots = RootCertStore::empty();
+    let mut valid_count = 0;
+    let mut invalid_count = 0;
+
+    let loaded = rustls_native_certs::load_native_certs();
+    for err in &loaded.errors {
+        tracing::event!(Level::DEBUG, "loading a platform certificate failed: {:?}", err);
+    }
+    for cert in loaded.certs {
+        match roots.add(cert.clone()) {
+            Ok(_) => valid_count += 1,
+            Err(err) => {
+                tracing::event!(Level::TRACE, "invalid cert der {:?}", cert.as_ref());
+                tracing::event!(Level::DEBUG, "certificate parsing failed: {:?}", err);
+                invalid_count += 1
+            }
+        }
+    }
+    tracing::event!(
+        Level::TRACE,
+        "native_roots processed {} valid and {} invalid certs",
+        valid_count,
+        invalid_count
+    );
+    assert!(!roots.is_empty(), "no CA certificates found");
+    roots
+}
+
 impl<S: AsyncRead + AsyncWrite + Unpin + Send> TlsStream<S> {
     pub(super) async fn new(config: &Config, stream: S) -> crate::Result<Self> {
         event!(Level::INFO, "Performing a TLS handshake");
 
-        let builder = ClientConfig::builder().with_safe_defaults();
+        let provider = provider();
+        let builder = ClientConfig::builder_with_provider(provider.clone())
+            .with_safe_default_protocol_versions()?;
 
         let client_config = match &config.trust {
             TrustConfig::CaCertificateLocation(path) => {
@@ -109,7 +188,12 @@ impl<S: AsyncRead + AsyncWrite + Unpin + Send> TlsStream<S> {
                             if ext.to_ascii_lowercase() == "pem"
                                 || ext.to_ascii_lowercase() == "crt" =>
                                 {
-                                    let pem_cert = rustls_pemfile::certs(&mut buf.as_slice())?;
+                                    let pem_cert = CertificateDer::pem_slice_iter(buf.as_slice())
+                                        .collect::<Result<Vec<_>, _>>()
+                                        .map_err(|e| crate::Error::Io {
+                                            kind: IoErrorKind::InvalidData,
+                                            message: format!("Certificate file {} could not be read: {}", path.to_string_lossy(), e),
+                                        })?;
                                     if pem_cert.len() != 1 {
                                         return Err(crate::Error::Io {
                                             kind: IoErrorKind::InvalidInput,
@@ -117,10 +201,10 @@ impl<S: AsyncRead + AsyncWrite + Unpin + Send> TlsStream<S> {
                                         });
                                     }
 
-                                    Certificate(pem_cert.into_iter().next().unwrap())
+                                    pem_cert.into_iter().next().unwrap()
                                 }
                             Some(ext) if ext.to_ascii_lowercase() == "der" => {
-                                Certificate(buf)
+                                CertificateDer::from(buf)
                             }
                             Some(_) | None => return Err(crate::Error::Io {
                                 kind: IoErrorKind::InvalidInput,
@@ -128,7 +212,7 @@ impl<S: AsyncRead + AsyncWrite + Unpin + Send> TlsStream<S> {
                             }),
                         };
                     let mut cert_store = RootCertStore::empty();
-                    cert_store.add(&cert)?;
+                    cert_store.add(cert)?;
                     builder
                         .with_root_certificates(cert_store)
                         .with_no_client_auth()
@@ -144,28 +228,26 @@ impl<S: AsyncRead + AsyncWrite + Unpin + Send> TlsStream<S> {
                     Level::WARN,
                     "Trusting the server certificate without validation."
                 );
-                let mut config = builder
-                    .with_root_certificates(RootCertStore::empty())
-                    .with_no_client_auth();
-                config
+                builder
                     .dangerous()
-                    .set_certificate_verifier(Arc::new(NoCertVerifier {}));
-                // config.enable_sni = false;
-                config
+                    .with_custom_certificate_verifier(Arc::new(NoCertVerifier(provider.clone())))
+                    .with_no_client_auth()
             }
             TrustConfig::Pinned(pin) => {
                 event!(Level::WARN, "Trusting only the pinned server certificate.");
-                let mut config = builder
-                    .with_root_certificates(RootCertStore::empty())
-                    .with_no_client_auth();
-                config
+                builder
                     .dangerous()
-                    .set_certificate_verifier(Arc::new(PinnedCertVerifier(pin.clone())));
-                config
+                    .with_custom_certificate_verifier(Arc::new(PinnedCertVerifier::new(
+                        pin.clone(),
+                        provider.clone(),
+                    )))
+                    .with_no_client_auth()
             }
             TrustConfig::Default => {
                 event!(Level::INFO, "Using default trust configuration.");
-                builder.with_native_roots().with_no_client_auth()
+                builder
+                    .with_root_certificates(native_roots())
+                    .with_no_client_auth()
             }
         };
 
@@ -215,40 +297,6 @@ impl<S: AsyncRead + AsyncWrite + Unpin + Send> AsyncWrite for TlsStream<S> {
     }
 }
 
-trait ConfigBuilderExt {
-    fn with_native_roots(self) -> ConfigBuilder<ClientConfig, WantsTransparencyPolicyOrClientCert>;
-}
-
-impl ConfigBuilderExt for ConfigBuilder<ClientConfig, WantsVerifier> {
-    fn with_native_roots(self) -> ConfigBuilder<ClientConfig, WantsTransparencyPolicyOrClientCert> {
-        let mut roots = RootCertStore::empty();
-        let mut valid_count = 0;
-        let mut invalid_count = 0;
-
-        for cert in rustls_native_certs::load_native_certs().expect("could not load platform certs")
-        {
-            let cert = Certificate(cert.0);
-            match roots.add(&cert) {
-                Ok(_) => valid_count += 1,
-                Err(err) => {
-                    tracing::event!(Level::TRACE, "invalid cert der {:?}", cert.0);
-                    tracing::event!(Level::DEBUG, "certificate parsing failed: {:?}", err);
-                    invalid_count += 1
-                }
-            }
-        }
-        tracing::event!(
-            Level::TRACE,
-            "with_native_roots processed {} valid and {} invalid certs",
-            valid_count,
-            invalid_count
-        );
-        assert!(!roots.is_empty(), "no CA certificates found");
-
-        self.with_root_certificates(roots)
-    }
-}
-
 #[cfg(test)]
 mod pinned_tests {
     use super::*;
@@ -256,12 +304,11 @@ mod pinned_tests {
 
     fn verify(verifier: &PinnedCertVerifier, der: &[u8]) -> Result<ServerCertVerified, RustlsError> {
         verifier.verify_server_cert(
-            &Certificate(der.to_vec()),
+            &CertificateDer::from(der.to_vec()),
             &[],
             &ServerName::try_from("placeholder.domain.com").unwrap(),
-            &mut std::iter::empty(),
             &[],
-            SystemTime::now(),
+            UnixTime::now(),
         )
     }
 
@@ -269,7 +316,10 @@ mod pinned_tests {
     fn only_the_pinned_certificate_is_accepted() {
         let pinned = b"pinned certificate".to_vec();
         let expected = pinned.clone();
-        let verifier = PinnedCertVerifier(CertificatePin(Arc::new(move |der| der == expected.as_slice())));
+        let verifier = PinnedCertVerifier::new(
+            CertificatePin(Arc::new(move |der| der == expected.as_slice())),
+            provider(),
+        );
         assert!(verify(&verifier, &pinned).is_ok());
         assert!(verify(&verifier, b"another certificate").is_err());
     }

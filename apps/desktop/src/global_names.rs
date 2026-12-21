@@ -30,7 +30,7 @@ impl Draft {
 impl App {
     pub(crate) fn global_names_body(&mut self, ui: &mut egui::Ui, draft: &mut Draft) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Global Change — activity names");
-        ui.label("Select activities and enter their new names. This works on projects in your own workspace only; projects imported from a source file cannot be changed here.");
+        ui.label("Select activities and enter their new names. A project imported from a source file cannot be changed here.");
         let mut outcome = None;
         if let Some(preview) = &draft.preview {
             crate::theme::strong(ui, "Preview: review each change before applying");
@@ -51,7 +51,8 @@ impl App {
             let need = crate::dialogs::column_text_width(ui, "Apply changes");
             if crate::dialogs::column_button_for(ui, need, crate::kit::cmd("Apply changes")).clicked() {
                 let receipt = draft.preview.take().expect("preview exists");
-                outcome = Some(self.apply_global_names_preview(receipt).map(|()| "Activity names changed; Commit to save.".into()));
+                let shared = self.lan.active();
+                outcome = Some(self.apply_global_names_preview(receipt).map(|()| if shared { "Review the new activity names and confirm them to save.".into() } else { "Activity names changed; Commit to save.".into() }));
             }
             if crate::dialogs::column_button_for(ui, need, crate::kit::cmd("Back to edit")).clicked() { draft.preview = None; }
         } else {

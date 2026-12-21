@@ -114,7 +114,7 @@ impl App {
             });
             ui.add_space(crate::layout::SP_SM);
             ui.vertical(|ui| {
-                let size = egui::vec2(75., 23.);
+                let size = egui::vec2(crate::dialogs::column_text_width(ui, "Replace All").max(75.), 23.);
                 // One width, 75, as the standard.
                 ui.spacing_mut().button_padding.x = 2.;
                 for (caption, p) in [("Find Next", Press::FindNext), ("Replace", Press::Replace), ("Replace All", Press::ReplaceAll)] {
@@ -156,7 +156,9 @@ impl App {
             let leveling = preview.removes_accepted_leveling();
             self.apply_global_names_preview(preview)?;
             let names = if count == 1 { "1 activity name".to_owned() } else { format!("{count} activity names") };
-            message = Some(if leveling {
+            message = Some(if self.lan.active() {
+                format!("Review the change to {names} and confirm it to save it.")
+            } else if leveling {
                 format!("Replaced {names}; the accepted leveling scenario was removed (Undo restores it). Commit saves the project.")
             } else {
                 format!("Replaced {names}. Commit saves the project.")

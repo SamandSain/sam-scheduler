@@ -187,6 +187,12 @@ impl Client {
         self.project_response(self.send(self.http.get(url)).await?).await
     }
 
+    /// The company's currencies and units of measure (any signed-in account may read them; changes are administration).
+    pub async fn currencies_read<T: DeserializeOwned>(&self) -> Result<T, RequestError> {
+        let url = self.origin.join("/api/v1/currencies").map_err(|error| RequestError::new(None, None, format!("Invalid SAM server URL: {error}")))?;
+        self.project_response(self.send(self.http.get(url)).await?).await
+    }
+
     /// One read of an administration resource (SAM job services). The path starts with /api/v1/admin/.
     pub async fn admin_get<T: DeserializeOwned>(&self, path: &str) -> Result<T, RequestError> {
         let url = self.admin_url(path)?;
@@ -385,6 +391,11 @@ impl Client {
         let headers = response.headers().clone();
         let body = response.bytes().await.map_err(|error| invalid_response(status, &error, &self.token))?;
         visible_from_response(id, status, &headers, &body, &self.token)
+    }
+
+    /// The saved versions of a shared project, newest first (read only; View on the project).
+    pub async fn revision_history(&self, id: &str) -> Result<sam_commands::lan::RevisionHistory, RequestError> {
+        self.project_response(self.send(self.http.get(self.project_url(id, Some("revisions"))?)).await?).await
     }
 
     pub async fn performance_fields<T: DeserializeOwned>(&self, id: &str) -> Result<T, RequestError> {

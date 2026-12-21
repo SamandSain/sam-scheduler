@@ -135,9 +135,12 @@ pub(crate) fn show(ui: &mut eframe::egui::Ui, direction: Direction) {
         Direction::Export => "Export formats and restrictions",
     };
     ui.collapsing(title, |ui| {
-        for line in lines(direction) {
-            ui.small(line);
-        }
+        // The list scrolls inside the dialog, so the buttons under it stay in view.
+        eframe::egui::ScrollArea::vertical().id_salt("export-formats-list").max_height(150.).auto_shrink([false, true]).show(ui, |ui| {
+            for line in lines(direction) {
+                ui.small(line);
+            }
+        });
     });
 }
 

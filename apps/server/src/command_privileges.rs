@@ -65,7 +65,7 @@ pub(crate) fn activity_network(request: &activity_network::Request) -> Needs {
             | C::SetActivityPercentComplete { .. } | C::SetActivityAutoComputeActuals { .. } | C::SetActivityLevelingPriority { .. }
             // 0.4: the progress sheet moves the data date first in the same reviewed change; Project Details needs the
             // same privilege here as on /project-record.
-            | C::ProjectDetails { .. } => need(&mut needs, EditActivities, command),
+            | C::ProjectDetails { .. } | C::GlobalNames { .. } => need(&mut needs, EditActivities, command),
             C::PasteActivities { options, .. } => {
                 need(&mut needs, EditActivities, command);
                 if options.resources {
@@ -561,6 +561,7 @@ mod tests {
         use Privilege::*;
         let plain = json!([{"command":"upsert_activity_precise","previous_id":null,"id":"A","name":"A","wbs":"ROOT","duration_hours":8,"activity_type":null}]);
         row("activity-network: activity commands", an(plain.clone(), false), &[EditActivities]);
+        row("activity-network: global_names (Replace, Spell Check, Global Names)", an(json!([{"command":"global_names","changes":[{"activity_id":"A","old_name":"a","new_name":"b"}]}]), false), &[EditActivities]);
         row("activity-network: delete_activity", an(json!([{"command":"delete_activity","id":"A"}]), false), &[EditActivities]);
         row("activity-network: start_on", an(json!([{"command":"start_on","id":"A","date":null}]), false), &[EditActivities]);
         // N19: a constraint description is an activity edit like the constraint it describes.

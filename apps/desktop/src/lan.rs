@@ -7,6 +7,7 @@ pub(crate) mod udfs;
 pub(crate) mod calendars;
 mod group;
 pub(crate) mod layouts;
+pub(crate) mod history;
 pub(crate) mod layout_scopes;
 pub(crate) mod large_text;
 pub(crate) mod network;
@@ -37,6 +38,8 @@ use std::sync::mpsc::{Receiver, TryRecvError};
 #[derive(Default)]
 pub(crate) struct Lan {
     remote: Option<Remote>,
+    /// The Revision History window's list of saved versions (history.rs).
+    history: history::Panel,
     group: Option<group::Group>,
     job: Option<Receiver<Reply>>,
     /// An Activities-window change waiting for the server's Preview.
@@ -148,6 +151,9 @@ impl App {
 
 struct Remote {
     role_limit_source: Option<sam_domain::user_preferences::RoleLimitSource>,
+    /// This account's saved display choices (time units, dates, money) and the time periods they convert with, read
+    /// when the project opens so the tables show them from the start, not only after User Preferences is opened.
+    display: Option<(sam_domain::user_preferences::Settings, sam_domain::admin_preferences::TimePeriods)>,
     origin: String,
     id: String,
     client: Client,
@@ -708,12 +714,14 @@ impl App {
                 let records = sam_lan_client::records_cache::BrowserRecords::new(
                     client.clone(), &id, "you", crate::jobs::wait!(client.load_records(&id)),
 );
+                let preferences = crate::jobs::wait!(client.account_get::<sam_domain::user_preferences::Preferences>("/api/v1/me/preferences")).ok();
+                let periods = crate::jobs::wait!(client.account_get::<sam_domain::admin_preferences::Preferences>("/api/v1/preferences")).ok().map(|a| a.settings.time_periods);
                 let remote = Remote {
                     #[cfg(target_arch = "wasm32")]
                     records,
                     large_text: large_text::LargeText::new(opened.large_text),
-                    role_limit_source: crate::jobs::wait!(client.account_get::<sam_domain::user_preferences::Preferences>("/api/v1/me/preferences"))
-.ok().map(|preferences| preferences.settings.role_limit_source),
+                    role_limit_source: preferences.as_ref().map(|preferences| preferences.settings.role_limit_source),
+                    display: preferences.zip(periods).map(|(preferences, periods)| (preferences.settings, periods)),
                     origin,
                     id,
                     client,
@@ -1029,6 +1037,8 @@ impl App {
             Reply::Open { original, result } => result.and_then(|(remote, session)| {
                 self.check_open_checkpoint(original)?;
                 self.lan.group = None;
+                // The account's own display choices apply from the first screen (User Preferences > Close changes nothing).
+                if let Some((settings, periods)) = &remote.display { crate::rate_display::set_display(settings, periods); }
                 self.lan.remote = Some(remote);
                 self.show_shared_project(session, false);
                 Ok(match self.recover_shared_draft() {

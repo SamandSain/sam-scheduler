@@ -2,6 +2,13 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.5]
+
+- **Projects on a shared or cloud server.** Commands that used to be unavailable in a server project now work there: activity, project, resource and role codes, calendars, reports, tracking layouts, layouts, Global Change, Replace, Spell Check, Top Down Estimation, Resources by Role, project expenses, resource curves and shifts, and Revision History. Each change is checked and saved on the server as one step. The few commands that still can't run in a server project are greyed out and say why.
+- **SAM in the browser.** The menus only show what works in a browser. File has Open Project, Save Changes and Sign Out. Reloading the page keeps you signed in and reopens your project, and SAM asks before you leave with unsaved changes. Export downloads the file to your browser's download folder.
+- **Preferences.** Your display settings now apply as soon as a server project opens.
+- **Security.** The secure connection used for SQL Server and the Windows sign-in to SQL Server now use current library versions.
+
 ## [0.4.4]
 
 - **Signing in to a shared or cloud server.** Every window with sign-in controls now shows clearly who you are signed in as and on which server, with a green mark and your account name. While you are signed in, Sign In is unavailable: sign out first to use another account. While you are signed out, Sign Out is unavailable.

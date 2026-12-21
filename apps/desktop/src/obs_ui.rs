@@ -70,7 +70,7 @@ mod subtree_tests {
 
 /// A client for the open shared project's server.
 fn client(app: &App) -> Result<sam_lan_client::Client, String> {
-    let (origin, _) = app.lan.target();
+    let origin = app.server_origin().unwrap_or_default();
     if origin.is_empty() {
         return Err("No shared server is open".into());
     }
@@ -79,7 +79,7 @@ fn client(app: &App) -> Result<sam_lan_client::Client, String> {
 
 /// The OBS of the open workspace or shared server.
 pub(crate) fn load(app: &App) -> Result<Directory, String> {
-    if app.lan.active() {
+    if app.server_origin().is_some() {
         #[cfg(not(target_arch = "wasm32"))]
         {
             return ui_blocking!(client(app)?.obs().map_err(|e| e.to_string()));
@@ -88,7 +88,7 @@ pub(crate) fn load(app: &App) -> Result<Directory, String> {
         // Reload or Save (or another server) replaces it; while the server has not answered this is "Working...".
         #[cfg(target_arch = "wasm32")]
         {
-            let origin = app.lan.target().0;
+            let origin = app.server_origin().unwrap_or_default();
             if let Some(kept) = OBS_KEPT.with(|k| k.borrow().as_ref().filter(|(o, _)| *o == origin).map(|(_, d)| d.clone())) {
                 return Ok(kept);
             }
@@ -122,7 +122,7 @@ fn eps_nodes(app: &App) -> Vec<(String, String)> {
 
 /// `eps_nodes` that says why it has none (the browser asks the server as a job: "Working..." until it answers).
 fn eps_nodes_checked(app: &App) -> Result<Vec<(String, String)>, String> {
-    if app.lan.active() {
+    if app.server_origin().is_some() {
         #[cfg(not(target_arch = "wasm32"))]
         let catalog = client(app)
 .and_then(|c| ui_blocking!([sam_commands::lan::ProjectCatalog] c.project_catalog().map_err(|e| e.to_string())));
@@ -270,7 +270,7 @@ impl Obs {
 
     fn save(&mut self, app: &mut App) {
         let change = self.change();
-        let result = if app.lan.active() {
+        let result = if app.server_origin().is_some() {
             #[cfg(not(target_arch = "wasm32"))]
             {
                 client(app).and_then(|c| ui_blocking!(c.commit_obs(&change).map_err(|e| e.to_string())))
@@ -297,7 +297,7 @@ impl Obs {
             self.saving = false;
             // The saved directory is the server's answer: keep it for the windows that read the OBS.
             if let Ok(d) = &result {
-                let origin = app.lan.target().0;
+                let origin = app.server_origin().unwrap_or_default();
                 OBS_KEPT.with(|k| *k.borrow_mut() = Some((origin, d.clone())));
             }
         }

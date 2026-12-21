@@ -279,7 +279,8 @@ impl App {
             if crate::dialogs::column_button_for(ui, need, crate::kit::cmd("Apply corrections")).clicked() {
                 let receipt = draft.preview.take().expect("preview exists");
                 let count = receipt.rows().len();
-                outcome = Some(self.apply_global_names_preview(receipt).map(|()| format!("{count} activity names corrected; Commit to save.")));
+                let shared = self.lan.active();
+                outcome = Some(self.apply_global_names_preview(receipt).map(|()| if shared { format!("Review the {count} corrected activity names and confirm them to save.") } else { format!("{count} activity names corrected; Commit to save.") }));
             }
             if crate::dialogs::column_button_for(ui, need, crate::kit::cmd("Back to spell check")).clicked() { draft.preview = None; }
         } else if let Some(found) = draft.current.clone() {

@@ -114,8 +114,12 @@ impl App {
     /// The projects Available Projects lists: the local workspace's, or the open shared project.
     fn checker_projects(&self) -> Result<Vec<(String, String)>, String> {
         if self.lan.active() {
-            let project = self.lan.project_view().ok_or("Open a shared project before running Project Checker.")?;
-            return Ok(vec![(project.project_view.id.clone(), project.project_view.name.clone())]);
+            // A scoped view carries its own project; a full read is the open session (the checker runs on the server's copy).
+            if let Some(project) = self.lan.project_view() {
+                return Ok(vec![(project.project_view.id.clone(), project.project_view.name.clone())]);
+            }
+            let open = self.session.as_ref().ok_or("Open a company project before running Project Checker.")?;
+            return Ok(vec![(open.document().input.project.id.clone(), open.document().name.clone())]);
         }
         // The browser try-out checks the projects it holds in memory.
         if crate::app::in_tryout() {

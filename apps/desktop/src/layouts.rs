@@ -222,6 +222,13 @@ impl App {
             });
         }
     }
+    /// Layout > Open, Save and Save As in a company project: the layouts page of the layout window (the server's layout store).
+    pub fn open_shared_layouts(&mut self) {
+        self.layout_dialog();
+        if let Some(Dialog::Layouts { draft }) = self.dialog.as_mut() {
+            draft.shared.page = true;
+        }
+    }
     pub fn choose_layout(&mut self, name: Option<&str>) -> Result<(), String> {
         self.session
 .as_mut()

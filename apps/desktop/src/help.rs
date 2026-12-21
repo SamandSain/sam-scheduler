@@ -265,11 +265,31 @@ pub const WHATS_NEW: &[(&str, &str)] = &[
     ("Frame", "Tab groups, tiling and a Status Bar that remembers whether you hid it."),
 ];
 
+/// What the browser's Getting started says: the company's server, not a folder on a computer.
+const START_BROWSER: &str = "Shortcuts: Ctrl+O Open Project, Ctrl+S Save Changes, F9 Schedule, F10 Save Changes, Insert Add, Delete Remove, F5 Refresh.\n\nYour projects are kept on your company's SAM server, so you can open them from any computer. Use File > Open Project to open one and File > New to create one. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them. Every saved change is kept on the server, with its history. File > Sign Out ends your session.";
+
+/// The browser's keyboard topic: the keys the browser keeps for itself (new window, close tab, zoom) are left out.
+const SHORTCUTS_BROWSER: &str = "Ctrl+O Open Project, Ctrl+S Save Changes, Ctrl+P Print, Ctrl+F Find, Insert Add, Delete Remove, F1 Help, F5 Refresh, F9 Schedule, Shift+F9 Schedule options, F10 Save Changes. Menus show their own shortcuts beside each command.";
+
+/// A topic's words as this build shows them: the browser's company-server wording where the desktop's talks about a folder.
+pub fn body_of(topic: &Topic) -> &'static str {
+    if crate::menus::browser() {
+        match topic.id {
+            "start" => return START_BROWSER,
+            "shortcuts" => return SHORTCUTS_BROWSER,
+            "projects" => return "The Projects view shows the project that is open. Open another from File > Open Project, which lists your company's projects. Several projects can be open at once.",
+            "display" => return "View > Text Size makes the whole interface larger or smaller in steps from 75% to 200%: Increase, Decrease and Standard Size. View > High Contrast darkens outlines and text; schedule colours keep their meaning. This is separate from View > Zoom, which changes the Gantt time scale.",
+            _ => {}
+        }
+    }
+    topic.body
+}
+
 /// The topics matching every word of `query` in the title, keywords or body; all topics for an empty query.
 pub fn search(query: &str) -> Vec<&'static Topic> {
     let words: Vec<String> = query.split_whitespace().map(str::to_lowercase).collect();
     TOPICS.iter().filter(|t| {
-        let text = format!("{} {} {}", t.title, t.keywords, t.body).to_lowercase();
+        let text = format!("{} {} {}", t.title, t.keywords, body_of(t)).to_lowercase();
         words.iter().all(|w| text.contains(w))
     }).collect()
 }
@@ -355,7 +375,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut HelpState, close: &mut bool) {
                     let t = &TOPICS[state.topic];
                     ui.label(egui::RichText::new(t.title).font(crate::theme::semibold(crate::theme::HEADING)));
                     ui.add_space(crate::layout::SP_XS);
-                    ui.label(crate::theme::paragraph(crate::menus::key_label(t.body)));
+                    ui.label(crate::theme::paragraph(crate::menus::key_label(body_of(t))));
                     for line in extra_lines(t.id) {
                         ui.label(crate::theme::paragraph(line));
                     }

@@ -318,6 +318,15 @@ impl AiAgent {
             theme::strong(ui, "2. Sign in once through your AI app");
             ui.label("Check the app and your account, then choose read only or allow reviewed saves.");
             ui.label(self.saving());
+            if crate::menus::browser() {
+                // On Sam&Sain Cloud: the AI app signs in through the site (OAuth), or an app that cannot uses a personal token.
+                ui.label("Most AI apps open a Sam&Sain sign-in page the first time and ask you to allow access.");
+                ui.label("An app that cannot do that takes a personal token instead. Make one on your account page:");
+                ui.horizontal(|ui| {
+                    ui.hyperlink_to("cloud.samandsain.com/account", "https://cloud.samandsain.com/account");
+                    if ui.button("Copy page address").clicked() { ctx.copy_text("https://cloud.samandsain.com/account".to_owned()); }
+                });
+            }
             if !cfg!(target_arch = "wasm32") && let Some(command) = self.sign_in() {
                 ui.collapsing("Use the command line", |ui| {
                     code_block(ui,&command);

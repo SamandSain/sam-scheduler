@@ -22,6 +22,7 @@ mod categories;
 mod authz;
 mod command_privileges;
 mod checkout;
+mod history;
 mod codes;
 mod currencies;
 mod discussions;

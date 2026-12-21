@@ -153,7 +153,8 @@ impl Wizard {
         if crate::tryout::active() {
             return Self::for_target(Target::Tryout, ctx);
         }
-        let origin = app.lan.target().0;
+        // Signed in to a company server (the browser, or the desktop with a shared project open): the project is made there.
+        let origin = app.import_server().unwrap_or_default();
         let target = if origin.is_empty() { Target::Local(app.workspace_path.clone()) } else { Target::Shared(origin) };
         Self::for_target(target, ctx)
     }

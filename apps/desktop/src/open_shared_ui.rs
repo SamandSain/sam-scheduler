@@ -126,7 +126,7 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
     #[cfg(target_arch = "wasm32")]
     let busy = busy || PENDING.with(|cell| cell.borrow().sign_out.is_some());
     let open_here = app.lan.active();
-    theme::heading(ui, "Open Shared Project");
+    theme::heading(ui, if crate::menus::browser() { "Open Project" } else { "Open Shared Project" });
     let old_origin = origin.clone();
     crate::layout::form_grid("open-shared-server").show(ui, |ui| {
         let caption = ui.label("SAM server");

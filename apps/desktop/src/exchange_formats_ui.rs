@@ -662,7 +662,9 @@ impl Page {
         wizards::show(ui, self.direction);
         if exporting {
             ui.horizontal_wrapped(|ui| {
-                if !crate::app::in_tryout() && ui.add(crate::kit::cmd("SAM project, schedule table and source files...")).clicked() {
+                // The browser offers the same formats as the desktop: its files are downloads (files.rs).
+                let caption = if crate::menus::browser() { "SAM project, CSV, XER and XML..." } else { "SAM project, schedule table and source files..." };
+                if ui.add(crate::kit::cmd(caption)).clicked() {
                     out.replacement = Some(Dialog::File { action: FileAction::ExportSam, path: retarget(&self.path, ".sam.json", "project"), export_date: String::new(), currency: String::new(), xer_inputs_only: false, xer_preview: None });
                 }
                 if let Some(next) = export_tabs(ui, Some(self.format), &self.path) {
@@ -808,7 +810,7 @@ impl Page {
         let exporting = self.direction == Direction::Export;
         let native = app.session.as_ref().is_none_or(|s| s.document().source_xer.is_none());
         crate::layout::form_grid("exchange-format-fields").num_columns(2).show(ui, |ui| {
-            let label = ui.label(match (crate::app::in_tryout(), exporting) {
+            let label = ui.label(match (crate::menus::browser(), exporting) {
                 (true, false) => "File to bring in",
                 (true, true) => "File name",
                 _ => "Full file path",

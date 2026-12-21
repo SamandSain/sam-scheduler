@@ -220,6 +220,7 @@ fn application_api(store: Store) -> Router {
 .route("/api/v1/admin/admin-categories-preview", post(admin_categories_preview))
 .route("/api/v1/projects/{id}/export-base", get(export_base))
 .route("/api/v1/projects/{id}/lock", get(lock_status))
+.route("/api/v1/projects/{id}/revisions", get(revision_history))
 .route("/api/v1/projects/{id}/check-schedule", post(check_schedule))
 .route("/api/v1/project-checker", post(project_checker))
 .route("/api/v1/projects/{id}/lock-exclusive", post(lock_exclusive))
@@ -2438,6 +2439,9 @@ async fn export_base(State(store): State<Store>, account: Account, Path(id): Pat
 }
 async fn lock_status(State(store): State<Store>, account: Account, Path(id): Path<String>) -> Result<Response, Failure> {
     Ok(project_response(store.lock_status(&account, &id).await?))
+}
+async fn revision_history(State(store): State<Store>, account: Account, Path(id): Path<String>) -> Result<Response, Failure> {
+    Ok(project_response(store.revision_history(&account, &id).await?))
 }
 async fn lock_exclusive(State(store): State<Store>, account: Account, Path(id): Path<String>) -> Result<Response, Failure> {
     Ok(project_response(store.take_exclusive(&account, &id).await?))

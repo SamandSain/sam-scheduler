@@ -51,7 +51,11 @@ pub const fn outside_only(cmd: Cmd) -> bool {
 /// Whether the window offers `cmd` at all (not the same as enabled). Hidden commands are left out of the menus, toolbars,
 /// right-click menus, Welcome window and shortcuts, and refused if something still sends them; no code is removed.
 pub fn shown(cmd: Cmd) -> bool {
-    if outside_only(cmd) {
+    if browser() && browser_off(cmd) {
+        false
+    } else if !browser() && desktop_off(cmd) {
+        false
+    } else if outside_only(cmd) {
         outside_ui()
     } else if later_server(cmd) {
         later_ui()
@@ -59,6 +63,108 @@ pub fn shown(cmd: Cmd) -> bool {
         server_ui()
     } else {
         true
+    }
+}
+
+/// True in the browser build (Sam&Sain Cloud and the try-out), where the window runs in a tab on the company's server.
+pub const fn browser() -> bool {
+    cfg!(target_arch = "wasm32")
+}
+
+/// The one list of commands the browser build never offers: they mean this computer (a local workspace, files and
+/// folders, the printer, the mail program, a local program) or the desktop's own window (Exit), so in a tab they could
+/// never work. They stay on the desktop. Nothing here is greyed with a reason: a person on the cloud does not see them.
+pub const fn browser_off(cmd: Cmd) -> bool {
+    matches!(
+        cmd,
+        Cmd::Open
+            | Cmd::NewWorkspace
+            | Cmd::OpenWorkspace
+            | Cmd::BackupWorkspace
+            | Cmd::WorkspaceAdmin
+            | Cmd::RecentProject(_)
+            | Cmd::Exit
+            | Cmd::PrintSetup
+            | Cmd::SendProject
+            | Cmd::ExportSource
+            | Cmd::SourceReport
+            | Cmd::UndoLastImport
+            | Cmd::ImportObsXer
+            | Cmd::ImportObsXml
+            | Cmd::LaunchDocument
+            | Cmd::LaunchPart(_)
+            | Cmd::StoredImages
+            | Cmd::ExternalApplications
+            | Cmd::Website
+            | Cmd::SummarizeAll
+            | Cmd::ProjectAccess
+            | Cmd::ProjectCopyDelete
+            | Cmd::Reflections
+            | Cmd::DatabaseConnectionSettings
+            | Cmd::OpenCompatDatabase
+            | Cmd::EppmConnections
+            | Cmd::StatusUpdates
+            // Portfolios as a local filter, and the Projects window's list tools: in the browser the Projects window
+            // shows only the project that is open (the company's projects are listed by File > Open Project), so
+            // filtering, grouping, cutting and pasting that list would have nothing to act on.
+            | Cmd::SelectProjectPortfolio
+            | Cmd::ProjectsFilter(_)
+            | Cmd::ProjectsGroup(_)
+            | Cmd::ProjectsGroupBy(_)
+            | Cmd::ProjectsColumns(_)
+            | Cmd::CutProject
+            | Cmd::CopyProject
+            | Cmd::PasteProject
+            | Cmd::DeleteProject
+            | Cmd::OpenSelectedProject
+)
+}
+
+/// Commands that only make sense in the browser (the company's server is the only place work lives).
+pub const fn desktop_off(cmd: Cmd) -> bool {
+    matches!(cmd, Cmd::SignOut)
+}
+
+/// Whether a menu row is left out: a hidden command, a row the standard behaviour shows greyed for good (the stray "1" path entry), or a
+/// submenu whose every row is hidden (Workspace, Recent Projects and Launch in the browser).
+pub fn entry_hidden(entry: &Entry) -> bool {
+    match entry {
+        Entry::Item { cmd, when, .. } => !shown(*cmd) || (browser() && *when == When::Never),
+        Entry::Menu(_, sub) => {
+            let rows = || sub.iter().filter(|e| !matches!(e, Entry::Separator));
+            rows().next().is_some() && rows().all(entry_hidden)
+        }
+        Entry::Separator => false,
+    }
+}
+
+/// The caption a command carries in the browser, when it differs from the desktop's ("Open Shared Project..." is
+/// "Open Project..." on the cloud: every project there is the company's).
+pub fn caption_for<'a>(cmd: Cmd, caption: &'a str) -> &'a str {
+    if browser() {
+        match cmd {
+            Cmd::OpenShared => "Open Project...",
+            Cmd::Commit => "Save Changes",
+            Cmd::HelpContents => "Help",
+            Cmd::OnlineHelp => "Help on the Web",
+            _ => caption,
+        }
+    } else {
+        caption
+    }
+}
+
+/// The key a command shows in the browser. The browser keeps Ctrl+N, Ctrl+W, Ctrl+T, F5 reload and page zoom, so those
+/// are not advertised; Open Project takes Ctrl+O (the desktop's Open) and Save takes Ctrl+S.
+pub fn shortcut_for(cmd: Cmd, shortcut: Option<&'static str>) -> Option<&'static str> {
+    if !browser() {
+        return shortcut;
+    }
+    match cmd {
+        Cmd::OpenShared => Some("Ctrl+O"),
+        Cmd::Commit => Some("Ctrl+S"),
+        Cmd::New | Cmd::CloseAll | Cmd::TextSizeUp | Cmd::TextSizeDown | Cmd::TextSizeStandard => None,
+        _ => shortcut,
     }
 }
 
@@ -105,6 +211,8 @@ pub enum Cmd {
     New,
     Open,
     OpenShared,
+    /// File > Sign Out (the browser build only): ends the session on the company's server.
+    SignOut,
     CloseAll,
     Commit,
     Import,
@@ -632,6 +740,7 @@ pub const FILE: &[Entry] = &[
     Entry::Separator,
     Entry::Menu("Recent Projects", RECENT_PROJECTS),
     Entry::Separator,
+    item("Sign Out", Cmd::SignOut, When::Always),
     item("Exit", Cmd::Exit, When::Always),
 ];
 /// File > Recent Projects: the window draws each slot as "n project-ID" and leaves out empty slots (U2).

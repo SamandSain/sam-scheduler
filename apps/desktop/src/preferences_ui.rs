@@ -280,7 +280,8 @@ impl UserPreferences {
             } else {
                 let draft = &mut self.draft;
                 // The Password tab belongs to a shared server's accounts: hidden in the first release (menus::SHARED_SERVER_UI).
-                let tabs: Vec<(Tab, &str)> = TABS.iter().copied().filter(|(t, _)| crate::menus::server_ui() || *t != Tab::Password).collect();
+                let tabs: Vec<(Tab, &str)> = TABS.iter().copied().filter(|(t, _)| (crate::menus::server_ui() && !crate::menus::browser()) || *t != Tab::Password).collect();
+                // (In the browser the account is a Sam&Sain one, and its password is changed on the website, so no tab.)
                 crate::theme::side_tabs(ui, &tabs, &mut self.tab, |ui, tab| page(ui, tab, draft));
             }
             ui.add_space(crate::layout::SP_MD);
@@ -461,6 +462,12 @@ pub(crate) fn open_password_id() -> egui::Id { egui::Id::new("user-preferences-o
 /// none); `Settings.email` stays readable so old records load.
 fn password(ui: &mut egui::Ui) {
     crate::layout::band_heading(ui, "User Password");
+    // On Sam&Sain Cloud people sign in with their Sam&Sain account: its password is changed on the website.
+    if crate::menus::browser() {
+        ui.label("Your password is managed on the Sam&Sain website.");
+        ui.hyperlink_to("cloud.samandsain.com", "https://cloud.samandsain.com/account");
+        return;
+    }
     ui.label("Change the password you use to sign in to the application.");
     ui.add_space(crate::layout::SP_SM);
     // Left aligned under the sentence and named for what it does, not for the tab.

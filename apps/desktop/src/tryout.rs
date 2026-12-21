@@ -177,6 +177,7 @@ pub(crate) fn mentions_workspace_or_server(text: &str) -> bool {
         "sign in to the server",
         "sign in to a sam server",
         "open shared project",
+        "file > open project",
         "company's sam server",
         "the company's server",
         "is not available in the browser",

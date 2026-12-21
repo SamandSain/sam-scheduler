@@ -103,6 +103,8 @@ pub(crate) fn change_of(command: &Command) -> Result<Change, String> {
             | Command::UpdateProgress { .. }
             // The progress sheet's data date move (the server checks it as /project-record does, d968a11b1).
             | Command::ProjectDetails { .. }
+            // Replace, Spell Check and Global Names: new activity names as one Preview.
+            | Command::GlobalNames { .. }
 );
     if !supported {
         return Err("This change is unavailable for a shared project.".into());

@@ -238,7 +238,9 @@ impl App {
         let mut monitor = false;
         let mut undo = false;
         let mut close = false;
-        let shown = egui::Window::new("Monitor Thresholds").default_width(460.).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.content_rect().center()).show(ctx, |ui| crate::theme::window_body(ui, |ui| {
+        // Centred from the first frame, with the title drawn as the dialog heading (the window's own title bar is pale grey).
+        let shown = egui::Window::new("Monitor Thresholds").title_bar(false).default_width(460.).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).show(ctx, |ui| crate::theme::window_body(ui, |ui| {
+            crate::theme::heading(ui, "Monitor Thresholds");
             let w = &mut self.control_windows;
             ui.radio_value(&mut w.monitor_new_window, false, "Each threshold's own monitoring window");
             ui.radio_value(&mut w.monitor_new_window, true, "One new window for this check");

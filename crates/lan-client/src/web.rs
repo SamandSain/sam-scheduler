@@ -78,8 +78,20 @@ impl Client {
     /// The desktop's constructor: the client for `origin` with the token this page holds for it (kept by `sign_in`).
     pub fn from_env(origin: &str) -> Result<Client, String> {
         let url = server_origin(origin)?;
-        let token = remembered(&url).ok_or("Sign in with your SAM username and password.")?;
+        let token = remembered(&url).ok_or("Sign in with Sam&Sain.")?;
         Client::with_token(url.as_str(), &token)
+    }
+
+    /// The token this page holds for `origin`, so the page can keep it for this tab (sessionStorage) across a reload.
+    pub fn session_token(origin: &str) -> Option<String> {
+        remembered(&server_origin(origin).ok()?)
+    }
+
+    /// Puts back a token the page kept for this tab. The server still decides: an ended session answers 401.
+    pub fn restore_session(origin: &str, token: &str) {
+        if let Ok(url) = server_origin(origin) {
+            remember(&url, Some(token));
+        }
     }
 
     /// Signs in with a SAM account name and password; the token is kept in memory for `from_env`. Returns the account id.

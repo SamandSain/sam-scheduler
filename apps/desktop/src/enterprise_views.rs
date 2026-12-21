@@ -356,12 +356,13 @@ impl App {
     /// Run a built-in report on the open project into the Run Report dialog's file (today's date, as runs it).
     fn run_builtin_report(&self, run: &RunReport) -> Result<String, String> {
         let session = self.session.as_ref().ok_or("Open a project to run a report on it.")?;
-        let file = if run.html { sam_commands::compat_builtin_reports::BuiltinReportFile::Html } else { sam_commands::compat_builtin_reports::BuiltinReportFile::Text };
         let path = run.path.trim();
         if path.is_empty() {
             return Err("Choose a file name for the report.".into());
         }
-        let out = session.export_builtin_report(&run.id, crate::date_picker::local_today(), file, std::path::Path::new(path))?;
+        // Run it, then write it through the one file writer: a new file on the desktop, a download in the browser.
+        let out = session.run_builtin_report(&run.id, crate::date_picker::local_today())?;
+        crate::files::write_new_io(path, if run.html { &out.html } else { &out.text }).map_err(|e| format!("Cannot create {path}: {e}"))?;
         Ok(format!("{} written to {path} ({} record{}).", out.name, out.records, if out.records == 1 { "" } else { "s" }))
     }
 

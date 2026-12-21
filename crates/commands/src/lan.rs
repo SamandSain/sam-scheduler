@@ -20,6 +20,30 @@ pub struct ProjectRevision {
     pub state: ProjectState,
 }
 
+/// One saved version of a shared project, as the server's revision history lists it (Admin > Project Revision History).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RevisionEntry {
+    pub revision: i64,
+    /// When the version was saved, UTC, "YYYY-MM-DD HH:MM".
+    pub saved_at: String,
+    /// The account that saved it; None for a version the server made itself.
+    pub saved_by: Option<String>,
+    /// The connected app that saved it for the account, when one did.
+    pub via_app: Option<String>,
+}
+
+/// The versions of a shared project, newest first (at most [`REVISION_HISTORY_LIMIT`]).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RevisionHistory {
+    pub project_id: String,
+    pub head_revision: i64,
+    /// True when older versions exist than the list shows.
+    pub more: bool,
+    pub revisions: Vec<RevisionEntry>,
+}
+
+pub const REVISION_HISTORY_LIMIT: i64 = 200;
+
 /// The digest that identifies a project state; the same text digest `sam-storage` records for a save.
 pub fn state_digest(state: &ProjectState) -> Result<String, String> {
     serde_json::to_string(state).map(|payload| sam_domain::sha256(payload.as_bytes())).map_err(|error| error.to_string())

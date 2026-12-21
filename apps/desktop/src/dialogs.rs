@@ -627,7 +627,7 @@ fn text(ui: &mut egui::Ui, label: &str, value: &mut String, hint: &str) {
     ui.end_row();
 }
 pub(crate) fn path_text(ui: &mut egui::Ui, value: &mut String, kind: crate::file_picker::Kind) {
-    let label = ui.label(match (crate::app::in_tryout(), kind) {
+    let label = ui.label(match (crate::menus::browser(), kind) {
         (true, crate::file_picker::Kind::Open) => "File to bring in",
         (true, _) => "File name",
         _ => "Full file path",
@@ -2756,7 +2756,9 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                     }
                 },
                 Dialog::History {id}=>{
-                    crate::theme::heading(ui, format!("Revision History \u{2014} {id}"));ui.label("Restore brings back the old inputs. Commit saves them as a new version, even if the current project is damaged.");
+                    crate::theme::heading(ui, format!("Revision History \u{2014} {id}"));
+                    if self.lan.active() { self.shared_history_body(ui); } else {
+                    ui.label("Restore brings back the old inputs. Commit saves them as a new version, even if the current project is damaged.");
                     if let Some(store)=&self.store {match store.history(id){
                         Ok(revisions)=>{if revisions.is_empty(){ui.label("No committed revisions are available.");}
                             // One row per committed revision, newest first: what that revision held and how it differs from the one before.
@@ -2804,6 +2806,7 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                         },
                         Err(e)=>outcome=Some(Err(e))
                     }}
+                    }
                     if crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(){close=true;}
                 },
                 Dialog::ImportXer {path,encoding,context,manager_policy,globals}=>{

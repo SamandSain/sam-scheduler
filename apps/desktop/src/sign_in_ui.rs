@@ -54,6 +54,8 @@ pub(crate) struct SignIn {
     offer: Option<Receiver<Result<Option<String>, String>>>,
     asked: bool,
     cloud: Option<String>,
+    /// On Sam&Sain Cloud the SAM password form stays behind a small link until it is asked for.
+    use_password: bool,
     #[cfg(not(target_arch = "wasm32"))]
     in_browser: Option<InBrowser>,
 }
@@ -81,12 +83,17 @@ pub(crate) fn remember(origin: &str, account: &str) {
     if let Ok(mut map) = accounts().lock() {
         map.insert(key(origin), Some(account.to_owned()));
     }
+    // The browser keeps this tab's session across a reload (browser_storage.rs).
+    #[cfg(target_arch = "wasm32")]
+    crate::browser_storage::keep_session(origin, account);
 }
 
 pub(crate) fn forget(origin: &str) {
     if let Ok(mut map) = accounts().lock() {
         map.remove(&key(origin));
     }
+    #[cfg(target_arch = "wasm32")]
+    crate::browser_storage::forget_session();
 }
 
 /// A connection failure or refused project says nothing about the session.
@@ -97,6 +104,8 @@ fn update_session<T>(map: &mut Accounts, origin: &str, result: &Result<T, sam_la
         }
         Err(error) if error.status == Some(401) => {
             map.remove(&key(origin));
+            #[cfg(target_arch = "wasm32")]
+            crate::browser_storage::forget_session();
         }
         Err(_) => {}
     }
@@ -256,6 +265,7 @@ impl SignIn {
             offer: None,
             asked: false,
             cloud: None,
+            use_password: false,
             #[cfg(not(target_arch = "wasm32"))]
             in_browser: None,
         }
@@ -386,7 +396,9 @@ impl SignIn {
         #[cfg(target_arch = "wasm32")]
         let in_browser = false;
         let mut submit = false;
-        theme::heading(ui, "Sign In to SAM Server");
+        // On the cloud only "Sign in with Sam&Sain" shows, the password form behind a small link.
+        let simple = offered && crate::menus::browser() && !self.use_password;
+        theme::heading(ui, if crate::menus::browser() { "Sign In" } else { "Sign In to SAM Server" });
         let signed = status(ui, &self.origin);
         let controls = Controls::new(signed, !self.origin.trim().is_empty(), busy, false);
         let sign_in = controls.submit("&Sign In", !self.account.trim().is_empty() && !self.password.0.is_empty());
@@ -403,8 +415,15 @@ impl SignIn {
                     }
                     ui.label(egui::RichText::new(if cfg!(target_arch = "wasm32") { "You need no SAM password." } else { "Opens your browser. You need no SAM password." }).color(theme::SECONDARY));
                     ui.add_space(SP_XS);
-                    ui.label("Or use a SAM password:");
+                    if simple {
+                        if ui.link("Use a SAM password").clicked() {
+                            self.use_password = true;
+                        }
+                    } else {
+                        ui.label("Or use a SAM password:");
+                    }
                 }
+                if !simple {
                 crate::layout::form_grid("sign-in").show(ui, |ui| {
                     let caption = ui.label("Account");
                     let account = ui.add_enabled_ui(!busy, |ui| ui.add_sized([crate::layout::W_LONG - 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.account))).inner.labelled_by(caption.id);
@@ -419,8 +438,12 @@ impl SignIn {
                     }
                     ui.end_row();
                 });
-                kit::mn_checkbox(ui, &mut self.directory, "Use my company &directory password");
-                ui.label(egui::RichText::new("Only when your server is set up for directory sign-in; ask IT if you are not sure.").color(theme::SECONDARY));
+                // The company directory password is the desktop's own; Sam&Sain Cloud has no directory sign-in.
+                if !(offered && crate::menus::browser()) {
+                    kit::mn_checkbox(ui, &mut self.directory, "Use my company &directory password");
+                    ui.label(egui::RichText::new("Only when your server is set up for directory sign-in; ask IT if you are not sure.").color(theme::SECONDARY));
+                }
+                }
                 if in_browser {
                     ui.label("Finish signing in in your browser, then come back here.");
                 } else if busy {
@@ -429,14 +452,16 @@ impl SignIn {
                 if let Some(error) = &self.error {
                     ui.add(egui::Label::new(egui::RichText::new(error).color(theme::CRITICAL)).wrap());
                 }
-                ui.label(
-                    egui::RichText::new("The password goes to the server over its encrypted connection and is not kept on this computer.")
+                if !simple {
+                    ui.label(
+                        egui::RichText::new("The password goes to the server over its encrypted connection and is not kept on this computer.")
 .color(theme::SECONDARY),
 );
+                }
             });
             kit::command_column(ui, |col| {
                 // One main button: Sign In steps back when the cloud sign-in is offered above.
-                if col.button(if offered { sign_in } else { sign_in.default() }) {
+                if !simple && col.button(if offered { sign_in } else { sign_in.default() }) {
                     submit = true;
                 }
                 if col.button(Btn::new("Cancel")) {

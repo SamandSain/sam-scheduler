@@ -57,7 +57,7 @@ fn start(ctx: &egui::Context, origin: String, operation: Operation) -> Result<Re
                 Operation::Commit(_) => Reply::Commit(Err(error)),
             },
             Ok(client) => match operation {
-                Operation::Read => Reply::Read(wait!(client.admin_get("/api/v1/currencies")).map_err(|e| e.to_string())),
+                Operation::Read => Reply::Read(wait!(client.currencies_read()).map_err(|e| e.to_string())),
                 Operation::Preview(request) => Reply::Preview(
                     wait!(client.admin_post("/api/v1/admin/currencies-preview", &request)).map_err(|e| e.to_string())),
                 Operation::Commit(commit) => Reply::Commit(

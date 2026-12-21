@@ -11,19 +11,58 @@ use eframe::egui;
 /// The reason a command that acts on a project gives while none is open.
 pub(crate) const NEEDS_PROJECT: &str = "Open a project first.";
 
+/// The commands that act on the open project and so need one open in the browser (company projects are the only projects there).
+pub(crate) const fn needs_project_in_browser(cmd: Cmd) -> bool {
+    matches!(
+        cmd,
+        Cmd::ActivityCodes
+            | Cmd::AssignmentCodes
+            | Cmd::ProjectCodes
+            | Cmd::ResourceCodes
+            | Cmd::RoleCodes
+            | Cmd::Calendars
+            | Cmd::ResourceCurves
+            | Cmd::ResourceShifts
+            | Cmd::Reports
+            | Cmd::Tracking
+            | Cmd::GlobalChange
+            | Cmd::GlobalChangeFile
+            | Cmd::GlobalNames
+            | Cmd::ProjectExpenses
+            | Cmd::Replace
+            | Cmd::ResourcesByRole
+            | Cmd::SpellCheck
+            | Cmd::TopDown
+            | Cmd::Layouts
+            | Cmd::SaveLayout
+            | Cmd::SaveLayoutAs
+)
+}
+
+/// The true reason a command still cannot act on a company project, or None when it can. These write something that is
+/// kept inside the project's own saved state, and the company's server has no change route for it.
+pub(crate) const fn company_reason(cmd: Cmd) -> Option<&'static str> {
+    match cmd {
+        Cmd::PasteProject => Some("Paste Project follows Cut or Copy Project in the Projects window of a local workspace. Add a project to the company with File > Import or File > New."),
+        Cmd::PerformanceInputs => Some("Performance inputs are kept inside the project, and the company's server does not take that change yet. Earned Cost still reads them."),
+        Cmd::BatchReports => Some("A report batch is kept inside the project, and the company's server does not take that change yet. Reports can still be run and exported."),
+        _ => None,
+    }
+}
+
 /// Why a command is off in the browser, or None when it works there (SAM in the browser). In the browser every project
 /// is a shared one on the company's server, the files a person brings in are uploads (files.rs), and what SAM writes
 /// is a download. `signed_in` is true while the page is signed in to its server (or a shared project is open); `project_open` while any project is. A command that
 /// truly needs a local workspace, a folder, a printer, another program or the computer's own files stays off, and its
 /// reason says what to use instead.
 pub(crate) fn browser_reason(cmd: Cmd, signed_in: bool, project_open: bool) -> Option<&'static str> {
-    const LOCAL_WORKSPACE: &str = "A local workspace is a folder on one computer. In the browser the company's projects are on its SAM server: use File > Open Shared Project...";
+    const LOCAL_WORKSPACE: &str = "A local workspace is a folder on one computer. In the browser the company's projects are on its SAM server: use File > Open Project...";
     match cmd {
-        Cmd::Open => Some("Open a project from the server with File > Open Shared Project..."),
+        Cmd::Open => Some("Open a project from the server with File > Open Project..."),
         Cmd::NewWorkspace | Cmd::OpenWorkspace => Some(LOCAL_WORKSPACE),
         Cmd::BackupWorkspace | Cmd::WorkspaceAdmin => Some("A local workspace is backed up and managed on the computer that holds it. The company's server is backed up by whoever runs it."),
         // Import goes to the server: a project is not needed first, only the sign-in (the window itself checks it).
-        Cmd::Import if !signed_in => Some("Sign in to the server first (File > Open Shared Project...). Import then adds the file to the server."),
+        Cmd::Import if !signed_in => Some("Sign in to the server first (File > Open Project...). Import then adds the file to the server."),
         Cmd::UndoLastImport => Some("Undo Last Import is for a local workspace. The server keeps every saved version of a shared project."),
         Cmd::ImportObsXer | Cmd::ImportObsXml => Some("Import OBS needs a review step with the server that the browser cannot take yet. Add OBS elements in Enterprise > OBS."),
         Cmd::ImportCodesXer | Cmd::ImportCodesXml | Cmd::ImportThresholdsXer | Cmd::ImportProgressSheet | Cmd::Export | Cmd::ExportProgressSheet
@@ -35,7 +74,7 @@ pub(crate) fn browser_reason(cmd: Cmd, signed_in: bool, project_open: bool) -> O
         Cmd::SendProject => Some("Send Project opens this computer's mail program, which the browser cannot. Use File > Export... and attach the download to an email."),
         Cmd::WorkOffline => Some("Work Offline keeps a copy of a project on this computer's disk. The browser always works on the server."),
         Cmd::ConnectAiAgent if !signed_in => Some("Sign in to your server first with File > Open Shared Project."),
-        Cmd::Exit => Some("Close this browser tab to leave SAM. File > Open Shared Project... has Sign Out."),
+        Cmd::Exit => Some("Close this browser tab to leave SAM. File > Open Project... has Sign Out."),
         _ => None,
     }
 }
@@ -57,6 +96,11 @@ impl App {
             }
         } else if let Some(why) = browser_reason(cmd, self.import_server().is_some(), self.session.is_some()) {
             return words(why);
+        } else if let Some(why) = company_reason(cmd) {
+            return words(why);
+        } else if needs_project_in_browser(cmd) && self.session.is_none() && self.planner_view().is_none() {
+            // (The layout commands also work on the Projects and WBS windows' own layouts.)
+            return words(NEEDS_PROJECT);
         }
         match cmd {
             Cmd::ProjectsFilter(_) | Cmd::ProjectsGroup(_) | Cmd::ProjectsGroupBy(_) | Cmd::ProjectsColumns(_) if self.view != View::Projects => {

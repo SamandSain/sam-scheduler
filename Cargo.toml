@@ -4,7 +4,7 @@ resolver = "2"
 exclude = ["vendor"]
 
 [workspace.package]
-version = "0.4.4"
+version = "0.4.5"
 edition = "2024"
 rust-version = "1.99"
 license = "GPL-3.0-only"
@@ -61,3 +61,5 @@ unsafe_code = "forbid"
 # SAM's vendored copy of tiberius 0.12.3 (certificate pinning; see vendor/tiberius/README.md for origin and changes).
 [patch.crates-io]
 tiberius = { path = "vendor/tiberius" }
+# SAM's vendored copy of winauth 0.0.4 (rand 0.7 replaced by getrandom; see vendor/winauth/README.md).
+winauth = { path = "vendor/winauth" }

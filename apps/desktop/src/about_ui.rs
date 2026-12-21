@@ -38,7 +38,7 @@ fn mark_texture(ctx: &egui::Context) -> egui::TextureHandle {
 /// in one place). Plain selectable text: nothing opens a browser or a mail program.
 pub(crate) const CONTACT_TEXT: &str = "Contact us
 For help with SAM Scheduler, questions about your licence, or to report a problem, get in touch:
-Company: Sam and Sain co.
+Company: Sam&Sain
 Website: samandsain.com
 Email: hello@samandsain.com
 When you report a problem, please include the version number shown on the About tab and, if you can, the schedule you were working on when it happened.";
@@ -50,6 +50,10 @@ fn system_text(workspace: &str) -> String {
     // The browser try-out has no workspace to name.
     if crate::app::in_tryout() {
         return format!("SAM Scheduler {VERSION}\nBrowser try-out");
+    }
+    // In the browser the system is the web browser, and there is no workspace folder to name.
+    if crate::menus::browser() {
+        return format!("SAM Scheduler {VERSION}\nOperating system: Web browser");
     }
     format!(
         "SAM Scheduler {}\nOperating system: {} {}\nWorkspace: {}",
@@ -82,13 +86,13 @@ pub(crate) fn show(ui: &mut egui::Ui, workspace: &str) -> (bool, bool) {
                 ui.add_space(crate::layout::SP_XS);
                 ui.label("Plan, schedule and track projects.");
                 ui.label("Licence: GPL-3.0-only");
-                ui.label("Sam and Sain co.");
+                ui.label("Sam&Sain");
             });
         });
         ui.add_space(crate::layout::SP_MD);
     } else {
         let mut text = if system { system_text(workspace) } else { CONTACT_TEXT.to_owned() };
-        let rows = if system { 5 } else { 8 };
+        let rows = if system { if crate::menus::browser() { 3 } else { 5 } } else { 8 };
         ui.add(egui::TextEdit::multiline(&mut text).desired_rows(rows).desired_width(f32::INFINITY).interactive(true))
 .accessible_name(if system { "System information" } else { "Contact" });
     });
@@ -111,7 +115,7 @@ mod tests {
     #[test]
     fn contact_tab_follows_about_and_system_and_names_the_makers_without_a_phone() {
         assert_eq!(TABS, ["About", "System", "Contact"], "The standard three tabs, in its order");
-        for line in ["Contact us", "Company: Sam and Sain co.", "Website: samandsain.com", "Email: hello@samandsain.com", "version number shown on the About tab"] {
+        for line in ["Contact us", "Company: Sam&Sain", "Website: samandsain.com", "Email: hello@samandsain.com", "version number shown on the About tab"] {
             assert!(CONTACT_TEXT.contains(line), "{line}");
         }
         assert!(!CONTACT_TEXT.to_lowercase().contains("phone"), "no phone line");

@@ -341,6 +341,9 @@ pub struct App {
     pub hidden_detail_tabs: BTreeSet<String>,
     /// U2: File > Recent Projects, most recently opened first (this window's session, at most four).
     pub recent_projects: Vec<String>,
+    /// File > Sign Out (the browser): the running call that ends the session on the company's server.
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) sign_out_job: Option<std::sync::mpsc::Receiver<Result<String, String>>>,
     pub status_visible: bool,
     pub zoom: f32,
     /// Text size and high contrast (INTERFACE-025), saved beside the workspace.
@@ -492,6 +495,8 @@ impl App {
             projects_flat: false,
             hidden_detail_tabs: crate::menu_commands::compat_hidden_detail_tabs(),
             recent_projects: Vec::new(),
+            #[cfg(target_arch = "wasm32")]
+            sign_out_job: None,
             status_visible: crate::frame_tabs::load_status_visible(&path),
             zoom: 1.,
             display: crate::accessibility::load(&path),
@@ -508,7 +513,7 @@ impl App {
             use_new_activity_wizard: None,
             pending: None,
             // In the browser projects live on the company's server: File > New is a local workspace's command there.
-            message: if cfg!(target_arch = "wasm32") { "Open a project, or create one, in File → Open Shared Project…" } else { "Create a project with File → New, or open a saved project." }.into(),
+            message: if cfg!(target_arch = "wasm32") { "Open a project, or create one, in File → Open Project…" } else { "Create a project with File → New, or open a saved project." }.into(),
             failure: false,
             source_blocked: false,
             allow_exit: false,
@@ -579,7 +584,7 @@ impl App {
             Dialog::OpenShared { .. } | Dialog::SharedDuration { .. } | Dialog::SharedSchedule { .. } | Dialog::SharedOptions { .. }
             | Dialog::NewProject { .. } | Dialog::PlannerLayouts(_) | Dialog::PlannerPrint { .. }
             | Dialog::CustomizeDetails { .. }
-            | Dialog::SharedEps(_) | Dialog::CompanyCodes(_)
+            | Dialog::SharedEps(_) | Dialog::CompanyCodes(_) | Dialog::Timesheets(_) | Dialog::AiAgent(_)
             | Dialog::Layouts { .. }
             | Dialog::ViewBars { .. } | Dialog::ViewTimeScale { .. } | Dialog::ViewTableFont { .. }
             | Dialog::Accounts(_)
@@ -601,6 +606,7 @@ impl App {
             | Dialog::Finance { .. } | Dialog::Summarize { .. }
             | Dialog::WbsEarnedValue(_)
             | Dialog::Progress { .. } | Dialog::ApplyActuals { .. } | Dialog::UpdateProgress { .. }
+            | Dialog::History { .. } | Dialog::GlobalChangeFile { .. } | Dialog::GlobalNames { .. } | Dialog::TopDown { .. } | Dialog::Tracking { .. } | Dialog::ReportWizard { .. }
             | Dialog::ActivityCodes { .. } | Dialog::ActivityCodeAssignment { .. } | Dialog::AssignmentCodes { .. } | Dialog::EnterpriseCodes { .. } | Dialog::FindReplace { .. } | Dialog::SpellCheck { .. } | Dialog::Find { .. } | Dialog::StepTemplates { .. }
             | Dialog::ActivityFields { .. }
             | Dialog::Link { .. } | Dialog::DateConstraint(_) | Dialog::AssignCalendar { .. } | Dialog::AssignWbs { .. } | Dialog::Calendar { .. }
@@ -1204,6 +1210,12 @@ impl App {
 
     /// The server a file import goes to: the open shared project's, and in the browser the page's own server once
     /// signed in, so an import can start a team's first project from a file with no project open.
+    /// The company server the company-wide windows (Admin Preferences, Categories, Currencies, Units, Funding Sources,
+    /// Financial Period Calendars, User Preferences, OBS, Portfolios, Timesheets) read and write: the open shared
+    /// project's server, else the one this page or window is signed in to. None means the local workspace.
+    pub(crate) fn server_origin(&self) -> Option<String> {
+        self.import_server()
+    }
     pub(crate) fn import_server(&self) -> Option<String> {
         if self.lan.active() {
             return Some(self.lan.target().0);
@@ -1451,6 +1463,10 @@ impl App {
         if self.step_draft.has_changes() {
             return Err("Save or discard the step you are editing before changing activities.".into());
         }
+        // A company project: the server stages the same names and the person confirms its Preview.
+        if self.lan.active() {
+            return self.queue_shared_change(Command::GlobalNames { changes: preview.rows().to_vec() });
+        }
         self.session.as_mut().ok_or("No project is open")?.apply_global_names_preview(preview)?;
         self.refresh_rows();
         Ok(())
@@ -1622,7 +1638,11 @@ impl App {
                 self.message = format!("Opened {} projects", ids.len());
                 self.failure = false;
             }
-            Action::OpenShared { origin, id } => self.start_shared_open(origin, id, ctx)?,
+            Action::OpenShared { origin, id } => {
+                #[cfg(target_arch = "wasm32")]
+                crate::browser_storage::keep_project(Some(&id).filter(|id| !id.is_empty()).map(String::as_str));
+                self.start_shared_open(origin, id, ctx)?
+            }
             Action::OpenSharedGroup { origin, ids } => self.start_shared_group_open(origin, ids, ctx)?,
             Action::Recover(id, revision) => {
                 let store = self.store.as_ref().ok_or("No workspace")?;
@@ -1661,6 +1681,8 @@ impl App {
                 self.failure = false;
             }
             Action::Close => {
+                #[cfg(target_arch = "wasm32")]
+                crate::browser_storage::keep_project(None);
                 self.lan.close();
                 self.session = None;
                 self.open_projects = Default::default();
@@ -2050,13 +2072,16 @@ impl App {
                     }
                 }
                 // The standard Main Menu toolbar ends with its More Buttons chevron.
-                let more = ui.menu_button(crate::theme::chevrons_atom(white), |ui| {
-                    if ui.add(crate::kit::cmd("Reset All Toolbars")).clicked() {
-                        ui.close();
-                        self.run(Cmd::ResetToolbars, ctx);
-                    }
-                });
-                more.response.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Button, true, crate::menus::MORE_BUTTONS));
+                // The browser leaves it out: View > Toolbars > Reset All Toolbars is the same command.
+                if !crate::menus::browser() {
+                    let more = ui.menu_button(crate::theme::chevrons_atom(white), |ui| {
+                        if ui.add(crate::kit::cmd("Reset All Toolbars")).clicked() {
+                            ui.close();
+                            self.run(Cmd::ResetToolbars, ctx);
+                        }
+                    });
+                    more.response.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Button, true, crate::menus::MORE_BUTTONS));
+                }
             });
         });
     }
@@ -2076,14 +2101,15 @@ impl App {
         // A group whose every item is hidden (menus::SHARED_SERVER_UI) leaves no empty gap behind its separator.
         let (mut hid, mut drew) = (false, false);
         // The access letters of this menu's items (kit.rs): shown underlined; the bare letter runs the item while the menu is open.
-        let captions: Vec<&str> = entries.iter().map(|e| match *e { Entry::Item { caption, .. } | Entry::Menu(caption, _) => caption, Entry::Separator => "" }).collect();
+        let captions: Vec<&str> = entries.iter().map(|e| match *e { Entry::Item { caption, cmd, .. } => crate::menus::caption_for(cmd, caption), Entry::Menu(caption, _) => caption, Entry::Separator => "" }).collect();
         let letters = crate::kit::assign(&captions);
         let text_colour = ui.visuals().widgets.inactive.fg_stroke.color;
         let mut child_open = false;
         let mut by_letter: Vec<(egui::Key, Cmd)> = Vec::new();
         for (index, entry) in entries.iter().enumerate() {
             match *entry {
-                Entry::Item { cmd, .. } if !crate::menus::shown(cmd) => {
+                // Rows the browser never offers (menus::browser_off), and submenus left with nothing to show.
+                Entry::Item { .. } | Entry::Menu(..) if crate::menus::entry_hidden(entry) => {
                     hid = true;
                     continue;
                 }
@@ -2107,8 +2133,9 @@ impl App {
                             Some(id) => { recent = format!("{} {id}", i + 1); recent.as_str() }
                             None => continue,
                         },
-                        _ => caption,
+                        _ => crate::menus::caption_for(cmd, caption),
                     };
+                    let shortcut = crate::menus::shortcut_for(cmd, shortcut);
                     // The command's icon beside its caption; choice items line up behind an empty slot.
                     let icon = match crate::icons::for_command(cmd, caption, entries) {
                         Some(icon) => crate::icons::atom(icon, 16.),
@@ -2446,11 +2473,21 @@ impl App {
             Cmd::ProjectsGroup(_) | Cmd::ProjectsGroupBy(_) | Cmd::ProjectsFilter(_) | Cmd::ProjectsColumns(_) if self.view != View::Projects => {
                 return "This applies to the Projects window. For this window, use View > Group and Sort by > Customize.".into();
             }
+            Cmd::SignOut => return "You are not signed in.".into(),
             Cmd::ZoomFit if !self.network_view => return "Zoom To Best Fit works on the Activity Network.".into(),
             _ => {}
         }
         if self.lan.busy() { return "Wait for the server to finish its current request.".into(); }
         if self.session.is_none() && !matches!(cmd, Cmd::Go(..)) { return "Open a project first.".into(); }
+        if self.lan.active() {
+            match cmd {
+                Cmd::Undo | Cmd::Redo => return "Undo and Redo are not available in a company project: each change is saved on the server once you confirm it, and other people may have changed the same data since. Change it back with the same command.".into(),
+                Cmd::SelectProjectPortfolio => return "Portfolios are kept in a local workspace.".into(),
+                Cmd::LevelResources if !self.lan.group_active() => return "Level Resources works on projects opened together.".into(),
+                c if crate::command_reasons::company_reason(c).is_some() => return crate::command_reasons::company_reason(c).unwrap_or_default().into(),
+                _ => {}
+            }
+        }
         if self.lan.active() && !self.lan.can_edit() { return "This shared project is open read-only for you.".into(); }
         "This command does not apply to the window that is showing.".into()
     }
@@ -2511,10 +2548,11 @@ impl App {
             return self.session.is_some() && (cmd == Cmd::CopyActivities || self.can_edit_project());
         }
         if matches!(cmd, Cmd::UnlinkActivities | Cmd::LinkActivities) && self.selected_activities.len() < 2 { return false; }
+        if cmd == Cmd::SignOut { return self.import_server().is_some(); }
         if cmd == Cmd::New {
             #[cfg(target_arch = "wasm32")]
             if crate::tryout::active() { return true; }
-            return self.store.is_some() || self.lan.active();
+            return self.store.is_some() || self.lan.active() || self.import_server().is_some();
         }
         // The standard printing items need a printer in Windows.
         if matches!(cmd, Cmd::Print | Cmd::PrintSetup | Cmd::PageSetup | Cmd::PrintPreview) && crate::print_setup::printer_installed() == Some(false) {
@@ -2534,7 +2572,7 @@ impl App {
             // A scoped view keeps the workspace-wide commands. One list: Import (N5/N8), E-Mail settings
             // (I-EMAIL), the funding dictionary and its financial period calendars (FIN-ENT-DICT-2, c2 item 2) and
             // company calendars (CALENDARS-3) were each added on a separate line before; only the first line ran.
-            return matches!(cmd, Cmd::Import | Cmd::ConnectAiAgent | Cmd::OpenShared | Cmd::CloseAll | Cmd::Exit | Cmd::Refresh | Cmd::ManageAccounts
+            return matches!(cmd, Cmd::Import | Cmd::ConnectAiAgent | Cmd::OpenShared | Cmd::SignOut | Cmd::CloseAll | Cmd::Exit | Cmd::Refresh | Cmd::ManageAccounts
                 | Cmd::AdminPreferences | Cmd::UserPreferences | Cmd::MailSettings | Cmd::AdminCategories | Cmd::Currencies
                 | Cmd::UnitsOfMeasure | Cmd::FundingDictionary | Cmd::FinancialPeriodCalendars | Cmd::CompanyCalendars
                 | Cmd::CompanyCodes | Cmd::About | Cmd::ToggleStatusBar);
@@ -2544,16 +2582,28 @@ impl App {
         match cmd {
             Cmd::Commit | Cmd::Schedule => self.lan.can_edit() || self.lan.group_editable(),
             Cmd::ApplyActuals | Cmd::UpdateProgress | Cmd::RecalculateAssignmentCosts => self.lan.can_edit() && self.session.is_some(),
-            Cmd::Reports => !self.lan.active() && self.session.is_some(),
+            // Reports, Tracking and their windows only read the open project (what is saved with them goes to the server's own routes).
+            Cmd::Reports | Cmd::ReportsView | Cmd::Tracking | Cmd::TrackingView => self.session.is_some(),
             Cmd::Website => !self.lan.active() && self.session.is_some(),
             Cmd::Summarize | Cmd::SummarizeNow | Cmd::DeleteSummaries => self.session.is_some(),
             // All Projects works on this workspace file only (summaries_ui.rs).
             Cmd::SummarizeAll => false,
             Cmd::CutProject | Cmd::CopyProject | Cmd::DeleteProject => self.can_cut_copy_project(),
-            Cmd::PasteProject => self.project_clip.is_some() && !self.lan.active(),
+            Cmd::PasteProject => false,
             Cmd::ExpandTree | Cmd::CollapseTree | Cmd::CollapseTreeTo => matches!(self.view, View::Projects | View::Wbs),
-            Cmd::TopDown => self.session.is_some() && !self.lan.active(),
-            Cmd::Tracking => self.session.is_some() && !self.lan.active(),
+            // Top Down sends its change to the server's top-down route (lan/top_down.rs).
+            Cmd::TopDown => self.session.is_some() && self.lan.can_edit(),
+            // The code dictionaries and calendars of the open project open for any member; their changes go to the server's own
+            // Previews (lan/codes.rs, structure_codes.rs, calendars.rs) and a Viewer is refused there.
+            Cmd::ActivityCodes | Cmd::AssignmentCodes | Cmd::ProjectCodes | Cmd::ResourceCodes | Cmd::RoleCodes | Cmd::Calendars
+            | Cmd::ProjectExpenses | Cmd::GlobalChange | Cmd::GlobalChangeFile => self.session.is_some(),
+            // Replace, Spell Check and Global Names change activity names: one Preview on the server's activity route.
+            Cmd::Replace | Cmd::SpellCheck | Cmd::GlobalNames => self.session.is_some() && self.lan.can_edit(),
+            Cmd::ResourcesByRole => self.session.is_some() && self.lan.can_edit(),
+            // A person's layouts live in the server's layout store, never in the project (lan/layouts.rs).
+            Cmd::Layouts | Cmd::SaveLayout | Cmd::SaveLayoutAs => self.session.is_some(),
+            // The versions the server holds for the open project, read only.
+            Cmd::RevisionHistory => self.session.is_some(),
             Cmd::LevelResources => self.lan.group_active(),
             Cmd::ActivityDetails => self.lan.can_edit(),
             Cmd::AssignResources | Cmd::AssignRoles | Cmd::CostAccounts | Cmd::Roles => self.lan.can_edit(),
@@ -2590,8 +2640,15 @@ impl App {
             Cmd::ProjectsGroupBy(_) | Cmd::ProjectsColumns(_) => true,
             Cmd::ProjectsFilter(n) => n == 0,
             Cmd::RecentProject(_) => false,
-            // A shared project does not open the Resource Shifts dialog (resource_shifts_ui.rs).
-            Cmd::ResourceCurves | Cmd::ResourceShifts | Cmd::UsageSpreadsheet | Cmd::UsageProfile(_) => false,
+            // Curves and shifts are resource details: they go to the server's resource Preview like the other resource edits.
+            Cmd::ResourceCurves | Cmd::ResourceShifts => self.session.is_some(),
+            // Views and checks that only read the downloaded project and show the result here (nothing is written to the
+            // server): Group and Sort, Network Options, the critical path choices, Check Schedule, Project Checker (its own
+            // server route) and the usage views.
+            Cmd::GroupSort | Cmd::NetworkOptions | Cmd::CriticalGroupSort | Cmd::MorePaths | Cmd::FewerPaths | Cmd::SelectPaths
+            | Cmd::ScheduleView(_) | Cmd::ScheduleViewThresholds | Cmd::ProjectChecker | Cmd::UsageSpreadsheet | Cmd::UsageProfile(_) => self.session.is_some(),
+            // Fill Down and Assign Activity Codes send their changes through the same server routes as typing in the table.
+            Cmd::FillDown | Cmd::AssignActivityCodes => self.lan.can_edit() && self.session.is_some() && self.view == View::Activities,
             Cmd::Issues | Cmd::Risks | Cmd::SendProject => self.session.is_some(),
             Cmd::SetDefaultProject => self.open_group_ids().len() > 1,
             Cmd::Thresholds | Cmd::IssueNavigator | Cmd::MonitorThresholds => self.session.is_some(),
@@ -2609,13 +2666,13 @@ impl App {
             Cmd::ImportCodesXer | Cmd::ImportCodesXml | Cmd::ImportThresholdsXer => self.lan.can_edit() && self.session.is_some(),
             Cmd::Export => self.session.is_some(),
             Cmd::Print | Cmd::PageSetup | Cmd::PrintPreview | Cmd::AssignmentsWindow | Cmd::ActivityReport | Cmd::ExpenseReport | Cmd::EarnedCost => self.session.is_some(),
-            Cmd::ProjectPortfolios | Cmd::SelectProjectPortfolio | Cmd::EnterpriseObs | Cmd::GlobalSecurity | Cmd::ExchangeTemplates | Cmd::JobServices | Cmd::Import | Cmd::ImportObsXer | Cmd::ImportObsXml => true,
+            Cmd::ProjectPortfolios | Cmd::Timesheets | Cmd::EnterpriseObs | Cmd::GlobalSecurity | Cmd::ExchangeTemplates | Cmd::JobServices | Cmd::Import | Cmd::ImportObsXer | Cmd::ImportObsXml => true,
             Cmd::UserDefinedFields => self.can_view_retained_activity_fields(),
             Cmd::MaintainBaselines | Cmd::AssignBaselines | Cmd::BaselineComparison => self.session.is_some(),
             // Tools > Check Schedule Report reads the downloaded revision and writes only its own file (SCHEDULE-021's
             // shared-mode report; open_dialog admits Dialog::CheckSchedule for a shared project), so any member runs it.
             Cmd::CheckSchedule => self.session.is_some(),
-            Cmd::ConnectAiAgent | Cmd::OpenShared | Cmd::CloseAll | Cmd::Exit | Cmd::Refresh | Cmd::About | Cmd::ManageAccounts | Cmd::AdminPreferences | Cmd::AdminCategories | Cmd::Currencies | Cmd::UnitsOfMeasure | Cmd::ProjectAccess | Cmd::CompanyCodes | Cmd::ProjectCopyDelete | Cmd::WorkOffline | Cmd::UserPreferences | Cmd::FundingDictionary | Cmd::FinancialPeriodCalendars | Cmd::CompanyCalendars | Cmd::MailSettings | Cmd::GlobalChangeRules | Cmd::Reflections
+            Cmd::ConnectAiAgent | Cmd::OpenShared | Cmd::SignOut | Cmd::CloseAll | Cmd::Exit | Cmd::Refresh | Cmd::About | Cmd::ManageAccounts | Cmd::AdminPreferences | Cmd::AdminCategories | Cmd::Currencies | Cmd::UnitsOfMeasure | Cmd::ProjectAccess | Cmd::CompanyCodes | Cmd::ProjectCopyDelete | Cmd::WorkOffline | Cmd::UserPreferences | Cmd::FundingDictionary | Cmd::FinancialPeriodCalendars | Cmd::CompanyCalendars | Cmd::MailSettings | Cmd::GlobalChangeRules | Cmd::Reflections
             | Cmd::Go(Pane::Projects | Pane::Activities | Pane::Wbs | Pane::Resources, _)
             | Cmd::OpenSelectedProject | Cmd::Find | Cmd::FindNext | Cmd::SourceReport
             | Cmd::ShowDetails | Cmd::HideDetails | Cmd::ToggleDetails | Cmd::ShowTraceLogic
@@ -2645,6 +2702,51 @@ impl App {
         self.layout_preview = None;
         self.refresh_layout();
         Ok("Read every note and feedback text of this project. Choose the command again.".into())
+    }
+    /// File > Sign Out in the browser: closes the open project (after the unsaved question), ends the session on the
+    /// company's server and shows the sign-in window again.
+    #[cfg(target_arch = "wasm32")]
+    fn sign_out_now(&mut self, ctx: &egui::Context) {
+        let Some(origin) = self.import_server() else {
+            self.report(Err("You are not signed in.".into()));
+            return;
+        };
+        if self.dirty() {
+            self.report(Err("Save your changes first (File > Save Changes), then sign out.".into()));
+            return;
+        }
+        if self.lan.active() && let Err(error) = self.perform(Action::Close, ctx) {
+            self.report(Err(error));
+            return;
+        }
+        match crate::sign_in_ui::start_sign_out(&origin, ctx) {
+            Ok(receive) => {
+                self.sign_out_job = Some(receive);
+                self.report(Ok("Signing out...".into()));
+            }
+            Err(error) => self.report(Err(error)),
+        }
+    }
+    /// Takes the answer of File > Sign Out when it arrives (the browser cannot wait on the server).
+    #[cfg(target_arch = "wasm32")]
+    fn poll_sign_out(&mut self, ctx: &egui::Context) {
+        use std::sync::mpsc::TryRecvError;
+        let Some(job) = &self.sign_out_job else { return };
+        let answer = match job.try_recv() {
+            Ok(answer) => answer,
+            Err(TryRecvError::Empty) => {
+                ctx.request_repaint_after(std::time::Duration::from_millis(100));
+                return;
+            }
+            Err(TryRecvError::Disconnected) => Err("The request stopped before the server answered. Try again.".into()),
+        };
+        self.sign_out_job = None;
+        let signed_out = answer.is_ok();
+        self.report(answer);
+        if signed_out {
+            let origin = crate::sign_in_ui::fixed_origin(String::new());
+            self.open_dialog(Dialog::SignIn(Box::new(crate::sign_in_ui::SignIn::new(origin))));
+        }
     }
     /// Runs a menu item or toolbar button.
     pub(crate) fn run(&mut self, cmd: Cmd, ctx: &egui::Context) {
@@ -2678,6 +2780,11 @@ impl App {
             self.failure = false;
             return;
         }
+        // The red line of an earlier failure goes when the person moves on to another command.
+        if self.failure {
+            self.message.clear();
+            self.failure = false;
+        }
         match cmd {
             Cmd::New => self.request(Action::New, ctx),
             Cmd::Open => self.open_dialog(Dialog::OpenProject),
@@ -2699,7 +2806,7 @@ impl App {
 #[cfg(not(target_arch = "wasm32"))]
             Cmd::StatusUpdates => self.open_dialog(Dialog::StatusUpdates(Box::new(crate::status_review_ui::StatusUpdates::new(&self.workspace_path)))),
             Cmd::Timesheets => {
-                let origin = if self.lan.active() { Some(self.lan.target().0) } else { None };
+                let origin = self.server_origin();
                 self.open_dialog(Dialog::Timesheets(Box::new(crate::timesheets_ui::Timesheets::new(origin))));
             }
 #[cfg(not(target_arch = "wasm32"))]
@@ -2716,31 +2823,35 @@ impl App {
                 self.open_dialog(Dialog::Accounts(crate::admin_ui::Accounts::new(crate::sign_in_ui::initial_server(origin))));
             }
             Cmd::AdminPreferences => {
-                let origin = if self.lan.active() { Some(self.lan.target().0) } else { None };
+                let origin = self.server_origin();
                 self.open_dialog(Dialog::AdminPreferences(crate::admin_preferences_ui::AdminPreferences::new(origin)));
             }
             Cmd::UserPreferences => {
-                let origin = if self.lan.active() { Some(self.lan.target().0) } else { None };
+                let origin = self.server_origin();
                 self.open_dialog(Dialog::UserPreferences(crate::preferences_ui::UserPreferences::new(origin)));
             }
             Cmd::MailSettings => {
-                let origin = if self.lan.active() { Some(self.lan.target().0) } else { None };
+                let origin = self.server_origin();
                 self.open_dialog(Dialog::MailSettings(crate::mail_ui::MailSettings::new(origin)));
             }
             Cmd::Currencies | Cmd::UnitsOfMeasure => {
-                let origin = if self.lan.active() { Some(self.lan.target().0) } else { None };
+                let origin = self.server_origin();
                 let page = if cmd == Cmd::UnitsOfMeasure { crate::currency_ui::Page::Units } else { crate::currency_ui::Page::Currencies };
                 self.open_dialog(Dialog::Currencies(crate::currency_ui::Currencies::new(origin, page)));
             }
             Cmd::CompanyCalendars => {
-                let origin = if self.lan.active() { Some(self.lan.target().0) } else { None };
+                let origin = self.server_origin();
                 self.open_dialog(Dialog::CompanyCalendars(Box::new(crate::company_calendars_ui::CompanyCalendars::new(origin))));
             }
             Cmd::FundingDictionary | Cmd::FinancialPeriodCalendars => {
-                let origin = if self.lan.active() { Some(self.lan.target().0) } else { None };
+                let origin = self.server_origin();
                 // Admin > Financial Period Calendars is the standard window on the same workspace dictionary.
                 let dictionary = if cmd == Cmd::FinancialPeriodCalendars { crate::funding_dictionary_ui::FundingDictionary::calendars(origin) } else { crate::funding_dictionary_ui::FundingDictionary::new(origin) };
                 self.open_dialog(Dialog::FundingDictionary(dictionary));
+            }
+            Cmd::SignOut => {
+                #[cfg(target_arch = "wasm32")]
+                self.sign_out_now(ctx);
             }
             Cmd::CloseAll => self.request(Action::Close, ctx),
             Cmd::Commit => {
@@ -2870,6 +2981,9 @@ impl App {
                     self.open_dialog(Dialog::PlannerLayouts(Box::new(panel)));
                 }
             }
+            // A company project's layouts are the person's own and the ones shared with the project, kept in the server's
+            // layout store: Open, Save and Save As all open that page and never touch the project (lan/layouts.rs).
+            Cmd::Layouts | Cmd::SaveLayout | Cmd::SaveLayoutAs if self.lan.active() => self.open_shared_layouts(),
             // The reference's own windows (r17): Open Layout and Group and Sort, not the one big layouts window.
             Cmd::Layouts => self.open_open_layout(),
             Cmd::GroupSort => self.open_group_sort(),
@@ -3125,7 +3239,9 @@ impl App {
             Cmd::ProjectChecker => self.open_project_checker(),
             Cmd::LevelResources => self.leveling_dialog(),
             Cmd::Replace => {
-                if self.view == View::Projects {
+                if self.view == View::Projects && self.lan.active() {
+                    self.report(Err("Replace works on the activity names of the open company project. Rename a project in its Project Details.".into()));
+                } else if self.view == View::Projects {
                     let draft = crate::find_replace::Draft::for_projects(&self.quick_find);
                     self.open_dialog(Dialog::FindReplace { draft: Box::new(draft) });
                 } else if self.session.is_some() {
@@ -3138,7 +3254,9 @@ impl App {
                 self.fill_down(table);
             }
             Cmd::SpellCheck => {
-                if self.view == View::Projects {
+                if self.view == View::Projects && self.lan.active() {
+                    self.report(Err("Spell Check works on the activity names of the open company project. Rename a project in its Project Details.".into()));
+                } else if self.view == View::Projects {
                     let names: Vec<(String, String)> = self.projects.items.iter().filter(|r| !r.group).map(|r| (r.id.clone(), r.name.clone())).collect();
                     self.open_dialog(Dialog::SpellCheck { draft: Box::new(crate::spell_check::Draft::for_projects(&names)) });
                 } else if let Some(session) = self.session.as_ref() {
@@ -3216,7 +3334,7 @@ impl App {
             }
             Cmd::Tracking => self.open_dialog(Dialog::Tracking { draft: Box::default() }),
             Cmd::AdminCategories => {
-                let origin = if self.lan.active() { Some(self.lan.target().0) } else { None };
+                let origin = self.server_origin();
                 self.open_dialog(Dialog::AdminCategories(crate::categories_ui::AdminCategories::new(origin)));
             }
             Cmd::Finance(tab) => self.open_dialog(Dialog::Finance {
@@ -3228,6 +3346,7 @@ impl App {
             }),
             Cmd::RevisionHistory => {
                 if let Some(id) = self.history_id() {
+                    self.lan.reset_history();
                     self.open_dialog(Dialog::History { id });
                 }
             }
@@ -3407,6 +3526,9 @@ impl App {
                 (Modifiers::COMMAND, Key::O, Cmd::OpenShared),
                 (Modifiers::COMMAND, Key::W, Cmd::CloseAll),
                 (Modifiers::COMMAND, Key::F, Cmd::Find),
+                // The keys the browser would take for itself (print, save the page) are the app's in the browser (index.html).
+                (Modifiers::COMMAND, Key::P, Cmd::Print),
+                (Modifiers::COMMAND, Key::S, Cmd::Commit),
                 (Modifiers::NONE, Key::F5, Cmd::Refresh),
                 (Modifiers::NONE, Key::F9, Cmd::Schedule),
                 (Modifiers::NONE, Key::F10, Cmd::Commit),
@@ -3841,6 +3963,8 @@ impl eframe::App for App {
                 self.allow_exit = true;
             }
         }
+        #[cfg(target_arch = "wasm32")]
+        self.poll_sign_out(&ctx);
         { let _p = crate::probe::span("app: shortcuts and drafts"); self.shortcuts(&ctx); }
         self.persist_drafts(ctx.input(|i| i.time));
         let project = self
@@ -3857,6 +3981,9 @@ impl eframe::App for App {
 );
         if title != self.window_title {
             self.window_title = title.clone();
+            // The page asks before it is closed or reloaded while there are unsaved changes (index.html).
+            #[cfg(target_arch = "wasm32")]
+            crate::browser_storage::set_unsaved(self.dirty());
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title));
         }
         // The Sam blue menu band, then the toolbars on a white strip (DESIGN-MEMORY.md "Look").
@@ -3888,6 +4015,8 @@ impl eframe::App for App {
                 match self.lan.description() {
                     Some(text) => { ui.small(text); }
                     None if in_tryout() => { ui.small("Try-out: kept in this browser"); }
+                    // The browser has no workspace folder: the company's server holds the projects.
+                    None if crate::menus::browser() => {}
                     None => {
                         // The workspace's name; the full path shows on hover (a raw path in running text reads as clutter).
                         let name = self.workspace_path.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "Workspace".into());
@@ -4235,6 +4364,10 @@ impl eframe::App for App {
                     }
                     None => d.remove::<sam_domain::layouts::TableLook>(crate::table_style::projects_look_id()),
                 });
+                // An unscheduled project has no bars to draw: say so, and what to press.
+                if self.view == View::Activities && self.chart_visible && self.session.as_ref().is_some_and(|s| s.state().calculation.is_none()) {
+                    ui.add(egui::Label::new(egui::RichText::new("Not scheduled yet. Press F9 to schedule.").color(crate::theme::SECONDARY)).selectable(false));
+                }
                 let show_span = crate::probe::span("show_layout (table and Gantt)");
                 let selection = gantt::show_layout(
                     ui,

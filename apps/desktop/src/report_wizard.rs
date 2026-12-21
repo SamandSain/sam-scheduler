@@ -594,14 +594,18 @@ impl App {
                 let exists = saved.iter().any(|(_, names)| names.contains(&draft.name));
                 let valid_name = sam_domain::reports::validate_name(&draft.name).is_ok();
                 let ready = matches!(&draft.preview, Some(Ok(_)));
+                // A saved report is kept inside the project; the company's server does not take that change yet, so in a
+                // company project a report is run, printed and exported but not saved.
+                let company = self.lan.active();
+                let why = "A saved report is kept inside the project, and the company's server does not take that change yet. Run it, then save the PDF or CSV.";
                 ui.horizontal(|ui| {
-                    if ui.add_enabled(valid_name && !exists && ready, crate::kit::cmd("Save new")).clicked() {
+                    if ui.add_enabled(valid_name && !exists && ready && !company, crate::kit::cmd("Save new")).on_disabled_hover_text(if company { why } else { "Name the report and run it first." }).clicked() {
                         action = Some(Action::Save { replace: false });
                     }
-                    if ui.add_enabled(valid_name && exists && ready, crate::kit::cmd("Replace saved")).clicked() {
+                    if ui.add_enabled(valid_name && exists && ready && !company, crate::kit::cmd("Replace saved")).on_disabled_hover_text(if company { why } else { "Choose a saved name and run the report first." }).clicked() {
                         action = Some(Action::Save { replace: true });
                     }
-                    if ui.add_enabled(draft.editing.is_some() || exists, crate::kit::cmd("Delete saved")).clicked() {
+                    if ui.add_enabled((draft.editing.is_some() || exists) && !company, crate::kit::cmd("Delete saved")).on_disabled_hover_text(if company { why } else { "There is no saved report of this name." }).clicked() {
                         draft.confirm_delete = true;
                     }
                 });
@@ -646,6 +650,9 @@ impl App {
     }
 
     fn report_wizard_action(&mut self, draft: &mut Draft, action: Action) -> Result<String, String> {
+        if self.lan.active() && matches!(&action, Action::Save { .. } | Action::Delete) {
+            return Err("A saved report is kept inside the project, and the company's server does not take that change yet. Nothing was saved.".into());
+        }
         let session = self.session.as_mut().ok_or_else(|| "No open project".to_string())?;
         match action {
             Action::Load(name) => {

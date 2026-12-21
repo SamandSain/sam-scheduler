@@ -55,7 +55,7 @@ fn field_label(f: &Field) -> String {
 
 /// A client for the shared server of the open shared project.
 fn client(app: &App) -> Result<sam_lan_client::Client, String> {
-    let (origin, _) = app.lan.target();
+    let origin = app.server_origin().unwrap_or_default();
     if origin.is_empty() {
         return Err("No shared server is open".into());
     }
@@ -67,7 +67,7 @@ impl Portfolios {
         self.loaded = true;
         #[cfg(target_arch = "wasm32")]
         PROJECTS_KEPT.with(|k| *k.borrow_mut() = None);
-        let result = if app.lan.active() {
+        let result = if app.server_origin().is_some() {
             #[cfg(not(target_arch = "wasm32"))]
             {
                 client(app).and_then(|c| ui_blocking!(c.portfolios().map_err(|e| e.to_string())))
@@ -98,7 +98,7 @@ impl Portfolios {
     }
 
     fn save(&mut self, app: &mut App, change: Change) {
-        let result = if app.lan.active() {
+        let result = if app.server_origin().is_some() {
             #[cfg(not(target_arch = "wasm32"))]
             {
                 client(app).and_then(|c| ui_blocking!([sam_domain::portfolios::Listing] c.commit_portfolios(&change).map_err(|e| e.to_string()))).map(|_| ())
@@ -137,7 +137,7 @@ impl Portfolios {
     }
 
     fn projects(app: &App) -> Vec<(String, String)> {
-        if app.lan.active() {
+        if app.server_origin().is_some() {
             #[cfg(not(target_arch = "wasm32"))]
             return client(app)
 .and_then(|c| ui_blocking!([sam_commands::lan::ProjectCatalog] c.project_catalog().map_err(|e| e.to_string())))
@@ -146,7 +146,7 @@ impl Portfolios {
             // The browser asks as a job and keeps the answer until Refresh (this list is drawn every frame).
             #[cfg(target_arch = "wasm32")]
             {
-                let origin = app.lan.target().0;
+                let origin = app.server_origin().unwrap_or_default();
                 if let Some(kept) = PROJECTS_KEPT.with(|k| k.borrow().as_ref().filter(|(o, _)| *o == origin).map(|(_, p)| p.clone())) {
                     return kept;
                 }
@@ -224,7 +224,7 @@ impl Portfolios {
                 // made the column three buttons longer and up to 114 px wide).
                 ui.horizontal(|ui| {
                     let chosen = self.selected.clone();
-                    if ui.add_enabled(chosen.is_some() && !app.lan.active(), crate::kit::cmd("Show in Projects")).on_hover_text("Show only this portfolio's projects in the Projects window").clicked() {
+                    if ui.add_enabled(chosen.is_some() && !app.server_origin().is_some(), crate::kit::cmd("Show in Projects")).on_hover_text("Show only this portfolio's projects in the Projects window").clicked() {
                         if let Some(id) = chosen {
                             let members: BTreeSet<String> = self.listing.members.get(&id).cloned().unwrap_or_default().into_iter().collect();
                             app.portfolio_filter = Some((id, members));
@@ -410,7 +410,7 @@ impl Portfolios {
                 ui.checkbox(&mut d.include_what_if, "Include What-If projects");
             }
         }
-        if app.lan.active() {
+        if app.server_origin().is_some() {
             ui.horizontal(|ui| {
                 ui.label("Shared with (account IDs, comma separated)");
                 ui.text_edit_singleline(&mut self.shared_text);

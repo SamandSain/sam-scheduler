@@ -42,7 +42,7 @@ impl App {
             crate::file_picker::path_box(ui, &mut draft.path, crate::file_picker::Kind::Save, "Global Change file", f32::INFINITY).labelled_by(l.id);
         });
         if self.lan.active() {
-            ui.label("Specification files work on a local project only.");
+            ui.label("A company project can export its Global Change rules to a file here. Add rules to a company project in Global Change.");
         }
         if draft.text.is_none() {
             ui.horizontal(|ui| {
@@ -57,7 +57,7 @@ impl App {
 .map(|()| format!("Exported rules to {}", path.display())),
 );
                 }
-                if ui.add(crate::kit::cmd("Read file to import")).clicked() {
+                if ui.add_enabled(!self.lan.active(), crate::kit::cmd("Read file to import")).on_disabled_hover_text("Importing a file is for a local project. Add rules to a company project in Global Change.").clicked() {
                     let path = PathBuf::from(draft.path.trim());
                     match crate::files::read_to_string(&path).map_err(|e| format!("Could not read {}: {e}", path.display())) {
                         Ok(text) => match self.pcf_review(&text, draft.policy) {
@@ -109,7 +109,7 @@ impl App {
 
     fn pcf_review(&self, text: &str, policy: PcfCollision) -> Result<Vec<String>, String> {
         if self.lan.active() {
-            return Err("Specification files work on a local project only.".into());
+            return Err("A company project can export its Global Change rules to a file here. Importing a file is for a local project: add rules to a company project in Global Change.".into());
         }
         let session = self.session.as_ref().ok_or("No project is open")?;
         global_change::pcf_import_summary(session.document(), text, policy)
@@ -117,7 +117,7 @@ impl App {
 
     fn pcf_apply(&mut self, text: &str, policy: PcfCollision) -> Result<usize, String> {
         if self.lan.active() {
-            return Err("Specification files work on a local project only.".into());
+            return Err("A company project can export its Global Change rules to a file here. Importing a file is for a local project: add rules to a company project in Global Change.".into());
         }
         self.require_modal_drafts_saved()?;
         self.require_project_editable()?;

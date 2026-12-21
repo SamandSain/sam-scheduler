@@ -57,6 +57,24 @@ impl crate::app::App {
             self.report(Err("SAM could not find the address of the server this page came from. Reload the page.".into()));
             return;
         };
+        // A reload of this tab: the session it kept is put back, and the project that was open is opened again.
+        if crate::browser_storage::back_from_sign_in_pending().is_none()
+            && let Some(kept) = crate::browser_storage::kept_session()
+            && kept.origin == origin
+        {
+            sam_lan_client::Client::restore_session(&kept.origin, &kept.token);
+            crate::sign_in_ui::remember(&kept.origin, &kept.account);
+            match kept.project.filter(|id| !id.is_empty()) {
+                Some(id) => {
+                    if let Err(error) = self.perform(crate::app::Action::OpenShared { origin: kept.origin.clone(), id }, ctx) {
+                        self.report(Err(error));
+                        self.open_dialog(crate::dialogs::Dialog::OpenShared { origin: kept.origin, id: String::new(), together: false, picker: Default::default() });
+                    }
+                }
+                None => self.open_dialog(crate::dialogs::Dialog::OpenShared { origin: kept.origin, id: String::new(), together: false, picker: Default::default() }),
+            }
+            return;
+        }
         let mut window = crate::sign_in_ui::SignIn::new(origin);
         // Back from the cloud site: finish that sign-in instead of asking again.
         if let Some((fragment, kept)) = crate::browser_storage::back_from_sign_in() {

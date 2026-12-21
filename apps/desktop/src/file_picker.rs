@@ -35,6 +35,11 @@ pub fn path_box(ui: &mut egui::Ui, value: &mut String, kind: Kind, title: &str, 
             Kind::Save => "A file name",
             Kind::Folder => "",
         };
+        // The browser names a file to download, not a place on a disk: no "./" in front of it.
+        #[cfg(target_arch = "wasm32")]
+        if kind != Kind::Open && let Some(rest) = value.strip_prefix("./") {
+            *value = rest.to_owned();
+        }
         let response = ui.add(egui::TextEdit::singleline(value).desired_width(width).hint_text(hint)).accessible_name(title);
         #[cfg(not(target_arch = "wasm32"))]
         if ui.add(crate::kit::cmd("Browse...")).on_hover_text("Choose with this computer's file picker").clicked() {

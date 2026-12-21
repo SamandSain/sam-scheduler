@@ -64,6 +64,8 @@ pub enum Change {
     ProjectDetails { name: String, planned_start: String, data_date: String },
     /// Tools > Update Progress: Apply Actuals limited to the selected activities (all when absent).
     UpdateProgress { data_date: String, #[serde(default)] activity_ids: Option<Vec<String>> },
+    /// Edit > Replace, Edit > Spell Check and Global Names: new activity names, each checked against the name it replaces.
+    GlobalNames { changes: Vec<crate::GlobalNameChange> },
 }
 
 impl From<Change> for Command {
@@ -116,6 +118,7 @@ impl From<Change> for Command {
             Change::ProjectDetails { name, planned_start, data_date } => Self::ProjectDetails { name, planned_start, data_date },
             Change::ApplyActuals { data_date } => Self::ApplyActuals { data_date },
             Change::UpdateProgress { data_date, activity_ids } => Self::UpdateProgress { data_date, activity_ids },
+            Change::GlobalNames { changes } => Self::GlobalNames { changes },
         }
     }
 }
@@ -161,6 +164,15 @@ pub fn stage(current: ProjectRevision, request: &Request) -> Result<Session, Str
             return Err("Update Progress is its own change, without other changes and without a separate Schedule: it schedules itself. Nothing was saved.".into());
         }
         session.update_progress(data_date, activity_ids.as_deref())?;
+        return Ok(session);
+    }
+    if let Some(Change::GlobalNames { changes }) = request.changes.iter().find(|c| matches!(c, Change::GlobalNames { .. })) {
+        if request.changes.len() != 1 || request.schedule {
+            return Err("New activity names are their own change, without other changes and without a Schedule. Nothing was saved.".into());
+        }
+        // The same checked Preview and apply as a local project: each old name must still be the stored one.
+        let preview = session.preview_global_names(changes.clone())?;
+        session.apply_global_names_preview(preview)?;
         return Ok(session);
     }
     for change in &request.changes { session.execute_resource_review(change.clone().into(), false)?; }

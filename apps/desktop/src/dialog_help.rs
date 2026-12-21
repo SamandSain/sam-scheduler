@@ -338,11 +338,11 @@ fn topic_body(ui: &mut egui::Ui, t: &crate::help::Topic, max_height: f32) {
         solid_bars(ui);
         egui::ScrollArea::vertical().id_salt("sam-dialog-help-text").max_height(max_height).auto_shrink([false, true]).show(ui, |ui| {
             crate::theme::strong(ui, t.title);
-            ui.label(t.body);
+            ui.label(crate::help::body_of(t));
             for line in crate::help::extra_lines(t.id) {
                 ui.label(line);
             }
-            ui.small("Help > Local Help lists every topic.");
+            ui.small(if crate::menus::browser() { "The Help menu lists every topic." } else { "Help > Local Help lists every topic." });
         });
     });
 }

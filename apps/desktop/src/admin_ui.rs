@@ -33,6 +33,14 @@ impl fmt::Debug for Secret {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str("<hidden>") }
 }
 
+/// The company's Team page on the website: who is on the team, their seats and the bill. The company is the first part
+/// of the server's address (https://company.cloud.samandsain.com).
+fn team_page(origin: &str) -> String {
+    let host = origin.trim().trim_start_matches("https://").trim_start_matches("http://");
+    let company = host.split('.').next().unwrap_or_default();
+    format!("https://cloud.samandsain.com/c/{company}/team")
+}
+
 #[derive(Debug)]
 struct Row {
     id: String,
@@ -68,6 +76,8 @@ impl Row {
             (true, true) => "Password and token",
             (true, false) => "Password",
             (false, true) => "Token",
+            // On the cloud an account with no password and no token signs in with Sam&Sain.
+            (false, false) if crate::menus::browser() => "Sam&Sain",
             (false, false) => "Nothing yet",
         };
         let status = if self.deleted { "Deleted" } else if self.disabled { "Disabled" } else { "Active" };
@@ -239,6 +249,8 @@ impl Accounts {
 .iter().map(|v| Row::parse(v).ok_or("The server returned an unexpected account.")).collect::<Result<Vec<_>, _>>()?;
                 let keep = self.selected.and_then(|i| self.rows.as_ref()?.get(i)).map(|r| r.id.clone());
                 self.selected = keep.and_then(|id| rows.iter().position(|r| r.id == id));
+                // On Sam&Sain Cloud the server's own service account is not a person: it is left out of the list.
+                let rows: Vec<Row> = if crate::menus::browser() { rows.into_iter().filter(|r| !r.id.starts_with("samcloud")).collect() } else { rows };
                 let count = rows.len();
                 self.rows = Some(rows);
                 Ok(format!("Loaded {count} SAM account(s)."))
@@ -385,7 +397,15 @@ impl Accounts {
                 ui.add_sized([crate::layout::W_LONG + 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.origin).hint_text("Address of your SAM server")).labelled_by(label.id);
                 ui.end_row();
             });
-            ui.label(egui::RichText::new("Only a SAM administrator lists and changes accounts. Every change shows the server's preview first.").color(crate::theme::SECONDARY));
+            let cloud = crate::menus::browser();
+            if cloud {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(egui::RichText::new("People, seats and billing are managed on the Sam&Sain website:").color(crate::theme::SECONDARY));
+                    ui.hyperlink_to("Open the Team page", team_page(&self.origin));
+                });
+            } else {
+                ui.label(egui::RichText::new("Only a SAM administrator lists and changes accounts. Every change shows the server's preview first.").color(crate::theme::SECONDARY));
+            }
             let rows = self.rows.as_deref().unwrap_or_default();
             let cells: Vec<[String; 6]> = rows.iter().map(Row::cells).collect();
             let cols = [
@@ -424,25 +444,25 @@ impl Accounts {
                 },
                 |col| {
                     let mut p = None;
-                    if col.button(Btn::new("&Add...").enabled(server && self.rows.is_some()).why("Refresh the list first.")) { p = Some(Pressed::Form(Act::Create)); }
-                    if col.button(Btn::new("&Delete").enabled(live).why("Select an account.")) { p = Some(Pressed::Now(Act::Delete)); }
+                    if !cloud && col.button(Btn::new("&Add...").enabled(server && self.rows.is_some()).why("Refresh the list first.")) { p = Some(Pressed::Form(Act::Create)); }
+                    if !cloud && col.button(Btn::new("&Delete").enabled(live).why("Select an account.")) { p = Some(Pressed::Now(Act::Delete)); }
                     col.gap();
-                    if col.button(Btn::new("Set &Password...").enabled(live).why("Select an account.")) { p = Some(Pressed::Form(Act::SetPassword)); }
-                    if col.button(Btn::new("Revoke Pass&word").enabled(live && sel.is_some_and(|r| r.has_password)).why("Select an account that signs in with a password.")) { p = Some(Pressed::Now(Act::RevokePassword)); }
+                    if !cloud && col.button(Btn::new("Set &Password...").enabled(live).why("Select an account.")) { p = Some(Pressed::Form(Act::SetPassword)); }
+                    if !cloud && col.button(Btn::new("Revoke Pass&word").enabled(live && sel.is_some_and(|r| r.has_password)).why("Select an account that signs in with a password.")) { p = Some(Pressed::Now(Act::RevokePassword)); }
                     if col.button(Btn::new("&End Sessions").enabled(live).why("Select an account.").hint("Sign the account out everywhere")) { p = Some(Pressed::Now(Act::RevokeSessions)); }
                     let disabled = sel.is_some_and(|r| r.disabled);
-                    if col.button(Btn::new(if disabled { "E&nable" } else { "Di&sable" }).enabled(live).why("Select an account.")) { p = Some(Pressed::Now(if disabled { Act::Enable } else { Act::Disable })); }
+                    if !cloud && col.button(Btn::new(if disabled { "E&nable" } else { "Di&sable" }).enabled(live).why("Select an account.")) { p = Some(Pressed::Now(if disabled { Act::Enable } else { Act::Disable })); }
                     let admin = sel.is_some_and(|r| r.administrator);
-                    if col.button(Btn::new(if admin { "Remove Ad&ministrator" } else { "Make Ad&ministrator" }).enabled(live).why("Select an account.")) { p = Some(Pressed::Now(if admin { Act::RemoveAdmin } else { Act::MakeAdmin })); }
+                    if !cloud && col.button(Btn::new(if admin { "Remove Ad&ministrator" } else { "Make Ad&ministrator" }).enabled(live).why("Select an account.")) { p = Some(Pressed::Now(if admin { Act::RemoveAdmin } else { Act::MakeAdmin })); }
                     let viewer = sel.is_some_and(|r| r.seat == "viewer");
-                    if col.button(Btn::new(if viewer { "Make Editor Seat" } else { "Make &Viewer Seat" }).enabled(live).why("Select an account.").hint("A viewer seat can hold read-only profiles only and cannot be an administrator")) { p = Some(Pressed::Now(Act::SetSeat)); }
+                    if !cloud && col.button(Btn::new(if viewer { "Make Editor Seat" } else { "Make &Viewer Seat" }).enabled(live).why("Select an account.").hint("A viewer seat can hold read-only profiles only and cannot be an administrator")) { p = Some(Pressed::Now(Act::SetSeat)); }
                     if col.button(Btn::new("Project &Roles...").enabled(live).why("Select an account.")) { p = Some(Pressed::Form(Act::Grant)); }
                     col.gap();
-                    if col.button(Btn::new("New &Token").enabled(live).why("Select an account.").hint("A token for scripts and the command line; the old one stops working")) { p = Some(Pressed::Now(Act::Rotate)); }
-                    if col.button(Btn::new("Revoke T&oken").enabled(live && sel.is_some_and(|r| r.has_token)).why("Select an account that has a token.")) { p = Some(Pressed::Now(Act::Revoke)); }
+                    if !cloud && col.button(Btn::new("New &Token").enabled(live).why("Select an account.").hint("A token for scripts and the command line; the old one stops working")) { p = Some(Pressed::Now(Act::Rotate)); }
+                    if !cloud && col.button(Btn::new("Revoke T&oken").enabled(live && sel.is_some_and(|r| r.has_token)).why("Select an account that has a token.")) { p = Some(Pressed::Now(Act::Revoke)); }
                     col.gap();
                     if col.button(Btn::new("Pro&files...").enabled(server)) { p = Some(Pressed::Profiles); }
-                    if col.button(Btn::new("Directory Sign-&In...").enabled(server).hint("Settings for signing in with your organization's directory")) { p = Some(Pressed::Directory); }
+                    if !cloud && col.button(Btn::new("Directory Sign-&In...").enabled(server).hint("Settings for signing in with your organization's directory")) { p = Some(Pressed::Directory); }
                     if col.button(Btn::new("Re&fresh").enabled(server).why("Type the server's address.")) { p = Some(Pressed::Refresh); }
                     if col.button(Btn::new("Close")) { p = Some(Pressed::Close); }
                     crate::dialog_help::column_help(col, "dlg-accounts");

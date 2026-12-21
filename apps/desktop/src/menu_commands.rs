@@ -311,6 +311,15 @@ impl App {
         let usable = id.as_ref().is_some_and(|id| crate::resource_shifts_ui::Draft::new(s.document(), id).is_ok());
         match id {
             Some(id) if usable => self.open_resource_shifts(&id),
+            // A company project's shifts are defined on one of its resources: the workspace's own list is not the company's.
+            _ if self.lan.active() => {
+                let why = match (&id, s_error(&self.session, id.as_deref())) {
+                    (None, _) => "This project has no resources yet. A shift is defined on one of a project's resources, so add a resource first (Enterprise > Resources), then open Resource Shifts again.".to_owned(),
+                    (_, Some(error)) => format!("Resource Shifts cannot open for this project: {error}"),
+                    _ => "Resource Shifts cannot open for this project.".to_owned(),
+                };
+                self.info_box = Some(("Resource Shifts".into(), why));
+            }
             _ => self.open_global_dictionary(crate::global_dictionary_window::Kind::Shifts),
         }
     }
@@ -322,7 +331,7 @@ impl App {
             // No local workspace (always so in the browser): the EPS is the server's.
             match crate::sign_in_ui::signed_in_origin() {
                 Some(origin) => self.open_dialog(Dialog::SharedEps(crate::eps_ui::Shared::opened(origin))),
-                None => self.report(Err("Sign in to a SAM server first (File > Open Shared Project...).".into())),
+                None => self.report(Err("Sign in to a SAM server first (File > Open Project...).".into())),
             }
         } else {
             self.open_eps(None);
@@ -696,4 +705,10 @@ mod tests {
         flatten_projects(&mut rows);
         assert_eq!(rows.iter().map(|r| (r.id.as_str(), r.depth)).collect::<Vec<_>>(), [("SAM", 0), ("P1", 1), ("P2", 1)]);
     }
+}
+
+/// Why Resource Shifts will not open for `resource` of the open project, in the dialog's own words.
+fn s_error(session: &Option<sam_commands::Session>, resource: Option<&str>) -> Option<String> {
+    let (s, id) = (session.as_ref()?, resource?);
+    crate::resource_shifts_ui::Draft::new(s.document(), id).err()
 }

@@ -17,6 +17,9 @@ use sam_domain::{
 /// Rows beyond this many are not drawn.
 pub const MAX_ROWS_SHOWN: usize = 500;
 
+/// Why a Tracking layout is not saved in a company project: it is kept inside the project and the server takes no such change yet.
+pub const COMPANY_SAVE: &str = "A Tracking layout is kept inside the project, and the company's server does not take that change yet. The Tracking window itself shows the stored summary as it is.";
+
 pub const SCOPE: &str = "A Tracking layout lists the project, WBS or resource totals from the stored summary. Summarize the project first (Tools > Summarize > Open Projects); the table says when the stored summary is out of date.";
 
 #[derive(Debug, Default)]
@@ -97,7 +100,7 @@ impl App {
             if ui.add_enabled(!d.new_name.trim().is_empty(), crate::kit::cmd("Create")).clicked() {
                 let name = d.new_name.trim().to_owned();
                 let settings = TrackingSettings { subject: Some(TrackingSubject::Wbs), ..Default::default() };
-                let result = self.session.as_mut().ok_or_else(|| "No open project".to_owned()).and_then(|s| save(s, &name, settings, true));
+                let result = if self.lan.active() { Err(COMPANY_SAVE.to_owned()) } else { self.session.as_mut().ok_or_else(|| "No open project".to_owned()).and_then(|s| save(s, &name, settings, true)) };
                 if result.is_ok() {
                     if let Some(s) = &self.session {
                         d.load(s, &name);
@@ -204,7 +207,7 @@ impl App {
             if ui.add(crate::kit::cmd("Save changes")).clicked() {
                 let settings = d.settings.clone();
                 let name = d.name.clone();
-                let result = self.session.as_mut().ok_or_else(|| "No open project".to_owned()).and_then(|s| save(s, &name, settings, false));
+                let result = if self.lan.active() { Err(COMPANY_SAVE.to_owned()) } else { self.session.as_mut().ok_or_else(|| "No open project".to_owned()).and_then(|s| save(s, &name, settings, false)) };
                 if result.is_ok() {
                     self.layout_preview = None;
                     self.refresh_layout();
@@ -215,7 +218,7 @@ impl App {
                 ui.colored_label(COPPER_TEXT, "Delete this layout?");
                 if ui.add(crate::kit::cmd("Yes, delete")).clicked() {
                     let name = d.name.clone();
-                    let result = self.session.as_mut().ok_or_else(|| "No open project".to_owned()).and_then(|s| s.delete_activity_layout(&name));
+                    let result = if self.lan.active() { Err(COMPANY_SAVE.to_owned()) } else { self.session.as_mut().ok_or_else(|| "No open project".to_owned()).and_then(|s| s.delete_activity_layout(&name)) };
                     if result.is_ok() {
                         d.name.clear();
                         self.layout_preview = None;

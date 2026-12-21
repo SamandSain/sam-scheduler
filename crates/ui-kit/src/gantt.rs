@@ -682,8 +682,12 @@ pub fn context_entries_with_paste(ui: &mut egui::Ui, entries: &[crate::menus::En
 }
 fn context_rows(ui: &mut egui::Ui, entries: &[crate::menus::Entry], selected: &mut Option<crate::menus::Cmd>, can_paste: Option<bool>, groups_available: bool, details_visible: bool, can_edit: bool) {
     for entry in entries {
+        // Rows the browser never offers (menus::browser_off) are left out here as in the main menus.
+        if crate::menus::entry_hidden(entry) { continue; }
         match *entry {
             crate::menus::Entry::Item { caption, shortcut, cmd, .. } => {
+                let caption = crate::menus::caption_for(cmd, caption);
+                let shortcut = crate::menus::shortcut_for(cmd, shortcut);
                 let enabled = (cmd != crate::menus::Cmd::PasteActivities || can_paste.unwrap_or(true))
                     && (cmd != crate::menus::Cmd::Add || can_edit)
                     && (!matches!(cmd, crate::menus::Cmd::ExpandAll | crate::menus::Cmd::CollapseAll | crate::menus::Cmd::CollapseTo) || groups_available);

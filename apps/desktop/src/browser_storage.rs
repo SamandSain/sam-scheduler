@@ -65,7 +65,65 @@ pub(crate) fn back_from_sign_in() -> Option<(String, String)> {
     Some((fragment, kept?))
 }
 
+/// This tab's SAM session, kept so a reload of the page does not sign the person out. sessionStorage only: this tab, gone
+/// with it, never localStorage and never a password. It holds the server address, the session token, the account name and
+/// the project that was open.
+const KEPT_SESSION: &str = "sam.session";
+
+pub(crate) struct KeptSession {
+    pub(crate) origin: String,
+    pub(crate) token: String,
+    pub(crate) account: String,
+    pub(crate) project: Option<String>,
+}
+
+pub(crate) fn keep_session(origin: &str, account: &str) {
+    let Some(token) = sam_lan_client::Client::session_token(origin) else { return };
+    let project = kept_session().filter(|kept| kept.origin == origin).and_then(|kept| kept.project);
+    write_kept(&KeptSession { origin: origin.to_owned(), token, account: account.to_owned(), project });
+}
+
+fn write_kept(kept: &KeptSession) {
+    let text = serde_json::json!({"origin": kept.origin, "token": kept.token, "account": kept.account, "project": kept.project}).to_string();
+    if let Some(store) = this_tab() {
+        let _ = store.set_item(KEPT_SESSION, &text);
+    }
+}
+
+/// The project open now (None once it is closed), kept with the session.
+pub(crate) fn keep_project(project: Option<&str>) {
+    if let Some(mut kept) = kept_session() {
+        kept.project = project.map(str::to_owned);
+        write_kept(&kept);
+    }
+}
+
+pub(crate) fn kept_session() -> Option<KeptSession> {
+    let value: serde_json::Value = serde_json::from_str(&this_tab()?.get_item(KEPT_SESSION).ok().flatten()?).ok()?;
+    let text = |key: &str| value.get(key).and_then(|v| v.as_str()).map(str::to_owned);
+    Some(KeptSession { origin: text("origin")?, token: text("token")?, account: text("account")?, project: text("project") })
+}
+
+pub(crate) fn forget_session() {
+    if let Some(store) = this_tab() {
+        let _ = store.remove_item(KEPT_SESSION);
+    }
+}
+
+/// True while the page is back from the cloud site with a sign-in answer to finish (the address carries `code=`).
+pub(crate) fn back_from_sign_in_pending() -> Option<()> {
+    web_sys::window()?.location().hash().ok()?.contains("code=").then_some(())
+}
+
 /// The page's own address (for example `https://acme.example`): the SAM server this page was served from.
 pub(crate) fn page_origin() -> Option<String> {
     web_sys::window()?.location().origin().ok().filter(|origin| !origin.is_empty() && origin != "null")
+}
+
+/// Tells the page whether there are unsaved changes (the `data-unsaved` attribute on the body), so its leave-page
+/// question (index.html) is asked only then.
+pub(crate) fn set_unsaved(on: bool) {
+    if let Some(body) = web_sys::window().and_then(|w| w.document()).and_then(|d| d.body()) {
+        let _ = if on { body.set_attribute("data-unsaved", "1") } else { body.remove_attribute("data-unsaved") };
+    }
 }

@@ -12,6 +12,24 @@
   <canvas id="sam_canvas"></canvas>
   <div id="sam_loading">Opening SAM Scheduler…</div>
   <div id="sam_status" role="alert" hidden></div>
+  <script>
+    // Keys the browser would take for itself, which SAM uses: reload (F5), help (F1), save (Ctrl+S), print (Ctrl+P),
+    // open (Ctrl+O) and find (Ctrl+F). The page still sees the key; only the browser's own action is stopped.
+    window.addEventListener("keydown", function (e) {
+      var ctrl = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey;
+      var key = (e.key || "").toLowerCase();
+      if (e.key === "F5" || e.key === "F1" || (ctrl && (key === "s" || key === "p" || key === "o" || key === "f"))) {
+        e.preventDefault();
+      }
+    }, true);
+    // Closing or reloading the page asks first while there are unsaved changes (the app sets data-unsaved on the body).
+    window.addEventListener("beforeunload", function (e) {
+      if (document.body && document.body.hasAttribute("data-unsaved")) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+  </script>
   <noscript>
     <div class="sam-message">SAM Scheduler runs in the browser and needs JavaScript. Turn JavaScript on for this page, then reload it.</div>
   </noscript>
