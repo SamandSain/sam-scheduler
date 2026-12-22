@@ -277,12 +277,17 @@ fn unsupported_progress_constraints_links_settings_and_opaque_records_stay_guard
         }
         let d: ProjectDocument = serde_json::from_value(v).unwrap();
         let before = bytes(&d);
-        if preview(&d, [0, 0, 0]).is_ok() {
-            admitted.push(path);
+        match preview(&d, [0, 0, 0]) {
+            Ok(_) => admitted.push(path),
+            Err(e) => println!("refused {path}: {e}"),
         }
         assert_eq!(bytes(&d), before);
     }
-    assert_eq!(admitted, ["deadline"]);
+    // 21 Dec 2026: lags, other link types and a changed remaining duration are leveled on
+    // the general rules now, as an imported project is; real constraints are covered by leveling_all_links_contract.rs.
+    // The "constraint" case here is a raw record SAM keeps as opaque, which calculation itself refuses.
+    println!("admitted {admitted:?}");
+    assert_eq!(admitted, ["lag", "type", "deadline", "duration"]);
 }
 #[test]
 fn resource_closure_cannot_split_task_and_total_horizon_is_guarded() {

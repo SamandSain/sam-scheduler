@@ -2,6 +2,10 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.6]
+
+- **Resource leveling.** Level Resources now works on projects made in SAM that use Start-to-Start, Finish-to-Finish or Start-to-Finish relationships, leads and lags, or activity constraints. Before, SAM refused to level them. Activities are delayed only where a resource would be overallocated, and every relationship and constraint still holds on the leveled dates.
+
 ## [0.4.5]
 
 - **Projects on a shared or cloud server.** Commands that used to be unavailable in a server project now work there: activity, project, resource and role codes, calendars, reports, tracking layouts, layouts, Global Change, Replace, Spell Check, Top Down Estimation, Resources by Role, project expenses, resource curves and shifts, and Revision History. Each change is checked and saved on the server as one step. The few commands that still can't run in a server project are greyed out and say why.

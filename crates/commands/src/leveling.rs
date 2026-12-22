@@ -577,6 +577,11 @@ fn preview_with_closed_demand(
         return preview_compat(document, request, &doc, &req, closed_demand);
     }
     crate::require_capacity_edit(&doc)?;
+    // A project made in SAM with SS/FF/SF links, leads or lags, constraints or other shapes the native leveler
+    // does not take is leveled on the general rules, as an imported project is.
+    if !native_leveler_takes(&doc.input) {
+        return preview_compat(document, request, &doc, &req, closed_demand);
+    }
     require_level_calculation(&doc)?;
     let outcome = sam_engine::preview_leveling(
         &doc.input,
@@ -611,6 +616,34 @@ fn preview_with_closed_demand(
         compat_schedule: None,
         leveled_costs,
     })
+}
+
+/// Whether the engine's native leveler takes this project: Task Dependent activities only, zero-lag Finish-to-Start
+/// links and no constraints or expected finish (the shape its `leveling_baseline` checks again). A project outside it is
+/// leveled on the general rules (`level_compat`), which take every relationship type, leads and lags, constraints and
+/// Resource Dependent work.
+/// It lives here and not in the engine: the engine's source identity decides whether saved dates are current, and a
+/// change there makes every schedule saved by an earlier release look out of date.
+fn native_leveler_takes(p: &sam_domain::schedule::ProjectSnapshot) -> bool {
+    let progress_taken = |a: &sam_domain::schedule::Activity| match a.status.as_str() {
+        "not_started" => {
+            a.actual_start.is_none() && a.actual_finish.is_none() && a.remaining_duration_hours.is_none_or(|v| v == a.duration_hours)
+        }
+        "in_progress" => {
+            a.actual_start.is_some() && a.actual_finish.is_none() && a.remaining_duration_hours.is_none_or(|v| v <= a.duration_hours)
+        }
+        "completed" => a.actual_start.is_some() && a.actual_finish.is_some(),
+        _ => false,
+    };
+    !p.activities.is_empty()
+        && p.activities.iter().all(|a| {
+            a.activity_type == "task_dependent"
+                && matches!(a.duration_type.as_str(), "fixed_duration_and_units" | "fixed_duration" | "fixed_units" | "fixed_units_per_time")
+                && progress_taken(a)
+                && a.constraints.is_empty()
+                && a.expected_finish.is_none()
+        })
+        && p.relationships.iter().all(|r| r.relationship_type == "FS" && r.lag_hours.minutes() == 0)
 }
 
 /// Level Resources on a project imported from the standard behaviour: The standard rules (`sam_engine::level_compat`), on the
