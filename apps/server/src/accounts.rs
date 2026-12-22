@@ -55,6 +55,9 @@ pub(crate) struct Grant {
     /// The resources the grant is limited to (ADMINISTRATION-002 part 2); absent means every resource.
     #[serde(skip_serializing_if = "Option::is_none")]
     resource_roots: Option<Vec<String>>,
+    /// The role is the whole team's, not given to this account on purpose (team_access.rs); present only when true.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    team: bool,
 }
 
 /// The canonical resource access list of a set-resource-roots request: sorted, `None` when it names no resource.
@@ -71,7 +74,7 @@ fn legacy_role(profile: &str) -> Option<&'static str> {
 }
 
 fn grant_of(project_id: String, profile: String) -> Grant {
-    Grant { role: legacy_role(&profile), project_id, profile, resource_roots: None }
+    Grant { role: legacy_role(&profile), project_id, profile, resource_roots: None, team: false }
 }
 
 /// The profile a grant request names: `profile` as written, or `role` as the built-in profile of that name.
@@ -197,9 +200,9 @@ async fn view(tx: &Transaction<'_>, id: &str, lock: bool, lock_grants: bool) -> 
     let administrator = tx.query_opt("SELECT 1 FROM sam_admins WHERE account_id = $1", &[&id]).await?.is_some();
     let seat = seats::seat_of(tx, id).await?;
     let grant_suffix = if lock_grants { " FOR UPDATE" } else { "" };
-    let grants = tx.query(&format!("SELECT project_id, profile, resource_roots FROM sam_project_memberships
+    let grants = tx.query(&format!("SELECT project_id, profile, resource_roots, granted_by_obs = '' FROM sam_project_memberships
         WHERE account_id = $1 ORDER BY project_id COLLATE \"C\"{grant_suffix}"), &[&id]).await?
-.iter().map(|r| Grant { resource_roots: r.get(2), ..grant_of(r.get(0), r.get(1)) }).collect();
+.iter().map(|r| Grant { resource_roots: r.get(2), team: r.get::<_, Option<bool>>(3) == Some(true), ..grant_of(r.get(0), r.get(1)) }).collect();
     Ok(Some(AccountView {
         account_id: row.get(0), disabled: row.get(1), has_token: row.get(2),
         administrator, seat, revision: row.get(3), has_password: row.get(4), deleted: row.get(5), grants,
@@ -269,7 +272,8 @@ async fn stage(tx: &Transaction<'_>, actor: &Account, request: &AccountRequest, 
         let credential = if has_password { "a SAM password" } else { "a new token that is shown once when you commit" };
         let seat = request.seat.clone().unwrap_or_else(|| seats::EDITOR.to_string());
         if seat == seats::EDITOR { seats::require_room(tx, id).await?; }
-        effects.push(format!("Creates account {id} at revision 1, enabled, with {} {seat} seat, no project roles and {credential}.", seat_article(&seat)));
+        effects.push(format!("Creates account {id} at revision 1, enabled, with {} {seat} seat, {} and {credential}.", seat_article(&seat),
+            if crate::team_access::on() { "the team's role on every project" } else { "no project roles" }));
         AccountView { account_id: id.into(), disabled: false, deleted: false, has_token: !has_password, has_password,
             administrator: false, seat, revision: 1, grants: Vec::new() }
     } else {
@@ -347,7 +351,8 @@ async fn stage(tx: &Transaction<'_>, actor: &Account, request: &AccountRequest, 
             }
             "grant" | "change-role" | "remove-grant" => {
                 let project = request.project_id.as_deref().unwrap_or_default();
-                let held = current.grants.iter().find(|g| g.project_id == project).map(|g| g.profile.clone());
+                let grant = current.grants.iter().find(|g| g.project_id == project);
+                let (held, team) = (grant.map(|g| g.profile.clone()), grant.is_some_and(|g| g.team));
                 let project_exists = tx.query_opt("SELECT 1 FROM sam_projects WHERE project_id = $1", &[&project]).await?.is_some();
                 match (action, held.as_deref()) {
                     ("grant", Some(role)) => return Err(invalid(format!("Account {id} already has the profile {role} on project {project}. Use change-role."))),
@@ -371,6 +376,11 @@ async fn stage(tx: &Transaction<'_>, actor: &Account, request: &AccountRequest, 
                             *grant = Grant { resource_roots: grant.resource_roots.take(), ..grant_of(project.into(), role.clone()) };
                         }
                     }
+                    _ if team => return Err(invalid(format!("The whole team can open every project, so account {id} keeps this one. Give the account another role on it, or turn off team access."))),
+                    _ if crate::team_access::on() => {
+                        effects.push(format!("Removes the profile {} of account {id} on project {project}. The account has the team's role on it again.", held.unwrap_or_default()));
+                        after.grants.retain(|g| g.project_id != project);
+                    }
                     _ => {
                         effects.push(format!("Removes the profile {} of account {id} on project {project}. The account can no longer open it.", held.unwrap_or_default()));
                         after.grants.retain(|g| g.project_id != project);
@@ -391,6 +401,7 @@ async fn stage(tx: &Transaction<'_>, actor: &Account, request: &AccountRequest, 
                     None => format!("Gives account {id} access to every resource of project {project}."),
                 });
                 grant.resource_roots = roots;
+                grant.team = false;
             }
             "make-admin" => {
                 if current.administrator { return Err(invalid(format!("Account {id} is already an administrator."))); }
@@ -591,11 +602,11 @@ impl Store {
 .ok_or_else(|| invalid(format!("There is no project {project}.")))?;
                         tx.execute("INSERT INTO sam_project_memberships (project_id, account_id, profile) VALUES ($1, $2, $3)", &[&project, &id, &role]).await?;
                     }
-                    "change-role" => { tx.execute("UPDATE sam_project_memberships SET profile = $3 WHERE project_id = $1 AND account_id = $2", &[&project, &id, &role]).await?; }
+                    "change-role" => { tx.execute("UPDATE sam_project_memberships SET profile = $3, granted_by_obs = NULL WHERE project_id = $1 AND account_id = $2", &[&project, &id, &role]).await?; }
                     "remove-grant" => { tx.execute("DELETE FROM sam_project_memberships WHERE project_id = $1 AND account_id = $2", &[&project, &id]).await?; }
                     "set-resource-roots" => {
                         let roots = canonical_roots(request)?;
-                        tx.execute("UPDATE sam_project_memberships SET resource_roots = $3 WHERE project_id = $1 AND account_id = $2", &[&project, &id, &roots]).await?;
+                        tx.execute("UPDATE sam_project_memberships SET resource_roots = $3, granted_by_obs = NULL WHERE project_id = $1 AND account_id = $2", &[&project, &id, &roots]).await?;
                     }
                     "set-seat" => seats::save_seat(&tx, id, &preview.after.seat).await?,
                     "make-admin" => { tx.execute("INSERT INTO sam_admins (account_id) VALUES ($1)", &[&id]).await?; }
@@ -605,6 +616,7 @@ impl Store {
                 tx.execute("UPDATE sam_accounts SET revision = revision + 1 WHERE account_id = $1", &[&id]).await?;
             }
         }
+        if request.action != "delete" { crate::team_access::account(&tx, id).await?; }
         let after = view(&tx, id, false, false).await?.ok_or(Failure::Invariant("A committed account disappeared."))?;
         if request.action == "delete" && after != preview.after { return Err(Failure::PreviewMismatch); }
         crate::identity::record_audit(&tx, &actor.id, id, &request.action, request.expected_revision, after.revision, &preview.effects.join(" ")).await?;

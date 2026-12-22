@@ -164,8 +164,9 @@ impl Store {
         let tx = client.build_transaction().read_only(true)
 .isolation_level(IsolationLevel::RepeatableRead).start().await?;
         crate::authz::authorize_active(&tx, account).await?;
-        // An administrator manages every namespace of the server; any other account only those it was granted.
-        let rows = if crate::authz::authorize_admin(&tx, account, false).await.is_ok() {
+        // An administrator manages every namespace of the server, and an editor that may add projects places them in any of
+        // them; any other account only those it was granted.
+        let rows = if crate::authz::authorize_add_projects(&tx, account, false).await.is_ok() {
             tx.query("SELECT source_namespace FROM sam_migration_eps_directories ORDER BY source_namespace", &[]).await?
         } else {
             tx.query(
@@ -184,8 +185,18 @@ impl Store {
         let mut client = self.pool.get().await?;
         let tx = client.build_transaction().read_only(true)
 .isolation_level(IsolationLevel::RepeatableRead).start().await?;
-        require_manager(&tx, namespace, account, false).await?;
-        let result = managed_directory(read(&tx, namespace).await?, mapped_projects(&tx, namespace).await?);
+        let manages = match require_manager(&tx, namespace, account, false).await {
+            Err(Failure::EpsForbidden) => { crate::authz::authorize_add_projects(&tx, account, false).await.map_err(|_| Failure::EpsForbidden)?; false }
+            other => { other?; true }
+        };
+        let mut result = managed_directory(read(&tx, namespace).await?, mapped_projects(&tx, namespace).await?);
+        if !manages {
+            // Whoever only adds projects sees the tree, and in it only the projects they have a role on.
+            let own: BTreeSet<String> = tx.query("SELECT project_id FROM sam_project_memberships WHERE account_id = $1", &[&account.id]).await?
+.into_iter().map(|row| row.get(0)).collect();
+            result.directory.placements.retain(|project, _| own.contains(project));
+            result.projects.retain(|project| own.contains(project));
+        }
         tx.commit().await?;
         Ok(result)
     }

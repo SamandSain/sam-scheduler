@@ -431,7 +431,7 @@ async fn create_project(
             return Err(project_error(id, format!("Grant account {} is missing.", grant.account_id)));
         }
     }
-    Ok(())
+    crate::team_access::project(tx, Some(id)).await
 }
 
 async fn edit_project(

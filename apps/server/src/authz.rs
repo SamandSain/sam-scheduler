@@ -68,6 +68,8 @@ pub(crate) enum Need {
     PasswordLogin,
     Project(Privilege),
     Administrator,
+    /// An administrator, or an editor where editors add projects (team_access.rs).
+    AddProjects,
     EpsManager,
     /// Any enabled account, answering only with its own grants.
     Authenticated,
@@ -141,7 +143,8 @@ pub(crate) fn route_need(pattern: &str) -> Option<Need> {
         // OBS (STRUCTURE-004): every account reads it; administrators change it.
         "/api/v1/obs" => Some(Need::Authenticated),
         "/api/v1/admin/obs" | "/api/v1/admin/obs-import" | "/api/v1/admin/obs-import-preview" => Some(Need::Administrator),
-        "/api/v1/admin/source-import" | "/api/v1/admin/source-import-preview" => Some(Need::Administrator),
+        // The store then asks for an administrator when the file replaces a project or changes the OBS.
+        "/api/v1/admin/source-import" | "/api/v1/admin/source-import-preview" => Some(Need::AddProjects),
         "/api/v1/admin/global-security" | "/api/v1/admin/global-security-preview"
         | "/api/v1/admin/cpp-templates" | "/api/v1/admin/cpp-templates-preview" => Some(Need::Administrator),
         "/api/v1/xlsx-import" | "/api/v1/xlsx-import-preview" | "/api/v1/exchange-templates"
@@ -353,6 +356,17 @@ pub(crate) fn route_global(pattern: &str) -> Option<&'static str> {
     })
 }
 
+/// Who may make a project: an administrator, or an editor on a server where editors add projects.
+pub(crate) async fn authorize_add_projects(tx: &Transaction<'_>, account: &Account, lock: bool) -> Result<(), Failure> {
+    match authorize_admin(tx, account, lock).await {
+        Err(Failure::AdminRequired) => {
+            if credential_is_active(tx, account, lock).await? && crate::team_access::is_adding_editor(tx, &account.id).await? { Ok(()) }
+            else { Err(Failure::AdminRequired) }
+        }
+        other => other,
+    }
+}
+
 /// An EPS manager of `namespace` that is enabled and presents its current token.
 pub(crate) async fn authorize_eps_manager(
     tx: &Transaction<'_>, namespace: &str, account: &Account, lock: bool,
@@ -418,6 +432,12 @@ impl Store {
             Need::Administrator => (None, true),
             Need::Authenticated if account.global.is_some() => (None, false),
             Need::EpsManager => return self.eps_door(account).await,
+            Need::AddProjects => {
+                let mut client = self.pool().get().await?;
+                let tx = client.build_transaction().isolation_level(IsolationLevel::RepeatableRead).read_only(true).start().await?;
+                authorize_add_projects(&tx, account, false).await?;
+                return Ok(tx.commit().await?);
+            }
             Need::Authenticated => return Ok(()),
             Need::PasswordLogin => return Err(Failure::UnmappedRoute),
         };
@@ -437,8 +457,8 @@ impl Store {
         Ok(())
     }
 
-    /// The door of an EPS-manager route: an enabled administrator, or an enabled account that manages at least one
-    /// EPS namespace. Any other account is refused before the body is read; the handler then decides the named
+    /// The door of an EPS-manager route: an enabled administrator, an enabled account that manages at least one
+    /// EPS namespace, or an editor that may add projects and so has to see where they go. Any other account is refused before the body is read; the handler then decides the named
     /// namespace inside its own transaction.
     async fn eps_door(&self, account: &Account) -> Result<(), Failure> {
         let mut client = self.pool().get().await?;
@@ -446,7 +466,7 @@ impl Store {
         if !credential_is_active(&tx, account, false).await? {
             return Err(Failure::EpsForbidden);
         }
-        let allowed = match authorize_admin(&tx, account, false).await {
+        let allowed = match authorize_add_projects(&tx, account, false).await {
             Ok(()) => true,
             Err(Failure::AdminRequired) => tx
 .query_opt("SELECT 1 FROM sam_eps_managers WHERE account_id = $1 LIMIT 1", &[&account.id])
@@ -568,6 +588,10 @@ mod tests {
             let need = route_need(path).unwrap_or_else(|| panic!("{path} has no privilege mapping"));
             if scoped_by_the_store.contains(path) {
                 assert_eq!(need, Need::Authenticated, "{path}");
+            } else if ["/api/v1/admin/source-import", "/api/v1/admin/source-import-preview"].contains(path) {
+                // An administrator, or an editor where SAM_EDITORS_ADD_PROJECTS is on; everybody else is refused at the door
+                // (passwords/tests.rs, editors_add_projects_only_where_the_setting_says_so...).
+                assert_eq!(need, Need::AddProjects, "{path}");
             } else {
                 assert!(matches!(need, Need::Administrator | Need::EpsManager), "{path} must be refused to an account with no grants, found {need:?}");
             }

@@ -826,6 +826,7 @@ impl Store {
                 "This project is already provisioned.".into(),
 ));
         }
+        crate::team_access::project(&tx, Some(&id)).await?;
         tx.commit().await?;
         Ok(id)
     }
@@ -863,6 +864,7 @@ impl Store {
                 &[&id, &digest.as_slice()],
 )
 .await?;
+        crate::team_access::account(&tx, id).await?;
         tx.commit().await?;
         Ok(())
     }
@@ -896,7 +898,7 @@ impl Store {
         crate::seats::require_profile_fits(&tx, account, profile).await?;
         tx.execute(
             "INSERT INTO sam_project_memberships (project_id, account_id, profile) VALUES ($1, $2, $3)
-             ON CONFLICT (project_id, account_id) DO UPDATE SET profile = excluded.profile",
+             ON CONFLICT (project_id, account_id) DO UPDATE SET profile = excluded.profile, granted_by_obs = NULL",
             &[&project, &account, &profile],
 ).await?;
         tx.execute("UPDATE sam_accounts SET revision = revision + 1 WHERE account_id = $1", &[&account]).await?;

@@ -62,6 +62,14 @@
 # Account names, separated by commas, that do not count toward SAM_MAX_EDITORS.
 #SAM_SEAT_EXEMPT=
 
+# Set to on to let every account open every project: an editor seat can change them, a viewer seat
+# can only look. A role you give on purpose still wins.
+#SAM_TEAM_ACCESS=
+
+# Set to on to let every editor seat make projects and bring them in from files. Without it only an
+# administrator does.
+#SAM_EDITORS_ADD_PROJECTS=
+
 # Set to loopback when a web server on this same computer passes requests to the server (it does the HTTPS). The client's
 # address is then read from the right-most entry of X-Forwarded-For, only for connections from this computer.
 #SAM_TRUSTED_PROXY=loopback

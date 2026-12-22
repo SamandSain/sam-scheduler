@@ -364,6 +364,7 @@ impl Store {
 .ok_or_else(|| invalid(format!("There is no project {}.", grant.project_id)))?;
                 tx.execute("INSERT INTO sam_project_memberships (project_id, account_id, profile) VALUES ($1, $2, $3)", &[&grant.project_id, &id, &grant.profile]).await?;
             }
+            crate::team_access::account(&tx, id).await?;
             record_audit(&tx, actor_id, id, "ldif-add", 0, 1, &format!("Created from the LDIF entry {}.", add.dn)).await?;
             tokens.push(json!({"account_id": id, "token": token}));
         }

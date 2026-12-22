@@ -6,7 +6,8 @@
 //! - A user's OBS assignment gives its project security profile on every project whose responsible manager
 //!   is that OBS element or one below it. Those grants are written into sam_project_memberships with
 //!   `granted_by_obs`, so every existing access query sees them; `sync` rewrites them after a change of the
-//!   assignments, of the OBS, or of a project's responsible manager. An explicit grant always wins.
+//!   assignments, of the OBS, or of a project's responsible manager. An explicit grant always wins. An empty
+//!   `granted_by_obs` marks a role the whole team has (team_access.rs); an OBS assignment wins over it.
 use crate::{authz::authorize_admin, error::Failure, store::{Account, Store}};
 use sam_domain::global_security::{Change, Settings, ancestors};
 use sam_commands::lan::PreviewCommit;
@@ -92,12 +93,9 @@ pub(crate) async fn sync(tx: &Transaction<'_>, only: Option<(&str, &ProjectState
         None => managers(tx).await?,
     };
     match only {
-        Some((id, _)) => tx.execute("DELETE FROM sam_project_memberships WHERE granted_by_obs IS NOT NULL AND project_id = $1", &[&id]).await?,
-        None => tx.execute("DELETE FROM sam_project_memberships WHERE granted_by_obs IS NOT NULL", &[]).await?,
+        Some((id, _)) => tx.execute("DELETE FROM sam_project_memberships WHERE granted_by_obs <> '' AND project_id = $1", &[&id]).await?,
+        None => tx.execute("DELETE FROM sam_project_memberships WHERE granted_by_obs <> ''", &[]).await?,
     };
-    if settings.user_obs.is_empty() {
-        return Ok(());
-    }
     let accounts: BTreeSet<String> = settings.user_obs.iter().map(|u| u.account.clone()).collect();
     for (project, manager) in &projects {
         let chain = ancestors(&obs, manager);
@@ -105,14 +103,17 @@ pub(crate) async fn sync(tx: &Transaction<'_>, only: Option<(&str, &ProjectState
             if let Some((element, profile)) = settings.obs_profile(account, &chain) {
                 tx.execute(
                     "INSERT INTO sam_project_memberships (project_id, account_id, profile, granted_by_obs)
-                     VALUES ($1, $2, $3, $4) ON CONFLICT (project_id, account_id) DO NOTHING",
+                     VALUES ($1, $2, $3, $4) ON CONFLICT (project_id, account_id) DO UPDATE
+                         SET profile = excluded.profile, granted_by_obs = excluded.granted_by_obs
+                         WHERE sam_project_memberships.granted_by_obs = ''",
                     &[project, account, &profile, &element],
 )
 .await?;
             }
         }
     }
-    Ok(())
+    // Whoever is left without a role gets the team's, when the server shares its projects with the whole team.
+    crate::team_access::project(tx, only.map(|(id, _)| id)).await
 }
 
 impl Store {

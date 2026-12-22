@@ -8,6 +8,7 @@ macro_rules! fault_point { ($point:expr) => { crate::fault::hit($point) }; }
 macro_rules! fault_point { ($point:expr) => { Ok::<(), crate::error::Failure>(()) }; }
 mod accounts;
 mod seats;
+mod team_access;
 mod client_address;
 mod passwords;
 mod admin_preferences;
@@ -71,7 +72,7 @@ use std::{env, fs, net::SocketAddr, path::PathBuf, process::ExitCode, time::Dura
 use store::{Store, builtin_profile_for_role, token_digest};
 use tokio::{net::TcpListener, signal};
 
-const USAGE: &str = "sam-server [--config <settings-file>] [serve | setup <admin-name> [--password-file <file>] | check-settings | new-certificate <cert.pem> <key.pem> <host name>... | install-service | uninstall-service | service-status | migrate | seed <state.json> | apply-migration <reviewed-batch.json> [<preview-sha256>] | show-migration-eps <source-namespace> | company-calendars <source-namespace> | preview-company-calendar <reviewed-calendar.json> | commit-company-calendar <reviewed-calendar.json> <preview-sha256> | preview-company-resource <reviewed-resource.json> | commit-company-resource <reviewed-resource.json> <preview-sha256> | apply-company-object <reviewed-object.json> | check-company-fields <reviewed-fields.json> | apply-company-fields <reviewed-fields.json> | account <account-id> | \
+const USAGE: &str = "sam-server [--config <settings-file>] [serve | setup <admin-name> [--password-file <file>] | set-password <account-id> [--password-file <file>] | check-settings | new-certificate <cert.pem> <key.pem> <host name>... | install-service | uninstall-service | service-status | migrate | seed <state.json> | apply-migration <reviewed-batch.json> [<preview-sha256>] | show-migration-eps <source-namespace> | company-calendars <source-namespace> | preview-company-calendar <reviewed-calendar.json> | commit-company-calendar <reviewed-calendar.json> <preview-sha256> | preview-company-resource <reviewed-resource.json> | commit-company-resource <reviewed-resource.json> <preview-sha256> | apply-company-object <reviewed-object.json> | check-company-fields <reviewed-fields.json> | apply-company-fields <reviewed-fields.json> | account <account-id> | \
 role <project-id> <account-id> <viewer|editor> | profile <project-id> <account-id> <profile-name> | admin <account-id> <grant|revoke> | backup-now | verify-backup <backup-folder> | restore-backup <backup-folder> | restore-project <backup-folder> <project-id> [revision] | prune-backups <folder> <keep> | preview-migration <reviewed-batch.json> | table-digests | eps-manager <source-namespace> <account-id> <grant|revoke> | new-secret-key <file>]";
 
 fn main() -> ExitCode {
@@ -127,6 +128,8 @@ async fn run(args: Vec<String>) -> Result<(), Failure> {
             let arguments = setup::parse_setup_arguments(rest).map_err(Failure::Invalid)?;
             setup::setup(arguments).await?;
         }
+        ["set-password", account] => setup::set_password(account, None).await?,
+        ["set-password", account, "--password-file", file] => setup::set_password(account, Some(std::path::Path::new(file))).await?,
         ["new-certificate", certificate, key, hosts @ ..] => {
             setup::new_certificate(std::path::Path::new(certificate), std::path::Path::new(key), hosts)?;
         }
@@ -325,7 +328,7 @@ impl Listen {
 .unwrap_or_else(|| "127.0.0.1:8080".into())
 .parse::<SocketAddr>()
 .map_err(|_| Failure::Invalid("SAM_LISTEN must be an IP address and port.".into()))?;
-        if let Some(problem) = client_address::settings_problem().or_else(seats::settings_problem).or_else(web::settings_problem).or_else(cloud_sign_in::settings_problem) {
+        if let Some(problem) = client_address::settings_problem().or_else(seats::settings_problem).or_else(team_access::settings_problem).or_else(web::settings_problem).or_else(cloud_sign_in::settings_problem) {
             return Err(Failure::Invalid(problem));
         }
         let certificate = settings::var_os("SAM_TLS_CERT_PEM");
@@ -370,6 +373,7 @@ pub(crate) async fn serve_command(shutdown: impl std::future::Future<Output = ()
         for removed in backup::remove_partials(dir) { logging::line(&format!("Removed an unfinished backup folder: {}", removed.display())); }
     }
     if let Some(note) = setup::ensure_backup_schedule(&store).await? { logging::line(&format!("SAM server backups: {note}")); }
+    if team_access::apply(&store).await? { logging::line("SAM server team access: every account opens every project (SAM_TEAM_ACCESS)"); }
     let interrupted = jobs::recover_interrupted(&store).await?;
     if interrupted > 0 { logging::line(&format!("Marked {interrupted} interrupted job run(s) failed.")); }
     let tick = settings::var("SAM_JOB_TICK_MS").and_then(|v| v.parse::<u64>().ok()).unwrap_or(1000).max(50);

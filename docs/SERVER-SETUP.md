@@ -71,9 +71,9 @@ Reload PostgreSQL. Make sure PostgreSQL is not reachable beyond this computer: i
 
 Unpack the server zip into `C:\Program Files\SAM Scheduler Server`:
 
-    Expand-Archive -Path .\SAM-Scheduler-Server-0.4.6-windows.zip -DestinationPath "C:\Program Files\SAM Scheduler Server"
+    Expand-Archive -Path .\SAM-Scheduler-Server-0.4.7-windows.zip -DestinationPath "C:\Program Files\SAM Scheduler Server"
 
-The folder holds `sam-server.exe` and `vcruntime140.dll` (keep the two side by side), `server.conf.example`, this guide (`SERVER-SETUP.md`), the Linux unit file `sam-server.service`, `MANIFEST.json` (the list of the files and their checksums), `LICENSE` and `THIRD-PARTY-NOTICES.md`. Check the file first: compare the SHA-256 of the zip (`Get-FileHash .\SAM-Scheduler-Server-0.4.6-windows.zip`) with the line for it in `SHA256SUMS.txt` from the same download. Once Sam&Sain's code signing is set up, `sam-server.exe` carries a signature too (right-click, Properties, Digital Signatures) and you check that before you run it; until then the program shows as not signed (`Get-AuthenticodeSignature` says NotSigned) and that is expected.
+The folder holds `sam-server.exe` and `vcruntime140.dll` (keep the two side by side), `server.conf.example`, this guide (`SERVER-SETUP.md`), the Linux unit file `sam-server.service`, `MANIFEST.json` (the list of the files and their checksums), `LICENSE` and `THIRD-PARTY-NOTICES.md`. Check the file first: compare the SHA-256 of the zip (`Get-FileHash .\SAM-Scheduler-Server-0.4.7-windows.zip`) with the line for it in `SHA256SUMS.txt` from the same download. Once Sam&Sain's code signing is set up, `sam-server.exe` carries a signature too (right-click, Properties, Digital Signatures) and you check that before you run it; until then the program shows as not signed (`Get-AuthenticodeSignature` says NotSigned) and that is expected.
 
 The folder is not on the command path, so every `sam-server` command in this guide is run from inside it: in the administrator prompt `cd "C:\Program Files\SAM Scheduler Server"` and type `.\sam-server.exe` where the guide says `sam-server` (or add the folder to the system `PATH`).
 
@@ -224,6 +224,8 @@ Every account has a seat, `editor` (the default) or `viewer`. A viewer seat can 
 - Admin > SAM Accounts... shows each account's seat. The preview-and-confirm account request `set-seat` changes it (`"action": "set-seat", "seat": "viewer"`); creating an account may name a seat too. Moving an account to a viewer seat is refused while it is an administrator or holds a profile that allows changes; change those first. Editing a profile so that it allows changes is refused while a viewer-seat account holds it.
 - `SAM_MAX_EDITORS` (a whole number, 0 or more) limits how many enabled editor accounts the server has. Without it there is no limit. When the limit is full, creating an editor account, enabling a disabled editor and giving an account an editor seat are refused with the error code `seat_limit`; viewer accounts are always allowed. Lowering the limit below the current number removes nobody; it only stops new editors.
 - `SAM_SEAT_EXEMPT` lists account names, separated by commas, that are not counted (for example an account used only to manage accounts). The names are compared ignoring letter case.
+- `SAM_TEAM_ACCESS=on` lets every account open every project, new ones included: an editor seat gets the built-in Editor profile on each, a viewer seat Viewer. A role you give on purpose wins, so you can still limit one person on one project. Turning it off and restarting takes those roles away again and leaves the ones you gave. Accounts in `SAM_SEAT_EXEMPT` get nothing from it. The default is off.
+- `SAM_EDITORS_ADD_PROJECTS=on` lets every editor seat make a project (File > New) and bring one in from a file as a new project. Without it only an administrator does, and an EPS manager in its own EPS. Replacing or deleting a project, and changing the EPS or the OBS, stay with the administrators. The default is off.
 - `GET /api/v1/admin/seats` (administrators) answers how many editors are in use, the limit, how many are free, how many viewers there are and the exempt names.
 
 Accounts that existed before seats were added are editors. The server-machine commands `sam-server role`, `profile` and `admin` follow the same rules.
@@ -293,7 +295,7 @@ A restore always goes into a new, empty database; it never overwrites a database
 
 1. Create a new empty database as in 3.1 (for example `sam_restored`, owner `sam_server`).
 2. Point `SAM_DATABASE_URL` at it (in the settings file or just for this command).
-3. Put the original secret key file back at the place SAM_SECRET_KEY_FILE names. The restore refuses to start until that file exists, and without the original key the restored passwords and sign-ins cannot be used.
+3. Put the original secret key file back at the place SAM_SECRET_KEY_FILE names. The restore refuses to start until that file exists. Without the original key the restored passwords and sign-ins cannot be used: make a new key with `sam-server new-secret-key FILE`, and after step 4 give yourself a password with `sam-server set-password YOUR-ACCOUNT`. Then set the others' passwords in Admin > SAM Accounts.
 4. Run `sam-server restore-backup "D:\SAM Backups\backup-...-runN"`. It verifies the backup, brings the tables to the right version, loads every table and checks the result against the backup. It prints how many tables and rows it restored.
 5. Start the server and sign in from a desktop.
 
@@ -358,6 +360,7 @@ To go back: stop the service, put the old program back, restore the backup into 
 | `sam-server backup-now` | Writes and checks a backup now, in `SAM_BACKUP_DIR`, the same way the nightly job does (copy folder and how many to keep included). Prints the backup folder, and nothing else, on standard output; exits with an error unless the backup verified. |
 | `sam-server verify-backup FOLDER` | Checks a backup against its manifest. |
 | `sam-server restore-backup FOLDER` | Restores a whole backup into a new empty database. |
+| `sam-server set-password ACCOUNT [--password-file FILE]` | Gives an account a new password from the server computer: for an administrator who forgot theirs, or after a restore with a new key. |
 | `sam-server restore-project FOLDER PROJECT-ID [REVISION]` | Brings one project back as a new revision. |
 | `sam-server prune-backups FOLDER KEEP` | Removes all but the newest KEEP backups from a folder. |
 | `sam-server table-digests` | Row counts and checksums per table, for comparing databases. |

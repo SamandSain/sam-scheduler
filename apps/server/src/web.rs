@@ -69,6 +69,10 @@ async fn answer(dir: &Path, method: &Method, path: &str) -> Response {
             headers.insert(header::CACHE_CONTROL, HeaderValue::from_static(cache_control(name)));
             headers.insert(header::CONTENT_LENGTH, HeaderValue::from(length));
             headers.insert(HeaderName::from_static("x-content-type-options"), HeaderValue::from_static("nosniff"));
+            // Nobody may show SAM inside a page of their own and lead a signed-in person's clicks.
+            headers.insert(header::X_FRAME_OPTIONS, HeaderValue::from_static("DENY"));
+            headers.insert(header::CONTENT_SECURITY_POLICY, HeaderValue::from_static("frame-ancestors 'none'"));
+            headers.insert(header::REFERRER_POLICY, HeaderValue::from_static("same-origin"));
             response
         }
         _ => StatusCode::NOT_FOUND.into_response(),

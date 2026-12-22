@@ -221,12 +221,45 @@ async fn create_first_administrator(store: &Store, name: &str, password: String)
     tx.execute("INSERT INTO sam_accounts (account_id) VALUES ($1)", &[&name]).await?;
     hash.save(&tx, name).await?;
     tx.execute("INSERT INTO sam_admins (account_id) VALUES ($1)", &[&name]).await?;
+    crate::team_access::account(&tx, name).await?;
     tx.execute("UPDATE sam_accounts SET revision = revision + 1 WHERE account_id = $1", &[&name]).await?;
     let revision: i64 = tx.query_one("SELECT revision FROM sam_accounts WHERE account_id = $1", &[&name]).await?.get(0);
     crate::identity::record_audit(&tx, "setup", name, "create-first-administrator", 0, revision,
         "Created the first administrator with a password (sam-server setup).").await?;
     tx.commit().await?;
     Ok(true)
+}
+
+/// `sam-server set-password`: a new password for one account, by whoever runs the server. For an administrator who forgot theirs,
+/// and after restoring a backup with a new secret key or away from Sam&Sain Cloud, when nobody can sign in any more.
+pub(crate) async fn set_password(name: &str, file: Option<&Path>) -> Result<(), Failure> {
+    let store = connect_checked().await?;
+    store.check_schema().await?;
+    let (id, disabled) = {
+        let client = store.pool().get().await?;
+        let row = client.query_opt("SELECT account_id, disabled FROM sam_accounts WHERE lower(account_id) = lower($1) AND deleted_at IS NULL", &[&name]).await?;
+        match row {
+            Some(row) => (row.get::<_, String>(0), row.get::<_, bool>(1)),
+            None => {
+                let rows = client.query("SELECT account_id FROM sam_accounts WHERE deleted_at IS NULL ORDER BY account_id LIMIT 50", &[]).await?;
+                let names: Vec<String> = rows.iter().map(|row| row.get(0)).collect();
+                return Err(invalid(format!("There is no account named {name}. The accounts here: {}.", if names.is_empty() { "none".into() } else { names.join(", ") })));
+            }
+        }
+    };
+    let hash = store.passwords.prepare(read_password(file).map_err(Failure::Invalid)?).await?;
+    let mut client = store.pool().get().await?;
+    let tx = client.transaction().await?;
+    tx.query_one("SELECT pg_advisory_xact_lock($1)", &[&crate::accounts::ACCOUNT_LOCK]).await?;
+    hash.save(&tx, &id).await?;
+    tx.execute("DELETE FROM sam_password_sessions WHERE account_id = $1", &[&id]).await?;
+    let revision: i64 = tx.query_one("UPDATE sam_accounts SET revision = revision + 1 WHERE account_id = $1 RETURNING revision", &[&id]).await?.get(0);
+    crate::identity::record_audit(&tx, "setup", &id, "set-password", revision - 1, revision,
+        "Set the password from the server computer (sam-server set-password).").await?;
+    tx.commit().await?;
+    println!("Saved the new password for {id}. Its other password sign-ins have ended.");
+    if disabled { println!("The account is disabled: an administrator enables it in Admin > SAM Accounts."); }
+    Ok(())
 }
 
 /// `sam-server setup`: safe to run again. Prints what is ready and what is left.

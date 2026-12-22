@@ -1,7 +1,7 @@
 //! Reviewed XER/XML admission and replacement with the same staged state as the local import.
 use super::{Account, Store, insert_initial_project, migration, origins_match};
 use crate::{
-    authz::{Privilege, authorize_admin, authorize_project},
+    authz::{Privilege, authorize_add_projects, authorize_admin, authorize_project},
     checkout,
     error::Failure,
     global_security, obs,
@@ -61,9 +61,13 @@ impl Store {
 .await?;
             }
         }
-        // N34: an XLSX import needs the Import XLSX global privilege; other imports need an administrator.
+        // N34: an XLSX import needs the Import XLSX global privilege; other imports need an administrator, unless the file
+        // only adds projects and editors add projects on this server.
+        let adds_only = !request.is_xlsx() && members.iter().all(|(revision, _)| *revision == 0);
         if request.is_xlsx() {
             global_security::authorize_privilege(&tx, actor, sam_domain::global_security::IMPORT_XLSX, commit).await?;
+        } else if adds_only {
+            authorize_add_projects(&tx, actor, commit).await?;
         } else {
             authorize_admin(&tx, actor, commit).await?;
         }
@@ -82,7 +86,8 @@ impl Store {
                 global: None,
 ..actor.clone()
             };
-            authorize_admin(&tx, &provisioning, commit).await?;
+            if adds_only { authorize_add_projects(&tx, &provisioning, commit).await?; }
+            else { authorize_admin(&tx, &provisioning, commit).await?; }
         }
         let receipt_digest = Sha256::digest(serde_json::to_vec(&(&actor.id, request, approved))?);
         if let Some(token) = approved {
@@ -165,6 +170,13 @@ impl Store {
         let obs_changed = !staged.change.upsert.is_empty();
         if request.is_xlsx() && obs_changed {
             return Err(Failure::Invariant("An XLSX import cannot change the OBS directory."));
+        }
+        // An editor's file may bring its own OBS elements along, and leaves the ones the company has as they are.
+        if adds_only && staged.change.upsert.keys().any(|id| current_obs.nodes.contains_key(id)) {
+            match authorize_admin(&tx, actor, false).await {
+                Err(Failure::AdminRequired) => return Err(Failure::Invalid("This file would change OBS elements the company already has, which only a SAM administrator does. Choose Keep Existing, or ask an administrator. Nothing was saved.".into())),
+                other => other?,
+            }
         }
         let after_obs = if obs_changed {
             current_obs
@@ -328,7 +340,7 @@ async fn project_access(
     let mut changes = Vec::new();
     for project in &preview.projects {
         let before: BTreeMap<String, AccessGrant> = tx.query(
-            "SELECT account_id, profile, granted_by_obs FROM sam_project_memberships WHERE project_id = $1",
+            "SELECT account_id, profile, granted_by_obs FROM sam_project_memberships WHERE project_id = $1 AND granted_by_obs IS DISTINCT FROM ''",
             &[&project.project],
 ).await?.into_iter().map(|r| {
             (r.get(0), AccessGrant { profile: r.get(1), obs: r.get(2) })

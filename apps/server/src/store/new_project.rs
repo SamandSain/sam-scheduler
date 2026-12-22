@@ -1,5 +1,5 @@
 use super::{Account, Store, eps, insert_initial_project, migration::BATCH_LOCK};
-use crate::{admin_preferences, authz::{authorize_admin, authorize_eps_manager}, error::Failure, obs};
+use crate::{admin_preferences, authz::{authorize_add_projects, authorize_eps_manager}, error::Failure, obs};
 use sam_commands::lan::PreviewCommit;
 use sam_domain::{new_project::{self, Preview, Receipt, Request}, workspace::ProjectState};
 use tokio_postgres::{IsolationLevel, Transaction};
@@ -10,10 +10,13 @@ async fn stage(
     let eps = if let Some(placement) = &request.placement {
         let namespace = placement.namespace.as_deref()
 .ok_or_else(|| Failure::Invalid("Choose an EPS namespace and node on the server.".into()))?;
-        authorize_eps_manager(tx, namespace, actor, lock).await?;
+        match authorize_eps_manager(tx, namespace, actor, lock).await {
+            Err(Failure::EpsForbidden) => authorize_add_projects(tx, actor, lock).await?,
+            other => other?,
+        }
         eps::read(tx, namespace).await?.into_directory()
     } else {
-        authorize_admin(tx, actor, lock).await?;
+        authorize_add_projects(tx, actor, lock).await?;
         Default::default()
     };
     if tx.query_opt("SELECT 1 FROM sam_projects WHERE project_id = $1", &[&request.id]).await?.is_some() {

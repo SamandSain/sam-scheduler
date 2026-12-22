@@ -240,6 +240,7 @@ impl Store {
              SELECT $1, account_id, profile, resource_roots FROM sam_project_memberships WHERE project_id = $2 AND account_id = $3",
             &[&id, &request.source, &account.id],
 ).await?;
+        crate::team_access::project(&tx, Some(id)).await?;
         let placed = if staged.place { eps::place_copied_project(&tx, &request.source, id).await?.is_some() } else { false };
         tx.execute(
             "INSERT INTO sam_project_copy_log (action, project_id, source_project_id, project_name, account_id, revision, detail)

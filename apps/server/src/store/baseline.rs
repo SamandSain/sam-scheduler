@@ -300,9 +300,10 @@ impl Store {
         tx.execute(
             "INSERT INTO sam_project_memberships (project_id, account_id, profile)
              SELECT $2, account_id, profile FROM sam_project_memberships
-             WHERE project_id = $1 ORDER BY account_id FOR SHARE",
-            &[&owner_id, destination],
+             WHERE project_id = $1 AND (granted_by_obs IS DISTINCT FROM '' OR account_id = $3) ORDER BY account_id FOR SHARE",
+            &[&owner_id, destination, &account.id],
 ).await?;
+        crate::team_access::project(&tx, Some(destination)).await?;
         eps::place_restored_project(&tx, owner_id, destination, account).await?;
         // ADMINISTRATION-010: failure points on the restore's publishing commit.
         fault_point!("pg:before-commit")?;

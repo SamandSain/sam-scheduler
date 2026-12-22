@@ -25,6 +25,8 @@ pub(crate) const SETTINGS: &[(&str, &str, bool)] = &[
     ("SAM_REPORT_EXPORT_DIR", "The folder the scheduled report export job writes into.", true),
     ("SAM_MAX_EDITORS", "The most editor accounts this server allows (a whole number, 0 or more). Without it there is no limit. Accounts named in SAM_SEAT_EXEMPT are not counted. A lower number does not remove anyone; it only stops new editors.", false),
     ("SAM_SEAT_EXEMPT", "Account names, separated by commas, that do not count toward SAM_MAX_EDITORS (for example a service account that only manages accounts).", false),
+    ("SAM_TEAM_ACCESS", "Set to on to let every account open every project: an editor seat can change them, a viewer seat can only look. A role given on purpose still wins. Without it an account opens only the projects it was given a role on.", false),
+    ("SAM_EDITORS_ADD_PROJECTS", "Set to on to let every editor seat make projects and bring them in from files. Without it only an administrator does (and an EPS manager in its own EPS). Replacing or deleting a project stays with the administrators.", false),
     ("SAM_CLOUD_SIGNIN_KEYS", "The public key of the Sam&Sain Cloud site that may sign people in to this server (64 hexadecimal characters; two, separated by a comma, while the site changes its key). Without it only this server's own sign-in works. Servers run by Sam&Sain Cloud set it.", false),
     ("SAM_CLOUD_SIGNIN_ADDRESS", "This server's own address, for example https://acme.cloud.samandsain.com. A sign-in made for any other address is refused. Required with SAM_CLOUD_SIGNIN_KEYS.", false),
     ("SAM_CLOUD_SIGNIN_SITE", "The address of the cloud site. The default is https://cloud.samandsain.com.", false),

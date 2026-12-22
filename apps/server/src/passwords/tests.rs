@@ -908,3 +908,142 @@ fn seat_a_flood_of_names_cannot_block_a_real_user() {
     // The same name twice in a row is still paced.
     assert!(matches!(state.throttle_verification("a real user"), Err(Failure::PasswordBusy)));
 }
+
+/// The account's role on a project as an administrator reads it: the profile, and whether it is the whole team's.
+async fn role_on(app: &Router, token: &str, name: &str, project: &str) -> Option<(String, bool)> {
+    let (_, list) = call(app, Method::GET, ACCOUNTS, Some(token), None).await;
+    let account = list.as_array().unwrap().iter().find(|account| account["account_id"] == name).unwrap().clone();
+    account["grants"].as_array().unwrap().iter().find(|grant| grant["project_id"] == project)
+.map(|grant| (grant["profile"].as_str().unwrap().to_string(), grant["team"] == true))
+}
+
+#[tokio::test]
+async fn team_access_opens_every_project_by_seat_and_turning_it_off_takes_it_back() {
+    let Some(lab) = Lab::new().await else { return };
+    let store = lab.store();
+    store.migrate().await.unwrap();
+    let app = crate::api::router(store.clone());
+    let token = "e4".repeat(32);
+    let (team, given) = (|profile: &str| Some((profile.to_string(), true)), |profile: &str| Some((profile.to_string(), false)));
+    let role = |action_name: &str, id: &str, revision: i64, project: &str, role: Option<&str>| {
+        let mut request = action(action_name, id, revision);
+        request["project_id"] = json!(project);
+        if let Some(role) = role { request["role"] = json!(role); }
+        request
+    };
+    let seed = |project: &'static str| {
+        let store = store.clone();
+        async move {
+            let session = sam_commands::Session::new(sam_commands::new_document(project, "Team contract", "2027-01-04 08:00").unwrap()).unwrap();
+            store.seed(session.state().clone()).await.unwrap();
+        }
+    };
+    seat_admin(&store, &token, "T1").await;
+    change(&app, &token, account_with("create", "ann", 0, None)).await;
+    assert_eq!(role_on(&app, &token, "ann", "T1").await, None, "off: a new account has no role");
+    let exempt = (None, vec!["svc".to_string()]);
+    crate::seats::TEST_SEATS.scope(exempt.clone(), crate::team_access::TEST_ON.scope(true, async {
+        // The server starts with the setting on: the project and accounts that were there already.
+        assert!(crate::team_access::apply(&store).await.unwrap());
+        assert_eq!(role_on(&app, &token, "ann", "T1").await, team("Editor"));
+        // A person who joins, and a project that is made, later.
+        change(&app, &token, account_with("create", "vera", 0, Some("viewer"))).await;
+        change(&app, &token, account_with("create", "svc", 0, None)).await;
+        seed("T2").await;
+        for project in ["T1", "T2"] {
+            assert_eq!(role_on(&app, &token, "vera", project).await, team("Viewer"));
+            assert_eq!(role_on(&app, &token, "ann", project).await, team("Editor"));
+            assert_eq!(role_on(&app, &token, "svc", project).await, None, "a service account is not on the team");
+        }
+        // The seat decides, both ways, and the team's own role never blocks the change.
+        change(&app, &token, account_with("set-seat", "ann", 1, Some("viewer"))).await;
+        assert_eq!(role_on(&app, &token, "ann", "T1").await, team("Viewer"));
+        change(&app, &token, account_with("set-seat", "ann", 2, Some("editor"))).await;
+        assert_eq!(role_on(&app, &token, "ann", "T1").await, team("Editor"));
+        // The team's role cannot be taken from one person, but another role can be given and then wins.
+        let (status, refused) = post(&app, "/api/v1/admin/accounts-preview", &token, role("remove-grant", "ann", 3, "T1", None)).await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{refused}");
+        change(&app, &token, role("change-role", "ann", 3, "T1", Some("viewer"))).await;
+        assert_eq!(role_on(&app, &token, "ann", "T1").await, given("Viewer"));
+        crate::team_access::apply(&store).await.unwrap();
+        assert_eq!(role_on(&app, &token, "ann", "T1").await, given("Viewer"));
+        // Taking a given role away brings the team's back.
+        change(&app, &token, role("remove-grant", "ann", 4, "T1", None)).await;
+        assert_eq!(role_on(&app, &token, "ann", "T1").await, team("Editor"));
+        change(&app, &token, role("change-role", "ann", 5, "T2", Some("viewer"))).await;
+        // The person really gets in: ann's own list, read with her own token.
+        let (_, made) = post(&app, "/api/v1/admin/accounts-preview", &token, action("rotate-token", "ann", 6)).await;
+        let (_, made) = post(&app, ACCOUNTS, &token, approval(&made)).await;
+        let own = made["token"].as_str().unwrap().to_string();
+        let (status, list) = call(&app, Method::GET, "/api/v1/projects", Some(&own), None).await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(list.to_string().contains("T1") && list.to_string().contains("T2"), "{list}");
+    })).await;
+    // Off again at the next start: only the role that was given on purpose stays.
+    crate::seats::TEST_SEATS.scope(exempt, crate::team_access::TEST_ON.scope(false, async {
+        assert!(!crate::team_access::apply(&store).await.unwrap());
+        assert_eq!(role_on(&app, &token, "ann", "T1").await, None);
+        assert_eq!(role_on(&app, &token, "ann", "T2").await, given("Viewer"));
+        assert_eq!(role_on(&app, &token, "vera", "T1").await, None);
+    })).await;
+    lab.finish().await;
+}
+
+#[tokio::test]
+async fn editors_add_projects_only_where_the_setting_says_so_and_change_nothing_else_of_the_company() {
+    let Some(lab) = Lab::new().await else { return };
+    let store = lab.store();
+    store.migrate().await.unwrap();
+    let app = crate::api::router(store.clone());
+    let token = "f5".repeat(32);
+    seat_admin(&store, &token, "E1").await;
+    let mut own = std::collections::BTreeMap::new();
+    for (name, seat) in [("ann", "editor"), ("vera", "viewer")] {
+        let (_, preview) = post(&app, "/api/v1/admin/accounts-preview", &token, account_with("create", name, 0, Some(seat))).await;
+        let (_, made) = post(&app, ACCOUNTS, &token, approval(&preview)).await;
+        own.insert(name, made["token"].as_str().unwrap().to_string());
+    }
+    let request = |id: &str, placement: Value| json!({"id": id, "name": id, "planned_start": "2027-01-04 08:00", "confirmed_start": "2027-01-04 08:00",
+        "must_finish_by": null, "placement": placement, "manager": null, "rate_type": 1});
+    let folder = json!({"namespace": crate::store::DEFAULT_EPS_NAMESPACE, "node": "Projects"});
+    // The setting off, as on every server until now.
+    crate::team_access::TEST_ADD.scope(false, async {
+        for who in ["ann", "vera"] {
+            assert_eq!(post(&app, "/api/v1/new-project-preview", &own[who], request("N0", Value::Null)).await.0, StatusCode::FORBIDDEN);
+            assert_eq!(post(&app, "/api/v1/admin/source-import-preview", &own[who], json!({})).await.0, StatusCode::FORBIDDEN);
+            assert_eq!(call(&app, Method::GET, "/api/v1/eps", Some(&own[who]), None).await.1, json!([]));
+        }
+    }).await;
+    crate::team_access::TEST_ADD.scope(true, async {
+        // An editor sees the tree, puts a project in it, and only that person and the administrators' rules know of it.
+        let (_, namespaces) = call(&app, Method::GET, "/api/v1/eps", Some(&own["ann"]), None).await;
+        assert_eq!(namespaces, json!([crate::store::DEFAULT_EPS_NAMESPACE]));
+        for (id, placement) in [("N1", Value::Null), ("N2", folder.clone())] {
+            let (status, preview) = post(&app, "/api/v1/new-project-preview", &own["ann"], request(id, placement.clone())).await;
+            assert_eq!(status, StatusCode::OK, "{preview}");
+            let (status, saved) = post(&app, "/api/v1/new-project", &own["ann"], json!({"request": request(id, placement), "preview_sha256": preview["preview_sha256"]})).await;
+            assert_eq!(status, StatusCode::OK, "{saved}");
+            assert_eq!(role_on(&app, &token, "ann", id).await, Some(("Editor".into(), false)));
+            assert_eq!(role_on(&app, &token, "vera", id).await, None);
+        }
+        // The import door is open to the editor (an empty request is a bad request, not a refusal), and shut to the viewer.
+        assert_ne!(post(&app, "/api/v1/admin/source-import-preview", &own["ann"], json!({})).await.0, StatusCode::FORBIDDEN);
+        assert_eq!(post(&app, "/api/v1/admin/source-import-preview", &own["vera"], json!({})).await.0, StatusCode::FORBIDDEN);
+        assert_eq!(post(&app, "/api/v1/new-project-preview", &own["vera"], request("N3", Value::Null)).await.0, StatusCode::FORBIDDEN);
+        assert_eq!(call(&app, Method::GET, "/api/v1/eps", Some(&own["vera"]), None).await.1, json!([]));
+        // Nothing else of an administrator's opens: accounts, the tree itself, deleting a project.
+        for path in [ACCOUNTS, "/api/v1/admin/seats", "/api/v1/admin/global-security"] {
+            assert_eq!(call(&app, Method::GET, path, Some(&own["ann"]), None).await.0, StatusCode::FORBIDDEN, "{path}");
+        }
+        let actor = store.account(token_digest(&own["ann"]).unwrap()).await.unwrap();
+        let tree = store.managed_eps(crate::store::DEFAULT_EPS_NAMESPACE, &actor).await.unwrap();
+        assert_eq!(tree.projects, ["N2"], "the tree names only the projects the person can open");
+        let change = sam_domain::eps::Change { expected_revision: tree.directory.revision,
+            nodes: std::collections::BTreeMap::from([("NEW".to_string(), sam_domain::eps::Node { name: "New".into(), parent_source_id: None })]),
+            placements: Default::default(), remove_nodes: Vec::new(), remove_placements: Vec::new(), order: None };
+        let edit = sam_commands::lan::EpsRequest { change, new_nodes: vec!["NEW".into()] };
+        assert!(matches!(store.preview_managed_eps(crate::store::DEFAULT_EPS_NAMESPACE, &actor, edit).await, Err(Failure::EpsForbidden)));
+        assert_eq!(post(&app, "/api/v1/projects/N1/delete-preview", &own["ann"], json!({})).await.0, StatusCode::FORBIDDEN);
+    }).await;
+    lab.finish().await;
+}

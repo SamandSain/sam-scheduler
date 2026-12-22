@@ -2,6 +2,13 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.7]
+
+- **Teams on a shared or cloud server.** A server can now open every project to the whole team: editors can change them and viewers can only look, including projects added later. A role you give one person on purpose still wins. Set `SAM_TEAM_ACCESS=on`.
+- **Editors can add projects.** A server can now let every editor make a new project or bring one in from a file, not only administrators. Replacing and deleting a project stay with administrators. Set `SAM_EDITORS_ADD_PROJECTS=on`.
+- **Lost passwords.** `sam-server set-password ACCOUNT` gives an account a new password from the server computer. Use it when an administrator forgets theirs, or after you restore a backup on another server.
+- **Security.** Other websites can no longer show SAM's browser app inside their own pages.
+
 ## [0.4.6]
 
 - **Resource leveling.** Level Resources now works on projects made in SAM that use Start-to-Start, Finish-to-Finish or Start-to-Finish relationships, leads and lags, or activity constraints. Before, SAM refused to level them. Activities are delayed only where a resource would be overallocated, and every relationship and constraint still holds on the leveled dates.

@@ -145,7 +145,8 @@ pub(crate) async fn require_can_become_viewer(tx: &Transaction<'_>, id: &str) ->
     }
     let rows = tx.query(
         "SELECT m.project_id, m.profile, p.privileges FROM sam_project_memberships m
-         JOIN sam_security_profiles p ON p.profile_name = m.profile WHERE m.account_id = $1 ORDER BY m.project_id COLLATE \"C\"", &[&id]).await?;
+         JOIN sam_security_profiles p ON p.profile_name = m.profile
+         WHERE m.account_id = $1 AND m.granted_by_obs IS DISTINCT FROM '' ORDER BY m.project_id COLLATE \"C\"", &[&id]).await?;
     let writing: Vec<String> = rows.iter()
 .filter(|row| allows_writing(&row.get::<_, Vec<String>>(2)))
 .map(|row| format!("{} ({})", row.get::<_, String>(0), row.get::<_, String>(1))).collect();
