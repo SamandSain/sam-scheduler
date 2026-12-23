@@ -113,13 +113,22 @@ pub(super) fn assemble(
 .into_iter()
 .map(|(k, v)| (k.to_owned(), v))
 .collect();
-        if member_options.is_none_or(|options| options.get(projects[a.project].project.id.as_str())
-.is_some_and(|settings| settings.critical_method == "longest_path"))
-        {
+        let longest_project = member_options.is_none_or(|options| options.get(projects[a.project].project.id.as_str())
+.is_some_and(|settings| settings.critical_method == "longest_path"));
+        if longest_project {
             longest_path::annotate(plan, i, &mut values);
             driving_flag::annotate(plan, i, &mut values);
         }
         longest_path::annotate_flag(plan, i, &mut values);
+        // Trace9 (r12, the 25.12 release fuzz fz-s6809816: three projects, the first asks for the Longest Path, the other two are Total Float
+        // projects; 14 flags SAM left blank): the one combined run traces every project, so a Total Float project beside a requesting
+        // one takes its saved flag from that trace (the separate flag-only trace belongs to a run without a request).
+        if !longest_project && plan.requested && !plan.outside_profile && plan.flag_member.is_none() && let Some(member) = plan.member.get(i) {
+            values.insert(longest_path::DRIVING_PATH_FLAG_KEY.into(), if *member { "Y" } else { "N" }.into());
+        }
+        if let Some(row_late) = d.loe_row_late.get(&i) {
+            values.insert(sam_domain::assignments::LOE_ROW_LATE_FIELD.into(), fmt(Some(*row_late)));
+        }
         if let Some(flags) = &endpoints {
             values.insert(sam_domain::check_schedule::DRIVING_ENDPOINTS.into(), flags[i].to_string());
         }

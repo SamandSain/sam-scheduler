@@ -114,13 +114,88 @@ fn global_names_preview_discloses_accepted_leveling_removal() {
     assert_eq!(bytes(&s.state().accepted_leveling), accepted);
 }
 
+/// As an older build saved it, and with a result this build does not get: set aside on opening.
+fn leveled_otherwise_by_an_older_build(state: &mut sam_domain::workspace::ProjectState) {
+    let proposal = &mut state.accepted_leveling.as_mut().unwrap().proposal;
+    proposal.guard_source_sha256 = "0".repeat(64);
+    proposal.report.activities[0].proposed_finish = "2199-12-31 17:00".into();
+}
+
+/// A project handed over in one file (22 Dec 2026: a student hands in a leveled schedule with its baseline): everything is there on
+/// import, checked as opening checks it, and a copy beside another project of the same ID keeps it all.
+#[test]
+fn a_project_file_keeps_the_baseline_the_leveled_result_and_the_dates() {
+    let (mut s, mut store) = fixture();
+    s.capture_baseline("Contract plan").unwrap();
+    s.save(&mut store).unwrap();
+    let p = proposal(&s);
+    s.accept_leveling(&mut store, &bytes(&p), &path("hand-in-backup.db")).unwrap();
+    s.save(&mut store).unwrap();
+    let file = path("hand-in.sam.json");
+    s.export_project(&file).unwrap();
+    let mut read = sam_commands::import_session(&file).unwrap();
+    assert!(read.dirty() && read.revision() == 0, "a new, unsaved project");
+    assert_eq!(bytes(read.state()), bytes(s.state()));
+    let leveled = |s: &Session| s.state().accepted_leveling.as_ref().unwrap().proposal.report.activities.clone();
+    // The teacher's workspace, with the first student's project already in it.
+    let mut teacher = Workspace::create(&path("teacher.db")).unwrap();
+    read.save(&mut teacher).unwrap();
+    let mut second = sam_commands::import_session(&file).unwrap();
+    second.as_new_project("ACCEPT-1").unwrap();
+    second.save(&mut teacher).unwrap();
+    for id in ["ACCEPT", "ACCEPT-1"] {
+        let held = Session::open(&teacher, id).unwrap();
+        assert!(held.notices().is_empty(), "{id}: {:?}", held.notices());
+        assert_eq!(held.state().baselines.len(), 1, "{id}");
+        assert_eq!(leveled(&held), leveled(&s), "{id}");
+        assert_eq!(held.state().calculation.is_some(), s.state().calculation.is_some(), "{id}");
+    }
+    // A file of a later format says so, a changed one is refused, and a project of inputs alone keeps the form every version reads.
+    let text = std::fs::read_to_string(&file).unwrap();
+    let later = path("later.sam.json");
+    std::fs::write(&later, text.replacen("\"sam_project_file\":2", "\"sam_project_file\":3", 1)).unwrap();
+    assert!(sam_commands::import_session(&later).err().unwrap().contains("newer version"));
+    let changed = path("changed.sam.json");
+    std::fs::write(&changed, text.replacen("\"placement_order\":1", "\"placement_order\":7", 1)).unwrap();
+    assert!(sam_commands::import_session(&changed).is_err());
+    let plain = Session::new(s.document().clone()).unwrap();
+    assert_eq!(plain.export_project_bytes().unwrap(), bytes(plain.document()));
+}
+
+/// Every update of SAM used to set a saved leveling scenario aside, however little it changed (22 Dec 2026: a class would hand in
+/// leveled schedules made with one version and opened with another).
+#[test]
+fn a_scenario_an_older_build_saved_stays_when_this_build_levels_the_same() {
+    let (mut s, mut store) = fixture();
+    accept(&mut s, &mut store);
+    let mut old = s.state().clone();
+    let proposal = &mut old.accepted_leveling.as_mut().unwrap().proposal;
+    proposal.guard_source_sha256 = "0".repeat(64);
+    proposal.report.engine_source_sha256 = "1".repeat(64);
+    let scenario = bytes(&old.accepted_leveling);
+    store.save(2, &old).unwrap();
+    let raw = store.revision_payload("ACCEPT", 3).unwrap();
+    let mut opened = Session::open(&store, "ACCEPT").unwrap();
+    assert_eq!(bytes(&opened.state().accepted_leveling), scenario);
+    assert!(opened.notices().is_empty() && !opened.pending_leveling_cleanup() && !opened.dirty());
+    // It goes on through a change that keeps scenarios, a save and a reopen, and the saved revision is untouched.
+    opened.capture_baseline("With the older scenario").unwrap();
+    opened.save(&mut store).unwrap();
+    assert_eq!(bytes(&Session::open(&store, "ACCEPT").unwrap().state().accepted_leveling), scenario);
+    assert_eq!(store.revision_payload("ACCEPT", 3).unwrap(), raw);
+    // A proposal still has to be this build's own to be accepted.
+    let mut foreign = sam_domain::leveling::WorkspaceLevelingProposal::clone(&self::proposal(&s));
+    foreign.guard_source_sha256 = "0".repeat(64);
+    assert!(s.accept_leveling(&mut store, &bytes(&foreign), &path("foreign.db")).unwrap_err().contains("with this build"));
+}
+
 #[test]
 fn global_names_preview_rejects_cleanup_transition_with_identical_state() {
     let (mut session, mut store) = fixture();
     accept(&mut session, &mut store);
     let mut old = session.state().clone();
     old.calculation = None;
-    old.accepted_leveling.as_mut().unwrap().proposal.guard_source_sha256 = "0".repeat(64);
+    leveled_otherwise_by_an_older_build(&mut old);
     store.save(2, &old).unwrap();
     let mut session = Session::open(&store, "ACCEPT").unwrap();
     let original_revision = store.revision_payload("ACCEPT", 3).unwrap();
@@ -237,7 +312,7 @@ fn acceptance_recomputes_separate_dates_backs_up_and_reopens_without_changing_in
         assert!(out.exists(), "{kind} export wrote no file");
     }
     let input = path("sam.json");
-    s.export_project(&input).unwrap();
+    s.export_document_only(&input).unwrap();
     assert_eq!(std::fs::read(input).unwrap(), doc);
     assert_eq!(store.history("ACCEPT").unwrap(), vec![2, 1]);
 }
@@ -474,11 +549,7 @@ fn same_source_tamper_refuses_and_old_build_output_is_set_aside_with_history_int
     let mut recovered = Session::recover(&store, "ACCEPT", 2).unwrap();
     recovered.save(&mut store).unwrap();
     let mut old = recovered.state().clone();
-    old.accepted_leveling
-.as_mut()
-.unwrap()
-.proposal
-.guard_source_sha256 = "0".repeat(64);
+    leveled_otherwise_by_an_older_build(&mut old);
     store.save(4, &old).unwrap();
     let raw = store.revision_payload("ACCEPT", 5).unwrap();
     let mut reopened = Session::open(&store, "ACCEPT").unwrap();
@@ -550,7 +621,7 @@ fn failed_history_insert_rolls_back_acceptance_and_keeps_verified_backup() {
 }
 
 #[test]
-fn engine_only_source_change_sets_aside_scenario_without_changing_inputs_or_cpm() {
+fn another_engines_different_result_is_set_aside_without_changing_inputs_or_cpm() {
     let (mut s, mut store) = fixture();
     accept(&mut s, &mut store);
     let mut old = s.state().clone();
@@ -560,6 +631,9 @@ fn engine_only_source_change_sets_aside_scenario_without_changing_inputs_or_cpm(
 .proposal
 .report
 .engine_source_sha256 = "0".repeat(64);
+    // Another engine that leveled the project otherwise: its dates are never shown as this one's. (With the same dates the scenario
+    // stays: `a_scenario_an_older_build_saved_stays_when_this_build_levels_the_same`.)
+    old.accepted_leveling.as_mut().unwrap().proposal.report.activities[0].proposed_start = "2199-12-30 08:00".into();
     store.save(2, &old).unwrap();
     let opened = Session::open(&store, "ACCEPT").unwrap();
     assert!(opened.dirty());
@@ -581,11 +655,7 @@ fn cleanup_and_notices_follow_restore_undo_redo_and_explicit_clear_save() {
     let (mut s, mut store) = fixture();
     accept(&mut s, &mut store);
     let mut old = s.state().clone();
-    old.accepted_leveling
-.as_mut()
-.unwrap()
-.proposal
-.guard_source_sha256 = "0".repeat(64);
+    leveled_otherwise_by_an_older_build(&mut old);
     store.save(2, &old).unwrap();
     let raw = store.revision_payload("ACCEPT", 3).unwrap();
     let mut opened = Session::open(&store, "ACCEPT").unwrap();
@@ -642,6 +712,14 @@ fn restored_scenario_survives_same_input_schedule_and_removal_notice_undo() {
     accept(&mut s, &mut store);
     let scenario = bytes(&s.state().accepted_leveling);
     let calculation = bytes(&s.state().calculation);
+    // Restoring the revision that is open changes nothing (it keeps its schedule), so restore it from a later one.
+    s.restore(&store, 2).unwrap();
+    assert_eq!(bytes(&s.state().calculation), calculation);
+    apply(
+        &mut s,
+        json!({"command":"upsert_activity","previous_id":"A","id":"A","name":"Later name","wbs":"ROOT","duration_hours":4}),
+);
+    s.save(&mut store).unwrap();
     s.restore(&store, 2).unwrap();
     assert!(s.state().calculation.is_none());
     s.schedule().unwrap();

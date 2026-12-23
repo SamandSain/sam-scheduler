@@ -76,7 +76,7 @@ fn a_wbs_code_rename_is_refused_whole_where_reference_rules_or_sams_keys_forbid_
     let refusals = [
         (Command::RenameWbsCode { id: "ZONE".into(), new_id: "ZONE.1".into() }, "already exists"),
         (Command::RenameWbsCode { id: "ROOT".into(), new_id: "TOP".into() }, "named by the project"),
-        (Command::RenameWbsCode { id: "ZONE".into(), new_id: "x".repeat(41) }, "1–40 characters"),
+        (Command::RenameWbsCode { id: "ZONE".into(), new_id: "x".repeat(41) }, "1-40 characters"),
         (Command::RenameWbsCode { id: "ZONE".into(), new_id: " ZONE2".into() }, "outer spaces"),
         (Command::RenameWbsCode { id: "NONE".into(), new_id: "N2".into() }, "Unknown WBS"),
     ];
@@ -106,7 +106,7 @@ fn a_new_resource_id_carries_assignments_the_primary_mark_and_the_child_resource
     assert!(s.undo());
     assert_eq!(snapshot(&s), before, "one Undo takes the whole rename back");
     // Refused whole: an ID in use, one past the standard 255 characters, a control character.
-    for (new_id, words) in [("CR1.A".to_owned(), "already exists"), ("r".repeat(256), "1–255 characters"), ("CR\t1".to_owned(), "control characters")] {
+    for (new_id, words) in [("CR1.A".to_owned(), "already exists"), ("r".repeat(256), "1-255 characters"), ("CR\t1".to_owned(), "hidden character")] {
         let error = reviewed(&mut s, Command::RenameResource { id: "CR1".into(), new_id }).unwrap_err();
         assert!(error.contains(words), "{words}: {error}");
         assert_eq!(snapshot(&s), before);
@@ -121,7 +121,7 @@ fn an_activity_id_rename_keeps_reference_rules_relationships_follow_and_duplicat
         duration_hours: sam_domain::schedule::Hours::parse("8").unwrap(), activity_type: None,
     };
     let before = snapshot(&s);
-    for (id, words) in [("b200", "already exists"), (&"a".repeat(41)[..], "1–40 characters")] {
+    for (id, words) in [("b200", "already exists"), (&"a".repeat(41)[..], "1-40 characters")] {
         let error = reviewed(&mut s, edit(id)).unwrap_err();
         assert!(error.contains(words), "{words}: {error}");
         assert_eq!(snapshot(&s), before);

@@ -261,7 +261,12 @@ pub(super) fn plan(
             }
             // A1280, which a Mandatory Start places before A1090's finish): The standard path 1 is A1020, A1090 and A1280 is path 4 on its own.
             // A start relationship that does not hold its successor leaves the successor off path 1.
-            best.map(|(rank, p, s)| if rank.1 { p } else if m.succs[p].iter().any(|&e| m.edges[e].succ == s && m.drives(&m.edges[e], es, ef).unwrap_or(true)) { start_pred = Some(p); s } else { p })
+            // predecessor: path 1 is A1170 alone, A1210 off the paths): the Longest Path driving verdict counts beside the plain bound check.
+            // Paths8 (r12, the 25.12 release fuzz fz-s9095665: A1000 -> A1030 FF 16 into the In Progress A1030, a Finish On Or Before at -88 h against
+            // A1000's -56 h): when the start relationship does not drive, path 1 is the more critical of the two activities alone (A1030),
+            // the other one is a later path; a reference case's A1090 (-48 h) against A1280 (-16 h) keeps the predecessor.
+            best.map(|(rank, p, s)| if rank.1 { p } else if m.succs[p].iter().any(|&e| m.edges[e].succ == s && m.drives(&m.edges[e], es, ef).unwrap_or(true) && m.longest_drives(&m.edges[e], d).unwrap_or(true)) { start_pred = Some(p); s }
+                else if key[s].zip(key[p]).is_some_and(|(ks, kp)| ks.0 < kp.0) { s } else { p })
         } else if path == 0 {
             match endpoint {
                 Some(end) => Some(end),
@@ -402,6 +407,16 @@ pub(super) fn plan(
                 }
             }
             while path_one && forward.last().is_some_and(|&i| m.acts[i].status == Status::Completed) {
+                forward.pop();
+            }
+            // Paths8: a later path
+            // ends at its last unfinished activity too where the completed one follows an In Progress one (the only completed tail after an
+            // open activity in the 558 exports is fz-s5810578's, after a Not Started milestone through an SF link, which stays).
+            // Only a link into the completed activity's start: fz-s7322688 path 57 (A1190 In Progress -> A2110 completed, FF 0) keeps A2110 as order 2.
+            while !path_one && forward.last().is_some_and(|&i| m.acts[i].status == Status::Completed)
+                && forward.iter().rev().nth(1).or(chain.first()).is_some_and(|&i| m.acts[i].status == Status::InProgress
+                    && forward.last().is_some_and(|&l| m.succs[i].iter().any(|&e| m.edges[e].succ == l && m.edges[e].link.to_start())))
+            {
                 forward.pop();
             }
         }

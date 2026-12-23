@@ -966,7 +966,7 @@ fn compat_case(dir: &str, name: &str) -> (Bench, Exported, XerDocument) {
     let compat = parse(&read_file(folder.join(format!("{name}.compat-25.12.xer"))));
     // These cases are compared with the 25.12 release's own exports of the same inputs, so the run behaves as the 25.12 release whatever the file's
     // stamp says.
-    sam_domain::compat_version::set_release_override(Some(sam_domain::compat_version::P25_12));
+    run_as(sam_domain::compat_version::P25_12);
     let bench = imported(&input);
     bench.schedule(None);
     let sam = bench.xer(Mode::Calculated);

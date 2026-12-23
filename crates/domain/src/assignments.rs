@@ -4,6 +4,9 @@ use serde_json::Value;
 
 pub const RESULT_FIELD: &str = "sam_resource_calculation_v1";
 pub const LATE_WINDOW_FIELD: &str = "sam_resource_late_windows_v1";
+/// A Level of Effort's assignments' Remaining Late Finish where it is the start form of the activity's late finish (r12 late7,
+/// `sam_engine::compat` loe_wbs `backward`); absent when the assignments hold the activity's late finish.
+pub const LOE_ROW_LATE_FIELD: &str = "sam_loe_row_late_finish_v1";
 /// `sam_engine::compat` resource_dependent `annotate`), for the exporter to write where the file has no Planned dates.
 pub const PLANNED_FIELD: &str = "sam_resource_planned_v1";
 

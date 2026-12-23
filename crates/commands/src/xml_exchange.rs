@@ -154,6 +154,16 @@ impl Session {
         let mut not_written = written.not_written;
         not_written.extend(release_note);
         not_written.extend(xer.report.warnings.iter().map(|w| format!("XER: {w}")));
+        // The two scheduling options this XML has no value for (decided 19 Dec 2026: SAM adds no element of its own to the format).
+        let settings = &self.document().settings;
+        if settings.progress_override_flag {
+            not_written.push("Schedule options: Retained Logic and Progress Override are both set. This XML names one of them, so it reads back as Retained Logic.".into());
+        }
+        if settings.float_type_code.is_some()
+            && self.document().input.activities.iter().any(|a| a.activity_type == "resource_dependent" && a.constraints.iter().any(|c| c["kind"].as_str().is_some_and(|k| k.contains("as_late_as_possible"))))
+        {
+            not_written.push("Schedule options: this XML has no value for the project's Total Float option, so it reads back as Finish Float. The Total Float of As Late As Possible activities that are Resource Dependent can differ after a new Schedule.".into());
+        }
         Ok(xml_export::XmlExport {
             report: xml_export::XmlExportReport {
                 profile: sam_exchange::compat_xml::PROFILE,

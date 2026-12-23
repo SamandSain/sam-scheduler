@@ -136,7 +136,13 @@ pub(super) fn forward_one(m: &Model<'_>, d: &mut Dates, i: usize, extra_start: O
 .then(|| constraints::mandatory_start_early(a))
 .flatten()
 .filter(|ms| a.expect.is_some_and(|x| x <= *ms));
-                if a.status == Status::NotStarted && a.expect_used && rd_ef_mandatory.is_none() && !a.rd.is_empty()
+                // Trace9 (r12, the 25.12 release a reference case a reference case, In Progress, Expected Finish Thu 7 May 17:00 before the FF 0 bound Fri 8 May
+                // 08:00, rows R1 29 h and R2 29 h left): starts both Mon 4 May 11:00 (remaining 35 h, rows 29 / 14.5 units), SAM
+                // stretched the rows to the Expected Finish from the data date (79 h, 63 / 34.5 units). An In Progress one with a
+                // finish-side bound past its Expected Finish is held like the Not Started ones. UNCERTAIN: one activity.
+                let ip_bound_past_expect = a.status == Status::InProgress && a.expect_used && !a.rd.is_empty()
+                    && a.expect.is_some_and(|x| bf.iter().copied().max().is_some_and(|bound| bound > x));
+                if (a.status == Status::NotStarted || ip_bound_past_expect) && a.expect_used && rd_ef_mandatory.is_none() && !a.rd.is_empty()
                     && (constraints::mandatory_start_early(a).is_none() || ms_passed.is_some())
                     && let Some(x) = a.expect
                     // Calc2 r8: so is an Expected Finish before a finish-side bound (FF, SF predecessor): the assignments work their
@@ -418,7 +424,10 @@ pub(super) fn backward_one(m: &Model<'_>, d: &mut Dates, late_bounds: &[Dt], i: 
                 (Some(start), Some(finish))
             }
             // late dates from them too (`resource_dependent::expected_passed_late`).
-            _ if a.kind == Kind::Task && a.status == Status::NotStarted && !a.rd.is_empty() && d.rd_early.contains_key(&i) => {
+            // Trace9: an In Progress one placed by the same route (its finish bound past its Expected
+            // Finish, `ip_bound_past_expect` above) takes its late dates from it too, the rows ending at the crew's previous finish.
+            _ if a.kind == Kind::Task && (a.status == Status::NotStarted || (a.status == Status::InProgress && a.expect.is_some()))
+                && !a.rd.is_empty() && d.rd_early.contains_key(&i) => {
                 let mut late_finish = bf.iter().copied().min().unwrap_or(late_bound);
                 let mut start_bound = bs.iter().copied().min();
                 // R10 rdlate (the 25.12 release a reference case a reference case: Mandatory Start Tue 28 Jul 07:00 as the only constraint, Expected Finish

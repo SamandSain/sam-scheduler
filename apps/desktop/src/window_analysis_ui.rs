@@ -389,39 +389,30 @@ fn chart(ui: &mut egui::Ui, report: &Report, chosen: usize, size: egui::Vec2) {
         {
             painter.rect_filled(egui::Rect::from_x_y_ranges(x(a)..=x(b), plot.y_range()), 0., theme::BLUE_TINT);
         }
-        // Finish-date grid: a line every week (or every 4 weeks on a long scale), labelled with the date.
-        let step = if y1 - y0 > 120. { 28. } else if y1 - y0 > 50. { 14. } else { 7. };
-        let mut g = (y0 / step).ceil() * step;
-        while g <= y1 {
-            painter.line_segment([egui::pos2(plot.left(), y(g)), egui::pos2(plot.right(), y(g))], Stroke::new(1., theme::GRID_LINE));
-            if let Some(date) = chrono::NaiveDate::from_num_days_from_ce_opt(g as i32) {
-                let text = crate::rate_display::date(&format!("{} 00:00", date.format("%Y-%m-%d")));
-                painter.text(egui::pos2(plot.left() - SP_XS, y(g)), egui::Align2::RIGHT_CENTER, text, font.clone(), theme::SECONDARY);
-            }
-            g += step;
+        // Finish-date grid: days, weeks, months or years, as many as the height leaves room for (a line every 4 weeks at most
+        // ran the dates into each other on a project whose finish moved by a year or more).
+        let calendar_day = |d: f64| chrono::NaiveDate::from_num_days_from_ce_opt(d as i32).unwrap_or_default();
+        let marks = |from: f64, to: f64, most: f32| sam_commands::schedule_comparison::axis_marks(calendar_day(from.ceil()), calendar_day(to), most as usize);
+        let of_day = |d: chrono::NaiveDate| f64::from(chrono::Datelike::num_days_from_ce(&d));
+        for (date, _) in marks(y0, y1, plot.height() / 24.) {
+            let at = y(of_day(date));
+            painter.line_segment([egui::pos2(plot.left(), at), egui::pos2(plot.right(), at)], Stroke::new(1., theme::GRID_LINE));
+            painter.text(egui::pos2(plot.left() - SP_XS, at), egui::Align2::RIGHT_CENTER, crate::rate_display::day_text(date), font.clone(), theme::SECONDARY);
         }
         painter.line_segment([plot.left_bottom(), plot.right_bottom()], Stroke::new(1., theme::BORDER));
         painter.line_segment([plot.left_top(), plot.left_bottom()], Stroke::new(1., theme::BORDER));
-        // Month ticks along the data dates. A month name that would run into the "Data date" caption at the right keeps its
-        // tick and leaves out its name (r29: "May" ran over the caption once the chart showed whole).
+        // Ticks along the data dates, as many as their names leave room for. A name that would run into the "Data date" caption at the
+        // right keeps its tick and leaves out its name (r29: "May" ran over the caption once the chart showed whole).
         {
-            use chrono::Datelike;
             let caption_left = plot.right() - painter.layout_no_wrap("Data date".into(), font.clone(), theme::SECONDARY).size().x - SP_SM;
-            let mut month = chrono::NaiveDate::from_num_days_from_ce_opt(x0 as i32).and_then(|d| d.with_day(1));
-            while let Some(m) = month {
-                let d = f64::from(m.num_days_from_ce());
-                if d > x1 {
-                    break;
+            let widest = painter.layout_no_wrap("30 Sep 2026".into(), font.clone(), theme::SECONDARY).size().x + SP_MD;
+            for (date, name) in marks(x0, x1, plot.width() / widest) {
+                let at = x(of_day(date));
+                painter.line_segment([egui::pos2(at, plot.bottom()), egui::pos2(at, plot.bottom() + 4.)], Stroke::new(1., theme::BORDER));
+                let half = painter.layout_no_wrap(name.clone(), font.clone(), theme::SECONDARY).size().x / 2.;
+                if at + half < caption_left {
+                    painter.text(egui::pos2(at, plot.bottom() + 6.), egui::Align2::CENTER_TOP, name, font.clone(), theme::SECONDARY);
                 }
-                if d >= x0 {
-                    painter.line_segment([egui::pos2(x(d), plot.bottom()), egui::pos2(x(d), plot.bottom() + 4.)], Stroke::new(1., theme::BORDER));
-                    let name = m.format("%b").to_string();
-                    let half = painter.layout_no_wrap(name.clone(), font.clone(), theme::SECONDARY).size().x / 2.;
-                    if x(d) + half < caption_left {
-                        painter.text(egui::pos2(x(d), plot.bottom() + 6.), egui::Align2::CENTER_TOP, name, font.clone(), theme::SECONDARY);
-                    }
-                }
-                month = m.checked_add_months(chrono::Months::new(1));
             }
         }
         painter.text(egui::pos2(plot.right(), rect.bottom() - 2.), egui::Align2::RIGHT_BOTTOM, "Data date", font.clone(), theme::SECONDARY);

@@ -432,11 +432,16 @@ pub(super) fn backward_mandatory(
 }
 
 /// Free float: a mandatory date leaves none.
-pub(super) fn zero_free_float(a: &Act<'_>) -> bool {
+pub(super) fn zero_free_float(a: &Act<'_>, early_start: Option<Dt>) -> bool {
     // A mandatory date leaves no free float (seen: Q16 A1130, whose
     // successor would give 156 h; Q05 A1060 and Q08 A1120 agree).
+    // A Mandatory Start in the secondary slot only floors the early start (`secondary_mandatory_start`): once the logic's
+    // (floatval, every not-started activity with a secondary Mandatory Start): a reference case (131 h), a reference case (244 h),
+    // a reference case (284 h) start after the date and keep their room; a reference case and a reference case M10 start at the date: 0.
+    let floor_only = secondary_mandatory_start(a).is_some_and(|date| early_start.is_some_and(|es| es != date));
     a.status == Status::NotStarted
-        && (a.has(Cstr::MandatoryStart).is_some() || (a.has(Cstr::MandatoryFinish).is_some() && a.mandatory_finish_places_early()))
+        && ((a.has(Cstr::MandatoryStart).is_some() && !floor_only)
+            || (a.has(Cstr::MandatoryFinish).is_some() && a.mandatory_finish_places_early()))
 }
 
 /// As Late As Possible: early dates move up to the successors' early dates.

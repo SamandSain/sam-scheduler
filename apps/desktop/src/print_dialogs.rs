@@ -698,10 +698,16 @@ impl App {
         if let Some(laid) = &laid {
             if let Some(marks) = laid.pages.get(state.page - 1) {
                 let (pw, ph) = (laid.frame.page_w, laid.frame.page_h);
-                let fit = ((ui.available_width() - 8.) / pw).min(540. / ph).max(0.2);
+                // The sheet has the room the window leaves it above the status and PDF rows, so those never scroll out of sight.
+                let rows_below = 2. * (crate::kit::BUTTON_H.max(ui.spacing().interact_size.y) + ui.spacing().item_spacing.y) + ui.spacing().item_spacing.y;
+                let used = ui.cursor().top() - ui.min_rect().top();
+                let room = (crate::dialogs::dialog_room(ui).y - used - rows_below).clamp(140., 580.);
+                // 16 points of margin around the sheet, and the scroll bar's own width.
+                let across = ui.available_width().min(crate::dialogs::dialog_room(ui).x) - 16. - ui.spacing().scroll.allocated_width();
+                let fit = (across / pw).min((room - 40.) / ph).max(0.2);
                 let z = if state.zoom == 0 { fit } else { f32::from(state.zoom) / 100. * 96. / 72. };
                 state.shown_zoom = (z * 72. / 96. * 100.).round() as u16;
-                egui::ScrollArea::both().max_height(580.).show(ui, |ui| {
+                egui::ScrollArea::both().max_height(room).show(ui, |ui| {
                     // The sheet sits in the middle of the preview area (left-aligned only when it is wider than the area).
                     let area = ui.available_width();
                     let (outer, _) = ui.allocate_exact_size(egui::vec2((pw * z + 16.).max(area), ph * z + 16.), egui::Sense::hover());

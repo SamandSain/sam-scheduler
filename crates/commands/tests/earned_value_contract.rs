@@ -313,12 +313,11 @@ fn legacy_state_omits_saved_inputs_and_input_only_export_is_explicit() {
         "ev-no-loss-{}.json",
         NEXT.fetch_add(1, Ordering::Relaxed)
 ));
-    assert!(
-        s.export_project(&output)
-.unwrap_err()
-.contains("performance inputs")
-);
-    assert!(!output.exists());
+    // SAM's own project file keeps them since 0.4.8 (it refused a project that had any).
+    s.export_project(&output).unwrap();
+    let read = sam_commands::import_session(&output).unwrap();
+    assert_eq!(serde_json::to_vec(read.state()).unwrap(), serde_json::to_vec(s.state()).unwrap());
+    std::fs::remove_file(&output).unwrap();
 }
 #[test]
 fn frozen_budget_exact_variance_and_index_survive_current_price_edits_and_reopen() {
@@ -498,6 +497,7 @@ fn incomplete_or_mixed_assignment_totals_never_publish_partial_sums() {
 .as_object_mut()
 .unwrap()
 .remove("actual_units_hours");
+    d.input.activities[0].resources[0].as_object_mut().unwrap().retain(|name, _| name != "actual_start" && name != "actual_finish");
     s = Session::new(d).unwrap();
     // Separate store: preserve the first fixture's saved baseline/revisions.
     let path = std::env::temp_dir().join(format!(

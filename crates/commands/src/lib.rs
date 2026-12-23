@@ -227,6 +227,7 @@ pub use command_stack::on_command_stack;
 pub use check_schedule::{CheckRow, ScheduleCheckReport, report_notes as check_schedule_notes, ScheduleViewCheck, check_schedule_report, check_schedule_view_activities, parse_check_duration, validate_check_schedule};
 pub use baseline_compare::{BaselineComparison, BaselineComparisonRow, ComparisonValues};
 mod leveling;
+pub mod leveling_priorities;
 mod closed_project;
 pub use baselines::{BaselineRestore, BaselineSummary};
 mod resource_usage;
@@ -291,6 +292,7 @@ pub fn default_settings(project: &str) -> ScheduleSettings {
         calculation_rules: None,
         float_paths: None,
         progress_override_flag: false,
+        float_type_code: None,
         compat_release: None,
     }
 }
@@ -3734,18 +3736,30 @@ impl Session {
     pub fn export_project(&self, path: &Path) -> Result<()> {
         write_new(path, &self.export_project_bytes()?)
     }
-    /// The document-only export as bytes; refuses what it cannot retain. Nothing is written (the browser downloads it).
+    /// SAM's own project file as bytes: the inputs alone when that is all there is (every version of SAM reads it), else the whole
+    /// project with its baselines, layouts, leveled result, saved earned value inputs and scheduled dates (`ProjectFile`). Nothing
+    /// is written (the browser downloads it).
     pub fn export_project_bytes(&self) -> Result<Vec<u8>> {
-        if self.state.performance_inputs.is_some() {
-            return Err("Document-only export cannot retain saved performance inputs. Use workspace backup/export-revision, or explicit CLI workspace export sam for inputs only.".into());
+        let state = &self.state;
+        if state.performance_inputs.is_none() && state.activity_layouts.is_empty() && state.baselines.is_empty() && state.baseline_assignments.is_empty()
+            && state.accepted_leveling.is_none() && state.leveling_options.is_none()
+        {
+            return self.export_document_only_bytes();
         }
-        if !self.state.activity_layouts.is_empty() {
-            return Err("Document-only export cannot retain saved layouts. Use workspace backup/export-revision, or explicit CLI workspace export sam for inputs only.".into());
+        self.require_whole()?;
+        let mut state = state.clone();
+        // A reflection's working copy belongs to this workspace, and results of a linked project group name projects the file does
+        // not hold: Schedule gives them again where the project is imported.
+        state.reflections.clear();
+        if state.calculation.as_ref().is_some_and(|c| c.linked_schedule_v1.is_some() || c.closed_links_v1.is_some() || c.open_project_finishes_v1.is_some()) {
+            state.calculation = None;
         }
-        if !self.state.baselines.is_empty() {
-            return Err("This document-only export cannot retain local baselines. Use workspace backup/export-revision, or explicit CLI workspace export sam for inputs only.".into());
+        let bytes = json(&ProjectFile { sam_project_file: PROJECT_FILE_VERSION, state })?;
+        let limit = sam_domain::workspace::MAX_PROJECT_JSON_BYTES;
+        if bytes.len() > limit {
+            return Err(format!("With its baselines this project is larger than the {limit} bytes SAM reads back. Use Workspace > Backup instead. Nothing was written."));
         }
-        self.export_document_only_bytes()
+        Ok(bytes)
     }
     /// Explicit input-only export. Caller must disclose that workspace baselines,
     /// assignments and calculations are excluded; ordinary UI export uses the guard above.
@@ -4126,9 +4140,13 @@ fn current(doc: &ProjectDocument, calc: &CalculatedSchedule) -> Result<bool> {
         return Ok(true);
     }
     // The source stamp includes workspace.rs. Changes to ID validation changed it
-    // even for identical schedules. Only accept these builds after replaying the
+    // even for identical schedules, and so does a correction that this schedule does
+    // not meet. Only accept these builds after replaying the
     // entire calculation, including any transition, with today's rules.
-    const PREVIOUS: [&str; 3] = [
+    const PREVIOUS: [&str; 4] = [
+        // The published 0.4.3 to 0.4.7: 0.4.8 corrects dates, float and units of uncommon setups, so a schedule it calculates
+        // differently needs Schedule again and every other one stays as saved.
+        "4eee024f772ee7227dab734eed593b8d190e98b30c91c2d3590980ed2fdb9a36",
         // The published 0.4.2 (public tree _pub042c): 0.4.3 changed only ID validation in workspace.rs and expenses.rs.
         "64431cabc143b10aa48be29c500980aee523c1b94df2a494e199d82dd96161bc",
         "8b6fcf169cbae02f23fefc8aea75257dfc47331696ab90f7f301e04fa21f89bc",
@@ -4404,7 +4422,71 @@ fn read_xer_file(path: &Path) -> Result<Vec<u8>> {
     Ok(bytes)
 }
 
+/// SAM's own project file with everything the project holds (from 0.4.8; earlier versions wrote the inputs alone, and refused a
+/// project with baselines or layouts). The state is the one a workspace saves, so reading it back makes every check opening does.
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ProjectFile {
+    sam_project_file: u32,
+    state: ProjectState,
+}
+const PROJECT_FILE_VERSION: u32 = 2;
+
+/// Whether the bytes are a `ProjectFile`, and of which version: its first member says so.
+fn project_file_version(bytes: &[u8]) -> Option<u32> {
+    let text = std::str::from_utf8(&bytes[..bytes.len().min(200)]).unwrap_or_else(|e| std::str::from_utf8(&bytes[..e.valid_up_to()]).unwrap_or(""));
+    let rest = text.trim_start_matches('\u{feff}').trim_start().strip_prefix('{')?.trim_start().strip_prefix("\"sam_project_file\"")?.trim_start().strip_prefix(':')?.trim_start();
+    rest.split(|c: char| !c.is_ascii_digit()).next()?.parse().ok()
+}
+
+/// A SAM project file as an unsaved session: with its baselines, layouts, leveled result and dates when the file holds them.
+pub fn import_session(path: &Path) -> Result<Session> {
+    let bytes = project_file_bytes(path)?;
+    match project_file_version(&bytes) {
+        None => Session::new(document_of(&bytes)?),
+        Some(version) if version > PROJECT_FILE_VERSION => {
+            Err("This project file was made by a newer version of SAM Scheduler. Update SAM Scheduler to open it. Nothing was imported.".into())
+        }
+        Some(_) => {
+            let file: ProjectFile = sam_domain::strict_json::parse_bounded(&bytes, sam_domain::workspace::MAX_PROJECT_JSON_BYTES)?;
+            admit(&file.state.document)?;
+            let mut session = Session::from_persisted_state(file.state, 1)?;
+            // New to this workspace: nothing of it is saved yet.
+            session.revision = 0;
+            session.saved_bytes = Default::default();
+            session.dirty = true;
+            session.direct_family_editing = true;
+            Ok(session)
+        }
+    }
+}
+
+impl Session {
+    /// This unsaved project under another Project ID, for one that is already in the workspace.
+    pub fn as_new_project(&mut self, id: &str) -> Result<()> {
+        if self.revision != 0 {
+            return Err("Only a project that is not saved yet can be added under another ID this way.".into());
+        }
+        let (state, notes) = project_rename::rename_state(&self.state, id)?;
+        self.stored_id = id.to_owned();
+        self.state = state;
+        self.notices.extend(notes);
+        self.current_memo = Default::default();
+        self.state_hash = Default::default();
+        self.change_stamp = next_change_stamp();
+        Ok(())
+    }
+}
+
 pub fn import_project(path: &Path) -> Result<ProjectDocument> {
+    let bytes = project_file_bytes(path)?;
+    if project_file_version(&bytes).is_some() {
+        return import_session(path).map(|session| session.state.document);
+    }
+    document_of(&bytes)
+}
+
+fn project_file_bytes(path: &Path) -> Result<Vec<u8>> {
     use sam_domain::workspace::MAX_PROJECT_JSON_BYTES;
     import_safety::note_source(path);
     let mut bytes = vec![];
@@ -4416,15 +4498,24 @@ pub fn import_project(path: &Path) -> Result<ProjectDocument> {
     if bytes.len() > MAX_PROJECT_JSON_BYTES {
         return Err(format!("Project exceeds the {MAX_PROJECT_JSON_BYTES}-byte JSON import limit"));
     }
-    let doc = sam_domain::strict_json::parse_bounded(&bytes, MAX_PROJECT_JSON_BYTES)?;
-    resource_distribution::require_unplanned_recovery(&doc)?;
-    validate(&doc)?;
-    validation::validate_new_ids(&doc)?;
-    sam_domain::structure_codes::require_reviewed_admission(&doc)?;
-    sam_domain::thresholds::require_reviewed_admission(&doc)?;
-    sam_domain::subject_udf::require_reviewed_admission(&doc)?;
-    compat_conversion::require_conversion_record(&doc, "Nothing was created.")?;
+    Ok(bytes)
+}
+
+fn document_of(bytes: &[u8]) -> Result<ProjectDocument> {
+    let doc = sam_domain::strict_json::parse_bounded(bytes, sam_domain::workspace::MAX_PROJECT_JSON_BYTES)?;
+    admit(&doc)?;
     Ok(doc)
+}
+
+/// What a project from a file must meet to be added.
+fn admit(doc: &ProjectDocument) -> Result<()> {
+    resource_distribution::require_unplanned_recovery(doc)?;
+    validate(doc)?;
+    validation::validate_new_ids(doc)?;
+    sam_domain::structure_codes::require_reviewed_admission(doc)?;
+    sam_domain::thresholds::require_reviewed_admission(doc)?;
+    sam_domain::subject_udf::require_reviewed_admission(doc)?;
+    compat_conversion::require_conversion_record(doc, "Nothing was created.")
 }
 #[derive(Debug, Serialize)]
 pub struct RecoveryExport {

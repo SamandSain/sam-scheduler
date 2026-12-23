@@ -1,4 +1,4 @@
-use sam_commands::{Command, Session, import_project};
+use sam_commands::{Command, Session};
 use sam_storage::Workspace;
 use sha2::{Digest, Sha256};
 use std::path::Path;
@@ -1926,9 +1926,11 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
             }
         }
         ["import", path, file, approval @ ..] if approval.len() <= 1 => {
-            let mut s = Session::new(import_project(Path::new(file))?)?;
+            let mut s = sam_commands::import_session(Path::new(file))?;
             let project = s.document().input.project.id.clone();
-            let lines = vec![format!("Add the project {project} ({} activities) from {file} to this workspace as a new project.", s.document().input.activities.len())];
+            let lines = vec![format!("Add the project {project} ({} activities) from {file} to this workspace as a new project.", s.document().input.activities.len()),
+                format!("With it: {} baselines, {}, {}.", s.state().baselines.len(), if s.state().accepted_leveling.is_some() { "a leveled result" } else { "no leveled result" },
+                    if s.state().calculation.is_some() { "its scheduled dates" } else { "no scheduled dates (choose Schedule)" })];
             let bytes = serde_json::to_vec(s.state()).map_err(|e| e.to_string())?;
             super::direct_review::require_new_project(path, &project)?;
             if !super::direct_review::confirmed("import", &lines, &(project, sam_domain::sha256(&bytes)), approval.first().copied())? {
@@ -2422,9 +2424,13 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
             let store = Workspace::open(Path::new(path))?;
             let s = open_session(&store, id)?;
             match *format {
+                "project" => {
+                    s.export_project(Path::new(file))?;
+                    return Ok(0);
+                }
                 "sam" => s.export_document_only(Path::new(file))?,
                 "csv" => s.export_csv(Path::new(file))?,
-                _ => return Err("Format must be sam or csv".into()),
+                _ => return Err("Format must be project (everything the project holds), sam (its inputs only) or csv".into()),
             }
             if s.state().accepted_leveling.is_some() {
                 eprintln!(

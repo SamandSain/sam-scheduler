@@ -21,110 +21,15 @@ use crate::schedule_window::LogOptions;
 use crate::{app::App, dialogs::Dialog, grid_role::GridRole, theme::*};
 use eframe::egui;
 use sam_domain::leveling::{
-    ActivityPriority, LevelingCapacityCalendar, LevelingKind, LevelingReport, LevelingRequest, WorkspaceLevelingProposal,
+    LevelingCapacityCalendar, LevelingKind, LevelingReport, LevelingRequest, WorkspaceLevelingProposal,
 };
-use std::cmp::Ordering;
 use std::collections::BTreeSet;
 use std::path::Path;
 
 pub const CPM_NOTICE: &str = "Accepted leveling is kept apart. The table, Gantt chart and float show the schedule without leveling; Level shows the leveled scenario.";
 pub const CPM_MISSING_NOTICE: &str = "Accepted leveling is separate. CPM is not calculated; Schedule with unchanged inputs restores CPM.";
 
-/// The activity fields the Leveling priorities grid offers (the standard Field Name list, the ones SAM keeps per activity).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Field {
-    LevelingPriority,
-    ActivityId,
-    ActivityName,
-    Start,
-    Finish,
-    TotalFloat,
-    OriginalDuration,
-}
-
-impl Field {
-    pub(crate) const ALL: [Field; 7] =
-        [Field::LevelingPriority, Field::ActivityId, Field::ActivityName, Field::Start, Field::Finish, Field::TotalFloat, Field::OriginalDuration];
-
-    pub(crate) fn label(self) -> &'static str {
-        match self {
-            Field::LevelingPriority => "Activity Leveling Priority",
-            Field::ActivityId => "Activity ID",
-            Field::ActivityName => "Activity Name",
-            Field::Start => "Start",
-            Field::Finish => "Finish",
-            Field::TotalFloat => "Total Float",
-            Field::OriginalDuration => "Original Duration",
-        }
-    }
-}
-
-/// One row of the Leveling priorities grid.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) struct PriorityRow {
-    pub field: Field,
-    pub descending: bool,
-}
-
-/// What the priorities sort an activity by.
-#[derive(Clone, Debug, Default)]
-pub(crate) struct Facts {
-    pub id: String,
-    pub name: String,
-    /// SAM's native rank of the Activity Leveling Priority (Top -2... Lowest 2).
-    pub rank: i32,
-    pub start: String,
-    pub finish: String,
-    /// Total Float in working hours, when calculated.
-    pub float: Option<f64>,
-    pub duration: sam_domain::schedule::Hours,
-}
-
-fn compare(a: &Facts, b: &Facts, field: Field) -> Ordering {
-    match field {
-        Field::LevelingPriority => a.rank.cmp(&b.rank),
-        Field::ActivityId => a.id.cmp(&b.id),
-        Field::ActivityName => a.name.cmp(&b.name),
-        Field::Start => a.start.cmp(&b.start),
-        Field::Finish => a.finish.cmp(&b.finish),
-        // An activity with no calculated float sorts after every calculated one.
-        Field::TotalFloat => match (a.float, b.float) {
-            (Some(x), Some(y)) => x.partial_cmp(&y).unwrap_or(Ordering::Equal),
-            (Some(_), None) => Ordering::Less,
-            (None, Some(_)) => Ordering::Greater,
-            (None, None) => Ordering::Equal,
-        },
-        Field::OriginalDuration => a.duration.cmp(&b.duration),
-    }
-}
-
-/// One explicit priority per activity in the order the standard list gives: with no rows each activity keeps its Activity
-/// Leveling Priority (SAM's native rank, as before); otherwise the activities are numbered 1, 2,... in the order the
-/// rows sort them, activities the rows do not tell apart sharing a number (SAM then levels them by Activity ID).
-pub(crate) fn priorities_in_order(facts: &[Facts], rows: &[PriorityRow]) -> Vec<ActivityPriority> {
-    if rows.is_empty() {
-        return facts.iter().map(|f| ActivityPriority { activity_id: f.id.clone(), priority: f.rank }).collect();
-    }
-    let order = |a: &Facts, b: &Facts| {
-        rows.iter()
-.map(|r| if r.descending { compare(a, b, r.field).reverse() } else { compare(a, b, r.field) })
-.find(|o| o.is_ne())
-.unwrap_or(Ordering::Equal)
-    };
-    let mut sorted: Vec<&Facts> = facts.iter().collect();
-    sorted.sort_by(|a, b| order(a, b));
-    let mut out = Vec::with_capacity(sorted.len());
-    let mut number = 0;
-    let mut previous: Option<&Facts> = None;
-    for f in sorted {
-        if previous.is_none_or(|p| order(p, f).is_ne()) {
-            number += 1;
-        }
-        out.push(ActivityPriority { activity_id: f.id.clone(), priority: number });
-        previous = Some(f);
-    }
-    out
-}
+pub(crate) use sam_commands::leveling_priorities::{Field, PriorityRow, in_order as priorities_in_order};
 
 /// The window's choices, kept for the session per project (egui memory).
 #[derive(Clone, Debug, PartialEq)]
@@ -309,12 +214,21 @@ impl App {
             options.consider_other = true;
             options.other_priority = priority.to_string();
         }
+        //... and its own ordered priority list (A23), with a line naming what SAM has no field for.
+        let mut notes = Vec::new();
+        if accepted.is_none() && let Some((rows, unread)) = s.held_leveling_priorities() {
+            options.priorities = rows;
+            if !unread.is_empty() {
+                let names: Vec<&str> = unread.iter().map(|entry| entry.split(',').next().unwrap_or(entry)).collect();
+                notes.push(format!("The file's leveling priorities also name fields SAM does not level by: {}.", names.join(", ")));
+            }
+        }
         self.open_dialog(Dialog::Leveling {
             draft: Box::new(Draft {
                 options,
                 loaded: false,
                 capacity_calendar: accepted.and_then(|a| a.proposal.report.capacity_calendar),
-                notes: Vec::new(),
+                notes,
                 chosen_priority: None,
                 selecting: None,
                 proposal: None,
@@ -322,28 +236,6 @@ impl App {
                 export: parent.join(format!("leveling-r{}.json", s.revision())).display().to_string(),
             }),
         });
-    }
-
-    /// The activities' facts the Leveling priorities sort by (dates and float from the activity table).
-    fn leveling_facts(&self) -> Vec<Facts> {
-        let Some(s) = &self.session else { return vec![] };
-        let doc = s.document();
-        doc.input.activities.iter().map(|a| {
-            let row = self.rows.items.iter().find(|r| !r.group && r.id == a.id);
-            let float = row.and_then(|r| match &r.total_float {
-                crate::gantt::FloatValue::Hours(h) => h.trim_end_matches(['h', ' ']).trim().parse::<f64>().ok(),
-                _ => None,
-            });
-            Facts {
-                id: a.id.clone(),
-                name: doc.activity_names.get(&a.id).cloned().unwrap_or_default(),
-                rank: a.leveling_priority.native_rank(),
-                start: row.map(|r| r.start.clone()).unwrap_or_default(),
-                finish: row.map(|r| r.finish.clone()).unwrap_or_default(),
-                float,
-                duration: a.duration_hours,
-            }
-        }).collect()
     }
 
     /// The leveling request the window's choices make, and what it found about other projects. With Consider
@@ -373,7 +265,7 @@ impl App {
         let request = LevelingRequest {
             kind: LevelingKind::Serial,
             document_sha256: sam_domain::sha256(&serde_json::to_vec(s.document()).map_err(|e| e.to_string())?),
-            priorities: priorities_in_order(&self.leveling_facts(), &o.priorities),
+            priorities: priorities_in_order(&s.leveling_facts(), &o.priorities),
             selected_resource_ids: (!o.level_all).then(|| o.selected.iter().cloned().collect()),
             capacity_calendar: draft.capacity_calendar,
             within_total_float: o.within_total_float,
@@ -485,6 +377,10 @@ impl App {
                 crate::layout::group_frame(ui).show(ui, |ui| {
                     ui.set_width(438.);
                     ui.label("Leveling priorities");
+                    // What opening the window found in the file's own list (Level writes its own notes, shown with the result).
+                    for note in &draft.notes {
+                        ui.label(egui::RichText::new(note.as_str()).color(SECONDARY));
+                    }
                     egui::ScrollArea::vertical().id_salt("level-priorities").max_height(96.).show(ui, |ui| {
                         let _rows = crate::kit::ListRows::begin(ui);
                         crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid("level-priorities-grid").striped(true).num_columns(2).min_col_width(200.).show(ui, |ui| {
@@ -784,34 +680,10 @@ fn review_width(room: f32) -> f32 {
 mod tests {
     use super::*;
 
-    fn facts(id: &str, rank: i32, hours: u32) -> Facts {
-        Facts { id: id.into(), name: format!("Name {id}"), rank, duration: sam_domain::schedule::Hours::from_whole(hours), ..Facts::default() }
-    }
-
     #[test]
     fn result_table_uses_the_room_available_for_all_seven_columns() {
         assert_eq!(review_width(1200.), 820.);
         assert_eq!(review_width(420.), 420.);
-    }
-
-    #[test]
-    fn no_leveling_priorities_keep_each_activitys_own_priority() {
-        let list = [facts("A", 1, 3), facts("B", -1, 2), facts("C", 0, 1)];
-        let got: Vec<(String, i32)> = priorities_in_order(&list, &[]).into_iter().map(|p| (p.activity_id, p.priority)).collect();
-        assert_eq!(got, [("A".into(), 1), ("B".into(), -1), ("C".into(), 0)]);
-    }
-
-    #[test]
-    fn listed_fields_number_the_activities_in_their_sort_order_and_ties_share_a_number() {
-        let list = [facts("A", 0, 3), facts("B", 0, 2), facts("C", -2, 2)];
-        let rows = [PriorityRow { field: Field::LevelingPriority, descending: false }, PriorityRow { field: Field::OriginalDuration, descending: true }];
-        let mut got: Vec<(String, i32)> = priorities_in_order(&list, &rows).into_iter().map(|p| (p.activity_id, p.priority)).collect();
-        got.sort();
-        assert_eq!(got, [("A".into(), 2), ("B".into(), 3), ("C".into(), 1)]);
-        let tie = [PriorityRow { field: Field::LevelingPriority, descending: false }];
-        let mut got: Vec<(String, i32)> = priorities_in_order(&list, &tie).into_iter().map(|p| (p.activity_id, p.priority)).collect();
-        got.sort();
-        assert_eq!(got, [("A".into(), 2), ("B".into(), 2), ("C".into(), 1)]);
     }
 
     #[test]

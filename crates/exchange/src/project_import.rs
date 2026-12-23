@@ -1097,6 +1097,11 @@ fn project_tables(
             // Both flags: logs Retained Logic and drops start links into started activities
             // in its forward pass and free float.
             progress_override_flag: retained && override_progress,
+            // FT_Start and FT_Total both read as Finish Float; the code is kept (see the domain field).
+            float_type_code: match r.get(st, s, "sched_float_type")? {
+                code @ ("FT_Start" | "FT_Total") => Some(code.to_string()),
+                _ => None,
+            },
             // The release the file came from: its ERMHDR stamp (an XML import replaces it with the schema release).
             compat_release: sam_domain::compat_version::Release::parse(&xer.header[1]).map(|r| r.label()),
         }

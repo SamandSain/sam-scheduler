@@ -1097,6 +1097,19 @@ pub fn list_panel<R>(
 .inner
 }
 
+/// Draws only the rows of a long list that are in view, each `ROW_H` tall, and keeps the list as tall as all of them (for the rows
+/// of [`list_panel`]).
+pub fn rows_in_view(ui: &mut egui::Ui, count: usize, mut row: impl FnMut(&mut egui::Ui, usize)) {
+    let (top, clip) = (ui.cursor().top(), ui.clip_rect());
+    let first = (((clip.top() - top) / ROW_H).floor().max(0.) as usize).min(count);
+    let last = (((clip.bottom() - top) / ROW_H).ceil().max(0.) as usize).clamp(first, count);
+    ui.add_space(first as f32 * ROW_H);
+    for i in first..last {
+        row(ui, i);
+    }
+    ui.add_space((count - last) as f32 * ROW_H);
+}
+
 /// A list window's body: the list panel (at least `visible` rows tall, and as tall as the command column) at the left, the
 /// command column at the right, one gap between them, both from the same top. Returns what the panel and the column returned.
 #[allow(clippy::too_many_arguments)]

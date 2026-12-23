@@ -2,6 +2,19 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.8]
+
+- **Schedule Comparison shows its results.** A new Results tab says how many days the project finish moved, then gives you a chart with dates on it, every milestone that moved and by how much, and every change in one list. Before, the changes were only in the report file.
+- **A report you can print.** The comparison's HTML report now starts with the project finish, the milestones and the dated chart. Open Report opens it in your browser.
+- **Leveling priorities from your file.** An imported schedule's own list of leveling priorities is now read, in its order. You can also level by Late Start, Late Finish, Free Float and Remaining Duration.
+- **Hand over a whole project in one file.** A SAM project file (.sam.json) now keeps the baselines, layouts, leveled result and scheduled dates. If the workspace already has a project with the same ID, the file comes in as a copy, with everything in it.
+- **Leveled results stay after an update.** Updating SAM used to set a saved leveled result aside. It now stays when the new version levels the project the same way.
+- **More MSPDI XML and MPX files open.** Durations with seconds, inactive tasks, links on summary tasks, lags in elapsed time or percent, and work weeks of their own used to stop the whole file. They now come in, and the import report names anything that was changed or left out. Durations in elapsed time and tasks on a crew's own shift now get the right dates.
+- **Dragging a bar across a holiday** no longer makes the task a day too long.
+- **Window Analysis chart.** The dates along the chart no longer run into each other on long projects.
+- **More accurate dates and costs.** Fixes to assignments that start later than their activity, late dates of assignments, driving paths, free float, the planned duration of finished work, and the rounding of costs.
+- Schedules saved by earlier versions open with the dates you saved. If one of these fixes changes a project, it says Not scheduled until you schedule it again.
+
 ## [0.4.7]
 
 - **Teams on a shared or cloud server.** A server can now open every project to the whole team: editors can change them and viewers can only look, including projects added later. A role you give one person on purpose still wins. Set `SAM_TEAM_ACCESS=on`.

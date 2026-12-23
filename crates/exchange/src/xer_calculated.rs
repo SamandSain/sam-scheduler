@@ -313,7 +313,14 @@ impl<'a> Calculated<'a> {
         let (start, with_finish) = if let (true, Some(file_start)) = (planned.is_empty(), file_start.as_deref()) {
             (file_start, true)
         } else if planned.is_empty() && started_now && !early_start.is_empty() {
-            (early_start, true)
+            // r12 taskdates: a zero Planned Duration LOE the Schedule starts at the (moved) Data Date takes the file's own Data Date
+            // (fz-s5511811 A1800: early start 14 Jul 06:00 = Forecast Start, Planned 9 Jul 06:00 = the file's Data Date).
+            let zero = hours.parse::<f64>().is_ok_and(|h| h.abs() < 1e-9);
+            if zero && early_start == self.data_date && !self.import_data_date.is_empty() && self.import_data_date != self.data_date {
+                (self.import_data_date.as_str(), true)
+            } else {
+                (early_start, true)
+            }
         } else if planned.is_empty() && matches!(get(row, "task_type"), "TT_Task" | "TT_Rsrc" | "TT_LOE") {
             (get(row, "act_start_date"), true)
         } else {
@@ -451,8 +458,15 @@ impl<'a> Calculated<'a> {
             let held = self.input_planned_finish.borrow().get(id).cloned().unwrap_or_default();
             let start = get(row, "target_start_date").to_owned();
             // A finish before the start is no span (a file's Planned Finish ahead of its Planned Start gave a 0 h duration), and a
-            // completed activity whose driving assignment holds the file's own Planned Duration keeps that original duration.
-            let keeps_original = completed && self.duration_agrees.contains(id);
+            // completed activity whose driving assignment holds the file's own Planned Duration keeps that original duration where the
+            // file's Planned dates miss it by a working day or more: such dates were not planned from it (a file no scheduling program
+            // wrote, MG29 A3030, 32 h over a two-day span). A smaller gap is a finish at the edge of a shift, and the span wins
+            //.
+            let original = get(row, "target_drtn_hr_cnt").parse::<f64>().ok().map(|h| (h * 60.0).round() as i64);
+            let span = self.calendars.get(id).filter(|_| !held.is_empty() && !start.is_empty() && held.as_str() >= start.as_str())
+.and_then(|calendar| sam_engine::compat::working_minutes_between(calendar, &start, &held).ok());
+            let a_day_apart = span.zip(original).is_none_or(|(span, original)| (span - original).abs() >= 8 * 60);
+            let keeps_original = completed && a_day_apart && self.duration_agrees.contains(id);
             if let (false, false, Some(calendar)) = (held.is_empty(), start.is_empty(), self.calendars.get(id))
                 && !keeps_original
                 && held.as_str() >= start.as_str()
@@ -584,7 +598,10 @@ impl<'a> Calculated<'a> {
             if completed_now && self.input_status.borrow().get(id).is_some_and(|s| s == "TK_NotStart")
                 && zero_or_blank(get(source.unwrap_or(row), "target_drtn_hr_cnt")) && !self.data_date.is_empty()
             {
-                let mut dd = self.data_date.clone();
+                // r12 taskdates: the file's own Data Date when Schedule moved it to the Forecast Start (the 25.12 release fz-s5511811 A1790:
+                // file Data Date Fri 9 Jul 06:00, Forecast Start Wed 14 Jul 06:00, Planned 9 Jul 06:00; the only such file among the
+                // 35 fuzz Level of Effort activities started or completed by Schedule, the others have both dates equal).
+                let mut dd = if self.import_data_date.is_empty() { self.data_date.clone() } else { self.import_data_date.clone() };
                 // A Data Date on a non-working day of the LOE calendar moves to its next working start (the 25.12 release grid probe tl4 and
                 // fz-s7793574 A1290: DD Sat 06-19 08:00 -> Mon 06-21 06:00; a 7x24 calendar keeps it; a working-day DD stays).
                 if let Some(calendar) = self.file_calendars.get(id).or_else(|| self.calendars.get(id))
@@ -942,15 +959,28 @@ impl<'a> Calculated<'a> {
         // the file printed as a rounded quotient (7 or 8 places), works the file window's working hours from the activity's calculated
         // start: The 25.12 release a reference case (EC1590 696 h from 2011-10-28 12:00 ends 2012-03-02 10:28 beside the file's 12:00 on the activity
         // calendar; EC1280 887 h ends 10-17 10:28; EC1550 36 units over 657 h). Its Units/Time is the units over those hours (below).
-        let own_window_hours = if !started && task_dependent && lag_minutes == 0 && self.driven.contains(activity) && !held_finish.is_empty()
-            && file_finish.as_deref().is_some_and(|f| !f.is_empty() && f != held_finish)
-            && matches!(get(row, "target_qty_per_hr").split('.').nth(1).map(str::len), Some(7 | 8))
-            && get(row, "remain_qty") == get(row, "target_qty") && !get(task, "restart_date").is_empty()
+        // Accuracy 0.4.8: so does one with a lag of its own or that starts later than its activity in the file, whatever its Units/Time looks
+        // like, and the hours are the ACTIVITY calendar's (a Task Dependent assignment works on it): rule-eval over cx25, fuzzin and
+        // lev-all, planned units over the activity calendar's hours in the file window: 97 rows of 97 (77 with a rate printed to 7 or 8
+        // places, 20 with a round one: EC2380 Concrete-Sub 96 units at 1 over 95 h is 1.01052631578947; EC2170 FCarp 120 over 1,967 h on
+        // the activity's calendar, 1,968 on the crew's; EC1430 Concrete-Sub, lag 24 h, 377.491524 over 695 h).
+        let starts_later = self.input_planned_start.borrow().get(activity).is_some_and(|a| !a.is_empty() && get(row, "target_start_date") > a.as_str());
+        let own_window_hours = if !started && task_dependent && (lag_minutes == 0 || starts_later) && self.driven.contains(activity) && !held_finish.is_empty()
+            && file_finish.as_deref().is_some_and(|f| !f.is_empty() && (f != held_finish || starts_later))
+            && get(row, "remain_qty") == get(row, "target_qty") && !zero_or_blank(get(row, "target_qty")) && !get(task, "restart_date").is_empty()
         {
-            self.calendars.get(activity).and_then(|calendar| {
-                let rc = self.crew(activity, resource).unwrap_or(calendar);
+            self.calendars.get(activity).and_then(|rc| {
                 // The file's own window hours (its Planned Start to Planned Finish), laid out from the activity's calculated start.
                 let minutes = sam_engine::compat::working_minutes_between(rc, get(row, "target_start_date"), held_finish).ok().filter(|m| *m > 0)?;
+                // A Units/Time that already fills its window to the minute stands (fuzz-rx-all fz-s1491565 A1690: 1.62 units at 0.25 is
+                // 6 h 28.8 min in a window of 6 h 29 min, kept), unless the file printed it as a rounded quotient (7 or 8 places).
+                let held_rate = get(row, "target_qty_per_hr");
+                let quotient = matches!(held_rate.split('.').nth(1).map(str::len), Some(7 | 8));
+                let fills_window = get(row, "target_qty").parse::<f64>().ok().zip(held_rate.parse::<f64>().ok().filter(|r| *r > 0.0))
+.is_some_and(|(units, rate)| (units / rate * 60.0 - minutes as f64).abs() < 1.0);
+                if fills_window && !quotient {
+                    return None;
+                }
                 // A row that starts later in the file than its activity starts later by the same working time from the activity's
                 // calculated start: The 25.12 release a reference case EC2150 Paint#2 (file 2012-05-02 07:00 beside the activity's 2012-03-21 07:00;
                 // activity 03-20 09:49, row 05-01 09:49 to 08-27 08:49, 655 h = the file window, 40 units / 655).
@@ -1022,6 +1052,18 @@ impl<'a> Calculated<'a> {
                 }
             }
         }
+        // r12 units9: an assignment on its own span whose Units/Time the file printed as a rounded quotient (7 or 8 places, not a chosen
+        // 6.5 or 4.1) takes its units over the working time of that span at full precision: The 25.12 release a reference case EC1030 Completed, planned
+        // 2010-09-01 08:00 to 2011-01-06 09:00 beside the activity's 01-11: 377.491524 units over 697 h, 0.541594725968436 for the file's
+        // 0.54237288 (the span's crew calendar; cx25 + fuzz true inputs hold no other started Task Dependent row on its own span).
+        if own_task_span && task_dependent && !get(row, "target_qty_per_hr").is_empty()
+            && matches!(get(row, "target_qty_per_hr").split('.').nth(1).map(str::len), Some(7 | 8))
+            && let (Some(calendar), Ok(units)) = (self.calendars.get(activity), get(row, "target_qty").parse::<f64>())
+            && let Ok(minutes) = sam_engine::compat::working_minutes_between(self.crew(activity, resource).unwrap_or(calendar), &start, &finish)
+            && minutes > 0 && units > 0.0
+        {
+            set(row, "target_qty_per_hr", &compat_number(units / (minutes as f64 / 60.0)));
+        }
         // Run8-lev: a started or completed driving Task Dependent assignment whose planned units are off its Units/Time over the
         // -> 0.499591836734694; fz-s9748898 A1450 RES3 0.62 over 2.5 h -> 0.248 (SAM kept 0.5 and 0.25).
         if started && task_dependent && held_finish.is_empty() && lag_minutes == 0 && self.driven.contains(activity)
@@ -1034,18 +1076,19 @@ impl<'a> Calculated<'a> {
         // Units/Time is its units over the working time of the window: The 25.12 release a reference case (EC1550 Paint 36 units, 2011-11-02 10:40 to
         // 2012-02-29 11:40 beside the activity's 2012-10-19: 0.0547945205479452 for the file's 0.05487805; the 24 rows of 24 whose
         // window is shorter than their activity's with the duration unchanged).
-        if !started && task_dependent && lag_minutes == 0 && self.driven.contains(activity) && !finish.is_empty()
-            && finish != get(task, "target_end_date") && get(row, "restart_date") == start
+        if !started && task_dependent && (lag_minutes == 0 || own_window_hours.is_some()) && self.driven.contains(activity) && !finish.is_empty()
+            && (finish != get(task, "target_end_date") || own_window_hours.is_some()) && get(row, "restart_date") == start
             && let (Some(calendar), Ok(units), Ok(rate), Ok(remain), Ok(remain_rate)) = (
                 self.calendars.get(activity), get(row, "target_qty").parse::<f64>(), get(row, "target_qty_per_hr").parse::<f64>(),
                 get(row, "remain_qty").parse::<f64>(), get(row, "remain_qty_per_hr").parse::<f64>())
             && let Ok(minutes) = own_window_hours.as_ref().map(|(m, _, _)| Ok(*m))
 .unwrap_or_else(|| sam_engine::compat::working_minutes_between(self.crew(activity, resource).unwrap_or(calendar), &start, &finish))
             && minutes > 0 && units > 0.0
-            // A rate the file printed as a rounded quotient (7 or 8 places), not a chosen one (fz-s1491565 A1690 0.25 stays).
-            && matches!(get(row, "target_qty_per_hr").split('.').nth(1).map(str::len), Some(7 | 8))
+            // Without a window of its own only a rate the file printed as a rounded quotient (7 or 8 places) moves, not a chosen one
+            // (fz-s1491565 A1690 0.25 stays).
+            && (own_window_hours.is_some() || matches!(get(row, "target_qty_per_hr").split('.').nth(1).map(str::len), Some(7 | 8)))
             && (units / (minutes as f64 / 60.0) - rate).abs() > 1e-9 * rate.abs().max(1e-9)
-            && (units / (minutes as f64 / 60.0) - rate).abs() <= 1e-2 * rate.abs().max(1e-9)
+            && (units / (minutes as f64 / 60.0) - rate).abs() <= 2e-2 * rate.abs().max(1e-9)
         {
             let planned = compat_number(units / (minutes as f64 / 60.0));
             set(row, "target_qty_per_hr", &planned);
@@ -1118,7 +1161,16 @@ impl<'a> Calculated<'a> {
         // A span that starts after its activity's start stays where the file has it (wk2 160 L02: Sun 16 Feb 10:00 to
         // Sat 22 Feb 10:00 beside an activity starting Thu 13 Feb); one that starts with it follows the activity.
         let moved = !spans.get(activity).is_some_and(|(restart, _)| *restart == held[0]);
-        let start = if moved { held[0].clone() } else { get(task, "restart_date").to_owned() };
+        //... unless Schedule moved the activity: then it starts the same working time after it (accuracy 0.4.8, a reference case EC2150 and EC2210
+        // Paint, lag 240 h: file 2 May 07:00, activity now 20 Mar 09:49, row 1 May 09:49; `moved_with_activity` below).
+        let start = if moved {
+            spans.get(activity).filter(|(restart, _)| !restart.is_empty() && *restart < held[0] && restart != get(task, "restart_date"))
+.and_then(|(restart, _)| sam_engine::compat::working_minutes_between(calendar, restart, &held[0]).ok().filter(|m| *m > 0))
+.and_then(|after| sam_engine::compat::lagged_start(calendar, get(task, "restart_date"), after).ok())
+.unwrap_or_else(|| held[0].clone())
+        } else {
+            get(task, "restart_date").to_owned()
+        };
         let late_end = get(row, "rem_late_end_date").to_owned();
         if minutes <= 0 || start.is_empty() || late_end.is_empty() {
             return;
@@ -1321,6 +1373,24 @@ impl<'a> Calculated<'a> {
                 }
             }
         }
+        // and Units; corpus fz-s7073122 A1020 RES2LABOR 4 and RES3EQUIP 16, A1250 RES2LABOR 4, A1320 RES3EQUIP 0.62, with the keeping of A1320
+        // RES1 2.5 and A1250 RES1 2): a Completed Resource Dependent assignment with a curve whose crew has no working time in the actual
+        // window (a weekday crew, weekend actuals) has no actual regular units; the cost it was priced at stays. The activity's work total
+        // (`source_schedule::roll_up_work`) then sums the zeroed row. Only Fixed Units and Fixed Duration and Units (fz-s3342332 A1520, Fixed
+        // Duration and Units/Time with a curve, kept its units).
+        if get(task, "task_type") == "TT_Rsrc"
+            && get(task, "status_code") == "TK_Complete"
+            && self.input_status.borrow().get(activity).is_some_and(|s| s == "TK_Complete")
+            && matches!(get(task, "duration_type"), "DT_FixedQty" | "DT_FixedDUR2")
+            && !get(row, "curv_id").is_empty()
+            && !zero_or_blank(get(row, "act_reg_qty"))
+            && !get(row, "act_start_date").is_empty()
+            && !get(row, "act_end_date").is_empty()
+            && let Some(crew) = self.crew(activity, resource)
+            && sam_engine::compat::working_minutes_between(crew, get(row, "act_start_date"), get(row, "act_end_date")).is_ok_and(|m| m == 0)
+        {
+            set(row, "act_reg_qty", "0");
+        }
         if get(task, "task_type") == "TT_Rsrc"
             && get(task, "status_code") == "TK_Complete"
             && self.input_status.borrow().get(activity).is_some_and(|s| s == "TK_Complete")
@@ -1410,6 +1480,18 @@ impl<'a> Calculated<'a> {
                     set(row, field, &value);
                 }
             }
+            // r12 late7 (the 25.12 release fuzz true inputs, the 13 Not Started / In Progress LOE assignments: 13 of 13 hold a Remaining Late
+            // Finish and the file's has none; 10 equal the activity's late finish, the 3 beside an FS successor at the end of a working
+            // period its calendar's next start, `loe_wbs::backward`): fz-s2081212 A0007 12:45, fz-s6642500 A1110 / A1120, fz-s9432389
+            // A1050 / A1060, fz-s2892353 A1040, fz-s9010201 A1050, fz-s4646385 / fz-s2167729 / fz-s2836024 (blank in SAM before). A row the
+            // file already gives a value keeps it; a Completed LOE has none.
+            if get(task, "status_code") != "TK_Complete" && get(row, "rem_late_end_date").is_empty() {
+                let value = match values.get(sam_domain::assignments::LOE_ROW_LATE_FIELD) {
+                    Some(row_late) => row_late.to_owned(),
+                    None => get(task, "rem_late_end_date").to_owned(),
+                };
+                set(row, "rem_late_end_date", &value);
+            }
             warnings.insert(format!("{owner}.restart_date, reend_date, rem_late_start_date, rem_late_end_date, target_qty_per_hr, remain_qty_per_hr: LOE assignment calculation mapping unverified"));
             return Ok(());
         }
@@ -1438,6 +1520,20 @@ impl<'a> Calculated<'a> {
         let lagged_task = get(task, "task_type") == "TT_Task" && lag_minutes > 0 && lag_unapplied && get(task, "status_code") != "TK_Complete";
         // pub-xernative-wk2 once the standard single load of repeated assignments lets its resource copy type it; 186 values otherwise).
         let lag_applied_in_file = get(task, "task_type") == "TT_Task" && lag_minutes > 0 && !lag_unapplied;
+        //... unless Schedule moved the activity: then the row moves with it, the same working time after the activity's start and for the
+        // file window's working hours, on the activity calendar. Accuracy 0.4.8, every such row of the reference files: 9 of 9 where the
+        // activity moved,
+        // and the file's own dates in 54 of 54 where it stayed. The working minutes: (after the activity's start, of the window).
+        let moved_with_activity = if lag_applied_in_file && get(task, "status_code") == "TK_NotStart" && !held[1].is_empty() {
+            self.input_spans.borrow().get(activity).filter(|(restart, _)| !restart.is_empty() && restart != get(task, "restart_date") && *restart < held[0])
+.and_then(|(restart, _)| {
+                    let calendar = self.calendars.get(activity)?;
+                    let between = |a: &str, b: &str| sam_engine::compat::working_minutes_between(calendar, a, b).ok().filter(|m| *m > 0);
+                    Some((between(restart, &held[0])?, between(&held[0], &held[1])?))
+                })
+        } else {
+            None
+        };
         // A finished assignment (no remaining units on an activity Schedule leaves no remaining duration) keeps the
         // Remaining Units/Time the file holds: The 25.12 release kept the input's remain_qty_per_hr on 123 of 123 such rows of
         // the development exports (104 TT_Task, 19 TT_Rsrc, all TK_Complete; dd-mixed-calendars-02 A1010 1, A1020
@@ -1833,6 +1929,14 @@ impl<'a> Calculated<'a> {
             let moved = self.calendars.get(activity).and_then(|c| sam_engine::compat::lagged_start(c, get(task, "rem_late_start_date"), lag_minutes).ok());
             set(row, "rem_late_start_date", moved.as_deref().unwrap_or(get(task, "rem_late_start_date")));
             set(row, "rem_late_end_date", get(task, "rem_late_end_date"));
+        } else if !late_placed && let Some((_, window)) = moved_with_activity
+            && let Some(calendar) = self.calendars.get(activity)
+            && let Ok((_, late)) = sam_engine::compat::assignment_span(calendar, get(task, "restart_date"), get(task, "rem_late_end_date"), window)
+        {
+            // Its late finish is the activity's, its late start the window's hours before that (9 of 9: EC2150 Paint 2013-10-29 13:40 to
+            // 2014-02-24 11:40, where its early finish is 1,073 h before the activity's).
+            set(row, "rem_late_start_date", &late);
+            set(row, "rem_late_end_date", get(task, "rem_late_end_date"));
         } else if !late_placed && follows_task {            for field in ["rem_late_start_date", "rem_late_end_date"] {
                 set(row, field, get(task, field));
             }
@@ -1851,6 +1955,20 @@ impl<'a> Calculated<'a> {
             }
         }
         let own_rd_span = placed && self.planned_assignment_dates(activity, resource, task, row, &held[2], lag_unapplied);
+        if let Some((after, window)) = moved_with_activity
+            && let Some(calendar) = self.calendars.get(activity)
+            && let Ok(start) = sam_engine::compat::lagged_start(calendar, get(task, "restart_date"), after)
+            && let Ok((_, Some(finish))) = sam_engine::compat::started_planned_dates(calendar, &start, window, true)
+        {
+            for (field, date) in [("restart_date", &start), ("reend_date", &finish), ("target_start_date", &start), ("target_end_date", &finish)] {
+                set(row, field, date);
+            }
+            for (units, rate) in [("target_qty", "target_qty_per_hr"), ("remain_qty", "remain_qty_per_hr")] {
+                if let Ok(q) = get(row, units).parse::<f64>() && q > 0.0 && !get(row, rate).is_empty() {
+                    set(row, rate, &compat_number(q / (window as f64 / 60.0)));
+                }
+            }
+        }
         if placed {
             self.short_remaining_row(activity, task, row);
         }
@@ -2258,7 +2376,9 @@ pub(crate) fn blank_quantities(row: &mut Cells, source: Option<&Cells>, link_pla
         // A1790 / A1800, fz-s2555262 A3390 / A3440; fz-s4511025 A3520 wrote 0), and the Remaining Quantity of one that went Not Started
         // to In Progress stays blank on 2 of 2 (A1800, A3440); its blank Actual Quantity and the remaining one of a completed LOE are 0.
         let loe_keeps_blank = completed_since && get(row, "task_type") == "TT_LOE"
-            && (field == "target_work_qty" || (field == "remain_work_qty" && get(row, "status_code") == "TK_Active"));
+            // r12 units9: the Planned Quantity keeps its blank only where the project has Link Budget and At Completion off
+            // (rem_target_link_flag N: fz-s5511811 A1790 / A1800, fz-s2555262 A3390 / A3440); fz-s4511025 A3520, flag Y, wrote 0.
+            && ((field == "target_work_qty" && !link_planned) || (field == "remain_work_qty" && get(row, "status_code") == "TK_Active"));
         // Run10 tlw6: the blank Actual Quantity of a started Level of Effort or WBS Summary (no assignments) is 0 where the project links
         // percent complete and actual units (PROJECT act_pct_link_flag Y or absent) and stays blank with it N (the 25.12 release fuzz, true inputs,
         // every In Progress LOE / WBS Summary row with the column blank and no assignment: flag Y 5 of 5 write 0, flag N 6 of 6 keep the
@@ -3043,6 +3163,8 @@ mod tests {
             ("2027-03-15 08:00", "2027-03-16 17:00", "32", true, "32"),
             ("2027-03-15 08:00", "2027-03-16 17:00", "32", false, "16"),
             ("2027-03-31 08:00", "2027-03-30 17:00", "16", false, "16"),
+            // Off its Planned dates by an hour only (accuracy 0.4.8): the duration follows the dates, agreeing assignment or not.
+            ("2027-03-15 08:00", "2027-03-16 16:00", "16", true, "15"),
         ] {
                 let calendar: Calendar = serde_json::from_value(serde_json::json!({
                 "id": "C", "working_weekdays": [1, 2, 3, 4, 5], "work_intervals": [["08:00", "12:00"], ["13:00", "17:00"]],
@@ -3094,6 +3216,77 @@ mod tests {
             let mut row = source.clone();
             calc.task("A", &mut row, Some(&source), None);
             assert_eq!(get(&row, "target_drtn_hr_cnt"), want, "{start} {finish} {hours} {agrees}");
+        }
+    }
+
+    /// Accuracy 0.4.8: an assignment that starts after its activity by a lag keeps the file's dates while Schedule leaves the activity
+    /// where the file has it, and moves with the activity otherwise: the same working time after its start, for the same working hours,
+    /// its late window ending with the activity's.
+    #[test]
+    fn a_lagged_assignment_moves_with_its_activity() {
+        let moved = [("restart_date", "2027-03-08 10:00"), ("reend_date", "2027-03-29 10:00"), ("rem_late_start_date", "2027-03-15 10:00"), ("rem_late_end_date", "2027-04-05 10:00")];
+        let stayed = [("restart_date", "2027-03-01 08:00"), ("reend_date", "2027-03-19 17:00"), ("rem_late_start_date", "2027-03-01 08:00"), ("rem_late_end_date", "2027-03-19 17:00")];
+        for (dates, want) in [
+            (moved, ["2027-03-11 10:00", "2027-03-18 10:00", "2027-03-29 10:00", "2027-04-05 10:00"]),
+            (stayed, ["2027-03-04 08:00", "2027-03-10 17:00", "2027-03-15 08:00", "2027-03-19 17:00"]),
+        ] {
+            let result = ActivityResult {
+                key: ActivityKey { project: "P".into(), activity: "A".into() },
+                values: BTreeMap::from([("remain_drtn_hr_cnt".to_owned(), "120".to_owned())]),
+            };
+            let calendar: Calendar = serde_json::from_value(serde_json::json!({
+                "id": "C", "working_weekdays": [1, 2, 3, 4, 5], "work_intervals": [["08:00", "12:00"], ["13:00", "17:00"]],
+                "exceptions": [], "hours_per_day": 8, "hours_per_week": 40, "hours_per_month": 160, "hours_per_year": 1920
+            }))
+.unwrap();
+            let calc = Calculated {
+                results: BTreeMap::from([("A", &result)]),
+                finish: String::new(),
+                longest: false,
+                calendars: BTreeMap::from([("A".to_owned(), std::rc::Rc::new(calendar))]),
+                file_calendars: BTreeMap::new(),
+                link_planned: true,
+                link_actuals: true,
+                allow_negative_actuals: false,
+                input_spans: std::cell::RefCell::new(BTreeMap::from([("A".to_owned(), ("2027-03-01 08:00".to_owned(), "2027-03-19 17:00".to_owned()))])),
+                own_assignment_spans: Default::default(),
+                before_schedule_remaining: Default::default(),
+                input_planned_finish: Default::default(),
+                input_duration: Default::default(),
+                input_remaining: Default::default(),
+                data_date: String::new(),
+                import_data_date: String::new(),
+                rd_import_finish: Default::default(),
+                input_status: Default::default(),
+                input_actual_start: Default::default(),
+                rewrites_eight_places: false,
+                profile: sam_domain::compat_version::Profile::standalone(),
+                first_loe_task_id: None,
+                driven: BTreeSet::from(["A".to_owned()]),
+                duration_agrees: Default::default(),
+                respanned: Default::default(),
+                unprinted: Default::default(),
+                input_planned_start: std::cell::RefCell::new(BTreeMap::from([("A".to_owned(), "2027-03-01 08:00".to_owned())])),
+                resource_calendars: Default::default(),
+                own_crews: Default::default(),
+                leveled: false,
+                use_expected_finish: false,
+            };
+            let mut task = Cells::new();
+            for (k, v) in [("task_type", "TT_Task"), ("status_code", "TK_NotStart"), ("target_drtn_hr_cnt", "120"), ("target_start_date", dates[0].1), ("target_end_date", dates[1].1)].into_iter().chain(dates) {
+                set(&mut task, k, v);
+            }
+            let mut row = Cells::new();
+            for (k, v) in [("taskrsrc_id", "1"), ("target_qty", "20"), ("remain_qty", "20"), ("target_qty_per_hr", "0.5"), ("remain_qty_per_hr", "0.5"),
+                ("target_lag_drtn_hr_cnt", "24"), ("relag_drtn_hr_cnt", "24"), ("act_start_date", ""), ("act_end_date", ""), ("rollup_dates_flag", "Y"),
+                ("target_start_date", "2027-03-04 08:00"), ("target_end_date", "2027-03-10 17:00"), ("restart_date", "2027-03-04 08:00"), ("reend_date", "2027-03-10 17:00"),
+                ("rem_late_start_date", "2027-03-15 08:00"), ("rem_late_end_date", "2027-03-19 17:00")] {
+                set(&mut row, k, v);
+            }
+            calc.assignment("A", "R", &task, &mut row, &mut BTreeSet::new()).unwrap();
+            assert_eq!(["restart_date", "reend_date", "rem_late_start_date", "rem_late_end_date"].map(|f| get(&row, f)), want);
+            assert_eq!([get(&row, "target_start_date"), get(&row, "target_end_date")], [want[0], want[1]]);
+            assert_eq!([get(&row, "target_qty_per_hr"), get(&row, "remain_qty_per_hr")], ["0.5", "0.5"]);
         }
     }
 }

@@ -851,7 +851,9 @@ pub(super) fn expected_passed_hold(m: &Model<'_>, a: &Act<'_>, windows: &[Option
                 // The assignment that reaches the bound ends in the bound's own form there (a reference case / a reference case X7: Mon
                 // after a Saturday 03:00 bound, not Friday's finish).
                 let held = rc.finish_after(bound)?;
-                if rc.pos(f1)? == rc.pos(held)? {
+                // Trace9: an In Progress activity's rows end at the crew's previous
+                // finish (Thu 7 May 16:00), not in the bound's own form (Fri 8 May 08:00). UNCERTAIN: one activity.
+                if rc.pos(f1)? == rc.pos(held)? && a.status != Status::InProgress {
                     f1 = held;
                 }
                 placed = (lagged, f1);
@@ -912,7 +914,9 @@ pub(super) fn expected_passed_late(m: &Model<'_>, a: &Act<'_>, finish_cap: Dt, s
         // `backward_windows`): The 25.12 release a reference case / a reference case a reference case R2 (Monday-Thursday crew, cap Fri 2 Apr 08:30): Thu 1 Apr
         // 17:30, not the common time 17:00.
         let crew_off = work > 0 && !works_on_day(rc, ac.prev_finish(finish_cap)?)?;
-        let mut finish = if crew_off { rc.prev_finish(ac.prev_finish(finish_cap)?)? } else { both_finish(rc, ac, finish_cap)? };
+        // Trace9: the row's late finish is its crew's previous finish
+        // before the activity calendar's last finish (Mon 11 Jan 16:00 / Fri 29 May 16:00), not the common time. UNCERTAIN: two activities.
+        let mut finish = if crew_off || a.status == Status::InProgress { rc.prev_finish(ac.prev_finish(finish_cap)?)? } else { both_finish(rc, ac, finish_cap)? };
         let mut start = if work == 0 { finish } else { rc.start(rc.pos(finish)? - work)? };
         if let Some(bound) = start_cap {
             // Trace5: a bound the activity calendar does not work at, its previous
@@ -1187,6 +1191,31 @@ pub(super) fn forward_windows(
             other => other,
         };
         let bound = bound.filter(|_| !ip_reached);
+        // Rdfwd9 (r12): a not-started activity whose lagged unworked assignment already ends past a finish-side bound by the
+        // activity's own logic start is not held at all: the point (its start plus the lag on its crew calendar) is the activity's
+        // finish, beyond the bound, and the rows with units keep their logic placement. The 25.12 release a reference case a reference case (SF 8 from A1620,
+        // bound Sun; R19 an unworked 24 h lag on a Monday-Friday crew: point Tue from the data date Thu 29 Oct
+        // 17:00) and a reference case a reference case (SF 0, bound Sat 10 Oct 06:00, point Mon 12 Oct 11:00): the activity starts at the data date and
+        // R15 / R18 (16 h) run from it to Fri 09:00, where SAM held them to the bound (starting Sat / Sun, 2 h short). The held cases
+        // (a reference case, a reference case, a reference case, a reference case, a reference case, a reference case, a reference case, a reference case: the point
+        // from the logic start is before the bound, the standard start later than the data date) are untouched. Corpus (evidence run12-rdfwd9
+        // t/scan6.py, 66 not-started RD rows with a lagged unworked row and an FF / SF predecessor): the rule fires on 2, both
+        // SAM's differences.
+        let bound = match bound {
+            Some(b) if a.status == Status::NotStarted && finish_at.is_none() => {
+                let mut past = false;
+                for row in a.rd.iter().filter(|row| row.work == Some(0) && row.lag > 0 && row.data_date_length) {
+                    let rc = &m.cals[row.cal.ok_or("Missing driving resource calendar")?];
+                    let s = logic_start(row, rc)?;
+                    let point = rc.next_start(rc.finish(rc.pos(s)? + row.lag)?)?;
+                    if rc.pos(point)? > rc.pos(b)? {
+                        past = true;
+                    }
+                }
+                if past { None } else { Some(b) }
+            }
+            other => other,
+        };
         // Run9 (fix9, checklist r8 calc3 open item): a not-started Fixed Duration and Units activity (its rows placed by the common
         // calendar placement) whose rows do not all reach a finish-side bound holds only the rows that stay short of it back when none
         // reaches it, as the In Progress rule above: where one row already ends at or past the bound's position on its own crew
@@ -1273,7 +1302,10 @@ pub(super) fn forward_windows(
                     // lagged and an unlagged row): early start = the earliest unlagged row's start in 17 of 19; the other 2 (a reference case /
                     // a reference case a reference case, unlagged row Tue 26 Jan 07:00, lagged row Mon 12:00, 4 h) start at the lagged row less its lag,
                     // Mon 25 Jan 08:00.
-                    if a.rd.iter().any(|other| other.lag == 0 && other.work.is_some_and(|w| w > 0)) {
+                    // Trace9 (r12, the 25.12 release a reference case a reference case, Mandatory Finish Thu 27 Aug 17:30, activity calendar from 07:00, crews from 08:00:
+                    // R1 4 units at 1.6 an hour with 4 h of lag from 13:00, R2 unlagged with 0 units at 08:00): early start Thu 08:00, the lagged
+                    // row's start less its lag, SAM 07:00 (the placed start). An unlagged row without units counts as the unlagged row.
+                    if a.rd.iter().any(|other| other.lag == 0 && other.work.is_some()) {
                         activity_start = Some(rc.start(rc.pos(s)? - row.lag)?.max(t));
                     }
                 }
@@ -1441,7 +1473,23 @@ pub(super) fn forward_windows(
                         }
                         // finish bound moved the assignment; the 25.12 release started the activity 16 h earlier, 20 Apr, not at the early start).
                         if row.lag > 0 {
-                            activity_start = Some(rc.start(rc.pos(s)? - row.lag)?);
+                            let mut st = rc.start(rc.pos(s)? - row.lag)?;
+                            // Rdfwd9 (r12): an unworked lagged row's activity start that falls where the activity calendar is not
+                            // working (a day off, the gap between two periods, after the day's last period) moves to the activity
+                            // calendar's next working time, and the row's point is counted from there: The 25.12 release a reference case a reference case
+                            // (SF 8, bound Mon 21 Dec 16:00, a Monday-Friday 07:00 crew with 24 h of lag on a 07:00-12:00 / 12:30-17:30
+                            // activity calendar): start Thu 17 Dec 12:30, point Mon 21 Dec 16:30, SAM 12:00 and 16:00; a reference case a reference case
+                            // (activity calendar off Tue 7 Apr, the crew's start less its lag Tue 7 Apr 13:00): Wed 8 Apr 06:00 and the point
+                            // Mon 13 Apr 11:00, SAM Tue 7 Apr 13:00 and 07:00. A start before the day's first period keeps. The standard
+                            // early start is inside a gap in 0 of 2,500 not-started Fixed Units/Time rows (evidence run12-rdfwd9 t/scan2.py)
+                            // and none of the 42 held zero-lag rows of the corpus has an early start off the activity calendar's periods.
+                            if work == 0 && row.data_date_length && a.status == Status::NotStarted
+                                && ac.next_start(st)? != st
+                                && !(works_on_day(ac, st)? && ac.next_start(st)?.date() == st.date() && ac.prev_finish(st)?.date() != st.date())
+                            {
+                                st = ac.next_start(st)?;
+                            }
+                            activity_start = Some(st);
                             // Calc2 r8: the latest such start of several held lagged rows (each row then reaches the bound; below).
                             if work == 0 && row.data_date_length && a.status == Status::NotStarted {
                                 lag_held_from = Some(lag_held_from.map_or(activity_start.unwrap_or(s), |t: Dt| t.max(activity_start.unwrap_or(s))));
@@ -1749,8 +1797,25 @@ pub(super) fn forward_windows(
     // Mandatory Finish after MEOB / MSOA, 12 end after the date by their logic and 1 at it, none before; SAM placed each at the
     // date (a reference case a reference case Fri 24 Jul 17:00, Mon 27 Jul 12:00; a reference case / a reference case a reference case Tue 2 Mar, Tue 9 Mar
     // 11:00; a reference case; a reference case).
+    // Rdfwd10 (the 25.12 release probe r1-msoa-mandfin-rd, 24 scenarios): a Mandatory Finish after a Start On or After places the early dates
+    // exactly as a Mandatory Finish alone does: all 12 scenario pairs with and without the Start On or After are identical
+    // (crew windows from the date, not the date as the finish), so the exemption above is for the other primaries only.
     let secondary_mf = a.constraints.iter().position(|(k, _)| *k == constraints::Cstr::MandatoryFinish).is_some_and(|at| at > 0)
         && a.has(constraints::Cstr::MandatoryStart).is_none();
+    // The Start On Or After case is placed as a Mandatory Finish alone only where nothing but the Start On Or After and the data date
+    // binds the start; where a finish bound reaches past the date the standard behaviour takes the later of the two placements (a reference case R: FF 8 from P ends
+    // Mon 8 Mar 16:00 on P's Monday-Thursday calendar, past the date's 12:00 and the placement's 14:00, so the logic stays; a reference case /
+    // a reference case / a reference case have the same FF 8 but the placement ends Wed 11:00 and wins; a reference case: FS from A1670 later than the
+    // Start On Or After keeps the logic; a reference case: FF 0 from A1530 past the date, the logic).
+    let soa_mf = if secondary_mf && a.constraints.first().is_some_and(|(k, _)| *k == constraints::Cstr::StartOnOrAfter)
+        && finish_constraint_placed(a)
+    {
+        let soa = a.has(constraints::Cstr::StartOnOrAfter).flatten();
+        match (soa, constraints::mandatory_finish(a)) {
+            (Some(soa), Some(c)) if early_start <= soa.max(s0) => Some(c),
+            _ => None,
+        }
+    } else { None };
     let finish_placed = constraints::mandatory_finish(a).filter(|_| !secondary_mf);
     let start_placed = constraints::mandatory_start_early(a);
     // early dates and the Mandatory Finish only the late ones (`mandatory_late_windows`). a reference case / a reference case a reference case:
@@ -1763,6 +1828,18 @@ pub(super) fn forward_windows(
         (Some(d), _) => {
             let floor = a.has(constraints::Cstr::StartOnOrAfter).flatten().map_or(s0, |c| c.max(s0));
             place(d.max(floor), None, None)?
+        }
+        (None, None) if soa_mf.is_some() => {
+            // Rdfwd10: see `soa_mf` above; the logic placement is the one with the date as a floor, the Mandatory Finish placement
+            // the one a Mandatory Finish alone gets (probe r1-msoa-mandfin-rd: identical with and without the Start On Or After).
+            let c = soa_mf.unwrap_or(s0);
+            let (placed, span) = place(s0, None, Some(c))?;
+            let later = match (span, logic_span) {
+                (Some((_, f)), Some((_, g))) => f > g,
+                (Some(_), None) => true,
+                _ => false,
+            };
+            if span.is_some() && (finish_bound.is_none_or(|b| b <= c) || later) { (placed, span) } else { (logic, logic_span) }
         }
         (None, None) => {
             // the activity as a Mandatory Finish does, by the duration of its assignments placed from their Planned Starts
@@ -1851,6 +1928,11 @@ pub(super) fn mandatory_late_windows(
                 // 25.12 corpus a reference case a reference case, Mandatory Finish Sat 6 Jun 16:00: the Monday-Friday crew's late finish is
                 // Fri 5 Jun 17:00, past the activity calendar's 16:00). Model (mfscan.py Lrcp): 41 of 42 activities' late
                 // assignment dates, against 38 for the last common working time; none SAM matched is lost.
+                // Rdfwd10 (the 25.12 release probe r1-msoa-mandfin-rd r02 / r08, Mandatory Finish Mon 10 May 08:00, activity calendar from 08:00,
+                // crew Monday-Thursday 07:00-17:30): late finish Thu 6 May 17:30, not Mon 08:00 where the crew is already at work: a
+                // date at the opening of a working period of the activity calendar is the finish before it (the previous day's end),
+                // and the crew's last finish at or before that is taken.
+                let d = if m.cals[a.cal].next_start(d)? == d { m.cals[a.cal].prev_finish(d)? } else { d };
                 let f = rc.prev_finish(d)?;
                 // Calc r8: an assignment with no work is a point there, not the next start at that position (the 25.12 release a reference case
                 // a reference case, Mandatory Finish Tue 26 May 00:00: late Mon 25 May 17:30, SAM Tue 07:00).
@@ -2540,7 +2622,15 @@ pub(super) fn alap_windows(
         let rc = &m.cals[row.cal.ok_or("Missing driving resource calendar")?];
         let mut finish: Option<Dt> = None;
         for &cap in finish_caps {
-            let f = if row.data_date_length || row.common { both_finish(rc, ac, cap)? } else { rc.prev_finish(cap)? };
+            // Rdfwd10 (the 25.12 release probe r2-alap-rd-soa-succ c1 / c2, Fixed Units/Time, FS into a Start On Or After successor at Mon
+            // 3 May 10:00; a reference case, a reference case / A4): a not-started row with work ends at its crew's last finish before the
+            // activity calendar's last finish before the cap, the form the late dates take (`common_finish` in
+            // `backward_windows`), not at the last time both calendars work. c1 (activity Mon-Fri 08-17, crew every day 10-18):
+            // the row ends Sun 2 May 18:00, starts 11:00 and then moves forward to the first time both work, Mon 3 May 10:00 to
+            // 17:00 (the standard early dates), where both_finish put it back on Fri 30 Apr 10:00-17:00; c2 (crew Tue-Sat 08-16): Sat 1 May
+            // 08:00 forward to Tue 4 May 08:00-16:00.
+            let f = if a.status == Status::NotStarted && work > 0 && (row.data_date_length || row.common) { rc.prev_finish(ac.prev_finish(cap)?)? }
+                else if row.data_date_length || row.common { both_finish(rc, ac, cap)? } else { rc.prev_finish(cap)? };
             finish = Some(finish.map_or(f, |g| g.min(f)));
         }
         for &cap in converted {
@@ -3152,6 +3242,22 @@ pub(super) fn annotate(m: &Model<'_>, d: &Dates, i: usize, values: &mut BTreeMap
                             work_hours: u32::try_from(minutes / 60).map_err(|_| "Late assignment window exceeds the working-time range")?,
                             late_start: opt_format(Some(late.0)).unwrap_or_default(),
                             late_finish: opt_format(Some(late.1)).unwrap_or_default(),
+                        });
+                    }
+                } else if let (None, Some(lf), Some(c), true) = (d.rd_late.get(&i).and_then(|windows| windows[j]), d.lf[i], row.cal,
+                    a.status == Status::NotStarted && row.lag > 0 && row.work.is_none())
+                {
+                    // Rdfwd9 (r12): a not-started lagged unworked assignment of a window-placed activity (Fixed Duration and Units /
+                    // Units/Time; `backward_windows` places no window for it) is a point at the activity's late finish in the 25.12 release:
+                    // 72 of 72 not-started zero-unit lagged rows of the fuzz exports (evidence run12-rdfwd9 t/scan7.py); SAM wrote
+                    // both late dates blank on 5 (fz-s1433653 A1180...).
+                    let minutes = m.cals[c].pos(window.1)? - m.cals[c].pos(window.0)?;
+                    if minutes >= 0 {
+                        late_windows.push(ResourceLateWindow {
+                            resource_id: assignment.resource_id.clone(),
+                            work_hours: u32::try_from(minutes / 60).map_err(|_| "Late assignment window exceeds the working-time range")?,
+                            late_start: opt_format(Some(lf)).unwrap_or_default(),
+                            late_finish: opt_format(Some(lf)).unwrap_or_default(),
                         });
                     }
                 }

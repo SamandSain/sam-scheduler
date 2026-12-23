@@ -354,7 +354,10 @@ fn stale_writer_recovery_backup_and_create_only_report() {
     s.delete_activity_layout("Review").unwrap();
     assert!(s.state().activity_layouts.is_empty());
     assert!(s.undo());
-    assert!(s.export_project(&path("inputs.json")).is_err());
+    // SAM's own project file keeps the layouts since 0.4.8 (it refused a project that had any).
+    let file = path("inputs.json");
+    s.export_project(&file).unwrap();
+    assert_eq!(sam_commands::import_session(&file).unwrap().state().activity_layouts.active.as_deref(), Some("Review"));
 }
 #[test]
 fn opaque_source_data_survives_layout_changes_without_widening_guards() {

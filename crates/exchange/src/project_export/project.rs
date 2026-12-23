@@ -178,7 +178,10 @@ pub(super) fn schedoptions(ctx: &Ctx) -> Result<Vec<Record>, String> {
         "sched_open_critical_flag"=>yn(s.make_open_ended_critical),"sched_lag_early_start_flag"=>yn(s.start_to_start_lag_from == "early_start"),"sched_retained_logic"=>yn(s.progress_mode == "retained_logic"),
         "sched_setplantoforecast"=>yn(s.forecast_start_during_scheduling),"sched_float_type"=>match s.total_float_method.as_str() {
             "start_float" => "FT_SS",
-            "finish_float" => "FT_FF",
+            "finish_float" => match s.float_type_code.as_deref() {
+                Some(code @ ("FT_Start" | "FT_Total")) => code,
+                _ => "FT_FF",
+            },
             _ => "FT_Min"
         },
         "sched_calendar_on_relationship_lag"=>match s.lag_calendar.as_str() {

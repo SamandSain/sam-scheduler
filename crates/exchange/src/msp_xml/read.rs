@@ -30,31 +30,66 @@ impl Doc {
     }
 }
 
-/// Microsoft Project writes `PT8H0M0S`; whole minutes only.
+thread_local! {
+    /// How many dates and durations of the file being read held seconds and were rounded to the minute.
+    static ROUNDED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// One more time rounded to the minute; `rounding_note` tells how many.
+pub(super) fn rounded() {
+    ROUNDED.with(|n| n.set(n.get() + 1));
+}
+/// Says in the import report how many times were rounded since the last file, and starts counting again.
+pub(super) fn rounding_note(p: &mut Project) {
+    let rounded = ROUNDED.with(|n| n.replace(0));
+    if rounded > 0 {
+        p.notes.push(format!("{} held seconds and {} rounded to the nearest minute, which is as fine as SAM keeps time.",
+            if rounded == 1 { "1 date or duration".to_owned() } else { format!("{rounded} dates and durations") }, if rounded == 1 { "was" } else { "were" }));
+    }
+}
+
+/// Microsoft Project writes `PT8H0M0S`, and `PT57H8M24S` where work divided unevenly: to the nearest minute, which is as fine as SAM
+/// keeps time. Assignments may hold parts of a second (`PT77H59M54.94S`), and other programs a day part (`P1DT8H0M0S`).
 pub(crate) fn iso_minutes(text: &str, what: &str) -> Result<i64> {
     let bad = || format!("{what} {text:?} is not a duration such as PT8H0M0S");
-    let rest = text.trim().strip_prefix("PT").ok_or_else(bad)?;
-    let (mut total, mut digits) = (0i64, String::new());
+    let whole = text.trim();
+    let (sign, rest) = whole.strip_prefix('-').map_or((1., whole), |rest| (-1., rest));
+    let rest = rest.strip_prefix('P').ok_or_else(bad)?;
+    let (mut seconds, mut digits, mut clock, mut any) = (0f64, String::new(), false, false);
     for c in rest.chars() {
         match c {
-            '0'..='9' => digits.push(c),
-            'H' | 'M' | 'S' => {
-                let n: i64 = digits.parse().map_err(|_| bad())?;
+            '0'..='9' | '.' => digits.push(c),
+            'T' if digits.is_empty() && !clock => clock = true,
+            'D' | 'H' | 'M' | 'S' if clock != (c == 'D') => {
+                let n: f64 = digits.parse().map_err(|_| bad())?;
                 digits.clear();
-                match c {
-                    'H' => total += n * 60,
-                    'M' => total += n,
-                    _ if n != 0 => return Err(format!("{what} {text:?} has seconds; SAM keeps durations to the minute")),
-                    _ => {}
-                }
+                any = true;
+                seconds += n * match c { 'D' => 86_400., 'H' => 3_600., 'M' => 60., _ => 1. };
             }
             _ => return Err(bad()),
         }
     }
-    if !digits.is_empty() {
+    if !digits.is_empty() || !clock && !any || !seconds.is_finite() || seconds > 1e13 {
         return Err(bad());
     }
-    Ok(total)
+    let minutes = (seconds / 60.).round();
+    if (minutes * 60. - seconds).abs() > 1e-6 {
+        ROUNDED.with(|n| n.set(n.get() + 1));
+    }
+    Ok((sign * minutes) as i64)
+}
+
+/// `sam_date`, a date that holds seconds rounded to the nearest minute.
+fn file_date(text: &str, what: &str) -> Result<String> {
+    let t = text.trim();
+    match chrono::NaiveDateTime::parse_from_str(t, "%Y-%m-%dT%H:%M:%S") {
+        Ok(at) if chrono::Timelike::second(&at) != 0 => {
+            ROUNDED.with(|n| n.set(n.get() + 1));
+            let at = at + chrono::Duration::seconds(30);
+            Ok(at.format("%Y-%m-%d %H:%M").to_string())
+        }
+        _ => sam_date(t, what),
+    }
 }
 
 fn number<T: std::str::FromStr>(text: &str, what: &str) -> Result<T> {
@@ -74,7 +109,7 @@ fn clock(text: &str, what: &str) -> Result<String> {
     Ok(t[..5].to_owned())
 }
 /// A shift that ends at 00:00 (Microsoft Project's way) or 24:00 ends at midnight, the end of its day.
-fn shift_end(to: String) -> String {
+pub(super) fn shift_end(to: String) -> String {
     if to == "00:00" { "24:00".to_owned() } else { to }
 }
 
@@ -95,6 +130,7 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
     }
     let mut p = Project { days_per_month: 20, minutes_per_day: 480, minutes_per_week: 2400, ..Project::default() };
     let ignore = |p: &mut Project, path: String| *p.ignored.entry(path).or_default() += 1;
+    ROUNDED.with(|n| n.set(0));
     for &k in d.0.kids(root) {
         let name = d.0.local_name(k).to_owned();
         if d.named(k).is_none() {
@@ -109,8 +145,8 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
     }
     p.name = d.text(root, "Name").filter(|n| !n.is_empty()).or_else(|| d.text(root, "Title")).unwrap_or_default();
     let start = d.text(root, "StartDate").ok_or("The project has no StartDate")?;
-    p.start = sam_date(&start, "StartDate")?;
-    p.status = d.text(root, "StatusDate").filter(|s| !s.is_empty() && s != "NA").map(|s| sam_date(&s, "StatusDate")).transpose()?;
+    p.start = file_date(&start, "StartDate")?;
+    p.status = d.text(root, "StatusDate").filter(|s| !s.is_empty() && s != "NA").map(|s| file_date(&s, "StatusDate")).transpose()?;
     if let Some(v) = d.text(root, "MinutesPerDay") {
         p.minutes_per_day = number(&v, "MinutesPerDay")?;
     }
@@ -194,10 +230,27 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
         }
     }
     if let Some(c) = d.kid(root, "Calendars") {
-        for &cal in d.0.kids(c) {
-            if let Some(read) = calendar(&d, cal, &mut p)? {
-                p.calendars.push(read);
+        // A base calendar that takes days from another waits until that one is read.
+        let mut waiting: Vec<usize> = d.0.kids(c).to_vec();
+        while !waiting.is_empty() {
+            let mut later = Vec::new();
+            let last_round = waiting.len();
+            for &cal in &waiting {
+                match calendar(&d, cal, &mut p, false)? {
+                    Read::Base(read) => p.calendars.push(read),
+                    Read::Resource => {}
+                    Read::Waits => later.push(cal),
+                }
             }
+            if later.len() == last_round {
+                for &cal in &later {
+                    if let Read::Base(read) = calendar(&d, cal, &mut p, true)? {
+                        p.calendars.push(read);
+                    }
+                }
+                break;
+            }
+            waiting = later;
         }
     }
     if p.calendars.is_empty() {
@@ -241,6 +294,7 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
             }
         }
     }
+    rounding_note(&mut p);
     p.id = p.tasks.iter().find(|t| t.uid == 0 || t.outline_level == 0).and_then(|t| t.ext_id.clone());
     p.notes.push("Microsoft Project's own start, finish, slack and cost results are not imported: SAM calculates dates itself when you schedule.".into());
     p.notes.push("Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed Duration and Units/Time, and Fixed Work to Fixed Units. Must Start On and Must Finish On map to Start On and Finish On. A milestone with a finish constraint becomes a Finish Milestone, otherwise a Start Milestone.".into());
@@ -287,39 +341,109 @@ fn rate_sheet(d: &Doc, resource: usize, currency: &str) -> Result<RateSheet> {
     Ok(sheet)
 }
 
-fn calendar(d: &Doc, i: usize, p: &mut Project) -> Result<Option<Calendar>> {
+/// What one Calendar element gave.
+enum Read {
+    Base(Calendar),
+    /// A resource's own calendar, kept with the resource calendars.
+    Resource,
+    /// It takes days from a base calendar that is not read yet.
+    Waits,
+}
+/// Microsoft Project's own working day, for a working day whose times the file leaves out.
+fn usual_shifts() -> Vec<(String, String)> {
+    vec![("08:00".into(), "12:00".into()), ("13:00".into(), "17:00".into())]
+}
+/// The WorkingTimes under `node`; one that does not run forward is left out.
+fn working_times(d: &Doc, node: usize, uid: i64) -> Result<Vec<(String, String)>> {
+    let mut shifts = Vec::new();
+    if let Some(times) = d.kid(node, "WorkingTimes") {
+        for &wt in d.0.kids(times) {
+            let (Some(from), Some(to)) = (d.text(wt, "FromTime").filter(|t| !t.is_empty()), d.text(wt, "ToTime").filter(|t| !t.is_empty())) else { continue };
+            let from = clock(&from, &format!("Calendar {uid} FromTime"))?;
+            let to = shift_end(clock(&to, &format!("Calendar {uid} ToTime"))?);
+            if to > from {
+                shifts.push((from, to));
+            }
+        }
+    }
+    Ok(shifts)
+}
+/// The first and last day of `node`'s TimePeriod.
+fn period(d: &Doc, node: usize, uid: i64) -> Result<(chrono::NaiveDate, chrono::NaiveDate)> {
+    let period = d.kid(node, "TimePeriod").ok_or_else(|| d.at(node, &format!("Calendar {uid}: a dated entry has no TimePeriod")))?;
+    let day = |f| -> Result<chrono::NaiveDate> {
+        let raw = d.text(period, f).ok_or_else(|| d.at(period, "Calendar exception has an incomplete TimePeriod"))?;
+        raw.get(..10).and_then(|t| t.parse::<chrono::NaiveDate>().ok()).ok_or_else(|| d.at(period, &format!("Calendar {uid}: the date {raw:?} is not a date")))
+    };
+    Ok((day("FromDate")?, day("ToDate")?))
+}
+/// One day of a calendar with its own shifts (none: closed), as Project 2007 writes a one-day exception.
+fn one_day(date: chrono::NaiveDate, shifts: Vec<[String; 2]>) -> Exception {
+    Exception {
+        name: None, from: format!("{date}T00:00:00"), to: format!("{date}T23:59:00"),
+        entered_by_occurrences: false, occurrences: Some(1), kind: Some(1), interval: None,
+        weekdays: None, month: None, position: None, item: None, month_day: None, shifts,
+    }
+}
+/// Alternate work weeks (Project 2007 on): each day of the period whose weekday the work week sets becomes a dated day. SAM's
+/// calendars hold dated days, not dated weeks, so a work week is followed for ten years from a year before the project starts.
+fn work_weeks(d: &Doc, i: usize, uid: i64, p: &mut Project) -> Result<Vec<Exception>> {
+    let mut out = Vec::new();
+    let Some(weeks) = d.kid(i, "WorkWeeks") else { return Ok(out) };
+    let start = p.start.get(..10).and_then(|t| t.parse::<chrono::NaiveDate>().ok()).unwrap_or_default();
+    let (low, high) = (start - chrono::Duration::days(366), start + chrono::Duration::days(3660));
+    let mut cut = false;
+    for &w in d.0.kids(weeks) {
+        let Some(days) = d.kid(w, "WeekDays") else { continue };
+        let mut set: std::collections::BTreeMap<u32, Vec<[String; 2]>> = Default::default();
+        for &day in d.0.kids(days) {
+            let kind: u32 = number(&d.text(day, "DayType").unwrap_or_default(), "DayType")?;
+            let working = d.text(day, "DayWorking").is_some_and(|v| flag(&v));
+            let shifts = if working { Some(working_times(d, day, uid)?).filter(|s| !s.is_empty()).unwrap_or_else(usual_shifts) } else { Vec::new() };
+            if (1..=7).contains(&kind) {
+                set.insert(kind, shifts.into_iter().map(|(from, to)| [from, to]).collect());
+            }
+        }
+        if set.is_empty() {
+            continue;
+        }
+        let (first, last) = period(d, w, uid)?;
+        cut |= first < low || last > high;
+        let mut date = first.max(low);
+        while date <= last.min(high) {
+            if let Some(shifts) = set.get(&(chrono::Datelike::weekday(&date).num_days_from_sunday() + 1)) {
+                out.push(one_day(date, shifts.clone()));
+            }
+            date = date.succ_opt().ok_or("The date is out of range")?;
+        }
+    }
+    if !out.is_empty() {
+        p.notes.push(format!("Calendar {uid} has work weeks of its own for some dates; they came in as {} dated days{}.", out.len(),
+            if cut { ", for ten years from a year before the project starts" } else { "" }));
+    }
+    Ok(out)
+}
+
+/// `settle`: its base calendar is not in the file, or waits for this one, so read it without.
+fn calendar(d: &Doc, i: usize, p: &mut Project, settle: bool) -> Result<Read> {
     let uid: i64 = number(&d.text(i, "UID").ok_or_else(|| d.at(i, "A Calendar has no UID"))?, "Calendar UID")?;
     let name = d.text(i, "Name").unwrap_or_default();
     let resource = !d.text(i, "IsBaseCalendar").is_some_and(|v| flag(&v));
     let base = d.text(i, "BaseCalendarUID").filter(|b| !matches!(b.as_str(), "" | "-1")).map(|b| number::<i64>(&b, "BaseCalendarUID")).transpose()?;
-    if !resource && base.is_some() {
-        return Err(d.at(i, &format!("Calendar {uid}: a base calendar derived from another is not imported")));
-    }
-    if d.kid(i, "WorkWeeks").is_some() {
-        return Err(d.at(i, &format!("Calendar {uid}: alternate work weeks are not imported")));
+    // Newer files name a base calendar on base calendars too, often one that is not there (0); it matters only for days left out here.
+    let parent = base.filter(|b| !resource && *b != uid).and_then(|b| p.calendars.iter().find(|c| c.uid == b)).cloned();
+    if !resource && parent.is_none() && !settle && base.is_some_and(|b| b != uid && b > 0) {
+        return Ok(Read::Waits);
     }
     // Calendar exceptions: a nonworking exception closes each day it covers; a working
     // one gives each day its own shifts.
-    let mut exceptions = Vec::new();
+    let mut exceptions = parent.as_ref().map(|c| c.exceptions.clone()).unwrap_or_default();
+    // Before the calendar's own exceptions, which win on the same date.
+    exceptions.extend(work_weeks(d, i, uid, p)?);
     if let Some(e) = d.kid(i, "Exceptions") {
         for &x in d.0.kids(e) {
             let working = d.text(x, "DayWorking").is_some_and(|v| flag(&v));
-            let mut shifts = vec![];
-            if working {
-                if let Some(times) = d.kid(x, "WorkingTimes") {
-                    for &wt in d.0.kids(times) {
-                        let from = clock(&d.text(wt, "FromTime").unwrap_or_default(), &format!("Calendar {uid} exception FromTime"))?;
-                        let to = shift_end(clock(&d.text(wt, "ToTime").unwrap_or_default(), &format!("Calendar {uid} exception ToTime"))?);
-                        if to <= from {
-                            return Err(d.at(wt, &format!("Calendar {uid}: an exception shift {from} to {to} does not end after it starts")));
-                        }
-                        shifts.push((from, to));
-                    }
-                }
-                if shifts.is_empty() {
-                    return Err(d.at(x, &format!("Calendar {uid}: a working exception lists no working times")));
-                }
-            }
+            let shifts = if working { Some(working_times(d, x, uid)?).filter(|s| !s.is_empty()).unwrap_or_else(usual_shifts) } else { Vec::new() };
             let period = d.kid(x, "TimePeriod").ok_or_else(|| d.at(x, "Calendar exception has no TimePeriod"))?;
             let date = |f| -> Result<String> {
                 let raw = d.text(period, f).ok_or_else(|| d.at(period, "Calendar exception has an incomplete TimePeriod"))?;
@@ -349,39 +473,15 @@ fn calendar(d: &Doc, i: usize, p: &mut Project) -> Result<Option<Calendar>> {
             if d.text(w, "DayType").as_deref() != Some("0") {
                 continue;
             }
-            let period = d.kid(w, "TimePeriod").ok_or_else(|| d.at(w, &format!("Calendar {uid}: a dated WeekDay has no TimePeriod")))?;
-            let day = |f| -> Result<chrono::NaiveDate> {
-                let raw = d.text(period, f).ok_or_else(|| d.at(period, "Calendar exception has an incomplete TimePeriod"))?;
-                raw.get(..10).and_then(|t| t.parse::<chrono::NaiveDate>().ok()).ok_or_else(|| d.at(period, &format!("Calendar {uid}: the date {raw:?} is not a date")))
-            };
-            let (first, last) = (day("FromDate")?, day("ToDate")?);
+            let (first, last) = period(d, w, uid)?;
             if last < first || (last - first).num_days() > 3660 {
                 return Err(d.at(w, &format!("Calendar {uid}: a dated WeekDay's period does not run forward within ten years")));
             }
-            let mut shifts = vec![];
-            if d.text(w, "DayWorking").is_some_and(|v| flag(&v)) {
-                if let Some(times) = d.kid(w, "WorkingTimes") {
-                    for &wt in d.0.kids(times) {
-                        let from = clock(&d.text(wt, "FromTime").unwrap_or_default(), &format!("Calendar {uid} exception FromTime"))?;
-                        let to = shift_end(clock(&d.text(wt, "ToTime").unwrap_or_default(), &format!("Calendar {uid} exception ToTime"))?);
-                        if to <= from {
-                            return Err(d.at(wt, &format!("Calendar {uid}: an exception shift {from} to {to} does not end after it starts")));
-                        }
-                        shifts.push([from, to]);
-                    }
-                }
-                if shifts.is_empty() {
-                    return Err(d.at(w, &format!("Calendar {uid}: a working exception lists no working times")));
-                }
-            }
+            let working = d.text(w, "DayWorking").is_some_and(|v| flag(&v));
+            let shifts = if working { Some(working_times(d, w, uid)?).filter(|s| !s.is_empty()).unwrap_or_else(usual_shifts) } else { Vec::new() };
             let mut date = first;
             while date <= last {
-                exceptions.push(Exception {
-                    name: None, from: format!("{date}T00:00:00"), to: format!("{date}T23:59:00"),
-                    entered_by_occurrences: false, occurrences: Some(1), kind: Some(1), interval: None,
-                    weekdays: None, month: None, position: None, item: None, month_day: None,
-                    shifts: shifts.clone(),
-                });
+                exceptions.push(one_day(date, shifts.iter().map(|(from, to)| [from.clone(), to.clone()]).collect()));
                 date = date.succ_opt().ok_or_else(|| d.at(w, "The date is out of range"))?;
             }
         }
@@ -404,52 +504,36 @@ fn calendar(d: &Doc, i: usize, p: &mut Project) -> Result<Option<Calendar>> {
                 continue;
             }
             if kind > 7 {
-                return Err(d.at(w, &format!("Calendar {uid}: a dated WeekDay (DayType {kind}) is not imported")));
+                *p.ignored.entry("Calendars/Calendar/WeekDay (of an unknown DayType)".into()).or_default() += 1;
+                continue;
             }
             let working = d.text(w, "DayWorking").is_some_and(|v| flag(&v));
-            let mut shifts = vec![];
-            if let Some(times) = d.kid(w, "WorkingTimes") {
-                for &wt in d.0.kids(times) {
-                    let from = clock(&d.text(wt, "FromTime").unwrap_or_default(), &format!("Calendar {uid} FromTime"))?;
-                    let to = shift_end(clock(&d.text(wt, "ToTime").unwrap_or_default(), &format!("Calendar {uid} ToTime"))?);
-                    if to <= from {
-                        return Err(d.at(wt, &format!("Calendar {uid}: a shift {from} to {to} does not end after it starts")));
-                    }
-                    shifts.push((from, to));
-                }
-            }
-            if working && shifts.is_empty() {
-                return Err(d.at(w, &format!("Calendar {uid}: day {kind} is working but lists no working times")));
-            }
-            if !working {
-                shifts.clear();
-            }
-            if days[kind - 1].replace(shifts).is_some() {
-                return Err(d.at(w, &format!("Calendar {uid}: day {kind} appears twice")));
-            }
+            let shifts = if working { Some(working_times(d, w, uid)?).filter(|s| !s.is_empty()).unwrap_or_else(usual_shifts) } else { Vec::new() };
+            days[kind - 1].get_or_insert(shifts);
         }
-    } else if !resource {
-        return Err(d.at(i, &format!("Calendar {uid} has no WeekDays")));
+    }
+    if !resource {
+        // A day the file leaves out is the base calendar's, else Microsoft Project's own: Monday to Friday, 08:00 to 17:00.
+        for (n, day) in days.iter_mut().enumerate() {
+            day.get_or_insert_with(|| match &parent {
+                Some(c) => c.days[n].clone(),
+                None if (1..=5).contains(&n) => usual_shifts(),
+                None => Vec::new(),
+            });
+        }
     }
     let name = if name.is_empty() { format!("Calendar {uid}") } else { name };
     if resource {
         // A resource calendar: its base calendar's week with the days and exceptions it sets.
         let Some(base) = base else {
-            if days.iter().any(Option::is_none) {
-                return Err(d.at(i, &format!("Calendar {uid}: a resource calendar without a base calendar must list all seven days")));
-            }
+            let days = std::array::from_fn(|n| days[n].clone().or_else(|| Some(if (1..=5).contains(&n) { usual_shifts() } else { Vec::new() })));
             p.resource_calendars.push(super::ResourceCalendar { uid, name, base: None, days, holidays, special, exceptions });
-            return Ok(None);
+            return Ok(Read::Resource);
         };
         p.resource_calendars.push(super::ResourceCalendar { uid, name, base: Some(base), days, holidays, special, exceptions });
-        return Ok(None);
+        return Ok(Read::Resource);
     }
-    let [a, b, c, e, f, g, h] = days;
-    let all = [a, b, c, e, f, g, h];
-    if all.iter().any(Option::is_none) {
-        return Err(d.at(i, &format!("Calendar {uid}: WeekDays must list all seven days")));
-    }
-    Ok(Some(Calendar { uid, name, days: all.map(Option::unwrap_or_default), holidays, special, exceptions }))
+    Ok(Read::Base(Calendar { uid, name, days: days.map(Option::unwrap_or_default), holidays, special, exceptions }))
 }
 
 fn task(d: &Doc, i: usize, id_field: Option<&str>, types_field: Option<&str>, p: &mut Project) -> Result<Option<Task>> {
@@ -459,16 +543,16 @@ fn task(d: &Doc, i: usize, id_field: Option<&str>, types_field: Option<&str>, p:
         return Ok(None);
     }
     let what = format!("Task {uid}");
-    if d.text(i, "Active").is_some_and(|v| !flag(&v)) {
-        return Err(d.at(i, &format!("{what}: an inactive task is not imported")));
-    }
     for &k in d.0.kids(i) {
         let n = d.0.local_name(k);
         if !TASK_READ.contains(&n) {
             *p.ignored.entry(format!("Tasks/Task/{n}")).or_default() += 1;
         }
     }
-    let mut t = Task { uid, ..Task::default() };
+    let mut t = Task { uid, inactive: d.text(i, "Active").is_some_and(|v| !flag(&v)), ..Task::default() };
+    for (field, slot) in [("Start", &mut t.file_start), ("Finish", &mut t.file_finish), ("Resume", &mut t.resume)] {
+        *slot = d.text(i, field).filter(|v| !v.is_empty() && v != "NA").and_then(|v| file_date(&v, field).ok());
+    }
     t.name = d.text(i, "Name").unwrap_or_default();
     t.outline_level = number(&d.text(i, "OutlineLevel").unwrap_or_else(|| "1".into()), "OutlineLevel")?;
     t.summary = d.text(i, "Summary").is_some_and(|v| flag(&v));
@@ -500,14 +584,16 @@ fn task(d: &Doc, i: usize, id_field: Option<&str>, types_field: Option<&str>, p:
     if let Some(v) = d.text(i, "Duration") {
         t.duration = iso_minutes(&v, &format!("{what} Duration"))?;
     }
+    // Elapsed minutes to months (4 to 12, 32 more when estimated).
+    t.elapsed = d.text(i, "DurationFormat").and_then(|v| v.trim().parse::<u32>().ok()).is_some_and(|f| matches!(if f >= 32 { f - 32 } else { f }, 4 | 6 | 8 | 10 | 12 | 14));
     t.remaining = d.text(i, "RemainingDuration").filter(|v| !v.is_empty()).map(|v| iso_minutes(&v, &format!("{what} RemainingDuration"))).transpose()?;
     for (field, slot) in [("ActualStart", &mut t.actual_start), ("ActualFinish", &mut t.actual_finish)] {
-        *slot = d.text(i, field).filter(|v| !v.is_empty() && v != "NA").map(|v| sam_date(&v, &format!("{what} {field}"))).transpose()?;
+        *slot = d.text(i, field).filter(|v| !v.is_empty() && v != "NA").map(|v| file_date(&v, &format!("{what} {field}"))).transpose()?;
     }
     t.percent = number(&d.text(i, "PercentComplete").unwrap_or_else(|| "0".into()), "PercentComplete")?;
     t.physical = d.text(i, "PhysicalPercentComplete").filter(|v| !v.is_empty()).map(|v| number::<u32>(&v, "PhysicalPercentComplete")).transpose()?.unwrap_or(0).min(100);
     t.constraint = number(&d.text(i, "ConstraintType").unwrap_or_else(|| "0".into()), "ConstraintType")?;
-    t.constraint_date = d.text(i, "ConstraintDate").filter(|v| !v.is_empty() && v != "NA").map(|v| sam_date(&v, &format!("{what} ConstraintDate"))).transpose()?;
+    t.constraint_date = d.text(i, "ConstraintDate").filter(|v| !v.is_empty() && v != "NA").map(|v| file_date(&v, &format!("{what} ConstraintDate"))).transpose()?;
     t.calendar = d.text(i, "CalendarUID").map(|v| number(&v, "Task CalendarUID")).transpose()?;
     t.task_type = number(&d.text(i, "Type").unwrap_or_else(|| "0".into()), "Task Type")?;
     for &k in d.0.kids(i) {
@@ -515,21 +601,29 @@ fn task(d: &Doc, i: usize, id_field: Option<&str>, types_field: Option<&str>, p:
             continue;
         }
         if d.text(k, "CrossProject").is_some_and(|v| flag(&v)) {
-            return Err(d.at(k, &format!("{what}: a link to another project is not imported")));
+            *p.ignored.entry("Tasks/Task/PredecessorLink (to a task of another project)".into()).or_default() += 1;
+            continue;
         }
         let format: u32 = number(&d.text(k, "LagFormat").unwrap_or_else(|| "7".into()), "LagFormat")?;
-        // 4, 6, 8, 10, 12 and 14 are elapsed time; 19 and 20 are percent of the predecessor's duration.
-        if matches!(format, 4 | 6 | 8 | 10 | 12 | 14 | 19 | 20) {
-            return Err(d.at(k, &format!("{what}: a lag in elapsed time or percent (LagFormat {format}) is not imported")));
-        }
-        let tenths: i64 = number(&d.text(k, "LinkLag").unwrap_or_else(|| "0".into()), "LinkLag")?;
-        if tenths % 10 != 0 {
-            return Err(d.at(k, &format!("{what}: LinkLag {tenths} is not a whole number of minutes")));
+        // An estimated lag ("3d?") is the same code and 32 more. 4, 6, 8, 10, 12 and 14 are elapsed time; 19 and 20 percent of the
+        // predecessor's duration, where LinkLag is the percent itself.
+        let lag_kind = match if format >= 32 { format - 32 } else { format } {
+            4 | 6 | 8 | 10 | 12 | 14 => super::LagKind::Elapsed,
+            19 => super::LagKind::Percent,
+            20 => super::LagKind::ElapsedPercent,
+            _ => super::LagKind::Work,
+        };
+        // Tenths of a minute, to the nearest minute.
+        let lag: f64 = number(&d.text(k, "LinkLag").filter(|v| !v.trim().is_empty()).unwrap_or_else(|| "0".into()), "LinkLag")?;
+        let lag = if matches!(lag_kind, super::LagKind::Percent | super::LagKind::ElapsedPercent) { lag } else { lag / 10. };
+        if lag.fract() != 0. {
+            ROUNDED.with(|n| n.set(n.get() + 1));
         }
         t.links.push(Link {
             uid: number(&d.text(k, "PredecessorUID").ok_or_else(|| d.at(k, "A PredecessorLink has no PredecessorUID"))?, "PredecessorUID")?,
             kind: number(&d.text(k, "Type").unwrap_or_else(|| "1".into()), "Link Type")?,
-            lag: tenths / 10,
+            lag: lag.round() as i64,
+            lag_kind,
         });
     }
     Ok(Some(t))

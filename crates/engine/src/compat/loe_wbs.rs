@@ -722,7 +722,7 @@ pub(super) fn forward(m: &Model<'_>, d: &mut Dates) -> Result<()> {
 pub(super) fn backward(m: &Model<'_>, d: &mut Dates, late_bounds: &[Dt]) -> Result<()> {
     let Model { acts, cals, preds, succs, edges, order, options, .. } = m;
     let Options { retained, actual_dates, .. } = *options;
-    let Dates { ls, lf, .. } = d;
+    let Dates { ls, lf, loe_row_late, .. } = d;
     let loe = |i: usize| m.loe(i);
     let lag_cal = |e: &Edge| m.lag_cal(e);
     for &i in order {
@@ -734,6 +734,9 @@ pub(super) fn backward(m: &Model<'_>, d: &mut Dates, late_bounds: &[Dt]) -> Resu
         let ctx = |e: String| format!("{}: {e}", a.id);
         let late_bound = late_bounds[a.project];
         let mut finish = vec![];
+        // r12 late7: whether each bound is a start-form one (an FS successor's late start less the lag, an SF predecessor's late
+        // start plus the lag), the form the standard behaviour writes on the assignment's Remaining Late Finish (below).
+        let mut start_form: Vec<bool> = vec![];
         // The LOE's finish follows the latest finish-origin successor bound;
         // start-origin successors do not set it.
         for &e in &succs[i] {
@@ -761,6 +764,7 @@ pub(super) fn backward(m: &Model<'_>, d: &mut Dates, late_bounds: &[Dt]) -> Resu
             } else if edge.link.to_start() { ls[si] } else { lf[si] };
             let b = lag_cal(edge).add(base.ok_or("Missing successor date")?, -edge.lag).map_err(ctx)?;
             finish.push(cal.pos(b)?);
+            start_form.push(edge.link.to_start());
         }
         // Finish-targeting predecessors can establish late finish.
         for &e in &preds[i] {
@@ -774,16 +778,32 @@ pub(super) fn backward(m: &Model<'_>, d: &mut Dates, late_bounds: &[Dt]) -> Resu
             } else if edge.link.from_start() { ls[edge.pred] } else { lf[edge.pred] };
             if let Some(base) = base {
                 finish.push(cal.pos(lag_cal(edge).add(base, edge.lag).map_err(ctx)?)?);
+                start_form.push(edge.link.from_start());
             }
         }
         if finish.is_empty() {
             finish.push(cal.pos(late_bound)?);
+            start_form.push(false);
         }
         // A successor bound can extend past the project finish (for example
         // an FF link with negative lag). The LOE cannot finish later than the
         // project's late bound, rounded on the LOE's own calendar.
-        let finish_pos = finish.into_iter().max().unwrap_or_default().min(cal.pos(late_bound)?);
+        let top = finish.iter().copied().max().unwrap_or_default();
+        let finish_pos = top.min(cal.pos(late_bound)?);
         let late_finish = cal.finish(finish_pos).map_err(ctx)?;
+        // r12 late7 (the 25.12 release fuzz true inputs, the 13 Not Started / In Progress LOE assignments with a Remaining Late Finish: every
+        // one beside a finish-origin successor holds the LOE's late finish; the three whose latest bound is an FS successor's late
+        // start at the end of a working period hold the calendar's next start instead: fz-s3625452 A2720 Mon 14 Feb 22:30 -> Tue 15 Feb
+        // 06:00, fz-s9082828 ACT-0011 Mon 18 Jan 17:00 -> Tue 08:00, fz-s6888099 A1080 Mon 11 Oct 17:00 -> Tue 08:00; FS at a working
+        // minute (fz-s2081212, fz-s6642500 A1120) and FF successors (fz-s9432389 A1050 17:00) keep the finish). The row's form is
+        // recorded when it differs; the exporter writes it, the activity's late finish otherwise (xer_calculated assignment_rows).
+        if top <= cal.pos(late_bound)?
+            && finish.iter().zip(&start_form).filter(|(f, _)| **f == top).all(|(_, s)| *s)
+            && let Ok(row) = cal.start(finish_pos)
+            && row != late_finish
+        {
+            loe_row_late.insert(i, row);
+        }
         let mut start = vec![];
         let mut ignored_actual_ss = false;
         // The earliest bound a Not Started start-targeting predecessor gives (late start plus lag for an SS link,

@@ -6,11 +6,11 @@
 //! confirms there. The planning here is pure (`subject_of`, `days_for`, `plan`) so it can be
 //! checked without a window.
 use crate::gantt_bars::Shape;
-use chrono::{Datelike, Duration, NaiveDateTime};
+use chrono::{Duration, NaiveDateTime};
 use eframe::egui::{self, CursorIcon, Id, Pos2, Rect, Sense, Stroke, Vec2};
 use sam_commands::Command;
 use sam_domain::layouts::BarKind;
-use sam_domain::schedule::Hours;
+use sam_domain::schedule::{Calendar, Hours};
 
 /// Width of the grab zone at a bar's right end that resizes it instead of moving it, in points.
 pub const EDGE: f32 = 6.;
@@ -55,8 +55,8 @@ pub struct Subject {
     pub name: String,
     pub wbs: String,
     pub duration: Hours,
-    pub hours_per_day: Hours,
-    pub working_weekdays: Vec<u32>,
+    /// The activity's calendar: its weekdays, hours and dated exceptions decide which days a drag counts.
+    pub calendar: Calendar,
     pub start: String,
     pub finish: String,
 }
@@ -109,8 +109,7 @@ pub fn subject_of(doc: &sam_domain::workspace::ProjectDocument, id: &str, start:
         name: doc.activity_names.get(&a.id).cloned().unwrap_or_default(),
         wbs: a.wbs.clone(),
         duration: a.duration_hours,
-        hours_per_day: calendar.hours_per_day,
-        working_weekdays: calendar.working_weekdays.clone(),
+        calendar: calendar.clone(),
         start: start.to_owned(),
         finish: finish.to_owned(),
     })
@@ -120,29 +119,21 @@ fn when(text: &str) -> Result<NaiveDateTime, String> {
     NaiveDateTime::parse_from_str(text, FORMAT).map_err(|_| "The activity has no calculated dates yet; run Schedule first. Nothing was changed.".to_string())
 }
 
-/// Working days (by the calendar's weekdays) between the day after `from` up to and including
-/// `to`, negative when `to` is earlier. Exceptions (holidays) are not consulted here; the
-/// Review Changes Preview shows the dates the engine actually calculates.
-fn working_days_between(subject: &Subject, from: NaiveDateTime, to: NaiveDateTime) -> i64 {
-    let (a, b, sign) = if to >= from { (from.date(), to.date(), 1) } else { (to.date(), from.date(), -1) };
-    let mut count = 0;
-    let mut day = a;
-    while day < b {
-        day += Duration::days(1);
-        if subject.working_weekdays.contains(&day.weekday().number_from_monday()) {
-            count += 1;
-        }
-    }
-    sign * count
+/// The working minutes on the activity's calendar from `from` to `to`, negative when `to` is earlier: holidays and other dated
+/// exceptions count for nothing and a short day counts its own hours (a day used to count by its weekday alone, so a bar stretched
+/// over a holiday came out a day too long).
+fn working_minutes(subject: &Subject, from: NaiveDateTime, to: NaiveDateTime) -> Result<i64, String> {
+    sam_engine::compat::working_minutes_between(&subject.calendar, &from.format(FORMAT).to_string(), &to.format(FORMAT).to_string())
+.map_err(|e| format!("{e}. Nothing was changed."))
 }
 
-/// The first working day (by the calendar's weekdays) on or after `day`, in the drag's direction when
-/// the day itself is not working (GANTT-3: a moved bar lands on a working day). A calendar with no
-/// working weekday keeps the day.
+/// The first day with working time on or after `day`, in the drag's direction when the day itself has none (GANTT-3: a moved bar
+/// lands on a working day, never on a weekend or a holiday). A calendar with none within two months keeps the day.
 fn snap(subject: &Subject, day: NaiveDateTime, forward: bool) -> NaiveDateTime {
     let mut d = day;
-    for _ in 0..7 {
-        if subject.working_weekdays.contains(&d.date().weekday().number_from_monday()) {
+    for _ in 0..62 {
+        let midnight = d.date().and_time(chrono::NaiveTime::MIN);
+        if working_minutes(subject, midnight, midnight + Duration::days(1)).is_ok_and(|minutes| minutes > 0) {
             return d;
         }
         d += Duration::days(if forward { 1 } else { -1 });
@@ -183,11 +174,11 @@ pub fn plan(subject: &Subject, grab: Grab, days: i64) -> Result<Option<Planned>,
         Grab::ResizeFinish if matches!(subject.kind, Kind::Started { .. }) => {
             let Kind::Started { actual_start, remaining } = &subject.kind else { unreachable!() };
             let to = finish.checked_add_signed(Duration::days(days)).ok_or("That date is out of range. Nothing was changed.")?;
-            let change = working_days_between(subject, finish, to);
+            let change = working_minutes(subject, finish, to)?;
             if change == 0 {
                 return Err("The bar did not reach another working day, so the remaining work is unchanged. Nothing was changed.".into());
             }
-            let minutes = i64::from(remaining.minutes()) + change * i64::from(subject.hours_per_day.minutes());
+            let minutes = i64::from(remaining.minutes()) + change;
             if minutes < 60 {
                 return Err("Remaining work cannot be made shorter than one hour on the Gantt; record the finish with Update Progress instead. Nothing was changed.".into());
             }
@@ -208,9 +199,8 @@ pub fn plan(subject: &Subject, grab: Grab, days: i64) -> Result<Option<Planned>,
         }
         Grab::ResizeFinish => {
             let to = finish.checked_add_signed(Duration::days(days)).ok_or("That date is out of range. Nothing was changed.")?;
-            let change = working_days_between(subject, finish, to);
-            let per_day = i64::from(subject.hours_per_day.minutes());
-            let minutes = i64::from(subject.duration.minutes()) + change * per_day;
+            let change = working_minutes(subject, finish, to)?;
+            let minutes = i64::from(subject.duration.minutes()) + change;
             if change == 0 {
                 return Err("The bar did not reach another working day, so its duration is unchanged. Nothing was changed.".into());
             }
@@ -335,6 +325,16 @@ pub fn take_dropped(ctx: &egui::Context) -> Option<Dropped> {
 mod tests {
     use super::*;
 
+    /// Monday to Friday, 08:00 to 12:00 and 13:00 to 17:00, with one dated exception when given (its date and working hours).
+    fn calendar(exception: Option<(&str, &str)>) -> Calendar {
+        let doc = sam_commands::new_document("DRAG", "Drag", "2026-11-02 08:00").unwrap();
+        let mut calendar = doc.input.calendar_by_id("STANDARD-5D").unwrap().clone();
+        if let Some((date, intervals)) = exception {
+            calendar.exceptions.push(format!(r#"{{"kind":"sam_dated_override_v1","date":"{date}","work_intervals":{intervals}}}"#).parse().unwrap());
+        }
+        calendar
+    }
+
     fn subject() -> Subject {
         Subject {
             kind: Kind::Task,
@@ -342,8 +342,7 @@ mod tests {
             name: "Pour".into(),
             wbs: "ROOT".into(),
             duration: Hours::from_whole(16),
-            hours_per_day: Hours::from_whole(8),
-            working_weekdays: vec![1, 2, 3, 4, 5],
+            calendar: calendar(None),
             start: "2026-11-02 08:00".into(), // Monday
             finish: "2026-11-03 17:00".into(), // Tuesday
         }
@@ -393,6 +392,35 @@ mod tests {
         // Dragging back one day shortens by one working day.
         let p = plan(&subject(), Grab::ResizeFinish, -1).unwrap().unwrap();
         assert!(matches!(p.command, Command::UpsertActivityPrecise { duration_hours, .. } if duration_hours == Hours::from_whole(8)));
+    }
+
+    #[test]
+    fn a_holiday_adds_nothing_and_a_short_day_adds_its_own_hours() {
+        let hours = |s: &Subject, days: i64| match plan(s, Grab::ResizeFinish, days).unwrap().unwrap().command {
+            Command::UpsertActivityPrecise { duration_hours, .. } => duration_hours,
+            other => panic!("unexpected {other:?}"),
+        };
+        let mut s = subject();
+        // Tuesday finish dragged to Friday: three more days, two over a holiday on Wednesday, two and a half with a morning only.
+        assert_eq!(hours(&s, 3), Hours::from_whole(16 + 24));
+        s.calendar = calendar(Some(("2026-11-04", "[]")));
+        assert_eq!(hours(&s, 3), Hours::from_whole(16 + 16));
+        assert!(plan(&s, Grab::ResizeFinish, 1).unwrap_err().contains("unchanged"), "the holiday itself is no working day");
+        s.calendar = calendar(Some(("2026-11-04", r#"[["08:00","12:00"]]"#)));
+        assert_eq!(hours(&s, 3), Hours::from_whole(16 + 20));
+    }
+
+    #[test]
+    fn a_bar_moved_onto_a_holiday_lands_on_the_next_working_day_its_way() {
+        let day = |s: &Subject, days: i64| match plan(s, Grab::Move, days).unwrap().unwrap().command {
+            Command::StartOnOrAfter { date, .. } => date.unwrap(),
+            other => panic!("unexpected {other:?}"),
+        };
+        let mut s = subject();
+        s.calendar = calendar(Some(("2026-11-05", "[]")));
+        assert_eq!(day(&s, 3), "2026-11-06 08:00"); // Thursday is the holiday
+        s.start = "2026-11-06 08:00".into();
+        assert_eq!(day(&s, -1), "2026-11-04 08:00");
     }
 
     #[test]

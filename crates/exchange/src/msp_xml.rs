@@ -7,6 +7,7 @@
 //! exports refuse it (`refuse_xer_export`, called from `xml_import::refuse_xer_export`).
 mod mpx;
 mod read;
+mod tidy;
 mod write;
 
 use crate::project_import::{self, ImportContext};
@@ -81,12 +82,26 @@ impl Format {
     }
 }
 
-/// One link into a task. `kind` is Microsoft Project's code: 0 FF, 1 FS, 2 SF, 3 SS. Lag is whole minutes.
+/// What a link's lag counts, as the file holds it; `tidy` turns every other kind into working minutes.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum LagKind {
+    /// Working minutes.
+    #[default]
+    Work,
+    /// Minutes around the clock.
+    Elapsed,
+    /// Percent of the predecessor's duration, in working time.
+    Percent,
+    /// Percent of the predecessor's duration, around the clock.
+    ElapsedPercent,
+}
+/// One link into a task. `kind` is Microsoft Project's code: 0 FF, 1 FS, 2 SF, 3 SS. Lag is whole minutes (`lag_kind`).
 #[derive(Clone, Debug)]
 pub(crate) struct Link {
     pub uid: i64,
     pub kind: u32,
     pub lag: i64,
+    pub lag_kind: LagKind,
 }
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Task {
@@ -118,6 +133,18 @@ pub(crate) struct Task {
     pub sam: Option<SamTypes>,
     /// Microsoft Project's PhysicalPercentComplete (a whole percent).
     pub physical: u32,
+    /// The task is switched off (Active 0): it takes no part in the schedule.
+    pub inactive: bool,
+    /// The duration is elapsed time ("1 eweek"): it runs around the clock, whatever the calendar.
+    pub elapsed: bool,
+    /// Where Microsoft Project takes up the remaining work of a task under way (Resume), `YYYY-MM-DD HH:MM`.
+    pub resume: Option<String>,
+    /// Work resources with working times of their own do the task, so their calendars place it (`tidy`).
+    pub by_resource: bool,
+    /// Microsoft Project's own Start and Finish, `YYYY-MM-DD HH:MM`: never imported as dates, only to read an elapsed lag and to tell
+    /// which task of a summary starts first.
+    pub file_start: Option<String>,
+    pub file_finish: Option<String>,
 }
 /// What SAM keeps beside a task that Microsoft Project has no field for, written by SAM into a text field and read back
 /// from a file SAM wrote: the activity type, duration type, percent complete type and the constraints, as SAM's own
@@ -447,6 +474,8 @@ fn build(p: &Project, format: Format, sha: &str, size: usize) -> Result<Built> {
         };
         let task_type = if t.milestone {
             if matches!(t.constraint, 3 | 6 | 7) { "TT_FinMile" } else { "TT_Mile" }
+        } else if t.by_resource {
+            "TT_Rsrc"
         } else {
             "TT_Task"
         };
@@ -496,7 +525,7 @@ fn build(p: &Project, format: Format, sha: &str, size: usize) -> Result<Built> {
             own.expect_end.clone(),
             own.external_start.clone(),
             own.external_finish.clone(),
-            own.resume.clone(),
+            if own.resume.is_empty() && status == "TK_Active" { t.resume.clone().unwrap_or_default() } else { own.resume.clone() },
             String::new(),
             own.suspend.clone(),
             physical,
@@ -637,8 +666,9 @@ fn build(p: &Project, format: Format, sha: &str, size: usize) -> Result<Built> {
     Ok(Built { xer, activities: tasks.len(), wbs: wbs_rows.len(), relationships: preds.len(), notes })
 }
 
-fn finish(project: Project, format: Format, bytes: &[u8], context: ImportContext) -> Result<MspPreview> {
+fn finish(mut project: Project, format: Format, bytes: &[u8], context: ImportContext) -> Result<MspPreview> {
     let sha = sha256(bytes);
+    tidy::tidy(&mut project);
     let Built { mut xer, activities, wbs, relationships, notes } = build(&project, format, &sha, bytes.len())?;
     if matches!(format, Format::Xml) {
         xer.truncate(xer.len() - "%E\r\n".len());

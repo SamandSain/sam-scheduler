@@ -130,8 +130,12 @@ fn rename(state: &ProjectState, new: &str) -> Result<(ProjectState, Vec<String>)
             None => notes.push("The last Schedule kept with changed options named the old Project ID and is cleared.".into()),
         }
     }
-    if next.accepted_leveling.take().is_some() {
-        notes.push("Accepted leveling scenario removed; Undo restores it.".into());
+    if let Some(accepted) = next.accepted_leveling.take() {
+        // The scenario is the same leveling of the project under its new ID; one that cannot be leveled to the same dates goes.
+        next.accepted_leveling = crate::leveling::under_new_id(&next.document, &accepted);
+        if next.accepted_leveling.is_none() {
+            notes.push("Accepted leveling scenario removed; Undo restores it.".into());
+        }
     }
     if let Some(path) = leftover(&serde_json::to_value(&next).map_err(crate::error)?, &old) {
         return Err(format!("Project ID {old} is still named at {path}, which SAM cannot carry to a new Project ID. Nothing was changed."));

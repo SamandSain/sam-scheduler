@@ -27,6 +27,9 @@ pub(super) struct Options {
     pub(super) ss_from_early: bool,
     pub(super) float: Float,
     pub(super) lag_calendar: LagCalendar,
+    /// Finish Float written as FT_Start or FT_Total, without multiple float paths: an As Late As Possible Resource
+    /// Dependent activity's float is also measured from its activity-calendar placement (`float::alap_placement_float`).
+    pub(super) alap_float_model: bool,
 }
 
 pub(super) fn parse(s: &ScheduleSettings) -> Result<Options> {
@@ -35,7 +38,8 @@ pub(super) fn parse(s: &ScheduleSettings) -> Result<Options> {
     let float = total_float_method(s)?;
     let lag_calendar = lag_calendar_option(s)?;
     let override_started_links = retained && s.progress_override_flag;
-    Ok(Options { retained, actual_dates, override_started_links, ss_from_early, float, lag_calendar })
+    let alap_float_model = s.float_type_code.is_some() && float == Float::Finish && !s.multiple_float_paths;
+    Ok(Options { retained, actual_dates, override_started_links, ss_from_early, float, lag_calendar, alap_float_model })
 }
 
 /// (Retained Logic, Actual Dates).

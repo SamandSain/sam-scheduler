@@ -298,7 +298,7 @@ pub(crate) fn read(bytes: &[u8]) -> Result<Project> {
             other => return Err(format!("Line {n} (PRED): relationship type {other:?} is not C (finish to start), S (start to start) or F (finish to finish)")),
         };
         let uid = tasks[q].uid;
-        tasks[s].links.push(Link { uid, kind, lag: lag * DAY });
+        tasks[s].links.push(Link { uid, kind, lag: lag * DAY, lag_kind: Default::default() });
     }
     for (n, prog) in progs {
         let &i = by_id.get(&prog.id).ok_or_else(|| format!("Line {n} (PROG): {:?} is not an activity of the file", prog.id))?;

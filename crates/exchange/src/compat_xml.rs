@@ -759,7 +759,7 @@ fn schedule_options_fields(s: &Row, p: &Row) -> BTreeMap<&'static str, V> {
     };
     let mut fields = BTreeMap::from([
         ("CalculateFloatBasedOnFinishDate", flag(g(s, "sched_use_project_end_date_for_float"))),
-        ("ComputeTotalFloatType", choice(FLOAT_TYPE, g(s, "sched_float_type"))),
+        ("ComputeTotalFloatType", choice(FLOAT_TYPE, match g(s, "sched_float_type") { "FT_Start" | "FT_Total" => "FT_FF", v => v })),
         ("CriticalActivityFloatThreshold", text("0")),
         ("CriticalActivityPathType", choice(CRITICAL, g(p, "critical_path_type"))),
         ("ExternalProjectPriorityLimit", or(g(s, "level_outer_assign_priority"), "-99")),

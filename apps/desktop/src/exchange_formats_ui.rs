@@ -48,7 +48,7 @@ pub(crate) enum Format {
 pub(crate) fn help_lines() -> Vec<String> {
     let mut lines = vec![
         "XER import: preview the projects and check calculation support; SAM keeps the original XER with the project.".to_owned(),
-        "SAM project (.sam.json): keeps every editable input. First-scheduled planned finishes stay in the workspace, not in this document-only export.".to_owned(),
+        "SAM project (.sam.json): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.".to_owned(),
         "CSV: the current calculated dates.".to_owned(),
         "XER of a group: open, schedule and commit every project from the original packet first.".to_owned(),
         format!("XML: {}", crate::xml_exchange_ui::EXPORT_HELP),

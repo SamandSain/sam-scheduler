@@ -711,11 +711,18 @@ impl MemberPlan<'_> {
                     set(&mut row, "parent_wbs_id", "");
                 }
                 // End pass r8: The standard behaviour writes the WBS anticipated dates to the minute.
-                if table == "PROJWBS" && self.calc.is_some() {
-                    for column in ["anticip_start_date", "anticip_end_date"] {
-                        let value = get(&row, column).to_owned();
-                        if value.len() == 19 && value.ends_with(":00") {
-                            set(&mut row, column, &value[..16]);
+                // Run12 costs7 generalises it: The standard behaviour writes no date with seconds in any table (a reference case PROJECT plan_start_date source
+                // '2019-05-31 00:00:00', the standard behaviour '2019-05-31 00:00'), so every date column the export carries loses a ':00' seconds part.
+                if self.calc.is_some() {
+                    let columns: Vec<String> = row.keys().filter(|c| c.ends_with("_date")).cloned().collect();
+                    for column in columns {
+                        let value = get(&row, &column).to_owned();
+                        if value.len() == 19
+                            && value.ends_with(":00")
+                            && value.as_bytes()[4] == b'-'
+                            && value.as_bytes()[10] == b' '
+                        {
+                            set(&mut row, &column, &value[..16]);
                         }
                     }
                 }
@@ -838,7 +845,7 @@ impl MemberPlan<'_> {
             let scheduled: BTreeMap<String, f64> = activity_of.iter()
 .filter_map(|(task_id, id)| Some((task_id.to_string(), *self.calc.as_ref()?.before_schedule_remaining.get(*id)?)))
 .collect();
-            curve_progress(overlay, pid, record.options.recalc_actuals_on_percent, &data_date, &calendar_of, &crew_of, leveled, &own_spans, prior_state, crate::project_import::retained_unscheduled(self.doc), &scheduled)?;
+            curve_progress(overlay, pid, record.options.recalc_actuals_on_percent, &data_date, &calendar_of, &crew_of, leveled, &own_spans, record.add_actual_to_remaining, prior_state, crate::project_import::retained_unscheduled(self.doc), &scheduled)?;
             let unprinted = self.calc.as_ref().map(|c| c.unprinted.borrow().clone());
             roll_up_work(overlay, pid, unprinted.as_ref())?;
             crate::xer_calculated::actual_this_period(overlay, pid, warnings)?;
@@ -1315,6 +1322,24 @@ fn blank_overtime_units(overlay: &mut Overlay<'_>, pid: &str) {
             set(row, "act_ot_qty", "0");
             changed = true;
         }
+        // Run12 costs7 (the 25.12 release fuzz true inputs fz-s1748349 A1170, fz-s2169792 A1670, fz-s2836024 A1020; 73 corpus rows with overtime hours):
+        // a file that holds the overtime cost rounded to cents (511.88) is recomputed by to the unrounded product of the overtime units,
+        // the overtime factor and the price (3.25 x 1.5 x 105 = 511.8750); every row whose cost is already that product keeps it. Only a
+        // difference within half a cent (a rounding) is replaced, so a cost that was priced differently stays as the file has it.
+        let number = |field: &str| get(row, field).trim().parse::<f64>().ok();
+        if let (Some(held), Some(units), Some(factor), Some(price)) = (number("act_ot_cost"), number("act_ot_qty"), number("ot_factor"), number("cost_per_qty"))
+            && units > 0.0
+            && factor > 0.0
+            && price > 0.0
+        {
+            let exact = units * factor * price;
+            let held_text = get(row, "act_ot_cost").trim();
+            let cents = held_text.split_once('.').is_none_or(|(_, d)| d.trim_end_matches('0').len() <= 2);
+            if cents && (held - exact).abs() > 1e-6 && (held - exact).abs() <= 0.005 + 1e-9 {
+                set(row, "act_ot_cost", &format!("{exact:.4}"));
+                changed = true;
+            }
+        }
     }
     if changed {
         overlay.replace("TASKRSRC", rows);
@@ -1339,7 +1364,7 @@ fn blank_overtime_units(overlay: &mut Overlay<'_>, pid: &str) {
 fn curve_progress(
     overlay: &mut Overlay<'_>, pid: &str, enabled: bool, data_date: &str,
     calendar_of: &dyn Fn(&str) -> Option<sam_domain::schedule::Calendar>, crew_of: &dyn Fn(&str) -> Option<sam_domain::schedule::Calendar>,
-    leveled: bool, own_spans: &BTreeMap<String, (String, String)>,
+    leveled: bool, own_spans: &BTreeMap<String, (String, String)>, add_actual_to_remaining: bool,
     prior_state: Option<(&BTreeSet<String>, &dyn Fn(&str) -> Option<(String, f64)>)>, lengthen: bool,
     scheduled: &BTreeMap<String, f64>,
 ) -> Result<()> {
@@ -1414,7 +1439,7 @@ fn curve_progress(
         // read from the standard export, whose remaining duration the standard behaviour had already lengthened. From the TRUE input spreads the curve: fz-s2491689
         // A1750 Back Loaded, 104 of 120 h = 82.67%: 198.4 of 240, remaining 41.6 and 20.8 h (`duration_from_units`); A2570 58.8, 181.2.)
         let fits = units_fit_duration(row, scheduled.get(&task_id).copied().or_else(|| number(get(task, "remain_drtn_hr_cnt"))));
-        if curved_units(row, usage, done, remaining_hours, &duration_type, again) {
+        if curved_units(row, usage, done, remaining_hours, &duration_type, again, add_actual_to_remaining) {
             changed = true;
             if lengthen && fits && units_drive_duration(&duration_type) {
                 touched.insert(task_id.clone());
@@ -1490,7 +1515,7 @@ pub fn scheduled_remaining_durations(document: &ProjectDocument) -> BTreeMap<Str
     let record = sam_domain::project_record::effective(document);
     if curve_progress(
         &mut overlay, &pid, record.options.recalc_actuals_on_percent, &document.input.project.data_date,
-        &calendar_of, &no_crew, false, &BTreeMap::new(), None, true, &BTreeMap::new(),
+        &calendar_of, &no_crew, false, &BTreeMap::new(), record.add_actual_to_remaining, None, true, &BTreeMap::new(),
 ).is_err() {
         return found;
     }
@@ -1580,7 +1605,7 @@ fn units_drive_duration(duration_type: &str) -> bool {
 
 /// The units a curve gives an In Progress assignment at Schedule: `done` minutes worked and `remaining_hours` left (see `curve_progress`).
 /// Writes act_reg_qty, remain_qty and, for Fixed Duration and Units, remain_qty_per_hr; true when the row changed.
-fn curved_units(row: &mut Cells, usage: &[f64], done: i64, remaining_hours: f64, duration_type: &str, again: Option<f64>) -> bool {
+fn curved_units(row: &mut Cells, usage: &[f64], done: i64, remaining_hours: f64, duration_type: &str, again: Option<f64>, add_actual_to_remaining: bool) -> bool {
     let number = |v: &str| v.trim().parse::<f64>().ok();
     // The standard behaviour prints the quantities it computes from a curve as doubles at 15 significant digits (fz-s5511811 A1540: 117.073031026253).
     let text = crate::xer_calculated::compat_number;
@@ -1604,7 +1629,13 @@ fn curved_units(row: &mut Cells, usage: &[f64], done: i64, remaining_hours: f64,
 .ok();
     let at_completion = at_completion_text.as_deref().and_then(number)
 .unwrap_or_else(|| number(qty("act_reg_qty")).unwrap_or(0.0) + overtime + number(qty("remain_qty")).unwrap_or(0.0));
+    // r12 units9: with Add Actual to Remaining (PROJECT add_act_remain_flag Y) the remaining units stay what the file holds and the units
+    // at completion grow with the spread actual (the 25.12 release fuzz, true inputs: fz-s3955271 000006 actual 12 -> 14.28 beside remaining 72 kept,
+    // A1110 actual 0 -> 6.13 beside 8 kept, the only two curved In Progress rows of a project with the flag on and Link Percent Complete
+    // and Actual Units on; the 17 rows with the flag off hold units at completion).
+    let held_remaining = number(qty("remain_qty"));
     let remaining_after = |share: f64| match (duration_type, held_rate) {
+        _ if add_actual_to_remaining && held_remaining.is_some() => held_remaining.unwrap_or_default(),
         ("DT_FixedDrtn", Some(rate)) => rate * remaining_hours,
         _ => (at_completion - budget * share).max(0.0),
     };
@@ -1621,6 +1652,7 @@ fn curved_units(row: &mut Cells, usage: &[f64], done: i64, remaining_hours: f64,
     // The remaining units are the exact decimal difference of the units at completion and the printed actual (39.84 beside 8.16, not
     // 8.16000000000001); the double above stays for the Units/Time (fz-s4060678 A1150, fz-s2491689 A2570).
     let exact = match (duration_type, at_completion_text.as_deref()) {
+        _ if add_actual_to_remaining => None,
         ("DT_FixedDrtn", _) | (_, None) => None,
         (_, Some(total)) => {
             let spent = sam_domain::costs::signed_sum(&actual_text, qty("act_ot_qty")).ok();
@@ -1724,7 +1756,10 @@ fn roll_up_work(overlay: &mut Overlay<'_>, pid: &str, unprinted: Option<&BTreeMa
             columns.extend(["target_equip_qty", "remain_equip_qty", "act_equip_qty"].into_iter().zip(nonlabor.iter()));
         }
         for (field, value) in columns {
-            let same = sam_domain::costs::signed_equal(match get(row, field) { "" => "0", v => v }, value).unwrap_or(false);
+            // A blank total beside assignment rows summing to 0 is written 0 (r12 units9: fz-s4440901 A1190 / A1470 / A1570 / A2280 /
+            // A3190 / A3260, Complete Tasks with zero labor assignments: The 25.12 release wrote target and actual work 0 on 6 of 6, no
+            // counter-example in cx25 + fuzz true inputs; an activity without assignments keeps its blanks).
+            let same = !get(row, field).is_empty() && sam_domain::costs::signed_equal(get(row, field), value).unwrap_or(false);
             // A file without the column gets the total too (xerformat3: xf-missing-currency, xf-same-resource-twice, the 25.12 release
             // wrote 16 on an activity with one 16-hour labor assignment; the column then joins the table).
             if !same {
@@ -2180,7 +2215,6 @@ fn dated_rate_costs(
     for list in by_resource.values_mut() {
         list.sort_by(|a, b| a.0.cmp(&b.0));
     }
-    let cost_text = |v: f64| format!("{:.4}", (v * 1e4).round() / 1e4);
     // Recalculate Assignment Costs ran (the command: `rates_written`; the Schedule option): prices from the rates in force at the start.
     let recalculating = recalculate_after_schedule || pricing.rates_written;
     // Each assignment row is priced on its own, so the rows are priced side by side.
@@ -2241,6 +2275,13 @@ fn dated_rate_costs(
         };
         let number = |k: &str| get(row, k).trim().parse::<f64>().unwrap_or(0.0);
         let (mut target, mut remain, mut actual) = (number("target_qty"), number("remain_qty"), number("act_reg_qty"));
+        // Run12 xcalc (fz-s7073122 A1020: a Completed assignment whose actual units were zeroed keeps the cost of the actual units it held,
+        // `xer_calculated::assignment`).
+        if actual == 0.0 && !get(row, "act_end_date").is_empty() && !get(row, "act_start_date").is_empty() && !get(row, "curv_id").is_empty()
+            && let Some(held) = import_units.get(get(row, "taskrsrc_id")).map(|v| v.0[2]).filter(|h| *h != 0.0)
+        {
+            actual = held;
+        }
         let restart = get(row, "restart_date").to_owned();
         // An assignment still in progress has worked up to the Data Date.
         let _ = &restart;
@@ -2276,6 +2317,10 @@ fn dated_rate_costs(
         // from the data date after its 24 h lag fall after the 44 rate that starts on 2027-04-09 = 1/7, 1622.8571; A1120: 112 h beside 160 h,
         if let Some(([t, r, a, _, _], [ts, te, rs, re])) = imported {
             if remain > 0.0 {
+                // Run12 costs7 (fz-s4376650 ACT-0010 RES1LABOR, dated rates: target_qty 0 and target_cost 0.0000 beside remaining 570): a
+                // target that Schedule left with no units is priced 0, not at the import's target units (the rule of costs4 for the undated
+                // rows, `resource_rate_costs`).
+                let t = if get(row, "target_qty").trim().parse::<f64>().is_ok_and(|v| v == 0.0) { &0.0 } else { t };
                 (target, remain, actual) = (*t, *r, *a);
                 if !ts.is_empty() && !te.is_empty() {
                     target_len = minutes(ts, te);
@@ -2283,6 +2328,14 @@ fn dated_rate_costs(
                 if !rs.is_empty() && !re.is_empty() {
                     remain_len = minutes(rs, re);
                 }
+            }
+        }
+        // Run12 xcalc (the 25.12 release probe c1-fixed-duration-dated-rate, 6 Not Started scenarios, fz-s4376650 ACT-0036 RES4: remain_cost 7275 = 40 units
+        // over the 160 h import duration from the data date, SAM's scheduled 116 h gave 7189.66): the remaining window of a Not Started
+        // Fixed Duration and Units/Time activity with no dates of its own is the import's Remaining Duration, not the scheduled span.
+        if let Some(([_, _, _, _, hours], [_, _, rs, re])) = imported {
+            if *hours > 0.0 && get(row, "act_start_date").is_empty() && (rs.is_empty() || re.is_empty()) {
+                remain_len = (hours * 60.0).round() as i64;
             }
         }
         // Grid probe dr1 (the 25.12 release, Fixed Duration RD, dated rates 85 / 100 / 120, window qty / rate 160 / 197 / 240 h against a 160 h duration,
@@ -2329,6 +2382,17 @@ fn dated_rate_costs(
                 })
             }),
         ];
+        // Run12 costs7 (fz-s7793574 A1190 RES2LABOR, dated rate inside the actual period: act_reg_cost 688.5 = 9 x 76.5, act_ot_cost 344.25 =
+        // 3 overtime units x factor 1.5 x the same average price 76.5, where the file's 382.5 was 3 x 1.5 x 85): the overtime units are
+        // priced on the actual dates like the regular ones, times the overtime factor. Only an assignment with actual overtime units, a factor and
+        // a priced actual window; the other rows keep the file's cost.
+        let mut jobs = jobs.to_vec();
+        if let (Some(units), Some(factor)) = (
+            Some(get(row, "act_ot_qty").trim().parse::<f64>().unwrap_or(0.0)).filter(|u| *u > 0.0),
+            Some(get(row, "ot_factor").trim().parse::<f64>().unwrap_or(0.0)).filter(|f| *f > 0.0),
+) {
+            jobs.push(("act_ot_cost", priced(units * factor, get(row, "act_start_date"), &actual_end)));
+        }
         for (cell, value) in jobs {
             if let (Some(v), true) = (value, row.contains_key(cell)) {
                 set(row, cell, &cost_text(v));
@@ -2481,11 +2545,7 @@ fn resource_rate_costs(assignments: &mut [Cells], rates: &[Cells], pid: &str, li
                 let units = match get(row, "remain_qty") { "" => "0", v => v };
                 if !price.is_empty() {
                     if let Ok(value) = sam_domain::costs::signed_product(units, price) {
-                        let value = if value.split_once('.').is_some_and(|(_, f)| f.len() > 4) {
-                            value.parse::<f64>().map_or(value.clone(), |v| format!("{:.4}", (v * 1e4).round() / 1e4))
-                        } else {
-                            value
-                        };
+                        let value = four_places(&value);
                         // and 3.06 x 85 = 260.1): the file's units are shown to 2 places (3.0625 = 0.25 x 12.25 h); a file cost within half a
                         // unit-place of units x price is the unrounded product and stands.
                         let kept = get(row, "remain_cost").trim().parse::<f64>().ok().zip(value.parse::<f64>().ok().zip(price.trim().parse::<f64>().ok()))
@@ -2509,7 +2569,7 @@ fn resource_rate_costs(assignments: &mut [Cells], rates: &[Cells], pid: &str, li
                     continue;
                 }
                 let units = held.map_or_else(|| get(row, qty).trim().parse::<f64>().unwrap_or(0.0), |u| u[i]);
-                let value = format!("{:.4}", (units * price * 1e4).round() / 1e4);
+                let value = cost_text(units * price);
                 let current = match get(row, cost) { "" => "0", v => v };
                 if !sam_domain::costs::signed_equal(current, &value)? {
                     set(row, cost, &value);
@@ -2557,7 +2617,7 @@ fn resource_rate_costs(assignments: &mut [Cells], rates: &[Cells], pid: &str, li
             // zeroed the actual units of a Level of Effort it completed, and its cost stays at the units the import priced.
             if cost == "act_reg_cost" && row.contains_key(cost) && units.trim().parse::<f64>().is_ok_and(|u| u == 0.0) {
                 if let Some(([_, _, imported, ..], _)) = import_units.get(get(row, "taskrsrc_id")).filter(|(u, _)| u[2] != 0.0) {
-                    let value = format!("{:.4}", (imported * price.trim().parse::<f64>().unwrap_or(0.0) * 1e4).round() / 1e4);
+                    let value = cost_text(imported * price.trim().parse::<f64>().unwrap_or(0.0));
                     set(row, cost, &value);
                     continue;
                 }
@@ -2569,11 +2629,7 @@ fn resource_rate_costs(assignments: &mut [Cells], rates: &[Cells], pid: &str, li
                     None => {
                         let value = sam_domain::costs::signed_product(units, price)?;
                         // The standard behaviour prints a cost to four places (upp4: 29.7142857142857 x 60 is 1782.8571).
-                        let value = if value.split_once('.').is_some_and(|(_, f)| f.len() > 4) {
-                            value.parse::<f64>().map_or(value.clone(), |v| format!("{:.4}", (v * 1e4).round() / 1e4))
-                        } else {
-                            value
-                        };
+                        let value = four_places(&value);
                         products.entry(units.to_owned()).or_default().insert(price.to_owned(), value.clone());
                         value
                     }
@@ -2594,6 +2650,27 @@ fn resource_rate_costs(assignments: &mut [Cells], rates: &[Cells], pid: &str, li
         }
     }
     Ok(())
+}
+
+/// An exact decimal amount to the four places the standard behaviour prints a cost with, an exact half away from zero. Rounded on the digits, not through
+/// f64: 153.846153 x 50 is 7692.30765, which the 25.12 release writes 7692.3077 and f64 rounded to 7692.3076 (accuracy 0.4.8: 10 of 10 exact
+/// halves in the reference files go up). An amount of four places or fewer keeps its own text.
+fn four_places(value: &str) -> String {
+    let (sign, magnitude) = value.strip_prefix('-').map_or(("", value), |m| ("-", m));
+    let Some((whole, fraction)) = magnitude.split_once('.').filter(|(_, f)| f.len() > 4 && f.bytes().all(|b| b.is_ascii_digit())) else {
+        return value.to_owned();
+    };
+    let Ok(kept) = format!("{whole}{}", &fraction[..4]).parse::<u128>() else { return value.to_owned() };
+    let units = kept + u128::from(fraction.as_bytes()[4] >= b'5');
+    let sign = if units == 0 { "" } else { sign };
+    format!("{sign}{}.{:04}", units / 10_000, units % 10_000)
+}
+
+/// A calculated amount to the same four places, a half away from zero: 153.846153 units at one dated rate of 50 is 7692.30765, which f64
+/// holds a hair under the half. Within a millionth of the last place counts as the half.
+fn cost_text(value: f64) -> String {
+    let places = (value.abs() * 1e4 + 0.5 + 1e-6).floor() / 1e4;
+    format!("{:.4}", if value < 0.0 && places != 0.0 { -places } else { places })
 }
 
 fn patch_owned(table: &str, row: &mut Cells, old: &Cells, new: &Cells) {
@@ -3134,7 +3211,12 @@ impl MemberPlan<'_> {
             let import_durations: BTreeMap<String, (f64, f64)> = overlay.rows("TASK").iter().map(|t| {
                 let hours = |k: &str| get(t, k).trim().parse::<f64>().unwrap_or(0.0);
                 let fixed_duration = matches!(get(t, "duration_type"), "DT_FixedDUR" | "DT_FixedDUR2");
-                (get(t, "task_id").to_owned(), if fixed_duration { (hours("target_drtn_hr_cnt"), hours("remain_drtn_hr_cnt")) } else { (0.0, 0.0) })
+                // Run12 xcalc (the 25.12 release probe c1-fixed-duration-dated-rate, fz-s4376650 ACT-0036): a Not Started Fixed Duration and Units/Time
+                // (DT_FixedDrtn) activity keeps its import duration as the window the units are priced over, whatever the file's rate; its
+                // Remaining Duration is carried in the fifth slot (the Fixed Duration and Units kind keeps the scheduled window, fz-s7720473 A1120).
+                let fixed_duration_units_time = get(t, "duration_type") == "DT_FixedDrtn" && get(t, "status_code") == "TK_NotStart";
+                let target_hours = hours("target_drtn_hr_cnt");
+                (get(t, "task_id").to_owned(), if fixed_duration_units_time { (0.0, hours("remain_drtn_hr_cnt")) } else if fixed_duration { (target_hours, 0.0) } else { (0.0, 0.0) })
             }).collect();
             let mut import_units = BTreeMap::<String, ([f64; 5], [String; 4])>::new();
             for row in &mut assignments {
@@ -3204,7 +3286,7 @@ impl MemberPlan<'_> {
                                     };
                                     if let Some(done) = done {
                                         let fits = units_fit_duration(row, Some(f64::from(minutes.minutes()) / 60.0));
-                                        if curved_units(row, usage, done, f64::from(minutes.minutes()) / 60.0, duration_type, None) && lengthen && fits && units_drive_duration(duration_type) {
+                                        if curved_units(row, usage, done, f64::from(minutes.minutes()) / 60.0, duration_type, None, false) && lengthen && fits && units_drive_duration(duration_type) {
                                             units_moved.insert(get(row, "task_id").to_owned());
                                         }
                                         if duration_type == "DT_FixedDUR2" {
@@ -3260,7 +3342,7 @@ impl MemberPlan<'_> {
                     _ => continue,
                 };
                 let target: f64 = get(row, "target_cost").trim().parse().unwrap_or(0.0);
-                let text = |v: f64| format!("{:.4}", (v * 1e4).round() / 1e4);
+                let text = cost_text;
                 set(row, "act_cost", &text(target * percent));
                 set(row, "remain_cost", &text(target - target * percent));
                 expenses_changed = true;
@@ -3274,7 +3356,7 @@ impl MemberPlan<'_> {
                     }
                     let number = |name: &str| get(row, name).trim().parse::<f64>().unwrap_or(0.0);
                     let total = number("act_cost") + number("remain_cost");
-                    let text = |v: f64| format!("{:.4}", (v * 1e4).round() / 1e4);
+                    let text = cost_text;
                     set(row, "act_cost", &text(total));
                     set(row, "remain_cost", &text(0.0));
                     expenses_changed = true;
@@ -4000,5 +4082,22 @@ fn mark_leveled_resources(overlay: &mut Overlay<'_>) {
     }
     if changed {
         overlay.replace("RSRC", rows);
+    }
+}
+
+#[cfg(test)]
+mod four_places_tests {
+    use super::{cost_text, four_places};
+
+    #[test]
+    fn exact_halves_round_away_from_zero_on_the_digits() {
+        for (exact, printed) in [
+            ("7692.30765", "7692.3077"), ("14644.06785", "14644.0679"), ("14128.20525", "14128.2053"), ("-7692.30765", "-7692.3077"),
+            ("1782.857142857142", "1782.8571"), ("0.99995", "1.0000"), ("0.00004", "0.0000"), ("-0.00004", "0.0000"), ("12.5", "12.5"), ("40", "40"),
+        ] {
+            assert_eq!(four_places(exact), printed, "{exact}");
+        }
+        assert_eq!([153.846153 * 50.0, 292.881357 * 50.0, -7692.30765, 1782.857142857142, 0.00004, -0.00004, 40.0].map(cost_text),
+            ["7692.3077", "14644.0679", "-7692.3077", "1782.8571", "0.0000", "0.0000", "40.0000"]);
     }
 }

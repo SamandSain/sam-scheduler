@@ -104,6 +104,14 @@ pub(super) fn total_and_free(
                 && (actual_dates || (!retained && matches!(a.kind, Kind::LevelOfEffort | Kind::WbsSummary | Kind::ResourceDependent))) => finish_float,
             Float::Smallest => finish_float.min(start_float),
         };
+        // Floatval (r12): see `alap_placement_float`; the larger of it and the float from the shown dates.
+        let float_total = if options.alap_float_model && a.kind == Kind::ResourceDependent && a.status == Status::NotStarted
+            && a.has(constraints::Cstr::AsLateAsPossible).is_some()
+        {
+            alap_placement_float(m, d, i, cal, pls, plf)?.map_or(float_total, |placed| placed.max(float_total))
+        } else {
+            float_total
+        };
         if a.kind == Kind::LevelOfEffort {
             total = Some(float_total);
             free = Some(0);
@@ -156,13 +164,25 @@ pub(super) fn total_and_free(
                 // Only where every assignment starts without a lag (the exported remaining start, resource_dependent.rs `annotate`):
                 // a lagged assignment's later start is not the activity's (h3f: a reference case / A1020 /
                 // A1030 free float 0, 16 h with the lagged start; fz-s7720473, fz-s6888099).
-                let remaining_start = (edge.link.to_start() && acts[si].kind == Kind::ResourceDependent && acts[si].status == Status::NotStarted
-                    && acts[si].rd.iter().all(|row| row.lag_minutes() == 0))
+                // Floatval (r12): a successor In Progress as well, on both sides: the assignments' start for a start-side link
+                // and their finish for a finish-side one (a Resource Dependent successor's early finish ends at the activity
+                // not-started Task Dependent predecessor with one successor, a Resource Dependent one, lag 0, no constraint, where
+                // the assignments' date differs from the early date): The standard free float is the assignments' date in 9 of 9, the
+                // early date in 3 of 9 where both agree (a reference case ZZ-CPP-RDU2 PF / PR / PS / QF / QR / QS / QX: FF into NF 88 h,
+                // SAM 87; into Active UF 109 h, SAM 96).
+                let rd_succ = acts[si].kind == Kind::ResourceDependent
+                    && matches!(acts[si].status, Status::NotStarted | Status::InProgress)
+                    && acts[si].rd.iter().all(|row| row.lag_minutes() == 0);
+                let remaining_start = (edge.link.to_start() && rd_succ)
 .then(|| d.rd_early.get(&si).and_then(|w| w.iter().flatten().map(|&(s, _)| s).min()))
 .flatten()
 .filter(|r| es[si].is_some_and(|e| *r > e));
+                let remaining_finish = (!edge.link.to_start() && rd_succ)
+.then(|| d.rd_early.get(&si).and_then(|w| w.iter().flatten().map(|&(_, f)| f).max()))
+.flatten()
+.filter(|r| ef[si].is_some_and(|e| *r > e));
                 let base = if actual_target { acts[si].actual_start } else if let Some(r) = remaining_start { Some(r) }
-                    else if edge.link.to_start() { es[si] } else { ef[si] };
+                    else if edge.link.to_start() { es[si] } else if let Some(r) = remaining_finish { Some(r) } else { ef[si] };
                 let b = lag_cal(edge).add(base.ok_or("Missing successor date")?, -lag).map_err(ctx)?;
                 // Nightcalc: a Resource Dependent activity's finish-side room runs from its assignments' finish, as its finish
                 // remaining finish is after their early finish): 19 more, none lost, 45 either way (a reference case / a reference case E1-S 9 h,
@@ -177,11 +197,51 @@ pub(super) fn total_and_free(
             if expected_finish::zero_free_float(s, a) {
                 f = 0;
             }
-            if constraints::zero_free_float(a) {
+            if constraints::zero_free_float(a, es[i]) {
                 f = 0;
             }
             free = Some(f);
         }
     }
     Ok((total, free))
+}
+
+/// Finish float of a not-started As Late As Possible Resource Dependent activity measured from its activity-calendar
+/// ALAP placement: the start is the earliest Start-to-Start successor's early start less the lag (snapped to the
+/// activity calendar's next working start on that same day), the finish that start plus the remaining duration on the
+/// activity calendar. 25.12 corpus (evidence run12-floatval alapmodel7.py, FT_Start / FT_Total projects without
+/// multiple float paths, remaining work, assignments starting at the early start): the reference float is the larger of this and
+/// the float from the shown dates in a reference case / A1580, a reference case / A1630 / A1650, a reference case / A1450, a reference case,
+/// a reference case, a reference case, a reference case, a reference case, a reference case / A1530 and a reference case (7 fixed, none broken; a reference case,
+/// whose bound lies on a Sunday, and a reference case, whose assignment starts after the early start, stay as the shown
+/// dates give them, as the reference does). With FT_FF or multiple float paths it uses the shown dates.
+fn alap_placement_float(m: &Model<'_>, d: &Dates, i: usize, cal: &CompatCalendar, pls: i64, plf: i64) -> Result<Option<i64>> {
+    let (Some(e_s), Some(e_f)) = (d.es[i], d.ef[i]) else { return Ok(None) };
+    let starts_at_es = d.rd_early.get(&i).is_some_and(|w| w.iter().flatten().map(|&(s, _)| s).min() == Some(e_s));
+    if !starts_at_es || e_f <= e_s || d.rem[i] <= 0 {
+        return Ok(None);
+    }
+    let mut bound: Option<Dt> = None;
+    for &e in &m.succs[i] {
+        let edge = &m.edges[e];
+        let si = edge.succ;
+        if edge.link != Link::Ss || m.loe(si) {
+            continue;
+        }
+        let Some(start) = d.es[si] else { continue };
+        let b = m.lag_cal(edge).add(start, -edge.lag).map_err(|e| format!("{}: {e}", m.acts[i].id))?;
+        bound = Some(bound.map_or(b, |x| x.min(b)));
+    }
+    let Some(b) = bound else { return Ok(None) };
+    let placed = cal.next_start(b).map_err(|e| format!("{}: {e}", m.acts[i].id))?;
+    if placed.date() != b.date() {
+        return Ok(None);
+    }
+    let ef = cal.finish(cal.pos(placed)? + d.rem[i]).map_err(|e| format!("{}: {e}", m.acts[i].id))?;
+    // Latefloat (r12, probe floatval: FT_Total and FT_Start are the same Total Float option for these rows): the larger of
+    // the placement's start float and finish float (the shown-dates finish float is the caller's other candidate).
+    // a reference case F 155 (placement = shown start; finish float 153), a reference case -45 (-47), a reference case 12.25 (shown start 12.5,
+    // finish 8); 16 other rows as before; a placement later than the late start falls to the
+    // shown finish float through the caller's larger-of.
+    Ok(Some((pls - cal.pos(placed)?).max(plf - cal.pos(ef)?)))
 }

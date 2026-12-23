@@ -1741,8 +1741,13 @@ impl App {
                 self.failure = false;
             }
             Action::Import(path) => {
-                let doc = sam_commands::import_project(&path)?;
-                self.stage_import(doc)?;
+                let mut session = sam_commands::import_session(&path)?;
+                let id = session.document().input.project.id.clone();
+                let copy = self.free_import_id(&id)?;
+                if let Some(copy) = &copy {
+                    session.as_new_project(copy)?;
+                }
+                self.stage_session(session, copy.map(|_| id));
             }
             Action::ImportDocument(doc) => {
                 self.stage_import(*doc)?;
@@ -1925,7 +1930,8 @@ impl App {
         Ok(true)
     }
 
-    pub(crate) fn stage_import(&mut self, doc: sam_domain::workspace::ProjectDocument) -> Result<(), String> {
+    /// The ID an imported project takes when the workspace already holds one with its ID (ID-1, ID-2,...); None when it is free.
+    fn free_import_id(&self, id: &str) -> Result<Option<String>, String> {
         let stored: Vec<String> = match self.store.as_ref() {
             Some(store) => store.list()?.into_iter().map(|p| p.id).collect(),
             // The browser try-out holds projects in memory with no workspace.
@@ -1933,16 +1939,26 @@ impl App {
             None if crate::tryout::active() => Vec::new(),
             None => return Err("No workspace".into()),
         };
+        if !stored.iter().any(|held| held == id) {
+            return Ok(None);
+        }
+        let taken: std::collections::BTreeSet<String> = stored.iter().map(|id| id.to_lowercase()).collect();
+        sam_commands::xer_import_actions::free_copy_id(&taken, id).map(Some)
+    }
+
+    pub(crate) fn stage_import(&mut self, doc: sam_domain::workspace::ProjectDocument) -> Result<(), String> {
         // A project ID the workspace already holds is added as a copy, ID-1, ID-2,... (the stored project is untouched).
-        let (doc, copied_from) = if stored.iter().any(|id| *id == doc.input.project.id) {
-            let taken: std::collections::BTreeSet<String> = stored.iter().map(|id| id.to_lowercase()).collect();
-            let old = doc.input.project.id.clone();
-            let copy = sam_commands::xer_import_actions::free_copy_id(&taken, &old)?;
-            (sam_commands::xer_import_actions::rename_document(&doc, &copy)?, Some(old))
-        } else {
-            (doc, None)
+        let (doc, copied_from) = match self.free_import_id(&doc.input.project.id)? {
+            Some(copy) => (sam_commands::xer_import_actions::rename_document(&doc, &copy)?, Some(doc.input.project.id.clone())),
+            None => (doc, None),
         };
-        let mut session = Session::new(doc)?;
+        let session = Session::new(doc)?;
+        self.stage_session(session, copied_from);
+        Ok(())
+    }
+
+    /// Opens an imported project that is not saved yet; `copied_from` is the ID it had when that one was taken.
+    fn stage_session(&mut self, mut session: Session, copied_from: Option<String>) {
         // Edits made before the first save fit the workspace's ID Lengths; the import itself is not an
         // entry of codes.
         session.set_id_lengths(self.store.as_ref().and_then(|store| store.admin_preferences().ok()).map(|p| p.settings.id_lengths));
@@ -1968,7 +1984,6 @@ impl App {
             self.message = "Project opened. It is kept in this browser as you work.".into();
             crate::tryout::imported(self);
         }
-        Ok(())
     }
     pub fn edit_activity(&mut self, existing: bool) {
         if self.lan.active() {

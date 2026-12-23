@@ -210,12 +210,18 @@ fn every_public_fixture_keeps_its_calculated_dates_through_compat_xml() {
             failures.push(format!("{shown}: the XML read back does not schedule: {e}"));
             continue;
         }
-        // The one deliberate difference: a file with both out-of-sequence flags set reads back as Retained Logic alone, because
+        // The two deliberate differences. First: a file with both out-of-sequence flags set reads back as Retained Logic alone, because
         // the XML names one mode, as the reference's own XML does (decided 19 Dec 2026: SAM writes no element of its own into this
         // format). Its dates may differ; every other file must keep them.
         if session.document().settings.progress_override_flag {
             assert!(!back.document().settings.progress_override_flag, "{shown}: the XML holds one mode");
             both_flags += 1;
+            continue;
+        }
+        // Second: a Total Float option this XML has no value for (FT_Start, FT_Total) reads back as Finish Float, which places the
+        // Total Float of an As Late As Possible Resource Dependent activity differently (0.4.8). The export says so.
+        if session.document().settings.float_type_code.is_some() && export.report.not_written.iter().any(|n| n.contains("Total Float option")) {
+            assert!(back.document().settings.float_type_code.is_none(), "{shown}: the XML holds no such option");
             continue;
         }
         let after = calculated(&back);

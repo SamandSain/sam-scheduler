@@ -215,6 +215,8 @@ pub(super) struct Dates {
     /// and its work length there (`resource_dependent::expected_lengths`); the backward pass places the late dates by it.
     /// The tuple is (calendar, length, lag, assignment index).
     pub(super) rd_expected: BTreeMap<usize, Vec<(usize, i64, i64, usize)>>,
+    /// r12 late7: a Level of Effort whose assignments' Remaining Late Finish is the start form of its late finish (`loe_wbs::backward`).
+    pub(super) loe_row_late: BTreeMap<usize, Dt>,
 }
 
 impl Dates {
@@ -230,6 +232,7 @@ impl Dates {
             rd_early: BTreeMap::new(),
             rd_late: BTreeMap::new(),
             rd_expected: BTreeMap::new(),
+            loe_row_late: BTreeMap::new(),
         }
     }
 }

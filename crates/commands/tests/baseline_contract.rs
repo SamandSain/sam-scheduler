@@ -307,8 +307,10 @@ fn refused_capture_assignment_and_exports_leave_state_unchanged() {
     s.export_xer(&xer, "2110-01-06", "CAD").unwrap();
     assert!(xer.exists());
     let native = path("sam.json");
-    assert!(s.export_project(&native).unwrap_err().contains("baselines"));
-    assert!(!native.exists());
+    // SAM's own project file keeps the baselines since 0.4.8 (it refused a project that had any).
+    s.export_project(&native).unwrap();
+    assert_eq!(bytes(sam_commands::import_session(&native).unwrap().state()), before);
+    std::fs::remove_file(&native).unwrap();
     s.export_document_only(&native).unwrap();
     assert_eq!(std::fs::read(native).unwrap(), bytes(s.document()));
     assert_eq!(bytes(s.state()), before);

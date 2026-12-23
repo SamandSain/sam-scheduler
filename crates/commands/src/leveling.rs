@@ -4,7 +4,7 @@ use sam_domain::{
         AcceptedLeveling, AcceptedLevelingKind, LevelingReport, LevelingRequest,
         WorkspaceLevelingKind, WorkspaceLevelingProposal,
     },
-    workspace::{ProjectDocument, ProjectState},
+    workspace::{CalculatedSchedule, ProjectDocument, ProjectState},
 };
 #[cfg(feature = "local-store")]
 use sam_storage::Workspace;
@@ -39,16 +39,15 @@ pub fn guard_source_hash() -> String {
 )
 }
 
-fn verify_proposal(document: &ProjectDocument, proposal: &WorkspaceLevelingProposal) -> Result<()> {
+/// `saved`: a scenario the project holds, which an earlier build may have made; a proposal being accepted must be this build's.
+fn verify_proposal(document: &ProjectDocument, proposal: &WorkspaceLevelingProposal, saved: bool) -> Result<()> {
     if proposal.revision < 1
         || proposal.state_sha256.len() != 64
         || !proposal.state_sha256.bytes().all(|c| c.is_ascii_hexdigit())
     {
         return Err("Invalid leveling proposal revision/state identity".into());
     }
-    if proposal.guard_source_sha256 != guard_source_hash()
-        || proposal.report.engine_source_sha256 != sam_engine::source_hash()
-    {
+    if !saved && !this_build(proposal) {
         return Err(
             "Leveling source identity conflict: prepare a new proposal with this build".into(),
 );
@@ -59,10 +58,22 @@ fn verify_proposal(document: &ProjectDocument, proposal: &WorkspaceLevelingPropo
     let recomputed = preview_with_closed_demand(
         &json(document)?, proposal.request_json.as_bytes(), &proposal.closed_project_demand,
 )?;
-    if recomputed != proposal.report {
+    if !same_result(&recomputed, &proposal.report) {
         return Err("Leveling proposal does not match independent recomputation".into());
     }
     Ok(())
+}
+
+/// Whether this build prepared the proposal.
+fn this_build(proposal: &WorkspaceLevelingProposal) -> bool {
+    proposal.guard_source_sha256 == guard_source_hash() && proposal.report.engine_source_sha256 == sam_engine::source_hash()
+}
+
+/// The same leveled dates, delays and reasons, whichever build calculated them.
+fn same_result(now: &LevelingReport, saved: &LevelingReport) -> bool {
+    let mut now = now.clone();
+    now.engine_source_sha256.clone_from(&saved.engine_source_sha256);
+    now == *saved
 }
 
 /// A baseline's marked leveled dates against the same leveling run again on its frozen document.
@@ -75,19 +86,42 @@ pub(crate) fn verify_leveled_dates(document: &ProjectDocument, saved: &sam_domai
     Ok(())
 }
 
+/// The scenario of a project whose Project ID changed: the same leveling of `document` under its new ID, when it gives the same
+/// leveled dates. None otherwise, and for a project group's scenario, whose other projects are not at hand.
+pub(crate) fn under_new_id(document: &ProjectDocument, accepted: &AcceptedLeveling) -> Option<AcceptedLeveling> {
+    if accepted.proposal.open_group.is_some() {
+        return None;
+    }
+    let bytes = json(document).ok()?;
+    let mut request = parse_request(accepted.proposal.request_json.as_bytes()).ok()?;
+    request.document_sha256 = sam_domain::sha256(&bytes);
+    let request_json = String::from_utf8(json(&request).ok()?).ok()?;
+    let report = preview_with_closed_demand(&bytes, request_json.as_bytes(), &accepted.proposal.closed_project_demand).ok()?;
+    if report.activities != accepted.proposal.report.activities {
+        return None;
+    }
+    let mut next = accepted.clone();
+    next.proposal.guard_source_sha256 = guard_source_hash();
+    next.proposal.request_json = request_json;
+    next.proposal.report = report;
+    Some(next)
+}
+
 pub(crate) fn verify_saved(state: &ProjectState) -> Result<()> {
     if let Some(accepted) = &state.accepted_leveling {
-        verify_proposal(&state.document, &accepted.proposal).map_err(|e|
+        verify_proposal(&state.document, &accepted.proposal, true).map_err(|e|
             format!("Stored leveling scenario refused: {e}. Export the exact revision for recovery or restore a known-good revision without this scenario."))?;
     }
     Ok(())
 }
 
-/// Old-build derived output must never lock intact original project input.
+/// Old-build derived output must never lock intact original project input. A scenario an earlier build saved stays when this build
+/// levels the project to the same result (every update of SAM used to set it aside); a project group's is set aside as before,
+/// because its other projects are not at hand here.
 pub(crate) fn reconcile_saved(state: &mut ProjectState, revision: i64) -> Result<Vec<String>> {
     if let Some(accepted) = &state.accepted_leveling
-        && (accepted.proposal.guard_source_sha256 != guard_source_hash()
-            || accepted.proposal.report.engine_source_sha256 != sam_engine::source_hash())
+        && !this_build(&accepted.proposal)
+        && (accepted.proposal.open_group.is_some() || verify_proposal(&state.document, &accepted.proposal, true).is_err())
     {
         state.accepted_leveling = None;
         return Ok(vec![format!(
@@ -104,7 +138,7 @@ pub(crate) fn reconcile_saved(state: &mut ProjectState, revision: i64) -> Result
 fn held_request(state: &ProjectState) -> Result<LevelingRequest> {
     let document = &state.document;
     if state.leveling_options.is_none() && document.source_xer.is_some() {
-        return compat_source_request(document);
+        return compat_source_request(document, state.calculation.as_ref());
     }
     let (within_total_float, overallocation_percent, minimum_preserved_float_hours, preserve_scheduled_dates) = match &state.leveling_options {
         Some(options) => {
@@ -332,6 +366,24 @@ impl Session {
         held_request(self.state()).ok()
     }
 
+    /// The ordered priority list an imported project's own Level settings hold, for Level Resources to open on, and the entries of it
+    /// SAM has no such field for (A23). None with a leveling scenario or saved Level settings, or without a list.
+    pub fn held_leveling_priorities(&self) -> Option<(Vec<crate::leveling_priorities::PriorityRow>, Vec<String>)> {
+        let state = self.state();
+        if state.accepted_leveling.is_some() || state.leveling_options.is_some() {
+            return None;
+        }
+        let source = state.document.source_xer.as_ref()?;
+        let raw = sam_exchange::source_leveling::read(source, &state.document.input.project.id).ok()?;
+        Some(crate::leveling_priorities::from_source(&raw.priority_order)).filter(|(rows, unread)| !rows.is_empty() || !unread.is_empty())
+    }
+
+    /// What the leveling priorities sort each activity by: its own fields, and the current schedule result's dates and float.
+    pub fn leveling_facts(&self) -> Vec<crate::leveling_priorities::Facts> {
+        let state = self.state();
+        crate::leveling_priorities::facts(&state.document, state.calculation.as_ref(), sam_domain::schedule::LevelingPriority::native_rank)
+    }
+
     /// The "Consider assignments in other projects with priority equal/higher than" priority an imported project's own
     /// Level settings hold (SCHEDOPTIONS level_outer_assign_flag Y, level_outer_assign_priority), when it holds
     /// neither a leveling scenario nor saved Level settings: The standard behaviour opens Level Resources with the box marked at it
@@ -406,7 +458,7 @@ impl Session {
         {
             return Err("Leveling revision/state conflict: prepare a new proposal from the committed project".into());
         }
-        verify_proposal(self.document(), &proposal)?;
+        verify_proposal(self.document(), &proposal, false)?;
         let request = parse_request(proposal.request_json.as_bytes())?;
         let peer_records = if let Some(scope) = &request.closed_projects {
             let (demand, records) = closed::resolve(store, self.document(), scope)?;
@@ -770,9 +822,9 @@ fn leveled_costs(
 
 /// The standard Level Resources settings of an imported project (SCHEDOPTIONS, RSRCLEVELLIST and each activity's
 /// priority_type), as the request its Level uses when the project holds neither a scenario nor saved Level settings
-///. The minimum float counts only within float; a
-/// priority order other than Activity Leveling Priority ascending is not read (every rank equal, unverified).
-pub(crate) fn compat_source_request(doc: &ProjectDocument) -> Result<LevelingRequest> {
+///. The minimum float counts only within float. Any other ordered
+/// list of priority fields numbers the activities as Level Resources' own list does (A23; `calculation` gives its dates and float).
+pub(crate) fn compat_source_request(doc: &ProjectDocument, calculation: Option<&CalculatedSchedule>) -> Result<LevelingRequest> {
     use sam_exchange::source_leveling;
     let source = doc.source_xer.as_ref().ok_or("This project has no retained source file")?;
     // A file without its own Level settings levels on the standard defaults: all resources, Activity ID order, scheduled
@@ -821,7 +873,15 @@ pub(crate) fn compat_source_request(doc: &ProjectDocument) -> Result<LevelingReq
         rows.sort_by(|a, b| a.activity_id.cmp(&b.activity_id));
         rows
     } else {
-        Vec::new()
+        let (rows, _) = crate::leveling_priorities::from_source(&raw.priority_order);
+        if rows.is_empty() {
+            Vec::new()
+        } else {
+            let facts = crate::leveling_priorities::facts(doc, calculation, sam_domain::schedule::LevelingPriority::rank);
+            let mut numbered = crate::leveling_priorities::in_order(&facts, &rows);
+            numbered.sort_by(|a, b| a.activity_id.cmp(&b.activity_id));
+            numbered
+        }
     };
     Ok(LevelingRequest {
         kind: sam_domain::leveling::LevelingKind::Serial,

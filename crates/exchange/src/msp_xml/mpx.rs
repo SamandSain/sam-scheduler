@@ -15,7 +15,7 @@
 //! `TASK_CODES` and `RESOURCE_CODES` hold only the codes the retained samples settle; notes (71 for the task
 //! before it, 51 for the resource before it) are read into the neutral model and kept as activity notebook and
 //! resource notes. A quoted field may run over several lines; its line breaks are kept as written.
-use super::{Assignment, Calendar, Link, Project, Resource, Result, SamTypes, Task};
+use super::{Assignment, Calendar, LagKind, Link, Project, Resource, Result, SamTypes, Task};
 use std::collections::BTreeMap;
 
 fn decode(bytes: &[u8]) -> String {
@@ -182,60 +182,134 @@ fn yes(text: &str) -> bool {
     matches!(norm(text).as_str(), "yes" | "y" | "true" | "1")
 }
 
-/// Microsoft Project's default day, week and month, which the file's header would otherwise set.
-const DAY: f64 = 480.0;
-fn minutes(text: &str, what: &str) -> Result<i64> {
-    let t = text.trim().trim_end_matches('?');
-    let bad = || format!("{what} {text:?} is not a duration such as 8h, 1d, 2w or 30m");
-    if t.starts_with('e') || t.starts_with('E') {
-        return Err(format!("{what} {text:?} is elapsed time, which SAM does not import"));
-    }
-    let split = t.find(|c: char| c.is_ascii_alphabetic()).ok_or_else(bad)?;
-    // MPX writes elapsed time with an "e" before the unit: 5ed, 8eh.
-    if t[split..].starts_with(['e', 'E']) {
-        return Err(format!("{what} {text:?} is elapsed time, which SAM does not import"));
-    }
-    let value: f64 = t[..split].trim().parse().map_err(|_| bad())?;
-    let unit = match t[split..].to_ascii_lowercase().as_str() {
-        "m" | "min" => 1.0,
-        "h" | "hr" => 60.0,
-        "d" => DAY,
-        "w" | "wk" => DAY * 5.0,
-        "mo" | "mon" => DAY * 20.0,
-        _ => return Err(bad()),
-    };
-    let total = value * unit;
-    if (total - total.round()).abs() > 1e-6 {
-        return Err(format!("{what} {text:?} is not a whole number of minutes"));
-    }
-    Ok(total.round() as i64)
+/// How the file writes numbers, dates and days: its currency (10), default (11) and date (12) records, which come before the rows.
+#[derive(Clone, Copy)]
+struct Style {
+    decimal: char,
+    thousands: char,
+    /// 0 month first, 1 day first, 2 year first; None when the file does not say.
+    order: Option<u8>,
+    /// Working minutes in a day and a week.
+    day: f64,
+    week: f64,
+}
+const USUAL: Style = Style { decimal: '.', thousands: ',', order: None, day: 480., week: 2400. };
+thread_local! {
+    static STYLE: std::cell::Cell<Style> = const { std::cell::Cell::new(USUAL) };
+}
+fn style(change: impl FnOnce(&mut Style)) {
+    STYLE.with(|s| {
+        let mut style = s.get();
+        change(&mut style);
+        s.set(style);
+    });
+}
+/// A number in the file's own form: "1.234,5" where the file writes a decimal comma.
+fn decimal_number(text: &str) -> Option<f64> {
+    let s = STYLE.with(std::cell::Cell::get);
+    let plain: String = text.trim().chars().filter(|c| *c != s.thousands || s.thousands == s.decimal).map(|c| if c == s.decimal { '.' } else { c }).collect();
+    plain.parse().ok().filter(|v: &f64| v.is_finite())
 }
 
-/// `(date text as SAM keeps it, true when it was read month first)`
+/// A duration or lag, and what it counts: "8h", "1d", "2w", around the clock with an "e" before the unit ("5ed"), or a percent.
+fn span(text: &str, what: &str) -> Result<(i64, LagKind)> {
+    let s = STYLE.with(std::cell::Cell::get);
+    let t = text.trim().trim_end_matches('?');
+    let bad = || format!("{what} {text:?} is not a duration such as 8h, 1d, 2w or 30m");
+    let split = t.find(|c: char| c.is_alphabetic() || c == '%').ok_or_else(bad)?;
+    let value = decimal_number(&t[..split]).ok_or_else(bad)?;
+    let unit = t[split..].trim().to_lowercase();
+    let (elapsed, unit) = unit.strip_prefix('e').map_or((false, unit.as_str()), |u| (true, u));
+    let size = match unit {
+        "%" => return Ok((value.round() as i64, if elapsed { LagKind::ElapsedPercent } else { LagKind::Percent })),
+        "m" | "min" | "mins" | "minute" | "minutes" => 1.0,
+        // German (Stunde, Tag) and French (jour) files write their own letters.
+        "h" | "hr" | "hrs" | "hour" | "hours" | "std" | "s" => 60.0,
+        "d" | "dy" | "day" | "days" | "t" | "tag" | "tage" | "j" | "jour" | "jours" => if elapsed { 1_440. } else { s.day },
+        "w" | "wk" | "wks" | "week" | "weeks" => if elapsed { 10_080. } else { s.week },
+        "mo" | "mon" | "mons" | "month" | "months" => if elapsed { 43_200. } else { s.day * 20. },
+        _ => return Err(bad()),
+    };
+    let total = value * size;
+    if (total - total.round()).abs() > 1e-6 {
+        super::read::rounded();
+    }
+    Ok((total.round() as i64, if elapsed { LagKind::Elapsed } else { LagKind::Work }))
+}
+/// The minutes of a duration or an amount of work.
+fn minutes(text: &str, what: &str) -> Result<i64> {
+    match span(text, what)? {
+        (_, LagKind::Percent | LagKind::ElapsedPercent) => Err(format!("{what} {text:?} is a percentage, not a duration")),
+        (minutes, _) => Ok(minutes),
+    }
+}
+
+/// The parts of a date written any of the ways Microsoft Project offers: "14/11/2005 08:00", "Thu 02/12/04 08:00", " 2005
+/// 8:00 AM", "Nov 14, '05". The file's own order decides which number is the month, else month first (true in the result).
+fn written_date(text: &str) -> Option<(chrono::NaiveDateTime, bool)> {
+    let order = STYLE.with(std::cell::Cell::get).order;
+    let (mut day_words, mut time, mut half) = (Vec::new(), None, None);
+    for word in text.split_whitespace() {
+        let upper = word.trim_matches(',').to_uppercase();
+        let (clock, tail) = upper.strip_suffix("AM").map(|c| (c, Some(false))).or_else(|| upper.strip_suffix("PM").map(|c| (c, Some(true)))).unwrap_or((upper.as_str(), None));
+        if tail.is_some() && (clock.is_empty() || clock.contains(':')) {
+            half = tail;
+        }
+        if clock.contains(':') {
+            time = chrono::NaiveTime::parse_from_str(clock, "%H:%M").or_else(|_| chrono::NaiveTime::parse_from_str(clock, "%H:%M:%S")).ok();
+            time?;
+        } else if !clock.is_empty() && !(tail.is_some() && clock.is_empty()) {
+            day_words.push(upper.clone());
+        }
+    }
+    let time = match (time, half) {
+        (Some(t), Some(pm)) => { use chrono::Timelike; t.with_hour(t.hour() % 12 + if pm { 12 } else { 0 })? }
+        (t, _) => t.unwrap_or_default(),
+    };
+    const MONTHS: [&str; 12] = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    let (mut numbers, mut month) = (Vec::new(), None);
+    for part in day_words.iter().flat_map(|w| w.split(['/', '.', '-', ','])).map(|p| p.trim_matches('\'')).filter(|p| !p.is_empty()) {
+        if let Ok(n) = part.parse::<u32>() {
+            numbers.push((n, part.len()));
+        } else if let Some(m) = part.get(..3).and_then(|p| MONTHS.iter().position(|m| *m == p)) {
+            month = Some(m as u32 + 1);
+        }
+        // Any other word is the name of the weekday.
+    }
+    let mut assumed = false;
+    let ((year, digits), month, day) = match (month, numbers.as_slice()) {
+        (Some(m), [d, y]) if d.1 <= 2 => (*y, m, d.0),
+        (Some(m), [y, d]) => (*y, m, d.0),
+        (None, [y, m, d]) if y.1 == 4 || order == Some(2) => (*y, m.0, d.0),
+        (None, [a, b, y]) => match order {
+            Some(1) => (*y, b.0, a.0),
+            Some(_) => (*y, a.0, b.0),
+            None if a.0 > 12 => (*y, b.0, a.0),
+            None => { assumed = true; (*y, a.0, b.0) }
+        },
+        _ => return None,
+    };
+    let year = if digits <= 2 { if year < 80 { 2000 + year } else { 1900 + year } } else { year };
+    Some((chrono::NaiveDate::from_ymd_opt(year as i32, month, day)?.and_time(time), assumed))
+}
+
+/// `(date text as SAM keeps it, true when it was read month first without the file saying so)`
 fn date(text: &str, what: &str) -> Result<Option<(String, bool)>> {
     let t = text.trim();
-    if t.is_empty() || t.eq_ignore_ascii_case("na") {
+    // "NV" is a German file's "NA".
+    if t.is_empty() || t.eq_ignore_ascii_case("na") || t.eq_ignore_ascii_case("nv") {
         return Ok(None);
     }
-    use chrono::{NaiveDate, NaiveDateTime};
-    let time = |d: NaiveDate| d.and_hms_opt(0, 0, 0).unwrap();
+    use chrono::NaiveDateTime;
     for f in ["%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M:%S"] {
         if let Ok(v) = NaiveDateTime::parse_from_str(t, f) {
             return Ok(Some((v.format("%Y-%m-%d %H:%M").to_string(), false)));
         }
     }
-    if let Ok(v) = NaiveDate::parse_from_str(t, "%Y-%m-%d") {
-        return Ok(Some((time(v).format("%Y-%m-%d %H:%M").to_string(), false)));
+    match written_date(t) {
+        Some((at, assumed)) => Ok(Some((at.format("%Y-%m-%d %H:%M").to_string(), assumed))),
+        None => Err(format!("{what} {text:?} is not a date SAM can read (such as 2026-11-14 08:00, 11/14/2026 08:00 or 14 November 2026)")),
     }
-    let first: u32 = t.split('/').next().and_then(|n| n.parse().ok()).unwrap_or(0);
-    let order = if first > 12 { ["%d/%m/%Y %H:%M", "%d/%m/%Y %I:%M %p", "%d/%m/%Y"] } else { ["%m/%d/%Y %H:%M", "%m/%d/%Y %I:%M %p", "%m/%d/%Y"] };
-    for (n, f) in order.iter().enumerate() {
-        let v = if n == 2 { NaiveDate::parse_from_str(t, f).ok().map(time) } else { NaiveDateTime::parse_from_str(t, f).ok() };
-        if let Some(v) = v {
-            return Ok(Some((v.format("%Y-%m-%d %H:%M").to_string(), first <= 12)));
-        }
-    }
-    Err(format!("{what} {text:?} is not a date SAM can read (YYYY-MM-DD HH:MM, or MM/DD/YYYY HH:MM)"))
 }
 
 fn constraint(text: &str, what: &str) -> Result<u32> {
@@ -260,7 +334,7 @@ fn constraint(text: &str, what: &str) -> Result<u32> {
 }
 
 /// "2FS+1d,3SS-2h": task numbers, a link type (default FS) and a signed lag.
-fn predecessors(text: &str, what: &str) -> Result<Vec<(String, u32, i64)>> {
+fn predecessors(text: &str, what: &str) -> Result<Vec<(String, u32, i64, LagKind)>> {
     let mut out = vec![];
     for item in text.split([',', ';']).map(str::trim).filter(|s| !s.is_empty()) {
         let digits = item.chars().take_while(char::is_ascii_digit).count();
@@ -278,14 +352,14 @@ fn predecessors(text: &str, what: &str) -> Result<Vec<(String, u32, i64)>> {
         };
         let rest = rest.trim();
         let lag = match rest.chars().next() {
-            None => 0,
+            None => (0, LagKind::Work),
             Some(sign @ ('+' | '-')) => {
-                let m = minutes(&rest[1..], &format!("{what} lag"))?;
-                if sign == '-' { -m } else { m }
+                let (m, kind) = span(&rest[1..], &format!("{what} lag"))?;
+                (if sign == '-' { -m } else { m }, kind)
             }
             Some(_) => return Err(format!("{what} {item:?} has text after the link type that is not a +/- lag")),
         };
-        out.push((id.to_owned(), kind, lag));
+        out.push((id.to_owned(), kind, lag.0, lag.1));
     }
     Ok(out)
 }
@@ -344,10 +418,11 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
         for k in 0..3 {
             let (a, b) = (f.get(from + 2 * k).cloned().unwrap_or_default(), f.get(from + 2 * k + 1).cloned().unwrap_or_default());
             if let (Some(s), Some(e)) = (clock(&a, what)?, clock(&b, what)?) {
-                if e <= s {
-                    return Err(format!("{what}: a shift {s} to {e} does not end after it starts"));
+                // A shift to 00:00 runs to midnight; one that does not run forward is left out.
+                let e = super::read::shift_end(e);
+                if e > s {
+                    out.push((s, e));
                 }
-                out.push((s, e));
             }
         }
         Ok(out)
@@ -359,6 +434,7 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
         }
         Ok(())
     };
+    STYLE.with(|s| s.set(USUAL));
     for f in records(&text, sep)?.into_iter().skip(1) {
         let number = f[0].trim().to_owned();
         // The records that belong to the task or resource before them keep it as a note's owner: a task's notes,
@@ -393,13 +469,25 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
                 let task = rows.len().checked_sub(1).ok_or("An assignment (record 75) comes before any task")?;
                 assignment_rows.push((task, f[1..].to_vec()));
             }
+            // Currency settings: symbol, its position, digits, the thousands and the decimal separator.
+            "10" => {
+                let one = |i: usize| f.get(i).and_then(|v| v.trim().chars().next());
+                if let Some(d) = one(5) {
+                    style(|s| {
+                        s.decimal = d;
+                        s.thousands = one(4).unwrap_or(if d == ',' { '.' } else { ',' });
+                    });
+                }
+            }
+            // Date settings: the order of day, month and year first.
+            "12" => style(|s| s.order = f.get(1).and_then(|v| v.trim().parse().ok()).filter(|o| *o <= 2)),
             "11" => {
                 // Default settings: duration units, duration is fixed, work units, hours per day, hours per week, …
                 let hours = |i: usize, what: &str| -> Result<Option<i64>> {
                     match f.get(i).map(|v| v.trim()).filter(|v| !v.is_empty()) {
                         None => Ok(None),
                         Some(v) => {
-                            let h: f64 = v.parse().map_err(|_| format!("Default settings: {what} {v:?} is not a number"))?;
+                            let h = decimal_number(v).ok_or_else(|| format!("Default settings: {what} {v:?} is not a number"))?;
                             if h <= 0.0 || (h * 60.0 - (h * 60.0).round()).abs() > 1e-6 {
                                 return Err(format!("Default settings: {what} {v:?} is not a positive whole number of minutes"));
                             }
@@ -409,9 +497,11 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
                 };
                 if let Some(m) = hours(4, "hours per day")? {
                     p.minutes_per_day = m;
+                    style(|s| s.day = m as f64);
                 }
                 if let Some(m) = hours(5, "hours per week")? {
                     p.minutes_per_week = m;
+                    style(|s| s.week = m as f64);
                 }
             }
             "20" => {
@@ -441,9 +531,7 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
                 }
                 let working = yes(f.get(3).map(String::as_str).unwrap_or("0"));
                 let shifts = if working { shifts_of(&f, 4, &what)? } else { vec![] };
-                if working && shifts.is_empty() {
-                    return Err(format!("{what}: a working exception lists no working times"));
-                }
+                let shifts = if working && shifts.is_empty() { vec![("08:00".to_owned(), "12:00".to_owned()), ("13:00".to_owned(), "17:00".to_owned())] } else { shifts };
                 let cal = calendars.last_mut().expect("checked above");
                 let mut at = from;
                 while at <= to {
@@ -452,7 +540,8 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
                 }
             }
             "30" => header = Some(f[1..].to_vec()),
-            "72" => return Err("The file holds a recurring task, which is not imported. Nothing was imported.".into()),
+            // A recurring task comes in as the file lists it; only its pattern has no place in SAM.
+            "72" => *p.ignored.entry("the pattern of a recurring task (record 72)".into()).or_default() += 1,
             "70" => {
                 rows.push(f[1..].to_vec());
                 owner = Owner::Task(rows.len() - 1);
@@ -462,6 +551,9 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
         if !keeps_owner {
             owner = Owner::None;
         }
+    }
+    if rows.is_empty() {
+        return Err("The file holds no tasks (record 70), so there is nothing to import.".into());
     }
     let (mut unknown_task_codes, mut unknown_resource_codes) = (vec![], vec![]);
     let model = field_model("task", ("60", "61"), task_names, task_codes, TASK_CODES, &mut unknown_task_codes)?
@@ -523,14 +615,16 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
         t.milestone = yes(&get(row, "milestone"));
         t.summary = yes(&get(row, "summary"));
         t.wbs = { let w = get(row, "wbs"); if w.is_empty() { get(row, "outlinenumber") } else { w } };
-        t.duration = match get(row, "duration") { d if d.is_empty() => 0, d => minutes(&d, &format!("{what} Duration"))? };
+        (t.duration, t.elapsed) = match get(row, "duration") { d if d.is_empty() => (0, false), d => { let (m, kind) = span(&d, &format!("{what} Duration"))?; (m, kind == LagKind::Elapsed) } };
         t.remaining = Some(get(row, "remainingduration")).filter(|d| !d.is_empty()).map(|d| minutes(&d, &format!("{what} Remaining Duration"))).transpose()?;
         t.actual_start = read_date(get(row, "actualstart"), &format!("{what} Actual Start"))?;
         t.actual_finish = read_date(get(row, "actualfinish"), &format!("{what} Actual Finish"))?;
         if let Some(s) = read_date(get(row, "start"), &format!("{what} Start"))? {
+            t.file_start = Some(s.clone());
             starts.push(s);
         }
-        t.percent = match get(row, "percentcomplete").trim_end_matches('%') { v if v.is_empty() => 0, v => v.parse::<f64>().map_err(|_| format!("{what}: Percent Complete {v:?} is not a number"))?.round() as u32 };
+        t.file_finish = read_date(get(row, "finish"), &format!("{what} Finish")).ok().flatten();
+        t.percent = match get(row, "percentcomplete").trim_end_matches('%') { v if v.is_empty() => 0, v => decimal_number(v).ok_or(()).map_err(|()| format!("{what}: Percent Complete {v:?} is not a number"))?.round() as u32 };
         t.constraint = constraint(&get(row, "constrainttype"), &format!("{what} Constraint Type"))?;
         t.constraint_date = read_date(get(row, "constraintdate"), &format!("{what} Constraint Date"))?;
         if let Some(s) = &t.constraint_date {
@@ -548,10 +642,10 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
     let known: BTreeMap<String, i64> = tasks.iter().map(|t| (t.uid.to_string(), t.uid)).collect();
     for (t, row) in tasks.iter_mut().zip(&rows) {
         let text = get(row, if by_uid { "uniqueidpredecessors" } else { "predecessors" });
-        for (target, kind, lag) in predecessors(&text, &format!("Task {} predecessors", t.uid))? {
+        for (target, kind, lag, lag_kind) in predecessors(&text, &format!("Task {} predecessors", t.uid))? {
             let uid = if by_uid { known.get(&target).copied() } else { ids.get(&target).copied() }
 .ok_or_else(|| format!("Task {}: predecessor {target} is not a task of the file. The file may be cut off before that task, or the link may be wrong; export it again from Microsoft Project", t.uid))?;
-            t.links.push(Link { uid, kind, lag });
+            t.links.push(Link { uid, kind, lag, lag_kind });
         }
     }
     // A task is a summary when the file says so, or when the next task is indented under it.
@@ -635,7 +729,10 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
                 *p.ignored.entry(label("resource", name.as_str(), unknown_resource_codes.as_slice())).or_default() += filled;
             }
         }
-        let money = |t: &str| -> String { t.chars().filter(|c| c.is_ascii_digit() || *c == '.').collect() };
+        let money = |t: &str| -> String {
+            let digits: String = t.chars().skip_while(|c| !c.is_ascii_digit()).take_while(|c| c.is_ascii_digit() || matches!(c, '.' | ',')).collect();
+            decimal_number(&digits).map(|v| v.to_string()).unwrap_or_default()
+        };
         let mut by_id: BTreeMap<String, i64> = BTreeMap::new();
         for (n, row) in resource_rows.iter().enumerate() {
             let seq = (n + 1) as i64;
@@ -645,7 +742,7 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
                 _ => id.parse().unwrap_or(seq),
             };
             let max_units = Some(rget(row, "maxunits")).filter(|v| !v.is_empty()).map(|v| {
-                let pct = v.trim_end_matches('%').trim().parse::<f64>().unwrap_or(100.0);
+                let pct = decimal_number(v.trim_end_matches('%')).unwrap_or(100.0);
                 format!("{}", pct / 100.0)
             });
             let rate = Some(money(&rget(row, "standardrate"))).filter(|v| !v.is_empty());
@@ -669,7 +766,7 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
             let w = work(1 + 1, "Work")?.unwrap_or(0);
             let actual = work(4, "Actual Work")?;
             // Units are a percentage of the resource ("50%"); 1 is 100%.
-            let units = field(1).trim_end_matches('%').trim().parse::<f64>().ok().filter(|v| v.is_finite() && *v > 0.0).map(|v| format!("{}", v / 100.0));
+            let units = decimal_number(field(1).trim_end_matches('%')).filter(|v| v.is_finite() && *v > 0.0).map(|v| format!("{}", v / 100.0));
             if !field(1).is_empty() && units.is_none() {
                 p.notes.push(format!("Task {} ({}): the assignment Units {:?} are not a percentage above 0, so its Units/Time was worked out from the work over the duration.", task.uid, if task.id.is_empty() { task.name.as_str() } else { task.id.as_str() }, field(1)));
             }
@@ -679,6 +776,7 @@ pub(crate) fn project(bytes: &[u8]) -> Result<Project> {
         return Err("The file holds assignments (record 75) but no resources (record 50)".into());
     }
     p.tasks = tasks;
+    super::read::rounding_note(&mut p);
     let (task_notes, resource_notes) = (p.tasks.iter().filter(|t| t.notes.is_some()).count(), p.resources.iter().filter(|r| r.notes.is_some()).count());
     if task_notes + resource_notes > 0 {
         p.notes.push(format!("The file holds {task_notes} task notes (record 71) and {resource_notes} resource notes (record 51). An activity's note is kept as an activity notebook note (topic Notes) and a resource's note on the resource, with their line breaks; a summary task's note is listed as not imported. Reading 0x7F inside a note as a line break is not yet confirmed against Microsoft Project."));

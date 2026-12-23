@@ -225,6 +225,42 @@ pub struct Bar {
     pub original: Option<(String, String)>,
     pub revised: Option<(String, String)>,
 }
+/// A milestone's date in each schedule, and how far it moved in calendar days (later is positive).
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct MilestoneMove {
+    pub activity_id: String,
+    pub activity_name: String,
+    /// Empty where that schedule has no such milestone, or no date for it.
+    pub original: String,
+    pub revised: String,
+    pub moved_days: Option<i64>,
+}
+impl MilestoneMove {
+    pub fn moved(&self) -> bool {
+        self.original != self.revised
+    }
+    /// The movement in words: "12 days later", "1 day earlier", "Later the same day", "Not in the original schedule".
+    pub fn words(&self) -> String {
+        if self.original == self.revised {
+            return "Did not move".into();
+        }
+        match self.moved_days {
+            Some(days) => moved_words(days, self.revised > self.original),
+            None if self.original.is_empty() => "No date in the original schedule".into(),
+            None => "No date in the revised schedule".into(),
+        }
+    }
+}
+/// Calendar days between two dates in words; `later` tells a move within one day apart.
+pub fn moved_words(days: i64, later: bool) -> String {
+    let way = if later { "later" } else { "earlier" };
+    match days.unsigned_abs() {
+        0 if later => "Later the same day".into(),
+        0 => "Earlier the same day".into(),
+        1 => format!("1 day {way}"),
+        n => format!("{n} days {way}"),
+    }
+}
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 pub struct Summary {
     pub added: usize,
@@ -247,6 +283,10 @@ pub struct Report {
     pub not_compared: Vec<String>,
     /// Start and finish of each listed activity in both schedules, for the chart.
     pub bars: Vec<Bar>,
+    /// The project finish in each schedule, named as a milestone is.
+    pub finish: MilestoneMove,
+    /// Every start and finish milestone of either schedule, the ones that moved most first.
+    pub milestones: Vec<MilestoneMove>,
 }
 
 fn results(calc: Option<&CalculatedSchedule>) -> BTreeMap<&str, &BTreeMap<String, String>> {
@@ -475,9 +515,35 @@ pub fn compare(original: &Side, revised: &Side, request: &Request) -> Result<Rep
             revised: span(&b, &c.activity_id),
         })
 .collect();
+    let moved_days = |o: &str, r: &str| Some((day_of(r)? - day_of(o)?).num_days());
+    let dated = |x: &Indexed<'_>, id: &str| -> Option<String> {
+        let a = x.acts.get(id)?;
+        match a.activity_type.as_str() {
+            "start_milestone" => Some(x.activity(a, "Start")),
+            "finish_milestone" => Some(x.activity(a, "Finish")),
+            _ => None,
+        }
+    };
+    let mut milestones: Vec<MilestoneMove> = a.acts.keys().chain(b.acts.keys()).copied().collect::<BTreeSet<&str>>().into_iter()
+.filter_map(|id| {
+            let (o, r) = (dated(&a, id), dated(&b, id));
+            if o.is_none() && r.is_none() {
+                return None;
+            }
+            let (o, r) = (o.unwrap_or_default(), r.unwrap_or_default());
+            let named = b.acts.get(id).map(|y| b.activity(y, "Activity Name")).or_else(|| a.acts.get(id).map(|x| a.activity(x, "Activity Name")));
+            Some(MilestoneMove { activity_id: id.into(), activity_name: named.unwrap_or_default(), moved_days: moved_days(&o, &r), original: o, revised: r })
+        })
+.collect();
+    // Moved most first, then those with a date on one side only, then the ones that stayed; the Activity ID settles equal ones.
+    milestones.sort_by_key(|m| (!m.moved(), m.moved_days.is_none(), std::cmp::Reverse(m.moved_days.map_or(0, i64::abs))));
+    let (o, r) = if usable("Finish") { (a.project("Finish"), b.project("Finish")) } else { Default::default() };
+    let finish = MilestoneMove { activity_id: String::new(), activity_name: "Project finish".into(), moved_days: moved_days(&o, &r), original: o, revised: r };
     Ok(Report {
         kind: "sam_schedule_comparison_v1",
         bars,
+        finish,
+        milestones,
         original: original.label.clone(),
         revised: revised.label.clone(),
         group_by_activity: request.group_by_activity,
@@ -490,8 +556,8 @@ pub fn compare(original: &Side, revised: &Side, request: &Request) -> Result<Rep
     })
 }
 
-/// The report's table rows in its grouping, with headings.
-fn table(report: &Report) -> (Vec<&'static str>, Vec<[String; 6]>) {
+/// The report's table rows in its grouping, with headings (the report file and the Results tab show the same rows).
+pub fn table(report: &Report) -> (Vec<&'static str>, Vec<[String; 6]>) {
     let mut rows: Vec<[String; 6]> = Vec::new();
     for c in &report.project_changes {
         rows.push(["Project".into(), String::new(), String::new(), c.data_type.clone(), c.original.clone(), c.revised.clone()]);
@@ -569,7 +635,7 @@ fn delimited(report: &Report, delimiter: char, qualifier: Option<char>) -> Strin
 fn html(report: &Report) -> String {
     let e = crate::website::escape;
     let (head, rows) = table(report);
-    let mut out = String::from("<!doctype html><html><head><meta charset=\"utf-8\"><title>Schedule Comparison</title><style>body{font-family:Arial,sans-serif;font-size:13px}table{border-collapse:collapse}td,th{border:1px solid #999;padding:3px 6px;vertical-align:top}th{background:#dde6ee}h2{margin-top:18px}</style></head><body>");
+    let mut out = String::from("<!doctype html><html><head><meta charset=\"utf-8\"><title>Schedule Comparison</title><style>body{font-family:Arial,sans-serif;font-size:13px}table{border-collapse:collapse}td,th{border:1px solid #999;padding:3px 6px;vertical-align:top}th{background:#dde6ee}h2{margin-top:18px}.finish{font-size:16px;font-weight:bold}thead{display:table-header-group}tr{break-inside:avoid}svg{max-width:100%;height:auto}@page{size:landscape;margin:12mm}@media print{body{font-size:11px}h2{break-after:avoid}th{print-color-adjust:exact;-webkit-print-color-adjust:exact}svg{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body>");
     out.push_str("<h1>Schedule Comparison</h1>");
     out.push_str(&format!("<p>Original: {}<br>Revised: {}<br>Grouped by {}</p>", e(&report.original), e(&report.revised), if report.group_by_activity { "activity" } else { "data type" }));
     out.push_str(&format!(
@@ -583,11 +649,14 @@ fn html(report: &Report) -> String {
         }
         out.push_str("</ul>");
     }
-    out.push_str("<table><tr>");
+    // What a reader looks for first: the project finish, the milestones and the chart; every change follows.
+    out.push_str(&finish_and_milestones(report));
+    out.push_str(&chart_svg(report));
+    out.push_str("<h2>Every change</h2><table><thead><tr>");
     for h in head {
         out.push_str(&format!("<th>{}</th>", e(h)));
     }
-    out.push_str("</tr>");
+    out.push_str("</tr></thead>");
     for r in rows {
         out.push_str("<tr>");
         for c in r {
@@ -596,9 +665,64 @@ fn html(report: &Report) -> String {
         out.push_str("</tr>");
     }
     out.push_str("</table>");
-    out.push_str(&chart_svg(report));
     out.push_str("</body></html>\n");
     out
+}
+
+/// The project finish in one sentence and the milestones that moved, for the HTML report.
+fn finish_and_milestones(report: &Report) -> String {
+    let e = crate::website::escape;
+    let mut out = String::new();
+    let f = &report.finish;
+    if !f.original.is_empty() && !f.revised.is_empty() {
+        out.push_str(&format!("<p class=\"finish\">Project finish: {} to {}. {}.</p>", e(&f.original), e(&f.revised), e(&f.words())));
+    }
+    if report.milestones.is_empty() {
+        return out;
+    }
+    let moved = report.milestones.iter().filter(|m| m.moved()).count();
+    out.push_str(&format!("<h2>Milestones</h2><p>{moved} of {} moved.</p>", report.milestones.len()));
+    if moved > 0 {
+        out.push_str("<table><thead><tr><th>Activity ID</th><th>Milestone</th><th>Original</th><th>Revised</th><th>Movement</th></tr></thead>");
+        for m in report.milestones.iter().filter(|m| m.moved()) {
+            out.push_str(&format!("<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+                e(&m.activity_id), e(&m.activity_name), e(&m.original), e(&m.revised), e(&m.words())));
+        }
+        out.push_str("</table>");
+    }
+    out
+}
+
+fn day_of(stored: &str) -> Option<chrono::NaiveDate> {
+    chrono::NaiveDate::parse_from_str(stored.get(..10)?, "%Y-%m-%d").ok()
+}
+
+/// The dates to mark on a time axis from `first` to `last`, with their labels: days, weeks, months, quarters or years, whichever
+/// gives at most `most` marks, so a long schedule's labels never run into each other.
+pub fn axis_marks(first: chrono::NaiveDate, last: chrono::NaiveDate, most: usize) -> Vec<(chrono::NaiveDate, String)> {
+    use chrono::Datelike;
+    let most = most.max(2) as i64;
+    let days = (last - first).num_days().max(1);
+    let mut marks = Vec::new();
+    if let Some(step) = [1, 2, 7, 14].into_iter().find(|step| days / step < most) {
+        // Weeks are marked on Mondays.
+        let mut day = if step >= 7 { first + chrono::Days::new(u64::from((7 - first.weekday().num_days_from_monday()) % 7)) } else { first };
+        while day <= last {
+            marks.push((day, day.format("%-d %b %Y").to_string()));
+            day = day + chrono::Days::new(step as u64);
+        }
+        return marks;
+    }
+    let months = days / 28 + 1;
+    let step = [1, 3, 6, 12, 24, 60, 120, 240].into_iter().find(|step| months / step < most).unwrap_or(600) as u32;
+    // The first whole step at or after the start, counted from January.
+    let index = first.year() * 12 + first.month0() as i32 + i32::from(first.day() > 1);
+    let mut index = index.div_euclid(step as i32) * step as i32 + if index.rem_euclid(step as i32) > 0 { step as i32 } else { 0 };
+    while let Some(day) = chrono::NaiveDate::from_ymd_opt(index.div_euclid(12), index.rem_euclid(12) as u32 + 1, 1).filter(|d| *d <= last) {
+        marks.push((day, day.format(if step >= 12 { "%Y" } else { "%b %Y" }).to_string()));
+        index += step as i32;
+    }
+    marks
 }
 
 /// Minutes since 2000-01-01 of a `YYYY-MM-DD HH:MM` date.
@@ -619,10 +743,22 @@ pub fn chart_svg(report: &Report) -> String {
     let label = 200.0;
     let scale = |m: i64| label + (m - lo) as f64 / ((hi - lo).max(1) as f64) * width;
     let rows = report.bars.len().min(500);
-    let mut out = format!("<h2>Comparison chart</h2><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{}\" height=\"{}\" font-family=\"Arial\" font-size=\"11\">", label + width + 20.0, rows as f64 * 26.0 + 30.0);
+    let (wide, high) = (label + width + 40.0, rows as f64 * 26.0 + 48.0);
+    let mut out = String::from("<h2>Comparison chart</h2>");
+    if rows < report.bars.len() {
+        out.push_str(&format!("<p>The first {rows} of {} listed activities.</p>", report.bars.len()));
+    }
+    out.push_str(&format!("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{wide}\" height=\"{high}\" viewBox=\"0 0 {wide} {high}\" font-family=\"Arial\" font-size=\"11\">"));
+    // The dates along the top, each with its line down the chart.
+    let base = chrono::NaiveDate::from_ymd_opt(2000, 1, 1).unwrap_or_default();
+    let date = |minutes: i64| base + chrono::Duration::minutes(minutes);
+    for (day, name) in axis_marks(date(lo), date(hi), 8) {
+        let at = scale((day - base).num_minutes().max(lo));
+        out.push_str(&format!("<line x1=\"{at:.1}\" y1=\"34\" x2=\"{at:.1}\" y2=\"{high}\" stroke=\"#d5dbe1\"/><text x=\"{at:.1}\" y=\"30\" text-anchor=\"middle\" fill=\"#555\">{name}</text>"));
+    }
     out.push_str("<rect x=\"0\" y=\"0\" width=\"12\" height=\"8\" fill=\"#9a9a9a\"/><text x=\"16\" y=\"8\">Original</text><rect x=\"80\" y=\"0\" width=\"12\" height=\"8\" fill=\"#1e6382\"/><text x=\"96\" y=\"8\">Revised</text>");
     for (i, b) in report.bars.iter().take(rows).enumerate() {
-        let y = 24.0 + i as f64 * 26.0;
+        let y = 42.0 + i as f64 * 26.0;
         out.push_str(&format!("<text x=\"0\" y=\"{}\">{} {}</text>", y + 12.0, e(&b.activity_id), e(&b.activity_name.chars().take(24).collect::<String>())));
         for (k, (span, colour)) in [(b.original.as_ref(), "#9a9a9a"), (b.revised.as_ref(), "#1e6382")].into_iter().enumerate() {
             if let Some((s, f)) = span.and_then(|(s, f)| Some((minutes_of(s)?, minutes_of(f)?))) {

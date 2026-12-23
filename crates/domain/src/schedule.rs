@@ -275,6 +275,12 @@ pub struct ScheduleSettings {
     /// calcfix, gentrial1-02, -04 and -09). False for every other file; older files omit it.
     #[serde(default, skip_serializing_if = "is_false")]
     pub progress_override_flag: bool,
+    /// The float type code a source file wrote when it is one of the two that read as Finish Float but are not the plain
+    /// `FT_FF`: "FT_Start" or "FT_Total" (25.12 corpus, floatval: they place an As Late As Possible Resource Dependent
+    /// activity's float from its activity-calendar placement, `FT_FF` from its dates; the three codes otherwise give
+    /// the same floats). Written back unchanged while the method stays Finish Float. None for every other file.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub float_type_code: Option<String>,
     /// The release the project came from, as "22.12" or "25.12": the ERMHDR stamp of its XER, the schema namespace of
     /// SAM works with any version). The release-gated calculation and file rules read it through
     /// `compat_version::Profile::for_project`; `SAM_COMPAT_RELEASE` / `set_release_override` still win when set. None: a project

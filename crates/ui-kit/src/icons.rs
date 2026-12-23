@@ -450,7 +450,8 @@ fn command_icon(cmd: Cmd, caption: &str, list: &[Entry]) -> Option<IconId> {
         Cmd::BackupWorkspace => I::WorkspaceBackup,
         Cmd::WorkspaceAdmin => I::WorkspaceAdmin,
         Cmd::OpenShared => I::OpenShared,
-        Cmd::Exit => I::Exit,
+        // Sign Out is in the browser only, where there is no Exit.
+        Cmd::Exit | Cmd::SignOut => I::Exit,
         Cmd::Undo => I::Undo,
         Cmd::UndoLastImport => I::Undo,
         Cmd::Redo => I::Redo,

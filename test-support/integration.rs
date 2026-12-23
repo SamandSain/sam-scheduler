@@ -220,6 +220,15 @@ impl Exported {
     }
 }
 
+/// The release override is one setting for the whole process, and the checks of one file run side by side: `run_as` changes it only
+/// between exports, never between another check's Preview and its Save (which then refused as "The export preview changed").
+pub static RELEASE: std::sync::RwLock<()> = std::sync::RwLock::new(());
+#[allow(dead_code)]
+pub fn run_as(release: sam_domain::compat_version::Release) {
+    let _alone = RELEASE.write().unwrap_or_else(std::sync::PoisonError::into_inner);
+    sam_domain::compat_version::set_release_override(Some(release));
+}
+
 /// One workspace file in its own folder, and the project a workflow works on.
 pub struct Bench {
     pub dir: super::test_temp::TempDir,
@@ -439,6 +448,7 @@ impl Bench {
 
     /// File > Export > XER: Preview (writes nothing), then Save of exactly that Preview.
     pub fn xer(&self, mode: Mode) -> Exported {
+        let _same_release = RELEASE.read().unwrap_or_else(std::sync::PoisonError::into_inner);
         let session = self.open();
         let path = self.fresh_path("export", "xer");
         let obs = self.read().obs().unwrap_or_else(|e| panic!("OBS: {e}"));

@@ -117,15 +117,130 @@ fn refused(project_extra: &str, calendar_extra: &str, tasks: &str, needle: &str)
 #[test]
 fn mspdi_refuses_what_it_cannot_keep() {
     // Resources, assignments and calendar exceptions are imported since C09 MSP-XML-2.
-    refused("", "", &GOOD_TASKS.replace("<LagFormat>5</LagFormat>", "<LagFormat>6</LagFormat>"), "elapsed");
-    refused("", "", &GOOD_TASKS.replace("<PredecessorUID>2</PredecessorUID>", "<PredecessorUID>1</PredecessorUID>"), "summary task");
-    refused("", "", &GOOD_TASKS.replace("PT40H0M0S</Duration>", "PT40H0M30S</Duration>"), "seconds");
-    refused("", "", &GOOD_TASKS.replace("<ConstraintDate>2026-11-09T08:00:00</ConstraintDate>", ""), "ConstraintDate");
-    refused("", "", &GOOD_TASKS.replace("<Name>Pour</Name>", "<Name>Po\tur</Name>"), "tab");
     refused("", "", &GOOD_TASKS.replace("<ID>3</ID>", "<ID>2</ID>"),
         "Task 3 (Pour): the activity ID \"2\" is already used by an earlier task");
     let from_finish = String::from_utf8(mspdi("", "", GOOD_TASKS)).unwrap().replace("<ScheduleFromStart>1", "<ScheduleFromStart>0");
     assert!(msp_xml::preview(Format::Xml, from_finish.into_bytes(), context()).unwrap_err().contains("finish date"));
+}
+
+fn read(calendar_extra: &str, tasks: &str) -> msp_xml::MspPreview {
+    msp_xml::preview(Format::Xml, mspdi("", calendar_extra, tasks), context()).unwrap()
+}
+fn noted(p: &msp_xml::MspPreview, words: &str) {
+    assert!(p.report.notes.iter().any(|n| n.contains(words)), "no note says {words:?}: {:#?}", p.report.notes);
+}
+fn lag_into(p: &msp_xml::MspPreview, successor: &str) -> Vec<(String, String, i64)> {
+    p.document.input.relationships.iter().filter(|r| r.successor == successor)
+.map(|r| (r.predecessor.clone(), r.relationship_type.clone(), i64::from(r.lag_hours.minutes()))).collect()
+}
+
+/// What real Microsoft Project files hold and SAM keeps another way: none of it refuses the file any more. On 22 Dec 2026, 4 of 11
+/// files written by Microsoft Project 2007 and 2010 were refused, only for seconds in a duration; all 11 are read now.
+#[test]
+fn elapsed_and_percent_lags_become_the_working_time_to_the_same_date() {
+    // Dig finishes on Wednesday at 17:00; two elapsed days later is Friday 17:00, two working days on.
+    let dated = GOOD_TASKS.replace("<Name>Dig</Name>", "<Name>Dig</Name><Start>2026-10-29T08:00:00</Start><Finish>2026-11-04T17:00:00</Finish>");
+    for format in [8, 40] {
+        let p = read("", &dated.replace("<LagFormat>5</LagFormat>", &format!("<LagFormat>{format}</LagFormat>")).replace("<LinkLag>4800</LinkLag>", "<LinkLag>28800</LinkLag>"));
+        assert_eq!(lag_into(&p, "3"), [("2".into(), "FS".into(), 960)], "LagFormat {format}");
+        noted(&p, "a lag in elapsed time (calendar days): the links into 3 Pour");
+    }
+    // Over a weekend an elapsed lag holds no working time at all.
+    let friday = dated.replace("2026-11-04T17:00:00", "2026-11-06T17:00:00");
+    let p = read("", &friday.replace("<LagFormat>5</LagFormat>", "<LagFormat>8</LagFormat>").replace("<LinkLag>4800</LinkLag>", "<LinkLag>28800</LinkLag>"));
+    assert_eq!(lag_into(&p, "3"), [("2".into(), "FS".into(), 0)]);
+    // Half of Dig's 40 hours; LinkLag is the percent itself.
+    let p = read("", &GOOD_TASKS.replace("<LagFormat>5</LagFormat>", "<LagFormat>19</LagFormat>").replace("<LinkLag>4800</LinkLag>", "<LinkLag>50</LinkLag>"));
+    assert_eq!(lag_into(&p, "3"), [("2".into(), "FS".into(), 1200)]);
+    noted(&p, "a lag in percent of the task before");
+}
+
+#[test]
+fn an_elapsed_duration_runs_around_the_clock() {
+    // One elapsed week is 168 hours: seven calendar days on a 24-hour calendar, not 21 working days.
+    let p = read("", &GOOD_TASKS.replace("<Duration>PT40H0M0S</Duration><RemainingDuration>PT40H0M0S</RemainingDuration>", "<Duration>PT168H0M0S</Duration><DurationFormat>10</DurationFormat>"));
+    let dig = &p.document.input.activities[0];
+    assert_eq!(dig.duration_hours.minutes(), 168 * 60);
+    let calendar = p.document.input.calendar_by_id(&dig.calendar).unwrap();
+    assert_eq!(calendar.working_weekdays.len(), 7);
+    assert_ne!(p.document.input.activities[1].calendar, dig.calendar);
+    noted(&p, "a duration in elapsed time (calendar days) and use a 24-hour calendar: 2 Dig");
+}
+
+#[test]
+fn inactive_tasks_seconds_blank_names_and_undated_constraints_do_not_refuse_the_file() {
+    let p = read("", &GOOD_TASKS.replace("<Name>Dig</Name>", "<Name>Dig</Name><Active>0</Active>"));
+    assert_eq!(p.document.input.activities.iter().map(|a| a.id.as_str()).collect::<Vec<_>>(), ["3", "4"]);
+    assert!(lag_into(&p, "3").is_empty());
+    noted(&p, "1 inactive task was left out with its links: 2 Dig. Check the start of what followed: 3 Pour.");
+    let p = read("", &GOOD_TASKS.replace("PT24H0M0S</Duration>", "PT57H8M24S</Duration>"));
+    assert_eq!(p.document.input.activities[1].duration_hours.minutes(), 57 * 60 + 8);
+    noted(&p, "rounded to the nearest minute");
+    let p = read("", &GOOD_TASKS.replace("<Name>Pour</Name>", "<Name>Po\tur</Name>").replace("<Name>Dig</Name>", "<Name></Name>"));
+    assert_eq!((p.document.activity_names["2"].as_str(), p.document.activity_names["3"].as_str()), ("Task 2", "Po ur"));
+    noted(&p, "had no name");
+    let p = read("", &GOOD_TASKS.replace("<ConstraintDate>2026-11-09T08:00:00</ConstraintDate>", ""));
+    assert!(p.document.input.activities[1].constraints.is_empty());
+    noted(&p, "1 constraint had no usable date and left out: 3 Pour");
+}
+
+#[test]
+fn a_link_on_a_summary_task_goes_to_the_tasks_inside_it() {
+    // Topped out follows the summary Structure: it follows Pour, which ends it (Dig is followed by Pour inside).
+    let p = read("", &GOOD_TASKS.replace("<PredecessorUID>3</PredecessorUID><Type>3</Type>", "<PredecessorUID>1</PredecessorUID><Type>1</Type>"));
+    assert_eq!(lag_into(&p, "4").iter().map(|(p, k, _)| (p.as_str(), k.as_str())).collect::<Vec<_>>(), [("3", "FS")]);
+    noted(&p, "1 link was on a summary task and moved to the tasks inside it");
+    // Structure follows a task before it: only Dig starts it.
+    let before = "<Task><UID>9</UID><ID>9</ID><Name>Permit</Name><OutlineLevel>1</OutlineLevel><Duration>PT8H0M0S</Duration></Task><Task><UID>1</UID>";
+    let p = read("", &GOOD_TASKS.replace("<Task><UID>1</UID>", before).replace("<Name>Structure</Name>", "<Name>Structure</Name><PredecessorLink><PredecessorUID>9</PredecessorUID><Type>1</Type></PredecessorLink>"));
+    assert_eq!(p.document.input.relationships.iter().filter(|r| r.predecessor == "9").map(|r| r.successor.as_str()).collect::<Vec<_>>(), ["2"]);
+}
+
+#[test]
+fn alternate_work_weeks_and_a_newer_files_base_calendar_are_read() {
+    // The week works Monday mornings only and not on Tuesday; the other days stay as they are.
+    let weeks = "<WorkWeeks><WorkWeek><TimePeriod><FromDate>2026-11-09T00:00:00</FromDate><ToDate>2026-11-15T23:59:00</ToDate></TimePeriod><Name>Shutdown</Name><WeekDays>\
+<WeekDay><DayType>2</DayType><DayWorking>1</DayWorking><WorkingTimes><WorkingTime><FromTime>08:00:00</FromTime><ToTime>12:00:00</ToTime></WorkingTime></WorkingTimes></WeekDay>\
+<WeekDay><DayType>3</DayType><DayWorking>0</DayWorking></WeekDay></WeekDays></WorkWeek></WorkWeeks>";
+    let p = read(weeks, GOOD_TASKS);
+    let calendar = &p.document.input.calendar;
+    let work = |from: &str, to: &str| sam_engine::compat::working_minutes_between(calendar, from, to).unwrap();
+    assert_eq!(work("2026-11-09 00:00", "2026-11-10 00:00"), 240);
+    assert_eq!(work("2026-11-10 00:00", "2026-11-11 00:00"), 0);
+    assert_eq!(work("2026-11-11 00:00", "2026-11-12 00:00"), 480);
+    assert_eq!(work("2026-11-16 00:00", "2026-11-17 00:00"), 480);
+    noted(&p, "work weeks of its own");
+    // Newer files write BaseCalendarUID 0, a calendar that is not there, on the base calendars themselves.
+    let newer = String::from_utf8(mspdi("", "", GOOD_TASKS)).unwrap().replace("<BaseCalendarUID>-1<", "<BaseCalendarUID>0<");
+    msp_xml::preview(Format::Xml, newer.into_bytes(), context()).unwrap();
+}
+
+#[test]
+fn a_task_takes_its_crews_shift_and_work_under_way_resumes_where_the_file_says() {
+    let night = "<Calendar><UID>5</UID><Name>Night Shift</Name><IsBaseCalendar>1</IsBaseCalendar><WeekDays>".to_owned()
+        + &(1..=7).map(|d| format!("<WeekDay><DayType>{d}</DayType><DayWorking>1</DayWorking><WorkingTimes><WorkingTime><FromTime>23:00:00</FromTime><ToTime>00:00:00</ToTime></WorkingTime></WorkingTimes></WeekDay>")).collect::<String>()
+        + "</WeekDays></Calendar><Calendar><UID>6</UID><Name>Crew</Name><IsBaseCalendar>0</IsBaseCalendar><BaseCalendarUID>5</BaseCalendarUID></Calendar></Calendars>";
+    let rows = "<Resources><Resource><UID>7</UID><Name>Crew</Name><Type>1</Type><CalendarUID>6</CalendarUID></Resource><Resource><UID>8</UID><Name>Concrete</Name><Type>0</Type><CalendarUID>6</CalendarUID></Resource></Resources>\
+<Assignments><Assignment><TaskUID>2</TaskUID><ResourceUID>7</ResourceUID><Work>PT40H0M0S</Work><Units>1</Units></Assignment>\
+<Assignment><TaskUID>1</TaskUID><ResourceUID>7</ResourceUID><Work>PT8H0M0S</Work></Assignment></Assignments></Project>";
+    let tasks = GOOD_TASKS.replace("<Name>Pour</Name>", "<Name>Pour</Name><PercentComplete>50</PercentComplete><ActualStart>2026-11-09T08:00:00</ActualStart><Resume>2026-11-10T13:00:00</Resume>");
+    let xml = String::from_utf8(mspdi("", "", &tasks)).unwrap().replace("</Calendars>", &night).replace("</Project>", rows);
+    let p = msp_xml::preview(Format::Xml, xml.into_bytes(), context()).unwrap();
+    let input = &p.document.input;
+    let dig = input.calendar_by_id(&input.activities[0].calendar).unwrap();
+    assert_eq!(sam_engine::compat::working_minutes_between(dig, "2026-11-09 00:00", "2026-11-10 00:00").unwrap(), 60);
+    noted(&p, "took that calendar: 2 Dig");
+    assert_eq!(input.activities[1].resume_date.as_deref(), Some("2026-11-10 13:00"));
+    // The assignment on the summary task is named, and the material's calendar does not refuse the file.
+    noted(&p, "1 assignment is on a summary task and left out");
+    assert_eq!(p.document.resource_directory.len(), 2);
+}
+
+#[test]
+fn a_split_task_is_named() {
+    // Dig's 40 hours over two weeks.
+    let p = read("", &GOOD_TASKS.replace("<Name>Dig</Name>", "<Name>Dig</Name><Start>2026-11-02T08:00:00</Start><Finish>2026-11-13T17:00:00</Finish>"));
+    noted(&p, "1 task is split in the file");
 }
 
 #[test]
@@ -181,11 +296,28 @@ fn mpx_reads_tasks_outline_durations_and_links() {
 }
 
 #[test]
-fn mpx_refuses_resources_elapsed_durations_and_unknown_links() {
+fn mpx_follows_the_files_own_date_order_separators_and_day_length() {
+    // Day first (record 12), ten-hour days (record 11): 02/11/2026 is and 5d is 50 hours.
+    let text = MPX.replace("10,Tower\r\n", "10,$,1,2,\",\",.\r\n11,2,0,1,10.00,50.00\r\n12,1,1,480,/,:,,,2\r\n")
+.replace("11/02/2026 08:00", "02/11/2026 08:00").replace("11/09/2026 08:00", "Mon 09/11/26 08:00").replace("11/12/2026 17:00", "12 November 2026 5:00 PM")
+.replace("2FS+1d", "2FS+50%");
+    let p = msp_xml::preview(Format::Mpx, text.into_bytes(), context()).unwrap();
+    assert_eq!(p.document.input.project.planned_start, "2026-11-02 08:00");
+    assert_eq!(p.document.input.activities[0].duration_hours.minutes(), 3000);
+    assert_eq!(lag_into(&p, "3"), [("2".into(), "FS".into(), 1500)]);
+    assert!(!p.report.notes.iter().any(|n| n.contains("read month first")), "the file says its order");
+    // A decimal comma, and an elapsed duration.
+    let text = MPX.replace("10,Tower\r\n", "10,$,1,2,.,\",\"\r\n11,2,0,1,\"7,50\",\"37,50\"\r\n").replace(",5d,", ",\"1,5ed\",").replace(",3d,", ",2d,");
+    let p = msp_xml::preview(Format::Mpx, text.into_bytes(), context()).unwrap();
+    assert_eq!((p.document.input.activities[0].duration_hours.minutes(), p.document.input.activities[1].duration_hours.minutes()), (2160, 900));
+    noted(&p, "use a 24-hour calendar: 2 Dig");
+}
+
+#[test]
+fn mpx_refuses_rows_without_their_model_and_unknown_links() {
     let with = |extra: &str| format!("{MPX}{extra}\r\n");
     assert!(msp_xml::preview(Format::Mpx, with("50,Crane").into_bytes(), context()).unwrap_err().contains("resources"));
     assert!(msp_xml::preview(Format::Mpx, with("75,1,1").into_bytes(), context()).unwrap_err().contains("assignments"));
-    assert!(msp_xml::preview(Format::Mpx, MPX.replace(",5d,", ",5ed,").into_bytes(), context()).unwrap_err().contains("elapsed"));
     assert!(msp_xml::preview(Format::Mpx, MPX.replace("\"2FS+1d\"", "\"9\"").into_bytes(), context()).unwrap_err().contains("predecessor 9"));
     assert!(msp_xml::preview(Format::Mpx, b"not mpx\r\n".to_vec(), context()).is_err());
     assert!(msp_xml::preview(Format::Mpx, MPX.replace("60,ID,Unique_ID", "60,1,2").into_bytes(), context()).unwrap_err().contains("numeric"));

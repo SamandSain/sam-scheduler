@@ -192,7 +192,86 @@ impl Model<'_> {
         {
             return Ok(true);
         }
-        self.drives(edge, &d.es, &d.ef)
+        if self.drives(edge, &d.es, &d.ef)? {
+            return Ok(true);
+        }
+        // R12 drive: with the Start-to-Start lag measured from the Actual Start (Retained Logic), a Not Started predecessor's SS link into
+        // an In Progress successor is tested against the successor's actual start, not its remaining start: it holds the successor when
+        // the bound is at or past that start. The 25.12 release a reference case a reference case (SS +4 into A1130, remaining start 9 days after A1120's,
+        // actual start before it: Y); the only SS Not Started -> In Progress link of a flagged successor in a lag-from-actual file.
+        // With the lag from Early Start the corpus keeps the remaining-start test.
+        if edge.link == Link::Ss && successor.status == Status::InProgress && self.options.retained && !self.options.actual_dates
+            && !self.options.ss_from_early && self.acts[edge.pred].status == Status::NotStarted && !self.loe(edge.pred)
+            && let (Some(bound), Some(target)) = (self.pred_bound(edge, &d.es, &d.ef)?, successor.actual_start)
+            && self.cals[successor.cal].pos(bound)? >= self.cals[successor.cal].pos(target)?
+        {
+            return Ok(true);
+        }
+        // R12 drive: a finish link (FF, SF) into a Not Started Resource Dependent successor whose finish lies before the bound holds it
+        // (the activity reports its crews' earlier finish): The 25.12 release a reference case a reference case FF 0 into A1200 (crew ends 21 May 00:00, the
+        // bound 21 May 15:30, Y). Corpus: of the 15 FF links into a flagged Not Started Resource Dependent activity with the bound
+        // within 30 h before it or later, the only one past the finish is Y; ties are Y, 1 h to 28 h short N.
+        if !edge.link.to_start() && successor.kind == Kind::ResourceDependent && successor.status == Status::NotStarted
+            && !self.loe(edge.pred) && self.acts[edge.pred].status == Status::NotStarted
+            && let (Some(bound), Some(target)) = (self.pred_bound(edge, &d.es, &d.ef)?, d.ef[edge.succ])
+            && self.cals[successor.cal].pos(bound)? > self.cals[successor.cal].pos(target)?
+        {
+            return Ok(true);
+        }
+        // R12 drive: a Not Started As Late As Possible predecessor whose link bound is at or past the date the link holds the
+        // (Resource Dependent ALAP, es 08:00, SS 0 into In Progress S2 with remaining start 02:00), a reference case a reference case (FF 16
+        // into a finish milestone 12 h before the bound; SAM N, Y). Every ALAP Not Started predecessor in the 558 exports whose
+        // bound is past a flagged successor's date is flagged Y (a reference case / A1360, a reference case, a reference case, a reference case,
+        // a reference case, a reference case, a reference case F and 8 more) except a reference case a reference case, whose successor is a Mandatory Finish (the
+        // `mandatory_override` rule above keeps it off). A bound before the date stays off.
+        if !self.loe(edge.pred) && self.acts[edge.pred].status == Status::NotStarted
+            && self.acts[edge.pred].has(Cstr::AsLateAsPossible).is_some()
+            && successor.status != Status::Completed
+        {
+            let on_start = match successor.kind {
+                Kind::FinishMilestone => false,
+                Kind::StartMilestone => true,
+                _ => edge.link.to_start(),
+            };
+            let target = if on_start { d.es[edge.succ] } else { d.ef[edge.succ] };
+            if let (Some(bound), Some(target)) = (self.pred_bound(edge, &d.es, &d.ef)?, target) {
+                let cal = &self.cals[successor.cal];
+                return Ok(cal.pos(bound)? >= cal.pos(target)?);
+            }
+        }
+        Ok(false)
+    }
+
+    /// An unstarted As Late As Possible activity ending after the open finish seeds the saved flag unless it is held off the
+    /// path by its successors: it has successors, and each is either Completed or linked with its bound before the date the
+    /// successor, SS 0 into the In Progress S, 195.5 h of slack) and a reference case a reference case (its only successor Completed) are N;
+    /// the other 27 (no successors, or some link tied or out of sequence, or a Level of Effort successor) are Y.
+    fn alap_seed_held_off(&self, i: usize, d: &Dates) -> Result<bool> {
+        let mut any = false;
+        for &e in &self.succs[i] {
+            let edge = &self.edges[e];
+            let s = &self.acts[edge.succ];
+            if s.status == Status::Completed {
+                any = true;
+                continue;
+            }
+            if self.loe(edge.succ) || d.mandatory_override[edge.succ] {
+                return Ok(false);
+            }
+            let on_start = match s.kind {
+                Kind::FinishMilestone => false,
+                Kind::StartMilestone => true,
+                _ => edge.link.to_start(),
+            };
+            let target = if on_start { d.es[edge.succ] } else { d.ef[edge.succ] };
+            let (Some(bound), Some(target)) = (self.pred_bound(edge, &d.es, &d.ef)?, target) else { return Ok(false) };
+            let cal = &self.cals[s.cal];
+            if cal.pos(bound)? >= cal.pos(target)? {
+                return Ok(false);
+            }
+            any = true;
+        }
+        Ok(any)
     }
 
     /// Actual Dates, a link into a started activity (a start link, or any link into a completed one):
@@ -305,7 +384,13 @@ impl Model<'_> {
         // (a reference case and its re-export, q4-wbs-control: A1140 and A1170 FF to A1180, 10:00
         // against 16:00; exact ties stay drivers: a reference case, a reference case).
         if !self.options.retained && !self.options.actual_dates {
-            return Ok(endpoint == anchor || loe_wbs::successor_duration_anchor(self, d, edge)? == Some(endpoint));
+            // A1350 -> A1340, a reference case -> A1160, a reference case -> A1160 (Sat 16:00 against Mon 08:00), a reference case -> A1200 (12:30
+            // against 11:30): flags the LOE). The tie is measured on the successor's calendar as under Retained Logic: an endpoint in
+            // the gap before the successor's date, or past it, holds it; an endpoint earlier in working time (a reference case, 10:00 against
+            // 16:00) still does not.
+            let cal = &self.cals[s.cal];
+            return Ok(endpoint == anchor || loe_wbs::successor_duration_anchor(self, d, edge)? == Some(endpoint)
+                || cal.pos(endpoint)? >= cal.pos(anchor)?);
         }
         // An LOE whose endpoint is past the date its successor takes drives it too, as an
         // LOE links into the 25.12 release development path members are driving, e.g. a reference case (In
@@ -334,9 +419,24 @@ impl Model<'_> {
         // link type, status or dates (a reference case/fs-to-ff and their re-exports, a reference case,
         // gentrial1-08 A1030 and A1190; dropping the link takes the predecessor out: a reference case).
         if self.options.actual_dates && s.status == Status::InProgress && d.es[edge.succ].is_some() {
+            // R12 drive2 (probe 6 d4-actual-*, Task and RD, lag from actual and from early start): a Completed Start-to-Start
+            // predecessor of an Active LOE drives it (8 of 8), a Completed Start-to-Finish one does not (8 of 8). Corpus, Actual
+            // Dates: fz-s9256919 A1010 -> A1050 SF (N); no other Completed SF link into an Active LOE.
+            if p.status == Status::Completed && edge.link == Link::Sf {
+                return Ok(false);
+            }
             return Ok(true);
         }
         if s.status != Status::NotStarted && edge.link.to_start() {
+            // R12 drive (paths6 / paths7 / trace8p roots, group 3 / 12 / 13): an SS link into a started Level of Effort drives only
+            // under Retained Logic with the lag measured from the Early Start. Corpus, SS into an Active LOE with the predecessor
+            // flagged only through it (or Completed): Y in all 8 Retained Logic + Early Start files (a reference case, a reference case /
+            // A1100 / A1060, a reference case, a reference case, a reference case, a reference case, a reference case); N in all 10 others: Progress Override (a reference case,
+            // a reference case, a reference case, a reference case, a reference case, a reference case, a reference case, a reference case) and Retained Logic with the lag from the
+            // Actual Start.
+            if edge.link == Link::Ss && !self.options.actual_dates && (!self.options.retained || !self.options.ss_from_early) {
+                return Ok(false);
+            }
             if s.status == Status::Completed && edge.link != Link::Fs {
                 return Ok(false);
             }
@@ -415,8 +515,12 @@ pub(super) fn trace_seeded(m: &Model<'_>, d: &Dates, finishes: &[Dt], plan: &mut
         // the request would not admit, or a trace that fails, saves no flag.
         let mut flag = Plan {
             requested: true,
-            reason: plan.flag_reason,
-            outside_profile: plan.flag_reason.is_some(),
+            // R12 drive: the saved flag is traced even beside group or external scheduling with Level of Effort or Mandatory
+            // constraints (a Longest Path request keeps its refusal): The 25.12 release writes the flag on every activity of the 19
+            // multi-project fuzz files that hold such a mix (fuzzin: fz-s2955969, fz-s5478432, fz-s9832390, fz-s1705563,
+            // fz-s3625452, fz-s5810578, fz-s4440901 and 12 more; about 700 flags SAM left blank, every one a difference).
+            reason: None,
+            outside_profile: false,
             probe: false,
             special_network: plan.special_network,
             member: vec![],
@@ -505,7 +609,18 @@ fn trace_members(m: &Model<'_>, d: &Dates, finishes: &[Dt], plan: &mut Plan, ext
             // An In Progress Level of Effort that ends at the open finish starts the path too: The 25.12 release flags it in 5 of 5
             // situation; the 3 of 3 such development LOEs the 25.12 release flags, f-lp1-x2 a reference case-0/-1 and compat-gen7.a reference case;
             let open_loe = m.loe(i) && acts[i].status != Status::Completed;
-            (ordinary_seed(i) || open_loe) && ef[i] == open_finish[acts[i].project]
+            // R12 drive (paths7 item 2): a Not Started finish milestone with positive total float whose predecessor is an In Progress
+            // Resource Dependent activity is no seed. Corpus: a reference case / a reference case a reference case (TF 104 h, FS predecessor A1090 In
+            // Progress Resource Dependent ending at the same instant) are N; of the 540 such milestones flags 538, among them
+            // the 15 other positive-TF ones (none has an In Progress Resource Dependent predecessor) and the 4 files with one at
+            // TF <= 0.
+            let rd_held_milestone = acts[i].kind == Kind::FinishMilestone && acts[i].status == Status::NotStarted
+                && matches!((d.lf[i], ef[i]), (Some(lf), Some(f)) if lf > f)
+                && preds[i].iter().any(|&e| {
+                    let p = &acts[edges[e].pred];
+                    p.kind == Kind::ResourceDependent && p.status == Status::InProgress && ef[edges[e].pred] == ef[i]
+                });
+            (ordinary_seed(i) || open_loe) && ef[i] == open_finish[acts[i].project] && !rd_held_milestone
         };
         loe_finish[i] = plan.member[i] && m.loe(i);
     }
@@ -543,6 +658,20 @@ fn trace_members(m: &Model<'_>, d: &Dates, finishes: &[Dt], plan: &mut Plan, ext
             plan.member[i] = true;
         }
     }
+    // R12 drive (trace8p note e): flags a WBS Summary when a flagged member ends at the summary's finish (its members' latest
+    // early finish, the value the summary writes) and that finish is the open finish: 143 of 149 such summaries Y, the 57 off the
+    // finish N. The seed test above reads the model's pre-summary finish, which differs for fz-s5728419 A3000 (model 4 Mar, written
+    // 26 Feb), so the summary is also taken from its members.
+    for (&i, members) in &m.summary_members {
+        let a = &acts[i];
+        if a.kind != Kind::WbsSummary || a.status == Status::Completed || plan.member[i] { continue; }
+        let finish = members.iter().filter_map(|&j| ef[j]).max();
+        if finish.is_some() && finish == open_finish[a.project]
+            && members.iter().any(|&j| plan.member[j] && ef[j] == finish)
+        {
+            plan.member[i] = true;
+        }
+    }
     // Nightcalc: in the saved flag (no Longest Path request) the 25.12 release also starts the path at unstarted As Late As Possible work
     // placed past the open finish: corpus, 30 of 32 such activities flagged (17 Resource
     // Dependent, 13 Task Dependent), a reference case / a reference case / a reference case / a reference case F (Resource Dependent ALAP ending 12 Apr past the 1 Apr
@@ -559,6 +688,7 @@ fn trace_members(m: &Model<'_>, d: &Dates, finishes: &[Dt], plan: &mut Plan, ext
             if a.status == Status::NotStarted && !m.loe(i) && a.kind != Kind::WbsSummary
                 && a.constraints.iter().any(|(k, _)| *k == Cstr::AsLateAsPossible)
                 && ef[i].is_some_and(|f| open_finish[a.project].is_some_and(|end| f > end))
+                && !m.alap_seed_held_off(i, d)?
             {
                 plan.member[i] = true;
             }
@@ -572,6 +702,12 @@ fn trace_members(m: &Model<'_>, d: &Dates, finishes: &[Dt], plan: &mut Plan, ext
             && date > windows[activity.project].start
             && es[i].is_some_and(|start| date < start)
             && ef[i] != open_finish[activity.project]
+            // R12 drive: The 25.12 release keeps such an activity on the path when its link to a member successor ties (the successor
+            // starts where the link holds it). Corpus, Not Started Mandatory Start activities with a flagged successor: 13 of 13
+            // that tie are Y (a reference case / A1530, a reference case / A1280 / A1160, a reference case / a reference case, a reference case, a reference case
+            // A1160, a reference case, a reference case, a reference case, a reference case M4), the 160 N have no tying link; the 22.12 receipts a reference case
+            // A1220 and a reference case (tie, N) keep the clearing.
+            && (release_22 || !(preds_of_member_succ_tie(m, plan, i)))
         {
             // An interior Mandatory Start placed outside working time is left out and
             // the disagreement on upstream continuation that made this a refusal was the
@@ -615,4 +751,9 @@ pub(super) fn annotate(plan: &Plan, i: usize, values: &mut BTreeMap<String, Stri
     } else if longest_requested {
         values.insert("sam_longest_path_v1".into(), if longest[i] { "Y" } else { "N" }.into());
     }
+}
+
+/// An activity has a driving link (the forward bound is where the successor sits) to a successor already on the path.
+fn preds_of_member_succ_tie(m: &Model<'_>, plan: &Plan, i: usize) -> bool {
+    m.succs[i].iter().any(|&e| plan.driving_edges[e] && plan.member[m.edges[e].succ])
 }
