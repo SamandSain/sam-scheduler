@@ -82,8 +82,34 @@ fn tree(nodes: &sam_domain::eps::Directory, namespace: Option<&str>) -> Vec<EpsR
 
 fn eps_label(choices: &Choices, placement: Option<&Placement>) -> String {
     placement.and_then(|p| choices.eps.iter().find(|r| &r.placement == p))
-.map(|r| match &r.placement.namespace { Some(ns) => format!("{ns} / {} ({})", r.name, r.id), None => format!("{} ({})", r.name, r.id) })
-.unwrap_or_default()
+        .map(|r| {
+            let named = if r.name == r.id { r.name.clone() } else { format!("{} ({})", r.name, r.id) };
+            match &r.placement.namespace { Some(ns) => format!("{ns} / {named}"), None => named }
+        })
+        .unwrap_or_default()
+}
+
+/// The EPS a workspace starts with, as a server does: without one a new user could not create a project before finding out
+/// how to add an EPS.
+fn first_eps(db: &mut Workspace) -> Result<(), String> {
+    let saved = db.eps_directory()?;
+    if !saved.nodes.is_empty() { return Ok(()); }
+    db.apply_eps(sam_domain::eps::Change {
+        expected_revision: saved.revision,
+        nodes: std::collections::BTreeMap::from([("Projects".to_owned(), sam_domain::eps::Node { name: "Projects".to_owned(), parent_source_id: None })]),
+        placements: Default::default(), remove_nodes: Vec::new(), remove_placements: Vec::new(), order: None,
+    }).map(|_| ())
+}
+
+/// What Finish still waits for, in the words of the pages.
+fn missing(request: &Request) -> Vec<&'static str> {
+    [("an EPS", request.placement.is_none()), ("a Project ID", request.id.trim().is_empty()), ("a Project Name", request.name.trim().is_empty()),
+     ("a Planned Start", request.planned_start.trim().is_empty())].into_iter().filter(|(_, empty)| *empty).map(|(name, _)| name).collect()
+}
+
+/// "a Project ID and a Project Name".
+fn listed(names: &[&str]) -> String {
+    match names { [] => String::new(), [one] => (*one).to_owned(), [first @ .., last] => format!("{} and {last}", first.join(", ")) }
 }
 
 #[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
@@ -104,7 +130,9 @@ async fn load_choices(target: &Target) -> Result<Choices, String> {
             managed: Vec::new(),
         }),
         Target::Local(path) => {
-            let db = Workspace::open(path)?;
+            let mut db = Workspace::open(path)?;
+            // A workspace that cannot be written to now says so when the project is made; the window opens all the same.
+            let _ = first_eps(&mut db);
             (tree(&db.eps_directory()?, None), db.obs()?, db.admin_preferences()?, true, Vec::new())
         }
         Target::Shared(origin) => {
@@ -349,9 +377,10 @@ impl Wizard {
             self.picker = Some(Picker { selected: self.request.placement.clone(), ..Picker::default() });
             return (false, None, None);
         }
-        let ready = self.request.placement.is_some() && !self.request.id.trim().is_empty() && !self.request.name.trim().is_empty()
-            && !self.request.planned_start.trim().is_empty();
+        let missing = missing(&self.request);
+        let ready = missing.is_empty();
         ui.add_space(crate::layout::SP_SM);
+        if !ready && self.step < last { ui.label(format!("Finish still needs {}.", listed(&missing))); }
         let primary = project_action(self.step, ready, self.review.is_some());
         let clicks = crate::dialogs::wizard_footer(ui, ("Prev", self.step > self.first_step()), self.step + 1 < last, Some(primary), Some("Cancel"));
         if clicks.finish && self.step == last && let Some(review) = &self.review {
@@ -516,6 +545,31 @@ impl Wizard {
 
 fn project_action(step: usize, ready: bool, reviewed: bool) -> (&'static str, bool) {
     if step == PAGES.len() { ("Create Project", reviewed) } else { ("Finish", ready) }
+}
+
+#[test]
+fn a_new_workspace_can_take_its_first_project_and_the_window_says_what_is_missing() {
+    let dir = crate::test_dir::TestDir::new();
+    let path = dir.join("first.db");
+    drop(Workspace::create(&path).unwrap());
+    let choices = load_choices(&Target::Local(path.clone())).unwrap();
+    assert_eq!(choices.eps.iter().map(|r| r.id.as_str()).collect::<Vec<_>>(), ["Projects"]);
+    assert_eq!(eps_label(&choices, Some(&choices.eps[0].placement)), "Projects");
+    // Once only, and never beside an EPS somebody made.
+    assert_eq!(load_choices(&Target::Local(path.clone())).unwrap().eps.len(), 1);
+    let mut request = Request { id: String::new(), name: " ".into(), planned_start: "2027-01-04 08:00".into(), confirmed_start: String::new(), must_finish_by: None, placement: None, manager: None, rate_type: 1 };
+    assert_eq!(listed(&missing(&request)), "an EPS, a Project ID and a Project Name");
+    request.placement = Some(choices.eps[0].placement.clone());
+    request.id = "FIRST".into();
+    assert_eq!(listed(&missing(&request)), "a Project Name");
+    request.name = "First project".into();
+    assert!(missing(&request).is_empty());
+    request.confirmed_start.clone_from(&request.planned_start);
+    let state = sam_commands::new_project::state(&request).unwrap();
+    let mut db = Workspace::open(&path).unwrap();
+    let review = db.preview_new_project(&request, &state).unwrap();
+    db.commit_new_project(&request, &state, &review.preview_sha256).unwrap();
+    assert_eq!(db.eps_directory().unwrap().placements.get("FIRST").map(String::as_str), Some("Projects"));
 }
 
 #[test]

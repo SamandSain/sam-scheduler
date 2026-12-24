@@ -2,6 +2,11 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.10]
+
+- **New Project works in a new workspace.** A new workspace had no project folder (EPS), so Finish stayed grey and the window did not say why. SAM now makes the first folder, "Projects", when you open New Project, also in a workspace you already have.
+- **The window says what is missing.** While Finish is grey, a line names what it still needs, such as a Project ID.
+
 ## [0.4.9]
 
 - **Work in one project together.** On a shared server you see who else has the project open, where they are, and their changes as they make them. Click somebody's circle to follow them. Changes save by themselves, and Undo takes back only your own.
