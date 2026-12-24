@@ -198,4 +198,6 @@ SAM Scheduler is free software under the [GNU General Public License, version 3]
 
 ---
 
+<p align="center"><a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives"></a></p>
+
 <p align="center"><sub>Made in Toronto by <a href="https://samandsain.com/software">Sam&Sain Software</a>. Open-source everything.</sub></p>
