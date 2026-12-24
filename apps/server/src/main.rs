@@ -8,6 +8,8 @@ macro_rules! fault_point { ($point:expr) => { crate::fault::hit($point) }; }
 macro_rules! fault_point { ($point:expr) => { Ok::<(), crate::error::Failure>(()) }; }
 mod accounts;
 mod seats;
+mod sharing;
+mod live;
 mod team_access;
 mod client_address;
 mod passwords;
@@ -328,7 +330,7 @@ impl Listen {
 .unwrap_or_else(|| "127.0.0.1:8080".into())
 .parse::<SocketAddr>()
 .map_err(|_| Failure::Invalid("SAM_LISTEN must be an IP address and port.".into()))?;
-        if let Some(problem) = client_address::settings_problem().or_else(seats::settings_problem).or_else(team_access::settings_problem).or_else(web::settings_problem).or_else(cloud_sign_in::settings_problem) {
+        if let Some(problem) = client_address::settings_problem().or_else(seats::settings_problem).or_else(team_access::settings_problem).or_else(sharing::settings_problem).or_else(web::settings_problem).or_else(cloud_sign_in::settings_problem) {
             return Err(Failure::Invalid(problem));
         }
         let certificate = settings::var_os("SAM_TLS_CERT_PEM");
@@ -373,7 +375,7 @@ pub(crate) async fn serve_command(shutdown: impl std::future::Future<Output = ()
         for removed in backup::remove_partials(dir) { logging::line(&format!("Removed an unfinished backup folder: {}", removed.display())); }
     }
     if let Some(note) = setup::ensure_backup_schedule(&store).await? { logging::line(&format!("SAM server backups: {note}")); }
-    if team_access::apply(&store).await? { logging::line("SAM server team access: every account opens every project (SAM_TEAM_ACCESS)"); }
+    if team_access::apply(&store).await? { logging::line(if team_access::on() { "SAM server team access: every account opens every project (SAM_TEAM_ACCESS)" } else { "SAM server: administrators open every project (SAM_ADMINISTRATORS_OPEN_ALL)" }); }
     let interrupted = jobs::recover_interrupted(&store).await?;
     if interrupted > 0 { logging::line(&format!("Marked {interrupted} interrupted job run(s) failed.")); }
     let tick = settings::var("SAM_JOB_TICK_MS").and_then(|v| v.parse::<u64>().ok()).unwrap_or(1000).max(50);
@@ -386,6 +388,12 @@ async fn serve(store: Store, listen: Listen, shutdown: impl std::future::Future<
 .await
 .map_err(|error| Failure::Invalid(format!("The server could not listen on {}: {error}. Check that no other program uses that port and that SAM_LISTEN is an address of this computer.", listen.address)))?;
     let address = listener.local_addr().map_err(Failure::internal)?;
+    tokio::spawn(live::watch(store.clone()));
+    let open_projects = store.live.clone();
+    let shutdown = async move {
+        shutdown.await;
+        open_projects.close();
+    };
     let app = web::serve_from_settings(api::router(store))
 .layer(axum::middleware::from_fn(agents::cloud_return));
     if let Some((certificate, key)) = listen.tls {

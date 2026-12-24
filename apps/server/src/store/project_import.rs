@@ -244,6 +244,8 @@ impl Store {
                     }
                     tx.execute("INSERT INTO sam_project_memberships (project_id, account_id, profile) VALUES ($1, $2, 'Editor')",
                         &[id, &actor.id]).await?;
+                    // Whoever brings a project in owns it, as whoever makes one does (sharing.rs).
+                    tx.execute("UPDATE sam_project_revisions SET editor_account_id = $2 WHERE project_id = $1 AND revision = 1", &[id, &actor.id]).await?;
                 } else {
                     let current = project.expected_revision;
                     let next = current

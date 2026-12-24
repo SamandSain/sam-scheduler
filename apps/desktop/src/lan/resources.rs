@@ -192,22 +192,22 @@ impl App {
         }
         let remote = self.lan.remote.as_mut().ok_or("No shared project is open.")?;
         let (preview, warn) = result.map_err(|error| {
-            if error.status == Some(403) {
+            if error.status == Some(403) && !error.needs_another_role() {
                 remote.role = Some(Role::Viewer);
             }
-            if matches!(error.status, Some(403 | 409)) {
+            if matches!(error.status, Some(403 | 409)) && !error.needs_another_role() {
                 remote.refresh_required = true;
             }
             refusal(&error, "this change")
         })?;
         if preview.project.revision != request.expected_revision
             || remote.full()?.revision != request.expected_revision
-            || identity(request.expected_revision, &preview.project, &preview.resource_report)? != preview.preview_sha256
+            || (remote.sees_everything() && identity(request.expected_revision, &preview.project, &preview.resource_report)? != preview.preview_sha256)
         {
             remote.refresh_required = true;
             return Err("The server's reply was not what SAM expected. Nothing was saved. Refresh before retrying.".into());
         }
-        let staged = session_for(&remote.id, &preview.project)?;
+        let staged = session_for(&remote.id, &preview.project, remote.sees_everything())?;
         let base = self.session.as_ref().ok_or("No shared project is open.")?;
         let review = base.review_server_preview_with_progress_warning(&staged, commands, warn)?;
         self.lan.resource_approval = Some(PreviewCommit { request, preview_sha256: preview.preview_sha256 });
@@ -225,7 +225,7 @@ impl App {
         let distribution = uses_distribution(&approval.request);
         let (expected, sha) = (approval.request.expected_revision, approval.preview_sha256);
         self.finish_shared_commit(expected, result, ctx, move |id, saved| {
-            let session = session_for(id, saved)?;
+            let session = session_for(id, saved, true)?;
             let report = if distribution {
                 sam_commands::resource_network::preview_distribution(&session)?.resource_report
             } else {

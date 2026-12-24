@@ -37,6 +37,7 @@ fn job_account(id: String, token_digest: [u8; 32], kind: &str) -> Account {
         also,
         also_items: Vec::new(),
         resources: Vec::new(),
+        guest: None,
     }
 }
 

@@ -66,6 +66,10 @@
 # can only look. A role you give on purpose still wins.
 #SAM_TEAM_ACCESS=
 
+# Set to on to let every administrator open every project while the others open only the ones they made
+# or were given (a teacher and a class). It changes nothing while SAM_TEAM_ACCESS is on.
+#SAM_ADMINISTRATORS_OPEN_ALL=
+
 # Set to on to let every editor seat make projects and bring them in from files. Without it only an
 # administrator does.
 #SAM_EDITORS_ADD_PROJECTS=

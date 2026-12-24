@@ -61,6 +61,8 @@ pub mod compat_page_setup;
 pub mod expense_categories;
 pub mod expenses;
 pub mod leveling;
+pub mod live;
+pub mod sharing;
 pub mod planned_value;
 pub mod project_issues;
 pub mod risk;

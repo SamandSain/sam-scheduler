@@ -372,6 +372,11 @@ async fn restore_keeps_passwords_audit_and_revision_authors_and_excludes_session
 ).await.unwrap().iter().map(|row| row.get(0)).collect();
     snapshot.commit().await.unwrap();
     drop(client);
+    // Nothing older has the tables of project sharing (080).
+    for table in ["sam_guests", "sam_project_sharing", "sam_project_shares"] {
+        std::fs::remove_file(path.join(format!("{table}.jsonl"))).unwrap();
+        manifest["tables"].as_array_mut().unwrap().retain(|entry| entry["table"] != table);
+    }
     for migration in [
         "078-agent-access.sql", "077-cloud-sign-in.sql", "076-account-seats.sql",
         "075-shared-records.sql", "072-timesheet-approvals.sql", "071-ldap-sign-in.sql",
@@ -917,6 +922,17 @@ async fn role_on(app: &Router, token: &str, name: &str, project: &str) -> Option
 .map(|grant| (grant["profile"].as_str().unwrap().to_string(), grant["team"] == true))
 }
 
+/// The whole team's role, and one that was given on purpose.
+fn team(profile: &str) -> Option<(String, bool)> { Some((profile.to_string(), true)) }
+fn given(profile: &str) -> Option<(String, bool)> { Some((profile.to_string(), false)) }
+
+fn role(action_name: &str, id: &str, revision: i64, project: &str, role: Option<&str>) -> Value {
+    let mut request = action(action_name, id, revision);
+    request["project_id"] = json!(project);
+    if let Some(role) = role { request["role"] = json!(role); }
+    request
+}
+
 #[tokio::test]
 async fn team_access_opens_every_project_by_seat_and_turning_it_off_takes_it_back() {
     let Some(lab) = Lab::new().await else { return };
@@ -924,13 +940,6 @@ async fn team_access_opens_every_project_by_seat_and_turning_it_off_takes_it_bac
     store.migrate().await.unwrap();
     let app = crate::api::router(store.clone());
     let token = "e4".repeat(32);
-    let (team, given) = (|profile: &str| Some((profile.to_string(), true)), |profile: &str| Some((profile.to_string(), false)));
-    let role = |action_name: &str, id: &str, revision: i64, project: &str, role: Option<&str>| {
-        let mut request = action(action_name, id, revision);
-        request["project_id"] = json!(project);
-        if let Some(role) = role { request["role"] = json!(role); }
-        request
-    };
     let seed = |project: &'static str| {
         let store = store.clone();
         async move {
@@ -985,6 +994,41 @@ async fn team_access_opens_every_project_by_seat_and_turning_it_off_takes_it_bac
         assert_eq!(role_on(&app, &token, "ann", "T1").await, None);
         assert_eq!(role_on(&app, &token, "ann", "T2").await, given("Viewer"));
         assert_eq!(role_on(&app, &token, "vera", "T1").await, None);
+    })).await;
+    lab.finish().await;
+}
+
+#[tokio::test]
+async fn with_team_access_off_administrators_can_still_open_every_project_and_nobody_else_does() {
+    let Some(lab) = Lab::new().await else { return };
+    let store = lab.store();
+    store.migrate().await.unwrap();
+    let app = crate::api::router(store.clone());
+    let token = "f6".repeat(32);
+    let seed = |project: &'static str| {
+        let store = store.clone();
+        async move {
+            let session = sam_commands::Session::new(sam_commands::new_document(project, "A student's course work", "2027-01-04 08:00").unwrap()).unwrap();
+            store.seed(session.state().clone()).await.unwrap();
+        }
+    };
+    seat_admin(&store, &token, "S1").await;
+    crate::team_access::TEST_ON.scope(false, crate::team_access::TEST_ADMINISTRATORS.scope(true, async {
+        assert!(crate::team_access::apply(&store).await.unwrap());
+        for name in ["teacher", "student"] { change(&app, &token, account_with("create", name, 0, None)).await; }
+        assert_eq!(role_on(&app, &token, "teacher", "S1").await, None, "an editor who is no administrator opens nothing by itself");
+        change(&app, &token, action("make-admin", "teacher", 1)).await;
+        seed("S2").await;
+        for project in ["S1", "S2"] {
+            assert_eq!(role_on(&app, &token, "teacher", project).await, team("Editor"), "made before or after");
+            assert_eq!(role_on(&app, &token, "student", project).await, None, "a student does not see another's work");
+        }
+        // The teacher's role on one project cannot be taken away alone, in words that name the reason.
+        let (status, refused) = post(&app, "/api/v1/admin/accounts-preview", &token, role("remove-grant", "teacher", 2, "S1", None)).await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{refused}");
+        assert!(refused.to_string().contains("Administrators can open every project"), "{refused}");
+        change(&app, &token, action("remove-admin", "teacher", 2)).await;
+        assert_eq!(role_on(&app, &token, "teacher", "S2").await, None, "no longer an administrator: no longer every project");
     })).await;
     lab.finish().await;
 }
@@ -1047,3 +1091,8 @@ async fn editors_add_projects_only_where_the_setting_says_so_and_change_nothing_
     }).await;
     lab.finish().await;
 }
+
+#[path = "../live_http_tests.rs"]
+mod live_http;
+#[path = "../sharing_http_tests.rs"]
+mod sharing_http;

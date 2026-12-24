@@ -7,9 +7,9 @@ use serde_json::{Value, json};
 mod test_temp { include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../test-support/temp_dir.rs")); }
 use test_temp::TempDir;
 
-const READS: [&str; 20] = [
+const READS: [&str; 22] = [
     "projects.history", "projects.reflections", "projects.eps", "projects.portfolios",
-    "wbs.list", "wbs.planned_value", "activities.details", "activities.steps", "relationships.trace",
+    "wbs.list", "wbs.planned_value", "activities.details", "activities.steps", "relationships.trace", "relationships.loops", "relationships.driving_path",
     "baselines.list", "baselines.compare", "baselines.planned_value",
     "scheduling.check", "scheduling.longest_path", "scheduling.criticality", "scheduling.float_path_context",
     "scheduling.float_path_report", "scheduling.apply_actuals_plan", "scheduling.update_progress_plan", "scheduling.summary",

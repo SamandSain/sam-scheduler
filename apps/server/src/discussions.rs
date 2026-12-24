@@ -36,6 +36,12 @@ fn require_activity(known: &[String], activity: &str) -> Result<(), Failure> {
     }
 }
 
+/// Somebody outside the team reads what the team says to each other only when they may join in.
+fn require_reader(actor: &Account, held: &crate::authz::Held) -> Result<(), Failure> {
+    if actor.guest.is_some() { held.require_item(AccessItem::PostComments, "the comments are the team's")?; }
+    Ok(())
+}
+
 /// Serialises posts, read positions and owner changes of one activity.
 async fn lock_activity(tx: &Transaction<'_>, project: &str, activity: &str) -> Result<(), Failure> {
     tx.query_one("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", &[&format!("{project}\u{1f}{activity}")]).await?;
@@ -70,6 +76,7 @@ impl Store {
         let mut client = self.pool().get().await?;
         let tx = client.build_transaction().isolation_level(IsolationLevel::RepeatableRead).read_only(true).start().await?;
         let held = authorize_project(&tx, actor, project, Privilege::View, false).await?;
+        require_reader(actor, &held)?;
         let all = posts_in(&tx, project, &activity).await?;
         let last_read = read_position(&tx, project, &activity, &actor.id).await?;
         let owner = owner_of(&tx, project, &activity).await?;
@@ -137,7 +144,7 @@ impl Store {
     pub(crate) async fn discussion_summary(&self, actor: &Account, project: &str) -> Result<Value, Failure> {
         let mut client = self.pool().get().await?;
         let tx = client.build_transaction().isolation_level(IsolationLevel::RepeatableRead).read_only(true).start().await?;
-        authorize_project(&tx, actor, project, Privilege::View, false).await?;
+        require_reader(actor, &authorize_project(&tx, actor, project, Privilege::View, false).await?)?;
         let rows = tx
 .query(
                 "SELECT p.activity_id, count(*) FROM sam_activity_posts p

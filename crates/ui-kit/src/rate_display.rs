@@ -633,6 +633,13 @@ pub fn float_hours(hours: i64) -> String {
     format!("{hours}h")
 }
 
+/// A working time in the user's unit with the unit always written ("5d", "-2d", "12h"), for words and lists where a bare number would
+/// not say what it counts.
+pub fn time_with_unit(minutes: i64) -> String {
+    let text = duration_for_edit(minutes.abs(), None);
+    if minutes < 0 { format!("-{text}") } else { text }
+}
+
 /// A relationship lag in the user's unit (TIME-UNITS, B24).
 pub fn lag(lag: sam_domain::work_time::SignedHours) -> String {
     display::minutes(i64::from(lag.minutes())).unwrap_or_else(|| format!("{lag}h"))

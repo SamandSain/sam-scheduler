@@ -34,6 +34,7 @@ mod project_changes;
 mod project_copy;
 mod reflection_project;
 mod risks;
+mod sharing;
 mod wired;
 mod wired_reads;
 mod resource_preview;

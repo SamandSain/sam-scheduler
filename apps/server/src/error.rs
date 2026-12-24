@@ -7,6 +7,8 @@ pub(crate) enum Failure {
     InvalidPassword,
     /// A Sam&Sain Cloud pass that is expired, used, changed, or not for this server or an account on it.
     CloudPassRefused,
+    /// A project's link that was closed, or never was one (sharing.rs).
+    LinkClosed,
     PasswordBusy,
     /// Giving an account an editor seat would pass SAM_MAX_EDITORS: nothing was written.
     SeatLimit(String),
@@ -56,12 +58,30 @@ pub(crate) enum Failure {
     Invariant(&'static str),
 }
 
+/// What somebody is told whose role was given in the Share window (sharing.rs): not the name of a profile they never saw, but
+/// what they can do and who can change it.
+fn shared_words(profile: &str, what: &str) -> Option<String> {
+    match profile {
+        "Editor, costs hidden" => Some(format!("You edit this project without seeing its costs, and without them you cannot {what}. Its owner can show them to you. Nothing was changed.")),
+        "Viewer who comments" | "Viewer who comments, costs hidden" => Some("You can look at this project and comment on it, but not change it. Its owner can let you edit. Nothing was changed.".into()),
+        "Viewer, costs hidden" => Some("You can look at this project, but not change it. Its owner can let you edit. Nothing was changed.".into()),
+        _ => None,
+    }
+}
+
 impl fmt::Display for Failure {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let shared = match self {
+            Self::PrivilegeRequired { profile, privilege, .. } | Self::CommandPrivilegeRequired { profile, privilege, .. } => shared_words(profile, privilege.label()),
+            Self::AccessItemRequired { profile, item, .. } => shared_words(profile, item.label()),
+            _ => None,
+        };
+        if let Some(words) = shared { return formatter.write_str(&words); }
         match self {
             Self::Unauthorized => formatter.write_str("A valid SAM account token is required."),
             Self::InvalidPassword => formatter.write_str("The SAM username or password is incorrect."),
             Self::CloudPassRefused => formatter.write_str("This sign-in has expired or cannot be used on this server. Sign in again."),
+            Self::LinkClosed => formatter.write_str("This link no longer works. Ask the person who sent it for a new one."),
             Self::PasswordBusy => formatter.write_str("SAM is processing password requests. Wait a moment and retry."),
             Self::ProjectCheckerDisabled => formatter.write_str("Project Checker is disabled on this shared server."),
             Self::Forbidden => formatter.write_str("This account has read-only access."),

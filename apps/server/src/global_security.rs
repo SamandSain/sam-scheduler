@@ -122,7 +122,7 @@ impl Store {
         let tx = client.build_transaction().isolation_level(IsolationLevel::RepeatableRead).read_only(true).start().await?;
         authorize_admin(&tx, actor, false).await?;
         let settings = load(&tx, false).await?;
-        let accounts: Vec<String> = tx.query("SELECT account_id FROM sam_accounts WHERE deleted_at IS NULL ORDER BY account_id", &[]).await?.into_iter().map(|r| r.get(0)).collect();
+        let accounts: Vec<String> = tx.query("SELECT account_id FROM sam_accounts a WHERE deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM sam_guests g WHERE g.account_id = a.account_id) ORDER BY account_id", &[]).await?.into_iter().map(|r| r.get(0)).collect();
         let project_profiles: Vec<String> =
             tx.query("SELECT profile_name FROM sam_security_profiles ORDER BY profile_name", &[]).await?.into_iter().map(|r| r.get(0)).collect();
         tx.commit().await?;
@@ -152,7 +152,7 @@ impl Store {
         authorize_admin(&tx, actor, commit).await?;
         let before = load(&tx, commit).await?;
         // Only current accounts can receive global privileges (a deleted name is kept for history only).
-        let accounts: BTreeSet<String> = tx.query("SELECT account_id FROM sam_accounts WHERE deleted_at IS NULL", &[]).await?.into_iter().map(|r| r.get(0)).collect();
+        let accounts: BTreeSet<String> = tx.query("SELECT account_id FROM sam_accounts a WHERE deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM sam_guests g WHERE g.account_id = a.account_id)", &[]).await?.into_iter().map(|r| r.get(0)).collect();
         let profiles: BTreeSet<String> = tx.query("SELECT profile_name FROM sam_security_profiles", &[]).await?.into_iter().map(|r| r.get(0)).collect();
         let directory = crate::obs::load_directory(&tx).await?;
         let obs: BTreeSet<String> = directory.nodes.keys().cloned().collect();

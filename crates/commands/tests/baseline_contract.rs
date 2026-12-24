@@ -541,6 +541,7 @@ fn frozen_json_identity_survives_reserialization_and_legacy_source_encoding() {
         baseline_type: None,
         date_added: None,
         last_update: None,
+        shown: None,
     };
     let id = "106ccd6c2be7be8d25a0148e4a3c109e69d31fadbc171effc67f43245f81d9fc";
     assert_eq!(capsule.id(), id);
@@ -554,7 +555,7 @@ fn frozen_json_identity_survives_reserialization_and_legacy_source_encoding() {
         captured_as: None,
         baseline_type: None,
         date_added: None,
-        last_update: None,
+        last_update: None, shown: None,
     };
     let content = spaced.read(&spaced.id(), "BASELINE-RESERVED").unwrap();
     assert_ne!(sam_domain::sha256(&bytes(&content)), spaced.id());
@@ -572,6 +573,7 @@ fn frozen_json_identity_survives_reserialization_and_legacy_source_encoding() {
         baseline_type: None,
         date_added: None,
         last_update: None,
+        shown: None,
     };
     let parsed = legacy.read(&legacy.id(), "BASELINE-RESERVED").unwrap();
     assert_eq!(
@@ -593,6 +595,7 @@ fn frozen_json_identity_survives_reserialization_and_legacy_source_encoding() {
         baseline_type: None,
         date_added: None,
         last_update: None,
+        shown: None,
     };
     let historical_id = historical.id();
     let mut state = s.state().clone();

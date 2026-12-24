@@ -48,8 +48,10 @@ pub(crate) struct SignIn {
     password: Hidden,
     directory: bool,
     waiting: Option<Receiver<Result<String, String>>>,
-    error: Option<String>,
+    pub(crate) error: Option<String>,
     focused: bool,
+    /// What to open once signed in: the address the person came with (share_ui.rs).
+    pub(crate) target: Option<sam_domain::sharing::Target>,
     /// The cloud site this server takes sign-ins from: asked once when the window opens.
     offer: Option<Receiver<Result<Option<String>, String>>>,
     asked: bool,
@@ -220,6 +222,11 @@ pub(crate) fn signed_line(ui: &mut egui::Ui, origin: &str, account: Option<&str>
 /// A loaded catalog confirms access even when a saved session supplied no account name.
 pub(crate) fn catalog_status(ui: &mut egui::Ui, origin: &str, loaded: bool) -> bool {
     let session = accounts().lock().ok().and_then(|map| map.get(&key(origin)).cloned());
+    // Opening a link to one project is no sign-in: this person can still sign in as themselves.
+    if session.as_ref().and_then(|account| account.as_deref()).is_some_and(sam_lan_client::sharing::is_visitor) {
+        theme::strong(ui, "You opened a project with a link. Sign in to comment or edit.");
+        return false;
+    }
     if loaded || session.is_some() {
         signed_line(ui, origin, session.flatten().as_deref(), None);
         true
@@ -262,6 +269,7 @@ impl SignIn {
     pub(crate) fn new(origin: String) -> Self {
         Self {
             origin, account: String::new(), password: Hidden::default(), directory: false, waiting: None, error: None, focused: false,
+            target: None,
             offer: None,
             asked: false,
             cloud: None,
@@ -269,6 +277,11 @@ impl SignIn {
             #[cfg(not(target_arch = "wasm32"))]
             in_browser: None,
         }
+    }
+
+    /// The secret of the project link this sign-in is for. The server needs it to let in somebody it does not know yet.
+    fn link(&self) -> Option<String> {
+        match &self.target { Some(sam_domain::sharing::Target::Link(token)) => Some(token.clone()), _ => None }
     }
 
     /// Asks the server once whether it takes Sam&Sain sign-ins. No answer means no button: the password form is there either way.
@@ -289,15 +302,15 @@ impl SignIn {
     /// SAM in the browser: this page itself goes to the cloud site (and comes back to `finish_in_browser`).
     #[cfg(target_arch = "wasm32")]
     fn start_in_browser(&mut self, _ctx: &egui::Context, site: &str) {
-        self.error = crate::browser_storage::leave_to_sign_in(self.origin.trim(), site).err();
+        self.error = crate::browser_storage::leave_to_sign_in(self.origin.trim(), site, self.target.as_ref()).err();
     }
 
     /// SAM in the browser, back from the cloud site with its answer.
     #[cfg(target_arch = "wasm32")]
     pub(crate) fn finish_in_browser(&mut self, ctx: &egui::Context, fragment: String, kept: String) {
-        let origin = self.origin.trim().to_owned();
+        let (origin, link) = (self.origin.trim().to_owned(), self.link());
         self.waiting = crate::jobs::spawn("sam-sign-in-browser", ctx, crate::jobs::job!(move {
-            let result = crate::jobs::wait!(sam_lan_client::cloud_sign_in::come_back(&origin, &fragment, &kept));
+            let result = crate::jobs::wait!(sam_lan_client::cloud_sign_in::come_back(&origin, &fragment, &kept, link.as_deref()));
             if let Ok(id) = &result {
                 remember(&origin, id);
             }
@@ -319,9 +332,9 @@ impl SignIn {
         };
         let url = attempt.url.clone();
         let cancelled = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
-        let flag = cancelled.clone();
+        let (flag, link) = (cancelled.clone(), self.link());
         match crate::jobs::spawn("sam-sign-in-browser", ctx, move || {
-            let result = attempt.finish(&flag);
+            let result = attempt.finish(&flag, link.as_deref());
             if let Ok(id) = &result {
                 remember(&origin, id);
             }

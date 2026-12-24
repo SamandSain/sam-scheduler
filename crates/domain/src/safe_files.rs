@@ -646,7 +646,8 @@ mod tests {
         }
         assert!(check_output_path(Path::new("existing.out:evil")).is_err());
         assert!(check_output_path(Path::new("D:\\plans\\x.out:evil")).is_err());
-        assert!(check_output_path(Path::new("D:\\plans\\x.out")).is_ok());
+        // Only Windows reads D: as a drive; elsewhere it is a name with a colon in it.
+        assert_eq!(check_output_path(Path::new("D:\\plans\\x.out")).is_ok(), cfg!(windows));
         assert!(check_output_path(Path::new("out\\CON.json")).is_err());
         assert!(check_output_path(Path::new("out\\a\u{202E}txt.xer")).is_err());
     }

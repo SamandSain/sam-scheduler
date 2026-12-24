@@ -183,6 +183,8 @@ pub enum Action {
     Open(String),
     OpenTogether(Vec<String>),
     OpenShared { origin: String, id: String },
+    /// What an address points at: a project's link, or a project (share_ui.rs).
+    OpenTarget { origin: String, target: sam_domain::sharing::Target },
     OpenSharedGroup { origin: String, ids: Vec<String> },
     Recover(String, i64),
     Close,
@@ -263,6 +265,11 @@ pub struct App {
     pub(crate) featviews: crate::featviews::State,
     /// Open projects another program saved since this window read them (outside_saves.rs).
     pub(crate) outside_saves: crate::outside_saves::Watch,
+    /// The other people in the open shared project (live_ui.rs).
+    pub(crate) live: crate::live_ui::Live,
+    /// A project's link that is being opened, and the one this window visits without a sign-in (share_ui.rs).
+    pub(crate) following_link: Option<crate::share_ui::Following>,
+    pub(crate) visited: Option<String>,
     pub layout_preview: Option<sam_domain::layouts::ActivityLayout>,
     /// The Projects window's chart as View > Bars or Time Scale last applied it there; None: the shown
     /// Projects layout's chart, else the standard.
@@ -439,6 +446,7 @@ impl App {
             external_applications: None,
             featviews: Default::default(),
             outside_saves: Default::default(),
+            live: Default::default(),
             layout_preview: None,
             projects_chart_preview: None,
             quick_find: String::new(),
@@ -497,6 +505,8 @@ impl App {
             recent_projects: Vec::new(),
             #[cfg(target_arch = "wasm32")]
             sign_out_job: None,
+            following_link: None,
+            visited: None,
             status_visible: crate::frame_tabs::load_status_visible(&path),
             zoom: 1.,
             display: crate::accessibility::load(&path),
@@ -591,7 +601,7 @@ impl App {
             | Dialog::AdminPreferences(_)
             | Dialog::UserPreferences(_) | Dialog::MailSettings(_)
             | Dialog::Currencies(_)
-            | Dialog::AdminCategories(_) | Dialog::FundingDictionary(_) | Dialog::CompanyCalendars(_) | Dialog::WorkspaceAdmin(_) | Dialog::ScheduleComparison(_) | Dialog::Portfolios(_) | Dialog::Obs(_) | Dialog::ReviewedObsDirectory { .. } | Dialog::GlobalSecurity(_) | Dialog::ExchangeTemplates(_) | Dialog::Jobs(_)
+            | Dialog::AdminCategories(_) | Dialog::FundingDictionary(_) | Dialog::CompanyCalendars(_) | Dialog::WorkspaceAdmin(_) | Dialog::ScheduleComparison(_) | Dialog::CircularRelationships(_) | Dialog::DrivingPath(_) | Dialog::Portfolios(_) | Dialog::Obs(_) | Dialog::ReviewedObsDirectory { .. } | Dialog::GlobalSecurity(_) | Dialog::ExchangeTemplates(_) | Dialog::Jobs(_)
             | Dialog::ProjectAccess(_)
             | Dialog::ProjectCopyDelete(_) | Dialog::WorkOffline(_) | Dialog::RecordMerge(_) | Dialog::LdapSettings(_) | Dialog::LdapSignIn(_) | Dialog::Reflections(_) | Dialog::GlobalChangeRules(_) | Dialog::SendProject(_)
             | Dialog::ProjectCopyDelete(_)
@@ -634,7 +644,7 @@ impl App {
             | Dialog::File { action: FileAction::ExportSam | FileAction::ExportCsv | FileAction::ExportXer | FileAction::ExportXml, .. }
             // The shared server's own windows (design\0.4\SHARED-SERVER.md, end test pass): signing in and changing one's
             // own password belong to a shared project above all.
-            | Dialog::SignIn(_) | Dialog::ChangePassword(_)
+            | Dialog::SignIn(_) | Dialog::ChangePassword(_) | Dialog::Share(_)
 ) && !(matches!(&dialog, Dialog::ActivityFields { .. })
             && self.can_view_retained_activity_fields()) {
             self.report(Err("This dialog is unavailable for a shared project.".into()));
@@ -1640,9 +1650,14 @@ impl App {
             }
             Action::OpenShared { origin, id } => {
                 #[cfg(target_arch = "wasm32")]
-                crate::browser_storage::keep_project(Some(&id).filter(|id| !id.is_empty()).map(String::as_str));
+                {
+                    let shown = Some(id.as_str()).filter(|id| !id.is_empty());
+                    crate::browser_storage::keep_project(shown);
+                    crate::browser_storage::show_address(&origin, shown, self.visited.is_some());
+                }
                 self.start_shared_open(origin, id, ctx)?
             }
+            Action::OpenTarget { origin, target } => self.open_target(origin, target, ctx)?,
             Action::OpenSharedGroup { origin, ids } => self.start_shared_group_open(origin, ids, ctx)?,
             Action::Recover(id, revision) => {
                 let store = self.store.as_ref().ok_or("No workspace")?;
@@ -1682,7 +1697,10 @@ impl App {
             }
             Action::Close => {
                 #[cfg(target_arch = "wasm32")]
-                crate::browser_storage::keep_project(None);
+                {
+                    crate::browser_storage::keep_project(None);
+                    crate::browser_storage::show_address("", None, false);
+                }
                 self.lan.close();
                 self.session = None;
                 self.open_projects = Default::default();
@@ -2097,6 +2115,8 @@ impl App {
                     });
                     more.response.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Button, true, crate::menus::MORE_BUTTONS));
                 }
+                // The bar takes the whole width, so the people in a live project stand inside it, at its right end.
+                self.live_people(ui);
             });
         });
     }
@@ -2424,6 +2444,7 @@ impl App {
                 || ((self.view == View::Projects || (self.view == View::Wbs && self.session.is_some())) && self.tree_folded()),
             When::TabSplit => self.frame.can_split(),
             When::MultiProject => self.open_group_ids().len() > 1,
+            When::CanUndo | When::CanRedo if self.lan.active() => self.can_undo_shared(when == When::CanRedo),
             When::CanUndo => self.session.as_ref().is_some_and(Session::can_undo),
             When::CanRedo => self.session.as_ref().is_some_and(Session::can_redo),
             When::HasSource => self
@@ -2489,6 +2510,7 @@ impl App {
                 return "This applies to the Projects window. For this window, use View > Group and Sort by > Customize.".into();
             }
             Cmd::SignOut => return "You are not signed in.".into(),
+            Cmd::Share => return if self.lan.group_active() { "Open one project by itself to share it.".into() } else { "Only a project on your SAM server can be shared. File > Export sends a copy of this one.".into() },
             Cmd::ZoomFit if !self.network_view => return "Zoom To Best Fit works on the Activity Network.".into(),
             _ => {}
         }
@@ -2496,6 +2518,8 @@ impl App {
         if self.session.is_none() && !matches!(cmd, Cmd::Go(..)) { return "Open a project first.".into(); }
         if self.lan.active() {
             match cmd {
+                Cmd::Undo if self.saves_at_once() => return "There is nothing of yours to undo.".into(),
+                Cmd::Redo if self.saves_at_once() => return "There is nothing of yours to redo.".into(),
                 Cmd::Undo | Cmd::Redo => return "Undo and Redo are not available in a company project: each change is saved on the server once you confirm it, and other people may have changed the same data since. Change it back with the same command.".into(),
                 Cmd::SelectProjectPortfolio => return "Portfolios are kept in a local workspace.".into(),
                 Cmd::LevelResources if !self.lan.group_active() => return "Level Resources works on projects opened together.".into(),
@@ -2580,6 +2604,7 @@ impl App {
             return false;
         }
         if matches!(cmd, Cmd::HelpContents | Cmd::WhatsNew | Cmd::OnlineHelp | Cmd::TextSizeUp | Cmd::TextSizeDown | Cmd::TextSizeStandard | Cmd::HighContrast) { return true; }
+        if cmd == Cmd::Share { return self.can_share_project(); }
         if !self.lan.active() { return true; }
         // A module the account's profile hides is unavailable (ADM-PRIVILEGES-2); the server enforces regardless.
         if !crate::privilege_ui::allows(self.lan.access(), cmd) { return false; }
@@ -2667,7 +2692,7 @@ impl App {
             Cmd::Issues | Cmd::Risks | Cmd::SendProject => self.session.is_some(),
             Cmd::SetDefaultProject => self.open_group_ids().len() > 1,
             Cmd::Thresholds | Cmd::IssueNavigator | Cmd::MonitorThresholds => self.session.is_some(),
-            Cmd::ScheduleComparison => self.session.is_some(),
+            Cmd::ScheduleComparison | Cmd::CircularRelationships | Cmd::TraceDrivingPath => self.session.is_some(),
             Cmd::WindowAnalysis => self.store.is_some() || self.lan.active(),
             Cmd::WindowAnalysisExport => self.window_analysis.report.is_some(),
             // 0.4: read-only reports of the open project; the progress sheet's import is local only (its edits go through
@@ -2820,6 +2845,7 @@ impl App {
             Cmd::EppmConnections => self.open_dialog(Dialog::EppmConnections(Box::new(crate::eppm_ui::EppmConnections::new()))),
 #[cfg(not(target_arch = "wasm32"))]
             Cmd::StatusUpdates => self.open_dialog(Dialog::StatusUpdates(Box::new(crate::status_review_ui::StatusUpdates::new(&self.workspace_path)))),
+            Cmd::Share => self.open_share_window(),
             Cmd::Timesheets => {
                 let origin = self.server_origin();
                 self.open_dialog(Dialog::Timesheets(Box::new(crate::timesheets_ui::Timesheets::new(origin))));
@@ -2947,6 +2973,8 @@ impl App {
             Cmd::SubmissionPack => crate::submission_pack_ui::open(self),
             Cmd::ExportProgressSheet => crate::progress_sheet_ui::open_export(self),
             Cmd::ImportProgressSheet => crate::progress_sheet_ui::open_import(self),
+            Cmd::CircularRelationships => self.open_circular(),
+            Cmd::TraceDrivingPath => self.open_driving_path(),
             Cmd::ScheduleComparison => {
                 let page = crate::schedule_comparison_ui::ScheduleComparison::new(self);
                 self.open_dialog(Dialog::ScheduleComparison(Box::new(page)));
@@ -2963,6 +2991,7 @@ impl App {
                 self.report(Err("This is not available in the browser.".into()));
             }
             Cmd::Exit => self.request(Action::Exit, ctx),
+            Cmd::Undo | Cmd::Redo if self.saves_at_once() => self.undo_shared(cmd == Cmd::Redo, ctx),
             Cmd::Undo => self.undo_redo(false),
             Cmd::Redo => self.undo_redo(true),
             Cmd::Add => self.add(ctx),
@@ -3420,6 +3449,9 @@ impl App {
     fn schedule_dialog(&mut self) {
         if self.lan.group_editable() {
             self.open_group_schedule();
+            return;
+        }
+        if self.loops_instead_of_schedule() {
             return;
         }
         if self.lan.active() {
@@ -3908,6 +3940,9 @@ impl eframe::App for App {
         self.watch_outside_saves(&ctx);
         self.poll_planner_profiles(&ctx);
         crate::discussions_ui::poll(self, &ctx);
+        self.poll_live(&ctx);
+        self.poll_link(&ctx);
+        self.live_frame(&ctx);
         self.drive_shared_change(&ctx); }
         if let Some(cmd) = self.startup_command.take() { self.run(cmd, &ctx); }
         if self.lan.busy() { ui.disable(); }
@@ -4028,7 +4063,10 @@ impl eframe::App for App {
             status_line(ui, &self.message, if self.failure { CRITICAL } else { INK });
             ui.horizontal(|ui| {
                 match self.lan.description() {
-                    Some(text) => { ui.small(text); }
+                    Some(text) => {
+                        ui.small(text);
+                        if let Some(live) = self.live.status() { ui.small(live); }
+                    }
                     None if in_tryout() => { ui.small("Try-out: kept in this browser"); }
                     // The browser has no workspace folder: the company's server holds the projects.
                     None if crate::menus::browser() => {}
@@ -4253,6 +4291,7 @@ impl eframe::App for App {
                     links: vec![],
                     data_date: rows.data_date.clone(),
                     project_id: self.session.as_ref().map(|s| s.document().input.project.id.clone()).unwrap_or_default(),
+                    project_calendar: rows.project_calendar.clone(),
 ..Default::default()
                 };
                 let rows = if self.view == View::Wbs {
@@ -4269,6 +4308,7 @@ impl eframe::App for App {
                         data_date: rows.data_date.clone(),
                         // The Projects window's Summary bar spans.
                         baselines: rows.baselines.clone(),
+                        project_calendar: rows.project_calendar.clone(),
 ..Default::default()
                     };
                     &folded_rows
@@ -4819,7 +4859,7 @@ mod menu_source {
         // Shared Project…"); it was 19 until A1 part 2 (5ea84be6) added "Import Codes from XML..." beside the XER one
         //. U2 part 1 added the standard Page Setup, Print Preview, Select Project Portfolio and Recent
         // Projects; Print Setup is still missing (U3). The window and the printed list must still agree (below).
-        assert_eq!(printed.len(), 28); // Undo Last Import (r23-import) made it 25; Print Setup made it 25; 0.4's Import and Export Progress Sheet made it 27; "Open Shared Project…" is back with SAM's shared server (4 Dec, menus::SHARED_SERVER_UI) and makes it 28.
+        assert_eq!(printed.len(), 29); // Undo Last Import (r23-import) made it 25; Print Setup made it 25; 0.4's Import and Export Progress Sheet made it 27; "Open Shared Project…" is back with SAM's shared server (4 Dec, menus::SHARED_SERVER_UI) and makes it 28; "Share Project..." makes it 29.
         assert!(printed.iter().any(|label| label == "Open Shared Project…"));
         assert!(printed.iter().any(|label| label == "Import Codes from XML..."));
         assert_eq!(drawn, printed, "the window's File menu must be the list dump_menus prints");

@@ -114,6 +114,8 @@ pub(crate) const MIGRATIONS: &[(&str, &str)] = migrations![
     "076-account-seats.sql",
     "077-cloud-sign-in.sql",
     "078-agent-access.sql",
+    "079-share-profiles.sql",
+    "080-project-sharing.sql",
 ];
 /// The EPS every server starts with when it has none: the namespace, and its one root node.
 pub(crate) const DEFAULT_EPS_NAMESPACE: &str = "Company";
@@ -173,6 +175,8 @@ pub(crate) struct Store {
     pub(crate) passwords: std::sync::Arc<crate::passwords::State>,
     /// The key that seals stored secrets (sealing.rs), from SAM_SECRET_KEY_FILE; None when the server has none.
     secret_key: Option<std::sync::Arc<crate::sealing::SecretKey>>,
+    /// Who has which project open now (live.rs).
+    pub(crate) live: std::sync::Arc<crate::live::Hub>,
 }
 
 #[derive(Clone)]
@@ -191,6 +195,8 @@ pub(crate) struct Account {
     pub(crate) also_items: Vec<(sam_domain::privileges::AccessItem, String)>,
     /// The resource IDs the request's commands write; every one must be inside the grant's resource access roots.
     pub(crate) resources: Vec<String>,
+    /// Not on the team: somebody a project was shared with, or whoever opened its link (sharing.rs).
+    pub(crate) guest: Option<crate::sharing::Guest>,
 }
 
 impl Account {
@@ -299,7 +305,7 @@ impl Store {
 .wait_timeout(Some(Duration::from_secs(5)))
 .build()
 .map_err(Failure::internal)?;
-        Ok(Self { pool, passwords: Default::default(), secret_key: None })
+        Ok(Self { pool, passwords: Default::default(), secret_key: None, live: Default::default() })
     }
 
     /// The same store holding `key` for sealing and opening stored secrets.
@@ -383,11 +389,14 @@ impl Store {
         let client = self.pool.get().await?;
         let row = client
 .query_opt(
-                "SELECT account_id FROM sam_active_credentials WHERE token_digest = $1",
+                "SELECT c.account_id, g.kind FROM sam_active_credentials c LEFT JOIN sam_guests g ON g.account_id = c.account_id WHERE c.token_digest = $1",
                 &[&digest.as_slice()],
 )
 .await?
 .ok_or(Failure::Unauthorized)?;
+        let guest = crate::sharing::Guest::parse(row.get(1));
+        // Sharing outside the team was turned off: it ends for sign-ins that are still open too.
+        if guest.is_some() && !crate::sharing::outside() { return Err(Failure::Unauthorized); }
         Ok(Account {
             id: row.get(0),
             token_digest: digest,
@@ -396,6 +405,7 @@ impl Store {
             also: Vec::new(),
             also_items: Vec::new(),
             resources: Vec::new(),
+            guest,
         })
     }
 
@@ -652,7 +662,8 @@ impl Store {
         // as the standard behaviour applies them "when you add new codes or edit existing codes"; IDs already saved are not checked.
         if changed {
             let lengths = crate::admin_preferences::load(&tx, false).await?.settings.id_lengths;
-            if let Some(row) = tx.query_opt(
+            // The saved version is read, which takes a while for a big project, only to excuse an ID that does not fit.
+            if !lengths.fit(&project.state.document) && let Some(row) = tx.query_opt(
                 "SELECT r.state_payload FROM sam_project_revisions r
                  JOIN sam_projects p ON (p.project_id, p.head_revision) = (r.project_id, r.revision)
                  WHERE p.project_id = $1",

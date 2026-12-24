@@ -22,11 +22,14 @@ sha2.workspace = true
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 # Random values for the sign-in with a Sam&Sain Cloud account; the browser has its own. A version already in Cargo.lock.
 getrandom = "0.3"
-reqwest = { version = "0.12.28", default-features = false, features = ["blocking", "json", "rustls-tls-webpki-roots", "rustls-tls-native-roots"] }
+# "gzip" takes projects packed when the server (or the proxy before it) packs them: a big one is 17 MB as it is and 1 MB packed.
+reqwest = { version = "0.12.28", default-features = false, features = ["blocking", "gzip", "json", "rustls-tls-webpki-roots", "rustls-tls-native-roots"] }
 
 # The browser uses reqwest's fetch backend (no TLS or root certificates of its own: the page's address is the server).
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-reqwest = { version = "0.12.28", default-features = false, features = ["json"] }
+# "stream" reads the open answer of a live project as it grows (live.rs).
+reqwest = { version = "0.12.28", default-features = false, features = ["json", "stream"] }
+futures-util = { version = "0.3", default-features = false }
 # Sends the browser's background record writes (records_cache.rs).
 wasm-bindgen-futures = "0.4"
 

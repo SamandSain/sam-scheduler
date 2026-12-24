@@ -472,7 +472,7 @@ fn future_result_fields_preserve_raw_verification_names_and_export() {
         "\"calculation\":{\"future_result\":true,",
         1,
 );
-    let b = Baseline { snapshot_json: raw, inherited_from: None, xml_source: None, display_id: None, converted_from: None, captured_as: None, baseline_type: None, date_added: None, last_update: None };
+    let b = Baseline { snapshot_json: raw, inherited_from: None, xml_source: None, display_id: None, converted_from: None, captured_as: None, baseline_type: None, date_added: None, last_update: None, shown: None };
     let future = b.id();
     b.verify(&future, "CMP").unwrap();
     assert!(b.read(&future, "CMP").is_err());

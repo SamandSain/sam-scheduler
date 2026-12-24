@@ -291,7 +291,7 @@ impl Session {
         let copy = Baseline {
             snapshot_json, inherited_from: source.inherited_from.clone(), xml_source: None, display_id: None,
             converted_from: source.converted_from.clone(), captured_as: source.captured_as.clone(),
-            baseline_type: source.baseline_type.clone(), date_added: added.map(str::to_owned), last_update: None,
+            baseline_type: source.baseline_type.clone(), date_added: added.map(str::to_owned), last_update: None, shown: None,
         };
         copy.meta().validate()?;
         let id = copy.id();
@@ -381,7 +381,7 @@ impl Session {
         // The frozen document repeats byte for byte, so the Project ID it was captured under stays with it.
         let capsule = Baseline {
             snapshot_json, inherited_from: None, xml_source: None, display_id: None, converted_from: None, captured_as,
-            baseline_type: None, date_added: None, last_update: None,
+            baseline_type: None, date_added: None, last_update: None, shown: None,
         };
         self.replace_capsule(id, capsule)
     }

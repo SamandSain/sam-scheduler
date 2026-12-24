@@ -61,6 +61,8 @@ struct Login<'a> {
 struct Session {
     token: String,
     account_id: String,
+    #[serde(default)]
+    project: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -111,17 +113,31 @@ impl Client {
     }
 
     /// Signs in with a pass from Sam&Sain Cloud (cloud_sign_in.rs); the session is kept exactly as `sign_in` keeps it.
-    pub(crate) async fn sign_in_with_pass(origin: &str, pass: &str) -> Result<String, String> {
+    pub(crate) async fn sign_in_with_pass(origin: &str, pass: &str, link: Option<&str>) -> Result<String, String> {
+        // A server without project links does not know the word, so it is only sent with one.
+        let body = match link { Some(link) => serde_json::json!({ "pass": pass, "link": link }), None => serde_json::json!({ "pass": pass }) };
+        Ok(Self::sign_in_for(origin, "/api/v1/session/cloud-login", &body).await?.0)
+    }
+
+    /// Opens a project's link without signing in: a session that looks at that one project. Returns its account and the project.
+    pub async fn visit_link(origin: &str, token: &str) -> Result<(String, String), String> {
+        let (account, project) = Self::sign_in_for(origin, "/api/v1/session/link", &serde_json::json!({ "token": token })).await?;
+        Ok((account, project.ok_or("The SAM sign-in response was invalid.")?))
+    }
+
+    /// A sign-in that carries no password. The server's own sentence says why it was refused.
+    async fn sign_in_for(origin: &str, path: &str, body: &serde_json::Value) -> Result<(String, Option<String>), String> {
         let client = Client::unsigned(origin)?;
-        let url = client.origin.join("/api/v1/session/cloud-login").map_err(|_| "Invalid SAM sign-in URL.")?;
-        let response = client.http.post(url).json(&serde_json::json!({ "pass": pass })).send().await.map_err(|_| "The SAM server could not be reached.")?;
+        let url = client.origin.join(path).map_err(|_| "Invalid SAM sign-in URL.")?;
+        let response = client.http.post(url).json(body).send().await.map_err(|_| "The SAM server could not be reached.")?;
         let status = response.status().as_u16();
         if status != 200 {
             let refusal: Option<Refusal> = response.json().await.ok();
             return Err(refusal.map_or_else(|| format!("SAM sign-in failed with HTTP {status}."), |r| r.message));
         }
-        let session: Session = response.json().await.map_err(|_| "The SAM sign-in response was invalid.")?;
-        client.keep_session(session).await
+        let mut session: Session = response.json().await.map_err(|_| "The SAM sign-in response was invalid.")?;
+        let project = session.project.take();
+        Ok((client.keep_session(session).await?, project))
     }
 
     /// Keeps a new session for this server in memory and ends the one it replaces.

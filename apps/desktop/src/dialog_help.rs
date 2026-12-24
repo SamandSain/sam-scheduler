@@ -9,12 +9,12 @@ use eframe::egui;
 /// Every topic a dialog may show; each is in `crate::help::TOPICS` (checked by a test, its only reader).
 #[cfg(test)]
 pub(crate) const TOPIC_IDS: &[&str] = &[
-    "dlg-dictionaries", "dlg-calendars", "dlg-admin", "dlg-preferences", "dlg-layouts", "dlg-exchange", "dlg-open",
+    "dlg-dictionaries", "dlg-calendars", "dlg-admin", "dlg-preferences", "dlg-layouts", "dlg-exchange", "dlg-open", "dlg-share",
     "dlg-schedule", "review", "dlg-activity", "dlg-relationship", "dlg-new-project", "dlg-general",
     "dlg-print", "dlg-page-setup", "dlg-print-preview", "dlg-import", "dlg-export", "dlg-export-source", "dlg-import-part",
     "dlg-new-workspace", "dlg-open-workspace", "dlg-backup", "dlg-activity-report", "dlg-source-report", "dlg-mail",
     "dlg-resources", "dlg-costs", "dlg-wbs", "dlg-checks", "dlg-reports", "dlg-baselines", "dlg-progress", "dlg-global-change",
-    "dlg-columns", "dlg-timescale", "dlg-filters", "dlg-collapse", "dlg-bars", "dlg-table-font", "dlg-details-layout", "dlg-eps", "dlg-obs", "dlg-roles", "dlg-codes", "dlg-fields", "dlg-portfolios", "dlg-curves", "dlg-shifts", "dlg-expense-categories", "dlg-cost-accounts", "dlg-funding", "dlg-finance", "dlg-currencies", "dlg-admin-categories", "dlg-accounts", "dlg-admin-prefs", "dlg-workspace-admin", "dlg-jobs", "dlg-timesheets", "dlg-users", "dlg-project-access", "dlg-connections", "dlg-copy-delete", "dlg-offline", "dlg-merge", "dlg-status-updates", "dlg-schedule-comparison",
+    "dlg-columns", "dlg-timescale", "dlg-filters", "dlg-collapse", "dlg-bars", "dlg-table-font", "dlg-details-layout", "dlg-eps", "dlg-obs", "dlg-roles", "dlg-codes", "dlg-fields", "dlg-portfolios", "dlg-curves", "dlg-shifts", "dlg-expense-categories", "dlg-cost-accounts", "dlg-funding", "dlg-finance", "dlg-currencies", "dlg-admin-categories", "dlg-accounts", "dlg-admin-prefs", "dlg-workspace-admin", "dlg-jobs", "dlg-timesheets", "dlg-users", "dlg-project-access", "dlg-connections", "dlg-copy-delete", "dlg-offline", "dlg-merge", "dlg-status-updates", "dlg-circular", "dlg-driving-path", "dlg-schedule-comparison",
 ];
 
 /// The help topic a dialog's Help button shows, or `None` for the dialogs that need no shared button: the help
@@ -63,6 +63,8 @@ fn specific(dialog: &Dialog) -> Option<&'static str> {
         Dialog::RecordMerge { .. } => "dlg-merge",
         Dialog::StatusUpdates { .. } => "dlg-status-updates",
         Dialog::ScheduleComparison { .. } => "dlg-schedule-comparison",
+        Dialog::CircularRelationships(_) => "dlg-circular",
+        Dialog::DrivingPath(_) => "dlg-driving-path",
         Dialog::WindowAnalysisNote(_) | Dialog::WindowAnalyses(_) | Dialog::WindowAnalysisWizard(_) | Dialog::WindowAnalysisExport(_) => "dlg-window-analysis",
         Dialog::AiAgent(_) => "dlg-ai-agent",
         Dialog::ScheduleHealth(_) | Dialog::HealthMark(_) | Dialog::HealthExport(_) => "dlg-schedule-health",
@@ -165,6 +167,7 @@ fn base_topic_for(dialog: &Dialog) -> Option<&'static str> {
         Dialog::Progress { .. } => "dlg-progress",
         Dialog::GlobalChangeFile { .. } | Dialog::GlobalNames { .. } => "dlg-global-change",
         Dialog::OpenProject | Dialog::SelectPortfolio(_) | Dialog::OpenTogether { .. } | Dialog::OpenShared { .. } | Dialog::SignIn(_) | Dialog::LdapSignIn { .. } => "dlg-open",
+        Dialog::Share(_) => "dlg-share",
         Dialog::Schedule { .. }
         | Dialog::SharedOptions { .. }
         | Dialog::SharedSchedule { .. }

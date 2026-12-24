@@ -450,6 +450,7 @@ fn command_icon(cmd: Cmd, caption: &str, list: &[Entry]) -> Option<IconId> {
         Cmd::BackupWorkspace => I::WorkspaceBackup,
         Cmd::WorkspaceAdmin => I::WorkspaceAdmin,
         Cmd::OpenShared => I::OpenShared,
+        Cmd::Share => I::ProjectAccess,
         // Sign Out is in the browser only, where there is no Exit.
         Cmd::Exit | Cmd::SignOut => I::Exit,
         Cmd::Undo => I::Undo,
@@ -585,6 +586,8 @@ fn command_icon(cmd: Cmd, caption: &str, list: &[Entry]) -> Option<IconId> {
         Cmd::IssueNavigator => I::IssueNavigator,
         Cmd::MonitorThresholds => I::ThresholdMonitor,
         Cmd::ScheduleComparison => I::ScheduleCompare,
+        Cmd::CircularRelationships => I::Unlink,
+        Cmd::TraceDrivingPath => I::TraceLogic,
         Cmd::WindowAnalysis | Cmd::WindowAnalysisExport => I::ScheduleCompare,
         Cmd::ConnectAiAgent => I::Network,
         // 0.4: the nearest icons of the set (the frames' pulse, clock, box and grid glyphs are not in it).

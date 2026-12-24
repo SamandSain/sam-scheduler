@@ -6,6 +6,7 @@ pub(crate) mod structure_codes;
 pub(crate) mod udfs;
 pub(crate) mod calendars;
 mod group;
+pub(crate) mod live_edits;
 pub(crate) mod layouts;
 pub(crate) mod history;
 pub(crate) mod layout_scopes;
@@ -200,6 +201,7 @@ enum Reply {
     Commit(Result<ProjectRevision, RequestError>),
     NetworkPreview(Box<network::PreviewReply>),
     NetworkCommit(Box<network::CommitReply>),
+    NetworkNow(Box<network::NowReply>),
     IssuePreview(Box<network::IssuePreviewReply>),
     IssueCommit(Box<network::IssueCommitReply>),
     RiskPreview(Box<risks::PreviewReply>),
@@ -232,15 +234,17 @@ enum Reply {
     BaselineConversion(Box<baseline::ConversionReply>),
     Group(group::Reply),
     LargeText(Box<large_text::DetailReply>),
+    Undo(Box<live_edits::UndoReply>),
 }
 
 type Checkpoint = Vec<(i64, String)>;
 
-fn session_for(id: &str, project: &ProjectRevision) -> Result<Session, String> {
+fn session_for(id: &str, project: &ProjectRevision, sees_everything: bool) -> Result<Session, String> {
     if project.revision < 1 || project.state.document.input.project.id != id {
         return Err("The server returned a different project or version than expected.".into());
     }
-    Session::from_persisted_state(project.state.clone(), project.revision)
+    if sees_everything { Session::from_persisted_state(project.state.clone(), project.revision) }
+    else { Session::from_server_view(project.state.clone(), project.revision) }
 }
 
 fn check_view(id: &str, view: &ScopedProjectRevision) -> Result<(), String> {
@@ -262,6 +266,11 @@ fn hours_at(session: &Session, id: &str) -> Result<Hours, String> {
 }
 
 impl Remote {
+    /// Whether the server gives this person the whole project. If not (costs are hidden from them), its answers leave things
+    /// out, and the fingerprint of a Preview, which is of the whole, cannot be worked out again here. The server compares it
+    /// when it saves, for everybody.
+    fn sees_everything(&self) -> bool { self.access.as_ref().is_none_or(|access| access.sees_everything()) }
+
     /// The saved full read every shared edit starts from. Refused while large text is deferred (N32), so no edit,
     /// Preview or Commit is ever built on a placeholder.
     fn full(&self) -> Result<&ProjectRevision, String> {
@@ -275,7 +284,7 @@ impl Remote {
     }
 
     fn prepare(&self, activity: &str, hours: Hours) -> Result<(Draft, Session), String> {
-        let mut session = session_for(&self.id, self.full()?)?;
+        let mut session = session_for(&self.id, self.full()?, self.sees_everything())?;
         let original_hours = hours_at(&session, activity)?;
         stage_duration(&mut session, activity, hours)?;
         Ok((
@@ -440,6 +449,29 @@ impl Lan {
         let remote = self.remote.as_ref()?;
         Some((remote.client.clone(), remote.id.clone(), remote.role == Some(Role::Editor)))
     }
+    /// The saved version this window holds of the open shared project.
+    pub(crate) fn live_revision(&self) -> Option<i64> { self.remote.as_ref().map(|remote| remote.base.revision()) }
+    /// Whether `access`, what the server says this person may do and see here now, is not what the project was read with.
+    pub(crate) fn access_changed(&self, access: &str) -> bool {
+        let now = sam_commands::privilege_templates::ReaderAccess::from_headers(access, None).map(|a| a.header_values().0);
+        now.is_some() && now != self.access().map(|a| a.header_values().0)
+    }
+    /// An activity change that has not been sent yet. It is a command, so it can wait for a newer version and follow it.
+    pub(crate) fn waiting(&self) -> bool { self.queued_change.is_some() }
+    /// Nothing of this person's is on its way to the server or waiting for their answer (live_ui.rs), but for a `waiting` change.
+    pub(crate) fn idle(&self) -> bool {
+        let staged = self.queued_commit.is_some() || self.pending_follow.is_some()
+            || self.queued_issue.is_some() || self.queued_issue_commit.is_some() || self.queued_risk.is_some() || self.queued_risk_commit.is_some()
+            || self.queued_top_down.is_some() || self.queued_top_down_commit.is_some() || self.queued_resource.is_some() || self.queued_resource_commit.is_some()
+            || self.queued_finance.is_some() || self.queued_finance_commit.is_some() || self.queued_summary.is_some() || self.queued_summary_commit.is_some()
+            || self.queued_threshold.is_some() || self.queued_threshold_commit.is_some() || self.queued_project_record.is_some()
+            || self.queued_project_record_commit.is_some() || self.queued_project_rename.is_some() || self.queued_project_rename_commit.is_some()
+            || self.queued_wbs.is_some() || self.queued_wbs_commit.is_some() || self.queued_codes.is_some() || self.queued_codes_commit.is_some()
+            || self.queued_structure_codes.is_some() || self.queued_structure_codes_commit.is_some() || self.queued_udfs.is_some()
+            || self.queued_udfs_commit.is_some() || self.queued_calendars.is_some() || self.queued_calendars_commit.is_some();
+        !staged && !self.busy() && !self.dirty() && !self.group_active()
+            && self.remote.as_ref().is_some_and(|r| r.review.is_none() && r.network_approval.is_none() && !r.large_text.pending())
+    }
     pub(crate) fn project_checker_client(&self) -> Option<Client> {
         self.remote.as_ref().map(|remote| remote.client.clone())
     }
@@ -485,7 +517,7 @@ impl Lan {
             return Err(large_text::REFUSAL.into());
         }
         match &r.base {
-            ProjectRead::Full(project) => session_for(&r.id, project),
+            ProjectRead::Full(project) => session_for(&r.id, project, r.sees_everything()),
             ProjectRead::Scoped(_) => Err("This shared project is open as a read-only view of part of it. Exports need the whole project, so ask for full access.".into()),
         }
     }
@@ -706,7 +738,7 @@ impl App {
                 // N32/N33: the server defers large text only when this account's preference asks for it.
                 let opened = crate::sign_in_ui::server_reply(&origin, crate::jobs::wait!(client.open_visible_deferred(&id)))?;
                 let session = match &opened.read {
-                    ProjectRead::Full(project) => Some(session_for(&id, project)?),
+                    ProjectRead::Full(project) => Some(session_for(&id, project, opened.access.as_ref().is_none_or(|access| access.sees_everything()))?),
                     ProjectRead::Scoped(view) => { check_view(&id, view)?; None }
                 };
                 // Browser: every record of the project comes back with the open (a failed read is kept and said on use).
@@ -831,7 +863,7 @@ impl App {
         if let Some(draft) = &mut r.draft {
             draft.preview_sha256 = None;
         }
-        let mut session = session_for(&r.id, r.full()?)?;
+        let mut session = session_for(&r.id, r.full()?, r.sees_everything())?;
         let options = match options {
             Some(settings) if serde_json::to_value(settings).map_err(|e| e.to_string())?
                 != serde_json::to_value(&session.document().settings).map_err(|e| e.to_string())? => Some(settings),
@@ -908,7 +940,7 @@ impl App {
             return Ok(());
         };
         if let ProjectRead::Full(project) = &r.base {
-            self.session = Some(session_for(&r.id, project)?);
+            self.session = Some(session_for(&r.id, project, r.sees_everything())?);
         }
         r.draft = None;
         r.schedule_preview = None;
@@ -944,6 +976,51 @@ impl App {
         if let Some(id) = selected {
             self.select_activity(id);
         }
+        self.refresh_rows();
+        let _ = self.refresh_projects();
+    }
+
+    /// Puts a newer version another person saved in the place of this one, and leaves this person where they are: the same
+    /// page, selection, open groups and scroll position (live_ui.rs calls it only while nothing here is under way).
+    pub(crate) fn accept_live_version(&mut self, opened: OpenedVisibleProject) -> Result<(), String> {
+        let r = self.lan.remote.as_mut().ok_or("No shared project is open.")?;
+        (r.baseline_match, r.access) = (opened.baseline_match, opened.access);
+        let session = match opened.read {
+            ProjectRead::Full(project) => {
+                let session = session_for(&r.id, &project, r.sees_everything())?;
+                r.install(OpenedProject { project: *project, role: opened.role });
+                Some(session)
+            }
+            ProjectRead::Scoped(view) => {
+                check_view(&r.id, &view)?;
+                r.base = ProjectRead::Scoped(view);
+                r.role = opened.role;
+                r.large_text = Default::default();
+                r.refresh_required = false;
+                None
+            }
+        };
+        // Browser: the shared records may have changed too.
+        #[cfg(target_arch = "wasm32")]
+        r.records.reload();
+        // A change of this person's that waited for this version keeps only what they changed; the rest is as it is now.
+        if let (Some(changes), Some(old), Some(new)) = (self.lan.queued_change.take(), self.session.as_ref(), session.as_ref()) {
+            self.lan.queued_change = Some(changes.into_iter().map(|change| change.onto(old.document(), new.document())).collect());
+        }
+        self.show_saved_version(session);
+        Ok(())
+    }
+
+    /// Shows another saved version of the open shared project and leaves this person where they are.
+    pub(crate) fn show_saved_version(&mut self, session: Option<Session>) {
+        let there = |id: &String| session.as_ref().is_some_and(|s| s.document().input.activities.iter().any(|a| a.id == *id));
+        if !there(&self.selected) { self.selected.clear(); }
+        self.selected_activities.retain(there);
+        if !there(&self.selection_anchor) { self.selection_anchor.clear(); }
+        self.session = session;
+        self.schedule_view = Default::default();
+        self.step_draft = Default::default();
+        self.notebook_draft = Default::default();
         self.refresh_rows();
         let _ = self.refresh_projects();
     }
@@ -1047,10 +1124,16 @@ impl App {
                 })
             }),
             Reply::Refresh(result) => self.handle_shared_refresh(result),
-            Reply::SchedulePreview { request, result } => self.handle_shared_schedule_preview(request, result),
+            Reply::Undo(reply) => self.handle_undo(*reply),
+            Reply::SchedulePreview { request, result } => {
+                let seen = self.handle_shared_schedule_preview(request, result);
+                // A live project is scheduled for everybody at once (lan/live_edits.rs).
+                if seen.is_ok() && self.saves_at_once() { self.start_shared_commit(ctx) } else { seen }
+            }
             Reply::Commit(result) => self.handle_shared_commit(result, ctx),
             Reply::NetworkPreview(reply) => self.handle_network_preview(*reply),
             Reply::NetworkCommit(reply) => self.handle_network_commit(*reply, ctx),
+            Reply::NetworkNow(reply) => self.handle_network_now(*reply, ctx),
             Reply::IssuePreview(reply) => self.handle_issue_preview(*reply),
             Reply::IssueCommit(reply) => self.handle_issue_commit(*reply, ctx),
             Reply::RiskPreview(reply) => self.handle_risk_preview(*reply),
@@ -1107,7 +1190,7 @@ impl App {
         r.schedule_preview = None;
         r.network_approval = None;
         let opened = result.map_err(|error| error.to_string())?;
-        r.baseline_match = opened.baseline_match;
+        (r.baseline_match, r.access) = (opened.baseline_match, opened.access);
         let project = match opened.read {
             ProjectRead::Full(project) => *project,
             ProjectRead::Scoped(view) => {
@@ -1130,7 +1213,7 @@ impl App {
                 return Ok(format!("Opened the project read-only.{retained}"));
             }
         };
-        let session = session_for(&r.id, &project)?;
+        let session = session_for(&r.id, &project, r.sees_everything())?;
         let opened = OpenedProject { project, role: opened.role };
         if r.draft.is_some() {
             r.role = opened.role;
@@ -1152,20 +1235,20 @@ impl App {
         }
         let remote = self.lan.remote.as_mut().ok_or("No shared project is open.")?;
         let preview = result.map_err(|error| {
-            if error.status == Some(403) {
+            if error.status == Some(403) && !error.needs_another_role() {
                 remote.role = Some(Role::Viewer);
             }
-            if matches!(error.status, Some(403 | 409)) {
+            if matches!(error.status, Some(403 | 409)) && !error.needs_another_role() {
                 remote.refresh_required = true;
             }
             error.to_string()
         })?;
         if preview.project.revision != request.expected_revision || remote.full()?.revision != request.expected_revision
             || request.data_date.as_ref().is_some_and(|date| *date != preview.project.state.document.input.project.data_date)
-            || preview_identity([(request.expected_revision, &preview.project.state)])? != preview.preview_sha256 {
+            || (remote.sees_everything() && preview_identity([(request.expected_revision, &preview.project.state)])? != preview.preview_sha256) {
             return Err("The server's schedule preview was not what SAM expected. Refresh before retrying.".into());
         }
-        let session = session_for(&remote.id, &preview.project)?;
+        let session = session_for(&remote.id, &preview.project, remote.sees_everything())?;
         if let Some(options) = &request.options
             && serde_json::to_value(options).map_err(|e| e.to_string())?
                 != serde_json::to_value(&session.document().settings).map_err(|e| e.to_string())? {
@@ -1192,6 +1275,14 @@ impl App {
             self.close_denied_project();
             return Err(format!("{error} Reopen the project to check current access."));
         }
+        if let Err(error) = &result && self.saves_at_once() && is_stale(error)
+            && let Some(remote) = self.lan.remote.as_mut().filter(|r| r.schedule_preview.is_some())
+        {
+            // The dates belong to a version that is not the latest any more; the latest is shown in a moment.
+            remote.schedule_preview = None;
+            if let Some(revision) = error.current_revision { self.live.told_of(revision); }
+            return Err("Somebody saved a change while SAM was scheduling. Press F9 again.".into());
+        }
         let r = self
 .lan
 .remote
@@ -1204,7 +1295,7 @@ impl App {
             _ => None,
         };
         let saved = result.map_err(|error| {
-            if error.status == Some(403) {
+            if error.status == Some(403) && !error.needs_another_role() {
                 r.role = Some(Role::Viewer);
             }
             let retained = if r.draft.is_some() { "Your edit is kept. " } else { "" };
@@ -1225,9 +1316,9 @@ impl App {
                 "The server's reply was not what SAM expected. Refresh before retrying.".into(),
 );
         }
-        let session = session_for(&r.id, &saved)?;
+        let session = session_for(&r.id, &saved, r.sees_everything())?;
         let approved = if let Some(approval) = &r.schedule_preview {
-            preview_identity([(approval.request.expected_revision, &saved.state)])? == approval.preview_sha256
+            !r.sees_everything() || preview_identity([(approval.request.expected_revision, &saved.state)])? == approval.preview_sha256
         } else {
             let draft = r.draft.as_ref().ok_or("The saved version is not available. Refresh the shared project.")?;
             hours_at(&session, &draft.activity_id).ok() == Some(draft.hours)
@@ -1241,7 +1332,7 @@ impl App {
             project: saved,
             role,
         });
-        self.show_shared_project(Some(session), true);
+        if self.saves_at_once() { self.show_saved_version(Some(session)); } else { self.show_shared_project(Some(session), true); }
         if let Some(action) = next_action
             && let Err(error) = self.perform(action, ctx)
         {
@@ -1249,7 +1340,7 @@ impl App {
                 "Shared project committed. The next action failed: {error}"
 ));
         }
-        Ok(format!("Shared project committed."))
+        Ok(if self.saves_at_once() { "Scheduled. The new dates show for everybody." } else { "Shared project committed." }.into())
     }
 
     fn apply_shared_review(&mut self, reapply: bool) -> Result<String, String> {
@@ -1263,7 +1354,7 @@ impl App {
 .as_ref()
 .ok_or("Refresh to check the current shared version.")?;
         let revision = opened.project.revision;
-        let mut session = session_for(&r.id, &opened.project)?;
+        let mut session = session_for(&r.id, &opened.project, r.sees_everything())?;
         let draft = if reapply {
             if opened.role != Some(Role::Editor) {
                 return Err("This account cannot edit the current shared version.".into());

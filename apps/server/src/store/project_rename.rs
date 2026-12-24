@@ -27,7 +27,7 @@ const KEYED: &[&str] = &[
     "sam_project_revisions", "sam_migration_projects", "sam_project_memberships", "sam_layouts", "sam_reports",
     "sam_shared_records", "sam_project_locks", "sam_offline_projects", "sam_offline_sessions", "sam_offline_history",
     "sam_issue_notifications", "sam_checkout_generations", "sam_activity_posts", "sam_activity_read_state",
-    "sam_activity_owners",
+    "sam_activity_owners", "sam_project_sharing", "sam_project_shares",
 ];
 /// Rows that point at the revisions or at the migration mapping: moved out before their parents change key, then back.
 const CHILDREN: &[(&str, &str)] = &[

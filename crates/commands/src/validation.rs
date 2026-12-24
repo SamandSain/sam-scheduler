@@ -545,7 +545,10 @@ pub fn validate(doc: &ProjectDocument) -> Result<()> {
     // refuses with the loop list (`schedule_log::relationship_loops`; real-cca-16146 holds seven). Editing in SAM still
     // refuses a loop it would create.
     if visited != tasks.len() && doc.source_xer.is_none() {
-        return Err("Relationships contain a cycle".into());
+        return Err(match crate::circular::made_by(input) {
+            Some(path) => format!("The relationships would go round in a loop: {path}. Each activity would wait for the next, so none of them could start."),
+            None => "Relationships contain a cycle".into(),
+        });
     }
     let s = &doc.settings;
     if s.default_project != input.project.id {

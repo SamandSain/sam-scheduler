@@ -157,7 +157,7 @@ What the server offers:
 
 * One tool for every read and every preview in `help --json`, named `sam_` and the operation with dots as underscores, for example `sam_activities_list`, `sam_activities_add_preview`, `sam_schedule_preview`. Each has a plain description and an input schema. Reads and previews write nothing.
 * `sam_commit` saves exactly a preview: send the preview's fingerprint and its lines, with the same request. A person approves every `sam_commit` (the tool asks the client to confirm every call).
-* In this version the list holds 180 tools by default: 179 reads and previews, and `sam_commit`. `sam_commit_without_asking` is a 181st only while an administrator has named projects for it.
+* In this version the list holds 182 tools by default: 181 reads and previews, and `sam_commit`. `sam_commit_without_asking` is a 183rd only while an administrator has named projects for it.
 * `sam_commit_without_asking` is off by default. It is listed only while an administrator has named projects in SAM's Admin Preferences (Options, Agents), and it saves a preview without a person's approval only on those named projects; on every other project it refuses and writes nothing (use `sam_commit` there). With nothing named, the tool does not exist, and `--read-only` removes both commit tools.
 * Resources: `sam://registry`, `sam://local/projects`, `sam://local/projects/ID` and `sam://local/projects/ID/activities` (a page at a time; `offset`, `limit` and `wbs` narrow it).
 

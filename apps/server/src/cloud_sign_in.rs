@@ -5,9 +5,12 @@
 //! works once, for two minutes at most, on the server it names. It carries no rights: seat, role and project access are
 //! always read from this server's own database. Without SAM_CLOUD_SIGNIN_KEYS the sign-in is off and nothing changes.
 //!
+//! A pass can also be about somebody outside the team, a guest (sharing.rs). It then names no account but their email
+//! address, which the site has checked, and says whether their own plan lets them edit what others share with them.
+//!
 //! A pass is `sc1.<claims, hex>.<signature, hex>`: Ed25519 over a fixed prefix and the claims' exact bytes. The kind of
 //! signature is fixed here and never read from the pass.
-use crate::{accounts::ACCOUNT_LOCK, error::Failure, passwords::{Session, issue_session, valid_username}, settings, store::Store};
+use crate::{accounts::ACCOUNT_LOCK, error::Failure, passwords::{Session, issue_session, valid_username}, settings, sharing, store::Store};
 use ring::signature::{ED25519, UnparsedPublicKey};
 use serde::Deserialize;
 
@@ -39,6 +42,16 @@ struct Claims {
     jti: String,
     iat: i64,
     exp: i64,
+    /// The person's name and address. Servers before 0.4.9 refuse a pass that has them, so the site leaves them out there.
+    #[serde(default)]
+    name: Option<String>,
+    #[serde(default)]
+    email: Option<String>,
+    /// Not on this server's team: `sub` is the address again, not an account.
+    #[serde(default)]
+    guest: bool,
+    #[serde(default)]
+    may_edit: bool,
 }
 
 fn unhex(text: &str) -> Option<Vec<u8>> {
@@ -93,8 +106,11 @@ fn check(config: &Config, pass: &str, now: i64) -> Result<Claims, Failure> {
         let claims: Claims = serde_json::from_slice(&claims).ok()?;
         let in_time = claims.iat <= now + CLOCK_SKEW && claims.exp > now && claims.exp > claims.iat && claims.exp - claims.iat <= MAX_LIFE;
         let named = claims.iss == config.site && claims.aud == config.address && valid_username(&claims.sub);
+        let known = claims.name.as_ref().is_none_or(|name| !name.trim().is_empty() && name.chars().count() <= 120 && !name.chars().any(char::is_control))
+            && claims.email.as_deref().is_none_or(sam_domain::sharing::is_email)
+            && if claims.guest { claims.email.as_deref() == Some(claims.sub.as_str()) } else { !claims.may_edit };
         let id = (16..=64).contains(&claims.jti.len()) && claims.jti.bytes().all(|b| b.is_ascii_alphanumeric());
-        (in_time && named && id).then_some(claims)
+        (in_time && named && known && id).then_some(claims)
     };
     open().ok_or(Failure::CloudPassRefused)
 }
@@ -105,12 +121,13 @@ pub(crate) fn methods() -> Result<serde_json::Value, Failure> {
 }
 
 impl Store {
-    pub(crate) async fn cloud_login(&self, pass: &str) -> Result<Session, Failure> {
+    /// `link` is the secret of the project link the person came with, if any.
+    pub(crate) async fn cloud_login(&self, pass: &str, link: Option<&str>) -> Result<Session, Failure> {
         let config = config()?.ok_or_else(|| Failure::Invalid("Sign-in with Sam&Sain Cloud is off on this server. Sign in with a SAM password.".into()))?;
-        self.cloud_login_at(&config, pass, chrono::Utc::now().timestamp()).await
+        self.cloud_login_at(&config, pass, link, chrono::Utc::now().timestamp()).await
     }
 
-    async fn cloud_login_at(&self, config: &Config, pass: &str, now: i64) -> Result<Session, Failure> {
+    pub(crate) async fn cloud_login_at(&self, config: &Config, pass: &str, link: Option<&str>, now: i64) -> Result<Session, Failure> {
         let claims = check(config, pass, now)?;
         let mut client = self.pool().get().await?;
         let tx = client.transaction().await?;
@@ -122,12 +139,22 @@ impl Store {
             &[&claims.jti],
 ).await?;
         if first != 1 { return Err(Failure::CloudPassRefused); }
-        // The account as it is now: somebody switched off a moment ago is not let in by a pass made before that.
-        let row = tx.query_opt(
-            "SELECT account_id, revision FROM sam_accounts WHERE lower(account_id) = lower($1) AND NOT disabled AND deleted_at IS NULL FOR UPDATE",
-            &[&claims.sub],
+        let known = claims.email.as_deref().map(|email| sharing::Known { email, name: claims.name.as_deref().map(str::trim) });
+        let (id, revision) = match &known {
+            Some(who) if claims.guest => sharing::guest_signs_in(&tx, who, claims.may_edit, link).await?,
+            _ => {
+                // The account as it is now: somebody switched off a moment ago is not let in by a pass made before that.
+                let row = tx.query_opt(
+                    "SELECT account_id, revision FROM sam_accounts a WHERE lower(account_id) = lower($1) AND NOT disabled AND deleted_at IS NULL
+                     AND NOT EXISTS (SELECT 1 FROM sam_guests g WHERE g.account_id = a.account_id) FOR UPDATE",
+                    &[&claims.sub],
 ).await?.ok_or(Failure::CloudPassRefused)?;
-        let session = issue_session(&tx, &row.get::<_, String>(0), row.get(1), "Signed in with Sam&Sain Cloud.").await?;
+                let id: String = row.get(0);
+                if let Some(who) = &known { sharing::member_signs_in(&tx, &id, who).await?; }
+                (id, row.get(1))
+            }
+        };
+        let session = issue_session(&tx, &id, revision, "Signed in with Sam&Sain Cloud.").await?;
         tx.commit().await?;
         Ok(session)
     }

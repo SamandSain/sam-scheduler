@@ -51,6 +51,22 @@ fn the_cloud_sites_own_example_is_accepted() {
     assert_eq!(keys, public(1));
     assert_eq!(check(&config, pass, NOW).unwrap().sub, "planner");
     assert!(refused(check(&config, pass, NOW + 60)));
+    // Somebody outside the team (portal/tests/shared-projects.test.ts).
+    let guest = "sc1.7b22697373223a2268747470733a2f2f636c6f75642e73616d616e647361696e2e636f6d222c22617564223a2268747470733a2f2f61636d652e636c6f75642e73616d616e647361696e2e636f6d222c22737562223a2264616e61406578616d706c652e636f6d222c226a7469223a2230313233343536373839616263646566222c22696174223a313830303030303030302c22657870223a313830303030303036302c226e616d65223a2244616e612052656964222c22656d61696c223a2264616e61406578616d706c652e636f6d222c226775657374223a747275652c226d61795f65646974223a747275657d.8cbaa577308f88a6995d8cdb998b2c6cde94131a18e6555fff8c0f202561463ed785facb3e49cf5846f8d92ff4dd92ddd479bc7cd518b79d4b9f8ca6e56dd102";
+    let claims = check(&config, guest, NOW).unwrap();
+    assert_eq!((claims.sub.as_str(), claims.email.as_deref(), claims.name.as_deref(), claims.guest, claims.may_edit), ("dana@example.com", Some("dana@example.com"), Some("Dana Reid"), true, true));
+}
+
+#[test]
+fn a_pass_about_a_guest_names_no_account_and_a_members_claims_no_right() {
+    let config = config_for(&[1]);
+    let with = |more: Value| { let mut c = claims("0123456789abcdef"); for (key, value) in more.as_object().unwrap() { c[key] = value.clone(); } check(&config, &sign(1, &c), NOW) };
+    assert!(with(json!({"name": "Ann Planner", "email": "ann@example.com"})).is_ok());
+    assert!(refused(with(json!({"may_edit": true}))), "only a guest's pass speaks of editing");
+    assert!(refused(with(json!({"guest": true}))), "a guest is known by their address");
+    assert!(refused(with(json!({"guest": true, "email": "dana@example.com"}))), "and not by an account of the team");
+    assert!(refused(with(json!({"email": "not an address"}))));
+    assert!(refused(with(json!({"email": "ann@example.com", "name": "a\nb"}))));
 }
 
 #[test]
@@ -108,17 +124,17 @@ async fn a_pass_signs_in_once_and_only_a_live_account() {
 
     let pass = sign(1, &claims("aaaaaaaaaaaaaaaa"));
     // A session can be sent but not looked into, so its account is read as the caller would receive it.
-    let session = serde_json::to_value(store.cloud_login_at(&config, &pass, NOW).await.unwrap()).unwrap();
+    let session = serde_json::to_value(store.cloud_login_at(&config, &pass, None, NOW).await.unwrap()).unwrap();
     assert_eq!(session["account_id"], "planner");
     let held: i64 = client.query_one(
         "SELECT count(*) FROM sam_password_sessions WHERE account_id = 'planner' AND expires_at > statement_timestamp() + interval '11 hours'", &[],
 ).await.unwrap().get(0);
     assert_eq!(held, 1, "the session is a normal SAM session");
-    assert!(refused(store.cloud_login_at(&config, &pass, NOW).await), "a pass works once");
+    assert!(refused(store.cloud_login_at(&config, &pass, None, NOW).await), "a pass works once");
 
     // Two tries with one pass at the same moment: exactly one is let in.
     let twice = sign(1, &claims("bbbbbbbbbbbbbbbb"));
-    let (a, b) = tokio::join!(store.cloud_login_at(&config, &twice, NOW), store.cloud_login_at(&config, &twice, NOW));
+    let (a, b) = tokio::join!(store.cloud_login_at(&config, &twice, None, NOW), store.cloud_login_at(&config, &twice, None, NOW));
     assert_eq!([a.is_ok(), b.is_ok()].iter().filter(|ok| **ok).count(), 1);
 
     // As SAM's window asks, before anybody has an account here. Nothing is set in this process, so the sign-in is off.
@@ -138,9 +154,9 @@ async fn a_pass_signs_in_once_and_only_a_live_account() {
 
     let mut stranger = claims("cccccccccccccccc");
     stranger["sub"] = json!("nobody");
-    assert!(refused(store.cloud_login_at(&config, &sign(1, &stranger), NOW).await));
+    assert!(refused(store.cloud_login_at(&config, &sign(1, &stranger), None, NOW).await));
     client.execute("UPDATE sam_accounts SET disabled = true WHERE account_id = 'planner'", &[]).await.unwrap();
-    assert!(refused(store.cloud_login_at(&config, &sign(1, &claims("dddddddddddddddd")), NOW).await), "a switched-off account");
+    assert!(refused(store.cloud_login_at(&config, &sign(1, &claims("dddddddddddddddd")), None, NOW).await), "a switched-off account");
     drop(client);
     root.pool().get().await.unwrap().batch_execute(&format!("DROP SCHEMA {schema} CASCADE")).await.unwrap();
 }

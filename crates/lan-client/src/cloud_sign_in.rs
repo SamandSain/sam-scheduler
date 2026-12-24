@@ -93,10 +93,11 @@ fn connect_url(origin: &Url, site: &Url, state: &str, verifier: &str, redirect: 
     Ok(url.into())
 }
 
-/// The code for a session: the site trades it for a pass, the server takes the pass. Returns the SAM account's name.
+/// The code for a session: the site trades it for a pass, the server takes the pass. Returns the SAM account's name. `link` is
+/// the secret of the project link the person came with: it lets in somebody the server does not know yet.
 #[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
 #[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
-async fn trade(origin: &Url, site: &Url, code: &str, verifier: &str) -> Result<String, String> {
+async fn trade(origin: &Url, site: &Url, code: &str, verifier: &str, link: Option<&str>) -> Result<String, String> {
     let response = http_client()?.post(site.join("/api/connect/token").map_err(|_| "The cloud site's address is not valid.")?)
 .json(&serde_json::json!({ "code": code, "verifier": verifier })).send().await
 .map_err(|_| "Sam&Sain Cloud could not be reached. Check your connection and sign in again.")?;
@@ -105,7 +106,7 @@ async fn trade(origin: &Url, site: &Url, code: &str, verifier: &str) -> Result<S
     if !https(&address).is_some_and(|address| address.origin() == origin.origin()) {
         return Err("This sign-in is for another server, so SAM did not use it.".into());
     }
-    Client::sign_in_with_pass(origin.as_str(), &pass).await
+    Client::sign_in_with_pass(origin.as_str(), &pass, link).await
 }
 
 /// The browser: the page to go to, and what this page must keep (for this tab only) to finish when it comes back. `random` is
@@ -121,13 +122,13 @@ pub fn leave(origin: &str, site: &str, random: &[u8; 64]) -> Result<(String, Str
 
 /// The browser, back from the site: `fragment` is what followed "#", `kept` is what `leave` gave. Returns the SAM account's name.
 #[cfg(target_arch = "wasm32")]
-pub async fn come_back(origin: &str, fragment: &str, kept: &str) -> Result<String, String> {
+pub async fn come_back(origin: &str, fragment: &str, kept: &str, link: Option<&str>) -> Result<String, String> {
     const AGAIN: &str = "The sign-in was not finished on this page. Choose Sign in with Sam&Sain again.";
     let origin = server_origin(origin)?;
     let mut parts = kept.split(' ');
     let (Some(state), Some(verifier), Some(site)) = (parts.next(), parts.next(), parts.next().and_then(https)) else { return Err(AGAIN.into()) };
     let code = Url::parse(&format!("http://127.0.0.1/?{fragment}")).ok().and_then(|url| code_of(&url, state)).ok_or(AGAIN)?;
-    trade(&origin, &site, &code, verifier).await
+    trade(&origin, &site, &code, verifier, link).await
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -144,7 +145,7 @@ impl CloudSignIn {
     }
 
     /// Waits for the browser, then signs in. Returns the SAM account's name. Setting `cancelled` ends the wait.
-    pub fn finish(self, cancelled: &AtomicBool) -> Result<String, String> {
+    pub fn finish(self, cancelled: &AtomicBool, link: Option<&str>) -> Result<String, String> {
         let until = Instant::now() + WAIT;
         let code = loop {
             if cancelled.load(Ordering::Relaxed) { return Err("The sign-in was cancelled.".into()); }
@@ -157,7 +158,7 @@ impl CloudSignIn {
             }
         };
         drop(self.listener);
-        trade(&self.origin, &self.site, &code, &self.verifier)
+        trade(&self.origin, &self.site, &code, &self.verifier, link)
     }
 }
 
@@ -266,7 +267,7 @@ mod tests {
         let attempt = CloudSignIn::begin("https://acme.cloud.samandsain.com", "https://cloud.samandsain.com").unwrap();
         let port = attempt.listener.local_addr().unwrap().port();
         let cancelled = std::sync::Arc::new(AtomicBool::new(false));
-        let waiting = std::thread::spawn({ let cancelled = cancelled.clone(); move || attempt.finish(&cancelled) });
+        let waiting = std::thread::spawn({ let cancelled = cancelled.clone(); move || attempt.finish(&cancelled, None) });
         let mut stranger = TcpStream::connect((Ipv4Addr::LOCALHOST, port)).unwrap();
         write!(stranger, "GET /signed-in?code={CODE}&state=guess HTTP/1.1\r\n\r\n").unwrap();
         let mut reply = String::new();

@@ -62,13 +62,18 @@ pub(crate) async fn insert_revision(
         let text = std::str::from_utf8(payload).map_err(Failure::internal)?;
         let compact = Slots::inspect(text).and_then(|slots| slots.detach(doc)).map_err(Failure::Invalid)?;
         for source in sources.into_iter().flatten() {
-            tx.execute(
-                "INSERT INTO sam_xer_sources(sha256,bytes) VALUES ($1,$2) ON CONFLICT (sha256) DO NOTHING",
-                &[&source.sha256, &source.bytes],
-).await?;
-            let row = tx.query_one("SELECT bytes=$2 FROM sam_xer_sources WHERE sha256=$1 FOR KEY SHARE",
-                &[&source.sha256, &source.bytes]).await?;
-            if !row.get::<_, bool>(0) {
+            // Nearly every save finds the file there already: PostgreSQL then checks it by its digest, and the file, often the
+            // biggest part of a project, is not sent to it again.
+            const STORED: &str = "SELECT encode(sha256(bytes), 'hex') = $1 AND octet_length(bytes) = $2 FROM sam_xer_sources WHERE sha256 = $1 FOR KEY SHARE";
+            let length = i32::try_from(source.bytes.len()).map_err(|_| Failure::Invariant("A retained XER is longer than PostgreSQL stores."))?;
+            let stored = match tx.query_opt(STORED, &[&source.sha256, &length]).await? {
+                Some(row) => row,
+                None => {
+                    tx.execute("INSERT INTO sam_xer_sources(sha256,bytes) VALUES ($1,$2) ON CONFLICT (sha256) DO NOTHING", &[&source.sha256, &source.bytes]).await?;
+                    tx.query_one(STORED, &[&source.sha256, &length]).await?
+                }
+            };
+            if !stored.get::<_, bool>(0) {
                 return Err(Failure::Invariant("Retained XER conflicts with its stored SHA-256."));
             }
         }

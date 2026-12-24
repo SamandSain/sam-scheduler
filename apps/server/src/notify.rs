@@ -46,6 +46,7 @@ impl Store {
         let rows = tx.query(
             "SELECT m.account_id, s.payload->>'sender' FROM sam_project_memberships m
              JOIN sam_accounts a ON a.account_id = m.account_id AND NOT a.disabled
+             AND NOT EXISTS (SELECT 1 FROM sam_guests g WHERE g.account_id = a.account_id AND g.kind = 'link')
              LEFT JOIN sam_mail_settings s ON s.account_id = m.account_id AND s.payload->>'protocol' = 'smtp'
              WHERE m.project_id = $1 ORDER BY m.account_id", &[&project]).await?;
         tx.commit().await?;

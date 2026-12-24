@@ -2,6 +2,19 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.9]
+
+- **Work in one project together.** On a shared server you see who else has the project open, where they are, and their changes as they make them. Click somebody's circle to follow them. Changes save by themselves, and Undo takes back only your own.
+- **Share a project.** The new Share button gives one project to somebody by email or with a link, as Viewer, Commenter or Editor. People outside your team see only what you shared. They see no costs or rates unless you turn that on. Projects others share with you are in Open Project under Shared with me. On your own server, sharing outside your team is off until you turn it on.
+- **Hidden costs on a shared server: update if you use this.** An account whose security profile hides costs could still receive them inside the kept copy of an imported file, inside baselines, and in a few saved records. The server now takes them out everywhere. These accounts can also open a project that has been scheduled, which failed before.
+- **Circular relationships.** When relationships run in a loop, a new window shows every loop, suggests which relationship to delete, and says why. Schedule opens it when it finds one.
+- **Trace Driving Path** has a window of its own.
+- **Schedule Comparison setup** starts with quick choices and lists the submissions you recorded.
+- **Earned schedule in the Baseline Variance report:** SPI(t) and the finish at the current pace.
+- **Gantt:** the shaded days are the project calendar's own days off and holidays, not always Saturday and Sunday.
+- **Small screens:** windows fit the smallest screen SAM supports.
+- **Server:** when many people save at once, requests wait their turn instead of being refused.
+
 ## [0.4.8]
 
 - **Schedule Comparison shows its results.** A new Results tab says how many days the project finish moved, then gives you a chart with dates on it, every milestone that moved and by how much, and every change in one list. Before, the changes were only in the report file.

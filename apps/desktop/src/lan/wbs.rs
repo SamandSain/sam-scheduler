@@ -122,22 +122,22 @@ impl App {
         }
         let remote = self.lan.remote.as_mut().ok_or("No shared project is open.")?;
         let preview = result.map_err(|error| {
-            if error.status == Some(403) {
+            if error.status == Some(403) && !error.needs_another_role() {
                 remote.role = Some(Role::Viewer);
             }
-            if matches!(error.status, Some(403 | 409)) {
+            if matches!(error.status, Some(403 | 409)) && !error.needs_another_role() {
                 remote.refresh_required = true;
             }
             refusal(&error, "this change")
         })?;
         if preview.project.revision != request.expected_revision
             || remote.full()?.revision != request.expected_revision
-            || preview_identity([(request.expected_revision, &preview.project.state)])? != preview.preview_sha256
+            || (remote.sees_everything() && preview_identity([(request.expected_revision, &preview.project.state)])? != preview.preview_sha256)
         {
             remote.refresh_required = true;
             return Err("The server's reply was not what SAM expected. Nothing was saved. Refresh before retrying.".into());
         }
-        let staged = session_for(&remote.id, &preview.project)?;
+        let staged = session_for(&remote.id, &preview.project, remote.sees_everything())?;
         let base = self.session.as_ref().ok_or("No shared project is open.")?;
         let review = base.review_server_preview(&staged, commands)?;
         self.lan.wbs_approval = Some(PreviewCommit { request, preview_sha256: preview.preview_sha256 });

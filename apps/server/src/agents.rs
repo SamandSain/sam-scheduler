@@ -336,6 +336,10 @@ pub(crate) async fn attribute(
 async fn person(store: &Store, headers: &HeaderMap) -> Result<Account, Failure> {
     let digest = credential(headers).ok_or(Failure::Unauthorized)?;
     let account = store.account(digest).await?;
+    // Everybody who opened one link shares its account, so nobody connects an app or makes a token with it.
+    if account.guest == Some(crate::sharing::Guest::Link) {
+        return Err(Failure::Forbidden);
+    }
     if store
 .pool()
 .get()

@@ -146,6 +146,13 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
         }
         ui.end_row();
     });
+    // A project's address or link pasted here opens it: its server and the project are both in it.
+    if let Some((server, target)) = sam_domain::sharing::read_address(origin) {
+        *origin = server.clone();
+        shown.action = Some(Action::OpenTarget { origin: server, target });
+        shown.close = true;
+        return shown;
+    }
     if *origin != old_origin {
         *picker = Picker::default();
         id.clear();
@@ -158,10 +165,11 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
     let cols = picker.columns(ui);
     let display = match picker.portfolio.as_ref().and_then(|p| picker.portfolios.as_ref()?.iter().find(|x| &x.0 == p)) {
         Some((_, name, _)) => format!("Display: Portfolio {name}"),
+        None if picker.shared_with_me => "Display: Shared with me".to_owned(),
         None => "Display: All projects".to_owned(),
     };
     let empty = if !server_typed {
-        Some("Type your SAM server address, then choose Sign In.")
+        Some("Type your SAM server address, then choose Sign In. Or paste the link to a project.")
     } else if busy && !picker.loaded() {
         Some("Waiting for the server…")
     } else if !signed {
@@ -169,7 +177,7 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
     } else if !picker.loaded() {
         Some("No projects listed yet.")
     } else if picker.project_count() == 0 {
-        Some("No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Shared Project...")
+        Some(if picker.shared_with_me { "Nobody has shared a project with you on this server yet." } else { "No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Shared Project..." })
     } else {
         None
     };
@@ -273,8 +281,11 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
     }
     if let Some(bar) = &panel.display {
         egui::Popup::menu(bar).show(|ui| {
-            if ui.selectable_label(picker.portfolio.is_none(), "All projects").clicked() {
-                picker.portfolio = None;
+            if ui.selectable_label(picker.portfolio.is_none() && !picker.shared_with_me, "All projects").clicked() {
+                (picker.portfolio, picker.shared_with_me) = (None, false);
+            }
+            if ui.selectable_label(picker.shared_with_me, "Shared with me").clicked() {
+                (picker.portfolio, picker.shared_with_me) = (None, true);
             }
             match picker.portfolios.clone() {
                 Some(list) if list.is_empty() => {
@@ -283,7 +294,7 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
                 Some(list) => {
                     for (pid, name, _) in &list {
                         if ui.selectable_label(picker.portfolio.as_deref() == Some(pid.as_str()), format!("Portfolio {name}")).clicked() {
-                            picker.portfolio = Some(pid.clone());
+                            (picker.portfolio, picker.shared_with_me) = (Some(pid.clone()), false);
                         }
                     }
                 }

@@ -55,7 +55,7 @@ struct Manifest {
 }
 
 fn job_account(id: String, token_digest: [u8; 32]) -> Account {
-    Account { id, token_digest, need: Need::Project(Privilege::View), global: None, also: Vec::new(), also_items: Vec::new(), resources: Vec::new() }
+    Account { id, token_digest, need: Need::Project(Privilege::View), global: None, also: Vec::new(), also_items: Vec::new(), resources: Vec::new(), guest: None }
 }
 
 fn clip(text: &str) -> String {

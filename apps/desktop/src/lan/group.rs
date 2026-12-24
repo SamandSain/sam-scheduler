@@ -58,7 +58,9 @@ impl Group {
             return Err("The server returned a different project group than expected.".into());
         }
         ids.iter().zip(saved).map(|(id, member)| {
-            Ok((id.clone(), session_for(id, &member.project)?))
+            // The server checked each project's dates before it sent them, and does not say here whether this person sees
+            // everything in them. Without that the check cannot be made again.
+            Ok((id.clone(), session_for(id, &member.project, true).or_else(|_| session_for(id, &member.project, false))?))
         }).collect()
     }
 }

@@ -39,20 +39,44 @@ fn this_tab() -> Option<Storage> {
     web_sys::window()?.session_storage().ok().flatten()
 }
 
+/// What this tab opens after that sign-in: the "#" part of the address the person came with.
+const OPEN_AFTER: &str = "sam.open-after";
+
+/// What the page's address points at: a project's link or a project.
+pub(crate) fn address_target() -> Option<sam_domain::sharing::Target> {
+    sam_domain::sharing::read_fragment(&web_sys::window()?.location().hash().ok()?)
+}
+
+/// Shows the open project in the page's address, so a reload, a bookmark or a copied address opens it again. The address of a
+/// link stays while somebody only visits it.
+pub(crate) fn show_address(origin: &str, project: Option<&str>, visiting: bool) {
+    if visiting && project.is_some() { return; }
+    let address = project.map_or_else(|| "/".to_owned(), |project| sam_domain::sharing::project_address(origin, project));
+    if let Some(history) = web_sys::window().and_then(|window| window.history().ok()) {
+        let _ = history.replace_state_with_url(&wasm_bindgen::JsValue::NULL, "", Some(&address));
+    }
+}
+
 /// Sends this page to the cloud site to sign in. The page is replaced, so nothing after this matters unless it fails.
-pub(crate) fn leave_to_sign_in(origin: &str, site: &str) -> Result<(), String> {
+pub(crate) fn leave_to_sign_in(origin: &str, site: &str, target: Option<&sam_domain::sharing::Target>) -> Result<(), String> {
     const CANNOT: &str = "This browser would not start the sign-in. Try another browser, or use a SAM password.";
     let window = web_sys::window().ok_or(CANNOT)?;
     let mut random = [0_u8; 64];
     window.crypto().and_then(|crypto| crypto.get_random_values_with_u8_array(&mut random)).map_err(|_| CANNOT)?;
     let (url, kept) = sam_lan_client::cloud_sign_in::leave(origin, site, &random)?;
-    this_tab().and_then(|store| store.set_item(AWAY, &kept).ok()).ok_or(CANNOT)?;
+    let store = this_tab().ok_or(CANNOT)?;
+    store.set_item(AWAY, &kept).map_err(|_| CANNOT)?;
+    let after = target.map(|target| match target {
+        sam_domain::sharing::Target::Link(token) => sam_domain::sharing::link_address("", token),
+        sam_domain::sharing::Target::Project(id) => sam_domain::sharing::project_address("", id),
+    });
+    let _ = match after { Some(after) => store.set_item(OPEN_AFTER, after.trim_start_matches('/')), None => store.remove_item(OPEN_AFTER) };
     window.location().assign(&url).map_err(|_| CANNOT.to_owned())
 }
 
 /// What the cloud site sent back and what this tab kept, once: both are cleared here, and the code leaves the address bar.
 /// None when this page was opened in any other way.
-pub(crate) fn back_from_sign_in() -> Option<(String, String)> {
+pub(crate) fn back_from_sign_in() -> Option<(String, String, Option<sam_domain::sharing::Target>)> {
     let window = web_sys::window()?;
     let fragment = window.location().hash().ok()?.strip_prefix('#')?.to_owned();
     if !fragment.contains("code=") {
@@ -61,8 +85,9 @@ pub(crate) fn back_from_sign_in() -> Option<(String, String)> {
     let _ = window.history().and_then(|history| history.replace_state_with_url(&wasm_bindgen::JsValue::NULL, "", Some("/")));
     let store = this_tab()?;
     let kept = store.get_item(AWAY).ok().flatten();
-    let _ = store.remove_item(AWAY);
-    Some((fragment, kept?))
+    let target = store.get_item(OPEN_AFTER).ok().flatten().and_then(|after| sam_domain::sharing::read_fragment(&after));
+    let _ = (store.remove_item(AWAY), store.remove_item(OPEN_AFTER));
+    Some((fragment, kept?, target))
 }
 
 /// This tab's SAM session, kept so a reload of the page does not sign the person out. sessionStorage only: this tab, gone

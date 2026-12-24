@@ -25,6 +25,7 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | ash | 0.38.0+1.3.281 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | async-broadcast | 0.7.2 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | async-channel | 2.5.0 | Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT |
+| async-compression | 0.4.54 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | async-executor | 1.14.1 | Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT |
 | async-io | 2.6.0 | Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT |
 | async-lock | 3.5.0 | Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT |
@@ -77,6 +78,8 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | codespan-reporting | 0.13.1 | Apache-2.0 | LICENSE |
 | color | 0.3.3 | Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT |
 | combine | 4.6.9 | MIT | LICENSE |
+| compression-codecs | 0.4.49 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
+| compression-core | 0.4.34 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | concurrent-queue | 2.5.0 | Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT |
 | connection-string | 0.2.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | const-oid | 0.10.3 | Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT |
@@ -483,6 +486,7 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | wasm-bindgen-macro | 0.2.130 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | wasm-bindgen-macro-support | 0.2.130 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | wasm-bindgen-shared | 0.2.130 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
+| wasm-streams | 0.4.2 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | wayland-backend | 0.3.17 | MIT | LICENSE.txt |
 | wayland-client | 0.31.15 | MIT | LICENSE.txt |
 | wayland-csd-frame | 0.3.0 | MIT | LICENSE |

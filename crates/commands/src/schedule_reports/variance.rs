@@ -11,6 +11,9 @@ pub struct VarianceFigures {
     pub finish_variance_days: f64,
     pub milestones_late: usize,
     pub milestones_total: usize,
+    /// Absent before any work is done.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub earned_schedule: Option<super::earned_schedule::EarnedSchedule>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -40,7 +43,7 @@ pub struct VarianceReport {
     pub rows: Vec<VarianceRow>,
 }
 
-use super::read::{Ctx, day, days_text, show, show_actual, started};
+use super::read::{Ctx, day, days_text, length_text, show, show_actual, started};
 use super::Options;
 use crate::Result;
 use crate::report_page::{Align, Cell, Column, Figure, Page, Row, Tone};
@@ -95,6 +98,7 @@ pub(super) fn build(ctx: &Ctx, opts: &Options) -> Result<VarianceReport> {
         forecast_finish: day(&forecast_finish).to_owned(),
         milestones_late: milestones.late,
         milestones_total: milestones.total,
+        earned_schedule: super::earned_schedule::build(ctx)?,
     };
     Ok(VarianceReport { header, message: None, figures: Some(figures), rows })
 }
@@ -129,6 +133,17 @@ pub(super) fn page(report: &VarianceReport, printed: &str) -> Page {
             Figure { label: "Finish variance".into(), value: days_text(f.finish_variance_days), note: None, tone: tone(f.finish_variance_days) },
             Figure { label: "Milestones late".into(), value: format!("{} of {}", f.milestones_late, f.milestones_total), note: None, tone: Tone::Plain },
         ];
+        if let Some(e) = &f.earned_schedule {
+            let pace = if e.spi_t < 1.0 { Tone::Red } else if e.spi_t > 1.0 { Tone::Green } else { Tone::Plain };
+            page.figures.push(Figure { label: "Finish at this pace".into(), value: show(&e.finish_at_this_pace), note: None, tone: pace });
+            page.notes.push(format!(
+                "Earned schedule: {} working days have passed; the work done is what the baseline had planned after {}. SPI(t) {:.2}.",
+                length_text(e.passed_days).trim_end_matches('d'),
+                length_text(e.earned_days).trim_end_matches('d'),
+                e.spi_t
+));
+            page.notes.push(format!("Work is measured by {}. Finish at this pace = the baseline's length divided by SPI(t).", e.measured_by));
+        }
     }
     let col = |t: &str, share: f32, align: Align| Column { title: t.into(), share, align, ticks: vec![] };
     page.table.columns = vec![

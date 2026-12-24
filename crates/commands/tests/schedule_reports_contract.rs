@@ -70,6 +70,31 @@ fn variance_is_negative_when_later_and_the_largest_finish_slip_comes_first() {
     assert_eq!(r.figures.unwrap().finish_variance_days, -5.0);
 }
 
+/// The baseline is 56 working hours over 4 days: A 8 on Monday, B 16 and D 24 from Tuesday, C 8 on Thursday. On Wednesday morning, after 2
+/// days, only A is done: the baseline had planned that after 1 day, so SPI(t) is 0.5 and 4 days become 8 (Wednesday 12 May).
+#[test]
+fn earned_schedule_is_the_time_the_baseline_needed_for_the_work_done() {
+    let mut s = project(true);
+    assert!(variance(&s).figures.unwrap().earned_schedule.is_none(), "nothing is done yet");
+    let progress = |s: &mut Session, id: &str, status: &str, start: &str, finish: Option<&str>, remaining: u32| {
+        exec(s, json!({"command":"activity_progress","id":id,"status":status,"actual_start":start,"actual_finish":finish,"remaining_duration_hours":remaining}));
+    };
+    let to = |s: &mut Session, date: &str| exec(s, json!({"command":"project_details","name":"Invented","planned_start":"2027-05-03 08:00","data_date":date}));
+    to(&mut s, "2027-05-05 08:00");
+    progress(&mut s, "A", "completed", "2027-05-03 08:00", Some("2027-05-03 16:00"), 0);
+    s.schedule().unwrap();
+    let e = variance(&s).figures.unwrap().earned_schedule.unwrap();
+    assert_eq!((e.measured_by.as_str(), e.passed_days, e.earned_days, e.baseline_days, e.spi_t), ("planned duration", 2.0, 1.0, 4.0, 0.5));
+    assert_eq!(e.finish_at_this_pace, "2027-05-12");
+    // D as well by Wednesday morning: 32 hours, which the baseline had planned during Wednesday (8 + 16 on Tuesday + 8 of Wednesday's 16).
+    progress(&mut s, "D", "completed", "2027-05-04 08:00", Some("2027-05-04 16:00"), 0);
+    s.schedule().unwrap();
+    let e = variance(&s).figures.unwrap().earned_schedule.unwrap();
+    assert_eq!((e.passed_days, e.earned_days, e.spi_t), (2.0, 2.5, 1.25));
+    let page = pages(&build(s.state(), None, &Options::new(ReportKind::BaselineVariance)).unwrap(), &Options::new(ReportKind::BaselineVariance));
+    assert!(page[0].notes[0].contains("SPI(t) 1.25") && page[0].figures.iter().any(|f| f.label == "Finish at this pace"), "{:?}", page[0].notes);
+}
+
 #[test]
 fn without_a_baseline_the_variance_report_says_so_and_stops() {
     let r = variance(&project(false));

@@ -21,6 +21,8 @@ pub mod lock_state;
 #[cfg(not(target_arch = "wasm32"))]
 pub use checkout::{CheckinStage, CheckoutStage};
 pub mod discussion;
+mod live;
+pub mod sharing;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod eppm;
 pub mod draft;
@@ -136,6 +138,18 @@ impl fmt::Display for RequestError {
 impl std::error::Error for RequestError {}
 
 impl RequestError {
+    /// The server's own sentence, without the code that `Display` puts in front of it ("SAM LAN 422 invalid_edit. ").
+    pub fn plain(&self) -> &str {
+        self.message.strip_prefix("SAM LAN ").and_then(|rest| rest.split_once(". "))
+.filter(|(head, _)| head.split(' ').count() == 2 && head.as_bytes().first().is_some_and(u8::is_ascii_digit))
+.map_or(self.message.as_str(), |(_, words)| words)
+    }
+
+    /// The person may still change this project, but not in this way (their role has no say over costs, for example).
+    pub fn needs_another_role(&self) -> bool {
+        self.status == Some(403) && self.message.starts_with("SAM LAN 403 privilege_required. ")
+    }
+
     /// A refusal built by the caller, with the status and wording a server response would carry.
     pub fn new(status: Option<u16>, current_revision: Option<i64>, message: impl Into<String>) -> Self {
         Self { status, current_revision, message: message.into() }
@@ -566,6 +580,11 @@ impl Client {
 
     pub async fn commit_activity_network(&self, id: &str, request: &PreviewCommit<sam_commands::activity_network::Request>) -> Result<ProjectRevision, RequestError> {
         self.edit_request(id, "activity-network", request).await
+    }
+
+    /// Saves a change without a Preview, in a live project. The answer has the same revision when nothing changed.
+    pub async fn save_activity_network_now(&self, id: &str, request: &sam_commands::activity_network::Request) -> Result<ProjectRevision, RequestError> {
+        self.edit_request(id, "activity-network-now", request).await
     }
 
     pub async fn preview_calendars(&self, id: &str, request: &sam_commands::calendars::Request) -> Result<SchedulePreview, RequestError> {

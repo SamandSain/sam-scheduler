@@ -39,6 +39,7 @@ fn job_account(id: String, token_digest: [u8; 32]) -> Account {
         also: vec![(Privilege::EditActivities, "a scheduled summarization stores a summary in the project".into())],
         also_items: Vec::new(),
         resources: Vec::new(),
+        guest: None,
     }
 }
 

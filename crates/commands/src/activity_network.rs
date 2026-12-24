@@ -68,6 +68,36 @@ pub enum Change {
     GlobalNames { changes: Vec<crate::GlobalNameChange> },
 }
 
+impl Change {
+    /// This change, made on `old`, as it belongs on `new`, a later version somebody else saved. The kinds that carry a whole row
+    /// keep what this person changed and take the rest from `new`, so a new duration does not bring an old name back. The other
+    /// kinds name one thing each and are the same on any version.
+    pub fn onto(self, old: &sam_domain::workspace::ProjectDocument, new: &sam_domain::workspace::ProjectDocument) -> Self {
+        fn keep<T: PartialEq + Clone>(mine: T, old: &T, new: &T) -> T { if mine == *old { new.clone() } else { mine } }
+        match self {
+            Self::UpsertActivityPrecise { previous_id: Some(before), id, name, wbs, duration_hours, activity_type } => {
+                let row = |doc: &sam_domain::workspace::ProjectDocument| {
+                    let activity = doc.input.activities.iter().find(|a| a.id == before)?;
+                    Some((doc.activity_names.get(&before).cloned().unwrap_or_default(), activity.wbs.clone(), activity.duration_hours, activity.activity_type.clone()))
+                };
+                let (Some(old), Some(new)) = (row(old), row(new)) else {
+                    return Self::UpsertActivityPrecise { previous_id: Some(before), id, name, wbs, duration_hours, activity_type };
+                };
+                Self::UpsertActivityPrecise {
+                    name: keep(name, &old.0, &new.0), wbs: keep(wbs, &old.1, &new.1), duration_hours: keep(duration_hours, &old.2, &new.2),
+                    activity_type: activity_type.map(|kind| keep(kind, &old.3, &new.3)), previous_id: Some(before), id,
+                }
+            }
+            Self::ProjectDetails { name, planned_start, data_date } => Self::ProjectDetails {
+                name: keep(name, &old.name, &new.name),
+                planned_start: keep(planned_start, &old.input.project.planned_start, &new.input.project.planned_start),
+                data_date: keep(data_date, &old.input.project.data_date, &new.input.project.data_date),
+            },
+            other => other,
+        }
+    }
+}
+
 impl From<Change> for Command {
     fn from(change: Change) -> Self {
         match change {

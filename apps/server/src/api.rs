@@ -46,6 +46,7 @@ impl IntoResponse for Failure {
             Self::Unauthorized => (StatusCode::UNAUTHORIZED, "unauthorized", None),
             Self::InvalidPassword => (StatusCode::UNAUTHORIZED, "invalid_password", None),
             Self::CloudPassRefused => (StatusCode::UNAUTHORIZED, "cloud_pass_refused", None),
+            Self::LinkClosed => (StatusCode::NOT_FOUND, "link_closed", None),
             Self::PasswordBusy => (StatusCode::TOO_MANY_REQUESTS, "password_busy", None),
             Self::SeatLimit(_) => (StatusCode::CONFLICT, "seat_limit", None),
             Self::ViewerSeat(_) => (StatusCode::UNPROCESSABLE_ENTITY, "viewer_seat", None),
@@ -125,6 +126,9 @@ impl FromRequestParts<Store> for Account {
         let need = parts.extensions.get::<axum::extract::MatchedPath>()
 .and_then(|matched| crate::authz::route_need(matched.as_str()))
 .ok_or(Failure::UnmappedRoute)?;
+        if let (Some(guest), Some(matched)) = (account.guest, parts.extensions.get::<axum::extract::MatchedPath>()) {
+            crate::sharing::admit(guest, need, matched.as_str(), &parts.method)?;
+        }
         let mut account = account.needing(need);
         account.global = parts.extensions.get::<axum::extract::MatchedPath>().and_then(|matched| crate::authz::route_global(matched.as_str()));
         // Refuse before the handler reads the body (the handler's own transaction decides again).
@@ -147,7 +151,7 @@ impl FromRequestParts<Store> for Account {
 
 pub(crate) fn router(store: Store) -> Router {
     let api = application_api(store.clone());
-    api.clone().merge(crate::agents::router(store, api))
+    api.clone().merge(crate::agents::router(store.clone(), api)).merge(crate::live::router(store))
 }
 
 fn application_api(store: Store) -> Router {
@@ -172,6 +176,10 @@ fn application_api(store: Store) -> Router {
 .route("/api/v1/session/ldap-login", post(ldap_login))
 .route("/api/v1/session/cloud-login", post(cloud_login))
 .route("/api/v1/session/methods", get(sign_in_methods))
+.route("/api/v1/session/link", post(link_login))
+.route("/api/v1/links/open", post(link_open))
+.route("/api/v1/admin/shares", get(admin_shares))
+.route("/api/v1/projects/{id}/sharing", get(sharing_read).post(sharing_change))
 .route("/api/v1/admin/ldap", get(ldap_read).post(ldap_commit))
 .route("/api/v1/admin/ldap-preview", post(ldap_preview))
 .route("/api/v1/session/logout", post(password_logout))
@@ -267,6 +275,7 @@ fn application_api(store: Store) -> Router {
 .route("/api/v1/projects/{id}/offline-reconnect", post(offline_reconnect))
 .route("/api/v1/projects/{id}/record-merge-preview", post(record_merge_preview))
 .route("/api/v1/projects/{id}/record-merge", post(record_merge_commit))
+.route("/api/v1/projects/{id}/undo", post(undo_own_change))
 .route("/api/v1/admin/offline", get(admin_offline).post(admin_offline_set))
 .route("/api/v1/eps", get(managed_eps_namespaces))
 .route("/api/v1/eps/directory", get(managed_eps).post(commit_managed_eps))
@@ -324,6 +333,7 @@ fn application_api(store: Store) -> Router {
 .route("/api/v1/projects/{id}/resource-distribution", post(save_resource_distribution))
 .route("/api/v1/projects/{id}/activity-network-preview", post(preview_activity_network))
 .route("/api/v1/projects/{id}/activity-network", post(save_activity_network))
+.route("/api/v1/projects/{id}/activity-network-now", post(save_activity_network_now))
 .route("/api/v1/projects/{id}/wbs-preview", post(preview_wbs))
 .route("/api/v1/projects/{id}/wbs", post(save_wbs))
 .route("/api/v1/projects/{id}/calendar-used-by", get(calendar_used_by))
@@ -364,6 +374,7 @@ fn application_api(store: Store) -> Router {
 .layer(middleware::from_fn_with_state(store.clone(), crate::visibility::redact_project_responses))
 .layer(DefaultBodyLimit::max(sam_domain::request_policy::MAX_REQUEST_BYTES))
 .layer(middleware::from_fn_with_state((store.clone(), uploads, login_uploads), request_body_policy))
+.layer(middleware::from_fn_with_state(store.clone(), crate::live::tell_changes))
 .with_state(store.clone())
 .merge(Router::new().route("/health", get(health)).with_state(store))
 }
@@ -434,7 +445,7 @@ fn body_refusal(status: StatusCode, code: &'static str, message: String, version
 async fn authenticated_body_policy(request: Request, next: Next, slots: Arc<Semaphore>, timeout: Duration) -> Response {
     let version = request.version();
     let limit = match request.uri().path() {
-        "/api/v1/session/login" | "/api/v1/session/ldap-login" | "/api/v1/session/cloud-login" | "/api/v1/me/password-preview" | "/api/v1/admin/accounts/password-preview" => 16 * 1024,
+        "/api/v1/session/login" | "/api/v1/session/ldap-login" | "/api/v1/session/cloud-login" | "/api/v1/session/link" | "/api/v1/links/open" | "/api/v1/me/password-preview" | "/api/v1/admin/accounts/password-preview" => 16 * 1024,
         path => sam_domain::request_policy::limit_for_path(path),
     };
     if request.headers().get(header::CONTENT_LENGTH).and_then(|v| v.to_str().ok())
@@ -445,9 +456,11 @@ async fn authenticated_body_policy(request: Request, next: Next, slots: Arc<Sema
     if axum::body::HttpBody::size_hint(request.body()).exact() == Some(0) {
         return next.run(request).await;
     }
-    let Ok(_permit) = slots.try_acquire_owned() else {
+    // Two requests with a body are worked on at once; the others wait their turn with the body still unread, so a class or a
+    // team that signs in or saves at the same moment is served one after the other instead of being told to try again.
+    let Ok(Ok(_permit)) = tokio::time::timeout(timeout, slots.acquire_owned()).await else {
         let busy = body_refusal(StatusCode::SERVICE_UNAVAILABLE, "request_body_busy",
-            "SAM is already processing two requests that carry data. Wait a moment, then send the same request again; nothing was changed by this one.".into(), version);
+            "SAM is busy with other people's requests. Wait a moment, then send the same request again; nothing was changed by this one.".into(), version);
         return refuse_small_body(request, busy).await;
     };
     let path = request.uri().path().to_owned();
@@ -1542,12 +1555,17 @@ async fn save_resource_distribution(
     Ok(project_response(saved))
 }
 
+/// What a staged change is for: a Preview somebody reads first, the Commit of one, or a save at once, which has no Preview and
+/// so needs no fingerprint of the whole project.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Staging { Preview, Commit, Now }
+
 async fn stage_activity_network_request(
-    store: &Store, account: &Account, id: &str, request: activity_network::Request, allow_conversion_retry: bool,
+    store: &Store, account: &Account, id: &str, request: activity_network::Request, purpose: Staging,
 ) -> Result<(SchedulePreview, bool, Account), Failure> {
     let current = store.load(id, account, ProjectAccess::Write).await?.project;
     if current.revision != request.expected_revision {
-        if allow_conversion_retry && !request.schedule
+        if purpose == Staging::Commit && !request.schedule
             && matches!(request.changes.as_slice(), [activity_network::Change::ConvertToCompatRules])
             && request.expected_revision.checked_add(1) == Some(current.revision)
             && sam_commands::compat_conversion::is_converted(&current.state.document)
@@ -1566,7 +1584,7 @@ async fn stage_activity_network_request(
         let session = sam_commands::constraint_descriptions::with_actor(&actor, || activity_network::stage(current, &request))
 .map_err(Failure::Invalid)?;
         sam_commands::require_shared_activity_documents(session.document()).map_err(Failure::Invalid)?;
-        let preview_sha256 = preview_identity([(session.revision(), session.state())]).map_err(Failure::Invalid)?;
+        let preview_sha256 = if purpose == Staging::Now { String::new() } else { preview_identity([(session.revision(), session.state())]).map_err(Failure::Invalid)? };
         let changed = session.dirty();
         let after = session.document();
         let because = if before.activity_code_assignments != after.activity_code_assignments {
@@ -1591,8 +1609,21 @@ async fn preview_activity_network(
     let request = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
     let account = account.requiring(&command_privileges::activity_network(&request))
 .touching(sam_commands::privilege_checks::touched_resources(&request.changes));
-    let (preview, _, _) = stage_activity_network_request(&store, &account, &id, request, false).await?;
+    let (preview, _, _) = stage_activity_network_request(&store, &account, &id, request, Staging::Preview).await?;
     Ok(project_response(preview))
+}
+
+/// Saves a change at once, as an app does in a live project: the same checks as Preview and Commit,
+/// worked out once instead of twice. The answer is the project as saved, or as it was when there was nothing to change.
+async fn save_activity_network_now(
+    State(store): State<Store>, account: Account, Path(id): Path<String>, body: Bytes,
+) -> Result<Response, Failure> {
+    let request = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
+    let account = account.requiring(&command_privileges::activity_network(&request))
+.touching(sam_commands::privilege_checks::touched_resources(&request.changes));
+    let (staged, changed, account) = stage_activity_network_request(&store, &account, &id, request, Staging::Now).await?;
+    let project = staged.project;
+    Ok(project_response(store.save_checked(&id, &account, project.revision, project.state, changed).await?))
 }
 
 async fn save_activity_network(
@@ -1602,7 +1633,7 @@ async fn save_activity_network(
         sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
     let account = account.requiring(&command_privileges::activity_network(&request))
 .touching(sam_commands::privilege_checks::touched_resources(&request.changes));
-    let (preview, changed, account) = stage_activity_network_request(&store, &account, &id, request, true).await?;
+    let (preview, changed, account) = stage_activity_network_request(&store, &account, &id, request, Staging::Commit).await?;
     check_preview(&preview_sha256, &preview.preview_sha256)?;
     let project = preview.project;
     let saved = store.save_checked(&id, &account, project.revision, project.state, changed).await?;
@@ -2233,12 +2264,47 @@ async fn ldap_login(State(store): State<Store>, crate::client_address::ClientAdd
 #[serde(deny_unknown_fields)]
 struct CloudLogin {
     pass: String,
+    /// The secret of the project link the person came with, if any (sharing.rs).
+    #[serde(default)]
+    link: Option<String>,
 }
 
 /// Sign-in with a pass from Sam&Sain Cloud (cloud_sign_in.rs); refused while SAM_CLOUD_SIGNIN_KEYS is not set.
 async fn cloud_login(State(store): State<Store>, body: Bytes) -> Result<Response, Failure> {
-    let CloudLogin { pass } = sam_domain::strict_json::parse(&body).map_err(|_| Failure::Invalid("The sign-in request has an invalid format.".into()))?;
-    Ok(project_response(store.cloud_login(&pass).await?))
+    let CloudLogin { pass, link } = sam_domain::strict_json::parse(&body).map_err(|_| Failure::Invalid("The sign-in request has an invalid format.".into()))?;
+    Ok(project_response(store.cloud_login(&pass, link.as_deref()).await?))
+}
+
+/// A project's link (sharing.rs).
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ProjectLink {
+    token: String,
+}
+
+fn link_body(body: &Bytes) -> Result<String, Failure> {
+    Ok(sam_domain::strict_json::parse::<ProjectLink>(body).map_err(|_| Failure::Invalid("The link request has an invalid format.".into()))?.token)
+}
+
+async fn link_login(State(store): State<Store>, body: Bytes) -> Result<Response, Failure> {
+    Ok(project_response(store.link_login(&link_body(&body)?).await?))
+}
+
+async fn link_open(State(store): State<Store>, account: Account, body: Bytes) -> Result<Response, Failure> {
+    Ok(project_response(store.open_link(&account, &link_body(&body)?).await?))
+}
+
+async fn sharing_read(State(store): State<Store>, account: Account, Path(id): Path<String>) -> Result<Response, Failure> {
+    Ok(project_response(store.read_sharing(&account, &id).await?))
+}
+
+async fn sharing_change(State(store): State<Store>, account: Account, Path(id): Path<String>, body: Bytes) -> Result<Response, Failure> {
+    let change: sam_domain::sharing::Change = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
+    Ok(project_response(store.change_sharing(&account, &id, &change).await?))
+}
+
+async fn admin_shares(State(store): State<Store>, account: Account) -> Result<Response, Failure> {
+    Ok(project_response(store.shares_with_guests(&account).await?))
 }
 
 async fn sign_in_methods() -> Result<Response, Failure> {
@@ -2482,6 +2548,10 @@ async fn record_merge_preview(State(store): State<Store>, account: Account, Path
 async fn record_merge_commit(State(store): State<Store>, account: Account, Path(id): Path<String>, body: Bytes) -> Result<Response, Failure> {
     let commit = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
     Ok(project_response(store.record_merge_commit(&account, &id, commit).await?))
+}
+async fn undo_own_change(State(store): State<Store>, account: Account, Path(id): Path<String>, body: Bytes) -> Result<Response, Failure> {
+    let request = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
+    Ok(project_response(store.undo_own_change(&account, &id, request).await?))
 }
 async fn admin_offline(State(store): State<Store>, account: Account) -> Result<Response, Failure> {
     Ok(project_response(store.admin_offline_list(&account).await?))
@@ -3141,6 +3211,13 @@ mod body_policy_contract {
         let busy=Request::builder().method("POST").uri("/test-preview").body(Body::new(PendingBody)).unwrap();
         assert_eq!(app.clone().oneshot(busy).await.unwrap().status(),StatusCode::SERVICE_UNAVAILABLE);
         drop(held);
+        // A request that finds both places taken waits its turn and is then served.
+        let turns=Arc::new(Semaphore::new(2));let both=turns.clone().acquire_many_owned(2).await.unwrap();let line=turns.clone();
+        let queued=Router::new().route("/test-preview",post(||async{StatusCode::NO_CONTENT}))
+.layer(middleware::from_fn(move |request,next|authenticated_body_policy(request,next,line.clone(),Duration::from_secs(5))));
+        let waiting=tokio::spawn(queued.oneshot(Request::builder().method("POST").uri("/test-preview").body(Body::from("{}")).unwrap()));
+        tokio::time::sleep(Duration::from_millis(50)).await; assert!(!waiting.is_finished()); drop(both);
+        assert_eq!(waiting.await.unwrap().unwrap().status(),StatusCode::NO_CONTENT);
         let slow=Request::builder().method("POST").uri("/test-preview").body(Body::new(PendingBody)).unwrap();
         assert_eq!(app.clone().oneshot(slow).await.unwrap().status(),StatusCode::REQUEST_TIMEOUT);
         assert_eq!(slots.available_permits(),2);

@@ -179,6 +179,40 @@ pub fn plan(
     })
 }
 
+/// Take one saved change of the caller's own back out of the project as it is now (live projects, the project documentation).
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Undo {
+    /// The revision that change was saved as.
+    pub revision: i64,
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct Undone {
+    pub project: crate::lan::ProjectRevision,
+    /// False when nothing of the change is left to take back; nothing was saved then.
+    pub changed: bool,
+    /// Values of that change that somebody has changed since. They stay as they are.
+    pub kept: usize,
+}
+
+/// The project without the change that led from `before` to `after` (revision `revision`): the merge of its reverse onto
+/// `now`. A value somebody changed after it keeps their value. None when nothing is left to take back.
+pub fn undo(
+    project_id: &str, account: &str, revision: i64, head: i64, before: &ProjectState, after: &ProjectState, now: &ProjectState,
+) -> Result<(Option<ProjectState>, usize), String> {
+    let planned = |choices: &BTreeMap<String, String>| plan(project_id, account, revision, head, after, before, now, choices);
+    let mut merge = planned(&BTreeMap::new())?;
+    let kept = merge.preview.unresolved.clone();
+    if !kept.is_empty() { merge = planned(&kept.iter().map(|path| (path.clone(), "theirs".to_owned())).collect())?; }
+    let mut merged = merge.merged.ok_or("The change could not be taken back. Nothing was saved.")?;
+    if !merge.preview.changes_project { return Ok((None, kept.len())); }
+    // The dates of the old version come back with it only when the project is that version again.
+    let saved = |state: &ProjectState| serde_json::to_vec(&state.document).map_err(|error| error.to_string());
+    if saved(&merged)? != saved(before)? { merged.calculation = None; }
+    Ok((Some(merged), kept.len()))
+}
+
 /// What to tell the person after a merge was saved: a merge of a project set to schedule automatically is calculated before it is
 /// saved; any other merged project is saved as an edit leaves it, without calculated dates, and needs Schedule. None when
 /// the dates are current.
@@ -193,6 +227,7 @@ pub fn schedule_note(saved: &ProjectState) -> Option<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::activity_network::Change;
 
     /// A project with two activities, A and B.
     fn state() -> ProjectState {
@@ -210,6 +245,54 @@ mod tests {
         let id = next.document.input.activities[activity].id.clone();
         next.document.activity_names.insert(id, name.into());
         next
+    }
+
+    /// The state after `change` on `from`, as a reviewed save leaves it.
+    fn after(from: &ProjectState, change: Change) -> ProjectState {
+        let current = crate::lan::ProjectRevision { revision: 1, state: from.clone() };
+        let request = crate::activity_network::Request { expected_revision: 1, changes: vec![change], schedule: false };
+        crate::activity_network::stage(current, &request).unwrap().state().clone()
+    }
+
+    fn row(state: &ProjectState, id: &str) -> (String, sam_domain::schedule::Hours) {
+        let activity = state.document.input.activities.iter().find(|a| a.id == id).unwrap();
+        (state.document.activity_names[id].clone(), activity.duration_hours)
+    }
+
+    fn set(state: &ProjectState, id: &str, name: Option<&str>, hours: Option<i64>) -> Change {
+        let activity = state.document.input.activities.iter().find(|a| a.id == id).unwrap();
+        let (old_name, old_hours) = row(state, id);
+        Change::UpsertActivityPrecise {
+            previous_id: Some(id.into()), id: id.into(), name: name.map_or(old_name, Into::into), wbs: activity.wbs.clone(),
+            duration_hours: hours.map_or(old_hours, |h| sam_domain::schedule::Hours::from_whole(h.try_into().unwrap())), activity_type: None,
+        }
+    }
+
+    #[test]
+    fn undo_takes_back_only_that_change_and_leaves_what_others_did_since() {
+        let first = state();
+        let mine = after(&first, set(&first, "A", None, Some(56)));
+        let theirs = after(&mine, set(&mine, "B", Some("Dana's name"), None));
+        let (undone, kept) = undo("MRG", "me", 2, 3, &first, &mine, &theirs).unwrap();
+        let undone = undone.unwrap();
+        assert_eq!((row(&undone, "A"), kept), (row(&first, "A"), 0), "my duration is back");
+        assert_eq!(row(&undone, "B").0, "Dana's name", "Dana's change stays");
+        assert!(undone.calculation.is_none());
+        // Nobody else in between: the project is exactly the earlier one again.
+        let back = undo("MRG", "me", 2, 2, &first, &mine, &mine).unwrap().0.unwrap();
+        assert_eq!(serde_json::to_value(&back.document).unwrap(), serde_json::to_value(&first.document).unwrap());
+        // Dana changed the same value after me: hers stays, and there is nothing left to take back.
+        let over = after(&mine, set(&mine, "A", None, Some(80)));
+        let (nothing, kept) = undo("MRG", "me", 2, 3, &first, &mine, &over).unwrap();
+        assert!(nothing.is_none() && kept == 1);
+    }
+
+    #[test]
+    fn a_change_made_again_on_a_newer_version_brings_no_old_value_back() {
+        let first = state();
+        let theirs = after(&first, set(&first, "A", Some("Dana's name"), None));
+        let both = after(&theirs, set(&first, "A", None, Some(56)).onto(&first.document, &theirs.document));
+        assert_eq!(row(&both, "A"), ("Dana's name".to_owned(), sam_domain::schedule::Hours::from_whole(56)));
     }
 
     #[test]

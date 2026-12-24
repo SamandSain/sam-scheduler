@@ -120,3 +120,13 @@ pub struct Built {
     /// Plain notes a reader should see: layouts printed by the desktop, health checks that fail, the first submission.
     pub notes: Vec<String>,
 }
+
+/// A recorded submission's schedule as submitted: the document its file holds, and the dates in that file.
+pub fn submitted(
+    record: &record::Record,
+    session: &crate::Session,
+    records: &crate::shared_records::RecordStore,
+) -> crate::Result<(sam_domain::workspace::ProjectDocument, Option<sam_domain::workspace::CalculatedSchedule>)> {
+    let read = changes::load_compared(record, session, records)?;
+    Ok((read.document, read.dates))
+}

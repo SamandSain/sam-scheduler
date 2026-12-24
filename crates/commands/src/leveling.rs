@@ -73,6 +73,8 @@ fn this_build(proposal: &WorkspaceLevelingProposal) -> bool {
 fn same_result(now: &LevelingReport, saved: &LevelingReport) -> bool {
     let mut now = now.clone();
     now.engine_source_sha256.clone_from(&saved.engine_source_sha256);
+    if let (Some(now), Some(saved)) = (&mut now.compat_schedule, &saved.compat_schedule) { crate::leave_out_unsaved_costs(&mut now.activities, &saved.activities); }
+    if saved.leveled_costs.is_empty() { now.leveled_costs.clear(); }
     now == *saved
 }
 

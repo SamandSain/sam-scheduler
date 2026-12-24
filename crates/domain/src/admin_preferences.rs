@@ -148,6 +148,11 @@ impl IdLengths {
         Ok(())
     }
 
+    /// Whether every ID of the document fits, so that nothing has to be compared with what was saved before.
+    pub fn fit(&self, doc: &crate::workspace::ProjectDocument) -> bool {
+        KINDS.into_iter().all(|kind| ids(doc, kind).into_iter().all(|id| self.check(kind, id).is_ok()))
+    }
+
     /// `check_new_ids` against the document of a saved revision, read as JSON (the shared server's head).
     pub fn check_new_ids_saved(&self, before: &serde_json::Value, after: &crate::workspace::ProjectDocument) -> Result<(), String> {
         for kind in KINDS {

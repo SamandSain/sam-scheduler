@@ -99,10 +99,10 @@ impl App {
         }
         let remote = self.lan.remote.as_mut().ok_or("No shared project is open.")?;
         let preview = result.map_err(|error| {
-            if error.status == Some(403) {
+            if error.status == Some(403) && !error.needs_another_role() {
                 remote.role = Some(Role::Viewer);
             }
-            if matches!(error.status, Some(403 | 409)) {
+            if matches!(error.status, Some(403 | 409)) && !error.needs_another_role() {
                 remote.refresh_required = true;
             }
             refusal(&error, "this change")
@@ -149,7 +149,7 @@ impl App {
         let r = self.lan.remote.as_mut().ok_or("No shared project is open.")?;
         let receipt = result.map_err(|error| {
             r.refresh_required = true;
-            if error.status == Some(403) {
+            if error.status == Some(403) && !error.needs_another_role() {
                 r.role = Some(Role::Viewer);
             }
             refusal(&error, "this change")
@@ -164,7 +164,7 @@ impl App {
         // The server saved exactly the Preview's renamed project (it recomputed and matched it) as the next revision.
         let old = std::mem::replace(&mut r.id, receipt.project.clone());
         let saved = ProjectRevision { revision: receipt.revision, state: renamed.state };
-        let session = session_for(&r.id, &saved)?;
+        let session = session_for(&r.id, &saved, r.sees_everything())?;
         let role = r.role;
         r.install(OpenedProject { project: saved, role });
         self.show_shared_project(Some(session), true);

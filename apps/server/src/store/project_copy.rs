@@ -281,7 +281,7 @@ impl Store {
         }
         let placement_removed = eps::release_project_mapping(&tx, id).await?;
         for table in ["sam_layouts", "sam_reports", "sam_shared_records", "sam_activity_posts", "sam_activity_read_state", "sam_activity_owners", "sam_project_locks",
-                      "sam_offline_history", "sam_offline_sessions", "sam_offline_projects", "sam_project_memberships"] {
+                      "sam_offline_history", "sam_offline_sessions", "sam_offline_projects", "sam_project_memberships", "sam_project_shares", "sam_project_sharing"] {
             tx.execute(&format!("DELETE FROM {table} WHERE project_id = $1"), &[&id]).await?;
         }
         // The head row and its revision rows point at each other (the head foreign key is deferred to commit).

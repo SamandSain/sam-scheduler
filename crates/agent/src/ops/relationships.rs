@@ -41,6 +41,29 @@ pub(crate) fn register(builder: &mut Builder) {
         example: || json!({"activity": "A1010", "predecessor_levels": 2, "successor_levels": 2}),
         run: ReadRun::Project(trace),
     });
+    builder.read(Read {
+        name: "relationships.loops",
+        area: Area::Relationships,
+        targets: Targets::Both,
+        summary: "Circular Relationships: every loop that keeps the project from being scheduled, in order, with the one relationship to delete and why. Delete it with relationships.unlink.",
+        schema: || object(json!({}), &[]),
+        example: || json!({}),
+        run: ReadRun::Project(loops),
+    });
+    builder.read(Read {
+        name: "relationships.driving_path",
+        area: Area::Relationships,
+        targets: Targets::Both,
+        summary: "Trace Driving Path: what drives an unfinished activity and what it drives, each activity with its relative float (0 is driving), from the last Schedule.",
+        schema: || object(json!({
+            "activity": string("The Activity ID to trace from."),
+            "back": json!({"type": "boolean", "description": "What drives it (default true)."}),
+            "forward": json!({"type": "boolean", "description": "What it drives (default true)."}),
+            "near_hours": bounded_integer("Also list activities within this many working hours of driving (default 0).", 0, 24000),
+        }), &["activity"]),
+        example: || json!({"activity": "A1010", "near_hours": 40}),
+        run: ReadRun::Project(driving_path),
+    });
     builder.reviewed(&ADD);
     builder.reviewed(&SET);
     builder.reviewed(&UNLINK);
@@ -97,6 +120,39 @@ fn trace(project: &Project, request: &Value) -> Result<Value, AgentError> {
     let report = sam_commands::trace_logic::trace(project.session.state(), &request.activity, &options)
 .map_err(AgentError::from_command)?;
     Ok(json!({"project": project.id, "revision": project.revision(), "trace": util::to_json(&report)?}))
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LoopsRequest {}
+
+fn loops(project: &Project, request: &Value) -> Result<Value, AgentError> {
+    let LoopsRequest {} = parse(request)?;
+    let found = sam_commands::circular::find(project.session.state());
+    Ok(json!({"project": project.id, "revision": project.revision(), "circular_relationships": util::to_json(&found)?}))
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct DrivingRequest {
+    activity: String,
+    #[serde(default)]
+    back: Option<bool>,
+    #[serde(default)]
+    forward: Option<bool>,
+    #[serde(default)]
+    near_hours: i64,
+}
+
+fn driving_path(project: &Project, request: &Value) -> Result<Value, AgentError> {
+    let request: DrivingRequest = parse(request)?;
+    let traced = sam_commands::driving_path::trace(project.session.state(), &sam_commands::driving_path::Request {
+        activity_id: request.activity,
+        back: request.back.unwrap_or(true),
+        forward: request.forward.unwrap_or(true),
+        near_minutes: request.near_hours.clamp(0, 24_000) * 60,
+    }).map_err(AgentError::from_command)?;
+    Ok(json!({"project": project.id, "revision": project.revision(), "driving_path": util::to_json(&traced)?}))
 }
 
 const TYPES: [&str; 4] = ["FS", "SS", "FF", "SF"];

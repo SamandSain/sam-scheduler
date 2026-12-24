@@ -86,6 +86,7 @@ pub(crate) mod ipmdar_fields;
 pub mod cpp;
 pub mod ipmdar_cpd;
 pub mod pcf;
+pub mod reader_source;
 pub mod uncefact;
 // Declared lengths observed read-only in the installed the 22.12 release SQLite schema.
 // Boundary acceptance by itself remains a separate reference check.

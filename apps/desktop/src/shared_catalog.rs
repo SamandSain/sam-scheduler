@@ -15,6 +15,8 @@ pub(crate) struct Picker {
     pub(crate) portfolios: Option<Vec<(String, String, Vec<String>)>>,
     /// The chosen portfolio: only its members are listed.
     pub(crate) portfolio: Option<String>,
+    /// Only the projects somebody shared with this person.
+    pub(crate) shared_with_me: bool,
     /// The EPS rows folded shut (their index in the list).
     folded: BTreeSet<usize>,
     /// The list was asked for once when the window opened (it loads itself).
@@ -33,11 +35,13 @@ pub(crate) struct Row {
     status: String,
     data_date: String,
     access: &'static str,
+    /// Who shared the project with this person; None for their own and the team's.
+    shared_by: Option<String>,
 }
 
 impl Row {
     fn group(depth: usize, label: String) -> Self {
-        Row { depth, label, project: None, namespace: None, name: String::new(), status: String::new(), data_date: String::new(), access: "" }
+        Row { depth, label, project: None, namespace: None, name: String::new(), status: String::new(), data_date: String::new(), access: "", shared_by: None }
     }
 }
 
@@ -85,8 +89,13 @@ pub(crate) fn flatten(catalog: ProjectCatalog) -> Result<Vec<Row>, String> {
         }
     }
     if let Some(unplaced) = projects.remove(&None) {
-        rows.push(Row::group(0, "Unplaced projects".into()));
-        rows.extend(unplaced.into_iter().map(|project| project_row(project, 1)));
+        // Somebody outside the team is not told where the team keeps a project, so what is shared with them stands by itself.
+        let (shared, unplaced): (Vec<_>, Vec<_>) = unplaced.into_iter().partition(|project| project.shared_by.is_some());
+        for (caption, members) in [("Shared with me", shared), ("Unplaced projects", unplaced)] {
+            if members.is_empty() { continue; }
+            rows.push(Row::group(0, caption.into()));
+            rows.extend(members.into_iter().map(|project| project_row(project, 1)));
+        }
     }
     if !children.is_empty() || !projects.is_empty() {
         return Err("The server returned an incomplete EPS hierarchy.".into());
@@ -113,12 +122,16 @@ mod tests {
             catalog.projects.push(CatalogProject {
                 id: namespace.into(), name: "Project".into(), revision: 1, editor_grant: false,
                 eps: Some(node_id(namespace, "leaf")),
-                dates: None, creation: None, status: None, manager: None,
+                dates: None, creation: None, status: None, manager: None, shared_by: None,
             });
         }
         catalog.projects.push(CatalogProject {
             id: "unplaced".into(), name: "Unplaced".into(), revision: 1, editor_grant: false,
-            eps: None, dates: None, creation: None, status: None, manager: None,
+            eps: None, dates: None, creation: None, status: None, manager: None, shared_by: None,
+        });
+        catalog.projects.push(CatalogProject {
+            id: "theirs".into(), name: "Theirs".into(), revision: 1, editor_grant: false,
+            eps: None, dates: None, creation: None, status: None, manager: None, shared_by: Some("Dana".into()),
         });
         assert!(flatten(ProjectCatalog {
             projects: vec![],
@@ -131,7 +144,12 @@ mod tests {
         let shape: Vec<_> = rows.iter().map(|row| (row.depth, row.label.as_str())).collect();
         assert_eq!(shape, [(0, "Portfolio (north)"), (1, "Program"), (2, "north · Project"),
             (0, "Portfolio (south)"), (1, "Program"), (2, "south · Project"),
-            (0, "Unplaced projects"), (1, "unplaced · Unplaced")]);
+            (0, "Shared with me"), (1, "theirs · Theirs"), (0, "Unplaced projects"), (1, "unplaced · Unplaced")]);
+        let mut picker = Picker::default();
+        picker.load(rows);
+        assert_eq!((picker.any_shared(), picker.project_count()), (true, 4));
+        picker.shared_with_me = true;
+        assert_eq!(picker.project_count(), 1);
     }
 }
 
@@ -153,6 +171,7 @@ fn project_row(project: &sam_commands::lan::CatalogProject, depth: usize) -> Row
 .map(crate::rate_display::day_text)
 .unwrap_or_default(),
         access: if project.editor_grant { "Editor" } else { "Viewer" },
+        shared_by: project.shared_by.clone(),
     }
 }
 
@@ -176,16 +195,23 @@ impl Picker {
             kit::Col::fit(ui, "Status", rows.iter().map(|r| r.status.clone())),
             kit::Col::fit(ui, "Data Date", rows.iter().map(|r| r.data_date.clone()).chain(std::iter::once("00-Mmm-00".to_owned()))),
             kit::Col::fit(ui, "Your Access", ["Editor", "Viewer"]),
-        ]
+        ].into_iter().chain(self.any_shared().then(|| kit::Col::fit(ui, "Shared By", rows.iter().filter_map(|r| r.shared_by.clone())))).collect()
+    }
+
+    /// Whether anybody has shared a project with this person, so the list has something to say about it.
+    pub(crate) fn any_shared(&self) -> bool { self.rows.iter().flatten().any(|row| row.shared_by.is_some()) }
+
+    /// The projects the chosen display leaves in the list; None for all of them.
+    fn shown(&self) -> Option<BTreeSet<String>> {
+        if self.shared_with_me { return Some(self.rows.iter().flatten().filter(|row| row.shared_by.is_some()).filter_map(|row| row.project.clone()).collect()); }
+        self.portfolio.as_ref().and_then(|p| self.portfolios.as_ref()?.iter().find(|x| &x.0 == p).map(|x| x.2.iter().cloned().collect()))
     }
 
     /// The projects as the server's EPS tree in the kit's list rows: an EPS row folds its branch; a click selects (several
     /// when `together`); a double-click returns the project to open. `changed` when the selection changed.
     pub(crate) fn rows_ui(&mut self, ui: &mut egui::Ui, cols: &[kit::Col], together: bool) -> (bool, Option<String>) {
+        let members = self.shown();
         let Some(rows) = &self.rows else { return (false, None) };
-        let members: Option<BTreeSet<String>> = self.portfolio.as_ref().and_then(|p| {
-            self.portfolios.as_ref()?.iter().find(|x| &x.0 == p).map(|x| x.2.iter().cloned().collect())
-        });
         let (mut changed, mut open) = (false, None);
         // Depth of the folded EPS row whose branch is being skipped.
         let mut skipping: Option<usize> = None;
@@ -207,7 +233,7 @@ impl Picker {
                     if members.as_ref().is_some_and(|m| !m.contains(id)) { continue; }
                     let selected = self.selected.contains(id);
                     let shown_id = format!("{indent}{id}");
-                    let response = kit::list_row(ui, cols, selected, Some(crate::icons::IconId::Projects), &[&shown_id, &row.name, &row.status, &row.data_date, row.access]);
+                    let response = kit::list_row(ui, cols, selected, Some(crate::icons::IconId::Projects), &[shown_id.as_str(), &row.name, &row.status, &row.data_date, row.access, row.shared_by.as_deref().unwrap_or_default()][..cols.len()]);
                     if response.double_clicked() {
                         open = Some(id.clone());
                     } else if response.clicked() {
@@ -223,8 +249,8 @@ impl Picker {
 
     /// How many projects the list holds (after the portfolio filter).
     pub(crate) fn project_count(&self) -> usize {
-        let members: Option<BTreeSet<&String>> = self.portfolio.as_ref().and_then(|p| self.portfolios.as_ref()?.iter().find(|x| &x.0 == p).map(|x| x.2.iter().collect()));
-        self.rows.iter().flatten().filter_map(|r| r.project.as_ref()).filter(|id| members.as_ref().is_none_or(|m| m.contains(id))).count()
+        let members = self.shown();
+        self.rows.iter().flatten().filter_map(|r| r.project.as_ref()).filter(|id| members.as_ref().is_none_or(|m| m.contains(id.as_str()))).count()
     }
 
     /// The one selected project and the EPS namespace it is placed in, for a re-selection.

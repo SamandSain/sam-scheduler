@@ -154,6 +154,8 @@ mod website;
 pub use website::{SiteDisplay, Website, WebsiteFile, WebsiteOptions, SCHEMES as WEBSITE_SCHEMES};
 mod baselines;
 mod check_schedule;
+pub mod circular;
+pub mod driving_path;
 pub mod project_checker;
 pub mod project_checker_compat;
 pub mod project_checker_sql;
@@ -2489,7 +2491,20 @@ impl Session {
     pub fn from_persisted_state(state: ProjectState, revision: i64) -> Result<Self> {
         Self::from_persisted_state_with(state, revision, false).map(|(session, _)| session)
     }
-    fn from_persisted_state_with(mut state: ProjectState, revision: i64, defer: bool) -> Result<(Self, bool)> {
+    /// A project as the server gave it to somebody who does not see everything in it (reader_view.rs). Its dates were calculated
+    /// from what is hidden too, so they are the server's word and are not worked out again here.
+    pub fn from_server_view(state: ProjectState, revision: i64) -> Result<Self> {
+        let mut session = Self::from_persisted_state_checked(state, revision, false, false).map(|(session, _)| session)?;
+        // Whatever was set aside on opening is no change this person made.
+        session.dirty = false;
+        Ok(session)
+    }
+    fn from_persisted_state_with(state: ProjectState, revision: i64, defer: bool) -> Result<(Self, bool)> {
+        Self::from_persisted_state_checked(state, revision, defer, true)
+    }
+    /// `recalculate`: compare the saved dates with a fresh calculation.
+    fn from_persisted_state_checked(mut state: ProjectState, revision: i64, defer: bool, recalculate: bool) -> Result<(Self, bool)> {
+        let verified = |doc: &ProjectDocument, calc: &CalculatedSchedule| if recalculate { verify_saved_calculation(doc, calc) } else { Ok(Some(true)) };
         state.validate_leveling_options()?;
         baselines::validate_saved(&state)?;
         // check against a fresh calculation (another) do not depend on each other; they run side by side and
@@ -2502,7 +2517,7 @@ impl Session {
             let calc_state = state.calculation.as_ref().filter(|_| !defer).map(|calc| {
                 let doc = &state.document;
                 match current(doc, calc) {
-                    Ok(true) => verify_saved_calculation(doc, calc).map(|verdict| (true, verdict)),
+                    Ok(true) => verified(doc, calc).map(|verdict| (true, verdict)),
                     Ok(false) => Ok((false, None)),
                     Err(e) => Err(e),
                 }
@@ -2521,7 +2536,7 @@ impl Session {
                     let _scope = globals.as_ref().map(sam_exchange::project_import::enter_global_data);
                     let doc = &state.document;
                     match current(doc, calc) {
-                        Ok(true) => verify_saved_calculation(doc, calc).map(|verdict| (true, verdict)),
+                        Ok(true) => verified(doc, calc).map(|verdict| (true, verdict)),
                         Ok(false) => Ok((false, None)),
                         Err(e) => Err(e),
                     }
@@ -2554,7 +2569,7 @@ impl Session {
                 Some(outcome) => outcome?,
                 None => {
                     // No thread could be started: the same two steps here.
-                    if current(&state.document, calc)? { (true, verify_saved_calculation(&state.document, calc)?) } else { (false, None) }
+                    if current(&state.document, calc)? { (true, verified(&state.document, calc)?) } else { (false, None) }
                 }
             };
             if !is_current {
@@ -2585,12 +2600,13 @@ impl Session {
                 state.prior_options_schedule_v1 = None;
                 changed = true;
             } else if state.calculation.is_some()
-                || verify_saved_calculation(&scheduled, &prior.calculation)? != Some(true)
+                || verified(&scheduled, &prior.calculation)? != Some(true)
             {
                 return Err("Stored last schedule does not match its settings. Restore a known-good revision or export a recovery file.".into());
             }
         }
-        let mut notices = leveling::reconcile_saved(&mut state, revision)?;
+        // A leveling is checked the same way as the dates, by leveling the whole project again.
+        let mut notices = if recalculate { leveling::reconcile_saved(&mut state, revision)? } else { Vec::new() };
         let pending_leveling_cleanup = !notices.is_empty();
         notices.extend(baselines::notices(&state));
         // state is serialized again only then).
@@ -4156,6 +4172,14 @@ fn current(doc: &ProjectDocument, calc: &CalculatedSchedule) -> Result<bool> {
         && verify_saved_calculation(doc, calc)? == Some(true))
 }
 
+/// Somebody who may not see costs has the saved dates without what the assignments cost (reader_view.rs), so that is not
+/// compared with a fresh calculation.
+pub(crate) fn leave_out_unsaved_costs(fresh: &mut [sam_domain::ActivityResult], saved: &[sam_domain::ActivityResult]) {
+    use sam_domain::costs::RESULT_FIELD;
+    if saved.iter().any(|activity| activity.values.contains_key(RESULT_FIELD)) { return; }
+    for activity in fresh { activity.values.remove(RESULT_FIELD); }
+}
+
 fn verify_saved_calculation(doc: &ProjectDocument, calc: &CalculatedSchedule) -> Result<Option<bool>> {
     // Closed-peer links stand alone for one project, or ride with a linked group's graph (B03).
     if calc.closed_links_v1.is_some() && calc.linked_schedule_v1.is_none() && calc.open_project_finishes_v1.is_some() {
@@ -4202,7 +4226,7 @@ fn verify_saved_calculation(doc: &ProjectDocument, calc: &CalculatedSchedule) ->
             calculate_one(&before, calc.group_finish())
         }
     });
-    let Ok(outcome) = recomputed else {
+    let Ok(mut outcome) = recomputed else {
         return Ok(if calc.transition_v1.is_some() || calc.open_project_finishes_v1.is_some()
             || calc.linked_schedule_v1.is_some() || calc.closed_links_v1.is_some() { Some(false) } else { None });
     };
@@ -4214,6 +4238,7 @@ fn verify_saved_calculation(doc: &ProjectDocument, calc: &CalculatedSchedule) ->
     if calc.project_finish_v1.is_some() && calc.project_finish_v1 != outcome.forward_finish {
         return Ok(Some(false));
     }
+    leave_out_unsaved_costs(&mut outcome.activities, &calc.activities);
     if outcome.updated_activities.len() != transition_count
         || json(&outcome.activities)? != json(&calc.activities)?
     {
@@ -4587,6 +4612,8 @@ pub use costs::require_edit as require_cost_edit;
 mod assignments;
 mod dissolve;
 mod resource_preview;
+/// A project for a reader who does not see everything in it.
+pub mod reader_view;
 pub mod resource_copy;
 pub mod adopt;
 /// Enterprise data shared by the workspace's projects: an edit in one imported project changes it in every project

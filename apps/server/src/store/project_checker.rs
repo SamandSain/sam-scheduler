@@ -107,6 +107,7 @@ mod tests {
             also: vec![],
             also_items: vec![],
             resources: vec![],
+            guest: None,
         };
         let project_superuser = actor(actor_id, [47; 32]);
         let administrator = actor(admin_id, [49; 32]);

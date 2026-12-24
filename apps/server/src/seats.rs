@@ -97,7 +97,8 @@ pub(crate) async fn summary(tx: &Transaction<'_>) -> Result<Value, Failure> {
     let used = counted_editors(tx, "").await?;
     let viewers: i64 = tx.query_one(
         "SELECT count(*) FROM sam_accounts a JOIN sam_account_seats s USING (account_id)
-         WHERE NOT a.disabled AND a.deleted_at IS NULL AND s.seat = 'viewer'", &[]).await?.get(0);
+         WHERE NOT a.disabled AND a.deleted_at IS NULL AND s.seat = 'viewer'
+           AND NOT EXISTS (SELECT 1 FROM sam_guests g WHERE g.account_id = a.account_id)", &[]).await?.get(0);
     Ok(json!({
         "editors_used": used,
         "editor_limit": limit,

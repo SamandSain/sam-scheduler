@@ -158,20 +158,20 @@ impl App {
         }
         let remote = self.lan.remote.as_mut().ok_or("No shared project is open.")?;
         let (project, report, preview_sha256) = result.map_err(|error| {
-            if error.status == Some(403) {
+            if error.status == Some(403) && !error.needs_another_role() {
                 remote.role = Some(Role::Viewer);
             }
-            if matches!(error.status, Some(403 | 409)) {
+            if matches!(error.status, Some(403 | 409)) && !error.needs_another_role() {
                 remote.refresh_required = true;
             }
             refusal(&error, "this change")
         })?;
         let expected = route.expected_revision();
-        if project.revision != expected || remote.full()?.revision != expected || identity(expected, &project, &report)? != preview_sha256 {
+        if project.revision != expected || remote.full()?.revision != expected || (remote.sees_everything() && identity(expected, &project, &report)? != preview_sha256) {
             remote.refresh_required = true;
             return Err("The server's reply was not what SAM expected. Nothing was saved. Refresh before retrying.".into());
         }
-        let staged = session_for(&remote.id, &project)?;
+        let staged = session_for(&remote.id, &project, remote.sees_everything())?;
         let base = self.session.as_ref().ok_or("No shared project is open.")?;
         let review = base.review_server_preview(&staged, commands)?;
         self.lan.udfs_approval = Some(Approval { route, preview_sha256, report });

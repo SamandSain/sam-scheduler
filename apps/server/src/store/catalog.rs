@@ -89,7 +89,9 @@ impl Store {
             "SELECT p.project_id, p.head_revision, sp.privileges && ARRAY['edit_activities', 'schedule', 'edit_resources', 'edit_costs', 'edit_codes',
                                            'edit_baselines', 'edit_layouts']::text[], r.state_payload,
                     e.source_namespace, e.eps_source_id, creation_revision.editor_account_id,
-                    to_char(creation_revision.saved_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+                    to_char(creation_revision.saved_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS'),
+                    CASE WHEN share.account_id IS NOT NULL THEN coalesce(nullif(btrim(sharer.display_name), ''), sharer.account_id,
+                         CASE WHEN share.by_link THEN creation_revision.editor_account_id ELSE share.shared_by END, '') END
              FROM sam_active_credentials a
              JOIN sam_project_memberships m USING (account_id)
              JOIN sam_security_profiles sp ON sp.profile_name = m.profile
@@ -98,6 +100,9 @@ impl Store {
                ON (r.project_id, r.revision) = (p.project_id, p.head_revision)
              LEFT JOIN sam_project_revisions creation_revision
                ON (creation_revision.project_id, creation_revision.revision) = (p.project_id, 1)
+             LEFT JOIN sam_project_shares share ON share.project_id = p.project_id AND share.account_id = a.account_id
+             LEFT JOIN sam_account_info sharer
+               ON sharer.account_id = CASE WHEN share.by_link THEN creation_revision.editor_account_id ELSE share.shared_by END
              LEFT JOIN sam_migration_projects mp ON mp.project_id = p.project_id
              LEFT JOIN sam_migration_eps_placements e
                ON (e.source_namespace, e.project_source_id) = (mp.source_namespace, mp.source_id)
@@ -120,7 +125,8 @@ impl Store {
                     let creator: Option<&str> = row.get(6);
                     creator.map(|creator| sam_domain::planner_profiles::ProjectCreation::from_source(Some(creator), row.get(7)))
                 });
-            let eps = row.get::<_, Option<String>>(4).map(|source_namespace| CatalogNodeId {
+            // Where the team keeps a project is not for somebody it is shared with.
+            let eps = row.get::<_, Option<String>>(4).filter(|_| account.guest.is_none()).map(|source_namespace| CatalogNodeId {
                 source_namespace,
                 source_id: row.get(5),
             });
@@ -128,7 +134,7 @@ impl Store {
             let manager = document.project_record.as_ref().and_then(|r| r.responsible_managers.get("project").cloned());
             projects.push(CatalogProject {
                 id, name: document.name, revision: row.get(1), editor_grant: row.get(2),
-                eps, dates: Some(document.input.project), creation, status, manager,
+                eps, dates: Some(document.input.project), creation, status, manager, shared_by: row.get(8),
             });
         }
         let (namespaces, ids): (Vec<_>, Vec<_>) = projects.iter().filter_map(|p| p.eps.as_ref())

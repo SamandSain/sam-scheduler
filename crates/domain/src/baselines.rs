@@ -115,6 +115,18 @@ pub struct Baseline {
     /// last changed it, "YYYY-MM-DD HH:MM". None until it is updated.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_update: Option<String>,
+    /// Set by a server on the copy it gives to somebody who does not see everything in the baseline: the snapshot had something
+    /// taken out of it, so it no longer has the checksum the baseline is known by.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shown: Option<ShownBaseline>,
+}
+
+/// Which baseline a server's cut copy stands for, and the checksum of what the copy holds.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ShownBaseline {
+    pub id: String,
+    pub sha256: String,
 }
 
 /// The standard Maintain Baselines details a baseline keeps beside its frozen snapshot: Baseline Type, Date Added and
@@ -209,6 +221,7 @@ impl Baseline {
             baseline_type: None,
             date_added: None,
             last_update: None,
+            shown: None,
         })
     }
     /// The details kept beside the snapshot.
@@ -228,11 +241,11 @@ impl Baseline {
         }).unwrap_or_else(|| format!("SAM-{capsule_id}"))
     }
     pub fn id(&self) -> String {
-        sha256(self.snapshot_json.as_bytes())
+        self.shown.as_ref().map_or_else(|| sha256(self.snapshot_json.as_bytes()), |shown| shown.id.clone())
     }
     /// Check v1 provenance using frozen input/settings text, never today's document types.
     pub fn verify(&self, id: &str, owner: &str) -> Result<(), String> {
-        if self.id() != id {
+        if self.id() != id || self.shown.as_ref().is_some_and(|shown| shown.sha256 != sha256(self.snapshot_json.as_bytes())) {
             return Err(format!("Baseline {id}: stored-byte checksum mismatch"));
         }
         let v: serde_json::Value = crate::strict_json::parse(self.snapshot_json.as_bytes())?;

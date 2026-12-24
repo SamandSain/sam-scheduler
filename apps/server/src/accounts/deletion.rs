@@ -156,6 +156,7 @@ pub(super) async fn commit(tx: &Transaction<'_>, id: &str, actor: &str) -> Resul
     passwords::revoke_sessions(tx, id).await?;
     for table in [
         "sam_admins", "sam_project_memberships", "sam_eps_managers", "sam_offline_accounts", "sam_offline_sessions",
+        "sam_project_shares", "sam_guests",
         // The account's own E-Mail settings, its sealed SMTP password and its captured test messages, its User
         // Preferences and its account information.
         "sam_mail_settings", "sam_mail_capture", "sam_user_preferences", "sam_account_info",

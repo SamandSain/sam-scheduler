@@ -44,6 +44,11 @@ pub(super) struct CommitReply {
     result: Result<ProjectRevision, RequestError>,
 }
 
+pub(super) struct NowReply {
+    request: Request,
+    result: Result<ProjectRevision, RequestError>,
+}
+
 #[cfg_attr(not(target_arch = "wasm32"), maybe_async::must_be_sync)]
 #[cfg_attr(target_arch = "wasm32", maybe_async::must_be_async)]
 pub(super) async fn progress_warning_enabled(client: &Client, command: &Command) -> Result<bool, RequestError> {
@@ -151,16 +156,12 @@ pub(super) fn refusal(error: &RequestError, what: &str) -> String {
             Some(_) => "The shared project has changed since you opened it. Nothing was saved. Refresh, then make the change again.".into(),
             None => "The shared project changed. Nothing was saved. Refresh, then make the change again.".into(),
         },
+        Some(403) if error.needs_another_role() => error.plain().to_owned(),
         Some(403) => "This account can no longer edit this project. Nothing was saved.".into(),
         Some(401) | Some(404) => format!("{text} Nothing was saved."),
         Some(422) => {
             // The server's own words, without its "SAM LAN 422 code." envelope.
-            let words = text
-.strip_prefix("SAM LAN 422 ")
-.and_then(|rest| rest.split_once(". "))
-.filter(|(code, _)| !code.contains(' '))
-.map_or(text.as_str(), |(_, message)| message)
-.trim_end();
+            let words = error.plain().trim_end();
             let stop = if words.ends_with(['.', '!', '?']) { "" } else { "." };
             format!("{words}{stop} Nothing was saved.")
         }
@@ -360,22 +361,22 @@ impl App {
         }
         let remote = self.lan.remote.as_mut().ok_or("No shared project is open.")?;
         let preview = result.map_err(|error| {
-            if error.status == Some(403) {
+            if error.status == Some(403) && !error.needs_another_role() {
                 remote.role = Some(Role::Viewer);
             }
-            if matches!(error.status, Some(403 | 409)) {
+            if matches!(error.status, Some(403 | 409)) && !error.needs_another_role() {
                 remote.refresh_required = true;
             }
             refusal(&error, "this change")
         })?;
         if preview.project.revision != request.expected_revision
             || remote.full()?.revision != request.expected_revision
-            || issue_identity(request.expected_revision, &preview.project, &preview.controls_report)? != preview.preview_sha256
+            || (remote.sees_everything() && issue_identity(request.expected_revision, &preview.project, &preview.controls_report)? != preview.preview_sha256)
         {
             remote.refresh_required = true;
             return Err("The server's reply was not what SAM expected. Nothing was saved. Refresh before retrying.".into());
         }
-        let staged = session_for(&remote.id, &preview.project)?;
+        let staged = session_for(&remote.id, &preview.project, remote.sees_everything())?;
         let base = self.session.as_ref().ok_or("No shared project is open.")?;
         let review = base.review_server_preview(&staged, commands)?;
         self.lan.issue_approval = Some(PreviewCommit { request, preview_sha256: preview.preview_sha256 });
@@ -392,7 +393,7 @@ impl App {
         let IssueCommitReply { approval, result } = reply;
         let (expected, slot, sha) = (approval.request.expected_revision, approval.request.comparison_slot, approval.preview_sha256);
         self.finish_shared_commit(expected, result, ctx, move |id, saved| {
-            let session = session_for(id, saved)?;
+            let session = session_for(id, saved, true)?;
             let report = sam_commands::controls_network::report(&session, slot)?;
             Ok(issue_identity(expected, saved, &report)? == sha)
         })
@@ -403,6 +404,7 @@ impl App {
         if self.lan.busy() || !self.lan.active() {
             return;
         }
+        if self.waits_for_newer(ctx) { return; }
         if self.lan.queued_issue.is_some() || self.lan.queued_issue_commit.is_some() {
             return self.drive_shared_issue(ctx);
         }
@@ -463,6 +465,16 @@ impl App {
             Some(Err(error)) => return self.report(Err(error)),
             None => return,
         };
+        // A live project saves a change as it is made. Only progress typed by hand can carry a warning, which is shown first.
+        let by_hand = request.changes.iter().any(|change| sam_commands::manual_status_activity(&Command::from(change.clone())).is_some());
+        if self.saves_at_once() && !by_hand {
+            self.lan.pending_follow = follow;
+            let started = self.lan.start(ctx, crate::jobs::job!(move {
+                let result = crate::jobs::wait!(client.save_activity_network_now(&id, &request));
+                Reply::NetworkNow(Box::new(NowReply { request, result }))
+            }));
+            return self.report(started.map(|()| "Saving\u{2026}".into()));
+        }
         let started = self.lan.start(ctx, crate::jobs::job!(move {
             let commands: Vec<_> = request.changes.iter().cloned().map(Command::from).collect();
             let result = match crate::jobs::wait!(client.preview_activity_network(&id, &request)) {
@@ -495,7 +507,10 @@ impl App {
     }
 
     pub(super) fn handle_network_preview(&mut self, reply: PreviewReply) -> Result<String, String> {
-        let PreviewReply { request, commands, follow, result } = reply;
+        let PreviewReply { request, commands, mut follow, result } = reply;
+        if let Err(error) = &result && self.make_again(error, &request.changes, &mut follow) {
+            return Ok("Saving\u{2026}".into());
+        }
         if let Err(error) = &result
             && matches!(error.status, Some(401 | 404))
         {
@@ -504,22 +519,22 @@ impl App {
         }
         let remote = self.lan.remote.as_mut().ok_or("No shared project is open.")?;
         let (preview, warn) = result.map_err(|error| {
-            if error.status == Some(403) {
+            if error.status == Some(403) && !error.needs_another_role() {
                 remote.role = Some(Role::Viewer);
             }
-            if matches!(error.status, Some(403 | 409)) {
+            if matches!(error.status, Some(403 | 409)) && !error.needs_another_role() {
                 remote.refresh_required = true;
             }
             refusal(&error, "this change")
         })?;
         if preview.project.revision != request.expected_revision
             || remote.full()?.revision != request.expected_revision
-            || preview_identity([(request.expected_revision, &preview.project.state)])? != preview.preview_sha256
+            || (remote.sees_everything() && preview_identity([(request.expected_revision, &preview.project.state)])? != preview.preview_sha256)
         {
             remote.refresh_required = true;
             return Err("The server's reply was not what SAM expected. Nothing was saved. Refresh before retrying.".into());
         }
-        let staged = session_for(&remote.id, &preview.project)?;
+        let staged = session_for(&remote.id, &preview.project, remote.sees_everything())?;
         let base = self.session.as_ref().ok_or("No shared project is open.")?;
         let review = base.review_server_preview_with_progress_warning(&staged, commands, warn)?;
         self.lan.keep_merge_base(request.expected_revision, &preview.project.state);
@@ -537,10 +552,29 @@ impl App {
 
     pub(super) fn handle_network_commit(&mut self, reply: CommitReply, ctx: &egui::Context) -> Result<String, String> {
         let CommitReply { approval, result } = reply;
+        if let Err(error) = &result {
+            let mut follow = self.lan.pending_follow.take();
+            if self.make_again(error, &approval.request.changes, &mut follow) { return Ok("Saving\u{2026}".into()); }
+            self.lan.pending_follow = follow;
+        }
         let (expected, sha) = (approval.request.expected_revision, approval.preview_sha256);
         self.finish_shared_commit(expected, result, ctx, move |_, saved| {
             Ok(preview_identity([(expected, &saved.state)])? == sha)
         })
+    }
+
+    /// A change that was saved at once. There was no Preview, so what was saved is what is shown.
+    pub(super) fn handle_network_now(&mut self, reply: NowReply, ctx: &egui::Context) -> Result<String, String> {
+        let NowReply { request, result } = reply;
+        if let Err(error) = &result {
+            let mut follow = self.lan.pending_follow.take();
+            if self.make_again(error, &request.changes, &mut follow) { return Ok("Saving\u{2026}".into()); }
+        }
+        if result.as_ref().is_ok_and(|saved| saved.revision == request.expected_revision) {
+            self.lan.pending_follow = None;
+            return Ok("Nothing changed.".into());
+        }
+        self.finish_shared_commit(request.expected_revision, result, ctx, |_, _| Ok(true))
     }
 
     /// The commit receipt of any shared reviewed route: check it is the next revision and the
@@ -568,7 +602,7 @@ impl App {
             _ => None,
         };
         let saved = result.map_err(|error| {
-            if error.status == Some(403) {
+            if error.status == Some(403) && !error.needs_another_role() {
                 r.role = Some(Role::Viewer);
             }
             let hint = if merge.is_some() { " Or merge it with the latest revision in the window that opened." } else { "" };
@@ -586,15 +620,16 @@ impl App {
         if r.full()?.revision.checked_add(1) != Some(saved.revision) {
             return Err("The server's reply was not what SAM expected. Refresh before retrying.".into());
         }
-        if !matches_preview(&r.id, &saved)? {
+        if r.sees_everything() && !matches_preview(&r.id, &saved)? {
             return Err("What the server saved does not match the change you confirmed. Refresh before retrying.".into());
         }
-        let session = session_for(&r.id, &saved)?;
+        let session = session_for(&r.id, &saved, r.sees_everything())?;
         let revision = saved.revision;
         let role = r.role;
         let calculated = session.state().calculation.is_some();
         r.install(OpenedProject { project: saved, role });
-        self.show_shared_project(Some(session), true);
+        if self.saves_at_once() { self.show_saved_version(Some(session)); } else { self.show_shared_project(Some(session), true); }
+        self.own_change_saved(revision);
         if let Some(follow) = self.lan.pending_follow.take() {
             self.follow_confirmed_review(follow);
         }
@@ -603,11 +638,7 @@ impl App {
         {
             return Ok(format!("Shared project committed. The next action failed: {error}"));
         }
-        Ok(if calculated {
-            format!("Shared project committed.")
-        } else {
-            format!("Shared project committed. Calculated dates are cleared; run Schedule (F9) to refresh them.")
-        })
+        Ok(self.saved_words(calculated))
     }
 }
 

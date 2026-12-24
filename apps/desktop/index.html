@@ -22,6 +22,8 @@
         e.preventDefault();
       }
     }, true);
+    // Another project's address put into the address bar of this page: open it as a new page would.
+    window.addEventListener("hashchange", function () { window.location.reload(); });
     // Closing or reloading the page asks first while there are unsaved changes (the app sets data-unsaved on the body).
     window.addEventListener("beforeunload", function (e) {
       if (document.body && document.body.hasAttribute("data-unsaved")) {

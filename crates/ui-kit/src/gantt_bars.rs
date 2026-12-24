@@ -1368,6 +1368,19 @@ mod r8_neck {
     }
 
     #[test]
+    fn the_chart_shades_the_project_calendars_own_days_off() {
+        let start = chrono::NaiveDate::from_ymd_opt(2026, 11, 2).unwrap().and_hms_opt(0, 0, 0).unwrap();
+        let doc = sam_commands::new_document("SH", "Shade", "2026-11-02 08:00").unwrap();
+        let mut calendar = doc.input.calendar.clone();
+        // Monday: the first weekend is days 5 and 6, with and without the standard calendar.
+        assert_eq!(super::super::gantt::nonwork_days(Some(&calendar), start, 7), [(5., 7.)]);
+        assert_eq!(super::super::gantt::nonwork_days(None, start, 14), [(5., 7.), (12., 14.)]);
+        // A week of Sunday to Thursday works Sunday and shades Friday and Saturday.
+        calendar.working_weekdays = vec![1, 2, 3, 4, 7];
+        assert_eq!(super::super::gantt::nonwork_days(Some(&calendar), start, 7), [(4., 6.)]);
+    }
+
+    #[test]
     fn calendar_nonwork_spans_are_the_weekend_days_of_the_bars_span() {
         let doc = sam_commands::new_document("NK", "Neck", "2026-11-02 08:00").unwrap();
         let calendar = doc.input.calendars().next().unwrap();

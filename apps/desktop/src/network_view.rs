@@ -432,12 +432,11 @@ mod tests {
         let rows = vec![group, row("A"), row("B")];
         let default = place(&rows, &[link("A", "B")], &NetworkSettings::default());
         assert_eq!(default.len(), 2);
-        // No fields of its own: The standard default box (170 wide) shows the Activity ID and the name; its other cells (Total
-        // Float, Original and Remaining Duration, Start, Finish) are empty (the 25.12 release behaviour).
+        // No fields of its own: the default box (170 wide) fills every cell it has a value for (chart_boxes::default_box_text).
         assert!(default[0].template && default[0].lines.len() == 7);
         assert_eq!((default[0].lines[0].as_str(), default[0].lines[2].as_str()), ("A", "Name A"));
-        let empty: Vec<&str> = [1, 3, 4, 5, 6].iter().map(|&i| default[0].lines[i].as_str()).collect();
-        assert_eq!(empty, vec![""; 5], "float, durations, Start and Finish stay empty in the standard default box");
+        let rest: Vec<&str> = [1, 3, 4, 5, 6].iter().map(|&i| default[0].lines[i].as_str()).collect();
+        assert_eq!(rest, ["0h", "8h", "", "05-Jan-26 08:00", "05-Jan-26 16:00"], "float, original duration, Start and Finish; no remaining duration is known here");
         assert_eq!(default[0].rect.width(), crate::chart_boxes::COMPAT_BOX_WIDTH);
         assert!(default[1].rect.left() > default[0].rect.right());
         let settings = NetworkSettings { fields: vec![NetworkField::Duration, NetworkField::Id], ..Default::default() };

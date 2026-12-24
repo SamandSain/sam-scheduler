@@ -132,9 +132,9 @@ impl Visibility {
 }
 
 /// Top-level project document keys that hold only costs.
-const COST_DOCUMENT_KEYS: [&str; 4] = ["finance", "resource_cost_accounts", "cost_accounts", "activity_expenses"];
+const COST_DOCUMENT_KEYS: [&str; 5] = ["finance", "resource_cost_accounts", "cost_accounts", "activity_expenses", "assignment_pricing"];
 /// Keys named exactly that hold a price or an actual cost wherever they appear.
-const COST_KEYS: [&str; 7] = ["flat_price_per_hour", "dated_prices", "price_per_base_unit", "actual_cost", "role_rates", "pricing", "overtime_factor"];
+const COST_KEYS: [&str; 8] = ["flat_price_per_hour", "dated_prices", "price_per_base_unit", "actual_cost", "role_rates", "pricing", "overtime_factor", "mspdi_rates"];
 
 fn is_document(map: &Map<String, Value>) -> bool {
     map.contains_key("input") && map.contains_key("settings") && map.contains_key("activity_names")
@@ -142,7 +142,30 @@ fn is_document(map: &Map<String, Value>) -> bool {
 
 /// A key whose name says it carries money. Booleans (switches such as a recalculation flag) stay.
 fn money_key(key: &str, value: &Value) -> bool {
-    !value.is_boolean() && (COST_KEYS.contains(&key) || key.contains("cost") || key.contains("price") || key.contains("expense"))
+    is_money(value) || (!value.is_boolean() && (COST_KEYS.contains(&key) || key.contains("cost") || key.contains("price") || key.contains("expense")))
+}
+
+/// An amount with its currency, whatever it is called where it stands.
+fn is_money(value: &Value) -> bool {
+    value.as_object().is_some_and(|map| map.len() == 2 && map.contains_key("currency") && map.contains_key("amount"))
+}
+
+/// A record that only says something about a cost: a threshold on one, what a check found with it, an issue made for it, or
+/// the removal of such a threshold.
+fn about_costs(row: &Value) -> bool {
+    let on_cost = |value: Option<&Value>| value.and_then(Value::as_str).and_then(|name| crate::thresholds::Parameter::parse(name).ok()).is_some_and(|parameter| parameter.needs_cost());
+    on_cost(row.get("parameter")) || on_cost(row.get("threshold_parameter")) || on_cost(row.pointer("/tracking/threshold_parameter"))
+        || row.get("records").and_then(Value::as_array).is_some_and(|held| held.iter().any(|one| one.get("record").is_some_and(about_costs)))
+}
+
+/// Whether a record speaks of costs anywhere in it. For records that hold values of any field side by side, before and after.
+fn mentions_costs(value: &Value) -> bool {
+    match value {
+        Value::String(text) => ["cost", "price", "expense"].iter().any(|word| text.to_ascii_lowercase().contains(word)),
+        Value::Array(rows) => rows.iter().any(mentions_costs),
+        Value::Object(map) => is_money(value) || map.iter().any(|(key, inner)| money_key(key, inner) || mentions_costs(inner)),
+        _ => false,
+    }
 }
 
 fn row_visible(row: &Value, visibility: &Visibility) -> bool {
@@ -151,7 +174,7 @@ fn row_visible(row: &Value, visibility: &Visibility) -> bool {
     if !visibility.proficiency && PROFICIENCY_KINDS.contains(&kind) {
         return false;
     }
-    if !visibility.costs && (kind == ROLE_RATE_KIND || crate::udf::COST_VALUE_KINDS.contains(&kind)) {
+    if !visibility.costs && (kind == ROLE_RATE_KIND || crate::udf::COST_VALUE_KINDS.contains(&kind) || is_money(row) || about_costs(row)) {
         return false;
     }
     if let Some(resource) = map.get("resource_id").and_then(Value::as_str) && !visibility.allows_resource(resource) {
@@ -190,8 +213,11 @@ fn walk(value: &mut Value, visibility: &Visibility, in_settings: bool, removed: 
         Value::Object(map) => {
             let document = is_document(map);
             if !visibility.costs {
+                // A rate row of a shifted resource also says how much of the resource there is, and is not one without a price.
+                let shift_rate = map.contains_key("period_start") && map.contains_key("price_per_hour");
+                if shift_rate && let Some(amount) = map.get_mut("price_per_hour").and_then(|price| price.get_mut("amount")) { *amount = Value::String("0".into()); }
                 let doomed: Vec<String> = map.iter()
-.filter(|(key, child)| {
+.filter(|(key, child)| !(shift_rate && key.as_str() == "price_per_hour") && {
                         (document && COST_DOCUMENT_KEYS.contains(&key.as_str()))
                             || (!in_settings && !document && money_key(key, child))
                             || (document && COST_KEYS.contains(&key.as_str()))
@@ -203,7 +229,13 @@ fn walk(value: &mut Value, visibility: &Visibility, in_settings: bool, removed: 
                     *removed += 1;
                 }
                 if document {
-                    *removed += strip_cost_udf_values(map);
+                    *removed += strip_cost_udf_values(map) + strip_cost_records(map);
+                }
+                // What a merged reflection changed, field by field, beside the project as it was.
+                if map.contains_key("before_document") && let Some(Value::Array(rows)) = map.get_mut("rows") {
+                    let before = rows.len();
+                    rows.retain(|row| !mentions_costs(row));
+                    *removed += before - rows.len();
                 }
             }
             if let Some(Value::Array(directory)) = map.get_mut("resource_directory") {
@@ -252,6 +284,30 @@ fn strip_cost_udf_values(document: &mut Map<String, Value>) -> usize {
             let n = before.len();
             before.retain(|r| !is_cost_value(r));
             removed += n - before.len();
+        }
+    }
+    removed
+}
+
+/// Thresholds on a cost with the issues they made, and the global changes (with what they replaced) that touch one. An issue
+/// goes together with every record that names it, so what is left still fits together.
+fn strip_cost_records(document: &mut Map<String, Value>) -> usize {
+    let text = |row: &Value, key: &str| row.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+    let issues: BTreeSet<String> = ["thresholds", "project_issues"].iter().flat_map(|list| document.get(*list).and_then(Value::as_array).into_iter().flatten()
+.filter(|row| about_costs(row)).map(move |row| text(row, if *list == "thresholds" { "issue_id" } else { "id" }))).filter(|id| !id.is_empty()).collect();
+    let mut removed = 0;
+    let mut keep = |list: &str, stays: &dyn Fn(&Value) -> bool| if let Some(Value::Array(rows)) = document.get_mut(list) {
+        let before = rows.len();
+        rows.retain(stays);
+        removed += before - rows.len();
+    };
+    keep("thresholds", &|row| !about_costs(row) && !issues.contains(&text(row, "issue_id")));
+    keep("project_issues", &|row| !about_costs(row) && !issues.contains(&text(row, "id")));
+    keep("global_changes", &|row| !mentions_costs(row));
+    // An issue from a file does not say what its limits measure, so they may be amounts.
+    for issue in document.get_mut("project_issues").and_then(Value::as_array_mut).into_iter().flatten() {
+        if let Some(Value::Object(tracking)) = issue.get_mut("tracking") && !tracking.contains_key("threshold_parameter") {
+            for key in ["lower_value", "upper_value", "actual_value"] { removed += usize::from(tracking.remove(key).is_some()); }
         }
     }
     removed
@@ -314,6 +370,39 @@ mod tests {
         let mut value = sample();
         assert_eq!(redact_value(&mut value, &Visibility::full()), 0);
         assert_eq!(value, sample());
+    }
+
+    #[test]
+    fn records_about_costs_go_with_everything_that_names_them() {
+        let mut value = json!({"document": {
+            "input": {}, "settings": {}, "activity_names": {},
+            "assignment_pricing": {"on_schedule": true, "frozen": {"7": ["41.41", "0", "0", "9.25", "8", "8", "0"]}},
+            "thresholds": [
+                {"kind": "t", "id": "T1", "parameter": "total_float_hours", "lower": "0"},
+                {"kind": "t", "id": "T2", "parameter": "cost_variance", "lower": "-4242.00"},
+                {"kind": "g", "issue_id": "I1", "threshold_id": "T1", "parameter": "total_float_hours"},
+                {"kind": "g", "issue_id": "I2", "threshold_id": "T2", "parameter": "cost_variance", "value_hours": "-5151"},
+                {"kind": "r", "sequence": 3, "records": [{"position": 0, "record": {"parameter": "accounting_variance", "upper": "6161"}}], "issues": []}],
+            "project_issues": [{"id": "I1", "title": "Float"}, {"id": "I2", "title": "Cost variance of -5151"}, {"id": "I3", "tracking": {"threshold_parameter": "variance_at_completion", "actual_value": "7171"}}, {"id": "I4", "tracking": {"wbs_id": "W", "actual_value": "2121"}}],
+            "global_changes": [{"kind": "rule", "id": "G1", "then": [{"field": "name", "value": "x"}]}, {"kind": "applied", "rows": [{"changes": [{"field": "actual_cost", "before": "8181", "after": "9191"}]}]}],
+            "note": [["paid", {"currency": "CAD", "amount": "3131"}]]}});
+        let sees = Visibility { costs: false, ..Visibility::full() };
+        redact_value(&mut value, &sees);
+        let text = value.to_string();
+        for hidden in ["41.41", "9.25", "4242", "5151", "6161", "7171", "8181", "9191", "3131", "2121", "T2", "I2", "I3"] { assert!(!text.contains(hidden), "{hidden}: {text}"); }
+        for kept in ["T1", "I1", "I4", "G1"] { assert!(text.contains(kept), "{kept}: {text}"); }
+    }
+
+    #[test]
+    fn a_resource_with_shift_rates_or_rate_sheets_stays_one_without_its_prices() {
+        let mut value = json!([
+            {"id": "R1", "name": "Crew", "resource_type": "labor", "shift": {"shift_id": "S", "rates": [{"effective": "2027-01-04 08:00", "period_start": 8, "price_per_hour": {"currency": "CAD", "amount": "4141.5"}, "other_prices": [{"currency": "CAD", "amount": "5252"}], "max_units_per_hour": "3"}]}},
+            {"id": "R2", "name": "Crane", "resource_type": "nonlabor", "mspdi_rates": {"currency": "CAD", "standard": "6363", "rows": []}}]);
+        redact_value(&mut value, &Visibility { costs: false, ..Visibility::full() });
+        let text = value.to_string();
+        for hidden in ["4141", "5252", "6363"] { assert!(!text.contains(hidden), "{hidden}: {text}"); }
+        let resources: Vec<crate::workspace::LocalResource> = serde_json::from_value(value).unwrap();
+        assert_eq!(resources[0].shift.as_ref().unwrap().rates[0].max_units_per_hour.as_deref(), Some("3"));
     }
 
     #[test]

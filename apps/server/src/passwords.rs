@@ -152,7 +152,9 @@ impl State {
     async fn calculate<T: Send + 'static>(
         &self, work: impl FnOnce() -> Result<T, Failure> + Send + 'static,
 ) -> Result<T, Failure> {
-        let permit = self.work.clone().try_acquire_owned().map_err(|_| Failure::PasswordBusy)?;
+        // Two at a time, because each check takes memory on purpose; the next one waits its turn for up to ten seconds.
+        let permit = tokio::time::timeout(Duration::from_secs(10), self.work.clone().acquire_owned()).await
+.ok().and_then(Result::ok).ok_or(Failure::PasswordBusy)?;
         tokio::task::spawn_blocking(move || {
             let _permit = permit;
             work()

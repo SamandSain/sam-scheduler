@@ -75,6 +75,8 @@ pub enum Dialog {
     #[cfg(target_arch = "wasm32")]
     WorkspaceAdmin(crate::browser_absent::Absent),
     ScheduleComparison(Box<crate::schedule_comparison_ui::ScheduleComparison>),
+    CircularRelationships(Box<crate::circular_ui::CircularRelationships>),
+    DrivingPath(Box<crate::driving_path_ui::DrivingPath>),
     /// Window Analysis (0.3, window_analysis_ui.rs): the analyst's note for one window.
     WindowAnalysisNote(Box<crate::window_analysis_ui::WaNote>),
     WindowAnalyses(Box<crate::window_analysis_windows::WaList>),
@@ -399,6 +401,8 @@ pub enum Dialog {
     SignIn(Box<crate::sign_in_ui::SignIn>),
     /// Change my own SAM server password (password_ui.rs, 4 Dec 2026).
     ChangePassword(Box<crate::password_ui::ChangePassword>),
+    /// Who can open the project, and its link (share_ui.rs).
+    Share(Box<crate::share_ui::Share>),
     SharedDuration { id: String, hours: crate::compat_fields::DurationEdit },
     SharedSchedule { date: String, settings: Box<sam_domain::schedule::ScheduleSettings> },
     SharedOptions {
@@ -846,6 +850,15 @@ pub(crate) fn dialog_room(ui: &egui::Ui) -> egui::Vec2 {
         (screen.width() - margin.x - 24. - COLUMN_GAP - COLUMN_BUTTON.x).max(200.),
         screen.height() - margin.y - 56.,
 )
+}
+
+/// The width for the controls of a window that draws its own `kit::command_column` beside them, `widest` being its widest button: what
+/// this window has room for, so the buttons never leave the screen.
+pub(crate) fn beside_column(ui: &egui::Ui, wanted: f32, widest: &str) -> f32 {
+    let icon = 40.;
+    let column = (ui.painter().layout_no_wrap(widest.to_owned(), crate::theme::font(crate::theme::BODY), crate::theme::INK).size().x + icon).max(crate::kit::COLUMN_W);
+    let bars = ui.spacing().scroll.allocated_width() + 10.;
+    wanted.min(dialog_room(ui).x - crate::kit::COLUMN_GAP - column - bars)
 }
 
 /// Makes the dialog frame as wide as its button column reaches, once every button of the column is placed (the buttons are
@@ -1948,6 +1961,12 @@ impl App {
                 Dialog::WorkspaceAdmin(draft) => {
                     (close, outcome) = draft.show(self, ui, ctx);
                 },
+                Dialog::CircularRelationships(page) => {
+                    (close, outcome) = page.show(self, ui);
+                },
+                Dialog::DrivingPath(page) => {
+                    (close, outcome) = page.show(self, ui);
+                },
                 Dialog::ScheduleComparison(draft) => {
                     (close, outcome) = draft.show(self, ui, ctx);
                 },
@@ -2131,10 +2150,19 @@ impl App {
                 Dialog::ChangePassword(draft) => {
                     (close, outcome) = draft.show(ui, ctx);
                 },
+                Dialog::Share(window) => {
+                    (close, outcome) = window.show(ui, ctx);
+                },
                 Dialog::SignIn(draft) => {
                     let (back, result) = draft.show(ui, ctx);
+                    let signed_in = matches!(&result, Some(Ok(_)));
                     outcome = result;
-                    if back {
+                    if back && signed_in && let Some(target) = draft.target.take() {
+                        action = Some(Action::OpenTarget { origin: draft.origin.trim().into(), target });
+                        close = true;
+                    } else if back && self.lan.active() {
+                        close = true;
+                    } else if back {
                         replacement = Some(Dialog::OpenShared {
                             origin: draft.origin.trim().into(), id: String::new(), together: false, picker: Default::default(),
                         });
@@ -3240,7 +3268,7 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
             // A window that offers several actions stays open after each one (the Report Wizard's last step saves the
             // Expense Categories and Cost Accounts managers and Edit > Replace (Find Next, Replace and Replace All leave it open) are such windows too: The standard behaviour keeps them open after each Add, and the staged
             // change's Review comes back to them when it is confirmed (tfD2).
-            if result.is_ok() && !kept_list && !matches!(&dialog, Dialog::ActivityFields { .. } | Dialog::ExpenseCategories { .. } | Dialog::CostAccounts { .. } | Dialog::FindReplace { .. } | Dialog::Find { .. } | Dialog::ReportWizard { .. } | Dialog::ReportBatches { .. } | Dialog::Columns { .. } | Dialog::Filters { .. } | Dialog::FilterEdit { .. } | Dialog::ViewBars { .. } | Dialog::ViewTimeScale { .. } | Dialog::ViewTableFont { .. } | Dialog::Eps(_) | Dialog::GroupLevel(_) | Dialog::Accounts(_) | Dialog::AdminPreferences(_) | Dialog::UserPreferences(_) | Dialog::Currencies(_) | Dialog::AdminCategories(_) | Dialog::ProjectAccess(_) | Dialog::WbsEarnedValue(_) | Dialog::ProjectCopyDelete(_) | Dialog::WorkOffline(_) | Dialog::RecordMerge(_) | Dialog::LdapSettings(_) | Dialog::LdapSignIn(_) | Dialog::SignIn(_) | Dialog::FundingDictionary(_) | Dialog::Reflections(_) | Dialog::GlobalChangeRules(_) | Dialog::Calendar { .. } | Dialog::GlobalCalendars(_) | Dialog::TopDown { .. }) {
+            if result.is_ok() && !kept_list && !matches!(&dialog, Dialog::ActivityFields { .. } | Dialog::ExpenseCategories { .. } | Dialog::CostAccounts { .. } | Dialog::FindReplace { .. } | Dialog::Find { .. } | Dialog::ReportWizard { .. } | Dialog::ReportBatches { .. } | Dialog::Columns { .. } | Dialog::Filters { .. } | Dialog::FilterEdit { .. } | Dialog::ViewBars { .. } | Dialog::ViewTimeScale { .. } | Dialog::ViewTableFont { .. } | Dialog::Eps(_) | Dialog::GroupLevel(_) | Dialog::Accounts(_) | Dialog::AdminPreferences(_) | Dialog::UserPreferences(_) | Dialog::Currencies(_) | Dialog::AdminCategories(_) | Dialog::ProjectAccess(_) | Dialog::WbsEarnedValue(_) | Dialog::ProjectCopyDelete(_) | Dialog::WorkOffline(_) | Dialog::RecordMerge(_) | Dialog::LdapSettings(_) | Dialog::LdapSignIn(_) | Dialog::SignIn(_) | Dialog::Share(_) | Dialog::FundingDictionary(_) | Dialog::Reflections(_) | Dialog::GlobalChangeRules(_) | Dialog::Calendar { .. } | Dialog::GlobalCalendars(_) | Dialog::TopDown { .. }) {
                 close = true;
             }
             self.report(result);

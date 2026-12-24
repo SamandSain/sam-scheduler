@@ -125,6 +125,8 @@ pub(super) fn view_of(doc: &ProjectDocument, calc: &CalculatedSchedule) -> View 
 pub(super) struct Base {
     pub used: BaselineUsed,
     pub view: View,
+    pub document: ProjectDocument,
+    pub calculation: CalculatedSchedule,
 }
 
 pub(super) struct Ctx<'a> {
@@ -216,8 +218,8 @@ impl<'a> Ctx<'a> {
         if want_base && let Some(id) = state.baseline_assignments.get(&BaselineSlot::Project) {
             let stored = state.baselines.get(id).ok_or("The project baseline is missing from the project.")?;
             let content = crate::baselines::dated_content(stored.read(id, &doc.input.project.id)?)?;
-            let base_calc = content.calculation.as_ref().ok_or("The project baseline has no calculated dates, so there is nothing to measure against.")?;
-            base = Some(Base { used: BaselineUsed { name: content.name.clone(), date: day(&content.document.input.project.data_date).to_owned() }, view: view_of(&content.document, base_calc) });
+            let calculation = content.calculation.ok_or("The project baseline has no calculated dates, so there is nothing to measure against.")?;
+            base = Some(Base { used: BaselineUsed { name: content.name.clone(), date: day(&content.document.input.project.data_date).to_owned() }, view: view_of(&content.document, &calculation), document: content.document, calculation });
         }
         Ok(Self { doc, calendar, per_day, now, base, workspace, records })
     }

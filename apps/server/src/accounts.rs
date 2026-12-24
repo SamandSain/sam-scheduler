@@ -240,6 +240,12 @@ async fn stage(tx: &Transaction<'_>, actor: &Account, request: &AccountRequest, 
     validate(request)?;
     let id = request.account_id.as_str();
     let before = view(tx, id, lock, lock && action == "delete").await?;
+    if scope == AccountScope::Administration && let Some(guest) = crate::sharing::guest_of(tx, id).await? {
+        let fine = guest == crate::sharing::Guest::Person && matches!(action, "delete" | "disable" | "enable" | "revoke-sessions");
+        if !fine {
+            return Err(invalid(format!("{id} is a guest, who has only the projects shared with them. Change that in the project's Share window, or invite the person to the team.")));
+        }
+    }
     let mut administrator_target = false;
     if scope == AccountScope::Administration && matches!(action,
         "make-admin" | "remove-admin" | "disable" | "enable" | "rotate-token" | "revoke-token"
@@ -376,9 +382,10 @@ async fn stage(tx: &Transaction<'_>, actor: &Account, request: &AccountRequest, 
                             *grant = Grant { resource_roots: grant.resource_roots.take(), ..grant_of(project.into(), role.clone()) };
                         }
                     }
+                    _ if team && !crate::team_access::on() => return Err(invalid(format!("Administrators can open every project on this server, so account {id} keeps this one. Give the account another role on it, or take away its administrator right."))),
                     _ if team => return Err(invalid(format!("The whole team can open every project, so account {id} keeps this one. Give the account another role on it, or turn off team access."))),
-                    _ if crate::team_access::on() => {
-                        effects.push(format!("Removes the profile {} of account {id} on project {project}. The account has the team's role on it again.", held.unwrap_or_default()));
+                    _ if crate::team_access::covers(after.administrator) => {
+                        effects.push(format!("Removes the profile {} of account {id} on project {project}. The account has its role on every project again.", held.unwrap_or_default()));
                         after.grants.retain(|g| g.project_id != project);
                     }
                     _ => {
@@ -456,8 +463,9 @@ impl Store {
         require_admin(&tx, actor, false).await?;
         // A deleted account keeps its name for history only and is not listed (A3 account deletion).
         let identities = tx.query(
-            "SELECT a.account_id, i.display_name FROM sam_accounts a LEFT JOIN sam_account_info i USING (account_id)
-             WHERE a.deleted_at IS NULL ORDER BY a.account_id COLLATE \"C\"", &[],
+            "SELECT a.account_id, i.display_name, g.kind = 'person' FROM sam_accounts a LEFT JOIN sam_account_info i USING (account_id)
+             LEFT JOIN sam_guests g USING (account_id)
+             WHERE a.deleted_at IS NULL AND g.kind IS DISTINCT FROM 'link' ORDER BY a.account_id COLLATE \"C\"", &[],
 ).await?;
         let global = crate::global_security::load(&tx, false).await?;
         let mut views = Vec::with_capacity(identities.len());
@@ -475,6 +483,7 @@ impl Store {
             }));
             let mut value = serde_json::to_value(view)?;
             value["detail_fields"] = serde_json::to_value(fields)?;
+            if identity.get::<_, Option<bool>>(2) == Some(true) { value["guest"] = Value::Bool(true); }
             views.push(value);
         }
         tx.commit().await?;
@@ -613,6 +622,7 @@ impl Store {
                     "remove-admin" => { tx.execute("DELETE FROM sam_admins WHERE account_id = $1", &[&id]).await?; }
                     _ => return Err(Failure::Invariant("Unknown staged account action.")),
                 }
+                if matches!(action, "grant" | "change-role" | "remove-grant") { crate::sharing::forget(&tx, project, id).await?; }
                 tx.execute("UPDATE sam_accounts SET revision = revision + 1 WHERE account_id = $1", &[&id]).await?;
             }
         }

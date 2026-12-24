@@ -124,10 +124,13 @@ pub const HELP: &str = "Shared SAM workspaces:
   lan float-path-context SERVER_ORIGIN PROJECT_ID [NEW_JSON]
   lan float-path-report SERVER_ORIGIN PROJECT_ID REQUEST.json [NEW_JSON]
   lan longest-path-report SERVER_ORIGIN PROJECT_ID [NEW_JSON]
+  lan circular-relationships SERVER_ORIGIN PROJECT_ID
+  lan driving-path SERVER_ORIGIN PROJECT_ID ACTIVITY [NEAR_HOURS]
   lan trace-logic SERVER_ORIGIN PROJECT_ID ACTIVITY [PREDECESSOR_LEVELS SUCCESSOR_LEVELS] [--text]
   lan schedule-comparison SERVER_ORIGIN REQUEST.json NEW_REPORT
   lan portfolios SERVER_ORIGIN [NEW_JSON]
   lan apply-portfolios SERVER_ORIGIN CHANGE.json
+  lan share SERVER_ORIGIN PROJECT_ID [add WHO ROLE | role ACCOUNT ROLE | remove ACCOUNT | link ROLE|off | costs show|hide | editors-share on|off]
   lan obs SERVER_ORIGIN [NEW_JSON]
   lan apply-obs SERVER_ORIGIN CHANGE.json
   lan global-security SERVER_ORIGIN [NEW_JSON]
@@ -277,6 +280,7 @@ fn check_approval_word(args: &[&str]) -> Result<(), String> {
 fn run_inner(args: &[&str]) -> Result<u8, String> {
     if let Some(result) = super::lan_passwords::run(args) { return result; }
     if let Some(result) = super::lan_import_file::run(args) { return result; }
+    if let Some(result) = super::sharing::lan(args) { return result; }
     if let ["project-checker", origin, request, output @ ..] = args && output.len() <= 1 {
         let request = sam_compare::read_json(std::path::Path::new(request))?;
         let report = Client::from_env(origin)?.project_checker(&request).map_err(|error| error.to_string())?;
@@ -407,6 +411,18 @@ fn run_inner(args: &[&str]) -> Result<u8, String> {
         let (report,bytes)=sam_commands::schedule_comparison::run(&original,&revised,&request)?;
         super::write_new(std::path::Path::new(output),&bytes)?;
         super::print_json(&serde_json::json!({"summary":report.summary,"project_changes":report.project_changes.len(),"not_compared":report.not_compared}))?;
+        return Ok(0);
+    }
+    // Read-only: the server's open checks the caller's access; nothing is written.
+    if let ["circular-relationships",origin,id]=args {
+        let opened=Client::from_env(origin)?.open(id).map_err(|e|e.to_string())?.project;
+        super::print_json(&sam_commands::circular::find(&opened.state))?;
+        return Ok(0);
+    }
+    if let ["driving-path",origin,id,tail @ ..]=args {
+        let request=super::workspace::driving_args(tail)?;
+        let opened=Client::from_env(origin)?.open(id).map_err(|e|e.to_string())?.project;
+        super::print_json(&sam_commands::driving_path::trace(&opened.state,&request)?)?;
         return Ok(0);
     }
     if let ["trace-logic",origin,id,tail @ ..]=args {

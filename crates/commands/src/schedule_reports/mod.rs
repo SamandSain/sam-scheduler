@@ -5,6 +5,7 @@
 //! Variance is counted in working days of the project's default calendar and is negative when the activity is later than
 //! its baseline, as the screens show it.
 pub mod critical;
+pub mod earned_schedule;
 pub mod look_ahead;
 pub mod milestones;
 pub mod open_ends;

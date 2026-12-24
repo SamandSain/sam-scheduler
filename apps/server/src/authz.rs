@@ -89,6 +89,10 @@ pub(crate) fn route_need(pattern: &str) -> Option<Need> {
             | "/layouts" | "/layouts-preview" | "/layouts-own" | "/calendar-conversion" | "/calendar-used-by"
             | "/reports" | "/reports-run"
             | "/discussion" | "/discussion-read" | "/discussion-summary"
+            // Who is here and what changes, while the project is open (live.rs).
+            | "/live"
+            // Who has it. Changing that is for its owner and administrators, which sharing.rs decides.
+            | "/sharing"
             | "/issue-notify" | "/issue-notify-members" | "/issue-notify-history" => project(View),
             "/reports-preview" | "/reports-reviewed" => project(EditLayouts),
             "/cpp-export-preview" | "/cpp-export" => project(View),
@@ -102,7 +106,7 @@ pub(crate) fn route_need(pattern: &str) -> Option<Need> {
             | "/project-record-preview" | "/project-record" | "/top-down-preview" | "/top-down"
             // A new Project ID is a Project Details edit, as the project-record route.
             | "/rename-preview" | "/rename"
-            | "/activity-network-preview" | "/activity-network" | "/wbs-preview" | "/wbs" | "/calendars-preview" | "/calendars"
+            | "/activity-network-preview" | "/activity-network" | "/activity-network-now" | "/wbs-preview" | "/wbs" | "/calendars-preview" | "/calendars"
             | "/wbs-xlsx-preview" | "/wbs-xlsx"
             | "/edit-schedule-preview" | "/edit-schedule" | "/activity-owner"
             // Writing or deleting a record of the 0.4 features (marks, saved analyses, submissions, pack settings).
@@ -119,6 +123,8 @@ pub(crate) fn route_need(pattern: &str) -> Option<Need> {
             // Record merge saves a merged whole project through save_in, so both routes are
             // write routes; the handler then requires every privilege and full visibility, as a check-in does.
             "/record-merge-preview" | "/record-merge" => project(EditActivities),
+            // Takes back a change the same account saved (record_merge.rs, undo_own_change).
+            "/undo" => project(EditActivities),
             "/lock-break" => Some(Need::Administrator),
             // Reviewed copy (STRUCTURE-015 part 2): the handler requires every privilege and full visibility on the source,
             // because a copy carries the whole project. Delete is destructive and server-wide: administrators only.
@@ -133,7 +139,9 @@ pub(crate) fn route_need(pattern: &str) -> Option<Need> {
         | "/api/v1/planner-profiles" | "/api/v1/planner-profiles-preview" => Some(Need::Authenticated),
         "/api/v1/projects" | "/api/v1/eps" | "/api/v1/currencies" | "/api/v1/layout-scopes" | "/api/v1/layout-scopes/plf"
         | "/api/v1/preferences" | "/api/v1/enterprise-codes" | "/api/v1/company-calendar-used-by" => Some(Need::Authenticated),
-        "/api/v1/session/login" | "/api/v1/session/ldap-login" | "/api/v1/session/cloud-login" | "/api/v1/session/methods" => Some(Need::PasswordLogin),
+        "/api/v1/session/login" | "/api/v1/session/ldap-login" | "/api/v1/session/cloud-login" | "/api/v1/session/link" | "/api/v1/session/methods" => Some(Need::PasswordLogin),
+        "/api/v1/links/open" => Some(Need::Authenticated),
+        "/api/v1/admin/shares" => Some(Need::Administrator),
         "/api/v1/session/logout" | "/api/v1/me/password" | "/api/v1/me/password-preview" => Some(Need::Authenticated),
         // Portfolios (STRUCTURE-002): each account reads and changes its own; the handler decides ownership.
         "/api/v1/portfolios" | "/api/v1/cpp-templates" => Some(Need::Authenticated),

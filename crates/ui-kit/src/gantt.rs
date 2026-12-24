@@ -206,6 +206,8 @@ pub struct Rows {
     /// calendars once each, and the suspend and resume dates of a suspended activity.
     pub activity_calendar: BTreeMap<String, String>,
     pub nonwork_calendars: BTreeMap<String, sam_domain::schedule::Calendar>,
+    /// The project's default calendar, resolved: the chart shades the days it does not work.
+    pub project_calendar: Option<std::sync::Arc<sam_domain::schedule::Calendar>>,
     pub suspended: BTreeMap<String, (String, String)>,
     /// Each activity's Remaining Duration as the table shows it (the user's Duration Format), for the Remaining Duration
     /// cell of the standard Activity Network box template.
@@ -468,10 +470,53 @@ pub fn bar_spans(row: &Row, data_date: &str) -> Vec<(String, String, Color32)> {
     }
     spans
 }
+/// The days off in the `days` from `start`, as runs counted in days from it: the project calendar's own days off and holidays (a week of
+/// Sunday to Thursday shades Friday and Saturday), or Saturday and Sunday without a calendar.
+pub(crate) fn nonwork_days(calendar: Option<&sam_domain::schedule::Calendar>, start: chrono::NaiveDateTime, days: i64) -> Vec<(f32, f32)> {
+    let text = |t: chrono::NaiveDateTime| t.format("%Y-%m-%d %H:%M").to_string();
+    if let Some(end) = start.checked_add_signed(chrono::Duration::days(days))
+        && let Some(spans) = calendar.and_then(|c| sam_engine::compat::nonwork_spans(c, &text(start), &text(end)).ok())
+    {
+        let at = |s: &str| chrono::NaiveDateTime::parse_from_str(s, "%Y-%m-%d %H:%M").ok().map(|t| ((t - start).num_minutes() as f32 / 1440.).clamp(0., days as f32));
+        return spans.iter().filter_map(|[a, b]| Some((at(a)?, at(b)?))).filter(|(a, b)| b > a).collect();
+    }
+    let mut runs: Vec<(f32, f32)> = Vec::new();
+    for day in 0..days {
+        if start.checked_add_signed(chrono::Duration::days(day)).is_some_and(|d| d.weekday().number_from_monday() > 5) {
+            match runs.last_mut() {
+                Some(run) if run.1 == day as f32 => run.1 += 1.,
+                _ => runs.push((day as f32, day as f32 + 1.)),
+            }
+        }
+    }
+    runs
+}
+
+type ShadedDays = (Option<std::sync::Arc<sam_domain::schedule::Calendar>>, chrono::NaiveDateTime, i64, std::sync::Arc<Vec<(f32, f32)>>);
+
+/// `nonwork_days`, kept until the calendar or the dates shown change.
+fn shaded_days(ctx: &egui::Context, calendar: Option<&std::sync::Arc<sam_domain::schedule::Calendar>>, start: chrono::NaiveDateTime, days: i64) -> std::sync::Arc<Vec<(f32, f32)>> {
+    let id = egui::Id::new("gantt-nonwork-days");
+    if let Some((held, at, count, runs)) = ctx.data(|d| d.get_temp::<ShadedDays>(id)) {
+        let same = match (&held, calendar) {
+            (Some(a), Some(b)) => std::sync::Arc::ptr_eq(a, b),
+            (None, None) => true,
+            _ => false,
+        };
+        if same && at == start && count == days {
+            return runs;
+        }
+    }
+    let runs = std::sync::Arc::new(nonwork_days(calendar.map(AsRef::as_ref), start, days));
+    ctx.data_mut(|d| d.insert_temp::<ShadedDays>(id, (calendar.cloned(), start, days, runs.clone())));
+    runs
+}
+
 pub fn from_state(state: &ProjectState) -> Rows {
     let d = &state.document;
     let mut out = Rows {
         data_date: d.input.project.data_date.clone(),
+        project_calendar: d.input.resolved(&d.input.calendar).ok().map(std::sync::Arc::new),
 ..Rows::default()
     };
     if let Ok((definitions, _)) = sam_domain::activity_udf::edit_document(d) {
@@ -980,6 +1025,7 @@ pub fn layout_rows(source: &Rows, report: &sam_commands::ActivityReport) -> Rows
         calendar_spans: source.calendar_spans.clone(),
         activity_calendar: source.activity_calendar.clone(),
         nonwork_calendars: source.nonwork_calendars.clone(),
+        project_calendar: source.project_calendar.clone(),
         suspended: source.suspended.clone(),
         remaining: source.remaining.clone(),
         cost_fields: source.cost_fields.clone(),
@@ -1205,6 +1251,7 @@ pub fn show_layout(
     let report_rows = ReportRows { report, by_id: &index.report_of };
     drop(probe);
     let probe = crate::probe::span("sl: cell grid keys");
+    let guests = crate::guests::here(ui.ctx());
     // In-cell editing (cell_edit.rs): activity rows in Activities, WBS rows in WBS, project rows in Projects.
     let cell_table = if activities { Some(T::Activities) } else if projects { Some(T::Projects) } else if wbs { Some(T::Wbs) } else { None };
     let editable_row = |r: &Row| if wbs { r.group } else { !r.group };
@@ -1538,22 +1585,13 @@ Duration",
                         ui.scroll_to_rect(Rect::from_min_size(Pos2::new(left, top + at as f32 * row_h), Vec2::new(table, row_h)), None);
                     }
                     let mut note_boxes: Vec<(Pos2, String)> = Vec::new();
-                    // Nonwork days (Saturday and Sunday), once for the frame as runs of days: the same on every row, so each
-                    // row paints a few runs instead of a rectangle per day (r23-speed).
+                    // Nonwork days, once for the frame as runs of days: the same on every row, so each row paints a few runs instead of a
+                    // rectangle per day (r23-speed).
                     let mut nonwork_runs: Vec<(f32, f32)> = Vec::new();
                     if let Some(start) = first.filter(|_| show_chart && days <= 366. && day_ticks) {
-                        let one = chart_px / days;
-                        let mut run: Option<(i64, i64)> = None;
-                        for day in 0..days as i64 {
-                            let weekend = start.checked_add_signed(chrono::Duration::days(day)).is_some_and(|d| d.weekday().number_from_monday() > 5);
-                            run = match (run, weekend) {
-                                (Some((from, to)), true) if to == day => Some((from, day + 1)),
-                                (Some((from, to)), _) => { nonwork_runs.push((chart_at + 12. + from as f32 / days * chart_px, (to - from) as f32 * one)); if weekend { Some((day, day + 1)) } else { None } }
-                                (None, true) => Some((day, day + 1)),
-                                (None, false) => None,
-                            };
+                        for &(from, to) in shaded_days(ui.ctx(), rows.project_calendar.as_ref(), start, days as i64).iter() {
+                            nonwork_runs.push((chart_at + 12. + from / days * chart_px, (to - from) / days * chart_px));
                         }
-                        if let Some((from, to)) = run { nonwork_runs.push((chart_at + 12. + from as f32 / days * chart_px, (to - from) as f32 * one)); }
                     }
                     let probe = crate::probe::span("sl: visible rows drawn");
                     for i in range.clone() {
@@ -2061,6 +2099,10 @@ Duration",
                             } else if grid.is_current(table, &row.id, grid.col) && grid.col < shown {
                                 crate::cell_edit::outline(ui, cell_rect(grid.col));
                             }
+                            // The other people in a live project (guests.rs).
+                            if let Some(guests) = guests.as_deref().filter(|_| activities) {
+                                crate::guests::in_row(ui.painter(), guests, &row.id, &grid.columns, shown, cell_rect);
+                            }
                         }
                         if toggle_group || response.clicked() || response.double_clicked() || response.secondary_clicked() || context.is_some() {
                             selection = Some(Selection {
@@ -2172,6 +2214,22 @@ Duration",
                         crate::gantt_link::wheel_zoom(ui.ctx(), over);
                     }
                     drop(probe);
+                    // A live project: where this person points in the chart, and the pointers of the others (guests.rs).
+                    if activities && let Some(chart_first) = first.filter(|_| show_chart) {
+                        let (from, wide) = (left + chart_at + 12., chart_end - chart_at - 24.);
+                        let pointed = ui.input(|i| i.pointer.hover_pos()).filter(|p| painter.clip_rect().contains(*p)).and_then(|p| {
+                            let i = ((p.y - top) / row_h).floor();
+                            let row = (i >= 0. && range.contains(&(i as usize))).then(|| items.at(i as usize)).filter(|row| !row.group)?;
+                            Some((row.id.clone(), crate::guests::day_at(chart_first, days, wide, p.x - from)?))
+                        });
+                        crate::guests::set_pointed(ui.ctx(), pointed);
+                        for guest in guests.iter().flat_map(|guests| guests.iter()) {
+                            let (Some(day), Some(i)) = (guest.day, range.clone().find(|i| items.at(*i).id == guest.activity)) else { continue };
+                            let Some(noon) = day.and_hms_opt(12, 0, 0) else { continue };
+                            let x = left + crate::gantt_bars::x_of(chart_first, days, chart_at, chart_end, noon);
+                            if x >= from { crate::guests::pointer(&painter, guest, Pos2::new(x, top + (i as f32 + 0.5) * row_h)); }
+                        }
+                    }
                     // The progress line: down the
                     // data date, bending out to each activity's progress point and back.
                     if activities && gantt.options.progress_line

@@ -83,7 +83,7 @@ mod tests {
         token_digest[..4].copy_from_slice(&std::process::id().to_be_bytes());
         Account {
             id, token_digest, need: Need::Authenticated, global: None,
-            also: Vec::new(), also_items: Vec::new(), resources: Vec::new(),
+            also: Vec::new(), also_items: Vec::new(), resources: Vec::new(), guest: None,
         }
     }
 

@@ -830,6 +830,26 @@ pub fn cols_width(cols: &[Col]) -> f32 {
     cols.iter().map(|c| c.width).sum()
 }
 
+/// Makes a panel over these columns exactly `width` wide: the spare width goes to the column `wide`; when the columns ask for more than
+/// there is, the widest give way first, none under 80 points (a cut text shows whole on hover).
+pub fn fit_columns(ui: &egui::Ui, cols: &mut [Col], width: f32, wide: usize) {
+    const LEAST: f32 = 80.;
+    let mut over = panel_width(ui, cols) - width;
+    if over <= 0. {
+        if let Some(col) = cols.get_mut(wide) {
+            col.width -= over;
+        }
+        return;
+    }
+    while over > 0.5 {
+        let Some(at) = (0..cols.len()).max_by(|a, b| cols[*a].width.total_cmp(&cols[*b].width)).filter(|i| cols[*i].width > LEAST) else { return };
+        let next = cols.iter().enumerate().filter(|(i, _)| *i != at).map(|(_, c)| c.width).fold(LEAST, f32::max).min(cols[at].width);
+        let cut = (cols[at].width - next).max(4.).min(over).min(cols[at].width - LEAST);
+        cols[at].width -= cut;
+        over -= cut;
+    }
+}
+
 /// The outer width of `list_panel` over these columns: the columns, the scroll bar's strip and the frame's two lines, for a
 /// bar or box that must line up with the panel (window rule 13).
 pub fn panel_width(ui: &egui::Ui, cols: &[Col]) -> f32 {

@@ -1,0 +1,310 @@
+//! Sharing one project over the real routes and a database: who gets in, what they see, and how it ends.
+use super::*;
+use sam_domain::sharing::{Changed, Opened, Role, Sharing};
+
+const SHARING: &str = "/api/v1/projects/H1/sharing";
+
+async fn sharing(app: &Router, token: &str) -> Sharing {
+    let (status, value) = call(app, Method::GET, SHARING, Some(token), None).await;
+    assert_eq!(status, StatusCode::OK, "{value}");
+    serde_json::from_value(value).unwrap()
+}
+
+async fn share(app: &Router, token: &str, change: Value) -> Result<Changed, String> {
+    let (status, value) = post(app, SHARING, token, change).await;
+    if status == StatusCode::OK { Ok(serde_json::from_value(value).unwrap()) } else { Err(value["message"].as_str().unwrap().to_owned()) }
+}
+
+async fn member(app: &Router, admin: &str, name: &str, seat: &str) -> String {
+    let (_, preview) = post(app, "/api/v1/admin/accounts-preview", admin, account_with("create", name, 0, Some(seat))).await;
+    let (status, made) = post(app, ACCOUNTS, admin, approval(&preview)).await;
+    assert_eq!(status, StatusCode::OK, "{made}");
+    made["token"].as_str().unwrap().to_string()
+}
+
+/// Signs a guest or a member in as cloud_sign_in.rs does once it has checked the pass.
+async fn guest(store: &Store, email: &str, may_edit: bool, link: Option<&str>) -> Result<String, String> {
+    let mut client = store.pool().get().await.unwrap();
+    let tx = client.transaction().await.unwrap();
+    let who = crate::sharing::Known { email, name: Some("Dana Reid") };
+    let (id, revision) = crate::sharing::guest_signs_in(&tx, &who, may_edit, link).await.map_err(|e| e.to_string())?;
+    let session = issue_session(&tx, &id, revision, "test").await.unwrap();
+    tx.commit().await.unwrap();
+    Ok(session.token)
+}
+
+async fn harbour(store: &Store) {
+    let mut session = sam_commands::Session::new(sam_commands::new_document("H1", "Harbour Street", "2027-01-04 08:00").unwrap()).unwrap();
+    let command = json!({"command": "upsert_activity", "previous_id": null, "id": "A1000", "name": "Dig", "wbs": "ROOT", "duration_hours": 8});
+    session.execute(serde_json::from_value(command).unwrap()).unwrap();
+    store.seed(session.state().clone()).await.unwrap();
+}
+
+async fn rename(app: &Router, token: &str, name: &str) -> (StatusCode, Value) {
+    let (_, project) = call(app, Method::GET, "/api/v1/projects/H1", Some(token), None).await;
+    let request = json!({"expected_revision": project["revision"], "schedule": false, "changes": [{"command": "upsert_activity_precise", "previous_id": "A1000", "id": "A1000", "name": name, "wbs": "ROOT", "duration_hours": 8, "activity_type": null}]});
+    let (status, preview) = post(app, "/api/v1/projects/H1/activity-network-preview", token, request.clone()).await;
+    if status != StatusCode::OK { return (status, preview); }
+    post(app, "/api/v1/projects/H1/activity-network", token, json!({"request": request, "preview_sha256": preview["preview_sha256"]})).await
+}
+
+/// A project with a baseline of another one opens only for people who have both, and the Share window says so.
+#[tokio::test]
+async fn sharing_a_project_that_holds_data_of_another_one_says_so() {
+    let Some(lab) = Lab::new().await else { return };
+    let store = lab.store();
+    store.migrate().await.unwrap();
+    let app = crate::api::router(store.clone());
+    let boss = "c4".repeat(32);
+    bootstrap(&store, "operator", &boss, true).await;
+    let other = sam_commands::Session::new(sam_commands::new_document("H9", "Quay", "2027-01-04 08:00").unwrap()).unwrap();
+    store.seed(other.state().clone()).await.unwrap();
+    let content = sam_domain::baselines::BaselineContent { kind: sam_domain::baselines::BaselineKind::Snapshot, name: "Tender".into(), source_revision: 1, document: other.state().document.clone(), calculation: None, leveled: None };
+    let mut capsule = sam_domain::baselines::Baseline::capture(&content).unwrap();
+    capsule.inherited_from = Some("H9".into());
+    let mut state = sam_commands::Session::new(sam_commands::new_document("H1", "Harbour Street", "2027-01-04 08:00").unwrap()).unwrap().state().clone();
+    state.baselines.insert(capsule.id(), capsule);
+    store.seed(state).await.unwrap();
+    for id in ["H1", "H9"] { store.set_profile(id, "operator", "Editor").await.unwrap(); }
+    crate::sharing::TEST_OUTSIDE.scope(true, async {
+        let refused = share(&app, &boss, json!({"link": {"role": "viewer"}})).await.unwrap_err();
+        assert!(refused.contains("This project also holds data of H9, and a link opens one project only."), "{refused}");
+        let done = share(&app, &boss, json!({"add": {"who": "dana@example.com", "role": "viewer"}})).await.unwrap();
+        assert!(done.message.ends_with("It also holds data of H9. Share that with them too, or this project does not open for them."), "{}", done.message);
+        let dana = guest(&store, "dana@example.com", false, None).await.unwrap();
+        assert_eq!(call(&app, Method::GET, "/api/v1/projects/H1", Some(&dana), None).await.0, StatusCode::NOT_FOUND);
+        let (status, answer) = post(&app, "/api/v1/projects/H9/sharing", &boss, json!({"add": {"who": "dana@example.com", "role": "viewer"}})).await;
+        assert_eq!((status, answer["message"].as_str()), (StatusCode::OK, Some("Dana Reid can look at this project now.")), "{answer}");
+        assert_eq!(call(&app, Method::GET, "/api/v1/projects/H1", Some(&dana), None).await.0, StatusCode::OK);
+    }).await;
+    lab.finish().await;
+}
+
+#[tokio::test]
+async fn a_project_is_shared_with_a_person_outside_the_team() {
+    let Some(lab) = Lab::new().await else { return };
+    let store = lab.store();
+    store.migrate().await.unwrap();
+    let app = crate::api::router(store.clone());
+    let boss = "c1".repeat(32);
+    bootstrap(&store, "operator", &boss, true).await;
+    harbour(&store).await;
+    let ann = member(&app, &boss, "ann", "editor").await;
+    let vera = member(&app, &boss, "vera", "viewer").await;
+    // ann made it, so it is hers.
+    store.set_profile("H1", "ann", "Editor").await.unwrap();
+    store.pool().get().await.unwrap().execute("UPDATE sam_project_revisions SET editor_account_id = 'ann'", &[]).await.unwrap();
+
+    crate::sharing::TEST_OUTSIDE.scope(true, async {
+        let first = sharing(&app, &ann).await;
+        assert!(first.can_share && first.can_decide && first.outside && first.link.is_none() && !first.show_costs, "{first:?}");
+        assert!(first.people.len() == 1 && first.people[0].owner && first.people[0].you && first.people[0].role == Role::Editor);
+
+        // Somebody on the team, by account name; a viewer seat cannot be made an editor here either.
+        assert!(share(&app, &ann, json!({"add": {"who": "Vera", "role": "editor"}})).await.unwrap_err().contains("viewer place on your team"));
+        let done = share(&app, &ann, json!({"add": {"who": "Vera", "role": "commenter"}})).await.unwrap();
+        assert_eq!(done.message, "vera can look at and comment on this project now.");
+        let hers = sharing(&app, &vera).await;
+        assert!(!hers.can_share && hers.people.iter().all(|p| p.owner || p.you) && hers.people.iter().any(|p| p.you && p.role == Role::Commenter && !p.guest), "{hers:?}");
+        assert!(share(&app, &vera, json!({"add": {"who": "x@example.com", "role": "viewer"}})).await.unwrap_err().contains("Only the owner"));
+
+        // Somebody outside: nothing before, one project after, and only that.
+        assert!(guest(&store, "dana@example.com", true, None).await.unwrap_err().contains("Nothing on this server is shared with dana@example.com"));
+        let done = share(&app, &ann, json!({"add": {"who": " Dana@Example.com ", "role": "editor"}})).await.unwrap();
+        let dana_there = done.sharing.people.iter().find(|p| p.guest).unwrap();
+        assert_eq!((dana_there.account.as_str(), dana_there.email.as_deref(), dana_there.waits_to_edit), ("dana.guest", Some("dana@example.com"), true));
+        assert!(share(&app, &ann, json!({"add": {"who": "dana@example.com", "role": "viewer"}})).await.unwrap_err().contains("already"));
+        assert!(share(&app, &ann, json!({"add": {"who": "ann", "role": "viewer"}})).await.unwrap_err().contains("already"));
+        assert!(share(&app, &ann, json!({"add": {"who": "nobody here", "role": "viewer"}})).await.unwrap_err().contains("nobody called"));
+
+        // Without a plan of their own dana comments; with one dana edits, and does not see costs.
+        let dana = guest(&store, "dana@example.com", false, None).await.unwrap();
+        assert_eq!(rename(&app, &dana, "Dig deeper").await.0, StatusCode::FORBIDDEN);
+        let dana = guest(&store, "dana@example.com", true, None).await.unwrap();
+        let (_, list) = call(&app, Method::GET, "/api/v1/projects", Some(&dana), None).await;
+        assert_eq!(list["projects"].as_array().unwrap().len(), 1);
+        assert_eq!(list["projects"][0]["shared_by"], "ann");
+        let (status, saved) = rename(&app, &dana, "Dig deeper").await;
+        assert_eq!(status, StatusCode::OK, "{saved}");
+        for path in ["/api/v1/obs", "/api/v1/enterprise-codes", ACCOUNTS, "/api/v1/projects/H1/issue-notify-members"] {
+            let (status, refused) = call(&app, Method::GET, path, Some(&dana), None).await;
+            assert!(!status.is_success(), "{path}: {refused}");
+        }
+        let profile = |store: &Store| { let store = store.clone(); async move {
+            store.pool().get().await.unwrap().query_one("SELECT profile FROM sam_project_memberships WHERE account_id = 'dana.guest'", &[]).await.unwrap().get::<_, String>(0)
+        }};
+        assert_eq!(profile(&store).await, "Editor, costs hidden");
+        // What dana cannot change without seeing the costs is said in words about the project, not about a profile.
+        let request = json!({"expected_revision": saved["revision"], "changes": []});
+        let (status, refused) = post(&app, "/api/v1/projects/H1/resource-network-preview", &dana, request).await;
+        assert_eq!((status, refused["error"].as_str()), (StatusCode::FORBIDDEN, Some("privilege_required")));
+        assert!(refused["message"].as_str().unwrap().starts_with("You edit this project without seeing its costs"), "{refused}");
+        // Dana takes back a change of their own, without seeing everything.
+        let (status, undone) = post(&app, "/api/v1/projects/H1/undo", &dana, json!({"revision": saved["revision"]})).await;
+        assert_eq!((status, undone["changed"].as_bool()), (StatusCode::OK, Some(true)), "{undone}");
+        rename(&app, &dana, "Dig again").await;
+        assert_eq!(share(&app, &dana, json!({"costs": {"shown": true}})).await.unwrap_err(), "Only the owner of this project and administrators can share it.");
+        share(&app, &ann, json!({"costs": {"shown": true}})).await.unwrap();
+        assert_eq!(profile(&store).await, "Editor");
+        share(&app, &ann, json!({"costs": {"shown": false}})).await.unwrap();
+        let (status, _) = post(&app, "/api/v1/projects/H1/undo", &dana, json!({"revision": 4})).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+
+        assert!(share(&app, &dana, json!({"add": {"who": "luis@example.com", "role": "viewer"}})).await.is_err());
+        share(&app, &ann, json!({"editors_share": {"on": true}})).await.unwrap();
+        assert!(share(&app, &dana, json!({"add": {"who": "vera", "role": "viewer"}})).await.unwrap_err().contains("already"), "an account name is exact");
+        share(&app, &dana, json!({"add": {"who": "luis@example.com", "role": "viewer"}})).await.unwrap();
+        assert!(share(&app, &dana, json!({"costs": {"shown": true}})).await.unwrap_err().contains("decide this"));
+        assert!(share(&app, &dana, json!({"remove": {"account": "ann"}})).await.unwrap_err().contains("owner"));
+        assert!(share(&app, &dana, json!({"role": {"account": "dana.guest", "role": "viewer"}})).await.unwrap_err().contains("your own access"));
+
+        // The company's own windows show guests as such and leave their roles to this one.
+        let (_, accounts) = call(&app, Method::GET, ACCOUNTS, Some(&boss), None).await;
+        assert!(accounts.as_array().unwrap().iter().any(|a| a["account_id"] == "dana.guest" && a["guest"] == true));
+        let (status, refused) = post(&app, "/api/v1/admin/accounts-preview", &boss, role("grant", "dana.guest", 1, "H1", Some("editor"))).await;
+        assert!(status == StatusCode::UNPROCESSABLE_ENTITY && refused.to_string().contains("guest"), "{refused}");
+        let (_, seats) = call(&app, Method::GET, "/api/v1/admin/seats", Some(&boss), None).await;
+        assert_eq!(seats["viewers"], 1, "guests take no place: {seats}");
+        let (_, told) = call(&app, Method::GET, "/api/v1/admin/shares", Some(&boss), None).await;
+        assert_eq!(told.as_array().unwrap().len(), 2);
+        assert_eq!((told[0]["email"].as_str(), told[0]["name"].as_str(), told[0]["shared_by"].as_str()), (Some("dana@example.com"), Some("Harbour Street"), Some("ann")));
+
+        // It ends at once, on a sign-in that is still open.
+        share(&app, &ann, json!({"remove": {"account": "dana.guest"}})).await.unwrap();
+        assert_eq!(call(&app, Method::GET, "/api/v1/projects/H1", Some(&dana), None).await.0, StatusCode::NOT_FOUND);
+        assert!(guest(&store, "dana@example.com", true, None).await.is_err());
+    }).await;
+    // The same words on a server that keeps to its own team.
+    crate::sharing::TEST_OUTSIDE.scope(false, async {
+        assert!(share(&app, &ann, json!({"add": {"who": "eve@example.com", "role": "viewer"}})).await.unwrap_err().contains("only with its own team"));
+        assert!(guest(&store, "luis@example.com", false, None).await.unwrap_err().contains("its own team"));
+    }).await;
+    lab.finish().await;
+}
+
+#[tokio::test]
+async fn a_link_opens_one_project_until_it_is_closed() {
+    let Some(lab) = Lab::new().await else { return };
+    let store = lab.store();
+    store.migrate().await.unwrap();
+    let app = crate::api::router(store.clone());
+    let boss = "c2".repeat(32);
+    bootstrap(&store, "operator", &boss, true).await;
+    harbour(&store).await;
+    store.set_profile("H1", "operator", "Editor").await.unwrap();
+    let ann = member(&app, &boss, "ann", "editor").await;
+    let vera = member(&app, &boss, "vera", "viewer").await;
+    let open = |token: String| { let app = app.clone(); async move { call(&app, Method::POST, "/api/v1/session/link", None, Some(json!({"token": token}))).await } };
+    crate::sharing::TEST_OUTSIDE.scope(true, async {
+        assert_eq!(open("0".repeat(64)).await.0, StatusCode::NOT_FOUND);
+        let done = share(&app, &boss, json!({"link": {"role": "commenter"}})).await.unwrap();
+        let token = done.sharing.token.clone().unwrap();
+        assert_eq!(done.message, "Anyone with the link can look at this project, and comment on it when they sign in.");
+        assert!(done.sharing.people.iter().all(|p| !p.account.starts_with("link-")), "the link itself is nobody: {:?}", done.sharing.people);
+
+        // Without signing in: looks, and nothing else.
+        let (status, session) = open(token.clone()).await;
+        assert_eq!((status, session["project"].as_str()), (StatusCode::OK, Some("H1")), "{session}");
+        let visitor = session["token"].as_str().unwrap().to_owned();
+        assert_eq!(call(&app, Method::GET, "/api/v1/projects/H1", Some(&visitor), None).await.0, StatusCode::OK);
+        assert!(!rename(&app, &visitor, "x").await.0.is_success());
+        assert!(!post(&app, "/api/v1/projects/H1/discussion", &visitor, json!({"activity_id": "A1000", "body": "hello"})).await.0.is_success());
+        assert!(sharing(&app, &visitor).await.people.is_empty(), "nor who is on the team");
+        let agents = Request::get("/api/v1/agents").header("host", "127.0.0.1").header("authorization", format!("Bearer {visitor}")).body(Body::empty()).unwrap();
+        assert!(app.clone().oneshot(agents).await.unwrap().status().is_client_error(), "nor an app of their own");
+        // Two visitors are told apart in the live view, and know nobody's account name.
+        let watch = |token: String| { let app = app.clone(); async move {
+            let request = Request::get("/api/v1/projects/H1/live").header("authorization", format!("Bearer {token}")).body(Body::empty()).unwrap();
+            app.oneshot(request).await.unwrap().into_body()
+        }};
+        use http_body_util::BodyExt;
+        let mut boss_sees = watch(boss.clone()).await;
+        let _first = watch(visitor.clone()).await;
+        let mut second = watch(visitor.clone()).await;
+        let line = |bytes: axum::body::Bytes| -> Value { serde_json::from_str(std::str::from_utf8(&bytes).unwrap().strip_prefix("data: ").unwrap().trim()).unwrap() };
+        let seen = line(second.frame().await.unwrap().unwrap().into_data().unwrap());
+        let people: Vec<(String, String)> = seen["here"]["people"].as_array().unwrap().iter().map(|p| (p["name"].as_str().unwrap().into(), p["account"].as_str().unwrap().into())).collect();
+        assert_eq!(people.iter().map(|p| p.0.as_str()).collect::<Vec<_>>(), ["operator", "Guest", "Guest 2"]);
+        assert_eq!(people[0].1, "", "{people:?}");
+        boss_sees.frame().await.unwrap().unwrap();
+
+        // Signed in: the link's role by name, for the team and for others; a role somebody has already is not lowered.
+        let follow = |who: String, token: String| { let app = app.clone(); async move { post(&app, "/api/v1/links/open", &who, json!({"token": token})).await } };
+        let opened: Opened = serde_json::from_value(follow(ann.clone(), token.clone()).await.1).unwrap();
+        assert_eq!((opened.project.as_str(), opened.role), ("H1", Role::Commenter));
+        assert_eq!(serde_json::from_value::<Opened>(follow(boss.clone(), token.clone()).await.1).unwrap().role, Role::Editor);
+        assert!(!follow(visitor.clone(), token.clone()).await.0.is_success());
+        let dana = guest(&store, "dana@example.com", true, Some(&token)).await.unwrap();
+        assert!(sharing(&app, &boss).await.people.iter().any(|p| p.guest && p.by_link && p.role == Role::Commenter && p.name == "Dana Reid"));
+        // The link lets people edit now: those who came by it with it, as far as their place allows.
+        assert_eq!(share(&app, &boss, json!({"link": {"role": "editor"}})).await.unwrap().sharing.token.as_ref(), Some(&token), "it stays the same link");
+        assert_eq!(rename(&app, &dana, "Dig in").await.0, StatusCode::OK);
+        assert_eq!(serde_json::from_value::<Opened>(follow(vera.clone(), token.clone()).await.1).unwrap().role, Role::Commenter, "a viewer place comments");
+        // Somebody given a role by name keeps it when the link closes.
+        share(&app, &boss, json!({"role": {"account": "ann", "role": "viewer"}})).await.unwrap();
+
+        let closed = share(&app, &boss, json!({"link": {"role": null}})).await.unwrap().sharing;
+        assert!(closed.link.is_none() && closed.token.is_none());
+        assert_eq!(closed.people.iter().map(|p| p.account.as_str()).collect::<Vec<_>>(), ["ann", "operator"]);
+        assert_eq!(call(&app, Method::GET, "/api/v1/projects/H1", Some(&visitor), None).await.0, StatusCode::UNAUTHORIZED);
+        assert_eq!(call(&app, Method::GET, "/api/v1/projects/H1", Some(&dana), None).await.0, StatusCode::NOT_FOUND);
+        assert_eq!(open(token.clone()).await.0, StatusCode::NOT_FOUND);
+        let again = share(&app, &boss, json!({"link": {"role": "viewer"}})).await.unwrap().sharing.token.unwrap();
+        assert_ne!(again, token, "a link that was closed never works again");
+    }).await;
+    crate::sharing::TEST_OUTSIDE.scope(false, async {
+        let token = sharing(&app, &boss).await.token.unwrap();
+        assert!(open(token.clone()).await.1.to_string().contains("Sign in to open this link"), "a server for its own team");
+        assert_eq!(post(&app, "/api/v1/links/open", &vera, json!({"token": token})).await.0, StatusCode::OK);
+    }).await;
+    // A guest who joins the team keeps their projects under their own account.
+    crate::sharing::TEST_OUTSIDE.scope(true, async {
+        share(&app, &boss, json!({"add": {"who": "luis@example.com", "role": "editor"}})).await.unwrap();
+        member(&app, &boss, "luis", "editor").await;
+        let mut client = store.pool().get().await.unwrap();
+        let tx = client.transaction().await.unwrap();
+        crate::sharing::member_signs_in(&tx, "luis", &crate::sharing::Known { email: "Luis@example.com", name: Some("Luis Ortega") }).await.unwrap();
+        tx.commit().await.unwrap();
+        let people = sharing(&app, &boss).await.people;
+        let luis: Vec<_> = people.iter().filter(|p| p.email.as_deref() == Some("luis@example.com")).collect();
+        assert!(luis.len() == 1 && luis[0].account == "luis" && !luis[0].guest && luis[0].role == Role::Editor, "{people:?}");
+        // The project and everything shared go together.
+        let (_, preview) = post(&app, "/api/v1/projects/H1/delete-preview", &boss, json!({"project": "H1"})).await;
+        let (status, deleted) = post(&app, "/api/v1/projects/H1/delete", &boss, json!({"request": {"project": "H1"}, "preview_sha256": preview["preview_sha256"]})).await;
+        assert_eq!(status, StatusCode::OK, "{deleted}");
+        let left: i64 = client.query_one("SELECT (SELECT count(*) FROM sam_project_shares) + (SELECT count(*) FROM sam_project_sharing)", &[]).await.unwrap().get(0);
+        assert_eq!(left, 0);
+    }).await;
+    lab.finish().await;
+}
+
+/// A live project saves a change with one request. It says the same as the Preview and the Commit of that change do.
+#[tokio::test]
+async fn a_change_saved_at_once_is_checked_like_a_reviewed_one() {
+    let Some(lab) = Lab::new().await else { return };
+    let store = lab.store();
+    store.migrate().await.unwrap();
+    let app = crate::api::router(store.clone());
+    let boss = "c3".repeat(32);
+    bootstrap(&store, "operator", &boss, true).await;
+    harbour(&store).await;
+    store.set_profile("H1", "operator", "Editor").await.unwrap();
+    let vera = member(&app, &boss, "vera", "viewer").await;
+    store.set_profile("H1", "vera", "Viewer").await.unwrap();
+    let request = |revision: i64, id: &str, name: &str| json!({"expected_revision": revision, "changes": [{"command": "upsert_activity_precise", "previous_id": "A1000", "id": id, "name": name, "wbs": "ROOT", "duration_hours": 16, "activity_type": null}]});
+    let now = "/api/v1/projects/H1/activity-network-now";
+    let (_, preview) = post(&app, "/api/v1/projects/H1/activity-network-preview", &boss, request(1, "A1000", "Dig in")).await;
+    let (status, saved) = post(&app, now, &boss, request(1, "A1000", "Dig in")).await;
+    assert_eq!((status, saved["revision"].as_i64()), (StatusCode::OK, Some(2)), "{saved}");
+    assert_eq!(saved["state"], preview["project"]["state"], "what would have been shown for review is what is saved");
+    assert_eq!(call(&app, Method::GET, "/api/v1/projects/H1", Some(&boss), None).await.1, saved);
+    let (status, stale) = post(&app, now, &boss, request(1, "A1000", "Dig out")).await;
+    assert_eq!((status, stale["current_revision"].as_i64()), (StatusCode::CONFLICT, Some(2)));
+    assert_eq!(post(&app, now, &vera, request(2, "A1000", "Dig out")).await.0, StatusCode::FORBIDDEN);
+    // The company's own rule for the length of an ID still holds for a new one.
+    let (status, long) = post(&app, now, &boss, request(2, &"A".repeat(121), "Dig out")).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{long}");
+    let head = call(&app, Method::GET, "/api/v1/projects/H1", Some(&boss), None).await.1;
+    assert_eq!(head["revision"], 2, "nothing of the refused ones was saved");
+    lab.finish().await;
+}

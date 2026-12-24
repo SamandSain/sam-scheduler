@@ -25,7 +25,7 @@ pub const OUTSIDE_UI: bool = false;
 
 /// The commands of SAM's own shared server that this release offers (while [`SHARED_SERVER_UI`] is `true`).
 pub const fn server_only(cmd: Cmd) -> bool {
-    matches!(cmd, Cmd::OpenShared | Cmd::ManageAccounts | Cmd::ProjectAccess)
+    matches!(cmd, Cmd::OpenShared | Cmd::Share | Cmd::ManageAccounts | Cmd::ProjectAccess)
 }
 
 /// The shared server's commands kept for a later round ([`LATER_SERVER_UI`]).
@@ -211,6 +211,8 @@ pub enum Cmd {
     New,
     Open,
     OpenShared,
+    /// File > Share Project: who can open the shared project that is open, and its link.
+    Share,
     /// File > Sign Out (the browser build only): ends the session on the company's server.
     SignOut,
     CloseAll,
@@ -234,6 +236,8 @@ pub enum Cmd {
     WorkspaceAdmin,
     /// Tools > Schedule Comparison... (INTERFACE-023).
     ScheduleComparison,
+    CircularRelationships,
+    TraceDrivingPath,
     /// Tools > Window Analysis... (0.3): the saved analyses, or a new one.
     WindowAnalysis,
     /// The Window Analysis view's Export....
@@ -737,6 +741,7 @@ pub const FILE: &[Entry] = &[
     item("Export Original Source...", Cmd::ExportSource, When::HasSource),
     Entry::Menu("Workspace", WORKSPACE),
     item("Open Shared Project…", Cmd::OpenShared, When::Always),
+    item("Share Project...", Cmd::Share, When::Open),
     Entry::Separator,
     Entry::Menu("Recent Projects", RECENT_PROJECTS),
     Entry::Separator,
@@ -1132,6 +1137,8 @@ pub const TOOLS: &[Entry] = &[
     item("Tracking Layouts...", Cmd::Tracking, When::Open),
     item("Issue Navigator...", Cmd::IssueNavigator, When::Open),
     item("Monitor Thresholds...", Cmd::MonitorThresholds, When::Always),
+    item("Circular Relationships...", Cmd::CircularRelationships, When::Open),
+    item("Trace Driving Path...", Cmd::TraceDrivingPath, When::Open),
     item("Schedule Comparison...", Cmd::ScheduleComparison, When::Always),
     item("Window Analysis...", Cmd::WindowAnalysis, When::Always),
     item("Time Impact Analysis...", Cmd::TimeImpact, When::Always),
@@ -1265,6 +1272,7 @@ pub const VIEW_BOTTOM_CONTEXT: &[Entry] = &[
     item("No Bottom Layout", Cmd::HideDetails, When::Open),
     item("Activity Details", Cmd::ShowDetails, When::Open),
     item("Trace Logic", Cmd::ShowTraceLogic, When::Open),
+    item("Trace Driving Path...", Cmd::TraceDrivingPath, When::Open),
 ];
 pub const VIEW_TOP_CONTEXT: &[Entry] = &[
     item("Activity Table", Cmd::ShowTable, When::Open),

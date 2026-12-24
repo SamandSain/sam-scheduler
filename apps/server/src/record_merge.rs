@@ -16,7 +16,7 @@ use crate::{
     store::{Account, Store},
 };
 use sam_commands::lan::{ProjectRevision, ScheduleRequest};
-use sam_commands::record_merge::{self, Commit, Preview, Request};
+use sam_commands::record_merge::{self, Commit, Preview, Request, Undo, Undone};
 use sam_domain::workspace::ProjectState;
 use tokio_postgres::Transaction;
 
@@ -69,6 +69,35 @@ impl Store {
         // A Preview never writes: the transaction ends without a commit.
         tx.rollback().await?;
         Ok(planned.preview)
+    }
+
+    /// Takes one saved change of the caller's own back out of the project as it is now, in one step. It reverses only values
+    /// that change set, so it needs no more than the change did: editing the project, and seeing as much of it as then.
+    pub(crate) async fn undo_own_change(&self, account: &Account, project_id: &str, request: Undo) -> Result<Undone, Failure> {
+        let mut client = self.pool().get().await?;
+        let tx = client.transaction().await?;
+        let held = authorize_project(&tx, account, project_id, Privilege::EditActivities, true).await?;
+        if !crate::sharing::may_undo(&tx, &held, &account.id, project_id, request.revision).await? { return Err(Failure::Forbidden); }
+        let head = head_for_update(&tx, project_id).await?;
+        let saved_by = tx.query_opt(
+            "SELECT editor_account_id FROM sam_project_revisions WHERE project_id = $1 AND revision = $2", &[&project_id, &request.revision],
+).await?.and_then(|row| row.get::<_, Option<String>>(0));
+        if request.revision < 2 || saved_by.as_deref() != Some(account.id.as_str()) {
+            return Err(Failure::Invalid("Only a saved change of your own can be undone.".into()));
+        }
+        let after = state_at(&tx, project_id, request.revision).await?;
+        let before = state_at(&tx, project_id, request.revision - 1).await?;
+        let now = if head == request.revision { after.clone() } else { state_at(&tx, project_id, head).await? };
+        let (merged, kept) = record_merge::undo(project_id, &account.id, request.revision, head, &before, &after, &now).map_err(Failure::Invalid)?;
+        let Some(merged) = merged else {
+            tx.rollback().await?;
+            return Ok(Undone { project: ProjectRevision { revision: head, state: now }, changed: false, kept });
+        };
+        let merged = admit(merged, head)?;
+        let merged = if merged.calculation.is_some() { merged } else { calculated(merged, head) };
+        let project = Self::save_in(&tx, project_id, account, head, merged, true).await?;
+        tx.commit().await?;
+        Ok(Undone { project, changed: true, kept })
     }
 
     /// Commit: the same merge, under the project's row lock, saved as the next revision. Zero writes when the project

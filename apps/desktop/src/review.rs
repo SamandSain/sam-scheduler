@@ -40,6 +40,8 @@ pub enum Follow {
 impl App {
     /// Move a change staged by `apply` into the Preview dialog once no other dialog is open.
     pub(crate) fn open_staged_review(&mut self) {
+        // A live project saves each change as it is made (lan/live_edits.rs).
+        if self.approve_at_once() { return; }
         if let Some(mut staged) = self.review_staged.take() {
             self.dialog_error = None;
             // too (a resource's code or field, a code type, a Global or EPS activity code of an imported project).

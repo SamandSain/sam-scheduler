@@ -887,7 +887,7 @@ mod tests {
                 id: "A".into(), name: "Road".into(), revision: 1, editor_grant: false,
                 dates: None, eps: Some(id(placement)),
                 creation: Some(ProjectCreation::from_source(None, Some("2026-10-31 23:59:59"))),
-                status: Some("Active".into()), manager: None,
+                status: Some("Active".into()), manager: None, shared_by: None,
             }],
             eps_nodes: [
                 ("PARENT", "Portfolio", None), ("BEFORE", "Old Program", Some("PARENT")), ("AFTER", "New Program", Some("PARENT")),

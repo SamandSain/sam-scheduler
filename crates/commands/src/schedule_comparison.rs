@@ -119,11 +119,13 @@ impl Delimiter {
 pub enum SideRef {
     Project { project_id: String },
     Baseline { project_id: String, baseline_id: String },
+    /// A submission recorded by the Submission Pack, by its name: the copy of the schedule file kept with it.
+    Submission { project_id: String, name: String },
 }
 impl SideRef {
     pub fn project_id(&self) -> &str {
         match self {
-            Self::Project { project_id } | Self::Baseline { project_id, .. } => project_id,
+            Self::Project { project_id } | Self::Baseline { project_id, .. } | Self::Submission { project_id, .. } => project_id,
         }
     }
 }
@@ -179,6 +181,22 @@ pub struct Side {
     pub calculation: Option<CalculatedSchedule>,
 }
 
+/// As [`side`], a recorded submission read from the project's records.
+pub fn side_with(session: &Session, which: &SideRef, records: Option<&crate::shared_records::RecordStore>) -> Result<Side> {
+    let SideRef::Submission { project_id, name } = which else { return side(session, which) };
+    let records = records.ok_or("The recorded submissions of this project cannot be read here.")?;
+    let record = crate::submission_pack::record::list_in(records, project_id)?
+.into_iter()
+.find(|r| r.name == *name)
+.ok_or_else(|| format!("The submission {name} is not recorded for project {project_id}."))?;
+    let read = crate::submission_pack::submitted(&record, session, records)?;
+    Ok(Side {
+        label: format!("Submission {} of {project_id} (data date {})", record.name, record.data_date),
+        document: crate::resource_copy::view_document(&read.0).into_owned(),
+        calculation: read.1,
+    })
+}
+
 /// Resolve a side from an opened project session (its project, or one of its baselines).
 pub fn side(session: &Session, which: &SideRef) -> Result<Side> {
     let doc = session.document();
@@ -199,6 +217,7 @@ pub fn side(session: &Session, which: &SideRef) -> Result<Side> {
                 calculation: b.calculation,
             })
         }
+        SideRef::Submission { name, .. } => Err(format!("The submission {name} is read from the project's records.").into()),
     }
 }
 
@@ -357,11 +376,11 @@ impl<'a> Indexed<'a> {
         match field {
             "Activity Name" => self.doc.activity_names.get(id).cloned().unwrap_or_default(),
             "WBS" => a.wbs.clone(),
-            "Activity Type" => a.activity_type.clone(),
-            "Activity Status" => a.status.clone(),
+            "Activity Type" => crate::window_analysis::revisions::code_words(&a.activity_type),
+            "Activity Status" => crate::window_analysis::revisions::code_words(&a.status),
             "Calendar" => a.calendar.clone(),
-            "Duration Type" => a.duration_type.clone(),
-            "Percent Complete Type" => a.percent_complete_type.clone(),
+            "Duration Type" => crate::window_analysis::revisions::code_words(&a.duration_type),
+            "Percent Complete Type" => crate::window_analysis::revisions::code_words(&a.percent_complete_type),
             "Physical % Complete" => a.physical_percent_complete.clone().unwrap_or_default(),
             "Original Duration" => hours(&a.duration_hours.to_string()),
             "Remaining Duration" => match &a.remaining_duration_hours {
@@ -430,7 +449,7 @@ impl<'a> Indexed<'a> {
             "Activities" => self.doc.input.activities.len().to_string(),
             "Relationships" => self.doc.input.relationships.len().to_string(),
             "WBS" => self.doc.input.wbs.len().to_string(),
-            "Critical Method" => self.doc.settings.critical_method.clone(),
+            "Critical Method" => crate::window_analysis::revisions::code_words(&self.doc.settings.critical_method),
             _ => String::new(),
         }
     }
@@ -793,10 +812,26 @@ pub fn render(report: &Report, output: &Output) -> Result<Vec<u8>> {
 /// Resolve both sides from their sessions (the same session twice when one project and its
 /// baseline are compared), compare and render.
 pub fn run(original: &Session, revised: &Session, request: &Request) -> Result<(Report, Vec<u8>)> {
-    request.validate()?;
-    let o = side(original, &request.original)?;
-    let r = side(revised, &request.revised)?;
-    let report = compare(&o, &r, request)?;
+    let report = report(original, revised, request, None)?;
     let bytes = render(&report, &request.output)?;
     Ok((report, bytes))
 }
+
+/// The comparison itself, without writing it out. `records` holds the recorded submissions, when a side is one.
+pub fn report(original: &Session, revised: &Session, request: &Request, records: Option<&crate::shared_records::RecordStore>) -> Result<Report> {
+    request.validate()?;
+    let o = side_with(original, &request.original, records)?;
+    let r = side_with(revised, &request.revised, records)?;
+    compare(&o, &r, request)
+}
+
+/// The data types in the groups a planner thinks of, for a window that offers a few choices: (group, project data types, activity data
+/// types). The rest (names, WBS, activity types) are in none of them and stay compared.
+pub const GROUPS: &[(&str, &[&str], &[&str])] = &[
+    ("Dates, float and the finish", &["Planned Start", "Data Date", "Must Finish By", "Finish"], &["Start", "Finish", "Early Start", "Early Finish", "Late Start", "Late Finish", "Total Float", "Free Float", "Expected Finish"]),
+    ("Logic: relationships, types and lags", &["Relationships"], &["Predecessors", "Successors"]),
+    ("Durations and calendars", &[], &["Original Duration", "Duration Type", "Calendar"]),
+    ("Progress: actual dates, remaining, % complete", &[], &["Activity Status", "Percent Complete Type", "Physical % Complete", "Remaining Duration", "Actual Start", "Actual Finish"]),
+    ("Constraints", &[], &["Constraints"]),
+    ("Resources and costs", &[], &["Resource Assignments", "Expenses"]),
+];

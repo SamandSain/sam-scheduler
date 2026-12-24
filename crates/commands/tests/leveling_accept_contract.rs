@@ -98,6 +98,28 @@ fn lan_full_state_scope_covers_saved_and_frozen_level_group() {
     assert!(project_read_scope(&owner).unwrap().is_empty());
 }
 
+/// Somebody who may not see costs gets the leveled dates like everybody else, and their SAM can check them.
+#[test]
+fn a_leveled_project_without_its_costs_keeps_its_leveled_dates() {
+    use sam_domain::privileges::{Visibility, redact_value};
+    let (mut s, mut store) = fixture();
+    apply(&mut s, json!({"command":"set_resource_price","resource_id":"R","price":{"currency":"USD","amount":"31337.5"}}));
+    s.schedule().unwrap();
+    s.save(&mut store).unwrap();
+    accept(&mut s, &mut store);
+    let sees = Visibility { costs: false, ..Visibility::full() };
+    let mut answer = json!({"revision": s.revision(), "state": s.state()});
+    assert!(answer.to_string().contains("31337.5"));
+    redact_value(&mut answer, &sees);
+    sam_commands::reader_view::finish(&mut answer, &sees).unwrap();
+    assert!(!answer.to_string().contains("31337"));
+    let shown: sam_domain::workspace::ProjectState = serde_json::from_value(answer["state"].clone()).unwrap();
+    let opened = Session::from_persisted_state(shown, s.revision()).unwrap();
+    assert!(opened.notices().is_empty(), "{:?}", opened.notices());
+    let dates = |s: &Session| bytes(&s.state().accepted_leveling.as_ref().unwrap().proposal.report.activities);
+    assert_eq!(dates(&opened), dates(&s));
+}
+
 #[test]
 fn global_names_preview_discloses_accepted_leveling_removal() {
     let (mut s, mut store) = fixture();

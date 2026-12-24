@@ -166,6 +166,9 @@ pub struct CatalogProject {
     pub status: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub manager: Option<String>,
+    /// Who shared the project with this account, for "Shared with me"; None for the account's own and the team's projects.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shared_by: Option<String>,
 }
 
 pub use sam_exchange::project_creation;
@@ -209,6 +212,15 @@ pub struct GroupProject {
 pub enum ProjectRead {
     Full(Box<ProjectRevision>),
     Scoped(ScopedProjectRevision),
+}
+
+impl ProjectRead {
+    pub fn revision(&self) -> i64 {
+        match self {
+            Self::Full(project) => project.revision,
+            Self::Scoped(view) => view.revision,
+        }
+    }
 }
 
 #[derive(Serialize, Deserialize)]

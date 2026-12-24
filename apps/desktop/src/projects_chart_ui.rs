@@ -334,6 +334,7 @@ pub(crate) fn with_ordinal(rows: &crate::gantt::Rows, scale: &sam_domain::layout
         tick_sources,
         // The Summary bar's spans.
         baselines: rows.baselines.clone(),
+        project_calendar: rows.project_calendar.clone(),
 ..Default::default()
     }
 }
