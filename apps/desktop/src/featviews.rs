@@ -280,7 +280,7 @@ impl App {
         if go {
             self.featviews.launch_warning = None;
             self.finish_launch(&path);
-        } else if cancel || shown.should_close() {
+        } else if cancel || crate::kit::dismissed(&shown) {
             self.featviews.launch_warning = None;
         }
     }

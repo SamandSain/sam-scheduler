@@ -136,7 +136,7 @@ pub(crate) fn show_editor(ctx: &egui::Context, id: &str, editor: &mut Editor) ->
             }
         });
     });
-    if done.is_none() && window.should_close() {
+    if done.is_none() && crate::kit::dismissed(&window) {
         done = Some(Done::Cancel);
     }
     done

@@ -620,6 +620,7 @@ fn command_icon(cmd: Cmd, caption: &str, list: &[Entry]) -> Option<IconId> {
         Cmd::WhatsNew => I::WhatsNew,
         Cmd::OnlineHelp => I::HelpOnline,
         Cmd::About => I::About,
+        Cmd::ReportProblem => I::Send,
         Cmd::OpenSelectedProject => I::ProjectOpen,
         Cmd::MergeDeleteWbs => I::WbsMerge,
         Cmd::WbsEarnedValue => I::EarnedValue,

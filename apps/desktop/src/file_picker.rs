@@ -199,6 +199,8 @@ fn start_folder(current: &str) -> String {
 /// open it (see the cfg(test) version below).
 #[cfg(all(windows, not(test)))]
 pub fn pick(kind: Kind, title: &str, current: &str) -> Option<String> {
+    // The window waits for the person here, which is no stall.
+    let _waiting = sam_storage::run_log::waiting_for_person();
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     let script = match kind {
@@ -233,6 +235,8 @@ pub fn pick(kind: Kind, title: &str, current: &str) -> Option<String> {
 /// picker leaves the box as it was, and the box stays typeable.
 #[cfg(all(not(windows), not(test), not(target_arch = "wasm32")))]
 pub fn pick(kind: Kind, title: &str, current: &str) -> Option<String> {
+    // The window waits for the person here, which is no stall.
+    let _waiting = sam_storage::run_log::waiting_for_person();
     use std::process::{Command, Stdio};
     let folder = start_folder(current);
     let name = Path::new(current.trim()).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();

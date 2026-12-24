@@ -173,7 +173,7 @@ impl App {
             }
             (ok, cancel) = crate::dialogs::button_row(ui, "OK", true);
         });
-        cancel |= modal.should_close();
+        cancel |= crate::kit::dismissed(&modal);
         if ok {
             if let Some(v) = &mut self.critical_path { v.count = n.clamp(1, MAX_PATHS); }
             self.critical_select = None;

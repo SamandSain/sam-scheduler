@@ -135,7 +135,7 @@ impl App {
         if toggle {
             *help = !*help;
         }
-        if cancel || modal.should_close() {
+        if cancel || crate::kit::dismissed(&modal) {
             return false;
         }
         if (ok || apply) && valid.is_ok() {
@@ -247,7 +247,7 @@ impl App {
         if help {
             ctx.data_mut(|d| d.insert_temp(egui::Id::new("save-layout-as-help"), !shown_help));
         }
-        if cancel || modal.should_close() {
+        if cancel || crate::kit::dismissed(&modal) {
             return false;
         }
         if !save {
@@ -307,7 +307,7 @@ impl App {
                     back = kit::pressed(ui, &b);
                 });
             });
-            if back || modal.should_close() {
+            if back || crate::kit::dismissed(&modal) {
                 *ask = None;
                 return true;
             }
@@ -407,7 +407,7 @@ impl App {
         if clicks.help {
             ctx.data_mut(|d| d.insert_temp(egui::Id::new("open-layout-help"), !shown_help));
         }
-        if clicks.cancel || modal.should_close() {
+        if clicks.cancel || crate::kit::dismissed(&modal) {
             return false;
         }
         if let Some((pick, open)) = pick_now {

@@ -572,6 +572,8 @@ pub enum Dialog {
     },
     Unsaved,
     About,
+    /// Help > Report a Problem... (problem_report.rs).
+    ProblemReport(Box<crate::problem_report::ProblemReport>),
     Help(crate::help::HelpState),
     WhatsNew,
 }
@@ -809,6 +811,12 @@ pub(crate) fn wizard_footer(ui: &mut egui::Ui, back: (&str, bool), next_open: bo
             }
         },
 );
+    // Enter presses the finishing button once it is open, and Next until then; a wizard whose last button is Close only
+    // turns its pages with it.
+    let finishes = finish.is_some_and(|(label, open)| open && label != "Close");
+    if (finishes || next_open) && enter_pressed(ui) {
+        if finishes { clicks.finish = true; } else { clicks.next = true; }
+    }
     clicks
 }
 
@@ -3234,6 +3242,7 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                 },
                 Dialog::Help(state)=>{ crate::help::show(ui, state, &mut close); },
                 Dialog::WhatsNew=>{ crate::help::show_whats_new(ui, &mut close); },
+                Dialog::ProblemReport(report)=>{ if report.show(ui, false).is_some() { close = true; } },
                 Dialog::About=>{
                     // The standard About: tabs About and System, each a memo; Copy on System.
                     let workspace = self.workspace_path.display().to_string();
@@ -3273,7 +3282,7 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
             }
             self.report(result);
         }
-        if response.should_close() {
+        if crate::kit::dismissed(&response) {
             close = match &mut dialog {
                 Dialog::ActivityFields { manager } if !close => manager.request_close(),
                 Dialog::ActivityField { draft } if !close => draft.request_close(),

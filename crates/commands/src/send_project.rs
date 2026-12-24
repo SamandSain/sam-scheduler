@@ -81,19 +81,26 @@ pub fn assemble(project_name: &str, project_id: &str, to: &str, xer: &[u8]) -> D
     let attachment_name = format!("{}.xer", safe_name(project_id));
     let sha = sam_domain::sha256(xer);
     let boundary = format!("sam-send-project-{}", &sha[..24]);
+    let body = format!("The XER file for project {} is attached.", header_text(project_id));
+    let eml = message(&subject, to, &body, &attachment_name, xer, &boundary);
+    Draft { subject, attachment_name, attachment_bytes: xer.len(), attachment_sha256: sha, eml }
+}
+
+/// An unsent message (`X-Unsent: 1`: a mail program opens it to be finished and sent) with one file attached.
+pub fn message(subject: &str, to: &str, body: &str, attachment_name: &str, attachment: &[u8], boundary: &str) -> Vec<u8> {
     let mut eml = String::new();
     eml.push_str("X-Unsent: 1\r\n");
     eml.push_str(&format!("To: {}\r\n", header_text(to)));
-    eml.push_str(&format!("Subject: {}\r\n", header_text(&subject)));
+    eml.push_str(&format!("Subject: {}\r\n", header_text(subject)));
     eml.push_str("MIME-Version: 1.0\r\n");
     eml.push_str(&format!("Content-Type: multipart/mixed; boundary=\"{boundary}\"\r\n\r\n"));
     eml.push_str(&format!("--{boundary}\r\nContent-Type: text/plain; charset=\"utf-8\"\r\nContent-Transfer-Encoding: 7bit\r\n\r\n"));
-    eml.push_str(&format!("The XER file for project {} is attached.\r\n\r\n", header_text(project_id)));
+    eml.push_str(&format!("{body}\r\n\r\n"));
     eml.push_str(&format!("--{boundary}\r\nContent-Type: application/octet-stream; name=\"{attachment_name}\"\r\n"));
     eml.push_str(&format!("Content-Disposition: attachment; filename=\"{attachment_name}\"\r\nContent-Transfer-Encoding: base64\r\n\r\n"));
-    eml.push_str(&wrapped(&base64(xer)));
+    eml.push_str(&wrapped(&base64(attachment)));
     eml.push_str(&format!("\r\n--{boundary}--\r\n"));
-    Draft { subject, attachment_name, attachment_bytes: xer.len(), attachment_sha256: sha, eml: eml.into_bytes() }
+    eml.into_bytes()
 }
 
 /// Write the draft as `<folder>/<project>-draft.eml`, create-only: an existing draft is never replaced.

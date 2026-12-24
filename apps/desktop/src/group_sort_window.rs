@@ -209,7 +209,7 @@ impl App {
         set_levels(&mut g.layout, levels);
         if sort_open {
             self.sort_window(ctx, g);
-        } else if modal.should_close() {
+        } else if crate::kit::dismissed(&modal) {
             return false;
         }
         if clicks.help {
@@ -360,7 +360,7 @@ impl App {
             g.layout.sort = keys.next();
             g.layout.sort_then = keys.collect();
             g.sort = None;
-        } else if cancel || modal.should_close() {
+        } else if cancel || crate::kit::dismissed(&modal) {
             g.sort = None;
         }
     }

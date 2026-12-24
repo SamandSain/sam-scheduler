@@ -16,6 +16,8 @@ pub struct Topic {
 pub const TOPICS: &[Topic] = &[
     Topic { id: "start", title: "Getting started", keywords: "new open project workspace first",
         body: "Shortcuts: Ctrl+N New, Ctrl+O Open, F9 Schedule, F10 Commit, Ctrl+W Close, Insert Add, Delete Remove, Ctrl+Z Undo, Ctrl+Y Redo.\n\nA workspace is a folder that holds your projects. Use File > New to create a project and File > Open to reopen one. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them. Everything works on this computer." },
+    Topic { id: "problem", title: "Reporting a problem", keywords: "crash error freeze stall not responding log report email support help bug",
+        body: "Help > Report a Problem... writes SAM's log to a file and opens an email to us with it. Write what you were doing, look at the whole file if you like, and send the email; SAM sends nothing by itself.\n\nWhen SAM closes because of an error, a small window offers the same straight away. When SAM did not answer for a while, or did not close normally the last time, a line under the toolbars offers it.\n\nThe log holds the version, your type of computer, the commands you used and the errors. It leaves out your schedule and the names of projects, activities and files." },
     Topic { id: "projects", title: "Projects view", keywords: "projects list eps default",
         body: "The Projects view lists the projects in the workspace. Select a project and open it to work on its activities. Several projects can be open at once; Set Default Project chooses which one new work goes to." },
     Topic { id: "activities", title: "Activities view", keywords: "activities table gantt bars columns add delete drag link relationship handle zoom wheel",
@@ -264,6 +266,7 @@ pub const WHATS_NEW: &[(&str, &str)] = &[
     ("Submission Pack", "Tools > Submission Pack... builds the month's package in one step and records it, so the next pack shows the changes since this one."),
     ("Progress sheet", "File > Export Progress Sheet... gives the field an Excel workbook to fill in; File > Import Progress Sheet... brings it back through Review Changes."),
     ("Time Impact Analysis", "Tools > Time Impact Analysis... inserts an event's new activities into a copy of an update and shows the delay, the float used and the milestones that move."),
+    ("Reporting a problem", "Help > Report a Problem... puts SAM's log in a file for you to email to us. After a crash or a stall SAM offers it by itself."),
     ("Help and display", "Help > Local Help (F1) with search, What's New, Online Help, and View > Text Size and High Contrast."),
     ("Spelling", "Edit > Spell Check (F7) checks activity names; changes go through the Global Change preview."),
     ("Printing", "The Visualizer prints to PDF from templates kept in their own files."),

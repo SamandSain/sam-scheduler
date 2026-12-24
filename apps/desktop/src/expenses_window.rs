@@ -187,7 +187,7 @@ impl App {
                 close = crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked();
             });
         });
-        close |= modal.should_close();
+        close |= crate::kit::dismissed(&modal);
         if refresh { self.expenses_window = Some(w); self.open_expenses_window(); return; }
         if close { return; }
         self.expenses_window = Some(w);

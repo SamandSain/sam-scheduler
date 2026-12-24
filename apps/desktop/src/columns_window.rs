@@ -471,7 +471,7 @@ fn copy_from_modal(ui: &egui::Ui, layout: &mut ActivityLayout, copy: &mut Option
         layout.custom_columns = from.custom_columns.clone();
         crate::layouts::keep_version_5(layout);
         *copy = None;
-    } else if cancel || shown.should_close() {
+    } else if cancel || crate::kit::dismissed(&shown) {
         *copy = None;
     }
 }

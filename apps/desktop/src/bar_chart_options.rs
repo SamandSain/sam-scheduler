@@ -364,7 +364,7 @@ pub fn options_button(ui: &mut egui::Ui, gantt: &mut GanttSettings) -> bool {
     }
     let Some(mut draft) = ctx.data(|d| d.get_temp::<Draft>(dialog_id())) else { return false };
     let shown = crate::theme::Modal::new(dialog_id().with("modal")).show(&ctx, |ui| column_modal(ui, &mut draft));
-    let result = shown.inner.or(shown.should_close().then_some(false));
+    let result = shown.inner.or(crate::kit::dismissed(&shown).then_some(false));
     match result {
         Some(ok) => {
             ctx.data_mut(|d| d.remove::<Draft>(dialog_id()));
@@ -391,7 +391,7 @@ pub fn projects_options_button(ui: &mut egui::Ui, options: &mut BarChartOptions)
     }
     let Some(mut draft) = ctx.data(|d| d.get_temp::<Draft>(dialog_id())) else { return false };
     let shown = crate::theme::Modal::new(dialog_id().with("modal")).show(&ctx, |ui| column_modal(ui, &mut draft));
-    let result = shown.inner.or(shown.should_close().then_some(false));
+    let result = shown.inner.or(crate::kit::dismissed(&shown).then_some(false));
     match result {
         Some(ok) => {
             ctx.data_mut(|d| d.remove::<Draft>(dialog_id()));

@@ -585,7 +585,7 @@ impl AddPeriod {
             });
             crate::dialog_help::topic_text(ui, "dlg-admin");
         });
-        close || shown.should_close()
+        close || crate::kit::dismissed(&shown)
     }
 }
 
@@ -697,7 +697,7 @@ impl PeriodsWindow {
             }
             return !shown.inner;
         }
-        !(shown.inner || shown.should_close())
+        !(shown.inner || crate::kit::dismissed(&shown))
     }
 }
 

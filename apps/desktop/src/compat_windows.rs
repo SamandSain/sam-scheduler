@@ -273,7 +273,7 @@ pub(crate) fn group_sort_window(ctx: &egui::Context, gs: &mut GroupSort) -> Opti
         });
         crate::dialog_help::topic_text(ui, "dlg-dictionaries");
     });
-    if shown.should_close() && act.is_none() {
+    if crate::kit::dismissed(&shown) && act.is_none() {
         if gs.sorting {
             gs.sorting = false;
         } else {
@@ -404,7 +404,7 @@ impl App {
                 };
             }
         });
-        close |= shown.should_close() && m.group_sort.is_none();
+        close |= crate::kit::dismissed(&shown) && m.group_sort.is_none();
         if let Some(gs) = m.group_sort.as_mut() {
             match group_sort_window(ctx, gs) {
                 Some(GroupSortAct::Ok) => {
@@ -518,7 +518,7 @@ pub(crate) fn used_by_modal(ctx: &egui::Context, state: &mut Option<UsedBy>) {
         crate::dialog_help::topic_text(ui, "dlg-admin");
         close
     });
-    if shown.inner || shown.should_close() {
+    if shown.inner || crate::kit::dismissed(&shown) {
         *state = None;
     }
 }
@@ -610,7 +610,7 @@ pub(crate) fn users_modal(ctx: &egui::Context, state: &mut Option<Users>) -> boo
         crate::dialog_help::topic_text(ui, "dlg-open");
         close
     });
-    if shown.inner || shown.should_close() {
+    if shown.inner || crate::kit::dismissed(&shown) {
         *state = None;
     }
     refresh
@@ -794,7 +794,7 @@ impl App {
                 };
             }
         });
-        close |= shown.should_close();
+        close |= crate::kit::dismissed(&shown);
         let result = (|| -> Result<Option<String>, String> {
             let store = self.store.as_mut().ok_or("No workspace is open.")?;
             if add {

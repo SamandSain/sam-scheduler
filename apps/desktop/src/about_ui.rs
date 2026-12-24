@@ -56,8 +56,8 @@ fn system_text(workspace: &str) -> String {
         return format!("SAM Scheduler {VERSION}\nOperating system: Web browser");
     }
     format!(
-        "SAM Scheduler {}\nOperating system: {} {}\nWorkspace: {}",
-        env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH, workspace
+        "SAM Scheduler {VERSION}\nOperating system: {} {}\nWorkspace: {}",
+        os_name(), arch_name(), workspace
 )
 }
 

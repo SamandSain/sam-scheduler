@@ -167,6 +167,7 @@ impl App {
         if commands.is_empty() {
             return Ok(());
         }
+        crate::problem_report::log_changes(&commands);
         self.require_modal_drafts_saved()?;
         self.require_project_editable()?;
         if self.review_staged.is_some() {

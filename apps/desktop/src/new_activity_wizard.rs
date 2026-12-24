@@ -82,7 +82,8 @@ impl App {
                     ui.colored_label(crate::theme::CRITICAL, format!("Auto-numbering unavailable: {error}"));
                 }
                 let caption = ui.label("Activity Name");
-                ui.add_sized([crate::layout::W_LONG, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut draft.name)).labelled_by(caption.id);
+                let name = ui.add_sized([crate::layout::W_LONG, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut draft.name)).labelled_by(caption.id);
+                crate::kit::first_field(ui, &name);
             }
             Step::Wbs => {
                 sentence(ui, "Select a Work Breakdown Structure (WBS) element for this activity.\n\nThe WBS is a hierarchical arrangement of the products and services produced by a project. Project management responsibilities are assigned via the WBS.");

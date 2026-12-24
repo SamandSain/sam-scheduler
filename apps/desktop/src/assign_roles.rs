@@ -75,7 +75,7 @@ impl App {
                 };
             }
         });
-        let close = pressed.close || modal.should_close();
+        let close = pressed.close || crate::kit::dismissed(&modal);
         if pressed.assign && let Some(role) = selected.clone() {
             let hours = doc.input.activities.iter().find(|a| a.id == w.activity).map(|a| a.duration_hours.to_string()).unwrap_or_default();
             let mut draft = crate::role_assignment_ui::DemandDraft::new_demand();

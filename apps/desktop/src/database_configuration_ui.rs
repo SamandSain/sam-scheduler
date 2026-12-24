@@ -171,8 +171,12 @@ pub(crate) struct DatabaseConfiguration {
     notice: Option<String>,
     confirm_delete: Option<String>,
     job: Option<mpsc::Receiver<Job>>,
-    /// Opened at first run with no database: the list says so.
+    /// Opened at first run with no database: the first page is Start.
     pub(crate) first_run: bool,
+    /// Start was pressed: the database being made is opened as soon as it is there.
+    starting: bool,
+    /// The database Start made, for the caller to open.
+    pub(crate) started: Option<PathBuf>,
 }
 
 pub(crate) fn exe_dir() -> PathBuf {
@@ -200,6 +204,8 @@ impl DatabaseConfiguration {
             notice: None,
             confirm_delete: None,
             job: None,
+            starting: false,
+            started: None,
         }
     }
 
@@ -221,16 +227,17 @@ impl DatabaseConfiguration {
                 let replacing = self.draft.replacing.clone();
                 match self.book.upsert(alias.clone(), replacing.as_deref()).and_then(|()| self.book.save(&self.book_path)) {
                     Ok(()) => {
+                        if std::mem::take(&mut self.starting) { self.started = Some(PathBuf::from(&alias.connection)); }
                         self.selected = Some(alias.name.clone());
                         self.notice = Some(sentence);
                         self.page = Page::Aliases;
                         self.draft = Draft::add(&self.book, &self.drivers);
                         self.test = None;
                     }
-                    Err(e) => self.error = Some(e),
+                    Err(e) => { self.starting = false; self.error = Some(e); }
                 }
             }
-            Job::Saved(Err(e)) => self.error = Some(e),
+            Job::Saved(Err(e)) => { self.starting = false; self.error = Some(e); }
         }
     }
 
@@ -250,7 +257,11 @@ impl DatabaseConfiguration {
     /// Draw the window. True when Close was clicked on the alias list.
     pub(crate) fn show(&mut self, ui: &mut egui::Ui) -> bool {
         self.receive();
+        if self.started.is_some() {
+            return true;
+        }
         let title = match self.page {
+            Page::Aliases if self.at_start() => "Welcome to SAM Scheduler",
             Page::Aliases => "Database Configuration",
             Page::DriverType => "Database Configuration: Select Driver Type",
             Page::NewLogin | Page::NewFile => "Database Configuration: New Standalone Database",
@@ -261,6 +272,7 @@ impl DatabaseConfiguration {
         ui.add_space(crate::layout::SP_XS);
         let mut closed = false;
         ui.add_enabled_ui(!self.busy(), |ui| match self.page {
+            Page::Aliases if self.at_start() => closed = self.start_page(ui),
             Page::Aliases => closed = self.aliases_page(ui),
             Page::DriverType => self.driver_page(ui),
             Page::NewLogin => self.new_login_page(ui),
@@ -280,11 +292,46 @@ impl DatabaseConfiguration {
         closed
     }
 
+    #[cfg(all(test, feature = "headless-qa"))]
+    pub(crate) fn first_file_for_test(&mut self, file: &Path) {
+        self.draft.new.file = file.display().to_string();
+    }
+
+    /// Nothing is set up on this computer yet.
+    fn at_start(&self) -> bool {
+        self.first_run && self.book.aliases.is_empty()
+    }
+
+    /// The first start: one button. The whole set-up (a login name and password, another folder, a database that is
+    /// already there) stays one press away (24 Dec: a new user met eight steps and a password before the first window).
+    fn start_page(&mut self, ui: &mut egui::Ui) -> bool {
+        ui.label(RichText::new("SAM keeps your projects in one file on this computer. No account and no password.").font(crate::theme::semibold(crate::theme::BODY)));
+        ui.add_space(crate::layout::SP_SM);
+        ui.horizontal(|ui| {
+            let label = ui.label("File");
+            crate::file_picker::path_box(ui, &mut self.draft.new.file, crate::file_picker::Kind::Save, "Your projects file", 430.).labelled_by(label.id);
+        });
+        ui.checkbox(&mut self.draft.new.load_sample, "Add two sample projects")
+.on_hover_text("An office fit-out and a warehouse shelving upgrade, to look around in. You can delete them.");
+        ui.add_space(crate::layout::SP_MD);
+        if ui.add_sized([160., 34.], crate::theme::main_button("Start", true)).clicked() {
+            let (file, samples) = (self.draft.new.file.trim().to_owned(), self.draft.new.load_sample);
+            self.error = None;
+            self.starting = true;
+            self.spawn(ui.ctx(), move || Job::Saved(actions::save_first_database(&file, samples)));
+        }
+        ui.add_space(crate::layout::SP_LG);
+        ui.colored_label(SECONDARY, "Want a password, or do you have a database already?");
+        if ui.add(crate::kit::cmd("Set Up a Database...")).clicked() {
+            self.error = None;
+            self.first_run = false;
+        }
+        footer(ui, &[("Close", true, false)]).first().copied().unwrap_or(false)
+    }
+
     fn aliases_page(&mut self, ui: &mut egui::Ui) -> bool {
         if self.book.aliases.is_empty() {
-            if self.first_run {
-                ui.label(RichText::new("No database is set up yet. SAM Scheduler needs one before it can open.").font(crate::theme::semibold(crate::theme::BODY)));
-            }
+            ui.label(RichText::new("No database is set up yet. SAM Scheduler needs one before it can open.").font(crate::theme::semibold(crate::theme::BODY)));
             ui.colored_label(SECONDARY, "Click Add to create a new standalone database or to connect to an existing database.");
         } else {
             ui.colored_label(SECONDARY, "Each alias names a database SAM Scheduler can open. Add one, or select one to modify it.");
@@ -650,7 +697,8 @@ fn footer(ui: &mut egui::Ui, buttons: &[(&str, bool, bool)]) -> Vec<bool> {
     // Every button the size of every other window's: the dialog column's width, wider for a longer label (r13-uiwalk2).
     let width = buttons.iter().map(|(caption, ..)| crate::dialogs::column_text_width(ui, caption)).fold(crate::dialogs::COLUMN_BUTTON.x, f32::max);
     let size = egui::vec2(width, crate::dialogs::COLUMN_BUTTON.y);
-    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+    // The row is as high as its buttons: taking the whole room below, it drew them in the middle of the empty part.
+    ui.allocate_ui_with_layout(egui::vec2(ui.available_width(), size.y), egui::Layout::right_to_left(egui::Align::Center), |ui| {
         for (i, (caption, enabled, is_primary)) in buttons.iter().enumerate().rev() {
             clicked[i] = if *is_primary {
                 ui.add_enabled(*enabled, crate::theme::main_button(caption, *enabled).min_size(size)).clicked()
@@ -709,6 +757,25 @@ impl SignInWindow {
         Self { book_path, book, login: String::new(), password: String::new(), alias, error, configuration, checking: None }
     }
 
+    #[cfg(all(test, feature = "headless-qa"))]
+    pub(crate) fn configuration_for_test(&mut self) -> Option<&mut DatabaseConfiguration> {
+        self.configuration.as_mut()
+    }
+
+    /// One database on this computer, and it has no login: there is nothing to choose or type, so SAM opens it.
+    pub(crate) fn nothing_to_ask(&mut self) -> Option<Start> {
+        let [alias] = self.book.aliases.as_slice() else { return None };
+        if alias.driver != Driver::Standalone || self.error.is_some() {
+            return None;
+        }
+        let alias = alias.clone();
+        let path = PathBuf::from(&alias.connection);
+        let workspace = sam_storage::Workspace::open_read_only(&path).ok()?;
+        let open = matches!(workspace.verify_standalone_login("", ""), Ok(SignIn::NoLogin));
+        drop(workspace);
+        open.then(|| self.signed_in(&alias.name, Start::Workspace(path)))
+    }
+
     /// Draw the window. Some(Ok(start)) after Connect succeeds; Some(Err) when the person cancels.
     pub(crate) fn show(&mut self, ui: &mut egui::Ui) -> Option<Result<Start, ()>> {
         if let Some((alias, checking)) = &self.checking
@@ -724,7 +791,11 @@ impl SignInWindow {
         if let Some(configuration) = &mut self.configuration {
             if configuration.show(ui) {
                 self.book = configuration.book().clone();
+                let started = configuration.started.take();
                 self.configuration = None;
+                if let Some(path) = started {
+                    return Some(Ok(self.signed_in(dbc::DEFAULT_ALIAS, Start::Workspace(path))));
+                }
                 if self.book.aliases.is_empty() {
                     // Closed with no database: nothing can open (needs one before first use).
                     return Some(Err(()));
@@ -874,6 +945,7 @@ struct LauncherApp {
 
 impl eframe::App for LauncherApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        let _drawing = sam_storage::run_log::drawing();
         egui::CentralPanel::default().show(ui, |ui| {
             egui::ScrollArea::vertical().show(ui, |ui| {
                 let close = match &mut self.launcher {
@@ -885,7 +957,13 @@ impl eframe::App for LauncherApp {
                         Some(Err(())) => true,
                         None => false,
                     },
-                    Launcher::Configuration(configuration) => configuration.show(ui),
+                    Launcher::Configuration(configuration) => {
+                        let close = configuration.show(ui);
+                        if let Some(path) = configuration.started.take() {
+                            *self.result.borrow_mut() = Some(Start::Workspace(path));
+                        }
+                        close
+                    }
                 };
                 if close {
                     ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
@@ -904,7 +982,13 @@ pub(crate) fn run_configuration(notice: Option<String>) -> eframe::Result {
         let mut configuration = DatabaseConfiguration::open(book.clone());
         configuration.notice = notice.clone();
         Box::new(LauncherApp { launcher: Launcher::Configuration(configuration), result: std::rc::Rc::clone(&result) })
-    })
+    })?;
+    // Start on the first page (the installer's last page opens this window): straight on to the main window.
+    let started = result.borrow_mut().take();
+    match started {
+        Some(Start::Workspace(path)) => crate::renderer::launch(&path),
+        _ => Ok(()),
+    }
 }
 
 /// `sam-desktop --database-configuration /name=value...`: The standard command line. The run is logged (passwords hidden) to
@@ -935,6 +1019,9 @@ pub(crate) fn run_command_line(args: &[String]) -> eframe::Result {
 /// SAM started with no workspace named (the Start menu): sign in, or set up a database first, then open it.
 pub(crate) fn run_sign_in() -> eframe::Result<Option<Start>> {
     let book = Book::default_path().ok_or_else(|| eframe::Error::AppCreation("No local application data folder.".into()))?;
+    if let Some(start) = SignInWindow::open(book.clone()).nothing_to_ask() {
+        return Ok(Some(start));
+    }
     let result: std::rc::Rc<std::cell::RefCell<Option<Start>>> = Default::default();
     crate::renderer::launch_small("SAM Scheduler", [700., 600.], &mut |_| {
         Box::new(LauncherApp { launcher: Launcher::SignIn(SignInWindow::open(book.clone())), result: std::rc::Rc::clone(&result) })

@@ -140,7 +140,7 @@ pub(crate) fn show(ctx: &egui::Context, workspace: &Path, editor: &mut Editor) -
             ui.colored_label(crate::theme::CRITICAL, e);
         }
     });
-    if done.is_none() && window.should_close() {
+    if done.is_none() && crate::kit::dismissed(&window) {
         done = Some(Ok(String::new()));
     }
     done

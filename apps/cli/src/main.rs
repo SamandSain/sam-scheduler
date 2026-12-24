@@ -281,7 +281,9 @@ fn load_xer(file: &str, encoding: &str) -> Result<XerDocument, String> {
 }
 fn run(args: &[String]) -> Result<u8, String> {
     // r23-import (B3): a crash writes a report to SAM's crash-reports folder (nothing is sent).
-    sam_storage::crash_report::install("SAM Scheduler command line", env!("CARGO_PKG_VERSION"));
+    sam_storage::crash_report::install_then("SAM Scheduler command line", env!("CARGO_PKG_VERSION"), |report| {
+        eprintln!("A crash report was saved at {}. Please email it to hello@samandsain.com so we can fix the error.", report.display());
+    });
     match args
 .iter()
 .map(String::as_str)

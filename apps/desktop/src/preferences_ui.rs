@@ -665,7 +665,7 @@ fn financial_periods(ctx: &egui::Context, open: egui::Id, f: &mut FinancialPerio
             ui.colored_label(crate::theme::CRITICAL, e);
         }
     });
-    if !done && window.should_close() {
+    if !done && crate::kit::dismissed(&window) {
         if let Some(before) = ctx.data(|d| d.get_temp::<FinancialPeriods>(open.with("before"))) {
             *f = before;
         }

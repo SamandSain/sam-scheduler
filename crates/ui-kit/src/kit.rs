@@ -277,6 +277,28 @@ pub fn pressed(ui: &egui::Ui, response: &egui::Response) -> bool {
     response.clicked() || ui.ctx().data(|d| d.get_temp::<u64>(response.id.with("kit-key"))).is_some_and(|pass| pass == ui.ctx().cumulative_pass_nr())
 }
 
+/// The box a window starts in: as soon as it is shown it takes the typing, with its text chosen so that typing replaces it.
+/// Without it a person types a name, presses Enter and nothing has happened (24 Dec, a first-time user's walk).
+pub fn first_field(ui: &egui::Ui, field: &egui::Response) {
+    let (ctx, key, pass) = (ui.ctx(), field.id.with("kit-first-field"), ui.ctx().cumulative_pass_nr());
+    let before = ctx.data_mut(|d| { let before = d.get_temp::<u64>(key); d.insert_temp(key, pass); before });
+    if before.is_some_and(|before| pass <= before + 2) || ctx.memory(|m| m.focused().is_some()) {
+        return;
+    }
+    field.request_focus();
+    if let Some(mut state) = egui::TextEdit::load_state(ctx, field.id) {
+        let all = egui::text::CCursorRange::two(egui::text::CCursor::new(0), egui::text::CCursor::new(usize::MAX));
+        state.cursor.set_char_range(Some(all));
+        state.store(ctx, field.id);
+    }
+}
+
+/// True when a window is to close: Esc on the topmost one, or a close asked for inside it. A click beside the window does
+/// nothing, as in every Windows program: egui's own rule closed it and lost what was typed (24 Dec, a first-time user's walk).
+pub fn dismissed<T>(window: &egui::ModalResponse<T>) -> bool {
+    if window.backdrop_response.clicked() { window.response.should_close() } else { window.should_close() }
+}
+
 /// The right-hand column of commands.
 pub struct Column<'a> {
     ui: &'a mut egui::Ui,
@@ -606,6 +628,7 @@ pub fn icon_for(caption: &str) -> Option<IconId> {
         "Open" => Some(IconId::LayoutOpen),
         "Save" => Some(IconId::LayoutSave),
         "Save As" => Some(IconId::LayoutSaveAs),
+        "Report a Problem" | "Email the Report" => Some(IconId::Send),
         "Print" => Some(IconId::Print),
         "Print Preview" => Some(IconId::PrintPreview),
         "Import" => Some(IconId::Import),

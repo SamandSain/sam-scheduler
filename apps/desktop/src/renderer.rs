@@ -22,9 +22,7 @@ pub(crate) type CompatStart = (crate::compat_database_ui::Source, String);
 /// The main window on `path`; with `compat`, Open Database opens on that database first (signing in to an alias that
 pub(crate) fn launch_with(path: &Path, compat: Option<CompatStart>) -> eframe::Result {
     use eframe::Error::{Glutin, NoGlutinConfigs, OpenGL};
-    if log::set_logger(&GLOW_ADAPTER_LOG).is_ok() {
-        log::set_max_level(log::LevelFilter::Debug);
-    }
+    watch_log();
     let started = Cell::new(false);
     let setting = std::env::var("SAM_RENDERER").or_else(|err| match err {
         std::env::VarError::NotPresent => Ok("auto".to_owned()),
@@ -85,12 +83,8 @@ fn run(path: &Path, renderer: Renderer, software: bool, started: &Cell<bool>, co
 ))),
                 None => app.open_welcome_at_startup(),
             }
-            // r23-import (B3): one line when SAM stopped unexpectedly last time, naming the report that stayed on this computer.
-            if let Some(report) = sam_storage::crash_report::pending_notice() {
-                app.message = format!("SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.", report.display());
-                app.failure = true;
-                sam_storage::crash_report::mark_shown(&report);
-            }
+            // How the run before ended, when it did not close normally: the strip offers to email us the log.
+            crate::problem_report::offer_at_start(&mut app);
             if let Some(state) = &cc.wgpu_render_state {
                 let info = state.adapter.get_info();
                 startup_log(path, &format!(
@@ -153,6 +147,13 @@ pub(crate) fn launch_small(
     }
 }
 
+/// The drawing libraries' own messages: the graphics card's name, and their warnings and errors for SAM's log.
+fn watch_log() {
+    if log::set_logger(&GLOW_ADAPTER_LOG).is_ok() {
+        log::set_max_level(log::LevelFilter::Debug);
+    }
+}
+
 // egui_glow reads the driver strings while its context is current.
 static GLOW_ADAPTER_LOG: GlowAdapterLog = GlowAdapterLog(Mutex::new(None));
 
@@ -160,12 +161,15 @@ struct GlowAdapterLog(Mutex<Option<String>>);
 
 impl log::Log for GlowAdapterLog {
     fn enabled(&self, metadata: &log::Metadata<'_>) -> bool {
-        metadata.target() == "egui_glow::painter" && metadata.level() == log::Level::Debug
+        metadata.level() <= log::Level::Warn || metadata.target() == "egui_glow::painter" && metadata.level() == log::Level::Debug
     }
 
     fn log(&self, record: &log::Record<'_>) {
         if self.enabled(record.metadata()) {
             let message = record.args().to_string();
+            if record.level() <= log::Level::Warn {
+                sam_storage::run_log::line(&format!("{} from {}: {}", record.level(), record.target(), sam_domain::problem_report::without_names(&message, [])));
+            }
             if message.contains("opengl renderer:")
                 && let Ok(mut details) = self.0.lock()
             {
@@ -198,6 +202,7 @@ pub fn wgpu_setup(software: bool) -> WgpuSetup {
 
 fn startup_log(path: &Path, message: &str) {
     eprintln!("{message}");
+    sam_storage::run_log::line(message);
     if let Ok(mut log) = std::fs::OpenOptions::new()
 .create(true)
 .append(true)

@@ -88,7 +88,7 @@ pub(crate) fn current_topic(dialog: &Dialog) -> Option<&'static str> {
 fn base_topic_for(dialog: &Dialog) -> Option<&'static str> {
     Some(match dialog {
         // The code window and Cost Accounts carry Help in their button column, where the standard behaviour has it (screenblk, screenblk2).
-        Dialog::Help { .. } | Dialog::WhatsNew | Dialog::About | Dialog::CheckSchedule { .. } | Dialog::EnterpriseCodes { .. } | Dialog::CostAccounts { .. } | Dialog::ActivityFields { .. } => return None,
+        Dialog::Help { .. } | Dialog::WhatsNew | Dialog::About | Dialog::ProblemReport(_) | Dialog::CheckSchedule { .. } | Dialog::EnterpriseCodes { .. } | Dialog::CostAccounts { .. } | Dialog::ActivityFields { .. } => return None,
         Dialog::ApplyActuals { .. } | Dialog::Leveling { .. } | Dialog::GlobalChangeRules(_) => return None,
         // Top Down Estimation too.
         Dialog::TopDown { .. } => return None,

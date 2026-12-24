@@ -63,6 +63,19 @@ pub(crate) fn line(text: &str) {
     write_to_file(text);
 }
 
+/// From now on an error that ends a piece of the server's work is written to the log with its place in the program; the
+/// server itself goes on. Without it a Windows service left no trace of one.
+pub(crate) fn keep_errors() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        let previous = std::panic::take_hook();
+        std::panic::set_hook(Box::new(move |info| {
+            write_to_file(&format!("SAM server {} error: {info}", env!("CARGO_PKG_VERSION")));
+            previous(info);
+        }));
+    });
+}
+
 /// A line of the log that reports a problem (error output and file).
 pub(crate) fn problem(text: &str) {
     eprintln!("{text}");

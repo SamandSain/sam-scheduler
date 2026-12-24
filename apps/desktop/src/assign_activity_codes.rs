@@ -357,7 +357,7 @@ impl App {
                 };
             }
         });
-        let close = pressed.close || modal.should_close();
+        let close = pressed.close || crate::kit::dismissed(&modal);
         let choice = (
             match w.radio {
                 Radio::Global => 0u8,

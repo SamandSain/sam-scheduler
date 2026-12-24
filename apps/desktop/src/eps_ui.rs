@@ -69,6 +69,8 @@ struct Editor {
     root_rename: Option<(String, String)>,
     /// The root's row takes typing (the local workspace's dialog; a shared directory's root is the server's).
     root_editable: bool,
+    /// The last change kept a new row as it was left (another row, Add again): the chosen row stays chosen.
+    keep_choice: bool,
 }
 
 #[derive(Debug)]
@@ -134,7 +136,7 @@ impl App {
 impl Editor {
     fn new(saved: Directory, project: Option<String>) -> Self {
         let mode = Mode::for_project(&saved, project);
-        Self { saved, mode, created: Vec::new(), obs: None, picker: None, manager_set: None, root_rename: None, root_editable: false }
+        Self { saved, mode, created: Vec::new(), obs: None, picker: None, manager_set: None, root_rename: None, root_editable: false, keep_choice: false }
     }
 }
 
@@ -282,11 +284,24 @@ fn branch(directory: &Directory, id: &str) -> Vec<String> {
     walk
 }
 
-/// The first free ID of the standard new node, NEWEPS, then NEWEPS1, NEWEPS2...
-fn new_id(directory: &Directory) -> String {
+/// The first free ID of the standard new node, NEWEPS, then NEWEPS1, NEWEPS2..., `besides` one that is about to be saved.
+fn new_id(directory: &Directory, besides: Option<&str>) -> String {
     (0..).map(|n| if n == 0 { "NEWEPS".to_owned() } else { format!("NEWEPS{n}") })
-.find(|id| !directory.nodes.contains_key(id))
+.find(|id| !directory.nodes.contains_key(id) && besides != Some(id.as_str()))
 .unwrap_or_default()
+}
+
+/// The change that saves a row Add put in the tree, with the ID it makes.
+fn add_row(saved: &Directory, row: &Pending) -> Result<(Change, Vec<String>), String> {
+    if row.id.is_empty() {
+        return Err("Enter an EPS ID for the new EPS.".into());
+    }
+    if saved.nodes.contains_key(&row.id) {
+        return Err(format!("EPS ID {} is already used.", row.id));
+    }
+    let mut change = empty(saved);
+    change.nodes.insert(row.id.clone(), Node { name: row.name.clone(), parent_source_id: row.parent.clone() });
+    Ok((change, vec![row.id.clone()]))
 }
 
 /// `id` under `parent` (`None`: the top level), keeping its name; refused under itself or its own branch.
@@ -331,12 +346,17 @@ fn rename(saved: &Directory, old: &str, new: &str) -> Result<(Change, Vec<String
 impl Editor {
     fn draw(&mut self, ui: &mut egui::Ui, show_heading: bool) -> (bool, Option<Result<Change, String>>) {
         self.created.clear();
+        self.keep_choice = false;
         let saved = &self.saved;
         match &mut self.mode {
             Mode::Node { selected, pending, clip, confirm_delete } => {
                 if show_heading { crate::theme::heading(ui, "Enterprise Project Structure (EPS)"); }
                 let mut outcome: Option<Result<(Change, Vec<String>), String>> = None;
                 let mut close = false;
+                // The row Add made, as the last frame left it, and the one Add makes next when pressed again.
+                let had_row = pending.is_some();
+                let mut leave = false;
+                let mut next: Option<Pending> = None;
                 // One action for the buttons, the standard "Display: EPS" menu and the rows' right-click menu.
                 let mut act: Option<EpsAct> = None;
                 // The standard behaviour opens with a row current, so Cut, Copy, Delete and the ID and Name boxes are live from the start.
@@ -369,7 +389,7 @@ impl Editor {
                                 });
                                 if root_row.clicked() || root_row.secondary_clicked() {
                                     *selected = Some(root_id.clone());
-                                    *pending = None;
+                                    leave = true;
                                     *confirm_delete = false;
                                 }
                                 root_row.context_menu(|ui| eps_menu(ui, true, clip.is_some(), &mut act));
@@ -383,7 +403,7 @@ impl Editor {
                                     });
                                     if row.clicked() || row.secondary_clicked() {
                                         *selected = Some(id.clone());
-                                        *pending = None;
+                                        leave = true;
                                         *confirm_delete = false;
                                     }
                                     row.context_menu(|ui| eps_menu(ui, true, clip.is_some(), &mut act));
@@ -428,13 +448,7 @@ impl Editor {
                                     if let Some(typed) = crate::compat_fields::commit_field(ui, ("eps-pending-name", p.parent.clone()), &p.name, "EPS Name", 260., true) {
                                         p.name = typed.trim().to_owned();
                                         // The new node is sent once it has its name (the standard behaviour writes it as the row is left).
-                                        if saved.nodes.contains_key(&p.id) {
-                                            outcome = Some(Err(format!("EPS ID {} is already used.", p.id)));
-                                        } else {
-                                            let mut change = empty(saved);
-                                            change.nodes.insert(p.id.clone(), Node { name: p.name.clone(), parent_source_id: p.parent.clone() });
-                                            outcome = Some(Ok((change, vec![p.id.clone()])));
-                                        }
+                                        outcome = Some(add_row(saved, p));
                                     }
                                 }
                                 (None, Some((id, n))) => {
@@ -549,7 +563,7 @@ impl Editor {
                                     ui.small(t.body);
                                 }
                             });
-                            if done.is_none() && window.should_close() {
+                            if done.is_none() && crate::kit::dismissed(&window) {
                                 done = Some(false);
                             }
                             ui.ctx().data_mut(|d| {
@@ -592,7 +606,8 @@ impl Editor {
                         }
                         match act.take() {
                             Some(EpsAct::Add) => {
-                                *pending = Some(Pending { id: new_id(saved), name: "(New EPS)".into(), parent: under.clone() });
+                                let made = Pending { id: new_id(saved, pending.as_ref().map(|p| p.id.as_str())), name: "(New EPS)".into(), parent: under.clone() };
+                                if pending.is_some() { next = Some(made); } else { *pending = Some(made); }
                                 *confirm_delete = false;
                             }
                             // The root holds every node and project: it stays (the standard behaviour keeps Delete, Cut and Copy live on it).
@@ -655,8 +670,21 @@ impl Editor {
                     });
                 });
                 crate::dialog_help::topic_text(ui, "dlg-dictionaries");
+                // A row Add made is kept however it is left: by Close, by choosing another row, or by Add again. It used to
+                // vanish without a word unless its name was typed (24 Dec, a first-time user's walk).
+                if had_row && let Some(row) = pending.as_ref() {
+                    if outcome.is_none() && (close || leave || next.is_some()) {
+                        outcome = Some(add_row(saved, row));
+                    }
+                    match &outcome {
+                        // The server's Preview comes first there, so that window stays.
+                        Some(Ok(_)) => { self.keep_choice = leave || next.is_some(); close &= show_heading; }
+                        Some(Err(_)) => close = false,
+                        None => {}
+                    }
+                }
                 if matches!(outcome, Some(Ok(_))) {
-                    *pending = None;
+                    *pending = next;
                 }
                 let change = outcome.map(|result| result.map(|(change, created)| {
                     self.created = created;
@@ -740,7 +768,7 @@ impl Draft {
             // with a node just made (or renamed) selected and a removed one no longer.
             self.editor.saved = saved;
             if let Mode::Node { selected, .. } = &mut self.editor.mode {
-                if let Some(made) = self.editor.created.first() {
+                if let Some(made) = self.editor.created.first().filter(|_| !self.editor.keep_choice) {
                     *selected = Some(made.clone());
                 } else if selected.as_ref().is_some_and(|id| !self.editor.saved.nodes.contains_key(id)) {
                     *selected = None;

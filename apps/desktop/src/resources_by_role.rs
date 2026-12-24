@@ -193,7 +193,7 @@ impl App {
                 close = crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked();
             });
         });
-        close |= modal.should_close();
+        close |= crate::kit::dismissed(&modal);
         if assign && let (Some(r), Some(c)) = (role.as_ref(), w.resource.as_ref().and_then(|id| list.iter().find(|c| &c.resource_id == id))) {
             let result = assign_commands(r, &w.activity, c, &w.hours).and_then(|cmds| {
                 let total = cmds.len();

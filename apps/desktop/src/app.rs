@@ -265,6 +265,8 @@ pub struct App {
     pub(crate) featviews: crate::featviews::State,
     /// Open projects another program saved since this window read them (outside_saves.rs).
     pub(crate) outside_saves: crate::outside_saves::Watch,
+    /// What the log follows, and the strip that offers to report a crash or a stall (problem_report.rs).
+    pub(crate) problem: crate::problem_report::Watch,
     /// The other people in the open shared project (live_ui.rs).
     pub(crate) live: crate::live_ui::Live,
     /// A project's link that is being opened, and the one this window visits without a sign-in (share_ui.rs).
@@ -446,6 +448,7 @@ impl App {
             external_applications: None,
             featviews: Default::default(),
             outside_saves: Default::default(),
+            problem: Default::default(),
             live: Default::default(),
             layout_preview: None,
             projects_chart_preview: None,
@@ -627,7 +630,7 @@ impl App {
             | Dialog::CurveDictionary { .. }
             | Dialog::Unsaved | Dialog::About | Dialog::SourceReport { .. }
             | Dialog::Formats(_) | Dialog::FileWizard(_)
-            | Dialog::Unsaved | Dialog::About | Dialog::Help(_) | Dialog::WhatsNew | Dialog::SourceReport { .. }
+            | Dialog::Unsaved | Dialog::About | Dialog::ProblemReport(_) | Dialog::Help(_) | Dialog::WhatsNew | Dialog::SourceReport { .. }
             // ADMINISTRATION-003: Project Details through the project-record route, and the
             // read-only reports, which only read the open project.
             | Dialog::ProjectFields { .. }
@@ -2603,7 +2606,7 @@ impl App {
         if matches!(cmd, Cmd::Print | Cmd::Layouts | Cmd::GroupSort | Cmd::Columns | Cmd::Filters | Cmd::SaveLayout | Cmd::SaveLayoutAs | Cmd::PageSetup | Cmd::PrintPreview) && self.session.is_none() {
             return false;
         }
-        if matches!(cmd, Cmd::HelpContents | Cmd::WhatsNew | Cmd::OnlineHelp | Cmd::TextSizeUp | Cmd::TextSizeDown | Cmd::TextSizeStandard | Cmd::HighContrast) { return true; }
+        if matches!(cmd, Cmd::HelpContents | Cmd::WhatsNew | Cmd::OnlineHelp | Cmd::ReportProblem | Cmd::TextSizeUp | Cmd::TextSizeDown | Cmd::TextSizeStandard | Cmd::HighContrast) { return true; }
         if cmd == Cmd::Share { return self.can_share_project(); }
         if !self.lan.active() { return true; }
         // A module the account's profile hides is unavailable (ADM-PRIVILEGES-2); the server enforces regardless.
@@ -2792,6 +2795,7 @@ impl App {
     pub(crate) fn run(&mut self, cmd: Cmd, ctx: &egui::Context) {
         // The first release shows the standalone app only: nothing that sends a hidden command runs it.
         if !crate::menus::shown(cmd) { return; }
+        sam_storage::run_log::line(&format!("Command: {cmd:?}"));
         // The browser try-out answers the commands that need a workspace or a server itself (tryout.rs).
         #[cfg(target_arch = "wasm32")]
         if crate::tryout::intercept(self, cmd, ctx) { return; }
@@ -3395,6 +3399,7 @@ impl App {
                 }
             }
             Cmd::About => self.open_dialog(Dialog::About),
+            Cmd::ReportProblem => self.report_problem(),
             Cmd::HelpContents => self.open_help(ctx, true),
             Cmd::WhatsNew => self.open_dialog(Dialog::WhatsNew),
             Cmd::OnlineHelp => match crate::help::online_help(ctx) {
@@ -3595,7 +3600,8 @@ impl App {
         if ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::W)) {
             self.request(Action::Close, ctx);
         }
-        if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F10)) {
+        // Ctrl+S saves too: pressed out of habit it did nothing here and said nothing (24 Dec, a first-time user's walk).
+        if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F10) || i.consume_key(Modifiers::COMMAND, Key::S)) {
             // In the browser try-out Save is the try-out's own (its pop-up), as from the menu.
             if in_tryout() {
                 self.run(Cmd::Commit, ctx);
@@ -3925,7 +3931,16 @@ fn summarized_span(s: &Session) -> Option<(String, String)> {
 }
 
 impl eframe::App for App {
+    /// SAM closes here also where the system ends the program itself (Quit on a Mac): the log says it closed.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        sam_storage::run_log::finish("Closed.");
+    }
+
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        // From here to the end of this picture SAM works; the log's watch tells a stall by it (problem_report.rs).
+        let _drawing = sam_storage::run_log::drawing();
+        self.follow_in_log();
         { let drag_ctx = ui.ctx().clone(); self.finish_gantt_drag(&drag_ctx); self.finish_gantt_link(&drag_ctx); }
         let ctx = ui.ctx().clone();
         crate::accessibility::apply(&ctx, self.display);
@@ -4050,6 +4065,7 @@ impl eframe::App for App {
 .frame(egui::Frame::NONE.fill(crate::theme::CANVAS).inner_margin(egui::Margin::symmetric(6, 3)))
 .show(ui, |ui| { let _p = crate::probe::span("app: toolbars"); self.top_toolbars(ui, &ctx) });
         self.outside_saves_strip(ui, &ctx);
+        self.problem_strip(ui);
         if self.status_visible { egui::Panel::bottom("status").show(ui, |ui| {
             let status_line = |ui: &mut egui::Ui, text: &str, color| {
                 ui.add(egui::Label::new(egui::RichText::new(status_summary(text)).color(color)).truncate())

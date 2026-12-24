@@ -332,7 +332,8 @@ impl Wizard {
             1 => {
                 for (label, value) in [("Project ID", &mut self.request.id), ("Project Name", &mut self.request.name)] {
                     let caption = ui.label(label);
-                    ui.add(egui::TextEdit::singleline(value).cell_width(300.)).labelled_by(caption.id);
+                    let field = ui.add(egui::TextEdit::singleline(value).cell_width(300.)).labelled_by(caption.id);
+                    if label == "Project ID" { crate::kit::first_field(ui, &field); }
                     ui.end_row();
                 }
             }
@@ -465,7 +466,8 @@ impl Wizard {
             crate::layout::form_grid("select-eps-add").num_columns(2).show(ui, |ui| {
                 for (label, value) in [("EPS ID", id), ("EPS Name", name)] {
                     let caption = ui.label(label);
-                    ui.add(egui::TextEdit::singleline(value).cell_width(240.)).labelled_by(caption.id);
+                    let field = ui.add(egui::TextEdit::singleline(value).cell_width(240.)).labelled_by(caption.id);
+                    if label == "EPS ID" { crate::kit::first_field(ui, &field); }
                     ui.end_row();
                 }
             });

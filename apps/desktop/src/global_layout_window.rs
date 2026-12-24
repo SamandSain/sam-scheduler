@@ -61,7 +61,7 @@ impl App {
             crate::kit::rule(ui);
             (ok, cancel) = crate::dialogs::button_row(ui, "OK", true);
         });
-        cancel |= modal.should_close();
+        cancel |= crate::kit::dismissed(&modal);
         if ok {
             let result = match self.store.as_mut() {
                 Some(store) => store.global_layouts().and_then(|g| {

@@ -197,7 +197,7 @@ fn modal<T: Clone + Send + Sync + 'static>(
         ui.set_min_width(300.);
         body(ui, &mut state)
     });
-    let escape = shown.should_close();
+    let escape = crate::kit::dismissed(&shown);
     let result = shown.inner.or(escape.then_some(false));
     match result {
         Some(ok) => {

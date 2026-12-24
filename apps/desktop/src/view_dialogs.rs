@@ -401,7 +401,7 @@ impl App {
             }
             crate::dialog_help::topic_text(ui, "dlg-layouts");
         });
-        if shown.should_close() {
+        if crate::kit::dismissed(&shown) {
             done = true;
         }
         if reload {

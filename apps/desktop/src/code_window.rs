@@ -773,7 +773,7 @@ fn definitions(ctx: &egui::Context, state: &mut State, of: Of, types: &[CodeType
             }
         }
     }
-    if close || window.should_close() {
+    if close || crate::kit::dismissed(&window) {
         state.commit_type_cells(types, &mut out.edits);
         state.definitions = false;
         state.def_cells = None;

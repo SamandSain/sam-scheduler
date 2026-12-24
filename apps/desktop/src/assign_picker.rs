@@ -283,7 +283,7 @@ impl App {
                 };
             }
         });
-        let close = pressed.close || modal.should_close();
+        let close = pressed.close || crate::kit::dismissed(&modal);
         if pressed.assign && let Some(resource) = selected.clone() {
             // The standard default units: one unit an hour over the Original Duration (Remaining the same before progress).
             let hours = activity.duration_hours.to_string();

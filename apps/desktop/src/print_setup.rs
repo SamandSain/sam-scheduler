@@ -270,7 +270,7 @@ impl App {
             crate::kit::rule(ui);
             (ok, cancel) = crate::dialogs::button_row(ui, "OK", w.printers.is_some());
         });
-        cancel |= shown.should_close();
+        cancel |= crate::kit::dismissed(&shown);
         if ok {
             save_choice(w.chosen.as_deref());
             self.report(Ok(match &w.chosen {

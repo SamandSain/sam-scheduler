@@ -353,6 +353,7 @@ impl Listen {
 /// console (Ctrl+C) and by the Windows service (the stop request).
 pub(crate) async fn serve_command(shutdown: impl std::future::Future<Output = ()> + Send + 'static) -> Result<(), Failure> {
     if let Some(dir) = settings::var_os("SAM_LOG_DIR") { logging::start(std::path::Path::new(&dir)).map_err(Failure::Invalid)?; }
+    logging::keep_errors();
     match settings::file_used() {
         Some(file) => logging::line(&format!("SAM server settings file: {}", file.display())),
         None => logging::line("SAM server settings file: none (the environment is used)"),

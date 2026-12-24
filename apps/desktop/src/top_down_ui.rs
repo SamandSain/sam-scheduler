@@ -513,7 +513,7 @@ impl App {
                         done |= crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked();
                     });
                 });
-                done |= shown.should_close();
+                done |= crate::kit::dismissed(&shown);
                 if let Some(id) = pick {
                     d.scope = id;
                     done = true;
@@ -550,7 +550,7 @@ impl App {
                         done |= crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked();
                     });
                 });
-                done |= shown.should_close();
+                done |= crate::kit::dismissed(&shown);
                 if let Some(id) = pick {
                     d.resource = Some(id);
                     done = true;
@@ -630,7 +630,7 @@ impl App {
                     });
                     crate::dialog_help::topic_text(ui, "dlg-costs");
                 });
-                close |= shown.should_close() && calculator.is_none();
+                close |= crate::kit::dismissed(&shown) && calculator.is_none();
                 let mut close_calculator = false;
                 if let Some(calc) = calculator.as_mut() {
                     let shown = crate::theme::Modal::new(egui::Id::unique("top-down-function-point-calculator")).show(ctx, |ui| match calc {
@@ -743,7 +743,7 @@ impl App {
                             });
                         }
                     });
-                    close_calculator |= shown.should_close();
+                    close_calculator |= crate::kit::dismissed(&shown);
                 }
                 if close_calculator {
                     *calculator = None;
@@ -788,7 +788,7 @@ impl App {
                     });
                     crate::dialog_help::topic_text(ui, "dlg-costs");
                 });
-                done |= shown.should_close();
+                done |= crate::kit::dismissed(&shown);
                 if save {
                     act = Some(Act::Run(Op::SaveEstimateAs { name: name.trim().to_owned(), notes: notes.clone(), input: input.clone(), date: now() }));
                     done = true;
@@ -886,7 +886,7 @@ impl App {
                     });
                     crate::dialog_help::topic_text(ui, "dlg-costs");
                 });
-                done |= shown.should_close();
+                done |= crate::kit::dismissed(&shown);
                 if matches!(act, Some(Act::Ask(_))) {
                     // The Apply question takes the History window's place.
                     done = true;
@@ -904,7 +904,7 @@ impl App {
                         done |= ui.add(crate::kit::cmd("No")).clicked();
                     });
                 });
-                done |= shown.should_close();
+                done |= crate::kit::dismissed(&shown);
                 if yes {
                     act = Some(Act::Run(op.clone()));
                     done = true;

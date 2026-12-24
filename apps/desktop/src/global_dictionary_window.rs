@@ -786,7 +786,7 @@ impl App {
                 ui.colored_label(crate::theme::CRITICAL, m);
             }
         });
-        cancel |= modal.should_close();
+        cancel |= crate::kit::dismissed(&modal);
         if overlay {
             cancel = false;
         }
@@ -883,7 +883,7 @@ impl App {
             if help {
                 w.help = !w.help;
             }
-            if done || define.should_close() {
+            if done || crate::kit::dismissed(&define) {
                 w.editing = false;
             }
         }
@@ -937,7 +937,7 @@ impl App {
             if help {
                 w.help = !w.help;
             }
-            if done || entry.should_close() {
+            if done || crate::kit::dismissed(&entry) {
                 w.editing = false;
             }
         }

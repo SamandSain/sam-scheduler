@@ -691,6 +691,15 @@ pub fn create_standalone(new: &NewStandalone) -> Result<Workspace, String> {
     Ok(workspace)
 }
 
+/// The first start's database: a SAM workspace with no login, so SAM opens it without asking for one.
+pub fn create_without_login(file: &str) -> Result<Workspace, String> {
+    let path = NewStandalone { file: file.to_owned(), ..NewStandalone::default() }.check_file()?;
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+    }
+    Workspace::create(&path)
+}
+
 /// Remove a database file this configuration made and could not finish, with SQLite's side files.
 pub fn remove_database_files(path: &Path) {
     for suffix in ["", "-wal", "-shm", "-journal"] {

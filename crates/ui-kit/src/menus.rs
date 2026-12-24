@@ -397,6 +397,8 @@ pub enum Cmd {
     Finance(u8),
     RevisionHistory,
     About,
+    /// Help > Report a Problem...: the log goes to us by email, sent by the person.
+    ReportProblem,
     HelpContents,
     WhatsNew,
     OnlineHelp,
@@ -1200,6 +1202,7 @@ pub const HELP: &[Entry] = &[
     item("What's New...", Cmd::WhatsNew, When::Always),
     keyed("Online Help", "Ctrl+Alt+F1", Cmd::OnlineHelp, When::Always),
     Entry::Separator,
+    item("Report a Problem...", Cmd::ReportProblem, When::Always),
     item("About...", Cmd::About, When::Always),
 ];
 pub const VIEW_TEXT_SIZE: &[Entry] = &[

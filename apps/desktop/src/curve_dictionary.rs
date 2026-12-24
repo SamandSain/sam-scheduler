@@ -291,7 +291,7 @@ impl App {
                     });
                 });
             });
-            if editor.should_close() && !d.discard {
+            if crate::kit::dismissed(&editor) && !d.discard {
                 if d.changed() {
                     d.discard = true;
                 } else {
@@ -317,7 +317,7 @@ impl App {
                     }
                 });
             });
-            if ask.should_close() {
+            if crate::kit::dismissed(&ask) {
                 back = true;
             }
         }

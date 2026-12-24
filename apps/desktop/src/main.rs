@@ -57,6 +57,7 @@ mod categories_ui;
 mod live_ui;
 mod share_ui;
 mod outside_saves;
+mod problem_report;
 mod funding_dictionary_ui;
 mod calendar_copy_ui;
 mod company_calendars_ui;
@@ -323,10 +324,28 @@ mod test_dir;
 mod named_controls_guard;
 #[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result {
-    // r23-import (B3): a crash writes a report to SAM's crash-reports folder (nothing is sent); the next start says so.
-    sam_storage::crash_report::install("SAM Scheduler", env!("CARGO_PKG_VERSION"));
     let args: Vec<_> = std::env::args().skip(1).collect();
-    let path = match args.as_slice() {
+    // The window that offers to email a crash report, and the installer's silent command line, are not a run of SAM.
+    let window = match args.as_slice() {
+        [flag, ..] if flag == "--problem-report" => false,
+        [flag, _, ..] if flag == "--database-configuration" => false,
+        [] | [_] => true,
+        [flag, ..] => flag == "--workspace",
+    };
+    if window { problem_report::begin(); } else { sam_storage::crash_report::install("SAM Scheduler", env!("CARGO_PKG_VERSION")); }
+    let result = open(&args);
+    if let Err(error) = &result {
+        sam_storage::run_log::line(&format!("SAM could not open its window: {error}"));
+        if window { problem_report::without_a_window(); }
+    }
+    sam_storage::run_log::finish("Closed.");
+    result
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn open(args: &[String]) -> eframe::Result {
+    let path = match args {
+        [flag, files @ ..] if flag == "--problem-report" => return problem_report::run_alone(files),
         [flag, path] if flag == "--workspace" => std::path::PathBuf::from(path),
         // The Start menu's Database Configuration and the installer's Next Steps (the standard.Launcher.DBConfig.exe);
         // with the standard /name=value parameters it runs the standard command line.
@@ -346,6 +365,7 @@ fn main() -> eframe::Result {
         },
         _ => {
             eprintln!("Usage: sam-desktop [--workspace PATH | --database-configuration [/name=value ...]]");
+            sam_storage::run_log::finish("Closed: the start parameters were not understood.");
             std::process::exit(2);
         }
     };
@@ -391,7 +411,8 @@ fn main() {
         let runner = eframe::WebRunner::new();
         let previous = std::panic::take_hook();
         std::panic::set_hook(Box::new(move |info| {
-            page_status(Some("SAM Scheduler stopped because of an error. Reload the page to open it again. What you saved to the server is safe; changes not yet saved are lost."));
+            problem_report::page::keep(info);
+            page_status(Some("SAM Scheduler stopped because of an error. Reload the page to open it again; you can then email us the report. What you saved to the server is safe; changes not yet saved are lost."));
             previous(info);
         }));
         let started = runner
@@ -408,6 +429,7 @@ fn main() {
                         tryout::start(&mut app, &cc.egui_ctx);
                     } else {
                         app.open_browser_start(&cc.egui_ctx);
+                        problem_report::page::begin(&mut app);
                     }
                     Ok(Box::new(app))
                 }),

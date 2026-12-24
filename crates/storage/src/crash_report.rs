@@ -1,7 +1,7 @@
 //! Crash reports (r23-import, B3). A panic hook writes a plain text report (the time, the SAM version, the panic
 //! message and place and a backtrace) to `<SAM local data folder>\crash-reports\` and sends nothing anywhere; the report
-//! stays on this computer. The newest 20 stay. On the next start the app shows a one-line notice naming the report
-//! (`pending_notice`, then `mark_shown`). The desktop app and the command line install the same hook.
+//! stays on this computer until the person sends it. The newest 20 stay. The desktop app offers to email it as soon as SAM
+//! has stopped (`install_then`), or on the next start (`pending_notice`, then `mark_shown`); the command line says where it is.
 use std::path::{Path, PathBuf};
 
 /// How many crash reports stay.
@@ -18,13 +18,23 @@ pub fn install(program: &'static str, version: &'static str) {
     install_into(program, version, folder());
 }
 
+/// `install`, and `then` runs with the written report, on the thread that stopped.
+pub fn install_then(program: &'static str, version: &'static str, then: impl Fn(&Path) + Send + Sync + 'static) {
+    install_hook(program, version, folder(), then);
+}
+
 /// `install` writing to `folder` (None writes nothing).
 pub fn install_into(program: &'static str, version: &'static str, folder: Option<PathBuf>) {
+    install_hook(program, version, folder, |_| {});
+}
+
+fn install_hook(program: &'static str, version: &'static str, folder: Option<PathBuf>, then: impl Fn(&Path) + Send + Sync + 'static) {
     let previous = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
         // A closed output pipe or console is a normal end, not a crash: no report.
         if let Some(folder) = folder.as_ref().filter(|_| !is_closed_output(&panic_message(info))) {
-            let _ = write_report(folder, program, version, info);
+            crate::run_log::line(&format!("{program} stopped unexpectedly: {}", sam_domain::problem_report::crash_message(&panic_message(info))));
+            if let Ok(path) = write_report(folder, program, version, info) { then(&path); }
         }
         previous(info);
     }));
@@ -48,11 +58,14 @@ fn panic_message(info: &std::panic::PanicHookInfo<'_>) -> String {
 
 /// Write one report for `info` into `folder` and prune to the newest 20. Returns the report's path.
 pub fn write_report(folder: &Path, program: &str, version: &str, info: &std::panic::PanicHookInfo<'_>) -> Result<PathBuf, String> {
-    let message = panic_message(info);
+    let message = sam_domain::problem_report::crash_message(&panic_message(info));
     let place = info.location().map(|l| format!("{}:{}:{}", l.file(), l.line(), l.column())).unwrap_or_else(|| "(unknown place)".into());
     let thread = std::thread::current().name().unwrap_or("(unnamed)").to_owned();
     let backtrace = std::backtrace::Backtrace::force_capture();
-    write_text(folder, program, version, &message, &place, &thread, &backtrace.to_string())
+    // With the addresses, and where SAM itself was loaded: the installed program carries no function names, so the places are
+    // looked up in the build that was released.
+    let text = format!("SAM loaded at: {:p}\r\n{backtrace:#}", write_report as *const ());
+    write_text(folder, program, version, &message, &place, &thread, &text)
 }
 
 fn write_text(folder: &Path, program: &str, version: &str, message: &str, place: &str, thread: &str, backtrace: &str) -> Result<PathBuf, String> {
@@ -68,7 +81,7 @@ fn write_text(folder: &Path, program: &str, version: &str, message: &str, place:
     }
     let text = format!(
         "{program} {version} stopped unexpectedly.\r\nTime (UTC): {}\r\nThread: {thread}\r\nMessage: {message}\r\nPlace: {place}\r\n\r\n\
-         This report stays on this computer; SAM sends nothing anywhere. Send it to support only if you choose to.\r\n\r\nBacktrace:\r\n{backtrace}\r\n",
+         This report stays on this computer until you send it to us.\r\n\r\nBacktrace:\r\n{backtrace}\r\n",
         when.format("%Y-%m-%d %H:%M:%S"),
 );
     sam_domain::safe_files::write_replace(&path, text.as_bytes())?;
@@ -98,7 +111,7 @@ fn prune(folder: &Path) {
     }
 }
 
-/// The newest report the person has not been told about yet, if any: the app shows one line naming it, then `mark_shown`.
+/// The newest report the person has not been told about yet, if any: the app offers to email it, then `mark_shown`.
 pub fn pending_notice() -> Option<PathBuf> {
     pending_in(&folder()?)
 }

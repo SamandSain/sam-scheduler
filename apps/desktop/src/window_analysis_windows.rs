@@ -829,7 +829,7 @@ impl WaWizard {
                 });
             });
         });
-        cancel |= modal.should_close();
+        cancel |= crate::kit::dismissed(&modal);
         if ok {
             if let Some(r) = self.rows.get_mut(i) {
                 r.request.included = include;
@@ -884,7 +884,7 @@ impl WaWizard {
             });
             (ok, cancel) = crate::dialogs::button_row(ui, "Add", !pick.picked.is_empty() || !pick.picked_baselines.is_empty());
         });
-        cancel |= modal.should_close();
+        cancel |= crate::kit::dismissed(&modal);
         if let Some(id) = switch {
             *pick = FromWorkspace::of(app, id);
         }

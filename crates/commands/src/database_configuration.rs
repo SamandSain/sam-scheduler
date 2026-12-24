@@ -62,13 +62,22 @@ pub fn test_alias(alias: &Alias, typed_password: &str) -> Result<String, String>
 /// name it in an alias. A failure removes the half-made file.
 pub fn save_new_standalone(name: &str, new: &NewStandalone) -> Result<(Alias, String), String> {
     let path = new.check_file()?;
-    let mut workspace = dbc::create_standalone(new)?;
-    let samples = if new.load_sample {
+    fill_new(name, &path, dbc::create_standalone(new)?, new.load_sample)
+}
+
+/// The first start: a new standalone database with no login, under the default alias.
+pub fn save_first_database(file: &str, load_sample: bool) -> Result<(Alias, String), String> {
+    let workspace = dbc::create_without_login(file)?;
+    fill_new(dbc::DEFAULT_ALIAS, std::path::Path::new(file.trim()), workspace, load_sample)
+}
+
+fn fill_new(name: &str, path: &std::path::Path, mut workspace: sam_storage::Workspace, load_sample: bool) -> Result<(Alias, String), String> {
+    let samples = if load_sample {
         match crate::sample_projects::load_sample_projects(&mut workspace) {
             Ok(count) => count,
             Err(e) => {
                 drop(workspace);
-                dbc::remove_database_files(&path);
+                dbc::remove_database_files(path);
                 return Err(format!("The sample projects could not be loaded, so nothing was created: {e}"));
             }
         }
@@ -76,7 +85,7 @@ pub fn save_new_standalone(name: &str, new: &NewStandalone) -> Result<(Alias, St
         0
     };
     drop(workspace);
-    let alias = Alias::standalone(name, &path);
+    let alias = Alias::standalone(name, path);
     alias.check()?;
     let samples = if samples > 0 { format!(" with {samples} sample projects") } else { String::new() };
     Ok((alias, format!("Created {}{samples} and saved the alias {name}.", path.display())))

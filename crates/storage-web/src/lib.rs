@@ -4,6 +4,7 @@
 //! every constructor or file helper answers with a sentence the callers already show.
 
 pub mod crash_report;
+pub mod run_log;
 pub mod drafts;
 pub mod locks;
 pub mod platform;

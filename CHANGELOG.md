@@ -2,6 +2,16 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.11]
+
+- **One button to start.** On a computer that is new to SAM, the first window has a Start button. It makes the file your projects are kept in, adds two sample projects if you want them, and opens SAM. You no longer have to make up a login name and a password. The full database set-up is still one press away.
+- **No password, no sign-in window.** If your only database has no password, SAM opens it straight away. A database with a password still asks for it.
+- **Type right away.** New Project and New Activity put the cursor in the first box, and Enter presses Next or Finish. Before, a name you typed could go nowhere.
+- **Ctrl+S saves,** the same as F10. Before, it did nothing in the desktop app.
+- **Windows stay open.** A click beside a window no longer closes it and loses what you typed. Esc still closes it.
+- **New EPS rows are kept** when you press Close, choose another row or press Add again.
+- **Report a problem.** SAM keeps a log on your computer. When SAM closes because of an error, a window opens and helps you email us the log as a file. After a freeze SAM offers the same, and Help > Report a Problem does it at any time. The log leaves out your schedule and the names of projects, activities and files, you can read all of it first, and nothing is sent unless you send it.
+
 ## [0.4.10]
 
 - **New Project works in a new workspace.** A new workspace had no project folder (EPS), so Finish stayed grey and the window did not say why. SAM now makes the first folder, "Projects", when you open New Project, also in a workspace you already have.

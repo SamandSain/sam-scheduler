@@ -53,6 +53,7 @@ pub mod offline;
 pub mod admin;
 pub mod auto_backup;
 pub mod crash_report;
+pub mod run_log;
 pub mod compat_admin;
 pub mod eppm_pmdb;
 pub use calendars::GlobalCalendar;
