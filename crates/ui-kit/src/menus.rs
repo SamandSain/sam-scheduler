@@ -1790,6 +1790,8 @@ pub enum Body {
     UserDefinedFields, ResourceDetails, UnitsAndPrices,
     /// Shared server only: the Activity Discussion and the activity owner (hidden in a standalone workspace).
     Discussion,
+    /// Shared server only: who changed the activity, and what (history_ui.rs).
+    Changes,
     /// N32: a resource's notes (RSRC.rsrc_notes), read from the retained source when the tab asks.
     ResourceNotes,
     /// The WBS details' Earned Value tab.
@@ -1835,6 +1837,7 @@ pub const ACTIVITY_TABS: &[Tab] = &[
     tab("Summary", Body::Summary),
     tab("User Defined Fields", Body::UserDefinedFields),
     tab("Discussion", Body::Discussion),
+    tab("Changes", Body::Changes),
 ];
 pub const WBS_TABS: &[Tab] = &[
     tab("General", Body::General),

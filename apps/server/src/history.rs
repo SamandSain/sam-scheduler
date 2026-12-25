@@ -1,9 +1,14 @@
 //! Project revision history (read only): the saved versions of a project a member can open, newest first, and what each of
 //! them changed. Reading needs View on the project and changes nothing in it; who may not see costs or resources sees the
-//! changes without them. Restoring a version is a separate, reviewed change.
-use crate::{authz::{Privilege, authorize_project}, error::Failure, store::{Account, Store, xer_sources}};
-use sam_commands::{lan::{REVISION_HISTORY_LIMIT, RevisionChanges, RevisionEntry, RevisionHistory}, version_changes::{self, VersionChanges}};
+//! changes without them. Restoring a version saves it as a new one, on top of the others, and needs what a check-in needs:
+//! every privilege on the project and full sight of it (version_restore.rs says what comes back).
+use crate::{authz::{Privilege, authorize_project}, error::Failure, store::{Account, ProjectAccess, Store, xer_sources}};
+use sam_commands::{
+    lan::{PreviewCommit, REVISION_HISTORY_LIMIT, RevisionChanges, RevisionEntry, RevisionHistory}, version_changes::{self, VersionChanges},
+    version_restore::{self, Preview, Request, Restored},
+};
 use sam_domain::workspace::{CalculatedSchedule, ProjectState};
+use tokio_postgres::Transaction;
 use tokio::sync::Semaphore;
 
 /// Two versions of a large project fill much of a small server's memory, so one pair is compared at a time.
@@ -23,8 +28,11 @@ impl Store {
         let head: i64 = tx.query_one("SELECT head_revision FROM sam_projects WHERE project_id = $1", &[&project_id]).await?.get(0);
         // One more than the limit tells whether older versions exist.
         let rows = tx.query(
-            "SELECT revision, to_char(saved_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI'), editor_account_id, via_app
-             FROM sam_project_revisions WHERE project_id = $1 ORDER BY revision DESC LIMIT $2",
+            "SELECT r.revision, to_char(r.saved_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI'), r.editor_account_id, r.via_app,
+                    coalesce(nullif(btrim(i.display_name), ''), CASE WHEN g.kind IS NOT NULL THEN i.email END), r.restored_from
+             FROM sam_project_revisions r LEFT JOIN sam_account_info i ON i.account_id = r.editor_account_id
+             LEFT JOIN sam_guests g ON g.account_id = r.editor_account_id
+             WHERE r.project_id = $1 ORDER BY r.revision DESC LIMIT $2",
             &[&project_id, &(REVISION_HISTORY_LIMIT + 1)],
 ).await?;
         tx.commit().await?;
@@ -34,24 +42,26 @@ impl Store {
             saved_at: row.get::<_, Option<String>>(1).unwrap_or_default(),
             saved_by: row.get(2),
             via_app: row.get(3),
+            name: row.get(4),
+            restored_from: row.get(5),
         }).collect();
         Ok(RevisionHistory { project_id: project_id.to_owned(), head_revision: head, more, revisions })
     }
 
-    /// What `revision` changed, as `account` may see it.
-    pub(crate) async fn revision_changes(&self, account: &Account, project_id: &str, revision: i64) -> Result<RevisionChanges, Failure> {
+    /// What `revision` changed since the version before it, or since `since`, as `account` may see it.
+    pub(crate) async fn revision_changes(&self, account: &Account, project_id: &str, revision: i64, since: Option<i64>) -> Result<RevisionChanges, Failure> {
         let mut client = self.pool().get().await?;
         let tx = client.transaction().await?;
         let sees = authorize_project(&tx, account, project_id, Privilege::View, false).await?.visibility();
         let before: Option<i64> = tx.query_opt(
-            "SELECT (SELECT max(b.revision) FROM sam_project_revisions b WHERE b.project_id = r.project_id AND b.revision < r.revision)
-             FROM sam_project_revisions r WHERE r.project_id = $1 AND r.revision = $2", &[&project_id, &revision],
+            "SELECT (SELECT max(b.revision) FROM sam_project_revisions b WHERE b.project_id = r.project_id AND b.revision < r.revision AND b.revision <= $3)
+             FROM sam_project_revisions r WHERE r.project_id = $1 AND r.revision = $2", &[&project_id, &revision, &since.unwrap_or(i64::MAX)],
 ).await?.ok_or(Failure::NotFound)?.get(0);
         tx.commit().await?;
         drop(client);
         let changes = match before {
             None => None,
-            Some(before) => Some(match self.kept_changes(project_id, revision).await? {
+            Some(before) => Some(match self.kept_changes(project_id, before, revision).await? {
                 Some(kept) => kept,
                 None => self.work_out_changes(project_id, before, revision).await?,
             }.seen_by(&sees)),
@@ -59,10 +69,10 @@ impl Store {
         Ok(RevisionChanges { project_id: project_id.to_owned(), revision, changes })
     }
 
-    async fn kept_changes(&self, project_id: &str, revision: i64) -> Result<Option<VersionChanges>, Failure> {
+    async fn kept_changes(&self, project_id: &str, before: i64, revision: i64) -> Result<Option<VersionChanges>, Failure> {
         let row = self.pool().get().await?.query_opt(
-            "SELECT changes FROM sam_revision_changes WHERE project_id = $1 AND revision = $2 AND format = $3",
-            &[&project_id, &revision, &version_changes::FORMAT],
+            "SELECT changes FROM sam_revision_changes WHERE project_id = $1 AND revision = $2 AND since = $3 AND format = $4",
+            &[&project_id, &revision, &before, &version_changes::FORMAT],
 ).await?;
         Ok(row.and_then(|row| serde_json::from_value(row.get(0)).ok()))
     }
@@ -71,7 +81,7 @@ impl Store {
     async fn work_out_changes(&self, project_id: &str, before: i64, revision: i64) -> Result<VersionChanges, Failure> {
         let _turn = ONE_AT_A_TIME.acquire().await.map_err(Failure::internal)?;
         // Whoever asked at the same time may have had it worked out while this one waited.
-        if let Some(kept) = self.kept_changes(project_id, revision).await? { return Ok(kept); }
+        if let Some(kept) = self.kept_changes(project_id, before, revision).await? { return Ok(kept); }
         let client = self.pool().get().await?;
         let mut states = Vec::with_capacity(2);
         for one in [before, revision] {
@@ -95,13 +105,49 @@ impl Store {
 .await.map_err(Failure::internal)?.map_err(Failure::Invalid)?;
         // A version deleted meanwhile has no row to keep this for.
         self.pool().get().await?.execute(
-            "INSERT INTO sam_revision_changes (project_id, revision, format, changes)
-             SELECT project_id, revision, $3, $4 FROM sam_project_revisions WHERE project_id = $1 AND revision = $2
-             ON CONFLICT (project_id, revision) DO UPDATE SET format = excluded.format, changes = excluded.changes",
-            &[&project_id, &revision, &version_changes::FORMAT, &serde_json::to_value(&changes)?],
+            "INSERT INTO sam_revision_changes (project_id, revision, since, format, changes)
+             SELECT project_id, revision, $3, $4, $5 FROM sam_project_revisions WHERE project_id = $1 AND revision = $2
+             ON CONFLICT (project_id, revision, since) DO UPDATE SET format = excluded.format, changes = excluded.changes",
+            &[&project_id, &revision, &before, &version_changes::FORMAT, &serde_json::to_value(&changes)?],
 ).await?;
         Ok(changes)
     }
+
+    /// What bringing `revision` back would change in the project as it is now. Saves nothing.
+    pub(crate) async fn preview_restore(&self, account: &Account, project_id: &str, revision: i64, request: Request) -> Result<Preview, Failure> {
+        let _turn = ONE_AT_A_TIME.acquire().await.map_err(Failure::internal)?;
+        let mut client = self.pool().get().await?;
+        let tx = client.transaction().await?;
+        let (preview, _) = stage_restore(&tx, account, project_id, revision, request).await?;
+        tx.commit().await?;
+        Ok(preview)
+    }
+
+    /// Saves the previewed version as the next one, when the project is still as it was in the preview.
+    pub(crate) async fn commit_restore(&self, account: &Account, project_id: &str, revision: i64, approval: PreviewCommit<Request>) -> Result<Restored, Failure> {
+        let _turn = ONE_AT_A_TIME.acquire().await.map_err(Failure::internal)?;
+        let mut client = self.pool().get().await?;
+        let tx = client.transaction().await?;
+        let (preview, state) = stage_restore(&tx, account, project_id, revision, approval.request).await?;
+        if preview.preview_sha256 != approval.preview_sha256 { return Err(Failure::PreviewMismatch); }
+        let saved = Self::save_in(&tx, project_id, account, preview.head_revision, state, true).await?;
+        tx.execute("UPDATE sam_project_revisions SET restored_from = $3 WHERE project_id = $1 AND revision = $2", &[&project_id, &saved.revision, &revision]).await?;
+        tx.commit().await?;
+        Ok(Restored { project_id: project_id.to_owned(), restored_from: revision, revision: saved.revision })
+    }
+}
+
+async fn stage_restore(tx: &Transaction<'_>, account: &Account, project_id: &str, revision: i64, request: Request) -> Result<(Preview, ProjectState), Failure> {
+    let held = authorize_project(tx, account, project_id, Privilege::EditActivities, true).await?;
+    crate::checkout::require_whole_project(&held, account)?;
+    crate::checkout::require_unlocked(tx, project_id, account).await?;
+    let current = Store::load_in(tx, project_id, account, ProjectAccess::FullRead).await?.project;
+    if current.revision != request.expected_revision { return Err(Failure::Conflict(current.revision)); }
+    let row = tx.query_opt("SELECT state_payload FROM sam_project_revisions WHERE project_id = $1 AND revision = $2", &[&project_id, &revision])
+.await?.ok_or(Failure::NotFound)?;
+    let old: ProjectState = serde_json::from_slice(&xer_sources::materialize(tx, row.get(0)).await?)?;
+    tokio::task::spawn_blocking(move || version_restore::prepare(&current.state, current.revision, old, revision))
+.await.map_err(Failure::internal)?.map_err(Failure::Invalid)
 }
 
 #[cfg(test)]

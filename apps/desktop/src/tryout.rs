@@ -663,6 +663,9 @@ mod web {
     /// Starts the try-out: no sign-in. Reads what this browser kept and fetches the samples as one job; `tick` finishes
     /// the start when the job answers.
     pub(crate) fn start(app: &mut App, ctx: &egui::Context) {
+        // There is no workspace to read preferences from: durations show in days, as in every new workspace, and not in hours
+        // beside a Status form in days.
+        crate::rate_display::set_display(&Default::default(), &sam_domain::admin_preferences::Settings::default().time_periods);
         let job = async move {
             let kept = match db_get(KEY).await {
                 Ok(text) => Ok(text),

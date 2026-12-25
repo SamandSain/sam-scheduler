@@ -187,6 +187,7 @@ pub fn families_of(command: &Command) -> FamilySet {
         | Command::SetRelationshipPrecise { .. } | Command::SetRelationshipLag { .. } | Command::Unlink { .. }
         | Command::UnlinkActivities { .. } => FamilySet::of(&[Family::NetworkRelationships]),
         Command::UpsertActivity { .. } | Command::UpsertTypedActivity { .. } | Command::UpsertActivityPrecise { .. } => FamilySet::of(&[Family::ActivityName]),
+        Command::AddActivities { .. } => FamilySet::of(&[Family::ActivityName, Family::NetworkRelationships, Family::ActivityDetails]),
         Command::SaveNote { .. } | Command::RemoveNote { .. } => FamilySet::of(&[Family::Notes]),
         Command::SaveStep { .. } | Command::RemoveStep { .. } | Command::MoveStep { .. } => FamilySet::of(&[Family::Steps]),
         Command::EditActivityDetails { .. } => FamilySet::of(&[Family::ActivityDetails]),

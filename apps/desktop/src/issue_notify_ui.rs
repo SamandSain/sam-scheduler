@@ -132,7 +132,7 @@ impl App {
             crate::theme::strong(ui, tr("Notification history"));
             if notify.history.is_empty() { ui.label(tr("No notifications recorded for this issue.")); }
             for record in &notify.history {
-                ui.label(trs(format!("#{} {} by {} from {} to {}: {}", record.seq, crate::rate_display::date_time(&record.recorded_at), record.sender, record.from,
+                ui.label(trs(format!("#{} {} by {} from {} to {}: {}", record.seq, crate::rate_display::moment(&record.recorded_at), record.sender, record.from,
                     record.to.join(", "), record.subject)));
             }
         }));

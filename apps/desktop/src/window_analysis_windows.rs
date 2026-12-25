@@ -80,7 +80,7 @@ impl WaList {
         let mut outcome = None;
         theme::heading(ui, "Window Analyses");
         let rows: Vec<[String; 5]> = self.listed.iter().map(|l| [
-            l.name.clone(), l.project_id.clone(), l.updates.to_string(), l.windows.to_string(), crate::rate_display::date(&l.last_run),
+            l.name.clone(), l.project_id.clone(), l.updates.to_string(), l.windows.to_string(), crate::rate_display::date(&crate::rate_display::moment_day(&l.last_run)),
         ]).collect();
         let heads = ["Analysis", "Project", "Updates", "Windows", "Last run"];
         let cols: Vec<Col> = heads.iter().enumerate().map(|(i, h)| Col::fit(ui, h, rows.iter().map(|r| r[i].as_str()))).collect();

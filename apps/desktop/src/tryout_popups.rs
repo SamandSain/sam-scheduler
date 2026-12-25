@@ -69,7 +69,7 @@ pub(crate) fn words(kind: Kind<'_>) -> Words {
         Kind::Locked(what) => Words {
             title: format!("{what} comes with a subscription"),
             lead: "A subscription gives your team one shared place for its schedules, lists and settings.",
-            actions: vec![(Action::Plans, "See plans", "From CA$25 a month.")],
+            actions: vec![(Action::Plans, "See plans", "From CA$19 a month.")],
             dismiss: "Close",
         },
     }

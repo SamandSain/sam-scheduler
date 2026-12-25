@@ -88,7 +88,7 @@ mod tests {
         let captions: Vec<&str> = ACTIVITY_TABS.iter().map(|t| t.caption).collect();
         assert_eq!(
             captions,
-            ["General", "Status", "Resources", "Codes", "Relationships", "Notebook", "Steps", "Feedback", "WPs & Docs", "Risks", "Expenses", "Summary", "User Defined Fields", "Discussion"]
+            ["General", "Status", "Resources", "Codes", "Relationships", "Notebook", "Steps", "Feedback", "WPs & Docs", "Risks", "Expenses", "Summary", "User Defined Fields", "Discussion", "Changes"]
 );
     }
 

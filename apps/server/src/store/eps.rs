@@ -747,11 +747,13 @@ mod tests {
         };
         let directories = count("SELECT count(*) FROM sam_migration_eps_directories").await;
         assert!(directories >= 1, "a migrated server always has an EPS to start from");
-        let nodes = count("SELECT count(*) FROM sam_migration_eps_nodes").await;
-        // Running it again changes nothing.
+        // Running it again changes nothing. Only the EPS a migration makes is counted: other checks make theirs in this database
+        // at the same time.
+        const MADE: [&str; 2] = ["SELECT count(*) FROM sam_migration_eps_directories WHERE source_namespace = 'Company'", "SELECT count(*) FROM sam_migration_eps_nodes WHERE source_namespace = 'Company'"];
+        assert_eq!(crate::store::DEFAULT_EPS_NAMESPACE, "Company");
+        let made = [count(MADE[0]).await, count(MADE[1]).await];
         store.migrate().await.unwrap();
-        assert_eq!(count("SELECT count(*) FROM sam_migration_eps_directories").await, directories);
-        assert_eq!(count("SELECT count(*) FROM sam_migration_eps_nodes").await, nodes);
+        assert_eq!([count(MADE[0]).await, count(MADE[1]).await], made);
         // An administrator (no manager row) lists, previews and commits; an ordinary account is refused.
         let (admin_id, plain_id) = (format!("epsadmin{}", std::process::id()), format!("epsplain{}", std::process::id()));
         let mut accounts = Vec::new();

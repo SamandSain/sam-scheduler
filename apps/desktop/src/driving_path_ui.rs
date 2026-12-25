@@ -93,7 +93,7 @@ impl DrivingPath {
         theme::heading(ui, format!("Trace Driving Path: {project}"));
         let (mut close, mut outcome) = (false, None);
         let room = crate::dialogs::dialog_room(ui);
-        let width = crate::dialogs::beside_column(ui, WIDTH, "Export...");
+        let width = crate::kit::beside_commands(ui, WIDTH);
         // What the choices, the captions and the words leave the two lists, in rows.
         let most = (((room.y - 300.) / 2. / kit::ROW_H) as usize).clamp(3, 8) - 1;
         ui.horizontal_top(|ui| {

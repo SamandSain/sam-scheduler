@@ -202,7 +202,7 @@ impl App {
                     ("Document", &saved.document_sha256),
                     ("Calculation source", &saved.engine_source_sha256),
                 ] {
-                    ui.small(format!("{label}: {value}"));
+                    ui.small(format!("{}: {value}", told(label)));
                 }
             });
         }

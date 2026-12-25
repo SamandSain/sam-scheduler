@@ -66,6 +66,8 @@ pub struct ReviewPreview {
     /// made from adopts the staged result instead of calculating the same Schedule a second time. Every check
     /// (revision and the state the Preview was made on) still runs first.
     staged: Option<StagedResult>,
+    /// What a Schedule does to the dates on the screen, for the window to say first.
+    moves: Option<crate::schedule_moves::Moves>,
 }
 
 /// What a staged Schedule left in its working copy.
@@ -87,6 +89,8 @@ impl ReviewPreview {
     pub fn progress_warnings(&self) -> &[String] {
         &self.progress_warnings
     }
+    /// Only for a Schedule: the project's finish and the activities that move.
+    pub fn moves(&self) -> Option<&crate::schedule_moves::Moves> { self.moves.as_ref() }
     /// True when the change discards the working copy's calculated dates.
     pub fn clears_calculation(&self) -> bool {
         self.clears_calculation
@@ -304,6 +308,7 @@ impl Session {
             lines,
             clears_calculation,
             staged: None,
+            moves: None,
         }))
     }
 
@@ -338,6 +343,7 @@ impl Session {
         staged.run_operation(&operation)?;
         match self.finish_preview(&staged, vec![operation], false)? {
             ReviewRoute::Review(mut preview) => {
+                preview.moves = Some(crate::schedule_moves::between(self.state(), &staged.state));
                 preview.staged = Some(StagedResult {
                     state: staged.state,
                     notices: staged.notices,
@@ -359,20 +365,7 @@ impl Session {
         } else {
             Some(crate::closed_project::capture_standalone(self.document())?)
         };
-        let operation = Operation::Schedule(date, links);
-        let mut staged = self.staging_copy();
-        staged.run_operation(&operation)?;
-        match self.finish_preview(&staged, vec![operation], false)? {
-            ReviewRoute::Review(mut preview) => {
-                preview.staged = Some(StagedResult {
-                    state: staged.state,
-                    notices: staged.notices,
-                    pending_leveling_cleanup: staged.pending_leveling_cleanup,
-                });
-                Ok(preview)
-            }
-            ReviewRoute::Direct => unreachable!("finish_preview always returns a review"),
-        }
+        self.preview_schedule_operation(Operation::Schedule(date, links))
     }
 
     #[cfg(feature = "local-store")]
@@ -608,6 +601,27 @@ impl Session {
         self.review_new_activity_labelled(changes, extra.to_vec())
     }
 
+    /// Rows pasted from a table (pasted_rows.rs): the new activities with their links and start dates and, with `schedule`, the
+    /// dates they get, as one proposal and one Undo step.
+    pub fn review_pasted_rows(&self, change: crate::activity_network::Change, schedule: bool) -> Result<ReviewPreview> {
+        if !self.document().interproject_relationships.is_empty() {
+            return Err("Activity-network editing of linked projects requires a reviewed group workflow.".into());
+        }
+        if !matches!(change, crate::activity_network::Change::AddActivities { .. }) { return Err("Pasted rows can only add activities.".into()); }
+        let mut staged = self.staging_copy();
+        let mut operations = vec![Operation::Command(change.into(), Authority::Resource)];
+        staged.run_operation(&operations[0])?;
+        if schedule || crate::activity_network::automatic_due(self, true) {
+            let schedule = Operation::Schedule(staged.document().input.project.data_date.clone(), None);
+            staged.run_operation(&schedule)?;
+            operations.push(schedule);
+        }
+        match self.finish_preview(&staged, operations, false)? {
+            ReviewRoute::Review(preview) => Ok(preview),
+            ReviewRoute::Direct => Err("These rows change nothing.".into()),
+        }
+    }
+
     fn review_new_activity_labelled(&self, changes: &[crate::activity_network::Change], then: Vec<(String, Command)>) -> Result<ReviewRoute> {
         use crate::activity_network::Change;
         if !self.document().interproject_relationships.is_empty() {
@@ -747,6 +761,7 @@ impl Session {
             lines,
             clears_calculation: false,
             staged: None,
+            moves: None,
         }))
     }
 

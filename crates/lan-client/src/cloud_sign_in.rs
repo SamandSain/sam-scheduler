@@ -61,7 +61,7 @@ pub(crate) fn random_text() -> Result<String, String> {
     Ok(URL_SAFE_NO_PAD.encode(bytes))
 }
 
-fn https(address: &str) -> Option<Url> {
+pub(crate) fn https(address: &str) -> Option<Url> {
     Url::parse(address).ok().filter(|url| url.scheme() == "https" && url.host_str().is_some() && url.path() == "/" && url.query().is_none())
 }
 

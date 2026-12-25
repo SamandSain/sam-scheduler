@@ -80,7 +80,7 @@ impl Draft {
             for (i, slot) in slots.into_iter().enumerate() {
                 if let Some((text, by, at)) = slot {
                     self.saved_descriptions[i] = text;
-                    self.audit[i] = Some(format!("Changed by {by} at {at} (UTC)"));
+                    self.audit[i] = Some(format!("Changed by {by} at {}", crate::rate_display::moment(&at)));
                 }
             }
         }

@@ -120,6 +120,7 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | egui-wgpu | 0.37.0 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
 | egui-winit | 0.37.0 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
 | egui_glow | 0.37.0 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
+| egui_kittest | 0.37.0 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
 | egui_tiles | 0.18.0 | MIT OR Apache-2.0 | No top-level license file in crate archive; review before distribution |
 | either | 1.19.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | email-encoding | 0.4.3 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
@@ -227,6 +228,7 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | js-sys | 0.3.107 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | khronos-egl | 6.0.0 | MIT/Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | khronos_api | 3.1.0 | Apache-2.0 | LICENSE |
+| kittest | 0.5.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | kurbo | 0.13.1 | Apache-2.0 OR MIT | LICENSE-APACHE, LICENSE-MIT |
 | lettre | 0.11.23 | MIT | LICENSE |
 | libc | 0.2.191 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
@@ -398,6 +400,7 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | serde_json | 1.0.154 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | serde_path_to_error | 0.1.20 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | serde_repr | 0.1.21 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
+| serde_spanned | 1.1.3 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | serde_urlencoded | 0.7.1 | MIT/Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | sha2 | 0.10.9 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | sha2 | 0.11.1 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
@@ -444,6 +447,7 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | tokio-postgres | 0.7.18 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | tokio-rustls | 0.26.6 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | tokio-util | 0.7.20 | MIT | LICENSE |
+| toml | 1.2.1+spec-1.1.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | toml_datetime | 1.1.3+spec-1.1.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | toml_edit | 0.25.19+spec-1.1.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | toml_parser | 1.1.5+spec-1.1.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |

@@ -120,9 +120,12 @@ pub mod project_rename;
 mod earned_value;
 mod expense_categories;
 mod expenses;
+pub mod pasted_rows;
 mod planned_value;
 mod schedule_indicators;
 pub use expenses::require_edit as require_expense_edit;
+#[cfg(feature = "local-store")]
+pub use sam_storage::platform::local_folder;
 #[cfg(feature = "local-store")]
 pub use sam_storage::locks as project_locks;
 #[cfg(feature = "local-store")]
@@ -185,7 +188,9 @@ pub mod report_page;
 pub mod schedule_reports;
 /// Schedule Comparison (INTERFACE-023): original against revised project or baseline.
 pub mod schedule_comparison;
+pub mod schedule_moves;
 pub mod version_changes;
+pub mod version_restore;
 pub mod time_impact;
 pub mod schedule_health;
 /// Schedule Health and Time Impact Analysis laid out as report pages (0.4).
@@ -1033,6 +1038,8 @@ pub enum Command {
     /// Assign Predecessors or Assign Successors with several activities chosen at once (UI-02):
     /// every link is checked before any is added, one Undo step.
     AddRelationships { links: Vec<editing_batches::NewRelationship> },
+    /// Rows pasted from a table: new activities with what comes before them, as one change (pasted_rows.rs).
+    AddActivities { wbs: String, rows: Vec<editing_batches::NewActivity> },
     SetRelationship {
         predecessor: String,
         successor: String,
@@ -1243,6 +1250,17 @@ fn relationship_index(doc: &ProjectDocument, predecessor: &str, successor: &str)
         return Err("Multiple relationships join these activities. The edit must identify one relationship.".into());
     }
     Ok(first)
+}
+
+/// An activity as the project's own defaults make it. The caller has checked its ID and, where it names one, its type.
+fn new_activity(doc: &ProjectDocument, id: String, wbs: String, duration_hours: Hours, activity_type: Option<String>) -> Result<Activity> {
+    let mut activity = task(id, wbs, doc.input.calendar.id.clone(), duration_hours);
+    project_record::apply_new_activity_defaults(doc, &mut activity, activity_type.is_some());
+    match activity_type {
+        None => validate_editor_duration(&activity.activity_type, duration_hours)?,
+        Some(kind) => activity.activity_type = kind,
+    }
+    Ok(activity)
 }
 
 fn change(doc: &mut ProjectDocument, command: Command) -> Result<()> {
@@ -1846,15 +1864,7 @@ fn change(doc: &mut ProjectDocument, command: Command) -> Result<()> {
                     }
                 }
             } else {
-                let mut activity = task(id.clone(), wbs, doc.input.calendar.id.clone(), duration_hours);
-                project_record::apply_new_activity_defaults(doc, &mut activity, activity_type.is_some());
-                if activity_type.is_none() {
-                    validate_editor_duration(&activity.activity_type, duration_hours)?;
-                }
-                if let Some(kind) = activity_type {
-                    activity.activity_type = kind;
-                }
-                doc.input.activities.push(activity);
+                doc.input.activities.push(new_activity(doc, id.clone(), wbs, duration_hours, activity_type)?);
             }
             doc.activity_names.insert(id, name);
         }
@@ -2052,6 +2062,7 @@ fn change(doc: &mut ProjectDocument, command: Command) -> Result<()> {
                 lag_hours: SignedHours::from_whole(lag_hours) })?;
         }
         Command::AddRelationships { links } => editing_batches::add_relationships(doc, links)?,
+        Command::AddActivities { wbs, rows } => editing_batches::add_activities(doc, &wbs, rows)?,
         Command::SetRelationship { predecessor, successor, relationship_type, lag_hours } => {
             sam_engine::validate_lag(lag_hours)?;
             change(doc, Command::SetRelationshipPrecise { predecessor, successor, relationship_type,
@@ -3692,22 +3703,8 @@ impl Session {
         // The workspace holds the history under the stored Project ID; a revision saved under an earlier ID is
         // restored under the project's current one.
         let historical = store.load_revision(&self.stored_id, revision)?;
-        let mut previous = project_rename::reidentify(historical, &self.document().input.project.id)?;
-        resource_distribution::require_unplanned_recovery(&previous.document)?;
-        compat_conversion::require_conversion_record(&previous.document, "Nothing was restored.")?;
-        sam_domain::structure_codes::require_unchanged_by_recovery(Some(&self.document().structure_codes), &previous.document)?;
-        sam_domain::thresholds::require_unchanged_by_recovery(Some(&self.document().thresholds), &previous.document)?;
-        sam_domain::summaries::require_unchanged_by_recovery(Some(&self.state.summaries), &previous.summaries)?;
-        sam_domain::subject_udf::require_unchanged_by_recovery(Some(&self.document().subject_udfs), &previous.document)?;
-        sam_domain::reflections::require_unchanged_by_recovery(Some(&self.state.reflections), &previous.reflections)?;
-        baselines::validate_saved(&previous)?;
-        validate(&previous.document)?;
-        if (!self.dirty() && revision == self.revision()) || json(&previous)? == json(&self.state)? {
-            return Ok(());
-        }
-        previous.calculation = None;
-        previous.prior_options_schedule_v1 = None;
-        let mut notices = leveling::reconcile_saved(&mut previous, revision)?;
+        if !self.dirty() && revision == self.revision() { return Ok(()); }
+        let Some((previous, mut notices)) = restored(&self.state, historical, revision)? else { return Ok(()) };
         let pending_leveling_cleanup = !notices.is_empty();
         notices.extend(baselines::notices(&previous));
         let saved = store
@@ -4202,6 +4199,27 @@ pub(crate) fn leave_out_unsaved_costs(fresh: &mut [sam_domain::ActivityResult], 
     for activity in fresh { activity.values.remove(RESULT_FIELD); }
 }
 
+/// `historical`, saved as `revision` of this project, as it is put back over `current`: under the project's ID of today and
+/// without its calculated dates, which the next Schedule gives again. What changes only through a review of its own (codes,
+/// thresholds, summaries, fields of the structure, reflections) must be as it is now. None when nothing would change.
+pub fn restored(current: &ProjectState, historical: ProjectState, revision: i64) -> Result<Option<(ProjectState, Vec<String>)>> {
+    let mut previous = project_rename::reidentify(historical, &current.document.input.project.id)?;
+    resource_distribution::require_unplanned_recovery(&previous.document)?;
+    compat_conversion::require_conversion_record(&previous.document, "Nothing was restored.")?;
+    sam_domain::structure_codes::require_unchanged_by_recovery(Some(&current.document.structure_codes), &previous.document)?;
+    sam_domain::thresholds::require_unchanged_by_recovery(Some(&current.document.thresholds), &previous.document)?;
+    sam_domain::summaries::require_unchanged_by_recovery(Some(&current.summaries), &previous.summaries)?;
+    sam_domain::subject_udf::require_unchanged_by_recovery(Some(&current.document.subject_udfs), &previous.document)?;
+    sam_domain::reflections::require_unchanged_by_recovery(Some(&current.reflections), &previous.reflections)?;
+    baselines::validate_saved(&previous)?;
+    validate(&previous.document)?;
+    if json(&previous)? == json(current)? { return Ok(None); }
+    previous.calculation = None;
+    previous.prior_options_schedule_v1 = None;
+    let notices = leveling::reconcile_saved(&mut previous, revision)?;
+    Ok(Some((previous, notices)))
+}
+
 fn verify_saved_calculation(doc: &ProjectDocument, calc: &CalculatedSchedule) -> Result<Option<bool>> {
     // Closed-peer links stand alone for one project, or ride with a linked group's graph (B03).
     if calc.closed_links_v1.is_some() && calc.linked_schedule_v1.is_none() && calc.open_project_finishes_v1.is_some() {
@@ -4487,15 +4505,17 @@ fn project_file_version(bytes: &[u8]) -> Option<u32> {
 }
 
 /// A SAM project file as an unsaved session: with its baselines, layouts, leveled result and dates when the file holds them.
-pub fn import_session(path: &Path) -> Result<Session> {
-    let bytes = project_file_bytes(path)?;
-    match project_file_version(&bytes) {
-        None => Session::new(document_of(&bytes)?),
+pub fn import_session(path: &Path) -> Result<Session> { import_session_bytes(&project_file_bytes(path)?) }
+
+/// The same from bytes that came another way: a project on its way to or from a server.
+pub fn import_session_bytes(bytes: &[u8]) -> Result<Session> {
+    match project_file_version(bytes) {
+        None => Session::new(document_of(bytes)?),
         Some(version) if version > PROJECT_FILE_VERSION => {
             Err("This project file was made by a newer version of SAM Scheduler. Update SAM Scheduler to open it. Nothing was imported.".into())
         }
         Some(_) => {
-            let file: ProjectFile = sam_domain::strict_json::parse_bounded(&bytes, sam_domain::workspace::MAX_PROJECT_JSON_BYTES)?;
+            let file: ProjectFile = sam_domain::strict_json::parse_bounded(bytes, sam_domain::workspace::MAX_PROJECT_JSON_BYTES)?;
             admit(&file.state.document)?;
             let mut session = Session::from_persisted_state(file.state, 1)?;
             // New to this workspace: nothing of it is saved yet.

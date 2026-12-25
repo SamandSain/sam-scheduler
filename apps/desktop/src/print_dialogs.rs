@@ -99,7 +99,7 @@ fn inch_box(ui: &mut egui::Ui, label: &str, mm: &mut f32, max_in: f32) -> bool {
     let mut value = inches(*mm);
     let changed = ui
 .vertical(|ui| {
-            let caption = ui.label(format!("{label}:"));
+            let caption = ui.label(format!("{}:", told(label)));
             ui.add(egui::DragValue::new(&mut value).range(0.0..=max_in).speed(0.01).min_decimals(1).max_decimals(2)).labelled_by(caption.id).changed()
         })
 .inner;

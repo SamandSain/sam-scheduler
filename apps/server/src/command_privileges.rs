@@ -58,7 +58,7 @@ pub(crate) fn activity_network(request: &activity_network::Request) -> Needs {
         match change {
             C::UpsertActivityPrecise { .. } | C::DeleteActivity { .. } | C::DissolveActivity { .. } | C::EditActivityDetails { .. } | C::SaveNote { .. }
             | C::RemoveNote { .. } | C::SaveStep { .. } | C::RemoveStep { .. } | C::MoveStep { .. } | C::RenumberActivities { .. }
-            | C::AddRelationship { .. } | C::SetRelationship { .. } | C::Unlink { .. } | C::UnlinkActivities { .. } | C::AssignActivityCalendar { .. }
+            | C::AddRelationship { .. } | C::SetRelationship { .. } | C::Unlink { .. } | C::UnlinkActivities { .. } | C::AddActivities { .. } | C::AssignActivityCalendar { .. }
             | C::StartOn { .. } | C::FinishOn { .. } | C::StartOnOrAfter { .. } | C::StartOnOrBefore { .. }
             | C::FinishOnOrAfter { .. } | C::FinishOnOrBefore { .. } | C::MandatoryStart { .. } | C::MandatoryFinish { .. }
             | C::AsLateAsPossible { .. } | C::ActivityProgress { .. } | C::ActivityProgressDetails { .. } | C::RepairActivityProgress { .. } | C::SetActivityConstraints { .. }

@@ -29,6 +29,8 @@ pub enum Follow {
     Paste { clipboard: sam_commands::ActivityClipboard, wbs: String, ids: Vec<String> },
     Renumber { ids: Vec<String> },
     NewActivity { id: String, wbs: String },
+    /// Rows pasted from a table: the new activities are selected (paste_rows_ui.rs).
+    Added { ids: Vec<String>, wbs: String },
     /// Add Activity / Activity Details: the form's remaining changes, each through its own command,
     /// applied after this Preview is confirmed (one at a time: a step that is reviewed carries the rest).
     FormSteps { id: String, wbs: String, steps: Vec<(String, sam_commands::Command)> },
@@ -115,6 +117,12 @@ impl App {
                     self.session.as_ref().and_then(|s| s.copy_activities(clipboard.activities.clone(), false).ok())
                 };
             }
+            Follow::Added { ids, wbs } => {
+                self.selected_activities = ids.iter().cloned().collect();
+                self.selected = ids.first().cloned().unwrap_or_default();
+                self.selection_anchor = self.selected.clone();
+                self.selected_wbs = wbs;
+            }
             Follow::Renumber { ids } => {
                 self.selected_activities = ids.iter().cloned().collect();
                 self.selected = ids.first().cloned().unwrap_or_default();
@@ -177,9 +185,17 @@ impl App {
                 "Confirm applies these values to the open project in this browser.",
 ));
         }
+        // A Schedule says first what it does to the dates; its hundreds of values are there for whoever wants them.
+        let every = egui::Id::new("review-every-value");
+        let mut values = true;
+        if let Some(moves) = shown.moves() {
+            values = ui.ctx().data(|d| d.get_temp(every)).unwrap_or(false);
+            moves_body(ui, moves, self.session.as_ref().map(|s| crate::rate_display::calendar_span(&s.document().input.calendar)), !values);
+            if ui.checkbox(&mut values, trs(format!("Show every value that changes ({})", shown.lines().len()))).changed() { ui.ctx().data_mut(|d| d.insert_temp(every, values)); }
+        }
         // Rows listed only as context (the same Before and After) are not counted as changes.
         let n = shown.lines().iter().filter(|l| l.before != l.after).count();
-        ui.small(told(if n == 1 { "1 value changes.".to_string() } else { trs(format!("{n} values change.")) }));
+        if values { ui.small(told(if n == 1 { "1 value changes.".to_string() } else { trs(format!("{n} values change.")) })); }
         if shown.clears_calculation() {
             crate::theme::strong(ui, tr("Calculated dates are cleared by this change. Run Schedule (F9) to refresh them."));
         }
@@ -198,7 +214,7 @@ impl App {
         let total = shown.lines().len();
         let mut visible: Vec<usize> = Vec::new();
         let mut overflow = false;
-        ui.scope(|ui| {
+        if values { ui.scope(|ui| {
             let (track, thumb) = scroll_colors();
             ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
             ui.visuals_mut().extreme_bg_color = track;
@@ -228,7 +244,7 @@ impl App {
                 });
             });
             overflow = out.content_size.y > out.inner_rect.height() + 1.;
-        });
+        }); }
         if overflow {
             let (first, last) = (visible.first().copied().unwrap_or(1), visible.last().copied().unwrap_or(0));
             ui.colored_label(crate::theme::COPPER_TEXT, trs(format!("Showing {first}\u{2013}{last} of {total} changes. Scroll to see the rest.")));
@@ -255,6 +271,54 @@ impl App {
         (cancel, outcome)
     }
 }
+
+/// What a Schedule does to the dates, in two or three sentences, and the activities that move, the largest move first.
+fn moves_body(ui: &mut egui::Ui, moves: &sam_commands::schedule_moves::Moves, span: Option<[i64; 4]>, list: bool) {
+    use crate::kit::{self, Col};
+    let day = |text: &str| crate::gantt::display_date(text, false);
+    let (was, is) = (&moves.finish.0, &moves.finish.1);
+    let days = sam_commands::schedule_moves::days_between(was, is);
+    let (headline, ink) = match (was.is_empty(), days) {
+        _ if is.is_empty() => return,
+        (true, _) => (format!("The project finishes on {}.", day(is)), crate::theme::INK),
+        (false, 0) => (format!("The project still finishes on {}.", day(is)), crate::theme::INK),
+        (false, 1) => (format!("The project finishes on {}, 1 day later than before ({}).", day(is), day(was)), crate::theme::LATE_TEXT),
+        (false, -1) => (format!("The project finishes on {}, 1 day earlier than before ({}).", day(is), day(was)), crate::theme::GAIN_TEXT),
+        (false, n) if n > 0 => (format!("The project finishes on {}, {n} days later than before ({}).", day(is), day(was)), crate::theme::LATE_TEXT),
+        (false, n) => (format!("The project finishes on {}, {} days earlier than before ({}).", day(is), -n, day(was)), crate::theme::GAIN_TEXT),
+    };
+    ui.add_space(crate::layout::SP_XS);
+    ui.label(egui::RichText::new(trs(headline)).font(crate::theme::semibold(crate::theme::HEADING)).color(ink));
+    if let Some(by) = &moves.misses { ui.colored_label(crate::theme::LATE_TEXT, trs(format!("That is after its Must Finish By date, {}.", day(by)))); }
+    if !was.is_empty() {
+        let mut said = vec![if moves.later + moves.earlier == 0 { tr("No activity finishes on another day.").to_owned() } else { trs(format!("Finish later: {}. Finish earlier: {}.", moves.later, moves.earlier)) }];
+        if moves.now_critical + moves.no_longer_critical > 0 { said.push(trs(format!("Became critical: {}. No longer critical: {}.", moves.now_critical, moves.no_longer_critical))); }
+        ui.label(said.join(" "));
+    }
+    ui.add_space(crate::layout::SP_XS);
+    if !list || moves.rows.is_empty() { return; }
+    // One line an activity: its name, the finish before and after, and how far it moved.
+    let shown = &moves.rows[..moves.rows.len().min(MOST_MOVES)];
+    let float = |hours: &str| if hours.is_empty() { String::new() } else { crate::rate_display::hours_text(hours, span) };
+    let lines: Vec<[String; 7]> = shown.iter().map(|m| [m.activity.clone(), m.name.clone(), day(&m.finish.0), day(&m.finish.1), if m.days == 0 { String::new() } else { format!("{:+}", m.days) }, float(&m.float.0), float(&m.float.1)]).collect();
+    let name_w = Col::fit(ui, "Activity Name", lines.iter().map(|l| l[1].as_str())).width.clamp(150., 260.);
+    let id_w = Col::fit(ui, "Activity ID", lines.iter().map(|l| l[0].as_str())).width.clamp(80., 150.);
+    let fit = |ui: &egui::Ui, title: &'static str, n: usize| Col::new(title, Col::fit(ui, title, lines.iter().map(|l| l[n].as_str())).width.clamp(60., 150.));
+    let cols = [Col::new("Activity ID", id_w), Col::new("Activity Name", name_w), fit(ui, "Finish before", 2), fit(ui, "Finish now", 3), fit(ui, "Days", 4), fit(ui, "Float before", 5), fit(ui, "Float now", 6)];
+    let height = (ui.ctx().content_rect().height() - ui.min_rect().height() - 230.).min((lines.len() + 1) as f32 * kit::ROW_H + 2.).clamp(110., 420.);
+    kit::list_panel(ui, "review-moves", &cols, height, None, None, |ui| {
+        kit::rows_in_view(ui, lines.len(), |ui, n| {
+            let (m, l) = (&shown[n], &lines[n]);
+            let ink = if m.days > 0 { crate::theme::LATE_TEXT } else if m.days < 0 { crate::theme::GAIN_TEXT } else { crate::theme::INK };
+            let cells: Vec<(&str, egui::Color32)> = l.iter().enumerate().map(|(n, text)| (text.as_str(), if n == 4 { ink } else { crate::theme::INK })).collect();
+            kit::list_row_tinted(ui, &cols, false, None, &cells);
+        });
+    });
+    if moves.rows.len() > MOST_MOVES { ui.small(trs(format!("The {} largest of {} are listed.", MOST_MOVES, moves.rows.len()))); }
+}
+
+/// The activities a Schedule's review lists; the rest is a number.
+const MOST_MOVES: usize = 500;
 
 /// The scroll track and thumb of the change list: the thumb is clearly darker than the track.
 pub(crate) fn scroll_colors() -> (egui::Color32, egui::Color32) {

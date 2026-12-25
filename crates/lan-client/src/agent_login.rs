@@ -227,7 +227,7 @@ pub fn logout(address: Option<&str>) -> Result<(), String> {
 }
 
 #[cfg(target_os = "macos")]
-fn vault(key: &str, op: &str, value: &str) -> Result<Option<String>, String> {
+pub(crate) fn vault(key: &str, op: &str, value: &str) -> Result<Option<String>, String> {
     use security_framework::passwords::{delete_generic_password, get_generic_password, set_generic_password};
     const SERVICE: &str = "SAM Scheduler CLI";
     match op {
@@ -247,7 +247,7 @@ fn vault(key: &str, op: &str, value: &str) -> Result<Option<String>, String> {
 }
 
 #[cfg(not(any(windows, target_os = "macos")))]
-fn vault(key: &str, op: &str, value: &str) -> Result<Option<String>, String> {
+pub(crate) fn vault(key: &str, op: &str, value: &str) -> Result<Option<String>, String> {
     use std::{
         fs,
         io::Write,
@@ -288,7 +288,7 @@ fn vault(key: &str, op: &str, value: &str) -> Result<Option<String>, String> {
 }
 
 #[cfg(windows)]
-fn vault(key: &str, op: &str, value: &str) -> Result<Option<String>, String> {
+pub(crate) fn vault(key: &str, op: &str, value: &str) -> Result<Option<String>, String> {
     use std::{
         io::Write,
         os::windows::process::CommandExt,

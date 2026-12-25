@@ -3021,6 +3021,9 @@ No current project
 SAM Scheduler — {}{}{}
 SAM Scheduler — {}{}{}
 
+Shared
+共享
+
 Try-out: kept in this browser
 试用版：保存在此浏览器中
 
@@ -5325,6 +5328,126 @@ Fits the last dates
 Why the one in red: {}
 红色项的原因：{}
 
+{} is copied. The project on this computer stays as it is.
+{} 已复制。本计算机上的项目保持不变。
+
+Could not start the request: {}
+无法启动请求：{}
+
+Copy to This &Computer...
+复制到本计算机...
+
+Link copied. It opens for the people who have this project.
+链接已复制。拥有此项目的人员可打开它。
+
+This project's address is not valid.
+此项目的地址无效。
+
+You do not see all of this project, such as its costs, so it cannot be copied whole. Ask an administrator of the company for a copy.
+您无法看到此项目的全部内容（例如费用），因此无法完整复制。请向公司管理员索取一份副本。
+
+Local
+本地
+
+On This Computer
+在本计算机上
+
+Cloud
+云端
+
+Shared with me
+与我共享
+
+There are no projects on this computer yet. Choose File > New to create one.
+本计算机上还没有项目。请选择“文件 > 新建”创建一个。
+
+Waiting for the server…
+正在等待服务器…
+
+There are no projects here yet. Copy one from this computer: pick On This Computer, then Copy to Cloud.
+这里还没有项目。请从本计算机复制一个：选择“在本计算机上”，然后选择“复制到云端”。
+
+Last Change
+上次更改
+
+Open Now
+当前打开者
+
+Shared By
+共享者
+
+You Are
+您的角色
+
+Nobody has shared a project with you yet.
+还没有人与您共享项目。
+
+Wait for the server's answer.
+请等待服务器应答。
+
+Select a project.
+请选择项目。
+
+&Open
+打开
+
+Copy to &Cloud...
+复制到云端...
+
+You are not on a company's team whose server is running.
+您不在任何服务器正在运行的公司团队中。
+
+Puts a copy of this project on your company's server
+将此项目的副本放到您公司的服务器上
+
+Open &Several...
+打开多个...
+
+The workspace needs at least two projects
+工作区至少需要两个项目
+
+Open several projects together, so their links and resources show at once
+同时打开多个项目，使它们的链接和资源同时显示
+
+&Share...
+共享...
+
+Choose who can open this project, and what they can do
+选择谁可以打开此项目以及他们能做什么
+
+Puts a copy of this project on this computer
+将此项目的副本放到本计算机上
+
+Copy &Link
+复制链接
+
+Copy {} to the cloud
+将 {} 复制到云端
+
+The whole project goes along: its baselines, layouts and dates. The project on this computer stays as it is, and the two are separate from then on.
+整个项目会一起复制：它的基线、布局和日期。本计算机上的项目保持不变，此后两者相互独立。
+
+Company
+公司
+
+Project ID there
+在那里的项目代码
+
+Copying the project…
+正在复制项目…
+
+Type an ID for the project.
+请输入项目的代码。
+
+{} has changes that are not saved. Save them first (Ctrl+S), then copy it.
+{} 有尚未保存的更改。请先保存（Ctrl+S），然后再复制。
+
+{} is on this computer now, as {}, because there is already a project {} here.
+{} 现已在本计算机上，代码为 {}，因为这里已有项目 {}。
+
+{} is on this computer now.
+{} 现已在本计算机上。
+
 Code Description
 分类码说明
 
@@ -6003,8 +6126,8 @@ Tasks and milestones, started or not (a start milestone takes start constraints,
 A secondary constraint is an on-or-after or on-or-before bound on the other of start and finish, and only a primary of that kind takes one. Start constraints do not move an activity that has started.
 次要限制条件是对开始和完成中另一项的“不早于”或“不晚于”界限，只有同类的主要限制条件才能搭配。开始限制不会移动已开始的作业。
 
-Changed by {} at {} (UTC)
-由 {} 于 {} 更改（UTC）
+Changed by {} at {}
+由 {} 于 {} 更改
 
 Unassigned
 未分配
@@ -6978,6 +7101,9 @@ Schedule
 {} is available once the window's required choices or fields are filled in.
 填写本窗口的必填选项或字段后，{} 即可使用。
 
+Close this window
+关闭此窗口
+
 {}: {}, {}, {} WBS
 {}：{}、{}、{} 个 WBS
 
@@ -7374,17 +7500,11 @@ Project Status
 Open Multiple Projects…
 打开多个项目…
 
-The workspace needs at least two projects
-工作区至少需要两个项目
-
 Open
 打开
 
 Users...
 用户...
-
-Could not start the request: {}
-无法启动请求：{}
 
 Open Projects
 打开项目
@@ -8837,9 +8957,6 @@ Hosting
 
 On-premises
 本地部署
-
-Cloud
-云端
 
 EPPM release
 EPPM 版本
@@ -11775,14 +11892,20 @@ Import reads an XER or XML file and first shows what it holds and anything SAM c
 Opening projects
 打开项目
 
-Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
-“打开项目”列出工作区中的项目；选择项目组合可只列出其项目。“打开多个项目”一次打开若干项目，使它们的链接和资源同时显示。
+Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once. On a computer that is connected to Sam&Sain Cloud with the SAM Cloud program, the places are at the left: On This Computer, each of your companies, and Shared with me. A company's list says who changed a project last and who has it open now, and a project you open there saves as you work. Copy to Cloud puts a copy of a project from this computer on your company's server, with its baselines, layouts and dates; Copy to This Computer brings one the other way. The two copies are separate from then on, and neither ever replaces a project. Sign out in the SAM Cloud program, and the cloud places are gone from SAM.
+“打开项目”列出工作区中的项目；选择项目组合可只列出其项目。“打开多个项目”一次打开若干项目，使它们的链接和资源同时显示。在通过 SAM Cloud 程序连接到 Sam&Sain Cloud 的计算机上，左侧会显示各个位置：“在本计算机上”、您所在的每家公司以及“与我共享”。公司列表会显示最后更改项目的人和当前打开项目的人，您在那里打开的项目会在工作时自动保存。“复制到云端”将本计算机上项目的副本连同基线、布局和日期放到公司服务器上；“复制到本计算机”则反向复制一份。此后两个副本相互独立，任何一个都不会替换项目。在 SAM Cloud 程序中退出登录后，云端位置会从 SAM 中消失。
 
 Sharing a project
 共享项目
 
 Share (at the right end of the menu bar, or File > Share Project) chooses who can open the project you have open on your server, and each choice is saved at once. The project belongs to whoever made it; that person and administrators can share it, and editors too when Editors can share this project is on.\n\nA Viewer sees the schedule and everybody's changes as they are made. A Commenter also comments on activities. An Editor also changes the schedule. Restricted means only the people listed, and your team where the whole team opens every project, can open it. With the link open to anyone, whoever has it can look without signing in, and signs in to comment or edit. Closing the link ends it for good; the next one is new.\n\nPeople outside your team see no costs and rates unless you turn that on, and an editor who does not see them cannot change resources, costs or baselines. Remove takes the project away at once, also from somebody who has it open.\n\nCopy Link copies the project's address. Paste it into Open Shared Project, or open it in a browser. What others share with you is under Open Project, Display: Shared with me.
 “共享”（菜单栏右端，或“文件 > 共享项目”）选择谁可以打开您在服务器上打开的项目，每项选择即时保存。项目归创建者所有；创建者和管理员可以共享它，启用“编辑者可共享此项目”时编辑者也可以。\n\n查看者可实时查看进度计划和所有人的更改。评论者还可对作业评论。编辑者还可更改进度计划。“受限”表示只有列出的人员（以及在整个团队打开每个项目时的您的团队）可以打开。若链接对任何人开放，持有者无需登录即可查看，登录后可评论或编辑。关闭链接即永久失效；下一个链接是新的。\n\n团队以外的人员看不到费用和费率，除非您启用；看不到费用的编辑者无法更改资源、费用或基线。“移除”会立即收回项目，对已打开它的人也一样。\n\n“复制链接”复制项目地址。可粘贴到“打开共享项目”，或在浏览器中打开。他人与您共享的内容在“打开项目”的“显示：与我共享”下。
+
+History of a shared project
+共享项目的历史记录
+
+History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history.
+“历史记录”（菜单栏右端“共享”旁边，或“管理 > 项目版本历史”）显示在您打开的共享项目中谁更改了什么，最新的排在最前。同一人在短时间内所做的更改合为一行；AI 应用会与其服务的人员一起列出。选择一行可查看每项更改前后的值；单击作业可跳转到该作业。“显示”可将列表限定为某一个人。“还原此版本”可找回较早的版本：SAM 会先显示将发生的更改，然后将其保存为新版本，因此不会丢失任何内容，您也可以用同样的方式还原回去。计算出的日期会在下次进度计算时恢复。还原需要有编辑项目所有部分以及查看其费用和资源的权限。项目、WBS 和资源的分类码和字段、临界值以及映像保持当前状态。无权查看费用或资源的人看到的更改不含这些内容，仅打开项目链接的人看不到任何历史记录。
 
 Scheduling and leveling options
 进度计算和资源平衡选项
@@ -12123,11 +12246,14 @@ Progress Sheet
 Export Progress Sheet writes the project's unfinished work for the next weeks to an Excel workbook, one sheet per WBS if you like, with the cells to fill shaded: actual start, actual finish, remaining duration and notes. The workbook carries the project's fingerprint and data date. Import Progress Sheet reads a filled workbook back: it checks the workbook belongs to this project, lists every value that changes and every value that needs you (an activity not in the project, a date that cannot be read, work out of sequence), and Apply sends the changes to Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
 “导出进展填报表”将项目未来数周的未完成工作写入 Excel 工作簿（如需可按 WBS 分表），待填单元格加底色：实际开始、实际完成、尚需工期和备注。工作簿带有项目指纹和数据日期。“导入进展填报表”读回已填写的工作簿：检查其属于本项目，列出每个变化的值和每个需要您处理的值（项目中不存在的作业、无法读取的日期、次序颠倒的工作），“应用”将更改发送到“审阅更改”。在那里确认前不做任何更改；然后对项目进行进度计算 (F9)。
 
+Paste Rows
+粘贴行
+
+Copy rows in Excel, or in any other table, and press Ctrl+V in the Activities window. SAM works out what each column holds: activity names, durations, what comes before what. Click a column's name to change it. A plain number in Predecessors is a row number, as the sheet shows it; an Activity ID works too, and so do 3SS, 4FF-1d and 2FS+3d. Durations may be written as 5, 5 days, 2 weeks or 40h. Dates are used where there are no durations or predecessors. Red cells could not be read: point at a row to see why. Add puts the activities under the WBS element you had chosen, and one Undo takes them all back. Copying activities in SAM puts them on the clipboard as a table, for Excel.
+在 Excel 或任何其他表格中复制行，然后在作业窗口中按 Ctrl+V。SAM 会判断每一栏的内容：作业名称、工期、先后顺序。单击栏名称即可更改。“紧前作业”中的纯数字是表格中显示的行号；也可以用作业代码，还可以用 3SS、4FF-1d 和 2FS+3d。工期可以写成 5、5天、2周或 40h。没有工期和紧前作业时使用日期。红色单元格无法读取：将指针指向某一行即可查看原因。“添加”会把作业放在您所选的 WBS 元素下，一次撤消即可全部收回。在 SAM 中复制作业时，它们会以表格形式放到剪贴板上，供 Excel 使用。
+
 On a shared server, copy the MCP address into your AI app and sign in. Check the app and account before allowing access. Read only allows previews and blocks saves. For an app that takes a header, make a personal token, copy it once and keep it private. Revoke a token or app in this window. For a local workspace, choose your AI app and copy the command-line entry. Copy creates the import and export folders. Review each save in your AI app. Admin Preferences > Options > Agents lists the projects where an agent can save without asking. See docs/COMMAND-LINE-AND-MCP.md.
 在共享服务器上，将 MCP 地址复制到您的 AI 应用并登录。授权访问前请核对应用和账户。“只读”允许预览并阻止保存。对于接受请求头的应用，请生成个人令牌，复制一次并保密。可在此窗口吊销令牌或应用。对于本地工作区，请选择您的 AI 应用并复制命令行条目。“复制”会创建导入和导出文件夹。请在您的 AI 应用中审阅每次保存。“管理首选项 > 选项 > 代理”列出代理无需询问即可保存的项目。请参阅 docs/COMMAND-LINE-AND-MCP.md。
-
-This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
-此版本：“资源数量和价格”及“作业资源费用”中的分时段尚需资源费用；独立的资源平衡预览/接受/导出/恢复、项目、WBS、作业、带正负号工作时间延时的 FS/SS/FF/SF 逻辑关系、每周工作班次和显式按日期覆盖、日期和浮时、版本历史、本地备份、SAM 项目/CSV 交换、保留原文件的 XER 导入以及 XER 导出。
 
 SAM Scheduler calculates schedules with its own rules.
 SAM Scheduler 按其自身规则计算进度计划。
@@ -12273,6 +12399,9 @@ Tab groups, tiling and a Status Bar that remembers whether you hid it.
 Shortcuts: Ctrl+O Open Project, Ctrl+S Save Changes, F9 Schedule, F10 Save Changes, Insert Add, Delete Remove, F5 Refresh.\n\nYour projects are kept on your company's SAM server, so you can open them from any computer. Use File > Open Project to open one and File > New to create one. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them. Every saved change is kept on the server, with its history. File > Sign Out ends your session.
 快捷键：Ctrl+O 打开项目，Ctrl+S 保存更改，F9 进度计算，F10 保存更改，Insert 添加，Delete 移除，F5 刷新。\n\n您的项目保存在公司的 SAM 服务器上，因此可以从任何计算机打开。用“文件 > 打开项目”打开项目，用“文件 > 新建”创建项目。“项目”“作业”“WBS”和“资源”是四个主视图；顶部的选项卡用于切换。每项已保存的更改连同历史记录保存在服务器上。“文件 > 退出登录”结束会话。
 
+Your work is kept in this browser, on this computer, and is there when you come back. It goes when the browser's data is cleared, so export what you want to keep.\n\nChange a duration or a relationship, then press F9 to schedule. File > Samples opens the example projects, File > Import brings in a file of your own, and File > New starts a project. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them.\n\nShortcuts: F9 Schedule, Insert Add, Delete Remove, Ctrl+F Find.
+您的工作保存在本计算机的此浏览器中，下次返回时仍在。清除浏览器数据后将丢失，请导出需要保留的内容。\n\n更改工期或逻辑关系后，按 F9 进行进度计算。“文件 > 示例”打开示例项目，“文件 > 导入”导入您自己的文件，“文件 > 新建”开始一个项目。项目、作业、WBS 和资源是四个主要视图，用顶部的标签页切换。\n\n快捷键：F9 进度计算，Insert 添加，Delete 移除，Ctrl+F 查找。
+
 Ctrl+O Open Project, Ctrl+S Save Changes, Ctrl+P Print, Ctrl+F Find, Insert Add, Delete Remove, F1 Help, F5 Refresh, F9 Schedule, Shift+F9 Schedule options, F10 Save Changes. Menus show their own shortcuts beside each command.
 Ctrl+O 打开项目，Ctrl+S 保存更改，Ctrl+P 打印，Ctrl+F 查找，Insert 添加，Delete 移除，F1 帮助，F5 刷新，F9 进度计算，Shift+F9 进度计算选项，F10 保存更改。菜单在每个命令旁显示自身快捷键。
 
@@ -12338,6 +12467,165 @@ Children aligned {} {}
 
 Chart box template: {}
 框图模板：{}
+
+This server is older than your SAM. It lists the versions, and says what changed in them once it is updated.
+此服务器比您的 SAM 旧。它会列出版本，更新后才会说明各版本中更改了什么。
+
+The server
+服务器
+
+Today
+今天
+
+Yesterday
+昨天
+
+today
+今天
+
+yesterday
+昨天
+
+{} at {}
+{} {}
+
+Brought back version {}
+已还原版本 {}
+
+Brought the project in
+导入了项目
+
+No changes you can see
+没有您可见的更改
+
+1 change
+1 项更改
+
+{} changes
+{} 项更改
+
+1 change, and scheduled
+1 项更改，并进行了进度计算
+
+{} changes, and scheduled
+{} 项更改，并进行了进度计算
+
+The project finish moved from {} to {}.
+项目完成日期从 {} 移至 {}。
+
+Scheduled. No dates moved.
+已进行进度计算。日期没有变动。
+
+1 activity has new dates.
+1 个作业有新日期。
+
+{} activities have new dates.
+{} 个作业有新日期。
+
+Version {} is back, saved as version {}. Schedule to get its dates.
+版本 {} 已恢复，并保存为版本 {}。请进行进度计算以获得其日期。
+
+History: {}
+历史记录：{}
+
+Saving…
+正在保存…
+
+This is the project as it is now.
+这是项目当前的状态。
+
+Save your own changes first.
+请先保存您自己的更改。
+
+&Restore This Version...
+还原此版本...
+
+Shows what would change first
+先显示将发生的更改
+
+Everybody
+所有人
+
+When
+时间
+
+Who
+更改人
+
+What
+内容
+
+Reading what changed…
+正在读取更改内容…
+
+Nobody changed this activity in the versions read.
+在已读取的版本中，没有人更改过此作业。
+
+{}, for {}
+{}，代表 {}
+
+Reading older versions…
+正在读取较早版本…
+
+Look Further Back
+查看更早版本
+
+Reading the versions from the server...
+正在从服务器读取版本...
+
+Older versions are on the server and not listed here.
+较早的版本保存在服务器上，未在此列出。
+
+{}, for {}, {}
+{}，代表 {}，{}
+
+Versions {} to {}
+版本 {} 至 {}
+
+The project was brought in with this version, so there is nothing before it.
+项目是随此版本导入的，因此之前没有任何内容。
+
+The changes are in the parts named below.
+更改位于下列部分中。
+
+The dates were calculated again. Nobody changed anything by hand.
+日期已重新计算。没有人手动更改任何内容。
+
+Nothing changed that you can see here.
+此处没有您可见的更改。
+
+Also changed: {}
+另有更改：{}
+
+The first {} of {} changes are listed.
+在 {1} 项更改中列出了前 {0} 项。
+
+Go to this activity
+转到此作业
+
+For {}
+代表 {}
+
+Bring back version {}, {}?
+要还原版本 {}（{}）吗？
+
+Bring back version {}?
+要还原版本 {} 吗？
+
+It is saved as a new version, so nothing is lost: the versions after it stay in the history, and you can go back to them the same way. Everybody in the project sees the change at once.
+它会保存为新版本，因此不会丢失任何内容：其后的版本仍保留在历史记录中，您可以用同样的方式返回到它们。项目中的所有人都会立即看到此更改。
+
+These stay as they are today: {}
+以下内容保持当前状态：{}
+
+What changes in the project:
+项目中将发生的更改：
+
+History
+历史
+
+Who changed what in this project, and earlier versions
+此项目中谁更改了什么，以及较早版本
 
 Modify
 修改
@@ -12480,9 +12768,6 @@ No saved Tracking layout is named for this issue.
 Issue Details
 问题详情
 
-History
-历史
-
 Notify
 通知
 
@@ -12513,8 +12798,8 @@ Added by
 Note
 备注
 
-Notes are dated in UTC and kept in order. A note cannot be edited or removed once saved.
-备注按 UTC 记录日期并按顺序保存。备注一经保存无法编辑或移除。
+Notes are kept in order. A note cannot be edited or removed once saved.
+备注按顺序保存。备注一经保存无法编辑或移除。
 
 Add Note
 添加备注
@@ -12831,8 +13116,8 @@ Preview a delete; Commit to delete
 Time zone {}
 时区 {}
 
-Next due {} (UTC)
-下次到期 {} (UTC)
+Next due {}
+下次到期 {}
 
 Runs of {}
 {} 的运行记录
@@ -13281,24 +13566,6 @@ Shared group Level accepted and reopened.
 Shared Level settings saved.
 共享资源平衡设置已保存。
 
-The request stopped before the server answered. Close this window and open it again.
-请求在服务器应答前已停止。请关闭此窗口后重新打开。
-
-Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
-此项目在服务器上的每个保存版本，最新的在前。本窗口仅显示它们：不更改项目。
-
-Reading the versions from the server...
-正在从服务器读取版本...
-
-Saved (UTC)
-保存时间 (UTC)
-
-Saved by
-保存人
-
-Showing the newest {} versions.
-显示最新的 {} 个版本。
-
 Large text data fields are loaded on demand for this shared project, so editing, copying, printing and exporting wait until all of it is read. Choose Refresh (F5) to read all details, or turn off Edit > User Preferences > Application > Load large text data fields on demand.
 此共享项目的大文本数据字段按需加载，因此编辑、复制、打印和导出需等待全部读取完毕。选择“刷新”(F5) 读取所有详情，或关闭“编辑 > 用户首选项 > 应用程序 > 按需加载大文本数据字段”。
 
@@ -13584,6 +13851,9 @@ Commit (F10) or discard the pending shared edit before changing the activity net
 Commit (F10) or discard the pending shared edit before changing issues.
 更改问题前请提交 (F10) 或放弃待处理的共享编辑。
 
+This server is older than your SAM and cannot take pasted rows yet. Nothing was changed.
+此服务器版本比您的 SAM 旧，还不能接收粘贴的行。未做任何更改。
+
 What the server saved does not match the change you confirmed. Refresh before retrying.
 服务器保存的内容与您确认的更改不一致。请刷新后重试。
 
@@ -13694,9 +13964,6 @@ Would you like to save the changes to this layout?
 
 &No
 否
-
-&Open
-打开
 
 Choose one of the project's saved layouts; a built-in layout stays.
 请选择项目的一个已保存布局；内置布局保留。
@@ -14997,9 +15264,6 @@ Move the row in one level, under the row above it
 {}, {} and {} others
 {}、{} 及另外 {} 个
 
-The server
-服务器
-
 Live with {}{}
 正在与 {}{} 实时协作
 
@@ -15747,9 +16011,6 @@ Display: All projects
 Type your SAM server address, then choose Sign In. Or paste the link to a project.
 请输入 SAM 服务器地址，然后选择“登录”。或粘贴项目链接。
 
-Waiting for the server…
-正在等待服务器…
-
 Choose Sign In to list the projects you can open.
 选择“登录”列出您可以打开的项目。
 
@@ -15764,9 +16025,6 @@ No shared projects are open to this account. An administrator gives access in Ad
 
 Select two or more projects to open together.
 请选择两个或更多要一起打开的项目。
-
-Select a project.
-请选择项目。
 
 &Refresh List
 刷新列表
@@ -15791,9 +16049,6 @@ Checking the lock…
 
 All projects
 所有项目
-
-Shared with me
-与我共享
 
 This account sees no portfolios.
 此账户看不到任何项目组合。
@@ -16304,6 +16559,81 @@ The new password and its confirmation are not the same.
 
 Asking the server for its preview…
 正在向服务器请求预览…
+
+What this column holds. Click to change it.
+此栏包含的内容。单击即可更改。
+
+1 new activity goes under {}.
+1 个新作业将放在 {} 下。
+
+{} new activities go under {}.
+{} 个新作业将放在 {} 下。
+
+1 cell could not be read. It is red; the activity is added without it.
+有 1 个单元格无法读取。它显示为红色；添加作业时不含该单元格。
+
+{} cells could not be read. They are red; the activities are added without them.
+有 {} 个单元格无法读取。它们显示为红色；添加作业时不含这些单元格。
+
+1 Activity ID is taken or not allowed. The row gets a new one.
+有 1 个作业代码已被占用或不允许使用。该行将获得新代码。
+
+{} Activity IDs are taken or not allowed. The rows get new ones.
+有 {} 个作业代码已被占用或不允许使用。这些行将获得新代码。
+
+Rows without a duration take the project's usual one, {}.
+没有工期的行采用项目的常用工期 {}。
+
+1 row has no name and is left out.
+有 1 行没有名称，将略去。
+
+{} rows have no name and are left out.
+有 {} 行没有名称，将略去。
+
+The first row holds headings
+第一行是标题
+
+A plain number in Duration counts
+“工期”中纯数字的单位
+
+In dates like 03/04/27 comes first
+在 03/04/27 这样的日期中，排在前面的是
+
+the day
+日
+
+the month
+月
+
+Schedule the project afterwards
+之后对项目进行进度计算
+
+&Add 1 Activity
+添加 1 个作业
+
+&Add {} Activities
+添加 {} 个作业
+
+Say which column holds the activity names.
+请指明哪一栏是作业名称。
+
+Added 1 activity. Undo takes it back.
+已添加 1 个作业。撤消即可收回。
+
+Added {} activities. Undo takes them all back.
+已添加 {} 个作业。撤消即可全部收回。
+
+They have no dates yet: {}
+它们还没有日期：{}
+
+You can look at this project, not change it.
+您可以查看此项目，但不能更改。
+
+Copy rows in Excel, or activities here, then paste.
+在 Excel 中复制行，或在此处复制作业，然后粘贴。
+
+Press Ctrl+V to paste rows you copied in Excel.
+按 Ctrl+V 粘贴您在 Excel 中复制的行。
 
 Refuse the import if an ID exists
 若代码已存在则拒绝导入
@@ -20769,9 +21099,6 @@ Create Email
 Link copied. Anyone who gets it can open the project.
 链接已复制。任何拿到它的人都可以打开项目。
 
-Link copied. It opens for the people who have this project.
-链接已复制。拥有此项目的人员可打开它。
-
 Share {}
 共享 {}
 
@@ -20781,17 +21108,11 @@ Reading who has this project…
 Close this window and open it again to try once more.
 关闭此窗口后重新打开以再试一次。
 
-Saving…
-正在保存…
-
 &Done
 完成
 
 &Copy Link
 复制链接
-
-Wait for the server's answer.
-请等待服务器应答。
 
 Sees the schedule and everybody's changes as they are made
 实时查看进度计划和所有人的更改
@@ -20886,9 +21207,6 @@ To share it with somebody else, ask {} or an administrator.
 Sign in to comment, to edit, or to keep this project among yours
 登录以评论、编辑或将此项目保存到您的项目中
 
-Choose who can open this project, and what they can do
-选择谁可以打开此项目以及他们能做什么
-
 Opening the project…
 正在打开项目…
 
@@ -20909,9 +21227,6 @@ A project name of some length
 
 Your Access
 您的访问权限
-
-Shared By
-共享者
 
 Type the server address first.
 请先输入服务器地址。
@@ -22857,8 +23172,8 @@ Windows and Mac, free.
 A subscription gives your team one shared place for its schedules, lists and settings.
 订阅可为您的团队提供一个共享位置，存放进度计划、列表和设置。
 
-From CA$25 a month.
-每月 CA$25 起。
+From CA$19 a month.
+每月 CA$19 起。
 
 My project
 我的项目
@@ -25472,6 +25787,123 @@ Not Started
 
 In Progress
 进行中
+
+Counting the projects…
+正在统计项目…
+
+No projects yet
+还没有项目
+
+1 project
+1 个项目
+
+{} projects
+{} 个项目
+
+Open your company's projects in SAM Scheduler.
+在 SAM Scheduler 中打开您公司的项目。
+
+Your browser opens. Sign in there as you do on the cloud site.
+浏览器将打开。请像在云端网站上一样在那里登录。
+
+Finish signing in in your browser.
+请在浏览器中完成登录。
+
+The browser did not open? Copy the address
+浏览器没有打开？复制地址
+
+Connected
+已连接
+
+You are not on a company's team yet, and nobody has shared a project with you.
+您还不在任何公司团队中，也没有人与您共享项目。
+
+Open SAM Scheduler
+打开 SAM Scheduler
+
+Your company is in File > Open Project there, beside the projects of this computer.
+您的公司位于那里的“文件 > 打开项目”中，与本计算机上的项目并列。
+
+Check your schedule
+检查您的进度计划
+
+Drop an XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
+拖入 XER 或 XML 文件，即可查看 14 项标准检查、应优先修复的问题，以及可打印的报告。
+
+Drop your file here
+将文件拖到这里
+
+Choose a File
+选择文件
+
+XER, or XML from a planning program
+XER，或计划软件导出的 XML
+
+It stays on your computer. Nothing is uploaded.
+文件只留在您的电脑上，不会上传任何内容。
+
+How do I know?
+怎么确认这一点？
+
+The check runs inside this page, and your browser lets the page load nothing but the check itself. It works with the network unplugged. The code is open.
+检查就在本页面内运行，浏览器只允许本页面加载检查程序本身，其他一概不加载。拔掉网线也能用。代码是开源的。
+
+Reading the check...
+正在加载检查程序...
+
+Checking...
+正在检查...
+
+Found
+发现数
+
+Fix these first
+请先修复这些
+
+Nothing fails
+没有未通过项
+
+Print the Report
+打印报告
+
+Save the Report
+保存报告
+
+Save as Excel
+另存为 Excel
+
+Check Another File
+检查其他文件
+
+Open SAM in Your Browser
+在浏览器中打开 SAM
+
+Want to fix it? SAM Scheduler is free. Import this file there.
+想修复吗？SAM Scheduler 免费使用，在那里导入此文件即可。
+
+This file could not be checked
+无法检查此文件
+
+Which project?
+哪个项目？
+
+This file holds several projects. Choose the one to check.
+此文件包含多个项目。请选择要检查的项目。
+
+More are in the report.
+其余内容见报告。
+
+How to fix it
+如何修复
+
+Try the example
+试用示例
+
+This is neither an XER nor an XML schedule. Export one from your planning program and try again.
+这不是 XER 或 XML 进度计划。请从您的计划软件中导出后重试。
+
+The file holds no project.
+该文件中没有项目。
 
 Activity/duration type changes require Preview and Commit: use workspace preview-resources / commit-resources (or lan preview-resources / commit-resources)
 作业类型或工期类型的更改需要预览和提交：请使用 workspace preview-resources / commit-resources（或 lan preview-resources / commit-resources）
@@ -28407,6 +28839,12 @@ Editing linked projects requires a reviewed group workflow
 This change has no reviewed route to stage it with
 此更改没有经审阅的暂存途径
 
+Pasted rows can only add activities.
+粘贴的行只能添加作业。
+
+These rows change nothing.
+这些行不会更改任何内容。
+
 The wizard can only create an activity and its calendar, assignments and links.
 向导只能创建作业及其日历、分配和链接。
 
@@ -28641,17 +29079,26 @@ Saved performance inputs are stale: project inputs or Data Date changed. Inspect
 Earned-cost request Data Date differs from the current project
 赢得费用请求的数据日期与当前项目不同
 
-Choose at least one activity to link
-请至少选择一个要链接的作业
+Enter at least one activity
+请至少输入一个作业
 
-At most {} relationships can be assigned at once
-一次最多可分配 {} 个逻辑关系
+At most {} activities can be added at once
+一次最多可添加 {} 个作业
+
+Activity ID {} already exists (ignoring ASCII letter case)
+作业代码 {} 已存在（不区分 ASCII 字母大小写）
 
 Activity {} cannot be linked to itself
 作业 {} 不能链接到自身
 
 {} is already a predecessor of {}
 {} 已经是 {} 的紧前作业
+
+Choose at least one activity to link
+请至少选择一个要链接的作业
+
+At most {} relationships can be assigned at once
+一次最多可分配 {} 个逻辑关系
 
 Unknown WBS
 未知 WBS
@@ -29132,9 +29579,6 @@ EPPM 未发布更改工时表代理人的服务，因此 SAM 将直接写入数�
 
 Personal
 个人
-
-Shared
-共享
 
 Template catalog changed (revision {}). Reload and preview again.
 模板目录已更改（版本 {}）。请重新加载并再次预览。
@@ -30887,6 +31331,36 @@ The profile {} does not allow privilege {}
 
 PREFER is a single database-wide row; with several rows SAM uses the lowest prefer_id
 PREFER 为数据库范围内的单行；存在多行时 SAM 使用最小的 prefer_id
+
+Row number
+行号
+
+There are no activity names in these rows.
+这些行中没有作业名称。
+
+These are {} rows. One paste adds at most {}.
+这里有 {} 行。一次粘贴最多添加 {} 行。
+
+{} is not a duration.
+{} 不是工期。
+
+{} is not a date.
+{} 不是日期。
+
+There is no working time between Start and Finish.
+开始与完成之间没有工作时间。
+
+{} is this row itself.
+{} 就是本行。
+
+The lag in {} could not be read.
+无法读取 {} 中的延时。
+
+{} is no row here and no activity of the project.
+{} 既不是这里的行，也不是项目中的作业。
+
+Activity ID {} is taken, so this row gets a new one.
+作业代码 {} 已被占用，因此该行将获得新代码。
 
 Commit current changes before reporting planned value
 生成计划价值报表前请先提交当前更改
@@ -34329,9 +34803,6 @@ Relationship changes
 All changes
 所有更改
 
-What
-内容
-
 Nothing changed since {}.
 自 {} 以来无任何更改。
 
@@ -35285,6 +35756,18 @@ Earned value
 
 Summaries
 汇总
+
+This version is from before the project's calculation rules were changed, so it cannot be brought back as it was. Nothing was changed.
+此版本早于项目计算规则的更改，因此无法按原样还原。未做任何更改。
+
+Fields of the project, the WBS and the resources
+项目、WBS 和资源的字段
+
+{} stay as they are today, and this version does not fit them: {} Nothing was changed.
+{} 保持当前状态，而此版本与它们不匹配：{} 未做任何更改。
+
+This version is the same as the project is now. Nothing was changed.
+此版本与项目当前状态相同。未做任何更改。
 
 Enter at least one WBS change.
 请至少输入一项 WBS 更改。
@@ -43371,6 +43854,57 @@ The check-in changed since Preview.
 The editable copy changed since Preview. Review the current copy again.
 自预览以来可编辑副本已更改。请重新审阅当前副本。
 
+Sam&Sain Cloud could not be reached. Check your connection and try again.
+无法连接到 Sam&Sain Cloud。请检查您的网络连接后重试。
+
+You are signed out of Sam&Sain Cloud. Open SAM Cloud and sign in again.
+您已退出 Sam&Sain Cloud。请打开 SAM Cloud 重新登录。
+
+This computer has no folder for SAM's settings.
+本计算机没有用于存放 SAM 设置的文件夹。
+
+SAM could not write {}: {}
+SAM 无法写入 {}：{}
+
+The answer from Sam&Sain Cloud was not valid.
+Sam&Sain Cloud 的应答无效。
+
+SAM could not listen for the answer from your browser.
+SAM 无法监听浏览器的应答。
+
+The cloud site's address is not valid.
+云站点地址无效。
+
+The sign-in was cancelled.
+登录已取消。
+
+The sign-in was not finished in the browser. Choose Sign In again.
+未在浏览器中完成登录。请重新选择“登录”。
+
+Sam&Sain Cloud did not accept the sign-in. Choose Sign In again.
+Sam&Sain Cloud 未接受此次登录。请重新选择“登录”。
+
+This company's projects cannot be opened with your account now. Open SAM Cloud to see why.
+现在无法用您的账户打开此公司的项目。请打开 SAM Cloud 查看原因。
+
+Too many tries. Wait a few minutes and try again.
+尝试次数过多。请等几分钟后重试。
+
+Sam&Sain Cloud answered with an error ({}). Try again in a moment.
+Sam&Sain Cloud 返回了错误（{}）。请稍后重试。
+
+This is not the address of a company in Sam&Sain Cloud.
+这不是 Sam&Sain Cloud 中某家公司的地址。
+
+This sign-in is for another server, so SAM did not use it.
+此登录用于另一台服务器，因此 SAM 未使用它。
+
+You are signed out on this computer. Sam&Sain Cloud could not be reached, so sign out there too: open your account page and choose Sign out everywhere else.
+您已在本计算机上退出登录。由于无法连接到 Sam&Sain Cloud，请也在那里退出：打开您的账户页面，选择“在其他所有位置退出登录”。
+
+SAM Scheduler was not found on this computer. Install it, open it once, and try again. Its download page opens in your browser.
+本计算机上未找到 SAM Scheduler。请安装它，打开一次后重试。其下载页面将在浏览器中打开。
+
 This computer could not make a random value for the sign-in.
 本计算机无法为登录生成随机值。
 
@@ -43380,29 +43914,14 @@ SAM 登录 URL 无效。
 The SAM server could not be reached.
 无法连接 SAM 服务器。
 
-The cloud site's address is not valid.
-云站点地址无效。
-
 Sam&Sain Cloud could not be reached. Check your connection and sign in again.
 无法连接 Sam&Sain Cloud。请检查网络连接后重新登录。
 
 Sam&Sain Cloud did not accept the sign-in. Choose Sign in with Sam&Sain again.
 Sam&Sain Cloud 未接受登录。请重新选择“使用 Sam&Sain 登录”。
 
-The answer from Sam&Sain Cloud was not valid.
-Sam&Sain Cloud 的应答无效。
-
-This sign-in is for another server, so SAM did not use it.
-此登录用于另一台服务器，因此 SAM 未使用它。
-
 The sign-in was not finished on this page. Choose Sign in with Sam&Sain again.
 未在此页面完成登录。请重新选择“使用 Sam&Sain 登录”。
-
-SAM could not listen for the answer from your browser.
-SAM 无法监听浏览器的应答。
-
-The sign-in was cancelled.
-登录已取消。
 
 The sign-in was not finished in the browser. Choose Sign in with Sam&Sain again.
 未在浏览器中完成登录。请重新选择“使用 Sam&Sain 登录”。
@@ -44243,6 +44762,9 @@ This sign-in has expired or cannot be used on this server. Sign in again.
 
 This link no longer works. Ask the person who sent it for a new one.
 此链接已失效。请向发送者索取新链接。
+
+There is already a project with the ID {} on this server. Choose another ID. Nothing was copied.
+此服务器上已有代码为 {} 的项目。请选择其他代码。未复制任何内容。
 
 SAM is busy with other people's requests. Wait a moment, then try again.
 SAM 正忙于处理其他人的请求。请稍候再试。
@@ -45585,9 +46107,6 @@ Harbour Street
 Dig
 开挖
 
-Company
-公司
-
 A project write came in on a route that needs no write privilege.
 项目写入经由不需要写入权限的途径进入。
 
@@ -45668,6 +46187,9 @@ A project with that destination ID already exists. Choose another ID. Nothing wa
 
 A project with that destination ID already exists.
 已存在使用该目标代码的项目。
+
+This project has relationships with activities of other projects, which would point to nothing on the server. Remove them first, or copy the project within SAM without its external relationships.
+此项目与其他项目的作业存在逻辑关系，这些关系在服务器上将指向不存在的对象。请先删除它们，或在 SAM 中复制项目时不带外部逻辑关系。
 
 Command privileges
 命令权限
@@ -50004,11 +50526,17 @@ Compared with: {}, data date {}\n
 Data date: {}\n
 数据日期：{}\n
 
+Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
+此项目在服务器上的每个保存版本，最新的在前。本窗口仅显示它们：不更改项目。
+
 Held by
 限制来源
 
 No {}
 无{}
+
+Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
+“打开项目”列出工作区中的项目；选择项目组合可只列出其项目。“打开多个项目”一次打开若干项目，使它们的链接和资源同时显示。
 
 Packed: {}\n
 打包时间：{}\n
@@ -50031,14 +50559,29 @@ SAM Scheduler 因错误停止。请重新加载页面以再次打开。您保存
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 SAM 上次意外停止。崩溃报告已保存到 {}。未向任何地方发送任何内容。
 
+Saved (UTC)
+保存时间 (UTC)
+
+Saved by
+保存人
+
 Schedule Health: {}\n
 进度计划健康度：{}\n
+
+Showing the newest {} versions.
+显示最新的 {} 个版本。
 
 Submission Pack {}\n
 报审资料包 {}\n
 
 The XER file for project {} is attached.\n\n
 随附项目 {} 的 XER 文件。\n\n
+
+The request stopped before the server answered. Close this window and open it again.
+请求在服务器应答前已停止。请关闭此窗口后重新打开。
+
+This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
+此版本：“资源数量和价格”及“作业资源费用”中的分时段尚需资源费用；独立的资源平衡预览/接受/导出/恢复、项目、WBS、作业、带正负号工作时间延时的 FS/SS/FF/SF 逻辑关系、每周工作班次和显式按日期覆盖、日期和浮时、版本历史、本地备份、SAM 项目/CSV 交换、保留原文件的 XER 导入以及 XER 导出。
 
 {} It is {} now.
 {}现在为 {}。
@@ -50063,3 +50606,120 @@ The XER file for project {} is attached.\n\n
 
 {} started, {} finished, {} moved on{}
 {} 项开始，{} 项完成，{} 项有进展{}
+
+The project finishes on {}.
+项目于 {} 完成。
+
+The project still finishes on {}.
+项目仍于 {} 完成。
+
+The project finishes on {}, 1 day later than before ({}).
+项目于 {} 完成，比之前晚 1 天（{}）。
+
+The project finishes on {}, 1 day earlier than before ({}).
+项目于 {} 完成，比之前早 1 天（{}）。
+
+The project finishes on {}, {} days later than before ({}).
+项目于 {} 完成，比之前晚 {} 天（{}）。
+
+The project finishes on {}, {} days earlier than before ({}).
+项目于 {} 完成，比之前早 {} 天（{}）。
+
+That is after its Must Finish By date, {}.
+这晚于必须完成时间 {}。
+
+No activity finishes on another day.
+没有作业的完成日期发生变化。
+
+Finish later: {}. Finish earlier: {}.
+完成推迟：{}。完成提前：{}。
+
+Became critical: {}. No longer critical: {}.
+变为关键：{}。不再关键：{}。
+
+Show every value that changes ({})
+显示所有发生变化的值（{}）
+
+Finish now
+现完成
+
+Float before
+原浮时
+
+Float now
+现浮时
+
+The {} largest of {} are listed.
+列出了 {1} 项变化中最大的 {0} 项。
+
+Scheduled. The finish moved from {} to {}. The new dates show for everybody.
+进度计算完成。完成日期从 {} 移到 {}。所有人都会看到新日期。
+
+1 relationship
+1 条逻辑关系
+
+1 duration
+1 项工期
+
+1 constraint
+1 项限制条件
+
+1 calendar
+1 项日历
+
+1 WBS place
+1 项 WBS 位置
+
+1 name
+1 项名称
+
+{} loops
+{} 个回路
+
+{} rates
+{} 个费率
+
+1 sheet
+1 个工作表
+
+{} sheets
+{} 个工作表
+
+{} highlighted
+已高亮 {} 项
+
+{} hours
+{} 小时
+
+{} bytes
+{} 字节
+
+{} copy
+{} 副本
+
+{} calendar
+{}日历
+
+{} baseline
+基线{}
+
+{} current
+当前{}
+
+{} delta
+{}差值
+
+{} total
+合计 {}
+
+{} unknown
+{} 项未知
+
+{} toolbar
+{}工具栏
+
+{} changed
+{}已更改
+
+1 link
+1 条逻辑关系

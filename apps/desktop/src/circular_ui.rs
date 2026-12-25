@@ -52,7 +52,7 @@ impl CircularRelationships {
         crate::theme::heading(ui, format!("Circular Relationships: {}", self.loops.project));
         let chosen = self.loops.loops.get(self.picked).cloned();
         let mut close = false;
-        self.width = crate::dialogs::beside_column(ui, WIDTH, "Delete Relationship...");
+        self.width = crate::kit::beside_commands(ui, WIDTH);
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {

@@ -45,6 +45,8 @@ pub(crate) enum Failure {
     EpsConflict(i64),
     /// The project is held exclusively by another account or is checked out (ADMINISTRATION-004/005): nothing was written.
     ProjectLocked(String),
+    /// A project that was to be added has an ID the server already has: nothing was written.
+    ProjectIdTaken(String),
     PreviewMismatch,
     /// The account has not acknowledged the consent notice in force (carries its version).
     ConsentRequired(i64),
@@ -84,6 +86,7 @@ impl fmt::Display for Failure {
             Self::InvalidPassword => formatter.write_str("The SAM username or password is incorrect."),
             Self::CloudPassRefused => formatter.write_str("This sign-in has expired or cannot be used on this server. Sign in again."),
             Self::LinkClosed => formatter.write_str("This link no longer works. Ask the person who sent it for a new one."),
+            Self::ProjectIdTaken(id) => write!(formatter, "There is already a project with the ID {id} on this server. Choose another ID. Nothing was copied."),
             Self::Busy => formatter.write_str("SAM is busy with other people's requests. Wait a moment, then try again."),
             Self::PasswordBusy => formatter.write_str("SAM is processing password requests. Wait a moment and retry."),
             Self::ProjectCheckerDisabled => formatter.write_str("Project Checker is disabled on this shared server."),

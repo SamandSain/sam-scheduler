@@ -12,6 +12,7 @@ The desktop app connects when you use these features.
 
 - **A shared SAM server.** When you open or share a project on a server, SAM connects to the address you typed: your company's own SAM server, or your company's server on Sam&Sain Cloud.
 - **Sign in with Sam&Sain.** Only when you choose it: SAM asks your server which sign-in page to use and opens it in your browser.
+- **Sam&Sain Cloud.** Only on a computer where you signed in with SAM Cloud, a separate program. When you open **File > Open Project**, SAM asks cloud.samandsain.com which companies and shared projects are yours, and your company's server for its projects. The sign-in sends this computer's name, so that you recognise it on your account page, and is kept by Windows Credential Manager or the Mac's keychain. Before you sign in with SAM Cloud, and after you sign out, SAM does not contact cloud.samandsain.com.
 - **A SQL Server database.** Only when you connect to one yourself to read projects from it.
 - **Links.** Help and other links open in your web browser.
 
@@ -27,7 +28,7 @@ SAM connects directly to a public IPv4 address for that host. It blocks private,
 
 ## Check it yourself
 
-- The code that makes network connections is in `crates/lan-client` (the shared server and the sign-in), `crates/storage` (SQL Server reading) and `apps/server`.
+- The code that makes network connections is in `crates/lan-client` (the shared server, the sign-in and SAM Cloud), `crates/storage` (SQL Server reading) and `apps/server`.
 - `apps/cli/tests/privacy_contract.rs` fails the build if a network library is added anywhere else.
 
 Questions: hello@samandsain.com.

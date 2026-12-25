@@ -43,6 +43,8 @@ fn a_guest_has_projects_and_nothing_else_of_the_company() {
         (&get, "/api/v1/portfolios", false, false),
         (&get, "/api/v1/eps", false, false),
         (&post, "/api/v1/new-project", false, false),
+        (&post, "/api/v1/new-project-file", false, false),
+        (&post, "/api/v1/projects/{id}/revisions/{revision}/restore", true, false),
         (&post, "/api/v1/xlsx-import", false, false),
         (&get, "/api/v1/admin/accounts", false, false),
         (&get, "/api/v1/admin/shares", false, false),

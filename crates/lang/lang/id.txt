@@ -3021,6 +3021,9 @@ Tidak ada proyek saat ini
 SAM Scheduler — {}{}{}
 SAM Scheduler — {}{}{}
 
+Shared
+Bersama
+
 Try-out: kept in this browser
 Uji coba: disimpan di browser ini
 
@@ -5325,6 +5328,126 @@ Cocok dengan tanggal terakhir
 Why the one in red: {}
 Alasan yang berwarna merah: {}
 
+{} is copied. The project on this computer stays as it is.
+{} sudah disalin. Proyek di komputer ini tetap seperti semula.
+
+Could not start the request: {}
+Permintaan tidak dapat dimulai: {}
+
+Copy to This &Computer...
+Salin ke Komputer &Ini...
+
+Link copied. It opens for the people who have this project.
+Tautan disalin. Terbuka bagi orang yang memiliki proyek ini.
+
+This project's address is not valid.
+Alamat proyek ini tidak valid.
+
+You do not see all of this project, such as its costs, so it cannot be copied whole. Ask an administrator of the company for a copy.
+Anda tidak melihat seluruh isi proyek ini, misalnya biayanya, sehingga proyek tidak dapat disalin utuh. Mintalah salinan kepada administrator perusahaan.
+
+Local
+Lokal
+
+On This Computer
+Di Komputer Ini
+
+Cloud
+Cloud
+
+Shared with me
+Dibagikan kepada saya
+
+There are no projects on this computer yet. Choose File > New to create one.
+Belum ada proyek di komputer ini. Pilih File > Baru untuk membuatnya.
+
+Waiting for the server…
+Menunggu server…
+
+There are no projects here yet. Copy one from this computer: pick On This Computer, then Copy to Cloud.
+Belum ada proyek di sini. Salin satu dari komputer ini: pilih Di Komputer Ini, lalu Salin ke Cloud.
+
+Last Change
+Perubahan Terakhir
+
+Open Now
+Sedang Dibuka
+
+Shared By
+Dibagikan Oleh
+
+You Are
+Peran Anda
+
+Nobody has shared a project with you yet.
+Belum ada yang membagikan proyek kepada Anda.
+
+Wait for the server's answer.
+Tunggu jawaban server.
+
+Select a project.
+Pilih proyek.
+
+&Open
+&Buka
+
+Copy to &Cloud...
+Salin ke &Cloud...
+
+You are not on a company's team whose server is running.
+Anda tidak tergabung dalam tim perusahaan yang servernya sedang berjalan.
+
+Puts a copy of this project on your company's server
+Menaruh salinan proyek ini di server perusahaan Anda
+
+Open &Several...
+Buka &Beberapa...
+
+The workspace needs at least two projects
+Ruang kerja memerlukan sedikitnya dua proyek
+
+Open several projects together, so their links and resources show at once
+Buka beberapa proyek sekaligus, agar tautan dan sumber dayanya tampil bersamaan
+
+&Share...
+&Bagikan...
+
+Choose who can open this project, and what they can do
+Pilih siapa yang dapat membuka proyek ini, dan apa yang dapat mereka lakukan
+
+Puts a copy of this project on this computer
+Menaruh salinan proyek ini di komputer ini
+
+Copy &Link
+Salin &Tautan
+
+Copy {} to the cloud
+Salin {} ke cloud
+
+The whole project goes along: its baselines, layouts and dates. The project on this computer stays as it is, and the two are separate from then on.
+Seluruh proyek ikut disalin: baseline, layout, dan tanggalnya. Proyek di komputer ini tetap seperti semula, dan sejak itu keduanya terpisah.
+
+Company
+Perusahaan
+
+Project ID there
+ID Proyek di sana
+
+Copying the project…
+Menyalin proyek…
+
+Type an ID for the project.
+Ketik ID untuk proyek ini.
+
+{} has changes that are not saved. Save them first (Ctrl+S), then copy it.
+{} memiliki perubahan yang belum disimpan. Simpan dahulu (Ctrl+S), lalu salin.
+
+{} is on this computer now, as {}, because there is already a project {} here.
+{} sekarang ada di komputer ini, dengan ID {}, karena di sini sudah ada proyek {}.
+
+{} is on this computer now.
+{} sekarang ada di komputer ini.
+
 Code Description
 Deskripsi Kode
 
@@ -6003,8 +6126,8 @@ Tugas dan milestone, sudah dimulai atau belum (milestone mulai menerima constrai
 A secondary constraint is an on-or-after or on-or-before bound on the other of start and finish, and only a primary of that kind takes one. Start constraints do not move an activity that has started.
 Constraint sekunder adalah batas pada-atau-setelah atau pada-atau-sebelum pada sisi lain dari mulai dan selesai, dan hanya constraint utama jenis itu yang menerimanya. Constraint mulai tidak menggeser aktivitas yang sudah dimulai.
 
-Changed by {} at {} (UTC)
-Diubah oleh {} pada {} (UTC)
+Changed by {} at {}
+Diubah oleh {} pada {}
 
 Unassigned
 Belum ditugaskan
@@ -6978,6 +7101,9 @@ Jadwal
 {} is available once the window's required choices or fields are filled in.
 {} tersedia setelah pilihan atau field wajib di jendela diisi.
 
+Close this window
+Tutup jendela ini
+
 {}: {}, {}, {} WBS
 {}: {}, {}, {} WBS
 
@@ -7374,17 +7500,11 @@ Status Proyek
 Open Multiple Projects…
 Buka Beberapa Proyek…
 
-The workspace needs at least two projects
-Ruang kerja memerlukan sedikitnya dua proyek
-
 Open
 Buka
 
 Users...
 Pengguna...
-
-Could not start the request: {}
-Permintaan tidak dapat dimulai: {}
 
 Open Projects
 Buka Proyek
@@ -8837,9 +8957,6 @@ Hosting
 
 On-premises
 On-premises
-
-Cloud
-Cloud
 
 EPPM release
 Rilis EPPM
@@ -11775,14 +11892,20 @@ Impor membaca file XER atau XML dan lebih dulu menampilkan isinya serta apa pun 
 Opening projects
 Membuka proyek
 
-Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
-Buka Proyek mencantumkan proyek di ruang kerja; pilih portofolio untuk menampilkan proyeknya saja. Buka Beberapa Proyek membuka beberapa sekaligus agar tautan dan sumber dayanya terlihat bersamaan.
+Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once. On a computer that is connected to Sam&Sain Cloud with the SAM Cloud program, the places are at the left: On This Computer, each of your companies, and Shared with me. A company's list says who changed a project last and who has it open now, and a project you open there saves as you work. Copy to Cloud puts a copy of a project from this computer on your company's server, with its baselines, layouts and dates; Copy to This Computer brings one the other way. The two copies are separate from then on, and neither ever replaces a project. Sign out in the SAM Cloud program, and the cloud places are gone from SAM.
+Buka Proyek menampilkan daftar proyek di ruang kerja; pilih sebuah portofolio untuk menampilkan proyeknya saja. Perintah untuk membuka banyak proyek membuka beberapa proyek sekaligus agar tautan dan sumber dayanya tampil bersamaan. Di komputer yang terhubung ke Sam&Sain Cloud lewat program SAM Cloud, daftar tempat ada di sebelah kiri: Di Komputer Ini, tiap perusahaan Anda, dan Dibagikan kepada saya. Daftar perusahaan menunjukkan siapa yang terakhir mengubah proyek dan siapa yang sedang membukanya, dan proyek yang Anda buka di sana tersimpan sambil Anda bekerja. Salin ke Cloud menaruh salinan proyek dari komputer ini di server perusahaan Anda, beserta baseline, layout, dan tanggalnya; Salin ke Komputer Ini membawa salinan ke arah sebaliknya. Sejak itu kedua salinan terpisah, dan keduanya tidak pernah menggantikan proyek mana pun. Keluar di program SAM Cloud, maka tempat-tempat cloud hilang dari SAM.
 
 Sharing a project
 Membagikan proyek
 
 Share (at the right end of the menu bar, or File > Share Project) chooses who can open the project you have open on your server, and each choice is saved at once. The project belongs to whoever made it; that person and administrators can share it, and editors too when Editors can share this project is on.\n\nA Viewer sees the schedule and everybody's changes as they are made. A Commenter also comments on activities. An Editor also changes the schedule. Restricted means only the people listed, and your team where the whole team opens every project, can open it. With the link open to anyone, whoever has it can look without signing in, and signs in to comment or edit. Closing the link ends it for good; the next one is new.\n\nPeople outside your team see no costs and rates unless you turn that on, and an editor who does not see them cannot change resources, costs or baselines. Remove takes the project away at once, also from somebody who has it open.\n\nCopy Link copies the project's address. Paste it into Open Shared Project, or open it in a browser. What others share with you is under Open Project, Display: Shared with me.
 Bagikan (di ujung kanan bilah menu, atau File > Bagikan Proyek) memilih siapa yang dapat membuka proyek yang sedang Anda buka di server Anda, dan setiap pilihan langsung disimpan. Proyek milik orang yang membuatnya; orang itu dan administrator dapat membagikannya, dan editor juga bila Editor dapat membagikan proyek ini diaktifkan.\n\nPeninjau melihat jadwal dan perubahan semua orang saat dibuat. Pemberi komentar juga mengomentari aktivitas. Editor juga mengubah jadwal. Terbatas berarti hanya orang yang dicantumkan, serta tim Anda bila seluruh tim membuka setiap proyek, yang dapat membukanya. Bila tautan dibuka untuk siapa saja, siapa pun yang memilikinya dapat melihat tanpa masuk, dan masuk untuk berkomentar atau mengedit. Menutup tautan mengakhirinya untuk selamanya; tautan berikutnya baru.\n\nOrang di luar tim Anda tidak melihat biaya dan tarif kecuali Anda mengaktifkannya, dan editor yang tidak melihatnya tidak dapat mengubah sumber daya, biaya, atau baseline. Hapus langsung mencabut proyek, juga dari orang yang sedang membukanya.\n\nSalin Tautan menyalin alamat proyek. Tempel ke Buka Proyek Bersama, atau buka di browser. Yang dibagikan orang lain kepada Anda ada di Buka Proyek, Tampilan: Dibagikan kepada saya.
+
+History of a shared project
+Riwayat proyek bersama
+
+History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history.
+Riwayat (di samping Bagikan di ujung kanan bilah menu, atau Admin > Riwayat Revisi Proyek) menunjukkan siapa mengubah apa di proyek bersama yang sedang Anda buka, dari yang terbaru. Perubahan yang dibuat satu orang dalam waktu berdekatan menjadi satu baris; aplikasi AI disebut bersama orang yang diwakilinya. Pilih sebuah baris untuk melihat tiap perubahan beserta nilai sebelum dan sesudahnya; klik sebuah aktivitas untuk membukanya. Tampilkan membatasi daftar pada satu orang. Pulihkan Versi Ini mengembalikan versi sebelumnya: SAM lebih dahulu menunjukkan apa yang akan berubah, lalu menyimpannya sebagai versi baru, sehingga tidak ada yang hilang dan Anda dapat kembali dengan cara yang sama. Tanggal hasil perhitungan kembali saat Jadwalkan berikutnya. Memulihkan memerlukan hak untuk mengedit setiap bagian proyek, serta melihat biaya dan sumber dayanya. Kode dan field proyek, WBS, dan sumber daya, ambang batas, serta refleksi tetap seperti sekarang. Orang yang tidak boleh melihat biaya atau sumber daya melihat perubahan tanpa keduanya, dan orang yang hanya membuka tautan proyek tidak melihat riwayat.
 
 Scheduling and leveling options
 Opsi penjadwalan dan leveling
@@ -12123,11 +12246,14 @@ Lembar Progres
 Export Progress Sheet writes the project's unfinished work for the next weeks to an Excel workbook, one sheet per WBS if you like, with the cells to fill shaded: actual start, actual finish, remaining duration and notes. The workbook carries the project's fingerprint and data date. Import Progress Sheet reads a filled workbook back: it checks the workbook belongs to this project, lists every value that changes and every value that needs you (an activity not in the project, a date that cannot be read, work out of sequence), and Apply sends the changes to Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
 Ekspor Lembar Progres menulis pekerjaan proyek yang belum selesai untuk minggu-minggu berikutnya ke workbook Excel, satu lembar per WBS jika Anda mau, dengan sel yang harus diisi diarsir: mulai aktual, selesai aktual, sisa durasi, dan catatan. Workbook membawa sidik jari proyek dan data date. Impor Lembar Progres membaca kembali workbook yang sudah diisi: memeriksa apakah workbook milik proyek ini, mencantumkan setiap nilai yang berubah dan setiap nilai yang memerlukan Anda (aktivitas yang tidak ada di proyek, tanggal yang tidak dapat dibaca, pekerjaan di luar urutan), dan Terapkan mengirim perubahan ke Tinjau Perubahan. Tidak ada yang berubah sampai Anda mengonfirmasi di sana; lalu jadwalkan proyek (F9).
 
+Paste Rows
+Tempel Baris
+
+Copy rows in Excel, or in any other table, and press Ctrl+V in the Activities window. SAM works out what each column holds: activity names, durations, what comes before what. Click a column's name to change it. A plain number in Predecessors is a row number, as the sheet shows it; an Activity ID works too, and so do 3SS, 4FF-1d and 2FS+3d. Durations may be written as 5, 5 days, 2 weeks or 40h. Dates are used where there are no durations or predecessors. Red cells could not be read: point at a row to see why. Add puts the activities under the WBS element you had chosen, and one Undo takes them all back. Copying activities in SAM puts them on the clipboard as a table, for Excel.
+Salin baris di Excel, atau di tabel lain mana pun, lalu tekan Ctrl+V di jendela Aktivitas. SAM mengenali isi setiap kolom: nama aktivitas, durasi, apa yang mendahului apa. Klik nama kolom untuk mengubahnya. Angka biasa di Predecessor adalah nomor baris, seperti yang ditampilkan lembar kerja; ID Aktivitas juga bisa, begitu pula 3SS, 4FF-1d, dan 2FS+3d. Durasi dapat ditulis sebagai 5, 5 hari, 2 minggu, atau 40h. Tanggal dipakai bila tidak ada durasi atau predecessor. Sel merah tidak dapat dibaca: arahkan penunjuk ke baris untuk melihat alasannya. Tambah menaruh aktivitas di bawah elemen WBS yang Anda pilih, dan satu kali Urungkan membatalkan semuanya. Menyalin aktivitas di SAM menaruhnya di clipboard sebagai tabel, untuk Excel.
+
 On a shared server, copy the MCP address into your AI app and sign in. Check the app and account before allowing access. Read only allows previews and blocks saves. For an app that takes a header, make a personal token, copy it once and keep it private. Revoke a token or app in this window. For a local workspace, choose your AI app and copy the command-line entry. Copy creates the import and export folders. Review each save in your AI app. Admin Preferences > Options > Agents lists the projects where an agent can save without asking. See docs/COMMAND-LINE-AND-MCP.md.
 Pada server bersama, salin alamat MCP ke aplikasi AI Anda lalu masuk. Periksa aplikasi dan akun sebelum mengizinkan akses. Hanya lihat mengizinkan pratinjau dan memblokir penyimpanan. Untuk aplikasi yang memakai header, buat token pribadi, salin sekali, dan jaga kerahasiaannya. Cabut token atau aplikasi di jendela ini. Untuk ruang kerja lokal, pilih aplikasi AI Anda dan salin entri baris perintah. Salin membuat folder impor dan ekspor. Tinjau setiap penyimpanan di aplikasi AI Anda. Preferensi Admin > Opsi > Agen mencantumkan proyek tempat agen boleh menyimpan tanpa bertanya. Lihat docs/COMMAND-LINE-AND-MCP.md.
-
-This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
-Versi ini: sisa biaya sumber daya bertanggal di Unit & Harga Sumber Daya dan Biaya Sumber Daya Aktivitas; pratinjau/terima/ekspor/pemulihan Level Sumber Daya terpisah, proyek, WBS, aktivitas, hubungan FS/SS/FF/SF dengan lag waktu kerja bertanda, shift kerja mingguan dan override bertanggal eksplisit, tanggal dan float, riwayat revisi, cadangan lokal, pertukaran proyek SAM/CSV, impor XER dengan file asli dipertahankan, dan ekspor XER.
 
 SAM Scheduler calculates schedules with its own rules.
 SAM Scheduler menghitung jadwal dengan aturannya sendiri.
@@ -12273,6 +12399,9 @@ Grup tab, penyusunan berdampingan, dan Bilah Status yang mengingat apakah Anda m
 Shortcuts: Ctrl+O Open Project, Ctrl+S Save Changes, F9 Schedule, F10 Save Changes, Insert Add, Delete Remove, F5 Refresh.\n\nYour projects are kept on your company's SAM server, so you can open them from any computer. Use File > Open Project to open one and File > New to create one. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them. Every saved change is kept on the server, with its history. File > Sign Out ends your session.
 Pintasan: Ctrl+O Buka Proyek, Ctrl+S Simpan Perubahan, F9 Jadwalkan, F10 Simpan Perubahan, Insert Tambah, Delete Hapus, F5 Segarkan.\n\nProyek Anda disimpan di server SAM perusahaan, sehingga dapat dibuka dari komputer mana pun. Gunakan File > Buka Proyek untuk membuka proyek dan File > Baru untuk membuatnya. Proyek, Aktivitas, WBS, dan Sumber Daya adalah empat tampilan utama; tab di bagian atas berpindah di antaranya. Setiap perubahan tersimpan disimpan di server, beserta riwayatnya. File > Keluar mengakhiri sesi Anda.
 
+Your work is kept in this browser, on this computer, and is there when you come back. It goes when the browser's data is cleared, so export what you want to keep.\n\nChange a duration or a relationship, then press F9 to schedule. File > Samples opens the example projects, File > Import brings in a file of your own, and File > New starts a project. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them.\n\nShortcuts: F9 Schedule, Insert Add, Delete Remove, Ctrl+F Find.
+Pekerjaan Anda disimpan di browser ini, di komputer ini, dan tetap ada saat Anda kembali. Pekerjaan hilang jika data browser dihapus, jadi ekspor yang ingin Anda simpan.\n\nUbah durasi atau hubungan, lalu tekan F9 untuk menjadwalkan. File > Contoh membuka proyek contoh, File > Impor memasukkan file Anda sendiri, dan File > Baru memulai proyek. Proyek, Aktivitas, WBS, dan Sumber Daya adalah empat tampilan utama; tab di bagian atas untuk berpindah antar tampilan.\n\nPintasan: F9 Jadwalkan, Insert Tambah, Delete Hapus, Ctrl+F Cari.
+
 Ctrl+O Open Project, Ctrl+S Save Changes, Ctrl+P Print, Ctrl+F Find, Insert Add, Delete Remove, F1 Help, F5 Refresh, F9 Schedule, Shift+F9 Schedule options, F10 Save Changes. Menus show their own shortcuts beside each command.
 Ctrl+O Buka Proyek, Ctrl+S Simpan Perubahan, Ctrl+P Cetak, Ctrl+F Cari, Insert Tambah, Delete Hapus, F1 Bantuan, F5 Segarkan, F9 Jadwalkan, Shift+F9 Opsi Jadwal, F10 Simpan Perubahan. Menu menampilkan pintasannya sendiri di samping setiap perintah.
 
@@ -12338,6 +12467,165 @@ Turunan diratakan {} {}
 
 Chart box template: {}
 Templat kotak bagan: {}
+
+This server is older than your SAM. It lists the versions, and says what changed in them once it is updated.
+Server ini lebih lama daripada SAM Anda. Server menampilkan daftar versinya, dan akan menyebutkan apa yang berubah di dalamnya setelah diperbarui.
+
+The server
+Server
+
+Today
+Hari Ini
+
+Yesterday
+Kemarin
+
+today
+hari ini
+
+yesterday
+kemarin
+
+{} at {}
+{} pukul {}
+
+Brought back version {}
+Versi {} dikembalikan
+
+Brought the project in
+Proyek dimasukkan
+
+No changes you can see
+Tidak ada perubahan yang dapat Anda lihat
+
+1 change
+1 perubahan
+
+{} changes
+{} perubahan
+
+1 change, and scheduled
+1 perubahan, dan dijadwalkan
+
+{} changes, and scheduled
+{} perubahan, dan dijadwalkan
+
+The project finish moved from {} to {}.
+Selesai proyek bergeser dari {} ke {}.
+
+Scheduled. No dates moved.
+Dijadwalkan. Tidak ada tanggal yang bergeser.
+
+1 activity has new dates.
+1 aktivitas memiliki tanggal baru.
+
+{} activities have new dates.
+{} aktivitas memiliki tanggal baru.
+
+Version {} is back, saved as version {}. Schedule to get its dates.
+Versi {} sudah kembali, disimpan sebagai versi {}. Jadwalkan untuk mendapatkan tanggalnya.
+
+History: {}
+Riwayat: {}
+
+Saving…
+Menyimpan…
+
+This is the project as it is now.
+Ini adalah proyek dalam keadaan sekarang.
+
+Save your own changes first.
+Simpan dahulu perubahan Anda sendiri.
+
+&Restore This Version...
+P&ulihkan Versi Ini...
+
+Shows what would change first
+Menunjukkan dahulu apa yang akan berubah
+
+Everybody
+Semua Orang
+
+When
+Kapan
+
+Who
+Siapa
+
+What
+Apa
+
+Reading what changed…
+Membaca apa yang berubah…
+
+Nobody changed this activity in the versions read.
+Tidak ada yang mengubah aktivitas ini dalam versi yang dibaca.
+
+{}, for {}
+{}, untuk {}
+
+Reading older versions…
+Membaca versi yang lebih lama…
+
+Look Further Back
+Lihat Lebih Jauh
+
+Reading the versions from the server...
+Membaca versi dari server...
+
+Older versions are on the server and not listed here.
+Versi yang lebih lama ada di server dan tidak didaftar di sini.
+
+{}, for {}, {}
+{}, untuk {}, {}
+
+Versions {} to {}
+Versi {} sampai {}
+
+The project was brought in with this version, so there is nothing before it.
+Proyek dimasukkan dengan versi ini, jadi tidak ada apa pun sebelumnya.
+
+The changes are in the parts named below.
+Perubahannya ada di bagian yang disebut di bawah.
+
+The dates were calculated again. Nobody changed anything by hand.
+Tanggal dihitung ulang. Tidak ada yang mengubah apa pun secara manual.
+
+Nothing changed that you can see here.
+Tidak ada perubahan yang dapat Anda lihat di sini.
+
+Also changed: {}
+Juga berubah: {}
+
+The first {} of {} changes are listed.
+{} perubahan pertama dari {} ditampilkan.
+
+Go to this activity
+Buka aktivitas ini
+
+For {}
+Untuk {}
+
+Bring back version {}, {}?
+Kembalikan versi {}, {}?
+
+Bring back version {}?
+Kembalikan versi {}?
+
+It is saved as a new version, so nothing is lost: the versions after it stay in the history, and you can go back to them the same way. Everybody in the project sees the change at once.
+Ini disimpan sebagai versi baru, jadi tidak ada yang hilang: versi-versi sesudahnya tetap ada di riwayat, dan Anda dapat kembali ke sana dengan cara yang sama. Semua orang di proyek langsung melihat perubahannya.
+
+These stay as they are today: {}
+Ini tetap seperti sekarang: {}
+
+What changes in the project:
+Yang berubah di proyek:
+
+History
+Riwayat
+
+Who changed what in this project, and earlier versions
+Siapa mengubah apa di proyek ini, dan versi-versi sebelumnya
 
 Modify
 Ubah
@@ -12480,9 +12768,6 @@ Tidak ada layout Pelacakan tersimpan yang disebutkan untuk isu ini.
 Issue Details
 Detail Isu
 
-History
-Riwayat
-
 Notify
 Beri Tahu
 
@@ -12513,8 +12798,8 @@ Ditambahkan oleh
 Note
 Catatan
 
-Notes are dated in UTC and kept in order. A note cannot be edited or removed once saved.
-Catatan diberi tanggal dalam UTC dan disimpan berurutan. Catatan tidak dapat diedit atau dihapus setelah disimpan.
+Notes are kept in order. A note cannot be edited or removed once saved.
+Catatan disimpan berurutan. Catatan tidak dapat diedit atau dihapus setelah disimpan.
 
 Add Note
 Tambah Catatan
@@ -12831,8 +13116,8 @@ Pratinjau penghapusan; Commit untuk menghapus
 Time zone {}
 Zona waktu {}
 
-Next due {} (UTC)
-Berikutnya pada {} (UTC)
+Next due {}
+Berikutnya pada {}
 
 Runs of {}
 Eksekusi {}
@@ -13281,24 +13566,6 @@ Level grup bersama diterima dan dibuka kembali.
 Shared Level settings saved.
 Pengaturan Level bersama disimpan.
 
-The request stopped before the server answered. Close this window and open it again.
-Permintaan terhenti sebelum server menjawab. Tutup jendela ini dan buka lagi.
-
-Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
-Setiap versi tersimpan proyek ini di server, terbaru lebih dulu. Jendela ini hanya menampilkannya: tidak mengubah proyek.
-
-Reading the versions from the server...
-Membaca versi dari server...
-
-Saved (UTC)
-Disimpan (UTC)
-
-Saved by
-Disimpan oleh
-
-Showing the newest {} versions.
-Menampilkan {} versi terbaru.
-
 Large text data fields are loaded on demand for this shared project, so editing, copying, printing and exporting wait until all of it is read. Choose Refresh (F5) to read all details, or turn off Edit > User Preferences > Application > Load large text data fields on demand.
 Field data teks besar dimuat sesuai kebutuhan untuk proyek bersama ini, sehingga pengeditan, penyalinan, pencetakan, dan ekspor menunggu sampai semuanya terbaca. Pilih Segarkan (F5) untuk membaca semua detail, atau nonaktifkan Edit > Preferensi Pengguna > Aplikasi > Muat field data teks besar sesuai kebutuhan.
 
@@ -13584,6 +13851,9 @@ Commit (F10) atau buang edit bersama yang tertunda sebelum mengubah jaringan akt
 Commit (F10) or discard the pending shared edit before changing issues.
 Commit (F10) atau buang edit bersama yang tertunda sebelum mengubah isu.
 
+This server is older than your SAM and cannot take pasted rows yet. Nothing was changed.
+Server ini lebih lama daripada SAM Anda dan belum dapat menerima baris yang ditempel. Tidak ada yang diubah.
+
 What the server saved does not match the change you confirmed. Refresh before retrying.
 Yang disimpan server tidak cocok dengan perubahan yang Anda konfirmasi. Segarkan sebelum mencoba ulang.
 
@@ -13694,9 +13964,6 @@ Apakah Anda ingin menyimpan perubahan pada layout ini?
 
 &No
 Tida&k
-
-&Open
-&Buka
 
 Choose one of the project's saved layouts; a built-in layout stays.
 Pilih salah satu layout tersimpan proyek; layout bawaan tetap ada.
@@ -14997,9 +15264,6 @@ Geser baris masuk satu level, di bawah baris di atasnya
 {}, {} and {} others
 {}, {}, dan {} lainnya
 
-The server
-Server
-
 Live with {}{}
 Langsung bersama {}{}
 
@@ -15747,9 +16011,6 @@ Tampilan: Semua proyek
 Type your SAM server address, then choose Sign In. Or paste the link to a project.
 Ketik alamat server SAM Anda, lalu pilih Masuk. Atau tempel tautan ke proyek.
 
-Waiting for the server…
-Menunggu server…
-
 Choose Sign In to list the projects you can open.
 Pilih Masuk untuk menampilkan proyek yang dapat Anda buka.
 
@@ -15764,9 +16025,6 @@ Tidak ada proyek bersama yang terbuka untuk akun ini. Administrator memberi akse
 
 Select two or more projects to open together.
 Pilih dua proyek atau lebih untuk dibuka bersama.
-
-Select a project.
-Pilih proyek.
 
 &Refresh List
 &Segarkan Daftar
@@ -15791,9 +16049,6 @@ Memeriksa kunci…
 
 All projects
 Semua proyek
-
-Shared with me
-Dibagikan kepada saya
 
 This account sees no portfolios.
 Akun ini tidak melihat portofolio apa pun.
@@ -16304,6 +16559,81 @@ Kata sandi baru dan konfirmasinya tidak sama.
 
 Asking the server for its preview…
 Meminta pratinjau dari server…
+
+What this column holds. Click to change it.
+Isi kolom ini. Klik untuk mengubahnya.
+
+1 new activity goes under {}.
+1 aktivitas baru masuk di bawah {}.
+
+{} new activities go under {}.
+{} aktivitas baru masuk di bawah {}.
+
+1 cell could not be read. It is red; the activity is added without it.
+1 sel tidak dapat dibaca. Sel itu berwarna merah; aktivitas ditambahkan tanpanya.
+
+{} cells could not be read. They are red; the activities are added without them.
+{} sel tidak dapat dibaca. Sel-sel itu berwarna merah; aktivitas ditambahkan tanpanya.
+
+1 Activity ID is taken or not allowed. The row gets a new one.
+1 ID Aktivitas sudah dipakai atau tidak diizinkan. Baris itu mendapat yang baru.
+
+{} Activity IDs are taken or not allowed. The rows get new ones.
+{} ID Aktivitas sudah dipakai atau tidak diizinkan. Baris-baris itu mendapat yang baru.
+
+Rows without a duration take the project's usual one, {}.
+Baris tanpa durasi memakai durasi biasa proyek, {}.
+
+1 row has no name and is left out.
+1 baris tidak memiliki nama dan tidak disertakan.
+
+{} rows have no name and are left out.
+{} baris tidak memiliki nama dan tidak disertakan.
+
+The first row holds headings
+Baris pertama berisi judul kolom
+
+A plain number in Duration counts
+Angka biasa di Durasi dihitung dalam
+
+In dates like 03/04/27 comes first
+Pada tanggal seperti 03/04/27, yang ditulis dulu
+
+the day
+hari
+
+the month
+bulan
+
+Schedule the project afterwards
+Jadwalkan proyek sesudahnya
+
+&Add 1 Activity
+&Tambah 1 Aktivitas
+
+&Add {} Activities
+&Tambah {} Aktivitas
+
+Say which column holds the activity names.
+Tentukan kolom mana yang berisi nama aktivitas.
+
+Added 1 activity. Undo takes it back.
+1 aktivitas ditambahkan. Urungkan membatalkannya.
+
+Added {} activities. Undo takes them all back.
+{} aktivitas ditambahkan. Urungkan membatalkan semuanya.
+
+They have no dates yet: {}
+Aktivitas ini belum memiliki tanggal: {}
+
+You can look at this project, not change it.
+Anda dapat melihat proyek ini, tetapi tidak dapat mengubahnya.
+
+Copy rows in Excel, or activities here, then paste.
+Salin baris di Excel, atau aktivitas di sini, lalu tempel.
+
+Press Ctrl+V to paste rows you copied in Excel.
+Tekan Ctrl+V untuk menempel baris yang Anda salin di Excel.
 
 Refuse the import if an ID exists
 Tolak impor jika sebuah ID sudah ada
@@ -20769,9 +21099,6 @@ Buat Email
 Link copied. Anyone who gets it can open the project.
 Tautan disalin. Siapa pun yang mendapatkannya dapat membuka proyek.
 
-Link copied. It opens for the people who have this project.
-Tautan disalin. Terbuka bagi orang yang memiliki proyek ini.
-
 Share {}
 Bagikan {}
 
@@ -20781,17 +21108,11 @@ Membaca siapa yang memiliki proyek ini…
 Close this window and open it again to try once more.
 Tutup jendela ini dan buka lagi untuk mencoba sekali lagi.
 
-Saving…
-Menyimpan…
-
 &Done
 &Selesai
 
 &Copy Link
 &Salin Tautan
-
-Wait for the server's answer.
-Tunggu jawaban server.
 
 Sees the schedule and everybody's changes as they are made
 Melihat jadwal dan perubahan semua orang saat dibuat
@@ -20886,9 +21207,6 @@ Untuk membagikannya kepada orang lain, mintalah {} atau administrator.
 Sign in to comment, to edit, or to keep this project among yours
 Masuk untuk berkomentar, mengedit, atau menyimpan proyek ini di antara milik Anda
 
-Choose who can open this project, and what they can do
-Pilih siapa yang dapat membuka proyek ini, dan apa yang dapat mereka lakukan
-
 Opening the project…
 Membuka proyek…
 
@@ -20909,9 +21227,6 @@ Nama proyek yang agak panjang
 
 Your Access
 Akses Anda
-
-Shared By
-Dibagikan Oleh
 
 Type the server address first.
 Ketik dahulu alamat server.
@@ -22857,8 +23172,8 @@ Windows dan Mac, gratis.
 A subscription gives your team one shared place for its schedules, lists and settings.
 Langganan memberi tim Anda satu tempat bersama untuk jadwal, daftar, dan pengaturannya.
 
-From CA$25 a month.
-Mulai CA$25 per bulan.
+From CA$19 a month.
+Mulai CA$19 per bulan.
 
 My project
 Proyek saya
@@ -25472,6 +25787,123 @@ Belum Dimulai
 
 In Progress
 Berjalan
+
+Counting the projects…
+Menghitung proyek…
+
+No projects yet
+Belum ada proyek
+
+1 project
+1 proyek
+
+{} projects
+{} proyek
+
+Open your company's projects in SAM Scheduler.
+Buka proyek perusahaan Anda di SAM Scheduler.
+
+Your browser opens. Sign in there as you do on the cloud site.
+Browser Anda akan terbuka. Masuklah di sana seperti di situs cloud.
+
+Finish signing in in your browser.
+Selesaikan proses masuk di browser Anda.
+
+The browser did not open? Copy the address
+Browser tidak terbuka? Salin alamatnya
+
+Connected
+Terhubung
+
+You are not on a company's team yet, and nobody has shared a project with you.
+Anda belum tergabung dalam tim perusahaan, dan belum ada yang membagikan proyek kepada Anda.
+
+Open SAM Scheduler
+Buka SAM Scheduler
+
+Your company is in File > Open Project there, beside the projects of this computer.
+Perusahaan Anda ada di File > Buka Proyek di sana, di samping proyek-proyek komputer ini.
+
+Check your schedule
+Periksa jadwal Anda
+
+Drop an XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
+Letakkan file XER atau XML untuk melihat 14 pemeriksaan standar, apa yang perlu diperbaiki dulu, dan laporan yang siap dicetak.
+
+Drop your file here
+Letakkan file Anda di sini
+
+Choose a File
+Pilih File
+
+XER, or XML from a planning program
+XER, atau XML dari program perencanaan
+
+It stays on your computer. Nothing is uploaded.
+File tetap di komputer Anda. Tidak ada yang diunggah.
+
+How do I know?
+Bagaimana saya bisa yakin?
+
+The check runs inside this page, and your browser lets the page load nothing but the check itself. It works with the network unplugged. The code is open.
+Pemeriksaan berjalan di dalam halaman ini, dan browser Anda tidak mengizinkan halaman ini memuat apa pun selain pemeriksaan itu sendiri. Tetap berfungsi walau jaringan diputus. Kodenya terbuka.
+
+Reading the check...
+Memuat pemeriksaan...
+
+Checking...
+Sedang memeriksa...
+
+Found
+Ditemukan
+
+Fix these first
+Perbaiki ini dulu
+
+Nothing fails
+Tidak ada yang gagal
+
+Print the Report
+Cetak Laporan
+
+Save the Report
+Simpan Laporan
+
+Save as Excel
+Simpan sebagai Excel
+
+Check Another File
+Periksa File Lain
+
+Open SAM in Your Browser
+Buka SAM di Browser Anda
+
+Want to fix it? SAM Scheduler is free. Import this file there.
+Ingin memperbaikinya? SAM Scheduler gratis. Impor saja file ini di sana.
+
+This file could not be checked
+File ini tidak dapat diperiksa
+
+Which project?
+Proyek yang mana?
+
+This file holds several projects. Choose the one to check.
+File ini berisi beberapa proyek. Pilih yang ingin diperiksa.
+
+More are in the report.
+Selebihnya ada di laporan.
+
+How to fix it
+Cara memperbaikinya
+
+Try the example
+Coba contohnya
+
+This is neither an XER nor an XML schedule. Export one from your planning program and try again.
+Ini bukan jadwal XER maupun XML. Ekspor dari program perencanaan Anda, lalu coba lagi.
+
+The file holds no project.
+File ini tidak berisi proyek.
 
 Activity/duration type changes require Preview and Commit: use workspace preview-resources / commit-resources (or lan preview-resources / commit-resources)
 Perubahan tipe aktivitas/durasi memerlukan Pratinjau dan Commit: gunakan workspace preview-resources / commit-resources (atau lan preview-resources / commit-resources)
@@ -28407,6 +28839,12 @@ Mengedit proyek tertaut memerlukan alur kerja grup yang ditinjau
 This change has no reviewed route to stage it with
 Perubahan ini tidak memiliki jalur tinjauan untuk disiapkan
 
+Pasted rows can only add activities.
+Baris yang ditempel hanya dapat menambahkan aktivitas.
+
+These rows change nothing.
+Baris-baris ini tidak mengubah apa pun.
+
 The wizard can only create an activity and its calendar, assignments and links.
 Wizard hanya dapat membuat aktivitas beserta kalender, penugasan, dan tautannya.
 
@@ -28641,17 +29079,26 @@ Input performa tersimpan sudah usang: input proyek atau Data Date berubah. Perik
 Earned-cost request Data Date differs from the current project
 Data Date permintaan earned cost berbeda dari proyek saat ini
 
-Choose at least one activity to link
-Pilih setidaknya satu aktivitas untuk ditautkan
+Enter at least one activity
+Masukkan setidaknya satu aktivitas
 
-At most {} relationships can be assigned at once
-Paling banyak {} hubungan dapat ditugaskan sekaligus
+At most {} activities can be added at once
+Paling banyak {} aktivitas dapat ditambahkan sekaligus
+
+Activity ID {} already exists (ignoring ASCII letter case)
+ID Aktivitas {} sudah ada (mengabaikan huruf besar/kecil ASCII)
 
 Activity {} cannot be linked to itself
 Aktivitas {} tidak dapat ditautkan ke dirinya sendiri
 
 {} is already a predecessor of {}
 {} sudah menjadi predecessor dari {}
+
+Choose at least one activity to link
+Pilih setidaknya satu aktivitas untuk ditautkan
+
+At most {} relationships can be assigned at once
+Paling banyak {} hubungan dapat ditugaskan sekaligus
 
 Unknown WBS
 WBS tidak dikenal
@@ -29132,9 +29579,6 @@ EPPM tidak menerbitkan layanan yang mengubah delegasi timesheet, sehingga SAM ak
 
 Personal
 Pribadi
-
-Shared
-Bersama
 
 Template catalog changed (revision {}). Reload and preview again.
 Katalog templat berubah (revisi {}). Muat ulang dan pratinjau lagi.
@@ -30887,6 +31331,36 @@ Profil {} tidak mengizinkan hak akses {}
 
 PREFER is a single database-wide row; with several rows SAM uses the lowest prefer_id
 PREFER adalah satu baris untuk seluruh database; jika ada beberapa baris, SAM memakai prefer_id terendah
+
+Row number
+Nomor baris
+
+There are no activity names in these rows.
+Tidak ada nama aktivitas dalam baris-baris ini.
+
+These are {} rows. One paste adds at most {}.
+Ini {} baris. Satu kali tempel menambahkan paling banyak {}.
+
+{} is not a duration.
+{} bukan durasi.
+
+{} is not a date.
+{} bukan tanggal.
+
+There is no working time between Start and Finish.
+Tidak ada waktu kerja antara Mulai dan Selesai.
+
+{} is this row itself.
+{} adalah baris ini sendiri.
+
+The lag in {} could not be read.
+Lag di {} tidak dapat dibaca.
+
+{} is no row here and no activity of the project.
+{} bukan baris di sini dan bukan aktivitas proyek.
+
+Activity ID {} is taken, so this row gets a new one.
+ID Aktivitas {} sudah dipakai, jadi baris ini mendapat yang baru.
 
 Commit current changes before reporting planned value
 Commit perubahan saat ini sebelum melaporkan planned value
@@ -34329,9 +34803,6 @@ Perubahan hubungan
 All changes
 Semua perubahan
 
-What
-Apa
-
 Nothing changed since {}.
 Tidak ada yang berubah sejak {}.
 
@@ -35285,6 +35756,18 @@ Earned value
 
 Summaries
 Ringkasan
+
+This version is from before the project's calculation rules were changed, so it cannot be brought back as it was. Nothing was changed.
+Versi ini berasal dari sebelum aturan perhitungan proyek diubah, sehingga tidak dapat dikembalikan seperti semula. Tidak ada yang diubah.
+
+Fields of the project, the WBS and the resources
+Field proyek, WBS, dan sumber daya
+
+{} stay as they are today, and this version does not fit them: {} Nothing was changed.
+{} tetap seperti sekarang, dan versi ini tidak cocok dengannya: {} Tidak ada yang diubah.
+
+This version is the same as the project is now. Nothing was changed.
+Versi ini sama dengan proyek sekarang. Tidak ada yang diubah.
 
 Enter at least one WBS change.
 Masukkan setidaknya satu perubahan WBS.
@@ -43371,6 +43854,57 @@ Check-in berubah sejak Pratinjau.
 The editable copy changed since Preview. Review the current copy again.
 Salinan yang dapat diedit berubah sejak Pratinjau. Tinjau lagi salinan saat ini.
 
+Sam&Sain Cloud could not be reached. Check your connection and try again.
+Sam&Sain Cloud tidak dapat dihubungi. Periksa koneksi Anda dan coba lagi.
+
+You are signed out of Sam&Sain Cloud. Open SAM Cloud and sign in again.
+Anda sudah keluar dari Sam&Sain Cloud. Buka SAM Cloud dan masuk lagi.
+
+This computer has no folder for SAM's settings.
+Komputer ini tidak memiliki folder untuk pengaturan SAM.
+
+SAM could not write {}: {}
+SAM tidak dapat menulis {}: {}
+
+The answer from Sam&Sain Cloud was not valid.
+Jawaban dari Sam&Sain Cloud tidak valid.
+
+SAM could not listen for the answer from your browser.
+SAM tidak dapat mendengarkan jawaban dari browser Anda.
+
+The cloud site's address is not valid.
+Alamat situs cloud tidak valid.
+
+The sign-in was cancelled.
+Proses masuk dibatalkan.
+
+The sign-in was not finished in the browser. Choose Sign In again.
+Proses masuk tidak diselesaikan di browser. Pilih Masuk lagi.
+
+Sam&Sain Cloud did not accept the sign-in. Choose Sign In again.
+Sam&Sain Cloud tidak menerima proses masuk. Pilih Masuk lagi.
+
+This company's projects cannot be opened with your account now. Open SAM Cloud to see why.
+Proyek perusahaan ini sekarang tidak dapat dibuka dengan akun Anda. Buka SAM Cloud untuk melihat alasannya.
+
+Too many tries. Wait a few minutes and try again.
+Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.
+
+Sam&Sain Cloud answered with an error ({}). Try again in a moment.
+Sam&Sain Cloud menjawab dengan kesalahan ({}). Coba lagi sebentar lagi.
+
+This is not the address of a company in Sam&Sain Cloud.
+Ini bukan alamat perusahaan di Sam&Sain Cloud.
+
+This sign-in is for another server, so SAM did not use it.
+Proses masuk ini untuk server lain, sehingga SAM tidak memakainya.
+
+You are signed out on this computer. Sam&Sain Cloud could not be reached, so sign out there too: open your account page and choose Sign out everywhere else.
+Anda sudah keluar di komputer ini. Sam&Sain Cloud tidak dapat dihubungi, jadi keluarlah juga di sana: buka halaman akun Anda dan pilih keluar di semua tempat lain.
+
+SAM Scheduler was not found on this computer. Install it, open it once, and try again. Its download page opens in your browser.
+SAM Scheduler tidak ditemukan di komputer ini. Pasang, buka sekali, lalu coba lagi. Halaman unduhannya terbuka di browser Anda.
+
 This computer could not make a random value for the sign-in.
 Komputer ini tidak dapat membuat nilai acak untuk proses masuk.
 
@@ -43380,29 +43914,14 @@ URL masuk SAM tidak valid.
 The SAM server could not be reached.
 Server SAM tidak dapat dijangkau.
 
-The cloud site's address is not valid.
-Alamat situs cloud tidak valid.
-
 Sam&Sain Cloud could not be reached. Check your connection and sign in again.
 Sam&Sain Cloud tidak dapat dijangkau. Periksa koneksi Anda dan masuk lagi.
 
 Sam&Sain Cloud did not accept the sign-in. Choose Sign in with Sam&Sain again.
 Sam&Sain Cloud tidak menerima proses masuk. Pilih Masuk dengan Sam&Sain lagi.
 
-The answer from Sam&Sain Cloud was not valid.
-Jawaban dari Sam&Sain Cloud tidak valid.
-
-This sign-in is for another server, so SAM did not use it.
-Proses masuk ini untuk server lain, sehingga SAM tidak memakainya.
-
 The sign-in was not finished on this page. Choose Sign in with Sam&Sain again.
 Proses masuk tidak diselesaikan di halaman ini. Pilih Masuk dengan Sam&Sain lagi.
-
-SAM could not listen for the answer from your browser.
-SAM tidak dapat mendengarkan jawaban dari browser Anda.
-
-The sign-in was cancelled.
-Proses masuk dibatalkan.
 
 The sign-in was not finished in the browser. Choose Sign in with Sam&Sain again.
 Proses masuk tidak diselesaikan di browser. Pilih Masuk dengan Sam&Sain lagi.
@@ -44243,6 +44762,9 @@ Proses masuk ini sudah kedaluwarsa atau tidak dapat dipakai di server ini. Masuk
 
 This link no longer works. Ask the person who sent it for a new one.
 Tautan ini tidak berfungsi lagi. Minta tautan baru kepada orang yang mengirimnya.
+
+There is already a project with the ID {} on this server. Choose another ID. Nothing was copied.
+Di server ini sudah ada proyek dengan ID {}. Pilih ID lain. Tidak ada yang disalin.
 
 SAM is busy with other people's requests. Wait a moment, then try again.
 SAM sedang sibuk dengan permintaan orang lain. Tunggu sebentar, lalu coba lagi.
@@ -45585,9 +46107,6 @@ Harbour Street
 Dig
 Galian
 
-Company
-Perusahaan
-
 A project write came in on a route that needs no write privilege.
 Penulisan proyek masuk lewat rute yang tidak memerlukan hak akses tulis.
 
@@ -45668,6 +46187,9 @@ Proyek dengan ID tujuan itu sudah ada. Pilih ID lain. Tidak ada yang disimpan.
 
 A project with that destination ID already exists.
 Proyek dengan ID tujuan itu sudah ada.
+
+This project has relationships with activities of other projects, which would point to nothing on the server. Remove them first, or copy the project within SAM without its external relationships.
+Proyek ini memiliki hubungan dengan aktivitas di proyek lain, yang di server tidak akan menunjuk ke apa pun. Hapus dahulu, atau salin proyek di dalam SAM tanpa hubungan eksternalnya.
 
 Command privileges
 Hak akses perintah
@@ -50004,11 +50526,17 @@ Dibandingkan dengan: {}, data date {}\n
 Data date: {}\n
 Data date: {}\n
 
+Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
+Setiap versi tersimpan proyek ini di server, terbaru lebih dulu. Jendela ini hanya menampilkannya: tidak mengubah proyek.
+
 Held by
 Ditahan oleh
 
 No {}
 Tidak ada {}
+
+Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
+Buka Proyek mencantumkan proyek di ruang kerja; pilih portofolio untuk menampilkan proyeknya saja. Buka Beberapa Proyek membuka beberapa sekaligus agar tautan dan sumber dayanya terlihat bersamaan.
 
 Packed: {}\n
 Dikemas: {}\n
@@ -50031,14 +50559,29 @@ SAM Scheduler berhenti karena kesalahan. Muat ulang halaman untuk membukanya lag
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 SAM terhenti tak terduga terakhir kali. Laporan crash disimpan di {}. Tidak ada yang dikirim ke mana pun.
 
+Saved (UTC)
+Disimpan (UTC)
+
+Saved by
+Disimpan oleh
+
 Schedule Health: {}\n
 Kesehatan Jadwal: {}\n
+
+Showing the newest {} versions.
+Menampilkan {} versi terbaru.
 
 Submission Pack {}\n
 Paket Pengajuan {}\n
 
 The XER file for project {} is attached.\n\n
 File XER untuk proyek {} terlampir.\n\n
+
+The request stopped before the server answered. Close this window and open it again.
+Permintaan terhenti sebelum server menjawab. Tutup jendela ini dan buka lagi.
+
+This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
+Versi ini: sisa biaya sumber daya bertanggal di Unit & Harga Sumber Daya dan Biaya Sumber Daya Aktivitas; pratinjau/terima/ekspor/pemulihan Level Sumber Daya terpisah, proyek, WBS, aktivitas, hubungan FS/SS/FF/SF dengan lag waktu kerja bertanda, shift kerja mingguan dan override bertanggal eksplisit, tanggal dan float, riwayat revisi, cadangan lokal, pertukaran proyek SAM/CSV, impor XER dengan file asli dipertahankan, dan ekspor XER.
 
 {} It is {} now.
 {} Sekarang {}.
@@ -50063,3 +50606,120 @@ File XER untuk proyek {} terlampir.\n\n
 
 {} started, {} finished, {} moved on{}
 {} dimulai, {} selesai, {} berlanjut{}
+
+The project finishes on {}.
+Proyek selesai pada {}.
+
+The project still finishes on {}.
+Proyek tetap selesai pada {}.
+
+The project finishes on {}, 1 day later than before ({}).
+Proyek selesai pada {}, 1 hari lebih lambat dari sebelumnya ({}).
+
+The project finishes on {}, 1 day earlier than before ({}).
+Proyek selesai pada {}, 1 hari lebih awal dari sebelumnya ({}).
+
+The project finishes on {}, {} days later than before ({}).
+Proyek selesai pada {}, {} hari lebih lambat dari sebelumnya ({}).
+
+The project finishes on {}, {} days earlier than before ({}).
+Proyek selesai pada {}, {} hari lebih awal dari sebelumnya ({}).
+
+That is after its Must Finish By date, {}.
+Itu setelah tanggal Harus Selesai Pada, {}.
+
+No activity finishes on another day.
+Tidak ada aktivitas yang selesai pada hari lain.
+
+Finish later: {}. Finish earlier: {}.
+Selesai lebih lambat: {}. Selesai lebih awal: {}.
+
+Became critical: {}. No longer critical: {}.
+Menjadi kritis: {}. Tidak lagi kritis: {}.
+
+Show every value that changes ({})
+Tampilkan semua nilai yang berubah ({})
+
+Finish now
+Selesai kini
+
+Float before
+Float dulu
+
+Float now
+Float kini
+
+The {} largest of {} are listed.
+Ditampilkan {} perubahan terbesar dari {}.
+
+Scheduled. The finish moved from {} to {}. The new dates show for everybody.
+Terjadwal. Tanggal selesai bergeser dari {} ke {}. Tanggal baru tampil bagi semua orang.
+
+1 relationship
+1 hubungan
+
+1 duration
+1 durasi
+
+1 constraint
+1 constraint
+
+1 calendar
+1 kalender
+
+1 WBS place
+1 posisi WBS
+
+1 name
+1 nama
+
+{} loops
+{} loop
+
+{} rates
+{} tarif
+
+1 sheet
+1 lembar
+
+{} sheets
+{} lembar
+
+{} highlighted
+{} disorot
+
+{} hours
+{} jam
+
+{} bytes
+{} byte
+
+{} copy
+Salinan {}
+
+{} calendar
+Kalender {}
+
+{} baseline
+{} baseline
+
+{} current
+{} saat ini
+
+{} delta
+Selisih {}
+
+{} total
+Total {}
+
+{} unknown
+{} tidak dikenal
+
+{} toolbar
+Toolbar {}
+
+{} changed
+{} berubah
+
+1 link
+1 hubungan

@@ -452,7 +452,7 @@ fn sides(ui: &mut egui::Ui, salt: &str, choices: &[Choice], chosen: Option<&Side
 
 /// The lists and the chart are this wide and tall on every page, so the window keeps its size; narrower in a window with less room.
 fn size(ui: &egui::Ui) -> egui::Vec2 {
-    egui::vec2(crate::dialogs::beside_column(ui, 660., "Save Report..."), 300.)
+    egui::vec2(crate::kit::beside_commands(ui, 660.), 300.)
 }
 
 /// How far the project finish moved, then the chart, the milestones or every change.

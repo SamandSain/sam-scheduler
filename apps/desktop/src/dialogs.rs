@@ -100,6 +100,7 @@ pub enum Dialog {
     /// The progress sheet: export and import.
     ProgressExport(Box<crate::progress_sheet_ui::ProgressExport>),
     ProgressImport(Box<crate::progress_sheet_ui::ProgressImport>),
+    PasteRows(Box<crate::paste_rows_ui::PasteRows>),
     Portfolios(Box<crate::portfolios_ui::Portfolios>),
     Obs(Box<crate::obs_ui::Obs>),
     GlobalSecurity(Box<crate::global_security_ui::GlobalSecurity>),
@@ -392,6 +393,9 @@ pub enum Dialog {
         date: String,
     },
     OpenProject,
+    /// Open Project on a computer connected to Sam&Sain Cloud (cloud_places_ui.rs).
+    #[cfg(not(target_arch = "wasm32"))]
+    OpenPlaces(Box<crate::cloud_places_ui::CloudPlaces>),
     /// UI-01 Welcome window at startup (crate::welcome_ui).
     Welcome,
     OpenTogether {
@@ -404,6 +408,8 @@ pub enum Dialog {
     ChangePassword(Box<crate::password_ui::ChangePassword>),
     /// Who can open the project, and its link (share_ui.rs).
     Share(Box<crate::share_ui::Share>),
+    /// Who changed what in the open shared project, and bringing a version back (history_ui.rs).
+    ProjectHistory(Box<crate::history_ui::History>),
     SharedDuration { id: String, hours: crate::compat_fields::DurationEdit },
     SharedSchedule { date: String, settings: Box<sam_domain::schedule::ScheduleSettings> },
     SharedOptions {
@@ -717,7 +723,7 @@ pub(crate) fn global_data_actions(ui: &mut egui::Ui, a: &mut sam_exchange::proje
         crate::theme::strong(ui, tr("Action"));
         ui.end_row();
         for (name, id, slot) in [("Calendars", "xer-global-calendars", &mut a.calendars), ("Resources", "xer-global-resources", &mut a.resources), ("Roles", "xer-global-roles", &mut a.roles), ("Currencies", "xer-global-currencies", &mut a.currencies)] {
-            let label = ui.label(name);
+            let label = ui.label(told(name));
             egui::ComboBox::from_id_salt(id).width(150.).selected_text(told(slot.label())).show_ui(ui, |ui| {
                 for choice in GlobalAction::ALL {
                     ui.selectable_value(slot, choice, told(choice.label()));
@@ -854,6 +860,10 @@ pub(crate) use sam_ui_kit::layout::{DIALOG_WIDTH, TEXT_MEASURE};
 /// The narrowest a dialog's body is drawn: enough for its title; below that the body is as wide as its controls (r18).
 pub(crate) const DIALOG_MIN_WIDTH: f32 = 260.;
 
+/// The cross in the corner of a window that does not fit the screen: its side, and its name.
+const CROSS: f32 = 22.;
+pub(crate) const CLOSE_THIS: &str = "Close this window";
+
 /// Starts the standard button column for the dialog drawn in this frame (show_dialog, before the dialog's controls): its top is
 /// the dialog's first line, its left edge `x`, a fixed place right of the controls' widest extent.
 pub(crate) fn column_start(ui: &egui::Ui, x: f32) {
@@ -863,8 +873,21 @@ pub(crate) fn column_start(ui: &egui::Ui, x: f32) {
     ui.ctx().data_mut(|d| {
         d.insert_temp(key, (top, 0_usize, x));
         d.insert_temp(key.with("clip"), clip);
+        // The column is as wide as its widest caption was a frame ago, so a column whose long caption has gone narrows again.
+        if let Some(widest) = d.get_temp::<f32>(key.with("widest")) {
+            d.insert_temp(key.with("width"), widest.max(COLUMN_BUTTON.x));
+        }
+        d.insert_temp(key.with("widest"), 0_f32);
     });
 }
+
+/// The width of this dialog's button column: the usual 112 points, or its widest caption's button in the language SAM speaks.
+fn column_width(ui: &egui::Ui) -> f32 {
+    ui.ctx().data(|d| d.get_temp::<f32>(column_key(ui).with("width"))).unwrap_or(COLUMN_BUTTON.x).max(COLUMN_BUTTON.x)
+}
+
+/// What the button column takes with its gap: nothing in a window that draws its own one beside its controls (kit::command_column).
+fn standard_column(ui: &egui::Ui) -> f32 { if crate::kit::commands_width(ui).is_some() { 0. } else { COLUMN_GAP + column_width(ui) } }
 
 /// The room a dialog's controls have in this window, in points (width, height): the window less the dialog frame's margins,
 /// and, across, the button column beside the controls. A dialog never extends beyond the window; its body scrolls in the
@@ -873,18 +896,9 @@ pub(crate) fn dialog_room(ui: &egui::Ui) -> egui::Vec2 {
     let screen = ui.ctx().content_rect();
     let margin = ui.spacing().window_margin.sum();
     egui::vec2(
-        (screen.width() - margin.x - 24. - COLUMN_GAP - COLUMN_BUTTON.x).max(200.),
+        (screen.width() - margin.x - 24. - standard_column(ui)).max(200.),
         screen.height() - margin.y - 56.,
 )
-}
-
-/// The width for the controls of a window that draws its own `kit::command_column` beside them, `widest` being its widest button: what
-/// this window has room for, so the buttons never leave the screen.
-pub(crate) fn beside_column(ui: &egui::Ui, wanted: f32, widest: &str) -> f32 {
-    let icon = 40.;
-    let column = (ui.painter().layout_no_wrap(tr(widest).to_owned(), crate::theme::font(crate::theme::BODY), crate::theme::INK).size().x + icon).max(crate::kit::COLUMN_W);
-    let bars = ui.spacing().scroll.allocated_width() + 10.;
-    wanted.min(dialog_room(ui).x - crate::kit::COLUMN_GAP - column - bars)
 }
 
 /// Makes the dialog frame as wide as its button column reaches, once every button of the column is placed (the buttons are
@@ -895,7 +909,11 @@ pub(crate) fn column_reserve(ui: &mut egui::Ui) {
     if n == 0 || x.is_nan() {
         return;
     }
-    let width: f32 = ui.ctx().data(|d| d.get_temp(key.with("width"))).unwrap_or(COLUMN_BUTTON.x);
+    let width = column_width(ui);
+    let widest: f32 = ui.ctx().data(|d| d.get_temp(key.with("widest"))).unwrap_or(0.);
+    if (widest.max(COLUMN_BUTTON.x) - width).abs() > 0.5 {
+        ui.ctx().request_discard("dialog button column width");
+    }
     let rect = egui::Rect::from_min_size(egui::pos2(x, top), egui::vec2(width, n as f32 * (COLUMN_BUTTON.y + COLUMN_STEP) - COLUMN_STEP));
     ui.allocate_rect(rect, egui::Sense::hover());
 }
@@ -928,19 +946,16 @@ pub(crate) fn column_text_width(ui: &egui::Ui, text: &str) -> f32 {
 }
 
 /// `column_button` for a button whose label needs `need` points: the column is the standard width (112) unless a label is wider,
-/// then that button and the ones under it take the wider width, so no label is ever wrapped or clipped (r13-uiwalk:
-/// "Open Selected Projects" wrapped to two lines and overlapped Cancel). The shared footers pass their label; a dialog
-/// that draws its own long-labelled button here passes `column_text_width` of the label.
+/// then every button of the column takes the wider width, so no label is ever wrapped or clipped (r13-uiwalk:
+/// "Open Selected Projects" wrapped to two lines and overlapped Cancel; 24 Dec 2026: the Russian "Check Schedule" did, and
+/// "Default" under it stood out of the column). A button tells its own width; `need` is for the shared footers, whose label is known.
 pub(crate) fn column_button_for(ui: &mut egui::Ui, need: f32, widget: impl egui::Widget) -> egui::Response {
     let key = column_key(ui);
     let Some((top, n, x)) = ui.ctx().data(|d| d.get_temp::<(f32, usize, f32)>(key)) else {
         return ui.add(widget);
     };
     let x = if x.is_nan() { ui.max_rect().right() + COLUMN_GAP } else { x };
-    // The widest label this frame's column has needed so far; the main button comes first, so Cancel and Help take its width.
-    let width_key = key.with("width");
-    let mut cur: f32 = if n == 0 { 0. } else { ui.ctx().data(|d| d.get_temp(width_key)).unwrap_or(0.) };
-    let width = COLUMN_BUTTON.x.max(need).max(cur).min(COLUMN_MAX);
+    let width = column_width(ui).max(need).min(COLUMN_MAX);
     let at = egui::pos2(x, top + n as f32 * (COLUMN_BUTTON.y + COLUMN_STEP));
     ui.ctx().data_mut(|d| d.insert_temp(key, (top, n + 1, x)));
     // Each column place keeps one id from frame to frame (an explicit salt, not the frame's running widget count), so
@@ -958,8 +973,16 @@ pub(crate) fn column_button_for(ui: &mut egui::Ui, need: f32, widget: impl egui:
         child.set_clip_rect(clip);
     }
     let response = child.add(widget);
-    cur = cur.max(width);
-    ui.ctx().data_mut(|d| d.insert_temp(width_key, cur));
+    // What the caption wants on one line, not the width it was drawn at.
+    let wants = response.intrinsic_size().map_or(0., |size| size.x.ceil()).max(need).clamp(COLUMN_BUTTON.x, COLUMN_MAX);
+    ui.ctx().data_mut(|d| {
+        d.insert_temp(key.with("width"), width.max(wants));
+        let widest = d.get_temp::<f32>(key.with("widest")).unwrap_or(0.);
+        d.insert_temp(key.with("widest"), widest.max(wants));
+    });
+    if wants > width + 0.5 {
+        ui.ctx().request_discard("dialog button column width");
+    }
     response
 }
 /// Enter presses the dialog's main button, as in the standard behaviour. True once,
@@ -1034,7 +1057,7 @@ pub(crate) fn source_summary(ui: &mut egui::Ui, report: &sam_exchange::project_i
                         c.admin_use_assigned_calendar_conversions,
 ),
                 ] {
-                    ui.label(format!("{label}: {}", if value { "On" } else { "Off" }));
+                    ui.label(format!("{}: {}", told(label), if value { tr("On") } else { tr("Off") }));
                 }
             });
         });
@@ -1228,8 +1251,15 @@ impl App {
             // r18: the body is as wide as its controls, down to
             // DIALOG_MIN_WIDTH, not 480 for every dialog (window rule 1, size to content).
             let body_w = if known_w > 0. { known_w.max(DIALOG_MIN_WIDTH) } else { DIALOG_WIDTH }.min(room.x);
-            let room = egui::vec2(body_w, room.y);
-            ui.set_max_width(room.x + COLUMN_GAP + COLUMN_BUTTON.x);
+            // A window that does not fit the screen scrolls, and its Close may be on the part out of sight: it gets a cross in its
+            // corner, which stays.
+            let known = crate::theme::fit_known(ui.ctx(), salt);
+            // Where the buttons beside the body are all in sight, Close or Cancel is among them and nothing is added.
+            let beside = egui::Id::new(salt).with("ways-beside");
+            let cross = (known.x > room.x + 1. || known.y > room.y + 1.) && !ui.ctx().data(|d| d.get_temp::<bool>(beside)).unwrap_or(false);
+            let room = egui::vec2(body_w, if cross { room.y - CROSS } else { room.y });
+            ui.set_max_width(room.x + standard_column(ui));
+            if cross { ui.allocate_space(egui::vec2(0., CROSS - ui.spacing().item_spacing.y)); }
             column_start(ui, ui.max_rect().left() + room.x + COLUMN_GAP);
             crate::dialog_help::set_current(ui.ctx(), crate::dialog_help::current_topic(&dialog));
             // The controls scroll inside the room the window leaves (both ways, solid bars) and the button column stays beside
@@ -1248,7 +1278,7 @@ impl App {
             ui.set_max_width(TEXT_MEASURE);
             // Reading windows keep the full width (Help: its topic text at the text measure made it taller than the window and it
             // took 40 frames to settle in the r18 walk).
-            if matches!(&dialog, Dialog::BaselineComparison { .. } | Dialog::Review { .. } | Dialog::Help(_)) { ui.set_min_width(DIALOG_WIDTH); }
+            if matches!(&dialog, Dialog::BaselineComparison { .. } | Dialog::Review { .. } | Dialog::Help(_)) { ui.set_min_width(DIALOG_WIDTH.min(room.x - 8.)); }
             if let Some(error)=&self.dialog_error {ui.colored_label(CRITICAL,told(error));crate::kit::rule(ui);}
             match &mut dialog {
                 Dialog::ActivityNumbering { prefix, base, step } => {
@@ -2053,6 +2083,9 @@ impl App {
                     (close, outcome) = draft.show(self, ui, ctx);
                     replacement = draft.next.take();
                 },
+                Dialog::PasteRows(draft) => {
+                    (close, outcome) = draft.show(self, ui, ctx);
+                },
                 Dialog::ProgressImport(draft) => {
                     (close, outcome) = draft.show(self, ui, ctx);
                     replacement = draft.next.take();
@@ -2178,6 +2211,19 @@ impl App {
                 },
                 Dialog::Share(window) => {
                     (close, outcome) = window.show(ui, ctx);
+                },
+                #[cfg(not(target_arch = "wasm32"))]
+                Dialog::OpenPlaces(window) => {
+                    let shown = window.show(ui, ctx, |id| self.project_file(id));
+                    (close, action) = (shown.close, shown.action);
+                    if let Some(next) = shown.replacement { replacement = Some(next); }
+                    if let Some(file) = shown.arrived { outcome = Some(self.keep_arrived(&file, ctx)); }
+                },
+                Dialog::ProjectHistory(window) => {
+                    let shown = window.show(ui, ctx, self.lan.dirty());
+                    (close, outcome) = (shown.close, shown.outcome);
+                    if let Some(next) = shown.action { action = Some(next); }
+                    if let Some(activity) = shown.go { self.go_to_activity(activity); close = true; }
                 },
                 Dialog::SignIn(draft) => {
                     let (back, result) = draft.show(ui, ctx);
@@ -2826,7 +2872,7 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                 },
                 Dialog::History {id}=>{
                     crate::theme::heading(ui, format!("Revision History \u{2014} {id}"));
-                    if self.lan.active() { self.shared_history_body(ui); } else {
+                    {
                     ui.label(tr("Restore brings back the old inputs. Commit saves them as a new version, even if the current project is damaged."));
                     if let Some(store)=&self.store {match store.history(id){
                         Ok(revisions)=>{if revisions.is_empty(){ui.label(tr("No committed revisions are available."));}
@@ -2863,7 +2909,9 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                                             },
                                             None=>{ui.label("");ui.label(tr("Could not be read"));ui.label("");}
                                         }
-                                        ui.horizontal(|ui|{
+                                        let across=ui.ctx().content_rect().width()>1100.;
+                                        // One under the other where both beside each other would reach past the window.
+                                        ui.with_layout(if across {egui::Layout::left_to_right(egui::Align::Center)} else {egui::Layout::top_down(egui::Align::Min)},|ui|{
                                             if ui.button(trs(format!("Restore revision {r}"))).clicked(){action=Some(Action::Recover(id.clone(),*r));close=true;}
                                             if ui.button(trs(format!("Export revision {r}\u{2026}"))).clicked(){replacement=Some(Dialog::ExportRevision{id:id.clone(),revision:*r,path:store.path().parent().unwrap_or(Path::new(".")).join(recovery_name(id,*r)).display().to_string()});}
                                         });
@@ -3287,9 +3335,17 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
             });
             });
             // Every dialog's Help button: one shared button in this frame.
+            let in_sight = column_bottom(ui).is_some_and(|bottom| bottom <= ui.ctx().content_rect().bottom());
+            ui.ctx().data_mut(|d| d.insert_temp(beside, in_sight));
             crate::dialog_help::footer(ui, &dialog);
             column_reserve(ui);
             crate::dialog_help::set_current(ui.ctx(), None);
+            if cross {
+                let frame = ui.min_rect();
+                let corner = egui::Rect::from_min_size(egui::pos2(frame.right() - CROSS, frame.top()), egui::Vec2::splat(CROSS));
+                let pressed = ui.scope_builder(egui::UiBuilder::new().max_rect(corner), |ui| crate::theme::close_cross(ui, CROSS, CLOSE_THIS)).inner;
+                if pressed.on_hover_text(tr(CLOSE_THIS)).clicked() { ui.close(); }
+            }
         });
         if failed_draft.is_some_and(|before| before != format!("{dialog:?}")) {
             if self.dialog_error.as_deref() == Some(self.message.as_str()) {

@@ -424,7 +424,7 @@ impl Jobs {
                 ui.label(trs(format!("Time zone {zone}")));
             }
             if let Some(due) = p["next_due"].as_str() {
-                ui.label(trs(format!("Next due {due} (UTC)")));
+                ui.label(trs(format!("Next due {}", crate::rate_display::moment(due))));
             }
             for e in p["effects"].as_array().into_iter().flatten() {
                 ui.label(e.as_str().unwrap_or_default());
@@ -444,7 +444,7 @@ impl Jobs {
                         "#{id} {} {} {}  {}",
                         r["job_id"].as_str().unwrap_or_default(),
                         state,
-                        r["finished_at"].as_str().or(r["started_at"].as_str()).or(r["queued_at"].as_str()).unwrap_or_default(),
+                        r["finished_at"].as_str().or(r["started_at"].as_str()).or(r["queued_at"].as_str()).map(crate::rate_display::moment).unwrap_or_default(),
                         r["error"].as_str().or(r["note"].as_str()).unwrap_or_default()
 ));
                     if let Some(due) = r["scheduled_for_local"].as_str() {

@@ -18,7 +18,8 @@ const GAP: Vec2 = Vec2::new(46., 14.);
 
 impl App {
     pub(crate) fn trace_logic_panel(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
+        // In a small window, or a language with long words, the last buttons go to a second line instead of off the edge.
+        ui.horizontal_wrapped(|ui| {
             crate::theme::strong(ui, tr("Trace Logic"));
             crate::kit::rule(ui);
             let mut p = self.trace_options.predecessor_levels;

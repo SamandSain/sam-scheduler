@@ -13,7 +13,7 @@ import collections, glob, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rust_strings import literals, phrase
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); LANG = os.path.join(ROOT, 'crates', 'lang', 'lang')
-PARTS = {'screen': ('apps/desktop/src', 'crates/ui-kit/src'), 'messages': ('crates/commands/src', 'crates/domain/src', 'crates/engine/src', 'crates/lan-client/src', 'apps/server/src'), 'files': ('crates/exchange/src', 'crates/storage/src')}
+PARTS = {'screen': ('apps/desktop/src', 'crates/ui-kit/src', 'apps/cloud/src', 'apps/check/src'), 'messages': ('crates/commands/src', 'crates/domain/src', 'crates/engine/src', 'crates/lan-client/src', 'apps/server/src'), 'files': ('crates/exchange/src', 'crates/storage/src')}
 SHOWN = ('tr', 'trs', 'told', 'word', 'lang::tr', 'lang::trs', 'lang::told', 'lang::word')
 # Never on the screen: a stop of the program, a log line, a name for the debugger, a query.
 HIDDEN = re.compile(r'expect|assert|panic|unreachable|debug_|log::|\.eq_ignore|strip_prefix|starts_with|ends_with|\.contains|\.execute|\.query|\.prepare|Digest|\.join$|env!|todo')
@@ -113,6 +113,8 @@ Submission {} of {} (data date {})
 def begins(literal):
     """A sentence that starts with a place, a number or a sign: "{} written to {}", "% Complete Type", "1 page"."""
     s = literal.strip('b"'); words = re.findall(r'(?<![\w{.:/_-])[A-Za-z][a-z]+(?![\w}:/_=(])', re.sub(r'\{[^{}]*\}', '{}', s))
+    # A count with its one word: "1 duration", "{n} durations".
+    if re.fullmatch(r'(1|\{[^{}]*\}) [a-z]{3,}', s): return True
     return bool(re.match(r'^(\{[^{}]*\}|%|#|\d)[ ,:(A-Z]', s)) and len(words) >= 2 and not re.search(r'[=<>\\|]|::|_|;(?! [a-z(])', s)
 
 def text_of(literal):

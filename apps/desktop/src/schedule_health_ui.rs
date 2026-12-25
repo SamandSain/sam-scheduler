@@ -201,7 +201,7 @@ impl ScheduleHealth {
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(kit::cols_width(&TABLE) + 2.);
+                ui.set_width(kit::drawn_width(ui, &TABLE) + 2.);
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
                 match &self.view {
                     None => {
@@ -274,7 +274,7 @@ impl ScheduleHealth {
             if view.not_counted > 0 {
                 theme::chip(ui, &format!("{} {}", view.not_counted, crate::lang::word(&view.not_counted_words)), theme::Chip::Slate);
             }
-            theme::strong(ui, &view.summary);
+            theme::strong(ui, told(&view.summary).into_owned());
         });
         if !view.fix_first.is_empty() {
             ui.label(egui::RichText::new(told(&view.fix_first)).color(theme::SECONDARY));

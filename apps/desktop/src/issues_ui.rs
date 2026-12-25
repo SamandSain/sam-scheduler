@@ -348,7 +348,7 @@ impl App {
                         }
                         ui.end_row();
                         for note in &shown.tracking.history {
-                            ui.label(date_shown(&note.at));
+                            ui.label(crate::rate_display::moment(&note.at));
                             ui.label(&note.by);
                             ui.label(told(&note.text));
                             ui.end_row();

@@ -126,6 +126,7 @@ pub(crate) fn catalog_rows(catalog: sam_commands::lan::ProjectCatalog) -> Vec<Ro
             (MustFinishBy, dates.and_then(|dates| dates.must_finish_by).unwrap_or_default()),
         ]);
         row.creation = project.creation.unwrap_or_default();
+        if project.created_utc { row.creation.date_added = row.creation.date_added.map(|at| at.and_utc().with_timezone(&chrono::Local).naive_local()); }
         if let Some(status) = project.status { row.fields.insert(Status, status); }
         if let Some(manager) = project.manager { row.fields.insert(Manager, manager); }
         row.eps_id = eps_id;
@@ -894,7 +895,7 @@ mod tests {
                 id: "A".into(), name: "Road".into(), revision: 1, editor_grant: false,
                 dates: None, eps: Some(id(placement)),
                 creation: Some(ProjectCreation::from_source(None, Some("2026-10-31 23:59:59"))),
-                status: Some("Active".into()), manager: None, shared_by: None,
+                status: Some("Active".into()), manager: None, shared_by: None, saved: None, here: Vec::new(), created_utc: false,
             }],
             eps_nodes: [
                 ("PARENT", "Portfolio", None), ("BEFORE", "Old Program", Some("PARENT")), ("AFTER", "New Program", Some("PARENT")),

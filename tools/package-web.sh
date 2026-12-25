@@ -70,6 +70,9 @@ mkdir "$stage/$name"
 cp -a "$dist/." "$stage/$name/"
 # Trunk leaves an empty lock file in its output folder; it is not part of the app.
 rm -f "$stage/$name/.trunk-lock"
+# A server gives out the page at / and everything else under /web/: the page is told so, or it looks for the words of a language beside itself.
+sed -i '0,/<meta charset="utf-8" \/>/s//&\n  <base href="\/web\/" \/>/' "$stage/$name/index.html"
+[ "$(grep -c '<base href="/web/" />' "$stage/$name/index.html")" = 1 ] || { echo "The page could not be told where its files are." >&2; exit 1; }
 
 # A fixed order, owner and time, so the same inputs make the same archive.
 tar --sort=name --owner=0 --group=0 --numeric-owner --mtime='2000-01-01 00:00:00 UTC' \

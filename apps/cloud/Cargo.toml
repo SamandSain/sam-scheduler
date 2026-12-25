@@ -1,0 +1,21 @@
+[package]
+name = "sam-cloud"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "SAM Cloud: connects SAM Scheduler on this computer to a company's projects on Sam&Sain Cloud."
+
+[dependencies]
+sam-lan-client.workspace = true
+sam-ui-kit.workspace = true
+sys-locale.workspace = true
+eframe.workspace = true
+
+[dev-dependencies]
+egui_kittest = { version = "0.37.0", default-features = false, features = ["eframe", "wgpu"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+sam-ui-kit = { workspace = true, features = ["test-state"] }
+
+[lints]
+workspace = true

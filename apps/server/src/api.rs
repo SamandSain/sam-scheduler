@@ -70,6 +70,7 @@ impl IntoResponse for Failure {
             Self::CategoriesConflict(revision) => (StatusCode::CONFLICT, "categories_revision_conflict", Some(*revision)),
             Self::FundingDictionaryConflict(revision) => (StatusCode::CONFLICT, "funding_dictionary_revision_conflict", Some(*revision)),
             Self::ProjectLocked(_) => (StatusCode::LOCKED, "project_locked", None),
+            Self::ProjectIdTaken(_) => (StatusCode::CONFLICT, "project_id_taken", None),
             Self::AdminRequired => (StatusCode::FORBIDDEN, "administrator_required", None),
             Self::GlobalPrivilegeRequired(_) => (StatusCode::FORBIDDEN, "global_privilege_required", None),
             Self::EpsConflict(revision) => (StatusCode::CONFLICT, "eps_revision_conflict", Some(*revision)),
@@ -231,6 +232,8 @@ fn application_api(store: Store) -> Router {
 .route("/api/v1/projects/{id}/lock", get(lock_status))
 .route("/api/v1/projects/{id}/revisions", get(revision_history))
 .route("/api/v1/projects/{id}/revisions/{revision}", get(revision_changes))
+.route("/api/v1/projects/{id}/revisions/{revision}/restore-preview", post(revision_restore_preview))
+.route("/api/v1/projects/{id}/revisions/{revision}/restore", post(revision_restore))
 .route("/api/v1/projects/{id}/check-schedule", post(check_schedule))
 .route("/api/v1/project-checker", post(project_checker))
 .route("/api/v1/projects/{id}/lock-exclusive", post(lock_exclusive))
@@ -254,6 +257,7 @@ fn application_api(store: Store) -> Router {
 .route("/api/v1/planner-profiles-preview", post(planner_profiles_preview))
 .route("/api/v1/new-project-preview", post(new_project_preview))
 .route("/api/v1/new-project", post(new_project_commit))
+.route("/api/v1/new-project-file", post(new_project_file))
 .route("/api/v1/admin/layout-scopes", post(admin_layout_scopes_commit))
 .route("/api/v1/admin/layout-scopes-preview", post(admin_layout_scopes_preview))
 .route("/api/v1/preferences", get(preferences_read))
@@ -511,7 +515,16 @@ async fn commit_managed_eps(
 }
 
 async fn project_catalog(State(store): State<Store>, account: Account) -> Result<Response, Failure> {
-    Ok(project_response(store.project_catalog(&account).await?))
+    let mut catalog = store.project_catalog(&account).await?;
+    for project in &mut catalog.projects { project.here = store.live.names(&project.id); }
+    Ok(project_response(catalog))
+}
+
+/// SAM's own project file as the body; `id` when it is to be added under another ID than its own.
+#[derive(serde::Deserialize)]
+struct NewId { id: Option<String> }
+async fn new_project_file(State(store): State<Store>, account: Account, Query(NewId { id }): Query<NewId>, body: Bytes) -> Result<Response, Failure> {
+    Ok(project_response(store.bring_in(&account, body.to_vec(), id).await?))
 }
 
 async fn project_checker(
@@ -2511,8 +2524,19 @@ async fn lock_status(State(store): State<Store>, account: Account, Path(id): Pat
 async fn revision_history(State(store): State<Store>, account: Account, Path(id): Path<String>) -> Result<Response, Failure> {
     Ok(project_response(store.revision_history(&account, &id).await?))
 }
-async fn revision_changes(State(store): State<Store>, account: Account, Path((id, revision)): Path<(String, i64)>) -> Result<Response, Failure> {
-    Ok(project_response(store.revision_changes(&account, &id, revision).await?))
+/// What a version changed since the one before it, or since `since`, for versions that follow each other.
+#[derive(serde::Deserialize)]
+struct Since { since: Option<i64> }
+async fn revision_changes(State(store): State<Store>, account: Account, Path((id, revision)): Path<(String, i64)>, Query(Since { since }): Query<Since>) -> Result<Response, Failure> {
+    Ok(project_response(store.revision_changes(&account, &id, revision, since).await?))
+}
+async fn revision_restore_preview(State(store): State<Store>, account: Account, Path((id, revision)): Path<(String, i64)>, body: Bytes) -> Result<Response, Failure> {
+    let request = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
+    Ok(project_response(store.preview_restore(&account, &id, revision, request).await?))
+}
+async fn revision_restore(State(store): State<Store>, account: Account, Path((id, revision)): Path<(String, i64)>, body: Bytes) -> Result<Response, Failure> {
+    let approval = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
+    Ok(project_response(store.commit_restore(&account, &id, revision, approval).await?))
 }
 async fn lock_exclusive(State(store): State<Store>, account: Account, Path(id): Path<String>) -> Result<Response, Failure> {
     Ok(project_response(store.take_exclusive(&account, &id).await?))

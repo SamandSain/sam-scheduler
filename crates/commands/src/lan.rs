@@ -30,6 +30,12 @@ pub struct RevisionEntry {
     pub saved_by: Option<String>,
     /// The connected app that saved it for the account, when one did.
     pub via_app: Option<String>,
+    /// That account's name, where the server knows one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// The version that was brought back with this one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub restored_from: Option<i64>,
 }
 
 /// The versions of a shared project, newest first (at most [`REVISION_HISTORY_LIMIT`]).
@@ -43,8 +49,46 @@ pub struct RevisionHistory {
 }
 
 pub const REVISION_HISTORY_LIMIT: i64 = 200;
+/// Changes of one person with less time than this between them are one line of the history.
+const ONE_LINE_MINUTES: i64 = 15;
 
-/// What one saved version of a shared project changed. `changes` is None for the first version there is.
+/// One line of a project's history: versions that one person, or one app for them, saved close together. SAM saves as people
+/// work, so one line can be many versions.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct HistoryLine {
+    /// The version before the first of them: what the line changed is the difference between this and `last.revision`.
+    /// None for the project's first version.
+    pub since: Option<i64>,
+    pub first_saved_at: String,
+    pub last: RevisionEntry,
+    pub versions: usize,
+}
+
+/// "YYYY-MM-DD HH:MM" as minutes, for comparing two of them.
+fn minutes(at: &str) -> Option<i64> {
+    chrono::NaiveDateTime::parse_from_str(at, "%Y-%m-%d %H:%M").ok().map(|at| at.and_utc().timestamp() / 60)
+}
+
+/// The lines of `history`, newest first. A version that was brought back and the project's first one stand alone.
+pub fn history_lines(history: &RevisionHistory) -> Vec<HistoryLine> {
+    let mut lines: Vec<HistoryLine> = Vec::new();
+    for (n, entry) in history.revisions.iter().enumerate() {
+        // The oldest version read may have older ones, which are then one number below it.
+        let since = history.revisions.get(n + 1).map(|older| older.revision).or((history.more && entry.revision > 1).then(|| entry.revision - 1));
+        let joins = lines.last().is_some_and(|line| {
+            let near = minutes(&line.first_saved_at).zip(minutes(&entry.saved_at)).is_some_and(|(later, earlier)| (0..ONE_LINE_MINUTES).contains(&(later - earlier)));
+            near && since.is_some() && line.last.saved_by == entry.saved_by && line.last.via_app == entry.via_app && line.last.restored_from.is_none() && entry.restored_from.is_none()
+        });
+        match lines.last_mut() {
+            Some(line) if joins => { line.since = since; line.first_saved_at.clone_from(&entry.saved_at); line.versions += 1; }
+            _ => lines.push(HistoryLine { since, first_saved_at: entry.saved_at.clone(), last: entry.clone(), versions: 1 }),
+        }
+    }
+    lines
+}
+
+/// What one saved version of a shared project changed, or several that follow each other. `changes` is None for the first
+/// version there is.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RevisionChanges {
     pub project_id: String,
@@ -177,6 +221,23 @@ pub struct CatalogProject {
     /// Who shared the project with this account, for "Shared with me"; None for the account's own and the team's projects.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shared_by: Option<String>,
+    /// When the latest version was saved, UTC "YYYY-MM-DD HH:MM", and by whom (an app names itself). Servers from 0.5 say so.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub saved: Option<(String, String)>,
+    /// Who has the project open now.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub here: Vec<String>,
+    /// `creation` is this server's own time, in UTC. A time from the file the project came from is as its planner wrote it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub created_utc: bool,
+}
+
+/// A project that came from somebody's own computer, as the server keeps it now.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BroughtIn {
+    pub project_id: String,
+    pub revision: i64,
+    pub name: String,
 }
 
 pub use sam_exchange::project_creation;

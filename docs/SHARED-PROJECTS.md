@@ -44,6 +44,28 @@ On a shared project these live on the server with the project, so the whole team
 
 The files you make (sheets, PDFs, the pack's folder, exports) are written where you choose on your computer, as before.
 
+## The history
+
+**History**, beside Share at the right end of the menu bar, lists who changed what, newest first. What one person saves within 15 minutes is one line; an AI app is named with the person it worked for. Pick a line to see each change with the value before and after, how far the project finish moved and how many activities have new dates. Click an activity to go to it. The **Changes** tab of the Activity Details is the same list for one activity.
+
+**Restore This Version** brings an earlier version back. SAM shows what would change first, then saves it as a new version. The versions after it stay in the history, so you can go back the same way.
+
+- It needs the right to edit every part of the project and to see its costs and resources.
+- Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today; the window names them.
+- The dates come back with the next Schedule.
+
+Somebody who may not see costs or resources sees the changes without them. Somebody who only opened the project's link sees no history.
+
+## Your company in Open Project
+
+If your company uses Sam&Sain Cloud, install **SAM Cloud**, a small program of its own, and sign in once in your browser. **File > Open Project** then shows the places at the left: On This Computer, your companies, and Shared with me. A company's list says who changed a project last and who has it open now.
+
+- **Copy to Cloud** puts a copy of a project from your computer on your company's server, with its baselines, layouts and dates.
+- **Copy to This Computer** brings a copy the other way.
+- The two copies are separate from then on, and neither ever replaces a project. If the ID is taken, SAM asks for another one or finds one.
+
+SAM never sees your password. Sign out in SAM Cloud, or on your account page, and the cloud projects are gone from SAM. The projects on your computer stay.
+
 ## Accounts and passwords
 
 - Change your own password: Edit > User Preferences > Password > Change Password... (the current one, the new one twice, then Confirm). Changing it keeps the sign-in you changed it from open and signs the account out of every other password sign-in (another computer, another window or a script that signed in with the password); a script's account token is not a password sign-in and keeps working. An administrator who sets someone's password with Set Password... ends all of that account's password sign-ins.

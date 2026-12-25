@@ -3021,6 +3021,9 @@ Geçerli proje yok
 SAM Scheduler — {}{}{}
 SAM Scheduler — {}{}{}
 
+Shared
+Paylaşılan
+
 Try-out: kept in this browser
 Deneme: bu tarayıcıda saklanır
 
@@ -5325,6 +5328,126 @@ Son tarihlere uyuyor
 Why the one in red: {}
 Kırmızı olanın nedeni: {}
 
+{} is copied. The project on this computer stays as it is.
+{} kopyalandı. Bu bilgisayardaki proje olduğu gibi kalır.
+
+Could not start the request: {}
+İstek başlatılamadı: {}
+
+Copy to This &Computer...
+Bu &Bilgisayara Kopyala...
+
+Link copied. It opens for the people who have this project.
+Bağlantı kopyalandı. Bu projeye sahip kişiler için açılır.
+
+This project's address is not valid.
+Bu projenin adresi geçerli değil.
+
+You do not see all of this project, such as its costs, so it cannot be copied whole. Ask an administrator of the company for a copy.
+Bu projenin tamamını, örneğin maliyetlerini göremiyorsunuz, bu yüzden bütün olarak kopyalanamaz. Şirketin bir yöneticisinden bir kopya isteyin.
+
+Local
+Yerel
+
+On This Computer
+Bu Bilgisayarda
+
+Cloud
+Bulut
+
+Shared with me
+Benimle paylaşılanlar
+
+There are no projects on this computer yet. Choose File > New to create one.
+Bu bilgisayarda henüz proje yok. Yeni bir proje oluşturmak için Dosya > Yeni'yi seçin.
+
+Waiting for the server…
+Sunucu bekleniyor…
+
+There are no projects here yet. Copy one from this computer: pick On This Computer, then Copy to Cloud.
+Burada henüz proje yok. Bu bilgisayardan bir proje kopyalayın: Bu Bilgisayarda'yı, ardından Buluta Kopyala'yı seçin.
+
+Last Change
+Son Değişiklik
+
+Open Now
+Şu An Açan
+
+Shared By
+Paylaşan
+
+You Are
+Rolünüz
+
+Nobody has shared a project with you yet.
+Henüz kimse sizinle proje paylaşmadı.
+
+Wait for the server's answer.
+Sunucunun yanıtını bekleyin.
+
+Select a project.
+Bir proje seçin.
+
+&Open
+&Aç
+
+Copy to &Cloud...
+&Buluta Kopyala...
+
+You are not on a company's team whose server is running.
+Sunucusu çalışan bir şirket ekibinde değilsiniz.
+
+Puts a copy of this project on your company's server
+Bu projenin bir kopyasını şirketinizin sunucusuna koyar
+
+Open &Several...
+&Birkaçını Aç...
+
+The workspace needs at least two projects
+Çalışma alanında en az iki proje olmalıdır
+
+Open several projects together, so their links and resources show at once
+Bağlantıları ve kaynakları aynı anda görünsün diye birkaç projeyi birlikte açın
+
+&Share...
+&Paylaş...
+
+Choose who can open this project, and what they can do
+Bu projeyi kimin açabileceğini ve ne yapabileceğini seçin
+
+Puts a copy of this project on this computer
+Bu projenin bir kopyasını bu bilgisayara koyar
+
+Copy &Link
+&Bağlantıyı Kopyala
+
+Copy {} to the cloud
+{} projesini buluta kopyala
+
+The whole project goes along: its baselines, layouts and dates. The project on this computer stays as it is, and the two are separate from then on.
+Proje bütünüyle gider: temel planları, yerleşimleri ve tarihleri. Bu bilgisayardaki proje olduğu gibi kalır ve ikisi artık birbirinden ayrıdır.
+
+Company
+Şirket
+
+Project ID there
+Oradaki Proje ID
+
+Copying the project…
+Proje kopyalanıyor…
+
+Type an ID for the project.
+Proje için bir ID yazın.
+
+{} has changes that are not saved. Save them first (Ctrl+S), then copy it.
+{} projesinde kaydedilmemiş değişiklikler var. Önce onları kaydedin (Ctrl+S), sonra kopyalayın.
+
+{} is on this computer now, as {}, because there is already a project {} here.
+{} artık bu bilgisayarda, {} kimliğiyle; çünkü burada zaten bir {} projesi var.
+
+{} is on this computer now.
+{} artık bu bilgisayarda.
+
 Code Description
 Kod Açıklaması
 
@@ -6003,8 +6126,8 @@ Başlamış veya başlamamış görevler ve kilometre taşları (başlangıç ki
 A secondary constraint is an on-or-after or on-or-before bound on the other of start and finish, and only a primary of that kind takes one. Start constraints do not move an activity that has started.
 İkincil kısıt, başlangıç ve bitişin diğeri için tarihinde veya sonrasında ya da tarihinde veya öncesinde sınırıdır ve yalnızca bu türde bir birincil kısıt onu alır. Başlangıç kısıtları başlamış aktiviteyi kaydırmaz.
 
-Changed by {} at {} (UTC)
-{} tarafından {} (UTC) tarihinde değiştirildi
+Changed by {} at {}
+{} tarafından {} tarihinde değiştirildi
 
 Unassigned
 Atanmamış
@@ -6978,6 +7101,9 @@ Program
 {} is available once the window's required choices or fields are filled in.
 {}, pencerede gerekli seçimler veya alanlar doldurulunca kullanılabilir.
 
+Close this window
+Bu pencereyi kapat
+
 {}: {}, {}, {} WBS
 {}: {}, {}, {} WBS
 
@@ -7374,17 +7500,11 @@ Proje Durumu
 Open Multiple Projects…
 Birden Fazla Proje Aç…
 
-The workspace needs at least two projects
-Çalışma alanında en az iki proje olmalıdır
-
 Open
 Aç
 
 Users...
 Kullanıcılar...
-
-Could not start the request: {}
-İstek başlatılamadı: {}
 
 Open Projects
 Projeleri Aç
@@ -8837,9 +8957,6 @@ Barındırma
 
 On-premises
 Kurum içi
-
-Cloud
-Bulut
 
 EPPM release
 EPPM sürümü
@@ -11775,14 +11892,20 @@ Import reads an XER or XML file and first shows what it holds and anything SAM c
 Opening projects
 Projeleri açma
 
-Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
-Proje Aç çalışma alanının projelerini listeler; yalnızca bir portföyün projelerini listelemek için onu seçin. Birden Fazla Proje Aç, bağlantıları ve kaynakları birlikte görünsün diye birkaç projeyi birlikte açar.
+Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once. On a computer that is connected to Sam&Sain Cloud with the SAM Cloud program, the places are at the left: On This Computer, each of your companies, and Shared with me. A company's list says who changed a project last and who has it open now, and a project you open there saves as you work. Copy to Cloud puts a copy of a project from this computer on your company's server, with its baselines, layouts and dates; Copy to This Computer brings one the other way. The two copies are separate from then on, and neither ever replaces a project. Sign out in the SAM Cloud program, and the cloud places are gone from SAM.
+Proje Aç, çalışma alanının projelerini listeler; yalnızca bir portföyün projelerini listelemek için o portföyü seçin. Birden çok proje açma komutu, bağlantıları ve kaynakları aynı anda görünsün diye birkaç projeyi birlikte açar. SAM Cloud programıyla Sam&Sain Cloud'a bağlı bir bilgisayarda yerler soldadır: Bu Bilgisayarda, şirketlerinizin her biri ve Benimle paylaşılanlar. Bir şirketin listesi projeyi en son kimin değiştirdiğini ve şu anda kimin açtığını gösterir; oradan açtığınız proje siz çalıştıkça kaydedilir. Buluta Kopyala, bu bilgisayardaki bir projenin kopyasını temel planları, yerleşimleri ve tarihleriyle birlikte şirketinizin sunucusuna koyar; Bu Bilgisayara Kopyala ise ters yönde bir kopya getirir. İki kopya artık birbirinden ayrıdır ve hiçbiri asla bir projenin yerine geçmez. SAM Cloud programında oturumu kapatırsanız bulut yerleri SAM'den kaybolur.
 
 Sharing a project
 Proje paylaşma
 
 Share (at the right end of the menu bar, or File > Share Project) chooses who can open the project you have open on your server, and each choice is saved at once. The project belongs to whoever made it; that person and administrators can share it, and editors too when Editors can share this project is on.\n\nA Viewer sees the schedule and everybody's changes as they are made. A Commenter also comments on activities. An Editor also changes the schedule. Restricted means only the people listed, and your team where the whole team opens every project, can open it. With the link open to anyone, whoever has it can look without signing in, and signs in to comment or edit. Closing the link ends it for good; the next one is new.\n\nPeople outside your team see no costs and rates unless you turn that on, and an editor who does not see them cannot change resources, costs or baselines. Remove takes the project away at once, also from somebody who has it open.\n\nCopy Link copies the project's address. Paste it into Open Shared Project, or open it in a browser. What others share with you is under Open Project, Display: Shared with me.
 Paylaş (menü çubuğunun sağ ucunda veya Dosya > Projeyi Paylaş) sunucunuzda açık olan projeyi kimin açabileceğini belirler ve her seçim hemen kaydedilir. Proje onu oluşturana aittir; o kişi ve yöneticiler, Düzenleyiciler bu projeyi paylaşabilir açıkken düzenleyiciler de paylaşabilir.\n\nGörüntüleyici programı ve herkesin değişikliklerini yapıldıkça görür. Yorumcu ayrıca aktivitelere yorum yapar. Düzenleyici ayrıca programı değiştirir. Kısıtlı, yalnızca listelenen kişilerin ve tüm ekibin her projeyi açtığı yerlerde ekibinizin açabileceği anlamına gelir. Bağlantı herkese açıkken bağlantıya sahip olan oturum açmadan bakabilir, yorum veya düzenleme için oturum açar. Bağlantıyı kapatmak onu kalıcı olarak sonlandırır; sonraki yenidir.\n\nEkibinizin dışındakiler siz açmadıkça maliyet ve birim fiyatları görmez; bunları görmeyen bir düzenleyici kaynak, maliyet veya temel planları değiştiremez. Kaldır, projeyi açık tutan kişiden bile hemen alır.\n\nBağlantıyı Kopyala projenin adresini kopyalar. Paylaşılan Proje Aç'a yapıştırın veya tarayıcıda açın. Başkalarının sizinle paylaştıkları Proje Aç altında, Gösterilen: Benimle paylaşılanlar'dadır.
+
+History of a shared project
+Paylaşılan bir projenin geçmişi
+
+History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history.
+Geçmiş (menü çubuğunun sağ ucunda Paylaş'ın yanında veya Yönetici > Proje Revizyon Geçmişi), açık olan paylaşılan projede kimin neyi değiştirdiğini en yeniden başlayarak gösterir. Bir kişinin kısa aralıklarla yaptığı değişiklikler tek satırdır; bir yapay zekâ uygulaması, adına çalıştığı kişiyle birlikte anılır. Her değişikliği önceki ve sonraki değeriyle görmek için bir satır seçin; bir aktiviteye gitmek için ona tıklayın. Göster, listeyi tek bir kişiyle sınırlar. Bu Sürümü Geri Yükle, daha eski bir sürümü geri getirir: SAM önce nelerin değişeceğini gösterir, sonra onu yeni bir sürüm olarak kaydeder; böylece hiçbir şey kaybolmaz ve aynı yolla geri dönebilirsiniz. Hesaplanan tarihler bir sonraki Programla işleminde geri gelir. Geri yüklemek için projenin her bölümünü düzenleme ve maliyetleriyle kaynaklarını görme yetkisi gerekir. Projenin, WBS'nin ve kaynakların kodları ve alanları, eşikler ve yansımalar bugünkü gibi kalır. Maliyetleri veya kaynakları görmesine izin verilmeyen biri değişiklikleri onlarsız görür; projenin yalnızca bağlantısını açan biri ise geçmişi görmez.
 
 Scheduling and leveling options
 Programlama ve dengeleme seçenekleri
@@ -12123,11 +12246,14 @@ Progress Sheet
 Export Progress Sheet writes the project's unfinished work for the next weeks to an Excel workbook, one sheet per WBS if you like, with the cells to fill shaded: actual start, actual finish, remaining duration and notes. The workbook carries the project's fingerprint and data date. Import Progress Sheet reads a filled workbook back: it checks the workbook belongs to this project, lists every value that changes and every value that needs you (an activity not in the project, a date that cannot be read, work out of sequence), and Apply sends the changes to Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
 İlerleme Sayfasını Dışa Aktar, projenin önümüzdeki haftalardaki bitmemiş işlerini bir Excel çalışma kitabına yazar; isterseniz WBS başına bir sayfa, doldurulacak hücreler gölgeli: fiili başlangıç, fiili bitiş, kalan süre ve notlar. Çalışma kitabı projenin parmak izini ve veri tarihini taşır. İlerleme Sayfasını İçe Aktar doldurulmuş bir kitabı okur: kitabın bu projeye ait olduğunu kontrol eder, değişen her değeri ve size ihtiyaç duyan her değeri (projede olmayan aktivite, okunamayan tarih, sıra dışı iş) listeler; Uygula değişiklikleri Değişiklikleri İncele'ye gönderir. Orada onaylayana kadar hiçbir şey değişmez; ardından projeyi programlayın (F9).
 
+Paste Rows
+Satır Yapıştır
+
+Copy rows in Excel, or in any other table, and press Ctrl+V in the Activities window. SAM works out what each column holds: activity names, durations, what comes before what. Click a column's name to change it. A plain number in Predecessors is a row number, as the sheet shows it; an Activity ID works too, and so do 3SS, 4FF-1d and 2FS+3d. Durations may be written as 5, 5 days, 2 weeks or 40h. Dates are used where there are no durations or predecessors. Red cells could not be read: point at a row to see why. Add puts the activities under the WBS element you had chosen, and one Undo takes them all back. Copying activities in SAM puts them on the clipboard as a table, for Excel.
+Excel'de veya başka bir tabloda satırları kopyalayın ve Aktiviteler penceresinde Ctrl+V tuşlarına basın. SAM her sütunun ne içerdiğini anlar: aktivite adları, süreler, neyin neden önce geldiği. Değiştirmek için bir sütunun adına tıklayın. Öncüller sütunundaki yalın bir sayı, sayfanın gösterdiği satır numarasıdır; Aktivite ID de olur, 3SS, 4FF-1d ve 2FS+3d de. Süreler 5, 5 gün, 2 hafta veya 40h olarak yazılabilir. Tarihler, süre veya öncül olmayan yerlerde kullanılır. Kırmızı hücreler okunamadı: nedenini görmek için bir satırın üzerine gelin. Ekle, aktiviteleri seçtiğiniz WBS öğesinin altına koyar ve tek bir Geri Al hepsini geri alır. SAM'de aktivite kopyalamak onları Excel için tablo olarak panoya koyar.
+
 On a shared server, copy the MCP address into your AI app and sign in. Check the app and account before allowing access. Read only allows previews and blocks saves. For an app that takes a header, make a personal token, copy it once and keep it private. Revoke a token or app in this window. For a local workspace, choose your AI app and copy the command-line entry. Copy creates the import and export folders. Review each save in your AI app. Admin Preferences > Options > Agents lists the projects where an agent can save without asking. See docs/COMMAND-LINE-AND-MCP.md.
 Paylaşılan sunucuda MCP adresini yapay zeka uygulamanıza kopyalayıp oturum açın. Erişime izin vermeden önce uygulamayı ve hesabı kontrol edin. Salt okunur, önizlemelere izin verir ve kayıtları engeller. Üst bilgi kabul eden bir uygulama için kişisel belirteç oluşturun, bir kez kopyalayın ve gizli tutun. Belirteci veya uygulamayı bu pencereden iptal edin. Yerel çalışma alanı için yapay zeka uygulamanızı seçip komut satırı girdisini kopyalayın. Kopyala, içe ve dışa aktarma klasörlerini oluşturur. Her kaydı yapay zeka uygulamanızda inceleyin. Yönetici Tercihleri > Seçenekler > Ajanlar, ajanın sormadan kaydedebileceği projeleri listeler. Bkz. docs/COMMAND-LINE-AND-MCP.md.
-
-This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
-Bu sürüm: Kaynak Birimleri ve Fiyatları ile Aktivite Kaynak Maliyetleri'nde tarihli kalan kaynak maliyetleri; ayrı Kaynak Dengeleme önizleme/kabul/dışa aktarma/kurtarma, projeler, WBS, aktiviteler, işaretli çalışma süresi gecikmeli FS/SS/FF/SF ilişkileri, haftalık çalışma vardiyaları ve açık tarihli geçersiz kılmalar, tarihler ve bolluk, revizyon geçmişi, yerel yedekler, SAM proje/CSV alışverişi, asıl dosyanın saklandığı XER içe aktarma ve XER dışa aktarma.
 
 SAM Scheduler calculates schedules with its own rules.
 SAM Scheduler programları kendi kurallarıyla hesaplar.
@@ -12273,6 +12399,9 @@ Sekme grupları, döşeme ve gizleyip gizlemediğinizi hatırlayan bir Durum Çu
 Shortcuts: Ctrl+O Open Project, Ctrl+S Save Changes, F9 Schedule, F10 Save Changes, Insert Add, Delete Remove, F5 Refresh.\n\nYour projects are kept on your company's SAM server, so you can open them from any computer. Use File > Open Project to open one and File > New to create one. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them. Every saved change is kept on the server, with its history. File > Sign Out ends your session.
 Kısayollar: Ctrl+O Proje Aç, Ctrl+S Değişiklikleri Kaydet, F9 Programla, F10 Değişiklikleri Kaydet, Insert Ekle, Delete Kaldır, F5 Yenile.\n\nProjeleriniz şirketinizin SAM sunucusunda tutulur, bu yüzden her bilgisayardan açabilirsiniz. Proje açmak için Dosya > Proje Aç'ı, oluşturmak için Dosya > Yeni'yi kullanın. Dört ana görünüm Projeler, Aktiviteler, WBS ve Kaynaklar'dır; üstteki sekmeler aralarında geçiş yapar. Kaydedilen her değişiklik geçmişiyle birlikte sunucuda tutulur. Dosya > Oturumu Kapat oturumunuzu sonlandırır.
 
+Your work is kept in this browser, on this computer, and is there when you come back. It goes when the browser's data is cleared, so export what you want to keep.\n\nChange a duration or a relationship, then press F9 to schedule. File > Samples opens the example projects, File > Import brings in a file of your own, and File > New starts a project. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them.\n\nShortcuts: F9 Schedule, Insert Add, Delete Remove, Ctrl+F Find.
+Çalışmanız bu bilgisayarda, bu tarayıcıda saklanır ve geri döndüğünüzde oradadır. Tarayıcı verileri temizlendiğinde silinir; bu yüzden saklamak istediklerinizi dışa aktarın.\n\nBir süreyi veya ilişkiyi değiştirin, ardından programlamak için F9'a basın. Dosya > Örnekler örnek projeleri açar, Dosya > İçe aktar kendi dosyanızı alır, Dosya > Yeni de bir proje başlatır. Projeler, Aktiviteler, WBS ve Kaynaklar dört ana görünümdür; üstteki sekmeler aralarında geçiş yapar.\n\nKısayollar: F9 Programla, Insert Ekle, Delete Kaldır, Ctrl+F Bul.
+
 Ctrl+O Open Project, Ctrl+S Save Changes, Ctrl+P Print, Ctrl+F Find, Insert Add, Delete Remove, F1 Help, F5 Refresh, F9 Schedule, Shift+F9 Schedule options, F10 Save Changes. Menus show their own shortcuts beside each command.
 Ctrl+O Proje Aç, Ctrl+S Değişiklikleri Kaydet, Ctrl+P Yazdır, Ctrl+F Bul, Insert Ekle, Delete Kaldır, F1 Yardım, F5 Yenile, F9 Programla, Shift+F9 Programlama seçenekleri, F10 Değişiklikleri Kaydet. Menüler her komutun yanında kendi kısayolunu gösterir.
 
@@ -12338,6 +12467,165 @@ Alt öğeler hizalandı {} {}
 
 Chart box template: {}
 Grafik kutusu şablonu: {}
+
+This server is older than your SAM. It lists the versions, and says what changed in them once it is updated.
+Bu sunucu SAM programınızdan eski. Sürümleri listeler; güncellendiğinde içlerinde nelerin değiştiğini de gösterir.
+
+The server
+Sunucu
+
+Today
+Bugün
+
+Yesterday
+Dün
+
+today
+bugün
+
+yesterday
+dün
+
+{} at {}
+{} saat {}
+
+Brought back version {}
+{} numaralı sürüm geri getirildi
+
+Brought the project in
+Proje içeri alındı
+
+No changes you can see
+Görebileceğiniz bir değişiklik yok
+
+1 change
+1 değişiklik
+
+{} changes
+{} değişiklik
+
+1 change, and scheduled
+1 değişiklik ve programlama
+
+{} changes, and scheduled
+{} değişiklik ve programlama
+
+The project finish moved from {} to {}.
+Proje bitişi {} tarihinden {} tarihine kaydı.
+
+Scheduled. No dates moved.
+Programlandı. Hiçbir tarih kaymadı.
+
+1 activity has new dates.
+1 aktivitenin tarihleri yeni.
+
+{} activities have new dates.
+{} aktivitenin tarihleri yeni.
+
+Version {} is back, saved as version {}. Schedule to get its dates.
+{} numaralı sürüm geri geldi ve {} numaralı sürüm olarak kaydedildi. Tarihlerini almak için programlayın.
+
+History: {}
+Geçmiş: {}
+
+Saving…
+Kaydediliyor…
+
+This is the project as it is now.
+Bu, projenin şu anki hâli.
+
+Save your own changes first.
+Önce kendi değişikliklerinizi kaydedin.
+
+&Restore This Version...
+&Bu Sürümü Geri Yükle...
+
+Shows what would change first
+Önce nelerin değişeceğini gösterir
+
+Everybody
+Herkes
+
+When
+Ne Zaman
+
+Who
+Kim
+
+What
+Ne
+
+Reading what changed…
+Değişiklikler okunuyor…
+
+Nobody changed this activity in the versions read.
+Okunan sürümlerde bu aktiviteyi kimse değiştirmemiş.
+
+{}, for {}
+{}, {} adına
+
+Reading older versions…
+Daha eski sürümler okunuyor…
+
+Look Further Back
+Daha Geriye Bak
+
+Reading the versions from the server...
+Sürümler sunucudan okunuyor...
+
+Older versions are on the server and not listed here.
+Daha eski sürümler sunucuda duruyor ve burada listelenmiyor.
+
+{}, for {}, {}
+{}, {} adına, {}
+
+Versions {} to {}
+{} - {} arası sürümler
+
+The project was brought in with this version, so there is nothing before it.
+Proje bu sürümle içeri alındı, bu yüzden ondan öncesi yok.
+
+The changes are in the parts named below.
+Değişiklikler aşağıda adı geçen bölümlerde.
+
+The dates were calculated again. Nobody changed anything by hand.
+Tarihler yeniden hesaplandı. Elle hiçbir şeyi kimse değiştirmedi.
+
+Nothing changed that you can see here.
+Burada görebileceğiniz hiçbir şey değişmedi.
+
+Also changed: {}
+Ayrıca değişen: {}
+
+The first {} of {} changes are listed.
+İlk {} değişiklik listeleniyor (toplam {}).
+
+Go to this activity
+Bu aktiviteye git
+
+For {}
+{} adına
+
+Bring back version {}, {}?
+{} numaralı sürüm ({}) geri getirilsin mi?
+
+Bring back version {}?
+{} numaralı sürüm geri getirilsin mi?
+
+It is saved as a new version, so nothing is lost: the versions after it stay in the history, and you can go back to them the same way. Everybody in the project sees the change at once.
+Yeni bir sürüm olarak kaydedilir, bu yüzden hiçbir şey kaybolmaz: ondan sonraki sürümler geçmişte kalır ve onlara aynı yolla dönebilirsiniz. Projedeki herkes değişikliği hemen görür.
+
+These stay as they are today: {}
+Bunlar bugünkü gibi kalır: {}
+
+What changes in the project:
+Projede neler değişiyor:
+
+History
+Geçmiş
+
+Who changed what in this project, and earlier versions
+Bu projede kimin neyi değiştirdiği ve önceki sürümler
 
 Modify
 Değiştir
@@ -12480,9 +12768,6 @@ Bu sorun için adlandırılmış kayıtlı İzleme yerleşimi yok.
 Issue Details
 Sorun Ayrıntıları
 
-History
-Geçmiş
-
 Notify
 Bildir
 
@@ -12513,8 +12798,8 @@ Ekleyen
 Note
 Not
 
-Notes are dated in UTC and kept in order. A note cannot be edited or removed once saved.
-Notlar UTC olarak tarihlenir ve sırayla tutulur. Kaydedilen not düzenlenemez veya kaldırılamaz.
+Notes are kept in order. A note cannot be edited or removed once saved.
+Notlar sırayla tutulur. Kaydedilen not düzenlenemez veya kaldırılamaz.
 
 Add Note
 Not Ekle
@@ -12831,8 +13116,8 @@ Silmeyi önizle; silmek için İşle
 Time zone {}
 Saat dilimi {}
 
-Next due {} (UTC)
-Sıradaki zaman {} (UTC)
+Next due {}
+Sıradaki zaman {}
 
 Runs of {}
 {} çalıştırmaları
@@ -13281,24 +13566,6 @@ Paylaşılan grup Dengelemesi kabul edildi ve yeniden açıldı.
 Shared Level settings saved.
 Paylaşılan Dengeleme ayarları kaydedildi.
 
-The request stopped before the server answered. Close this window and open it again.
-Sunucu yanıt vermeden istek durdu. Bu pencereyi kapatıp yeniden açın.
-
-Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
-Bu projenin sunucudaki tüm kayıtlı sürümleri, en yeniden başlayarak. Bu pencere yalnızca gösterir: projeyi değiştirmez.
-
-Reading the versions from the server...
-Sürümler sunucudan okunuyor...
-
-Saved (UTC)
-Kayıt zamanı (UTC)
-
-Saved by
-Kaydeden
-
-Showing the newest {} versions.
-En yeni {} sürüm gösteriliyor.
-
 Large text data fields are loaded on demand for this shared project, so editing, copying, printing and exporting wait until all of it is read. Choose Refresh (F5) to read all details, or turn off Edit > User Preferences > Application > Load large text data fields on demand.
 Bu paylaşılan projede büyük metin veri alanları istendikçe yüklenir; bu yüzden düzenleme, kopyalama, yazdırma ve dışa aktarma tümü okunana kadar bekler. Tüm ayrıntıları okumak için Yenile'yi (F5) seçin veya Düzen > Kullanıcı Tercihleri > Uygulama > Büyük metin veri alanlarını istendikçe yükle seçeneğini kapatın.
 
@@ -13584,6 +13851,9 @@ Aktivite ağını değiştirmeden önce bekleyen paylaşılan düzenlemeyi işle
 Commit (F10) or discard the pending shared edit before changing issues.
 Sorunları değiştirmeden önce bekleyen paylaşılan düzenlemeyi işleyin (F10) veya vazgeçin.
 
+This server is older than your SAM and cannot take pasted rows yet. Nothing was changed.
+Bu sunucu SAM sürümünüzden eski ve yapıştırılan satırları henüz alamıyor. Hiçbir şey değiştirilmedi.
+
 What the server saved does not match the change you confirmed. Refresh before retrying.
 Sunucunun kaydettiği, onayladığınız değişiklikle eşleşmiyor. Yeniden denemeden önce yenileyin.
 
@@ -13694,9 +13964,6 @@ Bu yerleşimdeki değişiklikleri kaydetmek ister misiniz?
 
 &No
 &Hayır
-
-&Open
-&Aç
 
 Choose one of the project's saved layouts; a built-in layout stays.
 Projenin kayıtlı yerleşimlerinden birini seçin; yerleşik yerleşim kalır.
@@ -14997,9 +15264,6 @@ Satırı bir düzey içeri, üstündeki satırın altına taşı
 {}, {} and {} others
 {}, {} ve {} kişi daha
 
-The server
-Sunucu
-
 Live with {}{}
 {}{} ile canlı
 
@@ -15747,9 +16011,6 @@ Gösterilen: Tüm projeler
 Type your SAM server address, then choose Sign In. Or paste the link to a project.
 SAM sunucunuzun adresini yazıp Oturum Aç'ı seçin. Veya bir proje bağlantısı yapıştırın.
 
-Waiting for the server…
-Sunucu bekleniyor…
-
 Choose Sign In to list the projects you can open.
 Açabileceğiniz projeleri listelemek için Oturum Aç'ı seçin.
 
@@ -15764,9 +16025,6 @@ Bu hesaba açık paylaşılan proje yok. Yönetici, Yönetici > Proje Erişimi..
 
 Select two or more projects to open together.
 Birlikte açmak için iki veya daha fazla proje seçin.
-
-Select a project.
-Bir proje seçin.
 
 &Refresh List
 Listeyi &Yenile
@@ -15791,9 +16049,6 @@ Kilit kontrol ediliyor…
 
 All projects
 Tüm projeler
-
-Shared with me
-Benimle paylaşılanlar
 
 This account sees no portfolios.
 Bu hesap hiçbir portföy görmüyor.
@@ -16304,6 +16559,81 @@ Yeni parola ile onayı aynı değil.
 
 Asking the server for its preview…
 Sunucudan önizlemesi isteniyor…
+
+What this column holds. Click to change it.
+Bu sütunun içeriği. Değiştirmek için tıklayın.
+
+1 new activity goes under {}.
+1 yeni aktivite {} altına eklenecek.
+
+{} new activities go under {}.
+{} yeni aktivite {} altına eklenecek.
+
+1 cell could not be read. It is red; the activity is added without it.
+1 hücre okunamadı. Kırmızıyla gösteriliyor; aktivite bu hücre olmadan eklenir.
+
+{} cells could not be read. They are red; the activities are added without them.
+{} hücre okunamadı. Kırmızıyla gösteriliyor; aktiviteler bu hücreler olmadan eklenir.
+
+1 Activity ID is taken or not allowed. The row gets a new one.
+1 Aktivite ID kullanımda veya izin verilmiyor. Satıra yenisi verilir.
+
+{} Activity IDs are taken or not allowed. The rows get new ones.
+{} Aktivite ID kullanımda veya izin verilmiyor. Satırlara yenileri verilir.
+
+Rows without a duration take the project's usual one, {}.
+Süresi olmayan satırlar projenin olağan süresini alır: {}.
+
+1 row has no name and is left out.
+1 satırın adı yok ve dışarıda bırakılıyor.
+
+{} rows have no name and are left out.
+{} satırın adı yok ve dışarıda bırakılıyor.
+
+The first row holds headings
+İlk satırda başlıklar var
+
+A plain number in Duration counts
+Süre sütunundaki yalın sayının birimi
+
+In dates like 03/04/27 comes first
+03/04/27 gibi tarihlerde önce gelen
+
+the day
+gün
+
+the month
+ay
+
+Schedule the project afterwards
+Ardından projeyi programla
+
+&Add 1 Activity
+1 Aktivite &Ekle
+
+&Add {} Activities
+{} Aktivite &Ekle
+
+Say which column holds the activity names.
+Aktivite adlarının hangi sütunda olduğunu belirtin.
+
+Added 1 activity. Undo takes it back.
+1 aktivite eklendi. Geri Al onu geri alır.
+
+Added {} activities. Undo takes them all back.
+{} aktivite eklendi. Geri Al hepsini geri alır.
+
+They have no dates yet: {}
+Henüz tarihleri yok: {}
+
+You can look at this project, not change it.
+Bu projeyi görüntüleyebilirsiniz ancak değiştiremezsiniz.
+
+Copy rows in Excel, or activities here, then paste.
+Excel'de satırları veya burada aktiviteleri kopyalayın, sonra yapıştırın.
+
+Press Ctrl+V to paste rows you copied in Excel.
+Excel'de kopyaladığınız satırları yapıştırmak için Ctrl+V tuşlarına basın.
 
 Refuse the import if an ID exists
 ID varsa içe aktarmayı reddet
@@ -20769,9 +21099,6 @@ E-posta Oluştur
 Link copied. Anyone who gets it can open the project.
 Bağlantı kopyalandı. Alan herkes projeyi açabilir.
 
-Link copied. It opens for the people who have this project.
-Bağlantı kopyalandı. Bu projeye sahip kişiler için açılır.
-
 Share {}
 {} projesini paylaş
 
@@ -20781,17 +21108,11 @@ Bu projeye kimlerin sahip olduğu okunuyor…
 Close this window and open it again to try once more.
 Yeniden denemek için bu pencereyi kapatıp açın.
 
-Saving…
-Kaydediliyor…
-
 &Done
 &Bitti
 
 &Copy Link
 Bağlantıyı &Kopyala
-
-Wait for the server's answer.
-Sunucunun yanıtını bekleyin.
 
 Sees the schedule and everybody's changes as they are made
 Programı ve herkesin değişikliklerini yapıldıkça görür
@@ -20886,9 +21207,6 @@ Başkasıyla paylaşmak için {} veya bir yöneticiden isteyin.
 Sign in to comment, to edit, or to keep this project among yours
 Yorum yapmak, düzenlemek veya bu projeyi kendi projeleriniz arasında tutmak için oturum açın
 
-Choose who can open this project, and what they can do
-Bu projeyi kimin açabileceğini ve ne yapabileceğini seçin
-
 Opening the project…
 Proje açılıyor…
 
@@ -20909,9 +21227,6 @@ Uzunca bir proje adı
 
 Your Access
 Erişiminiz
-
-Shared By
-Paylaşan
 
 Type the server address first.
 Önce sunucu adresini yazın.
@@ -22857,8 +23172,8 @@ Windows ve Mac, ücretsiz.
 A subscription gives your team one shared place for its schedules, lists and settings.
 Abonelik, ekibinize programları, listeleri ve ayarları için tek bir paylaşılan yer verir.
 
-From CA$25 a month.
-Aylık 25 CA$'dan başlayan fiyatlarla.
+From CA$19 a month.
+Aylık 19 CA$'dan başlayan fiyatlarla.
 
 My project
 Projem
@@ -25472,6 +25787,123 @@ Başlamadı
 
 In Progress
 Devam Ediyor
+
+Counting the projects…
+Projeler sayılıyor…
+
+No projects yet
+Henüz proje yok
+
+1 project
+1 proje
+
+{} projects
+{} proje
+
+Open your company's projects in SAM Scheduler.
+Şirketinizin projelerini SAM Scheduler'da açın.
+
+Your browser opens. Sign in there as you do on the cloud site.
+Tarayıcınız açılır. Bulut sitesinde yaptığınız gibi orada oturum açın.
+
+Finish signing in in your browser.
+Oturum açmayı tarayıcınızda tamamlayın.
+
+The browser did not open? Copy the address
+Tarayıcı açılmadı mı? Adresi kopyalayın
+
+Connected
+Bağlı
+
+You are not on a company's team yet, and nobody has shared a project with you.
+Henüz bir şirket ekibinde değilsiniz ve kimse sizinle proje paylaşmadı.
+
+Open SAM Scheduler
+SAM Scheduler'ı Aç
+
+Your company is in File > Open Project there, beside the projects of this computer.
+Şirketiniz orada Dosya > Proje Aç içinde, bu bilgisayarın projelerinin yanındadır.
+
+Check your schedule
+Programınızı kontrol edin
+
+Drop an XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
+Bir XER veya XML dosyasını bırakın; 14 standart kontrolü, önce neyi düzeltmeniz gerektiğini ve yazdırabileceğiniz bir raporu görün.
+
+Drop your file here
+Dosyanızı buraya bırakın
+
+Choose a File
+Dosya Seç
+
+XER, or XML from a planning program
+XER veya bir planlama programından XML
+
+It stays on your computer. Nothing is uploaded.
+Dosya bilgisayarınızda kalır. Hiçbir şey yüklenmez.
+
+How do I know?
+Bundan nasıl emin olabilirim?
+
+The check runs inside this page, and your browser lets the page load nothing but the check itself. It works with the network unplugged. The code is open.
+Kontrol bu sayfanın içinde çalışır ve tarayıcınız sayfanın kontrolün kendisinden başka bir şey yüklemesine izin vermez. Ağ bağlantısı kesikken de çalışır. Kod açıktır.
+
+Reading the check...
+Kontrol yükleniyor...
+
+Checking...
+Kontrol ediliyor...
+
+Found
+Bulunan
+
+Fix these first
+Önce bunları düzeltin
+
+Nothing fails
+Kalan kontrol yok
+
+Print the Report
+Raporu Yazdır
+
+Save the Report
+Raporu Kaydet
+
+Save as Excel
+Excel Olarak Kaydet
+
+Check Another File
+Başka Dosya Kontrol Et
+
+Open SAM in Your Browser
+SAM'i Tarayıcınızda Açın
+
+Want to fix it? SAM Scheduler is free. Import this file there.
+Düzeltmek ister misiniz? SAM Scheduler ücretsizdir. Bu dosyayı orada içe aktarın.
+
+This file could not be checked
+Bu dosya kontrol edilemedi
+
+Which project?
+Hangi proje?
+
+This file holds several projects. Choose the one to check.
+Bu dosyada birden fazla proje var. Kontrol edilecek olanı seçin.
+
+More are in the report.
+Diğerleri raporda.
+
+How to fix it
+Nasıl düzeltilir
+
+Try the example
+Örneği deneyin
+
+This is neither an XER nor an XML schedule. Export one from your planning program and try again.
+Bu bir XER veya XML programı değil. Planlama programınızdan bir tane dışa aktarıp yeniden deneyin.
+
+The file holds no project.
+Dosyada hiç proje yok.
 
 Activity/duration type changes require Preview and Commit: use workspace preview-resources / commit-resources (or lan preview-resources / commit-resources)
 Aktivite/süre tipi değişiklikleri Önizleme ve İşle gerektirir: workspace preview-resources / commit-resources komutlarını kullanın (veya lan preview-resources / commit-resources)
@@ -28407,6 +28839,12 @@ Bağlı projeleri düzenlemek, incelenen bir grup iş akışı gerektirir
 This change has no reviewed route to stage it with
 Bu değişikliği hazırlayacak incelenmiş bir yol yok
 
+Pasted rows can only add activities.
+Yapıştırılan satırlar yalnızca aktivite ekleyebilir.
+
+These rows change nothing.
+Bu satırlar hiçbir şeyi değiştirmiyor.
+
 The wizard can only create an activity and its calendar, assignments and links.
 Sihirbaz yalnızca bir aktivite ile takvimini, atamalarını ve bağlantılarını oluşturabilir.
 
@@ -28641,17 +29079,26 @@ Kayıtlı performans girdileri güncel değil: proje girdileri veya Veri Tarihi 
 Earned-cost request Data Date differs from the current project
 Kazanılmış maliyet isteğinin Veri Tarihi geçerli projeden farklı
 
-Choose at least one activity to link
-Bağlamak için en az bir aktivite seçin
+Enter at least one activity
+En az bir aktivite girin
 
-At most {} relationships can be assigned at once
-Bir seferde en fazla {} ilişki atanabilir
+At most {} activities can be added at once
+Bir seferde en fazla {} aktivite eklenebilir
+
+Activity ID {} already exists (ignoring ASCII letter case)
+{} Aktivite ID zaten var (ASCII harf büyüklüğü yok sayılır)
 
 Activity {} cannot be linked to itself
 {} aktivitesi kendisine bağlanamaz
 
 {} is already a predecessor of {}
 {} zaten {} aktivitesinin öncülü
+
+Choose at least one activity to link
+Bağlamak için en az bir aktivite seçin
+
+At most {} relationships can be assigned at once
+Bir seferde en fazla {} ilişki atanabilir
 
 Unknown WBS
 Bilinmeyen WBS
@@ -29132,9 +29579,6 @@ EPPM zaman çizelgesi vekillerini değiştiren bir hizmet sunmaz, bu yüzden SAM
 
 Personal
 Kişisel
-
-Shared
-Paylaşılan
 
 Template catalog changed (revision {}). Reload and preview again.
 Şablon kataloğu değişti (revizyon {}). Yeniden yükleyip tekrar önizleyin.
@@ -30887,6 +31331,36 @@ The profile {} does not allow privilege {}
 
 PREFER is a single database-wide row; with several rows SAM uses the lowest prefer_id
 PREFER, veritabanı genelinde tek satırdır; birden fazla satır varsa SAM en küçük prefer_id'yi kullanır
+
+Row number
+Satır numarası
+
+There are no activity names in these rows.
+Bu satırlarda aktivite adı yok.
+
+These are {} rows. One paste adds at most {}.
+Bunlar {} satır. Bir yapıştırma en fazla {} satır ekler.
+
+{} is not a duration.
+{} bir süre değil.
+
+{} is not a date.
+{} bir tarih değil.
+
+There is no working time between Start and Finish.
+Başlangıç ile Bitiş arasında çalışma süresi yok.
+
+{} is this row itself.
+{} bu satırın kendisi.
+
+The lag in {} could not be read.
+{} içindeki gecikme okunamadı.
+
+{} is no row here and no activity of the project.
+{} buradaki bir satır veya projenin bir aktivitesi değil.
+
+Activity ID {} is taken, so this row gets a new one.
+{} Aktivite ID kullanımda, bu nedenle bu satıra yenisi verilir.
 
 Commit current changes before reporting planned value
 Planlanan değeri raporlamadan önce geçerli değişiklikleri işleyin
@@ -34329,9 +34803,6 @@ Relationship changes
 All changes
 Tüm değişiklikler
 
-What
-Ne
-
 Nothing changed since {}.
 {} tarihinden beri hiçbir şey değişmedi.
 
@@ -35285,6 +35756,18 @@ Kazanılmış değer
 
 Summaries
 Özetler
+
+This version is from before the project's calculation rules were changed, so it cannot be brought back as it was. Nothing was changed.
+Bu sürüm, projenin hesaplama kuralları değiştirilmeden öncesine ait, bu yüzden eskisi gibi geri getirilemez. Hiçbir şey değiştirilmedi.
+
+Fields of the project, the WBS and the resources
+Projenin, WBS'nin ve kaynakların alanları
+
+{} stay as they are today, and this version does not fit them: {} Nothing was changed.
+{} bugünkü gibi kalır ve bu sürüm onlara uymuyor: {} Hiçbir şey değiştirilmedi.
+
+This version is the same as the project is now. Nothing was changed.
+Bu sürüm projenin şu anki hâliyle aynı. Hiçbir şey değiştirilmedi.
 
 Enter at least one WBS change.
 En az bir WBS değişikliği girin.
@@ -43371,6 +43854,57 @@ Teslim etme Önizlemeden sonra değişti.
 The editable copy changed since Preview. Review the current copy again.
 Düzenlenebilir kopya Önizlemeden sonra değişti. Geçerli kopyayı yeniden inceleyin.
 
+Sam&Sain Cloud could not be reached. Check your connection and try again.
+Sam&Sain Cloud'a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.
+
+You are signed out of Sam&Sain Cloud. Open SAM Cloud and sign in again.
+Sam&Sain Cloud oturumunuz kapalı. SAM Cloud'u açıp yeniden oturum açın.
+
+This computer has no folder for SAM's settings.
+Bu bilgisayarda SAM ayarları için bir klasör yok.
+
+SAM could not write {}: {}
+SAM {} konumuna yazamadı: {}
+
+The answer from Sam&Sain Cloud was not valid.
+Sam&Sain Cloud'dan gelen yanıt geçerli değildi.
+
+SAM could not listen for the answer from your browser.
+SAM tarayıcınızdan gelecek yanıtı dinleyemedi.
+
+The cloud site's address is not valid.
+Bulut sitesinin adresi geçerli değil.
+
+The sign-in was cancelled.
+Oturum açma iptal edildi.
+
+The sign-in was not finished in the browser. Choose Sign In again.
+Oturum açma tarayıcıda tamamlanmadı. Yeniden Oturum Aç'ı seçin.
+
+Sam&Sain Cloud did not accept the sign-in. Choose Sign In again.
+Sam&Sain Cloud oturum açmayı kabul etmedi. Yeniden Oturum Aç'ı seçin.
+
+This company's projects cannot be opened with your account now. Open SAM Cloud to see why.
+Bu şirketin projeleri şu anda hesabınızla açılamıyor. Nedenini görmek için SAM Cloud'u açın.
+
+Too many tries. Wait a few minutes and try again.
+Çok fazla deneme yapıldı. Birkaç dakika bekleyip yeniden deneyin.
+
+Sam&Sain Cloud answered with an error ({}). Try again in a moment.
+Sam&Sain Cloud bir hatayla yanıt verdi ({}). Biraz sonra yeniden deneyin.
+
+This is not the address of a company in Sam&Sain Cloud.
+Bu, Sam&Sain Cloud'daki bir şirketin adresi değil.
+
+This sign-in is for another server, so SAM did not use it.
+Bu oturum açma başka bir sunucu için, bu yüzden SAM kullanmadı.
+
+You are signed out on this computer. Sam&Sain Cloud could not be reached, so sign out there too: open your account page and choose Sign out everywhere else.
+Bu bilgisayarda oturumunuz kapatıldı. Sam&Sain Cloud'a ulaşılamadı, bu yüzden orada da oturumu kapatın: hesap sayfanızı açın ve diğer her yerde oturumu kapatmayı seçin.
+
+SAM Scheduler was not found on this computer. Install it, open it once, and try again. Its download page opens in your browser.
+Bu bilgisayarda SAM Scheduler bulunamadı. Kurun, bir kez açın ve yeniden deneyin. İndirme sayfası tarayıcınızda açılır.
+
 This computer could not make a random value for the sign-in.
 Bu bilgisayar oturum açma için rastgele bir değer üretemedi.
 
@@ -43380,29 +43914,14 @@ Geçersiz SAM oturum açma URL'si.
 The SAM server could not be reached.
 SAM sunucusuna ulaşılamadı.
 
-The cloud site's address is not valid.
-Bulut sitesinin adresi geçerli değil.
-
 Sam&Sain Cloud could not be reached. Check your connection and sign in again.
 Sam&Sain Cloud'a ulaşılamadı. Bağlantınızı kontrol edip yeniden oturum açın.
 
 Sam&Sain Cloud did not accept the sign-in. Choose Sign in with Sam&Sain again.
 Sam&Sain Cloud oturum açmayı kabul etmedi. Sam&Sain ile oturum aç'ı yeniden seçin.
 
-The answer from Sam&Sain Cloud was not valid.
-Sam&Sain Cloud'dan gelen yanıt geçerli değildi.
-
-This sign-in is for another server, so SAM did not use it.
-Bu oturum açma başka bir sunucu için, bu yüzden SAM kullanmadı.
-
 The sign-in was not finished on this page. Choose Sign in with Sam&Sain again.
 Oturum açma bu sayfada tamamlanmadı. Sam&Sain ile oturum aç'ı yeniden seçin.
-
-SAM could not listen for the answer from your browser.
-SAM tarayıcınızdan gelecek yanıtı dinleyemedi.
-
-The sign-in was cancelled.
-Oturum açma iptal edildi.
 
 The sign-in was not finished in the browser. Choose Sign in with Sam&Sain again.
 Oturum açma tarayıcıda tamamlanmadı. Sam&Sain ile oturum aç'ı yeniden seçin.
@@ -44243,6 +44762,9 @@ Bu oturumun süresi doldu veya bu sunucuda kullanılamıyor. Yeniden oturum aç�
 
 This link no longer works. Ask the person who sent it for a new one.
 Bu bağlantı artık çalışmıyor. Gönderen kişiden yenisini isteyin.
+
+There is already a project with the ID {} on this server. Choose another ID. Nothing was copied.
+Bu sunucuda {} kimlikli bir proje zaten var. Başka bir ID seçin. Hiçbir şey kopyalanmadı.
 
 SAM is busy with other people's requests. Wait a moment, then try again.
 SAM diğer kişilerin istekleriyle meşgul. Biraz bekleyip yeniden deneyin.
@@ -45585,9 +46107,6 @@ Liman Caddesi
 Dig
 Kazı
 
-Company
-Şirket
-
 A project write came in on a route that needs no write privilege.
 Yazma yetkisi gerektirmeyen bir yoldan proje yazma isteği geldi.
 
@@ -45668,6 +46187,9 @@ Bu hedef ID'li bir proje zaten var. Başka bir ID seçin. Hiçbir şey kaydedilm
 
 A project with that destination ID already exists.
 Bu hedef ID'li bir proje zaten var.
+
+This project has relationships with activities of other projects, which would point to nothing on the server. Remove them first, or copy the project within SAM without its external relationships.
+Bu projenin başka projelerin aktiviteleriyle ilişkileri var; bunlar sunucuda hiçbir şeyi göstermez. Önce onları kaldırın veya projeyi SAM içinde dış ilişkiler olmadan kopyalayın.
 
 Command privileges
 Komut yetkileri
@@ -50007,11 +50529,17 @@ SAM oturum açma isteği başlatılamadı.
 Data date: {}\n
 Veri tarihi: {}\n
 
+Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
+Bu projenin sunucudaki tüm kayıtlı sürümleri, en yeniden başlayarak. Bu pencere yalnızca gösterir: projeyi değiştirmez.
+
 Held by
 Tutan
 
 No {}
 {} yok
+
+Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
+Proje Aç çalışma alanının projelerini listeler; yalnızca bir portföyün projelerini listelemek için onu seçin. Birden Fazla Proje Aç, bağlantıları ve kaynakları birlikte görünsün diye birkaç projeyi birlikte açar.
 
 Packed: {}\n
 Paketlenme: {}\n
@@ -50040,8 +50568,17 @@ SAM Oturum Açma
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 SAM son seferde beklenmedik biçimde durdu. Çökme raporu {} konumuna kaydedildi. Hiçbir yere bir şey gönderilmedi.
 
+Saved (UTC)
+Kayıt zamanı (UTC)
+
+Saved by
+Kaydeden
+
 Schedule Health: {}\n
 Program Sağlığı: {}\n
+
+Showing the newest {} versions.
+En yeni {} sürüm gösteriliyor.
 
 Signed in to SAM as {}.
 SAM'de {} olarak oturum açıldı.
@@ -50057,6 +50594,12 @@ SAM oturum açma isteği durdu.
 
 The XER file for project {} is attached.\n\n
 {} projesinin XER dosyası ektedir.\n\n
+
+The request stopped before the server answered. Close this window and open it again.
+Sunucu yanıt vermeden istek durdu. Bu pencereyi kapatıp yeniden açın.
+
+This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
+Bu sürüm: Kaynak Birimleri ve Fiyatları ile Aktivite Kaynak Maliyetleri'nde tarihli kalan kaynak maliyetleri; ayrı Kaynak Dengeleme önizleme/kabul/dışa aktarma/kurtarma, projeler, WBS, aktiviteler, işaretli çalışma süresi gecikmeli FS/SS/FF/SF ilişkileri, haftalık çalışma vardiyaları ve açık tarihli geçersiz kılmalar, tarihler ve bolluk, revizyon geçmişi, yerel yedekler, SAM proje/CSV alışverişi, asıl dosyanın saklandığı XER içe aktarma ve XER dışa aktarma.
 
 {} It is {} now.
 {} Şimdi {}.
@@ -50081,3 +50624,120 @@ The XER file for project {} is attached.\n\n
 
 {} started, {} finished, {} moved on{}
 {} başladı, {} bitti, {} ilerledi{}
+
+The project finishes on {}.
+Proje {} tarihinde bitiyor.
+
+The project still finishes on {}.
+Proje yine {} tarihinde bitiyor.
+
+The project finishes on {}, 1 day later than before ({}).
+Proje {} tarihinde, öncekinden ({}) 1 gün geç bitiyor.
+
+The project finishes on {}, 1 day earlier than before ({}).
+Proje {} tarihinde, öncekinden ({}) 1 gün erken bitiyor.
+
+The project finishes on {}, {} days later than before ({}).
+Proje {0} tarihinde, öncekinden ({2}) {1} gün geç bitiyor.
+
+The project finishes on {}, {} days earlier than before ({}).
+Proje {0} tarihinde, öncekinden ({2}) {1} gün erken bitiyor.
+
+That is after its Must Finish By date, {}.
+Bu, En Geç Bitmesi Gereken tarihinden ({}) sonradır.
+
+No activity finishes on another day.
+Hiçbir aktivitenin bitiş günü değişmiyor.
+
+Finish later: {}. Finish earlier: {}.
+Daha geç biten: {}. Daha erken biten: {}.
+
+Became critical: {}. No longer critical: {}.
+Kritik olan: {}. Artık kritik olmayan: {}.
+
+Show every value that changes ({})
+Değişen tüm değerleri göster ({})
+
+Finish now
+Yeni bitiş
+
+Float before
+Önceki bolluk
+
+Float now
+Yeni bolluk
+
+The {} largest of {} are listed.
+{1} değişiklikten en büyük {0} tanesi listeleniyor.
+
+Scheduled. The finish moved from {} to {}. The new dates show for everybody.
+Programlandı. Bitiş {} tarihinden {} tarihine kaydı. Yeni tarihler herkese görünür.
+
+1 relationship
+1 ilişki
+
+1 duration
+1 süre
+
+1 constraint
+1 kısıt
+
+1 calendar
+1 takvim
+
+1 WBS place
+1 WBS yeri
+
+1 name
+1 ad
+
+{} loops
+{} döngü
+
+{} rates
+{} birim fiyat
+
+1 sheet
+1 sayfa
+
+{} sheets
+{} sayfa
+
+{} highlighted
+{} vurgulu
+
+{} hours
+{} saat
+
+{} bytes
+{} bayt
+
+{} copy
+{} kopyası
+
+{} calendar
+{} takvimi
+
+{} baseline
+{} (temel plan)
+
+{} current
+{} (geçerli)
+
+{} delta
+{} (fark)
+
+{} total
+Toplam: {}
+
+{} unknown
+{} bilinmeyen
+
+{} toolbar
+{} araç çubuğu
+
+{} changed
+{} değişti
+
+1 link
+1 ilişki

@@ -58,19 +58,22 @@ pub(crate) enum ClipboardKey {
 /// and Ctrl+V (and on Windows Shift+Delete, Ctrl+Insert and Shift+Insert) into egui's Cut, Copy and Paste events
 /// and sends no key press for them (egui-winit 0.37 `on_keyboard_input`), so a key-press check alone never fires
 /// there; a test harness or another back end sends the key press instead. Either one is read here.
-pub(crate) fn take_clipboard_key(ctx: &egui::Context) -> Option<ClipboardKey> {
+pub(crate) fn take_clipboard_key(ctx: &egui::Context) -> Option<ClipboardKey> { take_clipboard(ctx).map(|(key, _)| key) }
+/// As `take_clipboard_key`, with the text a Paste brings (none where only the key press is known).
+pub(crate) fn take_clipboard(ctx: &egui::Context) -> Option<(ClipboardKey, Option<String>)> {
     ctx.input_mut(|i| {
         if let Some(index) = i.events.iter().position(|e| matches!(e, egui::Event::Cut | egui::Event::Copy | egui::Event::Paste(_))) {
             return Some(match i.events.remove(index) {
-                egui::Event::Cut => ClipboardKey::Cut,
-                egui::Event::Copy => ClipboardKey::Copy,
-                _ => ClipboardKey::Paste,
+                egui::Event::Cut => (ClipboardKey::Cut, None),
+                egui::Event::Copy => (ClipboardKey::Copy, None),
+                egui::Event::Paste(text) => (ClipboardKey::Paste, Some(text)),
+                _ => return None,
             });
         }
         [(Key::X, ClipboardKey::Cut), (Key::C, ClipboardKey::Copy), (Key::V, ClipboardKey::Paste)]
 .into_iter()
 .find(|(key, _)| i.consume_key(Modifiers::COMMAND, *key))
-.map(|(_, clip)| clip)
+.map(|(_, clip)| (clip, None))
     })
 }
 /// Where a toolbar button is drawn: the top strip, the left dock (window tiles) or the right dock (icon column).
@@ -91,11 +94,37 @@ fn dock_tile_metrics(mode: u8) -> (f32, f32, f32, f32, f32, f32) {
     }
 }
 
-/// The caption's size in a tile `room` wide: smaller when one of its words is wider than the tile, because a word never breaks in the
-/// middle ("supplémentaire").
+/// The caption's size in a tile `room` wide: smaller when one of its words would go on in the next line, because a word never breaks in
+/// the middle ("supplémentaire", "Vorgangsansicht"). Asked of the line breaker itself, for both weights a tile draws. Chinese, Japanese
+/// and Korean break between any two signs, so they keep their size.
 fn dock_text_size(ui: &egui::Ui, caption: &str, size: f32, room: f32) -> f32 {
-    let widest = caption.split_whitespace().map(|word| ui.painter().layout_no_wrap(word.to_owned(), crate::theme::semibold(size), INK).size().x).fold(0., f32::max);
-    if widest <= room { size } else { (size * (room - 1.) / widest).max(7.) }
+    if caption.chars().any(|c| c >= '\u{2e80}') {
+        return size;
+    }
+    let mut size = size;
+    while size > 7. && [crate::theme::font(size), crate::theme::semibold(size)].into_iter().any(|font| breaks_a_word(ui, caption, font, room)) {
+        size -= 0.25;
+    }
+    size
+}
+
+/// Whether this caption, wrapped at `room`, has a word that goes on in the next line (a break after a hyphen is none).
+fn breaks_a_word(ui: &egui::Ui, caption: &str, font: egui::FontId, room: f32) -> bool {
+    let lines = ui.painter().layout_job(egui::text::LayoutJob::simple(caption.to_owned(), font, INK, room));
+    let lines: Vec<String> = lines.rows.iter().map(|r| r.text()).collect();
+    let pieces: usize = lines.iter().map(|l| l.split_whitespace().count()).sum();
+    let hyphens = lines.iter().rev().skip(1).filter(|l| l.ends_with('-')).count();
+    pieces != caption.split_whitespace().count() + hyphens
+}
+
+/// A tile's caption: a compound word too long for the tile takes the hyphen a printed page would give it, because at one line it would be
+/// too small to read (7 points instead of 12).
+fn dock_caption<'a>(ui: &egui::Ui, caption: &'a str, size: f32, room: f32) -> std::borrow::Cow<'a, str> {
+    const COMPOUNDS: [(&str, &str); 3] = [("Ressourcenzuordnungen", "Ressourcen-zuordnungen"), ("Resourcetoewijzingen", "Resource-toewijzingen"), ("Voortgangsbewaking", "Voortgangs-bewaking")];
+    match COMPOUNDS.iter().find(|(whole, _)| *whole == caption) {
+        Some((_, parted)) if breaks_a_word(ui, caption, crate::theme::semibold(size), room) => (*parted).into(),
+        _ => caption.into(),
+    }
 }
 
 /// How tall dock_tile draws a tile with this caption at `mode` in a column `width` wide (side_toolbars picks the size from it).
@@ -104,6 +133,7 @@ fn dock_tile_height(ui: &egui::Ui, caption: &str, mode: u8, width: f32) -> f32 {
     let text_height = if mode >= 2 {
         0.
     } else {
+        let caption = &*dock_caption(ui, caption, size, width - 6.);
         let size = dock_text_size(ui, caption, size, width - 6.);
         let job = egui::text::LayoutJob::simple(caption.to_owned(), crate::theme::semibold(size), INK, width - 6.);
         ui.painter().layout_job(job).size().y
@@ -119,6 +149,7 @@ fn dock_tile(ui: &mut egui::Ui, icon: Option<crate::icons::IconId>, caption: &st
     let mode = ui.ctx().data(|d| d.get_temp::<u8>(egui::Id::new("dock-compact"))).unwrap_or(0);
     let (top, icon_size, gap, bottom, size, least) = dock_tile_metrics(mode);
     let color = if !enabled { crate::theme::DISABLED_TEXT } else if selected { crate::theme::BLUE_DEEP } else { INK };
+    let caption = &*dock_caption(ui, caption, size, width - 6.);
     let size = if mode >= 2 { size } else { dock_text_size(ui, caption, size, width - 6.) };
     let font = if selected { crate::theme::semibold(size) } else { crate::theme::font(size) };
     let mut job = egui::text::LayoutJob::simple(if mode >= 2 { String::new() } else { caption.to_owned() }, font, color, width - 6.);
@@ -241,6 +272,9 @@ pub struct App {
     pub(crate) planner_eps: sam_domain::eps::Directory,
     pub rows: Rows,
     pub activity_rows: Rows,
+    /// The table SAM put on the computer's clipboard when activities were copied, to know it again at Paste (paste_rows_ui.rs).
+    pub(crate) copied_text: Option<String>,
+    pub(crate) paste_wait: u8,
     pub collapsed_activity_groups: BTreeSet<String>,
     pub collapsed_activity_project: String,
     /// Tools > Disable Auto-Reorganization.
@@ -279,6 +313,8 @@ pub struct App {
     pub(crate) problem: crate::problem_report::Watch,
     /// The other people in the open shared project (live_ui.rs).
     pub(crate) live: crate::live_ui::Live,
+    /// What the Changes tab of the Activity Details has read of the open shared project (history_ui.rs).
+    pub(crate) activity_changes: Option<Box<crate::history_ui::History>>,
     /// A project's link that is being opened, and the one this window visits without a sign-in (share_ui.rs).
     pub(crate) following_link: Option<crate::share_ui::Following>,
     pub(crate) visited: Option<String>,
@@ -294,6 +330,11 @@ pub struct App {
     /// Ctrl+F or Edit > Find: focus the quick-find field on the next draw.
     pub focus_find: bool,
     pub find_scroll_to: Option<String>,
+    /// In the browser: a laptop's page is low under the browser's own bars, so a low window gives the schedule its room first
+    /// (one row of toolbars, and the details' tabs alone until an activity is chosen).
+    pub(crate) saves_height: bool,
+    /// The details showed only their tabs in the last frame.
+    details_waited: bool,
     pub step_draft: crate::steps_ui::StepDraft,
     pub notebook_draft: crate::notebook_ui::NotebookDraft,
     pub issue_draft: Option<crate::issue_draft::IssueDraft>,
@@ -412,6 +453,9 @@ pub struct App {
     /// The workspace lock that makes the open local project read-only here, as its words (rule 5); read with the rows.
     pub(crate) project_lock_note: Option<String>,
 }
+/// A browser window lower than this keeps its toolbars to one row (a laptop's is 600 to 750 points high).
+const LOW_WINDOW: f32 = 700.;
+
 impl App {
     pub fn new(path: PathBuf) -> Self {
         let mut app = Self {
@@ -435,6 +479,8 @@ impl App {
             planner_eps: Default::default(),
             rows: Rows::default(),
             activity_rows: Rows::default(),
+            copied_text: None,
+            paste_wait: 0,
             collapsed_activity_groups: BTreeSet::new(),
             collapsed_activity_project: String::new(),
             reorganization: Default::default(),
@@ -460,6 +506,7 @@ impl App {
             outside_saves: Default::default(),
             problem: Default::default(),
             live: Default::default(),
+            activity_changes: None,
             layout_preview: None,
             projects_chart_preview: None,
             quick_find: String::new(),
@@ -468,6 +515,8 @@ impl App {
             frame: Default::default(),
             focus_find: false,
             find_scroll_to: None,
+            saves_height: crate::menus::browser(),
+            details_waited: false,
             step_draft: Default::default(),
             notebook_draft: Default::default(),
             issue_draft: None,
@@ -588,6 +637,8 @@ impl App {
 .is_some_and(|session| session.document().source_xer.is_some())
     }
     pub fn open_dialog(&mut self, dialog: Dialog) {
+        #[cfg(not(target_arch = "wasm32"))]
+        let dialog = if matches!(dialog, Dialog::OpenProject) { self.open_project_window() } else { dialog };
         if self.lan.busy() {
             self.report(Err("A shared workspace request is still running.".into()));
             return;
@@ -651,13 +702,13 @@ impl App {
             // it and its import sends one Preview through the activity route (4 Dec 2026).
             | Dialog::ScheduleHealth(_) | Dialog::HealthMark(_) | Dialog::HealthExport(_) | Dialog::ScheduleReports(_) | Dialog::ReportPreview(_)
             | Dialog::SubmissionPack(_) | Dialog::PackBuilt(_) | Dialog::TimeImpact(_) | Dialog::TimeImpactResult(_) | Dialog::ProgressExport(_)
-            | Dialog::ProgressImport(_)
+            | Dialog::ProgressImport(_) | Dialog::PasteRows(_)
             // A shared project's own file exports (XER, XML, CSV,.sam.json) read only the open project, written from its saved
             // version (browser walkthrough 2, W5; desktop and browser alike).
             | Dialog::File { action: FileAction::ExportSam | FileAction::ExportCsv | FileAction::ExportXer | FileAction::ExportXml, .. }
             // The shared server's own windows (design\0.4\SHARED-SERVER.md, end test pass): signing in and changing one's
             // own password belong to a shared project above all.
-            | Dialog::SignIn(_) | Dialog::ChangePassword(_) | Dialog::Share(_)
+            | Dialog::SignIn(_) | Dialog::ChangePassword(_) | Dialog::Share(_) | Dialog::ProjectHistory(_)
 ) && !(matches!(&dialog, Dialog::ActivityFields { .. })
             && self.can_view_retained_activity_fields()) {
             self.report(Err("This dialog is unavailable for a shared project.".into()));
@@ -1962,7 +2013,7 @@ impl App {
     }
 
     /// The ID an imported project takes when the workspace already holds one with its ID (ID-1, ID-2,...); None when it is free.
-    fn free_import_id(&self, id: &str) -> Result<Option<String>, String> {
+    pub(crate) fn free_import_id(&self, id: &str) -> Result<Option<String>, String> {
         let stored: Vec<String> = match self.store.as_ref() {
             Some(store) => store.list()?.into_iter().map(|p| p.id).collect(),
             // The browser try-out holds projects in memory with no workspace.
@@ -2135,7 +2186,7 @@ impl App {
     }
     /// Draws one menu from the shared list in menus.rs. A menu taller than the window scrolls (crate::theme::menu_scroll),
     /// so every item stays reachable at 960x640 and at larger text sizes.
-    fn menu_entries(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, entries: &'static [Entry]) {
+    pub(crate) fn menu_entries(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, entries: &'static [Entry]) {
         crate::theme::menu_scroll(ui, |ui| {
             self.menu_rows(ui, ctx, entries);
             // The browser try-out adds File > Samples and Start over at the end of the File menu (tryout.rs).
@@ -2274,18 +2325,26 @@ impl App {
             }
         }
     }
-    /// The standard top dock as one strip that wraps when the window is narrow.
+    /// The standard top dock as one strip that wraps when the window is narrow. In a low browser window it keeps to one row, and the bars that
+    /// do not fit are behind one chevron at its end.
     fn top_toolbars(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        let one_row = self.saves_height && ctx.content_rect().height() < LOW_WINDOW;
+        let mut folded: Vec<&crate::menus::Bar> = Vec::new();
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = egui::vec2(1., 2.);
             ui.spacing_mut().button_padding = egui::vec2(4., 4.);
             let bars = BARS.iter().filter(|b| matches!(b.dock, Dock::Top(_)) && self.toolbar_is_visible(b.name)).collect::<Vec<_>>();
+            let last = bars.len().saturating_sub(1);
             for (i, bar) in bars.into_iter().enumerate() {
                 // A group wraps whole: its width from the last frame decides whether it starts a new row.
                 let key = egui::Id::new(("toolbar-group-width", bar.name));
                 let width = ctx.data(|d| d.get_temp::<f32>(key)).unwrap_or(0.);
                 let right = ui.max_rect().right();
                 let at_start = ui.cursor().min.x <= ui.max_rect().left() + 1.;
+                if one_row && i > 0 && (!folded.is_empty() || ui.cursor().min.x + width + 10. + if i == last { 0. } else { 40. } > right) {
+                    folded.push(bar);
+                    continue;
+                }
                 if i > 0 && !at_start && ui.cursor().min.x + width + 10. > right {
                     ui.end_row();
                 }
@@ -2309,6 +2368,7 @@ impl App {
                     ctx.request_repaint();
                 }
             }
+            self.folded_toolbars(ui, ctx, &folded);
         });
     }
     fn toolbar_is_visible(&self, name: &str) -> bool {
@@ -2483,7 +2543,7 @@ impl App {
             When::ChartWindow => self.chart_kind().is_some() && self.view != View::Resources,
             When::ChartShown => self.chart_kind().is_some_and(|k| self.charts.is_on(k)),
             When::ActivitySelection => self.view == View::Activities && self.session.is_some() && !self.selected.is_empty(),
-            When::ActivityPaste => (self.view == View::Activities && self.session.is_some() && self.selected.is_empty() && self.activity_clipboard.is_some()) || self.resource_paste_ready()
+            When::ActivityPaste => (self.view == View::Activities && self.session.is_some() && (self.selected.is_empty() || self.activity_clipboard.is_none())) || self.resource_paste_ready()
                 || (self.view == View::Projects && self.project_clip.is_some() && !self.lan.active()),
             When::FindMatches => self.view == View::Activities && !self.quick_find.is_empty() && self.activity_rows.items.iter().any(|r| !r.group),
             When::ActivityGroups => self.view == View::Activities && self.session.is_some() && self.visible_layout().is_grouped(),
@@ -2658,7 +2718,7 @@ impl App {
             // A person's layouts live in the server's layout store, never in the project (lan/layouts.rs).
             Cmd::Layouts | Cmd::SaveLayout | Cmd::SaveLayoutAs => self.session.is_some(),
             // The versions the server holds for the open project, read only.
-            Cmd::RevisionHistory => self.session.is_some(),
+            Cmd::RevisionHistory => self.can_see_history(),
             Cmd::LevelResources => self.lan.group_active(),
             Cmd::ActivityDetails => self.lan.can_edit(),
             Cmd::AssignResources | Cmd::AssignRoles | Cmd::CostAccounts | Cmd::Roles => self.lan.can_edit(),
@@ -3020,9 +3080,9 @@ impl App {
             Cmd::CutActivities if self.view == View::Resources => self.copy_selected_resources(true),
             Cmd::CopyActivities if self.view == View::Resources => self.copy_selected_resources(false),
             Cmd::PasteActivities if self.view == View::Resources => self.paste_selected_resources(),
-            Cmd::CutActivities => self.copy_selected_activities(true),
-            Cmd::CopyActivities => self.copy_selected_activities(false),
-            Cmd::PasteActivities => self.paste_selected_activities(),
+            Cmd::CutActivities => { self.copy_selected_activities(true); self.hand_out_copied(ctx); }
+            Cmd::CopyActivities => { self.copy_selected_activities(false); self.hand_out_copied(ctx); }
+            Cmd::PasteActivities => self.ask_for_paste(ctx),
             Cmd::WbsMove(direction) => self.move_selected_wbs(direction),
             Cmd::CopyWbs => self.copy_selected_wbs(),
             Cmd::CutWbs => self.cut_selected_wbs(),
@@ -3405,8 +3465,9 @@ impl App {
                 })),
             }),
             Cmd::RevisionHistory => {
-                if let Some(id) = self.history_id() {
-                    self.lan.reset_history();
+                if self.lan.active() {
+                    self.open_history_window();
+                } else if let Some(id) = self.history_id() {
                     self.open_dialog(Dialog::History { id });
                 }
             }
@@ -3671,11 +3732,11 @@ impl App {
                 if (self.session.is_some() || self.view == View::Projects) && self.command_available(Cmd::SelectAll) && ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::A)) { self.run(Cmd::SelectAll, ctx); }
                 // Edit > Cut, Copy and Paste of the selected activities (help, Using Shortcut Keys: Ctrl+X, Ctrl+C,
                 // Ctrl+V copy and paste the selected data object).
-                match take_clipboard_key(ctx) {
-                    Some(ClipboardKey::Cut) => self.copy_selected_activities(true),
-                    Some(ClipboardKey::Copy) => self.copy_selected_activities(false),
-                    Some(ClipboardKey::Paste) => self.paste_selected_activities(),
-                    None => {}
+                match take_clipboard(ctx) {
+                    Some((key @ (ClipboardKey::Cut | ClipboardKey::Copy), _)) => { self.copy_selected_activities(key == ClipboardKey::Cut); self.hand_out_copied(ctx); }
+                    Some((ClipboardKey::Paste, Some(text))) => { self.paste_wait = 0; self.paste_text(&text); }
+                    Some((ClipboardKey::Paste, None)) => self.paste_selected_activities(),
+                    None => self.drive_paste(ctx),
                 }
             }
             // The keys do what their menu items do, and nothing where the item is greyed (the standard behaviour: Ins, Del, Ctrl+Z and
@@ -3793,7 +3854,8 @@ impl App {
             Pane::Activities
         });
         let shared = self.lan.active();
-        let available = |body| if body == crate::menus::Body::Discussion { shared && !project } else { !shared || body == crate::menus::Body::General
+        let history = self.can_see_history();
+        let available = |body| if body == crate::menus::Body::Discussion { shared && !project } else if body == crate::menus::Body::Changes { history && !project } else { !shared || body == crate::menus::Body::General
             || (project && body == crate::menus::Body::Dates) || body == crate::menus::Body::Documents
             || (!project && body == crate::menus::Body::Risks)
             || (!project && matches!(body, crate::menus::Body::Notebook | crate::menus::Body::Steps | crate::menus::Body::Feedback
@@ -3913,6 +3975,8 @@ impl App {
                     self.code_assignment_details(ui,&d,&a.id);
                 } else if body==crate::menus::Body::Discussion {
                     self.discussion_details(ui,&a.id);
+                } else if body==crate::menus::Body::Changes {
+                    self.changes_details(ui,&a.id);
                 } else if body==crate::menus::Body::Expenses {
                     self.expense_details(ui,&d,&a.id);
                 } else if body==crate::menus::Body::Resources {
@@ -4050,11 +4114,11 @@ impl eframe::App for App {
 .as_ref()
 .map(|s| s.document().name.clone())
 .or_else(|| self.lan.project_view().map(|view| view.project_view.name.clone()))
-.unwrap_or_else(|| "No current project".into());
+.unwrap_or_else(|| tr("No current project").to_owned());
         let _title = crate::probe::span("app: ui() from the title on (whole)");
         let title = format!(
             "SAM Scheduler — {project}{}{}",
-            if self.lan.active() { " · Shared" } else { "" },
+            if self.lan.active() { format!(" · {}", tr("Shared")) } else { String::new() },
             if self.dirty() { " *" } else { "" }
 );
         if title != self.window_title {
@@ -4154,12 +4218,29 @@ impl eframe::App for App {
         // A docked window's details are its own at the bottom (Resource Assignments: General and User Defined Fields;
         // whose tabs always show.
         // Window Analysis: the chosen window's tabs (Longest Path... Note) are its details.
+        // A low browser window (saves_height): with no activity chosen the pane would say only that, so its tabs show alone and the
+        // schedule has the room. The chosen row stays in sight when the pane opens under it.
+        let waits = self.saves_height && room < 520. && self.view == View::Activities && self.session.is_some()
+            && self.selected.is_empty() && !self.bottom_trace && !self.bottom_pane_chosen();
+        if std::mem::replace(&mut self.details_waited, waits) && !waits && !self.selected.is_empty() {
+            let table = self.main_cell_table();
+            self.cells.get_mut(table).scroll_to = Some(self.selected.clone());
+        }
         let bottom = !self.view.docked() || self.view == View::Assignments || self.view.record_view() || self.view == View::WindowAnalysis;
         let details = self.details_visible || self.view == View::Thresholds;
         // Window Analysis keeps a height of its own: it opens at the share above (its tabs are what a planner reads), not at
         // the strip the Projects view with no project left the shared pane at (the walk's pictures showed only its heading).
         let pane = if self.view == View::WindowAnalysis { "details-window-analysis" } else { "details" };
-        if details && bottom && self.lan.project_view().is_none() { egui::Panel::bottom(pane)
+        if waits && details && self.lan.project_view().is_none() {
+            egui::Panel::bottom("details-tabs-alone").exact_size(38.).resizable(false).show(ui, |ui| {
+                // What stands under the tabs is cut off, or it would push the tabs and the status bar out of their places.
+                let strip = ui.available_rect_before_wrap();
+                let mut tabs = ui.new_child(egui::UiBuilder::new().id_salt("details-tabs-alone").max_rect(strip));
+                tabs.set_clip_rect(strip.expand(4.).intersect(ui.clip_rect()));
+                self.details(&mut tabs);
+                ui.advance_cursor_after_rect(strip);
+            });
+        } else if details && bottom && self.lan.project_view().is_none() { egui::Panel::bottom(pane)
 .default_size(details_height)
 .min_size(48.)
             // r19: the floor sets where the pane starts; the planner may drag the splitter up until the table keeps its
@@ -4900,5 +4981,37 @@ fn extra_cell_text(ctx: &egui::Context, column: sam_domain::layouts::ActivityCol
     match column {
         sam_domain::layouts::ActivityColumn::CriticalPathNumber => crate::activity_critical_path::number_text(ctx, activity),
         _ => crate::discussions_ui::column_text(ctx, column, activity),
+    }
+}
+
+#[cfg(test)]
+mod window_bar_words {
+    use super::*;
+
+    /// Every caption of the window bar, in every language that puts spaces between words: a word never goes on in the next line.
+    #[test]
+    fn a_caption_never_breaks_a_word() {
+        let mut broken = Vec::new();
+        let ctx = egui::Context::default();
+        crate::theme::install(&ctx);
+        ctx.run_ui(Default::default(), |_| {}).textures_delta.clear();
+        let mut drawn = ctx.run_ui(Default::default(), |ui| {
+            for language in crate::lang::LANGUAGES.iter().filter(|l| !["zh-CN", "ja", "ko"].contains(&l.code)) {
+                crate::lang::speak(language.code);
+                let tools = BARS.iter().filter(|b| b.dock == Dock::Left).flat_map(|b| b.tools.iter());
+                for (caption, size, width) in tools.flat_map(|t| [0, 1].map(|mode| (tr(t.caption()), dock_tile_metrics(mode).4))).flat_map(|(c, s)| [72., 80., 86.].map(|w| (c, s, w - 6.))) {
+                    let caption = &*dock_caption(ui, caption, size, width);
+                    let fits = dock_text_size(ui, caption, size, width);
+                    if breaks_a_word(ui, caption, crate::theme::font(fits), width) || breaks_a_word(ui, caption, crate::theme::semibold(fits), width) {
+                        broken.push(format!("{} {width}: {caption}", language.code));
+                    }
+                    // At the bar's usual width every caption can be read.
+                    if width == 80. && fits < 9. { broken.push(format!("{} {width}: {caption} only {fits} points", language.code)); }
+                }
+            }
+        });
+        drawn.textures_delta.clear();
+        crate::lang::speak("en");
+        assert!(broken.is_empty(), "{broken:#?}");
     }
 }

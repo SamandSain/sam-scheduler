@@ -98,6 +98,15 @@ impl Hub {
 
     pub(crate) fn busy(&self) -> bool { !self.inner().rooms.is_empty() }
 
+    /// Who has the project open now, each name once, for the list of projects.
+    pub(crate) fn names(&self, project: &str) -> Vec<String> {
+        let inner = self.inner();
+        let mut names: Vec<String> = inner.rooms.get(project).into_iter().flat_map(|room| room.people.values().map(|seat| seat.person.name.clone())).collect();
+        names.sort_by_key(|name| name.to_lowercase());
+        names.dedup();
+        names
+    }
+
     fn enter(&self, project: &str, who: Arrival) -> Result<(u64, mpsc::Receiver<Arc<str>>), Failure> {
         let mut inner = self.inner();
         if inner.closed { return Err(Failure::Invalid("The SAM server is stopping. Try again in a moment.".into())); }

@@ -330,19 +330,21 @@ pub fn tree_toggle(ui: &mut egui::Ui, closed: bool) -> egui::Response {
     ui.add(TreeToggle::new(closed))
 }
 /// A tab's close cross, drawn: grey, red on a blue tint when hovered. Named "Close".
-pub fn close_button(ui: &mut egui::Ui) -> egui::Response {
-    let (rect, response) = ui.allocate_exact_size(egui::vec2(16., 16.), egui::Sense::click());
+pub fn close_button(ui: &mut egui::Ui) -> egui::Response { close_cross(ui, 16., "Close") }
+/// The same cross in a square of `side` points, under the name `name`.
+pub fn close_cross(ui: &mut egui::Ui, side: f32, name: &'static str) -> egui::Response {
+    let (rect, response) = ui.allocate_exact_size(egui::Vec2::splat(side), egui::Sense::click());
     let hovered = ui.is_enabled() && response.hovered();
     if hovered {
         ui.painter().rect_filled(rect, egui::CornerRadius::same(3), BLUE_TINT);
     }
     let colour = if hovered { CRITICAL } else { mark_colour(ui, false) };
     let c = rect.center();
-    let d = 3.5;
+    let d = 0.22 * side;
     for (a, b) in [(egui::vec2(-d, -d), egui::vec2(d, d)), (egui::vec2(d, -d), egui::vec2(-d, d))] {
         ui.painter().line_segment([c + a, c + b], Stroke::new(1.5, colour));
     }
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Button, true, tr("Close")));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Button, true, tr(name)));
     response
 }
 /// The type scale (r15-typography, DESIGN-MEMORY.md "Type"): five sizes in points at 100% and nothing between them. Every font in the app

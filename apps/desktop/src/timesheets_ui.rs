@@ -176,8 +176,8 @@ impl Timesheets {
 .iter()
 .filter(|sheet| self.statuses.contains(&sheet.status))
 .filter(|sheet| {
-                let submitted = sheet.submitted_at.as_deref().map(|at| &at[..at.len().min(10)]).unwrap_or("");
-                (self.from.trim().is_empty() || submitted >= self.from.trim()) && (self.to.trim().is_empty() || submitted <= self.to.trim())
+                let submitted = sheet.submitted_at.as_deref().map(crate::rate_display::moment_day).unwrap_or_default();
+                (self.from.trim().is_empty() || submitted.as_str() >= self.from.trim()) && (self.to.trim().is_empty() || submitted.as_str() <= self.to.trim())
             })
 .filter(|sheet| {
                 !self.action_required
@@ -209,7 +209,7 @@ impl Timesheets {
         });
         let busy = self.waiting.is_some();
         ui.add_enabled_ui(!busy, |ui| {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 if self.origin.is_none() {
                     let label = ui.label(tr("Approving user"));
                     let _ = ui.add(egui::TextEdit::singleline(&mut self.actor).hint_text(tr("Your name")).desired_width(crate::layout::W_MEDIUM)).labelled_by(label.id);
@@ -326,14 +326,14 @@ impl Timesheets {
         });
         ui.collapsing(trs(format!("Notes ({})", sheet.notes.len())), |ui| {
             for note in &sheet.notes {
-                ui.label(format!("{} {}: {}", note.at, note.by, note.text));
+                ui.label(format!("{} {}: {}", crate::rate_display::moment(&note.at), note.by, note.text));
             }
         });
         ui.collapsing(trs(format!("History ({})", sheet.history.len())), |ui| {
             for event in &sheet.history {
                 ui.label(format!(
                     "{} {} {}: {} -> {}{}{}",
-                    event.at,
+                    crate::rate_display::moment(&event.at),
                     event.by,
                     event.action,
                     event.from.label(),

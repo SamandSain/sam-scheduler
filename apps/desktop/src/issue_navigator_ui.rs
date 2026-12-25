@@ -187,7 +187,7 @@ impl App {
             egui::ScrollArea::vertical().max_height(220.).show(ui, |ui| {
                 if row.tracking.history.is_empty() { ui.label(tr("No notes yet.")); }
                 for note in &row.tracking.history {
-                    ui.label(format!("{} | {}", note.at, note.by));
+                    ui.label(format!("{} | {}", crate::rate_display::moment(&note.at), note.by));
                     ui.label(told(&note.text));
                     crate::kit::rule(ui);
                 }
@@ -199,7 +199,7 @@ impl App {
             });
             let label = ui.label(tr("Note"));
             ui.add(egui::TextEdit::multiline(&mut self.control_windows.history_note).desired_rows(3).desired_width(f32::INFINITY)).labelled_by(label.id);
-            ui.small(tr("Notes are dated in UTC and kept in order. A note cannot be edited or removed once saved."));
+            ui.small(tr("Notes are kept in order. A note cannot be edited or removed once saved."));
             ui.horizontal(|ui| {
                 add = ui.add_enabled(can_add && !self.control_windows.history_note.trim().is_empty(), crate::kit::cmd("Add Note")).clicked();
                 close = ui.add(crate::kit::cmd("Close History")).clicked();

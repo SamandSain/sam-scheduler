@@ -3021,6 +3021,9 @@ No current project
 SAM Scheduler — {}{}{}
 SAM Scheduler — {}{}{}
 
+Shared
+Общие
+
 Try-out: kept in this browser
 Пробная версия: хранится в этом браузере
 
@@ -5325,6 +5328,126 @@ Fits the last dates
 Why the one in red: {}
 Почему выделено красным: {}
 
+{} is copied. The project on this computer stays as it is.
+Проект {} скопирован. Проект на этом компьютере остаётся без изменений.
+
+Could not start the request: {}
+Не удалось начать запрос: {}
+
+Copy to This &Computer...
+Копировать на этот &компьютер...
+
+Link copied. It opens for the people who have this project.
+Ссылка скопирована. Она открывается для людей, у которых есть этот проект.
+
+This project's address is not valid.
+Адрес этого проекта недействителен.
+
+You do not see all of this project, such as its costs, so it cannot be copied whole. Ask an administrator of the company for a copy.
+Вы видите не весь этот проект, например не видите его стоимость, поэтому его нельзя скопировать целиком. Попросите копию у администратора компании.
+
+Local
+Локальный
+
+On This Computer
+На этом компьютере
+
+Cloud
+Облако
+
+Shared with me
+Доступные мне
+
+There are no projects on this computer yet. Choose File > New to create one.
+На этом компьютере пока нет проектов. Выберите «Файл > Создать», чтобы создать проект.
+
+Waiting for the server…
+Ожидание сервера…
+
+There are no projects here yet. Copy one from this computer: pick On This Computer, then Copy to Cloud.
+Здесь пока нет проектов. Скопируйте проект с этого компьютера: выберите «На этом компьютере», затем «Копировать в облако».
+
+Last Change
+Последнее изменение
+
+Open Now
+Сейчас открыт
+
+Shared By
+Кто поделился
+
+You Are
+Ваша роль
+
+Nobody has shared a project with you yet.
+С вами ещё никто не поделился проектом.
+
+Wait for the server's answer.
+Дождитесь ответа сервера.
+
+Select a project.
+Выберите проект.
+
+&Open
+&Открыть
+
+Copy to &Cloud...
+Копировать в &облако...
+
+You are not on a company's team whose server is running.
+Вы не состоите в команде компании, сервер которой работает.
+
+Puts a copy of this project on your company's server
+Помещает копию этого проекта на сервер вашей компании
+
+Open &Several...
+Открыть &несколько...
+
+The workspace needs at least two projects
+В рабочем пространстве нужно не менее двух проектов
+
+Open several projects together, so their links and resources show at once
+Открыть несколько проектов вместе, чтобы сразу видеть их связи и ресурсы
+
+&Share...
+&Открыть доступ...
+
+Choose who can open this project, and what they can do
+Выберите, кто может открыть этот проект и что они могут делать
+
+Puts a copy of this project on this computer
+Помещает копию этого проекта на этот компьютер
+
+Copy &Link
+Копировать &ссылку
+
+Copy {} to the cloud
+Копирование проекта {} в облако
+
+The whole project goes along: its baselines, layouts and dates. The project on this computer stays as it is, and the two are separate from then on.
+Проект копируется целиком: базовые планы, макеты и даты. Проект на этом компьютере остаётся без изменений, и с этого момента это два отдельных проекта.
+
+Company
+Компания
+
+Project ID there
+ID проекта там
+
+Copying the project…
+Копирование проекта…
+
+Type an ID for the project.
+Введите ID проекта.
+
+{} has changes that are not saved. Save them first (Ctrl+S), then copy it.
+В проекте {} есть несохранённые изменения. Сначала сохраните их (Ctrl+S), затем скопируйте проект.
+
+{} is on this computer now, as {}, because there is already a project {} here.
+Проект {} теперь на этом компьютере под ID {}, потому что здесь уже есть проект {}.
+
+{} is on this computer now.
+Проект {} теперь на этом компьютере.
+
 Code Description
 Описание кода
 
@@ -6003,8 +6126,8 @@ Tasks and milestones, started or not (a start milestone takes start constraints,
 A secondary constraint is an on-or-after or on-or-before bound on the other of start and finish, and only a primary of that kind takes one. Start constraints do not move an activity that has started.
 Дополнительное ограничение — это граница «не раньше» или «не позже» для другой из дат (начала или окончания), и принимает его только основное ограничение этого типа. Ограничения начала не сдвигают начатую работу.
 
-Changed by {} at {} (UTC)
-Изменил {} в {} (UTC)
+Changed by {} at {}
+Изменил {} в {}
 
 Unassigned
 Не назначено
@@ -6978,6 +7101,9 @@ Schedule
 {} is available once the window's required choices or fields are filled in.
 {} станет доступно, когда будут заполнены обязательные поля или сделан выбор в окне.
 
+Close this window
+Закрыть это окно
+
 {}: {}, {}, {} WBS
 {}: {}, {}, {} ИСР
 
@@ -7374,17 +7500,11 @@ Project Status
 Open Multiple Projects…
 Открыть несколько проектов…
 
-The workspace needs at least two projects
-В рабочем пространстве нужно не менее двух проектов
-
 Open
 Открыть
 
 Users...
 Пользователи...
-
-Could not start the request: {}
-Не удалось начать запрос: {}
 
 Open Projects
 Открыть проекты
@@ -8837,9 +8957,6 @@ Hosting
 
 On-premises
 Локальная установка
-
-Cloud
-Облако
 
 EPPM release
 Релиз EPPM
@@ -11775,14 +11892,20 @@ Import reads an XER or XML file and first shows what it holds and anything SAM c
 Opening projects
 Открытие проектов
 
-Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
-«Открыть проект» перечисляет проекты рабочего пространства; выберите портфель, чтобы увидеть только его проекты. «Открыть несколько проектов» открывает несколько вместе, чтобы их связи и ресурсы были видны сразу.
+Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once. On a computer that is connected to Sam&Sain Cloud with the SAM Cloud program, the places are at the left: On This Computer, each of your companies, and Shared with me. A company's list says who changed a project last and who has it open now, and a project you open there saves as you work. Copy to Cloud puts a copy of a project from this computer on your company's server, with its baselines, layouts and dates; Copy to This Computer brings one the other way. The two copies are separate from then on, and neither ever replaces a project. Sign out in the SAM Cloud program, and the cloud places are gone from SAM.
+В окне «Открыть проект» перечислены проекты рабочего пространства; выберите портфель, чтобы видеть только его проекты. Команда открытия нескольких проектов открывает их вместе, чтобы сразу видеть их связи и ресурсы. На компьютере, подключённом к Sam&Sain Cloud с помощью программы SAM Cloud, слева показаны разделы: «На этом компьютере», каждая из ваших компаний и «Доступные мне». В списке компании видно, кто изменял проект последним и у кого он открыт сейчас, а открытый там проект сохраняется по ходу работы. «Копировать в облако» помещает копию проекта с этого компьютера на сервер вашей компании вместе с базовыми планами, макетами и датами; «Копировать на этот компьютер» переносит копию в обратную сторону. С этого момента две копии существуют отдельно, и ни одна из них никогда не заменяет проект. Выйдите в программе SAM Cloud, и облачные разделы исчезнут из SAM.
 
 Sharing a project
 Общий доступ к проекту
 
 Share (at the right end of the menu bar, or File > Share Project) chooses who can open the project you have open on your server, and each choice is saved at once. The project belongs to whoever made it; that person and administrators can share it, and editors too when Editors can share this project is on.\n\nA Viewer sees the schedule and everybody's changes as they are made. A Commenter also comments on activities. An Editor also changes the schedule. Restricted means only the people listed, and your team where the whole team opens every project, can open it. With the link open to anyone, whoever has it can look without signing in, and signs in to comment or edit. Closing the link ends it for good; the next one is new.\n\nPeople outside your team see no costs and rates unless you turn that on, and an editor who does not see them cannot change resources, costs or baselines. Remove takes the project away at once, also from somebody who has it open.\n\nCopy Link copies the project's address. Paste it into Open Shared Project, or open it in a browser. What others share with you is under Open Project, Display: Shared with me.
 «Поделиться» (в правом конце строки меню или Файл > Поделиться проектом) выбирает, кто может открыть проект, открытый у вас на сервере; каждый выбор сохраняется сразу. Проект принадлежит тому, кто его создал; делиться им могут он и администраторы, а также редакторы, если включено «Редакторы могут делиться этим проектом».\n\n«Наблюдатель» видит график и все изменения по мере их внесения. «Комментатор» также комментирует работы. «Редактор» также изменяет график. «Ограниченный доступ» означает, что открыть проект могут только перечисленные люди и ваша команда, если вся команда открывает все проекты. Со ссылкой, открытой для всех, любой, у кого она есть, может смотреть без входа, а для комментирования и правки входит. Закрытие ссылки прекращает её действие навсегда; следующая будет новой.\n\nЛюди вне вашей команды не видят стоимость и ставки, пока вы это не включите, а редактор, который их не видит, не может менять ресурсы, стоимость и базовые планы. «Удалить» сразу отзывает проект, в том числе у того, у кого он открыт.\n\n«Копировать ссылку» копирует адрес проекта. Вставьте его в «Открыть общий проект» или откройте в браузере. То, чем с вами поделились другие, находится в «Открыть проект», «Показ: доступные мне».
+
+History of a shared project
+История общего проекта
+
+History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history.
+История (рядом с кнопкой «Открыть доступ» у правого края строки меню или «Администрирование > История ревизий проекта») показывает, кто и что изменил в открытом общем проекте, начиная с самых новых изменений. Изменения, сделанные одним человеком с небольшими промежутками, объединяются в одну строку; приложение ИИ называется вместе с человеком, по поручению которого оно работает. Выберите строку, чтобы увидеть каждое изменение со значением до и после; щёлкните работу, чтобы перейти к ней. «Показывать» ограничивает список одним человеком. «Восстановить эту версию» возвращает более раннюю версию: сначала SAM показывает, что изменится, а затем сохраняет её как новую версию, так что ничего не теряется и вернуться назад можно тем же способом. Расчётные даты вернутся при следующем расчёте графика. Для восстановления нужно право редактировать все части проекта и видеть его стоимость и ресурсы. Коды и поля проекта, ИСР и ресурсов, пороги и отражения остаются такими, как сейчас. Тот, кому не разрешено видеть стоимость или ресурсы, видит изменения без них, а тот, кто только открыл ссылку на проект, не видит истории.
 
 Scheduling and leveling options
 Параметры расчёта графика и выравнивания
@@ -12123,11 +12246,14 @@ Progress Sheet
 Export Progress Sheet writes the project's unfinished work for the next weeks to an Excel workbook, one sheet per WBS if you like, with the cells to fill shaded: actual start, actual finish, remaining duration and notes. The workbook carries the project's fingerprint and data date. Import Progress Sheet reads a filled workbook back: it checks the workbook belongs to this project, lists every value that changes and every value that needs you (an activity not in the project, a date that cannot be read, work out of sequence), and Apply sends the changes to Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
 «Экспортировать ведомость прогресса» записывает незавершённые работы проекта на ближайшие недели в книгу Excel, при желании по листу на элемент ИСР, с закрашенными ячейками для заполнения: фактическое начало, фактическое окончание, оставшаяся длительность и заметки. Книга несёт отпечаток проекта и дату данных. «Импортировать ведомость прогресса» читает заполненную книгу: проверяет, что она принадлежит этому проекту, перечисляет все изменяемые значения и все значения, требующие вашего внимания (работа не из проекта, нечитаемая дата, работа вне последовательности), а «Применить» отправляет изменения в «Просмотр изменений». Пока вы не подтвердите там, ничего не меняется; затем рассчитайте график (F9).
 
+Paste Rows
+Вставка строк
+
+Copy rows in Excel, or in any other table, and press Ctrl+V in the Activities window. SAM works out what each column holds: activity names, durations, what comes before what. Click a column's name to change it. A plain number in Predecessors is a row number, as the sheet shows it; an Activity ID works too, and so do 3SS, 4FF-1d and 2FS+3d. Durations may be written as 5, 5 days, 2 weeks or 40h. Dates are used where there are no durations or predecessors. Red cells could not be read: point at a row to see why. Add puts the activities under the WBS element you had chosen, and one Undo takes them all back. Copying activities in SAM puts them on the clipboard as a table, for Excel.
+Скопируйте строки в Excel или в любой другой таблице и нажмите Ctrl+V в окне «Работы». SAM сам определяет, что содержится в каждом столбце: названия работ, длительности, что идёт раньше чего. Щёлкните название столбца, чтобы изменить его. Простое число в столбце «Предшественники» — это номер строки, как он показан на листе; подойдёт и ID работы, а также 3SS, 4FF-1d и 2FS+3d. Длительности можно записывать как 5, 5 дней, 2 недели или 40h. Даты используются там, где нет ни длительностей, ни предшественников. Красные ячейки прочитать не удалось: наведите указатель на строку, чтобы увидеть причину. «Добавить» помещает работы под выбранный вами элемент ИСР, а одна отмена убирает их все. При копировании работ в SAM они попадают в буфер обмена в виде таблицы для Excel.
+
 On a shared server, copy the MCP address into your AI app and sign in. Check the app and account before allowing access. Read only allows previews and blocks saves. For an app that takes a header, make a personal token, copy it once and keep it private. Revoke a token or app in this window. For a local workspace, choose your AI app and copy the command-line entry. Copy creates the import and export folders. Review each save in your AI app. Admin Preferences > Options > Agents lists the projects where an agent can save without asking. See docs/COMMAND-LINE-AND-MCP.md.
 На общем сервере скопируйте MCP-адрес в своё ИИ-приложение и войдите. Перед разрешением доступа проверьте приложение и учётную запись. «Только чтение» разрешает просмотры и блокирует сохранения. Для приложения, принимающего заголовок, создайте личный токен, скопируйте его один раз и храните в тайне. Токен или приложение можно отозвать в этом окне. Для локального рабочего пространства выберите своё ИИ-приложение и скопируйте запись командной строки. Копирование создаёт папки импорта и экспорта. Проверяйте каждое сохранение в своём ИИ-приложении. Настройки администратора > Параметры > Агенты перечисляют проекты, где агент может сохранять без запроса. См. docs/COMMAND-LINE-AND-MCP.md.
-
-This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
-В этой версии: оставшаяся стоимость ресурсов по датам в «Объёме и ценах ресурсов» и «Стоимости ресурсов работ»; отдельное выравнивание ресурсов с просмотром, принятием, экспортом и восстановлением; проекты, ИСР, работы, связи FS/SS/FF/SF с задержкой в рабочем времени со знаком, недельные рабочие смены и явные замены на даты, даты и резерв, история ревизий, локальные резервные копии, обмен проектами SAM и CSV, импорт XER с сохранением исходного файла и экспорт XER.
 
 SAM Scheduler calculates schedules with its own rules.
 SAM Scheduler рассчитывает графики по собственным правилам.
@@ -12273,6 +12399,9 @@ Tab groups, tiling and a Status Bar that remembers whether you hid it.
 Shortcuts: Ctrl+O Open Project, Ctrl+S Save Changes, F9 Schedule, F10 Save Changes, Insert Add, Delete Remove, F5 Refresh.\n\nYour projects are kept on your company's SAM server, so you can open them from any computer. Use File > Open Project to open one and File > New to create one. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them. Every saved change is kept on the server, with its history. File > Sign Out ends your session.
 Сочетания клавиш: Ctrl+O Открыть проект, Ctrl+S Сохранить изменения, F9 Рассчитать график, F10 Сохранить изменения, Insert Добавить, Delete Удалить, F5 Обновить.\n\nВаши проекты хранятся на сервере SAM вашей компании, поэтому открыть их можно с любого компьютера. Команда Файл > Открыть проект открывает проект, а Файл > Создать создаёт новый. «Проекты», «Работы», «ИСР» и «Ресурсы» — четыре основных вида; вкладки вверху переключают между ними. Каждое сохранённое изменение хранится на сервере вместе с историей. Файл > Выйти завершает ваш сеанс.
 
+Your work is kept in this browser, on this computer, and is there when you come back. It goes when the browser's data is cleared, so export what you want to keep.\n\nChange a duration or a relationship, then press F9 to schedule. File > Samples opens the example projects, File > Import brings in a file of your own, and File > New starts a project. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them.\n\nShortcuts: F9 Schedule, Insert Add, Delete Remove, Ctrl+F Find.
+Ваша работа хранится в этом браузере, на этом компьютере, и будет здесь, когда вы вернётесь. Она пропадает при очистке данных браузера, поэтому экспортируйте то, что хотите сохранить.\n\nИзмените длительность или связь, затем нажмите F9, чтобы рассчитать график. «Файл > Примеры» открывает проекты-примеры, «Файл > Импорт» загружает ваш собственный файл, а «Файл > Создать» начинает новый проект. Проекты, Работы, ИСР и Ресурсы — это четыре основных представления; вкладки вверху переключают между ними.\n\nСочетания клавиш: F9 Рассчитать график, Insert Добавить, Delete Удалить, Ctrl+F Найти.
+
 Ctrl+O Open Project, Ctrl+S Save Changes, Ctrl+P Print, Ctrl+F Find, Insert Add, Delete Remove, F1 Help, F5 Refresh, F9 Schedule, Shift+F9 Schedule options, F10 Save Changes. Menus show their own shortcuts beside each command.
 Ctrl+O Открыть проект, Ctrl+S Сохранить изменения, Ctrl+P Печать, Ctrl+F Найти, Insert Добавить, Delete Удалить, F1 Справка, F5 Обновить, F9 Рассчитать график, Shift+F9 Параметры расчёта графика, F10 Сохранить изменения. В меню рядом с каждой командой показаны её сочетания клавиш.
 
@@ -12338,6 +12467,165 @@ Children aligned {} {}
 
 Chart box template: {}
 Шаблон блока диаграммы: {}
+
+This server is older than your SAM. It lists the versions, and says what changed in them once it is updated.
+Этот сервер старее вашего SAM. Он показывает список версий, а что в них изменилось, покажет после обновления.
+
+The server
+Сервер
+
+Today
+Сегодня
+
+Yesterday
+Вчера
+
+today
+сегодня
+
+yesterday
+вчера
+
+{} at {}
+{} в {}
+
+Brought back version {}
+Восстановлена версия {}
+
+Brought the project in
+Проект загружен
+
+No changes you can see
+Нет изменений, которые вы можете видеть
+
+1 change
+1 изменение
+
+{} changes
+Изменений: {}
+
+1 change, and scheduled
+1 изменение и расчёт графика
+
+{} changes, and scheduled
+Изменений: {}, и расчёт графика
+
+The project finish moved from {} to {}.
+Окончание проекта перенесено с {} на {}.
+
+Scheduled. No dates moved.
+График рассчитан. Даты не изменились.
+
+1 activity has new dates.
+У 1 работы новые даты.
+
+{} activities have new dates.
+Работ с новыми датами: {}.
+
+Version {} is back, saved as version {}. Schedule to get its dates.
+Версия {} восстановлена и сохранена как версия {}. Выполните расчёт, чтобы получить её даты.
+
+History: {}
+История: {}
+
+Saving…
+Сохранение…
+
+This is the project as it is now.
+Это проект в текущем состоянии.
+
+Save your own changes first.
+Сначала сохраните свои изменения.
+
+&Restore This Version...
+&Восстановить эту версию...
+
+Shows what would change first
+Сначала показывает, что изменится
+
+Everybody
+Все
+
+When
+Когда
+
+Who
+Кто
+
+What
+Что
+
+Reading what changed…
+Чтение изменений…
+
+Nobody changed this activity in the versions read.
+В прочитанных версиях никто не изменял эту работу.
+
+{}, for {}
+{}, по поручению: {}
+
+Reading older versions…
+Чтение более старых версий…
+
+Look Further Back
+Посмотреть более ранние
+
+Reading the versions from the server...
+Чтение версий с сервера...
+
+Older versions are on the server and not listed here.
+Более старые версии есть на сервере, но не показаны здесь.
+
+{}, for {}, {}
+{}, по поручению: {}, {}
+
+Versions {} to {}
+Версии с {} по {}
+
+The project was brought in with this version, so there is nothing before it.
+Проект был загружен с этой версией, поэтому до неё ничего нет.
+
+The changes are in the parts named below.
+Изменения находятся в частях, названных ниже.
+
+The dates were calculated again. Nobody changed anything by hand.
+Даты рассчитаны заново. Вручную никто ничего не менял.
+
+Nothing changed that you can see here.
+Нет изменений, которые вы можете здесь видеть.
+
+Also changed: {}
+Также изменено: {}
+
+The first {} of {} changes are listed.
+Показаны первые {} из {} изменений.
+
+Go to this activity
+Перейти к этой работе
+
+For {}
+По поручению: {}
+
+Bring back version {}, {}?
+Вернуть версию {}, {}?
+
+Bring back version {}?
+Вернуть версию {}?
+
+It is saved as a new version, so nothing is lost: the versions after it stay in the history, and you can go back to them the same way. Everybody in the project sees the change at once.
+Она сохраняется как новая версия, поэтому ничего не теряется: версии после неё остаются в истории, и к ним можно вернуться тем же способом. Все участники проекта сразу увидят изменение.
+
+These stay as they are today: {}
+Эти элементы остаются такими, как сейчас: {}
+
+What changes in the project:
+Что изменится в проекте:
+
+History
+История
+
+Who changed what in this project, and earlier versions
+Кто и что изменил в этом проекте, и более ранние версии
 
 Modify
 Изменить
@@ -12480,9 +12768,6 @@ No saved Tracking layout is named for this issue.
 Issue Details
 Сведения о проблеме
 
-History
-История
-
 Notify
 Уведомить
 
@@ -12513,8 +12798,8 @@ Added by
 Note
 Заметка
 
-Notes are dated in UTC and kept in order. A note cannot be edited or removed once saved.
-Заметки датируются по UTC и хранятся по порядку. Сохранённую заметку нельзя изменить или удалить.
+Notes are kept in order. A note cannot be edited or removed once saved.
+Заметки хранятся по порядку. Сохранённую заметку нельзя изменить или удалить.
 
 Add Note
 Добавить заметку
@@ -12831,8 +13116,8 @@ Preview a delete; Commit to delete
 Time zone {}
 Часовой пояс {}
 
-Next due {} (UTC)
-Следующий срок {} (UTC)
+Next due {}
+Следующий срок {}
 
 Runs of {}
 Запуски задания {}
@@ -13281,24 +13566,6 @@ Shared group Level accepted and reopened.
 Shared Level settings saved.
 Общие настройки выравнивания сохранены.
 
-The request stopped before the server answered. Close this window and open it again.
-Запрос прерван до ответа сервера. Закройте это окно и откройте его снова.
-
-Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
-Все сохранённые версии этого проекта на сервере, сначала новые. Это окно только показывает их и не меняет проект.
-
-Reading the versions from the server...
-Чтение версий с сервера...
-
-Saved (UTC)
-Сохранено (UTC)
-
-Saved by
-Кем сохранено
-
-Showing the newest {} versions.
-Показаны новейшие версии: {}.
-
 Large text data fields are loaded on demand for this shared project, so editing, copying, printing and exporting wait until all of it is read. Choose Refresh (F5) to read all details, or turn off Edit > User Preferences > Application > Load large text data fields on demand.
 Для этого общего проекта большие текстовые поля загружаются по запросу, поэтому редактирование, копирование, печать и экспорт ждут, пока всё не будет прочитано. Нажмите «Обновить» (F5), чтобы прочитать все подробности, или выключите Правка > Настройки пользователя > Приложение > Загружать большие текстовые поля по запросу.
 
@@ -13584,6 +13851,9 @@ Commit (F10) or discard the pending shared edit before changing the activity net
 Commit (F10) or discard the pending shared edit before changing issues.
 Перед изменением проблем зафиксируйте (F10) или отклоните ожидающую общую правку.
 
+This server is older than your SAM and cannot take pasted rows yet. Nothing was changed.
+Этот сервер старше вашего SAM и пока не может принимать вставленные строки. Ничего не изменено.
+
 What the server saved does not match the change you confirmed. Refresh before retrying.
 Сохранённое сервером не совпадает с подтверждённым вами изменением. Обновите перед повторной попыткой.
 
@@ -13694,9 +13964,6 @@ Would you like to save the changes to this layout?
 
 &No
 &Нет
-
-&Open
-&Открыть
 
 Choose one of the project's saved layouts; a built-in layout stays.
 Выберите один из сохранённых макетов проекта; встроенный макет остаётся.
@@ -14997,9 +15264,6 @@ Move the row in one level, under the row above it
 {}, {} and {} others
 {}, {} и ещё {}
 
-The server
-Сервер
-
 Live with {}{}
 Совместно с {}{}
 
@@ -15747,9 +16011,6 @@ Display: All projects
 Type your SAM server address, then choose Sign In. Or paste the link to a project.
 Введите адрес сервера SAM и нажмите «Войти». Или вставьте ссылку на проект.
 
-Waiting for the server…
-Ожидание сервера…
-
 Choose Sign In to list the projects you can open.
 Нажмите «Войти», чтобы увидеть проекты, которые вы можете открыть.
 
@@ -15764,9 +16025,6 @@ No shared projects are open to this account. An administrator gives access in Ad
 
 Select two or more projects to open together.
 Выберите два проекта или более для совместного открытия.
-
-Select a project.
-Выберите проект.
 
 &Refresh List
 &Обновить список
@@ -15791,9 +16049,6 @@ Checking the lock…
 
 All projects
 Все проекты
-
-Shared with me
-Доступные мне
 
 This account sees no portfolios.
 Этой учётной записи не видно портфелей.
@@ -16304,6 +16559,81 @@ The new password and its confirmation are not the same.
 
 Asking the server for its preview…
 Запрос предварительного просмотра у сервера…
+
+What this column holds. Click to change it.
+Что содержит этот столбец. Щёлкните, чтобы изменить.
+
+1 new activity goes under {}.
+1 новая работа будет добавлена в {}.
+
+{} new activities go under {}.
+Новых работ: {}. Они будут добавлены в {}.
+
+1 cell could not be read. It is red; the activity is added without it.
+1 ячейку прочитать не удалось. Она красная; работа будет добавлена без неё.
+
+{} cells could not be read. They are red; the activities are added without them.
+Не удалось прочитать ячеек: {}. Они красные; работы будут добавлены без них.
+
+1 Activity ID is taken or not allowed. The row gets a new one.
+1 ID работы занят или недопустим. Строка получит новый.
+
+{} Activity IDs are taken or not allowed. The rows get new ones.
+Занятых или недопустимых ID работ: {}. Строки получат новые.
+
+Rows without a duration take the project's usual one, {}.
+Строки без длительности получают обычную длительность проекта, {}.
+
+1 row has no name and is left out.
+1 строка без названия будет пропущена.
+
+{} rows have no name and are left out.
+Строк без названия: {}. Они будут пропущены.
+
+The first row holds headings
+Первая строка содержит заголовки
+
+A plain number in Duration counts
+Простое число в столбце «Длительность» — это
+
+In dates like 03/04/27 comes first
+В датах вида 03/04/27 первым идёт
+
+the day
+день
+
+the month
+месяц
+
+Schedule the project afterwards
+Затем рассчитать проект
+
+&Add 1 Activity
+&Добавить 1 работу
+
+&Add {} Activities
+&Добавить работы ({})
+
+Say which column holds the activity names.
+Укажите, в каком столбце названия работ.
+
+Added 1 activity. Undo takes it back.
+Добавлена 1 работа. «Отменить» уберёт её.
+
+Added {} activities. Undo takes them all back.
+Добавлено работ: {}. «Отменить» уберёт их все.
+
+They have no dates yet: {}
+У них пока нет дат: {}
+
+You can look at this project, not change it.
+Вы можете просматривать этот проект, но не изменять его.
+
+Copy rows in Excel, or activities here, then paste.
+Скопируйте строки в Excel или работы здесь, затем вставьте.
+
+Press Ctrl+V to paste rows you copied in Excel.
+Нажмите Ctrl+V, чтобы вставить строки, скопированные в Excel.
 
 Refuse the import if an ID exists
 Отклонить импорт, если ID уже существует
@@ -20769,9 +21099,6 @@ Create Email
 Link copied. Anyone who gets it can open the project.
 Ссылка скопирована. Любой, кто её получит, сможет открыть проект.
 
-Link copied. It opens for the people who have this project.
-Ссылка скопирована. Она открывается для людей, у которых есть этот проект.
-
 Share {}
 Доступ к {}
 
@@ -20781,17 +21108,11 @@ Reading who has this project…
 Close this window and open it again to try once more.
 Закройте это окно и откройте его снова, чтобы повторить.
 
-Saving…
-Сохранение…
-
 &Done
 &Готово
 
 &Copy Link
 &Копировать ссылку
-
-Wait for the server's answer.
-Дождитесь ответа сервера.
 
 Sees the schedule and everybody's changes as they are made
 Видит график и все изменения по мере их внесения
@@ -20886,9 +21207,6 @@ To share it with somebody else, ask {} or an administrator.
 Sign in to comment, to edit, or to keep this project among yours
 Войдите, чтобы комментировать, редактировать или сохранить этот проект среди своих
 
-Choose who can open this project, and what they can do
-Выберите, кто может открыть этот проект и что они могут делать
-
 Opening the project…
 Открытие проекта…
 
@@ -20909,9 +21227,6 @@ A project name of some length
 
 Your Access
 Ваш доступ
-
-Shared By
-Кто поделился
 
 Type the server address first.
 Сначала введите адрес сервера.
@@ -22857,8 +23172,8 @@ Windows и Mac, бесплатно.
 A subscription gives your team one shared place for its schedules, lists and settings.
 Подписка даёт вашей команде одно общее место для графиков, списков и настроек.
 
-From CA$25 a month.
-От CA$25 в месяц.
+From CA$19 a month.
+От CA$19 в месяц.
 
 My project
 Мой проект
@@ -25472,6 +25787,123 @@ Not Started
 
 In Progress
 Выполняется
+
+Counting the projects…
+Подсчёт проектов…
+
+No projects yet
+Пока нет проектов
+
+1 project
+1 проект
+
+{} projects
+Проектов: {}
+
+Open your company's projects in SAM Scheduler.
+Открывайте проекты своей компании в SAM Scheduler.
+
+Your browser opens. Sign in there as you do on the cloud site.
+Откроется ваш браузер. Войдите в нём так же, как на облачном сайте.
+
+Finish signing in in your browser.
+Завершите вход в браузере.
+
+The browser did not open? Copy the address
+Браузер не открылся? Скопируйте адрес
+
+Connected
+Подключено
+
+You are not on a company's team yet, and nobody has shared a project with you.
+Вы ещё не состоите в команде компании, и никто не поделился с вами проектом.
+
+Open SAM Scheduler
+Открыть SAM Scheduler
+
+Your company is in File > Open Project there, beside the projects of this computer.
+Ваша компания находится там в «Файл > Открыть проект», рядом с проектами этого компьютера.
+
+Check your schedule
+Проверьте свой график
+
+Drop an XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
+Перетащите сюда файл XER или XML — и вы увидите 14 стандартных проверок, что исправить в первую очередь, и отчёт для печати.
+
+Drop your file here
+Перетащите файл сюда
+
+Choose a File
+Выбрать файл
+
+XER, or XML from a planning program
+XER или XML из программы планирования
+
+It stays on your computer. Nothing is uploaded.
+Файл остаётся на вашем компьютере. Ничего никуда не загружается.
+
+How do I know?
+Как в этом убедиться?
+
+The check runs inside this page, and your browser lets the page load nothing but the check itself. It works with the network unplugged. The code is open.
+Проверка выполняется прямо на этой странице, и браузер не даёт странице загрузить ничего, кроме самой проверки. Она работает и без сети. Код открыт.
+
+Reading the check...
+Загружаем проверку...
+
+Checking...
+Проверяем...
+
+Found
+Найдено
+
+Fix these first
+Исправьте это в первую очередь
+
+Nothing fails
+Всё пройдено
+
+Print the Report
+Печать отчёта
+
+Save the Report
+Сохранить отчёт
+
+Save as Excel
+Сохранить в Excel
+
+Check Another File
+Проверить другой файл
+
+Open SAM in Your Browser
+Открыть SAM в браузере
+
+Want to fix it? SAM Scheduler is free. Import this file there.
+Хотите исправить? SAM Scheduler бесплатен. Импортируйте туда этот файл.
+
+This file could not be checked
+Не удалось проверить этот файл
+
+Which project?
+Какой проект?
+
+This file holds several projects. Choose the one to check.
+В этом файле несколько проектов. Выберите, какой проверить.
+
+More are in the report.
+Остальные — в отчёте.
+
+How to fix it
+Как это исправить
+
+Try the example
+Попробовать на примере
+
+This is neither an XER nor an XML schedule. Export one from your planning program and try again.
+Это не график XER и не XML. Экспортируйте его из своей программы планирования и попробуйте ещё раз.
+
+The file holds no project.
+В файле нет ни одного проекта.
 
 Activity/duration type changes require Preview and Commit: use workspace preview-resources / commit-resources (or lan preview-resources / commit-resources)
 Изменение типа работы или типа длительности требует «Просмотр» и «Зафиксировать»: используйте workspace preview-resources / commit-resources (или lan preview-resources / commit-resources)
@@ -28407,6 +28839,12 @@ Editing linked projects requires a reviewed group workflow
 This change has no reviewed route to stage it with
 Для этого изменения нет проверяемого порядка подготовки
 
+Pasted rows can only add activities.
+Вставленные строки могут только добавлять работы.
+
+These rows change nothing.
+Эти строки ничего не меняют.
+
 The wizard can only create an activity and its calendar, assignments and links.
 Мастер может только создать работу с её календарём, назначениями и связями.
 
@@ -28641,17 +29079,26 @@ Saved performance inputs are stale: project inputs or Data Date changed. Inspect
 Earned-cost request Data Date differs from the current project
 Дата данных в запросе освоенной стоимости отличается от даты данных текущего проекта
 
-Choose at least one activity to link
-Выберите хотя бы одну работу для связывания
+Enter at least one activity
+Введите хотя бы одну работу
 
-At most {} relationships can be assigned at once
-За один раз можно назначить не более {} связей
+At most {} activities can be added at once
+За один раз можно добавить не более {} работ
+
+Activity ID {} already exists (ignoring ASCII letter case)
+ID работы {} уже существует (без учёта регистра букв ASCII)
 
 Activity {} cannot be linked to itself
 Работу {} нельзя связать с самой собой
 
 {} is already a predecessor of {}
 {} уже является предшественником {}
+
+Choose at least one activity to link
+Выберите хотя бы одну работу для связывания
+
+At most {} relationships can be assigned at once
+За один раз можно назначить не более {} связей
 
 Unknown WBS
 Неизвестная ИСР
@@ -29132,9 +29579,6 @@ EPPM не публикует службу изменения заместите�
 
 Personal
 Личные
-
-Shared
-Общие
 
 Template catalog changed (revision {}). Reload and preview again.
 Каталог шаблонов изменился (ревизия {}). Перезагрузите и выполните «Просмотр» снова.
@@ -30887,6 +31331,36 @@ The profile {} does not allow privilege {}
 
 PREFER is a single database-wide row; with several rows SAM uses the lowest prefer_id
 PREFER — это одна строка на всю базу данных; если строк несколько, SAM использует наименьший prefer_id
+
+Row number
+Номер строки
+
+There are no activity names in these rows.
+В этих строках нет названий работ.
+
+These are {} rows. One paste adds at most {}.
+Строк: {}. За одну вставку добавляется не более {}.
+
+{} is not a duration.
+{} не является длительностью.
+
+{} is not a date.
+{} не является датой.
+
+There is no working time between Start and Finish.
+Между началом и окончанием нет рабочего времени.
+
+{} is this row itself.
+{} — это сама эта строка.
+
+The lag in {} could not be read.
+Не удалось прочитать задержку в {}.
+
+{} is no row here and no activity of the project.
+{} — это не строка здесь и не работа проекта.
+
+Activity ID {} is taken, so this row gets a new one.
+ID работы {} занят, поэтому эта строка получит новый.
 
 Commit current changes before reporting planned value
 Перед отчётом о плановом объёме зафиксируйте текущие изменения
@@ -34329,9 +34803,6 @@ Relationship changes
 All changes
 Все изменения
 
-What
-Что
-
 Nothing changed since {}.
 С {} ничего не изменилось.
 
@@ -35285,6 +35756,18 @@ Earned value
 
 Summaries
 Сводки
+
+This version is from before the project's calculation rules were changed, so it cannot be brought back as it was. Nothing was changed.
+Эта версия создана до изменения правил расчёта проекта, поэтому её нельзя восстановить в прежнем виде. Ничего не изменено.
+
+Fields of the project, the WBS and the resources
+Поля проекта, ИСР и ресурсов
+
+{} stay as they are today, and this version does not fit them: {} Nothing was changed.
+{} остаются такими, как сейчас, и эта версия им не соответствует: {} Ничего не изменено.
+
+This version is the same as the project is now. Nothing was changed.
+Эта версия совпадает с текущим состоянием проекта. Ничего не изменено.
 
 Enter at least one WBS change.
 Введите хотя бы одно изменение ИСР.
@@ -43371,6 +43854,57 @@ The check-in changed since Preview.
 The editable copy changed since Preview. Review the current copy again.
 Редактируемая копия изменилась после просмотра. Проверьте текущую копию снова.
 
+Sam&Sain Cloud could not be reached. Check your connection and try again.
+Не удалось связаться с Sam&Sain Cloud. Проверьте подключение и повторите попытку.
+
+You are signed out of Sam&Sain Cloud. Open SAM Cloud and sign in again.
+Вы вышли из Sam&Sain Cloud. Откройте SAM Cloud и войдите снова.
+
+This computer has no folder for SAM's settings.
+На этом компьютере нет папки для настроек SAM.
+
+SAM could not write {}: {}
+SAM не удалось записать {}: {}
+
+The answer from Sam&Sain Cloud was not valid.
+Ответ облака Sam&Sain был недопустимым.
+
+SAM could not listen for the answer from your browser.
+SAM не смог ожидать ответ от вашего браузера.
+
+The cloud site's address is not valid.
+Адрес облачного сайта недопустим.
+
+The sign-in was cancelled.
+Вход отменён.
+
+The sign-in was not finished in the browser. Choose Sign In again.
+Вход в браузере не был завершён. Выберите «Войти» ещё раз.
+
+Sam&Sain Cloud did not accept the sign-in. Choose Sign In again.
+Sam&Sain Cloud не принял вход. Выберите «Войти» ещё раз.
+
+This company's projects cannot be opened with your account now. Open SAM Cloud to see why.
+Сейчас проекты этой компании нельзя открыть с вашей учётной записью. Откройте SAM Cloud, чтобы узнать причину.
+
+Too many tries. Wait a few minutes and try again.
+Слишком много попыток. Подождите несколько минут и повторите попытку.
+
+Sam&Sain Cloud answered with an error ({}). Try again in a moment.
+Sam&Sain Cloud ответил ошибкой ({}). Повторите попытку чуть позже.
+
+This is not the address of a company in Sam&Sain Cloud.
+Это не адрес компании в Sam&Sain Cloud.
+
+This sign-in is for another server, so SAM did not use it.
+Этот вход предназначен для другого сервера, поэтому SAM его не использовал.
+
+You are signed out on this computer. Sam&Sain Cloud could not be reached, so sign out there too: open your account page and choose Sign out everywhere else.
+Вы вышли на этом компьютере. С Sam&Sain Cloud связаться не удалось, поэтому выйдите и там: откройте страницу своей учётной записи и выберите выход на всех остальных устройствах.
+
+SAM Scheduler was not found on this computer. Install it, open it once, and try again. Its download page opens in your browser.
+SAM Scheduler не найден на этом компьютере. Установите его, откройте один раз и повторите попытку. Страница загрузки откроется в браузере.
+
 This computer could not make a random value for the sign-in.
 Этот компьютер не смог создать случайное значение для входа.
 
@@ -43380,29 +43914,14 @@ Invalid SAM sign-in URL.
 The SAM server could not be reached.
 Не удалось связаться с сервером SAM.
 
-The cloud site's address is not valid.
-Адрес облачного сайта недопустим.
-
 Sam&Sain Cloud could not be reached. Check your connection and sign in again.
 Не удалось связаться с облаком Sam&Sain. Проверьте подключение и войдите снова.
 
 Sam&Sain Cloud did not accept the sign-in. Choose Sign in with Sam&Sain again.
 Облако Sam&Sain не приняло вход. Выберите «Войти через Sam&Sain» снова.
 
-The answer from Sam&Sain Cloud was not valid.
-Ответ облака Sam&Sain был недопустимым.
-
-This sign-in is for another server, so SAM did not use it.
-Этот вход предназначен для другого сервера, поэтому SAM его не использовал.
-
 The sign-in was not finished on this page. Choose Sign in with Sam&Sain again.
 Вход не был завершён на этой странице. Выберите «Войти через Sam&Sain» снова.
-
-SAM could not listen for the answer from your browser.
-SAM не смог ожидать ответ от вашего браузера.
-
-The sign-in was cancelled.
-Вход отменён.
 
 The sign-in was not finished in the browser. Choose Sign in with Sam&Sain again.
 Вход не был завершён в браузере. Выберите «Войти через Sam&Sain» снова.
@@ -44243,6 +44762,9 @@ This sign-in has expired or cannot be used on this server. Sign in again.
 
 This link no longer works. Ask the person who sent it for a new one.
 Эта ссылка больше не работает. Попросите отправителя прислать новую.
+
+There is already a project with the ID {} on this server. Choose another ID. Nothing was copied.
+На этом сервере уже есть проект с ID {}. Выберите другой ID. Ничего не скопировано.
 
 SAM is busy with other people's requests. Wait a moment, then try again.
 SAM занят запросами других людей. Подождите немного и повторите попытку.
@@ -45585,9 +46107,6 @@ Harbour Street
 Dig
 Земляные работы
 
-Company
-Компания
-
 A project write came in on a route that needs no write privilege.
 Запись в проект поступила по пути, не требующему права записи.
 
@@ -45668,6 +46187,9 @@ A project with that destination ID already exists. Choose another ID. Nothing wa
 
 A project with that destination ID already exists.
 Проект с таким целевым ID уже существует.
+
+This project has relationships with activities of other projects, which would point to nothing on the server. Remove them first, or copy the project within SAM without its external relationships.
+В этом проекте есть связи с работами других проектов, которые на сервере ни на что не будут указывать. Сначала удалите их или скопируйте проект внутри SAM без внешних связей.
 
 Command privileges
 Права команд
@@ -50004,11 +50526,17 @@ Compared with: {}, data date {}\n
 Data date: {}\n
 Дата данных: {}\n
 
+Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
+Все сохранённые версии этого проекта на сервере, сначала новые. Это окно только показывает их и не меняет проект.
+
 Held by
 Чем удерживается
 
 No {}
 Нет: {}
+
+Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
+«Открыть проект» перечисляет проекты рабочего пространства; выберите портфель, чтобы увидеть только его проекты. «Открыть несколько проектов» открывает несколько вместе, чтобы их связи и ресурсы были видны сразу.
 
 Packed: {}\n
 Упаковано: {}\n
@@ -50031,14 +50559,29 @@ SAM Scheduler остановлен из-за ошибки. Перезагруз�
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 В прошлый раз SAM неожиданно остановился. Отчёт о сбое сохранён в {}. Никуда ничего не отправлялось.
 
+Saved (UTC)
+Сохранено (UTC)
+
+Saved by
+Кем сохранено
+
 Schedule Health: {}\n
 Оценка качества графика: {}\n
+
+Showing the newest {} versions.
+Показаны новейшие версии: {}.
 
 Submission Pack {}\n
 Пакет подачи {}\n
 
 The XER file for project {} is attached.\n\n
 Файл XER проекта {} приложен.\n\n
+
+The request stopped before the server answered. Close this window and open it again.
+Запрос прерван до ответа сервера. Закройте это окно и откройте его снова.
+
+This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
+В этой версии: оставшаяся стоимость ресурсов по датам в «Объёме и ценах ресурсов» и «Стоимости ресурсов работ»; отдельное выравнивание ресурсов с просмотром, принятием, экспортом и восстановлением; проекты, ИСР, работы, связи FS/SS/FF/SF с задержкой в рабочем времени со знаком, недельные рабочие смены и явные замены на даты, даты и резерв, история ревизий, локальные резервные копии, обмен проектами SAM и CSV, импорт XER с сохранением исходного файла и экспорт XER.
 
 {} It is {} now.
 {} Сейчас {}.
@@ -50063,3 +50606,120 @@ The XER file for project {} is attached.\n\n
 
 {} started, {} finished, {} moved on{}
 Начато: {}, завершено: {}, продвинуто: {}{}
+
+The project finishes on {}.
+Проект завершается {}.
+
+The project still finishes on {}.
+Проект по-прежнему завершается {}.
+
+The project finishes on {}, 1 day later than before ({}).
+Проект завершается {}, на 1 день позже, чем раньше ({}).
+
+The project finishes on {}, 1 day earlier than before ({}).
+Проект завершается {}, на 1 день раньше, чем прежде ({}).
+
+The project finishes on {}, {} days later than before ({}).
+Проект завершается {}, на {} дн. позже, чем раньше ({}).
+
+The project finishes on {}, {} days earlier than before ({}).
+Проект завершается {}, на {} дн. раньше, чем прежде ({}).
+
+That is after its Must Finish By date, {}.
+Это позже даты «Должен завершиться к»: {}.
+
+No activity finishes on another day.
+Ни у одной работы день окончания не меняется.
+
+Finish later: {}. Finish earlier: {}.
+Окончание позже: {}. Окончание раньше: {}.
+
+Became critical: {}. No longer critical: {}.
+Стали критическими: {}. Больше не критические: {}.
+
+Show every value that changes ({})
+Показать все изменяющиеся значения ({})
+
+Finish now
+Оконч. сейчас
+
+Float before
+Резерв был
+
+Float now
+Резерв сейчас
+
+The {} largest of {} are listed.
+В списке крупнейшие изменения: {} из {}.
+
+Scheduled. The finish moved from {} to {}. The new dates show for everybody.
+График рассчитан. Окончание сместилось с {} на {}. Новые даты видны всем.
+
+1 relationship
+1 связь
+
+1 duration
+1 длительность
+
+1 constraint
+1 ограничение
+
+1 calendar
+1 календарь
+
+1 WBS place
+1 место в ИСР
+
+1 name
+1 название
+
+{} loops
+Циклов: {}
+
+{} rates
+Ставок: {}
+
+1 sheet
+1 лист
+
+{} sheets
+Листов: {}
+
+{} highlighted
+Подсвечено: {}
+
+{} hours
+{} ч
+
+{} bytes
+Байт: {}
+
+{} copy
+{} — копия
+
+{} calendar
+Календарь: {}
+
+{} baseline
+{} (базовый план)
+
+{} current
+{} (текущее)
+
+{} delta
+{} (отклонение)
+
+{} total
+Всего: {}
+
+{} unknown
+Неизвестно: {}
+
+{} toolbar
+Панель инструментов «{}»
+
+{} changed
+{}: изменено
+
+1 link
+1 связь

@@ -16,6 +16,8 @@ miniz_oxide.workspace = true
 [features]
 # Per-thread language instead of a process-wide one, so parallel tests do not hear each other's (sam-ui-kit/test-state).
 test-state = []
+# A browser build with the Chinese, Japanese and Korean files too (apps/check).
+every-script = []
 
 [lints]
 workspace = true

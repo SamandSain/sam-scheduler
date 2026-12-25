@@ -54,6 +54,14 @@ pub(crate) fn set_primary(doc: &mut ProjectDocument, id: &str, date: Option<Stri
     set_activity_constraints(doc, id, Some(&primary), None)
 }
 
+/// Start On or After for an activity that is not in the project yet (a pasted row).
+pub(crate) fn hold_start(activity: &mut sam_domain::schedule::Activity, date: &str) -> Result<()> {
+    let start = spec(&ConstraintInput { kind: "start_on_or_after".into(), date: Some(date.to_owned()), description: None })?;
+    sam_engine::validate_compat_constraint_edit(activity, Some(&start), None)?;
+    activity.constraints = vec![start.record()];
+    Ok(())
+}
+
 /// Replace an activity's constraints with the given primary and optional secondary
 /// (`None` primary clears both). Opaque records already on the activity are never discarded.
 /// Each slot's description follows the slot (N19, crate::constraint_descriptions): kept, set or cleared as the

@@ -388,7 +388,7 @@ fn draw(inner: &mut Inner, ui: &mut egui::Ui, activity: &str, editor: bool) -> V
                 for post in &loaded.view.posts {
                     ui.horizontal(|ui| {
                         crate::theme::strong(ui, &post.author);
-                        ui.small(crate::rate_display::date_time(&post.posted_at));
+                        ui.small(crate::rate_display::moment(&post.posted_at));
                         if post.seq > loaded.seen_before && me != Some(post.author.as_str()) {
                             ui.colored_label(crate::theme::COPPER_TEXT, tr("New"));
                         }

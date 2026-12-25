@@ -61,6 +61,7 @@ Nothing to install yet? [Try SAM in your browser](https://cloud.samandsain.com/t
 | **Exchange** | Import and export XER and XML, MSPDI XML, MPX, XLSX, and SDEF. Unknown tables and columns are reported, not dropped silently. A file SAM writes as MSPDI XML or MPX comes back with its Activity IDs, links, calendars and dates; MPX has no field for an activity's calendar, so SAM keeps it in a text field its own reader understands ([details](docs/xer-xml-compatibility.md)) |
 | **Output** | Print preview, page setup, PDF and report output |
 | **Languages** | English, Chinese (Simplified), Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish and Turkish, in the windows and in the reports ([details](docs/LANGUAGES.md)) |
+| **Working together** | Several people in one schedule at the same time, on a shared server: see who is there and what they change, share a project with a link, look back through its history and bring an earlier version back ([details](docs/SHARED-PROJECTS.md)) |
 | **Data** | Local SQLite workspaces with backup and restore, checked revisions so a save never silently overwrites another person's edit, optional shared server (PostgreSQL) |
 | **Agents** | `sam-scheduler mcp` exposes SAM as an MCP tool server; 182 tools, every Commit is approved by a person |
 
@@ -94,7 +95,7 @@ Nothing to install yet? [Try SAM in your browser](https://cloud.samandsain.com/t
 ## Install
 
 1. Open the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest).
-2. Download `SAM-Scheduler-0.4.12-x64.msi`.
+2. Download `SAM-Scheduler-0.5.0-x64.msi`.
 3. Check the SHA-256 against `SHA256SUMS.txt` on the same page.
 4. Run the installer. SAM Scheduler appears in the Start menu.
 
@@ -102,11 +103,15 @@ Requirements: 64-bit Windows 10 or 11, and a graphics driver with OpenGL 2.0 or 
 
 ### macOS (Apple Silicon)
 
-1. Download `SAM-Scheduler-0.4.12-macos-arm64.dmg` from the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest) and check its SHA-256 against `SHA256SUMS.txt`.
+1. Download `SAM-Scheduler-0.5.0-macos-arm64.dmg` from the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest) and check its SHA-256 against `SHA256SUMS.txt`.
 2. Open the disk image and drag **SAM Scheduler** onto **Applications**.
 3. The app is not yet signed or notarized, so the first time you open it macOS will refuse. Open **System Settings > Privacy & Security**, scroll to the message about SAM Scheduler, and choose **Open Anyway**.
 
 Requirements: a Mac with Apple Silicon (M1 or later). Intel Macs are not supported by this download. Shortcuts use the Command key (Cmd+N, Cmd+O and so on).
+
+### SAM Cloud, for companies on Sam&Sain Cloud
+
+Download `SAM-Cloud-0.5.0-x64.exe` (Windows, no installer) or `SAM-Cloud-0.5.0-macos-arm64.dmg` (Mac), open it and sign in once in your browser. Your company's projects are then in **File > Open Project**. Without it, SAM shows nothing about the cloud.
 
 Your first session: **File > Import** an XER, review it, press **F9** to schedule, press **F10** to commit, then **File > Export > XER**. More in [docs/getting-started.md](docs/getting-started.md).
 
@@ -143,7 +148,7 @@ Every change to a workspace, a project or a saved record is two steps: a preview
 
 The full guide, with an example agent session, the tool list and the error codes, is [docs/COMMAND-LINE-AND-MCP.md](docs/COMMAND-LINE-AND-MCP.md).
 
-Run `sam-scheduler help` for the full list. Code layout: crates `domain`, `engine`, `exchange`, `storage`, `commands`, `compare`, `agent`, `lan-client`; apps `desktop`, `cli`, `server`.
+Run `sam-scheduler help` for the full list. Code layout: crates `domain`, `engine`, `exchange`, `storage`, `commands`, `compare`, `agent`, `lan-client`; apps `desktop`, `cli`, `server`, `web`, `cloud`, `check`.
 
 ## Documentation
 
@@ -156,7 +161,7 @@ Run `sam-scheduler help` for the full list. Code layout: crates `domain`, `engin
 | [Submission Pack](docs/SUBMISSION-PACK.md) | the month's submission in one zip: file, health report, changes since the last one, reports, narrative draft |
 | [Excel progress sheet](docs/PROGRESS-SHEET.md) | send progress to the field in Excel and bring it back through Review Changes |
 | [Time Impact Analysis](docs/TIME-IMPACT-ANALYSIS.md) | what one event does to the finish, and what drives it |
-| [Working together](docs/SHARED-PROJECTS.md) | several planners in one shared project: sign in, who may edit, exclusive access, saves that never overwrite |
+| [Working together](docs/SHARED-PROJECTS.md) | several planners in one shared project: sign in, history, who may edit, exclusive access, saves that never overwrite |
 | [Server setup](docs/SERVER-SETUP.md) | for IT: set up, run and back up the SAM shared server |
 | [Languages](docs/LANGUAGES.md) | choose one, correct a translation, add a language |
 | [Command line and MCP server](docs/COMMAND-LINE-AND-MCP.md) | the command line, the agent call and the MCP tool server for AI agents |

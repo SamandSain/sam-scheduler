@@ -3021,6 +3021,9 @@ Kein aktuelles Projekt
 SAM Scheduler — {}{}{}
 SAM Scheduler — {}{}{}
 
+Shared
+Gemeinsam
+
 Try-out: kept in this browser
 Testversion: in diesem Browser gespeichert
 
@@ -5325,6 +5328,126 @@ Passt zu den letzten Terminen
 Why the one in red: {}
 Warum der rot markierte: {}
 
+{} is copied. The project on this computer stays as it is.
+{} ist kopiert. Das Projekt auf diesem Computer bleibt, wie es ist.
+
+Could not start the request: {}
+Die Anfrage konnte nicht gestartet werden: {}
+
+Copy to This &Computer...
+Auf diesen &Computer kopieren...
+
+Link copied. It opens for the people who have this project.
+Link kopiert. Er öffnet für die Personen, die dieses Projekt haben.
+
+This project's address is not valid.
+Die Adresse dieses Projekts ist ungültig.
+
+You do not see all of this project, such as its costs, so it cannot be copied whole. Ask an administrator of the company for a copy.
+Sie sehen nicht alles von diesem Projekt, zum Beispiel seine Kosten nicht, daher kann es nicht vollständig kopiert werden. Bitten Sie einen Administrator der Firma um eine Kopie.
+
+Local
+Lokal
+
+On This Computer
+Auf diesem Computer
+
+Cloud
+Cloud
+
+Shared with me
+Mit mir geteilt
+
+There are no projects on this computer yet. Choose File > New to create one.
+Auf diesem Computer gibt es noch keine Projekte. Wählen Sie Datei > Neu, um eines zu erstellen.
+
+Waiting for the server…
+Warten auf den Server…
+
+There are no projects here yet. Copy one from this computer: pick On This Computer, then Copy to Cloud.
+Hier gibt es noch keine Projekte. Kopieren Sie eines von diesem Computer: Wählen Sie „Auf diesem Computer“ und dann „In die Cloud kopieren“.
+
+Last Change
+Letzte Änderung
+
+Open Now
+Jetzt geöffnet
+
+Shared By
+Geteilt von
+
+You Are
+Sie sind
+
+Nobody has shared a project with you yet.
+Noch niemand hat ein Projekt mit Ihnen geteilt.
+
+Wait for the server's answer.
+Warten Sie auf die Antwort des Servers.
+
+Select a project.
+Wählen Sie ein Projekt.
+
+&Open
+&Öffnen
+
+Copy to &Cloud...
+In die &Cloud kopieren...
+
+You are not on a company's team whose server is running.
+Sie gehören keinem Team einer Firma an, deren Server läuft.
+
+Puts a copy of this project on your company's server
+Legt eine Kopie dieses Projekts auf dem Server Ihrer Firma ab
+
+Open &Several...
+&Mehrere öffnen...
+
+The workspace needs at least two projects
+Der Arbeitsbereich braucht mindestens zwei Projekte
+
+Open several projects together, so their links and resources show at once
+Mehrere Projekte zusammen öffnen, sodass ihre Verknüpfungen und Ressourcen gleichzeitig sichtbar sind
+
+&Share...
+&Teilen...
+
+Choose who can open this project, and what they can do
+Legen Sie fest, wer dieses Projekt öffnen kann und was er tun darf
+
+Puts a copy of this project on this computer
+Legt eine Kopie dieses Projekts auf diesem Computer ab
+
+Copy &Link
+&Link kopieren
+
+Copy {} to the cloud
+{} in die Cloud kopieren
+
+The whole project goes along: its baselines, layouts and dates. The project on this computer stays as it is, and the two are separate from then on.
+Das ganze Projekt geht mit: seine Basispläne, Layouts und Termine. Das Projekt auf diesem Computer bleibt, wie es ist, und die beiden sind von da an getrennt.
+
+Company
+Firma
+
+Project ID there
+Projekt-ID dort
+
+Copying the project…
+Das Projekt wird kopiert…
+
+Type an ID for the project.
+Geben Sie eine ID für das Projekt ein.
+
+{} has changes that are not saved. Save them first (Ctrl+S), then copy it.
+{} hat Änderungen, die nicht gespeichert sind. Speichern Sie sie zuerst (Ctrl+S) und kopieren Sie es dann.
+
+{} is on this computer now, as {}, because there is already a project {} here.
+{} ist jetzt auf diesem Computer, als {}, weil es hier bereits ein Projekt {} gibt.
+
+{} is on this computer now.
+{} ist jetzt auf diesem Computer.
+
 Code Description
 Codebeschreibung
 
@@ -6003,8 +6126,8 @@ Aufgaben und Meilensteine, begonnen oder nicht (ein Anfangsmeilenstein erhält A
 A secondary constraint is an on-or-after or on-or-before bound on the other of start and finish, and only a primary of that kind takes one. Start constraints do not move an activity that has started.
 Eine sekundäre Einschränkung ist eine Grenze „am oder nach“ bzw. „am oder vor“ für den jeweils anderen von Anfang und Ende, und nur eine primäre Einschränkung dieser Art nimmt eine an. Anfangseinschränkungen verschieben keinen begonnenen Vorgang.
 
-Changed by {} at {} (UTC)
-Geändert von {} am {} (UTC)
+Changed by {} at {}
+Geändert von {} am {}
 
 Unassigned
 Nicht zugeordnet
@@ -6978,6 +7101,9 @@ Terminplan
 {} is available once the window's required choices or fields are filled in.
 {} ist verfügbar, sobald die erforderlichen Angaben oder Felder des Fensters ausgefüllt sind.
 
+Close this window
+Dieses Fenster schließen
+
 {}: {}, {}, {} WBS
 {}: {}, {}, {} PSP
 
@@ -7374,17 +7500,11 @@ Projektstatus
 Open Multiple Projects…
 Mehrere Projekte öffnen…
 
-The workspace needs at least two projects
-Der Arbeitsbereich braucht mindestens zwei Projekte
-
 Open
 Öffnen
 
 Users...
 Benutzer...
-
-Could not start the request: {}
-Die Anfrage konnte nicht gestartet werden: {}
 
 Open Projects
 Projekte öffnen
@@ -8837,9 +8957,6 @@ Hosting
 
 On-premises
 Lokal installiert
-
-Cloud
-Cloud
 
 EPPM release
 EPPM-Release
@@ -11775,14 +11892,20 @@ Der Import liest eine XER- oder XML-Datei und zeigt zuerst, was sie enthält und
 Opening projects
 Projekte öffnen
 
-Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
-„Projekt öffnen“ führt die Projekte des Arbeitsbereichs auf; wählen Sie ein Portfolio, um nur dessen Projekte aufzulisten. „Mehrere Projekte öffnen“ öffnet mehrere zusammen, sodass ihre Verknüpfungen und Ressourcen gleichzeitig sichtbar sind.
+Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once. On a computer that is connected to Sam&Sain Cloud with the SAM Cloud program, the places are at the left: On This Computer, each of your companies, and Shared with me. A company's list says who changed a project last and who has it open now, and a project you open there saves as you work. Copy to Cloud puts a copy of a project from this computer on your company's server, with its baselines, layouts and dates; Copy to This Computer brings one the other way. The two copies are separate from then on, and neither ever replaces a project. Sign out in the SAM Cloud program, and the cloud places are gone from SAM.
+„Projekt öffnen“ führt die Projekte des Arbeitsbereichs auf; wählen Sie ein Portfolio, um nur dessen Projekte aufzulisten. „Mehrere Projekte öffnen“ öffnet mehrere zusammen, sodass ihre Verknüpfungen und Ressourcen gleichzeitig sichtbar sind. Auf einem Computer, der mit dem Programm SAM Cloud mit Sam&Sain Cloud verbunden ist, stehen links die Orte: „Auf diesem Computer“, jede Ihrer Firmen und „Mit mir geteilt“. Die Liste einer Firma zeigt, wer ein Projekt zuletzt geändert hat und wer es gerade geöffnet hat, und ein dort geöffnetes Projekt wird während der Arbeit gespeichert. „In die Cloud kopieren“ legt eine Kopie eines Projekts von diesem Computer auf dem Server Ihrer Firma ab, mit seinen Basisplänen, Layouts und Terminen; „Auf diesen Computer kopieren“ holt eine in die andere Richtung. Die beiden Kopien sind von da an getrennt, und keine ersetzt je ein Projekt. Melden Sie sich im Programm SAM Cloud ab, und die Cloud-Orte verschwinden aus SAM.
 
 Sharing a project
 Ein Projekt teilen
 
 Share (at the right end of the menu bar, or File > Share Project) chooses who can open the project you have open on your server, and each choice is saved at once. The project belongs to whoever made it; that person and administrators can share it, and editors too when Editors can share this project is on.\n\nA Viewer sees the schedule and everybody's changes as they are made. A Commenter also comments on activities. An Editor also changes the schedule. Restricted means only the people listed, and your team where the whole team opens every project, can open it. With the link open to anyone, whoever has it can look without signing in, and signs in to comment or edit. Closing the link ends it for good; the next one is new.\n\nPeople outside your team see no costs and rates unless you turn that on, and an editor who does not see them cannot change resources, costs or baselines. Remove takes the project away at once, also from somebody who has it open.\n\nCopy Link copies the project's address. Paste it into Open Shared Project, or open it in a browser. What others share with you is under Open Project, Display: Shared with me.
 „Teilen“ (rechts in der Menüleiste oder Datei > Projekt teilen) legt fest, wer das auf Ihrem Server geöffnete Projekt öffnen kann; jede Wahl wird sofort gespeichert. Das Projekt gehört demjenigen, der es angelegt hat; diese Person und Administratoren können es teilen, und Bearbeiter ebenfalls, wenn „Bearbeiter dürfen dieses Projekt teilen“ eingeschaltet ist.\n\nEin Betrachter sieht den Terminplan und alle Änderungen, sobald sie vorgenommen werden. Ein Kommentator kommentiert außerdem Vorgänge. Ein Bearbeiter ändert auch den Terminplan. „Eingeschränkt“ bedeutet, dass nur die aufgeführten Personen und – wenn das ganze Team jedes Projekt öffnet – Ihr Team es öffnen können. Ist der Link für alle offen, kann jeder, der ihn hat, ohne Anmeldung hineinsehen und meldet sich zum Kommentieren oder Bearbeiten an. Das Schließen des Links beendet ihn endgültig; der nächste ist neu.\n\nPersonen außerhalb Ihres Teams sehen keine Kosten und Sätze, sofern Sie das nicht einschalten, und ein Bearbeiter, der sie nicht sieht, kann weder Ressourcen noch Kosten oder Basispläne ändern. „Entfernen“ entzieht das Projekt sofort, auch jemandem, der es geöffnet hat.\n\n„Link kopieren“ kopiert die Adresse des Projekts. Fügen Sie sie in „Gemeinsames Projekt öffnen“ ein oder öffnen Sie sie im Browser. Was andere mit Ihnen teilen, finden Sie unter „Projekt öffnen“, Anzeige: Mit mir geteilt.
+
+History of a shared project
+Verlauf eines gemeinsamen Projekts
+
+History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history.
+„Verlauf“ (neben „Teilen“ am rechten Ende der Menüleiste oder Admin > Projekt-Revisionsverlauf) zeigt, wer was in dem geöffneten gemeinsamen Projekt geändert hat, das Neueste zuerst. Änderungen, die eine Person kurz nacheinander vornimmt, stehen in einer Zeile; eine KI-App wird mit der Person genannt, für die sie arbeitet. Wählen Sie eine Zeile, um jede Änderung mit dem Wert davor und danach zu sehen; klicken Sie auf einen Vorgang, um zu ihm zu springen. „Anzeigen“ beschränkt die Liste auf eine Person. „Diese Version wiederherstellen“ holt eine frühere Version zurück: SAM zeigt zuerst, was sich ändern würde, und speichert sie dann als neue Version, sodass nichts verloren geht und Sie auf demselben Weg zurückkönnen. Die berechneten Termine kommen beim nächsten Terminieren zurück. Zum Wiederherstellen braucht man das Recht, jeden Teil des Projekts zu bearbeiten und seine Kosten und Ressourcen zu sehen. Codes und Felder des Projekts, des PSP und der Ressourcen, Schwellenwerte und Spiegelungen bleiben, wie sie heute sind. Wer Kosten oder Ressourcen nicht sehen darf, sieht die Änderungen ohne sie, und wer nur den Link des Projekts geöffnet hat, sieht keinen Verlauf.
 
 Scheduling and leveling options
 Terminierungs- und Abgleichsoptionen
@@ -12123,11 +12246,14 @@ Fortschrittsblatt
 Export Progress Sheet writes the project's unfinished work for the next weeks to an Excel workbook, one sheet per WBS if you like, with the cells to fill shaded: actual start, actual finish, remaining duration and notes. The workbook carries the project's fingerprint and data date. Import Progress Sheet reads a filled workbook back: it checks the workbook belongs to this project, lists every value that changes and every value that needs you (an activity not in the project, a date that cannot be read, work out of sequence), and Apply sends the changes to Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
 „Fortschrittsblatt exportieren“ schreibt die unfertige Arbeit des Projekts für die nächsten Wochen in eine Excel-Arbeitsmappe, auf Wunsch ein Blatt je PSP-Element, mit schattierten Zellen zum Ausfüllen: Ist-Anfang, Ist-Ende, Restdauer und Notizen. Die Arbeitsmappe trägt den Fingerabdruck und den Stichtag des Projekts. „Fortschrittsblatt importieren“ liest eine ausgefüllte Arbeitsmappe zurück: Es wird geprüft, ob sie zu diesem Projekt gehört, und jeder geänderte Wert sowie jeder Wert, der Sie braucht (ein nicht im Projekt vorhandener Vorgang, ein unlesbares Datum, Arbeit außerhalb der Reihenfolge), wird aufgeführt; „Übernehmen“ sendet die Änderungen an „Änderungen prüfen“. Nichts ändert sich, bis Sie dort bestätigen; dann terminieren Sie das Projekt (F9).
 
+Paste Rows
+Zeilen einfügen
+
+Copy rows in Excel, or in any other table, and press Ctrl+V in the Activities window. SAM works out what each column holds: activity names, durations, what comes before what. Click a column's name to change it. A plain number in Predecessors is a row number, as the sheet shows it; an Activity ID works too, and so do 3SS, 4FF-1d and 2FS+3d. Durations may be written as 5, 5 days, 2 weeks or 40h. Dates are used where there are no durations or predecessors. Red cells could not be read: point at a row to see why. Add puts the activities under the WBS element you had chosen, and one Undo takes them all back. Copying activities in SAM puts them on the clipboard as a table, for Excel.
+Kopieren Sie Zeilen in Excel oder in einer anderen Tabelle und drücken Sie im Fenster „Vorgänge“ Ctrl+V. SAM erkennt, was jede Spalte enthält: Vorgangsnamen, Dauern, was vor was kommt. Klicken Sie auf den Namen einer Spalte, um ihn zu ändern. Eine reine Zahl unter „Vorgänger“ ist eine Zeilennummer, wie die Tabelle sie zeigt; eine Vorgangs-ID geht auch, ebenso 3SS, 4FF-1d und 2FS+3d. Dauern können als 5, 5 Tage, 2 Wochen oder 40h geschrieben werden. Termine werden verwendet, wenn es weder Dauern noch Vorgänger gibt. Rote Zellen konnten nicht gelesen werden: Zeigen Sie auf eine Zeile, um den Grund zu sehen. „Hinzufügen“ setzt die Vorgänge unter das PSP-Element, das Sie ausgewählt hatten, und ein Rückgängig nimmt sie alle zurück. Wenn Sie Vorgänge in SAM kopieren, liegen sie als Tabelle in der Zwischenablage, für Excel.
+
 On a shared server, copy the MCP address into your AI app and sign in. Check the app and account before allowing access. Read only allows previews and blocks saves. For an app that takes a header, make a personal token, copy it once and keep it private. Revoke a token or app in this window. For a local workspace, choose your AI app and copy the command-line entry. Copy creates the import and export folders. Review each save in your AI app. Admin Preferences > Options > Agents lists the projects where an agent can save without asking. See docs/COMMAND-LINE-AND-MCP.md.
 Kopieren Sie auf einem gemeinsamen Server die MCP-Adresse in Ihre KI-App und melden Sie sich an. Prüfen Sie App und Konto, bevor Sie den Zugriff erlauben. „Nur Lesen“ erlaubt Vorschauen und blockiert das Speichern. Erstellen Sie für eine App, die einen Header verwendet, ein persönliches Token, kopieren Sie es einmal und halten Sie es geheim. Widerrufen Sie ein Token oder eine App in diesem Fenster. Wählen Sie für einen lokalen Arbeitsbereich Ihre KI-App und kopieren Sie den Befehlszeileneintrag. „Kopieren“ legt die Import- und Exportordner an. Prüfen Sie jedes Speichern in Ihrer KI-App. Admin-Einstellungen > Optionen > Agenten führt die Projekte auf, in denen ein Agent ohne Rückfrage speichern darf. Siehe docs/COMMAND-LINE-AND-MCP.md.
-
-This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
-Diese Version: datierte verbleibende Ressourcenkosten unter „Ressourceneinheiten und Preise“ und unter Vorgänge, Ressourcen, Kosten; separater Ressourcenabgleich mit Vorschau, Übernahme, Export und Wiederherstellung, Projekte, PSP, Vorgänge, FS/SS/FF/SF-Beziehungen mit vorzeichenbehaftetem Arbeitszeit-Abstand, wöchentliche Arbeitsschichten und ausdrückliche datierte Abweichungen, Termine und Puffer, Revisionsverlauf, lokale Sicherungen, SAM-Projekt-/CSV-Austausch, XER-Import mit beibehaltener Originaldatei und XER-Export.
 
 SAM Scheduler calculates schedules with its own rules.
 SAM Scheduler berechnet Terminpläne nach eigenen Regeln.
@@ -12273,6 +12399,9 @@ Registerkartengruppen, Kacheln und eine Statusleiste, die sich merkt, ob Sie sie
 Shortcuts: Ctrl+O Open Project, Ctrl+S Save Changes, F9 Schedule, F10 Save Changes, Insert Add, Delete Remove, F5 Refresh.\n\nYour projects are kept on your company's SAM server, so you can open them from any computer. Use File > Open Project to open one and File > New to create one. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them. Every saved change is kept on the server, with its history. File > Sign Out ends your session.
 Tastenkürzel: Ctrl+O Projekt öffnen, Ctrl+S Änderungen speichern, F9 Terminieren, F10 Änderungen speichern, Insert Hinzufügen, Delete Entfernen, F5 Aktualisieren.\n\nIhre Projekte liegen auf dem SAM-Server Ihres Unternehmens, sodass Sie sie von jedem Computer aus öffnen können. Mit Datei > Projekt öffnen öffnen Sie eines, mit Datei > Neu legen Sie eines an. „Projekte“, „Vorgänge“, „PSP“ und „Ressourcen“ sind die vier Hauptansichten; die Registerkarten oben wechseln zwischen ihnen. Jede gespeicherte Änderung wird mit ihrem Verlauf auf dem Server geführt. Datei > Abmelden beendet Ihre Sitzung.
 
+Your work is kept in this browser, on this computer, and is there when you come back. It goes when the browser's data is cleared, so export what you want to keep.\n\nChange a duration or a relationship, then press F9 to schedule. File > Samples opens the example projects, File > Import brings in a file of your own, and File > New starts a project. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them.\n\nShortcuts: F9 Schedule, Insert Add, Delete Remove, Ctrl+F Find.
+Ihre Arbeit wird in diesem Browser auf diesem Computer gespeichert und ist da, wenn Sie zurückkommen. Sie geht verloren, wenn die Browserdaten gelöscht werden; exportieren Sie also, was Sie behalten möchten.\n\nÄndern Sie eine Dauer oder eine Beziehung und drücken Sie dann F9 zum Terminieren. Datei > Beispiele öffnet die Beispielprojekte, Datei > Importieren liest eine eigene Datei ein, und Datei > Neu beginnt ein Projekt. „Projekte“, „Vorgänge“, „PSP“ und „Ressourcen“ sind die vier Hauptansichten; die Registerkarten oben wechseln zwischen ihnen.\n\nTastenkürzel: F9 Terminieren, Insert Hinzufügen, Delete Entfernen, Ctrl+F Suchen.
+
 Ctrl+O Open Project, Ctrl+S Save Changes, Ctrl+P Print, Ctrl+F Find, Insert Add, Delete Remove, F1 Help, F5 Refresh, F9 Schedule, Shift+F9 Schedule options, F10 Save Changes. Menus show their own shortcuts beside each command.
 Ctrl+O Projekt öffnen, Ctrl+S Änderungen speichern, Ctrl+P Drucken, Ctrl+F Suchen, Insert Hinzufügen, Delete Entfernen, F1 Hilfe, F5 Aktualisieren, F9 Terminieren, Shift+F9 Terminierungsoptionen, F10 Änderungen speichern. Die Menüs zeigen ihre Kürzel neben jedem Befehl.
 
@@ -12338,6 +12467,165 @@ Untergeordnete ausgerichtet {} {}
 
 Chart box template: {}
 Vorlage für Diagrammkästen: {}
+
+This server is older than your SAM. It lists the versions, and says what changed in them once it is updated.
+Dieser Server ist älter als Ihr SAM. Er listet die Versionen auf und sagt, was sich in ihnen geändert hat, sobald er aktualisiert ist.
+
+The server
+Der Server
+
+Today
+Heute
+
+Yesterday
+Gestern
+
+today
+heute
+
+yesterday
+gestern
+
+{} at {}
+{} um {}
+
+Brought back version {}
+Version {} wiederhergestellt
+
+Brought the project in
+Projekt hereingebracht
+
+No changes you can see
+Keine für Sie sichtbaren Änderungen
+
+1 change
+1 Änderung
+
+{} changes
+{} Änderungen
+
+1 change, and scheduled
+1 Änderung und terminiert
+
+{} changes, and scheduled
+{} Änderungen und terminiert
+
+The project finish moved from {} to {}.
+Das Projektende hat sich von {} auf {} verschoben.
+
+Scheduled. No dates moved.
+Terminiert. Keine Termine wurden verschoben.
+
+1 activity has new dates.
+1 Vorgang hat neue Termine.
+
+{} activities have new dates.
+{} Vorgänge haben neue Termine.
+
+Version {} is back, saved as version {}. Schedule to get its dates.
+Version {} ist zurück, gespeichert als Version {}. Terminieren Sie, um ihre Termine zu erhalten.
+
+History: {}
+Verlauf: {}
+
+Saving…
+Speichern läuft…
+
+This is the project as it is now.
+Dies ist das Projekt, wie es jetzt ist.
+
+Save your own changes first.
+Speichern Sie zuerst Ihre eigenen Änderungen.
+
+&Restore This Version...
+Diese Version &wiederherstellen...
+
+Shows what would change first
+Zeigt zuerst, was sich ändern würde
+
+Everybody
+Alle
+
+When
+Wann
+
+Who
+Wer
+
+What
+Was
+
+Reading what changed…
+Änderungen werden gelesen…
+
+Nobody changed this activity in the versions read.
+In den gelesenen Versionen hat niemand diesen Vorgang geändert.
+
+{}, for {}
+{}, für {}
+
+Reading older versions…
+Ältere Versionen werden gelesen…
+
+Look Further Back
+Weiter zurückschauen
+
+Reading the versions from the server...
+Versionen werden vom Server gelesen...
+
+Older versions are on the server and not listed here.
+Ältere Versionen liegen auf dem Server und sind hier nicht aufgeführt.
+
+{}, for {}, {}
+{}, für {}, {}
+
+Versions {} to {}
+Versionen {} bis {}
+
+The project was brought in with this version, so there is nothing before it.
+Das Projekt wurde mit dieser Version hereingebracht, daher gibt es davor nichts.
+
+The changes are in the parts named below.
+Die Änderungen liegen in den unten genannten Teilen.
+
+The dates were calculated again. Nobody changed anything by hand.
+Die Termine wurden neu berechnet. Niemand hat etwas von Hand geändert.
+
+Nothing changed that you can see here.
+Nichts, was Sie hier sehen können, hat sich geändert.
+
+Also changed: {}
+Auch geändert: {}
+
+The first {} of {} changes are listed.
+Die ersten {} von {} Änderungen sind aufgeführt.
+
+Go to this activity
+Zu diesem Vorgang gehen
+
+For {}
+Für {}
+
+Bring back version {}, {}?
+Version {}, {}, wiederherstellen?
+
+Bring back version {}?
+Version {} wiederherstellen?
+
+It is saved as a new version, so nothing is lost: the versions after it stay in the history, and you can go back to them the same way. Everybody in the project sees the change at once.
+Sie wird als neue Version gespeichert, sodass nichts verloren geht: Die Versionen danach bleiben im Verlauf, und Sie können auf dieselbe Weise zu ihnen zurückkehren. Alle im Projekt sehen die Änderung sofort.
+
+These stay as they are today: {}
+Diese bleiben, wie sie heute sind: {}
+
+What changes in the project:
+Was sich im Projekt ändert:
+
+History
+Verlauf
+
+Who changed what in this project, and earlier versions
+Wer was in diesem Projekt geändert hat, und frühere Versionen
 
 Modify
 Ändern
@@ -12480,9 +12768,6 @@ Für dieses Problem ist kein gespeichertes Verfolgungslayout benannt.
 Issue Details
 Problemdetails
 
-History
-Verlauf
-
 Notify
 Benachrichtigen
 
@@ -12513,8 +12798,8 @@ Hinzugefügt von
 Note
 Notiz
 
-Notes are dated in UTC and kept in order. A note cannot be edited or removed once saved.
-Notizen sind in UTC datiert und bleiben in Reihenfolge. Eine gespeicherte Notiz kann nicht bearbeitet oder entfernt werden.
+Notes are kept in order. A note cannot be edited or removed once saved.
+Notizen bleiben in Reihenfolge. Eine gespeicherte Notiz kann nicht bearbeitet oder entfernt werden.
 
 Add Note
 Notiz hinzufügen
@@ -12831,8 +13116,8 @@ Löschen in der Vorschau ansehen; zum Löschen festschreiben
 Time zone {}
 Zeitzone {}
 
-Next due {} (UTC)
-Nächste Fälligkeit {} (UTC)
+Next due {}
+Nächste Fälligkeit {}
 
 Runs of {}
 Läufe von {}
@@ -13281,24 +13566,6 @@ Abgleich der gemeinsamen Gruppe übernommen und erneut geöffnet.
 Shared Level settings saved.
 Gemeinsame Abgleichseinstellungen gespeichert.
 
-The request stopped before the server answered. Close this window and open it again.
-Die Anfrage wurde abgebrochen, bevor der Server geantwortet hat. Schließen Sie dieses Fenster und öffnen Sie es erneut.
-
-Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
-Alle gespeicherten Versionen dieses Projekts auf dem Server, die neueste zuerst. Dieses Fenster zeigt sie nur an: Es ändert das Projekt nicht.
-
-Reading the versions from the server...
-Versionen werden vom Server gelesen...
-
-Saved (UTC)
-Gespeichert (UTC)
-
-Saved by
-Gespeichert von
-
-Showing the newest {} versions.
-Die neuesten {} Versionen werden angezeigt.
-
 Large text data fields are loaded on demand for this shared project, so editing, copying, printing and exporting wait until all of it is read. Choose Refresh (F5) to read all details, or turn off Edit > User Preferences > Application > Load large text data fields on demand.
 Große Textdatenfelder werden bei diesem gemeinsamen Projekt bei Bedarf geladen, daher warten Bearbeiten, Kopieren, Drucken und Exportieren, bis alles gelesen ist. Wählen Sie „Aktualisieren“ (F5), um alle Details zu lesen, oder deaktivieren Sie Bearbeiten > Benutzereinstellungen > Anwendung > Große Textdatenfelder bei Bedarf laden.
 
@@ -13584,6 +13851,9 @@ Schreiben Sie die ausstehende gemeinsame Änderung fest (F10) oder verwerfen Sie
 Commit (F10) or discard the pending shared edit before changing issues.
 Schreiben Sie die ausstehende gemeinsame Änderung fest (F10) oder verwerfen Sie sie, bevor Sie Probleme ändern.
 
+This server is older than your SAM and cannot take pasted rows yet. Nothing was changed.
+Dieser Server ist älter als Ihr SAM und kann eingefügte Zeilen noch nicht annehmen. Es wurde nichts geändert.
+
 What the server saved does not match the change you confirmed. Refresh before retrying.
 Was der Server gespeichert hat, entspricht nicht der von Ihnen bestätigten Änderung. Aktualisieren Sie vor einem erneuten Versuch.
 
@@ -13694,9 +13964,6 @@ Möchten Sie die Änderungen an diesem Layout speichern?
 
 &No
 &Nein
-
-&Open
-&Öffnen
 
 Choose one of the project's saved layouts; a built-in layout stays.
 Wählen Sie eines der gespeicherten Layouts des Projekts; ein eingebautes Layout bleibt.
@@ -14997,9 +15264,6 @@ Zeile eine Ebene einrücken, unter die Zeile darüber
 {}, {} and {} others
 {}, {} und {} weitere
 
-The server
-Der Server
-
 Live with {}{}
 Live mit {}{}
 
@@ -15747,9 +16011,6 @@ Anzeige: Alle Projekte
 Type your SAM server address, then choose Sign In. Or paste the link to a project.
 Geben Sie die Adresse Ihres SAM-Servers ein und wählen Sie dann „Anmelden“. Oder fügen Sie den Link zu einem Projekt ein.
 
-Waiting for the server…
-Warten auf den Server…
-
 Choose Sign In to list the projects you can open.
 Wählen Sie „Anmelden“, um die Projekte aufzulisten, die Sie öffnen können.
 
@@ -15764,9 +16025,6 @@ Für dieses Konto sind keine gemeinsamen Projekte offen. Ein Administrator ertei
 
 Select two or more projects to open together.
 Wählen Sie zwei oder mehr Projekte, um sie zusammen zu öffnen.
-
-Select a project.
-Wählen Sie ein Projekt.
 
 &Refresh List
 Liste &aktualisieren
@@ -15791,9 +16049,6 @@ Sperre wird geprüft…
 
 All projects
 Alle Projekte
-
-Shared with me
-Mit mir geteilt
 
 This account sees no portfolios.
 Dieses Konto sieht keine Portfolios.
@@ -16304,6 +16559,81 @@ Neues Kennwort und Bestätigung stimmen nicht überein.
 
 Asking the server for its preview…
 Vorschau wird vom Server angefordert…
+
+What this column holds. Click to change it.
+Was diese Spalte enthält. Zum Ändern klicken.
+
+1 new activity goes under {}.
+1 neuer Vorgang kommt unter {}.
+
+{} new activities go under {}.
+{} neue Vorgänge kommen unter {}.
+
+1 cell could not be read. It is red; the activity is added without it.
+1 Zelle konnte nicht gelesen werden. Sie ist rot; der Vorgang wird ohne sie hinzugefügt.
+
+{} cells could not be read. They are red; the activities are added without them.
+{} Zellen konnten nicht gelesen werden. Sie sind rot; die Vorgänge werden ohne sie hinzugefügt.
+
+1 Activity ID is taken or not allowed. The row gets a new one.
+1 Vorgangs-ID ist vergeben oder nicht zulässig. Die Zeile erhält eine neue.
+
+{} Activity IDs are taken or not allowed. The rows get new ones.
+{} Vorgangs-IDs sind vergeben oder nicht zulässig. Die Zeilen erhalten neue.
+
+Rows without a duration take the project's usual one, {}.
+Zeilen ohne Dauer erhalten die übliche Dauer des Projekts, {}.
+
+1 row has no name and is left out.
+1 Zeile hat keinen Namen und wird ausgelassen.
+
+{} rows have no name and are left out.
+{} Zeilen haben keinen Namen und werden ausgelassen.
+
+The first row holds headings
+Die erste Zeile enthält Überschriften
+
+A plain number in Duration counts
+Eine reine Zahl unter „Dauer“ zählt als
+
+In dates like 03/04/27 comes first
+In Datumsangaben wie 03/04/27 steht zuerst
+
+the day
+der Tag
+
+the month
+der Monat
+
+Schedule the project afterwards
+Projekt danach terminieren
+
+&Add 1 Activity
+1 Vorgang &hinzufügen
+
+&Add {} Activities
+{} Vorgänge &hinzufügen
+
+Say which column holds the activity names.
+Geben Sie an, welche Spalte die Vorgangsnamen enthält.
+
+Added 1 activity. Undo takes it back.
+1 Vorgang hinzugefügt. Rückgängig nimmt ihn zurück.
+
+Added {} activities. Undo takes them all back.
+{} Vorgänge hinzugefügt. Rückgängig nimmt sie alle zurück.
+
+They have no dates yet: {}
+Sie haben noch keine Termine: {}
+
+You can look at this project, not change it.
+Sie können dieses Projekt ansehen, aber nicht ändern.
+
+Copy rows in Excel, or activities here, then paste.
+Kopieren Sie Zeilen in Excel oder Vorgänge hier und fügen Sie sie dann ein.
+
+Press Ctrl+V to paste rows you copied in Excel.
+Drücken Sie Ctrl+V, um in Excel kopierte Zeilen einzufügen.
 
 Refuse the import if an ID exists
 Import ablehnen, wenn eine ID vorhanden ist
@@ -20769,9 +21099,6 @@ E-Mail erstellen
 Link copied. Anyone who gets it can open the project.
 Link kopiert. Wer ihn erhält, kann das Projekt öffnen.
 
-Link copied. It opens for the people who have this project.
-Link kopiert. Er öffnet für die Personen, die dieses Projekt haben.
-
 Share {}
 {} teilen
 
@@ -20781,17 +21108,11 @@ Es wird gelesen, wer dieses Projekt hat…
 Close this window and open it again to try once more.
 Schließen Sie dieses Fenster und öffnen Sie es erneut, um es noch einmal zu versuchen.
 
-Saving…
-Speichern läuft…
-
 &Done
 &Fertig
 
 &Copy Link
 Link &kopieren
-
-Wait for the server's answer.
-Warten Sie auf die Antwort des Servers.
 
 Sees the schedule and everybody's changes as they are made
 Sieht den Terminplan und alle Änderungen, sobald sie vorgenommen werden
@@ -20886,9 +21207,6 @@ Um es mit jemand anderem zu teilen, bitten Sie {} oder einen Administrator.
 Sign in to comment, to edit, or to keep this project among yours
 Melden Sie sich an, um zu kommentieren, zu bearbeiten oder dieses Projekt unter Ihren zu behalten
 
-Choose who can open this project, and what they can do
-Legen Sie fest, wer dieses Projekt öffnen kann und was er tun darf
-
 Opening the project…
 Projekt wird geöffnet…
 
@@ -20909,9 +21227,6 @@ Ein etwas längerer Projektname
 
 Your Access
 Ihr Zugriff
-
-Shared By
-Geteilt von
 
 Type the server address first.
 Geben Sie zuerst die Serveradresse ein.
@@ -22857,8 +23172,8 @@ Windows und Mac, kostenlos.
 A subscription gives your team one shared place for its schedules, lists and settings.
 Ein Abonnement gibt Ihrem Team einen gemeinsamen Ort für Terminpläne, Listen und Einstellungen.
 
-From CA$25 a month.
-Ab CA$25 im Monat.
+From CA$19 a month.
+Ab CA$19 im Monat.
 
 My project
 Mein Projekt
@@ -25472,6 +25787,123 @@ Nicht begonnen
 
 In Progress
 In Arbeit
+
+Counting the projects…
+Projekte werden gezählt…
+
+No projects yet
+Noch keine Projekte
+
+1 project
+1 Projekt
+
+{} projects
+{} Projekte
+
+Open your company's projects in SAM Scheduler.
+Öffnen Sie die Projekte Ihrer Firma in SAM Scheduler.
+
+Your browser opens. Sign in there as you do on the cloud site.
+Ihr Browser wird geöffnet. Melden Sie sich dort an wie auf der Cloud-Website.
+
+Finish signing in in your browser.
+Schließen Sie die Anmeldung in Ihrem Browser ab.
+
+The browser did not open? Copy the address
+Der Browser wurde nicht geöffnet? Adresse kopieren
+
+Connected
+Verbunden
+
+You are not on a company's team yet, and nobody has shared a project with you.
+Sie gehören noch keinem Team einer Firma an, und niemand hat ein Projekt mit Ihnen geteilt.
+
+Open SAM Scheduler
+SAM Scheduler öffnen
+
+Your company is in File > Open Project there, beside the projects of this computer.
+Ihre Firma finden Sie dort unter Datei > Projekt öffnen, neben den Projekten dieses Computers.
+
+Check your schedule
+Prüfen Sie Ihren Terminplan
+
+Drop an XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
+Ziehen Sie eine XER- oder XML-Datei hierher und Sie sehen die 14 Standardprüfungen, was Sie zuerst beheben sollten, und einen Bericht zum Ausdrucken.
+
+Drop your file here
+Datei hier ablegen
+
+Choose a File
+Datei auswählen
+
+XER, or XML from a planning program
+XER oder XML aus einem Terminplanungsprogramm
+
+It stays on your computer. Nothing is uploaded.
+Die Datei bleibt auf Ihrem Computer. Nichts wird hochgeladen.
+
+How do I know?
+Woher weiß ich das?
+
+The check runs inside this page, and your browser lets the page load nothing but the check itself. It works with the network unplugged. The code is open.
+Die Prüfung läuft direkt auf dieser Seite, und Ihr Browser erlaubt der Seite, nichts außer der Prüfung selbst zu laden. Sie funktioniert auch ohne Netzwerk. Der Code ist offen.
+
+Reading the check...
+Prüfung wird geladen...
+
+Checking...
+Wird geprüft...
+
+Found
+Gefunden
+
+Fix these first
+Das zuerst beheben
+
+Nothing fails
+Alles bestanden
+
+Print the Report
+Bericht drucken
+
+Save the Report
+Bericht speichern
+
+Save as Excel
+Als Excel speichern
+
+Check Another File
+Andere Datei prüfen
+
+Open SAM in Your Browser
+SAM im Browser öffnen
+
+Want to fix it? SAM Scheduler is free. Import this file there.
+Möchten Sie das beheben? SAM Scheduler ist kostenlos. Importieren Sie diese Datei einfach dort.
+
+This file could not be checked
+Diese Datei konnte nicht geprüft werden
+
+Which project?
+Welches Projekt?
+
+This file holds several projects. Choose the one to check.
+Diese Datei enthält mehrere Projekte. Wählen Sie das Projekt aus, das geprüft werden soll.
+
+More are in the report.
+Die übrigen stehen im Bericht.
+
+How to fix it
+So beheben Sie es
+
+Try the example
+Beispiel ausprobieren
+
+This is neither an XER nor an XML schedule. Export one from your planning program and try again.
+Das ist weder ein XER- noch ein XML-Terminplan. Exportieren Sie einen aus Ihrem Terminplanungsprogramm und versuchen Sie es noch einmal.
+
+The file holds no project.
+Die Datei enthält kein Projekt.
 
 Activity/duration type changes require Preview and Commit: use workspace preview-resources / commit-resources (or lan preview-resources / commit-resources)
 Änderungen am Vorgangs- oder Dauertyp erfordern Vorschau und Festschreiben: Verwenden Sie workspace preview-resources / commit-resources (oder lan preview-resources / commit-resources)
@@ -28407,6 +28839,12 @@ Das Bearbeiten verknüpfter Projekte erfordert einen geprüften Gruppenablauf
 This change has no reviewed route to stage it with
 Für diese Änderung gibt es keinen geprüften Weg, sie vorzumerken
 
+Pasted rows can only add activities.
+Eingefügte Zeilen können nur Vorgänge hinzufügen.
+
+These rows change nothing.
+Diese Zeilen ändern nichts.
+
 The wizard can only create an activity and its calendar, assignments and links.
 Der Assistent kann nur einen Vorgang mit seinem Kalender, seinen Zuordnungen und Verknüpfungen erstellen.
 
@@ -28641,17 +29079,26 @@ Gespeicherte Leistungseingaben sind veraltet: Projekteingaben oder Stichtag habe
 Earned-cost request Data Date differs from the current project
 Der Stichtag der Anfrage für Earned-Value-Kosten weicht vom aktuellen Projekt ab
 
-Choose at least one activity to link
-Wählen Sie mindestens einen Vorgang zum Verknüpfen
+Enter at least one activity
+Geben Sie mindestens einen Vorgang ein
 
-At most {} relationships can be assigned at once
-Höchstens {} Beziehungen können auf einmal zugewiesen werden
+At most {} activities can be added at once
+Höchstens {} Vorgänge können auf einmal hinzugefügt werden
+
+Activity ID {} already exists (ignoring ASCII letter case)
+Vorgangs-ID {} ist bereits vorhanden (ASCII-Groß-/Kleinschreibung nicht beachtet)
 
 Activity {} cannot be linked to itself
 Vorgang {} kann nicht mit sich selbst verknüpft werden
 
 {} is already a predecessor of {}
 {} ist bereits ein Vorgänger von {}
+
+Choose at least one activity to link
+Wählen Sie mindestens einen Vorgang zum Verknüpfen
+
+At most {} relationships can be assigned at once
+Höchstens {} Beziehungen können auf einmal zugewiesen werden
 
 Unknown WBS
 Unbekannte PSP
@@ -29132,9 +29579,6 @@ EPPM veröffentlicht keinen Dienst zum Ändern von Vertretungen für Stundenzett
 
 Personal
 Persönlich
-
-Shared
-Gemeinsam
 
 Template catalog changed (revision {}). Reload and preview again.
 Der Vorlagenkatalog hat sich geändert (Revision {}). Laden Sie neu und erstellen Sie die Vorschau erneut.
@@ -30887,6 +31331,36 @@ Das Profil {} erlaubt die Berechtigung {} nicht
 
 PREFER is a single database-wide row; with several rows SAM uses the lowest prefer_id
 PREFER ist eine einzige datenbankweite Zeile; bei mehreren Zeilen verwendet SAM die niedrigste prefer_id
+
+Row number
+Zeilennummer
+
+There are no activity names in these rows.
+In diesen Zeilen gibt es keine Vorgangsnamen.
+
+These are {} rows. One paste adds at most {}.
+Das sind {} Zeilen. Mit einem Einfügen kommen höchstens {} hinzu.
+
+{} is not a duration.
+{} ist keine Dauer.
+
+{} is not a date.
+{} ist kein Datum.
+
+There is no working time between Start and Finish.
+Zwischen Anfang und Ende liegt keine Arbeitszeit.
+
+{} is this row itself.
+{} ist diese Zeile selbst.
+
+The lag in {} could not be read.
+Der Zeitabstand in {} konnte nicht gelesen werden.
+
+{} is no row here and no activity of the project.
+{} ist weder eine Zeile hier noch ein Vorgang des Projekts.
+
+Activity ID {} is taken, so this row gets a new one.
+Vorgangs-ID {} ist vergeben, deshalb erhält diese Zeile eine neue.
 
 Commit current changes before reporting planned value
 Schreiben Sie die aktuellen Änderungen fest, bevor Sie den Planwert berichten
@@ -34329,9 +34803,6 @@ Relationship changes
 All changes
 Alle Änderungen
 
-What
-Was
-
 Nothing changed since {}.
 Seit {} hat sich nichts geändert.
 
@@ -35285,6 +35756,18 @@ Earned Value
 
 Summaries
 Verdichtungen
+
+This version is from before the project's calculation rules were changed, so it cannot be brought back as it was. Nothing was changed.
+Diese Version stammt aus der Zeit vor der Änderung der Berechnungsregeln des Projekts und kann daher nicht so wiederhergestellt werden, wie sie war. Nichts wurde geändert.
+
+Fields of the project, the WBS and the resources
+Felder des Projekts, des PSP und der Ressourcen
+
+{} stay as they are today, and this version does not fit them: {} Nothing was changed.
+{} bleiben, wie sie heute sind, und diese Version passt nicht dazu: {} Nichts wurde geändert.
+
+This version is the same as the project is now. Nothing was changed.
+Diese Version entspricht dem jetzigen Stand des Projekts. Nichts wurde geändert.
 
 Enter at least one WBS change.
 Geben Sie mindestens eine PSP-Änderung ein.
@@ -43371,6 +43854,57 @@ Das Einchecken hat sich seit der Vorschau geändert.
 The editable copy changed since Preview. Review the current copy again.
 Die bearbeitbare Kopie hat sich seit der Vorschau geändert. Prüfen Sie die aktuelle Kopie erneut.
 
+Sam&Sain Cloud could not be reached. Check your connection and try again.
+Sam&Sain Cloud war nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.
+
+You are signed out of Sam&Sain Cloud. Open SAM Cloud and sign in again.
+Sie sind von Sam&Sain Cloud abgemeldet. Öffnen Sie SAM Cloud und melden Sie sich erneut an.
+
+This computer has no folder for SAM's settings.
+Dieser Computer hat keinen Ordner für die Einstellungen von SAM.
+
+SAM could not write {}: {}
+SAM konnte {} nicht schreiben: {}
+
+The answer from Sam&Sain Cloud was not valid.
+Die Antwort von Sam&Sain Cloud war ungültig.
+
+SAM could not listen for the answer from your browser.
+SAM konnte nicht auf die Antwort Ihres Browsers warten.
+
+The cloud site's address is not valid.
+Die Adresse der Cloud-Seite ist ungültig.
+
+The sign-in was cancelled.
+Die Anmeldung wurde abgebrochen.
+
+The sign-in was not finished in the browser. Choose Sign In again.
+Die Anmeldung wurde im Browser nicht abgeschlossen. Wählen Sie erneut „Anmelden“.
+
+Sam&Sain Cloud did not accept the sign-in. Choose Sign In again.
+Sam&Sain Cloud hat die Anmeldung nicht angenommen. Wählen Sie erneut „Anmelden“.
+
+This company's projects cannot be opened with your account now. Open SAM Cloud to see why.
+Die Projekte dieser Firma können mit Ihrem Konto jetzt nicht geöffnet werden. Öffnen Sie SAM Cloud, um den Grund zu sehen.
+
+Too many tries. Wait a few minutes and try again.
+Zu viele Versuche. Warten Sie einige Minuten und versuchen Sie es erneut.
+
+Sam&Sain Cloud answered with an error ({}). Try again in a moment.
+Sam&Sain Cloud hat mit einem Fehler geantwortet ({}). Versuchen Sie es gleich noch einmal.
+
+This is not the address of a company in Sam&Sain Cloud.
+Dies ist nicht die Adresse einer Firma in Sam&Sain Cloud.
+
+This sign-in is for another server, so SAM did not use it.
+Diese Anmeldung gilt für einen anderen Server, daher hat SAM sie nicht verwendet.
+
+You are signed out on this computer. Sam&Sain Cloud could not be reached, so sign out there too: open your account page and choose Sign out everywhere else.
+Sie sind auf diesem Computer abgemeldet. Sam&Sain Cloud war nicht erreichbar, melden Sie sich daher auch dort ab: Öffnen Sie Ihre Kontoseite und wählen Sie „Überall sonst abmelden“.
+
+SAM Scheduler was not found on this computer. Install it, open it once, and try again. Its download page opens in your browser.
+SAM Scheduler wurde auf diesem Computer nicht gefunden. Installieren Sie es, öffnen Sie es einmal und versuchen Sie es erneut. Die Download-Seite wird in Ihrem Browser geöffnet.
+
 This computer could not make a random value for the sign-in.
 Dieser Computer konnte keinen Zufallswert für die Anmeldung erzeugen.
 
@@ -43380,29 +43914,14 @@ Ungültige SAM-Anmelde-URL.
 The SAM server could not be reached.
 Der SAM-Server konnte nicht erreicht werden.
 
-The cloud site's address is not valid.
-Die Adresse der Cloud-Seite ist ungültig.
-
 Sam&Sain Cloud could not be reached. Check your connection and sign in again.
 Sam&Sain Cloud konnte nicht erreicht werden. Prüfen Sie Ihre Verbindung und melden Sie sich erneut an.
 
 Sam&Sain Cloud did not accept the sign-in. Choose Sign in with Sam&Sain again.
 Sam&Sain Cloud hat die Anmeldung nicht angenommen. Wählen Sie erneut „Mit Sam&Sain anmelden“.
 
-The answer from Sam&Sain Cloud was not valid.
-Die Antwort von Sam&Sain Cloud war ungültig.
-
-This sign-in is for another server, so SAM did not use it.
-Diese Anmeldung gilt für einen anderen Server, daher hat SAM sie nicht verwendet.
-
 The sign-in was not finished on this page. Choose Sign in with Sam&Sain again.
 Die Anmeldung wurde auf dieser Seite nicht abgeschlossen. Wählen Sie erneut „Mit Sam&Sain anmelden“.
-
-SAM could not listen for the answer from your browser.
-SAM konnte nicht auf die Antwort Ihres Browsers warten.
-
-The sign-in was cancelled.
-Die Anmeldung wurde abgebrochen.
 
 The sign-in was not finished in the browser. Choose Sign in with Sam&Sain again.
 Die Anmeldung wurde im Browser nicht abgeschlossen. Wählen Sie erneut „Mit Sam&Sain anmelden“.
@@ -44243,6 +44762,9 @@ Diese Anmeldung ist abgelaufen oder kann auf diesem Server nicht verwendet werde
 
 This link no longer works. Ask the person who sent it for a new one.
 Dieser Link funktioniert nicht mehr. Bitten Sie die Person, die ihn gesendet hat, um einen neuen.
+
+There is already a project with the ID {} on this server. Choose another ID. Nothing was copied.
+Auf diesem Server gibt es bereits ein Projekt mit der ID {}. Wählen Sie eine andere ID. Nichts wurde kopiert.
 
 SAM is busy with other people's requests. Wait a moment, then try again.
 SAM ist mit den Anfragen anderer Personen beschäftigt. Warten Sie einen Moment und versuchen Sie es dann erneut.
@@ -45585,9 +46107,6 @@ Harbour Street
 Dig
 Aushub
 
-Company
-Firma
-
 A project write came in on a route that needs no write privilege.
 Ein Projektschreibvorgang kam über einen Weg, der keine Schreibberechtigung erfordert.
 
@@ -45668,6 +46187,9 @@ Ein Projekt mit dieser Ziel-ID ist bereits vorhanden. Wählen Sie eine andere ID
 
 A project with that destination ID already exists.
 Ein Projekt mit dieser Ziel-ID ist bereits vorhanden.
+
+This project has relationships with activities of other projects, which would point to nothing on the server. Remove them first, or copy the project within SAM without its external relationships.
+Dieses Projekt hat Anordnungsbeziehungen zu Vorgängen anderer Projekte, die auf dem Server ins Leere zeigen würden. Entfernen Sie sie zuerst oder kopieren Sie das Projekt innerhalb von SAM ohne seine externen Beziehungen.
 
 Command privileges
 Befehlsberechtigungen
@@ -50007,11 +50529,17 @@ Die SAM-Anmeldeanfrage konnte nicht gestartet werden.
 Data date: {}\n
 Stichtag: {}\n
 
+Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
+Alle gespeicherten Versionen dieses Projekts auf dem Server, die neueste zuerst. Dieses Fenster zeigt sie nur an: Es ändert das Projekt nicht.
+
 Held by
 Gehalten von
 
 No {}
 Kein {}
+
+Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
+„Projekt öffnen“ führt die Projekte des Arbeitsbereichs auf; wählen Sie ein Portfolio, um nur dessen Projekte aufzulisten. „Mehrere Projekte öffnen“ öffnet mehrere zusammen, sodass ihre Verknüpfungen und Ressourcen gleichzeitig sichtbar sind.
 
 Packed: {}\n
 Verpackt: {}\n
@@ -50040,8 +50568,17 @@ SAM-Anmeldung
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 SAM wurde beim letzten Mal unerwartet beendet. Ein Absturzbericht wurde unter {} gespeichert. Nichts wurde irgendwohin gesendet.
 
+Saved (UTC)
+Gespeichert (UTC)
+
+Saved by
+Gespeichert von
+
 Schedule Health: {}\n
 Terminplanqualität: {}\n
+
+Showing the newest {} versions.
+Die neuesten {} Versionen werden angezeigt.
 
 Signed in to SAM as {}.
 Bei SAM als {} angemeldet.
@@ -50057,6 +50594,12 @@ Die SAM-Anmeldeanfrage wurde abgebrochen.
 
 The XER file for project {} is attached.\n\n
 Die XER-Datei für Projekt {} ist angehängt.\n\n
+
+The request stopped before the server answered. Close this window and open it again.
+Die Anfrage wurde abgebrochen, bevor der Server geantwortet hat. Schließen Sie dieses Fenster und öffnen Sie es erneut.
+
+This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
+Diese Version: datierte verbleibende Ressourcenkosten unter „Ressourceneinheiten und Preise“ und unter Vorgänge, Ressourcen, Kosten; separater Ressourcenabgleich mit Vorschau, Übernahme, Export und Wiederherstellung, Projekte, PSP, Vorgänge, FS/SS/FF/SF-Beziehungen mit vorzeichenbehaftetem Arbeitszeit-Abstand, wöchentliche Arbeitsschichten und ausdrückliche datierte Abweichungen, Termine und Puffer, Revisionsverlauf, lokale Sicherungen, SAM-Projekt-/CSV-Austausch, XER-Import mit beibehaltener Originaldatei und XER-Export.
 
 {} It is {} now.
 {} Jetzt ist es {}.
@@ -50081,3 +50624,120 @@ Die XER-Datei für Projekt {} ist angehängt.\n\n
 
 {} started, {} finished, {} moved on{}
 {} begonnen, {} beendet, {} weitergeführt{}
+
+The project finishes on {}.
+Das Projekt endet am {}.
+
+The project still finishes on {}.
+Das Projekt endet weiterhin am {}.
+
+The project finishes on {}, 1 day later than before ({}).
+Das Projekt endet am {}, 1 Tag später als zuvor ({}).
+
+The project finishes on {}, 1 day earlier than before ({}).
+Das Projekt endet am {}, 1 Tag früher als zuvor ({}).
+
+The project finishes on {}, {} days later than before ({}).
+Das Projekt endet am {}, {} Tage später als zuvor ({}).
+
+The project finishes on {}, {} days earlier than before ({}).
+Das Projekt endet am {}, {} Tage früher als zuvor ({}).
+
+That is after its Must Finish By date, {}.
+Das liegt nach dem Datum „Muss enden bis“, {}.
+
+No activity finishes on another day.
+Kein Vorgang endet an einem anderen Tag.
+
+Finish later: {}. Finish earlier: {}.
+Ende später: {}. Ende früher: {}.
+
+Became critical: {}. No longer critical: {}.
+Kritisch geworden: {}. Nicht mehr kritisch: {}.
+
+Show every value that changes ({})
+Alle Werte anzeigen, die sich ändern ({})
+
+Finish now
+Ende jetzt
+
+Float before
+Puffer vorher
+
+Float now
+Puffer jetzt
+
+The {} largest of {} are listed.
+Aufgelistet sind die {} größten Änderungen von {}.
+
+Scheduled. The finish moved from {} to {}. The new dates show for everybody.
+Terminiert. Das Ende hat sich von {} auf {} verschoben. Die neuen Termine werden allen angezeigt.
+
+1 relationship
+1 Anordnungsbeziehung
+
+1 duration
+1 Dauer
+
+1 constraint
+1 Einschränkung
+
+1 calendar
+1 Kalender
+
+1 WBS place
+1 PSP-Position
+
+1 name
+1 Name
+
+{} loops
+Schleifen: {}
+
+{} rates
+Sätze: {}
+
+1 sheet
+1 Blatt
+
+{} sheets
+{} Blätter
+
+{} highlighted
+Hervorgehoben: {}
+
+{} hours
+{} Std.
+
+{} bytes
+{} Bytes
+
+{} copy
+{}: Kopie
+
+{} calendar
+Kalender: {}
+
+{} baseline
+{} (Basisplan)
+
+{} current
+{} (aktuell)
+
+{} delta
+{} (Abweichung)
+
+{} total
+Summe: {}
+
+{} unknown
+Unbekannt: {}
+
+{} toolbar
+Symbolleiste {}
+
+{} changed
+{}: geändert
+
+1 link
+1 Anordnungsbeziehung

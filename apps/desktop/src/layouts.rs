@@ -1388,7 +1388,7 @@ pub(crate) fn gantt_editor(ui: &mut egui::Ui, draft: &mut Draft) {
             let mut text = value.clone().unwrap_or_default();
             // The standard date-range box: the button offers PS, PF, DD, CD, CW, CM and Custom Date...
             ui.horizontal(|ui| {
-                let caption = ui.label(name);
+                let caption = ui.label(told(name));
                 ui.add(crate::date_picker::DateEdit::new(&mut text, crate::date_picker::Kind::Date).name(name).relative_dates()).labelled_by(caption.id);
             });
             *value = Some(text).filter(|t| !t.trim().is_empty()).map(|t| t.trim().to_owned());

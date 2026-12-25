@@ -253,12 +253,17 @@ impl App {
     pub(crate) fn can_share_project(&self) -> bool { self.lan.discussion_target().is_some() && self.live.known() }
 
     /// This person only opened a link, and has not signed in.
-    fn visiting(&self) -> bool { crate::sign_in_ui::signed_in_as(&self.lan.target().0).is_some_and(|account| is_visitor(&account)) }
+    pub(crate) fn visiting(&self) -> bool { crate::sign_in_ui::signed_in_as(&self.lan.target().0).is_some_and(|account| is_visitor(&account)) }
 
     pub(crate) fn open_share_window(&mut self) {
         let (origin, project) = self.lan.target();
-        let name = self.session.as_ref().map(|s| s.document().name.clone()).or_else(|| self.lan.project_view().map(|v| v.project_view.name.clone())).filter(|name| !name.trim().is_empty()).unwrap_or_else(|| project.clone());
+        let name = self.shared_project_name(&project);
         self.open_dialog(Dialog::Share(Box::new(Share::new(origin, project, name))));
+    }
+
+    /// The open shared project's name, or its ID while it has none.
+    pub(crate) fn shared_project_name(&self, id: &str) -> String {
+        self.session.as_ref().map(|s| s.document().name.clone()).or_else(|| self.lan.project_view().map(|v| v.project_view.name.clone())).filter(|name| !name.trim().is_empty()).unwrap_or_else(|| id.to_owned())
     }
 
     /// Share, or Sign In for somebody who looks at a project with its link: at the right end of the menu bar.

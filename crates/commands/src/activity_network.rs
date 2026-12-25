@@ -32,6 +32,8 @@ pub enum Change {
     SetRelationship { predecessor: String, successor: String, relationship_type: String, lag_hours: SignedHours },
     Unlink { predecessor: String, successor: String },
     UnlinkActivities { activities: Vec<sam_domain::ActivityKey> },
+    /// Rows pasted from a table: new activities with what comes before them. Servers from 0.5 take it.
+    AddActivities { wbs: String, rows: Vec<crate::editing_batches::NewActivity> },
     AssignActivityCalendar { activity_id: String, calendar_id: String },
     AddResourceAssignment { activity_id: String, resource_id: String, planned_units_hours: String, remaining_units_hours: String },
     StartOn { id: String, date: Option<String> },
@@ -120,6 +122,7 @@ impl From<Change> for Command {
                 Self::SetRelationshipPrecise { predecessor, successor, relationship_type, lag_hours },
             Change::Unlink { predecessor, successor } => Self::Unlink { predecessor, successor },
             Change::UnlinkActivities { activities } => Self::UnlinkActivities { activities },
+            Change::AddActivities { wbs, rows } => Self::AddActivities { wbs, rows },
             Change::AssignActivityCalendar { activity_id, calendar_id } => Self::AssignActivityCalendar { activity_id, calendar_id },
             Change::AddResourceAssignment { activity_id, resource_id, planned_units_hours, remaining_units_hours } =>
                 Self::AddResourceAssignment { activity_id, resource_id, planned_units_hours, remaining_units_hours },
@@ -236,7 +239,7 @@ pub fn affects_dates(change: &Change) -> bool {
 pub fn command_affects_dates(command: &Command) -> bool {
     matches!(
         command,
-        Command::PasteActivities { .. } | Command::UpsertActivity { .. } | Command::UpsertActivityPrecise { .. }
+        Command::PasteActivities { .. } | Command::AddActivities { .. } | Command::UpsertActivity { .. } | Command::UpsertActivityPrecise { .. }
             | Command::UpsertTypedActivity { .. } | Command::DeleteActivity { .. } | Command::DissolveActivity { .. }
             | Command::ActivityProgress { .. } | Command::SetActivityPercentComplete { .. }
             | Command::AssignedActivityProgress { .. } | Command::ActivityProgressDetails { .. }

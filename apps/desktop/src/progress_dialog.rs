@@ -441,7 +441,7 @@ pub fn show(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Command>, bool) {
                 ui.add(DateEdit::new(&mut draft.suspend, Kind::DateTime).name("Suspend Date").width(240.)).labelled_by(label.id);
                 ui.end_row();
                 for (name, value) in [("Resume Date", &mut draft.resume)] {
-                    let label = ui.label(name);
+                    let label = ui.label(told(name));
                     ui.add(DateEdit::new(value, Kind::DateTime).name(name).width(240.)).labelled_by(label.id);
                     ui.end_row();
                 }

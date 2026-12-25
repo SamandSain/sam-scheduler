@@ -3021,6 +3021,9 @@ Geen huidig project
 SAM Scheduler — {}{}{}
 SAM Scheduler — {}{}{}
 
+Shared
+Gedeeld
+
 Try-out: kept in this browser
 Proefversie: in deze browser bewaard
 
@@ -5325,6 +5328,126 @@ Past bij de laatste datums
 Why the one in red: {}
 Waarom de rood gemarkeerde: {}
 
+{} is copied. The project on this computer stays as it is.
+{} is gekopieerd. Het project op deze computer blijft zoals het is.
+
+Could not start the request: {}
+Kan het verzoek niet starten: {}
+
+Copy to This &Computer...
+Naar deze &computer kopiëren...
+
+Link copied. It opens for the people who have this project.
+Link gekopieerd. De link opent voor de personen die dit project hebben.
+
+This project's address is not valid.
+Het adres van dit project is niet geldig.
+
+You do not see all of this project, such as its costs, so it cannot be copied whole. Ask an administrator of the company for a copy.
+U ziet niet alles van dit project, zoals de kosten, dus het kan niet in zijn geheel worden gekopieerd. Vraag een beheerder van het bedrijf om een kopie.
+
+Local
+Lokaal
+
+On This Computer
+Op deze computer
+
+Cloud
+Cloud
+
+Shared with me
+Met mij gedeeld
+
+There are no projects on this computer yet. Choose File > New to create one.
+Er zijn nog geen projecten op deze computer. Kies Bestand > Nieuw om er een te maken.
+
+Waiting for the server…
+Wachten op de server…
+
+There are no projects here yet. Copy one from this computer: pick On This Computer, then Copy to Cloud.
+Er zijn hier nog geen projecten. Kopieer er een van deze computer: kies Op deze computer en dan Naar de cloud kopiëren.
+
+Last Change
+Laatste wijziging
+
+Open Now
+Nu geopend
+
+Shared By
+Gedeeld door
+
+You Are
+U bent
+
+Nobody has shared a project with you yet.
+Nog niemand heeft een project met u gedeeld.
+
+Wait for the server's answer.
+Wacht op het antwoord van de server.
+
+Select a project.
+Selecteer een project.
+
+&Open
+&Openen
+
+Copy to &Cloud...
+Naar de &cloud kopiëren...
+
+You are not on a company's team whose server is running.
+U zit niet in het team van een bedrijf waarvan de server draait.
+
+Puts a copy of this project on your company's server
+Zet een kopie van dit project op de server van uw bedrijf
+
+Open &Several...
+&Meerdere openen...
+
+The workspace needs at least two projects
+De werkruimte heeft ten minste twee projecten nodig
+
+Open several projects together, so their links and resources show at once
+Meerdere projecten samen openen, zodat hun koppelingen en resources tegelijk zichtbaar zijn
+
+&Share...
+&Delen...
+
+Choose who can open this project, and what they can do
+Kies wie dit project kan openen en wat ze kunnen doen
+
+Puts a copy of this project on this computer
+Zet een kopie van dit project op deze computer
+
+Copy &Link
+&Link kopiëren
+
+Copy {} to the cloud
+{} naar de cloud kopiëren
+
+The whole project goes along: its baselines, layouts and dates. The project on this computer stays as it is, and the two are separate from then on.
+Het hele project gaat mee: de basisplanningen, lay-outs en datums. Het project op deze computer blijft zoals het is, en de twee staan vanaf dan los van elkaar.
+
+Company
+Bedrijf
+
+Project ID there
+Project-ID daar
+
+Copying the project…
+Project wordt gekopieerd…
+
+Type an ID for the project.
+Typ een ID voor het project.
+
+{} has changes that are not saved. Save them first (Ctrl+S), then copy it.
+{} heeft wijzigingen die niet zijn opgeslagen. Sla ze eerst op (Ctrl+S) en kopieer het dan.
+
+{} is on this computer now, as {}, because there is already a project {} here.
+{} staat nu op deze computer, als {}, omdat hier al een project {} is.
+
+{} is on this computer now.
+{} staat nu op deze computer.
+
 Code Description
 Omschrijving van code
 
@@ -6003,8 +6126,8 @@ Taken en mijlpalen, al dan niet gestart (een startmijlpaal krijgt startbeperking
 A secondary constraint is an on-or-after or on-or-before bound on the other of start and finish, and only a primary of that kind takes one. Start constraints do not move an activity that has started.
 Een secundaire beperking is een grens 'op of na' of 'op of vóór' voor de andere van start en einde, en alleen een primaire van die soort laat er een toe. Startbeperkingen verplaatsen een gestarte activiteit niet.
 
-Changed by {} at {} (UTC)
-Gewijzigd door {} op {} (UTC)
+Changed by {} at {}
+Gewijzigd door {} op {}
 
 Unassigned
 Niet toegewezen
@@ -6978,6 +7101,9 @@ Planning
 {} is available once the window's required choices or fields are filled in.
 {} is beschikbaar zodra de vereiste keuzes of velden in het venster zijn ingevuld.
 
+Close this window
+Dit venster sluiten
+
 {}: {}, {}, {} WBS
 {}: {}, {}, {} WBS
 
@@ -7374,17 +7500,11 @@ Projectstatus
 Open Multiple Projects…
 Meerdere projecten openen…
 
-The workspace needs at least two projects
-De werkruimte heeft ten minste twee projecten nodig
-
 Open
 Openen
 
 Users...
 Gebruikers...
-
-Could not start the request: {}
-Kan het verzoek niet starten: {}
 
 Open Projects
 Projecten openen
@@ -8837,9 +8957,6 @@ Hosting
 
 On-premises
 On-premises
-
-Cloud
-Cloud
 
 EPPM release
 EPPM-release
@@ -11775,14 +11892,20 @@ Import leest een XER- of XML-bestand en toont eerst wat het bevat en alles wat S
 Opening projects
 Projecten openen
 
-Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
-Project openen toont de projecten van de werkruimte; kies een portfolio om alleen de projecten daarvan te tonen. Meerdere projecten openen opent er meerdere samen, zodat hun koppelingen en resources tegelijk zichtbaar zijn.
+Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once. On a computer that is connected to Sam&Sain Cloud with the SAM Cloud program, the places are at the left: On This Computer, each of your companies, and Shared with me. A company's list says who changed a project last and who has it open now, and a project you open there saves as you work. Copy to Cloud puts a copy of a project from this computer on your company's server, with its baselines, layouts and dates; Copy to This Computer brings one the other way. The two copies are separate from then on, and neither ever replaces a project. Sign out in the SAM Cloud program, and the cloud places are gone from SAM.
+Project openen toont de projecten van de werkruimte; kies een portfolio om alleen de projecten daarvan te tonen. Meerdere projecten openen opent er meerdere samen, zodat hun koppelingen en resources tegelijk zichtbaar zijn. Op een computer die met het programma SAM Cloud met Sam&Sain Cloud is verbonden, staan de locaties links: Op deze computer, elk van uw bedrijven en Met mij gedeeld. De lijst van een bedrijf toont wie een project het laatst heeft gewijzigd en wie het nu geopend heeft, en een project dat u daar opent, wordt tijdens het werken opgeslagen. Naar de cloud kopiëren zet een kopie van een project van deze computer op de server van uw bedrijf, met de basisplanningen, lay-outs en datums; Naar deze computer kopiëren haalt er een in de andere richting. De twee kopieën staan vanaf dan los van elkaar, en geen van beide vervangt ooit een project. Meld u af in het programma SAM Cloud, en de cloudlocaties zijn uit SAM verdwenen.
 
 Sharing a project
 Een project delen
 
 Share (at the right end of the menu bar, or File > Share Project) chooses who can open the project you have open on your server, and each choice is saved at once. The project belongs to whoever made it; that person and administrators can share it, and editors too when Editors can share this project is on.\n\nA Viewer sees the schedule and everybody's changes as they are made. A Commenter also comments on activities. An Editor also changes the schedule. Restricted means only the people listed, and your team where the whole team opens every project, can open it. With the link open to anyone, whoever has it can look without signing in, and signs in to comment or edit. Closing the link ends it for good; the next one is new.\n\nPeople outside your team see no costs and rates unless you turn that on, and an editor who does not see them cannot change resources, costs or baselines. Remove takes the project away at once, also from somebody who has it open.\n\nCopy Link copies the project's address. Paste it into Open Shared Project, or open it in a browser. What others share with you is under Open Project, Display: Shared with me.
 Delen (rechts op de menubalk, of Bestand > Project delen) bepaalt wie het geopende project op uw server kan openen, en elke keuze wordt direct opgeslagen. Het project is van degene die het heeft gemaakt; die persoon en beheerders kunnen het delen, en bewerkers ook als Bewerkers kunnen dit project delen aan staat.\n\nEen Lezer ziet de planning en ieders wijzigingen terwijl ze worden gemaakt. Een Commentator plaatst ook opmerkingen bij activiteiten. Een Bewerker wijzigt ook de planning. Beperkt betekent dat alleen de vermelde personen, en uw team waar het hele team elk project opent, het kunnen openen. Als de link voor iedereen open staat, kan wie de link heeft zonder aanmelden kijken, en moet zich aanmelden om opmerkingen te plaatsen of te bewerken. Als u de link sluit, is deze definitief ongeldig; de volgende is nieuw.\n\nPersonen buiten uw team zien geen kosten en tarieven tenzij u dat inschakelt, en een bewerker die ze niet ziet, kan geen resources, kosten of basisplanningen wijzigen. Verwijderen neemt het project direct weg, ook bij iemand die het open heeft.\n\nLink kopiëren kopieert het adres van het project. Plak het in Gedeeld project openen of open het in een browser. Wat anderen met u delen, vindt u onder Project openen, Weergave: met mij gedeeld.
+
+History of a shared project
+Geschiedenis van een gedeeld project
+
+History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history.
+Geschiedenis (naast Delen aan de rechterkant van de menubalk, of Beheer > Revisiegeschiedenis van project) toont wie wat heeft gewijzigd in het geopende gedeelde project, met het nieuwste bovenaan. Wijzigingen die één persoon kort na elkaar aanbrengt, staan op één regel; een AI-app wordt genoemd met de persoon voor wie die werkt. Kies een regel om elke wijziging te zien met de waarde ervoor en erna; klik op een activiteit om ernaartoe te gaan. Tonen beperkt de lijst tot één persoon. Deze versie herstellen haalt een eerdere versie terug: SAM toont eerst wat er zou veranderen en slaat die dan op als nieuwe versie, zodat er niets verloren gaat en u op dezelfde manier terug kunt. De berekende datums komen terug bij de volgende keer doorrekenen. Voor herstellen is het recht nodig om elk deel van het project te bewerken en de kosten en resources ervan te zien. Codes en velden van het project, de WBS en de resources, drempelwaarden en reflecties blijven zoals ze nu zijn. Wie geen kosten of resources mag zien, ziet de wijzigingen zonder die gegevens, en wie alleen de link van het project heeft geopend, ziet geen geschiedenis.
 
 Scheduling and leveling options
 Opties voor doorrekenen en nivelleren
@@ -12123,11 +12246,14 @@ Voortgangsblad
 Export Progress Sheet writes the project's unfinished work for the next weeks to an Excel workbook, one sheet per WBS if you like, with the cells to fill shaded: actual start, actual finish, remaining duration and notes. The workbook carries the project's fingerprint and data date. Import Progress Sheet reads a filled workbook back: it checks the workbook belongs to this project, lists every value that changes and every value that needs you (an activity not in the project, a date that cannot be read, work out of sequence), and Apply sends the changes to Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
 Voortgangsblad exporteren schrijft het onvoltooide werk van het project voor de komende weken naar een Excel-werkmap, desgewenst één blad per WBS, met de in te vullen cellen gearceerd: werkelijke start, werkelijk einde, resterende duur en notities. De werkmap bevat de vingerafdruk en de peildatum van het project. Voortgangsblad importeren leest een ingevulde werkmap terug: het controleert of de werkmap bij dit project hoort, toont elke waarde die verandert en elke waarde die uw aandacht vraagt (een activiteit die niet in het project staat, een datum die niet kan worden gelezen, werk buiten de volgorde), en Toepassen stuurt de wijzigingen naar Wijzigingen controleren. Er verandert niets tot u daar bevestigt; reken daarna het project door (F9).
 
+Paste Rows
+Rijen plakken
+
+Copy rows in Excel, or in any other table, and press Ctrl+V in the Activities window. SAM works out what each column holds: activity names, durations, what comes before what. Click a column's name to change it. A plain number in Predecessors is a row number, as the sheet shows it; an Activity ID works too, and so do 3SS, 4FF-1d and 2FS+3d. Durations may be written as 5, 5 days, 2 weeks or 40h. Dates are used where there are no durations or predecessors. Red cells could not be read: point at a row to see why. Add puts the activities under the WBS element you had chosen, and one Undo takes them all back. Copying activities in SAM puts them on the clipboard as a table, for Excel.
+Kopieer rijen in Excel of in een andere tabel en druk in het venster Activiteiten op Ctrl+V. SAM zoekt uit wat elke kolom bevat: activiteitsnamen, duren, wat vóór wat komt. Klik op de naam van een kolom om die te wijzigen. Een gewoon getal onder Voorgangers is een rijnummer, zoals het blad dat toont; een Activiteit-ID kan ook, net als 3SS, 4FF-1d en 2FS+3d. Duren kunt u schrijven als 5, 5 dagen, 2 weken of 40h. Datums worden gebruikt waar geen duren of voorgangers zijn. Rode cellen konden niet worden gelezen: wijs een rij aan om te zien waarom. Toevoegen zet de activiteiten onder het WBS-element dat u had gekozen, en één keer Ongedaan maken haalt ze allemaal weer weg. Als u activiteiten in SAM kopieert, komen ze als tabel op het klembord, voor Excel.
+
 On a shared server, copy the MCP address into your AI app and sign in. Check the app and account before allowing access. Read only allows previews and blocks saves. For an app that takes a header, make a personal token, copy it once and keep it private. Revoke a token or app in this window. For a local workspace, choose your AI app and copy the command-line entry. Copy creates the import and export folders. Review each save in your AI app. Admin Preferences > Options > Agents lists the projects where an agent can save without asking. See docs/COMMAND-LINE-AND-MCP.md.
 Op een gedeelde server kopieert u het MCP-adres naar uw AI-app en meldt u zich aan. Controleer de app en het account voordat u toegang toestaat. Alleen-lezen staat voorbeelden toe en blokkeert opslaan. Maak voor een app die een header accepteert een persoonlijk token, kopieer het één keer en houd het geheim. Trek een token of app in dit venster in. Voor een lokale werkruimte kiest u uw AI-app en kopieert u de vermelding voor de opdrachtregel. Kopiëren maakt de import- en exportmappen. Controleer elke opslagactie in uw AI-app. Beheervoorkeuren > Opties > Agents toont de projecten waarin een agent zonder te vragen mag opslaan. Zie docs/COMMAND-LINE-AND-MCP.md.
-
-This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
-Deze versie: gedateerde resterende resourcekosten in Eenheden en prijzen van resources en Activiteiten Resources Kosten; apart voorbeeld, accepteren, exporteren en herstellen voor Resources nivelleren, projecten, WBS, activiteiten, FS/SS/FF/SF-relaties met wachttijd in werktijd met plus- of minteken, wekelijkse werkploegendiensten en expliciete afwijkingen per datum, datums en speling, revisiegeschiedenis, lokale back-ups, SAM-project- en CSV-uitwisseling, XER-import met behoud van het oorspronkelijke bestand en XER-export.
 
 SAM Scheduler calculates schedules with its own rules.
 SAM Scheduler berekent planningen volgens eigen regels.
@@ -12273,6 +12399,9 @@ Tabgroepen, naast elkaar plaatsen en een statusbalk die onthoudt of u deze hebt 
 Shortcuts: Ctrl+O Open Project, Ctrl+S Save Changes, F9 Schedule, F10 Save Changes, Insert Add, Delete Remove, F5 Refresh.\n\nYour projects are kept on your company's SAM server, so you can open them from any computer. Use File > Open Project to open one and File > New to create one. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them. Every saved change is kept on the server, with its history. File > Sign Out ends your session.
 Sneltoetsen: Ctrl+O Project openen, Ctrl+S Wijzigingen opslaan, F9 Doorrekenen, F10 Wijzigingen opslaan, Insert Toevoegen, Delete Verwijderen, F5 Vernieuwen.\n\nUw projecten worden op de SAM-server van uw bedrijf bewaard, zodat u ze vanaf elke computer kunt openen. Gebruik Bestand > Project openen om er een te openen en Bestand > Nieuw om er een te maken. Projecten, Activiteiten, WBS en Resources zijn de vier hoofdweergaven; met de tabbladen bovenaan wisselt u ertussen. Elke opgeslagen wijziging wordt met de geschiedenis op de server bewaard. Bestand > Afmelden beëindigt uw sessie.
 
+Your work is kept in this browser, on this computer, and is there when you come back. It goes when the browser's data is cleared, so export what you want to keep.\n\nChange a duration or a relationship, then press F9 to schedule. File > Samples opens the example projects, File > Import brings in a file of your own, and File > New starts a project. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them.\n\nShortcuts: F9 Schedule, Insert Add, Delete Remove, Ctrl+F Find.
+Uw werk wordt in deze browser op deze computer bewaard en is er wanneer u terugkomt. Het verdwijnt als de browsergegevens worden gewist, dus exporteer wat u wilt bewaren.\n\nWijzig een duur of een relatie en druk dan op F9 om door te rekenen. Bestand > Voorbeelden opent de voorbeeldprojecten, Bestand > Importeren haalt een eigen bestand binnen en Bestand > Nieuw begint een project. Projecten, Activiteiten, WBS en Resources zijn de vier hoofdweergaven; met de tabbladen bovenaan wisselt u ertussen.\n\nSneltoetsen: F9 Doorrekenen, Insert Toevoegen, Delete Verwijderen, Ctrl+F Zoeken.
+
 Ctrl+O Open Project, Ctrl+S Save Changes, Ctrl+P Print, Ctrl+F Find, Insert Add, Delete Remove, F1 Help, F5 Refresh, F9 Schedule, Shift+F9 Schedule options, F10 Save Changes. Menus show their own shortcuts beside each command.
 Ctrl+O Project openen, Ctrl+S Wijzigingen opslaan, Ctrl+P Afdrukken, Ctrl+F Zoeken, Insert Toevoegen, Delete Verwijderen, F1 Help, F5 Vernieuwen, F9 Doorrekenen, Shift+F9 Doorrekenopties, F10 Wijzigingen opslaan. De menu's tonen hun eigen sneltoetsen naast elke opdracht.
 
@@ -12338,6 +12467,165 @@ Onderliggende items uitgelijnd {} {}
 
 Chart box template: {}
 Sjabloon voor diagramvak: {}
+
+This server is older than your SAM. It lists the versions, and says what changed in them once it is updated.
+Deze server is ouder dan uw SAM. Hij toont de versies en meldt wat erin is gewijzigd zodra hij is bijgewerkt.
+
+The server
+De server
+
+Today
+Vandaag
+
+Yesterday
+Gisteren
+
+today
+vandaag
+
+yesterday
+gisteren
+
+{} at {}
+{} om {}
+
+Brought back version {}
+Versie {} teruggebracht
+
+Brought the project in
+Project binnengebracht
+
+No changes you can see
+Geen wijzigingen die u kunt zien
+
+1 change
+1 wijziging
+
+{} changes
+{} wijzigingen
+
+1 change, and scheduled
+1 wijziging, en doorgerekend
+
+{} changes, and scheduled
+{} wijzigingen, en doorgerekend
+
+The project finish moved from {} to {}.
+Het projecteinde is verschoven van {} naar {}.
+
+Scheduled. No dates moved.
+Doorgerekend. Er zijn geen datums verschoven.
+
+1 activity has new dates.
+1 activiteit heeft nieuwe datums.
+
+{} activities have new dates.
+{} activiteiten hebben nieuwe datums.
+
+Version {} is back, saved as version {}. Schedule to get its dates.
+Versie {} is terug, opgeslagen als versie {}. Reken door om de datums ervan te krijgen.
+
+History: {}
+Geschiedenis: {}
+
+Saving…
+Opslaan…
+
+This is the project as it is now.
+Dit is het project zoals het nu is.
+
+Save your own changes first.
+Sla eerst uw eigen wijzigingen op.
+
+&Restore This Version...
+Deze versie &herstellen...
+
+Shows what would change first
+Toont eerst wat er zou veranderen
+
+Everybody
+Iedereen
+
+When
+Wanneer
+
+Who
+Wie
+
+What
+Wat
+
+Reading what changed…
+Wijzigingen worden gelezen…
+
+Nobody changed this activity in the versions read.
+In de gelezen versies heeft niemand deze activiteit gewijzigd.
+
+{}, for {}
+{}, voor {}
+
+Reading older versions…
+Oudere versies worden gelezen…
+
+Look Further Back
+Verder terugkijken
+
+Reading the versions from the server...
+Versies van de server worden gelezen...
+
+Older versions are on the server and not listed here.
+Oudere versies staan op de server en worden hier niet getoond.
+
+{}, for {}, {}
+{}, voor {}, {}
+
+Versions {} to {}
+Versies {} tot en met {}
+
+The project was brought in with this version, so there is nothing before it.
+Het project is met deze versie binnengebracht, dus daarvoor is er niets.
+
+The changes are in the parts named below.
+De wijzigingen zitten in de hieronder genoemde onderdelen.
+
+The dates were calculated again. Nobody changed anything by hand.
+De datums zijn opnieuw berekend. Niemand heeft iets handmatig gewijzigd.
+
+Nothing changed that you can see here.
+Er is niets veranderd dat u hier kunt zien.
+
+Also changed: {}
+Ook gewijzigd: {}
+
+The first {} of {} changes are listed.
+De eerste {} van {} wijzigingen worden getoond.
+
+Go to this activity
+Ga naar deze activiteit
+
+For {}
+Voor {}
+
+Bring back version {}, {}?
+Versie {}, {}, terugbrengen?
+
+Bring back version {}?
+Versie {} terugbrengen?
+
+It is saved as a new version, so nothing is lost: the versions after it stay in the history, and you can go back to them the same way. Everybody in the project sees the change at once.
+Ze wordt als nieuwe versie opgeslagen, zodat er niets verloren gaat: de versies erna blijven in de geschiedenis en u kunt er op dezelfde manier naar terug. Iedereen in het project ziet de wijziging meteen.
+
+These stay as they are today: {}
+Deze blijven zoals ze nu zijn: {}
+
+What changes in the project:
+Wat er in het project verandert:
+
+History
+Geschiedenis
+
+Who changed what in this project, and earlier versions
+Wie wat in dit project heeft gewijzigd, en eerdere versies
 
 Modify
 Wijzigen
@@ -12480,9 +12768,6 @@ Voor dit knelpunt is geen opgeslagen lay-out voor voortgangsbewaking genoemd.
 Issue Details
 Details van knelpunt
 
-History
-Geschiedenis
-
 Notify
 Melden
 
@@ -12513,8 +12798,8 @@ Toegevoegd door
 Note
 Notitie
 
-Notes are dated in UTC and kept in order. A note cannot be edited or removed once saved.
-Notities worden in UTC gedateerd en op volgorde bewaard. Een opgeslagen notitie kan niet worden bewerkt of verwijderd.
+Notes are kept in order. A note cannot be edited or removed once saved.
+Notities worden op volgorde bewaard. Een opgeslagen notitie kan niet worden bewerkt of verwijderd.
 
 Add Note
 Notitie toevoegen
@@ -12831,8 +13116,8 @@ Bekijk een voorbeeld van een verwijdering; leg vast om te verwijderen
 Time zone {}
 Tijdzone {}
 
-Next due {} (UTC)
-Volgende keer {} (UTC)
+Next due {}
+Volgende keer {}
 
 Runs of {}
 Uitvoeringen van {}
@@ -13281,24 +13566,6 @@ Nivellering van gedeelde groep geaccepteerd en opnieuw geopend.
 Shared Level settings saved.
 Instellingen voor gedeelde nivellering opgeslagen.
 
-The request stopped before the server answered. Close this window and open it again.
-Het verzoek is gestopt voordat de server antwoordde. Sluit dit venster en open het opnieuw.
-
-Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
-Elke opgeslagen versie van dit project op de server, nieuwste eerst. Dit venster toont ze alleen: het wijzigt het project niet.
-
-Reading the versions from the server...
-Versies van de server worden gelezen...
-
-Saved (UTC)
-Opgeslagen (UTC)
-
-Saved by
-Opgeslagen door
-
-Showing the newest {} versions.
-De nieuwste {} versies worden getoond.
-
 Large text data fields are loaded on demand for this shared project, so editing, copying, printing and exporting wait until all of it is read. Choose Refresh (F5) to read all details, or turn off Edit > User Preferences > Application > Load large text data fields on demand.
 Grote tekstgegevensvelden worden voor dit gedeelde project op aanvraag geladen, dus bewerken, kopiëren, afdrukken en exporteren wachten tot alles is gelezen. Kies Vernieuwen (F5) om alle details te lezen, of schakel Bewerken > Gebruikersvoorkeuren > Toepassing > Grote tekstgegevensvelden op aanvraag laden uit.
 
@@ -13584,6 +13851,9 @@ Leg de openstaande gedeelde bewerking vast (F10) of verwerp deze voordat u het a
 Commit (F10) or discard the pending shared edit before changing issues.
 Leg de openstaande gedeelde bewerking vast (F10) of verwerp deze voordat u knelpunten wijzigt.
 
+This server is older than your SAM and cannot take pasted rows yet. Nothing was changed.
+Deze server is ouder dan uw SAM en kan nog geen geplakte rijen aannemen. Er is niets gewijzigd.
+
 What the server saved does not match the change you confirmed. Refresh before retrying.
 Wat de server heeft opgeslagen, komt niet overeen met de wijziging die u hebt bevestigd. Vernieuw voordat u het opnieuw probeert.
 
@@ -13694,9 +13964,6 @@ Wilt u de wijzigingen in deze lay-out opslaan?
 
 &No
 &Nee
-
-&Open
-&Openen
 
 Choose one of the project's saved layouts; a built-in layout stays.
 Kies een van de opgeslagen lay-outs van het project; een ingebouwde lay-out blijft.
@@ -14997,9 +15264,6 @@ De rij één niveau naar binnen verplaatsen, onder de rij erboven
 {}, {} and {} others
 {}, {} en {} andere
 
-The server
-De server
-
 Live with {}{}
 Live met {}{}
 
@@ -15747,9 +16011,6 @@ Weergave: alle projecten
 Type your SAM server address, then choose Sign In. Or paste the link to a project.
 Typ het adres van uw SAM-server en kies Aanmelden. Of plak de link naar een project.
 
-Waiting for the server…
-Wachten op de server…
-
 Choose Sign In to list the projects you can open.
 Kies Aanmelden om de projecten te tonen die u kunt openen.
 
@@ -15764,9 +16025,6 @@ Voor dit account staan geen gedeelde projecten open. Een beheerder geeft toegang
 
 Select two or more projects to open together.
 Selecteer twee of meer projecten om samen te openen.
-
-Select a project.
-Selecteer een project.
 
 &Refresh List
 Lijst ve&rnieuwen
@@ -15791,9 +16049,6 @@ Vergrendeling wordt gecontroleerd…
 
 All projects
 Alle projecten
-
-Shared with me
-Met mij gedeeld
 
 This account sees no portfolios.
 Dit account ziet geen portfolio's.
@@ -16304,6 +16559,81 @@ Het nieuwe wachtwoord en de bevestiging zijn niet gelijk.
 
 Asking the server for its preview…
 De server om zijn voorbeeld vragen…
+
+What this column holds. Click to change it.
+Wat deze kolom bevat. Klik om dit te wijzigen.
+
+1 new activity goes under {}.
+1 nieuwe activiteit komt onder {}.
+
+{} new activities go under {}.
+{} nieuwe activiteiten komen onder {}.
+
+1 cell could not be read. It is red; the activity is added without it.
+1 cel kon niet worden gelezen. Die is rood; de activiteit wordt zonder die cel toegevoegd.
+
+{} cells could not be read. They are red; the activities are added without them.
+{} cellen konden niet worden gelezen. Ze zijn rood; de activiteiten worden zonder die cellen toegevoegd.
+
+1 Activity ID is taken or not allowed. The row gets a new one.
+1 Activiteit-ID is al in gebruik of niet toegestaan. De rij krijgt een nieuw ID.
+
+{} Activity IDs are taken or not allowed. The rows get new ones.
+{} Activiteit-ID's zijn al in gebruik of niet toegestaan. De rijen krijgen nieuwe.
+
+Rows without a duration take the project's usual one, {}.
+Rijen zonder duur krijgen de gebruikelijke duur van het project, {}.
+
+1 row has no name and is left out.
+1 rij heeft geen naam en wordt weggelaten.
+
+{} rows have no name and are left out.
+{} rijen hebben geen naam en worden weggelaten.
+
+The first row holds headings
+De eerste rij bevat koppen
+
+A plain number in Duration counts
+Een gewoon getal onder Duur telt in
+
+In dates like 03/04/27 comes first
+In datums als 03/04/27 komt eerst
+
+the day
+de dag
+
+the month
+de maand
+
+Schedule the project afterwards
+Het project daarna doorrekenen
+
+&Add 1 Activity
+1 activiteit &toevoegen
+
+&Add {} Activities
+{} activiteiten &toevoegen
+
+Say which column holds the activity names.
+Geef aan welke kolom de activiteitsnamen bevat.
+
+Added 1 activity. Undo takes it back.
+1 activiteit toegevoegd. Ongedaan maken haalt die weer weg.
+
+Added {} activities. Undo takes them all back.
+{} activiteiten toegevoegd. Ongedaan maken haalt ze allemaal weer weg.
+
+They have no dates yet: {}
+Ze hebben nog geen datums: {}
+
+You can look at this project, not change it.
+U kunt dit project bekijken, maar niet wijzigen.
+
+Copy rows in Excel, or activities here, then paste.
+Kopieer rijen in Excel, of activiteiten hier, en plak ze dan.
+
+Press Ctrl+V to paste rows you copied in Excel.
+Druk op Ctrl+V om rijen te plakken die u in Excel hebt gekopieerd.
 
 Refuse the import if an ID exists
 De import weigeren als een ID bestaat
@@ -20769,9 +21099,6 @@ E-mail maken
 Link copied. Anyone who gets it can open the project.
 Link gekopieerd. Iedereen die de link krijgt, kan het project openen.
 
-Link copied. It opens for the people who have this project.
-Link gekopieerd. De link opent voor de personen die dit project hebben.
-
 Share {}
 {} delen
 
@@ -20781,17 +21108,11 @@ Lezen wie dit project heeft…
 Close this window and open it again to try once more.
 Sluit dit venster en open het opnieuw om het nog eens te proberen.
 
-Saving…
-Opslaan…
-
 &Done
 &Gereed
 
 &Copy Link
 Link &kopiëren
-
-Wait for the server's answer.
-Wacht op het antwoord van de server.
 
 Sees the schedule and everybody's changes as they are made
 Ziet de planning en ieders wijzigingen terwijl ze worden gemaakt
@@ -20886,9 +21207,6 @@ Vraag {} of een beheerder om het met iemand anders te delen.
 Sign in to comment, to edit, or to keep this project among yours
 Meld u aan om opmerkingen te plaatsen, te bewerken of dit project bij de uwe te houden
 
-Choose who can open this project, and what they can do
-Kies wie dit project kan openen en wat ze kunnen doen
-
 Opening the project…
 Project wordt geopend…
 
@@ -20909,9 +21227,6 @@ Een projectnaam van enige lengte
 
 Your Access
 Uw toegang
-
-Shared By
-Gedeeld door
 
 Type the server address first.
 Typ eerst het serveradres.
@@ -22857,8 +23172,8 @@ Windows en Mac, gratis.
 A subscription gives your team one shared place for its schedules, lists and settings.
 Met een abonnement krijgt uw team één gedeelde plek voor zijn planningen, lijsten en instellingen.
 
-From CA$25 a month.
-Vanaf CA$25 per maand.
+From CA$19 a month.
+Vanaf CA$19 per maand.
 
 My project
 Mijn project
@@ -25472,6 +25787,123 @@ Niet gestart
 
 In Progress
 In uitvoering
+
+Counting the projects…
+Projecten worden geteld…
+
+No projects yet
+Nog geen projecten
+
+1 project
+1 project
+
+{} projects
+{} projecten
+
+Open your company's projects in SAM Scheduler.
+Open de projecten van uw bedrijf in SAM Scheduler.
+
+Your browser opens. Sign in there as you do on the cloud site.
+Uw browser wordt geopend. Meld u daar aan zoals op de cloudsite.
+
+Finish signing in in your browser.
+Rond het aanmelden af in uw browser.
+
+The browser did not open? Copy the address
+Is de browser niet geopend? Kopieer het adres
+
+Connected
+Verbonden
+
+You are not on a company's team yet, and nobody has shared a project with you.
+U zit nog niet in het team van een bedrijf en niemand heeft een project met u gedeeld.
+
+Open SAM Scheduler
+SAM Scheduler openen
+
+Your company is in File > Open Project there, beside the projects of this computer.
+Uw bedrijf staat daar in Bestand > Project openen, naast de projecten van deze computer.
+
+Check your schedule
+Controleer uw planning
+
+Drop an XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
+Sleep een XER- of XML-bestand hierheen en bekijk de 14 standaardcontroles, wat u het eerst moet herstellen en een rapport om af te drukken.
+
+Drop your file here
+Zet uw bestand hier neer
+
+Choose a File
+Bestand kiezen
+
+XER, or XML from a planning program
+XER, of XML uit een planningsprogramma
+
+It stays on your computer. Nothing is uploaded.
+Het blijft op uw computer. Er wordt niets geüpload.
+
+How do I know?
+Hoe weet ik dat zeker?
+
+The check runs inside this page, and your browser lets the page load nothing but the check itself. It works with the network unplugged. The code is open.
+De controle draait in deze pagina zelf, en uw browser laat de pagina niets anders laden dan de controle. Hij werkt ook zonder netwerk. De code is open.
+
+Reading the check...
+Controle wordt geladen...
+
+Checking...
+Bezig met controleren...
+
+Found
+Gevonden
+
+Fix these first
+Herstel dit eerst
+
+Nothing fails
+Alles voldoet
+
+Print the Report
+Rapport afdrukken
+
+Save the Report
+Rapport opslaan
+
+Save as Excel
+Opslaan als Excel
+
+Check Another File
+Ander bestand controleren
+
+Open SAM in Your Browser
+SAM openen in uw browser
+
+Want to fix it? SAM Scheduler is free. Import this file there.
+Wilt u het herstellen? SAM Scheduler is gratis. Importeer daar dit bestand.
+
+This file could not be checked
+Dit bestand kon niet worden gecontroleerd
+
+Which project?
+Welk project?
+
+This file holds several projects. Choose the one to check.
+Dit bestand bevat meerdere projecten. Kies welk u wilt controleren.
+
+More are in the report.
+De rest staat in het rapport.
+
+How to fix it
+Zo lost u het op
+
+Try the example
+Probeer het voorbeeld
+
+This is neither an XER nor an XML schedule. Export one from your planning program and try again.
+Dit is geen XER- of XML-planning. Exporteer er een uit uw planningsprogramma en probeer het opnieuw.
+
+The file holds no project.
+Het bestand bevat geen project.
 
 Activity/duration type changes require Preview and Commit: use workspace preview-resources / commit-resources (or lan preview-resources / commit-resources)
 Voor wijzigingen van activiteits- of duurtype zijn Voorbeeld en Vastleggen nodig: gebruik workspace preview-resources / commit-resources (of lan preview-resources / commit-resources)
@@ -28407,6 +28839,12 @@ Bewerken van gekoppelde projecten vereist een gecontroleerde groepswerkstroom
 This change has no reviewed route to stage it with
 Voor deze wijziging is er geen gecontroleerde route om haar klaar te zetten
 
+Pasted rows can only add activities.
+Geplakte rijen kunnen alleen activiteiten toevoegen.
+
+These rows change nothing.
+Deze rijen wijzigen niets.
+
 The wizard can only create an activity and its calendar, assignments and links.
 De wizard kan alleen een activiteit met haar kalender, toewijzingen en relaties maken.
 
@@ -28641,17 +29079,26 @@ De opgeslagen prestatie-invoer is verouderd: projectinvoer of peildatum is gewij
 Earned-cost request Data Date differs from the current project
 De peildatum van het verzoek voor verdiende kosten verschilt van die van het huidige project
 
-Choose at least one activity to link
-Kies ten minste één activiteit om te koppelen
+Enter at least one activity
+Voer minstens één activiteit in
 
-At most {} relationships can be assigned at once
-Er kunnen hoogstens {} relaties tegelijk worden toegewezen
+At most {} activities can be added at once
+Er kunnen hoogstens {} activiteiten tegelijk worden toegevoegd
+
+Activity ID {} already exists (ignoring ASCII letter case)
+Activiteit-ID {} bestaat al (hoofdletters van ASCII niet meegerekend)
 
 Activity {} cannot be linked to itself
 Activiteit {} kan niet aan zichzelf worden gekoppeld
 
 {} is already a predecessor of {}
 {} is al een voorganger van {}
+
+Choose at least one activity to link
+Kies ten minste één activiteit om te koppelen
+
+At most {} relationships can be assigned at once
+Er kunnen hoogstens {} relaties tegelijk worden toegewezen
 
 Unknown WBS
 Onbekende WBS
@@ -29132,9 +29579,6 @@ EPPM publiceert geen service die gemachtigden voor urenstaten wijzigt, dus SAM z
 
 Personal
 Persoonlijk
-
-Shared
-Gedeeld
 
 Template catalog changed (revision {}). Reload and preview again.
 Sjablooncatalogus gewijzigd (revisie {}). Laad opnieuw en bekijk opnieuw een voorbeeld.
@@ -30887,6 +31331,36 @@ Het profiel {} staat bevoegdheid {} niet toe
 
 PREFER is a single database-wide row; with several rows SAM uses the lowest prefer_id
 PREFER is één regel voor de hele database; bij meerdere regels gebruikt SAM de laagste prefer_id
+
+Row number
+Rijnummer
+
+There are no activity names in these rows.
+Er staan geen activiteitsnamen in deze rijen.
+
+These are {} rows. One paste adds at most {}.
+Dit zijn {} rijen. Eén keer plakken voegt er hoogstens {} toe.
+
+{} is not a duration.
+{} is geen duur.
+
+{} is not a date.
+{} is geen datum.
+
+There is no working time between Start and Finish.
+Er is geen werktijd tussen Start en Einde.
+
+{} is this row itself.
+{} is deze rij zelf.
+
+The lag in {} could not be read.
+De wachttijd in {} kon niet worden gelezen.
+
+{} is no row here and no activity of the project.
+{} is geen rij hier en geen activiteit van het project.
+
+Activity ID {} is taken, so this row gets a new one.
+Activiteit-ID {} is al in gebruik, dus deze rij krijgt een nieuw ID.
 
 Commit current changes before reporting planned value
 Leg de huidige wijzigingen vast voordat u de geplande waarde rapporteert
@@ -34329,9 +34803,6 @@ Wijzigingen in relaties
 All changes
 Alle wijzigingen
 
-What
-Wat
-
 Nothing changed since {}.
 Er is niets gewijzigd sinds {}.
 
@@ -35285,6 +35756,18 @@ Earned Value
 
 Summaries
 Samenvattingen
+
+This version is from before the project's calculation rules were changed, so it cannot be brought back as it was. Nothing was changed.
+Deze versie is van vóór de wijziging van de rekenregels van het project en kan daarom niet worden teruggebracht zoals ze was. Er is niets gewijzigd.
+
+Fields of the project, the WBS and the resources
+Velden van het project, de WBS en de resources
+
+{} stay as they are today, and this version does not fit them: {} Nothing was changed.
+{} blijven zoals ze nu zijn, en deze versie past daar niet bij: {} Er is niets gewijzigd.
+
+This version is the same as the project is now. Nothing was changed.
+Deze versie is gelijk aan het project zoals het nu is. Er is niets gewijzigd.
 
 Enter at least one WBS change.
 Voer ten minste één WBS-wijziging in.
@@ -43371,6 +43854,57 @@ De incheck is sinds het voorbeeld gewijzigd.
 The editable copy changed since Preview. Review the current copy again.
 De bewerkbare kopie is sinds het voorbeeld gewijzigd. Controleer de huidige kopie opnieuw.
 
+Sam&Sain Cloud could not be reached. Check your connection and try again.
+Sam&Sain Cloud kon niet worden bereikt. Controleer uw verbinding en probeer het opnieuw.
+
+You are signed out of Sam&Sain Cloud. Open SAM Cloud and sign in again.
+U bent afgemeld bij Sam&Sain Cloud. Open SAM Cloud en meld u opnieuw aan.
+
+This computer has no folder for SAM's settings.
+Deze computer heeft geen map voor de instellingen van SAM.
+
+SAM could not write {}: {}
+SAM kon {} niet schrijven: {}
+
+The answer from Sam&Sain Cloud was not valid.
+Het antwoord van Sam&Sain Cloud was niet geldig.
+
+SAM could not listen for the answer from your browser.
+SAM kon niet luisteren naar het antwoord van uw browser.
+
+The cloud site's address is not valid.
+Het adres van de cloudsite is niet geldig.
+
+The sign-in was cancelled.
+De aanmelding is geannuleerd.
+
+The sign-in was not finished in the browser. Choose Sign In again.
+Het aanmelden is in de browser niet afgerond. Kies opnieuw Aanmelden.
+
+Sam&Sain Cloud did not accept the sign-in. Choose Sign In again.
+Sam&Sain Cloud heeft de aanmelding niet geaccepteerd. Kies opnieuw Aanmelden.
+
+This company's projects cannot be opened with your account now. Open SAM Cloud to see why.
+De projecten van dit bedrijf kunnen nu niet met uw account worden geopend. Open SAM Cloud om te zien waarom.
+
+Too many tries. Wait a few minutes and try again.
+Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.
+
+Sam&Sain Cloud answered with an error ({}). Try again in a moment.
+Sam&Sain Cloud antwoordde met een fout ({}). Probeer het zo meteen opnieuw.
+
+This is not the address of a company in Sam&Sain Cloud.
+Dit is niet het adres van een bedrijf in Sam&Sain Cloud.
+
+This sign-in is for another server, so SAM did not use it.
+Deze aanmelding is voor een andere server, dus SAM heeft haar niet gebruikt.
+
+You are signed out on this computer. Sam&Sain Cloud could not be reached, so sign out there too: open your account page and choose Sign out everywhere else.
+U bent op deze computer afgemeld. Sam&Sain Cloud kon niet worden bereikt, dus meld u daar ook af: open uw accountpagina en kies Overal elders afmelden.
+
+SAM Scheduler was not found on this computer. Install it, open it once, and try again. Its download page opens in your browser.
+SAM Scheduler is niet op deze computer gevonden. Installeer het, open het één keer en probeer het opnieuw. De downloadpagina wordt in uw browser geopend.
+
 This computer could not make a random value for the sign-in.
 Deze computer kon geen willekeurige waarde voor de aanmelding maken.
 
@@ -43380,29 +43914,14 @@ Ongeldige SAM-aanmeld-URL.
 The SAM server could not be reached.
 De SAM-server kon niet worden bereikt.
 
-The cloud site's address is not valid.
-Het adres van de cloudsite is niet geldig.
-
 Sam&Sain Cloud could not be reached. Check your connection and sign in again.
 Sam&Sain Cloud kon niet worden bereikt. Controleer uw verbinding en meld u opnieuw aan.
 
 Sam&Sain Cloud did not accept the sign-in. Choose Sign in with Sam&Sain again.
 Sam&Sain Cloud heeft de aanmelding niet geaccepteerd. Kies opnieuw Aanmelden met Sam&Sain.
 
-The answer from Sam&Sain Cloud was not valid.
-Het antwoord van Sam&Sain Cloud was niet geldig.
-
-This sign-in is for another server, so SAM did not use it.
-Deze aanmelding is voor een andere server, dus SAM heeft haar niet gebruikt.
-
 The sign-in was not finished on this page. Choose Sign in with Sam&Sain again.
 De aanmelding is niet op deze pagina afgerond. Kies opnieuw Aanmelden met Sam&Sain.
-
-SAM could not listen for the answer from your browser.
-SAM kon niet luisteren naar het antwoord van uw browser.
-
-The sign-in was cancelled.
-De aanmelding is geannuleerd.
 
 The sign-in was not finished in the browser. Choose Sign in with Sam&Sain again.
 De aanmelding is niet in de browser afgerond. Kies opnieuw Aanmelden met Sam&Sain.
@@ -44243,6 +44762,9 @@ Deze aanmelding is verlopen of kan niet op deze server worden gebruikt. Meld u o
 
 This link no longer works. Ask the person who sent it for a new one.
 Deze link werkt niet meer. Vraag de persoon die hem heeft gestuurd om een nieuwe.
+
+There is already a project with the ID {} on this server. Choose another ID. Nothing was copied.
+Op deze server is er al een project met de ID {}. Kies een andere ID. Er is niets gekopieerd.
 
 SAM is busy with other people's requests. Wait a moment, then try again.
 SAM is bezig met verzoeken van anderen. Wacht even en probeer het dan opnieuw.
@@ -45585,9 +46107,6 @@ Havenstraat
 Dig
 Graven
 
-Company
-Bedrijf
-
 A project write came in on a route that needs no write privilege.
 Een schrijfactie op een project kwam binnen via een route die geen schrijfbevoegdheid vereist.
 
@@ -45668,6 +46187,9 @@ Er bestaat al een project met dat doel-ID. Kies een ander ID. Er is niets opgesl
 
 A project with that destination ID already exists.
 Er bestaat al een project met dat doel-ID.
+
+This project has relationships with activities of other projects, which would point to nothing on the server. Remove them first, or copy the project within SAM without its external relationships.
+Dit project heeft relaties met activiteiten van andere projecten, die op de server nergens naar zouden verwijzen. Verwijder ze eerst, of kopieer het project binnen SAM zonder de externe relaties.
 
 Command privileges
 Bevoegdheden voor opdrachten
@@ -50004,11 +50526,17 @@ Vergeleken met: {}, peildatum {}\n
 Data date: {}\n
 Peildatum: {}\n
 
+Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
+Elke opgeslagen versie van dit project op de server, nieuwste eerst. Dit venster toont ze alleen: het wijzigt het project niet.
+
 Held by
 Vastgehouden door
 
 No {}
 Geen {}
+
+Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
+Project openen toont de projecten van de werkruimte; kies een portfolio om alleen de projecten daarvan te tonen. Meerdere projecten openen opent er meerdere samen, zodat hun koppelingen en resources tegelijk zichtbaar zijn.
 
 Packed: {}\n
 Ingepakt: {}\n
@@ -50031,14 +50559,29 @@ SAM Scheduler is door een fout gestopt. Laad de pagina opnieuw om het weer te op
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 SAM is de vorige keer onverwacht gestopt. Een crashrapport is opgeslagen in {}. Er is niets verzonden.
 
+Saved (UTC)
+Opgeslagen (UTC)
+
+Saved by
+Opgeslagen door
+
 Schedule Health: {}\n
 Planningskwaliteit: {}\n
+
+Showing the newest {} versions.
+De nieuwste {} versies worden getoond.
 
 Submission Pack {}\n
 Indieningspakket {}\n
 
 The XER file for project {} is attached.\n\n
 Het XER-bestand van project {} is bijgevoegd.\n\n
+
+The request stopped before the server answered. Close this window and open it again.
+Het verzoek is gestopt voordat de server antwoordde. Sluit dit venster en open het opnieuw.
+
+This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
+Deze versie: gedateerde resterende resourcekosten in Eenheden en prijzen van resources en Activiteiten Resources Kosten; apart voorbeeld, accepteren, exporteren en herstellen voor Resources nivelleren, projecten, WBS, activiteiten, FS/SS/FF/SF-relaties met wachttijd in werktijd met plus- of minteken, wekelijkse werkploegendiensten en expliciete afwijkingen per datum, datums en speling, revisiegeschiedenis, lokale back-ups, SAM-project- en CSV-uitwisseling, XER-import met behoud van het oorspronkelijke bestand en XER-export.
 
 {} It is {} now.
 {} Het is nu {}.
@@ -50063,3 +50606,120 @@ Het XER-bestand van project {} is bijgevoegd.\n\n
 
 {} started, {} finished, {} moved on{}
 {} gestart, {} gereed, {} verder gevorderd{}
+
+The project finishes on {}.
+Het project eindigt op {}.
+
+The project still finishes on {}.
+Het project eindigt nog steeds op {}.
+
+The project finishes on {}, 1 day later than before ({}).
+Het project eindigt op {}, 1 dag later dan eerst ({}).
+
+The project finishes on {}, 1 day earlier than before ({}).
+Het project eindigt op {}, 1 dag eerder dan eerst ({}).
+
+The project finishes on {}, {} days later than before ({}).
+Het project eindigt op {}, {} dagen later dan eerst ({}).
+
+The project finishes on {}, {} days earlier than before ({}).
+Het project eindigt op {}, {} dagen eerder dan eerst ({}).
+
+That is after its Must Finish By date, {}.
+Dat is na de datum Moet gereed zijn op, {}.
+
+No activity finishes on another day.
+Geen enkele activiteit eindigt op een andere dag.
+
+Finish later: {}. Finish earlier: {}.
+Later klaar: {}. Eerder klaar: {}.
+
+Became critical: {}. No longer critical: {}.
+Kritiek geworden: {}. Niet meer kritiek: {}.
+
+Show every value that changes ({})
+Alle waarden tonen die veranderen ({})
+
+Finish now
+Einde nu
+
+Float before
+Speling eerst
+
+Float now
+Speling nu
+
+The {} largest of {} are listed.
+De {} grootste wijzigingen van {} staan in de lijst.
+
+Scheduled. The finish moved from {} to {}. The new dates show for everybody.
+Doorgerekend. Het einde is verschoven van {} naar {}. De nieuwe datums zijn voor iedereen zichtbaar.
+
+1 relationship
+1 relatie
+
+1 duration
+1 duur
+
+1 constraint
+1 beperking
+
+1 calendar
+1 kalender
+
+1 WBS place
+1 WBS-plaats
+
+1 name
+1 naam
+
+{} loops
+Lussen: {}
+
+{} rates
+Tarieven: {}
+
+1 sheet
+1 blad
+
+{} sheets
+{} bladen
+
+{} highlighted
+Gemarkeerd: {}
+
+{} hours
+{} uur
+
+{} bytes
+{} bytes
+
+{} copy
+{} - kopie
+
+{} calendar
+Kalender: {}
+
+{} baseline
+{} (basisplanning)
+
+{} current
+{} (huidig)
+
+{} delta
+{} (verschil)
+
+{} total
+Totaal: {}
+
+{} unknown
+Onbekend: {}
+
+{} toolbar
+Werkbalk {}
+
+{} changed
+{}: gewijzigd
+
+1 link
+1 relatie

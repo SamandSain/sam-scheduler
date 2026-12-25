@@ -579,6 +579,43 @@ impl App {
         !self.hidden_detail_tabs.contains(&detail_key(pane, caption))
     }
 
+    /// Toolbar buttons as items of a menu; the one that was pressed.
+    fn tool_items<'t>(&self, ui: &mut egui::Ui, tools: impl Iterator<Item = &'t menus::Tool>) -> Option<Cmd> {
+        let mut run = None;
+        for t in tools.filter(|t| crate::menus::shown(t.cmd)) {
+            let enabled = self.command_available(t.cmd) && self.enabled(t.when);
+            let reason = if enabled { String::new() } else { self.disabled_why(t.cmd, t.when) };
+            if ui.add_enabled(enabled, crate::kit::cmd(t.caption())).on_disabled_hover_text(told(reason)).clicked() {
+                run = Some(t.cmd);
+            }
+        }
+        run
+    }
+    /// The bars that found no place in the one row of a low browser window: one chevron, their buttons in its menu, a rule between bars.
+    pub(crate) fn folded_toolbars(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, bars: &[&Bar]) {
+        if bars.is_empty() { return; }
+        ui.add_space(crate::layout::SP_XS);
+        crate::kit::rule(ui);
+        ui.add_space(crate::layout::SP_XS);
+        let menu = ui.menu_button(crate::theme::chevrons_atom(crate::theme::SECONDARY), |ui| {
+            let mut run = None;
+            for (i, bar) in bars.iter().enumerate() {
+                if i > 0 { crate::kit::rule(ui); }
+                // A button that opens a menu of its own keeps it, one level down.
+                for t in bar.tools.iter().filter(|t| crate::menus::shown(t.cmd)) {
+                    match t.menu {
+                        Some(entries) => { ui.add_enabled_ui(self.command_available(t.cmd) && self.enabled(t.when), |ui| ui.menu_button(tr(t.caption()), |ui| self.menu_entries(ui, ctx, entries))); }
+                        None => run = self.tool_items(ui, std::iter::once(t)).or(run),
+                    }
+                }
+            }
+            if let Some(cmd) = run {
+                ui.close();
+                self.run(cmd, ctx);
+            }
+        });
+        menu.response.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Button, true, told(menus::MORE_BUTTONS)));
+    }
     /// The standard More Buttons chevron at the end of a bar: the bar's buttons the standard behaviour keeps hidden, then hide this bar or reset.
     pub(crate) fn more_buttons(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, bar: &Bar) {
         // The chevron shows only when the group really hides buttons (r14 mainwin); Hide Toolbar and Reset All Toolbars
@@ -588,14 +625,7 @@ impl App {
         }
         // The chevron is drawn (theme::chevrons_atom), never a text glyph.
         let menu = ui.menu_button(crate::theme::chevrons_atom(crate::theme::SECONDARY), |ui| {
-            let mut run = None;
-            for t in bar.tools.iter().filter(|t| !t.shown && crate::menus::shown(t.cmd)) {
-                let enabled = self.command_available(t.cmd) && self.enabled(t.when);
-                let reason = if enabled { String::new() } else { self.disabled_why(t.cmd, t.when) };
-                if ui.add_enabled(enabled, crate::kit::cmd(t.caption())).on_disabled_hover_text(told(reason)).clicked() {
-                    run = Some(t.cmd);
-                }
-            }
+            let mut run = self.tool_items(ui, bar.tools.iter().filter(|t| !t.shown));
             if bar.tools.iter().any(|t| !t.shown) {
                 crate::kit::rule(ui);
             }

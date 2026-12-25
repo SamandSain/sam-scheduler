@@ -12,6 +12,7 @@ mod project_rename;
 #[cfg(test)]
 mod project_rename_tests;
 mod new_project;
+mod bring_in;
 mod project_import;
 mod reports;
 pub(crate) mod xer_sources;
@@ -117,6 +118,7 @@ pub(crate) const MIGRATIONS: &[(&str, &str)] = migrations![
     "079-share-profiles.sql",
     "080-project-sharing.sql",
     "081-revision-changes.sql",
+    "082-history-lines.sql",
 ];
 /// The EPS every server starts with when it has none: the namespace, and its one root node.
 pub(crate) const DEFAULT_EPS_NAMESPACE: &str = "Company";

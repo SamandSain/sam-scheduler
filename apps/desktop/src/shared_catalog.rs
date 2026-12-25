@@ -122,16 +122,16 @@ mod tests {
             catalog.projects.push(CatalogProject {
                 id: namespace.into(), name: "Project".into(), revision: 1, editor_grant: false,
                 eps: Some(node_id(namespace, "leaf")),
-                dates: None, creation: None, status: None, manager: None, shared_by: None,
+                dates: None, creation: None, status: None, manager: None, shared_by: None, saved: None, here: Vec::new(), created_utc: false,
             });
         }
         catalog.projects.push(CatalogProject {
             id: "unplaced".into(), name: "Unplaced".into(), revision: 1, editor_grant: false,
-            eps: None, dates: None, creation: None, status: None, manager: None, shared_by: None,
+            eps: None, dates: None, creation: None, status: None, manager: None, shared_by: None, saved: None, here: Vec::new(), created_utc: false,
         });
         catalog.projects.push(CatalogProject {
             id: "theirs".into(), name: "Theirs".into(), revision: 1, editor_grant: false,
-            eps: None, dates: None, creation: None, status: None, manager: None, shared_by: Some("Dana".into()),
+            eps: None, dates: None, creation: None, status: None, manager: None, shared_by: Some("Dana".into()), saved: None, here: Vec::new(), created_utc: false,
         });
         assert!(flatten(ProjectCatalog {
             projects: vec![],

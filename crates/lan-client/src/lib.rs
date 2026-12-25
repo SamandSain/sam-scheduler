@@ -46,6 +46,9 @@ mod password;
 #[cfg(not(target_arch = "wasm32"))]
 mod sign_in_store;
 pub mod cloud_sign_in;
+/// This computer's own sign-in with Sam&Sain Cloud, and the places it gives (the SAM Cloud program and Open Project).
+#[cfg(not(target_arch = "wasm32"))]
+pub mod cloud_app;
 mod exchange_templates;
 mod record_commit;
 mod timesheet_approvals;
@@ -291,6 +294,15 @@ impl Client {
         self.project_response(self.send(self.http.post(url).json(settings)).await?).await
     }
 
+    /// Adds a whole project from this computer (`Session::export_project_bytes`) as a new one of the server, under `id` when
+    /// it is to have another ID there. Answers 409 when the ID is taken.
+    pub async fn bring_in(&self, project_file: Vec<u8>, id: Option<&str>) -> Result<sam_commands::lan::BroughtIn, RequestError> {
+        let mut url = self.origin.clone();
+        url.set_path("/api/v1/new-project-file");
+        if let Some(id) = id { url.query_pairs_mut().append_pair("id", id); }
+        self.project_response(self.send(self.http.post(url).header("content-type", "application/json").body(project_file)).await?).await
+    }
+
     pub async fn project_catalog(&self) -> Result<sam_commands::lan::ProjectCatalog, RequestError> {
         let mut url = self.origin.clone();
         url.set_path("/api/v1/projects");
@@ -412,11 +424,31 @@ impl Client {
         self.project_response(self.send(self.http.get(self.project_url(id, Some("revisions"))?)).await?).await
     }
 
-    /// What one saved version of a shared project changed, as this account may see it.
-    pub async fn revision_changes(&self, id: &str, revision: i64) -> Result<sam_commands::lan::RevisionChanges, RequestError> {
+    fn revision_url(&self, id: &str, revision: i64, part: Option<&str>) -> Result<Url, RequestError> {
         let mut url = self.project_url(id, Some("revisions"))?;
-        if let Ok(mut path) = url.path_segments_mut() { path.push(&revision.to_string()); }
+        if let Ok(mut path) = url.path_segments_mut() { path.push(&revision.to_string()).extend(part); }
+        Ok(url)
+    }
+
+    /// What one saved version of a shared project changed, or those after `since` up to it, as this account may see it.
+    pub async fn revision_changes(&self, id: &str, since: Option<i64>, revision: i64) -> Result<sam_commands::lan::RevisionChanges, RequestError> {
+        let mut url = self.revision_url(id, revision, None)?;
+        if let Some(since) = since { url.query_pairs_mut().append_pair("since", &since.to_string()); }
         self.project_response(self.send(self.http.get(url)).await?).await
+    }
+
+    /// What bringing `revision` back would change, while `expected` is the latest version. Saves nothing.
+    pub async fn preview_restore(&self, id: &str, revision: i64, expected: i64) -> Result<sam_commands::version_restore::Preview, RequestError> {
+        let request = sam_commands::version_restore::Request { expected_revision: expected };
+        self.project_response(self.send(self.http.post(self.revision_url(id, revision, Some("restore-preview"))?).json(&request)).await?).await
+    }
+
+    /// Saves what `preview` showed as the project's next version.
+    pub async fn commit_restore(&self, preview: &sam_commands::version_restore::Preview) -> Result<sam_commands::version_restore::Restored, RequestError> {
+        let approval = sam_commands::lan::PreviewCommit {
+            request: sam_commands::version_restore::Request { expected_revision: preview.head_revision }, preview_sha256: preview.preview_sha256.clone(),
+        };
+        self.project_response(self.send(self.http.post(self.revision_url(&preview.project_id, preview.revision, Some("restore"))?).json(&approval)).await?).await
     }
 
     pub async fn performance_fields<T: DeserializeOwned>(&self, id: &str) -> Result<T, RequestError> {

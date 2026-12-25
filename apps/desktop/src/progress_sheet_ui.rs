@@ -208,7 +208,7 @@ impl ProgressImport {
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(880.);
+                ui.set_width(kit::beside_commands(ui, 880.));
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
                 ui.horizontal(|ui| {
                     let caption = ui.label(tr("File"));
@@ -251,7 +251,7 @@ impl ProgressImport {
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(880.);
+                ui.set_width(kit::beside_commands(ui, 880.));
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
                 crate::layout::form_grid("xp-import").show(ui, |ui| {
                     kit::label_cell(ui, "File");

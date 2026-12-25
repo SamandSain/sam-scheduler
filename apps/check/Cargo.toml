@@ -1,0 +1,27 @@
+[package]
+name = "sam-check"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Check a schedule in the browser: SAM's 14 schedule checks as a small program inside a web page. The file never leaves the computer."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# No local storage: a page has no workspace.
+sam-commands = { path = "../../crates/commands", default-features = false }
+sam-domain.workspace = true
+sam-exchange.workspace = true
+# A web page has fonts for every script, unlike SAM's own window in a browser.
+sam-lang = { workspace = true, features = ["every-script"] }
+serde_json.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+# The workbook writer stamps each file with the time; its "wasm" feature reads it from the browser.
+rust_xlsxwriter = { workspace = true, features = ["wasm"] }
+
+[lints]
+workspace = true

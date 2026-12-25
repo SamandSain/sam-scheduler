@@ -3021,6 +3021,9 @@ No current project
 SAM Scheduler — {}{}{}
 SAM Scheduler — {}{}{}
 
+Shared
+共有
+
 Try-out: kept in this browser
 体験版: このブラウザーに保持
 
@@ -5325,6 +5328,126 @@ Fits the last dates
 Why the one in red: {}
 赤のリレーションシップの理由: {}
 
+{} is copied. The project on this computer stays as it is.
+{} をコピーしました。このコンピューターのプロジェクトはそのままです。
+
+Could not start the request: {}
+要求を開始できませんでした: {}
+
+Copy to This &Computer...
+このコンピューターにコピー...
+
+Link copied. It opens for the people who have this project.
+リンクをコピーしました。このプロジェクトを持つ人は開けます。
+
+This project's address is not valid.
+このプロジェクトのアドレスが正しくありません。
+
+You do not see all of this project, such as its costs, so it cannot be copied whole. Ask an administrator of the company for a copy.
+このプロジェクトのコストなど、一部が表示できないため、全体をコピーできません。会社の管理者にコピーを依頼してください。
+
+Local
+ローカル
+
+On This Computer
+このコンピューター上
+
+Cloud
+クラウド
+
+Shared with me
+自分と共有
+
+There are no projects on this computer yet. Choose File > New to create one.
+このコンピューターにはまだプロジェクトがありません。ファイル > 新規 を選んで作成してください。
+
+Waiting for the server…
+サーバーを待っています…
+
+There are no projects here yet. Copy one from this computer: pick On This Computer, then Copy to Cloud.
+ここにはまだプロジェクトがありません。このコンピューターからコピーしてください。「このコンピューター上」を選び、「クラウドにコピー」を選びます。
+
+Last Change
+最終変更
+
+Open Now
+開いている人
+
+Shared By
+共有者
+
+You Are
+あなたの役割
+
+Nobody has shared a project with you yet.
+まだ誰もあなたとプロジェクトを共有していません。
+
+Wait for the server's answer.
+サーバーの応答をお待ちください。
+
+Select a project.
+プロジェクトを選択してください。
+
+&Open
+開く
+
+Copy to &Cloud...
+クラウドにコピー...
+
+You are not on a company's team whose server is running.
+サーバーが稼働している会社のチームに所属していません。
+
+Puts a copy of this project on your company's server
+このプロジェクトのコピーを会社のサーバーに置きます
+
+Open &Several...
+複数開く...
+
+The workspace needs at least two projects
+ワークスペースには2つ以上のプロジェクトが必要です
+
+Open several projects together, so their links and resources show at once
+複数のプロジェクトをまとめて開き、リンクとリソースを一度に表示します
+
+&Share...
+共有...
+
+Choose who can open this project, and what they can do
+このプロジェクトを開ける人と、その人ができることを選びます
+
+Puts a copy of this project on this computer
+このプロジェクトのコピーをこのコンピューターに置きます
+
+Copy &Link
+リンクをコピー
+
+Copy {} to the cloud
+{} をクラウドにコピー
+
+The whole project goes along: its baselines, layouts and dates. The project on this computer stays as it is, and the two are separate from then on.
+ベースライン、レイアウト、日付を含むプロジェクト全体がコピーされます。このコンピューターのプロジェクトはそのままで、以後2つは別々になります。
+
+Company
+会社
+
+Project ID there
+コピー先のプロジェクトID
+
+Copying the project…
+プロジェクトをコピーしています…
+
+Type an ID for the project.
+プロジェクトのIDを入力してください。
+
+{} has changes that are not saved. Save them first (Ctrl+S), then copy it.
+{} には保存されていない変更があります。先に保存(Ctrl+S)してから、コピーしてください。
+
+{} is on this computer now, as {}, because there is already a project {} here.
+{} を {} としてこのコンピューターに保存しました。ここにはすでにプロジェクト {} があるためです。
+
+{} is on this computer now.
+{} がこのコンピューターに保存されました。
+
 Code Description
 コードの説明
 
@@ -6003,8 +6126,8 @@ Tasks and milestones, started or not (a start milestone takes start constraints,
 A secondary constraint is an on-or-after or on-or-before bound on the other of start and finish, and only a primary of that kind takes one. Start constraints do not move an activity that has started.
 第2制約は、開始と終了のうち第1制約と異なる側の「以降」または「以前」の制約で、第1制約がその種類の場合のみ指定できます。開始の制約は、開始済みのアクティビティを移動しません。
 
-Changed by {} at {} (UTC)
-{} が {}(UTC)に変更
+Changed by {} at {}
+{} が {}に変更
 
 Unassigned
 未割り当て
@@ -6978,6 +7101,9 @@ Schedule
 {} is available once the window's required choices or fields are filled in.
 {} は、ウィンドウの必須の選択や項目を入力すると使えます。
 
+Close this window
+このウィンドウを閉じる
+
 {}: {}, {}, {} WBS
 {}: {}、{}、WBS {} 件
 
@@ -7374,17 +7500,11 @@ Project Status
 Open Multiple Projects…
 複数のプロジェクトを開く…
 
-The workspace needs at least two projects
-ワークスペースには2つ以上のプロジェクトが必要です
-
 Open
 開く
 
 Users...
 ユーザー...
-
-Could not start the request: {}
-要求を開始できませんでした: {}
 
 Open Projects
 プロジェクトを開く
@@ -8837,9 +8957,6 @@ Hosting
 
 On-premises
 オンプレミス
-
-Cloud
-クラウド
 
 EPPM release
 EPPMリリース
@@ -11775,14 +11892,20 @@ Import reads an XER or XML file and first shows what it holds and anything SAM c
 Opening projects
 プロジェクトを開く
 
-Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
-「プロジェクトを開く」はワークスペースのプロジェクトを一覧表示します。ポートフォリオを選ぶと、そのプロジェクトのみを表示します。「複数のプロジェクトを開く」は複数をまとめて開き、リンクとリソースを一度に表示します。
+Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once. On a computer that is connected to Sam&Sain Cloud with the SAM Cloud program, the places are at the left: On This Computer, each of your companies, and Shared with me. A company's list says who changed a project last and who has it open now, and a project you open there saves as you work. Copy to Cloud puts a copy of a project from this computer on your company's server, with its baselines, layouts and dates; Copy to This Computer brings one the other way. The two copies are separate from then on, and neither ever replaces a project. Sign out in the SAM Cloud program, and the cloud places are gone from SAM.
+「プロジェクトを開く」にはワークスペースのプロジェクトが一覧表示されます。ポートフォリオを選ぶと、そのプロジェクトだけが表示されます。「複数のプロジェクトを開く」は複数をまとめて開き、リンクとリソースを一度に表示します。SAM Cloud プログラムで Sam&Sain Cloud に接続されたコンピューターでは、左側に場所が並びます。「このコンピューター上」、所属する各会社、「自分と共有」です。会社の一覧には、最後にプロジェクトを変更した人と現在開いている人が表示され、そこで開いたプロジェクトは作業中に保存されます。「クラウドにコピー」は、このコンピューターのプロジェクトのコピーを、ベースライン、レイアウト、日付とともに会社のサーバーに置きます。「このコンピューターにコピー」は逆方向にコピーを持ってきます。以後2つのコピーは別々で、どちらもプロジェクトを置き換えることはありません。SAM Cloud プログラムでサインアウトすると、クラウドの場所は SAM からなくなります。
 
 Sharing a project
 プロジェクトの共有
 
 Share (at the right end of the menu bar, or File > Share Project) chooses who can open the project you have open on your server, and each choice is saved at once. The project belongs to whoever made it; that person and administrators can share it, and editors too when Editors can share this project is on.\n\nA Viewer sees the schedule and everybody's changes as they are made. A Commenter also comments on activities. An Editor also changes the schedule. Restricted means only the people listed, and your team where the whole team opens every project, can open it. With the link open to anyone, whoever has it can look without signing in, and signs in to comment or edit. Closing the link ends it for good; the next one is new.\n\nPeople outside your team see no costs and rates unless you turn that on, and an editor who does not see them cannot change resources, costs or baselines. Remove takes the project away at once, also from somebody who has it open.\n\nCopy Link copies the project's address. Paste it into Open Shared Project, or open it in a browser. What others share with you is under Open Project, Display: Shared with me.
 「共有」(メニューバーの右端、または ファイル > プロジェクトを共有)で、サーバー上で開いているプロジェクトを開ける人を選びます。各選択はすぐに保存されます。プロジェクトは作成者のもので、作成者と管理者が共有できます。「編集者もこのプロジェクトを共有できる」がオンの場合は編集者も共有できます。\n\n閲覧者は、スケジュールと全員の変更を随時確認できます。コメント投稿者は、アクティビティにコメントもできます。編集者はスケジュールも変更できます。「限定」では、一覧の人と、チーム全員がすべてのプロジェクトを開ける場合のチームだけが開けます。リンクを誰にでも公開すると、リンクを持つ人はサインインせずに閲覧でき、コメントや編集にはサインインが必要です。リンクを閉じると完全に無効になり、次のリンクは新しくなります。\n\nチーム外の人には、表示をオンにしない限りコストと単価は見えません。それらが見えない編集者は、リソース、コスト、ベースラインを変更できません。「削除」はプロジェクトへのアクセスを直ちに取り消し、開いている人も対象です。\n\n「リンクをコピー」はプロジェクトのアドレスをコピーします。「共有プロジェクトを開く」に貼り付けるか、ブラウザーで開いてください。他の人があなたと共有したものは、「プロジェクトを開く」の「表示: 自分と共有」にあります。
+
+History of a shared project
+共有プロジェクトの履歴
+
+History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history.
+履歴(メニューバー右端の「共有」の隣、または 管理 > プロジェクトのリビジョン履歴)には、開いている共有プロジェクトで誰が何を変更したかが、新しい順に表示されます。1人が短い間隔で行った変更は1行にまとまり、AIアプリは利用した人の名前とともに表示されます。行を選ぶと各変更の変更前の値が確認できます。アクティビティをクリックすると、そこへ移動します。「表示」で一覧を1人に絞れます。「このバージョンを復元」で以前のバージョンを戻せます。SAM はまず何が変わるかを表示し、その後、新しいバージョンとして保存するため、何も失われず、同じ方法で元に戻せます。計算された日付は次のスケジュール計算で戻ります。復元には、プロジェクトのすべての部分を編集し、コストとリソースを閲覧する権限が必要です。プロジェクト、WBS、リソースのコードとフィールド、しきい値、リフレクションは現在のままです。コストやリソースを閲覧できない人には、それらを除いた変更が表示され、プロジェクトのリンクを開いただけの人には履歴は表示されません。
 
 Scheduling and leveling options
 スケジュール計算と平準化のオプション
@@ -12123,11 +12246,14 @@ Progress Sheet
 Export Progress Sheet writes the project's unfinished work for the next weeks to an Excel workbook, one sheet per WBS if you like, with the cells to fill shaded: actual start, actual finish, remaining duration and notes. The workbook carries the project's fingerprint and data date. Import Progress Sheet reads a filled workbook back: it checks the workbook belongs to this project, lists every value that changes and every value that needs you (an activity not in the project, a date that cannot be read, work out of sequence), and Apply sends the changes to Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
 「進捗シートをエクスポート」は、プロジェクトの今後数週間の未完了作業をExcelブックに書き出します。必要に応じてWBSごとに1シートにできます。入力欄は網掛けです: 実績開始、実績終了、残所要期間、メモ。ブックにはプロジェクトの指紋とデータ日付が含まれます。「進捗シートをインポート」は入力済みのブックを読み戻します: このプロジェクトのブックであることを確認し、変更されるすべての値と対応が必要なすべての値(プロジェクトにないアクティビティ、読み取れない日付、順序どおりでない作業)を一覧にし、「適用」で変更を「変更の確認」に送ります。そこで確定するまで何も変わりません。その後、プロジェクトをスケジュール計算してください(F9)。
 
+Paste Rows
+行の貼り付け
+
+Copy rows in Excel, or in any other table, and press Ctrl+V in the Activities window. SAM works out what each column holds: activity names, durations, what comes before what. Click a column's name to change it. A plain number in Predecessors is a row number, as the sheet shows it; an Activity ID works too, and so do 3SS, 4FF-1d and 2FS+3d. Durations may be written as 5, 5 days, 2 weeks or 40h. Dates are used where there are no durations or predecessors. Red cells could not be read: point at a row to see why. Add puts the activities under the WBS element you had chosen, and one Undo takes them all back. Copying activities in SAM puts them on the clipboard as a table, for Excel.
+Excel やほかの表で行をコピーし、アクティビティウィンドウで Ctrl+V を押します。SAM が各列の内容(アクティビティ名、所要期間、前後関係)を判断します。列の名前をクリックすると変更できます。「先行」の数字だけの値は、シートに表示されている行番号です。アクティビティIDのほか、3SS、4FF-1d、2FS+3d も使えます。所要期間は 5、5日、2週、40h のように書けます。日付は、所要期間も先行もない場合に使われます。赤いセルは読み取れなかったセルです。行にポインターを合わせると理由がわかります。「追加」で、選んでいた WBS要素の下にアクティビティが入り、「元に戻す」1回ですべて取り消せます。SAM でアクティビティをコピーすると、Excel 用の表としてクリップボードに入ります。
+
 On a shared server, copy the MCP address into your AI app and sign in. Check the app and account before allowing access. Read only allows previews and blocks saves. For an app that takes a header, make a personal token, copy it once and keep it private. Revoke a token or app in this window. For a local workspace, choose your AI app and copy the command-line entry. Copy creates the import and export folders. Review each save in your AI app. Admin Preferences > Options > Agents lists the projects where an agent can save without asking. See docs/COMMAND-LINE-AND-MCP.md.
 共有サーバーでは、MCPアドレスをAIアプリにコピーしてサインインしてください。アクセスを許可する前に、アプリとアカウントを確認してください。読み取り専用はプレビューを許可し、保存を禁止します。ヘッダーを指定するアプリでは、個人用トークンを作成し、一度だけコピーして他人に知られないようにしてください。このウィンドウでトークンやアプリを失効できます。ローカルワークスペースでは、AIアプリを選んでコマンドラインのエントリをコピーしてください。コピーするとインポートとエクスポートのフォルダーが作成されます。各保存はAIアプリで確認してください。管理者設定 > オプション > エージェント には、エージェントが確認なしで保存できるプロジェクトが一覧表示されます。docs/COMMAND-LINE-AND-MCP.md を参照してください。
-
-This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
-このバージョン: 「リソースの数量と単価」と「アクティビティ」「リソース」「コスト」の日付別残リソースコスト、独立したリソース平準化のプレビュー/承認/エクスポート/復元、プロジェクト、WBS、アクティビティ、符号付き稼働時間ラグを持つFS/SS/FF/SFリレーションシップ、週の稼働シフトと明示的な日付指定の上書き、日付とフロート、リビジョン履歴、ローカルバックアップ、SAMプロジェクト/CSVのやり取り、元ファイルを保持するXERインポート、XERエクスポート。
 
 SAM Scheduler calculates schedules with its own rules.
 SAM Schedulerは独自のルールでスケジュールを計算します。
@@ -12273,6 +12399,9 @@ Tab groups, tiling and a Status Bar that remembers whether you hid it.
 Shortcuts: Ctrl+O Open Project, Ctrl+S Save Changes, F9 Schedule, F10 Save Changes, Insert Add, Delete Remove, F5 Refresh.\n\nYour projects are kept on your company's SAM server, so you can open them from any computer. Use File > Open Project to open one and File > New to create one. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them. Every saved change is kept on the server, with its history. File > Sign Out ends your session.
 ショートカット: Ctrl+O プロジェクトを開く、Ctrl+S 変更を保存、F9 スケジュール計算、F10 変更を保存、Insert 追加、Delete 削除、F5 更新。\n\nプロジェクトは会社のSAMサーバーに保持されるため、どのコンピューターからでも開けます。ファイル > プロジェクトを開く で開き、ファイル > 新規 で作成してください。主なビューは「プロジェクト」「アクティビティ」「WBS」「リソース」の4つで、上部のタブで切り替えます。保存した変更はすべて履歴とともにサーバーに保持されます。ファイル > サインアウト でセッションを終了します。
 
+Your work is kept in this browser, on this computer, and is there when you come back. It goes when the browser's data is cleared, so export what you want to keep.\n\nChange a duration or a relationship, then press F9 to schedule. File > Samples opens the example projects, File > Import brings in a file of your own, and File > New starts a project. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them.\n\nShortcuts: F9 Schedule, Insert Add, Delete Remove, Ctrl+F Find.
+作業内容はこのコンピューターのこのブラウザーに保存され、次に開いたときも残っています。ブラウザーのデータを消去すると失われるため、残したいものはエクスポートしてください。\n\n所要期間やリレーションシップを変更したら、F9でスケジュール計算します。ファイル > サンプル でサンプルプロジェクトを開き、ファイル > インポート でお手持ちのファイルを取り込み、ファイル > 新規 でプロジェクトを始めます。プロジェクト、アクティビティ、WBS、リソースの4つが主な画面で、上部のタブで切り替えます。\n\nショートカット: F9 スケジュール計算、Insert 追加、Delete 削除、Ctrl+F 検索。
+
 Ctrl+O Open Project, Ctrl+S Save Changes, Ctrl+P Print, Ctrl+F Find, Insert Add, Delete Remove, F1 Help, F5 Refresh, F9 Schedule, Shift+F9 Schedule options, F10 Save Changes. Menus show their own shortcuts beside each command.
 Ctrl+O プロジェクトを開く、Ctrl+S 変更を保存、Ctrl+P 印刷、Ctrl+F 検索、Insert 追加、Delete 削除、F1 ヘルプ、F5 更新、F9 スケジュール計算、Shift+F9 スケジュール計算オプション、F10 変更を保存。各メニューには、コマンドの横にショートカットが表示されます。
 
@@ -12338,6 +12467,165 @@ Children aligned {} {}
 
 Chart box template: {}
 チャートボックステンプレート: {}
+
+This server is older than your SAM. It lists the versions, and says what changed in them once it is updated.
+このサーバーはお使いの SAM より古いバージョンです。バージョンは一覧表示されますが、変更内容はサーバーを更新すると表示されます。
+
+The server
+サーバー
+
+Today
+今日
+
+Yesterday
+昨日
+
+today
+今日
+
+yesterday
+昨日
+
+{} at {}
+{} {}
+
+Brought back version {}
+バージョン {} を復元しました
+
+Brought the project in
+プロジェクトを取り込みました
+
+No changes you can see
+表示できる変更はありません
+
+1 change
+1件の変更
+
+{} changes
+{}件の変更
+
+1 change, and scheduled
+1件の変更とスケジュール計算
+
+{} changes, and scheduled
+{}件の変更とスケジュール計算
+
+The project finish moved from {} to {}.
+プロジェクト終了が {} から {} に移動しました。
+
+Scheduled. No dates moved.
+スケジュール計算しました。日付の移動はありません。
+
+1 activity has new dates.
+1件のアクティビティの日付が変わりました。
+
+{} activities have new dates.
+{}件のアクティビティの日付が変わりました。
+
+Version {} is back, saved as version {}. Schedule to get its dates.
+バージョン {} を復元し、バージョン {} として保存しました。日付を得るにはスケジュール計算してください。
+
+History: {}
+履歴: {}
+
+Saving…
+保存しています…
+
+This is the project as it is now.
+これは現在のプロジェクトの状態です。
+
+Save your own changes first.
+先にご自分の変更を保存してください。
+
+&Restore This Version...
+このバージョンを復元...
+
+Shows what would change first
+先に変更される内容を表示します
+
+Everybody
+全員
+
+When
+日時
+
+Who
+変更者
+
+What
+対象
+
+Reading what changed…
+変更内容を読み込んでいます…
+
+Nobody changed this activity in the versions read.
+読み込んだバージョンでは、このアクティビティを変更した人はいません。
+
+{}, for {}
+{}、{} の代理
+
+Reading older versions…
+以前のバージョンを読み込んでいます…
+
+Look Further Back
+さらに前を表示
+
+Reading the versions from the server...
+サーバーからバージョンを読み込んでいます...
+
+Older versions are on the server and not listed here.
+これより前のバージョンはサーバーにあり、ここには表示されていません。
+
+{}, for {}, {}
+{}、{} の代理、{}
+
+Versions {} to {}
+バージョン {} から {}
+
+The project was brought in with this version, so there is nothing before it.
+プロジェクトはこのバージョンで取り込まれたため、これより前はありません。
+
+The changes are in the parts named below.
+変更は次の部分にあります。
+
+The dates were calculated again. Nobody changed anything by hand.
+日付が再計算されました。手作業で変更した人はいません。
+
+Nothing changed that you can see here.
+ここには表示できる変更はありません。
+
+Also changed: {}
+その他の変更: {}
+
+The first {} of {} changes are listed.
+{1}件の変更のうち、最初の{0}件を表示しています。
+
+Go to this activity
+このアクティビティへ移動
+
+For {}
+{} の代理
+
+Bring back version {}, {}?
+バージョン {}({})を復元しますか?
+
+Bring back version {}?
+バージョン {} を復元しますか?
+
+It is saved as a new version, so nothing is lost: the versions after it stay in the history, and you can go back to them the same way. Everybody in the project sees the change at once.
+新しいバージョンとして保存されるため、何も失われません。それより後のバージョンは履歴に残り、同じ方法で戻せます。プロジェクトの全員にすぐ変更が反映されます。
+
+These stay as they are today: {}
+次のものは現在のままです: {}
+
+What changes in the project:
+プロジェクトで変わる内容:
+
+History
+履歴
+
+Who changed what in this project, and earlier versions
+このプロジェクトで誰が何を変更したか、および以前のバージョン
 
 Modify
 変更
@@ -12480,9 +12768,6 @@ No saved Tracking layout is named for this issue.
 Issue Details
 課題の詳細
 
-History
-履歴
-
 Notify
 通知
 
@@ -12513,8 +12798,8 @@ Added by
 Note
 メモ
 
-Notes are dated in UTC and kept in order. A note cannot be edited or removed once saved.
-メモの日時はUTCで、順番どおりに保持されます。保存したメモは編集や削除ができません。
+Notes are kept in order. A note cannot be edited or removed once saved.
+メモは順番どおりに保持されます。保存したメモは編集や削除ができません。
 
 Add Note
 メモを追加
@@ -12831,8 +13116,8 @@ Preview a delete; Commit to delete
 Time zone {}
 タイムゾーン {}
 
-Next due {} (UTC)
-次回予定 {} (UTC)
+Next due {}
+次回予定 {}
 
 Runs of {}
 {} の実行
@@ -13281,24 +13566,6 @@ Shared group Level accepted and reopened.
 Shared Level settings saved.
 共有の平準化設定を保存しました。
 
-The request stopped before the server answered. Close this window and open it again.
-サーバーが応答する前に要求が中断しました。このウィンドウを閉じて開き直してください。
-
-Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
-サーバー上のこのプロジェクトのすべての保存バージョンを新しい順に表示します。このウィンドウは表示のみで、プロジェクトは変更しません。
-
-Reading the versions from the server...
-サーバーからバージョンを読み込んでいます...
-
-Saved (UTC)
-保存日時 (UTC)
-
-Saved by
-保存者
-
-Showing the newest {} versions.
-最新の {} バージョンを表示しています。
-
 Large text data fields are loaded on demand for this shared project, so editing, copying, printing and exporting wait until all of it is read. Choose Refresh (F5) to read all details, or turn off Edit > User Preferences > Application > Load large text data fields on demand.
 この共有プロジェクトでは大きなテキストデータフィールドは必要時に読み込むため、すべて読み込まれるまで編集、コピー、印刷、エクスポートは待機します。「更新」(F5)を選んですべての詳細を読み込むか、編集 > ユーザー環境設定 > アプリケーション > 大きなテキストデータフィールドを必要時に読み込む をオフにしてください。
 
@@ -13584,6 +13851,9 @@ Commit (F10) or discard the pending shared edit before changing the activity net
 Commit (F10) or discard the pending shared edit before changing issues.
 課題を変更する前に、保留中の共有の編集をコミット(F10)するか破棄してください。
 
+This server is older than your SAM and cannot take pasted rows yet. Nothing was changed.
+このサーバーはお使いの SAM より古いバージョンのため、貼り付けた行をまだ受け付けられません。何も変更されていません。
+
 What the server saved does not match the change you confirmed. Refresh before retrying.
 サーバーが保存した内容が、確定した変更と一致しません。再試行する前に更新してください。
 
@@ -13694,9 +13964,6 @@ Would you like to save the changes to this layout?
 
 &No
 いいえ
-
-&Open
-開く
 
 Choose one of the project's saved layouts; a built-in layout stays.
 プロジェクトの保存済みレイアウトを1つ選んでください。組み込みレイアウトは残ります。
@@ -14997,9 +15264,6 @@ Move the row in one level, under the row above it
 {}, {} and {} others
 {}、{}、他 {} 件
 
-The server
-サーバー
-
 Live with {}{}
 {}{} とライブ接続中
 
@@ -15747,9 +16011,6 @@ Display: All projects
 Type your SAM server address, then choose Sign In. Or paste the link to a project.
 SAMサーバーのアドレスを入力して「サインイン」を選ぶか、プロジェクトへのリンクを貼り付けてください。
 
-Waiting for the server…
-サーバーを待っています…
-
 Choose Sign In to list the projects you can open.
 「サインイン」を選ぶと、開けるプロジェクトが一覧表示されます。
 
@@ -15764,9 +16025,6 @@ No shared projects are open to this account. An administrator gives access in Ad
 
 Select two or more projects to open together.
 まとめて開くプロジェクトを2つ以上選択してください。
-
-Select a project.
-プロジェクトを選択してください。
 
 &Refresh List
 一覧を更新
@@ -15791,9 +16049,6 @@ Checking the lock…
 
 All projects
 すべてのプロジェクト
-
-Shared with me
-自分と共有
 
 This account sees no portfolios.
 このアカウントで表示できるポートフォリオはありません。
@@ -16304,6 +16559,81 @@ The new password and its confirmation are not the same.
 
 Asking the server for its preview…
 サーバーにプレビューを要求しています…
+
+What this column holds. Click to change it.
+この列の内容です。クリックして変更します。
+
+1 new activity goes under {}.
+新しいアクティビティ1件は {} の下に入ります。
+
+{} new activities go under {}.
+新しいアクティビティ {} 件は {} の下に入ります。
+
+1 cell could not be read. It is red; the activity is added without it.
+1個のセルを読み取れませんでした。赤く表示されています。アクティビティはこのセルなしで追加されます。
+
+{} cells could not be read. They are red; the activities are added without them.
+{} 個のセルを読み取れませんでした。赤く表示されています。アクティビティはこれらのセルなしで追加されます。
+
+1 Activity ID is taken or not allowed. The row gets a new one.
+アクティビティID 1件が使用済みか、使用できません。その行には新しいIDが付きます。
+
+{} Activity IDs are taken or not allowed. The rows get new ones.
+アクティビティID {} 件が使用済みか、使用できません。それらの行には新しいIDが付きます。
+
+Rows without a duration take the project's usual one, {}.
+所要期間のない行には、プロジェクトの通常の所要期間 {} が入ります。
+
+1 row has no name and is left out.
+名前のない行が1行あり、除外されます。
+
+{} rows have no name and are left out.
+名前のない行が {} 行あり、除外されます。
+
+The first row holds headings
+最初の行は見出し
+
+A plain number in Duration counts
+「所要期間」の数字だけの値の単位
+
+In dates like 03/04/27 comes first
+03/04/27 のような日付で先にくるのは
+
+the day
+日
+
+the month
+月
+
+Schedule the project afterwards
+後でプロジェクトをスケジュール計算する
+
+&Add 1 Activity
+アクティビティ1件を追加
+
+&Add {} Activities
+アクティビティ {} 件を追加
+
+Say which column holds the activity names.
+アクティビティ名が入っている列を指定してください。
+
+Added 1 activity. Undo takes it back.
+アクティビティ1件を追加しました。元に戻すで取り消せます。
+
+Added {} activities. Undo takes them all back.
+アクティビティ {} 件を追加しました。元に戻すですべて取り消せます。
+
+They have no dates yet: {}
+まだ日付がありません: {}
+
+You can look at this project, not change it.
+このプロジェクトは閲覧できますが、変更はできません。
+
+Copy rows in Excel, or activities here, then paste.
+Excel で行を、またはここでアクティビティをコピーしてから、貼り付けてください。
+
+Press Ctrl+V to paste rows you copied in Excel.
+Excel でコピーした行を貼り付けるには、Ctrl+V を押します。
 
 Refuse the import if an ID exists
 IDが存在する場合はインポートを拒否
@@ -20769,9 +21099,6 @@ Create Email
 Link copied. Anyone who gets it can open the project.
 リンクをコピーしました。受け取った人は誰でもプロジェクトを開けます。
 
-Link copied. It opens for the people who have this project.
-リンクをコピーしました。このプロジェクトを持つ人は開けます。
-
 Share {}
 {} を共有
 
@@ -20781,17 +21108,11 @@ Reading who has this project…
 Close this window and open it again to try once more.
 このウィンドウを閉じて開き直し、もう一度お試しください。
 
-Saving…
-保存しています…
-
 &Done
 完了
 
 &Copy Link
 リンクをコピー
-
-Wait for the server's answer.
-サーバーの応答をお待ちください。
 
 Sees the schedule and everybody's changes as they are made
 スケジュールと全員の変更を随時確認できます
@@ -20886,9 +21207,6 @@ To share it with somebody else, ask {} or an administrator.
 Sign in to comment, to edit, or to keep this project among yours
 サインインすると、コメント、編集、このプロジェクトを自分の一覧に保持できます
 
-Choose who can open this project, and what they can do
-このプロジェクトを開ける人と、その人ができることを選びます
-
 Opening the project…
 プロジェクトを開いています…
 
@@ -20909,9 +21227,6 @@ A project name of some length
 
 Your Access
 自分のアクセス権
-
-Shared By
-共有者
 
 Type the server address first.
 先にサーバーのアドレスを入力してください。
@@ -22857,8 +23172,8 @@ WindowsとMac、無料です。
 A subscription gives your team one shared place for its schedules, lists and settings.
 サブスクリプションでは、チームのスケジュール、一覧、設定をまとめる1つの共有の場所が使えます。
 
-From CA$25 a month.
-月額CA$25から。
+From CA$19 a month.
+月額CA$19から。
 
 My project
 マイプロジェクト
@@ -25472,6 +25787,123 @@ Not Started
 
 In Progress
 進行中
+
+Counting the projects…
+プロジェクトを数えています…
+
+No projects yet
+プロジェクトはまだありません
+
+1 project
+1件のプロジェクト
+
+{} projects
+{}件のプロジェクト
+
+Open your company's projects in SAM Scheduler.
+会社のプロジェクトを SAM Scheduler で開きます。
+
+Your browser opens. Sign in there as you do on the cloud site.
+ブラウザーが開きます。クラウドのサイトと同じようにサインインしてください。
+
+Finish signing in in your browser.
+ブラウザーでサインインを完了してください。
+
+The browser did not open? Copy the address
+ブラウザーが開きませんか? アドレスをコピー
+
+Connected
+接続済み
+
+You are not on a company's team yet, and nobody has shared a project with you.
+まだ会社のチームに所属しておらず、あなたとプロジェクトを共有した人もいません。
+
+Open SAM Scheduler
+SAM Scheduler を開く
+
+Your company is in File > Open Project there, beside the projects of this computer.
+会社は、そちらの ファイル > プロジェクトを開く に、このコンピューターのプロジェクトと並んで表示されます。
+
+Check your schedule
+スケジュールをチェックしましょう
+
+Drop an XER or XML file and see the 14 standard checks, what to fix first, and a report to print.
+XER または XML ファイルをドロップするだけで、14の標準チェック、最初に直すべき点、印刷できるレポートが表示されます。
+
+Drop your file here
+ここにファイルをドロップ
+
+Choose a File
+ファイルを選択
+
+XER, or XML from a planning program
+XER、または工程管理ソフトから書き出した XML
+
+It stays on your computer. Nothing is uploaded.
+ファイルはお使いのコンピューターから出ません。何もアップロードされません。
+
+How do I know?
+どうやって確かめられますか？
+
+The check runs inside this page, and your browser lets the page load nothing but the check itself. It works with the network unplugged. The code is open.
+チェックはこのページの中で実行され、ブラウザーはこのページがチェック本体以外を読み込めないようにしています。ネットワークを切っても動きます。コードは公開されています。
+
+Reading the check...
+チェックを読み込んでいます...
+
+Checking...
+チェックしています...
+
+Found
+検出数
+
+Fix these first
+まずここを直しましょう
+
+Nothing fails
+不合格はありません
+
+Print the Report
+レポートを印刷
+
+Save the Report
+レポートを保存
+
+Save as Excel
+Excel で保存
+
+Check Another File
+別のファイルをチェック
+
+Open SAM in Your Browser
+ブラウザーで SAM を開く
+
+Want to fix it? SAM Scheduler is free. Import this file there.
+直したいですか？ SAM Scheduler は無料です。このファイルをインポートしてください。
+
+This file could not be checked
+このファイルはチェックできませんでした
+
+Which project?
+どのプロジェクトですか？
+
+This file holds several projects. Choose the one to check.
+このファイルには複数のプロジェクトがあります。チェックするものを選んでください。
+
+More are in the report.
+残りはレポートに載っています。
+
+How to fix it
+直し方
+
+Try the example
+サンプルで試す
+
+This is neither an XER nor an XML schedule. Export one from your planning program and try again.
+これは XER でも XML のスケジュールでもありません。お使いの工程管理ソフトから書き出して、もう一度お試しください。
+
+The file holds no project.
+このファイルにはプロジェクトがありません。
 
 Activity/duration type changes require Preview and Commit: use workspace preview-resources / commit-resources (or lan preview-resources / commit-resources)
 アクティビティタイプや所要期間タイプの変更には「プレビュー」と「コミット」が必要です。workspace preview-resources / commit-resources(または lan preview-resources / commit-resources)を使ってください
@@ -28407,6 +28839,12 @@ Editing linked projects requires a reviewed group workflow
 This change has no reviewed route to stage it with
 この変更には、準備するための確認済みの経路がありません
 
+Pasted rows can only add activities.
+貼り付けた行でできるのは、アクティビティの追加だけです。
+
+These rows change nothing.
+これらの行では何も変わりません。
+
 The wizard can only create an activity and its calendar, assignments and links.
 ウィザードで作成できるのは、アクティビティとそのカレンダー、割り当て、リンクだけです。
 
@@ -28641,17 +29079,26 @@ Saved performance inputs are stale: project inputs or Data Date changed. Inspect
 Earned-cost request Data Date differs from the current project
 出来高コスト要求のデータ日付が、現在のプロジェクトと異なります
 
-Choose at least one activity to link
-リンクするアクティビティを1件以上選択してください
+Enter at least one activity
+アクティビティを1件以上入力してください
 
-At most {} relationships can be assigned at once
-一度に割り当てられるリレーションシップは {} 件までです
+At most {} activities can be added at once
+一度に追加できるアクティビティは {} 件までです
+
+Activity ID {} already exists (ignoring ASCII letter case)
+アクティビティID {} はすでに存在します(ASCII文字の大文字と小文字は区別しません)
 
 Activity {} cannot be linked to itself
 アクティビティ {} を自分自身にリンクすることはできません
 
 {} is already a predecessor of {}
 {} はすでに {} の先行アクティビティです
+
+Choose at least one activity to link
+リンクするアクティビティを1件以上選択してください
+
+At most {} relationships can be assigned at once
+一度に割り当てられるリレーションシップは {} 件までです
 
 Unknown WBS
 不明なWBS
@@ -29132,9 +29579,6 @@ EPPMはタイムシートの代理人を変更するサービスを公開して�
 
 Personal
 個人用
-
-Shared
-共有
 
 Template catalog changed (revision {}). Reload and preview again.
 テンプレートのカタログが変更されました(リビジョン {})。再読み込みしてもう一度プレビューしてください。
@@ -30887,6 +31331,36 @@ The profile {} does not allow privilege {}
 
 PREFER is a single database-wide row; with several rows SAM uses the lowest prefer_id
 PREFER はデータベース全体で1行です。複数行ある場合、SAMは最も小さい prefer_id を使います
+
+Row number
+行番号
+
+There are no activity names in these rows.
+これらの行にはアクティビティ名がありません。
+
+These are {} rows. One paste adds at most {}.
+{} 行あります。1回の貼り付けで追加できるのは {} 行までです。
+
+{} is not a duration.
+{} は所要期間ではありません。
+
+{} is not a date.
+{} は日付ではありません。
+
+There is no working time between Start and Finish.
+開始と終了の間に稼働時間がありません。
+
+{} is this row itself.
+{} はこの行自体です。
+
+The lag in {} could not be read.
+{} のラグを読み取れませんでした。
+
+{} is no row here and no activity of the project.
+{} はここの行でも、プロジェクトのアクティビティでもありません。
+
+Activity ID {} is taken, so this row gets a new one.
+アクティビティID {} は使用済みのため、この行には新しいIDが付きます。
 
 Commit current changes before reporting planned value
 出来高計画値を報告する前に、現在の変更をコミットしてください
@@ -34329,9 +34803,6 @@ Relationship changes
 All changes
 すべての変更
 
-What
-対象
-
 Nothing changed since {}.
 {} から変更はありません。
 
@@ -35285,6 +35756,18 @@ Earned value
 
 Summaries
 サマリー
+
+This version is from before the project's calculation rules were changed, so it cannot be brought back as it was. Nothing was changed.
+このバージョンはプロジェクトの計算ルールが変更される前のものなので、そのまま復元できません。何も変更されていません。
+
+Fields of the project, the WBS and the resources
+プロジェクト、WBS、リソースのフィールド
+
+{} stay as they are today, and this version does not fit them: {} Nothing was changed.
+{} は現在のままですが、このバージョンはこれらに合いません: {} 何も変更されていません。
+
+This version is the same as the project is now. Nothing was changed.
+このバージョンは現在のプロジェクトと同じです。何も変更されていません。
 
 Enter at least one WBS change.
 WBSの変更を1件以上入力してください。
@@ -43371,6 +43854,57 @@ The check-in changed since Preview.
 The editable copy changed since Preview. Review the current copy again.
 プレビューの後に編集可能なコピーが変更されました。現在のコピーをもう一度確認してください。
 
+Sam&Sain Cloud could not be reached. Check your connection and try again.
+Sam&Sain Cloud に接続できませんでした。接続を確認して、もう一度お試しください。
+
+You are signed out of Sam&Sain Cloud. Open SAM Cloud and sign in again.
+Sam&Sain Cloud からサインアウトしています。SAM Cloud を開いて、もう一度サインインしてください。
+
+This computer has no folder for SAM's settings.
+このコンピューターには SAM の設定用のフォルダーがありません。
+
+SAM could not write {}: {}
+SAM は {} に書き込めませんでした: {}
+
+The answer from Sam&Sain Cloud was not valid.
+Sam&Sain Cloud の応答が無効でした。
+
+SAM could not listen for the answer from your browser.
+SAMはブラウザーからの応答を待ち受けできませんでした。
+
+The cloud site's address is not valid.
+クラウドサイトのアドレスが無効です。
+
+The sign-in was cancelled.
+サインインはキャンセルされました。
+
+The sign-in was not finished in the browser. Choose Sign In again.
+ブラウザーでサインインが完了しませんでした。もう一度「サインイン」を選んでください。
+
+Sam&Sain Cloud did not accept the sign-in. Choose Sign In again.
+Sam&Sain Cloud がサインインを受け付けませんでした。もう一度「サインイン」を選んでください。
+
+This company's projects cannot be opened with your account now. Open SAM Cloud to see why.
+現在、お使いのアカウントではこの会社のプロジェクトを開けません。理由は SAM Cloud を開いて確認してください。
+
+Too many tries. Wait a few minutes and try again.
+試行回数が多すぎます。数分待ってから、もう一度お試しください。
+
+Sam&Sain Cloud answered with an error ({}). Try again in a moment.
+Sam&Sain Cloud がエラーを返しました({})。少し待ってからもう一度お試しください。
+
+This is not the address of a company in Sam&Sain Cloud.
+これは Sam&Sain Cloud の会社のアドレスではありません。
+
+This sign-in is for another server, so SAM did not use it.
+このサインインは別のサーバー用のため、SAMは使いませんでした。
+
+You are signed out on this computer. Sam&Sain Cloud could not be reached, so sign out there too: open your account page and choose Sign out everywhere else.
+このコンピューターではサインアウトしました。Sam&Sain Cloud に接続できなかったため、そちらでもサインアウトしてください。アカウントページを開き、「他のすべての場所からサインアウト」を選びます。
+
+SAM Scheduler was not found on this computer. Install it, open it once, and try again. Its download page opens in your browser.
+このコンピューターに SAM Scheduler が見つかりませんでした。インストールして一度開いてから、もう一度お試しください。ダウンロードページがブラウザーで開きます。
+
 This computer could not make a random value for the sign-in.
 このコンピューターは、サインインに使う乱数値を作れませんでした。
 
@@ -43380,29 +43914,14 @@ Invalid SAM sign-in URL.
 The SAM server could not be reached.
 SAMサーバーに接続できませんでした。
 
-The cloud site's address is not valid.
-クラウドサイトのアドレスが無効です。
-
 Sam&Sain Cloud could not be reached. Check your connection and sign in again.
 Sam&Sain Cloud に接続できませんでした。接続を確認して、もう一度サインインしてください。
 
 Sam&Sain Cloud did not accept the sign-in. Choose Sign in with Sam&Sain again.
 Sam&Sain Cloud がサインインを受け付けませんでした。もう一度「Sam&Sainでサインイン」を選んでください。
 
-The answer from Sam&Sain Cloud was not valid.
-Sam&Sain Cloud の応答が無効でした。
-
-This sign-in is for another server, so SAM did not use it.
-このサインインは別のサーバー用のため、SAMは使いませんでした。
-
 The sign-in was not finished on this page. Choose Sign in with Sam&Sain again.
 このページでサインインが完了しませんでした。もう一度「Sam&Sainでサインイン」を選んでください。
-
-SAM could not listen for the answer from your browser.
-SAMはブラウザーからの応答を待ち受けできませんでした。
-
-The sign-in was cancelled.
-サインインはキャンセルされました。
 
 The sign-in was not finished in the browser. Choose Sign in with Sam&Sain again.
 ブラウザーでサインインが完了しませんでした。もう一度「Sam&Sainでサインイン」を選んでください。
@@ -44243,6 +44762,9 @@ This sign-in has expired or cannot be used on this server. Sign in again.
 
 This link no longer works. Ask the person who sent it for a new one.
 このリンクは使えなくなりました。送った人に新しいリンクを依頼してください。
+
+There is already a project with the ID {} on this server. Choose another ID. Nothing was copied.
+このサーバーには、IDが {} のプロジェクトがすでにあります。別のIDを選んでください。何もコピーされていません。
 
 SAM is busy with other people's requests. Wait a moment, then try again.
 SAM はほかの人の要求を処理中です。少し待ってから、もう一度お試しください。
@@ -45585,9 +46107,6 @@ Harbour Street
 Dig
 掘削
 
-Company
-会社
-
 A project write came in on a route that needs no write privilege.
 書き込み権限の不要な経路で、プロジェクトの書き込みが届きました。
 
@@ -45668,6 +46187,9 @@ A project with that destination ID already exists. Choose another ID. Nothing wa
 
 A project with that destination ID already exists.
 そのコピー先IDのプロジェクトはすでに存在します。
+
+This project has relationships with activities of other projects, which would point to nothing on the server. Remove them first, or copy the project within SAM without its external relationships.
+このプロジェクトには他のプロジェクトのアクティビティとのリレーションシップがあり、サーバー上では参照先がなくなります。先に削除するか、SAM 内で外部リレーションシップを含めずにプロジェクトをコピーしてください。
 
 Command privileges
 コマンドの権限
@@ -50004,11 +50526,17 @@ Compared with: {}, data date {}\n
 Data date: {}\n
 データ日付: {}\n
 
+Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
+サーバー上のこのプロジェクトのすべての保存バージョンを新しい順に表示します。このウィンドウは表示のみで、プロジェクトは変更しません。
+
 Held by
 保持の根拠
 
 No {}
 {}なし
+
+Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
+「プロジェクトを開く」はワークスペースのプロジェクトを一覧表示します。ポートフォリオを選ぶと、そのプロジェクトのみを表示します。「複数のプロジェクトを開く」は複数をまとめて開き、リンクとリソースを一度に表示します。
 
 Packed: {}\n
 作成日時: {}\n
@@ -50031,14 +50559,29 @@ SAM Schedulerはエラーのため停止しました。ページを再読み込�
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 前回、SAMは予期せず停止しました。クラッシュレポートを {} に保存しました。どこにも送信していません。
 
+Saved (UTC)
+保存日時 (UTC)
+
+Saved by
+保存者
+
 Schedule Health: {}\n
 スケジュール健全性: {}\n
+
+Showing the newest {} versions.
+最新の {} バージョンを表示しています。
 
 Submission Pack {}\n
 提出パック {}\n
 
 The XER file for project {} is attached.\n\n
 プロジェクト {} のXERファイルを添付します。\n\n
+
+The request stopped before the server answered. Close this window and open it again.
+サーバーが応答する前に要求が中断しました。このウィンドウを閉じて開き直してください。
+
+This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
+このバージョン: 「リソースの数量と単価」と「アクティビティ」「リソース」「コスト」の日付別残リソースコスト、独立したリソース平準化のプレビュー/承認/エクスポート/復元、プロジェクト、WBS、アクティビティ、符号付き稼働時間ラグを持つFS/SS/FF/SFリレーションシップ、週の稼働シフトと明示的な日付指定の上書き、日付とフロート、リビジョン履歴、ローカルバックアップ、SAMプロジェクト/CSVのやり取り、元ファイルを保持するXERインポート、XERエクスポート。
 
 {} It is {} now.
 {} 現在は {} です。
@@ -50063,3 +50606,120 @@ The XER file for project {} is attached.\n\n
 
 {} started, {} finished, {} moved on{}
 開始 {}、終了 {}、前進 {}{}
+
+The project finishes on {}.
+プロジェクトは {} に終了します。
+
+The project still finishes on {}.
+プロジェクトの終了は {} のままです。
+
+The project finishes on {}, 1 day later than before ({}).
+プロジェクトは {} に終了します。以前より 1 日遅くなります（{}）。
+
+The project finishes on {}, 1 day earlier than before ({}).
+プロジェクトは {} に終了します。以前より 1 日早くなります（{}）。
+
+The project finishes on {}, {} days later than before ({}).
+プロジェクトは {} に終了します。以前より {} 日遅くなります（{}）。
+
+The project finishes on {}, {} days earlier than before ({}).
+プロジェクトは {} に終了します。以前より {} 日早くなります（{}）。
+
+That is after its Must Finish By date, {}.
+これは必達終了日 {} より後です。
+
+No activity finishes on another day.
+終了日が変わるアクティビティはありません。
+
+Finish later: {}. Finish earlier: {}.
+終了が遅くなる: {}。終了が早くなる: {}。
+
+Became critical: {}. No longer critical: {}.
+クリティカルになる: {}。クリティカルでなくなる: {}。
+
+Show every value that changes ({})
+変わる値をすべて表示 ({})
+
+Finish now
+現在の終了
+
+Float before
+変更前フロート
+
+Float now
+現フロート
+
+The {} largest of {} are listed.
+{1} 件中、変化の大きい {0} 件を表示しています。
+
+Scheduled. The finish moved from {} to {}. The new dates show for everybody.
+スケジュール計算が完了しました。終了日は {} から {} に移りました。新しい日付は全員に表示されます。
+
+1 relationship
+リレーションシップ 1 件
+
+1 duration
+所要期間 1 件
+
+1 constraint
+制約 1 件
+
+1 calendar
+カレンダー 1 件
+
+1 WBS place
+WBS の位置 1 件
+
+1 name
+名称 1 件
+
+{} loops
+ループ {} 件
+
+{} rates
+単価 {} 件
+
+1 sheet
+1 シート
+
+{} sheets
+{} シート
+
+{} highlighted
+ハイライト {} 件
+
+{} hours
+{} 時間
+
+{} bytes
+{} バイト
+
+{} copy
+{} のコピー
+
+{} calendar
+{}のカレンダー
+
+{} baseline
+ベースラインの{}
+
+{} current
+現在の{}
+
+{} delta
+{}の差分
+
+{} total
+合計 {}
+
+{} unknown
+不明 {} 件
+
+{} toolbar
+{}ツールバー
+
+{} changed
+{}が変更されました
+
+1 link
+リレーションシップ 1 件

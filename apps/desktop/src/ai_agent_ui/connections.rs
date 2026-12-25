@@ -144,8 +144,8 @@ impl Panel {
                     });
                     ui.small(trs(format!(
                         "Last used {}   ·   Expires {}",
-                        row.last_used.as_deref().unwrap_or("never"),
-                        row.expires
+                        row.last_used.as_deref().map_or_else(|| tr("never").to_owned(), crate::rate_display::moment),
+                        crate::rate_display::moment(&row.expires)
 )));
                 });
             }

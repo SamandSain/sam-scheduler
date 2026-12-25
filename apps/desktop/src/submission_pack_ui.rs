@@ -96,7 +96,7 @@ impl SubmissionPack {
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(760.);
+                ui.set_width(kit::beside_commands(ui, 760.));
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
                 self.form(ui);
                 self.what_goes_in(ui, app);
@@ -349,7 +349,7 @@ impl PackBuilt {
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(600.);
+                ui.set_width(kit::beside_commands(ui, 600.));
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
                 ui.label(egui::RichText::new(told(&b.summary)).color(theme::SECONDARY));
                 let cols = [Col::new("File", 380.), Col::new("Size", 80.), Col::new("SHA-256", 120.)];

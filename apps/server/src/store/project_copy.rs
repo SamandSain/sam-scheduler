@@ -28,7 +28,7 @@ struct StagedCopy {
 }
 
 /// The same admission a new project passes (`Store::seed`), so a copy cannot carry what the server refuses to hold.
-fn admit(state: &ProjectState) -> Result<(), Failure> {
+pub(super) fn admit(state: &ProjectState) -> Result<(), Failure> {
     sam_commands::resource_distribution::require_unplanned_recovery(&state.document).map_err(Failure::Invalid)?;
     let session = Session::from_persisted_state(state.clone(), 1).map_err(Failure::Invalid)?;
     sam_domain::structure_codes::require_reviewed_admission(session.document()).map_err(Failure::Invalid)?;

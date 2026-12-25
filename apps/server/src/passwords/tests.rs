@@ -347,8 +347,24 @@ async fn restore_keeps_passwords_audit_and_revision_authors_and_excludes_session
         std::fs::write(path.join(format!("{table}.jsonl")), contents).unwrap();
     };
     let legacy_revisions: Vec<String> = snapshot.query(
-        "SELECT (to_jsonb(r) - 'via_app')::text FROM sam_project_revisions r ORDER BY project_id COLLATE \"C\", revision", &[],
+        "SELECT (to_jsonb(r) - ARRAY['via_app', 'restored_from'])::text FROM sam_project_revisions r ORDER BY project_id COLLATE \"C\", revision", &[],
 ).await.unwrap().iter().map(|row| row.get(0)).collect();
+    // Before 082 a version does not say which one it brought back; everything else of today is there. The backups of the servers
+    // from 0.4.9 to 0.4.12 are like this.
+    let without_restores: Vec<String> = snapshot.query(
+        "SELECT (to_jsonb(r) - 'restored_from')::text FROM sam_project_revisions r ORDER BY project_id COLLATE \"C\", revision", &[],
+).await.unwrap().iter().map(|row| row.get(0)).collect();
+    replace_rows(&mut manifest, "sam_project_revisions", &without_restores);
+    for migration in ["082-history-lines.sql", "081-revision-changes.sql"] {
+        manifest["schema_version"] = json!(crate::store::schema_before_migration(migration));
+        std::fs::write(&manifest_path, serde_json::to_vec(&manifest).unwrap()).unwrap();
+        crate::backup::verify_backup(&path).unwrap();
+        let destination = Lab::new().await.unwrap();
+        crate::backup::restore(&destination.store(), &path).await.unwrap_or_else(|e| panic!("before {migration}: {e}"));
+        let kept: i64 = destination.store().pool().get().await.unwrap().query_one("SELECT count(*) FROM sam_project_revisions WHERE restored_from IS NULL", &[]).await.unwrap().get(0);
+        assert_eq!(kept as usize, without_restores.len(), "before {migration}");
+        destination.finish().await;
+    }
     replace_rows(&mut manifest, "sam_project_revisions", &legacy_revisions);
     let legacy_projects: Vec<String> = snapshot.query(
         "SELECT (to_jsonb(p) - ARRAY['converted_into', 'converted_baseline', 'converted_placement'])::text

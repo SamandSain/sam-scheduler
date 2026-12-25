@@ -8,7 +8,6 @@ pub(crate) mod calendars;
 mod group;
 pub(crate) mod live_edits;
 pub(crate) mod layouts;
-pub(crate) mod history;
 pub(crate) mod layout_scopes;
 pub(crate) mod large_text;
 pub(crate) mod network;
@@ -40,8 +39,6 @@ use std::sync::mpsc::{Receiver, TryRecvError};
 #[derive(Default)]
 pub(crate) struct Lan {
     remote: Option<Remote>,
-    /// The Revision History window's list of saved versions (history.rs).
-    history: history::Panel,
     group: Option<group::Group>,
     job: Option<Receiver<Reply>>,
     /// An Activities-window change waiting for the server's Preview.
@@ -50,6 +47,8 @@ pub(crate) struct Lan {
     queued_commit: Option<PreviewCommit<sam_commands::activity_network::Request>>,
     /// What the activity list does once the queued Paste or Renumber is committed.
     queued_follow: Option<crate::review::Follow>,
+    /// The queued change is followed by a Schedule, in the same preview and save.
+    queued_schedule: bool,
     /// The same, for the Review Changes window that is open.
     pending_follow: Option<crate::review::Follow>,
     /// A Project Issues change waiting for the server's Preview (the controls route).
@@ -389,6 +388,7 @@ impl Lan {
         self.queued_change = None;
         self.queued_commit = None;
         self.queued_follow = None;
+        self.queued_schedule = false;
         self.pending_follow = None;
         self.queued_issue = None;
         self.queued_issue_commit = None;
@@ -1329,6 +1329,7 @@ impl App {
         }
         let revision = saved.revision;
         let role = r.role;
+        let moves = self.session.as_ref().map(|before| sam_commands::schedule_moves::between(before.state(), session.state())).unwrap_or_default();
         r.install(OpenedProject {
             project: saved,
             role,
@@ -1341,7 +1342,10 @@ impl App {
                 "Shared project committed. The next action failed: {error}"
 ));
         }
-        Ok(if self.saves_at_once() { "Scheduled. The new dates show for everybody." } else { "Shared project committed." }.into())
+        let (was, is) = &moves.finish;
+        Ok(if !self.saves_at_once() { "Shared project committed.".into() }
+        else if !was.is_empty() && sam_commands::schedule_moves::days_between(was, is) != 0 { format!("Scheduled. The finish moved from {} to {}. The new dates show for everybody.", crate::gantt::display_date(was, false), crate::gantt::display_date(is, false)) }
+        else { "Scheduled. The new dates show for everybody.".into() })
     }
 
     fn apply_shared_review(&mut self, reapply: bool) -> Result<String, String> {

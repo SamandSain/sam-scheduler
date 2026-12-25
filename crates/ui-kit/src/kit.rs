@@ -326,7 +326,11 @@ pub fn command_column<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut Column) -> R) 
             let inner = add(&mut column);
             (inner, column.widest)
         };
-        if (widest - width).abs() > 0.5 {
+        // The controls beside it make room for it (`beside_commands`).
+        let known = commands_width(ui);
+        let pass = ui.ctx().cumulative_pass_nr();
+        ui.ctx().data_mut(|d| d.insert_temp(commands_key(ui), (pass, widest)));
+        if (widest - width).abs() > 0.5 || known.is_none_or(|known| (widest - known).abs() > 0.5) {
             ui.ctx().data_mut(|d| d.insert_temp(key, widest));
             ui.ctx().request_discard("kit command column width");
         }
@@ -334,6 +338,36 @@ pub fn command_column<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut Column) -> R) 
     })
 .inner
 }
+
+fn commands_key(ui: &egui::Ui) -> egui::Id { egui::Id::new("kit-commands-beside").with(ui.layer_id()) }
+
+/// How wide the command column of this window was a moment ago; none in a window without one.
+pub fn commands_width(ui: &egui::Ui) -> Option<f32> {
+    let (pass, width) = ui.ctx().data(|d| d.get_temp::<(u64, f32)>(commands_key(ui)))?;
+    (ui.ctx().cumulative_pass_nr() <= pass + 2).then_some(width)
+}
+
+/// How wide the controls beside a command column are: `wanted`, or less where the column would be pushed off the screen. A caption is
+/// longer in some languages, and the screen of a browser is small (25 Dec 2026: seven windows cut their buttons in German at 1000 points).
+pub fn beside_commands(ui: &egui::Ui, wanted: f32) -> f32 {
+    let column = commands_width(ui).unwrap_or(COLUMN_W);
+    let around = ui.spacing().window_margin.sum().x + 24. + ui.spacing().scroll.allocated_width() + 10.;
+    wanted.min((ui.ctx().content_rect().width() - around - COLUMN_GAP - column).max(200.))
+}
+
+/// The columns of a list as they are drawn: as given, or in a window with a command column narrowed to the room beside it, the widest
+/// first. The headings and every row ask here with the same columns, so they stay in line.
+fn held<'a, 'c>(ui: &egui::Ui, cols: &'c [Col<'a>]) -> std::borrow::Cow<'c, [Col<'a>]> {
+    if commands_width(ui).is_none() { return cols.into(); }
+    let most = beside_commands(ui, f32::INFINITY) - (panel_width(ui, cols) - cols_width(cols));
+    if cols_width(cols) <= most { return cols.into(); }
+    let mut cols = cols.to_vec();
+    narrow(&mut cols, most);
+    cols.into()
+}
+
+/// How wide a table of these columns is drawn in this window (`held`), for what must be as wide as it.
+pub fn drawn_width(ui: &egui::Ui, cols: &[Col]) -> f32 { cols_width(&held(ui, cols)) }
 
 impl Column<'_> {
     /// A button; true when it was pressed (clicked, or its Alt+letter).
@@ -605,7 +639,8 @@ pub const COLUMN_GAP: f32 = SP_LG;
 /// The height of a list row, of the headings band and of the Display bar.
 pub const ROW_H: f32 = 22.;
 
-/// The standard icon of a command caption ("&Add", "Modify...", "Close"): every command in a column carries one.
+/// The standard icon of a command caption ("&Add", "Modify...", "Close"): every command in a column carries one, in every language,
+/// so the caption is read as it is written in the code.
 pub fn icon_for(caption: &str) -> Option<IconId> {
     let text = Mn::parse(caption).text;
     let plain = text.trim_end_matches("...").trim_end_matches('\u{2026}').trim();
@@ -859,14 +894,21 @@ pub fn cols_width(cols: &[Col]) -> f32 {
 /// Makes a panel over these columns exactly `width` wide: the spare width goes to the column `wide`; when the columns ask for more than
 /// there is, the widest give way first, none under 80 points (a cut text shows whole on hover).
 pub fn fit_columns(ui: &egui::Ui, cols: &mut [Col], width: f32, wide: usize) {
-    const LEAST: f32 = 80.;
-    let mut over = panel_width(ui, cols) - width;
+    let over = panel_width(ui, cols) - width;
     if over <= 0. {
         if let Some(col) = cols.get_mut(wide) {
             col.width -= over;
         }
         return;
     }
+    let most = cols_width(cols) - over;
+    narrow(cols, most);
+}
+
+/// Takes from the widest columns until all of them together are `most` wide, none under 80 points.
+fn narrow(cols: &mut [Col], most: f32) {
+    const LEAST: f32 = 80.;
+    let mut over = cols_width(cols) - most;
     while over > 0.5 {
         let Some(at) = (0..cols.len()).max_by(|a, b| cols[*a].width.total_cmp(&cols[*b].width)).filter(|i| cols[*i].width > LEAST) else { return };
         let next = cols.iter().enumerate().filter(|(i, _)| *i != at).map(|(_, c)| c.width).fold(LEAST, f32::max).min(cols[at].width);
@@ -991,6 +1033,7 @@ pub fn with_heading_band<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -
 
 /// The headings band of a list panel: each title in semibold at its column's left, a thin rule between columns and under the band.
 pub fn heading_band(ui: &mut egui::Ui, cols: &[Col]) {
+    let cols = &*held(ui, cols);
     let (rect, band_response) = ui.allocate_exact_size(egui::vec2(cols_width(cols), ROW_H), egui::Sense::hover());
     // r19: each heading is named for the accessibility tree (it was painted text only, so a test or a screen reader could not find
     // "Project ID/Baseline ID" or "Select Projects" on a screen); one hover-only widget per heading, over its cell.
@@ -1056,6 +1099,7 @@ pub fn list_row(ui: &mut egui::Ui, cols: &[Col], selected: bool, icon: Option<Ic
 /// As [`list_row`], each cell in its own text colour (Window Analysis: a delay in LATE_TEXT, a gain in GAIN_TEXT); a
 /// colour is always one of the theme's tokens.
 pub fn list_row_tinted(ui: &mut egui::Ui, cols: &[Col], selected: bool, icon: Option<IconId>, tinted: &[(&str, Color32)]) -> egui::Response {
+    let cols = &*held(ui, cols);
     let cells: Vec<&str> = tinted.iter().map(|(c, _)| *c).collect();
     let (rect, response) = ui.allocate_exact_size(egui::vec2(cols_width(cols), ROW_H), egui::Sense::click());
     let painter = ui.painter();
@@ -1112,6 +1156,7 @@ pub fn list_panel<R>(
     empty: Option<&str>,
     rows: impl FnOnce(&mut egui::Ui) -> R,
 ) -> Panel<R> {
+    let cols = &*held(ui, cols);
     let width = cols_width(cols);
     let salt = egui::Id::new(("kit-list-panel", salt));
     // Window rule 10: the scroll bar's own strip right of the columns (solid, never over the rows).
@@ -1197,6 +1242,7 @@ pub fn list_window<R, C>(
 /// A group row of a list panel (the reference's "Global" band over its layouts): the expand / collapse box, the caption in
 /// semibold on the band colour, the width of the panel. A click on the row folds or unfolds the group: read `clicked`.
 pub fn list_group_row(ui: &mut egui::Ui, cols: &[Col], caption: &str, closed: bool) -> egui::Response {
+    let cols = &*held(ui, cols);
     let (rect, response) = ui.allocate_exact_size(egui::vec2(cols_width(cols), ROW_H), egui::Sense::click());
     let painter = ui.painter();
     painter.rect_filled(rect, 0., if response.hovered() { theme::BLUE_TINT } else { theme::GROUP });
@@ -1510,6 +1556,7 @@ pub fn cell_check(ui: &mut egui::Ui, on: &mut bool, name: &str) -> egui::Respons
 /// drawn flat at the cell's left with the padding, the table's lines between the cells and under the row, the whole row taking
 /// the selection fill. `cell` draws column `i`'s content.
 pub fn table_row(ui: &mut egui::Ui, cols: &[Col], selected: bool, mut cell: impl FnMut(&mut egui::Ui, usize)) -> egui::Response {
+    let cols = &*held(ui, cols);
     let width = cols_width(cols);
     let (rect, response) = ui.allocate_exact_size(egui::vec2(width, ROW_H), egui::Sense::click());
     let painter = ui.painter().clone();

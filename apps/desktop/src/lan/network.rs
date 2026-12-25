@@ -86,6 +86,7 @@ pub(crate) fn change_of(command: &Command) -> Result<Change, String> {
             | Command::SetRelationship { .. }
             | Command::Unlink { .. }
             | Command::UnlinkActivities { .. }
+            | Command::AddActivities { .. }
             | Command::StartOn { .. }
             | Command::FinishOn { .. }
             | Command::StartOnOrAfter { .. }
@@ -258,6 +259,11 @@ impl super::Lan {
             remote.network_approval = None;
         }
     }
+}
+
+impl crate::lan::Lan {
+    /// The change just queued is followed by a Schedule, so its new activities come back with dates.
+    pub(crate) fn schedule_queued(&mut self, on: bool) { self.queued_schedule = on; }
 }
 
 impl App {
@@ -498,10 +504,10 @@ impl App {
     /// desktop has open, with no schedule.
     fn take_queued_preview(&mut self) -> Option<Result<(Client, String, Request, Option<Follow>), String>> {
         let changes = self.lan.queued_change.take()?;
-        let follow = self.lan.queued_follow.take();
+        let (follow, schedule) = (self.lan.queued_follow.take(), std::mem::take(&mut self.lan.queued_schedule));
         Some((|| {
             let remote = self.lan.remote.as_ref().ok_or("No shared project is open.")?;
-            let request = Request { expected_revision: remote.full()?.revision, changes, schedule: false };
+            let request = Request { expected_revision: remote.full()?.revision, changes, schedule };
             Ok((remote.client.clone(), remote.id.clone(), request, follow))
         })())
     }
@@ -509,6 +515,7 @@ impl App {
     pub(super) fn handle_network_preview(&mut self, reply: PreviewReply) -> Result<String, String> {
         let PreviewReply { request, commands, mut follow, result } = reply;
         if let Err(error) = &result && self.make_again(error, &request.changes, &mut follow) {
+            self.lan.queued_schedule = request.schedule;
             return Ok("Saving\u{2026}".into());
         }
         if let Err(error) = &result
@@ -517,6 +524,7 @@ impl App {
             self.close_denied_project();
             return Err(refusal(error, "this change"));
         }
+        let rows = matches!(request.changes.as_slice(), [Change::AddActivities { .. }]);
         let remote = self.lan.remote.as_mut().ok_or("No shared project is open.")?;
         let (preview, warn) = result.map_err(|error| {
             if error.status == Some(403) && !error.needs_another_role() {
@@ -525,6 +533,7 @@ impl App {
             if matches!(error.status, Some(403 | 409)) && !error.needs_another_role() {
                 remote.refresh_required = true;
             }
+            if rows && error.to_string().contains("add_activities") { return "This server is older than your SAM and cannot take pasted rows yet. Nothing was changed.".into(); }
             refusal(&error, "this change")
         })?;
         if preview.project.revision != request.expected_revision
@@ -554,7 +563,7 @@ impl App {
         let CommitReply { approval, result } = reply;
         if let Err(error) = &result {
             let mut follow = self.lan.pending_follow.take();
-            if self.make_again(error, &approval.request.changes, &mut follow) { return Ok("Saving\u{2026}".into()); }
+            if self.make_again(error, &approval.request.changes, &mut follow) { self.lan.queued_schedule = approval.request.schedule; return Ok("Saving\u{2026}".into()); }
             self.lan.pending_follow = follow;
         }
         let (expected, sha) = (approval.request.expected_revision, approval.preview_sha256);

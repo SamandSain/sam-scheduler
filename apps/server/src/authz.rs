@@ -117,6 +117,9 @@ pub(crate) fn route_need(pattern: &str) -> Option<Need> {
             // Check-in saves a whole project state, so it is a write route (save_in needs a write privilege); the handler
             // then requires every privilege and full visibility, because a copy may hold any kind of change.
             "/lock-check-in" | "/lock-check-in-preview" => project(EditActivities),
+            // Bringing an earlier version back saves a whole project through save_in; the handler then requires every privilege
+            // and full visibility, as a check-in does.
+            "/revisions/{revision}/restore-preview" | "/revisions/{revision}/restore" => project(EditActivities),
             // Reconnect saves a merged whole project through save_in, so it is a write route; the handler then
             // requires every privilege and full visibility, as a check-in does, and rechecks the enablement.
             "/offline-reconnect" => project(EditActivities),
@@ -135,7 +138,7 @@ pub(crate) fn route_need(pattern: &str) -> Option<Need> {
     }
     match pattern {
         "/api/v1/project-checker" => Some(Need::Authenticated),
-        "/api/v1/new-project" | "/api/v1/new-project-preview"
+        "/api/v1/new-project" | "/api/v1/new-project-preview" | "/api/v1/new-project-file"
         | "/api/v1/planner-profiles" | "/api/v1/planner-profiles-preview" => Some(Need::Authenticated),
         "/api/v1/projects" | "/api/v1/eps" | "/api/v1/currencies" | "/api/v1/layout-scopes" | "/api/v1/layout-scopes/plf"
         | "/api/v1/preferences" | "/api/v1/enterprise-codes" | "/api/v1/company-calendar-used-by" => Some(Need::Authenticated),

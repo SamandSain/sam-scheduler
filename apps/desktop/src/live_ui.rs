@@ -365,6 +365,7 @@ impl App {
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 4.;
             self.share_button(ui);
+            self.history_button(ui);
             if self.live.others().next().is_none() { return; }
             ui.add_space(4.);
             if let Some(me) = self.live.people.iter().find(|person| person.id == self.live.me) { circle(ui, &initials(&me.name), colour(me), false, "You"); }

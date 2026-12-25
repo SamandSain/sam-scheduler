@@ -117,6 +117,88 @@ async fn what_a_version_changed_is_told_to_each_person_as_they_may_see_it() {
     lab.finish().await;
 }
 
+/// Bringing an earlier version back saves it as a new one, for people who may change every part of the project.
+#[tokio::test]
+async fn an_earlier_version_comes_back_as_a_new_one() {
+    let Some(lab) = Lab::new().await else { return };
+    let store = lab.store();
+    store.migrate().await.unwrap();
+    let app = crate::api::router(store.clone());
+    let boss = "c6".repeat(32);
+    bootstrap(&store, "operator", &boss, true).await;
+    harbour(&store).await;
+    store.set_profile("H1", "operator", "Editor").await.unwrap();
+    for name in ["Dig deeper", "Dig deeper still"] { assert_eq!(rename(&app, &boss, name).await.0, StatusCode::OK); }
+    let ask = |token: String, revision: i64, expected: i64| { let app = app.clone(); async move { post(&app, &format!("/api/v1/projects/H1/revisions/{revision}/restore-preview"), &token, json!({"expected_revision": expected})).await } };
+    let (status, preview) = ask(boss.clone(), 1, 3).await;
+    assert_eq!(status, StatusCode::OK, "{preview}");
+    assert_eq!((preview["head_revision"].as_i64(), &preview["changes"]["rows"][0]["before"], &preview["changes"]["rows"][0]["after"]), (Some(3), &json!("Dig deeper still"), &json!("Dig")));
+    // A viewer reads the history and brings nothing back. Neither does anybody from a version that is not the latest any more.
+    let viewer = member(&app, &boss, "vera", "viewer").await;
+    store.set_profile("H1", "vera", "Viewer").await.unwrap();
+    assert_eq!(call(&app, Method::GET, "/api/v1/projects/H1/revisions", Some(&viewer), None).await.0, StatusCode::OK);
+    assert!(!ask(viewer, 1, 3).await.0.is_success());
+    assert_eq!(ask(boss.clone(), 1, 2).await.0, StatusCode::CONFLICT);
+    assert_eq!(ask(boss.clone(), 9, 3).await.0, StatusCode::NOT_FOUND);
+    assert!(!ask(boss.clone(), 3, 3).await.0.is_success(), "the latest version is already there");
+    let head = || async { store.pool().get().await.unwrap().query_one("SELECT head_revision FROM sam_projects WHERE project_id = 'H1'", &[]).await.unwrap().get::<_, i64>(0) };
+    assert_eq!(head().await, 3, "a preview saves nothing");
+
+    let approve = |code: Value| json!({"request": {"expected_revision": 3}, "preview_sha256": code});
+    assert!(!post(&app, "/api/v1/projects/H1/revisions/2/restore", &boss, approve(preview["preview_sha256"].clone())).await.0.is_success(), "another version than the one shown");
+    let (status, done) = post(&app, "/api/v1/projects/H1/revisions/1/restore", &boss, approve(preview["preview_sha256"].clone())).await;
+    assert_eq!((status, &done), (StatusCode::OK, &json!({"project_id": "H1", "restored_from": 1, "revision": 4})));
+    let project = call(&app, Method::GET, "/api/v1/projects/H1", Some(&boss), None).await.1;
+    assert!(project.to_string().contains("\"Dig\"") && !project.to_string().contains("Dig deeper"), "{project}");
+    let list = call(&app, Method::GET, "/api/v1/projects/H1/revisions", Some(&boss), None).await.1;
+    assert_eq!((list["revisions"][0]["restored_from"].as_i64(), list["revisions"].as_array().map(Vec::len)), (Some(1), Some(4)), "nothing is lost: {list}");
+    // Changes over several versions are told as one: from the first name to the last.
+    let row = call(&app, Method::GET, "/api/v1/projects/H1/revisions/3?since=1", Some(&boss), None).await.1["changes"]["rows"][0].clone();
+    assert_eq!((row["before"].as_str(), row["after"].as_str()), (Some("Dig"), Some("Dig deeper still")), "{row}");
+    lab.finish().await;
+}
+
+/// Open Project > Copy to Cloud: the whole project arrives as a new one, and the list says who changed it last and who has it open.
+#[tokio::test]
+async fn a_project_from_somebody_s_own_computer_becomes_a_new_one() {
+    let Some(lab) = Lab::new().await else { return };
+    let store = lab.store();
+    store.migrate().await.unwrap();
+    let app = crate::api::router(store.clone());
+    let boss = "c7".repeat(32);
+    bootstrap(&store, "operator", &boss, true).await;
+    harbour(&store).await;
+    store.set_profile("H1", "operator", "Editor").await.unwrap();
+    let mut local = sam_commands::Session::new(sam_commands::new_document("H1", "Harbour Street at home", "2027-01-04 08:00").unwrap()).unwrap();
+    local.execute(serde_json::from_value(json!({"command": "upsert_activity", "previous_id": null, "id": "B1", "name": "Pave", "wbs": "ROOT", "duration_hours": 16})).unwrap()).unwrap();
+    let file: Value = serde_json::from_slice(&local.export_project_bytes().unwrap()).unwrap();
+    // The ID is taken: nothing is replaced, and the answer says so in words.
+    let (status, taken) = post(&app, "/api/v1/new-project-file", &boss, file.clone()).await;
+    assert_eq!((status, taken["error"].as_str()), (StatusCode::CONFLICT, Some("project_id_taken")), "{taken}");
+    assert!(taken["message"].as_str().unwrap().contains("Choose another ID. Nothing was copied."), "{taken}");
+    let (status, done) = post(&app, "/api/v1/new-project-file?id=H1-HOME", &boss, file.clone()).await;
+    assert_eq!((status, &done), (StatusCode::OK, &json!({"project_id": "H1-HOME", "revision": 1, "name": "Harbour Street at home"})));
+    let project = call(&app, Method::GET, "/api/v1/projects/H1-HOME", Some(&boss), None).await.1;
+    assert!(project.to_string().contains("Pave"), "{project}");
+    // Somebody who may not add projects, and a file that is none.
+    let viewer = member(&app, &boss, "vera", "viewer").await;
+    assert!(!post(&app, "/api/v1/new-project-file?id=H1-V", &viewer, file).await.0.is_success());
+    assert!(!post(&app, "/api/v1/new-project-file?id=H1-X", &boss, json!({"anything": 1})).await.0.is_success());
+
+    // The list is the same when it is worked out and when it was kept, and follows the next version.
+    let list = || async { call(&app, Method::GET, "/api/v1/projects", Some(&boss), None).await.1["projects"].clone() };
+    let first = list().await;
+    let line = |list: &Value, id: &str| list.as_array().unwrap().iter().find(|p| p["id"] == id).unwrap().clone();
+    assert_eq!((line(&first, "H1-HOME")["name"].as_str(), line(&first, "H1-HOME")["saved"][1].as_str()), (Some("Harbour Street at home"), Some("operator")), "{first}");
+    let kept = store.pool().get().await.unwrap().query_one("SELECT count(*) FROM sam_project_listing", &[]).await.unwrap().get::<_, i64>(0);
+    assert_eq!((kept, list().await), (2, first.clone()));
+    store.pool().get().await.unwrap().execute("UPDATE sam_project_listing SET line = '{}'", &[]).await.unwrap();
+    assert_eq!(list().await, first, "a line that cannot be read is worked out again");
+    assert_eq!(rename(&app, &boss, "Dig deeper").await.0, StatusCode::OK);
+    assert_eq!(line(&list().await, "H1")["revision"], 2);
+    lab.finish().await;
+}
+
 /// A project with a baseline of another one opens only for people who have both, and the Share window says so.
 #[tokio::test]
 async fn sharing_a_project_that_holds_data_of_another_one_says_so() {
@@ -375,5 +457,17 @@ async fn a_change_saved_at_once_is_checked_like_a_reviewed_one() {
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{long}");
     let head = call(&app, Method::GET, "/api/v1/projects/H1", Some(&boss), None).await.1;
     assert_eq!(head["revision"], 2, "nothing of the refused ones was saved");
+    // Rows pasted from a table: one change, one version, with the dates they get.
+    let rows = |revision: i64, before: &str| json!({"expected_revision": revision, "schedule": true, "changes": [{"command": "add_activities", "wbs": "ROOT", "rows": [
+        {"id": "P1", "name": "Pour", "duration_hours": 8, "predecessors": [{"id": before}]},
+        {"id": "P2", "name": "Handed over", "duration_hours": 0, "activity_type": "finish_milestone", "predecessors": [{"id": "P1", "relationship_type": "FS", "lag_hours": 8}]}]}]});
+    assert_eq!(post(&app, now, &vera, rows(2, "A1000")).await.0, StatusCode::FORBIDDEN);
+    let (status, refused) = post(&app, now, &boss, rows(2, "NOBODY")).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{refused}");
+    let (status, saved) = post(&app, now, &boss, rows(2, "A1000")).await;
+    assert_eq!((status, saved["revision"].as_i64()), (StatusCode::OK, Some(3)), "{saved}");
+    let state: sam_domain::workspace::ProjectState = serde_json::from_value(saved["state"].clone()).unwrap();
+    assert!(state.document.input.activities.iter().any(|a| a.id == "P2") && state.document.input.relationships.len() >= 2);
+    assert!(state.calculation.unwrap().activities.iter().any(|a| a.key.activity == "P2" && a.values.contains_key("early_start_date")));
     lab.finish().await;
 }

@@ -674,7 +674,7 @@ fn workweek(ui: &mut egui::Ui, calendar: &mut Calendar, doc: &ProjectDocument, c
     ui.horizontal(|ui| {
         for (slot, name) in ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"].into_iter().enumerate() {
             ui.vertical(|ui| {
-                let label = ui.label(name);
+                let label = ui.label(told(name));
                 valid &= day_hours_box(ui, slot, &mut hours[slot], label.id);
             });
         }
@@ -723,7 +723,7 @@ fn time_periods(ui: &mut egui::Ui, calendar: &mut Calendar, compat: &mut State, 
     crate::theme::heading(ui, "Hours per Time Period");
     crate::layout::form_grid("calendar-time-periods").show(ui, |ui| {
         for (slot, name) in ["Hours per Day", "Hours per Week", "Hours per Month", "Hours per Year"].into_iter().enumerate() {
-            let label = ui.label(name);
+            let label = ui.label(told(name));
             ui.add(egui::DragValue::new(&mut hours[slot]).speed(0.25).range(0.0..=8784.0).max_decimals(2)).labelled_by(label.id);
             ui.end_row();
         }

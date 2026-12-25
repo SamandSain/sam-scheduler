@@ -2,8 +2,8 @@
 
 ## Install
 
-1. Download `SAM-Scheduler-0.4.12-x64.msi` (Windows) or `SAM-Scheduler-0.4.12-macos-arm64.dmg` (Apple Silicon Mac) from the [latest release](https://github.com/SamandSain/sam-scheduler/releases/latest).
-2. Check its SHA-256 against `SHA256SUMS.txt` on the same page (`Get-FileHash .\SAM-Scheduler-0.4.12-x64.msi -Algorithm SHA256` in PowerShell).
+1. Download `SAM-Scheduler-0.5.0-x64.msi` (Windows) or `SAM-Scheduler-0.5.0-macos-arm64.dmg` (Apple Silicon Mac) from the [latest release](https://github.com/SamandSain/sam-scheduler/releases/latest).
+2. Check its SHA-256 against `SHA256SUMS.txt` on the same page (`Get-FileHash .\SAM-Scheduler-0.5.0-x64.msi -Algorithm SHA256` in PowerShell).
 3. On Windows, run the installer; SAM Scheduler appears in the Start menu. On a Mac, open the disk image and drag SAM Scheduler onto Applications; the app is not yet signed or notarized by Apple, so the first time open System Settings > Privacy & Security and choose Open Anyway.
 
 Requirements: 64-bit Windows 10 or 11 (or a Mac with Apple Silicon) and a graphics driver with OpenGL 2.0 or later. The Microsoft Visual C++ runtime SAM needs is included. The installer is not yet code-signed, so Windows SmartScreen may ask you to confirm.
@@ -16,6 +16,12 @@ Requirements: 64-bit Windows 10 or 11 (or a Mac with Apple Silicon) and a graphi
 4. Press **F9** to schedule. SAM recalculates dates, float and the critical path.
 5. Press **F10** to commit the change as a new revision.
 6. **File > Export > XER** writes a new file. Your original file is never changed or overwritten.
+
+## Start from Excel
+
+Have the work in a sheet already? Make a project with **File > New**, copy the rows in Excel (names, durations and, if you have them, what comes before what), and press **Ctrl+V** in **Activities**. SAM shows how it read each column; click a column's name to change it, then press Enter. A plain number in the last column is a row number of the sheet; `3SS`, `4FF-1d` and `2FS+3d` work too. One **Undo** takes everything back.
+
+The other way round, activities you copy in SAM can be pasted into Excel.
 
 ## Where your data lives
 

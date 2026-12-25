@@ -84,7 +84,7 @@ pub(crate) const TABLES: &[(&str, &str)] = &[
 // Check-out locks belong to the running server (a restore never revives an old lock), and captured mail is the test
 // mode's outbox.
 // Restore account hashes and audit history, but never resurrect a signed-in session.
-pub(crate) const EXCLUDED: &[&str] = &["sam_schema_version", "sam_job_definitions", "sam_job_runs", "sam_project_locks", "sam_mail_capture", "sam_password_sessions", "sam_cloud_passes", "sam_agent_clients", "sam_agent_codes", "sam_agent_grants", "sam_spent_refresh", "sam_export_bases", "sam_revision_changes"];
+pub(crate) const EXCLUDED: &[&str] = &["sam_schema_version", "sam_job_definitions", "sam_job_runs", "sam_project_locks", "sam_mail_capture", "sam_password_sessions", "sam_cloud_passes", "sam_agent_clients", "sam_agent_codes", "sam_agent_grants", "sam_spent_refresh", "sam_export_bases", "sam_revision_changes", "sam_project_listing"];
 const FORMAT: u32 = 1;
 const PROJECT_CHECKER_PROFILE_MIGRATION: &str = "062-project-checker-profile.sql";
 const BASELINE_CONVERSION_MIGRATION: &str = "063-baseline-conversion.sql";
@@ -119,6 +119,8 @@ const PROJECT_SHARING_MIGRATION: &str = "080-project-sharing.sql";
 /// Adds `sam_revision_changes`, which the server works out again (see EXCLUDED), so a backup written just before it has the
 /// current shape.
 const REVISION_CHANGES_MIGRATION: &str = "081-revision-changes.sql";
+/// Which version a restored one came from. A backup written just before it restores without that.
+const HISTORY_LINES_MIGRATION: &str = "082-history-lines.sql";
 const MAIL_SEALED_COLUMNS: [&str; 1] = ["password_sealed"];
 const RETIREMENT_COLUMNS: [&str; 1] = ["retired"];
 const PASSWORD_COLUMNS: [&str; 4] = ["password_algorithm", "password_iterations", "password_salt", "password_hash"];
@@ -197,6 +199,7 @@ struct BackupSchema {
     via_app: bool,
     /// Migration 080: `sam_guests`, `sam_project_sharing` and `sam_project_shares`. Earlier backups restore without them.
     sharing: bool,
+    restored_from: bool,
 }
 
 impl BackupSchema {
@@ -217,12 +220,14 @@ impl BackupSchema {
         account_seats: true,
         via_app: true,
         sharing: true,
+        restored_from: true,
     };
 
     fn for_version(version: i32) -> Option<Self> {
         // Every schema before migration 072 has no timesheet approval table; every one before 071 no LDAP tables;
         // every one before 070 keeps the SMTP password in plain text.
-        let before_sharing = Self { sharing: false, ..Self::CURRENT };
+        let before_restore = Self { restored_from: false, ..Self::CURRENT };
+        let before_sharing = Self { sharing: false, ..before_restore };
         let before_agents = Self { via_app: false, ..before_sharing };
         let before_seats = Self { account_seats: false, ..before_agents };
         let before_records = Self { shared_records: false, ..before_seats };
@@ -230,8 +235,10 @@ impl BackupSchema {
         let before_ldap = Self { ldap_sign_in: false, ..before_timesheets };
         let plain = Self { mail_password_sealed: false, ..before_ldap };
         let legacy = Self { calendar_retirement: false, exchange_templates: false, cpp_templates: false, account_deletion: false, ..plain };
-        if version == SCHEMA_VERSION || version == schema_before_migration(REVISION_CHANGES_MIGRATION) {
+        if version == SCHEMA_VERSION {
             Some(Self::CURRENT)
+        } else if version == schema_before_migration(HISTORY_LINES_MIGRATION) || version == schema_before_migration(REVISION_CHANGES_MIGRATION) {
+            Some(before_restore)
         } else if version == schema_before_migration(PROJECT_SHARING_MIGRATION) || version == schema_before_migration(SHARE_PROFILES_MIGRATION) {
             Some(before_sharing)
         } else if version == schema_before_migration(AGENT_ACCESS_MIGRATION) || version == schema_before_migration(CLOUD_SIGN_IN_MIGRATION) {
@@ -260,11 +267,11 @@ impl BackupSchema {
         } else if version == schema_before_migration(BASELINE_CONVERSION_MIGRATION) {
             Some(Self { baseline_conversion: false, checkout_generations: false, ..legacy })
         } else if version == schema_before_migration(PROJECT_CHECKER_PROFILE_MIGRATION) {
-            Some(Self { xer_sources: true, account_passwords: true, project_checker_profile_migration_applied: false, baseline_conversion: false, checkout_generations: false, calendar_retirement: false, exchange_templates: false, cpp_templates: false, account_deletion: false, mail_password_sealed: false, ldap_sign_in: false, timesheet_approvals: false, shared_records: false, account_seats: false, via_app: false, sharing: false })
+            Some(Self { xer_sources: true, account_passwords: true, project_checker_profile_migration_applied: false, baseline_conversion: false, checkout_generations: false, calendar_retirement: false, exchange_templates: false, cpp_templates: false, account_deletion: false, mail_password_sealed: false, ldap_sign_in: false, timesheet_approvals: false, shared_records: false, account_seats: false, via_app: false, sharing: false, restored_from: false })
         } else if version == schema_before_migration("061-account-passwords.sql") {
-            Some(Self { xer_sources: true, account_passwords: false, project_checker_profile_migration_applied: false, baseline_conversion: false, checkout_generations: false, calendar_retirement: false, exchange_templates: false, cpp_templates: false, account_deletion: false, mail_password_sealed: false, ldap_sign_in: false, timesheet_approvals: false, shared_records: false, account_seats: false, via_app: false, sharing: false })
+            Some(Self { xer_sources: true, account_passwords: false, project_checker_profile_migration_applied: false, baseline_conversion: false, checkout_generations: false, calendar_retirement: false, exchange_templates: false, cpp_templates: false, account_deletion: false, mail_password_sealed: false, ldap_sign_in: false, timesheet_approvals: false, shared_records: false, account_seats: false, via_app: false, sharing: false, restored_from: false })
         } else if version == schema_before_migration("060-xer-sources.sql") {
-            Some(Self { xer_sources: false, account_passwords: false, project_checker_profile_migration_applied: false, baseline_conversion: false, checkout_generations: false, calendar_retirement: false, exchange_templates: false, cpp_templates: false, account_deletion: false, mail_password_sealed: false, ldap_sign_in: false, timesheet_approvals: false, shared_records: false, account_seats: false, via_app: false, sharing: false })
+            Some(Self { xer_sources: false, account_passwords: false, project_checker_profile_migration_applied: false, baseline_conversion: false, checkout_generations: false, calendar_retirement: false, exchange_templates: false, cpp_templates: false, account_deletion: false, mail_password_sealed: false, ldap_sign_in: false, timesheet_approvals: false, shared_records: false, account_seats: false, via_app: false, sharing: false, restored_from: false })
         } else {
             None
         }
@@ -288,7 +295,7 @@ impl BackupSchema {
     /// Column groups later migrations added to a table, each with whether this schema carries it.
     fn versioned_columns(self, table: &str) -> Vec<(&'static [&'static str], bool)> {
         match table {
-            "sam_project_revisions" => vec![(&["via_app"], self.via_app)],
+            "sam_project_revisions" => vec![(&["via_app"], self.via_app), (&["restored_from"], self.restored_from)],
             "sam_accounts" => vec![(&PASSWORD_COLUMNS, self.account_passwords), (&DELETION_COLUMNS, self.account_deletion)],
             "sam_projects" => vec![(&CONVERSION_COLUMNS, self.baseline_conversion)],
             "sam_company_objects" => vec![(&RETIREMENT_COLUMNS, self.calendar_retirement)],
@@ -872,7 +879,7 @@ mod tests {
             let body: &[u8] = match *t {
                 "sam_accounts" => b"{\"password_algorithm\":null,\"password_iterations\":null,\"password_salt\":null,\"password_hash\":null,\"deleted_at\":null}\n",
                 "sam_projects" => b"{\"converted_into\":null,\"converted_baseline\":null,\"converted_placement\":null}\n",
-                "sam_project_revisions" => b"{\"project_id\":\"A\",\"revision\":1,\"via_app\":null}\n",
+                "sam_project_revisions" => b"{\"project_id\":\"A\",\"revision\":1,\"via_app\":null,\"restored_from\":null}\n",
                 "sam_company_objects" => b"{\"retired\":false}\n",
                 "sam_mail_settings" => b"{\"password\":null,\"password_sealed\":null}\n",
                 _ => b"{\"a\":1}\n",
@@ -901,7 +908,8 @@ mod tests {
         fs::write(dir.join("manifest.json"), serde_json::to_vec(&manifest).unwrap()).unwrap();
         assert!(verify_backup(&dir).unwrap_err().contains("sam_project_revisions columns do not match"));
         manifest.tables.truncate(TABLES.len() - 3);
-        assert!(BackupSchema::CURRENT.check_row("sam_project_revisions", br#"{"via_app":42}"#).is_err());
+        assert!(BackupSchema::CURRENT.check_row("sam_project_revisions", br#"{"via_app":42,"restored_from":null}"#).is_err());
+        assert!(BackupSchema::for_version(schema_before_migration(HISTORY_LINES_MIGRATION)).unwrap().check_row("sam_project_revisions", br#"{"via_app":null}"#).is_ok());
         // Earlier backups also omit the tables added from 072 onwards.
         manifest.schema_version = crate::store::schema_before_migration(TIMESHEET_APPROVALS_MIGRATION);
         manifest.tables.retain(|t| t.table != "sam_timesheet_approvals" && t.table != "sam_shared_records" && t.table != "sam_shared_record_log" && t.table != "sam_account_seats");
@@ -971,9 +979,9 @@ mod tests {
         fs::create_dir_all(&dst).unwrap();
         let folder = src.join(name);
         let rows = [
-            r#"{"project_id":"p1","revision":1,"state_payload":"\\x7b7d","via_app":null}"#,
-            r#"{"project_id":"p1","revision":2,"state_payload":"\\x5b5d","via_app":"Planner app"}"#,
-            r#"{"project_id":"p2","revision":1,"state_payload":"\\x7b7d","via_app":null}"#,
+            r#"{"project_id":"p1","revision":1,"state_payload":"\\x7b7d","via_app":null,"restored_from":null}"#,
+            r#"{"project_id":"p1","revision":2,"state_payload":"\\x5b5d","via_app":"Planner app","restored_from":1}"#,
+            r#"{"project_id":"p2","revision":1,"state_payload":"\\x7b7d","via_app":null,"restored_from":null}"#,
         ].join("\n") + "\n";
         let tables: Vec<TableDigest> = TABLES.iter().map(|(t, _)| {
             let body = if *t == "sam_project_revisions" { rows.as_str() } else { "" };

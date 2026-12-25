@@ -314,6 +314,9 @@ impl App {
         self.bottom_trace = false;
     }
 
+    /// Whether the planner chose something else than the details for the bottom of the window.
+    pub(crate) fn bottom_pane_chosen(&self) -> bool { self.featviews.bottom.is_some() }
+
     /// Whether the top layout is showing one of the usage spreadsheets in the current window.
     pub(crate) fn top_pane_active(&self) -> bool {
         matches!((self.featviews.top, self.view),

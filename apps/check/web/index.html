@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Check your schedule | Sam&amp;Sain</title>
+  <meta name="description" content="Drop an XER or XML schedule on this page and see the 14 standard checks, what to fix first, and a report to print. The file stays on your computer." />
+  <!-- What this page may do. The browser holds it to this: load its own program, one language file and its fonts, and nothing else. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:; form-action 'none'; base-uri 'none'" />
+  <link rel="stylesheet" href="fonts.css" />
+  <link rel="stylesheet" href="page.css" />
+  <link rel="icon" href="data:," />
+</head>
+<body>
+  <header>
+    <div class="in bar">
+      <a class="word" href="/">Sam<i>&amp;</i>Sain<span>Cloud</span></a>
+      <label class="lang"><span data-t="Language">Language</span> <select id="language" aria-label="Language"><option>English</option></select></label>
+    </div>
+    <div class="in lead">
+      <h1 data-t="Check your schedule">Check your schedule</h1>
+      <p data-t="Drop an XER or XML file and see the 14 standard checks, what to fix first, and a report to print.">Drop an XER or XML file and see the 14 standard checks, what to fix first, and a report to print.</p>
+    </div>
+  </header>
+  <main class="in">
+    <section id="give" class="card">
+      <label id="drop" for="file">
+        <b data-t="Drop your file here">Drop your file here</b>
+        <span class="btn" data-t="Choose a File">Choose a File</span>
+        <small data-t="XER, or XML from a planning program">XER, or XML from a planning program</small>
+      </label>
+      <input id="file" type="file" accept=".xer,.xml,.zip" />
+      <p class="promise"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v10H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>
+        <span data-t="It stays on your computer. Nothing is uploaded.">It stays on your computer. Nothing is uploaded.</span></p>
+      <button id="example" class="link" type="button" data-t="Try the example">Try the example</button>
+    </section>
+    <section id="wait" class="card" role="status" hidden><span class="spin" aria-hidden="true"></span><span id="doing" data-t="Checking...">Checking...</span></section>
+    <section id="wrong" class="card" role="alert" hidden><h2 data-t="This file could not be checked">This file could not be checked</h2><p id="why"></p><button class="btn" type="button" data-again data-t="Check Another File">Check Another File</button></section>
+    <section id="which" class="card" hidden><h2 data-t="Which project?">Which project?</h2><p data-t="This file holds several projects. Choose the one to check.">This file holds several projects. Choose the one to check.</p><div id="projects"></div></section>
+    <div id="results" hidden>
+      <section class="top">
+        <div><h2 id="name"></h2><p id="line"></p>
+          <dl><div><dt data-t="Activities">Activities</dt><dd id="activities"></dd></div><div><dt data-t="Data date">Data date</dt><dd id="data-date"></dd></div><div><dt data-t="Finish">Finish</dt><dd id="finish"></dd></div></dl></div>
+        <div class="do">
+          <button id="print" class="btn" type="button" data-t="Print the Report">Print the Report</button>
+          <button id="save" class="btn sec" type="button" data-t="Save the Report">Save the Report</button>
+          <button id="excel" class="btn sec" type="button" data-t="Save as Excel">Save as Excel</button>
+          <button class="btn sec" type="button" data-again data-t="Check Another File">Check Another File</button>
+        </div>
+      </section>
+      <p id="unscheduled" class="note" hidden></p>
+      <h2 id="first-title" data-t="Fix these first">Fix these first</h2>
+      <div id="first"></div>
+      <table><thead><tr><th data-t="Check">Check</th><th data-t="Found">Found</th><th data-t="Target">Target</th><th data-t="Result">Result</th></tr></thead><tbody id="checks"></tbody></table>
+      <section class="card next">
+        <div><h2 data-t="Want to fix it? SAM Scheduler is free. Import this file there.">Want to fix it? SAM Scheduler is free. Import this file there.</h2></div>
+        <div class="do"><a class="btn" href="/try/" data-t="Open SAM in Your Browser">Open SAM in Your Browser</a></div>
+      </section>
+      <p class="small" id="footer"></p>
+    </div>
+    <details class="how"><summary data-t="How do I know?">How do I know?</summary>
+      <p><span data-t="The check runs inside this page, and your browser lets the page load nothing but the check itself. It works with the network unplugged. The code is open.">The check runs inside this page, and your browser lets the page load nothing but the check itself. It works with the network unplugged. The code is open.</span>
+        <a href="https://github.com/SamandSain/sam-scheduler/tree/main/apps/check">github.com/SamandSain/sam-scheduler</a></p></details>
+  </main>
+  <footer class="in"><a href="/legal/terms">Terms of service</a><a href="/legal/privacy">Privacy</a><a href="mailto:hello@samandsain.com">hello@samandsain.com</a></footer>
+  <script type="module" src="page.js"></script>
+</body>
+</html>

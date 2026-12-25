@@ -57,9 +57,11 @@ pub const TOPICS: &[Topic] = &[
     Topic { id: "dlg-exchange", title: "Import and export dialogs", keywords: "dialog import export xer xml file wizard send",
         body: "Import reads an XER or XML file and first shows what it holds and anything SAM cannot carry, which is listed, not dropped. Nothing is saved until you confirm the import. Export writes a new file and never replaces an existing one." },
     Topic { id: "dlg-open", title: "Opening projects", keywords: "dialog open project portfolio multiple",
-        body: "Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once." },
+        body: "Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once. On a computer that is connected to Sam&Sain Cloud with the SAM Cloud program, the places are at the left: On This Computer, each of your companies, and Shared with me. A company's list says who changed a project last and who has it open now, and a project you open there saves as you work. Copy to Cloud puts a copy of a project from this computer on your company's server, with its baselines, layouts and dates; Copy to This Computer brings one the other way. The two copies are separate from then on, and neither ever replaces a project. Sign out in the SAM Cloud program, and the cloud places are gone from SAM." },
     Topic { id: "dlg-share", title: "Sharing a project", keywords: "dialog share link people viewer commenter editor access costs shared with me live",
         body: "Share (at the right end of the menu bar, or File > Share Project) chooses who can open the project you have open on your server, and each choice is saved at once. The project belongs to whoever made it; that person and administrators can share it, and editors too when Editors can share this project is on.\n\nA Viewer sees the schedule and everybody's changes as they are made. A Commenter also comments on activities. An Editor also changes the schedule. Restricted means only the people listed, and your team where the whole team opens every project, can open it. With the link open to anyone, whoever has it can look without signing in, and signs in to comment or edit. Closing the link ends it for good; the next one is new.\n\nPeople outside your team see no costs and rates unless you turn that on, and an editor who does not see them cannot change resources, costs or baselines. Remove takes the project away at once, also from somebody who has it open.\n\nCopy Link copies the project's address. Paste it into Open Shared Project, or open it in a browser. What others share with you is under Open Project, Display: Shared with me." },
+    Topic { id: "dlg-history", title: "History of a shared project", keywords: "dialog history versions who changed what restore earlier version undo",
+        body: "History (beside Share at the right end of the menu bar, or Admin > Project Revision History) shows who changed what in the shared project you have open, newest first. Changes one person makes close together are one line; an AI app is named with the person it works for. Pick a line to see each change with the value before and after; click an activity to go to it. Show limits the list to one person. Restore This Version brings an earlier version back: SAM first shows what would change, then saves it as a new version, so nothing is lost and you can go back the same way. The calculated dates come back with the next Schedule. Restoring needs the right to edit every part of the project, and to see its costs and resources. Codes and fields of the project, the WBS and the resources, thresholds and reflections stay as they are today. Somebody who may not see costs or resources sees the changes without them, and somebody who only opened the project's link sees no history." },
     Topic { id: "dlg-schedule", title: "Scheduling and leveling options", keywords: "dialog schedule options leveling data date calculate",
         body: "Schedule calculates dates, float and resource allocations from the Data Date you give; the options decide how relationships, constraints and float are treated. A project made on SAM's earlier rules shows Convert to SAM Scheduling Rules, which lists how its options and dates change under the current rules before anything is saved. Leveling moves activities to keep resources within their limits. Results are shown for review before they replace the saved dates." },
     // notes, so SAM's live in Help, one topic per dialog family).
@@ -197,6 +199,8 @@ pub const TOPICS: &[Topic] = &[
         body: "Time Impact Analysis measures what an event does to the finish. Describe the event, add the fragment: the new activities it brings and how they tie into the schedule, and choose the last update before the event. SAM inserts the fragment into a copy of that update, never the update itself, calculates the copy with and without it, and shows the finish without and with the event, the delay, the float the fragment used, the milestones that moved and the driving path through the event. Save Analysis keeps it with the update's fingerprint and your notes; Export gives HTML, Excel, PDF or JSON." },
     Topic { id: "dlg-progress-sheet", title: "Progress Sheet", keywords: "dialog progress sheet excel workbook field foreman actual start finish remaining notes import export update",
         body: "Export Progress Sheet writes the project's unfinished work for the next weeks to an Excel workbook, one sheet per WBS if you like, with the cells to fill shaded: actual start, actual finish, remaining duration and notes. The workbook carries the project's fingerprint and data date. Import Progress Sheet reads a filled workbook back: it checks the workbook belongs to this project, lists every value that changes and every value that needs you (an activity not in the project, a date that cannot be read, work out of sequence), and Apply sends the changes to Review Changes. Nothing changes until you confirm there; then schedule the project (F9)." },
+    Topic { id: "dlg-paste-rows", title: "Paste Rows", keywords: "dialog paste rows excel spreadsheet table copy columns duration predecessors new activities start project",
+        body: "Copy rows in Excel, or in any other table, and press Ctrl+V in the Activities window. SAM works out what each column holds: activity names, durations, what comes before what. Click a column's name to change it. A plain number in Predecessors is a row number, as the sheet shows it; an Activity ID works too, and so do 3SS, 4FF-1d and 2FS+3d. Durations may be written as 5, 5 days, 2 weeks or 40h. Dates are used where there are no durations or predecessors. Red cells could not be read: point at a row to see why. Add puts the activities under the WBS element you had chosen, and one Undo takes them all back. Copying activities in SAM puts them on the clipboard as a table, for Excel." },
     Topic { id: "dlg-ai-agent", title: "Connect an AI Agent", keywords: "dialog ai agent mcp model context protocol assistant command line server entry automation",
         body: "On a shared server, copy the MCP address into your AI app and sign in. Check the app and account before allowing access. Read only allows previews and blocks saves. For an app that takes a header, make a personal token, copy it once and keep it private. Revoke a token or app in this window. For a local workspace, choose your AI app and copy the command-line entry. Copy creates the import and export folders. Review each save in your AI app. Admin Preferences > Options > Agents lists the projects where an agent can save without asking. See the project documentation." },
 ];
@@ -207,7 +211,6 @@ pub(crate) fn extra_lines(id: &str) -> Vec<String> {
     let text = |s: &str| s.to_owned();
     match id {
         "start" => vec![
-            text("This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export."),
             text("SAM Scheduler calculates schedules with its own rules."),
         ],
         "dlg-exchange" => crate::exchange_formats_ui::help_lines(),
@@ -278,6 +281,9 @@ pub const WHATS_NEW: &[(&str, &str)] = &[
 /// What the browser's Getting started says: the company's server, not a folder on a computer.
 const START_BROWSER: &str = "Shortcuts: Ctrl+O Open Project, Ctrl+S Save Changes, F9 Schedule, F10 Save Changes, Insert Add, Delete Remove, F5 Refresh.\n\nYour projects are kept on your company's SAM server, so you can open them from any computer. Use File > Open Project to open one and File > New to create one. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them. Every saved change is kept on the server, with its history. File > Sign Out ends your session.";
 
+/// The try-out's Getting started: no server and no folder, only this browser.
+const START_TRYOUT: &str = "Your work is kept in this browser, on this computer, and is there when you come back. It goes when the browser's data is cleared, so export what you want to keep.\n\nChange a duration or a relationship, then press F9 to schedule. File > Samples opens the example projects, File > Import brings in a file of your own, and File > New starts a project. Projects, Activities, WBS and Resources are the four main views; the tabs along the top switch between them.\n\nShortcuts: F9 Schedule, Insert Add, Delete Remove, Ctrl+F Find.";
+
 /// The browser's keyboard topic: the keys the browser keeps for itself (new window, close tab, zoom) are left out.
 const SHORTCUTS_BROWSER: &str = "Ctrl+O Open Project, Ctrl+S Save Changes, Ctrl+P Print, Ctrl+F Find, Insert Add, Delete Remove, F1 Help, F5 Refresh, F9 Schedule, Shift+F9 Schedule options, F10 Save Changes. Menus show their own shortcuts beside each command.";
 
@@ -285,7 +291,7 @@ const SHORTCUTS_BROWSER: &str = "Ctrl+O Open Project, Ctrl+S Save Changes, Ctrl+
 pub fn body_of(topic: &Topic) -> &'static str {
     if crate::menus::browser() {
         match topic.id {
-            "start" => return START_BROWSER,
+            "start" => return if crate::app::in_tryout() { START_TRYOUT } else { START_BROWSER },
             "shortcuts" => return SHORTCUTS_BROWSER,
             "projects" => return "The Projects view shows the project that is open. Open another from File > Open Project, which lists your company's projects. Several projects can be open at once.",
             "display" => return "View > Text Size makes the whole interface larger or smaller in steps from 75% to 200%: Increase, Decrease and Standard Size. View > High Contrast darkens outlines and text; schedule colours keep their meaning. This is separate from View > Zoom, which changes the Gantt time scale.",
@@ -364,8 +370,10 @@ pub fn show(ui: &mut egui::Ui, state: &mut HelpState, close: &mut bool) {
     if !found.iter().any(|t| TOPICS[state.topic].id == t.id) {
         if let Some(first) = found.first() { state.topic = index_of(first.id); }
     }
-    // Both panes take the room the window leaves, and their scroll bars stay drawn, so no topic is cut off unseen.
-    let pane_height = (ui.ctx().content_rect().height() - 260.).clamp(300., 520.);
+    // Both panes take the room the window leaves, and their scroll bars stay drawn, so no topic is cut off unseen. The window itself
+    // never scrolls: in a small browser window Close was below its edge.
+    let above = ui.cursor().top() - ui.min_rect().top();
+    let pane_height = (crate::dialogs::dialog_room(ui).y - above - 2. * crate::layout::SP_SM).clamp(120., 520.);
     crate::dialog_help::solid_bars(ui);
     ui.horizontal_top(|ui| {
         ui.vertical(|ui| {
@@ -380,7 +388,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut HelpState, close: &mut bool) {
         });
         crate::kit::rule(ui);
         ui.vertical(|ui| {
-            ui.set_width(ui.available_width().max(380.));
+            ui.set_width(ui.available_width().max(220.));
             egui::ScrollArea::vertical().id_salt("help-body").max_height(pane_height).show(ui, |ui| {
                 if !found.is_empty() {
                     let t = &TOPICS[state.topic];
@@ -394,8 +402,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut HelpState, close: &mut bool) {
             });
         });
     });
-    crate::kit::rule(ui);
-    if ui.add(crate::kit::cmd("Close")).clicked() { *close = true; }
+    *close |= crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked();
 }
 
 pub fn show_whats_new(ui: &mut egui::Ui, close: &mut bool) {
@@ -408,8 +415,7 @@ pub fn show_whats_new(ui: &mut egui::Ui, close: &mut bool) {
         ui.add(egui::Label::new(crate::theme::paragraph(told(*text))).wrap());
         ui.add_space(crate::layout::SP_SM);
     }
-    crate::kit::rule(ui);
-    if ui.add(crate::kit::cmd("Close")).clicked() { *close = true; }
+    *close |= crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked();
 }
 
 #[cfg(test)]

@@ -124,7 +124,7 @@ impl ScheduleReports {
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                ui.set_width(820.);
+                ui.set_width(kit::beside_commands(ui, 820.));
                 ui.label(egui::RichText::new(trs(format!("{} · reports read the project as it is now; nothing is changed", self.project_line))).color(theme::SECONDARY));
                 ui.add_space(SP_SM);
                 ui.horizontal_top(|ui| {
@@ -334,7 +334,7 @@ impl ReportPreview {
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
-                let width = 1040.;
+                let width = kit::beside_commands(ui, 1040.);
                 ui.set_width(width);
                 if let Some(page) = self.laid.get(self.page) {
                     // Actual size reads like the printed page; Fit Width shows the whole width of it at once.

@@ -1,10 +1,10 @@
 [workspace]
-members = ["crates/domain", "crates/exchange", "crates/compare", "crates/engine", "crates/storage", "crates/commands", "crates/lan-client", "crates/agent", "apps/cli", "apps/desktop", "apps/server", "crates/service-host", "crates/ui-kit", "apps/web", "crates/storage-web", "crates/commands-web", "crates/lang"]
+members = ["crates/domain", "crates/exchange", "crates/compare", "crates/engine", "crates/storage", "crates/commands", "crates/lan-client", "crates/agent", "apps/cli", "apps/desktop", "apps/server", "crates/service-host", "crates/ui-kit", "apps/web", "apps/cloud", "apps/check", "crates/storage-web", "crates/commands-web", "crates/lang"]
 resolver = "2"
 exclude = ["vendor"]
 
 [workspace.package]
-version = "0.4.12"
+version = "0.5.0"
 edition = "2024"
 rust-version = "1.99"
 license = "GPL-3.0-only"

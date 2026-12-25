@@ -2,6 +2,21 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.0]
+
+- **Paste a table from Excel.** Copy rows in Excel, press Ctrl+V in the Activities window, and they are activities: names, durations and what comes before what, scheduled at once. SAM works out what each column holds and shows it first; row numbers, 3SS+2d and headings in 14 languages are understood. One Undo takes them all back. Activities copied in SAM go to Excel the same way.
+- **History of a shared project.** The new History button, beside Share, shows who changed what and when, with the value before and after, how far the project finish moved and how many activities have new dates. Changes one person makes close together are one line. An AI app is named with the person it worked for. The Changes tab of the Activity Details is the same list for one activity.
+- **Bring an earlier version back.** Pick a version and choose Restore This Version. SAM first shows what would change, then saves it as a new version, so nothing is lost. The dates come with the next Schedule.
+- **Your company's projects in Open Project.** Sign in once with SAM Cloud, a small program of its own, and Open Project shows your company's projects beside the ones on your computer: who changed them last, and who has them open now. SAM never sees your password. Without SAM Cloud, nothing about the cloud shows in SAM.
+- **Copy a project both ways.** Copy to Cloud puts a project from your computer on your company's server, with its baselines, layouts and dates. Copy to This Computer brings one the other way. Neither ever replaces a project.
+- **Shared server: the list of projects opens faster,** above all with many large projects. The server reads each project once and remembers what the list needs.
+- **Schedule says what it does.** F9 now says first when the project finishes and how far that moved, how many activities finish later or earlier, and lists them, the largest move first. Every single value is one click away. Before, it was only the list of values.
+- **Every window can be closed on a small screen.** In a low browser window the Close button of Help and nine other windows was out of sight. It is always in view now. Buttons are not cut off at the side any more either, also in languages with long words.
+- **More of the schedule on a laptop, in the browser.** The toolbars keep to one row, and the details open when you choose an activity.
+- **Printing from the browser has every letter.** In Polish, Russian, Turkish and other languages, a print or PDF of the Activities window made in the browser had question marks in place of some letters.
+- **Times on your own clock.** Comments, notes on issues, notices, timesheets and jobs show the time where you are. Before, they showed the server's time (UTC): a comment written in the evening in Toronto carried the next day's date.
+- **In the browser on a shared server,** SAM now starts in your language too. Before, only the try-out page and the desktop app did.
+
 ## [0.4.12]
 
 - **SAM in your language.** French, Spanish, Portuguese (Brazil), German, Italian, Dutch, Polish, Russian, Turkish, Indonesian, Chinese (simplified), Japanese and Korean. SAM starts in your computer's language if it has it; View > Language changes it at any time. Your project names, activities, codes and notes stay as you typed them. They use the terms planners use, but no native planner has checked them yet: each language is one text file, and corrections are welcome.

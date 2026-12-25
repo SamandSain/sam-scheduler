@@ -56,6 +56,9 @@ mod display_menu;
 mod categories_ui;
 mod live_ui;
 mod share_ui;
+mod history_ui;
+#[cfg(not(target_arch = "wasm32"))]
+mod cloud_places_ui;
 mod outside_saves;
 mod problem_report;
 mod funding_dictionary_ui;
@@ -67,6 +70,7 @@ mod admin_ui;
 mod sign_in_ui;
 mod open_shared_ui;
 mod password_ui;
+mod paste_rows_ui;
 mod privilege_ui;
 #[cfg(not(target_arch = "wasm32"))]
 mod checkout_ui;
@@ -372,6 +376,7 @@ fn open(args: &[String]) -> eframe::Result {
             std::process::exit(2);
         }
     };
+    sam_lan_client::cloud_app::note_program();
     renderer::launch(&path)
 }
 

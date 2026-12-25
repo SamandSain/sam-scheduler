@@ -279,7 +279,6 @@ pub fn text_width(text: &str, size: f32, bold: bool) -> f32 {
 }
 /// The width in 1/1000 em of a letter outside printable ASCII: the real width of the embedded font that draws it when it is
 /// not a WinAnsi letter (Arabic, Hebrew, Greek, Cyrillic...), else the average 556.
-#[cfg(not(target_arch = "wasm32"))]
 fn other_width(c: char, bold: bool) -> u32 {
     let mut one = [0u8; 4];
     let one = c.encode_utf8(&mut one);
@@ -288,10 +287,6 @@ fn other_width(c: char, bold: bool) -> u32 {
     } else {
         (sam_commands::report_page::text_width(one, 1000., bold) / if bold { 1.06 } else { 1. }).round() as u32
     }
-}
-#[cfg(target_arch = "wasm32")]
-fn other_width(_c: char, _bold: bool) -> u32 {
-    556
 }
 /// Text cut with "..." so it fits `max` points.
 pub fn fit_text(text: &str, size: f32, bold: bool, max: f32) -> String {
@@ -661,20 +656,15 @@ pub fn plan_job(job: &Job, setup: &PageSetup) -> Result<Plan, String> {
 /// The text a desktop PDF holds in letters Helvetica cannot draw: one shared path for the Activities print, the Report Wizard,
 /// the Roles, Planner and Visualizer prints. Text Helvetica can draw is written as before in the page's own font; any other
 /// text (Arabic, Hebrew, Greek, Cyrillic...) is shaped and drawn with the embedded Noto fonts of sam-commands' report writer
-/// (`PdfInk`), which writes only the fonts a PDF uses. The browser build has no such fonts and keeps the WinAnsi text.
-#[cfg(not(target_arch = "wasm32"))]
+/// (`PdfInk`), which writes only the fonts a PDF uses.
 #[derive(Default)]
 pub(crate) struct Ink(sam_commands::report_page::PdfInk);
-#[cfg(target_arch = "wasm32")]
-#[derive(Default)]
-pub(crate) struct Ink;
 
 impl Ink {
     /// Draw `s` from the left end of its baseline at (`x`, `y`): `font` (F1 to F4) says bold; `flip` is true when the page's own
     /// transform points y downwards (the sheets, whose text is flipped back upright). The fill colour is the caller's.
     pub(crate) fn draw(&mut self, c: &mut Content, font: &'static [u8], size: f32, x: f32, y: f32, flip: bool, s: &str) {
         let dir = if flip { -1. } else { 1. };
-        #[cfg(not(target_arch = "wasm32"))]
         if !s.is_empty() && !sam_commands::report_page::is_winansi_text(s) {
             let bold = font == F2 || font == F4;
             self.0.show(c, s, bold, size, x, y, dir, sam_commands::report_page::TextAlign::Left);
@@ -689,19 +679,13 @@ impl Ink {
     /// Add the embedded fonts used so far to a page's font dictionary. A writer leaves 36 object numbers free from `first` (6 per
     /// embedded font) and gives the same `first` to [`Ink::write`].
     pub(crate) fn fonts(&self, fonts: &mut pdf_writer::Dict, first: i32) {
-        #[cfg(not(target_arch = "wasm32"))]
         for (name, r) in self.0.resources(first) {
             fonts.pair(Name(name.as_bytes()), r);
         }
-        #[cfg(target_arch = "wasm32")]
-        let _ = (fonts, first);
     }
     /// Write the embedded fonts that were used (nothing for a Latin-only PDF).
     pub(crate) fn write(&self, pdf: &mut Pdf, first: i32) {
-        #[cfg(not(target_arch = "wasm32"))]
         self.0.write(pdf, first);
-        #[cfg(target_arch = "wasm32")]
-        let _ = (pdf, first);
     }
 }
 pub(crate) fn rgb(c: &mut Content, color: eframe::egui::Color32, fill: bool) {
@@ -1844,7 +1828,7 @@ pub(crate) fn printer_outcome(result: Result<Option<usize>, String>) -> (bool, O
 pub(crate) fn timescale_box(ui: &mut egui::Ui, label: &str, value: &mut Option<String>) {
     let mut text = value.clone().unwrap_or_default();
     ui.horizontal(|ui| {
-        let caption = ui.label(format!("{label}:"));
+        let caption = ui.label(format!("{}:", told(label)));
         ui.add(egui::TextEdit::singleline(&mut text).desired_width(crate::layout::W_MEDIUM).hint_text(if label.contains("Start") { tr("earliest start") } else { tr("latest finish") }))
 .labelled_by(caption.id)
 .on_hover_text(tr("YYYY-MM-DD, or PS, PF, DD, CD, CW or CM. Empty: the earliest start or latest finish of the activities printed."));
@@ -1999,7 +1983,7 @@ impl App {
         // A header or footer with the standard sections is edited in File > Page Setup; SAM's one-line text otherwise.
         for (name, band, text) in [("Header", setup.header_band.is_some(), &mut setup.header), ("Footer", setup.footer_band.is_some(), &mut setup.footer)] {
             if band {
-                ui.small(trs(format!("{name}: set in File > Page Setup > {name}.")));
+                ui.small(trs(format!("{0}: set in File > Page Setup > {0}.", told(name))));
             } else {
                 crate::dialogs::text_field(ui, name, text);
             }
