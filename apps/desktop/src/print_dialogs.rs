@@ -9,6 +9,7 @@
 //! Print Preview shows the pages print.rs lays out, the same marks the PDF draws.
 //!
 //! the windows' exact control placement and words wait on a capture (DISPOSITION-printpdf.md, WAITS-CAPTURE).
+use crate::lang::{told, tr, trs, word};
 use crate::grid_role::CellWidth;
 use crate::app::App;
 use crate::dialogs::Dialog;
@@ -132,10 +133,10 @@ fn page_tab(ui: &mut egui::Ui, setup: &mut PageSetup) {
         // upright and a page on its side, each with a large letter on it.
         ui.horizontal(|ui| {
             page_picture(ui, false);
-            ui.radio_value(&mut setup.landscape, false, "Portrait");
+            ui.radio_value(&mut setup.landscape, false, tr("Portrait"));
             ui.add_space(40.);
             page_picture(ui, true);
-            ui.radio_value(&mut setup.landscape, true, "Landscape");
+            ui.radio_value(&mut setup.landscape, true, tr("Landscape"));
         });
     });
     crate::layout::section(ui, "Scaling", |ui| {
@@ -148,23 +149,23 @@ fn page_tab(ui: &mut egui::Ui, setup: &mut PageSetup) {
         ui.horizontal(|ui| {
             let caption = crate::kit::label_cell(ui, "Paper size:");
             egui::ComboBox::from_id_salt("page-setup-paper")
-.selected_text(setup.paper.label())
+.selected_text(told(setup.paper.label()))
 .show_ui(ui, |ui| {
                     for paper in Paper::ALL {
-                        ui.selectable_value(&mut setup.paper, paper, paper.label());
+                        ui.selectable_value(&mut setup.paper, paper, told(paper.label()));
                     }
                 })
 .response
-.accessible_name("Paper size")
+.accessible_name(tr("Paper size"))
 .labelled_by(caption.id);
         });
         let (w, h) = setup.paper.size_pt();
         let (mut w, mut h) = (w / 72., h / 72.);
         ui.horizontal(|ui| {
             crate::kit::label_cell(ui, "Width:");
-            crate::kit::align_cell(ui, 1, |ui| ui.add_enabled(false, egui::DragValue::new(&mut w).max_decimals(2)).accessible_name("Paper width"));
-            crate::kit::align_cell(ui, 2, |ui| ui.label("Height:"));
-            crate::kit::align_cell(ui, 3, |ui| ui.add_enabled(false, egui::DragValue::new(&mut h).max_decimals(2)).accessible_name("Paper height"));
+            crate::kit::align_cell(ui, 1, |ui| ui.add_enabled(false, egui::DragValue::new(&mut w).max_decimals(2)).accessible_name(tr("Paper width")));
+            crate::kit::align_cell(ui, 2, |ui| ui.label(tr("Height:")));
+            crate::kit::align_cell(ui, 3, |ui| ui.add_enabled(false, egui::DragValue::new(&mut h).max_decimals(2)).accessible_name(tr("Paper height")));
         });
     });
 }
@@ -210,7 +211,7 @@ fn margins_tab(ui: &mut egui::Ui, setup: &mut PageSetup) {
         });
     });
     ui.add_space(crate::layout::SP_XS);
-    ui.label(egui::RichText::new("Margins are in inches.").color(crate::theme::SECONDARY));
+    ui.label(egui::RichText::new(tr("Margins are in inches.")).color(crate::theme::SECONDARY));
     if changed {
         setup.margins = Some(m);
         setup.margin_mm = m.top.max(m.bottom).max(m.left).max(m.right).clamp(5., 50.);
@@ -228,7 +229,7 @@ fn text_editor(ui: &mut egui::Ui, html: &mut String, id: egui::Id) {
     let new_line = || Paragraph { align: Align::Left, size: 8., bold: false, italic: false, text: String::new() };
     // The reference's text area: one box, a line of the section per line of text.
     let mut text = lines.iter().map(|p| p.text.as_str()).collect::<Vec<_>>().join("\n");
-    let area = ui.add(egui::TextEdit::multiline(&mut text).desired_rows(6).desired_width(f32::INFINITY)).accessible_name("Add Text");
+    let area = ui.add(egui::TextEdit::multiline(&mut text).desired_rows(6).desired_width(f32::INFINITY)).accessible_name(tr("Add Text"));
     if area.changed() {
         let typed: Vec<&str> = text.split('\n').collect();
         for (n, t) in typed.iter().enumerate() {
@@ -244,14 +245,14 @@ fn text_editor(ui: &mut egui::Ui, html: &mut String, id: egui::Id) {
         // Modify: each line's alignment, size and weight.
         crate::layout::table_grid((id, "format")).show(ui, |ui| {
             for (n, p) in lines.iter_mut().enumerate() {
-                ui.label(if p.text.is_empty() { format!("Line {}", n + 1) } else { p.text.chars().take(24).collect() });
-                egui::ComboBox::from_id_salt((id, "align", n)).width(80.).selected_text(p.align.label()).show_ui(ui, |ui| {
+                ui.label(if p.text.is_empty() { trs(format!("Line {}", n + 1)) } else { p.text.chars().take(24).collect() });
+                egui::ComboBox::from_id_salt((id, "align", n)).width(80.).selected_text(told(p.align.label())).show_ui(ui, |ui| {
                     for a in Align::ALL {
-                        changed |= ui.selectable_value(&mut p.align, a, a.label()).changed();
+                        changed |= ui.selectable_value(&mut p.align, a, told(a.label())).changed();
                     }
-                }).response.accessible_name("Line alignment");
-                changed |= ui.add(egui::DragValue::new(&mut p.size).range(6.0..=36.0).suffix(" pt")).accessible_name("Line size").changed();
-                changed |= ui.checkbox(&mut p.bold, "Bold").changed();
+                }).response.accessible_name(tr("Line alignment"));
+                changed |= ui.add(egui::DragValue::new(&mut p.size).range(6.0..=36.0).suffix(" pt")).accessible_name(tr("Line size")).changed();
+                changed |= ui.checkbox(&mut p.bold, tr("Bold")).changed();
                 ui.end_row();
             }
         });
@@ -259,11 +260,11 @@ fn text_editor(ui: &mut egui::Ui, html: &mut String, id: egui::Id) {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = crate::layout::SP_SM;
         let size = egui::vec2(crate::kit::COLUMN_W, crate::kit::BUTTON_H);
-        if ui.add(crate::kit::cmd("Modify").min_size(size)).on_hover_text("Alignment, size and weight of each line").clicked() {
+        if ui.add(crate::kit::cmd("Modify").min_size(size)).on_hover_text(tr("Alignment, size and weight of each line")).clicked() {
             formatting = !formatting;
         }
         // Print: the fields the printout fills in, put at the end of the text as [field].
-        let print = ui.add(crate::kit::cmd("Print").min_size(size)).on_hover_text("Add a field the printout fills in: project name, page number, date, ...");
+        let print = ui.add(crate::kit::cmd("Print").min_size(size)).on_hover_text(tr("Add a field the printout fills in: project name, page number, date, ..."));
         egui::Popup::menu(&print).show(|ui| {
             for (field, name) in TEXT_FIELDS {
                 if ui.button(name.to_string()).clicked() {
@@ -278,7 +279,7 @@ fn text_editor(ui: &mut egui::Ui, html: &mut String, id: egui::Id) {
                 }
             }
         });
-        if ui.add(crate::kit::cmd("Copy").min_size(size)).on_hover_text("Copy the text").clicked() {
+        if ui.add(crate::kit::cmd("Copy").min_size(size)).on_hover_text(tr("Copy the text")).clicked() {
             let text = lines.iter().map(|p| p.text.as_str()).collect::<Vec<_>>().join("\n");
             ui.ctx().copy_text(text);
         }
@@ -304,7 +305,7 @@ fn revision_editor(ui: &mut egui::Ui, title: &mut String, rows: &mut Vec<Revisio
             ui.add(egui::TextEdit::singleline(&mut r.revision).cell_width(200.));
             ui.add(egui::TextEdit::singleline(&mut r.checked).cell_width(70.));
             ui.add(egui::TextEdit::singleline(&mut r.approved).cell_width(70.));
-            if ui.small_button("Delete").clicked() {
+            if ui.small_button(tr("Delete")).clicked() {
                 remove = Some(i);
             }
             ui.end_row();
@@ -326,23 +327,23 @@ fn band_tab(ui: &mut egui::Ui, band: &mut Option<Band>, text: &str, header: bool
     let mut count = edited.sections.len();
     // One row as in the reference: Divide Into N Sections, Include on, Height.
     ui.horizontal(|ui| {
-        let caption = ui.label("Divide Into:");
+        let caption = ui.label(tr("Divide Into:"));
         ui.add(egui::DragValue::new(&mut count).range(1..=MAX_SECTIONS)).labelled_by(caption.id);
-        ui.label("Sections");
+        ui.label(tr("Sections"));
         ui.add_space(crate::layout::SP_LG);
-        let caption = ui.label("Include on:");
+        let caption = ui.label(tr("Include on:"));
         egui::ComboBox::from_id_salt((name, "include"))
-.selected_text(edited.include_on.label())
+.selected_text(told(edited.include_on.label()))
 .show_ui(ui, |ui| {
                 for on in IncludeOn::ALL {
-                    ui.selectable_value(&mut edited.include_on, on, on.label());
+                    ui.selectable_value(&mut edited.include_on, on, told(on.label()));
                 }
             })
 .response
-.accessible_name("Include on")
+.accessible_name(tr("Include on"))
 .labelled_by(caption.id);
         ui.add_space(crate::layout::SP_LG);
-        let caption = ui.label("Height:");
+        let caption = ui.label(tr("Height:"));
         ui.add(egui::DragValue::new(&mut edited.height_in).range(0.1..=2.75).speed(0.01).min_decimals(2).max_decimals(2)).labelled_by(caption.id);
     });
     if count != edited.sections.len() {
@@ -352,7 +353,7 @@ fn band_tab(ui: &mut egui::Ui, band: &mut Option<Band>, text: &str, header: bool
     let width = ui.available_width().min(crate::dialogs::DIALOG_WIDTH);
     ui.add_space(crate::layout::SP_XS);
     crate::kit::band_section(ui, &format!("Define {}", name.to_lowercase()), width, |ui| {
-        ui.checkbox(&mut edited.dividers, "Show Section Divider Lines");
+        ui.checkbox(&mut edited.dividers, tr("Show Section Divider Lines"));
         let inner = width - 2. - 2. * crate::layout::SP_SM;
         section_ruler(ui, &mut edited.sections, inner, name);
         sections_table(ui, &mut edited.sections, chosen, inner, name);
@@ -373,14 +374,14 @@ fn band_tab(ui: &mut egui::Ui, band: &mut Option<Band>, text: &str, header: bool
                 SectionContent::RevisionBox { title, rows } => revision_editor(ui, title, rows),
                 SectionContent::Picture { path, resize } => {
                     crate::dialogs::text_field(ui, "Picture file", path);
-                    ui.checkbox(resize, "Resize Picture to Fit the Section");
-                    ui.small("JPEG, or PNG without transparency.");
+                    ui.checkbox(resize, tr("Resize Picture to Fit the Section"));
+                    ui.small(tr("JPEG, or PNG without transparency."));
                 }
                 SectionContent::GanttLegend => {
-                    ui.weak("Lists the bars the layout shows, with their colours.");
+                    ui.weak(tr("Lists the bars the layout shows, with their colours."));
                 }
                 SectionContent::NetworkLegend => {
-                    ui.weak("Prints with the Activity Network; the Gantt chart's printout leaves it empty.");
+                    ui.weak(tr("Prints with the Activity Network; the Gantt chart's printout leaves it empty."));
                 }
                 SectionContent::None => {}
             });
@@ -438,20 +439,20 @@ fn sections_table(ui: &mut egui::Ui, sections: &mut [Section], chosen: &mut usiz
                     let current = section.content.name();
                     egui::ComboBox::from_id_salt((name, "subject", i))
 .width((w - 3. * crate::layout::SP_XS).max(40.))
-.selected_text(current)
+.selected_text(word(current))
 .show_ui(ui, |ui| {
                             for subject in SectionContent::NAMES {
-                                if ui.selectable_label(subject == current, subject).clicked() && subject != current {
+                                if ui.selectable_label(subject == current, crate::lang::tr(subject)).clicked() && subject != current {
                                     section.content = SectionContent::named(subject);
                                 }
                             }
                         })
 .response
-.accessible_name(format!("Section {} content", i + 1))
+.accessible_name(trs(format!("Section {} content", i + 1)))
                 });
                 let rect = cell.response.rect;
                 if i == *chosen {
-                    ui.painter().set(bg, egui::Shape::rect_filled(rect, 0., crate::theme::BLUE_SELECT));
+                    ui.painter().set(bg, crate::theme::selected_shape(rect));
                 }
                 if cell.inner.clicked() || (ui.rect_contains_pointer(rect) && ui.input(|i| i.pointer.primary_clicked())) {
                     *chosen = i;
@@ -468,10 +469,10 @@ fn options_tab(ui: &mut egui::Ui, setup: &mut PageSetup, grouped: bool) {
     crate::layout::section(ui, "Print", |ui| {
         ui.set_width(ui.available_width());
         let (mut table, mut chart) = (setup.part != Part::ChartOnly, setup.part != Part::TableOnly);
-        ui.checkbox(&mut table, "Activity Table");
-        ui.add_enabled(table, egui::Checkbox::new(&mut setup.all_columns, "All Columns"));
-        ui.add_enabled(table, egui::Checkbox::new(&mut setup.grid_lines, "Grid Lines"));
-        ui.checkbox(&mut chart, "Gantt Chart");
+        ui.checkbox(&mut table, tr("Activity Table"));
+        ui.add_enabled(table, egui::Checkbox::new(&mut setup.all_columns, tr("All Columns")));
+        ui.add_enabled(table, egui::Checkbox::new(&mut setup.grid_lines, tr("Grid Lines")));
+        ui.checkbox(&mut chart, tr("Gantt Chart"));
         // Profile, Spreadsheet and Trace Logic are greyed on the standard Activities layout and SAM does not print them.
         for name in ["Profile", "Spreadsheet", "Trace Logic"] {
             ui.add_enabled(false, egui::Checkbox::new(&mut false, name));
@@ -488,7 +489,7 @@ fn options_tab(ui: &mut egui::Ui, setup: &mut PageSetup, grouped: bool) {
     crate::layout::section(ui, "Page Settings", |ui| {
         ui.set_width(ui.available_width());
         // Greyed in until the layout groups its activities.
-        ui.add_enabled(grouped, egui::Checkbox::new(&mut setup.break_on_group, "Break Page Every Group"));
+        ui.add_enabled(grouped, egui::Checkbox::new(&mut setup.break_on_group, tr("Break Page Every Group")));
     });
 }
 
@@ -546,7 +547,7 @@ impl App {
     pub(crate) fn page_setup_body(&mut self, ui: &mut egui::Ui, draft: &mut PageSetupDraft) -> (bool, Option<Dialog>, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Page Setup");
         if self.session.is_none() {
-            ui.label("Open a project: Page Setup belongs to its Activities layout.");
+            ui.label(tr("Open a project: Page Setup belongs to its Activities layout."));
             return (crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(), None, None);
         }
         let grouped = !self.visible_layout().group_by.is_empty();
@@ -593,7 +594,7 @@ impl App {
         });
         crate::dialog_help::topic_text(ui, "dlg-page-setup");
         if let Err(e) = &valid {
-            ui.colored_label(crate::theme::CRITICAL, e);
+            ui.colored_label(crate::theme::CRITICAL, told(e));
         }
         if default {
             // Default: The standard header, footer and page settings.
@@ -638,7 +639,7 @@ impl App {
                         state.laid = Some((key, Arc::new(job.laid)));
                     }
                     Err(e) => {
-                        ui.colored_label(crate::theme::CRITICAL, e);
+                        ui.colored_label(crate::theme::CRITICAL, told(e));
                         state.laid = None;
                     }
                 }
@@ -646,7 +647,7 @@ impl App {
             title
         } else {
             let Some(Ok(report)) = &self.layout_report else {
-                ui.label("There is no Activities view to preview.");
+                ui.label(tr("There is no Activities view to preview."));
                 return (crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(), None, None);
             };
             // The pages are laid out again only when what they show changes (the setup, the rows, the layout).
@@ -656,7 +657,7 @@ impl App {
                 match print::lay_out(&job, &state.setup) {
                     Ok(laid) => state.laid = Some((key, Arc::new(laid))),
                     Err(e) => {
-                        ui.colored_label(crate::theme::CRITICAL, e);
+                        ui.colored_label(crate::theme::CRITICAL, told(e));
                         state.laid = None;
                     }
                 }
@@ -672,16 +673,16 @@ impl App {
             setup = ui.add(crate::kit::cmd("Page Setup...")).clicked();
             print = ui.add_enabled(pages > 0 && print::printer_ready(), crate::kit::cmd("Print...")).clicked();
             crate::kit::rule(ui);
-            if ui.add_enabled(state.page > 1, crate::kit::cmd("|\u{25C0}").small()).on_hover_text("First page").clicked() {
+            if ui.add_enabled(state.page > 1, crate::kit::cmd("|\u{25C0}").small()).on_hover_text(tr("First page")).clicked() {
                 state.page = 1;
             }
-            if ui.add_enabled(state.page > 1, crate::kit::cmd("\u{25C0}").small()).on_hover_text("Previous page").clicked() {
+            if ui.add_enabled(state.page > 1, crate::kit::cmd("\u{25C0}").small()).on_hover_text(tr("Previous page")).clicked() {
                 state.page -= 1;
             }
-            if ui.add_enabled(state.page < pages, crate::kit::cmd("\u{25B6}").small()).on_hover_text("Next page").clicked() {
+            if ui.add_enabled(state.page < pages, crate::kit::cmd("\u{25B6}").small()).on_hover_text(tr("Next page")).clicked() {
                 state.page += 1;
             }
-            if ui.add_enabled(state.page < pages, crate::kit::cmd("\u{25B6}|").small()).on_hover_text("Last page").clicked() {
+            if ui.add_enabled(state.page < pages, crate::kit::cmd("\u{25B6}|").small()).on_hover_text(tr("Last page")).clicked() {
                 state.page = pages;
             }
             crate::kit::rule(ui);
@@ -720,10 +721,10 @@ impl App {
             ui.horizontal(|ui| {
                 ui.label(format!("{}%", state.shown_zoom));
                 crate::kit::rule(ui);
-                ui.label(format!("Page {} of {}", state.page, pages.max(1)));
+                ui.label(trs(format!("Page {} of {}", state.page, pages.max(1))));
             });
             ui.horizontal(|ui| {
-                let label = ui.label("PDF path");
+                let label = ui.label(tr("PDF path"));
                 ui.add(egui::TextEdit::singleline(&mut state.path).desired_width((ui.available_width() - 110.).max(120.))).labelled_by(label.id);
                 save = ui.add_enabled(pages > 0, crate::kit::cmd("Save PDF")).clicked();
             });
@@ -750,7 +751,7 @@ impl App {
                 }
                 let pdf = print::pdf_of(laid, &title);
                 let result = crate::files::write_new(std::path::Path::new(&path), &pdf)
-.map(|_| format!("Printed {} page{} to {path}.", laid.pages.len(), if laid.pages.len() == 1 { "" } else { "s" }));
+.map(|_| crate::print::printed_pages(laid.pages.len(), &path.to_string()));
                 return (false, None, Some(result));
             }
         }

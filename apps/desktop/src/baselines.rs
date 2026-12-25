@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs, word};
 #[cfg(target_arch = "wasm32")]
 use sam_commands::SessionLocal as _;
 use crate::theme::HintResponse;
@@ -100,11 +101,11 @@ pub fn slot_label(slot: BaselineSlot) -> &'static str {
     }
 }
 pub fn slot_picker(ui: &mut egui::Ui, slot: &mut BaselineSlot) {
-    egui::ComboBox::from_label("Baseline")
-.selected_text(slot_label(*slot))
+    egui::ComboBox::from_label(tr("Baseline"))
+.selected_text(told(slot_label(*slot)))
 .show_ui(ui, |ui| {
             for s in SLOTS {
-                ui.selectable_value(slot, s, slot_label(s));
+                ui.selectable_value(slot, s, told(slot_label(s)));
             }
         });
 }
@@ -167,13 +168,13 @@ fn assign_caption(slot: BaselineSlot) -> &'static str {
 fn slot_field(ui: &mut egui::Ui, slot: BaselineSlot, shown: &str, current: &str, picking: &mut Option<(BaselineSlot, String)>, indent: f32) {
     ui.horizontal(|ui| {
         ui.add_space(indent);
-        ui.label(assign_caption(slot));
+        ui.label(told(assign_caption(slot)));
     });
     ui.horizontal(|ui| {
         ui.add_space(indent);
         ui.spacing_mut().item_spacing.x = 2.;
         let mut text = shown.to_owned();
-        ui.add(egui::TextEdit::singleline(&mut text).desired_width(330. - indent)).accessible_name(slot_label(slot));
+        ui.add(egui::TextEdit::singleline(&mut text).desired_width(330. - indent)).accessible_name(told(slot_label(slot)));
         if crate::compat_fields::lookup_button(ui, &format!("Select {}", slot_label(slot)), true) {
             *picking = Some((slot, current.to_owned()));
         }
@@ -195,7 +196,7 @@ fn select_baseline_modal(
         crate::theme::heading(ui, "Select Baseline");
         egui::ScrollArea::vertical().id_salt("assign-baselines-select-list").max_height(240.).show(ui, |ui| {
             crate::layout::table_grid("assign-baselines-select-grid").num_columns(1).min_col_width(300.).show(ui, |ui| {
-                let none = ui.add(egui::Button::selectable(chosen.is_empty(), unassigned_text(slot)));
+                let none = ui.add(egui::Button::selectable(chosen.is_empty(), told(unassigned_text(slot))));
                 if none.clicked() {
                     chosen.clear();
                 }
@@ -397,7 +398,7 @@ impl App {
                         ui.add_space(crate::layout::SP_SM);
                         ui.horizontal(|ui| {
                             ui.add_space(crate::layout::SP_SM);
-                            ui.add(egui::Label::new(egui::RichText::new(e).color(crate::theme::SECONDARY)).wrap());
+                            ui.add(egui::Label::new(egui::RichText::new(told(e)).color(crate::theme::SECONDARY)).wrap());
                         });
                     }
                 });
@@ -405,8 +406,8 @@ impl App {
                 crate::layout::group_frame(ui).show(ui, |ui| {
                     ui.set_width(width - 2. * crate::layout::SP_SM);
                     crate::layout::table_grid("maintain-baselines-details").num_columns(2).show(ui, |ui| {
-                        let id_caption = ui.label("Baseline ID");
-                        let name_caption = ui.label("Baseline Name");
+                        let id_caption = ui.label(tr("Baseline ID"));
+                        let name_caption = ui.label(tr("Baseline Name"));
                         ui.end_row();
                         let id_text = selected.as_ref().map_or("", |b| b.display_id.as_str());
                         crate::compat_fields::greyed_field(ui, id_text, "Baseline ID", 260.).labelled_by(id_caption.id);
@@ -419,9 +420,9 @@ impl App {
                         ui.end_row();
                     });
                     crate::layout::table_grid("maintain-baselines-details-2").num_columns(3).show(ui, |ui| {
-                        let type_caption = ui.label("Baseline Type");
-                        let date_caption = ui.label("Data Date");
-                        let update_caption = ui.label("Last Update Date");
+                        let type_caption = ui.label(tr("Baseline Type"));
+                        let date_caption = ui.label(tr("Data Date"));
+                        let update_caption = ui.label(tr("Last Update Date"));
                         ui.end_row();
                         // The Baseline Type: <None> or one of Admin Categories' Baseline Types.
                         let current = selected.as_ref().and_then(|b| b.meta.baseline_type.clone());
@@ -429,7 +430,7 @@ impl App {
                             egui::ComboBox::from_id_salt("maintain-baselines-type").width(240.)
 .selected_text(current.as_deref().unwrap_or("(none)"))
 .show_ui(ui, |ui| {
-                                    if ui.add(egui::Button::selectable(current.is_none(), "(none)")).clicked() && current.is_some() {
+                                    if ui.add(egui::Button::selectable(current.is_none(), tr("(none)"))).clicked() && current.is_some() {
                                         new_type = Some(None);
                                     }
                                     let mut names = type_choices.clone();
@@ -453,15 +454,15 @@ impl App {
                     });
                     if let Some(b) = &selected {
                         if let Some(source) = &b.inherited_from {
-                            ui.small(format!("Inherited from {source}"));
+                            ui.small(trs(format!("Inherited from {source}")));
                         }
                         if let Some(error) = &b.read_error {
-                            ui.colored_label(COPPER_TEXT, format!("Export-only: {error}"));
+                            ui.colored_label(COPPER_TEXT, trs(format!("Export-only: {error}")));
                         }
                     }
                 });
                 if let Some(note) = note {
-                    ui.colored_label(COPPER_TEXT, note);
+                    ui.colored_label(COPPER_TEXT, told(note));
                 }
             });
             crate::kit::command_column(ui, |col| {
@@ -646,7 +647,7 @@ impl App {
         let mut outcome = None;
         if let Some((_, preview)) = &conversion.preview {
             crate::theme::heading(ui, "Preview Conversion");
-            ui.label(format!("{} projects will become baselines of {}. Their saved versions are kept.", preview.converted.len(), owner));
+            ui.label(trs(format!("{} projects will become baselines of {}. Their saved versions are kept.", preview.converted.len(), owner)));
             egui::ScrollArea::vertical().max_height(250.).show(ui, |ui| {
                 for source in &preview.converted {
                     ui.label(format!("{}  {}", source.source_id, source.name));
@@ -672,7 +673,7 @@ impl App {
             return (false, outcome);
         }
         crate::theme::heading(ui, "Convert Projects to Baselines");
-        ui.label("Select closed projects. Converted projects leave the active project list.");
+        ui.label(tr("Select closed projects. Converted projects leave the active project list."));
         egui::ScrollArea::vertical().max_height(250.).show(ui, |ui| {
             for (id, name, _) in &conversion.projects {
                 if *id == owner || self.open_projects.other.contains_key(id) { continue; }
@@ -727,33 +728,33 @@ impl App {
         let Some(session) = self.session.as_ref() else { return (true, None) };
         let Some(update) = draft.update.as_mut() else { return (false, None) };
         let layout = session.state().activity_layouts.current();
-        ui.label("Update Baseline");
+        ui.label(tr("Update Baseline"));
         ui.horizontal(|ui| {
-            ui.radio_value(&mut update.filtered, false, "All Activities");
-            ui.radio_value(&mut update.filtered, true, "Selected Filters");
+            ui.radio_value(&mut update.filtered, false, tr("All Activities"));
+            ui.radio_value(&mut update.filtered, true, tr("Selected Filters"));
         });
         if update.filtered {
             ui.horizontal(|ui| {
-                ui.radio_value(&mut update.combine, FilterCombine::And, "Match All");
-                ui.radio_value(&mut update.combine, FilterCombine::Or, "Match Any");
+                ui.radio_value(&mut update.combine, FilterCombine::And, tr("Match All"));
+                ui.radio_value(&mut update.combine, FilterCombine::Or, tr("Match Any"));
             });
             if layout.filters.is_empty() {
-                ui.label("The active layout has no named filters.");
+                ui.label(tr("The active layout has no named filters."));
             }
             for name in layout.filters.keys() {
                 let mut checked = update.names.contains(name);
-                if ui.checkbox(&mut checked, name).changed() {
+                if ui.checkbox(&mut checked, word(name)).changed() {
                     if checked { update.names.insert(name.clone()); } else { update.names.remove(name); }
                 }
             }
         }
-        ui.checkbox(&mut update.add_new, "Add new activities");
-        ui.checkbox(&mut update.delete_missing, "Delete activities missing from the current project");
-        ui.checkbox(&mut update.update_existing, "Update existing activities");
-        ui.checkbox(&mut update.relationships, "Update relationships between selected activities");
-        ui.checkbox(&mut update.assignments, "Update resource assignments");
+        ui.checkbox(&mut update.add_new, tr("Add new activities"));
+        ui.checkbox(&mut update.delete_missing, tr("Delete activities missing from the current project"));
+        ui.checkbox(&mut update.update_existing, tr("Update existing activities"));
+        ui.checkbox(&mut update.relationships, tr("Update relationships between selected activities"));
+        ui.checkbox(&mut update.assignments, tr("Update resource assignments"));
         ui.add_enabled_ui(update.update_existing, |ui| {
-            ui.small("Data an updated activity takes from the project:");
+            ui.small(tr("Data an updated activity takes from the project:"));
             let d = &mut update.data;
             for (label, on) in [
                 ("General activity data (name, type, status, calendar)", &mut d.general),
@@ -766,10 +767,10 @@ impl App {
                 ("Steps", &mut d.steps),
                 ("Expenses", &mut d.expenses),
             ] {
-                ui.checkbox(on, label);
+                ui.checkbox(on, told(label));
             }
         });
-        if ui.add(crate::kit::cmd("Default")).on_hover_text("Choose every activity option and data type").clicked() {
+        if ui.add(crate::kit::cmd("Default")).on_hover_text(tr("Choose every activity option and data type")).clicked() {
             *update = UpdateDraft { delete_missing: true, assignments: true, ..UpdateDraft::default() };
         }
         let scope = if update.filtered {
@@ -809,7 +810,7 @@ impl App {
         crate::theme::heading(ui, "Preview Changes");
         if let Some(update) = &report.update {
             if update.sections.is_empty() {
-                ui.label("No baseline data differences.");
+                ui.label(tr("No baseline data differences."));
             }
             egui::ScrollArea::vertical().max_height(330.).show(ui, |ui| {
                 if let Some(selection) = &update.selection {
@@ -828,22 +829,22 @@ impl App {
                                 _ => "Update",
                             };
                             ui.collapsing(format!("{action} {}", row.record), |ui| {
-                                if let Some(before) = &row.before { ui.label(format!("Before  {before}")); }
-                                if let Some(after) = &row.after { ui.label(format!("After  {after}")); }
+                                if let Some(before) = &row.before { ui.label(trs(format!("Before  {before}"))); }
+                                if let Some(after) = &row.after { ui.label(trs(format!("After  {after}"))); }
                             });
                         }
                     });
                 }
             });
             for slot in &update.reassigned_slots {
-                ui.label(format!("{} follows the replacement baseline", slot_label(*slot)));
+                ui.label(trs(format!("{} follows the replacement baseline", slot_label(*slot))));
             }
         } else if let Some(replacement) = report.replaced.last() {
             if let Some(row) = report.baselines.iter().find(|row| row["id"] == replacement.to) {
-                ui.label(format!("New baseline name  {}", row["name"].as_str().unwrap_or_default()));
+                ui.label(trs(format!("New baseline name  {}", row["name"].as_str().unwrap_or_default())));
                 if let Some(original) = draft.summaries.iter().find(|row| row.id == replacement.from) {
                     for slot in &original.slots {
-                        ui.label(format!("{} follows the renamed baseline", slot_label(*slot)));
+                        ui.label(trs(format!("{} follows the renamed baseline", slot_label(*slot))));
                     }
                 }
             }
@@ -910,9 +911,9 @@ impl App {
             draft.restoring = false;
             return (false, None);
         };
-        ui.label(format!("Restore “{}” as a separate project", selected.name));
-        ui.small("This removes the baseline from Maintain Baselines. Earlier saved versions of the project still hold it.");
-        let label = ui.label("New Project ID");
+        ui.label(trs(format!("Restore “{}” as a separate project", selected.name)));
+        ui.small(tr("This removes the baseline from Maintain Baselines. Earlier saved versions of the project still hold it."));
+        let label = ui.label(tr("New Project ID"));
         ui.text_edit_singleline(&mut draft.destination_id).labelled_by(label.id);
         let shared = self.lan.active();
         let can_restore = !shared || self.session.as_ref().is_some_and(|session| self.can_edit_shared_baseline(session));
@@ -998,10 +999,10 @@ impl App {
                 ui.set_width(380.);
                 crate::layout::group_frame(ui).show(ui, |ui| {
                     ui.set_width(368.);
-                    let caption = ui.label("Project");
+                    let caption = ui.label(tr("Project"));
                     egui::ComboBox::from_id_salt("assign-baselines-project")
 .width(353.)
-.selected_text(project.as_str())
+.selected_text(word(project.as_str()))
 .show_ui(ui, |ui| {
                             let _ = ui.selectable_label(true, project.as_str());
                         })
@@ -1013,7 +1014,7 @@ impl App {
                 });
                 crate::layout::group_frame(ui).show(ui, |ui| {
                     ui.set_width(368.);
-                    ui.label("User Baselines");
+                    ui.label(tr("User Baselines"));
                     for slot in [BaselineSlot::Primary, BaselineSlot::Secondary, BaselineSlot::Tertiary] {
                         let current = slots[&slot].clone();
                         slot_field(ui, slot, &name_of(slot, &current), &current, picking, 16.);
@@ -1116,11 +1117,11 @@ impl App {
         }
         match cached {
             Err(e) => {
-                ui.colored_label(CRITICAL, e.as_str());
-                ui.label("The baseline can still be exported from Project > Maintain Baselines.");
+                ui.colored_label(CRITICAL, told(e.as_str()));
+                ui.label(tr("The baseline can still be exported from Project > Maintain Baselines."));
             }
             Ok(report) => {
-                crate::theme::strong(ui, format!(
+                crate::theme::strong(ui, trs(format!(
                     "{} compared with the current project{}",
                     report.baseline_name,
                     if report.current_dirty {
@@ -1128,13 +1129,13 @@ impl App {
                     } else {
                         ""
                     }
-));
-                ui.small(format!(
+)));
+                ui.small(trs(format!(
                     "Data Date: {} vs {}",
                     display_date(&report.baseline_data_date, false),
                     display_date(&report.current_data_date, false)
-));
-                egui::CollapsingHeader::new("Where the values come from").show(ui, |ui| {
+)));
+                egui::CollapsingHeader::new(tr("Where the values come from")).show(ui, |ui| {
                     for (label, value) in [
                         ("Baseline", &report.baseline_id),
                         ("Baseline calculated with", &report.baseline_engine),
@@ -1156,7 +1157,7 @@ impl App {
                     ] {
                         ui.small(format!(
                             "{label}: {}",
-                            value.as_deref().unwrap_or("Not calculated")
+                            value.as_deref().unwrap_or(crate::lang::tr("Not calculated"))
 ));
                     }
                 });
@@ -1164,19 +1165,19 @@ impl App {
                     ui.small(n);
                 }
                 ui.small(
-                    "Date delta = current minus baseline, elapsed days/hours; exact minutes on hover. Planned duration is input hours, not remaining duration.",
+                    tr("Date delta = current minus baseline, elapsed days/hours; exact minutes on hover. Planned duration is input hours, not remaining duration."),
 );
                 view.controls(ui);
                 let shown_rows: Vec<&sam_commands::BaselineComparisonRow> = report.rows.iter().filter(|r| view.selects(r)).collect();
-                ui.small(format!("{} of {} activities shown", shown_rows.len(), report.rows.len()));
+                ui.small(trs(format!("{} of {} activities shown", shown_rows.len(), report.rows.len())));
                 if shown_rows.is_empty() {
                     ui.label(if report.rows.is_empty() {
-                        "There are no activities to compare. Assign a baseline to the project, then compare again."
+                        tr("There are no activities to compare. Assign a baseline to the project, then compare again.")
                     } else {
-                        "No activity matches the chosen comparison. Choose another group above."
+                        tr("No activity matches the chosen comparison. Choose another group above.")
                     });
                 }
-                egui::CollapsingHeader::new("Baseline fields and variances").show(ui, |ui| {
+                egui::CollapsingHeader::new(tr("Baseline fields and variances")).show(ui, |ui| {
                     let visible = view.fields.use_visible.then(|| {
                         shown_rows.iter().map(|row| row.activity_id.clone()).collect()
                     });
@@ -1190,9 +1191,9 @@ impl App {
                         let presence=match row.presence { "matched" => "Matched", "added" => "Added", _ => "Removed" };
                         crate::theme::strong(ui, format!("{}  {} | {presence}",row.activity_id,row.current_name.as_ref().or(row.baseline_name.as_ref()).map_or("",String::as_str)));
                         crate::layout::table_grid(("baseline-row", &row.activity_id)).num_columns(4).min_col_width(140.).show(ui, |ui| {
-                            ui.label("Measure"); crate::theme::strong(ui, "Baseline"); crate::theme::strong(ui, "Current"); crate::theme::strong(ui, "Delta"); ui.end_row();
+                            ui.label(tr("Measure")); crate::theme::strong(ui, tr("Baseline")); crate::theme::strong(ui, tr("Current")); crate::theme::strong(ui, tr("Delta")); ui.end_row();
                             if view.measures[0] {
-                            ui.label("Planned duration");
+                            ui.label(tr("Planned duration"));
                             for value in [row.baseline_planned_duration_hours, row.current_planned_duration_hours] {
                                 ui.label(value.map_or_else(|| "N/A".into(), crate::rate_display::duration));
                             }
@@ -1200,7 +1201,7 @@ impl App {
                             }
                             let labor = [row.baseline_planned_labor.as_ref(), row.current_planned_labor.as_ref()];
                             if view.measures[1] {
-                            ui.label("Planned labor units");
+                            ui.label(tr("Planned labor units"));
                             for side in labor {
                                 let value = side.and_then(|v| v.units_hours.as_deref());
                                 let shown = ui.label(value.map_or("N/A".into(), crate::rate_display::units));
@@ -1212,7 +1213,7 @@ impl App {
                             ui.end_row();
                             }
                             if view.measures[2] {
-                            ui.label("Planned labor cost");
+                            ui.label(tr("Planned labor cost"));
                             for side in labor {
                                 let value = side.and_then(|v| v.cost.as_ref());
                                 let shown = ui.label(value.map_or("N/A".into(), |v| crate::rate_display::money(&v.currency, &v.amount)));
@@ -1229,15 +1230,15 @@ impl App {
                             }
                             for (label,a,b,delta) in [("Start",&row.baseline.remaining_start,&row.current.remaining_start,row.start_delta_elapsed_minutes),("Finish",&row.baseline.remaining_finish,&row.current.remaining_finish,row.finish_delta_elapsed_minutes)] {
                                 if (label == "Start" && !view.measures[3]) || (label == "Finish" && !view.measures[4]) { continue; }
-                                ui.label(label);
+                                ui.label(told(label));
                                 for (value,status) in [(a,&row.baseline_status),(b,&row.current_status)] {
-                                    let shown=if status.as_deref()==Some("completed") || status.is_none() {"N/A".into()} else {value.as_deref().map_or("Not calculated".into(),|d| crate::gantt::display_date_time(d,false))};
+                                    let shown=if status.as_deref()==Some("completed") || status.is_none() {"N/A".into()} else {value.as_deref().map_or(crate::lang::tr("Not calculated").into(),|d| crate::gantt::display_date_time(d,false))};
                                     ui.label(shown);
                                 }
                                 let (shown,exact)=elapsed_delta(delta); ui.label(shown).with_hint(exact); ui.end_row();
                             }
                             if view.measures[5] {
-                            ui.label("Total Float");
+                            ui.label(tr("Total Float"));
                             for (value,status) in [(&row.baseline.total_float_hours,&row.baseline_status),(&row.current.total_float_hours,&row.current_status)] {
                                 let f=FloatValue::activity(value.as_deref().unwrap_or(""),status.as_deref()==Some("completed")||status.is_none());
                                 ui.label(f.rich_text()).with_hint("Stored hours as recorded for this side.");
@@ -1245,20 +1246,20 @@ impl App {
                             ui.label(row.total_float_delta_hours.map_or_else(|| "N/A".into(), |v| crate::rate_display::signed_duration(v * 60))).with_hint("Current minus baseline whole hours; unavailable if profiles, calendars or activity state differ."); ui.end_row();
                             }
                         });
-                        if let Some(reason)=&row.delta_unavailable { ui.small(reason); }
+                        if let Some(reason)=&row.delta_unavailable { ui.small(told(reason)); }
                         crate::kit::rule(ui);
                     }
-                    egui::CollapsingHeader::new("WBS calendar spans").show(ui, |ui| {
+                    egui::CollapsingHeader::new(tr("WBS calendar spans")).show(ui, |ui| {
                         wbs_span_rows(ui, s, *slot);
                     });
                 });
             }
         }
-        let label = ui.label("Print path (PDF or CSV of the rows and measures shown)");
+        let label = ui.label(tr("Print path (PDF or CSV of the rows and measures shown)"));
         crate::file_picker::path_box(ui, &mut view.output, crate::file_picker::Kind::Save, "Print path", f32::INFINITY).labelled_by(label.id);
-        let label = ui.label("New comparison report path");
+        let label = ui.label(tr("New comparison report path"));
         crate::file_picker::path_box(ui, path, crate::file_picker::Kind::Save, "New comparison report path", f32::INFINITY).labelled_by(label.id);
-        ui.small("JSON includes the selected baseline and whether the project has unsaved changes. An existing file is never replaced.");
+        ui.small(tr("JSON includes the selected baseline and whether the project has unsaved changes. An existing file is never replaced."));
         let mut result = None;
         let mut close = false;
         ui.horizontal(|ui| {
@@ -1300,30 +1301,30 @@ impl App {
             return;
         }
         ui.colored_label(COPPER_TEXT, if self.lan.active() {
-            "Changing baselines requires a saved shared project with Editor access."
+            tr("Changing baselines requires a saved shared project with Editor access.")
         } else {
-            "Commit changes first. Accepted leveling must be explicitly cleared before a capture or update."
+            tr("Commit changes first. Accepted leveling must be explicitly cleared before a capture or update.")
         });
     }
 
     fn add_baseline_page(&mut self, ui: &mut egui::Ui, draft: &mut Draft) -> (bool, Option<Result<String, String>>) {
         // The standard Add New Baseline (opened by Maintain Baselines' Add): its two choices in the standard words, OK and Cancel. SAM
         // asks for the new baseline's name here.
-        ui.label("Add New Baseline");
+        ui.label(tr("Add New Baseline"));
         let shared = self.lan.active();
         // Another project's saved data comes from a workspace: not in the browser try-out (one project, held in memory).
         let only_this = shared || crate::app::in_tryout();
         if only_this {
             draft.add_from_project = false;
         }
-        ui.radio_value(&mut draft.add_from_project, false, "Save a copy of the current project as a new baseline");
+        ui.radio_value(&mut draft.add_from_project, false, tr("Save a copy of the current project as a new baseline"));
         ui.add_enabled_ui(!only_this, |ui| {
-            ui.radio_value(&mut draft.add_from_project, true, "Convert another project to a new baseline of the current project");
+            ui.radio_value(&mut draft.add_from_project, true, tr("Convert another project to a new baseline of the current project"));
         });
         if only_this {
-            ui.small("This project adds a copy of itself only.");
+            ui.small(tr("This project adds a copy of itself only."));
         }
-        let label = ui.label("Baseline name");
+        let label = ui.label(tr("Baseline name"));
         ui.text_edit_singleline(&mut draft.name).labelled_by(label.id);
         if draft.add_from_project {
             if draft.project_choices.is_none() {
@@ -1335,23 +1336,23 @@ impl App {
             }
             match &draft.project_choices {
                 Some(Ok(list)) if list.is_empty() => {
-                    ui.label("This workspace has no other project.");
+                    ui.label(tr("This workspace has no other project."));
                 }
                 Some(Ok(list)) => {
                     let shown = list.iter().find(|(id, _)| *id == draft.other_project)
 .map_or_else(|| "Choose a project".to_owned(), |(id, name)| format!("{id} · {name}"));
-                    egui::ComboBox::from_label("Project").selected_text(shown).show_ui(ui, |ui| {
+                    egui::ComboBox::from_label(tr("Project")).selected_text(word(shown)).show_ui(ui, |ui| {
                         for (id, name) in list {
                             ui.selectable_value(&mut draft.other_project, id.clone(), format!("{id} · {name}"));
                         }
                     });
                 }
                 Some(Err(error)) => {
-                    ui.colored_label(CRITICAL, error.as_str());
+                    ui.colored_label(CRITICAL, told(error.as_str()));
                 }
                 None => {}
             }
-            ui.small("The chosen project's saved data becomes the baseline; the project itself stays in the workspace. Its schedule results are not kept with the baseline.");
+            ui.small(tr("The chosen project's saved data becomes the baseline; the project itself stays in the workspace. Its schedule results are not kept with the baseline."));
         }
         let ready = self.baseline_ready(!draft.add_from_project);
         self.not_ready_note(ui, ready);
@@ -1400,7 +1401,7 @@ impl App {
     }
 
     fn import_source_page(&mut self, ui: &mut egui::Ui, draft: &mut Draft) -> (bool, Option<Result<String, String>>) {
-        ui.label("Baselines to Import");
+        ui.label(tr("Baselines to Import"));
         if draft.source_list.is_none() {
             draft.source_list = self.session.as_ref().map(|s| {
                 s.source_baselines().map(|list| list.into_iter().map(|b| {
@@ -1411,26 +1412,26 @@ impl App {
         }
         match &mut draft.source_list {
             Some(Ok(list)) if list.is_empty() => {
-                ui.label("The imported source file holds no baselines of this project.");
+                ui.label(tr("The imported source file holds no baselines of this project."));
             }
             Some(Ok(list)) => {
                 crate::layout::table_grid("baselines-to-import").num_columns(3).show(ui, |ui| {
-                    crate::theme::strong(ui, "Baseline");
-                    crate::theme::strong(ui, "Already in project");
-                    crate::theme::strong(ui, "Import");
+                    crate::theme::strong(ui, tr("Baseline"));
+                    crate::theme::strong(ui, tr("Already in project"));
+                    crate::theme::strong(ui, tr("Import"));
                     ui.end_row();
                     for (baseline, pick) in list.iter_mut() {
                         ui.label(&baseline.name);
-                        ui.label(if baseline.exists { "Yes" } else { "No" });
+                        ui.label(if baseline.exists { tr("Yes") } else { tr("No") });
                         ui.add_enabled(!baseline.exists, egui::Checkbox::without_text(pick))
-.accessible_name(format!("Import {}", baseline.name))
-.on_disabled_hover_text("Rename or remove the baseline of this name first");
+.accessible_name(trs(format!("Import {}", baseline.name)))
+.on_disabled_hover_text(tr("Rename or remove the baseline of this name first"));
                         ui.end_row();
                     }
                 });
             }
             Some(Err(error)) => {
-                ui.colored_label(CRITICAL, error.as_str());
+                ui.colored_label(CRITICAL, told(error.as_str()));
             }
             None => {}
         }
@@ -1440,7 +1441,7 @@ impl App {
         };
         let ready = self.baseline_ready(false);
         self.not_ready_note(ui, ready);
-        ui.small("Nothing is assigned as a baseline. For your own workspace, Commit saves the import; for a shared project it is saved once the server's preview matches.");
+        ui.small(tr("Nothing is assigned as a baseline. For your own workspace, Commit saves the import; for a shared project it is saved once the server's preview matches."));
         let shared = self.lan.active();
         let mut outcome = None;
         let mut back = false;
@@ -1511,11 +1512,11 @@ fn wbs_span_rows(ui: &mut egui::Ui, s: &sam_commands::Session, slot: BaselineSlo
     let report = match sam_commands::baseline_wbs_spans::report(s, slot) {
         Ok(r) => r,
         Err(e) => {
-            ui.colored_label(CRITICAL, e);
+            ui.colored_label(CRITICAL, told(e));
             return;
         }
     };
-    ui.small("Working time between the earliest remaining start and latest remaining finish of the activities, on the project's default calendar. Delta = current minus baseline.");
+    ui.small(tr("Working time between the earliest remaining start and latest remaining finish of the activities, on the project's default calendar. Delta = current minus baseline."));
     let side = |v: &serde_json::Value| -> String {
         match v["remaining_span_minutes"].as_i64() {
             // Working minutes in the user's Duration Format (fmtsweep).
@@ -1530,11 +1531,11 @@ fn wbs_span_rows(ui: &mut egui::Ui, s: &sam_commands::Session, slot: BaselineSlo
         }
         ui.end_row();
         for row in report["rows"].as_array().into_iter().flatten() {
-            ui.label(row["wbs_id"].as_str().unwrap_or(""));
-            ui.label(row["scope"].as_str().unwrap_or(""));
+            ui.label(row[tr("wbs_id")].as_str().unwrap_or(""));
+            ui.label(row[tr("scope")].as_str().unwrap_or(""));
             ui.label(side(&row["baseline"]));
             ui.label(side(&row["current"]));
-            let shown = ui.label(row["current_minus_baseline_remaining_span_minutes"].as_i64().map_or("N/A".into(), crate::rate_display::signed_duration));
+            let shown = ui.label(row[tr("current_minus_baseline_remaining_span_minutes")].as_i64().map_or("N/A".into(), crate::rate_display::signed_duration));
             if let Some(why) = row["delta_unavailable"].as_str() {
                 shown.with_hint(why);
             }
@@ -1575,18 +1576,18 @@ fn nonzero(text: &str) -> bool {
 impl ComparisonView {
     pub fn controls(&mut self, ui: &mut egui::Ui) {
         ui.horizontal_wrapped(|ui| {
-            ui.label("Show");
+            ui.label(tr("Show"));
             for (i, words) in ["All", "Matched", "Added", "Removed"].into_iter().enumerate() {
-                ui.selectable_value(&mut self.presence, i as u8, words);
+                ui.selectable_value(&mut self.presence, i as u8, told(words));
             }
-            ui.checkbox(&mut self.changed_only, "Only activities that changed");
-            let label = ui.label("Find");
-            ui.add(egui::TextEdit::singleline(&mut self.find).desired_width(crate::layout::W_MEDIUM).hint_text("Activity ID or name")).labelled_by(label.id);
+            ui.checkbox(&mut self.changed_only, tr("Only activities that changed"));
+            let label = ui.label(tr("Find"));
+            ui.add(egui::TextEdit::singleline(&mut self.find).desired_width(crate::layout::W_MEDIUM).hint_text(tr("Activity ID or name"))).labelled_by(label.id);
         });
         ui.horizontal_wrapped(|ui| {
-            ui.label("Measures");
+            ui.label(tr("Measures"));
             for (i, words) in MEASURES.into_iter().enumerate() {
-                ui.checkbox(&mut self.measures[i], words);
+                ui.checkbox(&mut self.measures[i], told(words));
             }
         });
     }
@@ -1635,7 +1636,7 @@ impl ComparisonView {
                 if status.as_deref() == Some("completed") || status.is_none() {
                     na()
                 } else {
-                    v.as_deref().map_or("Not calculated".into(), |d| crate::gantt::display_date_time(d, false))
+                    v.as_deref().map_or(crate::lang::tr("Not calculated").into(), |d| crate::gantt::display_date_time(d, false))
                 }
             };
             let labor = [row.baseline_planned_labor.as_ref(), row.current_planned_labor.as_ref()];

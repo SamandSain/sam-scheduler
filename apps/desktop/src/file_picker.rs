@@ -1,6 +1,7 @@
 //! for files"). A path box is a text box with a "Browse..." button beside it: Open for a file to read, Save for a new
 //! file to write, Folder for a folder. A cancelled picker leaves the box as it was; the box stays typeable (and
 //! pasteable) where no picker is available.
+use crate::lang::{told, tr};
 use eframe::egui;
 use std::path::Path;
 
@@ -40,9 +41,9 @@ pub fn path_box(ui: &mut egui::Ui, value: &mut String, kind: Kind, title: &str, 
         if kind != Kind::Open && let Some(rest) = value.strip_prefix("./") {
             *value = rest.to_owned();
         }
-        let response = ui.add(egui::TextEdit::singleline(value).desired_width(width).hint_text(hint)).accessible_name(title);
+        let response = ui.add(egui::TextEdit::singleline(value).desired_width(width).hint_text(told(hint))).accessible_name(told(title));
         #[cfg(not(target_arch = "wasm32"))]
-        if ui.add(crate::kit::cmd("Browse...")).on_hover_text("Choose with this computer's file picker").clicked() {
+        if ui.add(crate::kit::cmd("Browse...")).on_hover_text(tr("Choose with this computer's file picker")).clicked() {
             if let Some(chosen) = pick(kind, title, value) {
                 *value = chosen;
             }
@@ -58,18 +59,18 @@ pub fn path_box(ui: &mut egui::Ui, value: &mut String, kind: Kind, title: &str, 
             }
             match kind {
                 Kind::Open => {
-                    if ui.add(crate::kit::cmd("Browse...")).on_hover_text("Choose a file on this computer to bring into the browser").clicked() {
+                    if ui.add(crate::kit::cmd("Browse...")).on_hover_text(tr("Choose a file on this computer to bring into the browser")).clicked() {
                         browser::choose_file(ui.ctx(), key);
                     }
                     if let Some(note) = browser::status(key) {
-                        ui.label(egui::RichText::new(note));
+                        ui.label(egui::RichText::new(told(note)));
                     }
                 }
                 Kind::Save => {
-                    ui.label(egui::RichText::new("Downloads to the browser's download folder.").weak());
+                    ui.label(egui::RichText::new(tr("Downloads to the browser's download folder.")).weak());
                 }
                 Kind::Folder => {
-                    ui.label(egui::RichText::new("Each file downloads to the browser's download folder.").weak());
+                    ui.label(egui::RichText::new(tr("Each file downloads to the browser's download folder.")).weak());
                 }
             }
         }

@@ -7,6 +7,8 @@
   <!-- Trunk builds the Rust program and adds the loading script here. -->
   <link data-trunk rel="rust" href="Cargo.toml" data-bin="sam-desktop" data-wasm-opt="2" />
   <link data-trunk rel="css" href="../web/sam.css" />
+  <!-- The languages: the page fetches the one a person uses. -->
+  <link data-trunk rel="copy-dir" href="../../crates/lang/lang" />
 </head>
 <body>
   <canvas id="sam_canvas"></canvas>

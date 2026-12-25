@@ -7,6 +7,7 @@
 //! activity due by the New Data Date (what Progress Spotlight highlights up to that date), Selected activities only the
 //! activities selected in the Activities window. Apply stages it for Review Changes. The command always recalculates
 //! Actuals.
+use crate::lang::{told, tr};
 use crate::app::App;
 use crate::date_picker::{DateEdit, Kind};
 use eframe::egui;
@@ -47,34 +48,34 @@ impl App {
                 crate::layout::group_frame(ui).show(ui, |ui| {
                     ui.set_width(448.);
                     crate::layout::form_grid("update-progress-dates").num_columns(2).show(ui, |ui| {
-                        let caption = ui.label("Current Data Date");
+                        let caption = ui.label(tr("Current Data Date"));
                         ui.label(shown_date(&current)).labelled_by(caption.id);
                         ui.end_row();
-                        let caption = ui.label("New Data Date");
+                        let caption = ui.label(tr("New Data Date"));
                         ui.add(DateEdit::new(date, Kind::DateTime).name("New Data Date").width(137.)).labelled_by(caption.id);
                         ui.end_row();
                     });
                     ui.add_space(crate::layout::SP_XS);
-                    ui.label("When using progress spotlight update progress for");
-                    ui.radio_value(selected_only, false, "All highlighted activities");
+                    ui.label(tr("When using progress spotlight update progress for"));
+                    ui.radio_value(selected_only, false, tr("All highlighted activities"));
                     ui.add_enabled_ui(!ids.is_empty(), |ui| {
-                        ui.radio_value(selected_only, true, "Selected activities only");
+                        ui.radio_value(selected_only, true, tr("Selected activities only"));
                     });
                 });
                 crate::layout::group_frame(ui).show(ui, |ui| {
                     ui.set_width(448.);
-                    ui.label("When actuals are applied, calculate activity remaining durations:");
+                    ui.label(tr("When actuals are applied, calculate activity remaining durations:"));
                     // Both choices are live, as the standard. On a clean four-duration-type test the 25.12 release gave the same remaining
                     // durations, units and actuals for "Based on activity duration type" as for "Always recalculate"
                     //, so the choice is kept and calculates alike (r8 look).
                     let choice = egui::Id::new("update-progress-recalculate");
                     let mut always = ui.data(|d| d.get_temp::<bool>(choice)).unwrap_or(true);
-                    ui.radio_value(&mut always, false, "Based on activity duration type");
-                    ui.radio_value(&mut always, true, "Always recalculate");
+                    ui.radio_value(&mut always, false, tr("Based on activity duration type"));
+                    ui.radio_value(&mut always, true, tr("Always recalculate"));
                     ui.data_mut(|d| d.insert_temp(choice, always));
                 });
                 if let Some((_, _, Err(why))) = shown.as_ref() {
-                    ui.colored_label(crate::theme::CRITICAL, why.as_str());
+                    ui.colored_label(crate::theme::CRITICAL, told(why.as_str()));
                 }
             });
             ui.vertical(|ui| {

@@ -116,6 +116,7 @@ pub(crate) const MIGRATIONS: &[(&str, &str)] = migrations![
     "078-agent-access.sql",
     "079-share-profiles.sql",
     "080-project-sharing.sql",
+    "081-revision-changes.sql",
 ];
 /// The EPS every server starts with when it has none: the namespace, and its one root node.
 pub(crate) const DEFAULT_EPS_NAMESPACE: &str = "Company";

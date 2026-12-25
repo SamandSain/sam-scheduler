@@ -2,6 +2,7 @@
 //! name as the subject. The rules (draft, subject, attachment, create-only file, mail-program check) are
 //! `sam_commands::send_project`; the project documentation. SAM never sends the message: the planner finishes and sends it in
 //! the mail program, and cancelling here writes nothing.
+use crate::lang::{told, tr, trs};
 use crate::app::App;
 use eframe::egui;
 use sam_commands::send_project;
@@ -50,23 +51,23 @@ impl SendProject {
         crate::theme::heading(ui, "Send Project");
         let mut outcome = None;
         let Some(session) = app.session.as_ref() else {
-            ui.label("Open a project first. Send Project works on the open project.");
+            ui.label(tr("Open a project first. Send Project works on the open project."));
             return (crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(), None);
         };
-        ui.label(format!("Project: {} ({})", session.document().name, session.document().input.project.id));
-        ui.label("Creates an email with this project's XER attached and the project name as the subject, and opens it in your mail program. Nothing is sent by SAM.");
+        ui.label(trs(format!("Project: {} ({})", session.document().name, session.document().input.project.id)));
+        ui.label(tr("Creates an email with this project's XER attached and the project name as the subject, and opens it in your mail program. Nothing is sent by SAM."));
         let native = session.document().source_xer.is_none();
-        let label = ui.label("To (optional, one address)");
+        let label = ui.label(tr("To (optional, one address)"));
         ui.add(egui::TextEdit::singleline(&mut self.to)).labelled_by(label.id);
-        let label = ui.label("Save the email in this folder");
+        let label = ui.label(tr("Save the email in this folder"));
         crate::file_picker::path_box(ui, &mut self.folder, crate::file_picker::Kind::Folder, "Save the email in this folder", f32::INFINITY).labelled_by(label.id);
         if native {
-            let label = ui.label("Export date (YYYY-MM-DD)");
+            let label = ui.label(tr("Export date (YYYY-MM-DD)"));
             ui.add(crate::date_picker::DateEdit::new(&mut self.export_date, crate::date_picker::Kind::Date).name("Export date (YYYY-MM-DD)")).labelled_by(label.id);
-            let label = ui.label("Currency (three capital letters)");
+            let label = ui.label(tr("Currency (three capital letters)"));
             ui.add(egui::TextEdit::singleline(&mut self.currency)).labelled_by(label.id);
         }
-        if let Some(status) = &self.status { ui.label(status.as_str()); }
+        if let Some(status) = &self.status { ui.label(told(status.as_str())); }
         let mut close = false;
         ui.horizontal(|ui| {
             if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Create Email"), crate::kit::cmd("Create Email")).clicked() { outcome = Some(self.create(app)); }

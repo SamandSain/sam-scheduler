@@ -7,6 +7,7 @@
 //! no exported byte changes. Formats SAM builds that the standard list does not have (Sam project, the schedule table CSV and
 //! SDEF) follow the standard radios.
 
+use crate::lang::{told, tr};
 use crate::{
     app::App,
     dialogs::{Dialog, FileAction},
@@ -258,7 +259,7 @@ impl Wizard {
             _ => self.file_page(ui),
         }
         if let Some(error) = &self.error {
-            ui.colored_label(crate::theme::CRITICAL, error);
+            ui.colored_label(crate::theme::CRITICAL, told(error));
         }
         ui.add_space(crate::layout::SP_MD);
         crate::kit::rule(ui);
@@ -312,12 +313,12 @@ impl Wizard {
         // r18: the reference's page (r16-atlas captures\file-export): its title and sentence, then each format with its
         // version or file type on the same line in one column beside the radios, live while that format is chosen. The
         // boxes sat above or under their radio with their own "XER version" captions.
-        ui.label(egui::RichText::new(if export { "Export Format" } else { "Import Format" }).font(crate::theme::semibold(crate::theme::TITLE)));
-        ui.label(if export { "Select the export format." } else { "Select the import format." });
+        ui.label(egui::RichText::new(if export { tr("Export Format") } else { tr("Import Format") }).font(crate::theme::semibold(crate::theme::TITLE)));
+        ui.label(if export { tr("Select the export format.") } else { tr("Select the import format.") });
         ui.add_space(crate::layout::SP_SM);
         egui::Grid::new("file-wizard-formats").num_columns(2).spacing([24., 6.]).show(ui, |ui| {
             for choice in self.choices().iter().copied() {
-                ui.radio_value(&mut self.choice, choice, choice.caption());
+                ui.radio_value(&mut self.choice, choice, told(choice.caption()));
                 let on = self.choice == choice;
                 match choice {
                     Choice::PmXer if export => {
@@ -326,7 +327,7 @@ impl Wizard {
                                 for version in sam_exchange::xer_version::VERSIONS {
                                     ui.selectable_value(&mut self.xer_version, version.to_owned(), version);
                                 }
-                            }).response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "Project Manager version"));
+                            }).response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, tr("Project Manager version")));
                         });
                     }
                     Choice::ContractorXer => {
@@ -335,7 +336,7 @@ impl Wizard {
                                 for version in CONTRACTOR_VERSIONS {
                                     ui.selectable_value(&mut self.contractor_version, version.to_owned(), version);
                                 }
-                            }).response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "Older XER version"));
+                            }).response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, tr("Older XER version")));
                         });
                     }
                     Choice::Msp => {
@@ -347,9 +348,9 @@ impl Wizard {
 .selected_text(types.get(self.msp_type).map_or("", |t| t.0))
 .show_ui(ui, |ui| {
                                     for (i, (label, _, _)) in types.iter().enumerate() {
-                                        ui.selectable_value(&mut self.msp_type, i, *label);
+                                        ui.selectable_value(&mut self.msp_type, i, told(*label));
                                     }
-                                }).response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "Microsoft Project type"));
+                                }).response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, tr("Microsoft Project type")));
                         });
                     }
                     _ => {
@@ -362,9 +363,9 @@ impl Wizard {
     }
 
     fn kind_page(&mut self, ui: &mut egui::Ui) {
-        ui.radio_value(&mut self.kind, Kind::Project, "Project");
-        ui.radio_value(&mut self.kind, Kind::ResourceOnly, "Resource Only");
-        ui.radio_value(&mut self.kind, Kind::RoleOnly, "Role Only");
+        ui.radio_value(&mut self.kind, Kind::Project, tr("Project"));
+        ui.radio_value(&mut self.kind, Kind::ResourceOnly, tr("Resource Only"));
+        ui.radio_value(&mut self.kind, Kind::RoleOnly, tr("Role Only"));
     }
 
     /// The standard grid of the projects an export can take: Export (a box), Project ID and Project Name.
@@ -373,12 +374,12 @@ impl Wizard {
         let frame = crate::layout::group_frame(ui).show(ui, |ui| {
             ui.set_min_width(ui.available_width().min(520.));
             crate::layout::table_grid("file-wizard-projects").striped(true).num_columns(3).show(ui, |ui| {
-                crate::theme::strong(ui, "Export");
-                crate::theme::strong(ui, "Project ID");
-                crate::theme::strong(ui, "Project Name");
+                crate::theme::strong(ui, tr("Export"));
+                crate::theme::strong(ui, tr("Project ID"));
+                crate::theme::strong(ui, tr("Project Name"));
                 ui.end_row();
                 for (id, name) in &open {
-                    ui.checkbox(&mut self.export_current, "").on_hover_text("SAM exports the open project");
+                    ui.checkbox(&mut self.export_current, "").on_hover_text(tr("SAM exports the open project"));
                     ui.label(id.as_str());
                     ui.label(name.as_str());
                     ui.end_row();
@@ -387,7 +388,7 @@ impl Wizard {
         });
         crate::file_grid::mark(ui, "file-wizard-projects", "Projects", frame.response.rect);
         if open.is_empty() {
-            ui.label("Please open a project before performing this kind of export.");
+            ui.label(tr("Please open a project before performing this kind of export."));
         }
     }
 

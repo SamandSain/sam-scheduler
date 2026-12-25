@@ -7,10 +7,11 @@ use crate::report_page::{Align, Cell, Column, Figure, Page, Row, Tone};
 use crate::schedule_health::report::date_text;
 #[cfg(feature = "local-store")]
 use crate::window_analysis::report::Source;
-use crate::window_analysis::revisions::{as_earlier, code_words, words};
+use crate::window_analysis::revisions::{as_earlier, code_words, field_words, words};
 use crate::{Result, Session};
 use sam_compare::project_changes::{ChangeKind, compare_documents};
 use sam_domain::workspace::{CalculatedSchedule, ProjectDocument};
+use sam_lang::{told, tr, trs};
 
 /// Entities that differ between any two files and say nothing about the plan.
 const SKIPPED_ENTITIES: &[&str] = &["source_xer", "activity_provenance", "document"];
@@ -92,19 +93,6 @@ pub(super) struct Change {
     pub after: String,
 }
 
-fn field_words(field: &str) -> String {
-    let base = field.strip_suffix("_hours").unwrap_or(field);
-    let text = match base {
-        "duration" => "Duration".to_owned(),
-        "remaining_duration" => "Remaining duration".to_owned(),
-        "lag" => "Lag".to_owned(),
-        "constraints" => "Constraint".to_owned(),
-        "physical_percent_complete" => "Physical % complete".to_owned(),
-        other => code_words(other),
-    };
-    text
-}
-
 fn area_words(kind: &str) -> String {
     match kind {
         "additional_calendar" => "Calendar".into(),
@@ -124,6 +112,10 @@ pub(super) fn list(compared: &ProjectDocument, current: &ProjectDocument) -> Res
     for change in report.changes {
         let kind_name = change.entity.kind.as_str();
         if SKIPPED_ENTITIES.contains(&kind_name) {
+            continue;
+        }
+        // Where a project came from and which rules read it: SAM's own notes, not a change of the plan.
+        if kind_name == "settings" && matches!(change.field.as_deref(), Some("origin" | "rules_release")) {
             continue;
         }
         let ids = &change.entity.ids;
@@ -178,30 +170,37 @@ pub(super) fn counts(changes: &[Change]) -> (usize, usize, usize, usize) {
 }
 
 fn col(title: &str, share: f32) -> Column {
-    Column { title: title.into(), share, align: Align::Left, ticks: vec![] }
+    Column { title: tr(title).into(), share, align: Align::Left, ticks: vec![] }
 }
 
 /// The printed page: figures, then every change.
 pub(super) fn pages(project_line: &str, now_name: &str, data_date: &str, compared: &Compared, changes: &[Change], printed: &str) -> Vec<Page> {
     let mut page = Page::new(&format!("Changes since {}", short(&compared.name)), project_line, printed);
     page.meta = vec![
-        format!("{now_name}, data date {}", date_text(data_date)),
-        format!("Compared with {}, data date {}", compared.name, date_text(&compared.data_date)),
-        "Every added, deleted and changed activity, relationship, duration, constraint, calendar and progress value".into(),
+        trs(format!("{now_name}, data date {}", date_text(data_date))),
+        trs(format!("Compared with {}, data date {}", compared.name, date_text(&compared.data_date))),
+        tr("Every added, deleted and changed activity, relationship, duration, constraint, calendar and progress value").into(),
     ];
     let (added, deleted, changed, relationships) = counts(changes);
-    let figure = |label: &str, value: usize| Figure { label: label.into(), value: value.to_string(), note: None, tone: Tone::Plain };
+    let figure = |label: &str, value: usize| Figure { label: tr(label).into(), value: value.to_string(), note: None, tone: Tone::Plain };
     page.figures = vec![figure("Activities added", added), figure("Activities deleted", deleted), figure("Activities changed", changed), figure("Relationship changes", relationships), figure("All changes", changes.len())];
     page.table.columns = vec![col("Change", 4.0), col("Item", 4.0), col("ID", 7.0), col("Name", 14.0), col("What", 8.0), col("Before", 9.0), col("After", 9.0)];
     if changes.is_empty() {
-        page.notes.push(format!("Nothing changed since {}.", compared.name));
+        page.notes.push(trs(format!("Nothing changed since {}.", compared.name)));
     }
     for c in changes {
         page.table.rows.push(Row::Cells {
-            cells: vec![text(&c.what), text(&c.area), text(&c.id), text(&c.name), text(&c.field), text(&c.before), text(&c.after)],
+            // The kind of change, the item and the field are SAM's words; so is what the project and its options are called.
+            cells: vec![text(tr(&c.what)), text(&told(&c.area)), text(if c.area == "Project" { tr(&c.id) } else { &c.id }), text(if c.area == "Schedule options" { tr(&c.name) } else { &c.name }), text(&told(&c.field)), text(&value_said(c, &c.before)), text(&value_said(c, &c.after))],
         });
     }
     vec![page]
+}
+
+/// A value in the language SAM speaks when it is one of SAM's own: a choice, a constraint with its date. A name stays as typed.
+fn value_said(change: &Change, value: &str) -> String {
+    let own = matches!(change.field.as_str(), "Status" | "Constraint" | "Activity type" | "Duration type" | "Percent complete type" | "Relationship type" | "Calendar type") || change.area == "Schedule options" || matches!(value, "None" | "Yes" | "No");
+    if own { value.split("; ").map(sam_lang::with_date).collect::<Vec<_>>().join("; ") } else { value.to_owned() }
 }
 
 fn text(t: &str) -> Cell {

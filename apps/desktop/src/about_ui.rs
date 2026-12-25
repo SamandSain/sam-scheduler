@@ -1,6 +1,7 @@
 //! Help > About: The standard About window has three tabs, About, System and Contact, each a read-only memo, with
 //! Copy (the System text to the clipboard) and Close. SAM names itself, its version and licence on About, its system
 //! facts on System and how to reach its makers on Contact (r8 look; the words are CONTACT_TEXT, in one place).
+use crate::lang::{told, tr, trs};
 use eframe::egui;
 
 const PRODUCT: &str = "SAM Scheduler";
@@ -81,12 +82,12 @@ pub(crate) fn show(ui: &mut egui::Ui, workspace: &str) -> (bool, bool) {
             ui.add(egui::Image::new(&mark).fit_to_exact_size(egui::vec2(72., 72.)));
             ui.add_space(crate::layout::SP_SM);
             ui.vertical(|ui| {
-                ui.add(egui::Label::new(egui::RichText::new(PRODUCT).font(crate::theme::semibold(crate::theme::TITLE)).color(crate::theme::INK)));
-                ui.label(format!("Version {VERSION}"));
+                ui.add(egui::Label::new(egui::RichText::new(told(PRODUCT)).font(crate::theme::semibold(crate::theme::TITLE)).color(crate::theme::INK)));
+                ui.label(trs(format!("Version {VERSION}")));
                 ui.add_space(crate::layout::SP_XS);
-                ui.label("Plan, schedule and track projects.");
-                ui.label("Licence: GPL-3.0-only");
-                ui.label("Sam&Sain");
+                ui.label(tr("Plan, schedule and track projects."));
+                ui.label(tr("Licence: GPL-3.0-only"));
+                ui.label(tr("Sam&Sain"));
             });
         });
         ui.add_space(crate::layout::SP_MD);
@@ -94,7 +95,7 @@ pub(crate) fn show(ui: &mut egui::Ui, workspace: &str) -> (bool, bool) {
         let mut text = if system { system_text(workspace) } else { CONTACT_TEXT.to_owned() };
         let rows = if system { if crate::menus::browser() { 3 } else { 5 } } else { 8 };
         ui.add(egui::TextEdit::multiline(&mut text).desired_rows(rows).desired_width(f32::INFINITY).interactive(true))
-.accessible_name(if system { "System information" } else { "Contact" });
+.accessible_name(if system { tr("System information") } else { tr("Contact") });
     });
     let mut close = false;
     let mut copied = false;

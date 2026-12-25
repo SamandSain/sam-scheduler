@@ -5,6 +5,7 @@
 //!
 //! State lives in egui's memory (one `Hub` per window), not in `App`, so the HOT app files stay small. Every server call
 //! runs on its own thread; `poll` runs each frame and keeps the project summary (the two column values) fresh.
+use crate::lang::{told, tr, trs};
 use crate::app::App;
 use eframe::egui;
 use sam_domain::{
@@ -269,7 +270,7 @@ impl App {
     /// The Discussion detail tab of the selected activity (shared projects only).
     pub fn discussion_details(&self, ui: &mut egui::Ui, activity_id: &str) {
         let Some((_, _, editor)) = self.lan.discussion_target() else {
-            ui.label("Discussion is available on a shared SAM server only. A standalone workspace has no accounts, so it keeps no comments and no owner.");
+            ui.label(tr("Discussion is available on a shared SAM server only. A standalone workspace has no accounts, so it keeps no comments and no owner."));
             return;
         };
         let ctx = ui.ctx().clone();
@@ -308,29 +309,29 @@ fn draw(inner: &mut Inner, ui: &mut egui::Ui, activity: &str, editor: bool) -> V
         actions.push(Action::Summary);
     }
 
-    crate::theme::strong(ui, format!("Discussion · {activity}"));
-    ui.small("Comments and the owner are kept on the shared SAM server. A comment cannot be edited or deleted once posted.");
+    crate::theme::strong(ui, trs(format!("Discussion · {activity}")));
+    ui.small(tr("Comments and the owner are kept on the shared SAM server. A comment cannot be edited or deleted once posted."));
     if let Some((error, text)) = &inner.notice {
         if *error {
-            ui.colored_label(crate::theme::CRITICAL, text);
+            ui.colored_label(crate::theme::CRITICAL, told(text));
         } else {
-            ui.small(text);
+            ui.small(told(text));
         }
     }
     if let Some((_, error)) = inner.failed.as_ref().filter(|(failed, _)| *failed == key) {
-        ui.colored_label(crate::theme::CRITICAL, format!("The discussion could not be read: {error}"));
+        ui.colored_label(crate::theme::CRITICAL, trs(format!("The discussion could not be read: {error}")));
     }
     let view = inner.loaded.as_ref().filter(|l| l.key.activity == activity);
     let owner = view.and_then(|l| l.view.owner.clone());
 
     ui.horizontal(|ui| {
-        crate::theme::strong(ui, "Owner");
+        crate::theme::strong(ui, tr("Owner"));
         ui.label(owner.as_deref().unwrap_or(if view.is_some() { "No owner" } else { "…" }));
     });
     if editor {
         let mut request = None;
         ui.horizontal(|ui| {
-            ui.add(egui::TextEdit::singleline(&mut inner.owner_draft).hint_text("Account ID").desired_width(crate::layout::W_MEDIUM));
+            ui.add(egui::TextEdit::singleline(&mut inner.owner_draft).hint_text(tr("Account ID")).desired_width(crate::layout::W_MEDIUM));
             let wanted = inner.owner_draft.trim().to_owned();
             let can_assign = !inner.busy && view.is_some() && !wanted.is_empty() && owner.as_deref() != Some(wanted.as_str());
             if ui.add_enabled(can_assign, crate::kit::cmd("Assign owner")).clicked() {
@@ -347,20 +348,20 @@ fn draw(inner: &mut Inner, ui: &mut egui::Ui, activity: &str, editor: bool) -> V
             }
         }
     } else {
-        ui.small("Only an Editor account assigns or changes an owner.");
+        ui.small(tr("Only an Editor account assigns or changes an owner."));
     }
     crate::kit::rule(ui);
 
     ui.horizontal_wrapped(|ui| {
-        ui.label("Show");
+        ui.label(tr("Show"));
         for (i, (_, label)) in FILTERS.iter().enumerate() {
-            if ui.add(egui::Button::selectable(inner.filter == i, *label)).clicked() {
+            if ui.add(egui::Button::selectable(inner.filter == i, told(*label))).clicked() {
                 inner.filter = i;
             }
         }
-        ui.label("Sort");
+        ui.label(tr("Sort"));
         for (i, (_, label)) in SORTS.iter().enumerate() {
-            if ui.add(egui::Button::selectable(inner.sort == i, *label)).clicked() {
+            if ui.add(egui::Button::selectable(inner.sort == i, told(*label))).clicked() {
                 inner.sort = i;
             }
         }
@@ -374,14 +375,14 @@ fn draw(inner: &mut Inner, ui: &mut egui::Ui, activity: &str, editor: bool) -> V
     match inner.loaded.as_ref().filter(|l| l.key.activity == activity) {
         None => {
             if !failed {
-                ui.label("Reading the discussion…");
+                ui.label(tr("Reading the discussion…"));
             }
         }
         Some(loaded) => {
             let me = inner.me.as_deref();
-            ui.small(format!("{} comment(s) · {} unread when opened", loaded.view.total, loaded.view.unread));
+            ui.small(trs(format!("{} comment(s) · {} unread when opened", loaded.view.total, loaded.view.unread)));
             if loaded.view.posts.is_empty() {
-                ui.label(if loaded.view.total == 0 { "No comments yet." } else { "No comments match this filter." });
+                ui.label(if loaded.view.total == 0 { tr("No comments yet.") } else { tr("No comments match this filter.") });
             }
             egui::ScrollArea::vertical().id_salt("discussion-posts").max_height(260.).auto_shrink([false, true]).show(ui, |ui| {
                 for post in &loaded.view.posts {
@@ -389,7 +390,7 @@ fn draw(inner: &mut Inner, ui: &mut egui::Ui, activity: &str, editor: bool) -> V
                         crate::theme::strong(ui, &post.author);
                         ui.small(crate::rate_display::date_time(&post.posted_at));
                         if post.seq > loaded.seen_before && me != Some(post.author.as_str()) {
-                            ui.colored_label(crate::theme::COPPER_TEXT, "New");
+                            ui.colored_label(crate::theme::COPPER_TEXT, tr("New"));
                         }
                     });
                     ui.label(&post.body);
@@ -399,7 +400,7 @@ fn draw(inner: &mut Inner, ui: &mut egui::Ui, activity: &str, editor: bool) -> V
             if loaded.view.can_post {
                 ui.add(
                     egui::TextEdit::multiline(&mut inner.draft)
-.hint_text("Write a comment")
+.hint_text(tr("Write a comment"))
 .desired_rows(3)
 .desired_width(f32::INFINITY),
 );
@@ -414,7 +415,7 @@ fn draw(inner: &mut Inner, ui: &mut egui::Ui, activity: &str, editor: bool) -> V
                     ui.small(format!("{chars}/{}", discussions::MAX_BODY_CHARS));
                 });
             } else {
-                ui.small("Your profile does not include posting comments (post_comments).");
+                ui.small(tr("Your profile does not include posting comments (post_comments)."));
             }
         }
     }

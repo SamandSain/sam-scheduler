@@ -2,6 +2,7 @@
 //! the Window Analysis view (WA-RES: the window table, the summary, the forecast-finish step chart) and its details tabs
 //! (WA-TAB-*), and the Analyst Note window (WA-NOTE). Every number comes from `sam_commands::window_analysis`; this file
 //! only draws it, from the kit and the theme's tokens.
+use crate::lang::{told, tr, trs};
 use crate::app::App;
 use crate::kit::{self, Btn, Col};
 use crate::layout::{SP_LG, SP_MD, SP_SM, SP_XS};
@@ -149,11 +150,11 @@ fn draw_view(state: &mut WaState, ui: &mut egui::Ui) -> Option<Act> {
         ui.add_space(SP_LG);
         egui::Frame::new().stroke(Stroke::new(1., theme::BORDER)).fill(theme::CANVAS).inner_margin(egui::Margin::same(SP_LG as i8)).show(ui, |ui| {
             ui.set_max_width(crate::dialogs::TEXT_MEASURE);
-            theme::strong(ui, "No window analysis is open");
+            theme::strong(ui, tr("No window analysis is open"));
             ui.add(egui::Label::new(theme::paragraph(
-                "A window analysis compares a project's schedule updates one period at a time: how far the forecast finish moved \
+                tr("A window analysis compares a project's schedule updates one period at a time: how far the forecast finish moved \
                  between each pair of updates, which activities moved it, and how much came from progress and how much from \
-                 changes to the schedule. Choose the updates to begin.",
+                 changes to the schedule. Choose the updates to begin."),
 )).wrap());
             ui.add_space(SP_SM);
             if ui.add(kit::cmd("Window Analysis...")).clicked() {
@@ -183,14 +184,14 @@ fn draw_view(state: &mut WaState, ui: &mut egui::Ui) -> Option<Act> {
 );
         let room = (ui.available_width() - 470.).max(160.);
         ui.allocate_ui(egui::vec2(room, ui.spacing().interact_size.y), |ui| {
-            ui.add(egui::Label::new(egui::RichText::new(line.as_str()).color(theme::SECONDARY)).truncate()).on_hover_text(line.as_str());
+            ui.add(egui::Label::new(egui::RichText::new(told(line.as_str())).color(theme::SECONDARY)).truncate()).on_hover_text(told(line.as_str()));
         });
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             // The view's commands stay in its heading row, in view at any window size.
             if ui.add(kit::cmd("Export...")).clicked() {
                 act = Some(Act::Export);
             }
-            if ui.add(kit::cmd("Note...")).on_hover_text("The analyst's cause code and note for the chosen window").clicked() {
+            if ui.add(kit::cmd("Note...")).on_hover_text(tr("The analyst's cause code and note for the chosen window")).clicked() {
                 act = Some(Act::Note(chosen));
             }
             match report.settings.basis {
@@ -306,13 +307,13 @@ fn summary(ui: &mut egui::Ui, report: &Report, width: f32) {
     let s = &report.summary;
     egui::Frame::new().stroke(Stroke::new(1., theme::BORDER)).fill(theme::CANVAS).inner_margin(egui::Margin::same(SP_SM as i8)).show(ui, |ui| {
         ui.set_width(width - 2. * SP_SM - 2.);
-        theme::strong(ui, "Summary");
+        theme::strong(ui, tr("Summary"));
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = SP_LG;
             let figure = |ui: &mut egui::Ui, value: String, colour: Color32, caption: String| {
                 ui.vertical(|ui| {
                     ui.label(egui::RichText::new(value).font(theme::semibold(theme::TITLE)).color(colour));
-                    ui.label(egui::RichText::new(caption).color(theme::SECONDARY));
+                    ui.label(egui::RichText::new(told(caption)).color(theme::SECONDARY));
                 });
             };
             let moved = s.total_movement.as_ref().map(|m| format!("forecast finish moved ({} calendar days)", m.calendar_days)).unwrap_or_else(|| "forecast finish moved".into());
@@ -333,15 +334,15 @@ fn summary(ui: &mut egui::Ui, report: &Report, width: f32) {
             }
         }
         if s.path_moved_in.is_empty() {
-            ui.label("The driving path stayed the same in every window.");
+            ui.label(tr("The driving path stayed the same in every window."));
         } else {
-            ui.label(format!("The driving path moved in {}.", s.path_moved_in.join(", ")));
+            ui.label(trs(format!("The driving path moved in {}.", s.path_moved_in.join(", "))));
         }
         if s.warnings + s.differences > 0 {
-            ui.label(egui::RichText::new(format!(
+            ui.label(egui::RichText::new(trs(format!(
                 "Checks: {} and {} against the files; every update is kept in (see Checks).",
                 count(s.warnings, "warning", "warnings"), count(s.differences, "difference", "differences")
-)).color(theme::SECONDARY));
+))).color(theme::SECONDARY));
         }
     });
 }
@@ -370,7 +371,7 @@ fn chart(ui: &mut egui::Ui, report: &Report, chosen: usize, size: egui::Vec2) {
         let mut ys: Vec<f64> = points.iter().map(|p| p.1).collect();
         ys.extend(report.windows.iter().filter_map(|w| w.half_step_finish.as_deref().and_then(day_number)));
         if points.len() < 2 || ys.is_empty() {
-            painter.text(rect.center(), egui::Align2::CENTER_CENTER, "Two calculated updates are needed for the chart.", theme::font(theme::BODY), theme::SECONDARY);
+            painter.text(rect.center(), egui::Align2::CENTER_CENTER, tr("Two calculated updates are needed for the chart."), theme::font(theme::BODY), theme::SECONDARY);
             return;
         }
         let (x0, x1) = (points.first().map_or(0., |p| p.0) - 7., points.last().map_or(0., |p| p.0) + 7.);
@@ -415,8 +416,8 @@ fn chart(ui: &mut egui::Ui, report: &Report, chosen: usize, size: egui::Vec2) {
                 }
             }
         }
-        painter.text(egui::pos2(plot.right(), rect.bottom() - 2.), egui::Align2::RIGHT_BOTTOM, "Data date", font.clone(), theme::SECONDARY);
-        painter.text(egui::pos2(rect.left() + SP_XS, rect.top() + 2.), egui::Align2::LEFT_TOP, "Forecast finish", font.clone(), theme::SECONDARY);
+        painter.text(egui::pos2(plot.right(), rect.bottom() - 2.), egui::Align2::RIGHT_BOTTOM, tr("Data date"), font.clone(), theme::SECONDARY);
+        painter.text(egui::pos2(rect.left() + SP_XS, rect.top() + 2.), egui::Align2::LEFT_TOP, tr("Forecast finish"), font.clone(), theme::SECONDARY);
         // The first update's finish.
         let base = y(points[0].1);
         let mut dash = plot.left();
@@ -460,20 +461,20 @@ fn chart(ui: &mut egui::Ui, report: &Report, chosen: usize, size: egui::Vec2) {
         }
         // The chart in words, for a screen reader and the window walk.
         let words = format!("Forecast finish from {} to {}", day(&report.summary.first_finish), day(&report.summary.last_finish));
-        response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, words.clone()));
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, told(words.clone())));
         ui.horizontal(|ui| {
             ui.add_space(SP_SM);
             let key = |ui: &mut egui::Ui, colour: Color32, text: &str| {
                 let (r, _) = ui.allocate_exact_size(egui::vec2(10., 10.), egui::Sense::hover());
                 ui.painter().rect_filled(r, 0., colour);
-                ui.label(egui::RichText::new(text).color(theme::SECONDARY));
+                ui.label(egui::RichText::new(told(text)).color(theme::SECONDARY));
             };
             key(ui, theme::ACTUAL, "Progress effect");
             key(ui, theme::REVISION, "Revision effect");
             key(ui, theme::INK, "Update's finish");
-            ui.label(egui::RichText::new("Gains point down").color(theme::SECONDARY));
+            ui.label(egui::RichText::new(tr("Gains point down")).color(theme::SECONDARY));
             if !last_words.is_empty() {
-                ui.label(egui::RichText::new(&last_words).font(theme::semibold(theme::BODY)));
+                ui.label(egui::RichText::new(told(&last_words)).font(theme::semibold(theme::BODY)));
             }
         });
     });
@@ -546,7 +547,7 @@ fn check_words(result: CheckResult) -> &'static str {
 
 fn draw_details(state: &mut WaState, ui: &mut egui::Ui) -> Option<Act> {
     let Some(report) = state.report.as_ref() else {
-        ui.label(egui::RichText::new("The chosen window's driving path, progress, revisions and split show here.").color(theme::SECONDARY));
+        ui.label(egui::RichText::new(tr("The chosen window's driving path, progress, revisions and split show here.")).color(theme::SECONDARY));
         return None;
     };
     let Some(w) = report.windows.get(state.chosen.min(report.windows.len().saturating_sub(1))) else { return None };
@@ -559,7 +560,7 @@ fn draw_details(state: &mut WaState, ui: &mut egui::Ui) -> Option<Act> {
         });
         match shown {
             0 => {
-                ui.label(egui::RichText::new("The driving path at the window's start and end, and the activities near it.").color(theme::SECONDARY));
+                ui.label(egui::RichText::new(tr("The driving path at the window's start and end, and the activities near it.")).color(theme::SECONDARY));
                 let heads = ["Activity ID", "Activity Name", "On path", "Finish at start", "Finish at end", "Moved", "Total Float", "Why it moved"];
                 kit::tab_table(ui, ("wa-path", index), "Longest Path", &heads, kit::ROW_H * 4., |ui| {
                     let mut seen = std::collections::BTreeSet::new();
@@ -569,7 +570,7 @@ fn draw_details(state: &mut WaState, ui: &mut egui::Ui) -> Option<Act> {
                         }
                     }
                     if !w.near_path.is_empty() {
-                        theme::strong(ui, format!("Within {} days of the path ({})", report.settings.near_days, w.near_path.len()));
+                        theme::strong(ui, trs(format!("Within {} days of the path ({})", report.settings.near_days, w.near_path.len())));
                         for _ in 1..heads.len() {
                             ui.label("");
                         }
@@ -582,7 +583,7 @@ fn draw_details(state: &mut WaState, ui: &mut egui::Ui) -> Option<Act> {
             }
             1 => {
                 let to = crate::rate_display::date(&w.to_data_date);
-                ui.label(egui::RichText::new(format!("What {} planned inside this window, against what {} says happened.", w.from_update, w.to_update)).color(theme::SECONDARY));
+                ui.label(egui::RichText::new(trs(format!("What {} planned inside this window, against what {} says happened.", w.from_update, w.to_update))).color(theme::SECONDARY));
                 let planned_by = format!("Planned by {to}");
                 let heads = ["Activity ID", "Activity Name", "Planned start", "Planned finish", planned_by.as_str(), "Actual start", "Actual finish", "% complete", "Result", "On path"];
                 kit::tab_table(ui, ("wa-progress", index), "Progress", &heads, kit::ROW_H * 4., |ui| {
@@ -595,16 +596,16 @@ fn draw_details(state: &mut WaState, ui: &mut egui::Ui) -> Option<Act> {
                     }
                 });
                 let s = &w.progress_summary;
-                ui.label(format!(
+                ui.label(trs(format!(
                     "{} activities were planned to move in this window; {} on plan, {} behind ({} on the driving path), {} early, {} not started.",
                     s.planned, s.on_plan, s.behind, s.behind_on_path, s.early, s.not_started
-));
+)));
                 if let Some(p) = &w.progress_effect {
-                    ui.label(egui::RichText::new(format!("Progress effect {}: the half-step finishes {} against {}'s {}.", signed(p), day(&w.half_step_finish), w.from_update, day(&w.finish_at_start))).color(theme::SECONDARY));
+                    ui.label(egui::RichText::new(trs(format!("Progress effect {}: the half-step finishes {} against {}'s {}.", signed(p), day(&w.half_step_finish), w.from_update, day(&w.finish_at_start)))).color(theme::SECONDARY));
                 }
             }
             2 => {
-                ui.label(egui::RichText::new("Every change between the two updates that is not progress.").color(theme::SECONDARY));
+                ui.label(egui::RichText::new(tr("Every change between the two updates that is not progress.")).color(theme::SECONDARY));
                 let (a, b) = (format!("In {}", w.from_update), format!("In {}", w.to_update));
                 let heads = ["Change", "Activity ID", "Activity Name", a.as_str(), b.as_str(), "On path", "Effect on the finish"];
                 kit::tab_table(ui, ("wa-revisions", index), "Revisions", &heads, kit::ROW_H * 4., |ui| {
@@ -625,13 +626,13 @@ fn draw_details(state: &mut WaState, ui: &mut egui::Ui) -> Option<Act> {
                     }
                 });
                 let c = &w.revision_counts;
-                ui.label(format!("{} changes between {} and {}; {} on the driving path.", c.total, w.from_update, w.to_update, c.on_path));
+                ui.label(trs(format!("{} changes between {} and {}; {} on the driving path.", c.total, w.from_update, w.to_update, c.on_path)));
                 if let Some(r) = &w.revision_effect {
-                    ui.label(egui::RichText::new(format!("Revision effect {}: {} finishes {} against the half-step's {}.", signed(r), w.to_update, day(&w.finish_at_end), day(&w.half_step_finish))).color(theme::SECONDARY));
+                    ui.label(egui::RichText::new(trs(format!("Revision effect {}: {} finishes {} against the half-step's {}.", signed(r), w.to_update, day(&w.finish_at_end), day(&w.half_step_finish)))).color(theme::SECONDARY));
                 }
             }
             3 => {
-                ui.label(egui::RichText::new("The three schedules behind the split, each calculated by SAM.").color(theme::SECONDARY));
+                ui.label(egui::RichText::new(tr("The three schedules behind the split, each calculated by SAM.")).color(theme::SECONDARY));
                 let heads = ["Schedule", "Data date", "Logic and durations", "Progress", "Finish", "Effect"];
                 kit::tab_table(ui, ("wa-half", index), "Half-Step", &heads, kit::ROW_H * 4., |ui| {
                     for (i, s) in w.schedules.iter().enumerate() {
@@ -644,13 +645,13 @@ fn draw_details(state: &mut WaState, ui: &mut egui::Ui) -> Option<Act> {
                     }
                 });
                 if let Some(half) = w.schedules.get(1) {
-                    ui.label(egui::RichText::new(format!(
+                    ui.label(egui::RichText::new(trs(format!(
                         "The half-step takes {}'s progress for {} activities, leaves out {} activities added in {} and keeps {} activities only {} has.",
                         w.to_update, half.progress_applied, half.left_out_added, w.to_update, half.kept_deleted, w.from_update
-)).color(theme::SECONDARY));
+))).color(theme::SECONDARY));
                 }
                 if w.split_adds_up == Some(true) {
-                    ui.label(egui::RichText::new("The two effects add up to the movement exactly.").color(theme::SECONDARY));
+                    ui.label(egui::RichText::new(tr("The two effects add up to the movement exactly.")).color(theme::SECONDARY));
                 }
             }
             4 => {
@@ -683,7 +684,7 @@ fn draw_details(state: &mut WaState, ui: &mut egui::Ui) -> Option<Act> {
                     ui.add(egui::Label::new(egui::RichText::new(n).color(theme::SECONDARY)).wrap());
                 }
                 for p in &w.problems {
-                    ui.add(egui::Label::new(egui::RichText::new(p).color(theme::LATE_TEXT)).wrap());
+                    ui.add(egui::Label::new(egui::RichText::new(told(p)).color(theme::LATE_TEXT)).wrap());
                 }
             }
             _ => {
@@ -699,7 +700,7 @@ fn draw_details(state: &mut WaState, ui: &mut egui::Ui) -> Option<Act> {
                         });
                     }
                     _ => {
-                        ui.label(egui::RichText::new("No note for this window yet. The cause code and the note are the analyst's own; SAM suggests neither.").color(theme::SECONDARY));
+                        ui.label(egui::RichText::new(tr("No note for this window yet. The cause code and the note are the analyst's own; SAM suggests neither.")).color(theme::SECONDARY));
                     }
                 }
                 if ui.add(kit::cmd("Edit Note...")).clicked() {
@@ -737,16 +738,16 @@ impl WaNote {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
                 ui.set_max_width(crate::dialogs::TEXT_MEASURE);
-                ui.label(egui::RichText::new(&self.heading).color(theme::SECONDARY));
+                ui.label(egui::RichText::new(told(&self.heading)).color(theme::SECONDARY));
                 ui.add_space(SP_SM);
                 crate::layout::form_grid("wa-note").show(ui, |ui| {
                     // Each field is named by its caption, for a screen reader.
                     let caption = kit::label_cell(ui, "Cause code");
                     ui.horizontal(|ui| {
                         let w = crate::layout::Width::Medium.points(ui);
-                        ui.add(egui::TextEdit::singleline(&mut self.code).desired_width(w).hint_text("Your own code")).labelled_by(caption.id);
+                        ui.add(egui::TextEdit::singleline(&mut self.code).desired_width(w).hint_text(tr("Your own code"))).labelled_by(caption.id);
                         if !self.codes.is_empty() {
-                            egui::ComboBox::from_id_salt("wa-note-codes").selected_text("Used").show_ui(ui, |ui| {
+                            egui::ComboBox::from_id_salt("wa-note-codes").selected_text(tr("Used")).show_ui(ui, |ui| {
                                 for c in &self.codes {
                                     if ui.selectable_label(self.code == *c, c).clicked() {
                                         self.code = c.clone();
@@ -762,7 +763,7 @@ impl WaNote {
                     ui.end_row();
                 });
                 ui.add_space(SP_SM);
-                ui.label(egui::RichText::new("Your code and note print beside SAM's numbers in the report. SAM does not suggest either.").color(theme::SECONDARY));
+                ui.label(egui::RichText::new(tr("Your code and note print beside SAM's numbers in the report. SAM does not suggest either.")).color(theme::SECONDARY));
             });
             kit::command_column(ui, |col| {
                 if col.button(Btn::new("&OK").default()) {

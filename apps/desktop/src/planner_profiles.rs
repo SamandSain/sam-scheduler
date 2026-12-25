@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs, word};
 use crate::{app::{Action, App}, planner_table, theme::CRITICAL};
 use eframe::egui;
 use sam_commands::lan::PreviewCommit;
@@ -128,14 +129,14 @@ impl Profiles {
             return true;
         }
         if let Some(message) = &self.error {
-            ui.colored_label(CRITICAL, message);
+            ui.colored_label(CRITICAL, told(message));
         }
         if self.review.is_none() { return false; }
         let mut commit = false;
         let mut cancel = false;
         if let Some((_, preview)) = &self.review {
-            crate::theme::strong(ui, format!("Review · {}", preview.scope.label()));
-            for line in &preview.lines { ui.label(line); }
+            crate::theme::strong(ui, trs(format!("Review · {}", preview.scope.label())));
+            for line in &preview.lines { ui.label(told(line)); }
             ui.horizontal(|ui| {
                 commit = ui.add(crate::kit::cmd("Commit")).clicked();
                 cancel = ui.add(crate::kit::cmd("Cancel Preview")).clicked();
@@ -285,17 +286,17 @@ fn choices(view: View, codes: &[Column]) -> Vec<Column> {
 }
 
 fn field(ui: &mut egui::Ui, view: View, codes: &[Column], label: &str, value: &mut Option<Column>) {
-    egui::ComboBox::from_label(label).selected_text(value.map_or("None", Column::label)).show_ui(ui, |ui| {
-        ui.selectable_value(value, None, "None");
+    egui::ComboBox::from_label(told(label)).selected_text(value.map_or("None", Column::label)).show_ui(ui, |ui| {
+        ui.selectable_value(value, None, tr("None"));
         for column in choices(view, codes).into_iter().filter(|&column| column != Column::ProjectCount) {
-            ui.selectable_value(value, Some(column), column.label());
+            ui.selectable_value(value, Some(column), told(column.label()));
         }
     });
 }
 
 pub(crate) fn scope_picker(ui: &mut egui::Ui, scope: &mut Scope) {
-    egui::ComboBox::from_label("Available To").selected_text(scope.label()).show_ui(ui, |ui| {
-        for candidate in [Scope::CurrentUser, Scope::Everyone] { ui.selectable_value(scope, candidate, candidate.label()); }
+    egui::ComboBox::from_label(tr("Available To")).selected_text(told(scope.label())).show_ui(ui, |ui| {
+        for candidate in [Scope::CurrentUser, Scope::Everyone] { ui.selectable_value(scope, candidate, told(candidate.label())); }
     });
 }
 
@@ -331,11 +332,11 @@ impl Panel {
     fn edit_project_filters(&mut self, ui: &mut egui::Ui) {
         let active = &mut self.layout.active_project_filter;
         let filters = &mut self.layout.project_filters;
-        egui::ComboBox::from_label("Projects Filter")
+        egui::ComboBox::from_label(tr("Projects Filter"))
 .selected_text(active.as_deref().unwrap_or("None"))
 .show_ui(ui, |ui| {
-                ui.selectable_value(active, None, "None");
-                for name in filters.keys() { ui.selectable_value(active, Some(name.clone()), name); }
+                ui.selectable_value(active, None, tr("None"));
+                for name in filters.keys() { ui.selectable_value(active, Some(name.clone()), word(name)); }
             });
         crate::dialogs::text_field(ui, "New Filter Name", &mut self.filter_name);
         let name = self.filter_name.trim();
@@ -350,8 +351,8 @@ impl Panel {
         let Some(name) = active.clone() else { return; };
         let Some(filter) = filters.get_mut(&name) else { return; };
         let previous_field = filter.field;
-        egui::ComboBox::from_label("Filter Field").selected_text(filter.field.label()).show_ui(ui, |ui| {
-            for column in PROJECT_FILTER_FIELDS { ui.selectable_value(&mut filter.field, column, column.label()); }
+        egui::ComboBox::from_label(tr("Filter Field")).selected_text(told(filter.field.label())).show_ui(ui, |ui| {
+            for column in PROJECT_FILTER_FIELDS { ui.selectable_value(&mut filter.field, column, told(column.label())); }
         });
         let offered = ProjectFilter::operators(filter.field);
         if filter.field != previous_field {
@@ -359,8 +360,8 @@ impl Panel {
             filter.high_value.clear();
         }
         if !offered.contains(&filter.operator) { filter.operator = FilterOperator::Equals; }
-        egui::ComboBox::from_label("Filter Operator").selected_text(filter.operator.label()).show_ui(ui, |ui| {
-            for op in offered { ui.selectable_value(&mut filter.operator, op, op.label()); }
+        egui::ComboBox::from_label(tr("Filter Operator")).selected_text(told(filter.operator.label())).show_ui(ui, |ui| {
+            for op in offered { ui.selectable_value(&mut filter.operator, op, told(op.label())); }
         });
         if filter.operator.takes_value() {
             if filter.field == Column::DateAdded {
@@ -393,8 +394,8 @@ impl Panel {
             // The standard Resource Assignments window bar: "Layout: <name>" opens a saved layout, "Display" the totals.
             let shown = self.selection.as_ref().map_or("Standard".to_owned(), |s| s.name.clone());
             ui.horizontal(|ui| {
-                ui.menu_button(format!("Layout: {shown}"), |ui| {
-                    if ui.selectable_label(self.selection.is_none(), "Standard").clicked() {
+                ui.menu_button(trs(format!("Layout: {shown}")), |ui| {
+                    if ui.selectable_label(self.selection.is_none(), tr("Standard")).clicked() {
                         self.selection = None;
                         self.layout = Layout::standard(view);
                         profiles.active.insert(view, None);
@@ -416,17 +417,17 @@ impl Panel {
                         }
                     }
                 });
-                ui.menu_button("Display", |ui| {
-                    ui.checkbox(&mut self.layout.group_totals, "Group Totals");
-                    ui.checkbox(&mut self.layout.grand_totals, "Grand Total");
+                ui.menu_button(tr("Display"), |ui| {
+                    ui.checkbox(&mut self.layout.group_totals, tr("Group Totals"));
+                    ui.checkbox(&mut self.layout.grand_totals, tr("Grand Total"));
                 });
             });
         }
         if let Some(listing) = &profiles.listing {
-            egui::ComboBox::from_label("Open Layout")
+            egui::ComboBox::from_label(tr("Open Layout"))
 .selected_text(self.selection.as_ref().map_or("Standard".into(), |s| format!("{} · {}", s.name, s.scope.label())))
 .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut self.selection, None, "Standard");
+                    ui.selectable_value(&mut self.selection, None, tr("Standard"));
                     for scope in [Scope::CurrentUser, Scope::Everyone] {
                         for name in listing.book(scope).layouts.get(&view).into_iter().flat_map(|book| book.keys()) {
                             let selection = Selection { scope, name: name.clone() };
@@ -453,7 +454,7 @@ impl Panel {
             let table = crate::cell_edit::Table::Assignments;
             app.cell_keys(ctx, table);
             let (rows, unavailable) = planner_table::rows(app, view);
-            if unavailable > 0 { ui.label(format!("{unavailable} assignment record(s) from the source file cannot be shown.")); }
+            if unavailable > 0 { ui.label(trs(format!("{unavailable} assignment record(s) from the source file cannot be shown."))); }
             let rows = planner_table::arrange(rows, &self.layout);
             // The standard Display pane beside the table: Remaining Units per period.
             let grid = planner_table::usage_grid(ui, app, &rows);
@@ -469,25 +470,25 @@ impl Panel {
         let mut target = self.scope;
         let assignments_window = self.assignments;
         let mut editor = |ui: &mut egui::Ui| {
-            ui.collapsing("Columns", |ui| {
+            ui.collapsing(tr("Columns"), |ui| {
                 let mut movement = None;
                 for (index, column) in self.layout.columns.iter().enumerate() {
                     ui.horizontal(|ui| {
-                        ui.label(column.label());
-                        if index > 0 && ui.small_button("Up").clicked() { movement = Some((index, Some(index - 1))); }
-                        if self.layout.columns.len() > 1 && ui.small_button("Remove").clicked() { movement = Some((index, None)); }
+                        ui.label(told(column.label()));
+                        if index > 0 && ui.small_button(tr("Up")).clicked() { movement = Some((index, Some(index - 1))); }
+                        if self.layout.columns.len() > 1 && ui.small_button(tr("Remove")).clicked() { movement = Some((index, None)); }
                     });
                 }
                 if let Some((index, other)) = movement {
                     if let Some(other) = other { self.layout.columns.swap(index, other); } else { self.layout.columns.remove(index); }
                 }
                 for column in choices(view, &codes) {
-                    if !self.layout.columns.contains(&column) && ui.button(format!("Add {}", column.label())).clicked() {
+                    if !self.layout.columns.contains(&column) && ui.button(trs(format!("Add {}", column.label()))).clicked() {
                         self.layout.columns.push(column);
                     }
                 }
             });
-            ui.collapsing("Group and Sort", |ui| {
+            ui.collapsing(tr("Group and Sort"), |ui| {
                 let layout = &mut self.layout;
                 field(ui, view, &codes, "Group By", &mut layout.group);
                 // Group levels in every window.
@@ -507,7 +508,7 @@ impl Panel {
                     layout.group_then.push(column);
                 }
                 field(ui, view, &codes, "Sort By", &mut layout.sort);
-                ui.checkbox(&mut layout.descending, "Descending");
+                ui.checkbox(&mut layout.descending, tr("Descending"));
                 if layout.sort.is_none() { layout.sort_then.clear(); }
                 let mut remove = None;
                 for (index, key) in layout.sort_then.iter_mut().enumerate() {
@@ -515,7 +516,7 @@ impl Panel {
                         let mut next = Some(key.column);
                         field(ui, view, &codes, &format!("Then Sort By {}", index + 1), &mut next);
                         if let Some(selected) = next { key.column = selected; } else { remove = Some(index); }
-                        ui.checkbox(&mut key.descending, "Descending");
+                        ui.checkbox(&mut key.descending, tr("Descending"));
                     });
                 }
                 if let Some(index) = remove { layout.sort_then.remove(index); }
@@ -526,15 +527,15 @@ impl Panel {
                 {
                     layout.sort_then.push(SortKey { column, descending: false });
                 }
-                ui.checkbox(&mut self.layout.group_totals, "Show Group Totals");
-                ui.checkbox(&mut self.layout.grand_totals, "Show Grand Total");
+                ui.checkbox(&mut self.layout.group_totals, tr("Show Group Totals"));
+                ui.checkbox(&mut self.layout.grand_totals, tr("Show Grand Total"));
             });
-            ui.collapsing("Filter", |ui| {
+            ui.collapsing(tr("Filter"), |ui| {
                 field(ui, view, &codes, "Filter Column", &mut self.layout.filter_column);
                 crate::dialogs::text_field(ui, "Contains", &mut self.layout.filter);
                 if view == View::Projects { self.edit_project_filters(ui); }
             });
-            ui.collapsing("Page Setup", |ui| crate::planner_print::page_setup(ui, &mut self.layout.page));
+            ui.collapsing(tr("Page Setup"), |ui| crate::planner_print::page_setup(ui, &mut self.layout.page));
             scope_picker(ui, &mut self.scope);
             target = self.scope;
             crate::dialogs::text_field(ui, "Layout Name", &mut self.name);
@@ -569,12 +570,12 @@ impl Panel {
                     change = Some(Change::SetDefault { view, selection: None });
                 }
             });
-            ui.collapsing("Layouts", |ui| {
+            ui.collapsing(tr("Layouts"), |ui| {
                 let offered: Vec<_> = sam_domain::compat_table_layout::builtin().into_iter().filter(|(v, ..)| *v == view).collect();
-                egui::ComboBox::from_label("Built-In Layout")
+                egui::ComboBox::from_label(tr("Built-In Layout"))
 .selected_text(self.builtin.clone().unwrap_or_else(|| "Choose".into()))
 .show_ui(ui, |ui| {
-                        for (_, name, ..) in &offered { ui.selectable_value(&mut self.builtin, Some(name.clone()), name); }
+                        for (_, name, ..) in &offered { ui.selectable_value(&mut self.builtin, Some(name.clone()), word(name)); }
                     });
                 if ui.add_enabled(self.builtin.is_some(), crate::kit::cmd("Use Built-In Layout")).clicked()
                     && let Some((_, name, layout, notes)) = offered.iter().find(|(_, n, ..)| Some(n) == self.builtin.as_ref())
@@ -584,11 +585,11 @@ impl Panel {
                     self.selection = None;
                     self.notes.clone_from(notes);
                 }
-                ui.label("The layout opens in this editor; Preview Save As keeps it in the chosen scope.");
+                ui.label(tr("The layout opens in this editor; Preview Save As keeps it in the chosen scope."));
             });
             if !self.notes.is_empty() {
-                ui.collapsing(format!("Not shown from the source layout ({})", self.notes.len()), |ui| {
-                    for note in &self.notes { ui.label(note); }
+                ui.collapsing(trs(format!("Not shown from the source layout ({})", self.notes.len())), |ui| {
+                    for note in &self.notes { ui.label(told(note)); }
                 });
             }
             crate::dialogs::text_field(ui, "Layout File (.json or .plf)", &mut self.path);
@@ -632,7 +633,7 @@ impl Panel {
             }
         };
         if assignments_window {
-            ui.collapsing("Layout Options", |ui| { egui::ScrollArea::vertical().max_height(300.).show(ui, &mut editor); });
+            ui.collapsing(tr("Layout Options"), |ui| { egui::ScrollArea::vertical().max_height(300.).show(ui, &mut editor); });
         } else {
             egui::ScrollArea::vertical().max_height(420.).show(ui, &mut editor);
         }

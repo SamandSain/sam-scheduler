@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs, word};
 use crate::grid_role::CellWidth;
 use crate::theme::HintResponse;
 use crate::{
@@ -609,13 +610,13 @@ pub(crate) fn text_field(ui: &mut egui::Ui, label: &str, value: &mut String) {
     // The label above its box, `SP_XS` apart, the box filling the row (r15 layoutsys: the one stacked form rule).
     ui.vertical(|ui| {
         ui.spacing_mut().item_spacing.y = crate::layout::SP_XS;
-        let label = ui.label(label);
+        let label = ui.label(told(label));
         ui.add(egui::TextEdit::singleline(value).desired_width(ui.available_width())).labelled_by(label.id);
     });
 }
 /// A grid row holding a date field (date_picker.rs): the date form of `text`.
 fn date_text(ui: &mut egui::Ui, label: &str, value: &mut String, kind: crate::date_picker::Kind) {
-    let caption = ui.label(label);
+    let caption = ui.label(told(label));
     ui.add(crate::date_picker::DateEdit::new(value, kind).name(label).width(crate::layout::W_LONG)).labelled_by(caption.id);
     ui.end_row();
 }
@@ -624,19 +625,19 @@ pub(crate) fn date_field(ui: &mut egui::Ui, label: &str, value: &mut String, kin
     crate::date_picker::field(ui, label, value, kind)
 }
 fn text(ui: &mut egui::Ui, label: &str, value: &mut String, hint: &str) {
-    let label = ui.label(label);
+    let label = ui.label(told(label));
     ui.add_sized(
         [crate::layout::W_LONG, ui.spacing().interact_size.y],
-        egui::TextEdit::singleline(value).hint_text(hint),
+        egui::TextEdit::singleline(value).hint_text(told(hint)),
 )
 .labelled_by(label.id);
     ui.end_row();
 }
 pub(crate) fn path_text(ui: &mut egui::Ui, value: &mut String, kind: crate::file_picker::Kind) {
     let label = ui.label(match (crate::menus::browser(), kind) {
-        (true, crate::file_picker::Kind::Open) => "File to bring in",
-        (true, _) => "File name",
-        _ => "Full file path",
+        (true, crate::file_picker::Kind::Open) => tr("File to bring in"),
+        (true, _) => tr("File name"),
+        _ => tr("Full file path"),
     });
     // A folder (the workspace's own) is not a file to read: an Open box starts empty rather than showing it.
     if kind == crate::file_picker::Kind::Open && !value.trim().is_empty() && std::path::Path::new(value.trim()).is_dir() { value.clear(); }
@@ -665,7 +666,7 @@ fn choose(
     value: &mut String,
     items: impl Iterator<Item = (String, String)>,
 ) {
-    let label_response = ui.label(label);
+    let label_response = ui.label(told(label));
     let items: Vec<(String, String)> = items.collect();
     // r28 walk A4: the chosen entry reads as it does in the list and in the details pane ("3  Sitework and foundations"),
     // not as its bare ID ("3").
@@ -675,7 +676,7 @@ fn choose(
         items.iter().find(|(id, _)| id == value).filter(|(id, name)| !name.is_empty() && name != id).map_or_else(|| value.clone(), |(id, name)| format!("{id}  {name}"))
     };
     egui::ComboBox::from_id_salt(label)
-.selected_text(shown)
+.selected_text(word(shown))
 .width(310.)
 .show_ui(ui, |ui| {
             for (id, name) in items {
@@ -688,16 +689,16 @@ fn choose(
 }
 /// A pick list whose entries are shown by their label alone (a calendar's name), stored by the ID beside it.
 fn choose_named(ui: &mut egui::Ui, label: &str, value: &mut String, items: impl Iterator<Item = (String, String)>) {
-    let label_response = ui.label(label);
+    let label_response = ui.label(told(label));
     let items: Vec<(String, String)> = items.collect();
     let shown = if value.is_empty() {
         "Choose…".to_owned()
     } else {
         items.iter().find(|(id, _)| id == value).map_or_else(|| value.clone(), |(_, name)| name.clone())
     };
-    egui::ComboBox::from_id_salt(label).selected_text(shown).width(310.).show_ui(ui, |ui| {
+    egui::ComboBox::from_id_salt(label).selected_text(word(shown)).width(310.).show_ui(ui, |ui| {
         for (id, name) in items {
-            ui.selectable_value(value, id, name);
+            ui.selectable_value(value, id, word(name));
         }
     }).response.labelled_by(label_response.id);
     ui.end_row();
@@ -712,14 +713,14 @@ pub(crate) fn footer(ui: &mut egui::Ui, primary: &str) -> (bool, bool) {
 pub(crate) fn global_data_actions(ui: &mut egui::Ui, a: &mut sam_exchange::project_import::GlobalActions) {
     use sam_exchange::project_import::GlobalAction;
     crate::layout::form_grid("xer-global-actions").show(ui, |ui| {
-        crate::theme::strong(ui, "Data Type");
-        crate::theme::strong(ui, "Action");
+        crate::theme::strong(ui, tr("Data Type"));
+        crate::theme::strong(ui, tr("Action"));
         ui.end_row();
         for (name, id, slot) in [("Calendars", "xer-global-calendars", &mut a.calendars), ("Resources", "xer-global-resources", &mut a.resources), ("Roles", "xer-global-roles", &mut a.roles), ("Currencies", "xer-global-currencies", &mut a.currencies)] {
             let label = ui.label(name);
-            egui::ComboBox::from_id_salt(id).width(150.).selected_text(slot.label()).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt(id).width(150.).selected_text(told(slot.label())).show_ui(ui, |ui| {
                 for choice in GlobalAction::ALL {
-                    ui.selectable_value(slot, choice, choice.label());
+                    ui.selectable_value(slot, choice, told(choice.label()));
                 }
             }).response.labelled_by(label.id);
             ui.end_row();
@@ -727,20 +728,37 @@ pub(crate) fn global_data_actions(ui: &mut egui::Ui, a: &mut sam_exchange::proje
     });
 }
 pub(crate) fn responsible_manager_import_policy(ui: &mut egui::Ui, policy: &mut sam_domain::obs::ImportPolicy) {
-    let label = ui.label("Responsible Manager");
-    egui::ComboBox::from_id_salt("xer-responsible-manager").selected_text(policy.label()).show_ui(ui, |ui| {
+    let label = ui.label(tr("Responsible Manager"));
+    egui::ComboBox::from_id_salt("xer-responsible-manager").selected_text(told(policy.label())).show_ui(ui, |ui| {
         for choice in sam_domain::obs::ImportPolicy::ALL {
-            ui.selectable_value(policy, choice, choice.label());
+            ui.selectable_value(policy, choice, told(choice.label()));
         }
     }).response.labelled_by(label.id);
 }
 pub(crate) const APPLY_SCHEDULE_COMMIT: &str = "Apply, then Schedule (F9) and Commit (F10).";
 pub(crate) fn footer_enabled(ui: &mut egui::Ui, primary: &str, enabled: bool) -> (bool, bool) {
+    footer_with(ui, primary, enabled, None)
+}
+
+/// The footer of a window whose main button waits for something: `why` says for what, in a line above the buttons' row and on the
+/// grey button itself. A grey button without a word left new users stuck in New Project (0.4.9).
+pub(crate) fn footer_why(ui: &mut egui::Ui, primary: &str, why: Option<&str>) -> (bool, bool) {
+    if let Some(why) = why {
+        ui.colored_label(crate::theme::SECONDARY, told(why));
+    }
+    footer_with(ui, primary, why.is_none(), why)
+}
+
+fn footer_with(ui: &mut egui::Ui, primary: &str, enabled: bool, why: Option<&str>) -> (bool, bool) {
     // The primary action is Sam blue; running the schedule is copper, the main action's colour (DESIGN-MEMORY.md "Look").
     // A main button that cannot be used yet is drawn plain, in ink: a white caption on a faded blue button cannot be read.
     let button = if enabled && primary == "Schedule" { crate::theme::schedule_button(primary) } else { crate::theme::main_button(primary, enabled) };
     let need = column_text_width(ui, primary);
-    let mut ok = column_button_for(ui, need, |ui: &mut egui::Ui| ui.add_enabled(enabled, button)).clicked();
+    let mut main = column_button_for(ui, need, |ui: &mut egui::Ui| ui.add_enabled(enabled, button));
+    if let Some(why) = why {
+        main = main.on_disabled_hover_text(told(why));
+    }
+    let mut ok = main.clicked();
     // View Log, Help, Options...; its Close is the title bar's; gapsE1b).
     let cancel = column_button(ui, crate::kit::cmd("Cancel")).clicked();
     ok |= enabled && enter_pressed(ui);
@@ -756,7 +774,7 @@ pub(crate) fn button_row(ui: &mut egui::Ui, primary: &str, enabled: bool) -> (bo
         let need = column_text_width(ui, primary).max(column_text_width(ui, "Cancel"));
         let ok = column_button_for(ui, need, |ui: &mut egui::Ui| {
             ui.add_enabled(enabled, crate::theme::main_button(primary, enabled))
-.on_disabled_hover_text(format!("{primary} is available once the window's required choices or fields are filled in."))
+.on_disabled_hover_text(trs(format!("{primary} is available once the window's required choices or fields are filled in.")))
         })
 .clicked();
         let cancel = column_button_for(ui, need, crate::kit::cmd("Cancel")).clicked();
@@ -765,7 +783,7 @@ pub(crate) fn button_row(ui: &mut egui::Ui, primary: &str, enabled: bool) -> (bo
     let width = column_text_width(ui, primary).max(column_text_width(ui, "Cancel")).max(COLUMN_BUTTON.x).min(COLUMN_MAX);
     let size = egui::vec2(width, COLUMN_BUTTON.y);
     ui.horizontal(|ui| {
-        let ok = ui.add_enabled(enabled, crate::theme::main_button(primary, enabled).min_size(size)).on_disabled_hover_text(format!("{primary} is available once the window's required choices or fields are filled in.")).clicked();
+        let ok = ui.add_enabled(enabled, crate::theme::main_button(primary, enabled).min_size(size)).on_disabled_hover_text(trs(format!("{primary} is available once the window's required choices or fields are filled in."))).clicked();
         let cancel = ui.add(crate::kit::cmd("Cancel").min_size(size)).clicked();
         (ok, cancel)
     })
@@ -864,7 +882,7 @@ pub(crate) fn dialog_room(ui: &egui::Ui) -> egui::Vec2 {
 /// this window has room for, so the buttons never leave the screen.
 pub(crate) fn beside_column(ui: &egui::Ui, wanted: f32, widest: &str) -> f32 {
     let icon = 40.;
-    let column = (ui.painter().layout_no_wrap(widest.to_owned(), crate::theme::font(crate::theme::BODY), crate::theme::INK).size().x + icon).max(crate::kit::COLUMN_W);
+    let column = (ui.painter().layout_no_wrap(tr(widest).to_owned(), crate::theme::font(crate::theme::BODY), crate::theme::INK).size().x + icon).max(crate::kit::COLUMN_W);
     let bars = ui.spacing().scroll.allocated_width() + 10.;
     wanted.min(dialog_room(ui).x - crate::kit::COLUMN_GAP - column - bars)
 }
@@ -905,7 +923,7 @@ pub(crate) fn column_bottom(ui: &egui::Ui) -> Option<f32> {
 
 /// The width a column button needs for `text` (13 pt, semibold in the main button) with its padding.
 pub(crate) fn column_text_width(ui: &egui::Ui, text: &str) -> f32 {
-    let galley = ui.painter().layout_no_wrap(text.to_owned(), crate::theme::semibold(crate::theme::BODY), egui::Color32::BLACK);
+    let galley = ui.painter().layout_no_wrap(crate::lang::button(text).into_owned(), crate::theme::semibold(crate::theme::BODY), egui::Color32::BLACK);
     galley.size().x + 2. * ui.spacing().button_padding.x + 6.
 }
 
@@ -962,20 +980,20 @@ pub(crate) fn source_summary(ui: &mut egui::Ui, report: &sam_exchange::project_i
         format!("{n} {}", if n == 1 { singular } else { multiple })
     };
     let wbs = report.identity_maps.get("PROJWBS").map_or(0, |m| m.len());
-    ui.label(format!(
+    ui.label(trs(format!(
         "{}: {}, {}, {} WBS",
         report.project_id,
         plural(report.activities, "activity", "activities"),
         plural(report.relationships, "relationship", "relationships"),
         wbs
-));
-    ui.label(format!("Imported from an XER file (version {}).", report.source_version));
+)));
+    ui.label(trs(format!("Imported from an XER file (version {}).", report.source_version)));
     if report.calculation_blockers.is_empty() {
-        ui.label("The project can be scheduled in SAM. Run Schedule to calculate its dates.");
+        ui.label(tr("The project can be scheduled in SAM. Run Schedule to calculate its dates."));
     } else if report.interproject_relationships.is_empty() {
-        ui.colored_label(CRITICAL,"The project can be saved, but not scheduled yet. Check the points below and the Schedule Options.");
+        ui.colored_label(CRITICAL,tr("The project can be saved, but not scheduled yet. Check the points below and the Schedule Options."));
     } else {
-        ui.colored_label(CRITICAL, "The project and its links to other projects can be saved, but not scheduled yet. Check the points below and the Schedule Options; linked projects are scheduled together once they are in the workspace: open them with Open Multiple Projects… and Schedule.");
+        ui.colored_label(CRITICAL, tr("The project and its links to other projects can be saved, but not scheduled yet. Check the points below and the Schedule Options; linked projects are scheduled together once they are in the workspace: open them with Open Multiple Projects… and Schedule."));
     }
     egui::ScrollArea::vertical()
 .max_height(330.)
@@ -987,22 +1005,22 @@ pub(crate) fn source_summary(ui: &mut egui::Ui, report: &sam_exchange::project_i
                     from.project, from.activity, to.project, to.activity, link.relationship_type, crate::rate_display::lag(link.lag_hours)));
             }
             for issue in &report.calculation_blockers {
-                ui.label(format!("\u{2022} {issue}"));
+                ui.label(format!("\u{2022} {}", told(issue)));
             }
             let kept: usize = report.archived_tables.values().sum();
             if kept > 0 {
-                ui.label(format!(
+                ui.label(trs(format!(
                     "{kept} record(s) from the file that SAM does not use are kept unchanged with the project."
-));
+)));
             }
             if report.notes.len() > 2 {
-                ui.collapsing("More about this import", |ui| {
+                ui.collapsing(tr("More about this import"), |ui| {
                     for note in report.notes.iter().skip(2) {
-                        ui.label(note);
+                        ui.label(told(note));
                     }
                 });
             }
-            ui.collapsing("Source file and local choices", |ui| {
+            ui.collapsing(tr("Source file and local choices"), |ui| {
                 let c = &report.local_context;
                 for (label, value) in [
                     ("Automatic scheduling", c.automatic_scheduling),
@@ -1055,32 +1073,32 @@ fn schedule_options(
         sections::total_float(ui, s, c);
         sections::lag_calendar_row(ui, s, c);
         if !editable {
-            ui.small("Only the standard Schedule Options can be saved for this project.");
+            ui.small(tr("Only the standard Schedule Options can be saved for this project."));
         }
     } else {
         sections::multiple_paths(ui, s, c);
         sections::calendar_conversions(ui, s, c);
         sections::forecast_start(ui, s);
-        ui.label(format!("Default project: {}", s.default_project));
+        ui.label(trs(format!("Default project: {}", s.default_project)));
     }
 }
 fn project_import_review(ui: &mut egui::Ui, preview: &sam_commands::obs_import::Preview, access: &[sam_commands::obs_import::AccessChange]) {
-    ui.label(format!("OBS: {} added, {} updated.",
-        preview.additions.len(), preview.updates.len()));
+    ui.label(trs(format!("OBS: {} added, {} updated.",
+        preview.additions.len(), preview.updates.len())));
     for (id, node) in &preview.additions {
         let parent = node.parent.as_deref().unwrap_or("OBS root");
-        ui.label(format!("Add {} ({id}) under {parent}. Order {}. {}", node.name, node.seq, node.description));
+        ui.label(trs(format!("Add {} ({id}) under {parent}. Order {}. {}", node.name, node.seq, node.description)));
     }
     for (id, change) in &preview.updates {
-        ui.label(format!("{id}: {} (order {}, {}) → {} (order {}, {})",
+        ui.label(trs(format!("{id}: {} (order {}, {}) → {} (order {}, {})",
             change.before.name, change.before.seq, change.before.description,
-            change.after.name, change.after.seq, change.after.description));
+            change.after.name, change.after.seq, change.after.description)));
     }
     for project in &preview.projects {
         crate::theme::strong(ui, if project.expected_revision == 0 {
-            format!("Create {}", project.project)
+            trs(format!("Create {}", project.project))
         } else {
-            format!("Replace {} at revision {}", project.project, project.expected_revision)
+            trs(format!("Replace {} at revision {}", project.project, project.expected_revision))
         });
         let subjects: std::collections::BTreeSet<_> = project.managers.keys()
 .chain(project.current_managers.keys()).chain(project.source_managers.keys()).collect();
@@ -1093,24 +1111,24 @@ fn project_import_review(ui: &mut egui::Ui, preview: &sam_commands::obs_import::
             let after = describe(project.managers.get(subject));
             let incoming = project.source_managers.get(subject)
 .map(|ids| ids.join(", ")).unwrap_or_else(|| "Omitted".into());
-            ui.label(format!("{subject}: {before} → {after}. Source OBS: {incoming}"));
+            ui.label(trs(format!("{subject}: {before} → {after}. Source OBS: {incoming}")));
         }
         if !project.source_obs.is_empty() {
-            ui.collapsing("Source OBS rows", |ui| {
+            ui.collapsing(tr("Source OBS rows"), |ui| {
                 for row in &project.source_obs {
                     let seq = row.seq.map(|value| value.to_string()).unwrap_or_else(|| "omitted".into());
-                    ui.label(format!("{} ({}) under {}. Order {}. {}", row.name, row.id,
-                        row.parent.as_deref().unwrap_or("OBS root"), seq, row.description.as_deref().unwrap_or("Description omitted")));
+                    ui.label(trs(format!("{} ({}) under {}. Order {}. {}", row.name, row.id,
+                        row.parent.as_deref().unwrap_or("OBS root"), seq, row.description.as_deref().unwrap_or("Description omitted"))));
                     if let Some(saved) = project.matched_obs.get(&row.id) {
-                        ui.label(format!("Saved {} ({}) under {}. Order {}. {}", saved.current.name,
+                        ui.label(trs(format!("Saved {} ({}) under {}. Order {}. {}", saved.current.name,
                             saved.local_id, saved.current.parent.as_deref().unwrap_or("OBS root"),
-                            saved.current.seq, saved.current.description));
+                            saved.current.seq, saved.current.description)));
                     }
                 }
             });
         }
         if let Some(baseline) = &project.baseline {
-            crate::theme::strong(ui, "Project Baseline");
+            crate::theme::strong(ui, tr("Project Baseline"));
             ui.label(&baseline.project_reference);
             ui.label(format!("{} → {}",
                 baseline.project_before.as_deref().unwrap_or("Current project"),
@@ -1118,20 +1136,20 @@ fn project_import_review(ui: &mut egui::Ui, preview: &sam_commands::obs_import::
             for capsule in &baseline.capsules {
                 ui.label(format!("{} ({}) · {}", capsule.name, capsule.source.baseline_code, capsule.id));
             }
-            ui.small("This import reads the project's baseline assignment. Personal baseline assignments are not read.");
+            ui.small(tr("This import reads the project's baseline assignment. Personal baseline assignments are not read."));
         }
     }
     if !access.is_empty() {
-        crate::theme::strong(ui, "Project Access Changes");
+        crate::theme::strong(ui, tr("Project Access Changes"));
         for change in access {
             let grant = |value: Option<&sam_commands::obs_import::AccessGrant>| value.map(|g| {
                 g.obs.as_ref().map_or_else(|| g.profile.clone(), |obs| format!("{} via OBS {obs}", g.profile))
             }).unwrap_or_else(|| "No grant".into());
-            ui.label(format!("{} / {}: {} to {}", change.project, change.account,
-                grant(change.before.as_ref()), grant(change.after.as_ref())));
+            ui.label(trs(format!("{} / {}: {} to {}", change.project, change.account,
+                grant(change.before.as_ref()), grant(change.after.as_ref()))));
         }
     }
-    for note in &preview.notes { ui.label(note); }
+    for note in &preview.notes { ui.label(told(note)); }
 }
 
 impl App {
@@ -1231,7 +1249,7 @@ impl App {
             // Reading windows keep the full width (Help: its topic text at the text measure made it taller than the window and it
             // took 40 frames to settle in the r18 walk).
             if matches!(&dialog, Dialog::BaselineComparison { .. } | Dialog::Review { .. } | Dialog::Help(_)) { ui.set_min_width(DIALOG_WIDTH); }
-            if let Some(error)=&self.dialog_error {ui.colored_label(CRITICAL,error);crate::kit::rule(ui);}
+            if let Some(error)=&self.dialog_error {ui.colored_label(CRITICAL,told(error));crate::kit::rule(ui);}
             match &mut dialog {
                 Dialog::ActivityNumbering { prefix, base, step } => {
                     crate::theme::heading(ui, "Auto-numbering Defaults");
@@ -1250,7 +1268,7 @@ impl App {
                     crate::theme::heading(ui, "External Relationships");
                     ui.small(sam_commands::external_report::SCOPE);
                     if report.rows.is_empty() {
-                        ui.label("This project has no relationships to other projects.");
+                        ui.label(tr("This project has no relationships to other projects."));
                     } else {
                         egui::ScrollArea::vertical().max_height(320.).show(ui, |ui| {
                             crate::layout::table_grid("external-relationships").striped(true).num_columns(7).show(ui, |ui| {
@@ -1279,13 +1297,13 @@ impl App {
                     crate::theme::heading(ui, "Must Finish By");
                     let finish = self.session.as_ref().and_then(|s| s.scheduled_finish()).unwrap_or_default().to_owned();
                     ui.horizontal(|ui| {
-                        let caption = ui.label("Must Finish By");
+                        let caption = ui.label(tr("Must Finish By"));
                         ui.add(crate::date_picker::DateEdit::new(date, crate::date_picker::Kind::DateTime).name("Must Finish By").width(240.).open_on(finish))
 .labelled_by(caption.id);
                     });
-                    ui.small("YYYY-MM-DD HH:MM; leave blank to clear.");
+                    ui.small(tr("YYYY-MM-DD HH:MM; leave blank to clear."));
                     if self.session.as_ref().is_some_and(|s| s.document().settings.calculation_rules.as_deref() != Some(sam_engine::compat::RULES)) {
-                        ui.label("This scheduling profile cannot calculate Must Finish By. Clear it to schedule with this profile.");
+                        ui.label(tr("This scheduling profile cannot calculate Must Finish By. Clear it to schedule with this profile."));
                     }
                     let (ok, cancel) = footer(ui, "Apply");
                     close = cancel;
@@ -1325,10 +1343,10 @@ impl App {
                         crate::theme::group_box(ui, |ui| {
                             ui.set_width(270.);
                             ui.set_min_height(110.);
-                            let label = ui.label("Collapse groups to");
+                            let label = ui.label(tr("Collapse groups to"));
                             let shown = if *level == 0 { "Choose a level".to_owned() } else { format!("{band} {level}") };
                             egui::ComboBox::from_id_salt("collapse-grouping-level")
-.selected_text(shown)
+.selected_text(word(shown))
 .width(219.)
 .show_ui(ui, |ui| {
                                     for n in 1..=max_level { ui.selectable_value(level, n, format!("{band} {n}")); }
@@ -1337,7 +1355,7 @@ impl App {
                         ui.vertical(|ui| {
                             ok = ui.add(crate::theme::primary_button("OK").min_size(size)).clicked();
                             if ui.add(crate::kit::cmd("Cancel").min_size(size)).clicked() { close = true; }
-                            apply = ui.add_enabled(*level > 0, crate::kit::cmd("Apply").min_size(size)).on_disabled_hover_text("Choose a level to collapse to first.").clicked();
+                            apply = ui.add_enabled(*level > 0, crate::kit::cmd("Apply").min_size(size)).on_disabled_hover_text(tr("Choose a level to collapse to first.")).clicked();
                             crate::dialog_help::column_button(ui, "dlg-layouts", size);
                         });
                     });
@@ -1367,7 +1385,7 @@ impl App {
                 }
                 Dialog::CheckScheduleReport {path,text} => {
                     crate::theme::heading(ui, "Check Schedule Report"); ui.label(path.as_str());
-                    egui::ScrollArea::both().max_height(440.).show(ui,|ui| { ui.monospace(text.as_str()); });
+                    egui::ScrollArea::both().max_height(440.).show(ui,|ui| { ui.monospace(told(text.as_str())); });
                     if crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked() { close=true; }
                 }
                 Dialog::ActivityFields {manager} => {let result=self.udf_manager_body(ui,manager);close=result.0;outcome=result.1;}
@@ -1403,8 +1421,8 @@ impl App {
                 Dialog::ExpenseReport {report,path} => {let result=self.expense_report_body(ui,report,path);close=result.0;outcome=result.1;}
                 Dialog::RemoveExpense {id,name} => {
                     crate::theme::heading(ui, "Remove Activity Expense");
-                    ui.label(format!("Remove {id}: {name}?"));
-                    ui.label("This removes the whole expense. Undo restores it; Commit saves the removal.");
+                    ui.label(trs(format!("Remove {id}: {name}?")));
+                    ui.label(tr("This removes the whole expense. Undo restores it; Commit saves the removal."));
                     ui.horizontal(|ui| {
                         if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Remove expense"), crate::kit::cmd("Remove expense")).clicked() {outcome=Some(self.apply(Command::RemoveExpense{id:id.clone()}).map(|()|"Expense removed; Commit saves".into()));}
                         close=crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked();
@@ -1543,18 +1561,18 @@ impl App {
                     let resource=work_type==Some(crate::activity_work_type::WorkType::Resource);
                     let synchronizes=work_type==Some(crate::activity_work_type::WorkType::TaskRate);
                     crate::theme::heading(ui, if synchronizes {"Fixed Rate"} else {"Fixed Rate Scenario"});
-                    ui.label(format!("Activity {activity_id} / Resource {resource_id}"));
-                    ui.label(if synchronizes {"Setting this rate updates planned and remaining units at the current duration."} else if resource {"Saved fixed rate drives the bounded Resource Dependent Schedule and isolated date preview."} else {"Saved input for the separate-resource date preview. Task Dependent Schedule still derives rates from duration."});
-                    ui.checkbox(enabled,"Store an explicit fixed rate");
+                    ui.label(trs(format!("Activity {activity_id} / Resource {resource_id}")));
+                    ui.label(if synchronizes {tr("Setting this rate updates planned and remaining units at the current duration.")} else if resource {tr("Saved fixed rate drives the bounded Resource Dependent Schedule and isolated date preview.")} else {tr("Saved input for the separate-resource date preview. Task Dependent Schedule still derives rates from duration.")});
+                    ui.checkbox(enabled,tr("Store an explicit fixed rate"));
                     if resource {
-                        ui.checkbox(drives,"This assignment drives the activity dates").on_hover_text("A driving assignment sets the activity start and finish from its own calendar window. A nondriving assignment is scheduled inside those dates at a derived rate. At least one assignment must drive.");
+                        ui.checkbox(drives,tr("This assignment drives the activity dates")).on_hover_text(tr("A driving assignment sets the activity start and finish from its own calendar window. A nondriving assignment is scheduled inside those dates at a derived rate. At least one assignment must drive."));
                     }
-                    let label=ui.label("Fixed units/time (h/h)");
+                    let label=ui.label(tr("Fixed units/time (h/h)"));
                     ui.add_enabled(*enabled,egui::TextEdit::singleline(rate)).labelled_by(label.id);
                     ui.small(if synchronizes {
-                        "Enter a positive decimal such as 1.50. Schedule requires a rate for every assignment. Commit saves the change."
+                        tr("Enter a positive decimal such as 1.50. Schedule requires a rate for every assignment. Commit saves the change.")
                     } else {
-                        "Positive decimal, for example 1.50. Clear the checkbox to remove the rate. Units, duration and activity type stay unchanged. Commit saves the change."
+                        tr("Positive decimal, for example 1.50. Clear the checkbox to remove the rate. Units, duration and activity type stay unchanged. Commit saves the change.")
                     });
                     crate::kit::rule(ui);
                     ui.horizontal(|ui| {
@@ -1573,21 +1591,21 @@ impl App {
                     crate::theme::heading(ui, "Resource Date Scenario");
                     let current=self.session.as_ref().and_then(|s|serde_json::to_vec(s.document()).ok()).is_some_and(|bytes|sam_domain::sha256(&bytes)==report.document_sha256);
                     if !current {
-                        ui.colored_label(CRITICAL,"Inputs changed. Close and run Preview Dates again; previous dates are hidden.");
+                        ui.colored_label(CRITICAL,tr("Inputs changed. Close and run Preview Dates again; previous dates are hidden."));
                     } else {
                         let p=&report.preview;
-                        ui.label(format!("Activity {} / Data Date {}",p.activity_id,crate::gantt::display_date_time(&p.data_date,false)));
+                        ui.label(trs(format!("Activity {} / Data Date {}",p.activity_id,crate::gantt::display_date_time(&p.data_date,false))));
                         let resource=self.session.as_ref().is_some_and(|s|s.document().input.activities.iter().any(|a|a.id==p.activity_id && a.activity_type=="resource_dependent"));
-                        ui.label(if resource {"Resource Dependent with Fixed Units/Time. This is a separate date estimate from the current inputs, not the project Schedule. Commit saves the inputs; a preview changes nothing."} else {"Resource Dependent with Fixed Units/Time, as a what-if. Uses the current inputs; Commit saves them. Activity type and duration stay unchanged. Rate edits clear Schedule results; rerun Schedule to restore them. Task Dependent Schedule derives allocations from duration."});
+                        ui.label(if resource {tr("Resource Dependent with Fixed Units/Time. This is a separate date estimate from the current inputs, not the project Schedule. Commit saves the inputs; a preview changes nothing.")} else {tr("Resource Dependent with Fixed Units/Time, as a what-if. Uses the current inputs; Commit saves them. Activity type and duration stay unchanged. Rate edits clear Schedule results; rerun Schedule to restore them. Task Dependent Schedule derives allocations from duration.")});
                         egui::ScrollArea::vertical().id_salt("resource-preview-windows").max_height(240.).show(ui,|ui| { for row in &p.assignment_windows {
                             crate::kit::rule(ui);
-                            crate::theme::strong(ui, format!("{} / calendar {} / {}",row.resource_id,row.calendar_id,crate::rate_display::units_per_time(&row.units_per_hour)));
-                            ui.label(format!("Start: {}",crate::gantt::display_date_time(&row.start,false)));
-                            ui.label(format!("Planned: {} of work; finish {}",crate::rate_display::units_number(&row.planned_work_hours),crate::gantt::display_date_time(&row.planned_finish,false)));
-                            ui.label(format!("Remaining: {} of work; finish {}",crate::rate_display::units_number(&row.remaining_work_hours),crate::gantt::display_date_time(&row.remaining_finish,false)));
+                            crate::theme::strong(ui, trs(format!("{} / calendar {} / {}",row.resource_id,row.calendar_id,crate::rate_display::units_per_time(&row.units_per_hour))));
+                            ui.label(trs(format!("Start: {}",crate::gantt::display_date_time(&row.start,false))));
+                            ui.label(trs(format!("Planned: {} of work; finish {}",crate::rate_display::units_number(&row.planned_work_hours),crate::gantt::display_date_time(&row.planned_finish,false))));
+                            ui.label(trs(format!("Remaining: {} of work; finish {}",crate::rate_display::units_number(&row.remaining_work_hours),crate::gantt::display_date_time(&row.remaining_finish,false))));
                         }});
                         crate::kit::rule(ui);
-                        ui.small("Each resource uses its own calendar and every assignment drives. Lag, late dates, float, constraints, progress, costs and leveling are not included, nor are other activities.");
+                        ui.small(tr("Each resource uses its own calendar and every assignment drives. Lag, late dates, float, constraints, progress, costs and leveling are not included, nor are other activities."));
                     }
                     close=crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked();
                 }
@@ -1600,12 +1618,12 @@ impl App {
                     }
                 }
                 Dialog::RemoveAssignment {activity_id,resource_id} => {
-                    if let Some(cost)=self.session.as_ref().and_then(|s|s.document().input.activities.iter().find(|a|a.id==*activity_id)).and_then(|a|a.resources.iter().find_map(|v|sam_domain::assignments::ResourceAssignment::read(v).ok().filter(|r|r.resource_id==*resource_id))).and_then(|r|r.actual_cost){ui.label(format!("Its historical actual cost ({}) is removed too; Undo restores it.",crate::rate_display::money(&cost.currency,&cost.amount)));}
-                    crate::theme::heading(ui, "Remove Assignment");ui.label(format!("Remove {resource_id} from {activity_id}? The resource directory entry remains."));
+                    if let Some(cost)=self.session.as_ref().and_then(|s|s.document().input.activities.iter().find(|a|a.id==*activity_id)).and_then(|a|a.resources.iter().find_map(|v|sam_domain::assignments::ResourceAssignment::read(v).ok().filter(|r|r.resource_id==*resource_id))).and_then(|r|r.actual_cost){ui.label(trs(format!("Its historical actual cost ({}) is removed too; Undo restores it.",crate::rate_display::money(&cost.currency,&cost.amount))));}
+                    crate::theme::heading(ui, "Remove Assignment");ui.label(trs(format!("Remove {resource_id} from {activity_id}? The resource directory entry remains.")));
                     if let Some(actual) = self.session.as_ref().and_then(|s|s.document().input.activities.iter().find(|a|a.id==*activity_id)).and_then(|a|a.resources.iter().filter_map(|v|sam_domain::assignments::ResourceAssignment::read(v).ok()).find(|r|r.resource_id==*resource_id)).and_then(|r|r.actual_units_hours) {
-                        ui.label(format!("Its Actual Units ({}) are removed too; Undo restores them.", crate::rate_display::units(&actual)));
+                        ui.label(trs(format!("Its Actual Units ({}) are removed too; Undo restores them.", crate::rate_display::units(&actual))));
                     }
-                    ui.small("Commit saves the removal. Run Schedule again after removing all assignments.");
+                    ui.small(tr("Commit saves the removal. Run Schedule again after removing all assignments."));
                     if ui.add(crate::kit::cmd("Remove")).clicked(){let recalc=crate::rate_display::assignment_calculations().resource_assignments==sam_domain::user_preferences::AssignmentRecalc::Recalculate;let command=if recalc{Command::EditAssignmentWithPreferences{edit:sam_commands::assignment_preferences::Edit::Remove{activity_id:activity_id.clone(),resource_id:resource_id.clone(),resource_assignments:sam_domain::user_preferences::AssignmentRecalc::Recalculate}}}else{Command::RemoveResourceAssignment{activity_id:activity_id.clone(),resource_id:resource_id.clone()}};outcome=Some(self.apply(command).map(|()|"Assignment removed. Commit saves the project.".into()));}
                     close=crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked();
                 }
@@ -1616,8 +1634,8 @@ impl App {
                     ui.horizontal_top(|ui| {
                         crate::layout::group_frame(ui).show(ui, |ui| {
                             ui.set_min_width(460.);
-                            crate::theme::strong(ui, "Recalculation options");
-                            ui.checkbox(synchronize,"Synchronize Overtime Factor while recalculating cost");
+                            crate::theme::strong(ui, tr("Recalculation options"));
+                            ui.checkbox(synchronize,tr("Synchronize Overtime Factor while recalculating cost"));
                         });
                     });
                     // Close and Recalculate head the dialog frame's column, where the frame's Help follows them (the standard behaviour:
@@ -1627,8 +1645,8 @@ impl App {
                     }
                 }
                 Dialog::DeleteResource {id} => {
-                    crate::theme::heading(ui, "Delete Resource"); ui.label(format!("Delete resource {id}?"));
-                    ui.label("Undo can restore this edit before closing the project. Earlier saved versions remain recoverable in History.");
+                    crate::theme::heading(ui, "Delete Resource"); ui.label(trs(format!("Delete resource {id}?")));
+                    ui.label(tr("Undo can restore this edit before closing the project. Earlier saved versions remain recoverable in History."));
                     if ui.add(crate::kit::cmd("Delete")).clicked(){outcome=Some(self.apply(Command::DeleteResource{id:id.clone()}).map(|()|"Resource deleted. Commit saves the project.".into()));}
                     // Merge selected resource with its parent (UI-03): move its assignments and role links to
                     // another resource, the parent listed first, then delete it.
@@ -1658,24 +1676,24 @@ impl App {
                 },
                 Dialog::AssignResourceCalendar {resource_id,calendar_id} => {
                     crate::theme::heading(ui, "Select Resource Calendar");
-                    ui.label(format!("Resource: {resource_id}"));
+                    ui.label(trs(format!("Resource: {resource_id}")));
                     if let Some(s)=&self.session {
                         crate::layout::form_grid("assign-resource-calendar").show(ui, |ui| {
-                            let label=ui.label("Resource Calendar");
-                            egui::ComboBox::from_id_salt("resource-calendar-choice").selected_text(if calendar_id.is_empty(){"Not assigned".to_owned()}else{sam_domain::calendars::display_label(&s.document().input,calendar_id)}).width(310.).show_ui(ui,|ui| {
-                                ui.selectable_value(calendar_id,String::new(),"Not assigned");
+                            let label=ui.label(tr("Resource Calendar"));
+                            egui::ComboBox::from_id_salt("resource-calendar-choice").selected_text(told(if calendar_id.is_empty(){"Not assigned".to_owned()}else{sam_domain::calendars::display_label(&s.document().input,calendar_id)})).width(310.).show_ui(ui,|ui| {
+                                ui.selectable_value(calendar_id,String::new(),tr("Not assigned"));
                                 let keep=calendar_id.clone();for c in s.document().input.calendars().filter(|c|crate::calendar_dialog::serves_resources(c)||keep==c.id) {ui.selectable_value(calendar_id,c.id.clone(),sam_domain::calendars::display_label(&s.document().input,&c.id));}
                             }).response.labelled_by(label.id);
                             ui.end_row();
                         });
                     }
-                    ui.small(crate::resources::CALENDAR_NOTICE);
+                    ui.small(told(crate::resources::CALENDAR_NOTICE));
                     let(ok,cancel)=footer(ui,"Select");close=cancel;
                     if ok {outcome=Some(self.apply(Command::AssignResourceCalendar{resource_id:resource_id.clone(),calendar_id:(!calendar_id.is_empty()).then(||calendar_id.clone())}).map(|()|"Resource calendar applied. F9 recalculates; F10 commits.".into()));}
                 }
                 Dialog::AssignCalendar {activity_id,calendar_id} => {
                     crate::theme::heading(ui, "Select Activity Calendar");
-                    ui.label(format!("Activity: {activity_id}"));
+                    ui.label(trs(format!("Activity: {activity_id}")));
                     if let Some(s)=&self.session {
                         crate::layout::form_grid("assign-calendar").show(ui, |ui| {
                             let keep=calendar_id.clone();choose_named(ui,"Activity Calendar",calendar_id,s.document().input.calendars().filter(|c|crate::calendar_dialog::serves_activities(c)||keep==c.id).map(|c|(c.id.clone(),sam_domain::calendars::display_label(&s.document().input,&c.id))));
@@ -1686,7 +1704,7 @@ impl App {
                 }
                 Dialog::AssignWbs {activity_id,wbs} => {
                     crate::theme::heading(ui, "Select WBS");
-                    ui.label(format!("Activity: {activity_id}"));
+                    ui.label(trs(format!("Activity: {activity_id}")));
                     let current = self.session.as_ref().and_then(|s| s.document().input.activities.iter().find(|a| a.id == *activity_id).cloned());
                     if let Some(s)=&self.session {
                         crate::layout::form_grid("assign-wbs").show(ui, |ui| {
@@ -1725,9 +1743,9 @@ impl App {
                     crate::theme::heading(ui, "Review New Project");
                     ui.label(format!("{} · {}", preview.project, preview.name));
                     ui.label(preview.destination.display().to_string());
-                    ui.label(format!("Workspace root"));
-                    ui.label(format!("Planned Start {} · Data Date {}", crate::gantt::display_date_time(&preview.planned_start, false), crate::gantt::display_date_time(&preview.data_date, false)));
-                    ui.label(format!("Calendar {} · source rules", sam_domain::calendars::display_name(&preview.calendar)));
+                    ui.label(trs(format!("Workspace root")));
+                    ui.label(trs(format!("Planned Start {} · Data Date {}", crate::gantt::display_date_time(&preview.planned_start, false), crate::gantt::display_date_time(&preview.data_date, false))));
+                    ui.label(trs(format!("Calendar {} · source rules", sam_domain::calendars::display_name(&preview.calendar))));
                     let options = serde_json::to_value(&preview.settings).unwrap_or_default();
                     egui::ScrollArea::vertical().max_height(220.).show(ui, |ui| {
                         for (key, caption) in sam_commands::schedule_options::LABELS {
@@ -1735,7 +1753,7 @@ impl App {
                         }
                     });
                     if let Some(calculation) = &preview.calculation {
-                        crate::theme::strong(ui, "Calculated Dates");
+                        crate::theme::strong(ui, tr("Calculated Dates"));
                         egui::ScrollArea::vertical().id_salt("new-project-dates").max_height(140.)
 .show_rows(ui, 20., calculation.activities.len(), |ui, rows| {
                                 for row in &calculation.activities[rows] {
@@ -1756,7 +1774,7 @@ impl App {
                 },
                 Dialog::Project {name,start,date}=>{
                     crate::theme::heading(ui, "Project Details");crate::layout::form_grid("edit-project").show(ui,|ui|{text(ui,"Project Name",name,"");date_text(ui,"Planned Start",start,crate::date_picker::Kind::DateTime);date_text(ui,"Data Date",date,crate::date_picker::Kind::DateTime);});
-                    ui.small("The Data Date sets where remaining work starts and must not be before the Planned Start or any actual date.");
+                    ui.small(tr("The Data Date sets where remaining work starts and must not be before the Planned Start or any actual date."));
                     let(ok,cancel)=footer(ui,"Apply");close=cancel;if ok{outcome=Some(self.apply(Command::ProjectDetails {name:name.clone(),planned_start:start.clone(),data_date:date.clone()}).map(|()|"Project details updated".into()));}
                 },
                 Dialog::OpenProject=>{
@@ -1768,13 +1786,13 @@ impl App {
 .and_then(|l| self.portfolio_filter.as_ref().and_then(|(id, _)| l.portfolios.iter().find(|p| &p.id == id).map(|p| p.name.clone())))
 .unwrap_or_else(|| "All Projects".into());
                     ui.horizontal(|ui| {
-                        ui.label("Portfolio");
+                        ui.label(tr("Portfolio"));
                         let mut shown = portfolio_name.clone();
-                        ui.add(egui::TextEdit::singleline(&mut shown).desired_width(crate::layout::W_LONG).interactive(false)).widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Portfolio"));
-                        if ui.add(crate::kit::cmd("Choose\u{2026}")).on_hover_text("Choose which portfolio of projects to list").clicked() {
+                        ui.add(egui::TextEdit::singleline(&mut shown).desired_width(crate::layout::W_LONG).interactive(false)).widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, tr("Portfolio")));
+                        if ui.add(crate::kit::cmd("Choose\u{2026}")).on_hover_text(tr("Choose which portfolio of projects to list")).clicked() {
                             replacement = Some(Dialog::SelectPortfolio(Box::new(crate::portfolio_select_ui::SelectPortfolio::from_open())));
                         }
-                        ui.menu_button("Display", |ui| {
+                        ui.menu_button(tr("Display"), |ui| {
                             if ui.add(crate::kit::cmd("Refresh")).clicked() {
                                 if let Err(e) = self.refresh_projects() { self.dialog_error = Some(e); }
                                 ui.close();
@@ -1845,9 +1863,9 @@ impl App {
                     } else if let Some(i) = picked.selected {
                         selected = line_ids[i].clone();
                     }
-                    if let Some(error)=&self.list_error{ui.colored_label(CRITICAL,error);}
+                    if let Some(error)=&self.list_error{ui.colored_label(CRITICAL,told(error));}
                     let several = self.projects.items.iter().filter(|row| !row.group).count() > 1;
-                    if ui.add_enabled(several, crate::kit::cmd("Open Multiple Projects…")).on_disabled_hover_text("The workspace needs at least two projects").clicked() {
+                    if ui.add_enabled(several, crate::kit::cmd("Open Multiple Projects…")).on_disabled_hover_text(tr("The workspace needs at least two projects")).clicked() {
                         replacement = Some(Dialog::OpenTogether { ids: Default::default() });
                     }
                     ui.data_mut(|d| match &selected { Some(id) => { d.insert_temp(selected_key, id.clone()); } None => d.remove::<String>(selected_key) });
@@ -1911,7 +1929,7 @@ impl App {
                             }
                         }
                     });
-                    let (open, cancel) = footer_enabled(ui, "Open Selected Projects", ids.len() >= 2);
+                    let (open, cancel) = footer_why(ui, "Open Selected Projects", (ids.len() < 2).then_some("Tick two or more projects to open them together."));
                     close = cancel;
                     if open {
                         action = Some(Action::OpenTogether(ids.iter().cloned().collect()));
@@ -2206,17 +2224,24 @@ impl App {
                     if self.session.as_ref().is_some_and(|s| sam_commands::compat_conversion::is_legacy(s.document())) {
                         ui.add_space(crate::layout::SP_XS);
                         let can_convert = self.lan.can_edit();
-                        if ui.add_enabled(can_convert, egui::Button::new(CONVERT_BUTTON)).on_hover_text(CONVERT_HINT).on_disabled_hover_text("Only an editor can change how the project is calculated.").clicked() {
+                        if ui.add_enabled(can_convert, egui::Button::new(told(CONVERT_BUTTON))).on_hover_text(told(CONVERT_HINT)).on_disabled_hover_text(tr("Only an editor can change how the project is calculated.")).clicked() {
                             let eligible = self.session.as_ref().map(|s| sam_commands::compat_conversion::eligible(s.state())).unwrap_or(Ok(()));
                             match eligible.and_then(|()| self.apply(Command::ConvertToCompatRules)) {
                                 Ok(()) => close = true,
                                 Err(e) => outcome = Some(Err(e)),
                             }
                         }
-                        ui.small(CONVERT_HINT);
+                        ui.small(told(CONVERT_HINT));
                     }
                     let legacy = self.session.as_ref().is_some_and(|s| sam_commands::compat_conversion::is_legacy(s.document()));
-                    let (schedule, cancel) = footer_enabled(ui, "Schedule", self.lan.can_edit() && !legacy);
+                    let why = if !self.lan.can_edit() {
+                        Some("You can look at this project but not schedule it. Only an editor can.")
+                    } else if legacy {
+                        Some("Convert the project first, with the button above. Then it can be scheduled.")
+                    } else {
+                        None
+                    };
+                    let (schedule, cancel) = footer_why(ui, "Schedule", why);
                     close |= cancel;
                     if schedule { outcome = Some(self.preview_shared_schedule_options(ctx, Some(date.trim()), Some(settings))); }
                 },
@@ -2227,7 +2252,7 @@ impl App {
                     let converted = self.session.as_ref().is_some_and(|s| sam_commands::compat_conversion::is_converted(s.document()));
                     let changed = serde_json::to_value(&**settings).ok() != serde_json::to_value(&**original).ok();
                     if legacy && editable && !*asking
-                        && ui.add_enabled(!changed, egui::Button::new(CONVERT_BUTTON)).on_hover_text(CONVERT_HINT).clicked()
+                        && ui.add_enabled(!changed, egui::Button::new(told(CONVERT_BUTTON))).on_hover_text(told(CONVERT_HINT)).clicked()
                     {
                         match self.apply(Command::ConvertToCompatRules) {
                             Ok(()) => close = true,
@@ -2235,10 +2260,10 @@ impl App {
                         }
                     }
                     if *asking && editable {
-                        ui.label("Save the changes to Schedule Options?");
+                        ui.label(tr("Save the changes to Schedule Options?"));
                         ui.add_space(crate::layout::SP_SM);
-                        ui.label("Yes saves only the options to the shared project, after you review them. Nothing is calculated, and the results of the last Schedule stay until you run Schedule again.");
-                        ui.label("No discards your changes.");
+                        ui.label(tr("Yes saves only the options to the shared project, after you review them. Nothing is calculated, and the results of the last Schedule stay until you run Schedule again."));
+                        ui.label(tr("No discards your changes."));
                         ui.add_space(crate::layout::SP_SM);
                         ui.horizontal(|ui| {
                             if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Yes"), crate::kit::cmd("Yes")).clicked() || enter_pressed(ui) {
@@ -2263,7 +2288,7 @@ impl App {
 .max_height((ctx.content_rect().height() - 240.).max(160.))
 .show(ui, |ui| { ui.add_enabled_ui(editable, |ui| schedule_options(ui, settings, *advanced, editable, converted, critical)); }));
                     if editable {
-                        ui.small("OK uses these options for Schedule, which previews them. Close can save them on their own, without scheduling.");
+                        ui.small(tr("OK uses these options for Schedule, which previews them. Close can save them on their own, without scheduling."));
                         ui.horizontal(|ui| {
                             if crate::dialogs::column_button(ui, crate::theme::primary_button("OK")).clicked() || crate::dialogs::enter_pressed(ui) {
                                 replacement = Some(Dialog::SharedSchedule { date: date.clone(), settings: settings.clone() });
@@ -2279,7 +2304,7 @@ impl App {
                             }
                         });
                     } else {
-                        ui.label("Read-only Schedule Options");
+                        ui.label(tr("Read-only Schedule Options"));
                         close = crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked();
                     }
                     }
@@ -2290,7 +2315,7 @@ impl App {
                     // project's own element is named by the project.
                     let code_editable=!(*existing&&parent.is_empty());
                     crate::layout::form_grid("wbs-form").show(ui,|ui|{
-                        let label=ui.add_enabled(code_editable,egui::Label::new("WBS Code"));
+                        let label=ui.add_enabled(code_editable,egui::Label::new(tr("WBS Code")));
                         ui.add_enabled_ui(code_editable,|ui|ui.add_sized([310.,ui.spacing().interact_size.y],egui::TextEdit::singleline(id))).inner.labelled_by(label.id);ui.end_row();
                         text(ui,"WBS Name",name,"");
                         if !(parent.is_empty()&&*existing) && let Some(s)=&self.session{choose(ui,"Parent WBS",parent,s.document().wbs_names.iter().filter(|(key,_)|*key!=id).map(|(k,v)|(k.clone(),v.clone())));}
@@ -2314,13 +2339,13 @@ impl App {
                 Dialog::WorkProducts(draft) => { (close, outcome) = draft.show(self, ui); },
                 Dialog::WbsPaste {source,parent,id,name,activities}=>{
                     crate::theme::heading(ui, "Paste WBS Branch");
-                    ui.label(format!("Copy of {} {}",source,self.session.as_ref().and_then(|s|s.document().wbs_names.get(source.as_str())).cloned().unwrap_or_default()));
+                    ui.label(trs(format!("Copy of {} {}",source,self.session.as_ref().and_then(|s|s.document().wbs_names.get(source.as_str())).cloned().unwrap_or_default())));
                     crate::layout::form_grid("wbs-paste-form").show(ui,|ui|{
                         text(ui,"New WBS Code",id,"");
                         text(ui,"New WBS Name",name,"Blank keeps the copied name");
                         if let Some(s)=&self.session{choose(ui,"Paste under",parent,s.document().wbs_names.iter().map(|(k,v)|(k.clone(),v.clone())));}
                     });
-                    ui.checkbox(activities,"Copy the activities in the branch");
+                    ui.checkbox(activities,tr("Copy the activities in the branch"));
                     let(ok,cancel)=footer(ui,"Paste");close=cancel;if ok {let command=Command::PasteWbsBranch {source:source.clone(),parent:parent.clone(),id:id.trim().to_string(),name:if name.trim().is_empty(){None}else{Some(name.trim().to_string())},activities:*activities};
                         outcome=Some(self.apply(command).map(|()|{self.selected_wbs=id.trim().to_string();"WBS branch pasted. Undo is available.".into()}));}
                 },
@@ -2353,14 +2378,14 @@ impl App {
                     crate::layout::form_grid("activity-form").show(ui,|ui|{
                         text(ui,"Activity ID",id,"");
                         text(ui,"Activity Name",name,"");
-                        let label=ui.label("Project"); ui.add_enabled(false, egui::TextEdit::singleline(&mut project_name.clone()).cell_width(310.)).labelled_by(label.id); ui.end_row();
+                        let label=ui.label(tr("Project")); ui.add_enabled(false, egui::TextEdit::singleline(&mut project_name.clone()).cell_width(310.)).labelled_by(label.id); ui.end_row();
                         choice_row(ui,"Activity Type",activity_type,&ACTIVITY_TYPES,true);
                         choice_row(ui,"Duration Type",duration_type,&DURATION_TYPES,true);
                         choice_row(ui,"% Complete Type",percent_complete_type,&PERCENT_COMPLETE_TYPES,true);
                         choose_named(ui,"Activity Calendar",calendar,calendars.into_iter());
                         choose(ui,"WBS",wbs,wbs_items.into_iter());
                         duration_row(ui,"Original Duration",duration,duration_open);
-                        let label=ui.label("Responsible Manager"); ui.add_enabled(false, egui::TextEdit::singleline(&mut manager.clone()).cell_width(310.)).labelled_by(label.id); ui.end_row();
+                        let label=ui.label(tr("Responsible Manager")); ui.add_enabled(false, egui::TextEdit::singleline(&mut manager.clone()).cell_width(310.)).labelled_by(label.id); ui.end_row();
                     });
                     let(ok,cancel)=footer(ui,"Apply");close=cancel;if ok {
                         let form = crate::activity_form::Form {
@@ -2382,7 +2407,7 @@ impl App {
                     crate::layout::form_grid("link-form").show(ui,|ui|{
                         if *existing {
                             for (label,id) in [("Predecessor",pred.as_str()),("Successor",succ.as_str())] {
-                                let caption=ui.label(label);
+                                let caption=ui.label(told(label));
                                 let name=self.session.as_ref().and_then(|s|s.document().activity_names.get(id)).map(String::as_str).unwrap_or("");
                                 ui.add_enabled(false, egui::TextEdit::singleline(&mut format!("{id}  {name}")).cell_width(310.)).labelled_by(caption.id);ui.end_row();
                             }
@@ -2395,8 +2420,16 @@ impl App {
                         crate::compat_fields::duration_row(ui,"Lag",lag,true);
                         ui.label("");ui.colored_label(CRITICAL,parsed.as_ref().err().map(String::as_str).unwrap_or(" "));ui.end_row();
                     });
-                    let ready = parsed.is_ok() && !pred.is_empty() && !succ.is_empty() && pred != succ;
-                    let(ok,cancel)=footer_enabled(ui,if *existing {"Apply"} else {"Assign"},ready);close=cancel;
+                    let why = if pred.is_empty() || succ.is_empty() {
+                        Some("Choose the predecessor and the successor.")
+                    } else if pred == succ {
+                        Some("An activity cannot follow itself. Choose two different ones.")
+                    } else if parsed.is_err() {
+                        Some("Correct the lag first.")
+                    } else {
+                        None
+                    };
+                    let(ok,cancel)=footer_why(ui,if *existing {"Apply"} else {"Assign"},why);close=cancel;
                     if ok {outcome=Some(parsed.and_then(|lag_hours|self.apply(if *existing {
                         Command::SetRelationshipPrecise {predecessor:pred.clone(),successor:succ.clone(),relationship_type:relationship_type.clone(),lag_hours}
                     }else{Command::AddRelationshipPrecise {predecessor:pred.clone(),successor:succ.clone(),relationship_type:relationship_type.clone(),lag_hours}}))
@@ -2406,7 +2439,7 @@ impl App {
                     crate::theme::heading(ui, format!("Delete {}?",if *wbs{"WBS"}else{"Activity"}));
                     let shown_name=if *wbs{self.session.as_ref().and_then(|s|s.document().wbs_names.get(id.as_str()).cloned()).unwrap_or_default()}else{self.session.as_ref().and_then(|s|s.document().activity_names.get(id.as_str()).cloned()).unwrap_or_default()};
                     ui.label(if shown_name.is_empty(){id.clone()}else{format!("{id}  {shown_name}")});
-                    ui.label(if *wbs{"A WBS can be deleted only when it has no children or activities."}else{"This also removes the activity's relationships. Undo restores both."});
+                    ui.label(if *wbs{tr("A WBS can be deleted only when it has no children or activities.")}else{tr("This also removes the activity's relationships. Undo restores both.")});
                     let(ok,cancel)=footer(ui,"Delete");close=cancel;if ok {outcome=Some(self.apply(if *wbs{Command::DeleteWbs {id:id.clone()}}else{Command::DeleteActivity {id:id.clone()}}).map(|()|{self.select_activity(String::new());self.selected_wbs=self.project_root();"Deleted. Undo is available.".into()}));}
                 },
                 Dialog::Schedule {date,log}=>{
@@ -2419,17 +2452,17 @@ impl App {
                     if own {*date=own_date.clone();}
                     crate::schedule_window::data_date_section(ui,1,&mut own,date);
                     crate::schedule_window::set_own_data_date(&window_ctx,own);
-                    if self.session.as_ref().is_some_and(|s|s.state().accepted_leveling.is_some()) {ui.colored_label(COPPER_TEXT,"Same inputs preserve the accepted leveling scenario. Changing Data Date or options removes it; Undo restores it.");}
+                    if self.session.as_ref().is_some_and(|s|s.state().accepted_leveling.is_some()) {ui.colored_label(COPPER_TEXT,tr("Same inputs preserve the accepted leveling scenario. Changing Data Date or options removes it; Undo restores it."));}
                     if self.session.as_ref().is_some_and(|s|s.document().settings.calculation_rules.is_none()) {
                         ui.add_space(crate::layout::SP_XS);
-                        if ui.button(CONVERT_BUTTON).on_hover_text(CONVERT_HINT).clicked() {
+                        if ui.button(told(CONVERT_BUTTON)).on_hover_text(told(CONVERT_HINT)).clicked() {
                             match self.apply(Command::ConvertToCompatRules) {Ok(())=>close=true,Err(e)=>outcome=Some(Err(e)),}
                         }
                     }
                     // The standard Schedule window carries no notes about how the schedule is calculated; SAM's note on Resource
                     // Dependent scheduling stays in Help.
                     let admission=self.session.as_ref().map(|s|sam_commands::require_schedule_calculation(s.document()));
-                    if let Some(Err(reason))=&admission {ui.colored_label(CRITICAL,reason);}
+                    if let Some(Err(reason))=&admission {ui.colored_label(CRITICAL,told(reason));}
                     let mut log_options=crate::schedule_window::log_options(&window_ctx);
                     if log_options.path.is_empty() && !log.trim().is_empty() {log_options.path=log.clone();}
                     crate::schedule_window::log_section(ui,&mut log_options);
@@ -2468,7 +2501,7 @@ impl App {
                     let converted=self.session.as_ref().is_some_and(|s|sam_commands::compat_conversion::is_converted(s.document()));
                     let changed=serde_json::to_value(&**settings).ok()!=serde_json::to_value(&saved).ok();
                     if legacy && !*asking
-                        && ui.add_enabled(!changed, egui::Button::new(CONVERT_BUTTON)).on_hover_text(CONVERT_HINT).clicked()
+                        && ui.add_enabled(!changed, egui::Button::new(told(CONVERT_BUTTON))).on_hover_text(told(CONVERT_HINT)).clicked()
                     {
                         match self.apply(Command::ConvertToCompatRules) {
                             Ok(()) => close = true,
@@ -2476,10 +2509,10 @@ impl App {
                         }
                     }
                     if *asking {
-                        ui.label("Save the changes to Schedule Options?");
+                        ui.label(tr("Save the changes to Schedule Options?"));
                         ui.add_space(crate::layout::SP_SM);
-                        ui.label("Yes saves only the options, after you review them. Nothing is calculated, and the results of your last Schedule stay until you run Schedule again.");
-                        ui.label("No discards your changes.");
+                        ui.label(tr("Yes saves only the options, after you review them. Nothing is calculated, and the results of your last Schedule stay until you run Schedule again."));
+                        ui.label(tr("No discards your changes."));
                         ui.add_space(crate::layout::SP_SM);
                         ui.horizontal(|ui|{
                             if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Yes"), crate::kit::cmd("Yes")).clicked() || enter_pressed(ui) {match self.apply(Command::SaveScheduleOptions{settings:(**settings).clone()}) {Ok(())=>replacement=Some(Dialog::Schedule{date:date.clone(),log:String::new()}),Err(e)=>outcome=Some(Err(e)),}}
@@ -2495,8 +2528,8 @@ impl App {
                         let (mut close_pressed,mut cancel_pressed,mut default_pressed)=(false,false,false);
                         ui.horizontal_top(|ui|{
                             ui.vertical(|ui|{
-                                let caption=ui.label("Use scheduling options from");
-                                egui::ComboBox::from_id_salt("schedule-options-from").width(400.).selected_text(from.as_str())
+                                let caption=ui.label(tr("Use scheduling options from"));
+                                egui::ComboBox::from_id_salt("schedule-options-from").width(400.).selected_text(word(from.as_str()))
 .show_ui(ui,|ui|{ let _=ui.selectable_label(true,from.as_str()); }).response.labelled_by(caption.id);
                                 ui.add_space(crate::layout::SP_SM);
                                 ui.horizontal(|ui|{if crate::theme::tab(ui, !*advanced, "General").clicked() { *advanced = false; } if crate::theme::tab(ui, *advanced, "Advanced").clicked() { *advanced = true; }});
@@ -2540,26 +2573,26 @@ impl App {
                     crate::kit::rule(ui);
                     if let Some(direction)=match file_action {FileAction::Import=>Some(crate::import_export_wizards::Direction::Import),FileAction::ExportSam|FileAction::ExportCsv|FileAction::ExportXer|FileAction::ExportGroupXer|FileAction::ExportXerNames|FileAction::ExportXerSourceEdits|FileAction::ExportXml=>Some(crate::import_export_wizards::Direction::Export),_=>None} {crate::import_export_wizards::show(ui,direction);}
                     if *file_action==FileAction::Import && !crate::app::in_tryout() {if let Some(next)=crate::exchange_formats_ui::import_tabs(ui,crate::exchange_formats_ui::ImportTab::Sam,path,false){replacement=Some(next);}}
-                    if *file_action==FileAction::ExportSource {ui.label("Saves the file the project was imported from, exactly as it was. Your later edits and SAM's calculated dates are not included.");}
+                    if *file_action==FileAction::ExportSource {ui.label(tr("Saves the file the project was imported from, exactly as it was. Your later edits and SAM's calculated dates are not included."));}
                     if matches!(file_action,FileAction::ExportSam|FileAction::ExportCsv|FileAction::ExportXer|FileAction::ExportGroupXer|FileAction::ExportXerNames|FileAction::ExportXerSourceEdits|FileAction::ExportXml) {
                         let previous=*file_action;
                         ui.horizontal_wrapped(|ui| {
-                            if !crate::app::in_tryout() { ui.selectable_value(file_action,FileAction::ExportSam,"SAM project (.sam.json)"); }
-                            ui.selectable_value(file_action,FileAction::ExportCsv,"Schedule table (.csv)");
+                            if !crate::app::in_tryout() { ui.selectable_value(file_action,FileAction::ExportSam,tr("SAM project (.sam.json)")); }
+                            ui.selectable_value(file_action,FileAction::ExportCsv,tr("Schedule table (.csv)"));
                             if self.session.as_ref().is_some_and(|s|s.document().source_xer.is_some()) {
-                                ui.selectable_value(file_action,FileAction::ExportXer,"XER (.xer)");
-                                ui.selectable_value(file_action,FileAction::ExportXerNames,"Source name edits (.xer)");
-                                ui.selectable_value(file_action,FileAction::ExportXerSourceEdits,"Source names + Activity IDs (.xer)");
+                                ui.selectable_value(file_action,FileAction::ExportXer,tr("XER (.xer)"));
+                                ui.selectable_value(file_action,FileAction::ExportXerNames,tr("Source name edits (.xer)"));
+                                ui.selectable_value(file_action,FileAction::ExportXerSourceEdits,tr("Source names + Activity IDs (.xer)"));
                             } else {
-                                ui.selectable_value(file_action,FileAction::ExportXer,"XER (.xer)");
+                                ui.selectable_value(file_action,FileAction::ExportXer,tr("XER (.xer)"));
                             }
                             // The standard behaviour writes XML from any project.
-                            ui.selectable_value(file_action,FileAction::ExportXml,"XML (.xml, .zip)");
+                            ui.selectable_value(file_action,FileAction::ExportXml,tr("XML (.xml, .zip)"));
                             if !self.open_projects.other.is_empty()
                                 && self.session.iter().chain(self.open_projects.other.values())
 .any(|session| !session.document().interproject_relationships.is_empty())
                             {
-                                ui.selectable_value(file_action,FileAction::ExportGroupXer,"Linked schedule (.xer)");
+                                ui.selectable_value(file_action,FileAction::ExportGroupXer,tr("Linked schedule (.xer)"));
                             }
                             if let Some(next)=crate::exchange_formats_ui::export_tabs(ui,None,path){replacement=Some(next);}
                         });
@@ -2577,10 +2610,10 @@ impl App {
                     }
                     if *file_action==FileAction::ExportXerSourceEdits { ui.label(sam_exchange::source_codes::GUIDANCE); }
                     if *file_action==FileAction::ExportXerNames {
-                        ui.label("Write project dates, numbering defaults, WBS parent changes and project, WBS and activity name edits into a new copy of the attached source schedule.");
+                        ui.label(tr("Write project dates, numbering defaults, WBS parent changes and project, WBS and activity name edits into a new copy of the attached source schedule."));
                         ui.small(sam_exchange::source_names::REQUIRED_UNCHANGED);
-                        ui.small("Everything else in the file is kept as it was, including data SAM does not use.");
-                        ui.small("Dates from the original file are kept as reference values; SAM's own calculated dates are not included. Automatic scheduling, leveling, assignment-cost and calendar-conversion choices are not exported. Use SAM project (.sam.json) to keep all your edits.");
+                        ui.small(tr("Everything else in the file is kept as it was, including data SAM does not use."));
+                        ui.small(tr("Dates from the original file are kept as reference values; SAM's own calculated dates are not included. Automatic scheduling, leveling, assignment-cost and calendar-conversion choices are not exported. Use SAM project (.sam.json) to keep all your edits."));
                     }
                     let reviewed_xer=matches!(file_action,FileAction::ExportXer|FileAction::ExportGroupXer);
                     let old_path=reviewed_xer.then(||path.clone());
@@ -2597,13 +2630,13 @@ impl App {
                                 text(ui,"Currency code",currency,"CAD");
                             });
                         }
-                        ui.checkbox(xer_inputs_only,"Inputs only");
+                        ui.checkbox(xer_inputs_only,tr("Inputs only"));
                         let old_version=self.xer_export_version.clone();
                         let default_version=self.session.as_ref().map_or(sam_exchange::xer_version::DEFAULT,|s|s.default_xer_version());
                         ui.horizontal(|ui| {
-                            let label_response=ui.label("Version");
+                            let label_response=ui.label(tr("Version"));
                             let shown=if self.xer_export_version.is_empty() {default_version} else {self.xer_export_version.as_str()}.to_owned();
-                            egui::ComboBox::from_id_salt("xer-export-version").selected_text(shown).show_ui(ui,|ui| {
+                            egui::ComboBox::from_id_salt("xer-export-version").selected_text(word(shown)).show_ui(ui,|ui| {
                                 for version in sam_exchange::xer_version::VERSIONS {
                                     let mut chosen=if self.xer_export_version.is_empty() {default_version.to_owned()} else {self.xer_export_version.clone()};
                                     if ui.selectable_value(&mut chosen,version.to_owned(),version).clicked() {
@@ -2641,20 +2674,20 @@ impl App {
                     }
                     let dict_import=matches!(file_action,FileAction::ImportResourcesXer|FileAction::ImportRolesXer);
                     if dict_import && let Some((_,lines))=xer_preview {
-                        ui.label("Import Preview");
+                        ui.label(tr("Import Preview"));
                         egui::ScrollArea::vertical().id_salt("dictionary-import-preview").max_height(220.0).show(ui,|ui| {
-                            for line in lines {ui.label(line.as_str());}
+                            for line in lines {ui.label(told(line.as_str()));}
                         });
                     }
                     if reviewed_xer && let Some((_,warnings))=xer_preview {
-                        ui.label("Export Preview");
+                        ui.label(tr("Export Preview"));
                         egui::ScrollArea::vertical().max_height(220.0).show(ui,|ui| {
-                            for warning in warnings {ui.label(warning.as_str());}
+                            for warning in warnings {ui.label(told(warning.as_str()));}
                         });
                     }
-                    if matches!(file_action,FileAction::ImportObsXer|FileAction::ImportObsXml) {ui.label("Reads an XER or XML file and adds the OBS elements the OBS does not hold yet, matched by name path. Nothing is removed or renamed.");}
-                    if matches!(file_action,FileAction::ImportCodesXer|FileAction::ImportThresholdsXer) {ui.label("Reads an XER file and shows the records it holds in Review Changes for the open project. Nothing is saved until you Commit.");}
-                    if matches!(file_action, FileAction::ImportCodesXml) { ui.label("Review the XML project and resource code definitions and assignments for the open project."); }
+                    if matches!(file_action,FileAction::ImportObsXer|FileAction::ImportObsXml) {ui.label(tr("Reads an XER or XML file and adds the OBS elements the OBS does not hold yet, matched by name path. Nothing is removed or renamed."));}
+                    if matches!(file_action,FileAction::ImportCodesXer|FileAction::ImportThresholdsXer) {ui.label(tr("Reads an XER file and shows the records it holds in Review Changes for the open project. Nothing is saved until you Commit."));}
+                    if matches!(file_action, FileAction::ImportCodesXml) { ui.label(tr("Review the XML project and resource code definitions and assignments for the open project.")); }
                     let(ok,cancel)=footer(ui,if matches!(file_action,FileAction::Import|FileAction::OpenWorkspace|FileAction::ImportCodesXer|FileAction::ImportCodesXml|FileAction::ImportThresholdsXer|FileAction::ImportObsXer|FileAction::ImportObsXml){if matches!(file_action,FileAction::OpenWorkspace){"Open"}else{"Import"}}else if dict_import{if xer_preview.is_none(){"Preview"}else{"Apply"}}else if reviewed_xer && xer_preview.is_none(){"Preview"}else{"Save"});
                     close=cancel;
                     let ok=ok&&!(*file_action==FileAction::ExportXer&&self.xer_version_notice);
@@ -2794,9 +2827,9 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                 Dialog::History {id}=>{
                     crate::theme::heading(ui, format!("Revision History \u{2014} {id}"));
                     if self.lan.active() { self.shared_history_body(ui); } else {
-                    ui.label("Restore brings back the old inputs. Commit saves them as a new version, even if the current project is damaged.");
+                    ui.label(tr("Restore brings back the old inputs. Commit saves them as a new version, even if the current project is damaged."));
                     if let Some(store)=&self.store {match store.history(id){
-                        Ok(revisions)=>{if revisions.is_empty(){ui.label("No committed revisions are available.");}
+                        Ok(revisions)=>{if revisions.is_empty(){ui.label(tr("No committed revisions are available."));}
                             // One row per committed revision, newest first: what that revision held and how it differs from the one before.
                             // Read once per opening (cached against the newest revision), not on every frame.
                             let facts_key=egui::Id::new(("revision-history-facts",id.as_str(),revisions.first().copied()));
@@ -2814,11 +2847,11 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                                     for h in ["Revision","Data date","Contents","Change from the one before",""] {crate::theme::strong(ui, h);}
                                     ui.end_row();
                                     for (n,(r,fact)) in facts.iter().enumerate(){
-                                        ui.label(if Some(*r)==newest {format!("{r} (current)")} else {r.to_string()});
+                                        ui.label(if Some(*r)==newest {trs(format!("{r} (current)"))} else {r.to_string()});
                                         match fact {
                                             Some((acts,rels,date))=>{
                                                 ui.label(if date.is_empty() {"\u{2014}".to_string()} else {date.clone()});
-                                                ui.label(format!("{acts} activities, {rels} relationships"));
+                                                ui.label(trs(format!("{acts} activities, {rels} relationships")));
                                                 let note=match facts.get(n+1).and_then(|f|f.1.as_ref()) {
                                                     Some((pa,pr,_))=>{
                                                         let (da,dr)=(*acts as i64-*pa as i64,*rels as i64-*pr as i64);
@@ -2826,19 +2859,19 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                                                     },
                                                     None=>if n+1==facts.len() && revisions.len()==facts.len() {"First saved version".to_string()} else {String::new()},
                                                 };
-                                                ui.label(note);
+                                                ui.label(told(note));
                                             },
-                                            None=>{ui.label("");ui.label("Could not be read");ui.label("");}
+                                            None=>{ui.label("");ui.label(tr("Could not be read"));ui.label("");}
                                         }
                                         ui.horizontal(|ui|{
-                                            if ui.button(format!("Restore revision {r}")).clicked(){action=Some(Action::Recover(id.clone(),*r));close=true;}
-                                            if ui.button(format!("Export revision {r}\u{2026}")).clicked(){replacement=Some(Dialog::ExportRevision{id:id.clone(),revision:*r,path:store.path().parent().unwrap_or(Path::new(".")).join(recovery_name(id,*r)).display().to_string()});}
+                                            if ui.button(trs(format!("Restore revision {r}"))).clicked(){action=Some(Action::Recover(id.clone(),*r));close=true;}
+                                            if ui.button(trs(format!("Export revision {r}\u{2026}"))).clicked(){replacement=Some(Dialog::ExportRevision{id:id.clone(),revision:*r,path:store.path().parent().unwrap_or(Path::new(".")).join(recovery_name(id,*r)).display().to_string()});}
                                         });
                                         ui.end_row();
                                     }
                                 });
                             });
-                            if revisions.len()>facts.len() {ui.small(format!("Showing the newest {} of {} revisions.",facts.len(),revisions.len()));}
+                            if revisions.len()>facts.len() {ui.small(trs(format!("Showing the newest {} of {} revisions.",facts.len(),revisions.len())));}
                         },
                         Err(e)=>outcome=Some(Err(e))
                     }}
@@ -2851,13 +2884,13 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                     if let Some(next)=crate::exchange_formats_ui::import_tabs(ui,crate::exchange_formats_ui::ImportTab::Xer,path,shared){replacement=Some(next);}
                     path_text(ui,path,crate::file_picker::Kind::Open);
                     crate::layout::form_grid("xer-import").show(ui,|ui| {
-                        let label=ui.label("File encoding");
-                        egui::ComboBox::from_id_salt("encoding").width(310.).selected_text(if encoding=="windows1252"{"Windows-1252"}else{"UTF-8"}).show_ui(ui,|ui| {
-                            ui.selectable_value(encoding,"windows1252".into(),"Windows-1252");ui.selectable_value(encoding,"utf8".into(),"UTF-8");
+                        let label=ui.label(tr("File encoding"));
+                        egui::ComboBox::from_id_salt("encoding").width(310.).selected_text(if encoding=="windows1252"{tr("Windows-1252")}else{tr("UTF-8")}).show_ui(ui,|ui| {
+                            ui.selectable_value(encoding,"windows1252".into(),tr("Windows-1252"));ui.selectable_value(encoding,"utf8".into(),tr("UTF-8"));
                         }).response.labelled_by(label.id);ui.end_row();
                     });
                     // The browser try-out has no workspace lists to keep or update: no Global Data choices there.
-                    if !crate::app::in_tryout() { ui.add_space(crate::layout::SP_SM);crate::theme::strong(ui, "Global Data"); }
+                    if !crate::app::in_tryout() { ui.add_space(crate::layout::SP_SM);crate::theme::strong(ui, tr("Global Data")); }
                     #[cfg(target_arch = "wasm32")]
                     let mut waiting_policy = sam_domain::obs::ImportPolicy::default();
                     #[cfg(target_arch = "wasm32")]
@@ -2896,12 +2929,12 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                         responsible_manager_import_policy(ui, policy);
                         global_data_actions(ui, globals);
                     }
-                    ui.add_space(crate::layout::SP_SM);crate::theme::strong(ui, "Local calculation choices");
-                    ui.small("These choices are not established by the imported XER fields.");
-                    ui.checkbox(&mut context.automatic_scheduling,"Schedule automatically when a change affects dates");
-                    ui.checkbox(&mut context.level_during_scheduling,"Level resources during scheduling");
-                    ui.checkbox(&mut context.recalculate_assignment_costs,"Recalculate assignment costs after scheduling");
-                    ui.checkbox(&mut context.admin_use_assigned_calendar_conversions,"Use assigned calendar conversion factors");
+                    ui.add_space(crate::layout::SP_SM);crate::theme::strong(ui, tr("Local calculation choices"));
+                    ui.small(tr("These choices are not established by the imported XER fields."));
+                    ui.checkbox(&mut context.automatic_scheduling,tr("Schedule automatically when a change affects dates"));
+                    ui.checkbox(&mut context.level_during_scheduling,tr("Level resources during scheduling"));
+                    ui.checkbox(&mut context.recalculate_assignment_costs,tr("Recalculate assignment costs after scheduling"));
+                    ui.checkbox(&mut context.admin_use_assigned_calendar_conversions,tr("Use assigned calendar conversion factors"));
                     let(ok,cancel)=footer(ui,"Preview Import");close=cancel;
                     let stored_ids:std::collections::BTreeSet<String>=self.store.as_ref().and_then(|s|s.list().ok()).map(|l|l.into_iter().map(|p|p.id).collect()).unwrap_or_default();
                     browser_call::show_working(ui);
@@ -2945,14 +2978,14 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                     crate::theme::heading(ui, "Import");crate::kit::rule(ui);
                     let shared = self.import_server().is_some();
                     if let Some(next)=crate::exchange_formats_ui::import_tabs(ui,crate::exchange_formats_ui::ImportTab::Xml,path,shared){replacement=Some(next);}
-                    ui.label(crate::xml_exchange_ui::IMPORT_HELP);
+                    ui.label(told(crate::xml_exchange_ui::IMPORT_HELP));
                     path_text(ui,path,crate::file_picker::Kind::Open);
-                    ui.add_space(crate::layout::SP_SM);crate::theme::strong(ui, "Local calculation choices");
-                    ui.small("These choices are not established by the imported XML.");
-                    ui.checkbox(&mut context.automatic_scheduling,"Schedule automatically when a change affects dates");
-                    ui.checkbox(&mut context.level_during_scheduling,"Level resources during scheduling");
-                    ui.checkbox(&mut context.recalculate_assignment_costs,"Recalculate assignment costs after scheduling");
-                    ui.checkbox(&mut context.admin_use_assigned_calendar_conversions,"Use assigned calendar conversion factors");
+                    ui.add_space(crate::layout::SP_SM);crate::theme::strong(ui, tr("Local calculation choices"));
+                    ui.small(tr("These choices are not established by the imported XML."));
+                    ui.checkbox(&mut context.automatic_scheduling,tr("Schedule automatically when a change affects dates"));
+                    ui.checkbox(&mut context.level_during_scheduling,tr("Level resources during scheduling"));
+                    ui.checkbox(&mut context.recalculate_assignment_costs,tr("Recalculate assignment costs after scheduling"));
+                    ui.checkbox(&mut context.admin_use_assigned_calendar_conversions,tr("Use assigned calendar conversion factors"));
                     let(ok,cancel)=footer(ui,"Preview Import");close=cancel;
                     browser_call::show_working(ui);
                     if (ok || browser_call::working(ui.ctx(), "shared-import-preview")) && shared {
@@ -2995,7 +3028,7 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                 },
                 Dialog::XmlPreview {projects, copies, stored}=>{
                     crate::theme::heading(ui, "XML Import Preview");
-                    if projects.len() > 1 { ui.label(format!("{} projects in this file", projects.len())); }
+                    if projects.len() > 1 { ui.label(trs(format!("{} projects in this file", projects.len()))); }
                     // r36-A: a stored ID is replaced or added as a copy, as the XER import offers; the new ID is named.
                     let ids: Vec<String> = projects.iter().map(|(_, report, _)| report.project_id.clone()).collect();
                     let planned = sam_commands::obs_import::planned_copy_ids(&ids, copies, stored);
@@ -3009,10 +3042,10 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                                 let id = &report.project_id;
                                 let mut copy = copies.contains(id);
                                 ui.horizontal(|ui| {
-                                    let label = ui.label(format!("{id} is already in this workspace"));
-                                    egui::ComboBox::from_id_salt(("xml-import-action", i)).selected_text(if copy { "Add as copy" } else { "Replace Project" }).show_ui(ui, |ui| {
-                                        ui.selectable_value(&mut copy, false, "Replace Project");
-                                        ui.selectable_value(&mut copy, true, "Add as copy");
+                                    let label = ui.label(trs(format!("{id} is already in this workspace")));
+                                    egui::ComboBox::from_id_salt(("xml-import-action", i)).selected_text(if copy { tr("Add as copy") } else { tr("Replace Project") }).show_ui(ui, |ui| {
+                                        ui.selectable_value(&mut copy, false, tr("Replace Project"));
+                                        ui.selectable_value(&mut copy, true, tr("Add as copy"));
                                     }).response.labelled_by(label.id);
                                 });
                                 if copy {
@@ -3021,14 +3054,14 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                                     copies.remove(id);
                                 }
                                 match (copy, planned.as_ref().ok().and_then(|p| p.get(id))) {
-                                    (true, Some(new)) => { ui.label(format!("{id} is already in this workspace, so this copy is added as a new project {new}. The stored project is not changed.")); }
-                                    (true, None) => { ui.label(format!("{id} cannot be added as a copy. Choose Replace Project.")); }
-                                    (false, _) => { ui.label(format!("Replace {id} (version {revision}). Revision History keeps the current project.")); }
+                                    (true, Some(new)) => { ui.label(trs(format!("{id} is already in this workspace, so this copy is added as a new project {new}. The stored project is not changed."))); }
+                                    (true, None) => { ui.label(trs(format!("{id} cannot be added as a copy. Choose Replace Project."))); }
+                                    (false, _) => { ui.label(trs(format!("Replace {id} (version {revision}). Revision History keeps the current project."))); }
                                 }
                             }
                         }
                     });
-                    if let Err(error) = &planned { ui.label(error.as_str()); }
+                    if let Err(error) = &planned { ui.label(told(error.as_str())); }
                     let replacing = projects.iter().any(|(_, report, r)| r.is_some() && !copies.contains(&report.project_id));
                     let copying = projects.iter().any(|(_, report, r)| r.is_some() && copies.contains(&report.project_id));
                     let(ok,cancel)=footer(ui,if replacing { "Review Replacement" } else if copying { "Review Import" } else { "Continue" });close=cancel;
@@ -3052,17 +3085,17 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                 },
                 Dialog::SharedImportChoices {request, file_ids, held, stored, copies}=>{
                     crate::theme::heading(ui, "Projects Already on the Server");
-                    ui.small("Choose for each project. Replace keeps the previous version in Revision History. Add as copy stores the file's project as a new project (ID-1, ID-2 ...) and leaves the stored one as it is.");
+                    ui.small(tr("Choose for each project. Replace keeps the previous version in Revision History. Add as copy stores the file's project as a new project (ID-1, ID-2 ...) and leaves the stored one as it is."));
                     let planned = sam_commands::obs_import::planned_copy_ids(file_ids, copies, stored);
                     egui::ScrollArea::vertical().id_salt("shared-import-choices").max_height(360.).show(ui, |ui| {
                         for (i, (id, revision)) in held.iter().enumerate() {
                             crate::kit::rule(ui);
                             let mut copy = copies.contains(id);
                             ui.horizontal(|ui| {
-                                let label = ui.label(format!("{id} is already on the server"));
-                                egui::ComboBox::from_id_salt(("shared-import-action", i)).selected_text(if copy { "Add as copy" } else { "Replace Project" }).show_ui(ui, |ui| {
-                                    ui.selectable_value(&mut copy, false, "Replace Project");
-                                    ui.selectable_value(&mut copy, true, "Add as copy");
+                                let label = ui.label(trs(format!("{id} is already on the server")));
+                                egui::ComboBox::from_id_salt(("shared-import-action", i)).selected_text(if copy { tr("Add as copy") } else { tr("Replace Project") }).show_ui(ui, |ui| {
+                                    ui.selectable_value(&mut copy, false, tr("Replace Project"));
+                                    ui.selectable_value(&mut copy, true, tr("Add as copy"));
                                 }).response.labelled_by(label.id);
                             });
                             if copy {
@@ -3071,13 +3104,13 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                                 copies.remove(id);
                             }
                             match (copy, planned.as_ref().ok().and_then(|p| p.get(id))) {
-                                (true, Some(new)) => { ui.label(format!("{id} is already on the server, so this copy is added as a new project {new}.")); }
-                                (true, None) => { ui.label(format!("{id} cannot be added as a copy. Choose Replace Project.")); }
-                                (false, _) => { ui.label(format!("Replace {id} (version {revision}). Revision History keeps the current project.")); }
+                                (true, Some(new)) => { ui.label(trs(format!("{id} is already on the server, so this copy is added as a new project {new}."))); }
+                                (true, None) => { ui.label(trs(format!("{id} cannot be added as a copy. Choose Replace Project."))); }
+                                (false, _) => { ui.label(trs(format!("Replace {id} (version {revision}). Revision History keeps the current project."))); }
                             }
                         }
                     });
-                    if let Err(error) = &planned { ui.label(error.as_str()); }
+                    if let Err(error) = &planned { ui.label(told(error.as_str())); }
                     let (ok, cancel) = footer(ui, "Preview Import");
                     close = cancel;
                     browser_call::show_working(ui);
@@ -3092,7 +3125,7 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                 Dialog::XerImportActions {projects, choices, manager_policy, review}=>{
                     use sam_commands::xer_import_actions::{self, ImportAction};
                     crate::theme::heading(ui, "Source Import Preview");
-                    ui.small("Replace Project keeps the previous version in Revision History. Create New Project on an ID already in the workspace adds a copy as ID-1, ID-2 and so on, so two updates can be compared. Only projects with no links from kept projects can be excluded.");
+                    ui.small(tr("Replace Project keeps the previous version in Revision History. Create New Project on an ID already in the workspace adds a copy as ID-1, ID-2 and so on, so two updates can be compared. Only projects with no links from kept projects can be excluded."));
                     let previous_policy = *manager_policy;
                     responsible_manager_import_policy(ui, manager_policy);
                     if *manager_policy != previous_policy {
@@ -3106,9 +3139,9 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                             ui.horizontal(|ui| {
                                 let label = ui.label(format!("{id} · {}", project.document.name));
                                 let before = *selected;
-                                egui::ComboBox::from_id_salt(("xer-import-action", i)).selected_text(selected.label()).show_ui(ui, |ui| {
+                                egui::ComboBox::from_id_salt(("xer-import-action", i)).selected_text(told(selected.label())).show_ui(ui, |ui| {
                                     for choice in [ImportAction::CreateNew, ImportAction::Replace, ImportAction::Exclude] {
-                                        ui.selectable_value(selected, choice, choice.label());
+                                        ui.selectable_value(selected, choice, told(choice.label()));
                                     }
                                 }).response.labelled_by(label.id);
                                 if before != *selected {
@@ -3116,9 +3149,9 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                                 }
                             });
                             if let Some(row) = review.as_ref().and_then(|approval| approval.rows.get(i)) {
-                                ui.label(&row.note);
+                                ui.label(told(&row.note));
                             }
-                            egui::CollapsingHeader::new(format!("{id} import details"))
+                            egui::CollapsingHeader::new(trs(format!("{id} import details")))
 .default_open(projects.len() == 1)
 .show(ui, |ui| source_summary(ui, report));
                         }
@@ -3143,9 +3176,9 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                 },
                 Dialog::ReviewedObsDirectory {change, notes, preview} => {
                     crate::theme::heading(ui, "Review OBS Import");
-                    ui.label(format!("Adds {} OBS element(s).", change.upsert.len()));
+                    ui.label(trs(format!("Adds {} OBS element(s).", change.upsert.len())));
                     egui::ScrollArea::vertical().max_height(360.).show(ui, |ui| {
-                        for note in notes { ui.label(note.as_str()); }
+                        for note in notes { ui.label(told(note.as_str())); }
                     });
                     let (ok, cancel) = footer(ui, "Commit Import");
                     close = cancel;
@@ -3171,13 +3204,13 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                     crate::theme::heading(ui, "Review Shared Project Import");
                     ui.label(origin.as_str());
                     if let sam_commands::obs_import::FileSource::Xer { policy, .. } = &request.source {
-                        ui.label(format!("Responsible Manager · {}", policy.label()));
+                        ui.label(trs(format!("Responsible Manager · {}", policy.label())));
                     }
                     if let Some(workbook) = &preview.workbook {
-                        ui.label(format!("Excel workbook · {} bytes", workbook.bytes));
+                        ui.label(trs(format!("Excel workbook · {} bytes", workbook.bytes)));
                         for project in &workbook.projects {
-                            ui.label(format!("{} · {} activities · {} relationships · {} WBS rows",
-                                project.id, project.activities, project.relationships, project.wbs_rows));
+                            ui.label(trs(format!("{} · {} activities · {} relationships · {} WBS rows",
+                                project.id, project.activities, project.relationships, project.wbs_rows)));
                         }
                     }
                     egui::ScrollArea::vertical().max_height(360.).show(ui, |ui| {
@@ -3210,14 +3243,14 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
                     if crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(){close=true;}
                 },
                 Dialog::ExportRevision {id,revision,path}=>{
-                    crate::theme::heading(ui, format!("Export Revision {revision}"));ui.label(format!("Project: {id}"));
-                    ui.label("Save the last saved state of the project as a file, even if this version cannot open it. The file may need repair before it can be opened.");
+                    crate::theme::heading(ui, format!("Export Revision {revision}"));ui.label(trs(format!("Project: {id}")));
+                    ui.label(tr("Save the last saved state of the project as a file, even if this version cannot open it. The file may need repair before it can be opened."));
                     path_text(ui,path,crate::file_picker::Kind::Save);
                     let(ok,cancel)=footer(ui,"Export Recovery File");close=cancel;
                     if ok {outcome=Some(FileAction::ExportSam.check_issue_draft(self.issue_draft_changed()).and_then(|()| self.store.as_ref().ok_or_else(||"No workspace".into())).and_then(|s|sam_commands::export_revision(s,id,*revision,Path::new(path))).map(|r|format!("Exported revision {} ({} bytes): {}",r.revision,r.bytes,path)));}
                 },
                 Dialog::Unsaved=>{
-                    crate::theme::heading(ui, "Commit Changes?");ui.label("The open project has uncommitted changes.");ui.add_space(crate::layout::SP_MD);
+                    crate::theme::heading(ui, "Commit Changes?");ui.label(tr("The open project has uncommitted changes."));ui.add_space(crate::layout::SP_MD);
                     ui.horizontal(|ui| {
                         if ui.add(crate::kit::cmd("Commit and Continue")).clicked() {
                             if self.lan.active() {
@@ -3404,7 +3437,7 @@ pub(crate) mod browser_call {
     pub(crate) fn show_working(ui: &mut egui::Ui) {
         set_ctx(ui.ctx());
         if any_working() {
-            ui.label(BUSY);
+            ui.label(crate::lang::told(BUSY));
         }
     }
 

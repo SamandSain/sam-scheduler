@@ -17,6 +17,7 @@
 //! The dialog keeps its stored text (YYYY-MM-DD, YYYY-MM-DD HH:MM or the XML form): only the box shows the user's
 //! format. Text that is not a date (a relative date such as DD-2w, or a mistake) is passed on as typed, so the
 //! dialog's own check accepts or refuses it as before.
+use crate::lang::{told, tr, trs};
 use chrono::{Datelike, Duration, NaiveDate, NaiveDateTime, NaiveTime, Timelike};
 use eframe::egui::{self, Color32, CornerRadius, Key, Rect, Sense, Stroke, StrokeKind, Vec2};
 use sam_domain::user_preferences::{DateOrder, DateParts, Dates, format_date};
@@ -88,9 +89,16 @@ fn compat_day_name(day: chrono::Weekday) -> &'static str {
     }
 }
 
-/// A month written as a name: three letters or more of it (Nov, Sept, November), any case.
+/// A month written as a name: three letters or more of it (Nov, Sept, November), any case, in the language SAM speaks or in English.
 fn month_of(word: &str) -> Option<u32> {
-    let word = word.to_ascii_lowercase();
+    let word = word.to_lowercase();
+    if crate::lang::spoken() != crate::lang::ENGLISH.code {
+        let own = |i: usize| {
+            let short = if i == 4 { crate::lang::short_may() } else { crate::lang::tr(MONTH_BUTTONS[i]).to_owned() };
+            short.trim_end_matches('.').to_lowercase() == word || word.chars().count() >= 3 && crate::lang::tr(MONTH_NAMES[i]).to_lowercase().starts_with(&word)
+        };
+        if let Some(i) = (0..12).find(|&i| own(i)) { return Some(i as u32 + 1); }
+    }
     if word.len() < 3 {
         return None;
     }
@@ -116,7 +124,7 @@ pub fn parse_typed(text: &str, order: DateOrder, today: NaiveDate) -> Option<(Na
         return Some(found);
     }
     // Split the date from the time: the time starts at the first token holding a colon, or AM/PM.
-    let lower = text.to_ascii_lowercase();
+    let lower = text.to_lowercase();
     let (meridiem, body) = if let Some(rest) = lower.strip_suffix("am") {
         (Some(false), rest.trim_end().to_owned())
     } else if let Some(rest) = lower.strip_suffix("pm") {
@@ -142,11 +150,17 @@ pub fn parse_typed(text: &str, order: DateOrder, today: NaiveDate) -> Option<(Na
     Some((date, time))
 }
 
+/// A day typed without a date box: 12-May-27, 12/05/2027, 2027-05-12, the day before the month unless the preferences say otherwise.
+pub fn typed_day(text: &str) -> Option<NaiveDate> {
+    let order = crate::rate_display::date_format().map_or(DateOrder::DayMonthYear, |dates| dates.order);
+    parse_typed(text, order, local_now().date()).map(|(day, _)| day)
+}
+
 fn read_date(tokens: &[&str], order: DateOrder, today: NaiveDate) -> Option<NaiveDate> {
-    if !(2..=3).contains(&tokens.len()) || tokens.iter().any(|t| !t.chars().all(|c| c.is_ascii_alphanumeric())) {
+    if !(2..=3).contains(&tokens.len()) || tokens.iter().any(|t| !t.chars().all(char::is_alphanumeric)) {
         return None;
     }
-    let named = tokens.iter().position(|t| t.chars().any(|c| c.is_ascii_alphabetic()));
+    let named = tokens.iter().position(|t| t.chars().any(char::is_alphabetic));
     let (day, month): (Option<&str>, Option<u32>);
     let mut year: Option<&str> = None;
     if let Some(i) = named {
@@ -208,7 +222,7 @@ pub fn shown(value: &str, kind: Kind, dates: Option<&Dates>) -> String {
     let with_time = kind.shows_time() && time.is_some();
     let time = time.unwrap_or_default();
     let parts = DateParts { year: date.year(), month: date.month(), day: date.day(), hour: time.hour(), minute: time.minute() };
-    format_date(parts, dates, with_time).unwrap_or_else(|_| value.to_owned())
+    format_date(parts, dates, with_time).map(crate::lang::day).unwrap_or_else(|_| value.to_owned())
 }
 
 /// The time in the calendar window's Hour field as expected: "08:00 AM" at 12 hours, "08:00" at 24 (minutes only
@@ -333,7 +347,7 @@ pub fn chrono_weekday(day: sam_domain::admin_preferences::Weekday) -> chrono::We
 
 /// A day's accessible name in the calendar window: "Saturday".
 pub fn day_name(day: NaiveDate) -> String {
-    format!("{} {} {} {}", day.format("%A"), day.day(), MONTH_NAMES[day.month0() as usize], day.year())
+    crate::lang::dated(format!("{} {} {} {}", day.format("%A"), day.day(), MONTH_NAMES[day.month0() as usize], day.year()))
 }
 
 // ---- the clock ----
@@ -556,7 +570,7 @@ impl<'a> DateEdit<'a> {
 /// A captioned date field: the caption, then the field named and labelled by it (the date form of
 /// dialogs::text_field). Returns the field's response.
 pub fn field(ui: &mut egui::Ui, caption: &str, value: &mut String, kind: Kind) -> egui::Response {
-    let label = ui.label(caption);
+    let label = ui.label(told(caption));
     ui.add(DateEdit::new(value, kind).name(caption)).labelled_by(label.id)
 }
 
@@ -569,8 +583,8 @@ enum Outcome {
 
 /// A calendar-window button in SAM's look: white, blue-tint hover, and the given accessible name.
 fn window_button(ui: &mut egui::Ui, size: Vec2, text: &str, name: &str, enabled: bool) -> egui::Response {
-    let response = ui.add_enabled(enabled, egui::Button::new(text).min_size(size));
-    if name != text { response.accessible_name(name) } else { response }
+    let response = ui.add_enabled(enabled, egui::Button::new(told(text)).min_size(size));
+    if name != text { response.accessible_name(told(name)) } else { response }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -592,10 +606,10 @@ fn calendar_window(ui: &mut egui::Ui, page: &mut Page, kind: Kind, dates: Option
             }
         }
         let title = match page.mode {
-            Mode::Days => format!("{} {}", MONTH_NAMES[page.month.month0() as usize], page.month.year()),
+            Mode::Days => crate::lang::dated(format!("{} {}", MONTH_NAMES[page.month.month0() as usize], page.month.year())),
             Mode::Months => page.year.to_string(),
         };
-        let title_button = ui.add(egui::Button::new(egui::RichText::new(&title).font(crate::theme::semibold(crate::theme::BODY))).min_size(Vec2::new(width - 2. * arrow.x - 8., arrow.y)));
+        let title_button = ui.add(egui::Button::new(egui::RichText::new(told(&title)).font(crate::theme::semibold(crate::theme::BODY))).min_size(Vec2::new(width - 2. * arrow.x - 8., arrow.y)));
         if title_button.clicked() && page.mode == Mode::Days {
             page.mode = Mode::Months;
             page.year = page.month.year();
@@ -614,17 +628,17 @@ fn calendar_window(ui: &mut egui::Ui, page: &mut Page, kind: Kind, dates: Option
             let mut day = week_start;
             for i in 0..7 {
                 let rect = Rect::from_min_size(heads.min + Vec2::new(cell.x * i as f32, 0.), Vec2::new(cell.x, 24.)).shrink2(Vec2::new(1., 0.));
-                ui.painter().rect_filled(rect, CornerRadius::same(3), BLUE_TINT);
-                let text = compat_day_name(day);
+                ui.painter().rect_filled(rect, CornerRadius::same(3), crate::theme::HEAD);
+                let text = crate::lang::tr(compat_day_name(day));
                 ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, text, crate::theme::semibold(crate::theme::SMALL), INK);
                 let head = ui.interact(rect, grid_id.with(("head", i)), Sense::hover());
-                head.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, text));
+                head.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, told(text)));
                 day = day.succ();
             }
             // Six rows of the month's days; a click only selects (boxes) a day.
             let (grid, _) = ui.allocate_exact_size(Vec2::new(width, cell.y * 6.), Sense::hover());
             let grid_response = ui.interact(grid, grid_id, Sense::click());
-            grid_response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Grid, true, "Days"));
+            grid_response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Grid, true, tr("Days")));
             let just_opened = page.focus;
             if just_opened {
                 ui.memory_mut(|m| m.request_focus(grid_id));
@@ -678,7 +692,7 @@ fn calendar_window(ui: &mut egui::Ui, page: &mut Page, kind: Kind, dates: Option
                     for col in 0..3u32 {
                         let month0 = row * 3 + col;
                         let shown = page.year == page.month.year() && month0 == page.month.month0();
-                        if ui.add_enabled(!shown, egui::Button::new(MONTH_BUTTONS[month0 as usize]).min_size(size)).clicked() {
+                        if ui.add_enabled(!shown, egui::Button::new(crate::lang::tr(MONTH_BUTTONS[month0 as usize])).min_size(size)).clicked() {
                             page.choose_month(month0);
                         }
                     }
@@ -697,11 +711,11 @@ fn calendar_window(ui: &mut egui::Ui, page: &mut Page, kind: Kind, dates: Option
             let (label_width, field_width, spin_width) = (40., 100., 20.);
             ui.add_space((width - label_width - field_width - spin_width - 8.).max(0.));
             let (label_rect, _) = ui.allocate_exact_size(Vec2::new(label_width, 24.), Sense::hover());
-            ui.painter().text(label_rect.right_center(), egui::Align2::RIGHT_CENTER, "Hour:", crate::theme::font(crate::theme::BODY), INK);
+            ui.painter().text(label_rect.right_center(), egui::Align2::RIGHT_CENTER, tr("Hour:"), crate::theme::font(crate::theme::BODY), INK);
             let hour_label = ui.interact(label_rect, hour_id.with("label"), Sense::hover());
-            hour_label.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, "Hour:"));
+            hour_label.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, tr("Hour:")));
             let mut text = page.hour_typing.clone().unwrap_or_else(|| hour_text(page.time, dates));
-            let edit = ui.add_sized([field_width, 24.], egui::TextEdit::singleline(&mut text).id(hour_id)).accessible_name("Hour");
+            let edit = ui.add_sized([field_width, 24.], egui::TextEdit::singleline(&mut text).id(hour_id)).accessible_name(tr("Hour"));
             if edit.changed() {
                 if let Some(time) = read_hour(&text) {
                     page.time = time;
@@ -775,7 +789,7 @@ impl egui::Widget for DateEdit<'_> {
         let (mut response, button) = ui
 .horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 0.;
-                let mut edit = egui::TextEdit::singleline(&mut text).id(text_id).hint_text(hint);
+                let mut edit = egui::TextEdit::singleline(&mut text).id(text_id).hint_text(told(hint));
                 if let Some(color) = text_color {
                     edit = edit.text_color(color);
                 }
@@ -800,7 +814,7 @@ impl egui::Widget for DateEdit<'_> {
             })
 .inner;
         if let Some(name) = &name {
-            response = response.accessible_name(name.clone());
+            response = response.accessible_name(told(name.clone()));
         }
 
         // Typing: every change reaches the stored value at once (the dialog's Apply/OK reads it as before). A range box
@@ -857,7 +871,7 @@ impl egui::Widget for DateEdit<'_> {
             } else {
                 None
             };
-            let menu = egui::Popup::menu(&button).open_memory(command).accessible_name(format!("{button_name} menu"));
+            let menu = egui::Popup::menu(&button).open_memory(command).accessible_name(trs(format!("{button_name} menu")));
             let mut chosen: Option<String> = None;
             let mut custom = false;
             menu.show(|ui| {
@@ -953,6 +967,23 @@ mod tests {
     }
     fn today() -> NaiveDate {
         day(2026, 11, 21)
+    }
+
+    #[test]
+    fn a_date_shown_in_a_language_is_read_back_in_it_and_in_english() {
+        let dates = Dates { month_names: true, ..Settings::default().dates };
+        let today = NaiveDate::from_ymd_opt(2026, 12, 24).unwrap();
+        for language in crate::lang::LANGUAGES {
+            crate::lang::speak(language.code);
+            for month in 1..=12 {
+                let day = NaiveDate::from_ymd_opt(2027, month, 9).unwrap();
+                let text = shown(&day.format("%Y-%m-%d").to_string(), Kind::Date, Some(&dates));
+                assert_eq!(parse_typed(&text, dates.order, today).map(|d| d.0), Some(day), "{}: {text}", language.code);
+                let english = day.format("%d-%b-%y").to_string();
+                assert_eq!(parse_typed(&english, dates.order, today).map(|d| d.0), Some(day), "{}: {english}", language.code);
+            }
+        }
+        crate::lang::speak("en");
     }
 
     #[test]

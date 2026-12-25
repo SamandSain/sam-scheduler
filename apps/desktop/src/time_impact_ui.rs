@@ -2,6 +2,7 @@
 //! into; the engine (`sam_commands::time_impact`) inserts the fragment into a copy of that update, never the update
 //! itself, and the result window shows the finish without and with the event, the delay, the float the fragment used,
 //! the milestones that moved and the driving path through the event.
+use crate::lang::{told, tr, trs, word};
 use crate::app::App;
 use crate::dialogs::Dialog;
 use crate::kit::{self, Btn, Col};
@@ -255,12 +256,12 @@ impl TiaWizard {
                     _ => self.page_calculate(ui),
                 }
                 if let Some(e) = &self.error {
-                    ui.colored_label(theme::CRITICAL, e);
+                    ui.colored_label(theme::CRITICAL, told(e));
                 }
                 if self.running.is_some() {
                     ui.horizontal(|ui| {
                         ui.spinner();
-                        ui.label("Calculating the update with and without the event...");
+                        ui.label(tr("Calculating the update with and without the event..."));
                     });
                 }
             });
@@ -325,13 +326,13 @@ impl TiaWizard {
     fn page_event(&mut self, app: &mut App, ui: &mut egui::Ui) {
         crate::layout::form_grid("tia-event").show(ui, |ui| {
             let caption = kit::label_cell(ui, "Event");
-            ui.add(egui::TextEdit::singleline(&mut self.event).hint_text("Revised pump specification (RFI 118)").desired_width(520.)).labelled_by(caption.id);
+            ui.add(egui::TextEdit::singleline(&mut self.event).hint_text(tr("Revised pump specification (RFI 118)")).desired_width(520.)).labelled_by(caption.id);
             ui.end_row();
             let caption = kit::label_cell(ui, "Notice given");
-            ui.add(egui::TextEdit::singleline(&mut self.notice).hint_text("12-May-27").desired_width(160.)).labelled_by(caption.id);
+            ui.add(egui::TextEdit::singleline(&mut self.notice).hint_text(tr("12-May-27")).desired_width(160.)).labelled_by(caption.id);
             ui.end_row();
             let caption = kit::label_cell(ui, "Milestones");
-            ui.add(egui::TextEdit::singleline(&mut self.milestones).hint_text("All milestones; or IDs, such as M300, M400").desired_width(520.)).labelled_by(caption.id);
+            ui.add(egui::TextEdit::singleline(&mut self.milestones).hint_text(tr("All milestones; or IDs, such as M300, M400")).desired_width(520.)).labelled_by(caption.id);
             ui.end_row();
         });
         kit::option_group(ui, "Inserted into: the last update before the event", |ui| {
@@ -340,9 +341,9 @@ impl TiaWizard {
                 None => "The open project (none is open)".to_owned(),
             };
             ui.add_enabled_ui(self.project.is_some(), |ui| {
-                ui.radio_value(&mut self.into, Into::Open, open_words);
+                ui.radio_value(&mut self.into, Into::Open, told(open_words));
             });
-            ui.radio_value(&mut self.into, Into::File, "An XER or XML file of the update (read only)");
+            ui.radio_value(&mut self.into, Into::File, tr("An XER or XML file of the update (read only)"));
             if self.into == Into::File {
                 ui.horizontal(|ui| {
                     ui.add_space(22.);
@@ -351,26 +352,26 @@ impl TiaWizard {
                 });
             }
             ui.add_enabled_ui(self.project.is_some() && !self.baselines.is_empty(), |ui| {
-                ui.radio_value(&mut self.into, Into::Baseline, "A baseline of the open project");
+                ui.radio_value(&mut self.into, Into::Baseline, tr("A baseline of the open project"));
             });
             if self.into == Into::Baseline {
                 ui.horizontal(|ui| {
                     ui.add_space(22.);
                     let shown = self.baselines.iter().find(|(id, _)| *id == self.baseline).map(|(id, n)| format!("{id} {n}")).unwrap_or_else(|| "Choose...".into());
-                    egui::ComboBox::from_id_salt("tia-baseline").selected_text(shown).width(320.).show_ui(ui, |ui| {
+                    egui::ComboBox::from_id_salt("tia-baseline").selected_text(word(shown)).width(320.).show_ui(ui, |ui| {
                         for (id, name) in &self.baselines {
                             ui.selectable_value(&mut self.baseline, id.clone(), format!("{id} {name}"));
                         }
                     })
 .response
-.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "Baseline"));
+.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, tr("Baseline")));
                 });
             }
-            ui.label(egui::RichText::new("The fragment goes into a copy; the update itself is never changed. Its own schedule options are used.").color(theme::SECONDARY));
+            ui.label(egui::RichText::new(tr("The fragment goes into a copy; the update itself is never changed. Its own schedule options are used.")).color(theme::SECONDARY));
         });
         if !self.saved.is_empty() {
             ui.add_space(SP_SM);
-            theme::strong(ui, "Saved analyses");
+            theme::strong(ui, tr("Saved analyses"));
             let mut open = None;
             for (name, path) in &self.saved {
                 if ui.link(name).clicked() {
@@ -395,7 +396,7 @@ impl TiaWizard {
             ui.label(parse_day(&self.notice).map(crate::rate_display::day_text).unwrap_or_default());
             ui.end_row();
             kit::label_cell(ui, "Inserted into");
-            ui.label(self.into_words());
+            ui.label(told(self.into_words()));
             ui.end_row();
         });
         let width = ui.available_width() - 24.;
@@ -408,28 +409,28 @@ impl TiaWizard {
                 for (i, row) in self.acts.iter_mut().enumerate() {
                     let r = kit::table_row(ui, &act_cols, false, |ui, c| match c {
                         0 => {
-                            clicked |= ui.add(egui::TextEdit::singleline(&mut row.id).hint_text("F-01").frame(egui::Frame::NONE)).accessible_name(&format!("ID of new activity {}", i + 1)).gained_focus();
+                            clicked |= ui.add(egui::TextEdit::singleline(&mut row.id).hint_text("F-01").frame(egui::Frame::NONE)).accessible_name(&trs(format!("ID of new activity {}", i + 1))).gained_focus();
                         }
                         1 => {
-                            clicked |= ui.add(egui::TextEdit::singleline(&mut row.name).hint_text("Redesign pump bases").frame(egui::Frame::NONE)).accessible_name(&format!("Name of new activity {}", i + 1)).gained_focus();
+                            clicked |= ui.add(egui::TextEdit::singleline(&mut row.name).hint_text(tr("Redesign pump bases")).frame(egui::Frame::NONE)).accessible_name(&trs(format!("Name of new activity {}", i + 1))).gained_focus();
                         }
                         2 => {
-                            clicked |= ui.add(egui::TextEdit::singleline(&mut row.days).hint_text("15").frame(egui::Frame::NONE)).accessible_name(&format!("Duration of new activity {}", i + 1)).gained_focus();
+                            clicked |= ui.add(egui::TextEdit::singleline(&mut row.days).hint_text("15").frame(egui::Frame::NONE)).accessible_name(&trs(format!("Duration of new activity {}", i + 1))).gained_focus();
                         }
                         _ => {
                             let shown = if row.calendar.is_empty() { "Project default".to_owned() } else { sam_domain::calendars::display_name(&row.calendar).to_owned() };
-                            egui::ComboBox::from_id_salt(("tia-cal", i)).selected_text(shown).width(150.).show_ui(ui, |ui| {
-                                ui.selectable_value(&mut row.calendar, String::new(), "Project default");
+                            egui::ComboBox::from_id_salt(("tia-cal", i)).selected_text(word(shown)).width(150.).show_ui(ui, |ui| {
+                                ui.selectable_value(&mut row.calendar, String::new(), tr("Project default"));
                                 for c in &calendars {
-                                    ui.selectable_value(&mut row.calendar, c.clone(), sam_domain::calendars::display_name(c));
+                                    ui.selectable_value(&mut row.calendar, c.clone(), word(sam_domain::calendars::display_name(c)));
                                 }
                             })
 .response
-.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, format!("Calendar of new activity {}", i + 1)));
+.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, trs(format!("Calendar of new activity {}", i + 1))));
                         }
                     });
                     r.context_menu(|ui| {
-                        if ui.button("Remove row").clicked() {
+                        if ui.button(tr("Remove row")).clicked() {
                             remove_act = Some(i);
                             ui.close();
                         }
@@ -452,26 +453,26 @@ impl TiaWizard {
                 for (i, row) in self.ties.iter_mut().enumerate() {
                     let r = kit::table_row(ui, &tie_cols, false, |ui, c| match c {
                         0 => {
-                            clicked |= ui.add(egui::TextEdit::singleline(&mut row.predecessor).hint_text("A0820").frame(egui::Frame::NONE)).accessible_name(&format!("Predecessor of tie {}", i + 1)).gained_focus();
+                            clicked |= ui.add(egui::TextEdit::singleline(&mut row.predecessor).hint_text("A0820").frame(egui::Frame::NONE)).accessible_name(&trs(format!("Predecessor of tie {}", i + 1))).gained_focus();
                         }
                         1 => {
-                            clicked |= ui.add(egui::TextEdit::singleline(&mut row.successor).hint_text("F-01").frame(egui::Frame::NONE)).accessible_name(&format!("Successor of tie {}", i + 1)).gained_focus();
+                            clicked |= ui.add(egui::TextEdit::singleline(&mut row.successor).hint_text("F-01").frame(egui::Frame::NONE)).accessible_name(&trs(format!("Successor of tie {}", i + 1))).gained_focus();
                         }
                         2 => {
-                            egui::ComboBox::from_id_salt(("tia-type", i)).selected_text(row.tie_type.clone()).width(60.).show_ui(ui, |ui| {
+                            egui::ComboBox::from_id_salt(("tia-type", i)).selected_text(word(row.tie_type.clone())).width(60.).show_ui(ui, |ui| {
                                 for t in ["FS", "SS", "FF", "SF"] {
-                                    ui.selectable_value(&mut row.tie_type, t.to_owned(), t);
+                                    ui.selectable_value(&mut row.tie_type, t.to_owned(), told(t));
                                 }
                             })
 .response
-.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, format!("Type of tie {}", i + 1)));
+.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, trs(format!("Type of tie {}", i + 1))));
                         }
                         _ => {
-                            clicked |= ui.add(egui::TextEdit::singleline(&mut row.lag).frame(egui::Frame::NONE)).accessible_name(&format!("Lag of tie {}", i + 1)).gained_focus();
+                            clicked |= ui.add(egui::TextEdit::singleline(&mut row.lag).frame(egui::Frame::NONE)).accessible_name(&trs(format!("Lag of tie {}", i + 1))).gained_focus();
                         }
                     });
                     r.context_menu(|ui| {
-                        if ui.button("Remove row").clicked() {
+                        if ui.button(tr("Remove row")).clicked() {
                             remove_tie = Some(i);
                             ui.close();
                         }
@@ -487,10 +488,10 @@ impl TiaWizard {
             self.ties.remove(i);
         }
         ui.label(
-            egui::RichText::new(format!(
+            egui::RichText::new(trs(format!(
                 "The fragment goes into a copy of {}; the update itself is never changed. Its own schedule options are used. Add... adds a row to the list you last typed in; right-click a row to remove it.",
                 self.into_words().split(',').next().unwrap_or_default()
-))
+)))
 .color(theme::SECONDARY),
 );
     }
@@ -506,14 +507,14 @@ impl TiaWizard {
             ui.label(format!("{}, {}", crate::window_analysis_ui::count(acts, "new activity", "new activities"), crate::window_analysis_ui::count(ties, "tie", "ties")));
             ui.end_row();
             kit::label_cell(ui, "Inserted into");
-            ui.label(self.into_words());
+            ui.label(told(self.into_words()));
             ui.end_row();
             kit::label_cell(ui, "Milestones");
-            ui.label(if self.milestones.trim().is_empty() { "Every milestone".to_owned() } else { self.milestones.trim().to_owned() });
+            ui.label(told(if self.milestones.trim().is_empty() { "Every milestone".to_owned() } else { self.milestones.trim().to_owned() }));
             ui.end_row();
         });
         ui.label(
-            egui::RichText::new("Finish calculates a copy of the update twice, without and with the fragment, at the update's data date with its own schedule options, and measures the difference in working days on the project's default calendar.")
+            egui::RichText::new(tr("Finish calculates a copy of the update twice, without and with the fragment, at the update's data date with its own schedule options, and measures the difference in working days on the project's default calendar."))
 .color(theme::SECONDARY),
 );
     }
@@ -548,8 +549,7 @@ fn id_of(text: &str) -> String {
 
 /// A day typed as 12-May-27, 12-May-2027 or 2027-05-12.
 fn parse_day(text: &str) -> Option<chrono::NaiveDate> {
-    let t = text.trim();
-    ["%d-%b-%y", "%d-%b-%Y", "%Y-%m-%d", "%d/%m/%Y"].iter().find_map(|f| chrono::NaiveDate::parse_from_str(t, f).ok())
+    crate::date_picker::typed_day(text)
 }
 
 // ------------------------------------------------------------------------------------------------ the result
@@ -590,16 +590,16 @@ impl TiaResult {
                 ui.set_width(880.);
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
                 ui.label(
-                    egui::RichText::new(format!(
+                    egui::RichText::new(trs(format!(
                         "{} · inserted into {} (data date {}) · calculated by SAM now on a copy",
                         r.event,
                         r.update.label,
                         crate::rate_display::date(&r.update.data_date)
-))
+)))
 .color(theme::SECONDARY),
 );
                 for refusal in &r.refusals {
-                    ui.colored_label(theme::CRITICAL, refusal);
+                    ui.colored_label(theme::CRITICAL, told(refusal));
                 }
                 ui.horizontal_top(|ui| {
                     let day = |d: &Option<String>| d.as_deref().map(crate::rate_display::date).unwrap_or_else(|| "none".into());
@@ -631,7 +631,7 @@ impl TiaResult {
                 });
                 kit::option_group(ui, "The driving path through the event", |ui| {
                     if r.path.is_empty() {
-                        ui.label(egui::RichText::new("No driving path through the event was found.").color(theme::SECONDARY));
+                        ui.label(egui::RichText::new(tr("No driving path through the event was found.")).color(theme::SECONDARY));
                     } else {
                         let mut job = egui::text::LayoutJob::default();
                         for (i, step) in r.path.iter().enumerate() {
@@ -644,29 +644,29 @@ impl TiaResult {
                         job.wrap.max_width = ui.available_width();
                         ui.label(job);
                         if r.path_kind == PathKind::DrivingChain {
-                            ui.label(egui::RichText::new("The longest path does not pass through the event: this is the chain that drives from the fragment to the finish.").color(theme::SECONDARY));
+                            ui.label(egui::RichText::new(tr("The longest path does not pass through the event: this is the chain that drives from the fragment to the finish.")).color(theme::SECONDARY));
                         }
                     }
                 });
                 for note in &r.notes {
-                    ui.label(egui::RichText::new(note).color(theme::SECONDARY));
+                    ui.label(egui::RichText::new(told(note)).color(theme::SECONDARY));
                 }
                 ui.label(
-                    egui::RichText::new("Kept with the analysis: the update's fingerprint, the fragment, the settings and your notes. Export gives HTML, Excel, PDF or JSON, and the Submission Pack can carry it.")
+                    egui::RichText::new(tr("Kept with the analysis: the update's fingerprint, the fragment, the settings and your notes. Export gives HTML, Excel, PDF or JSON, and the Submission Pack can carry it."))
 .color(theme::SECONDARY),
 );
                 if self.noting {
                     ui.add_space(SP_XS);
-                    let caption = ui.label("Note");
+                    let caption = ui.label(tr("Note"));
                     ui.add(egui::TextEdit::multiline(&mut self.note).desired_rows(3).desired_width(f32::INFINITY)).labelled_by(caption.id);
                 }
                 for n in &r.analyst_notes {
-                    ui.label(egui::RichText::new(format!("Note: {}", n.text)).color(theme::REVISION_TEXT));
+                    ui.label(egui::RichText::new(trs(format!("Note: {}", n.text))).color(theme::REVISION_TEXT));
                 }
                 if let Some(status) = &self.status {
                     match status {
-                        Ok(t) => ui.colored_label(theme::GAIN_TEXT, t),
-                        Err(t) => ui.colored_label(theme::CRITICAL, t),
+                        Ok(t) => ui.colored_label(theme::GAIN_TEXT, told(t)),
+                        Err(t) => ui.colored_label(theme::CRITICAL, told(t)),
                     };
                 }
             });
@@ -720,10 +720,10 @@ fn fig(ui: &mut egui::Ui, label: &str, value: &str, note: &str, colour: egui::Co
         ui.vertical(|ui| {
             ui.set_min_width(150.);
             ui.spacing_mut().item_spacing.y = 2.;
-            ui.label(egui::RichText::new(label).color(theme::SECONDARY));
+            ui.label(egui::RichText::new(told(label)).color(theme::SECONDARY));
             ui.label(egui::RichText::new(value).font(theme::semibold(18.)).color(colour));
             if !note.is_empty() {
-                ui.label(egui::RichText::new(note).color(theme::SECONDARY).size(12.));
+                ui.label(egui::RichText::new(told(note)).color(theme::SECONDARY).size(12.));
             }
         });
     });

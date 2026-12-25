@@ -1,4 +1,5 @@
 ﻿use crate::app::App;
+use crate::lang::{told, tr, trs, word};
 use eframe::egui;
 use sam_commands::Command;
 use sam_domain::{activity_notebook::{self, ActivityNote}, workspace::ProjectDocument};
@@ -108,21 +109,21 @@ impl App {
                     }
                 }
                 Some(Err(e)) => {
-                    ui.colored_label(crate::theme::CRITICAL, format!("Notebook topics unavailable: {e}"));
+                    ui.colored_label(crate::theme::CRITICAL, trs(format!("Notebook topics unavailable: {e}")));
                 }
                 Some(Ok(list)) if list.is_empty() => {
-                    ui.label("No notebook topic is enabled for activities in Admin Categories.");
+                    ui.label(tr("No notebook topic is enabled for activities in Admin Categories."));
                 }
                 Some(Ok(list)) => {
                     let list = list.clone();
-                    let label = ui.label("Notebook topic");
+                    let label = ui.label(tr("Notebook topic"));
                     let mut chosen = None;
                     egui::ComboBox::from_id_salt("notebook-topic-pick")
-.selected_text(if self.notebook_draft.topic.is_empty() { "Select a topic" } else { self.notebook_draft.topic.as_str() })
+.selected_text(if self.notebook_draft.topic.is_empty() { tr("Select a topic") } else { self.notebook_draft.topic.as_str() })
 .width(260.)
 .show_ui(ui, |ui| {
                             for name in &list {
-                                if ui.selectable_label(*name == self.notebook_draft.topic, name).clicked() {
+                                if ui.selectable_label(*name == self.notebook_draft.topic, word(name)).clicked() {
                                     chosen = Some(name.clone());
                                 }
                             }
@@ -144,7 +145,7 @@ impl App {
         let context = (doc.input.project.id.clone(), activity_id.to_owned());
         if self.notebook_draft.context != context {
             if self.notebook_draft.has_changes() {
-                ui.colored_label(crate::theme::CRITICAL, "Save or discard the notebook draft before changing activity.");
+                ui.colored_label(crate::theme::CRITICAL, tr("Save or discard the notebook draft before changing activity."));
                 return;
             }
             self.notebook_draft = NotebookDraft { context, ..Default::default() };
@@ -165,7 +166,7 @@ impl App {
             return;
         }
         if doc.activity_notes.iter().any(|row| row["kind"] != activity_notebook::RECORD_KIND) {
-            ui.label("Notebook editing requires a local project with recognized note records.");
+            ui.label(tr("Notebook editing requires a local project with recognized note records."));
             return;
         }
         let rows: Vec<_> = doc.activity_notes.iter().filter(|row| row["activity_id"] == activity_id).collect();
@@ -180,7 +181,7 @@ impl App {
         ui.horizontal_top(|ui| {
             ui.vertical(|ui| {
                 ui.set_width(220.);
-                crate::theme::strong(ui, "Notebook Topic");
+                crate::theme::strong(ui, tr("Notebook Topic"));
                 {
                     let ui = &mut *ui;
                     if rows.is_empty() {
@@ -188,7 +189,7 @@ impl App {
                     }
                     for row in &rows {
                         let (Some(topic_id), Some(topic)) = (row["topic_id"].as_str(), row["topic"].as_str()) else {
-                            ui.label("An unreadable note is kept in this activity.");
+                            ui.label(tr("An unreadable note is kept in this activity."));
                             continue;
                         };
                         let text = format!("{topic}{}", if row["html"].is_string() { " (formatted)" } else { "" });
@@ -203,12 +204,12 @@ impl App {
                 });
             });
             ui.vertical(|ui| {
-                crate::theme::strong(ui, match &picked_note { Some(n) => n.topic.clone(), None => "(No Notebook Topic selected)".to_owned() });
+                crate::theme::strong(ui, told(match &picked_note { Some(n) => n.topic.clone(), None => "(No Notebook Topic selected)".to_owned() }));
                 let mut shown = picked_note.as_ref().map(|n| if n.html.is_some() { sam_domain::rich_text::to_plain(n.html.as_deref().unwrap_or("")) } else { n.text.clone() }).unwrap_or_default();
-                ui.add(egui::TextEdit::multiline(&mut shown).desired_rows(5).desired_width(420.).interactive(false)).accessible_name("Notebook Topic text");
+                ui.add(egui::TextEdit::multiline(&mut shown).desired_rows(5).desired_width(420.).interactive(false)).accessible_name(tr("Notebook Topic text"));
                 ui.horizontal(|ui| {
                     modify = ui.add_enabled(picked_note.is_some(), crate::kit::cmd("Modify")).clicked();
-                    ui.add_enabled(false, crate::kit::cmd("Print")).on_disabled_hover_text("Printing a single note is not available in SAM; use Copy.");
+                    ui.add_enabled(false, crate::kit::cmd("Print")).on_disabled_hover_text(tr("Printing a single note is not available in SAM; use Copy."));
                     copy = ui.add_enabled(picked_note.is_some(), crate::kit::cmd("Copy")).clicked();
                 });
             });
@@ -252,17 +253,18 @@ impl App {
         }
         crate::kit::rule(ui);
         let editing = self.notebook_draft.original.is_some();
-        ui.label(if editing { "Edit note" } else { "New note" });
+        ui.label(if editing { tr("Edit note") } else { tr("New note") });
         let taken: Vec<String> = rows.iter().filter(|r| r["activity_id"].as_str() == Some(activity_id)).filter_map(|r| r["topic_id"].as_str().map(str::to_owned)).collect();
         self.notebook_topic_picker(ui, &taken, editing);
         ui.horizontal(|ui| {
-            let label = ui.label("Topic ID");
-            ui.add_enabled(!editing, egui::TextEdit::singleline(&mut self.notebook_draft.topic_id)).labelled_by(label.id);
-            let label = ui.label("Topic");
+            let label = ui.label(tr("Topic ID"));
+            let first = ui.add_enabled(!editing, egui::TextEdit::singleline(&mut self.notebook_draft.topic_id)).labelled_by(label.id);
+            crate::kit::first_field(ui, &first);
+            let label = ui.label(tr("Topic"));
             ui.text_edit_singleline(&mut self.notebook_draft.topic).labelled_by(label.id);
         });
         let was_rich = self.notebook_draft.rich;
-        ui.checkbox(&mut self.notebook_draft.rich, "Formatted note (HTML)");
+        ui.checkbox(&mut self.notebook_draft.rich, tr("Formatted note (HTML)"));
         if was_rich != self.notebook_draft.rich {
             // Switching mode converts the draft so no text is lost.
             self.notebook_draft.text = if self.notebook_draft.rich {
@@ -271,7 +273,7 @@ impl App {
                 sam_domain::rich_text::to_plain(&self.notebook_draft.text)
             };
         }
-        let label = ui.label(if self.notebook_draft.rich { crate::menus::key_label("Note HTML (select text, then click a format; Ctrl+B, Ctrl+I, Ctrl+U work too)") } else { "Note text".to_string() });
+        let label = ui.label(told(if self.notebook_draft.rich { crate::menus::key_label("Note HTML (select text, then click a format; Ctrl+B, Ctrl+I, Ctrl+U work too)") } else { "Note text".to_string() }));
         if self.notebook_draft.rich {
             let draft = &mut self.notebook_draft;
             crate::rich_editor::show(ui, "notebook_rich_editor", &mut draft.editor, &mut draft.text, 6);
@@ -279,15 +281,15 @@ impl App {
             ui.add(egui::TextEdit::multiline(&mut self.notebook_draft.text).desired_rows(5).desired_width(480.0)).labelled_by(label.id);
         }
         if self.notebook_draft.rich {
-            egui::CollapsingHeader::new("Formatted preview").show(ui, |ui| {
+            egui::CollapsingHeader::new(tr("Formatted preview")).show(ui, |ui| {
                 match sam_domain::rich_text::sanitize(&self.notebook_draft.text) {
                     Ok(clean) => crate::rich_text::show(ui, &clean),
-                    Err(error) => { ui.colored_label(crate::theme::CRITICAL, error); }
+                    Err(error) => { ui.colored_label(crate::theme::CRITICAL, told(error)); }
                 }
             });
         }
         ui.horizontal(|ui| {
-            if ui.button(if editing { "Replace note" } else { "Add note" }).clicked() {
+            if ui.button(if editing { tr("Replace note") } else { tr("Add note") }).clicked() {
                 let unchanged = self.notebook_draft.original.as_ref().is_none_or(|old| rows.iter().any(|r|
                     r["topic_id"] == old.topic_id && activity_notebook::read_record(r).is_ok_and(|current| current == *old)));
                 let result = if !unchanged { Err("The note changed since editing began. Select it again before replacing.".to_owned()) } else {

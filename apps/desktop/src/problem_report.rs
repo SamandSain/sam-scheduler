@@ -5,6 +5,7 @@
 //! in a strip under the toolbars. The person writes what they were doing, can read the whole file, and sends it from their
 //! own email program. SAM sends nothing by itself.
 use crate::app::App;
+use crate::lang::{told, tr, trs};
 use eframe::egui;
 use sam_domain::problem_report::About;
 use std::path::PathBuf;
@@ -106,19 +107,19 @@ impl ProblemReport {
     pub(crate) fn show(&mut self, ui: &mut egui::Ui, alone: bool) -> Option<Answer> {
         ui.set_width(520.);
         crate::theme::heading(ui, "Report a Problem");
-        ui.label(self.reason.sentence());
-        if alone { ui.label("Work you saved is safe. You can open SAM again now."); }
+        ui.label(told(self.reason.sentence()));
+        if alone { ui.label(tr("Work you saved is safe. You can open SAM again now.")); }
         ui.add_space(crate::layout::SP_SM);
-        let label = ui.label("What were you doing when it happened? (optional)");
+        let label = ui.label(tr("What were you doing when it happened? (optional)"));
         let words = ui.add(egui::TextEdit::multiline(&mut self.words).desired_rows(3).desired_width(f32::INFINITY)).labelled_by(label.id);
         crate::kit::first_field(ui, &words);
         ui.add_space(crate::layout::SP_SM);
-        ui.label("SAM puts its log in a file and you email it to us. The log holds the version, your type of computer, the commands you used and the error. It leaves out your schedule and the names of projects, activities and files.");
-        ui.checkbox(&mut self.shown, "Show the whole file");
+        ui.label(tr("SAM puts its log in a file and you email it to us. The log holds the version, your type of computer, the commands you used and the error. It leaves out your schedule and the names of projects, activities and files."));
+        ui.checkbox(&mut self.shown, tr("Show the whole file"));
         if self.shown {
             let mut text = self.text();
             egui::ScrollArea::vertical().id_salt("problem-report-file").max_height(200.).show(ui, |ui| {
-                ui.add(egui::TextEdit::multiline(&mut text).desired_width(f32::INFINITY).interactive(true)).accessible_name("The whole file");
+                ui.add(egui::TextEdit::multiline(&mut text).desired_width(f32::INFINITY).interactive(true)).accessible_name(tr("The whole file"));
             });
         }
         ui.add_space(crate::layout::SP_SM);
@@ -133,16 +134,16 @@ impl ProblemReport {
         if let Some(email) = press { self.write(ui.ctx(), email); }
         match &self.written {
             None => {}
-            Some(Err(why)) => { ui.colored_label(crate::theme::CRITICAL, why); }
+            Some(Err(why)) => { ui.colored_label(crate::theme::CRITICAL, told(why.as_str())); }
             Some(Ok(done)) => {
                 crate::kit::rule(ui);
                 let name = done.file.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
                 if done.saved_only {
-                    ui.label(format!("Saved: {name}. You can email it to {ADDRESS}."));
+                    ui.label(trs(format!("Saved: {name}. You can email it to {ADDRESS}.")));
                 } else if done.attached {
-                    ui.label(format!("An email to {ADDRESS} with the file attached is opening. Press Send there."));
+                    ui.label(trs(format!("An email to {ADDRESS} with the file attached is opening. Press Send there.")));
                 } else {
-                    ui.label(format!("An email to {ADDRESS} is opening. Drag this file into it, then press Send:"));
+                    ui.label(trs(format!("An email to {ADDRESS} is opening. Drag this file into it, then press Send:")));
                     crate::theme::strong(ui, name);
                 }
                 if !crate::menus::browser() && ui.add(crate::kit::cmd("Show the File")).clicked() { show_in_folder(&done.file); }
@@ -382,7 +383,7 @@ impl App {
 .frame(egui::Frame::NONE.fill(crate::theme::COPPER_TINT).inner_margin(egui::Margin::symmetric(6, 3)))
 .show(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.colored_label(crate::theme::COPPER_TEXT, text);
+                    ui.colored_label(crate::theme::COPPER_TEXT, told(text));
                     report = ui.add(crate::kit::cmd("Report a Problem...")).clicked();
                     leave = ui.add(crate::kit::cmd("Not Now")).clicked();
                 });

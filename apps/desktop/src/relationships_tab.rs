@@ -2,6 +2,7 @@
 //! Driving box shown from the last schedule, and Assign, Remove and GoTo under each grid). Each change goes through
 //! SAM's own commands (`SetRelationshipPrecise`, `Unlink`) by `App::apply`, so a reviewed project stages it in Review
 //! Changes as every other edit does. The columns each grid shows are the session's choice (relationship_columns.rs).
+use crate::lang::{told, tr, trs};
 use crate::app::App;
 use crate::menus::Cmd;
 use crate::relationship_columns::{self as columns, Column};
@@ -78,7 +79,7 @@ impl App {
                             Column::Id => {
                                 // Named by its grid, so a screen reader (and a test) tells it from the table's row.
                                 let name = format!("{} {other}", if grid == Grid::Predecessors { "Predecessor" } else { "Successor" });
-                                if ui.add(egui::Button::new(other.as_str()).selected(selected.as_ref() == Some(&pair)).frame_when_inactive(false)).accessible_name(name).clicked() {
+                                if ui.add(egui::Button::new(other.as_str()).selected(selected.as_ref() == Some(&pair)).frame_when_inactive(false)).accessible_name(told(name)).clicked() {
                                     selected = Some(pair.clone());
                                 }
                             }
@@ -115,7 +116,7 @@ impl App {
                             Column::Driving => {
                                 let driving = driving_of(self, &r.successor).is_some_and(|ids| ids.iter().any(|p| p == &r.predecessor));
                                 let mut on = driving;
-                                ui.add_enabled(false, egui::Checkbox::new(&mut on, "")).accessible_name(format!("{} Driving", other));
+                                ui.add_enabled(false, egui::Checkbox::new(&mut on, "")).accessible_name(trs(format!("{} Driving", other)));
                             }
                             other_column => {
                                 ui.label(columns::cell(d, r, other, *other_column));
@@ -127,17 +128,17 @@ impl App {
             });
             // The standard buttons under each grid.
             ui.horizontal(|ui| {
-                if ui.add_enabled(editable, crate::kit::cmd("Assign")).accessible_name(format!("Assign {}", grid.title())).clicked() {
+                if ui.add_enabled(editable, crate::kit::cmd("Assign")).accessible_name(trs(format!("Assign {}", grid.title()))).clicked() {
                     run = Some(grid.assign());
                 }
                 let picked = selected.clone();
-                if ui.add_enabled(editable && picked.is_some(), crate::kit::cmd("Remove")).accessible_name(format!("Remove {}", grid.title())).clicked()
+                if ui.add_enabled(editable && picked.is_some(), crate::kit::cmd("Remove")).accessible_name(trs(format!("Remove {}", grid.title()))).clicked()
                     && let Some((p, s)) = picked.clone()
                 {
                     command = Some((Command::Unlink { predecessor: p, successor: s }, "Relationship removed"));
                     selected = None;
                 }
-                if ui.add_enabled(picked.is_some(), crate::kit::cmd("GoTo")).accessible_name(format!("GoTo {}", grid.title())).clicked()
+                if ui.add_enabled(picked.is_some(), crate::kit::cmd("GoTo")).accessible_name(trs(format!("GoTo {}", grid.title()))).clicked()
                     && let Some((p, s)) = picked
                 {
                     go_to = Some(match grid { Grid::Predecessors => p, Grid::Successors => s });
@@ -156,7 +157,7 @@ impl App {
                 ui.label(format!("{} / {} \u{2192} {} / {}     {}     {}",
                     from.project, from.activity, to.project, to.activity, link.relationship_type,
                     crate::rate_display::duration_text(&link.lag_hours.to_string())))
-.on_hover_text("Link from the original XER packet");
+.on_hover_text(tr("Link from the original XER packet"));
             }
         }
         if let Some((command, done)) = command {

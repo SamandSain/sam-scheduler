@@ -16,6 +16,7 @@
 //! chosen scope with the picked type, where values are added. On a shared project the Global and EPS types are the
 //! server's company activity codes, so those radios list only what the project holds, and Assign and Remove act on the
 //! first selected activity, through the shared activity-codes route.
+use crate::lang::{told, tr};
 use crate::{app::App, grid_role::GridRole};
 use eframe::egui;
 use sam_commands::Command;
@@ -264,7 +265,7 @@ impl App {
             crate::theme::heading(ui, "Assign Activity Codes");
             ui.horizontal(|ui| {
                 for (radio, label) in [(Radio::Global, "Global"), (Radio::Eps, "EPS"), (Radio::Project, "Project")] {
-                    if ui.add(egui::RadioButton::new(w.radio == radio, label)).clicked() && w.radio != radio {
+                    if ui.add(egui::RadioButton::new(w.radio == radio, told(label))).clicked() && w.radio != radio {
                         w.radio = radio;
                         w.picked = None;
                     }
@@ -293,8 +294,9 @@ impl App {
                         ui.add_space(crate::layout::SP_XS);
                         ui.horizontal(|ui| {
                             ui.add_space(crate::layout::SP_SM);
-                            let caption = ui.label("Search");
-                            ui.add(egui::TextEdit::singleline(&mut w.search).desired_width(width - 80.)).labelled_by(caption.id);
+                            let caption = ui.label(tr("Search"));
+                            let first = ui.add(egui::TextEdit::singleline(&mut w.search).desired_width(width - 80.)).labelled_by(caption.id);
+                            crate::kit::first_field(ui, &first);
                         });
                         ui.add_space(crate::layout::SP_XS);
                         let picked = w.picked.clone();
@@ -345,15 +347,15 @@ impl App {
             }
             if w.help {
                 crate::kit::rule(ui);
-                ui.label(HELP);
+                ui.label(told(HELP));
             }
             if let Err(e) = &own {
-                ui.colored_label(crate::theme::CRITICAL, e);
+                ui.colored_label(crate::theme::CRITICAL, told(e));
             }
             if let Some(m) = &w.message {
                 match m {
-                    Ok(t) => ui.label(t),
-                    Err(t) => ui.colored_label(crate::theme::CRITICAL, t),
+                    Ok(t) => ui.label(told(t)),
+                    Err(t) => ui.colored_label(crate::theme::CRITICAL, told(t)),
                 };
             }
         });
@@ -383,9 +385,9 @@ impl App {
 .and_then(|command| self.apply(command))
 .map(|()| {
                         if !reviewed_before && self.review_staged.is_some() {
-                            format!("The project takes a copy of code type {code_id} to assign value {value_id}: Review Changes shows it; Confirm assigns it to {count} activit{}.", if count == 1 { "y" } else { "ies" })
+                            if count == 1 { format!("The project takes a copy of code type {code_id} to assign value {value_id}: Review Changes shows it; Confirm assigns it to 1 activity.") } else { format!("The project takes a copy of code type {code_id} to assign value {value_id}: Review Changes shows it; Confirm assigns it to {count} activities.") }
                         } else {
-                            format!("Value {value_id} of code type {code_id} assigned to {count} activit{}. Commit saves it; Undo and Redo are available.", if count == 1 { "y" } else { "ies" })
+                            if count == 1 { format!("Value {value_id} of code type {code_id} assigned to 1 activity. Commit saves it; Undo and Redo are available.") } else { format!("Value {value_id} of code type {code_id} assigned to {count} activities. Commit saves it; Undo and Redo are available.") }
                         }
                     })
             };
@@ -435,24 +437,24 @@ fn display_caption(w: &AssignActivityCodes) -> &'static str {
 
 fn display_items(ui: &mut egui::Ui, w: &mut AssignActivityCodes, type_keys: &[String]) {
     {
-        ui.menu_button("Columns", |ui| {
+        ui.menu_button(tr("Columns"), |ui| {
             for column in ["Code Value", "Description"] {
                 let mut on = true;
-                ui.add_enabled(false, egui::Checkbox::new(&mut on, column)).on_disabled_hover_text("SAM's Assign windows list these two columns.");
+                ui.add_enabled(false, egui::Checkbox::new(&mut on, column)).on_disabled_hover_text(tr("SAM's Assign windows list these two columns."));
             }
         });
-        ui.add_enabled(false, crate::kit::cmd("Table Font and Row...")).on_disabled_hover_text("SAM's lists keep one font and row height.");
+        ui.add_enabled(false, crate::kit::cmd("Table Font and Row...")).on_disabled_hover_text(tr("SAM's lists keep one font and row height."));
         crate::kit::rule(ui);
-        ui.menu_button("Filter By", |ui| {
+        ui.menu_button(tr("Filter By"), |ui| {
             for (filter, label) in [(Filter::CurrentProject, "Current Project's Values"), (Filter::All, "All Values")] {
-                if ui.selectable_label(w.filter == filter, label).clicked() {
+                if ui.selectable_label(w.filter == filter, told(label)).clicked() {
                     w.filter = filter;
                     ui.close();
                 }
             }
         });
-        ui.menu_button("Group and Sort By", |ui| {
-            ui.add_enabled(false, crate::kit::cmd("Default")).on_disabled_hover_text("SAM lists the code types and their values in their standard order.");
+        ui.menu_button(tr("Group and Sort By"), |ui| {
+            ui.add_enabled(false, crate::kit::cmd("Default")).on_disabled_hover_text(tr("SAM lists the code types and their values in their standard order."));
         });
         crate::kit::rule(ui);
         if ui.add(crate::kit::cmd("Expand All")).clicked() {

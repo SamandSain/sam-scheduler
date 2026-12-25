@@ -2,7 +2,7 @@
 //! built-in font cannot draw (Arabic, Hebrew, Greek, Cyrillic...) is shaped and drawn with the embedded Noto fonts instead
 //! ([`super::unicode_text`]); only the fonts a PDF uses are embedded, so a Latin-only PDF is written exactly as before.
 use super::text::{is_winansi_text, text_width, winansi};
-use super::unicode_text::{self, Engine, Shaped, FONT_COUNT};
+use super::unicode_text::{self, Engine, Shaped, FONT_COUNT, SCRIPT_FONT};
 use super::{Mark, PageMarks, TextAlign};
 use pdf_writer::types::{CidFontType, FontFlags, SystemInfo, UnicodeCmap};
 use pdf_writer::{Content, Filter, Name, Pdf, Rect, Ref, Str, TextStr};
@@ -173,7 +173,8 @@ fn draw_shaped(c: &mut Content, shaped: &Shaped, actual: &str, left: f32, baseli
                 let x = pen + g.x_offset as f32 * scale;
                 let y = baseline + g.y_offset as f32 * scale * dir;
                 pen += g.advance as f32 * scale;
-                if !std::ptr::eq(g, main) {
+                // This computer's own font is not embedded: its letters are drawn as shapes, and ActualText keeps them searchable.
+                if !std::ptr::eq(g, main) || g.font == SCRIPT_FONT {
                     marks.push((g, x, y, scale));
                     continue;
                 }

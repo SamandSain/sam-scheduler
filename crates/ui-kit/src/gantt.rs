@@ -1,4 +1,5 @@
 //! One virtualized row stream for the table and Gantt, so scrolling never separates them.
+use crate::lang::{told, tr};
 use crate::theme::HintResponse;
 use crate::theme::*;
 use chrono::{Datelike, NaiveDateTime};
@@ -17,6 +18,13 @@ pub type ExtraCellText = fn(&egui::Context, sam_domain::layouts::ActivityColumn,
 
 fn extra_cell_text_id() -> egui::Id {
     egui::Id::new("sam-extra-cell-text")
+}
+
+/// The columns whose values are SAM's own words ("Not Started", "Task Dependent", "Yes"), said in the person's language.
+fn sams_words(column: sam_domain::layouts::ActivityColumn) -> bool {
+    use sam_domain::layouts::ActivityColumn as C;
+    matches!(column, C::Status | C::ActivityType | C::DurationType | C::HasExternalRelationships | C::BlProjectMatch | C::Bl1Match | C::Bl2Match | C::Bl3Match
+        | C::NewFeedback | C::LevelingPriority | C::AutoComputeActuals | C::LongestPath | C::Critical | C::PrimaryConstraint | C::SecondaryConstraint | C::ProjectStatus)
 }
 
 /// The app hands the table its function for those columns once a frame; with none handed over the cells stay blank (the
@@ -51,13 +59,13 @@ pub fn timescale_font(_major: bool) -> FontId {
 }
 /// The EPS bands of the Projects window (and any grouped table), level 1 (the root EPS) first: band colour, words, SAM's
 /// a dark blue band "all messed up"): the root band is the deep Sam blue with white words, each level below is lighter,
-/// and the deepest levels sit on the panel tint with ink. A band colour the planner set in Table Font and Row (stored with
+/// and the deepest levels are grey with ink, so that no band looks like a selected row. A band colour the planner set in Table Font and Row (stored with
 /// the layout) is the planner's own and still wins over these defaults.
 pub const COMPAT_EPS_LEVELS: [(Color32, Color32, f32, u8); 6] = [
     (crate::theme::BLUE_DEEP, crate::theme::CANVAS, 15., 12),
     (crate::theme::BLUE, crate::theme::CANVAS, 14.5, 11),
-    (crate::theme::BLUE_SELECT, crate::theme::INK, 13.5, 9),
-    (crate::theme::BLUE_TINT, crate::theme::INK, 13., 8),
+    (Color32::from_rgb(212, 219, 226), crate::theme::INK, 13.5, 9),
+    (crate::theme::HEAD, crate::theme::INK, 13., 8),
     (crate::theme::PANEL, crate::theme::INK, 13., 8),
     (crate::theme::PANEL, crate::theme::INK, 13., 8),
 ];
@@ -436,6 +444,7 @@ fn display_date_with(s: &str, actual: bool, always_time: bool) -> String {
         }
         None => d.format("%d-%b-%y %H:%M").to_string(),
     };
+    text = crate::lang::day(text);
     if actual {
         text.push_str(" A");
     }
@@ -719,7 +728,7 @@ pub fn resource_context_entries(ui: &mut egui::Ui, entries: &[crate::menus::Entr
 }
 pub fn context_entries_with_paste(ui: &mut egui::Ui, entries: &[crate::menus::Entry], selected: &mut Option<crate::menus::Cmd>, can_paste: Option<bool>, groups_available: bool, details_visible: bool, can_edit: bool) {
     if read_only(ui.ctx()) {
-        ui.add_enabled(false, egui::Label::new("This view is read-only."));
+        ui.add_enabled(false, egui::Label::new(tr("This view is read-only.")));
         return;
     }
     // A right-click menu taller than the window scrolls, like the main menus (theme::menu_scroll).
@@ -738,14 +747,14 @@ fn context_rows(ui: &mut egui::Ui, entries: &[crate::menus::Entry], selected: &m
                     && (!matches!(cmd, crate::menus::Cmd::ExpandAll | crate::menus::Cmd::CollapseAll | crate::menus::Cmd::CollapseTo) || groups_available);
                 let clicked = if cmd == crate::menus::Cmd::ToggleHints {
                     let mut checked = crate::theme::hints_enabled(ui.ctx());
-                    ui.add_enabled(enabled, egui::Checkbox::new(&mut checked, caption)).clicked()
+                    ui.add_enabled(enabled, egui::Checkbox::new(&mut checked, told(caption))).clicked()
                 } else if cmd == crate::menus::Cmd::ToggleDetails {
                     let mut checked = details_visible;
-                    ui.add_enabled(enabled, egui::Checkbox::new(&mut checked, caption)).clicked()
+                    ui.add_enabled(enabled, egui::Checkbox::new(&mut checked, told(caption))).clicked()
                 } else if cmd == crate::menus::Cmd::LineNumbers {
                     // ticks Line Numbers when they are shown.
                     let mut checked = ui.ctx().data(|d| d.get_temp::<bool>(egui::Id::unique("sam-context-line-numbers"))).unwrap_or(false);
-                    ui.add_enabled(enabled, egui::Checkbox::new(&mut checked, caption)).clicked()
+                    ui.add_enabled(enabled, egui::Checkbox::new(&mut checked, told(caption))).clicked()
                 } else {
                     // right-click menus drew captions only).
                     let icon = match crate::icons::for_command(cmd, caption, entries) {
@@ -812,14 +821,14 @@ pub fn band_font_of<'a>(report: &'a sam_commands::ActivityReport, row: &Row) -> 
     report.layout.band_fonts.get(level)
 }
 /// SAM's band colour of a grouping level (or WBS depth) when the layout chooses none: light, one per level, in SAM's own
-/// tones (blue, green, copper, lavender, slate, then again).
+/// tones (slate, green, copper, lavender, sand, then again). None is blue, which means selected.
 pub fn default_band(level: usize) -> egui::Color32 {
     const BANDS: [egui::Color32; 5] = [
-        egui::Color32::from_rgb(212, 230, 243),
+        egui::Color32::from_rgb(211, 219, 227),
         egui::Color32::from_rgb(214, 238, 222),
         egui::Color32::from_rgb(250, 228, 207),
         egui::Color32::from_rgb(232, 225, 245),
-        egui::Color32::from_rgb(226, 232, 238),
+        egui::Color32::from_rgb(241, 236, 212),
     ];
     BANDS[level % BANDS.len()]
 }
@@ -1462,8 +1471,7 @@ pub fn show_layout(
                 &[
                     "WBS Code",
                     "WBS Name",
-                    "Original
-Duration",
+                    "Original\nDuration",
                     "Start",
                     "Finish",
                     "Total Float",
@@ -1478,14 +1486,17 @@ Duration",
                     "Total Float",
                 ]
             };
+            let said: Vec<std::borrow::Cow<'_, str>> = base_headers.iter().map(|h| crate::lang::heading(h)).collect();
+            let said: Vec<&str> = said.iter().map(|h| h.as_ref()).collect();
+            let base_headers: &[&str] = &said;
             let numbered_headers: Vec<&str> = if line_numbers { std::iter::once("#").chain(base_headers.iter().copied()).collect() } else { Vec::new() };
             let headers = if line_numbers { numbered_headers.as_slice() } else { base_headers };
             let header = crate::table::header(ui, width, if three_lines { 62. } else { 46. }, cols, headers);
             if show_chart && pane < table {
                 // The pane's hidden columns' captions stay under the chart's heading.
                 let heading = Rect::from_min_max(Pos2::new(header.left() + chart_at, header.top()), header.right_bottom());
-                ui.painter().rect_filled(heading, 0., crate::theme::BLUE_TINT);
-                ui.painter().line_segment([heading.left_bottom(), heading.right_bottom()], Stroke::new(1., crate::theme::BLUE_SELECT_EDGE));
+                ui.painter().rect_filled(heading, 0., crate::theme::HEAD);
+                ui.painter().line_segment([heading.left_bottom(), heading.right_bottom()], Stroke::new(1., crate::theme::BORDER));
             }
             if first.is_some() && show_chart {
                 // Each label is clipped to its own period and to the chart, and painted before the frozen columns,
@@ -1543,7 +1554,7 @@ Duration",
             }
             crate::table::header_frozen(ui, header, cols, headers, frozen_cols, shift);
             if activities || projects || wbs {
-                let header_response = ui.interact(header, ui.scope_id().with("schedule-header-menu"), egui::Sense::click()).accessible_name("Column headers");
+                let header_response = ui.interact(header, ui.scope_id().with("schedule-header-menu"), egui::Sense::click()).accessible_name(tr("Column headers"));
                 let mut context = None;
                 let entries = if activities {
                     crate::menus::ACTIVITY_TABLE_CONTEXT
@@ -1835,17 +1846,24 @@ Duration",
                                     indent += 12.;
                                 }
                             }
+                            // Names, IDs, codes and calendars are a person's own and stay as they are; only a column of SAM's own
+                            // values, the band of such a column and the Grand Total speak the language.
+                            let sams = report.is_some_and(|r| {
+                                r.layout.columns.get(col).is_some_and(|c| sams_words(*c)) && !row.group
+                                    || row.group && col == 0 && (row.id == GRAND_TOTAL_ID || row.id.starts_with(GROUP_ROW_PREFIX))
+                            });
+                            let said = if sams { crate::lang::word(text.as_str()) } else { std::borrow::Cow::Borrowed(text.as_str()) };
                             let text_style = if is_float {
                                 displayed_float.rich_text_with(span)
                             } else if row.group && projects {
                                 // The EPS band's words in its level's colour and size, bold, as the standard Projects window shows
                                 // them (level 1: yellow and larger).
                                 let (_, words, size, _) = eps_level(row.depth);
-                                egui::RichText::new(text).family(crate::theme::semibold_family()).size(crate::theme::snap(size)).color(if row.id == selected { INK } else { words })
+                                egui::RichText::new(&*said).family(crate::theme::semibold_family()).size(crate::theme::snap(size)).color(if row.id == selected { INK } else { words })
                             } else if row.group {
-                                egui::RichText::new(text).family(crate::theme::semibold_family())
+                                egui::RichText::new(&*said).family(crate::theme::semibold_family())
                             } else {
-                                egui::RichText::new(text)
+                                egui::RichText::new(&*said)
                             };
                             let text_style = match font_size {
                                 Some(size) => text_style.size(crate::theme::snap(size)),
@@ -2058,6 +2076,7 @@ Duration",
                             if let Some(color) = tint.filter(|_| !selected_row) {
                                 ui.painter().rect_filled(block, 0., color);
                             }
+                            if selected_row { crate::theme::paint_marker(ui.painter(), block); }
                             ui.painter().line_segment([block.right_top(), block.right_bottom()], Stroke::new(1., BORDER));
                             if line_numbers {
                                 crate::table::cell(ui, rect, shift + 6., shift + 26., egui::RichText::new((i + 1).to_string()));

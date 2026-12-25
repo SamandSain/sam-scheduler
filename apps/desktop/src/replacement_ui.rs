@@ -3,6 +3,7 @@
 //! The standard help, to be confirmed by the interface inventory; the labels are SAM's own. A picker lists every
 //! reference that will move before its command is sent. The command still goes through Review Changes (standalone)
 //! or the server's Preview and Commit (shared), so nothing is saved from here.
+use crate::lang::{told, tr};
 use eframe::egui;
 use sam_commands::{Command, replacement::Plan};
 
@@ -47,9 +48,9 @@ pub fn picker_with_preset(
         chosen.clear();
     }
     let mut out = None;
-    egui::CollapsingHeader::new(heading).id_salt(("replacement", salt)).show(ui, |ui| {
+    egui::CollapsingHeader::new(told(heading)).id_salt(("replacement", salt)).show(ui, |ui| {
         if candidates.is_empty() {
-            ui.small("There is no other record to take its place.");
+            ui.small(tr("There is no other record to take its place."));
             return;
         }
         if let Some(preset) = &preset {
@@ -64,25 +65,25 @@ pub fn picker_with_preset(
             }
         }
         ui.horizontal(|ui| {
-            let label = ui.label("Replacement");
+            let label = ui.label(tr("Replacement"));
             egui::ComboBox::from_id_salt(("replacement-picker", salt))
-.selected_text(if chosen.is_empty() { "Choose\u{2026}".to_string() } else { chosen.clone() })
+.selected_text(told(if chosen.is_empty() { "Choose\u{2026}".to_string() } else { chosen.clone() }))
 .width(280.)
 .show_ui(ui, |ui| {
                     for (id, text) in candidates {
-                        ui.selectable_value(&mut chosen, id.clone(), text);
+                        ui.selectable_value(&mut chosen, id.clone(), told(text));
                     }
                 })
 .response
 .labelled_by(label.id);
         });
         if chosen.is_empty() {
-            ui.small("Choose the record that takes over every use.");
+            ui.small(tr("Choose the record that takes over every use."));
             return;
         }
         match plan(&chosen) {
             Err(error) => {
-                ui.colored_label(crate::theme::CRITICAL, error);
+                ui.colored_label(crate::theme::CRITICAL, told(error));
             }
             Ok(p) => {
                 plan_list(ui, salt, &p);
@@ -107,9 +108,9 @@ pub fn without_replacement(
     command: impl Fn(&Plan) -> Command,
 ) -> Option<Command> {
     let mut out = None;
-    egui::CollapsingHeader::new(heading).id_salt(("without-replacement", salt)).show(ui, |ui| match &plan {
+    egui::CollapsingHeader::new(told(heading)).id_salt(("without-replacement", salt)).show(ui, |ui| match &plan {
         Err(error) => {
-            ui.colored_label(crate::theme::CRITICAL, error);
+            ui.colored_label(crate::theme::CRITICAL, told(error));
         }
         Ok(p) => {
             plan_list(ui, salt, p);
@@ -125,14 +126,14 @@ pub fn without_replacement(
 pub fn plan_list(ui: &mut egui::Ui, salt: &str, plan: &Plan) {
     let lines = plan.lines();
     if lines.is_empty() {
-        ui.small("Nothing names it, so it is only deleted.");
+        ui.small(tr("Nothing names it, so it is only deleted."));
     }
     egui::ScrollArea::vertical().id_salt(("replacement-plan", salt)).max_height(140.).show(ui, |ui| {
         for line in &lines {
-            ui.small(line);
+            ui.small(told(line));
         }
     });
-    ui.small("Review Changes lists every value before anything is saved.");
+    ui.small(tr("Review Changes lists every value before anything is saved."));
 }
 
 /// "ID Name" choices for a picker, leaving out the record being replaced.

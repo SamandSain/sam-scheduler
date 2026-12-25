@@ -3,6 +3,7 @@
 //! Backward-and-forward paths; Show More / Fewer Paths change the number of paths (1 to 30), Select Paths to Show sets
 //! it; Enable Group and Sort keeps the layout's grouping and sorting (otherwise the rows run path by path, most critical
 //! path first). Pressing the applied direction again shows every activity again.
+use crate::lang::{tr, trs};
 use crate::app::App;
 use eframe::egui;
 use std::collections::BTreeMap;
@@ -165,11 +166,11 @@ impl App {
         let modal = crate::theme::Modal::new(egui::Id::new("compat-critical-paths-select")).show(ctx, |ui| {
             crate::theme::heading(ui, "Select Paths to Show");
             ui.horizontal(|ui| {
-                let caption = ui.label("Number of paths to show");
+                let caption = ui.label(tr("Number of paths to show"));
                 ui.add(egui::DragValue::new(&mut n).range(1..=MAX_PATHS)).labelled_by(caption.id);
             });
             if let Some(v) = &self.critical_path {
-                ui.weak(format!("{} critical path(s) found for {}.", v.available, v.activity));
+                ui.weak(trs(format!("{} critical path(s) found for {}.", v.available, v.activity)));
             }
             (ok, cancel) = crate::dialogs::button_row(ui, "OK", true);
         });

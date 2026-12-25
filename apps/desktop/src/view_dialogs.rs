@@ -6,6 +6,7 @@
 //! window's chart. From the Projects window (with or without a project open)
 //! the two windows edit the Projects window's own chart (sam_domain::projects_chart, projects_chart_ui.rs); from the
 //! column at its right.
+use crate::lang::{told, tr, trs, word};
 use crate::dialogs::Dialog;
 use crate::{app::App, theme::HintResponse};
 use eframe::egui;
@@ -184,7 +185,7 @@ impl App {
                 });
             });
             if let Err(e) = draft_valid(draft) {
-                ui.colored_label(crate::theme::CRITICAL, e);
+                ui.colored_label(crate::theme::CRITICAL, told(e));
             }
             crate::dialog_help::topic_text(ui, "dlg-layouts");
             let (ok, cancel, apply) = pressed;
@@ -239,7 +240,7 @@ impl App {
         }
         if let Some((ok, cancel, apply)) = column_pressed {
             if let Err(e) = draft_valid(draft) {
-                ui.colored_label(crate::theme::CRITICAL, e);
+                ui.colored_label(crate::theme::CRITICAL, told(e));
             }
             crate::dialog_help::topic_text(ui, "dlg-layouts");
             if cancel {
@@ -253,7 +254,7 @@ impl App {
             return (close, outcome);
         }
         if let Err(e) = draft_valid(draft) {
-            ui.colored_label(crate::theme::CRITICAL, e);
+            ui.colored_label(crate::theme::CRITICAL, told(e));
         }
         ui.add_space(crate::layout::SP_MD);
         crate::kit::rule(ui);
@@ -286,9 +287,9 @@ impl App {
             // The 25.12 release titles this window "Open Layout".
             crate::theme::heading(ui, "Open Layout");
             if let Some((change, preview)) = copy.review.clone() {
-                ui.label(format!("Review the changes below"));
+                ui.label(trs(format!("Review the changes below")));
                 for line in &preview.changes {
-                    ui.label(line);
+                    ui.label(told(line));
                 }
                 ui.horizontal(|ui| {
                     if ui.add(crate::kit::cmd("Stage reviewed change")).clicked() {
@@ -314,21 +315,21 @@ impl App {
             egui::ScrollArea::vertical().id_salt("copy-from-list").max_height(220.).show(ui, |ui| {
                 crate::layout::table_grid("copy-from-grid").num_columns(2).striped(true)
 .show(ui, |ui| {
-                        crate::theme::strong(ui, "Layout Name");
-                        crate::theme::strong(ui, "Type");
+                        crate::theme::strong(ui, tr("Layout Name"));
+                        crate::theme::strong(ui, tr("Type"));
                         ui.end_row();
                         for (i, (name, built_in, _)) in copy.entries.iter().enumerate() {
                             if crate::file_grid::cell(ui, copy.picked == Some(i), name).clicked() {
                                 copy.picked = Some(i);
                             }
-                            ui.label(if *built_in { "Built-in" } else { "Project" });
+                            ui.label(if *built_in { tr("Built-in") } else { tr("Project") });
                             ui.end_row();
                         }
                     })
 .as_grid(ui, "Layouts");
             });
             ui.horizontal(|ui| {
-                ui.label("Layout file");
+                ui.label(tr("Layout file"));
                 crate::file_picker::path_box(ui, &mut copy.path, crate::file_picker::Kind::Save, "Layout file (source layout text)", 240.);
             });
             });
@@ -392,10 +393,10 @@ impl App {
             });
             match &copy.notice {
                 Some(Ok(m)) => {
-                    ui.label(m);
+                    ui.label(told(m));
                 }
                 Some(Err(e)) => {
-                    ui.colored_label(crate::theme::CRITICAL, e);
+                    ui.colored_label(crate::theme::CRITICAL, told(e));
                 }
                 None => {}
             }
@@ -439,18 +440,18 @@ pub(crate) fn time_scale_fields(ui: &mut egui::Ui, scale: &mut sam_domain::layou
     let indented = |ui: &mut egui::Ui, text: &str| {
         cell(ui, 0, |ui| {
             ui.add_space(crate::layout::SP_LG);
-            ui.label(text)
+            ui.label(told(text))
         })
     };
     crate::layout::section(ui, "Timescale Format", |ui| {
         ui.horizontal(|ui| {
             cell(ui, 0, |ui| {
-                if ui.radio(!scale.three_lines, "Two Lines").clicked() {
+                if ui.radio(!scale.three_lines, tr("Two Lines")).clicked() {
                     scale.three_lines = false;
                 }
             });
             cell(ui, 1, |ui| {
-                if ui.radio(scale.three_lines, "Three Lines").clicked() {
+                if ui.radio(scale.three_lines, tr("Three Lines")).clicked() {
                     scale.three_lines = true;
                 }
             });
@@ -462,7 +463,7 @@ pub(crate) fn time_scale_fields(ui: &mut egui::Ui, scale: &mut sam_domain::layou
             cell(ui, 1, |ui| {
                 ui.add(crate::date_picker::DateEdit::new(&mut text, crate::date_picker::Kind::Date).name("Timescale Start").relative_dates())
 .labelled_by(caption.id)
-.on_hover_text("PS is the earliest project start. Choose the arrow for the other choices.")
+.on_hover_text(tr("PS is the earliest project start. Choose the arrow for the other choices."))
             });
         });
         scale.start = Some(text).filter(|t| !t.trim().is_empty() && !t.trim().eq_ignore_ascii_case("PS")).map(|t| t.trim().to_owned());
@@ -472,7 +473,7 @@ pub(crate) fn time_scale_fields(ui: &mut egui::Ui, scale: &mut sam_domain::layou
         });
     });
     crate::layout::section(ui, "Date Format", |ui| {
-        if ui.radio(!scale.ordinal, "Show Primary Dates").clicked() {
+        if ui.radio(!scale.ordinal, tr("Show Primary Dates")).clicked() {
             scale.ordinal = false;
             scale.ordinal_calendar = None;
         }
@@ -484,13 +485,13 @@ pub(crate) fn time_scale_fields(ui: &mut egui::Ui, scale: &mut sam_domain::layou
             cell(ui, 1, |ui| {
                 ui.add_enabled_ui(!ordinal, |ui| {
                     egui::ComboBox::from_id_salt("view-timescale-type")
-.selected_text(if financial { "Financial Period" } else { "Calendar" })
+.selected_text(if financial { tr("Financial Period") } else { tr("Calendar") })
 .width(150.)
 .show_ui(ui, |ui| {
-                            if ui.selectable_label(!financial, "Calendar").clicked() && financial {
+                            if ui.selectable_label(!financial, tr("Calendar")).clicked() && financial {
                                 scale.tiers = TimescaleTiers::COMPAT_LIST.into_iter().find(|t| t.lower() != LowerTier::FinancialPeriod);
                             }
-                            if ui.selectable_label(financial, "Financial Period").clicked() && !financial {
+                            if ui.selectable_label(financial, tr("Financial Period")).clicked() && !financial {
                                 scale.tiers = TimescaleTiers::COMPAT_LIST.into_iter().find(|t| t.lower() == LowerTier::FinancialPeriod);
                             }
                         })
@@ -507,12 +508,12 @@ pub(crate) fn time_scale_fields(ui: &mut egui::Ui, scale: &mut sam_domain::layou
                     let drawn: Option<TimescaleTiers> = ui.data(|d| d.get_temp(crate::gantt_bars::drawn_pair_id()));
                     let automatic = drawn.map_or("Automatic", TimescaleTiers::label);
                     egui::ComboBox::from_id_salt("view-date-interval")
-.selected_text(scale.tiers.map_or(automatic, TimescaleTiers::label))
+.selected_text(word(scale.tiers.map_or(automatic, TimescaleTiers::label)))
 .width(150.)
 .show_ui(ui, |ui| {
-                            ui.selectable_value(&mut scale.tiers, None, "Automatic");
+                            ui.selectable_value(&mut scale.tiers, None, tr("Automatic"));
                             for t in TimescaleTiers::COMPAT_LIST.into_iter().filter(|t| (t.lower() == LowerTier::FinancialPeriod) == financial) {
-                                ui.selectable_value(&mut scale.tiers, Some(t), t.label());
+                                ui.selectable_value(&mut scale.tiers, Some(t), told(t.label()));
                             }
                         })
 .response
@@ -522,7 +523,7 @@ pub(crate) fn time_scale_fields(ui: &mut egui::Ui, scale: &mut sam_domain::layou
         });
         crate::layouts::timescale_calendar_rows(ui, scale, !ordinal);
         crate::kit::rule(ui);
-        if ui.radio(scale.ordinal, "Show Ordinal Dates").clicked() {
+        if ui.radio(scale.ordinal, tr("Show Ordinal Dates")).clicked() {
             scale.ordinal = true;
         }
         // The 25.12 release's ordinal boxes: Ordinal Start, a date-range box
@@ -536,7 +537,7 @@ pub(crate) fn time_scale_fields(ui: &mut egui::Ui, scale: &mut sam_domain::layou
             cell(ui, 1, |ui| {
                 ui.add(crate::date_picker::DateEdit::new(&mut start, crate::date_picker::Kind::Date).name("Ordinal Start").relative_dates())
 .labelled_by(caption.id)
-.on_hover_text("PS is the earliest project start. Choose the arrow for the other choices.")
+.on_hover_text(tr("PS is the earliest project start. Choose the arrow for the other choices."))
             });
         });
         let start = start.trim();
@@ -547,11 +548,11 @@ pub(crate) fn time_scale_fields(ui: &mut egui::Ui, scale: &mut sam_domain::layou
             cell(ui, 1, |ui| {
                 ui.add_enabled_ui(scale.ordinal, |ui| {
                     egui::ComboBox::from_id_salt("view-ordinal-interval")
-.selected_text(interval.label())
+.selected_text(told(interval.label()))
 .width(150.)
 .show_ui(ui, |ui| {
                             for choice in sam_domain::layouts::OrdinalInterval::ALL {
-                                ui.selectable_value(&mut interval, choice, choice.label());
+                                ui.selectable_value(&mut interval, choice, told(choice.label()));
                             }
                         })
 .response
@@ -620,9 +621,9 @@ mod tests {
 fn projects_table_font_and_row(ui: &mut egui::Ui, table: &mut sam_domain::layouts::TableLook) {
     use crate::grid_role::GridRole;
     use sam_domain::layouts::{MAX_ROW_HEIGHT, MAX_TABLE_FONT, MIN_ROW_HEIGHT, MIN_TABLE_FONT};
-    crate::theme::strong(ui, "Background");
+    crate::theme::strong(ui, tr("Background"));
     crate::layout::form_grid("projects-table-font-row").num_columns(2).show(ui, |ui| {
-        ui.label("Font");
+        ui.label(tr("Font"));
         let ink = [crate::theme::INK.r(), crate::theme::INK.g(), crate::theme::INK.b()];
         let mut font = crate::compat_pickers::FontChoice {
             family: table.font_face.clone().unwrap_or_else(|| crate::compat_pickers::SAM_FACE.to_owned()),
@@ -641,35 +642,35 @@ fn projects_table_font_and_row(ui: &mut egui::Ui, table: &mut sam_domain::layout
             table.font_color = (font.color != ink).then(|| crate::compat_pickers::hex(font.color));
         }
         ui.end_row();
-        ui.label("Color");
+        ui.label(tr("Color"));
         let mut back = table.back_color.clone().unwrap_or_else(|| "#FFFFFF".into());
         if crate::compat_pickers::color_button_hex(ui, "projects-table-row-color", "Table row color", &mut back).changed() {
             table.back_color = Some(back);
         }
         ui.end_row();
-        let caption = ui.label("Row Height");
+        let caption = ui.label(tr("Row Height"));
         let mut height = table.row_height.unwrap_or(sam_domain::layouts::DEFAULT_ROW_HEIGHT);
         if ui.add(egui::DragValue::new(&mut height).range(MIN_ROW_HEIGHT..=MAX_ROW_HEIGHT)).labelled_by(caption.id).changed() {
             table.row_height = Some(height);
         }
         ui.end_row();
         ui.label("");
-        ui.checkbox(&mut table.show_icons, "Show Icons");
+        ui.checkbox(&mut table.show_icons, tr("Show Icons"));
         ui.end_row();
     });
     ui.add_space(crate::layout::SP_XS);
-    crate::theme::strong(ui, "Group Rows");
+    crate::theme::strong(ui, tr("Group Rows"));
     crate::layout::table_grid("projects-group-rows").num_columns(2).show(ui, |ui| {
-        crate::theme::strong(ui, "Level");
-        crate::theme::strong(ui, "Font & Color");
+        crate::theme::strong(ui, tr("Level"));
+        crate::theme::strong(ui, tr("Font & Color"));
         ui.end_row();
         for level in 0..crate::gantt::COMPAT_EPS_LEVELS.len() {
             let (band, words, size, points) = crate::gantt::eps_level(level);
             ui.label((level + 1).to_string());
             let (rect, response) = ui.allocate_exact_size(egui::vec2(220., size + 2.), egui::Sense::hover());
             ui.painter().rect_filled(rect, 0., band);
-            ui.painter().text(rect.left_center() + egui::vec2(4., 0.), egui::Align2::LEFT_CENTER, format!("{points} pt"), crate::theme::font(size), words);
-            response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, format!("Level {} {points} pt", level + 1)));
+            ui.painter().text(rect.left_center() + egui::vec2(4., 0.), egui::Align2::LEFT_CENTER, trs(format!("{points} pt")), crate::theme::font(size), words);
+            response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, trs(format!("Level {} {points} pt", level + 1))));
             ui.end_row();
         }
     }).as_grid(ui, "Group Rows");

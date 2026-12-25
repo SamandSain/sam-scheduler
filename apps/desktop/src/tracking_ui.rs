@@ -6,6 +6,7 @@
 //!
 //! Saving a Tracking layout never changes which layout the Activities view uses: the previously
 //! active layout is selected again after the save.
+use crate::lang::{told, tr, trs};
 use crate::{app::App, theme::*};
 use eframe::egui;
 use sam_commands::tracking::TrackingReport;
@@ -66,7 +67,7 @@ impl App {
         if self.session.is_none() {
             return (true, None);
         }
-        ui.label(SCOPE);
+        ui.label(told(SCOPE));
         let names = self.session.as_ref().map(|s| s.tracking_layout_names()).unwrap_or_default();
         if d.name.is_empty() || !names.contains(&d.name) {
             match names.first() {
@@ -83,9 +84,9 @@ impl App {
         let mut close = false;
         crate::kit::rule(ui);
         ui.horizontal(|ui| {
-            let caption = ui.label("Tracking layout");
+            let caption = ui.label(tr("Tracking layout"));
             let mut picked: Option<String> = None;
-            egui::ComboBox::from_id_salt("tracking-layout").selected_text(if d.name.is_empty() { "(none yet)".to_owned() } else { d.name.clone() }).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("tracking-layout").selected_text(told(if d.name.is_empty() { "(none yet)".to_owned() } else { d.name.clone() })).show_ui(ui, |ui| {
                 for n in &names {
                     if ui.selectable_label(*n == d.name, n.as_str()).clicked() {
                         picked = Some(n.clone());
@@ -95,8 +96,8 @@ impl App {
             if let (Some(n), Some(s)) = (picked, &self.session) {
                 d.load(s, &n);
             }
-            ui.label("New");
-            ui.add(egui::TextEdit::singleline(&mut d.new_name).desired_width(crate::layout::W_MEDIUM).hint_text("layout name")).accessible_name("New layout name");
+            ui.label(tr("New"));
+            ui.add(egui::TextEdit::singleline(&mut d.new_name).desired_width(crate::layout::W_MEDIUM).hint_text(tr("layout name"))).accessible_name(tr("New layout name"));
             if ui.add_enabled(!d.new_name.trim().is_empty(), crate::kit::cmd("Create")).clicked() {
                 let name = d.new_name.trim().to_owned();
                 let settings = TrackingSettings { subject: Some(TrackingSubject::Wbs), ..Default::default() };
@@ -113,7 +114,7 @@ impl App {
             }
         });
         if d.name.is_empty() {
-            ui.label("No Tracking layout yet. Name one above and choose Create.");
+            ui.label(tr("No Tracking layout yet. Name one above and choose Create."));
         } else {
             self.tracking_editor(ui, d, &mut outcome);
             crate::kit::rule(ui);
@@ -121,7 +122,7 @@ impl App {
             match report {
                 Some(Ok(r)) => table(ui, &r),
                 Some(Err(e)) => {
-                    ui.colored_label(COPPER_TEXT, e);
+                    ui.colored_label(COPPER_TEXT, told(e));
                 }
                 None => {}
             }
@@ -136,11 +137,11 @@ impl App {
     fn tracking_editor(&mut self, ui: &mut egui::Ui, d: &mut Draft, outcome: &mut Option<Result<String, String>>) {
         let s = &mut d.settings;
         ui.horizontal(|ui| {
-            let caption = ui.label("Rows");
+            let caption = ui.label(tr("Rows"));
             let mut subject = s.subject.unwrap_or(TrackingSubject::Wbs);
-            egui::ComboBox::from_id_salt("tracking-subject").selected_text(subject.label()).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("tracking-subject").selected_text(told(subject.label())).show_ui(ui, |ui| {
                 for k in TrackingSubject::ALL {
-                    ui.selectable_value(&mut subject, k, k.label());
+                    ui.selectable_value(&mut subject, k, told(k.label()));
                 }
             }).response.labelled_by(caption.id);
             if Some(subject) != s.subject {
@@ -155,21 +156,21 @@ impl App {
             }
             if s.subject == Some(TrackingSubject::Wbs) {
                 let mut limited = s.wbs_depth.is_some();
-                ui.checkbox(&mut limited, "Down to level");
+                ui.checkbox(&mut limited, tr("Down to level"));
                 let mut depth = s.wbs_depth.unwrap_or(1);
-                ui.add_enabled(limited, egui::DragValue::new(&mut depth).range(1..=MAX_WBS_DEPTH)).accessible_name("Down to level");
+                ui.add_enabled(limited, egui::DragValue::new(&mut depth).range(1..=MAX_WBS_DEPTH)).accessible_name(tr("Down to level"));
                 s.wbs_depth = limited.then_some(depth);
             }
-            ui.checkbox(&mut s.hide_finished, "Hide finished");
-            ui.checkbox(&mut s.period_columns, "Period columns");
+            ui.checkbox(&mut s.hide_finished, tr("Hide finished"));
+            ui.checkbox(&mut s.period_columns, tr("Period columns"));
         });
         if s.subject != Some(TrackingSubject::Resources) {
             ui.horizontal_wrapped(|ui| {
-                ui.label("Columns");
+                ui.label(tr("Columns"));
                 let shown = s.shown_fields();
                 for f in TrackingField::ALL {
                     let mut on = shown.contains(&f);
-                    if ui.checkbox(&mut on, f.label()).changed() {
+                    if ui.checkbox(&mut on, told(f.label())).changed() {
                         let mut next = shown.clone();
                         if on {
                             next.push(f);
@@ -185,20 +186,20 @@ impl App {
             });
             if s.subject == Some(TrackingSubject::Wbs) {
                 ui.horizontal(|ui| {
-                    let caption = ui.label("Sort by");
+                    let caption = ui.label(tr("Sort by"));
                     let text = s.sort.map_or("Tree order", |k| k.field.label());
-                    egui::ComboBox::from_id_salt("tracking-sort").selected_text(text).show_ui(ui, |ui| {
-                        if ui.selectable_label(s.sort.is_none(), "Tree order").clicked() {
+                    egui::ComboBox::from_id_salt("tracking-sort").selected_text(told(text)).show_ui(ui, |ui| {
+                        if ui.selectable_label(s.sort.is_none(), tr("Tree order")).clicked() {
                             s.sort = None;
                         }
                         for f in s.shown_fields() {
-                            if ui.selectable_label(s.sort.is_some_and(|k| k.field == f), f.label()).clicked() {
+                            if ui.selectable_label(s.sort.is_some_and(|k| k.field == f), told(f.label())).clicked() {
                                 s.sort = Some(TrackingSort { field: f, descending: s.sort.is_some_and(|k| k.descending) });
                             }
                         }
                     }).response.labelled_by(caption.id);
                     if let Some(k) = &mut s.sort {
-                        ui.checkbox(&mut k.descending, "Descending");
+                        ui.checkbox(&mut k.descending, tr("Descending"));
                     }
                 });
             }
@@ -215,7 +216,7 @@ impl App {
                 *outcome = Some(result.map(|()| "Tracking layout saved . Commit to keep it.".into()));
             }
             if d.confirm_delete {
-                ui.colored_label(COPPER_TEXT, "Delete this layout?");
+                ui.colored_label(COPPER_TEXT, tr("Delete this layout?"));
                 if ui.add(crate::kit::cmd("Yes, delete")).clicked() {
                     let name = d.name.clone();
                     let result = if self.lan.active() { Err(COMPANY_SAVE.to_owned()) } else { self.session.as_mut().ok_or_else(|| "No open project".to_owned()).and_then(|s| s.delete_activity_layout(&name)) };
@@ -238,9 +239,9 @@ impl App {
 }
 
 fn table(ui: &mut egui::Ui, r: &TrackingReport) {
-    ui.label(format!("{} rows of {}, summary period {}, data date {}", r.rows.len(), r.subject.label(), r.period, r.data_date.as_deref().map_or_else(|| "none".into(), crate::rate_display::date)));
+    ui.label(trs(format!("{} rows of {}, summary period {}, data date {}", r.rows.len(), r.subject.label(), r.period, r.data_date.as_deref().map_or_else(|| "none".into(), crate::rate_display::date))));
     if !r.current {
-        ui.colored_label(COPPER_TEXT, "The stored summary is stale:");
+        ui.colored_label(COPPER_TEXT, tr("The stored summary is stale:"));
         for reason in &r.stale_reasons {
             ui.colored_label(COPPER_TEXT, format!("  {reason}"));
         }
@@ -249,12 +250,12 @@ fn table(ui: &mut egui::Ui, r: &TrackingReport) {
         ui.label(n.as_str());
     }
     if r.rows.len() > MAX_ROWS_SHOWN {
-        ui.colored_label(COPPER_TEXT, format!("Showing the first {MAX_ROWS_SHOWN} of {} rows.", r.rows.len()));
+        ui.colored_label(COPPER_TEXT, trs(format!("Showing the first {MAX_ROWS_SHOWN} of {} rows.", r.rows.len())));
     }
     egui::ScrollArea::both().id_salt("tracking-table").max_height(260.).show(ui, |ui| {
         crate::layout::table_grid("tracking-grid").striped(true).num_columns(r.columns.len() + 2).show(ui, |ui| {
-            crate::theme::strong(ui, "ID");
-            crate::theme::strong(ui, "Name");
+            crate::theme::strong(ui, tr("ID"));
+            crate::theme::strong(ui, tr("Name"));
             for c in &r.columns {
                 crate::theme::strong(ui, c.as_str());
             }

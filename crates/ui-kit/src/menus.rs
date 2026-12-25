@@ -406,6 +406,8 @@ pub enum Cmd {
     TextSizeDown,
     TextSizeStandard,
     HighContrast,
+    /// View > Language: the code of a language of this build (lang.rs).
+    Language(&'static str),
     ActivityDetails,
     ShowDetails,
     HideDetails,
@@ -696,6 +698,7 @@ const fn item(caption: &'static str, cmd: Cmd, when: When) -> Entry {
 /// A key hint or a sentence naming keys, in the form the platform uses. The text is written with Ctrl; on macOS the
 /// Command key does that job (the shortcuts are registered with egui's `command` modifier), so it reads Cmd there.
 pub fn key_label(text: &str) -> String {
+    let text = crate::lang::tr(text);
     if cfg!(target_os = "macos") { text.replace("Ctrl+", "Cmd+").replace("Ctrl-", "Cmd-") } else { text.to_string() }
 }
 
@@ -874,6 +877,7 @@ pub const VIEW: &[Entry] = &[
     Entry::Separator,
     Entry::Menu("Tab Groups", VIEW_TAB_GROUPS),
     Entry::Menu("Text Size", VIEW_TEXT_SIZE),
+    Entry::Menu("Language", VIEW_LANGUAGE),
     item("High Contrast", Cmd::HighContrast, When::Always),
     Entry::Menu("Toolbars", VIEW_TOOLBARS),
     item("Reset All Toolbars", Cmd::ResetToolbars, When::Always),
@@ -1205,6 +1209,16 @@ pub const HELP: &[Entry] = &[
     item("Report a Problem...", Cmd::ReportProblem, When::Always),
     item("About...", Cmd::About, When::Always),
 ];
+/// Each language by its own name, so a person finds it whatever SAM speaks now.
+pub const VIEW_LANGUAGE: &[Entry] = &{
+    let mut menu = [Entry::Separator; crate::lang::LANGUAGES.len()];
+    let mut n = 0;
+    while n < menu.len() {
+        menu[n] = item(crate::lang::LANGUAGES[n].name, Cmd::Language(crate::lang::LANGUAGES[n].code), When::Always);
+        n += 1;
+    }
+    menu
+};
 pub const VIEW_TEXT_SIZE: &[Entry] = &[
     keyed("Increase", "Ctrl++", Cmd::TextSizeUp, When::Always),
     keyed("Decrease", "Ctrl+-", Cmd::TextSizeDown, When::Always),

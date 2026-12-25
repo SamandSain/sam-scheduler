@@ -8,6 +8,7 @@ use super::record::{self, Record, RecordedFile};
 use super::settings::{self, PackSettings, file_safe};
 use super::{BuildRequest, Built, FileEntry, Notes, Setup, SubmissionLine, Warning};
 use crate::report_page::{self, Paper};
+use sam_lang::tr;
 use crate::schedule_health::{self, report::{Contents, ExportFormat, Report as Health, State, date_text}};
 use crate::schedule_reports::{self, Options, Report, ReportKind};
 use crate::shared_records::RecordStore;
@@ -403,7 +404,7 @@ fn reports_pdf(session: &Session, workspace: Option<&Path>, records: &RecordStor
         pages.extend(schedule_reports::pages(&report, o));
     }
     let paper = options.first().map(|o| o.paper).unwrap_or_default();
-    Ok(report_page::pdf(&report_page::lay_out(&pages, paper), &format!("{project_id} Reports")))
+    Ok(report_page::pdf(&report_page::lay_out(&pages, paper), &sam_lang::trs(format!("{project_id} Reports"))))
 }
 
 /// The facts the narrative states, each from the project or the pack's own files.
@@ -431,7 +432,7 @@ fn facts(session: &Session, workspace: Option<&Path>, records: &RecordStore, req
     };
     let health_facts = health.filter(|_| request.settings.health).map(|h| HealthFacts {
         line: h.summary.line.clone(),
-        fails: h.checks.iter().filter(|c| c.state == State::Fail).map(|c| c.headline.clone()).collect(),
+        fails: h.checks.iter().filter(|c| c.state == State::Fail).map(schedule_health::said::headline).collect(),
         deliberate_line: h.deliberate_line.clone(),
     });
     Facts {
@@ -489,28 +490,34 @@ fn xer_bytes(session: &Session, store: Option<&Store>, version: &str, dest: Opti
     }
 }
 
+/// One line of contents.txt, in the language SAM speaks.
+fn line(text: String) -> String {
+    format!("{}\r\n", sam_lang::trs(text))
+}
+
 fn contents_text(project_id: &str, project_name: &str, data_date: &str, request: &BuildRequest, compared: Option<&Record>, files: &[FileEntry], health: Option<&Health>, desktop_layouts: Option<&str>, zip_file: Option<&str>) -> String {
     let mut t = String::new();
-    t.push_str(&format!("Submission Pack {}\r\n", request.name));
-    t.push_str(&format!("Project: {project_id} {project_name}\r\n"));
-    t.push_str(&format!("Data date: {}\r\n", date_text(data_date)));
-    t.push_str(&format!("Packed: {}\r\n", now_text()));
+    t.push_str(&line(format!("Submission Pack {}", request.name)));
+    t.push_str(&line(format!("Project: {project_id} {project_name}")));
+    t.push_str(&line(format!("Data date: {}", date_text(data_date))));
+    t.push_str(&line(format!("Packed: {}", now_text())));
     match compared {
-        Some(r) => t.push_str(&format!("Compared with: {}, data date {}\r\n", r.name, date_text(&r.data_date))),
-        None => t.push_str("Compared with: nothing (the first submission)\r\n"),
+        Some(r) => t.push_str(&line(format!("Compared with: {}, data date {}", r.name, date_text(&r.data_date)))),
+        None => t.push_str(&line("Compared with: nothing (the first submission)".to_owned())),
     }
     if let Some(h) = health {
-        t.push_str(&format!("Schedule Health: {}\r\n", h.summary.line));
+        t.push_str(&line(format!("Schedule Health: {}", h.summary.line)));
     }
-    t.push_str("\r\nFile\tSize\tSHA-256\r\n");
+    t.push_str(&format!("\r\n{}\t{}\tSHA-256\r\n", tr("File"), tr("Size")));
     for f in files {
         t.push_str(&format!("{}\t{}\t{}\r\n", f.name, f.size_text, f.sha256));
     }
     if let Some(zip) = zip_file {
-        t.push_str(&format!("\r\n{zip}\tholds every file above and this list (a zip cannot list its own size or SHA-256)\r\n"));
+        t.push_str(&format!("\r\n{zip}\t{}\r\n", tr("holds every file above and this list (a zip cannot list its own size or SHA-256)")));
     }
     if let Some(which) = desktop_layouts {
-        t.push_str(&format!("\r\nLayouts not printed: {which}. Only the desktop draws a layout, and this pack was built from the command line, so it holds no layout PDF. Open the project in SAM and use Tools > Submission Pack to print each layout to its own PDF.\r\n"));
+        t.push_str("\r\n");
+        t.push_str(&line(format!("Layouts not printed: {which}. Only the desktop draws a layout, and this pack was built from the command line, so it holds no layout PDF. Open the project in SAM and use Tools > Submission Pack to print each layout to its own PDF.")));
     }
     t
 }
@@ -608,7 +615,7 @@ fn assemble(session: &Session, workspace: Option<&Path>, records_store: &RecordS
                 let (Some(c), Some(rows)) = (&compared, &change_rows) else { continue };
                 let pages = changes::pages(&project_line, &project_id, &data_date, c, rows, &printed);
                 if p.kind == Kind::ChangesPdf {
-                    let title = format!("{project_id} Changes since {}", short_of(&c.name));
+                    let title = sam_lang::trs(format!("{project_id} Changes since {}", short_of(&c.name)));
                     report_page::pdf(&report_page::lay_out(&pages, Paper::default()), &title)
                 } else {
                     report_page::xlsx(&pages)?
@@ -635,7 +642,7 @@ fn assemble(session: &Session, workspace: Option<&Path>, records_store: &RecordS
     let entries: Vec<FileEntry> = made.iter().map(|m| entry(&m.name, &m.bytes)).collect();
     let desktop_layouts = request.settings.layouts && request.layout_files.is_empty();
     let (kept_layouts, dropped_layouts) = layouts_chosen(session, &request.settings);
-    let layouts_text = if kept_layouts.is_empty() { "the layout the Activities view shows".to_owned() } else { kept_layouts.join(", ") };
+    let layouts_text = if kept_layouts.is_empty() { tr("the layout the Activities view shows").to_owned() } else { kept_layouts.join(", ") };
     let zip_listed = request.settings.zip.then(|| zip_name(&project_id, request));
     let contents = contents_text(&project_id, &doc.name, &data_date, request, compared_rec.as_ref(), &entries, health.as_ref(), desktop_layouts.then_some(layouts_text.as_str()), zip_listed.as_deref()).into_bytes();
     // The pack's files in listing order, then contents.txt; the zip holds all of them.

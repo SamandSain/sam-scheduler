@@ -11,6 +11,7 @@
 //! user did into [`Grid::outbox`]; the App then says which editor a cell takes (`App::cell_spec`) and turns a
 //! committed value into the very Command the details tab or dialog sends (`App::commit_cell`, through
 //! `App::apply`), so a cell keeps their rules, their Undo and, on a shared project, their Preview and commit.
+use crate::lang::{told, trs};
 use crate::date_picker::{DateEdit, Kind};
 use crate::theme::{BLUE_SELECT_EDGE, BORDER, INK};
 use eframe::egui::{self, Event, Key, Modifiers, Rect, Stroke, StrokeKind};
@@ -118,7 +119,13 @@ pub struct Editing {
 }
 
 impl Editing {
-    pub fn new(row: String, col: usize, spec: Spec, seed: Option<String>) -> Self {
+    pub fn new(row: String, col: usize, mut spec: Spec, seed: Option<String>) -> Self {
+        // A choice shows its caption in the language SAM speaks and hands back its own key.
+        if let Editor::Choice(options) = &mut spec.editor {
+            for (_, caption) in options.iter_mut() {
+                *caption = crate::lang::word(std::mem::take(caption)).into_owned();
+            }
+        }
         let cursor = match &spec.editor {
             Editor::Choice(options) => options.iter().position(|(value, _)| *value == spec.value).unwrap_or(0),
             _ => 0,
@@ -468,7 +475,7 @@ pub fn editor(ui: &mut egui::Ui, grid: &mut Grid, cell: Rect, name: &str) {
             if matches!(editing.editor, Editor::Number | Editor::Duration) {
                 edit = edit.align(egui::Align2::RIGHT_CENTER);
             }
-            let response = ui.put(cell.shrink(1.), edit).accessible_name(name.to_owned());
+            let response = ui.put(cell.shrink(1.), edit).accessible_name(told(name.to_owned()));
             focus_left = response.lost_focus() && !editing.fresh;
         }
         Editor::Date(kind) => {
@@ -510,7 +517,7 @@ pub fn editor(ui: &mut egui::Ui, grid: &mut Grid, cell: Rect, name: &str) {
 .align_alternatives(&[egui::RectAlign::TOP_START])
 .gap(1.)
 .width(cell.width().max(170.))
-.accessible_name(format!("{name} list"))
+.accessible_name(trs(format!("{name} list")))
 .frame(egui::Frame::popup(ui.style()).fill(crate::theme::CANVAS).stroke(Stroke::new(1., BORDER)).inner_margin(egui::Margin::same(3)))
 .show(|ui| {
                     egui::ScrollArea::vertical().max_height(260.).show(ui, |ui| {

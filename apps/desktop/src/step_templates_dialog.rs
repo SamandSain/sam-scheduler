@@ -7,6 +7,7 @@
 //! the chosen template's steps with their own Add, Delete and arrows, and the step's description with Modify, Print and
 //! Copy. Rows are edited in place. Close sends the whole list as one `EditActivityDetails` edit (`SetTemplates`),
 //! through the shared project's Preview; with nothing changed it just closes, as in the standard behaviour.
+use crate::lang::told;
 use crate::{app::App, global_dictionary_window::TemplateLists};
 use eframe::egui;
 use sam_commands::Command;
@@ -30,7 +31,7 @@ impl App {
             match sam_commands::step_templates::project_templates(session.document()) {
                 Ok(saved) => st.lists = Some((TemplateLists::over(saved.clone()), saved)),
                 Err(e) => {
-                    ui.colored_label(crate::theme::CRITICAL, e);
+                    ui.colored_label(crate::theme::CRITICAL, told(e));
                     return (crate::list_dialog::close_button(ui), None);
                 }
             }

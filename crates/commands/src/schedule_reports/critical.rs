@@ -27,7 +27,8 @@ pub struct CriticalReport {
     pub path_basis: String,
 }
 
-use super::read::{Act, Ctx, day, length_text, show, show_actual, started};
+use super::read::{Act, Ctx, day, length_text, said_actual, show, started};
+use sam_lang::{tr, trs};
 use super::Options;
 use crate::Result;
 use crate::report_page::{Align, Cell, Column, Page, Row, Tone};
@@ -64,9 +65,9 @@ pub(super) fn build(ctx: &Ctx, opts: &Options) -> Result<CriticalReport> {
 pub(super) fn page(report: &CriticalReport, printed: &str) -> Page {
     let h = &report.header;
     let mut page = Page::new(&h.title, &format!("{} \u{00B7} {}", h.project_name, h.project_id), printed);
-    page.meta.push(format!("Data date {}", show(&h.data_date)));
-    page.meta.push(format!("The longest path, then total float of {} working days or less", report.float_limit_days));
-    let col = |t: &str, share: f32, align: Align| Column { title: t.into(), share, align, ticks: vec![] };
+    page.meta.push(trs(format!("Data date {}", show(&h.data_date))));
+    page.meta.push(trs(format!("The longest path, then total float of {} working days or less", report.float_limit_days)));
+    let col = |t: &str, share: f32, align: Align| Column { title: tr(t).into(), share, align, ticks: vec![] };
     page.table.columns = vec![
         col("Activity", 5.0, Align::Left),
         col("Name", 16.0, Align::Left),
@@ -79,7 +80,7 @@ pub(super) fn page(report: &CriticalReport, printed: &str) -> Page {
     let mut section = |label: String, rows: &[CriticalRow], none: &str| {
         page.table.rows.push(Row::Band { label });
         if rows.is_empty() {
-            page.table.rows.push(Row::Cells { cells: vec![Cell::Empty, Cell::Note(none.to_owned())] });
+            page.table.rows.push(Row::Cells { cells: vec![Cell::Empty, Cell::Note(tr(none).to_owned())] });
         }
         for r in rows {
             let float = match r.total_float_days {
@@ -91,17 +92,17 @@ pub(super) fn page(report: &CriticalReport, printed: &str) -> Page {
                 cells: vec![
                     Cell::Text(r.activity_id.clone()),
                     Cell::Text(r.name.clone()),
-                    Cell::Text(status_words(&r.status).into()),
-                    Cell::Date(show_actual(&r.start, started(&r.status))),
-                    Cell::Date(show_actual(&r.finish, r.status == "completed")),
+                    Cell::Text(tr(status_words(&r.status)).into()),
+                    Cell::Date(said_actual(&r.start, started(&r.status))),
+                    Cell::Date(said_actual(&r.finish, r.status == "completed")),
                     Cell::Number(length_text(r.remaining_days)),
                     float,
                 ],
             });
         }
     };
-    section(format!("The longest path, in order ({})", report.longest_path.len()), &report.longest_path, "No activity is on the longest path.");
-    section(format!("Total float of {} working days or less, least float first ({})", report.float_limit_days, report.low_float.len()), &report.low_float, "No other activity has so little float.");
+    section(trs(format!("The longest path, in order ({})", report.longest_path.len())), &report.longest_path, "No activity is on the longest path.");
+    section(trs(format!("Total float of {} working days or less, least float first ({})", report.float_limit_days, report.low_float.len())), &report.low_float, "No other activity has so little float.");
     page
 }
 

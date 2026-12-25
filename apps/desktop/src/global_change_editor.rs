@@ -10,6 +10,7 @@
 //! Prepend for text), and anything else (a parameter on either side: The standard parameter-to-parameter) is SAM's expression
 //! `A op B` with `[field]` references. A row read from a saved rule and left unchanged saves back exactly as it was. In a
 //! Parameter/Value box `[field]` names a parameter; text after "=" is a SAM expression as it stands.
+use crate::lang::{told, tr, trs, word};
 use crate::grid_role::CellWidth;
 use crate::grid_role::GridRole;
 use eframe::egui;
@@ -549,16 +550,16 @@ impl Editor {
                 ui.set_width(600.);
                 ui.horizontal(|ui| {
                     crate::docked_views::above(ui, "Select Subject Area", |ui| {
-                        egui::ComboBox::from_id_salt("global-change-subject").selected_text(subject_words(self.subject)).width(260.).show_ui(ui, |ui| {
+                        egui::ComboBox::from_id_salt("global-change-subject").selected_text(told(subject_words(self.subject))).width(260.).show_ui(ui, |ui| {
                             for (s, words) in SUBJECT_AREAS {
-                                ui.selectable_value(&mut self.subject, s, words);
+                                ui.selectable_value(&mut self.subject, s, told(words));
                             }
-                        }).response.accessible_name("Select Subject Area");
+                        }).response.accessible_name(tr("Select Subject Area"));
                     });
                     ui.add_space(40.);
                     crate::docked_views::above(ui, "Global Change Name", |ui| {
-                        ui.add(egui::TextEdit::singleline(&mut self.name).desired_width(crate::layout::W_LONG)).accessible_name("Global Change Name")
-.on_hover_text(format!("Global change ID {}", self.id));
+                        ui.add(egui::TextEdit::singleline(&mut self.name).desired_width(crate::layout::W_LONG)).accessible_name(tr("Global Change Name"))
+.on_hover_text(trs(format!("Global change ID {}", self.id)));
                     });
                 });
                 egui::ScrollArea::vertical().id_salt("global-change-grids").max_height(max_height).show(ui, |ui| {
@@ -584,7 +585,7 @@ impl Editor {
                     Grid::If => self.chosen_path.as_ref().is_some_and(|p| !p.is_empty()),
                     _ => self.chosen_row.is_some(),
                 };
-                if ui.add_enabled(on_group, crate::kit::cmd("Change").min_size(size)).on_hover_text("All of the following / Any of the following").clicked() {
+                if ui.add_enabled(on_group, crate::kit::cmd("Change").min_size(size)).on_hover_text(tr("All of the following / Any of the following")).clicked() {
                     self.change();
                 }
                 if ui.add(crate::kit::cmd("Add").min_size(size)).clicked() {
@@ -606,18 +607,18 @@ impl Editor {
                 }
                 ui.horizontal(|ui| {
                     let tree = self.focus == Grid::If;
-                    if ui.add_enabled(chosen && tree, crate::kit::cmd("\u{25c0}")).on_hover_text("Out of its group").accessible_name("Move left").clicked() {
+                    if ui.add_enabled(chosen && tree, crate::kit::cmd("\u{25c0}")).on_hover_text(tr("Out of its group")).accessible_name(tr("Move left")).clicked() {
                         self.indent(false);
                     }
                     ui.vertical(|ui| {
-                        if ui.add_enabled(chosen, crate::kit::cmd("\u{25b2}")).accessible_name("Move up").clicked() {
+                        if ui.add_enabled(chosen, crate::kit::cmd("\u{25b2}")).accessible_name(tr("Move up")).clicked() {
                             self.shift(false);
                         }
-                        if ui.add_enabled(chosen, crate::kit::cmd("\u{25bc}")).accessible_name("Move down").clicked() {
+                        if ui.add_enabled(chosen, crate::kit::cmd("\u{25bc}")).accessible_name(tr("Move down")).clicked() {
                             self.shift(true);
                         }
                     });
-                    if ui.add_enabled(chosen && tree, crate::kit::cmd("\u{25b6}")).on_hover_text("Into a group of its own").accessible_name("Move right").clicked() {
+                    if ui.add_enabled(chosen && tree, crate::kit::cmd("\u{25b6}")).on_hover_text(tr("Into a group of its own")).accessible_name(tr("Move right")).clicked() {
                         self.indent(true);
                     }
                 });
@@ -650,7 +651,7 @@ impl Editor {
                         if fill.cell(ui, on, format!("{indent}\u{2212}")).clicked() {
                             picked = Some(row.path.clone());
                         }
-                        if fill.cell(ui, on, words).clicked() {
+                        if fill.cell(ui, on, crate::lang::tr(words)).clicked() {
                             picked = Some(row.path.clone());
                         }
                         ui.label("");
@@ -668,20 +669,20 @@ impl Editor {
                     }
                     let Some(Item::Cond(c)) = self.tree.item_mut(&row.path) else { continue };
                     ui.horizontal(|ui| {
-                        if ui.add(egui::TextEdit::singleline(&mut c.field).cell_width(150.)).accessible_name(format!("If field {number}")).gained_focus() {
+                        if ui.add(egui::TextEdit::singleline(&mut c.field).cell_width(150.)).accessible_name(trs(format!("If field {number}"))).gained_focus() {
                             picked = Some(row.path.clone());
                         }
                         crate::global_change_ui::field_picker(ui, format!("if-field-{number}"), &mut c.field);
                     });
-                    egui::ComboBox::from_id_salt(("global-change-is", number)).selected_text(is_words(c.is)).width(150.).show_ui(ui, |ui| {
+                    egui::ComboBox::from_id_salt(("global-change-is", number)).selected_text(told(is_words(c.is))).width(150.).show_ui(ui, |ui| {
                         for (op, words) in IS {
-                            ui.selectable_value(&mut c.is, op, words);
+                            ui.selectable_value(&mut c.is, op, told(words));
                         }
-                    }).response.accessible_name(format!("If is {number}"));
+                    }).response.accessible_name(trs(format!("If is {number}")));
                     let takes = !matches!(c.is, Is::IsEmpty | Is::IsNotEmpty);
-                    ui.add_enabled(takes, egui::TextEdit::singleline(&mut c.value).cell_width(120.)).accessible_name(format!("If value {number}"));
+                    ui.add_enabled(takes, egui::TextEdit::singleline(&mut c.value).cell_width(120.)).accessible_name(trs(format!("If value {number}")));
                     let range = matches!(c.is, Is::Between | Is::NotBetween);
-                    ui.add_enabled(range, egui::TextEdit::singleline(&mut c.high).cell_width(100.)).accessible_name(format!("If high value {number}"));
+                    ui.add_enabled(range, egui::TextEdit::singleline(&mut c.high).cell_width(100.)).accessible_name(trs(format!("If high value {number}")));
                     ui.end_row();
                 }
             }).as_grid(ui, "If");
@@ -710,18 +711,18 @@ impl Editor {
                         picked = Some(i);
                     }
                     ui.horizontal(|ui| {
-                        if ui.add(egui::TextEdit::singleline(&mut row.field).cell_width(150.)).accessible_name(format!("{section} field {n}")).gained_focus() {
+                        if ui.add(egui::TextEdit::singleline(&mut row.field).cell_width(150.)).accessible_name(trs(format!("{section} field {n}"))).gained_focus() {
                             picked = Some(i);
                         }
                         crate::global_change_ui::field_picker(ui, format!("{section}-field-{n}"), &mut row.field);
                     });
                     ui.label("=");
                     operand_box(ui, &mut row.a, &format!("{section} value {n}"), &format!("{section}-a-{n}"));
-                    egui::ComboBox::from_id_salt(("global-change-operator", section, n)).selected_text(row.operator.as_str()).width(40.).show_ui(ui, |ui| {
+                    egui::ComboBox::from_id_salt(("global-change-operator", section, n)).selected_text(word(row.operator.as_str())).width(40.).show_ui(ui, |ui| {
                         for op in OPERATORS {
-                            ui.selectable_value(&mut row.operator, op.to_owned(), if op.is_empty() { "(none)" } else { op });
+                            ui.selectable_value(&mut row.operator, op.to_owned(), if op.is_empty() { tr("(none)") } else { op });
                         }
-                    }).response.accessible_name(format!("{section} operator {n}"));
+                    }).response.accessible_name(trs(format!("{section} operator {n}")));
                     operand_box(ui, &mut row.b, &format!("{section} second value {n}"), &format!("{section}-b-{n}"));
                     ui.end_row();
                 }
@@ -739,7 +740,7 @@ impl Editor {
 fn operand_box(ui: &mut egui::Ui, text: &mut String, name: &str, salt: &str) {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 2.;
-        ui.add(egui::TextEdit::singleline(text).desired_width(crate::layout::W_MEDIUM)).accessible_name(name);
+        ui.add(egui::TextEdit::singleline(text).desired_width(crate::layout::W_MEDIUM)).accessible_name(told(name));
         let mut field = String::new();
         crate::global_change_ui::field_picker(ui, salt.to_owned(), &mut field);
         if !field.is_empty() {

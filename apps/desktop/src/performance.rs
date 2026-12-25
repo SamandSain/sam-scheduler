@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs, word};
 use crate::grid_role::CellWidth;
 use crate::{app::App, dialogs::Dialog, theme::*};
 use eframe::egui;
@@ -167,35 +168,35 @@ impl App {
         draft: &mut Draft,
 ) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Performance Inputs");
-        ui.small("Manual percentages for resource earned cost. Blank means unknown; 0 means zero. There is no automatic progress.");
+        ui.small(tr("Manual percentages for resource earned cost. Blank means unknown; 0 means zero. There is no automatic progress."));
         let Some(s) = &self.session else {
             return (true, None);
         };
         let ready = !s.dirty() && s.revision() > 0;
-        ui.label(format!(
+        ui.label(trs(format!(
             "Applies to the project as saved | Data Date {}",
             s.document().input.project.data_date
-));
+)));
         if !ready {
             ui.colored_label(
                 CRITICAL,
-                "Close and Commit project changes before saving or replacing inputs.",
+                tr("Close and Commit project changes before saving or replacing inputs."),
 );
         }
         if let Some(saved) = &draft.original {
-            ui.label(format!(
+            ui.label(trs(format!(
                 "Saved inputs: revision {} | Data Date {}",
                 saved.request.expected_revision, saved.request.data_date
-));
+)));
             match &draft.readiness {
                 Ok(()) => {
-                    ui.small("Saved inputs are current. Cancel leaves them unchanged.");
+                    ui.small(tr("Saved inputs are current. Cancel leaves them unchanged."));
                 }
                 Err(e) => {
-                    ui.colored_label(CRITICAL, e);
+                    ui.colored_label(CRITICAL, told(e));
                 }
             }
-            ui.collapsing("Saved input sources", |ui| {
+            ui.collapsing(tr("Saved input sources"), |ui| {
                 for (label, value) in [
                     ("Baseline", &saved.request.baseline_id),
                     ("Document", &saved.document_sha256),
@@ -211,8 +212,8 @@ impl App {
 .find(|b| b.id == draft.baseline)
 .map_or("Select a baseline", |b| b.name.as_str())
 .to_owned();
-        egui::ComboBox::from_label("Frozen budget baseline")
-.selected_text(selected)
+        egui::ComboBox::from_label(tr("Frozen budget baseline"))
+.selected_text(word(selected))
 .show_ui(ui, |ui| {
                 for b in &draft.summaries {
                     ui.add_enabled_ui(b.read_error.is_none(), |ui| {
@@ -223,7 +224,7 @@ impl App {
         if draft.summaries.is_empty() {
             ui.colored_label(
                 COPPER_TEXT,
-                "Create a baseline in Project > Maintain Baselines first.",
+                tr("Create a baseline in Project > Maintain Baselines first."),
 );
         }
         let mut remove = None;
@@ -263,11 +264,11 @@ impl App {
                         ui.label(name.as_str());
                     }
                     2 => {
-                        ui.add(egui::TextEdit::singleline(value).desired_width(f32::INFINITY).hint_text("Unknown"))
-.accessible_name(format!("Performance % {id}"));
+                        ui.add(egui::TextEdit::singleline(value).desired_width(f32::INFINITY).hint_text(tr("Unknown")))
+.accessible_name(trs(format!("Performance % {id}")));
                     }
                     _ => {
-                        if !current && ui.add(crate::kit::cmd("Remove input")).accessible_name(format!("Remove input {id}")).clicked() {
+                        if !current && ui.add(crate::kit::cmd("Remove input")).accessible_name(trs(format!("Remove input {id}"))).clicked() {
                             remove = Some(id.clone());
                         }
                     }
@@ -278,7 +279,7 @@ impl App {
             draft.rows.remove(&id);
         }
         crate::kit::rule(ui);
-        ui.small("Save/Replace changes the whole set at the date shown. Commit saves it; Undo restores it. Clear removes only these percentages and their pins.");
+        ui.small(tr("Save/Replace changes the whole set at the date shown. Commit saves it; Undo restores it. Clear removes only these percentages and their pins."));
         let mut outcome = None;
         let mut close = false;
         // Window rule 2: the commands in the window's column.
@@ -341,8 +342,8 @@ impl App {
 ) -> (bool, Option<Result<String, String>>) {
         if *schedule_view {
             ui.horizontal(|ui| {
-                ui.selectable_value(wbs_view, false, "Activity details");
-                ui.selectable_value(wbs_view, true, "Frozen WBS");
+                ui.selectable_value(wbs_view, false, tr("Activity details"));
+                ui.selectable_value(wbs_view, true, tr("Frozen WBS"));
             });
             if *wbs_view {
                 return self.wbs_schedule_body(ui, wbs, wbs_subtree, wbs_path);
@@ -350,7 +351,7 @@ impl App {
             return self.schedule_indicators_body(ui, schedule, schedule_path);
         }
         crate::theme::heading(ui, "Earned Cost — Resource Only");
-        ui.small("Manual performance against a fixed resource budget. No project total, planned value, SPI, ETC/EAC or WBS techniques. Amounts are exact, with no rounding or currency conversion.");
+        ui.small(tr("Manual performance against a fixed resource budget. No project total, planned value, SPI, ETC/EAC or WBS techniques. Amounts are exact, with no rounding or currency conversion."));
         let Some(s) = &self.session else {
             return (true, None);
         };
@@ -374,19 +375,19 @@ impl App {
         });
         match &valid {
             Err(e) => {
-                ui.colored_label(CRITICAL, e);
-                ui.label("Check the saved percentages in Performance Inputs. Commit your changes or replace the out-of-date inputs before reporting.");
+                ui.colored_label(CRITICAL, told(e));
+                ui.label(tr("Check the saved percentages in Performance Inputs. Commit your changes or replace the out-of-date inputs before reporting."));
             }
             Ok(report) => {
-                crate::theme::strong(ui, format!(
+                crate::theme::strong(ui, trs(format!(
                     "Baseline: {} (revision {})",
                     report.baseline_name, report.baseline_revision
-));
-                ui.label(format!(
+)));
+                ui.label(trs(format!(
                     "Current revision {} | Data Date {}",
                     report.current_revision, report.request.data_date
-));
-                ui.small("Budget = fixed planned hours × flat price. Earned = budget × manual %. Actual = entered assignment costs. Variance = earned − actual; CPI = earned / actual.");
+)));
+                ui.small(tr("Budget = fixed planned hours × flat price. Earned = budget × manual %. Actual = entered assignment costs. Variance = earned − actual; CPI = earned / actual."));
                 let height = (ui.ctx().content_rect().height() - ui.min_rect().height() - 180.)
 .clamp(80., 320.);
                 egui::ScrollArea::vertical()
@@ -406,10 +407,10 @@ impl App {
                                     row.presence
 ));
                                 if row.baseline_name != row.current_name {
-                                    ui.small(format!(
+                                    ui.small(trs(format!(
                                         "Baseline name: {}",
                                         row.baseline_name.as_deref().unwrap_or("Absent")
-));
+)));
                                 }
                                 crate::layout::table_grid("earned-metrics").num_columns(4)
 .show(ui, |ui| {
@@ -435,7 +436,7 @@ impl App {
 .into_iter()
 .enumerate()
                                         {
-                                            ui.label(label);
+                                            ui.label(told(label));
                                             ui.label(value);
                                             if i % 2 == 1 {
                                                 ui.end_row();
@@ -443,7 +444,7 @@ impl App {
                                         }
                                     });
                                 for note in &row.notices {
-                                    ui.small(note);
+                                    ui.small(told(note));
                                 }
                             });
                         }
@@ -451,9 +452,9 @@ impl App {
             }
         }
         crate::kit::rule(ui);
-        let l = ui.label("New earned-cost report path");
+        let l = ui.label(tr("New earned-cost report path"));
         crate::file_picker::path_box(ui, path, crate::file_picker::Kind::Save, "New earned-cost report path", f32::INFINITY).labelled_by(l.id);
-        ui.small("JSON includes exact amounts and every activity row. An existing file is never overwritten.");
+        ui.small(tr("JSON includes exact amounts and every activity row. An existing file is never overwritten."));
         let (mut close, mut outcome) = (false, None);
         ui.horizontal(|ui| {
             if ui
@@ -479,7 +480,7 @@ impl App {
         path: &mut String,
 ) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Frozen WBS Schedule Indicators — Resource Only");
-        ui.small("Saved manual performance and fixed planned value. SV = earned − planned; SPI = earned / planned. No currency conversion. Do not add parent and child totals.");
+        ui.small(tr("Saved manual performance and fixed planned value. SV = earned − planned; SPI = earned / planned. No currency conversion. Do not add parent and child totals."));
         let Some(s) = &self.session else {
             return (true, None);
         };
@@ -489,19 +490,19 @@ impl App {
         });
         match &valid {
             Err(e) => {
-                ui.colored_label(CRITICAL, e);
+                ui.colored_label(CRITICAL, told(e));
             }
             Ok(report) => {
-                ui.label(format!(
+                ui.label(trs(format!(
                     "Baseline: {} (revision {}) | Current revision {} | Data Date {}",
                     report.activities.earned_cost.baseline_name,
                     report.activities.earned_cost.baseline_revision,
                     report.activities.earned_cost.current_revision,
                     report.activities.earned_cost.request.data_date
-));
+)));
                 ui.horizontal(|ui| {
-                    ui.selectable_value(subtree, false, "Direct activities");
-                    ui.selectable_value(subtree, true, "Inclusive subtree");
+                    ui.selectable_value(subtree, false, tr("Direct activities"));
+                    ui.selectable_value(subtree, true, tr("Inclusive subtree"));
                 });
                 egui::ScrollArea::vertical()
 .id_salt("wbs-schedule-rows")
@@ -511,7 +512,7 @@ impl App {
                             ui.push_id(&row.wbs_id, |ui| {
                                 crate::kit::rule(ui);
                                 crate::theme::strong(ui, format!("{} | {}", row.wbs_id, row.baseline_name));
-                                ui.small(format!(
+                                ui.small(trs(format!(
                                     "Frozen parent: {} | Direct activities: {}",
                                     row.parent_id.as_deref().unwrap_or("None (root)"),
                                     if row.direct_activity_ids.is_empty() {
@@ -519,9 +520,9 @@ impl App {
                                     } else {
                                         row.direct_activity_ids.join(", ")
                                     }
-));
+)));
                                 let scope = if *subtree { &row.subtree } else { &row.direct };
-                                ui.label(format!(
+                                ui.label(trs(format!(
                                     "{}: {} activities",
                                     if *subtree {
                                         "Inclusive subtree"
@@ -529,43 +530,43 @@ impl App {
                                         "Direct scope"
                                     },
                                     scope.activity_count
-));
+)));
                                 crate::planned_value::wbs_money(ui, "Earned cost", &scope.earned);
                                 crate::planned_value::wbs_money(
                                     ui,
                                     "Planned value",
                                     &scope.planned_value,
 );
-                                ui.label(format!(
+                                ui.label(trs(format!(
                                     "Schedule variance: {}",
                                     scope
 .schedule_variance
 .as_ref()
 .map_or("Unavailable".into(), |v| money(Some(v)))
-));
-                                ui.label(format!(
+)));
+                                ui.label(trs(format!(
                                     "SPI: {}",
                                     scope
 .schedule_performance_index
 .as_deref()
 .map(exact_signed)
 .unwrap_or("Unavailable".into())
-));
+)));
                                 for note in &scope.notices {
-                                    ui.small(note);
+                                    ui.small(told(note));
                                 }
                             });
                         }
                         if report.wbs.is_empty() {
-                            ui.label("No frozen WBS rows");
+                            ui.label(tr("No frozen WBS rows"));
                         }
                     });
             }
         }
         crate::kit::rule(ui);
-        let label = ui.label("New WBS schedule-indicator report path");
+        let label = ui.label(tr("New WBS schedule-indicator report path"));
         crate::file_picker::path_box(ui, path, crate::file_picker::Kind::Save, "New WBS schedule-indicator report path", f32::INFINITY).labelled_by(label.id);
-        ui.small("JSON includes both scopes and the activities behind them. An existing file is never overwritten.");
+        ui.small(tr("JSON includes both scopes and the activities behind them. An existing file is never overwritten."));
         let (mut close, mut outcome) = (false, None);
         ui.horizontal(|ui| {
             if ui
@@ -593,33 +594,33 @@ impl App {
         path: &mut String,
 ) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Schedule Indicators — Resource Only");
-        ui.small("Saved manual performance inputs and fixed planned value. SV = earned − planned; SPI = earned / planned. Amounts are exact; no currency conversion.");
+        ui.small(tr("Saved manual performance inputs and fixed planned value. SV = earned − planned; SPI = earned / planned. Amounts are exact; no currency conversion."));
         let Some(s) = &self.session else {
             return (true, None);
         };
         let valid = current_schedule_report(s, cached);
         match &valid {
             Err(e) => {
-                ui.colored_label(CRITICAL, e);
-                ui.label("Commit changes and review saved Performance Inputs and the frozen baseline before reopening.");
+                ui.colored_label(CRITICAL, told(e));
+                ui.label(tr("Commit changes and review saved Performance Inputs and the frozen baseline before reopening."));
             }
             Ok(r) => {
-                crate::theme::strong(ui, format!(
+                crate::theme::strong(ui, trs(format!(
                     "Baseline: {} (revision {})",
                     r.earned_cost.baseline_name, r.earned_cost.baseline_revision
-));
-                ui.label(format!(
+)));
+                ui.label(trs(format!(
                     "Current revision {} | Data Date {}",
                     r.earned_cost.current_revision, r.earned_cost.request.data_date
-));
-                ui.collapsing("Saved report sources", |ui| {
-                    ui.small(format!("Baseline: {}", r.earned_cost.baseline_id));
-                    ui.small(format!("Document: {}", r.earned_cost.document_sha256));
-                    ui.small(format!("State: {}", r.earned_cost.state_sha256));
-                    ui.small(format!(
+)));
+                ui.collapsing(tr("Saved report sources"), |ui| {
+                    ui.small(trs(format!("Baseline: {}", r.earned_cost.baseline_id)));
+                    ui.small(trs(format!("Document: {}", r.earned_cost.document_sha256)));
+                    ui.small(trs(format!("State: {}", r.earned_cost.state_sha256)));
+                    ui.small(trs(format!(
                         "Calculation source: {}",
                         r.earned_cost.engine_source_sha256
-));
+)));
                 });
                 let height = (ui.ctx().content_rect().height() - ui.min_rect().height() - 180.)
 .clamp(80., 320.);
@@ -648,13 +649,13 @@ impl App {
 .unwrap_or("Unavailable".into()),
 ),
                                         ] {
-                                            ui.label(label);
+                                            ui.label(told(label));
                                             ui.label(value);
                                             ui.end_row();
                                         }
                                     });
                                 for note in &row.notices {
-                                    ui.small(note);
+                                    ui.small(told(note));
                                 }
                                 if let Some(e) = r
 .earned_cost
@@ -663,7 +664,7 @@ impl App {
 .find(|e| e.activity_id == row.activity_id)
                                 {
                                     for note in &e.notices {
-                                        ui.small(note);
+                                        ui.small(told(note));
                                     }
                                 }
                                 if let Some(p) = r
@@ -673,22 +674,22 @@ impl App {
 .find(|p| p.activity_id == row.activity_id)
                                 {
                                     for note in &p.notices {
-                                        ui.small(note);
+                                        ui.small(told(note));
                                     }
                                 }
                             });
                         }
                         if r.rows.is_empty() {
-                            ui.label("No activity rows");
+                            ui.label(tr("No activity rows"));
                         }
                     });
             }
         }
         crate::kit::rule(ui);
-        let label = ui.label("New schedule-indicator report path");
+        let label = ui.label(tr("New schedule-indicator report path"));
         crate::file_picker::path_box(ui, path, crate::file_picker::Kind::Save, "New schedule-indicator report path", f32::INFINITY).labelled_by(label.id);
         ui.small(
-            "JSON includes both reports. An existing file is never overwritten.",
+            tr("JSON includes both reports. An existing file is never overwritten."),
 );
         let (mut close, mut outcome) = (false, None);
         ui.horizontal(|ui| {

@@ -4,6 +4,7 @@
 //! so this window reuses the standard Calendars windows (`crate::calendar_compat`: list, Modify..., Workweek..., Time Periods, Add
 //! copy list, Delete) over a small stand-in document that holds the catalog's calendars. Each OK, Delete or To button
 //! is turned into one catalog request; the window shows the staged review and commits exactly that preview on Confirm.
+use crate::lang::{told, trs};
 use crate::{app::App, calendar_dialog::CopyInfo, calendar_compat};
 use sam_commands::{Command, calendars::CatalogRequest};
 use sam_domain::{calendars::CalendarType, schedule::Calendar, workspace::ProjectDocument};
@@ -142,9 +143,9 @@ impl App {
         if let Some(review) = &d.review {
             crate::theme::heading(ui, "Review Calendar Change");
             for line in &review.lines {
-                ui.label(line);
+                ui.label(told(line));
             }
-            ui.small(format!("Preview {}", &review.approval[..review.approval.len().min(12)]));
+            ui.small(trs(format!("Preview {}", &review.approval[..review.approval.len().min(12)])));
             let (mut confirm, mut back) = (false, false);
             ui.horizontal(|ui| {
                 confirm = ui.add(crate::kit::cmd("Confirm")).clicked();

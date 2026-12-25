@@ -5,6 +5,7 @@
 //! durations:" with its two choices, and Apply, Cancel and Help in the button column. Apply stages the command for
 //! each open project at its own date (the open project through Review Changes, as before); the calculation is the
 //! apply-actuals command's, unchanged.
+use crate::lang::{told, tr};
 use crate::app::App;
 use crate::grid_role::GridRole;
 use eframe::egui;
@@ -100,7 +101,7 @@ impl App {
                 ui.set_width(480.);
                 crate::layout::group_frame(ui).show(ui, |ui| {
                     ui.set_width(468.);
-                    ui.label("Project(s) to be updated:");
+                    ui.label(tr("Project(s) to be updated:"));
                     egui::ScrollArea::both().id_salt("apply-actuals-projects").max_height(170.).show(ui, |ui| {
                         let _rows = crate::kit::ListRows::begin(ui);
                         crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid("apply-actuals-projects-grid").num_columns(5).striped(true).show(ui, |ui| {
@@ -129,15 +130,15 @@ impl App {
                 });
                 crate::layout::group_frame(ui).show(ui, |ui| {
                     ui.set_width(468.);
-                    ui.label("A new data date is used when actuals are applied.");
-                    ui.radio_value(&mut draft.same, false, "Each project uses its own new data date");
-                    ui.radio_value(&mut draft.same, true, "The same new data date is used for all projects");
+                    ui.label(tr("A new data date is used when actuals are applied."));
+                    ui.radio_value(&mut draft.same, false, tr("Each project uses its own new data date"));
+                    ui.radio_value(&mut draft.same, true, tr("The same new data date is used for all projects"));
                     ui.horizontal(|ui| {
                         ui.add_space(crate::layout::SP_XL);
                         // With "Each project uses its own new data date" The standard date pane stays enabled while its text and
                         // "..." are greyed (C07 c07-apply-actuals: TCCalendarDBEdit enabled, its TCDBEdit and TBitBtn
                         // not): the shared read-only date box, text greyed as the standard.
-                        let caption = ui.add_enabled(draft.same, egui::Label::new("New Data Date"));
+                        let caption = ui.add_enabled(draft.same, egui::Label::new(tr("New Data Date")));
                         let mut edit = crate::date_picker::DateEdit::new(date, crate::date_picker::Kind::DateTime).name("New Data Date").width(130.)
 .read_only(!draft.same);
                         if !draft.same {
@@ -148,15 +149,15 @@ impl App {
                 });
                 crate::layout::group_frame(ui).show(ui, |ui| {
                     ui.set_width(468.);
-                    ui.label("When actuals are applied, calculate activity remaining durations:");
+                    ui.label(tr("When actuals are applied, calculate activity remaining durations:"));
                     // Both choices are live. The 25.12 release gave the same results for "Based on activity duration type" as for
                     // "Always recalculate" on a clean four-duration-type test, so the command
                     // recalculates alike for either (r8 look).
-                    ui.radio_value(&mut draft.always, false, "Based on activity duration type");
-                    ui.radio_value(&mut draft.always, true, "Always recalculate");
+                    ui.radio_value(&mut draft.always, false, tr("Based on activity duration type"));
+                    ui.radio_value(&mut draft.always, true, tr("Always recalculate"));
                 });
                 for why in &refused {
-                    ui.colored_label(crate::theme::CRITICAL, why);
+                    ui.colored_label(crate::theme::CRITICAL, told(why));
                 }
             });
             ui.vertical(|ui| {

@@ -11,6 +11,7 @@
 //! digits, e-mail addresses, web addresses, underscores or only capital letters (codes and
 //! acronyms such as HVAC). Words of one letter are skipped.
 
+use crate::lang::{tr, trs};
 use crate::app::App;
 use eframe::egui;
 use sam_commands::{GlobalNameChange, GlobalNamesPreview, Session};
@@ -258,16 +259,16 @@ impl App {
     pub(crate) fn spell_check_body(&mut self, ui: &mut egui::Ui, draft: &mut Draft) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, if draft.projects { "Spell Check — project names" } else { "Spell Check — activity names" });
         if draft.projects {
-            ui.label("Checks the names of the projects listed. A corrected name is saved in the project itself.");
+            ui.label(tr("Checks the names of the projects listed. A corrected name is saved in the project itself."));
         } else {
-        ui.label("Checks activity names. IDs, WBS names, notes, codes and capitalized acronyms are not checked. Corrections are shown for review first and can be undone in one step; Commit saves them.");
+        ui.label(tr("Checks activity names. IDs, WBS names, notes, codes and capitalized acronyms are not checked. Corrections are shown for review first and can be undone in one step; Commit saves them."));
         }
         let mut outcome = None;
         if !draft.started { draft.advance(); }
         if let Some(preview) = &draft.preview {
-            crate::theme::strong(ui, "Preview: review each change before applying");
+            crate::theme::strong(ui, tr("Preview: review each change before applying"));
             if preview.removes_accepted_leveling() {
-                crate::theme::strong(ui, "Applying these changes removes the accepted leveling scenario. Undo restores it before Commit.");
+                crate::theme::strong(ui, tr("Applying these changes removes the accepted leveling scenario. Undo restores it before Commit."));
             }
             egui::ScrollArea::vertical().max_height(300.).show(ui, |ui| {
                 for row in preview.rows() {
@@ -284,14 +285,14 @@ impl App {
             }
             if crate::dialogs::column_button_for(ui, need, crate::kit::cmd("Back to spell check")).clicked() { draft.preview = None; }
         } else if let Some(found) = draft.current.clone() {
-            crate::theme::strong(ui, format!("Not in dictionary: {}", found.word));
+            crate::theme::strong(ui, trs(format!("Not in dictionary: {}", found.word)));
             ui.label(format!("{}: {}", draft.names[found.index].id, draft.names[found.index].current));
-            let label = ui.label("Change to");
+            let label = ui.label(tr("Change to"));
             ui.add(egui::TextEdit::singleline(&mut draft.replacement).desired_width(280.)).labelled_by(label.id);
             if draft.suggestions.is_empty() {
-                ui.label("No suggestions");
+                ui.label(tr("No suggestions"));
             } else {
-                ui.label("Suggestions");
+                ui.label(tr("Suggestions"));
                 let suggestions = draft.suggestions.clone();
                 // Window rule 10: the suggestions in a framed list the field's width (they were bare rows).
                 crate::kit::list_frame(ui, "spell-suggestions", egui::vec2(280., 140.), |ui| {
@@ -311,11 +312,11 @@ impl App {
         } else {
             let changes = draft.changed();
             if draft.names.is_empty() {
-                ui.label(if draft.projects { "Spell check complete. No projects are listed." } else { "Spell check complete. The project has no activities." });
+                ui.label(if draft.projects { tr("Spell check complete. No projects are listed.") } else { tr("Spell check complete. The project has no activities.") });
             } else if changes.is_empty() {
-                ui.label("Spell check complete. No changes.");
+                ui.label(tr("Spell check complete. No changes."));
             } else if draft.projects {
-                ui.label(format!("Spell check complete. {} project names to correct:", changes.len()));
+                ui.label(trs(format!("Spell check complete. {} project names to correct:", changes.len())));
                 for change in &changes {
                     ui.label(format!("{}: {} → {}", change.activity_id, change.old_name, change.new_name));
                 }
@@ -324,7 +325,7 @@ impl App {
                     outcome = Some(self.apply_project_names(&names));
                 }
             } else {
-                ui.label(format!("Spell check complete. {} activity names changed.", changes.len()));
+                ui.label(trs(format!("Spell check complete. {} activity names changed.", changes.len())));
                 if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Preview corrections"), crate::kit::cmd("Preview corrections")).clicked() {
                     match self.session.as_ref().ok_or("No project is open".to_string()).and_then(|s| s.preview_global_names(changes)) {
                         Ok(preview) => draft.preview = Some(preview),

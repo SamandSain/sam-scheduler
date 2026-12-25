@@ -5,6 +5,7 @@
 //! takes in what the job heard, reads the new version when somebody saved, puts it in place as soon as this person has
 //! nothing of their own under way, and tells the others when this person's place changes. An older server has no live
 //! connection; the app then works as it did before.
+use crate::lang::{told, trs};
 use crate::{app::{App, View}, guests::{self, Guest}, jobs::{job, spawn, wait}};
 use eframe::egui::{self, Color32};
 use sam_domain::{layouts::ActivityColumn, live::{Change, Event, Move, Person, Place}};
@@ -389,7 +390,7 @@ impl App {
         let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("sam-live-frame")));
         let screen = ctx.content_rect();
         painter.rect_stroke(screen, 0., egui::Stroke::new(3., colour(person)), egui::StrokeKind::Inside);
-        let galley = painter.layout_no_wrap(format!("Following {}", person.name), egui::FontId::proportional(crate::theme::BODY), Color32::WHITE);
+        let galley = painter.layout_no_wrap(trs(format!("Following {}", person.name)), egui::FontId::proportional(crate::theme::BODY), Color32::WHITE);
         let tab = egui::Rect::from_center_size(egui::pos2(screen.center().x, screen.top() + 14.), galley.size() + egui::vec2(24., 10.));
         painter.rect_filled(tab, egui::CornerRadius::same(5), colour(person));
         painter.galley(tab.center() - galley.size() / 2., galley, Color32::WHITE);
@@ -398,12 +399,12 @@ impl App {
 
 pub(crate) fn circle(ui: &mut egui::Ui, letters: &str, colour: Color32, ringed: bool, hint: &str) -> egui::Response {
     let (rect, response) = ui.allocate_exact_size(egui::vec2(24., 24.), egui::Sense::click());
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Button, true, hint));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Button, true, told(hint)));
     if ringed { ui.painter().circle_filled(rect.center(), 13., crate::theme::HIGH_SELECT); }
     ui.painter().circle_filled(rect.center(), 11.5, Color32::WHITE);
     ui.painter().circle_filled(rect.center(), 10., colour);
     ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, letters, egui::FontId::proportional(crate::theme::CHART), Color32::WHITE);
-    response.on_hover_text(hint)
+    response.on_hover_text(told(hint))
 }
 
 #[cfg(test)]

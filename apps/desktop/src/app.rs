@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs};
 #[cfg(target_arch = "wasm32")]
 use sam_commands::SessionLocal as _;
 #[cfg(target_arch = "wasm32")]
@@ -90,12 +91,20 @@ fn dock_tile_metrics(mode: u8) -> (f32, f32, f32, f32, f32, f32) {
     }
 }
 
+/// The caption's size in a tile `room` wide: smaller when one of its words is wider than the tile, because a word never breaks in the
+/// middle ("supplémentaire").
+fn dock_text_size(ui: &egui::Ui, caption: &str, size: f32, room: f32) -> f32 {
+    let widest = caption.split_whitespace().map(|word| ui.painter().layout_no_wrap(word.to_owned(), crate::theme::semibold(size), INK).size().x).fold(0., f32::max);
+    if widest <= room { size } else { (size * (room - 1.) / widest).max(7.) }
+}
+
 /// How tall dock_tile draws a tile with this caption at `mode` in a column `width` wide (side_toolbars picks the size from it).
 fn dock_tile_height(ui: &egui::Ui, caption: &str, mode: u8, width: f32) -> f32 {
     let (top, icon_size, gap, bottom, size, least) = dock_tile_metrics(mode);
     let text_height = if mode >= 2 {
         0.
     } else {
+        let size = dock_text_size(ui, caption, size, width - 6.);
         let job = egui::text::LayoutJob::simple(caption.to_owned(), crate::theme::semibold(size), INK, width - 6.);
         ui.painter().layout_job(job).size().y
     };
@@ -110,6 +119,7 @@ fn dock_tile(ui: &mut egui::Ui, icon: Option<crate::icons::IconId>, caption: &st
     let mode = ui.ctx().data(|d| d.get_temp::<u8>(egui::Id::new("dock-compact"))).unwrap_or(0);
     let (top, icon_size, gap, bottom, size, least) = dock_tile_metrics(mode);
     let color = if !enabled { crate::theme::DISABLED_TEXT } else if selected { crate::theme::BLUE_DEEP } else { INK };
+    let size = if mode >= 2 { size } else { dock_text_size(ui, caption, size, width - 6.) };
     let font = if selected { crate::theme::semibold(size) } else { crate::theme::font(size) };
     let mut job = egui::text::LayoutJob::simple(if mode >= 2 { String::new() } else { caption.to_owned() }, font, color, width - 6.);
     job.halign = egui::Align::Center;
@@ -2097,12 +2107,12 @@ impl App {
                 }
                 v.widgets.inactive.fg_stroke.color = white;
                 // Alt+letter opens a menu (kit.rs mnemonics; the letters are the first free one of each caption, as in Windows).
-                let captions: Vec<&str> = MAIN_MENU.iter().map(|(c, _)| *c).collect();
+                let captions: Vec<&str> = MAIN_MENU.iter().map(|(c, _)| tr(c)).collect();
                 let letters = crate::kit::assign(&captions);
                 for (i, (caption, entries)) in MAIN_MENU.iter().enumerate() {
-                    let text = crate::kit::caption_text(caption, letters[i], white);
+                    let text = crate::kit::caption_text(tr(caption), letters[i], white);
                     let (button, _) = egui::containers::menu::MenuButton::new(text).ui(ui, |ui| self.menu_entries(ui, ctx, entries));
-                    let mn = crate::kit::Mn { text: (*caption).to_string(), at: letters[i] };
+                    let mn = crate::kit::Mn { text: tr(caption).to_owned(), at: letters[i] };
                     if crate::kit::alt_pressed(ui, &mn) {
                         egui::Popup::open_id(ctx, egui::Popup::default_response_id(&button));
                     }
@@ -2116,7 +2126,7 @@ impl App {
                             self.run(Cmd::ResetToolbars, ctx);
                         }
                     });
-                    more.response.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Button, true, crate::menus::MORE_BUTTONS));
+                    more.response.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Button, true, told(crate::menus::MORE_BUTTONS)));
                 }
                 // The bar takes the whole width, so the people in a live project stand inside it, at its right end.
                 self.live_people(ui);
@@ -2139,7 +2149,7 @@ impl App {
         // A group whose every item is hidden (menus::SHARED_SERVER_UI) leaves no empty gap behind its separator.
         let (mut hid, mut drew) = (false, false);
         // The access letters of this menu's items (kit.rs): shown underlined; the bare letter runs the item while the menu is open.
-        let captions: Vec<&str> = entries.iter().map(|e| match *e { Entry::Item { caption, cmd, .. } => crate::menus::caption_for(cmd, caption), Entry::Menu(caption, _) => caption, Entry::Separator => "" }).collect();
+        let captions: Vec<&str> = entries.iter().map(|e| match *e { Entry::Item { caption, cmd, .. } => tr(crate::menus::caption_for(cmd, caption)), Entry::Menu(caption, _) => tr(caption), Entry::Separator => "" }).collect();
         let letters = crate::kit::assign(&captions);
         let text_colour = ui.visuals().widgets.inactive.fg_stroke.color;
         let mut child_open = false;
@@ -2181,6 +2191,7 @@ impl App {
                     };
                     let usable = self.command_available(cmd) && self.enabled(when);
                     let live = recent_or_code_slot(cmd);
+                    let caption = if live { caption } else { tr(caption) };
                     let at = if live { None } else { letters[index] };
                     let text = crate::kit::caption_text(caption, at, if usable { text_colour } else { crate::theme::DISABLED_TEXT });
                     if usable && let Some(key) = (crate::kit::Mn { text: caption.to_string(), at }).key() {
@@ -2202,6 +2213,7 @@ impl App {
                         Cmd::ToggleToolbar(i) => self.toolbar_visible.get(i as usize).copied(),
                         Cmd::ToggleHints => Some(crate::theme::hints_enabled(ctx)),
                         Cmd::HighContrast => Some(self.display.high_contrast),
+                        Cmd::Language(code) => Some(crate::lang::spoken() == code),
                         Cmd::ToggleStatusBar => Some(self.status_visible),
                         Cmd::ProjectsFilter(n) => Some(self.projects_filter == n),
                         Cmd::ProjectsColumns(n) => Some(self.projects_columns_set == Some(n)),
@@ -2216,16 +2228,16 @@ impl App {
                         match shortcut {
                             // A switch with a key (View > Hint Help, Alt+F1): the key is drawn after the switch.
                             Some(key) => ui.horizontal(|ui| {
-                                let clicked = ui.add_enabled(enabled, egui::Checkbox::new(&mut checked, text.clone())).on_disabled_hover_text(reason).clicked();
+                                let clicked = ui.add_enabled(enabled, egui::Checkbox::new(&mut checked, text.clone())).on_disabled_hover_text(told(reason)).clicked();
                                 ui.weak(key);
                                 clicked
                             }).inner,
-                            None => ui.add_enabled(enabled, egui::Checkbox::new(&mut checked, text.clone())).on_disabled_hover_text(reason).clicked(),
+                            None => ui.add_enabled(enabled, egui::Checkbox::new(&mut checked, text.clone())).on_disabled_hover_text(told(reason)).clicked(),
                         }
                     } else {
                         let on = self.command_available(cmd) && self.enabled(when);
                         let response = ui.add_enabled(on, button);
-                        if on { response.clicked() } else { response.on_disabled_hover_text(self.disabled_why(cmd, when)).clicked() }
+                        if on { response.clicked() } else { response.on_disabled_hover_text(told(self.disabled_why(cmd, when))).clicked() }
                     };
                     if clicked {
                         ui.close();
@@ -2239,7 +2251,7 @@ impl App {
                     // A parent that is also a window (View > Filter By is the Filters window): hovering opens the submenu, clicking
                     // the item opens the window (menus::parent_window).
                     let window = crate::menus::parent_window(caption, sub).filter(|(cmd, when)| self.command_available(*cmd) && self.enabled(*when));
-                    let text = crate::kit::caption_text(caption, letters[index], text_colour);
+                    let text = crate::kit::caption_text(tr(caption), letters[index], text_colour);
                     let (button, inner) = egui::containers::menu::SubMenuButton::new((crate::icons::blank(16.), text)).ui(ui, |ui| self.menu_entries(ui, ctx, sub));
                     child_open |= inner.is_some();
                     if let Some((cmd, _)) = window
@@ -2320,7 +2332,7 @@ impl App {
             let chevron = ui.spacing().interact_size.y + 8. + spacing;
             let need = |mode: u8| -> f32 {
                 let tiles: f32 = bars.iter().flat_map(|b| b.tools.iter().filter(|t| t.shown && crate::menus::shown(t.cmd)))
-.map(|t| dock_tile_height(ui, t.caption(), mode, width) + spacing).sum();
+.map(|t| dock_tile_height(ui, tr(t.caption()), mode, width) + spacing).sum();
                 let chevrons = bars.iter().filter(|b| !b.tools.iter().all(|t| t.shown)).count() as f32 * chevron;
                 tiles + chevrons + bars.len().saturating_sub(1) as f32 * (6. + spacing)
             };
@@ -2363,10 +2375,10 @@ impl App {
             // A drop-down button (U2): lists its menu entries, each enabled and run as in the main menu.
             let enabled = self.command_available(t.cmd) && self.enabled(t.when);
             let response = ui.add_enabled_ui(enabled, |ui| ui.menu_button((icon_atom(20.), crate::theme::caret_atom(true)), |ui| self.menu_entries(ui, ctx, entries)).response).inner;
-            response.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Button, enabled, t.label));
+            response.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Button, enabled, told(t.label)));
             let response = response.with_hint(t.caption());
             if !enabled {
-                let _ = response.on_disabled_hover_text(format!("{}: {}", t.caption().trim_end_matches('.'), self.disabled_why(t.cmd, t.when)));
+                let _ = response.on_disabled_hover_text(format!("{}: {}", tr(t.caption()).trim_end_matches('.'), told(self.disabled_why(t.cmd, t.when))));
             }
             return;
         }
@@ -2388,11 +2400,11 @@ impl App {
         let enabled = self.command_available(t.cmd) && self.enabled(t.when);
         let on = selected == Some(true);
         let mut response = if place == ToolPlace::Left {
-            ui.add_enabled_ui(enabled, |ui| dock_tile(ui, icon, t.caption(), on)).inner
+            ui.add_enabled_ui(enabled, |ui| dock_tile(ui, icon, tr(t.caption()), on)).inner
         } else {
             let button = if t.accent && place == ToolPlace::Top {
                 // The main action keeps its word beside its icon, in copper (Schedule).
-                let word = t.caption().trim_end_matches('.').trim();
+                let word = tr(t.caption()).trim_end_matches('.').trim();
                 egui::Button::new((icon_atom(20.), RichText::new(word).font(crate::theme::semibold(crate::theme::BODY)).color(COPPER_TEXT)))
 .fill(crate::theme::COPPER_TINT)
 .stroke(egui::Stroke::new(1., crate::theme::COPPER_EDGE))
@@ -2409,11 +2421,11 @@ impl App {
             ui.add_enabled(enabled, button)
         };
         response.widget_info(|| match selected {
-            Some(selected) => egui::WidgetInfo::selected(egui::accesskit::Role::Button, enabled, selected, t.label),
-            None => egui::WidgetInfo::labeled(egui::accesskit::Role::Button, enabled, t.label),
+            Some(selected) => egui::WidgetInfo::selected(egui::accesskit::Role::Button, enabled, selected, told(t.label)),
+            None => egui::WidgetInfo::labeled(egui::accesskit::Role::Button, enabled, told(t.label)),
         });
         response = response.with_hint(t.caption());
-        if !enabled { response = response.on_disabled_hover_text(self.disabled_why(t.cmd, t.when)); }
+        if !enabled { response = response.on_disabled_hover_text(told(self.disabled_why(t.cmd, t.when))); }
         if response.clicked() {
             self.run(t.cmd, ctx);
         }
@@ -2421,11 +2433,11 @@ impl App {
     /// The standard Find button: Sam's quick-find field. Activities quick find, a row
     /// filter elsewhere.
     fn find_field(&mut self, ui: &mut egui::Ui, t: &Tool) {
-        let label = ui.label(t.label);
+        let label = ui.label(told(t.label));
         let activities = self.view == View::Activities;
         let text = if activities { &mut self.quick_find } else { &mut self.filter };
         let mut response = ui
-.add(egui::TextEdit::singleline(text).desired_width(crate::layout::W_SHORT).hint_text("ID or name"))
+.add(egui::TextEdit::singleline(text).desired_width(crate::layout::W_SHORT).hint_text(tr("ID or name")))
 .labelled_by(label.id);
         response = response.with_hint(t.caption());
         if std::mem::take(&mut self.focus_find) {
@@ -2606,7 +2618,7 @@ impl App {
         if matches!(cmd, Cmd::Print | Cmd::Layouts | Cmd::GroupSort | Cmd::Columns | Cmd::Filters | Cmd::SaveLayout | Cmd::SaveLayoutAs | Cmd::PageSetup | Cmd::PrintPreview) && self.session.is_none() {
             return false;
         }
-        if matches!(cmd, Cmd::HelpContents | Cmd::WhatsNew | Cmd::OnlineHelp | Cmd::ReportProblem | Cmd::TextSizeUp | Cmd::TextSizeDown | Cmd::TextSizeStandard | Cmd::HighContrast) { return true; }
+        if matches!(cmd, Cmd::HelpContents | Cmd::WhatsNew | Cmd::OnlineHelp | Cmd::ReportProblem | Cmd::TextSizeUp | Cmd::TextSizeDown | Cmd::TextSizeStandard | Cmd::HighContrast | Cmd::Language(_)) { return true; }
         if cmd == Cmd::Share { return self.can_share_project(); }
         if !self.lan.active() { return true; }
         // A module the account's profile hides is unavailable (ADM-PRIVILEGES-2); the server enforces regardless.
@@ -3406,11 +3418,12 @@ impl App {
                 Some((url, _)) => ctx.open_url(egui::OpenUrl::new_tab(url)),
                 None => self.report(Err("The online help location is not known yet. An administrator sets it in Admin Preferences under Options; it is picked up once those preferences have been opened. Local Help (F1) works now.".into())),
             },
-            Cmd::TextSizeUp | Cmd::TextSizeDown | Cmd::TextSizeStandard | Cmd::HighContrast => {
+            Cmd::TextSizeUp | Cmd::TextSizeDown | Cmd::TextSizeStandard | Cmd::HighContrast | Cmd::Language(_) => {
                 self.display = match cmd {
                     Cmd::TextSizeUp => crate::accessibility::Settings { percent: crate::accessibility::step(self.display.percent, 1), ..self.display },
                     Cmd::TextSizeDown => crate::accessibility::Settings { percent: crate::accessibility::step(self.display.percent, -1), ..self.display },
                     Cmd::TextSizeStandard => crate::accessibility::Settings { percent: crate::accessibility::STANDARD, ..self.display },
+                    Cmd::Language(code) => crate::accessibility::Settings { language: Some(code), ..self.display },
                     _ => crate::accessibility::Settings { high_contrast: !self.display.high_contrast, ..self.display },
                 };
                 crate::accessibility::apply(ctx, self.display);
@@ -3735,7 +3748,7 @@ impl App {
         {
             let id = self.selected_project.clone();
             if let Some(row) = self.projects.items.iter().find(|r| r.id == id).cloned() {
-                crate::theme::strong(ui, "General");
+                crate::theme::strong(ui, tr("General"));
                 crate::kit::rule(ui);
                 crate::layout::form_grid("selected-project").show(ui, |ui| {
                     field(ui, "Project ID", &row.id);
@@ -3744,7 +3757,7 @@ impl App {
                     field(ui, "Finish", &crate::gantt::display_date(&row.finish, false));
                 });
                 if let Some(error) = self.project_errors.get(&id) {
-                    ui.colored_label(CRITICAL, error);
+                    ui.colored_label(CRITICAL, told(error));
                 } else if ui.add(crate::kit::cmd("Open Project")).clicked() {
                     self.request(Action::Open(id.clone()), &ui.ctx().clone());
                 }
@@ -3755,7 +3768,7 @@ impl App {
             return;
         }
         let Some(s) = &self.session else {
-            ui.label("Open a project to view its details.");
+            ui.label(tr("Open a project to view its details."));
             return;
         };
         // The pane reads its own copy of the document, because its forms edit through `self`. The copy is kept while the
@@ -3917,7 +3930,7 @@ impl App {
                     // The standard General tab, edited in place; the Activity Details dialog is retired.
                     self.activity_general_tab(ui,&d,a);
                 }
-            } else {ui.label("Select an activity to view details.");}
+            } else {ui.label(tr("Select an activity to view details."));}
         });
     }
 }
@@ -4068,8 +4081,8 @@ impl eframe::App for App {
         self.problem_strip(ui);
         if self.status_visible { egui::Panel::bottom("status").show(ui, |ui| {
             let status_line = |ui: &mut egui::Ui, text: &str, color| {
-                ui.add(egui::Label::new(egui::RichText::new(status_summary(text)).color(color)).truncate())
-.on_hover_text(text);
+                ui.add(egui::Label::new(egui::RichText::new(status_summary(&crate::lang::answer(text))).color(color)).truncate())
+.on_hover_text(told(text));
             };
             if let Some(s) = &self.session {
                 if !s.notices().is_empty() {
@@ -4080,22 +4093,22 @@ impl eframe::App for App {
             ui.horizontal(|ui| {
                 match self.lan.description() {
                     Some(text) => {
-                        ui.small(text);
+                        ui.small(told(text));
                         if let Some(live) = self.live.status() { ui.small(live); }
                     }
-                    None if in_tryout() => { ui.small("Try-out: kept in this browser"); }
+                    None if in_tryout() => { ui.small(tr("Try-out: kept in this browser")); }
                     // The browser has no workspace folder: the company's server holds the projects.
                     None if crate::menus::browser() => {}
                     None => {
                         // The workspace's name; the full path shows on hover (a raw path in running text reads as clutter).
                         let name = self.workspace_path.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "Workspace".into());
-                        ui.small(format!("Workspace: {name}")).on_hover_text(self.workspace_path.display().to_string());
+                        ui.small(trs(format!("Workspace: {name}"))).on_hover_text(self.workspace_path.display().to_string());
                     }
                 }
                 if let Some(s) = &self.session {
                     // State chips (DESIGN-MEMORY.md "Look"): the project, whether it is saved, whether it is scheduled.
                     crate::kit::rule(ui);
-                    chip(ui, &format!("{} • {} activities", s.document().input.project.id, s.document().input.activities.len()), Chip::Slate);
+                    chip(ui, &trs(format!("{} • {} activities", s.document().input.project.id, s.document().input.activities.len())), Chip::Slate);
                     // The try-out keeps every change in the browser as it is made, so there is nothing unsaved to warn about.
                     let saved = if in_tryout() { "Kept in this browser" } else { self.project_save_status() };
                     chip(ui, saved, if saved == "Saved" || in_tryout() { Chip::Green } else { Chip::Copper });
@@ -4160,12 +4173,12 @@ impl eframe::App for App {
             let _central = crate::probe::span("app: central panel (whole)");
             if self.lan.show_project_view(ui) { return; }
             ui.horizontal(|ui| {
-                ui.colored_label(BLUE, RichText::new(self.view.caption()).family(crate::theme::semibold_family()));
+                ui.colored_label(BLUE, RichText::new(told(self.view.caption())).family(crate::theme::semibold_family()));
                 crate::kit::rule(ui);
                 if self.open_projects.other.is_empty() {
                     ui.label(&project);
                 } else {
-                    ui.menu_button(format!("Open Projects ({})", self.open_projects.other.len() + 1), |ui| {
+                    ui.menu_button(trs(format!("Open Projects ({})", self.open_projects.other.len() + 1)), |ui| {
                         for id in self.open_group_ids() {
                             if ui.button(&id).clicked() {
                                 ui.close();
@@ -4218,8 +4231,8 @@ impl eframe::App for App {
                 }
                 if self.view == View::Projects && self.store.is_some() && !self.lan.active() {
                     if let Some((id, _)) = self.portfolio_filter.clone() {
-                        ui.label(format!("Portfolio: {id}"));
-                        if ui.small_button("Show All Projects").clicked() {
+                        ui.label(trs(format!("Portfolio: {id}")));
+                        if ui.small_button(tr("Show All Projects")).clicked() {
                             self.portfolio_filter = None;
                             if let Err(e) = self.refresh_projects() { self.report(Err(e)); }
                         }
@@ -4250,7 +4263,7 @@ impl eframe::App for App {
                             ("Layout:WBS", crate::menus::WBS_OPTIONS_CONTEXT)
                         };
                         let details = self.details_visible;
-                        let bar = ui.menu_button(caption, |ui| crate::gantt::resource_context_entries(ui, entries, &mut context, details, true)).response;
+                        let bar = ui.menu_button(told(caption), |ui| crate::gantt::resource_context_entries(ui, entries, &mut context, details, true)).response;
                         // The right-click menu has its own popup id: with the button's own (the default for a response), the
                         // same entries were drawn twice whenever either menu was open, and egui reported every widget
                         // ID twice (found by the layout context-menu test's ID-clash probe).
@@ -4258,15 +4271,15 @@ impl eframe::App for App {
 .show(|ui| crate::gantt::resource_context_entries(ui, entries, &mut context, details, true));
                         if let Some(cmd) = context { self.run(cmd, &ctx); }
                     } else if self.view != View::Resources {
-                        ui.small("Layout: Classic schedule");
+                        ui.small(tr("Layout: Classic schedule"));
                     }
                     crate::kit::rule(ui);
                     ui.small(if self.view == View::Resources {
-                        "Flat list"
+                        tr("Flat list")
                     } else if self.view == View::Projects {
-                        "Group: EPS"
+                        tr("Group: EPS")
                     } else {
-                        "Group: WBS"
+                        tr("Group: WBS")
                     });
                 }
             }); }
@@ -4344,32 +4357,32 @@ impl eframe::App for App {
                     None
                 };
                 if let Some(notice) = rows.baseline_notice.as_ref().filter(|_| self.view == View::Activities) {
-                    ui.label(notice);
+                    ui.label(told(notice));
                 }
                 if let Some(notice) = self.rows.critical_notice.as_ref().filter(|_| self.view == View::Activities) {
-                    ui.colored_label(crate::theme::COPPER_TEXT, notice);
+                    ui.colored_label(crate::theme::COPPER_TEXT, told(notice));
                 } else if self.view == View::Activities
                     && let Some(session) = &self.session
                     && self.visible_layout().uses_longest_path()
                     && !crate::layouts::longest_path_calculated(session.state())
                 {
                     // The standard Longest Path filter and column read the last Schedule's longest path.
-                    ui.colored_label(crate::theme::COPPER_TEXT, crate::layouts::LONGEST_PATH_NOT_CALCULATED);
+                    ui.colored_label(crate::theme::COPPER_TEXT, told(crate::layouts::LONGEST_PATH_NOT_CALCULATED));
                 }
                 if self.view == View::Activities {
                     match &self.layout_report {
                         Some(Err(e)) => {
-                            ui.colored_label(CRITICAL, e);
+                            ui.colored_label(CRITICAL, told(e));
                         }
                         Some(Ok(r)) if r.rows.is_empty() => {
-                            ui.label(crate::layouts::empty_message(r));
+                            ui.label(told(crate::layouts::empty_message(r)));
                         }
                         _ => {}
                     }
                     if self.schedule_view.active.is_some() {
-                        ui.small("A Check Schedule view is on: only the activities the check flags are listed. Choose the same check again to turn it off.");
+                        ui.small(tr("A Check Schedule view is on: only the activities the check flags are listed. Choose the same check again to turn it off."));
                         if self.activity_rows.items.iter().all(|r| r.group) {
-                            ui.label("No activities match this check.");
+                            ui.label(tr("No activities match this check."));
                         }
                     }
                 }
@@ -4437,7 +4450,7 @@ impl eframe::App for App {
                 });
                 // An unscheduled project has no bars to draw: say so, and what to press.
                 if self.view == View::Activities && self.chart_visible && self.session.as_ref().is_some_and(|s| s.state().calculation.is_none()) {
-                    ui.add(egui::Label::new(egui::RichText::new("Not scheduled yet. Press F9 to schedule.").color(crate::theme::SECONDARY)).selectable(false));
+                    ui.add(egui::Label::new(egui::RichText::new(tr("Not scheduled yet. Press F9 to schedule.")).color(crate::theme::SECONDARY)).selectable(false));
                 }
                 let show_span = crate::probe::span("show_layout (table and Gantt)");
                 let selection = gantt::show_layout(

@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs};
 use crate::date_picker::{DateEdit, Kind};
 use crate::theme::HintResponse;
 use eframe::egui;
@@ -384,16 +385,16 @@ impl Draft {
 
 pub fn show(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Command>, bool) {
     crate::theme::heading(ui, "Activity Status");
-    ui.label(format!(
+    ui.label(trs(format!(
         "{} | Original Duration: {} | Data Date: {}",
         draft.activity.id,
         crate::rate_display::duration(draft.activity.duration_hours),
         crate::gantt::display_date(&draft.data_date, false)
-));
+)));
     crate::kit::rule(ui);
     if matches!(draft.activity.activity_type.as_str(), "start_milestone" | "finish_milestone") {
         let start_milestone = draft.activity.activity_type == "start_milestone";
-        if ui.checkbox(&mut draft.finished, "Finished").changed() && !draft.finished {
+        if ui.checkbox(&mut draft.finished, tr("Finished")).changed() && !draft.finished {
             draft.start.clear();
             draft.finish.clear();
         }
@@ -405,7 +406,7 @@ pub fn show(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Command>, bool) {
                 ("Actual Finish", &mut draft.finish, &mut draft.start)
             };
             ui.horizontal(|ui| {
-                let caption = ui.label(label);
+                let caption = ui.label(told(label));
                 ui.add(DateEdit::new(input, Kind::DateTime).name(label)).labelled_by(caption.id);
             });
             other.clone_from(input);
@@ -414,16 +415,16 @@ pub fn show(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Command>, bool) {
     } else {
         crate::layout::form_grid("progress-fields").num_columns(3)
 .show(ui, |ui| {
-            ui.checkbox(&mut draft.started, "Started");
-            let label = ui.label("Actual Start");
+            ui.checkbox(&mut draft.started, tr("Started"));
+            let label = ui.label(tr("Actual Start"));
             ui.add(DateEdit::new(&mut draft.start, Kind::DateTime).name("Actual Start").width(240.)).labelled_by(label.id);
             ui.end_row();
-            ui.checkbox(&mut draft.finished, "Finished");
-            let label = ui.label("Actual Finish");
+            ui.checkbox(&mut draft.finished, tr("Finished"));
+            let label = ui.label(tr("Actual Finish"));
             ui.add(DateEdit::new(&mut draft.finish, Kind::DateTime).name("Actual Finish").width(240.)).labelled_by(label.id);
             ui.end_row();
             ui.label("");
-            let label = ui.label("Remaining Duration");
+            let label = ui.label(tr("Remaining Duration"));
             crate::compat_fields::hours_text(ui, ("progress-remaining", draft.activity.id.clone()), &mut draft.remaining, false, [240., 24.])
 .labelled_by(label.id);
             ui.end_row();
@@ -436,7 +437,7 @@ pub fn show(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Command>, bool) {
             if started {
                 // An imported project's Suspend Date is in the model and the export writes it back, so the
                 // field shows for every project.
-                let label = ui.label("Suspend Date");
+                let label = ui.label(tr("Suspend Date"));
                 ui.add(DateEdit::new(&mut draft.suspend, Kind::DateTime).name("Suspend Date").width(240.)).labelled_by(label.id);
                 ui.end_row();
                 for (name, value) in [("Resume Date", &mut draft.resume)] {
@@ -446,7 +447,7 @@ pub fn show(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Command>, bool) {
                 }
             }
             if draft.activity.status != "completed" {
-                let label = ui.label("Expected Finish");
+                let label = ui.label(tr("Expected Finish"));
                 let mut expected = DateEdit::new(&mut draft.expected, Kind::DateTime).name("Expected Finish").width(240.);
                 if let Some(early) = &draft.early_finish {
                     expected = expected.open_on(early.clone());
@@ -455,7 +456,7 @@ pub fn show(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Command>, bool) {
                 ui.end_row();
             }
             if draft.activity.status != "not_started" && draft.actual_duration_editable() {
-                let label = ui.label("Actual Duration");
+                let label = ui.label(tr("Actual Duration"));
                 crate::compat_fields::hours_text(ui, ("progress-actual", draft.activity.id.clone()), &mut draft.duration, false, [240., 24.])
 .labelled_by(label.id);
                 ui.end_row();
@@ -466,7 +467,7 @@ pub fn show(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Command>, bool) {
     if !draft.assignments.is_empty() {
         crate::kit::rule(ui);
         // The standard Actual Units and Remaining Units in its Units Format.
-        ui.label("Assignment progress — Budgeted Units stay unchanged");
+        ui.label(tr("Assignment progress — Budgeted Units stay unchanged"));
         let (shown, stored) = (draft.original_assignments.clone(), draft.stored_assignments.clone());
         egui::ScrollArea::vertical()
 .max_height(160.)
@@ -480,7 +481,7 @@ pub fn show(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Command>, bool) {
                             ] {
                                 let text = format!("{} {kind} Units", row.resource_id);
                                 let label = ui
-.add_sized([165., 24.], egui::Label::new(&text).truncate())
+.add_sized([165., 24.], egui::Label::new(told(&text)).truncate())
 .with_hint(&text);
                                 ui.add_sized([110., 24.], egui::TextEdit::singleline(value))
 .labelled_by(label.id);
@@ -488,8 +489,8 @@ pub fn show(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Command>, bool) {
                             // Units % Complete (PROGRESS-C): actual units over at-completion units, entered as a percent.
                             let pid = ui.make_persistent_id(("units-percent", row.resource_id.clone()));
                             let mut percent = ui.data_mut(|d| d.get_temp::<String>(pid)).unwrap_or_default();
-                            ui.add_sized([60., 24.], egui::TextEdit::singleline(&mut percent).hint_text("Units %"))
-.on_hover_text("Units % Complete: actual units as a percent of at-completion units (actual + remaining)");
+                            ui.add_sized([60., 24.], egui::TextEdit::singleline(&mut percent).hint_text(tr("Units %")))
+.on_hover_text(tr("Units % Complete: actual units as a percent of at-completion units (actual + remaining)"));
                             let error_key = ui.make_persistent_id(("units-percent-error", row.resource_id.clone()));
                             if ui.add(crate::kit::cmd("Set %")).clicked() {
                                 ui.data_mut(|d| d.remove::<String>(error_key));
@@ -511,7 +512,7 @@ pub fn show(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Command>, bool) {
                                 }
                             }
                             if let Some(error) = ui.data(|d| d.get_temp::<String>(error_key)) {
-                                ui.colored_label(crate::theme::CRITICAL, error);
+                                ui.colored_label(crate::theme::CRITICAL, told(error));
                             }
                             ui.data_mut(|d| d.insert_temp(pid, percent));
                             ui.end_row();
@@ -529,24 +530,24 @@ pub fn show(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Command>, bool) {
         },
         match &command {
             Err(error) => error.clone(),
-            Ok((_, remaining)) if !remaining.is_empty() => format!("Apply this repair. Still needs progress correction: {}. Then Schedule (F9) and Commit (F10).", remaining.join(", ")),
+            Ok((_, remaining)) if !remaining.is_empty() => trs(format!("Apply this repair. Still needs progress correction: {}. Then Schedule (F9) and Commit (F10).", remaining.join(", "))),
             Ok(_) if !draft.assignments.is_empty() => "Apply sets your inputs. Schedule checks sequence and calculates remaining allocation; Commit saves.".into(),
             Ok(_) => crate::dialogs::APPLY_SCHEDULE_COMMIT.to_owned(),
         },
 );
     crate::kit::rule(ui);
     if draft.assignments.is_empty() {
-        ui.small("Tasks only; in-sequence FS with signed lag.");
-        ui.small("Actuals stay fixed. Early/late dates and float describe remaining work.");
+        ui.small(tr("Tasks only; in-sequence FS with signed lag."));
+        ui.small(tr("Actuals stay fixed. Early/late dates and float describe remaining work."));
         ui.small(
-            "Finished tasks have no forecast dates or float. Progress export is unavailable.",
+            tr("Finished tasks have no forecast dates or float. Progress export is unavailable."),
 );
         ui.small(
-        "Costs and units are not calculated. Actual Duration is entered on the source rules only; no other dates are filled automatically.",
+        tr("Costs and units are not calculated. Actual Duration is entered on the source rules only; no other dates are filled automatically."),
 );
     } else {
-        ui.small("Actual dates and units stay as entered. No historical distribution is inferred.");
-        ui.small(sam_commands::ASSIGNMENT_PROGRESS_SCOPE);
+        ui.small(tr("Actual dates and units stay as entered. No historical distribution is inferred."));
+        ui.small(told(sam_commands::ASSIGNMENT_PROGRESS_SCOPE));
     }
     let (ok, cancel) = crate::dialogs::footer_enabled(ui, "Apply", command.is_ok());
     (

@@ -220,3 +220,40 @@ fn level_during_scheduling_levels_an_imported_project() {
         }
     }
 }
+
+/// A course file (24 Dec 2026) gave its crew a calendar the project owns. Such a file schedules; Level Resources must see its crews too.
+#[test]
+fn a_crew_on_a_calendar_of_the_project_is_leveled_like_one_on_a_shared_calendar() {
+    let all = expected();
+    // Task Dependent, Resource Dependent, and a crew on a calendar of its own.
+    for name in ["default", "rd_default", "rd_rcal"] {
+        let e = &all[name];
+        let (_, shared, bytes) = level(name, e);
+        let (mut table, mut fields, mut out) = (String::new(), Vec::new(), Vec::new());
+        let project = rows_of(&XerDocument::parse(bytes.clone(), TextEncoding::Windows1252).unwrap(), "PROJECT")[0]["proj_id"].clone();
+        for line in String::from_utf8(bytes).unwrap().split("\r\n") {
+            let mut cells: Vec<String> = line.split('\t').map(str::to_owned).collect();
+            match cells[0].as_str() {
+                "%T" => table = cells[1].clone(),
+                "%F" => fields = cells.clone(),
+                "%R" if table == "CALENDAR" => {
+                    for (field, value) in [("clndr_type", "CA_Project"), ("proj_id", project.as_str())] {
+                        let at = fields.iter().position(|f| f == field).unwrap();
+                        cells[at] = value.into();
+                    }
+                }
+                _ => {}
+            }
+            out.push(cells.join("\t"));
+        }
+        let preview = project_import::preview_source(out.join("\r\n").into_bytes(), TextEncoding::Windows1252, context(e)).unwrap();
+        let mut session = sam_commands::Session::new(preview.document).unwrap();
+        session.schedule().unwrap();
+        let document = serde_json::to_vec(session.document()).unwrap();
+        let mut request = e["request"].clone();
+        request["document_sha256"] = json!(sam_domain::sha256(&document));
+        let own = sam_commands::preview_leveling(&document, &serde_json::to_vec(&request).unwrap()).unwrap();
+        assert_eq!(json!(own.activities), json!(shared.activities), "{name}");
+        assert!(shared.activities.iter().any(|a| a.proposed_start != a.baseline_start), "the case delays an activity");
+    }
+}

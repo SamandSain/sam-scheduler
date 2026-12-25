@@ -4,6 +4,7 @@
 //! Monitoring is Tools > Monitor Thresholds, as in the standard behaviour. gapsF2b (capplan C04 c04-thresholds-details): the Details tab
 //! is the standard Monitor Time Window box and its Threshold Issues grid (Issue, Status, Priority, Resolution Date) with Go To
 //! and Delete.
+use crate::lang::{told, tr, trs};
 use crate::{
     app::App,
     docked_views::{THRESHOLD_TABS, above, next_id, pick, record_table, tab_strip},
@@ -70,7 +71,7 @@ impl App {
         let records = thresholds_of(session.document());
         let rows: Vec<(String, Vec<String>)> = records.as_ref().map(|r| r.iter().map(|t| (t.id.clone(), threshold_cells(t))).collect()).unwrap_or_default();
         if let Err(error) = &records {
-            ui.colored_label(crate::theme::CRITICAL, error);
+            ui.colored_label(crate::theme::CRITICAL, told(error));
         }
         if !matches!(self.dialog, Some(crate::dialogs::Dialog::Review { .. })) && self.docked.threshold.as_ref().is_some_and(|c| !rows.iter().any(|(id, _)| id == c)) {
             self.docked.threshold = None;
@@ -232,7 +233,7 @@ impl App {
                                     committed = true;
                                 }
                                 if chosen.is_some() && layouts.contains(&shown.tracking_layout)
-                                    && ui.add(crate::kit::cmd("Open Tracking layout")).on_hover_text(format!("Open the Tracking layout {} this threshold names", shown.tracking_layout)).clicked()
+                                    && ui.add(crate::kit::cmd("Open Tracking layout")).on_hover_text(trs(format!("Open the Tracking layout {} this threshold names", shown.tracking_layout))).clicked()
                                 {
                                     open_tracking = Some(shown.tracking_layout.clone());
                                 }
@@ -262,7 +263,7 @@ impl App {
                 ui.horizontal_top(|ui| {
                     crate::theme::group_box(ui, |ui| {
                         ui.set_width(320.);
-                        crate::theme::strong(ui, "Monitor Time Window");
+                        crate::theme::strong(ui, tr("Monitor Time Window"));
                         above(ui, "From Date", |ui| {
                             if let Some(d) = compat_fields::commit_date(ui, ("threshold-from", &shown.id), &shown.window_from, "From Date", crate::date_picker::Kind::DateTime, on, None) {
                                 draft.window_from = d;
@@ -292,7 +293,7 @@ impl App {
                     });
                     crate::theme::group_box(ui, |ui| {
                         ui.set_min_width(460.);
-                        crate::theme::strong(ui, "Threshold Issues");
+                        crate::theme::strong(ui, tr("Threshold Issues"));
                         egui::ScrollArea::vertical().id_salt("threshold-issues").max_height(120.).show(ui, |ui| {
                             crate::layout::table_grid("threshold-issues-grid").striped(true).num_columns(4).min_col_width(96.).show(ui, |ui| {
                                 for head in ["Issue", "Status", "Priority", "Resolution Date"] {
@@ -302,10 +303,10 @@ impl App {
                                 for issue in &generated {
                                     let on_row = picked_issue.as_deref() == Some(issue.id.as_str());
                                     let fill = crate::file_grid::RowFill::begin(ui);
-                                    for cell in [issue.title.as_str(), crate::issues_ui::status_words(issue.status), priority_words(issue.priority), ""] {
+                                    for cell in [issue.title.as_str(), crate::lang::tr(crate::issues_ui::status_words(issue.status)), crate::lang::tr(priority_words(issue.priority)), ""] {
                                         // SAM keeps no resolution date for an issue (the last cell stays empty).
                                         let response = fill.cell(ui, on_row, cell);
-                                        let response = if cell.is_empty() { response.accessible_name(format!("Resolution Date of {} (blank)", issue.id)) } else { response };
+                                        let response = if cell.is_empty() { response.accessible_name(trs(format!("Resolution Date of {} (blank)", issue.id))) } else { response };
                                         if response.clicked() {
                                             picked_issue = Some(issue.id.clone());
                                         }

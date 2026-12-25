@@ -9,6 +9,7 @@
 //! through Review Changes, `Command::SetActivityNumbering`), so SAM's rules decide and Review Changes lists the change
 //! as the dialog sent it. A refused value is reported and the field shows the project's value again. The WBS window's
 //! General and Earned Value tabs are edited the same way (below).
+use crate::lang::{told, tr, trs, word};
 use super::{Draft, Tab};
 use crate::app::App;
 use crate::menus::Body;
@@ -23,7 +24,7 @@ pub(crate) fn group<R>(ui: &mut egui::Ui, title: &str, body: impl FnOnce(&mut eg
     crate::layout::group_frame(ui)
 .inner_margin(egui::Margin::symmetric(8, 6))
 .show(ui, |ui| {
-            ui.strong(title);
+            ui.strong(told(title));
             ui.add_space(crate::layout::SP_XS);
             body(ui)
         })
@@ -34,7 +35,7 @@ pub(crate) fn group<R>(ui: &mut egui::Ui, title: &str, body: impl FnOnce(&mut eg
 pub(crate) fn above<R>(ui: &mut egui::Ui, caption: &str, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
     ui.vertical(|ui| {
         // SAM's dump: Project Issues' Date Identified 9 px wide and 255 tall, the WBS Anticipated Dates).
-        ui.add(egui::Label::new(caption).wrap_mode(egui::TextWrapMode::Extend));
+        ui.add(egui::Label::new(told(caption)).wrap_mode(egui::TextWrapMode::Extend));
         add(ui)
     })
 .inner
@@ -54,7 +55,7 @@ pub(crate) fn commit_spinner(
     let mut value = ui.data(|d| d.get_temp::<(u32, u32)>(key)).filter(|(_, s)| *s == stored).map_or(stored, |(v, _)| v);
     let response = ui
 .add_enabled(enabled, egui::DragValue::new(&mut value).range(range).speed(0.1))
-.accessible_name(name);
+.accessible_name(told(name));
     let done = response.drag_stopped() || response.lost_focus() || (response.changed() && !response.dragged() && !response.has_focus());
     ui.data_mut(|d| {
         if done || value == stored {
@@ -75,14 +76,14 @@ fn pick_field(ui: &mut egui::Ui, value: &str, name: &str, width: f32, enabled: b
         ui.add_enabled_ui(enabled, |ui| {
             ui.menu_button("...", |ui| {
                 for (key, label) in choices() {
-                    if ui.button(label).clicked() {
+                    if ui.button(told(label)).clicked() {
                         picked = Some(key);
                         ui.close();
                     }
                 }
             })
 .response
-.on_hover_text(format!("Select {name}"));
+.on_hover_text(trs(format!("Select {name}")));
         });
     });
     picked
@@ -214,14 +215,14 @@ impl App {
                 // The 22.12 release's project row has the combo live: choosing the other value opens the
                 // check-out / check-in window (File > Project Access), which reviews the change before anything moves.
                 let mut open_access = false;
-                egui::ComboBox::from_id_salt("project-details-checkout").selected_text(shown).width(110.)
+                egui::ComboBox::from_id_salt("project-details-checkout").selected_text(word(shown)).width(110.)
 .show_ui(ui, |ui| {
                         for choice in ["Checked In", "Checked Out"] {
-                            if ui.selectable_label(choice == shown, choice).clicked() && choice != shown {
+                            if ui.selectable_label(choice == shown, word(choice)).clicked() && choice != shown {
                                 open_access = true;
                             }
                         }
-                    }).response.accessible_name("Details Check Out Status");
+                    }).response.accessible_name(tr("Details Check Out Status"));
                 if open_access {
                     let ctx = ui.ctx().clone();
                     self.run(crate::menus::Cmd::ProjectAccess, &ctx);
@@ -237,7 +238,7 @@ impl App {
                     self.commit_project(d, |f| f.web_site_url = typed.trim().to_owned());
                 }
                 // The 22.12 release's project row has Launch... enabled; with no address the click opens nothing.
-                let launch = ui.add(egui::Button::new("Launch..."));
+                let launch = ui.add(egui::Button::new(tr("Launch...")));
                 if launch.clicked() && !url.trim().is_empty() { ui.ctx().open_url(egui::OpenUrl::new_tab(url.trim())); }
             });
         });
@@ -323,8 +324,8 @@ impl App {
         ui.horizontal(|ui| {
             above(ui, "Status", |ui| {
                 ui.add_enabled_ui(false, |ui| {
-                    egui::ComboBox::from_id_salt(("eps-details-status", eps)).selected_text("Active").width(110.)
-.show_ui(ui, |_| {}).response.accessible_name("Details Status");
+                    egui::ComboBox::from_id_salt(("eps-details-status", eps)).selected_text(tr("Active")).width(110.)
+.show_ui(ui, |_| {}).response.accessible_name(tr("Details Status"));
                 });
             });
             above(ui, "Responsible Manager", |ui| {
@@ -349,15 +350,15 @@ impl App {
             });
             above(ui, "Project Leveling Priority", |ui| {
                 let mut priority = 10u32;
-                ui.add_enabled(false, egui::DragValue::new(&mut priority)).accessible_name("Project Leveling Priority");
+                ui.add_enabled(false, egui::DragValue::new(&mut priority)).accessible_name(tr("Project Leveling Priority"));
             });
         });
         ui.add_space(crate::layout::SP_SM);
         ui.horizontal(|ui| {
             above(ui, "Check Out Status", |ui| {
                 ui.add_enabled_ui(false, |ui| {
-                    egui::ComboBox::from_id_salt(("eps-details-checkout", eps)).selected_text("Checked In").width(110.)
-.show_ui(ui, |_| {}).response.accessible_name("Details Check Out Status");
+                    egui::ComboBox::from_id_salt(("eps-details-checkout", eps)).selected_text(tr("Checked In")).width(110.)
+.show_ui(ui, |_| {}).response.accessible_name(tr("Details Check Out Status"));
                 });
             });
             above(ui, "Checked Out By", |ui| compat_fields::shown_field(ui, "", "Details Checked Out By", 170.));
@@ -367,7 +368,7 @@ impl App {
         above(ui, "Project Web Site URL", |ui| {
             ui.horizontal(|ui| {
                 compat_fields::shown_field(ui, "", "Project Web Site URL", 420.);
-                ui.add_enabled(false, egui::Button::new("Launch..."));
+                ui.add_enabled(false, egui::Button::new(tr("Launch...")));
             });
         });
         ui.add_space(crate::layout::SP_SM);
@@ -390,11 +391,11 @@ impl App {
         let defaults = &record.defaults;
         group(ui, "Defaults for New Activities", |ui| {
             crate::layout::form_grid("project-details-defaults").num_columns(4).show(ui, |ui| {
-                ui.label("Duration Type");
+                ui.label(tr("Duration Type"));
                 if let Some(kind) = compat_fields::commit_choice(ui, "project-details-duration-type", &defaults.duration_type, &compat_fields::DURATION_TYPES, "Default Duration Type", 180., editable) {
                     self.commit_project(d, |f| f.duration_type = kind);
                 }
-                ui.label("Cost Account");
+                ui.label(tr("Cost Account"));
                 let accounts = Draft::new(d, Tab::Defaults).accounts;
                 let shown = defaults.cost_account_id.as_ref().map(|id| accounts.iter().find(|(a, _)| a == id).map_or_else(|| id.clone(), |(a, n)| format!("{a}  {n}"))).unwrap_or_default();
                 if let Some(account) = pick_field(ui, &shown, "Default Cost Account", 190., editable, || {
@@ -405,11 +406,11 @@ impl App {
                     self.commit_project(d, |f| f.cost_account_id = account);
                 }
                 ui.end_row();
-                ui.label("Percent Complete Type");
+                ui.label(tr("Percent Complete Type"));
                 if let Some(kind) = compat_fields::commit_choice(ui, "project-details-percent-type", &defaults.percent_complete_type, &compat_fields::PERCENT_COMPLETE_TYPES, "Default Percent Complete Type", 180., editable) {
                     self.commit_project(d, |f| f.percent_complete_type = kind);
                 }
-                ui.label("Calendar");
+                ui.label(tr("Calendar"));
                 let own = d.input.calendar.id.clone();
                 let calendar = defaults.calendar_id.clone().unwrap_or_else(|| own.clone());
                 if let Some(chosen) = pick_field(ui, compat_fields::calendar_shown(&calendar), "Default Calendar", 190., editable, || {
@@ -419,7 +420,7 @@ impl App {
                     self.commit_project(d, |f| f.calendar_id = if chosen == own { String::new() } else { chosen });
                 }
                 ui.end_row();
-                ui.label("Activity Type");
+                ui.label(tr("Activity Type"));
                 let types: Vec<Choice> = compat_fields::ACTIVITY_TYPES.iter().copied().filter(|c| project_record::ACTIVITY_TYPES.contains(&c.key)).collect();
                 if let Some(kind) = compat_fields::commit_choice(ui, "project-details-activity-type", &defaults.activity_type, &types, "Default Activity Type", 180., editable) {
                     self.commit_project(d, |f| f.activity_type = kind);
@@ -450,10 +451,10 @@ impl App {
                         self.report(result);
                     }
                 }
-                Err(error) => { ui.colored_label(crate::theme::CRITICAL, error); }
+                Err(error) => { ui.colored_label(crate::theme::CRITICAL, told(error)); }
             }
             let mut from_selected = record.options.id_from_selected;
-            if ui.add_enabled(editable, egui::Checkbox::new(&mut from_selected, "Increment Activity ID based on selected activity")).changed() {
+            if ui.add_enabled(editable, egui::Checkbox::new(&mut from_selected, tr("Increment Activity ID based on selected activity"))).changed() {
                 self.commit_project(d, |f| f.options.id_from_selected = from_selected);
             }
         });
@@ -558,8 +559,8 @@ impl App {
         let pick_key = ui.make_persistent_id(("wbs-notebook-pick", wbs));
         let mut picked: Option<usize> = ui.data(|m| m.get_temp::<usize>(pick_key)).filter(|i| *i < topics.len());
         crate::layout::table_grid(("wbs-notebook", wbs)).num_columns(2).striped(true).min_col_width(140.).show(ui, |ui| {
-            ui.strong("Notebook Topic");
-            ui.strong("Notes");
+            ui.strong(tr("Notebook Topic"));
+            ui.strong(tr("Notes"));
             ui.end_row();
             for (i, topic) in topics.iter().enumerate() {
                 if ui.selectable_label(picked == Some(i), topic.topic.as_str()).clicked() {
@@ -575,7 +576,7 @@ impl App {
             let stored = sam_domain::rich_text::to_plain(&topics[i].html);
             let text_key = ui.make_persistent_id(("wbs-notebook-text", wbs, i));
             let mut text = ui.data(|m| m.get_temp::<(String, String)>(text_key)).filter(|(_, s)| *s == stored).map_or_else(|| stored.clone(), |(t, _)| t);
-            let response = ui.add_enabled(editable, egui::TextEdit::multiline(&mut text).desired_rows(4).desired_width(520.)).accessible_name("WBS notebook notes");
+            let response = ui.add_enabled(editable, egui::TextEdit::multiline(&mut text).desired_rows(4).desired_width(520.)).accessible_name(tr("WBS notebook notes"));
             let done = response.lost_focus();
             ui.data_mut(|m| {
                 if done || text == stored {
@@ -593,16 +594,16 @@ impl App {
         let name_key = ui.make_persistent_id(("wbs-notebook-new", wbs));
         let mut name: String = ui.data(|m| m.get_temp::<String>(name_key)).unwrap_or_default();
         ui.horizontal(|ui| {
-            ui.add_enabled(editable, egui::TextEdit::singleline(&mut name).desired_width(crate::layout::W_MEDIUM).hint_text("Notebook topic")).accessible_name("New notebook topic");
+            ui.add_enabled(editable, egui::TextEdit::singleline(&mut name).desired_width(crate::layout::W_MEDIUM).hint_text(tr("Notebook topic"))).accessible_name(tr("New notebook topic"));
             let fresh = !name.trim().is_empty() && !topics.iter().any(|t| t.topic.eq_ignore_ascii_case(name.trim()));
-            if ui.add_enabled(editable && fresh, egui::Button::new("Add")).clicked() {
+            if ui.add_enabled(editable && fresh, egui::Button::new(tr("Add"))).clicked() {
                 let mut next = topics.clone();
                 next.push(NotebookTopic { topic: name.trim().to_owned(), html: String::new() });
                 picked = Some(next.len() - 1);
                 changed = Some(next);
                 name.clear();
             }
-            if ui.add_enabled(editable && picked.is_some(), egui::Button::new("Delete")).clicked()
+            if ui.add_enabled(editable && picked.is_some(), egui::Button::new(tr("Delete"))).clicked()
                 && let Some(i) = picked
             {
                 let mut next = topics.clone();
@@ -642,14 +643,14 @@ impl App {
                         }
                     });
                     let mut drive = o.drive_dates_by_default;
-                    if ui.add_enabled(editable, egui::Checkbox::new(&mut drive, "Drive activity dates by default")).changed() {
+                    if ui.add_enabled(editable, egui::Checkbox::new(&mut drive, tr("Drive activity dates by default"))).changed() {
                         self.commit_project(d, |f| f.options.drive_dates_by_default = drive);
                     }
                 });
                 ui.add_space(crate::layout::SP_SM);
                 group(ui, "Resource Assignments", |ui| {
                     let mut multi = o.multi_assign;
-                    if ui.add_enabled(editable, egui::Checkbox::new(&mut multi, "Resources can be assigned to the same activity more than once")).changed() {
+                    if ui.add_enabled(editable, egui::Checkbox::new(&mut multi, tr("Resources can be assigned to the same activity more than once"))).changed() {
                         self.commit_project(d, |f| f.options.multi_assign = multi);
                     }
                 });
@@ -668,12 +669,12 @@ impl App {
                     ui.vertical(|ui| {
                         group(ui, "Project Settings", |ui| {
                             crate::layout::form_grid("project-details-settings").num_columns(2).show(ui, |ui| {
-                                ui.label("Character for separating code fields for the WBS tree");
+                                ui.label(tr("Character for separating code fields for the WBS tree"));
                                 if let Some(typed) = compat_fields::commit_field(ui, "project-details-separator", &o.code_separator, "Character for separating code fields for the WBS tree", 30., editable) {
                                     self.commit_project(d, |f| f.options.code_separator = typed);
                                 }
                                 ui.end_row();
-                                ui.label("Fiscal year begins on the 1st day of");
+                                ui.label(tr("Fiscal year begins on the 1st day of"));
                                 let month = FISCAL_MONTHS[(record.fiscal_start_month.clamp(1, 12) - 1) as usize];
                                 if let Some(chosen) = compat_fields::commit_choice(ui, "project-details-fiscal", month, &months(), "Fiscal year begins on the 1st day of", 110., editable)
                                     && let Some(i) = FISCAL_MONTHS.iter().position(|m| *m == chosen)
@@ -682,11 +683,11 @@ impl App {
                                 }
                                 ui.end_row();
                             });
-                            ui.label("Baseline for earned value calculations");
+                            ui.label(tr("Baseline for earned value calculations"));
                             ui.horizontal(|ui| {
                                 let mut project = o.use_project_baseline;
-                                let a = ui.add_enabled(editable, egui::RadioButton::new(project, "Project baseline"));
-                                let b = ui.add_enabled(editable, egui::RadioButton::new(!project, "User's primary baseline"));
+                                let a = ui.add_enabled(editable, egui::RadioButton::new(project, tr("Project baseline")));
+                                let b = ui.add_enabled(editable, egui::RadioButton::new(!project, tr("User's primary baseline")));
                                 if a.clicked() { project = true; }
                                 if b.clicked() { project = false; }
                                 if project != o.use_project_baseline {
@@ -703,7 +704,7 @@ impl App {
                 ui.horizontal_top(|ui| {
                     group(ui, "Activities", |ui| {
                         ui.horizontal(|ui| {
-                            ui.label("Default Price / Unit for activities without resource or role Price / Units");
+                            ui.label(tr("Default Price / Unit for activities without resource or role Price / Units"));
                             let shown = price_shown(&o.default_price_per_unit, &o.default_price_time_unit);
                             if let Some(typed) = compat_fields::commit_field(ui, "project-details-price", &shown, "Default Price / Unit for activities without resource or role Price / Units", 90., editable) {
                                 let (price, unit) = price_typed(&typed, &o.default_price_time_unit);
@@ -714,14 +715,14 @@ impl App {
                             }
                         });
                         let mut steps = o.percent_from_steps;
-                        if ui.add_enabled(editable, egui::Checkbox::new(&mut steps, "Activity percent complete based on activity steps")).changed() {
+                        if ui.add_enabled(editable, egui::Checkbox::new(&mut steps, tr("Activity percent complete based on activity steps"))).changed() {
                             self.commit_project(d, |f| f.options.percent_from_steps = steps);
                         }
                         // asks before it links: ticking the box raises a Yes / No question; No leaves it unticked.
                         let asking_key = ui.make_persistent_id("project-details-link-budget-asking");
                         let asking = ui.data(|m| m.get_temp::<bool>(asking_key)).unwrap_or(false);
                         let mut linked = o.link_budget_at_completion || asking;
-                        if ui.add_enabled(editable && !asking, egui::Checkbox::new(&mut linked, "Link Budget and At Completion for not started activities")).changed() {
+                        if ui.add_enabled(editable && !asking, egui::Checkbox::new(&mut linked, tr("Link Budget and At Completion for not started activities"))).changed() {
                             if linked {
                                 ui.data_mut(|m| m.insert_temp(asking_key, true));
                             } else {
@@ -729,19 +730,19 @@ impl App {
                             }
                         }
                         if asking {
-                            ui.label("All of the Remaining Cost and Unit values for not started activities will be recalculated from the Budgeted Cost and Units. Do you wish to continue?");
+                            ui.label(tr("All of the Remaining Cost and Unit values for not started activities will be recalculated from the Budgeted Cost and Units. Do you wish to continue?"));
                             ui.horizontal(|ui| {
-                                if ui.button("Yes").clicked() {
+                                if ui.button(tr("Yes")).clicked() {
                                     ui.data_mut(|m| m.remove::<bool>(asking_key));
                                     self.commit_project(d, |f| f.options.link_budget_at_completion = true);
                                 }
-                                if ui.button("No").clicked() { ui.data_mut(|m| m.remove::<bool>(asking_key)); }
+                                if ui.button(tr("No")).clicked() { ui.data_mut(|m| m.remove::<bool>(asking_key)); }
                             });
                         }
                         // One PROJECT column (reset_planned_flag) as the standard radio pair.
                         let mut reset = o.reset_original_to_remaining;
-                        let a = ui.add_enabled(editable, egui::RadioButton::new(reset, "Reset Original Duration and Units to Remaining"));
-                        let b = ui.add_enabled(editable, egui::RadioButton::new(!reset, "Reset Remaining Duration and Units to Original"));
+                        let a = ui.add_enabled(editable, egui::RadioButton::new(reset, tr("Reset Original Duration and Units to Remaining")));
+                        let b = ui.add_enabled(editable, egui::RadioButton::new(!reset, tr("Reset Remaining Duration and Units to Original")));
                         if a.clicked() { reset = true; }
                         if b.clicked() { reset = false; }
                         if reset != o.reset_original_to_remaining {
@@ -749,10 +750,10 @@ impl App {
                         }
                     });
                     group(ui, "Resource Assignments", |ui| {
-                        ui.label("When updating Actual Units or Cost");
+                        ui.label(tr("When updating Actual Units or Cost"));
                         let mut add = record.add_actual_to_remaining;
-                        let a = ui.add_enabled(editable, egui::RadioButton::new(add, "Add Actual to Remaining"));
-                        let b = ui.add_enabled(editable, egui::RadioButton::new(!add, "Subtract Actual from At Completion"));
+                        let a = ui.add_enabled(editable, egui::RadioButton::new(add, tr("Add Actual to Remaining")));
+                        let b = ui.add_enabled(editable, egui::RadioButton::new(!add, tr("Subtract Actual from At Completion")));
                         if a.clicked() { add = true; }
                         if b.clicked() { add = false; }
                         if add != record.add_actual_to_remaining {
@@ -768,7 +769,7 @@ impl App {
                             let mut current = o.clone();
                             let value = field(&mut current);
                             let mut ticked = *value;
-                            if ui.add_enabled(editable, egui::Checkbox::new(&mut ticked, caption)).changed() {
+                            if ui.add_enabled(editable, egui::Checkbox::new(&mut ticked, told(caption))).changed() {
                                 self.commit_project(d, |f| *field(&mut f.options) = ticked);
                             }
                         }
@@ -787,7 +788,7 @@ impl App {
         let mut hours = d.settings.critical_threshold_hours;
         let error_key = ui.make_persistent_id("project-details-threshold-error");
         ui.horizontal(|ui| {
-            if ui.add_enabled(editable, egui::RadioButton::new(!longest, "Total Float less than or equal to")).clicked() {
+            if ui.add_enabled(editable, egui::RadioButton::new(!longest, tr("Total Float less than or equal to"))).clicked() {
                 method = "total_float".into();
             }
             let shown = crate::rate_display::float_hours(i64::from(hours));
@@ -805,10 +806,10 @@ impl App {
                 }
             }
             if let Some(error) = ui.data(|m| m.get_temp::<String>(error_key)) {
-                ui.colored_label(crate::theme::CRITICAL, error);
+                ui.colored_label(crate::theme::CRITICAL, told(error));
             }
         });
-        if ui.add_enabled(editable, egui::RadioButton::new(longest, "Longest Path")).clicked() {
+        if ui.add_enabled(editable, egui::RadioButton::new(longest, tr("Longest Path"))).clicked() {
             method = "longest_path".into();
         }
         if method != d.settings.critical_method || hours != d.settings.critical_threshold_hours {
@@ -965,19 +966,19 @@ impl App {
             group(ui, "Technique for computing performance percent complete", |ui| {
                 // Activity percent complete, with or without resource curves (one radio and its check box).
                 let activity_percent = choice == "manual" || choice == "resource_curves";
-                if ui.add_enabled(editable, egui::RadioButton::new(activity_percent, "Activity percent complete")).clicked() && !activity_percent {
+                if ui.add_enabled(editable, egui::RadioButton::new(activity_percent, tr("Activity percent complete"))).clicked() && !activity_percent {
                     new_choice = Some(("manual".into(), String::new()));
                 }
                 ui.horizontal(|ui| {
                     ui.add_space(crate::layout::SP_LG);
                     let mut curves = choice == "resource_curves";
-                    if ui.add_enabled(editable && activity_percent, egui::Checkbox::new(&mut curves, "Use resource curves / future period buckets")).changed() {
+                    if ui.add_enabled(editable && activity_percent, egui::Checkbox::new(&mut curves, tr("Use resource curves / future period buckets"))).changed() {
                         new_choice = Some((if curves { "resource_curves" } else { "manual" }.into(), String::new()));
                     }
                 });
                 for (key, caption) in TECHNIQUE_RADIOS {
                     ui.horizontal(|ui| {
-                        if ui.add_enabled(editable, egui::RadioButton::new(choice == key, caption)).clicked() && choice != key {
+                        if ui.add_enabled(editable, egui::RadioButton::new(choice == key, told(caption))).clicked() && choice != key {
                             let start = if key == "custom_start" && percent.is_empty() { "0".to_owned() } else { percent.clone() };
                             new_choice = Some((key.to_owned(), start));
                         }
@@ -994,20 +995,20 @@ impl App {
             group(ui, "Technique for computing Estimate to Complete (ETC)", |ui| {
                 let (first, factors) = ETC_RADIOS.split_at(1);
                 let (policy, caption) = first[0];
-                if ui.add_enabled(editable, egui::RadioButton::new(etc == policy, caption)).clicked() && etc != policy {
+                if ui.add_enabled(editable, egui::RadioButton::new(etc == policy, told(caption))).clicked() && etc != policy {
                     new_etc = Some(policy);
                 }
-                ui.label("or");
-                ui.label("ETC = PF * (Budget at Completion - Earned Value), where:");
+                ui.label(tr("or"));
+                ui.label(tr("ETC = PF * (Budget at Completion - Earned Value), where:"));
                 for (policy, caption) in factors {
-                    if ui.add_enabled(editable, egui::RadioButton::new(etc == *policy, *caption)).clicked() && etc != *policy {
+                    if ui.add_enabled(editable, egui::RadioButton::new(etc == *policy, told(*caption))).clicked() && etc != *policy {
                         new_etc = Some(*policy);
                     }
                 }
                 ui.horizontal(|ui| {
                     let fixed = matches!(etc, EtcPolicy::Fixed { .. });
                     let shown = match etc { EtcPolicy::Fixed { hundredths } => format!("{}.{:02}", hundredths / 100, hundredths % 100), _ => String::new() };
-                    if ui.add_enabled(editable, egui::RadioButton::new(fixed, "PF =")).clicked() && !fixed {
+                    if ui.add_enabled(editable, egui::RadioButton::new(fixed, tr("PF ="))).clicked() && !fixed {
                         new_etc = Some(EtcPolicy::Fixed { hundredths: 100 });
                     }
                     // The standard behaviour keeps the PF = box enabled whatever technique is chosen; a factor typed here chooses PF =.
@@ -1042,7 +1043,7 @@ impl App {
         let rows = match sam_domain::activity_details::editable(d) {
             Ok(rows) => rows,
             Err(error) => {
-                ui.colored_label(crate::theme::CRITICAL, error);
+                ui.colored_label(crate::theme::CRITICAL, told(error));
                 return;
             }
         };
@@ -1063,8 +1064,8 @@ impl App {
                 if ui.selectable_label(picked.as_ref() == Some(id), name.as_str()).clicked() {
                     picked = Some(id.clone());
                 }
-                ui.label(details.status.as_str());
-                ui.label(if details.work_product { "Yes" } else { "" });
+                ui.label(told(details.status.as_str()));
+                ui.label(if details.work_product { tr("Yes") } else { "" });
                 ui.end_row();
             }
         })
@@ -1075,9 +1076,9 @@ impl App {
             // The standard Assign is enabled on any WBS row; with nothing left to assign its
             // list says so.
             ui.add_enabled_ui(editable, |ui| {
-                ui.menu_button("Assign", |ui| {
+                ui.menu_button(tr("Assign"), |ui| {
                     if unassigned.is_empty() {
-                        ui.add_enabled(false, egui::Button::new("No work products or documents to assign"));
+                        ui.add_enabled(false, egui::Button::new(tr("No work products or documents to assign")));
                     }
                     for row in &unassigned {
                         let Record::Document { id, name, .. } = row else { continue };
@@ -1092,7 +1093,7 @@ impl App {
                     }
                 });
             });
-            if ui.add_enabled(editable && picked.is_some(), egui::Button::new("Remove")).on_hover_text("Unassign the picked document from the WBS element").clicked()
+            if ui.add_enabled(editable && picked.is_some(), egui::Button::new(tr("Remove"))).on_hover_text(tr("Unassign the picked document from the WBS element")).clicked()
                 && let Some(row) = assigned.iter().find(|r| matches!(r, Record::Document { id, .. } if Some(id) == picked.as_ref()))
             {
                 let mut record = (*row).clone();
@@ -1101,7 +1102,7 @@ impl App {
                 }
                 change = Some(Edit::Save { record, replace: true });
             }
-            if ui.add_enabled(picked.is_some(), egui::Button::new("Details...")).clicked() {
+            if ui.add_enabled(picked.is_some(), egui::Button::new(tr("Details..."))).clicked() {
                 show = !show;
             }
         });
@@ -1113,7 +1114,7 @@ impl App {
                     ("Version", details.version.as_str()), ("Author", author.as_deref().unwrap_or_default()),
                     ("Category", details.category.as_str()), ("Status", details.status.as_str()),
                 ] {
-                    ui.label(label);
+                    ui.label(told(label));
                     ui.label(value);
                     ui.end_row();
                 }

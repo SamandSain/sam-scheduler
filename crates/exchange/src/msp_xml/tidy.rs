@@ -359,8 +359,7 @@ fn split(p: &mut Project) {
         })
 .map(label).collect();
     if !names.is_empty() {
-        p.notes.push(format!("{} split in the file: work stops and starts again. SAM keeps a task's work in one piece, so {} earlier: {}.",
-            if names.len() == 1 { "1 task is".to_owned() } else { format!("{} tasks are", names.len()) }, if names.len() == 1 { "it finishes" } else { "they finish" }, some(&names)));
+        p.notes.push(format!("Tasks split in the file, where work stops and starts again: {}. SAM keeps a task's work in one piece, so these finish earlier: {}.", names.len(), some(&names)));
     }
 }
 

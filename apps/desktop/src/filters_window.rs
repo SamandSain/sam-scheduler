@@ -13,6 +13,7 @@
 //! Filter: Filter Name, the Display: Filter menu, the grid (Display all rows, Parameter, Is, Value, High Value) with
 //! "(All of the following)" / "(Any of the following)" groups and their Where / And / Or rows, nested as nests
 //! them, and OK, Cancel, Add, Delete, Cut, Copy, Paste, the four arrows and Help.
+use crate::lang::{told, tr, word};
 use crate::app::App;
 use crate::dialogs::Dialog;
 use crate::grid_role::GridRole;
@@ -382,7 +383,7 @@ impl EditFilter {
         ui.horizontal(|ui| {
             ui.add_space(depth as f32 * 16.);
             toggle = crate::theme::tree_toggle(ui, collapsed).clicked();
-            if ui.add(egui::Button::selectable(picked_group, "")).on_hover_text("Choose this group").clicked() {
+            if ui.add(egui::Button::selectable(picked_group, "")).on_hover_text(tr("Choose this group")).clicked() {
                 pick = Some(RowPath { groups: path.clone(), rule: None });
             }
         });
@@ -390,13 +391,13 @@ impl EditFilter {
         let mut combine = group.combine;
         egui::ComboBox::from_id_salt(("filter-group-combine", path.clone()))
 .width(190.)
-.selected_text(caption)
+.selected_text(told(caption))
 .show_ui(ui, |ui| {
-                ui.selectable_value(&mut combine, FilterCombine::And, "(All of the following)");
-                ui.selectable_value(&mut combine, FilterCombine::Or, "(Any of the following)");
+                ui.selectable_value(&mut combine, FilterCombine::And, tr("(All of the following)"));
+                ui.selectable_value(&mut combine, FilterCombine::Or, tr("(Any of the following)"));
             })
 .response
-.accessible_name("Match all or any of the following");
+.accessible_name(tr("Match all or any of the following"));
         group.combine = combine;
         for _ in 0..3 {
             ui.label("");
@@ -410,7 +411,7 @@ impl EditFilter {
                 let on = self.picked.as_ref() == Some(&here);
                 let lead = ui.horizontal(|ui| {
                     ui.add_space(depth as f32 * 16. + 24.);
-                    ui.add(egui::Button::selectable(on, if i == 0 { "Where" } else { join }))
+                    ui.add(egui::Button::selectable(on, if i == 0 { tr("Where") } else { join }))
                 }).inner;
                 if lead.clicked() {
                     pick = Some(here.clone());
@@ -421,34 +422,34 @@ impl EditFilter {
                     rule.operator = offered[0];
                 }
                 egui::ComboBox::from_id_salt(("filter-is", path.clone(), i))
-.selected_text(rule.operator.label())
+.selected_text(told(rule.operator.label()))
 .show_ui(ui, |ui| {
                         for o in offered {
-                            ui.selectable_value(&mut rule.operator, o, o.label());
+                            ui.selectable_value(&mut rule.operator, o, told(o.label()));
                         }
                     })
 .response
-.accessible_name("Is");
+.accessible_name(tr("Is"));
                 let boolean = rule.field.is_none() && rule.column.kind() == ColumnKind::Boolean;
                 if boolean {
                     egui::ComboBox::from_id_salt(("filter-value", path.clone(), i))
-.selected_text(rule.value.as_str())
+.selected_text(word(rule.value.as_str()))
 .show_ui(ui, |ui| {
                             for value in ["Yes", "No"] {
-                                ui.selectable_value(&mut rule.value, value.into(), value);
+                                ui.selectable_value(&mut rule.value, value.into(), word(value));
                             }
                         })
 .response
-.accessible_name("Value");
+.accessible_name(tr("Value"));
                 } else if rule.operator.takes_value() {
                     let hint = rule.field.as_ref().map_or_else(|| value_hint(rule.column.kind()), |f| crate::column_picker::field_value_hint(f.compare));
-                    ui.add(egui::TextEdit::singleline(&mut rule.value).desired_width(crate::layout::W_SHORT).hint_text(hint)).accessible_name("Value");
+                    ui.add(egui::TextEdit::singleline(&mut rule.value).desired_width(crate::layout::W_SHORT).hint_text(told(hint))).accessible_name(tr("Value"));
                 } else {
                     rule.value.clear();
                     ui.label("");
                 }
                 if rule.operator.takes_high_value() {
-                    ui.add(egui::TextEdit::singleline(&mut rule.high_value).desired_width(crate::layout::W_SHORT)).accessible_name("To value");
+                    ui.add(egui::TextEdit::singleline(&mut rule.high_value).desired_width(crate::layout::W_SHORT)).accessible_name(tr("To value"));
                 } else {
                     rule.high_value.clear();
                     ui.label("");
@@ -472,7 +473,7 @@ impl EditFilter {
 
 /// One of the Filter window's drawn arrows (no text glyph): a filled triangle in the theme's ink or disabled grey.
 fn arrow(ui: &mut egui::Ui, name: &str, direction: egui::Vec2, enabled: bool) -> bool {
-    let response = ui.add_enabled(enabled, egui::Button::new("").min_size(egui::vec2(26., 26.))).accessible_name(name);
+    let response = ui.add_enabled(enabled, egui::Button::new("").min_size(egui::vec2(26., 26.))).accessible_name(told(name));
     let colour = if enabled { crate::theme::INK } else { crate::theme::DISABLED_TEXT };
     let c = response.rect.center();
     let across = egui::vec2(-direction.y, direction.x);
@@ -553,7 +554,7 @@ impl App {
                     crate::kit::mn_checkbox(ui, &mut draft.all_activities, "&All Activities");
                     ui.add_space(crate::layout::SP_XL);
                     ui.vertical(|ui| {
-                        ui.label("Show activities that match");
+                        ui.label(tr("Show activities that match"));
                         crate::kit::mn_radio(ui, &mut draft.layout.selection.combine, FilterCombine::And, "All &selected filters");
                         crate::kit::mn_radio(ui, &mut draft.layout.selection.combine, FilterCombine::Or, "Any selected &filter");
                     });
@@ -686,10 +687,11 @@ impl App {
                 ui.vertical(|ui| {
                     ui.set_width(500.);
                     ui.horizontal(|ui| {
-                        let caption = ui.label("Filter Name");
-                        ui.add(egui::TextEdit::singleline(&mut edit.name).desired_width(400.)).labelled_by(caption.id);
+                        let caption = ui.label(tr("Filter Name"));
+                        let first = ui.add(egui::TextEdit::singleline(&mut edit.name).desired_width(400.)).labelled_by(caption.id);
+                        crate::kit::first_field(ui, &first);
                     });
-                    ui.menu_button((crate::theme::caret_atom(true), "Display: Filter"), |ui| {
+                    ui.menu_button((crate::theme::caret_atom(true), tr("Display: Filter")), |ui| {
                         if ui.add(crate::kit::cmd("Expand All")).clicked() {
                             edit.collapsed.clear();
                             ui.close();

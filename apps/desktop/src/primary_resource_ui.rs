@@ -4,6 +4,7 @@
 //! command, so a local Apply stages it for Review Changes and a shared project sends it to the
 //! server's resource Preview (`App::apply` routes both). The Activities table column is the
 //! layout column "Primary Resource" (domain `ActivityColumn::PrimaryResource`).
+use crate::lang::{told, tr, trs};
 use crate::{app::App, dialogs::Dialog};
 use eframe::egui;
 use sam_commands::Command;
@@ -78,15 +79,15 @@ pub fn choices_of(doc: &ProjectDocument, a: &Activity) -> Vec<Choice> {
 
 pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
     crate::theme::heading(ui, "Select Primary Resource");
-    ui.label(format!("Activity {}", d.activity_id));
+    ui.label(trs(format!("Activity {}", d.activity_id)));
     crate::kit::rule(ui);
-    ui.radio_value(&mut d.selected, None, "None");
+    ui.radio_value(&mut d.selected, None, tr("None"));
     for c in &d.choices {
         ui.radio_value(&mut d.selected, Some(c.id.clone()), format!("{}  {}", c.id, c.name));
     }
     crate::kit::rule(ui);
-    ui.small(SCOPE);
-    let (apply, cancel) = crate::dialogs::footer_enabled(ui, "Apply", d.changed());
+    ui.small(told(SCOPE));
+    let (apply, cancel) = crate::dialogs::footer_why(ui, "Apply", (!d.changed()).then_some("Choose another resource to change it."));
     (if apply { d.command() } else { None }, cancel)
 }
 

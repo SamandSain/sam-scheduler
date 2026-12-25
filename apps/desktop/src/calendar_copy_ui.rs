@@ -1,4 +1,5 @@
 //! Reviewed copies from the saved calendar of the open project.
+use crate::lang::{told, tr, trs};
 use crate::app::{Action, App};
 use eframe::egui;
 use sam_commands::{
@@ -178,7 +179,7 @@ impl CopyPanel {
                 Ok(reply) => reply,
                 Err(TryRecvError::Disconnected) => Err("The calendar copy request stopped.".into()),
                 Err(TryRecvError::Empty) => {
-                    ui.label("Reviewing calendar copy...");
+                    ui.label(tr("Reviewing calendar copy..."));
                     return None;
                 }
             };
@@ -202,29 +203,29 @@ impl CopyPanel {
         let input = &session.document().input;
         let enabled = !session.dirty() && !app.lan.dirty() && session.revision() > 0;
         let mut result = None;
-        egui::CollapsingHeader::new("Copy from open project").default_open(true).show(ui, |ui| {
+        egui::CollapsingHeader::new(tr("Copy from open project")).default_open(true).show(ui, |ui| {
             if !enabled {
-                ui.label("Save the open project before copying a calendar.");
+                ui.label(tr("Save the open project before copying a calendar."));
             }
             if let Some(review) = self.review.clone() {
                 match &review.target {
                     Target::Project { id, request } => {
-                        ui.label(format!("Project {id}"));
+                        ui.label(trs(format!("Project {id}")));
                     }
-                    Target::Workspace(_) => { ui.label("Workspace calendar catalog"); }
+                    Target::Workspace(_) => { ui.label(tr("Workspace calendar catalog")); }
                     Target::Company(request) => {
                         if let Some(namespace) = request["source_namespace"].as_str() {
-                            ui.label(format!("Company calendar catalog {namespace}"));
+                            ui.label(trs(format!("Company calendar catalog {namespace}")));
                         }
                     }
                 }
-                ui.label(format!("{} calendar {}", review.preview.calendar_type.map_or("", CalendarType::label), review.preview.id));
+                ui.label(trs(format!("{} calendar {}", review.preview.calendar_type.map_or("", CalendarType::label), review.preview.id)));
                 ui.label(match &review.preview.base_calendar_id {
-                    Some(base) => format!("Inherits from {base}."),
+                    Some(base) => trs(format!("Inherits from {base}.")),
                     None => "Independent calendar with the source's effective working time.".into(),
                 });
                 if review.preview.calendar_type == Some(CalendarType::Resource) {
-                    ui.label("Shared resource calendar with no personal owner.");
+                    ui.label(tr("Shared resource calendar with no personal owner."));
                 }
                 egui::ScrollArea::vertical().id_salt("calendar-copy-preview").max_height(135.).show(ui, |ui| {
                     ui.monospace(serde_json::to_string_pretty(&review.preview).unwrap_or_default());
@@ -240,26 +241,26 @@ impl CopyPanel {
                 return;
             }
             ui.horizontal(|ui| {
-                ui.label(format!("Source project {}", input.project.id));
+                ui.label(trs(format!("Source project {}", input.project.id)));
                 egui::ComboBox::from_id_salt("calendar-copy-source").selected_text(sam_domain::calendars::display_label(input, &self.source)).show_ui(ui, |ui| {
                     for calendar in input.calendars().filter(|c| matches!(c.calendar_type, None | Some(CalendarType::Project))) {
                         ui.selectable_value(&mut self.source, calendar.id.clone(), sam_domain::calendars::display_label(input, &calendar.id));
                     }
-                }).response.accessible_name("Source project");
+                }).response.accessible_name(tr("Source project"));
             });
             ui.horizontal(|ui| {
-                ui.label("Copy to");
-                egui::ComboBox::from_id_salt("calendar-copy-type").selected_text(self.destination.label()).show_ui(ui, |ui| {
+                ui.label(tr("Copy to"));
+                egui::ComboBox::from_id_salt("calendar-copy-type").selected_text(told(self.destination.label())).show_ui(ui, |ui| {
                     for kind in [CalendarType::Project, CalendarType::Global, CalendarType::Resource] {
-                        ui.selectable_value(&mut self.destination, kind, kind.label());
+                        ui.selectable_value(&mut self.destination, kind, told(kind.label()));
                     }
-                }).response.accessible_name("Copy to");
-                let label = ui.label("New calendar ID");
+                }).response.accessible_name(tr("Copy to"));
+                let label = ui.label(tr("New calendar ID"));
                 ui.text_edit_singleline(&mut self.new_id).labelled_by(label.id);
             });
             let catalog = self.destination != CalendarType::Project;
             if !catalog {
-                let label = ui.label("Destination project (blank for the open project)");
+                let label = ui.label(tr("Destination project (blank for the open project)"));
                 ui.text_edit_singleline(&mut self.project).labelled_by(label.id);
             }
             let ready = enabled && !self.source.is_empty() && !self.new_id.trim().is_empty()

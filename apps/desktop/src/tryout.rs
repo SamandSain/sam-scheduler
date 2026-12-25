@@ -254,6 +254,7 @@ pub(crate) fn locked_command(cmd: crate::menus::Cmd) -> Option<&'static str> {
 
 // ================================================================ the browser
 
+use crate::lang::{told, tr};
 #[cfg(target_arch = "wasm32")]
 pub(crate) use web::*;
 
@@ -561,17 +562,7 @@ mod web {
 
     // ------------------------------------------------------------ the browser's storage and files
 
-    async fn fetch_bytes(address: &str) -> Result<Vec<u8>, String> {
-        let cannot = || format!("The browser could not fetch {address}.");
-        let window = web_sys::window().ok_or_else(cannot)?;
-        let response = JsFuture::from(window.fetch_with_str(address)).await.map_err(|_| cannot())?;
-        let response: web_sys::Response = response.dyn_into().map_err(|_| cannot())?;
-        if !response.ok() {
-            return Err(cannot());
-        }
-        let buffer = JsFuture::from(response.array_buffer().map_err(|_| cannot())?).await.map_err(|_| cannot())?;
-        Ok(web_sys::js_sys::Uint8Array::new(&buffer).to_vec())
-    }
+    use crate::browser_storage::fetch_bytes;
 
     /// Waits for an IndexedDB request and gives its result.
     async fn request_result(request: &web_sys::IdbRequest) -> Result<JsValue, String> {
@@ -949,7 +940,7 @@ mod web {
     /// The try-out's own rows at the end of the File menu: Samples, and Start over.
     pub(crate) fn file_menu_rows(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context) {
         ui.separator();
-        ui.menu_button("Samples", |ui| {
+        ui.menu_button(tr("Samples"), |ui| {
             for (index, sample) in SAMPLES.iter().enumerate() {
                 if ui.button(sample.name).clicked() {
                     ui.close();
@@ -959,7 +950,7 @@ mod web {
         });
         let confirming = STATE.with(|state| state.borrow().confirm_start_over);
         let caption = if confirming { "Start over: choose again to clear this browser's copy" } else { "Start over\u{2026}" };
-        if ui.button(caption).clicked() {
+        if ui.button(told(caption)).clicked() {
             ui.close();
             start_over(app);
         }

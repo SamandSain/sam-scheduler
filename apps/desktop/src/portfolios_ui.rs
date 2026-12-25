@@ -4,6 +4,7 @@
 //! Save; Show in Projects filters the Projects window to the portfolio. Standalone saves to the
 //! workspace; a shared project's server keeps the shared portfolios (each user's own, or any for an
 //! administrator).
+use crate::lang::{told, tr, trs, word};
 use crate::grid_role::CellWidth;
 use crate::app::App;
 use eframe::egui;
@@ -200,9 +201,9 @@ impl Portfolios {
                             // Captions and names from the cell's left edge, as the standard grid draws them.
                             ui.allocate_ui_with_layout(egui::vec2(300., 18.), egui::Layout::left_to_right(egui::Align::Center), |ui| {
                                 ui.set_min_width(300.);
-                                crate::theme::strong(ui, "Portfolio Name");
+                                crate::theme::strong(ui, tr("Portfolio Name"));
                             });
-                            ui.label(egui::RichText::new("Projects").family(crate::theme::semibold_family()));
+                            ui.label(egui::RichText::new(tr("Projects")).family(crate::theme::semibold_family()));
                             ui.end_row();
                             for p in &self.listing.portfolios {
                                 let count = self.listing.members.get(&p.id).map(Vec::len).unwrap_or(0);
@@ -224,7 +225,7 @@ impl Portfolios {
                 // made the column three buttons longer and up to 114 px wide).
                 ui.horizontal(|ui| {
                     let chosen = self.selected.clone();
-                    if ui.add_enabled(chosen.is_some() && !app.server_origin().is_some(), crate::kit::cmd("Show in Projects")).on_hover_text("Show only this portfolio's projects in the Projects window").clicked() {
+                    if ui.add_enabled(chosen.is_some() && !app.server_origin().is_some(), crate::kit::cmd("Show in Projects")).on_hover_text(tr("Show only this portfolio's projects in the Projects window")).clicked() {
                         if let Some(id) = chosen {
                             let members: BTreeSet<String> = self.listing.members.get(&id).cloned().unwrap_or_default().into_iter().collect();
                             app.portfolio_filter = Some((id, members));
@@ -254,7 +255,7 @@ impl Portfolios {
                     self.selected = None;
                 }
                 let chosen = self.selected.clone();
-                if button(ui, chosen.is_some(), crate::kit::cmd("Delete")).on_hover_text("Deletes the portfolio, never its projects").clicked() {
+                if button(ui, chosen.is_some(), crate::kit::cmd("Delete")).on_hover_text(tr("Deletes the portfolio, never its projects")).clicked() {
                     if let Some(id) = chosen.clone() {
                         let change = Change { expected_revision: self.listing.revision, upsert: vec![], remove: vec![id] };
                         self.selected = None;
@@ -302,7 +303,7 @@ impl Portfolios {
         }
         crate::kit::rule(ui);
         if let Some(e) = &self.error {
-            ui.colored_label(crate::theme::CRITICAL, e);
+            ui.colored_label(crate::theme::CRITICAL, told(e));
         } else if let Some(n) = &self.note {
             ui.label(n);
         }
@@ -317,10 +318,10 @@ impl Portfolios {
                 let _ = crate::theme::tab(ui, true, "General");
             });
             crate::layout::form_grid("pf-general-none").num_columns(2).show(ui, |ui| {
-                let l = ui.label("Portfolio Name");
+                let l = ui.label(tr("Portfolio Name"));
                 ui.add_enabled(false, egui::TextEdit::singleline(&mut String::new()).cell_width(240.)).labelled_by(l.id);
                 ui.end_row();
-                let l = ui.label("Description");
+                let l = ui.label(tr("Description"));
                 ui.add_enabled(false, egui::TextEdit::multiline(&mut String::new()).desired_rows(4).desired_width(crate::layout::W_LONG)).labelled_by(l.id);
                 ui.end_row();
             });
@@ -332,24 +333,25 @@ impl Portfolios {
             let _ = crate::theme::tab(ui, true, "General");
         });
         crate::layout::form_grid("pf-general").num_columns(2).show(ui, |ui| {
-            ui.label("Portfolio ID");
-            ui.add_enabled(self.new, egui::TextEdit::singleline(&mut d.id).cell_width(240.));
+            ui.label(tr("Portfolio ID"));
+            let first = ui.add_enabled(self.new, egui::TextEdit::singleline(&mut d.id).cell_width(240.));
+            crate::kit::first_field(ui, &first);
             ui.end_row();
-            ui.label("Portfolio Name");
+            ui.label(tr("Portfolio Name"));
             ui.add(egui::TextEdit::singleline(&mut d.name).cell_width(240.));
             ui.end_row();
-            let l = ui.label("Description");
+            let l = ui.label(tr("Description"));
             ui.add(egui::TextEdit::multiline(&mut d.description).desired_rows(2).desired_width(crate::layout::W_LONG)).labelled_by(l.id);
             ui.end_row();
             if !self.new {
-                ui.label("Owner");
+                ui.label(tr("Owner"));
                 ui.label(&d.owner);
                 ui.end_row();
             }
         });
         ui.horizontal(|ui| {
-            ui.radio_value(&mut d.kind, Kind::Manual, "Select Projects");
-            ui.radio_value(&mut d.kind, Kind::Filter, "Filter By");
+            ui.radio_value(&mut d.kind, Kind::Manual, tr("Select Projects"));
+            ui.radio_value(&mut d.kind, Kind::Filter, tr("Filter By"));
         });
         match d.kind {
             Kind::Manual => {
@@ -366,36 +368,36 @@ impl Portfolios {
             Kind::Filter => {
                 d.projects.clear();
                 ui.horizontal(|ui| {
-                    ui.radio_value(&mut d.match_any, false, "All of the following");
-                    ui.radio_value(&mut d.match_any, true, "Any of the following");
+                    ui.radio_value(&mut d.match_any, false, tr("All of the following"));
+                    ui.radio_value(&mut d.match_any, true, tr("Any of the following"));
                 });
                 let mut remove = None;
                 for (i, r) in d.rules.iter_mut().enumerate() {
                     ui.horizontal(|ui| {
-                        egui::ComboBox::from_id_salt(("pf-field", i)).selected_text(field_label(&r.field)).show_ui(ui, |ui| {
+                        egui::ComboBox::from_id_salt(("pf-field", i)).selected_text(told(field_label(&r.field))).show_ui(ui, |ui| {
                             for f in [Field::ProjectId, Field::ProjectName, Field::Eps, Field::Status] {
                                 let label = field_label(&f);
-                                ui.selectable_value(&mut r.field, f, label);
+                                ui.selectable_value(&mut r.field, f, told(label));
                             }
-                            if ui.selectable_label(matches!(r.field, Field::ProjectCode { .. }), "Project code…").clicked() {
+                            if ui.selectable_label(matches!(r.field, Field::ProjectCode { .. }), tr("Project code…")).clicked() {
                                 r.field = Field::ProjectCode { code_type: String::new() };
                             }
-                        }).response.accessible_name("Rule field");
+                        }).response.accessible_name(tr("Rule field"));
                         if let Field::ProjectCode { code_type } = &mut r.field {
-                            ui.add(egui::TextEdit::singleline(code_type).hint_text("code type").desired_width(crate::layout::W_SHORT));
+                            ui.add(egui::TextEdit::singleline(code_type).hint_text(tr("code type")).desired_width(crate::layout::W_SHORT));
                         }
                         egui::ComboBox::from_id_salt(("pf-op", i))
 .selected_text(OPERATORS.iter().find(|o| o.0 == r.operator).map(|o| o.1).unwrap_or(""))
 .show_ui(ui, |ui| {
                                 for (o, l) in OPERATORS {
-                                    ui.selectable_value(&mut r.operator, o, l);
+                                    ui.selectable_value(&mut r.operator, o, word(l));
                                 }
-                            }).response.accessible_name("Rule operator");
+                            }).response.accessible_name(tr("Rule operator"));
                         if !matches!(r.operator, Operator::IsEmpty | Operator::IsNotEmpty) {
                             let hint = if r.field == Field::Status { "Planned, Active, Inactive, What-If" } else { "value" };
-                            ui.add(egui::TextEdit::singleline(&mut r.value).hint_text(hint).desired_width(crate::layout::W_MEDIUM));
+                            ui.add(egui::TextEdit::singleline(&mut r.value).hint_text(told(hint)).desired_width(crate::layout::W_MEDIUM));
                         }
-                        if ui.small_button("Remove").clicked() {
+                        if ui.small_button(tr("Remove")).clicked() {
                             remove = Some(i);
                         }
                     });
@@ -406,19 +408,19 @@ impl Portfolios {
                 if ui.add(crate::kit::cmd("Add rule")).clicked() {
                     d.rules.push(Rule { field: Field::ProjectName, operator: Operator::Contains, value: String::new() });
                 }
-                ui.checkbox(&mut d.include_closed, "Include closed (inactive) projects");
-                ui.checkbox(&mut d.include_what_if, "Include What-If projects");
+                ui.checkbox(&mut d.include_closed, tr("Include closed (inactive) projects"));
+                ui.checkbox(&mut d.include_what_if, tr("Include What-If projects"));
             }
         }
         if app.server_origin().is_some() {
             ui.horizontal(|ui| {
-                ui.label("Shared with (account IDs, comma separated)");
+                ui.label(tr("Shared with (account IDs, comma separated)"));
                 ui.text_edit_singleline(&mut self.shared_text);
             });
         }
         if !self.new {
             if let Some(m) = self.listing.members.get(&d.id) {
-                ui.label(format!("Members you can see ({}): {}", m.len(), m.join(", ")));
+                ui.label(trs(format!("Members you can see ({}): {}", m.len(), m.join(", "))));
             }
         }
         if ui.add(crate::kit::cmd("Save")).clicked() {

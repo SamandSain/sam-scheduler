@@ -214,13 +214,8 @@ impl Workspace {
         let mut message = format!("Backup made at {}. Kept the newest {keep} of this workspace's backups here; removed {}.", target.display(), removed.len());
         if found.left_in_place > 0 {
             message.push_str(&format!(
-                " {} older backup{} of the same file name {} left in place: {} cannot be shown to belong to this workspace. Delete {} yourself if {} not needed.",
-                found.left_in_place,
-                if found.left_in_place == 1 { "" } else { "s" },
-                if found.left_in_place == 1 { "was" } else { "were" },
-                if found.left_in_place == 1 { "it" } else { "they" },
-                if found.left_in_place == 1 { "it" } else { "them" },
-                if found.left_in_place == 1 { "it is" } else { "they are" },
+                " Older backups of the same file name left in place: {}. Nothing shows that they belong to this workspace. Delete them yourself if they are not needed.",
+                found.left_in_place
 ));
         }
         Ok(RotatedBackup { backup: target, removed, older_left_in_place: found.left_in_place, message })

@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs};
 use crate::grid_role::CellWidth;
 use crate::{app::App, theme::*};
 use eframe::egui;
@@ -77,43 +78,43 @@ impl App {
         m: &mut Manager,
 ) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Admin Categories");
-        crate::theme::strong(ui, "Expense Categories");
+        crate::theme::strong(ui, tr("Expense Categories"));
         let Some(s) = &self.session else {
             return (true, None);
         };
         let support = sam_commands::require_expense_edit(s.document());
         let rows = recognized_rows(s.document());
         if let Err(e) = &support {
-            ui.colored_label(CRITICAL, e);
+            ui.colored_label(CRITICAL, told(e));
         }
         let mut command = None;
         let mut back = false;
         if let Some(d) = &mut m.draft {
             crate::kit::rule(ui);
             crate::theme::strong(ui, if d.replace {
-                "Rename expense category"
+                tr("Rename expense category")
             } else {
-                "Add expense category"
+                tr("Add expense category")
             });
             crate::layout::form_grid("category-fields")
 .show(ui, |ui| {
-                    let l = ui.label("Category ID");
+                    let l = ui.label(tr("Category ID"));
                     ui.add_enabled(
                         !d.replace,
                         egui::TextEdit::singleline(&mut d.id).cell_width(310.),
 )
 .labelled_by(l.id);
                     ui.end_row();
-                    let l = ui.label("Category name");
+                    let l = ui.label(tr("Category name"));
                     ui.add(egui::TextEdit::singleline(&mut d.name).cell_width(310.))
 .labelled_by(l.id);
                     ui.end_row();
                 });
             ui.small(
-                "ID stays fixed. Rename updates every assigned expense label in this project.",
+                tr("ID stays fixed. Rename updates every assigned expense label in this project."),
 );
             if d.discard {
-                ui.colored_label(COPPER_TEXT, "Discard this unsaved category draft?");
+                ui.colored_label(COPPER_TEXT, tr("Discard this unsaved category draft?"));
                 ui.horizontal(|ui| {
                     if ui.add(crate::kit::cmd("Discard category draft")).clicked() {
                         back = true;
@@ -128,9 +129,9 @@ impl App {
 .add_enabled(
                             support.is_ok(),
                             egui::Button::new(if d.replace {
-                                "Rename category"
+                                tr("Rename category")
                             } else {
-                                "Add category"
+                                tr("Add category")
                             }),
 )
 .clicked()
@@ -148,9 +149,9 @@ impl App {
             }
         } else if let Some(row) = &m.remove {
             crate::kit::rule(ui);
-            ui.label(format!("Remove {} | {}?", row.id, row.name));
+            ui.label(trs(format!("Remove {} | {}?", row.id, row.name)));
             ui.label(
-                "Assigned categories cannot be removed. Clear or reassign every expense first.",
+                tr("Assigned categories cannot be removed. Clear or reassign every expense first."),
 );
             ui.horizontal(|ui| {
                 if ui
@@ -176,11 +177,11 @@ impl App {
 .max_height(height)
 .show(ui, |ui| match &rows {
                     Err(e) => {
-                        ui.colored_label(CRITICAL, e);
+                        ui.colored_label(CRITICAL, told(e));
                     }
                     Ok(rows) => {
                         if rows.is_empty() {
-                            ui.label("No expense categories in this project.");
+                            ui.label(tr("No expense categories in this project."));
                         }
                         for row in rows {
                             ui.push_id(&row.id, |ui| {
@@ -189,7 +190,7 @@ impl App {
                                     if ui
 .add_enabled(
                                             support.is_ok(),
-                                            egui::Button::new(format!("Rename {}…", row.id)),
+                                            egui::Button::new(trs(format!("Rename {}…", row.id))),
 )
 .clicked()
                                     {
@@ -198,7 +199,7 @@ impl App {
                                     if ui
 .add_enabled(
                                             support.is_ok(),
-                                            egui::Button::new(format!("Remove {}…", row.id)),
+                                            egui::Button::new(trs(format!("Remove {}…", row.id))),
 )
 .clicked()
                                     {

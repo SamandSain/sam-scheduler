@@ -85,7 +85,7 @@ pub(crate) fn route_need(pattern: &str) -> Option<Need> {
             "/check-schedule" | "/export-base" | "/performance-fields" | "/role-limits" | "/project-detail"
             // The 0.4 features' records (r25): reading needs View (and full visibility, which the store requires).
             | "/shared-records" | "/shared-record" => project(View),
-            "" | "/lock" | "/revisions" | "/lock-exclusive" | "/lock-check-out" | "/lock-check-out-preview" | "/lock-release" | "/offline" | "/offline-start" | "/offline-cancel"
+            "" | "/lock" | "/revisions" | "/revisions/{revision}" | "/lock-exclusive" | "/lock-check-out" | "/lock-check-out-preview" | "/lock-release" | "/offline" | "/offline-start" | "/offline-cancel"
             | "/layouts" | "/layouts-preview" | "/layouts-own" | "/calendar-conversion" | "/calendar-used-by"
             | "/reports" | "/reports-run"
             | "/discussion" | "/discussion-read" | "/discussion-summary"
@@ -545,6 +545,7 @@ mod tests {
         assert_eq!(need("/api/v1/admin/funding-dictionary-preview"), Need::Administrator);
         assert_eq!(need("/api/v1/projects/{id}/lock"), Need::Project(View));
         assert_eq!(need("/api/v1/projects/{id}/revisions"), Need::Project(View));
+        assert_eq!(need("/api/v1/projects/{id}/revisions/{revision}"), Need::Project(View));
         assert_eq!(need("/api/v1/projects/{id}/lock-exclusive"), Need::Project(View));
         assert_eq!(need("/api/v1/projects/{id}/lock-check-out"), Need::Project(View));
         assert_eq!(need("/api/v1/projects/{id}/lock-release"), Need::Project(View));

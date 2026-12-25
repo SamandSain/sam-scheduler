@@ -6,6 +6,7 @@
 //!   * `empty_note`: a sentence in place of a blank box;
 //!   * `tabs`: the one tab style (theme::tab);
 //!   * `planner_id` / `clipped`: a planner's name or short code in place of an internal id or a raw path.
+use crate::lang::told;
 use eframe::egui;
 
 use crate::compat_dictionary::{ArrowPress, TreeArrows, COLUMN_BUTTON};
@@ -35,7 +36,7 @@ pub(crate) fn list_box<R>(ui: &mut egui::Ui, id: &str, width: f32, height: f32, 
 pub(crate) fn head_row(ui: &mut egui::Ui, cells: &[(&str, f32)]) {
     ui.horizontal(|ui| {
         for (title, width) in cells {
-            crate::theme::left_cell(ui, [*width, 18.], egui::Label::new(egui::RichText::new(*title).family(crate::theme::semibold_family())).truncate());
+            crate::theme::left_cell(ui, [*width, 18.], egui::Label::new(egui::RichText::new(told(*title)).family(crate::theme::semibold_family())).truncate());
         }
     });
 }
@@ -43,13 +44,13 @@ pub(crate) fn head_row(ui: &mut egui::Ui, cells: &[(&str, f32)]) {
 /// What a list says when it has no rows: a sentence, never a blank box.
 pub(crate) fn empty_note(ui: &mut egui::Ui, text: &str) {
     ui.add_space(crate::layout::SP_SM);
-    ui.label(egui::RichText::new(text).color(crate::theme::SECONDARY));
+    ui.label(egui::RichText::new(told(text)).color(crate::theme::SECONDARY));
     ui.add_space(crate::layout::SP_SM);
 }
 
 /// A small heading over a group of buttons or fields.
 pub(crate) fn caption(ui: &mut egui::Ui, text: &str) {
-    ui.label(egui::RichText::new(text).small().color(crate::theme::SECONDARY));
+    ui.label(egui::RichText::new(told(text)).small().color(crate::theme::SECONDARY));
 }
 
 /// The four moves of a tree row as captioned buttons in the column, grouped under one small heading: Move Up, Move Down,
@@ -60,7 +61,7 @@ pub(crate) fn move_buttons(ui: &mut egui::Ui, can: TreeArrows) -> ArrowPress {
     let mut press = ArrowPress::default();
     caption(ui, "Move the row");
     let mut one = |ui: &mut egui::Ui, icon: IconId, label: &str, tip: &str, on: bool| -> bool {
-        ui.add_enabled(on, egui::Button::new((atom(icon, 14.), label)).min_size(COLUMN_BUTTON)).on_hover_text(tip).on_disabled_hover_text(tip).clicked()
+        ui.add_enabled(on, egui::Button::new((atom(icon, 14.), label)).min_size(COLUMN_BUTTON)).on_hover_text(told(tip)).on_disabled_hover_text(told(tip)).clicked()
     };
     press.up = one(ui, IconId::MoveUp, "Move Up", "Move the row up, before the row above it", can.up);
     press.down = one(ui, IconId::MoveDown, "Move Down", "Move the row down, after the row below it", can.down);
@@ -82,7 +83,7 @@ pub(crate) fn tabs(ui: &mut egui::Ui, current: &mut usize, labels: &[&str]) {
 
 /// A label that is clipped to `width` (full text on hover) instead of running under its neighbours.
 pub(crate) fn clipped(ui: &mut egui::Ui, text: &str, width: f32) -> egui::Response {
-    crate::theme::left_cell(ui, [width, 18.], egui::Label::new(text).selectable(false).truncate()).on_hover_text(text)
+    crate::theme::left_cell(ui, [width, 18.], egui::Label::new(told(text)).selectable(false).truncate()).on_hover_text(told(text))
 }
 
 /// The Close button, the first of the dialog's button column (with Help under it), wherever the dialog's body ends.
@@ -95,7 +96,7 @@ pub(crate) fn move_levels(ui: &mut egui::Ui, can_out: bool, can_in: bool) -> (bo
     use crate::icons::{atom, IconId};
     let one = |ui: &mut egui::Ui, icon: IconId, label: &str, tip: &str, on: bool| -> bool {
         let size = if ui.layout().is_vertical() { COLUMN_BUTTON } else { egui::Vec2::ZERO };
-        ui.add_enabled(on, egui::Button::new((atom(icon, 14.), label)).min_size(size)).on_hover_text(tip).on_disabled_hover_text(tip).clicked()
+        ui.add_enabled(on, egui::Button::new((atom(icon, 14.), label)).min_size(size)).on_hover_text(told(tip)).on_disabled_hover_text(told(tip)).clicked()
     };
     let out = one(ui, IconId::MoveLeft, "Move Out", "Move the row out one level, to its parent's level", can_out);
     let into = one(ui, IconId::MoveRight, "Move In", "Move the row in one level, under the row above it", can_in);

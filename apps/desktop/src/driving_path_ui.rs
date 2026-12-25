@@ -1,5 +1,6 @@
 //! Trace Driving Path (`sam_commands::driving_path`): from any activity, back to what drives it and forward to what it drives, with near-
 //! driving work within a chosen number of working days. It reads the last Schedule and changes nothing.
+use crate::lang::{told, tr, trs, word};
 use crate::app::{App, View};
 use crate::kit::{self, Btn, Col};
 use crate::layout::SP_SM;
@@ -103,11 +104,11 @@ impl DrivingPath {
                 match &self.result {
                     None => {
                         ui.add_space(SP_SM);
-                        ui.label("Choose an activity, then Trace.");
+                        ui.label(tr("Choose an activity, then Trace."));
                     }
                     Some(Err(e)) => {
                         ui.add_space(SP_SM);
-                        ui.colored_label(theme::CRITICAL, e);
+                        ui.colored_label(theme::CRITICAL, told(e));
                     }
                     Some(Ok(t)) => {
                         for (forward, asked, caption, steps, none) in [
@@ -116,7 +117,7 @@ impl DrivingPath {
                         ] {
                             if asked {
                                 ui.add_space(SP_SM);
-                                theme::strong(ui, caption);
+                                theme::strong(ui, told(caption));
                                 let at = self.picked.filter(|(way, _)| *way == forward).map(|(_, i)| i);
                                 if let Some(i) = list(ui, forward, steps, at, none, (width, most)) {
                                     self.picked = Some((forward, i));
@@ -124,20 +125,20 @@ impl DrivingPath {
                             }
                         }
                         ui.add_space(SP_SM);
-                        ui.add(egui::Label::new(format!("In short: {}", t.in_short)).wrap());
+                        ui.add(egui::Label::new(trs(format!("In short: {}", sam_commands::driving_path::in_short_said(t)))).wrap());
                     }
                 }
                 if let Some(path) = &mut self.export {
                     ui.add_space(SP_SM);
                     ui.horizontal(|ui| {
-                        let caption = ui.label("File (.pdf, .html or .xlsx)");
+                        let caption = ui.label(tr("File (.pdf, .html or .xlsx)"));
                         let w = crate::layout::Width::Long.points(ui);
                         crate::file_picker::path_box(ui, path, crate::file_picker::Kind::Save, "Export Driving Path", w).labelled_by(caption.id);
                     });
                 }
                 match &self.message {
-                    Some(Ok(text)) => { ui.label(text); }
-                    Some(Err(text)) => { ui.colored_label(theme::CRITICAL, text); }
+                    Some(Ok(text)) => { ui.label(told(text)); }
+                    Some(Err(text)) => { ui.colored_label(theme::CRITICAL, told(text)); }
                     None => {}
                 }
             });
@@ -182,12 +183,12 @@ impl DrivingPath {
     fn choices(&mut self, app: &App, ui: &mut egui::Ui) {
         let names = |id: &str| app.session.as_ref().and_then(|s| s.document().activity_names.get(id).cloned()).unwrap_or_default();
         ui.horizontal(|ui| {
-            let caption = ui.label("Activity");
+            let caption = ui.label(tr("Activity"));
             let shown = if self.activity.is_empty() { "Choose an activity".to_owned() } else { format!("{} {}", self.activity, names(&self.activity)) };
             let mut chosen = None;
-            egui::ComboBox::from_id_salt("driving-activity").selected_text(shown).width(360.).height(320.).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show_ui(ui, |ui| {
-                let find = ui.add(egui::TextEdit::singleline(&mut self.find).hint_text("Find an ID or a name").desired_width(340.));
-                find.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Find an activity"));
+            egui::ComboBox::from_id_salt("driving-activity").selected_text(word(shown)).width(360.).height(320.).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show_ui(ui, |ui| {
+                let find = ui.add(egui::TextEdit::singleline(&mut self.find).hint_text(tr("Find an ID or a name")).desired_width(340.));
+                find.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, tr("Find an activity")));
                 let wanted = self.find.trim().to_lowercase();
                 let activities = app.session.iter().flat_map(|s| &s.document().input.activities);
                 let mut left = 0;
@@ -203,9 +204,9 @@ impl DrivingPath {
                     }
                 }
                 if left == 0 {
-                    ui.label("No unfinished activity matches.");
+                    ui.label(tr("No unfinished activity matches."));
                 } else if left > 100 {
-                    ui.small(format!("{} more. Type part of the ID or name.", left - 100));
+                    ui.small(trs(format!("{} more. Type part of the ID or name.", left - 100)));
                 }
             }).response.labelled_by(caption.id);
             if let Some(id) = chosen {
@@ -217,17 +218,17 @@ impl DrivingPath {
         let before = (self.way, self.near);
         kit::option_group(ui, "Trace", |ui| {
             ui.horizontal(|ui| {
-                ui.radio_value(&mut self.way, Way::Back, "Back: what drives it");
-                ui.radio_value(&mut self.way, Way::Forward, "Forward: what it drives");
-                ui.radio_value(&mut self.way, Way::Both, "Both");
+                ui.radio_value(&mut self.way, Way::Back, tr("Back: what drives it"));
+                ui.radio_value(&mut self.way, Way::Forward, tr("Forward: what it drives"));
+                ui.radio_value(&mut self.way, Way::Both, tr("Both"));
             });
             ui.horizontal(|ui| {
-                ui.checkbox(&mut self.near, "Also show near-driving work within");
+                ui.checkbox(&mut self.near, tr("Also show near-driving work within"));
                 let days = ui.add_enabled(self.near, egui::TextEdit::singleline(&mut self.near_days).desired_width(40.));
-                days.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Working days"));
-                ui.label("working days");
+                days.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, tr("Working days")));
+                ui.label(tr("working days"));
             });
-            ui.checkbox(&mut self.on_gantt, "Show the path on the Gantt").on_hover_text("Selects the driving activities in the Activities window when you close this window");
+            ui.checkbox(&mut self.on_gantt, tr("Show the path on the Gantt")).on_hover_text(tr("Selects the driving activities in the Activities window when you close this window"));
         });
         if before != (self.way, self.near) && self.result.is_some() {
             self.run(app);
@@ -289,7 +290,7 @@ fn list(ui: &mut egui::Ui, forward: bool, steps: &[Step], picked: Option<usize>,
         };
         [
             format!("{indent}{} {}", s.id, s.name),
-            format!("{}{lag} {} {}", s.relationship_type, if forward { "from" } else { "to" }, s.tied_to),
+            sam_commands::driving_path::tie(s, &lag, forward),
             crate::rate_display::date(&s.finish),
             float,
         ]

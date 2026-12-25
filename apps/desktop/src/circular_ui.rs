@@ -1,6 +1,7 @@
 //! Circular Relationships: the loops that keep the open project from being scheduled (`sam_commands::circular`), shortest first, the
 //! chosen loop in order, and the relationship to delete. Schedule opens it when the project has loops; Tools > Circular Relationships...
 //! opens it at any time. Deleting goes the way every edit goes: Review Changes when it is on, and Undo.
+use crate::lang::{told, tr, trs};
 use crate::app::{App, View};
 use crate::kit::{self, Btn, Col};
 use eframe::egui;
@@ -58,7 +59,7 @@ impl CircularRelationships {
                 ui.set_width(self.width);
                 match &chosen {
                     Some(chosen) => self.lists(ui, chosen),
-                    None => { ui.add(egui::Label::new("No relationships go round in a loop, so the project can be scheduled (F9).").wrap()); }
+                    None => { ui.add(egui::Label::new(tr("No relationships go round in a loop, so the project can be scheduled (F9).")).wrap()); }
                 }
                 self.say(ui);
             });
@@ -96,12 +97,12 @@ impl CircularRelationships {
             (n, false) => format!("{n} loops"),
             (n, true) => format!("more than {n} loops"),
         };
-        ui.add(egui::Label::new(format!(
+        ui.add(egui::Label::new(trs(format!(
             "{} can't be scheduled: its relationships make {count}. In a loop each activity waits for the next, so none of them can start. Change or delete one relationship in each loop.",
             self.loops.project
-)).wrap());
+))).wrap());
         ui.add_space(crate::layout::SP_SM);
-        crate::theme::strong(ui, "Loops, shortest first");
+        crate::theme::strong(ui, tr("Loops, shortest first"));
         let rows: Vec<[String; 4]> = self.loops.loops.iter().enumerate()
 .map(|(i, l)| {
                 let s = &l.links[l.suggested];
@@ -118,7 +119,7 @@ impl CircularRelationships {
             });
         });
         ui.add_space(crate::layout::SP_SM);
-        crate::theme::strong(ui, format!("Loop {}, in order", self.picked + 1));
+        crate::theme::strong(ui, trs(format!("Loop {}, in order", self.picked + 1)));
         let named = |id: &str, name: &str| if name.is_empty() { id.to_owned() } else { format!("{id} {name}") };
         let rows: Vec<[String; 5]> = chosen.links.iter().map(|l| [
             named(&l.predecessor, &l.predecessor_name),
@@ -139,7 +140,7 @@ impl CircularRelationships {
             });
         });
         ui.add_space(crate::layout::SP_SM);
-        ui.add(egui::Label::new(format!("Why the one in red: {}", chosen.why)).wrap());
+        ui.add(egui::Label::new(trs(format!("Why the one in red: {}", chosen.why))).wrap());
         if let Some(i) = clicked {
             self.pick(i);
         }
@@ -150,8 +151,8 @@ impl CircularRelationships {
 
     fn say(&self, ui: &mut egui::Ui) {
         match &self.message {
-            Some(Ok(text)) => { ui.label(text); }
-            Some(Err(text)) => { ui.colored_label(crate::theme::CRITICAL, text); }
+            Some(Ok(text)) => { ui.label(told(text)); }
+            Some(Err(text)) => { ui.colored_label(crate::theme::CRITICAL, told(text)); }
             None => {}
         }
     }

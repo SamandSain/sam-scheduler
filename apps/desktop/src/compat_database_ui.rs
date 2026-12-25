@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs};
 use eframe::egui;
 use sam_commands::compat_database::{
     self, Authentication, Preview, Provider, SqlServer, Sqlite,
@@ -118,16 +119,16 @@ impl SqlServerDraft {
         ui.horizontal(|ui| {
             if cfg!(windows) {
                 changed |= ui
-.radio_value(&mut self.sql_login, false, "Windows authentication")
+.radio_value(&mut self.sql_login, false, tr("Windows authentication"))
 .changed();
             }
             changed |= ui
-.radio_value(&mut self.sql_login, true, "SQL login")
+.radio_value(&mut self.sql_login, true, tr("SQL login"))
 .changed();
         });
         if self.sql_login {
             changed |= text(ui, "Login", &mut self.username, "");
-            let label = ui.label("Password");
+            let label = ui.label(tr("Password"));
             changed |= ui
 .add(egui::TextEdit::singleline(&mut self.password).password(true))
 .labelled_by(label.id)
@@ -155,8 +156,8 @@ impl SqlServerDraft {
 
 
 fn text(ui: &mut egui::Ui, label: &str, value: &mut String, hint: &str) -> bool {
-    let label = ui.label(label);
-    ui.add(egui::TextEdit::singleline(value).hint_text(hint))
+    let label = ui.label(told(label));
+    ui.add(egui::TextEdit::singleline(value).hint_text(told(hint)))
 .labelled_by(label.id)
 .changed()
 }
@@ -209,13 +210,13 @@ impl OpenCompatDatabase {
         self.receive();
         crate::theme::heading(ui, "Open Enterprise database");
         if let Some(user) = &self.compat_user {
-            ui.colored_label(crate::theme::SECONDARY, format!("Signed in to the enterprise database as {user} (checked by the enterprise Integration API)."));
+            ui.colored_label(crate::theme::SECONDARY, trs(format!("Signed in to the enterprise database as {user} (checked by the enterprise Integration API).")));
         }
         ui.add_enabled_ui(self.pending.is_none(), |ui| {
             let previous_kind = self.kind;
             ui.horizontal(|ui| {
-                ui.radio_value(&mut self.kind, SourceKind::Sqlite, "Standalone SQLite");
-                ui.radio_value(&mut self.kind, SourceKind::SqlServer, "SQL Server");
+                ui.radio_value(&mut self.kind, SourceKind::Sqlite, tr("Standalone SQLite"));
+                ui.radio_value(&mut self.kind, SourceKind::SqlServer, tr("SQL Server"));
             });
             let (changed, ready) = match self.kind {
                 SourceKind::SqlServer => self.sql.show(ui),
@@ -250,14 +251,14 @@ impl OpenCompatDatabase {
                 }
                 if ui
 .add_enabled(ready, crate::kit::cmd("Security and Settings Diagnostics"))
-.on_hover_text("Read enterprise users, security and settings, read only")
+.on_hover_text(tr("Read enterprise users, security and settings, read only"))
 .clicked()
                 {
                     self.start(ui.ctx(), Read::Admin);
                 }
                 if ui
 .add_enabled(ready, crate::kit::cmd("Test Fingerprint"))
-.on_hover_text("The fingerprint Admin Preferences > Options > Enterprise databases marks a test database by")
+.on_hover_text(tr("The fingerprint Admin Preferences > Options > Enterprise databases marks a test database by"))
 .clicked()
                 {
                     self.start(ui.ctx(), Read::Fingerprint);
@@ -265,15 +266,15 @@ impl OpenCompatDatabase {
             });
             if let Some(fingerprint) = &self.fingerprint {
                 ui.horizontal(|ui| {
-                    ui.label("Test fingerprint:");
+                    ui.label(tr("Test fingerprint:"));
                     let mut shown = fingerprint.clone();
                     ui.add(egui::TextEdit::singleline(&mut shown).desired_width(460.));
                 });
             }
             // MVP: writing into a database is off (sam_storage::compat_write::writes_enabled); the section is not shown.
-            if sam_storage::compat_write::writes_enabled() { ui.collapsing("Reviewed Write Plan", |ui| {
-                ui.small("A file of row changes. Activities, relationships, assignments, WBS, resources and roles are written only when Admin Preferences allows enterprise writes and marks this database as a test database.");
-                ui.label(if self.core_writes.enabled { "Enterprise core writes: on (marked test databases only)" } else { "Enterprise core writes: off" });
+            if sam_storage::compat_write::writes_enabled() { ui.collapsing(tr("Reviewed Write Plan"), |ui| {
+                ui.small(tr("A file of row changes. Activities, relationships, assignments, WBS, resources and roles are written only when Admin Preferences allows enterprise writes and marks this database as a test database."));
+                ui.label(if self.core_writes.enabled { tr("Enterprise core writes: on (marked test databases only)") } else { tr("Enterprise core writes: off") });
                 crate::dialogs::text_field(ui, "Plan File (.json)", &mut self.plan_path);
                 ui.horizontal(|ui| {
                     if ui.add_enabled(ready, crate::kit::cmd("Preview Plan")).clicked() {
@@ -300,12 +301,12 @@ impl OpenCompatDatabase {
                     }
                 }
                 if let Some(message) = &self.plan_message {
-                    ui.label(message);
+                    ui.label(told(message));
                 }
             }); }
             if let Some(catalog) = &self.catalog {
                 if let Some(note) = catalog.read_note {
-                    ui.label(note);
+                    ui.label(told(note));
                 }
                 if let Some(release) = &catalog.release {
                     ui.label(release);
@@ -326,11 +327,11 @@ impl OpenCompatDatabase {
                                 format!("{} · {} ({})", project.code, name, project.source_id),
 );
                         }
-                    }).response.accessible_name("Project");
+                    }).response.accessible_name(tr("Project"));
                 if previous != self.project {
                     self.preview = None;
                 }
-                ui.collapsing("EPS", |ui| {
+                ui.collapsing(tr("EPS"), |ui| {
                     egui::ScrollArea::vertical()
 .id_salt("compat-sqlite-eps")
 .max_height(120.)
@@ -356,7 +357,7 @@ impl OpenCompatDatabase {
             ui.spinner();
         }
         if let Some(error) = &self.error {
-            ui.label(error);
+            ui.label(told(error));
         }
         let mut admin_request = None;
         if let Some(admin) = &mut self.admin {
@@ -382,35 +383,35 @@ impl OpenCompatDatabase {
 .max_height(330.)
 .show(ui, |ui| {
                     if let Some(note) = preview.source.read_note {
-                        ui.label(note);
+                        ui.label(told(note));
                     }
                     let report = &preview.projection.report;
-                    ui.label(format!(
+                    ui.label(trs(format!(
                         "{} activities · {} relationships · {} linked relationships",
                         report.activities,
                         report.relationships,
                         report.interproject_relationships.len()
-));
+)));
                     let resources = &preview.projection.resources;
-                    ui.label(format!(
+                    ui.label(trs(format!(
                         "{} resources · {} assignments",
                         resources.resources.len(),
                         resources.assignments.len()
-));
+)));
                     for note in &report.notes {
-                        ui.label(note);
+                        ui.label(told(note));
                     }
-                    ui.collapsing("Unmapped database tables", |ui| {
+                    ui.collapsing(tr("Unmapped database tables"), |ui| {
                         if preview.source.unmapped_tables.is_empty() {
-                            ui.label("None");
+                            ui.label(tr("None"));
                         }
                         for table in &preview.source.unmapped_tables {
                             ui.label(table);
                         }
                     });
-                    ui.collapsing("Database columns SAM does not read", |ui| {
+                    ui.collapsing(tr("Database columns SAM does not read"), |ui| {
                         if preview.source.unread_columns.values().all(|c| c.is_empty()) {
-                            ui.label("None");
+                            ui.label(tr("None"));
                         }
                         for (table, columns) in &preview.source.unread_columns {
                             if !columns.is_empty() {

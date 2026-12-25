@@ -2,6 +2,18 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.12]
+
+- **SAM in your language.** French, Spanish, Portuguese (Brazil), German, Italian, Dutch, Polish, Russian, Turkish, Indonesian, Chinese (simplified), Japanese and Korean. SAM starts in your computer's language if it has it; View > Language changes it at any time. Your project names, activities, codes and notes stay as you typed them. They use the terms planners use, but no native planner has checked them yet: each language is one text file, and corrections are welcome.
+- **Reports and printed pages in your language too:** look-ahead, progress, critical activities, milestones, baseline variance, Schedule Health, Time Impact, Window Analysis, Schedule Comparison, the submission pack and its narrative. Data files (CSV, JSON, XER) stay in English, because other programs read them.
+- **Printed reports show long text whole.** The advice on how to fix a failed check runs over as many lines as it needs. Before, it was cut off at the edge of the page.
+- **Plainer reports.** The changes since a submission, the Time Impact and the Window Analysis files no longer show SAM's internal names for constraints and schedule options.
+- **Easier to see what is selected.** Blue means selected or ready to click; everything else is grey. A selected row carries a marker in every list.
+- **A grey button says why.** Open Projects, Schedule, relationships, WBS, step templates, calendars and others name what they still wait for.
+- **Resource leveling:** a crew on a calendar that belongs to the project is leveled. Before, SAM left out all resources of such a file without saying so.
+- **Large schedules open and change faster.** A saved schedule whose dates SAM has checked is not calculated again.
+- **Shared server:** when very many people work at once, it says that it is busy instead of reporting a server error. The Linux server gives memory back after a large project was open.
+
 ## [0.4.11]
 
 - **One button to start.** On a computer that is new to SAM, the first window has a Start button. It makes the file your projects are kept in, adds two sample projects if you want them, and opens SAM. You no longer have to make up a login name and a password. The full database set-up is still one press away.

@@ -11,6 +11,8 @@ sam-engine.workspace = true
 sam-storage = { workspace = true, optional = true }
 sam-exchange.workspace = true
 sam-compare.workspace = true
+# The words of the reports in the language SAM speaks (English unless a program asks for another one).
+sam-lang.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 chrono = { workspace = true, features = ["clock"] }
@@ -24,6 +26,7 @@ miniz_oxide.workspace = true
 zip.workspace = true
 base64.workspace = true
 [dev-dependencies]
+sam-lang = { workspace = true, features = ["test-state"] }
 rusqlite.workspace = true
 [features]
 # Everything that opens, reads or writes a local workspace file or a database. On by default, so the desktop, the command line

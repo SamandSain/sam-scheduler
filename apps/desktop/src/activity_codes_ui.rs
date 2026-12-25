@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs, word};
 use crate::{app::App, theme::*};
 use crate::grid_role::GridRole;
 use eframe::egui;
@@ -181,7 +182,7 @@ fn swatch(color: &str) -> Option<egui::Color32> {
     Some(egui::Color32::from_rgb(channel(1)?, channel(3)?, channel(5)?))
 }
 fn field(ui: &mut egui::Ui, label: &str, value: &mut String, enabled: bool) {
-    let l = ui.label(label);
+    let l = ui.label(told(label));
     ui.add_enabled(
         enabled,
         egui::TextEdit::singleline(value).desired_width(crate::layout::W_LONG),
@@ -236,12 +237,12 @@ fn parent_choice(ui: &mut egui::Ui, code: &ActivityCode, draft: &mut Draft) {
 )
         },
 );
-    let label = ui.label("Parent value");
+    let label = ui.label(tr("Parent value"));
     egui::ComboBox::from_id_salt("activity-code-parent")
 .width(280.)
-.selected_text(current)
+.selected_text(word(current))
 .show_ui(ui, |ui| {
-            ui.selectable_value(&mut draft.fields.parent_id, None, "Root (no parent)");
+            ui.selectable_value(&mut draft.fields.parent_id, None, tr("Root (no parent)"));
             for (depth, value) in tree {
                 if !excluded.contains(value.id.as_str()) {
                     ui.horizontal(|ui| {
@@ -278,7 +279,7 @@ impl App {
             let (view, eps) = match loaded {
                 Ok(pair) => pair,
                 Err(e) => {
-                    ui.colored_label(CRITICAL, e);
+                    ui.colored_label(CRITICAL, told(e));
                     return (crate::list_dialog::close_button(ui), None);
                 }
             };
@@ -294,17 +295,17 @@ impl App {
                 })
 .collect();
             ui.small(if want_eps {
-                "EPS activity codes of the workspace for the nodes this project sits under."
+                tr("EPS activity codes of the workspace for the nodes this project sits under.")
             } else {
-                "Global activity codes of the workspace."
+                tr("Global activity codes of the workspace.")
             });
             egui::ScrollArea::vertical().id_salt("activity-code-scope").max_height(260.).show(ui, |ui| {
                 if shown.is_empty() {
                     // The standard message box when no global activity code exists.
                     ui.label(if want_eps {
-                        "No EPS activity codes have been defined. Please click on the Modify button to add EPS activity codes, or select the Project option to view project activity codes."
+                        tr("No EPS activity codes have been defined. Please click on the Modify button to add EPS activity codes, or select the Project option to view project activity codes.")
                     } else {
-                        "No global activity codes have been defined. Please click on the Modify button to add global activity codes, or select the Project option to view project activity codes."
+                        tr("No global activity codes have been defined. Please click on the Modify button to add global activity codes, or select the Project option to view project activity codes.")
                     });
                 }
                 for row in &shown {
@@ -315,15 +316,15 @@ impl App {
                             ProjectScope::Eps(node) => format!(" | EPS {node}"),
                             _ => String::new(),
                         };
-                        crate::theme::strong(ui, format!("{} | {} | Maximum length: {}{scope}", code.id, code.name, code.max_length));
-                        ui.label(if code.values.is_empty() {
+                        crate::theme::strong(ui, trs(format!("{} | {} | Maximum length: {}{scope}", code.id, code.name, code.max_length)));
+                        ui.label(told(if code.values.is_empty() {
                             "No values.".to_owned()
                         } else {
                             code.values.iter().map(|v| format!("{} | {}", v.id, v.name)).collect::<Vec<_>>().join(", ")
-                        });
+                        }));
                         ui.horizontal(|ui| {
                             let caption = if held.is_some() { "Replace project copy" } else { "Copy to project" };
-                            if ui.button(caption).clicked() {
+                            if ui.button(told(caption)).clicked() {
                                 // The copy names its Global or EPS scope, so the project's files write it as
                                 // The standard Global or EPS type.
                                 let scope = match &row.scope {
@@ -334,14 +335,14 @@ impl App {
                                 copy = Some((sam_domain::activity_codes::ActivityCode { scope, ..code.clone() }, held.is_some()));
                             }
                             if held.is_some() {
-                                ui.small("This project holds a copy.");
+                                ui.small(tr("This project holds a copy."));
                             }
                         });
                         crate::kit::rule(ui);
                     });
                 }
             });
-            if ui.add(crate::kit::cmd("Modify...")).on_hover_text("Open the workspace's Global and EPS activity codes").clicked() {
+            if ui.add(crate::kit::cmd("Modify...")).on_hover_text(tr("Open the workspace's Global and EPS activity codes")).clicked() {
                 edit = true;
             }
         }
@@ -369,7 +370,7 @@ impl App {
             let shared = self.lan.active();
             for (scope, label) in [(Scope::Global, "Global"), (Scope::Eps, "EPS")] {
                 let on = !shared && m.scope == scope;
-                if ui.add(egui::RadioButton::new(on, label)).clicked() && m.request_close() {
+                if ui.add(egui::RadioButton::new(on, told(label))).clicked() && m.request_close() {
                     if shared {
                         m.open_company = true;
                     } else {
@@ -377,7 +378,7 @@ impl App {
                     }
                 }
             }
-            if ui.add(egui::RadioButton::new(shared || m.scope == Scope::Project, "Project")).clicked() {
+            if ui.add(egui::RadioButton::new(shared || m.scope == Scope::Project, tr("Project"))).clicked() {
                 m.scope = Scope::Project;
             }
         });
@@ -389,7 +390,7 @@ impl App {
         };
         let rows = sam_commands::activity_code_directory(s.document());
         if let Err(e) = &rows {
-            ui.colored_label(CRITICAL, e);
+            ui.colored_label(CRITICAL, told(e));
         }
         let supported = rows.is_ok();
         let rows = rows.unwrap_or_default();
@@ -457,31 +458,31 @@ impl App {
         if let Some(d) = &mut m.draft {
             crate::kit::rule(ui);
             if let Some(id) = &d.code_id {
-                ui.label(format!("Values for code {id}"));
+                ui.label(trs(format!("Values for code {id}")));
             }
             crate::theme::strong(ui, if d.set_color {
-                "Value color"
+                tr("Value color")
             } else if d.move_parent {
-                "Move code value"
+                tr("Move code value")
             } else {
                 match (d.code_id.is_some(), d.replace) {
-                    (false, false) => "Add code definition",
-                    (false, true) => "Edit code definition",
-                    (true, false) => "Add code value",
-                    (true, true) => "Edit code value",
+                    (false, false) => tr("Add code definition"),
+                    (false, true) => tr("Edit code definition"),
+                    (true, false) => tr("Add code value"),
+                    (true, true) => tr("Edit code value"),
                 }
             });
             crate::layout::form_grid("activity-code-fields")
 .show(ui, |ui| {
                     if d.set_color {
-                        ui.label("Code value");
+                        ui.label(tr("Code value"));
                         ui.label(format!("{} | {}", d.fields.id, d.fields.name));
                         ui.end_row();
                         field(ui, "Color (#RRGGBB, blank for none)", &mut d.fields.color, true);
                         return;
                     }
                     if d.move_parent {
-                        ui.label("Code value");
+                        ui.label(tr("Code value"));
                         ui.label(format!("{} | {}", d.fields.id, d.fields.name));
                         ui.end_row();
                         if let Some(code) =
@@ -524,10 +525,10 @@ impl App {
                     }
                 });
             if d.code_id.is_none() {
-                ui.small("Local maximum: 1–255 characters.");
+                ui.small(tr("Local maximum: 1–255 characters."));
             }
             if d.discard {
-                ui.colored_label(COPPER_TEXT, "Discard this unsaved code?");
+                ui.colored_label(COPPER_TEXT, tr("Discard this unsaved code?"));
                 ui.horizontal(|ui| {
                     if ui.add(crate::kit::cmd("Discard code draft")).clicked() {
                         back = true;
@@ -571,9 +572,9 @@ impl App {
         } else if let Some((code, value)) = &m.remove {
             crate::kit::rule(ui);
             ui.label(if let Some(id) = value {
-                format!("Remove value {id} from code {code}?")
+                trs(format!("Remove value {id} from code {code}?"))
             } else {
-                format!("Remove code {code}? Its values must be removed explicitly first.")
+                trs(format!("Remove code {code}? Its values must be removed explicitly first."))
             });
             ui.horizontal(|ui| {
                 if ui
@@ -594,7 +595,7 @@ impl App {
                 }
             });
         } else if m.modify {
-            crate::theme::strong(ui, "Project code definitions");
+            crate::theme::strong(ui, tr("Project code definitions"));
             ui.horizontal(|ui| {
                 if ui
 .add_enabled(supported, crate::kit::cmd("Add Code…"))
@@ -623,10 +624,10 @@ impl App {
                     crate::layout::table_grid("activity-code-definitions-grid").num_columns(1).min_col_width(240.).show(ui, |ui| {
                         for row in &rows {
                             ui.push_id(&row.id, |ui| {
-                                ui.label(format!(
+                                ui.label(trs(format!(
                                     "{} | {} | Maximum length: {}{}",
                                     row.id, row.name, row.max_length, if row.secure { " | Secure" } else { "" }
-));
+)));
                                 ui.horizontal(|ui| {
                                     // Marking or lifting needs the access item edit_secure_codes; the server says so when it is missing.
                                     let (label, secure) = if row.secure {
@@ -634,13 +635,13 @@ impl App {
                                     } else {
                                         (format!("Make code {} secure", row.id), true)
                                     };
-                                    if ui.button(label).clicked() {
+                                    if ui.button(told(label)).clicked() {
                                         command = Some(Ok(Command::SetActivityCodeSecure { id: row.id.clone(), secure }));
                                     }
-                                    if ui.button(format!("Edit code {}…", row.id)).clicked() {
+                                    if ui.button(trs(format!("Edit code {}…", row.id))).clicked() {
                                         m.draft = Some(Draft::definition(Some(row)));
                                     }
-                                    if ui.button(format!("Remove code {}…", row.id)).clicked() {
+                                    if ui.button(trs(format!("Remove code {}…", row.id))).clicked() {
                                         m.remove = Some((row.id.clone(), None));
                                     }
                                     if ui.add(crate::kit::cmd("Copy")).clicked() {
@@ -660,7 +661,7 @@ impl App {
                 });
         } else {
             ui.horizontal(|ui| {
-                let l = ui.label("Activity Code");
+                let l = ui.label(tr("Activity Code"));
                 egui::ComboBox::from_id_salt("activity-code-choice")
 .width(280.)
 .selected_text(selected.map_or_else(
@@ -687,14 +688,14 @@ impl App {
             });
             if let Some(row) = rows.iter().find(|r| r.id == m.selected) {
                 if row.secure {
-                    ui.small("Secure code type: changing it needs the edit secure codes access item.");
+                    ui.small(tr("Secure code type: changing it needs the edit secure codes access item."));
                 }
                 // The standard toolbar over the values list: Add, Copy, Cut, Paste, Delete (Copy, Cut and Delete act on the picked
                 // value) and the Display menu (SAM shows the current project's values only).
                 let picked = m.value.as_ref().and_then(|id| row.values.iter().find(|v| &v.id == id));
                 let kept = crate::dictionary_clipboard::kept::<(String, String)>(ui.ctx(), "activity-code-value");
                 crate::layout::button_strip(ui, |ui| {
-                    if crate::layout::strip_button(ui, "Add").on_hover_text("Add a code value").clicked() {
+                    if crate::layout::strip_button(ui, "Add").on_hover_text(tr("Add a code value")).clicked() {
                         m.draft = Some(Draft::value(row.id.clone(), None));
                     }
                     if ui.add_enabled(picked.is_some(), crate::kit::cmd("Copy").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
@@ -751,43 +752,43 @@ impl App {
                                             }
                                         });
                                         if let Some(parent) = &v.parent_id {
-                                            ui.small(format!("Under {parent}"));
+                                            ui.small(trs(format!("Under {parent}")));
                                         }
                                         if !v.description.is_empty() {
                                             ui.label(&v.description);
                                         }
                                         ui.horizontal(|ui| {
-                                            if ui.add(crate::kit::cmd("Edit…")).accessible_name(format!("Edit value {}…", v.id)).on_hover_text("Edit this value").clicked()
+                                            if ui.add(crate::kit::cmd("Edit…")).accessible_name(trs(format!("Edit value {}…", v.id))).on_hover_text(tr("Edit this value")).clicked()
                                             {
                                                 m.draft =
                                                     Some(Draft::value(row.id.clone(), Some(v)));
                                             }
-                                            if ui.add(crate::kit::cmd("Move…")).accessible_name(format!("Move value {}…", v.id)).on_hover_text("Move this value under another value").clicked()
+                                            if ui.add(crate::kit::cmd("Move…")).accessible_name(trs(format!("Move value {}…", v.id))).on_hover_text(tr("Move this value under another value")).clicked()
                                             {
                                                 m.draft =
                                                     Some(Draft::move_parent(row.id.clone(), v));
                                             }
-                                            if ui.add(crate::kit::cmd("Up")).accessible_name(format!("Move value {} up", v.id)).on_hover_text("Move this value up").clicked() {
+                                            if ui.add(crate::kit::cmd("Up")).accessible_name(trs(format!("Move value {} up", v.id))).on_hover_text(tr("Move this value up")).clicked() {
                                                 command = Some(Ok(Command::MoveActivityCodeValue {
                                                     code_id: row.id.clone(),
                                                     id: v.id.clone(),
                                                     direction: sam_domain::activity_codes::Direction::Up,
                                                 }));
                                             }
-                                            if ui.add(crate::kit::cmd("Down")).accessible_name(format!("Move value {} down", v.id)).on_hover_text("Move this value down").clicked() {
+                                            if ui.add(crate::kit::cmd("Down")).accessible_name(trs(format!("Move value {} down", v.id))).on_hover_text(tr("Move this value down")).clicked() {
                                                 command = Some(Ok(Command::MoveActivityCodeValue {
                                                     code_id: row.id.clone(),
                                                     id: v.id.clone(),
                                                     direction: sam_domain::activity_codes::Direction::Down,
                                                 }));
                                             }
-                                            if ui.add(crate::kit::cmd("Color…")).accessible_name(format!("Color {}…", v.id)).on_hover_text("Choose this value's color").clicked() {
+                                            if ui.add(crate::kit::cmd("Color…")).accessible_name(trs(format!("Color {}…", v.id))).on_hover_text(tr("Choose this value's color")).clicked() {
                                                 m.draft = Some(Draft::color(row.id.clone(), v));
                                             }
                                             if ui
-.button("Remove…")
-.accessible_name(format!("Remove value {}…", v.id))
-.on_hover_text("Remove this value")
+.button(tr("Remove…"))
+.accessible_name(trs(format!("Remove value {}…", v.id)))
+.on_hover_text(tr("Remove this value"))
 .clicked()
                                             {
                                                 m.remove =
@@ -801,7 +802,7 @@ impl App {
                         }
                     });
             } else if supported {
-                ui.label("Select an activity code, or choose Modify to add one.");
+                ui.label(tr("Select an activity code, or choose Modify to add one."));
             }
         }
         if back {

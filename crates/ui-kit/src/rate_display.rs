@@ -519,9 +519,9 @@ pub fn day_text(day: chrono::NaiveDate) -> String {
         Some(dates) => {
             use chrono::Datelike;
             let parts = sam_domain::user_preferences::DateParts { year: day.year(), month: day.month(), day: day.day(), hour: 0, minute: 0 };
-            sam_domain::user_preferences::format_date(parts, &dates, false).unwrap_or_else(|_| day.format("%d-%b-%y").to_string())
+            crate::lang::day(sam_domain::user_preferences::format_date(parts, &dates, false).unwrap_or_else(|_| day.format("%d-%b-%y").to_string()))
         }
-        None => day.format("%d-%b-%y").to_string(),
+        None => crate::lang::day(day.format("%d-%b-%y").to_string()),
     }
 }
 

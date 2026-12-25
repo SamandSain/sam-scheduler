@@ -1,6 +1,9 @@
-#[cfg(feature = "fault-injection")]
+// system's heap needs less memory for many small servers on one computer, with the two settings in the service files
+// (measured 24 Dec 2026: 20 servers of 1,000 activities 1.1 GB against 1.4 GB, and 2.0 GB without the settings).
+#[cfg(not(target_os = "linux"))]
 #[global_allocator]
 static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+#[cfg(feature = "fault-injection")]
 mod fault;
 #[cfg(feature = "fault-injection")]
 macro_rules! fault_point { ($point:expr) => { crate::fault::hit($point) }; }

@@ -7,6 +7,7 @@
 //! by account and token after a restart, with no server.
 //! The edited copy is an editable workspace beside a copy file (the same shape as a check-out): Open Edit Workspace
 //! writes it from the cache and opens it, Save Edits puts its project back into the cache, Reconnect reconciles.
+use crate::lang::{told, tr};
 use crate::app::{Action, App};
 use eframe::egui;
 use sam_lan_client::{Client, offline::WireConflict};
@@ -323,7 +324,7 @@ impl WorkOffline {
                     }
                 }
                 Err(TryRecvError::Empty) => {
-                    ui.label("Contacting the project…");
+                    ui.label(tr("Contacting the project…"));
                     ctx.request_repaint_after(std::time::Duration::from_millis(50));
                     return (false, None);
                 }
@@ -334,11 +335,11 @@ impl WorkOffline {
             }
         }
         ui.label(
-            "Take a copy of a shared project away while an administrator has enabled offline editing for the project and \
+            tr("Take a copy of a shared project away while an administrator has enabled offline editing for the project and \
              your account. Sign In to Copy checks your offline copy with your account and token, even without a server. Edit it, \
              then Reconnect: changes to different things merge, changes to the same thing are listed and nothing is saved \
              until you choose yours or the shared project's. Opening other projects, locks, server administration and \
-             other users' history need the server.",
+             other users' history need the server."),
 );
         for (text, value, width) in [
             ("SAM Server", &mut self.server, 480.),
@@ -347,13 +348,13 @@ impl WorkOffline {
             ("Offline cache folder", &mut self.folder, 480.),
             ("Edit copy file", &mut self.copy, 480.),
         ] {
-            let label = ui.label(text);
+            let label = ui.label(told(text));
             ui.add(egui::TextEdit::singleline(value).desired_width(width)).labelled_by(label.id);
         }
-        let label = ui.label("Choices after a conflict (one line each: PATH=mine or PATH=theirs)");
+        let label = ui.label(tr("Choices after a conflict (one line each: PATH=mine or PATH=theirs)"));
         ui.add(egui::TextEdit::multiline(&mut self.choices).desired_rows(2).desired_width(480.)).labelled_by(label.id);
         if let Some(status) = &self.status {
-            ui.label(status.as_str());
+            ui.label(told(status.as_str()));
         }
         let idle = self.waiting.is_none();
         let mut chosen = None;
@@ -374,8 +375,8 @@ impl WorkOffline {
             }
         });
         crate::kit::rule(ui);
-        ui.label("Administrator: enable offline editing");
-        let label = ui.label("Project ID or account to change");
+        ui.label(tr("Administrator: enable offline editing"));
+        let label = ui.label(tr("Project ID or account to change"));
         ui.add(egui::TextEdit::singleline(&mut self.admin_id).desired_width(crate::layout::W_LONG)).labelled_by(label.id);
         crate::layout::button_strip(ui, |ui| {
             for (label, step) in [

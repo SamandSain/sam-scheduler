@@ -4,6 +4,7 @@
 //! resource not yet on the activity gets its assignment first (the Planned Hours box), then the role link, as two
 //! reviewed commands that stage together; a role demand the activity holds for the role is filled instead, because the
 //! demand and a link are alternatives. Nothing here writes outside the reviewed resource-detail route.
+use crate::lang::{told, tr, trs};
 use crate::{app::App, grid_role::GridRole};
 use eframe::egui;
 use sam_commands::Command;
@@ -128,11 +129,11 @@ impl App {
         let modal = crate::theme::Modal::new(egui::Id::new("compat-resources-by-role")).show(ctx, |ui| {
             ui.set_min_width(680.);
             crate::theme::heading(ui, "Assign Resources by Role");
-            ui.label(format!("Activity {}", w.activity));
+            ui.label(trs(format!("Activity {}", w.activity)));
             ui.horizontal_top(|ui| {
                 ui.vertical(|ui| {
                     ui.set_width(260.);
-                    crate::theme::strong(ui, "Roles");
+                    crate::theme::strong(ui, tr("Roles"));
                     crate::layout::group_frame(ui).show(ui, |ui| {
                     ui.set_min_width(240.);
                     ui.set_min_height(120.);
@@ -145,18 +146,18 @@ impl App {
                                 ui.ctx().request_repaint();
                             }
                         }
-                        if roles.is_empty() { ui.label("The project has no roles. Add them in Enterprise > Roles."); }
+                        if roles.is_empty() { ui.label(tr("The project has no roles. Add them in Enterprise > Roles.")); }
                     });
                 });
                 // A vertical separator in a top-aligned row fills the height the window offers, which stretched a dialog past the
                 // screen: a gap instead.
                 ui.add_space(crate::layout::SP_LG);
                 ui.vertical(|ui| {
-                    crate::theme::strong(ui, "Resources with the role");
+                    crate::theme::strong(ui, tr("Resources with the role"));
                     crate::layout::group_frame(ui).show(ui, |ui| {
                     ui.set_min_height(120.);
                     crate::layout::table_grid("by-role-resources").striped(true).num_columns(5).show(ui, |ui| {
-                        for t in ["Resource ID", "Resource Name", "Proficiency", "Primary Role", "On Activity"] { crate::theme::strong(ui, t); }
+                        for t in ["Resource ID", "Resource Name", "Proficiency", "Primary Role", "On Activity"] { crate::theme::strong(ui, told(t)); }
                         ui.end_row();
                         for c in &list {
                             if crate::file_grid::cell(ui, w.resource.as_deref() == Some(&c.resource_id), &c.resource_id).clicked() {
@@ -165,26 +166,26 @@ impl App {
                                 ui.ctx().request_repaint();
                             }
                             ui.label(&c.name);
-                            ui.label(proficiency_label(&c.proficiency));
-                            ui.label(if c.primary { "Yes" } else { "" });
-                            ui.label(if c.linked { "Linked" } else if c.assigned { "Assigned" } else { "" });
+                            ui.label(told(proficiency_label(&c.proficiency)));
+                            ui.label(if c.primary { tr("Yes") } else { "" });
+                            ui.label(if c.linked { tr("Linked") } else if c.assigned { tr("Assigned") } else { "" });
                             ui.end_row();
                         }
                     }).as_grid(ui, "Resources by Role");
-                    if role.is_some() && list.is_empty() { ui.label("No Labor or Nonlabor resource is qualified for this role."); }
-                    if role.is_none() { ui.label("Select a role."); }
+                    if role.is_some() && list.is_empty() { ui.label(tr("No Labor or Nonlabor resource is qualified for this role.")); }
+                    if role.is_none() { ui.label(tr("Select a role.")); }
                     });
                 });
             });
             let chosen = w.resource.as_ref().and_then(|id| list.iter().find(|c| &c.resource_id == id));
             ui.horizontal(|ui| {
-                let caption = ui.label("Planned Hours (new assignment)");
+                let caption = ui.label(tr("Planned Hours (new assignment)"));
                 ui.add_enabled(chosen.is_some_and(|c| !c.assigned), egui::TextEdit::singleline(&mut w.hours).desired_width(crate::layout::W_SHORT)).labelled_by(caption.id);
             });
             if let Some(m) = &w.message {
                 match m {
-                    Ok(t) => ui.label(t),
-                    Err(t) => ui.colored_label(crate::theme::CRITICAL, t),
+                    Ok(t) => ui.label(told(t)),
+                    Err(t) => ui.colored_label(crate::theme::CRITICAL, told(t)),
                 };
             }
             crate::kit::rule(ui);

@@ -412,6 +412,13 @@ impl Client {
         self.project_response(self.send(self.http.get(self.project_url(id, Some("revisions"))?)).await?).await
     }
 
+    /// What one saved version of a shared project changed, as this account may see it.
+    pub async fn revision_changes(&self, id: &str, revision: i64) -> Result<sam_commands::lan::RevisionChanges, RequestError> {
+        let mut url = self.project_url(id, Some("revisions"))?;
+        if let Ok(mut path) = url.path_segments_mut() { path.push(&revision.to_string()); }
+        self.project_response(self.send(self.http.get(url)).await?).await
+    }
+
     pub async fn performance_fields<T: DeserializeOwned>(&self, id: &str) -> Result<T, RequestError> {
         self.project_response(self.send(self.http.get(self.project_url(id, Some("performance-fields"))?)).await?).await
     }

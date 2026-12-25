@@ -4,6 +4,7 @@
 //! opens Review Changes and a shared project previews it on the server. The draft lives in
 //! egui memory, not in `App`, so it is not an unfinished-draft guard for Save or Undo.
 //! Resources entering feedback through EPPM Progress Reporter / Team Member is not built.
+use crate::lang::{told, tr};
 use crate::app::App;
 use eframe::egui;
 use sam_commands::Command;
@@ -43,7 +44,7 @@ impl App {
     }
 
     pub fn feedback_details(&mut self, ui: &mut egui::Ui, doc: &ProjectDocument, activity_id: &str) {
-        crate::theme::strong(ui, "Activity feedback");
+        crate::theme::strong(ui, tr("Activity feedback"));
         let object = sam_commands::project_payload::Object::ResourceFeedback { activity_id: activity_id.to_owned() };
         if self.deferred_text_pane(ui, object.clone()) {
             return;
@@ -52,14 +53,14 @@ impl App {
         if doc.has_compat_source() {
             // N32: the retained notes to resources (TASKNOTE) and feedback (TASKFDBK), read when asked, read-only.
             let revision = self.session.as_ref().map_or(0, sam_commands::Session::revision);
-            ui.collapsing("All notes and feedback, with those in the imported source file", |ui| {
+            ui.collapsing(tr("All notes and feedback, with those in the imported source file"), |ui| {
                 crate::lan::large_text::retained_detail(ui, doc, revision, object, "Read the source notes and feedback");
             });
         }
         let records = match activity_details::editable(doc) {
             Ok(records) => records,
             Err(error) => {
-                ui.colored_label(crate::theme::CRITICAL, error);
+                ui.colored_label(crate::theme::CRITICAL, told(error));
                 return;
             }
         };
@@ -75,12 +76,12 @@ impl App {
                 let from_resource = side == 1;
                 let kind = if from_resource { FeedbackKind::ResourceFeedback } else { FeedbackKind::NoteToResource };
                 ui.horizontal(|ui| {
-                    crate::theme::strong(ui, if from_resource { "Feedback from Resources" } else { "Notes to Resources" });
+                    crate::theme::strong(ui, if from_resource { tr("Feedback from Resources") } else { tr("Notes to Resources") });
                     if from_resource {
                         let unread = records.iter().any(|r| matches!(r, Record::Feedback { activity_id: o, direction, unread: true, .. }
                             if o == activity_id && *direction == FeedbackKind::ResourceFeedback));
                         let mut new = unread;
-                        if ui.add_enabled(unread, egui::Checkbox::new(&mut new, "New")).changed() && !new {
+                        if ui.add_enabled(unread, egui::Checkbox::new(&mut new, tr("New"))).changed() && !new {
                             for r in &records {
                                 if let Record::Feedback { activity_id: o, id, direction, unread: true, .. } = r
                                     && o == activity_id && *direction == FeedbackKind::ResourceFeedback
@@ -103,8 +104,8 @@ impl App {
                             if !resource_id.is_empty() {
                                 crate::theme::strong(ui, resource_id.as_str());
                             }
-                            ui.label(text.as_str());
-                            if ui.small_button("Remove").clicked() {
+                            ui.label(told(text.as_str()));
+                            if ui.small_button(tr("Remove")).clicked() {
                                 edit = Some((Edit::RemoveFeedback { activity_id: owner.clone(), id: id.clone() }, "Feedback removed; Commit saves changes."));
                             }
                         });
@@ -114,11 +115,11 @@ impl App {
                     }
                 });
                 let text = if from_resource { &mut feedback_text } else { &mut note_text };
-                let l = ui.label(if from_resource { "Feedback text" } else { "Note text" });
+                let l = ui.label(if from_resource { tr("Feedback text") } else { tr("Note text") });
                 ui.add(egui::TextEdit::multiline(text).desired_rows(3).desired_width(f32::INFINITY)).labelled_by(l.id);
                 // Both sides show the standard "Add"; the screen reader name tells them apart.
                 if ui.add_enabled(!text.trim().is_empty(), crate::kit::cmd("Add"))
-.accessible_name(if from_resource { "Add feedback" } else { "Add note" })
+.accessible_name(if from_resource { tr("Add feedback") } else { tr("Add note") })
 .clicked() {
                     let record = Record::Feedback {
                         activity_id: activity_id.to_owned(),

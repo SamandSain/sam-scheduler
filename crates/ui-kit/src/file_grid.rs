@@ -6,6 +6,7 @@
 //! stripe, a band line (an EPS) spans the width in blue-tint, the list never grows wider than a dialog, and an empty
 //! list says why it is empty and what to do (r13-uiwalk; DESIGN-MEMORY "Dialogs lay out cleanly").
 
+use crate::lang::told;
 use eframe::egui;
 
 /// The widest a grid is drawn, so a list in a window with no width of its own (a modal over a dialog) stays a list.
@@ -59,7 +60,7 @@ pub fn show_lines(ui: &mut egui::Ui, salt: &str, name: &str, titles: &[&str], li
             let (left, right) = (ui.max_rect().left(), ui.max_rect().right());
             crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid(salt).num_columns(titles.len().max(1)).min_col_width(110.).min_row_height(ROW_HEIGHT).show(ui, |ui| {
                 for t in titles {
-                    crate::theme::strong(ui, *t);
+                    crate::theme::strong(ui, told(*t));
                 }
                 ui.end_row();
                 let mut stripe = false;
@@ -69,13 +70,13 @@ pub fn show_lines(ui: &mut egui::Ui, salt: &str, name: &str, titles: &[&str], li
                     let mut cells_rect = egui::Rect::NOTHING;
                     match line {
                         Line::Band(text) => {
-                            let first = if text.is_empty() { ui.label("") } else { ui.label(egui::RichText::new(text).family(crate::theme::semibold_family())) };
+                            let first = if text.is_empty() { ui.label("") } else { ui.label(egui::RichText::new(told(text)).family(crate::theme::semibold_family())) };
                             cells_rect = cells_rect.union(first.rect);
                             for _ in 1..titles.len() {
                                 cells_rect = cells_rect.union(ui.label("").rect);
                             }
                             let band = egui::Rect::from_x_y_ranges((left - EDGE)..=(right + EDGE), full_height(cells_rect));
-                            ui.painter().set(under, egui::Shape::rect_filled(band, 0., crate::theme::BLUE_TINT));
+                            ui.painter().set(under, egui::Shape::rect_filled(band, 0., crate::theme::GROUP));
                             stripe = false;
                         }
                         Line::Row { cells, name } => {
@@ -101,7 +102,7 @@ pub fn show_lines(ui: &mut egui::Ui, salt: &str, name: &str, titles: &[&str], li
                             };
                             let mut shapes = vec![egui::Shape::rect_filled(row, 0., fill)];
                             if on {
-                                shapes.push(egui::Shape::rect_filled(egui::Rect::from_min_size(row.min, egui::vec2(3., row.height())), 0., crate::theme::BLUE));
+                                shapes.push(egui::Shape::rect_filled(egui::Rect::from_min_size(row.min, egui::vec2(crate::theme::MARKER, row.height())), 0., crate::theme::BLUE));
                             }
                             ui.painter().set(under, egui::Shape::Vec(shapes));
                             if whole.double_clicked() {
@@ -118,7 +119,7 @@ pub fn show_lines(ui: &mut egui::Ui, salt: &str, name: &str, titles: &[&str], li
             if lines.iter().all(|l| matches!(l, Line::Band(_))) {
                 ui.add_space(crate::layout::SP_SM);
                 if !empty.is_empty() {
-                    ui.add(egui::Label::new(egui::RichText::new(empty).color(crate::theme::SECONDARY)).wrap());
+                    ui.add(egui::Label::new(egui::RichText::new(told(empty)).color(crate::theme::SECONDARY)).wrap());
                 }
                 ui.add_space((MIN_ROWS - lines.len() as f32 - 1.).max(0.) * ROW_HEIGHT);
             }
@@ -137,7 +138,7 @@ fn full_height(cells: egui::Rect) -> egui::Rangef {
 /// Names `rect` as a grid for assistive tools (and the screen dump) without taking any click.
 pub fn mark(ui: &mut egui::Ui, salt: &str, name: &str, rect: egui::Rect) {
     let id = ui.id().with(("file-grid", salt));
-    ui.interact(rect, id, egui::Sense::hover()).widget_info(|| egui::WidgetInfo::labeled(egui::Role::Grid, true, name));
+    ui.interact(rect, id, egui::Sense::hover()).widget_info(|| egui::WidgetInfo::labeled(egui::Role::Grid, true, crate::lang::tr(name)));
 }
 
 // ---- A selectable row anywhere else (r13-uiwalk2: "a list row is selected edge to edge everywhere; one helper") ----
@@ -147,6 +148,7 @@ pub fn mark(ui: &mut egui::Ui, salt: &str, name: &str, rect: egui::Rect) {
 /// whole row is the click target. A drop-in for `ui.selectable_label(selected, text)` where that is one row of many.
 pub fn row(ui: &mut egui::Ui, selected: bool, text: impl Into<egui::WidgetText>) -> egui::Response {
     // (A list beside a form sets its own width first, as every side-by-side list in a dialog does; a row never fills a whole screen.)
+    // A row or a cell shows what a person named: nothing is looked up. A list of SAM's own words passes them through lang::word.
     let text: egui::WidgetText = text.into();
     let name = text.text().to_owned();
     let height = ui.spacing().interact_size.y.max(ROW_HEIGHT - 4.) + 2.;
@@ -188,6 +190,7 @@ pub fn columns_row(ui: &mut egui::Ui, selected: bool, name: &str, contents: impl
 pub fn row_wrapped(ui: &mut egui::Ui, selected: bool, text: &str) -> egui::Response {
     let width = ui.available_width().clamp(60., MAX_WIDTH);
     let color = ui.visuals().text_color();
+    let text = crate::lang::tr(text);
     let galley = ui.painter().layout(text.to_owned(), crate::theme::font(crate::theme::BODY), color, (width - 12.).max(20.));
     let min = ui.spacing().interact_size.y.max(ROW_HEIGHT - 4.) + 2.;
     let height = min.max(galley.size().y + 6.);
@@ -270,7 +273,7 @@ fn paint_fill_shapes(shapes: &mut Vec<egui::Shape>, band: egui::Rect, selected: 
     let y = band.bottom() - 0.5;
     shapes.push(egui::Shape::line_segment([egui::pos2(band.left(), y), egui::pos2(band.right(), y)], egui::Stroke::new(1., crate::theme::GRID_LINE)));
     if selected {
-        shapes.push(egui::Shape::rect_filled(egui::Rect::from_min_size(band.min, egui::vec2(3., band.height())), 0., crate::theme::BLUE));
+        shapes.push(egui::Shape::rect_filled(egui::Rect::from_min_size(band.min, egui::vec2(crate::theme::MARKER, band.height())), 0., crate::theme::BLUE));
     }
 }
 
@@ -296,5 +299,5 @@ pub fn cell(ui: &mut egui::Ui, selected: bool, text: impl Into<egui::WidgetText>
 
 /// What an empty plain list says, in the same plain words as an empty `show_empty` grid: why the list is empty and what to do.
 pub fn empty_note(ui: &mut egui::Ui, text: &str) {
-    ui.add(egui::Label::new(egui::RichText::new(text).color(crate::theme::SECONDARY)).wrap());
+    ui.add(egui::Label::new(egui::RichText::new(told(text)).color(crate::theme::SECONDARY)).wrap());
 }

@@ -43,8 +43,7 @@ pub(super) fn rounded() {
 pub(super) fn rounding_note(p: &mut Project) {
     let rounded = ROUNDED.with(|n| n.replace(0));
     if rounded > 0 {
-        p.notes.push(format!("{} held seconds and {} rounded to the nearest minute, which is as fine as SAM keeps time.",
-            if rounded == 1 { "1 date or duration".to_owned() } else { format!("{rounded} dates and durations") }, if rounded == 1 { "was" } else { "were" }));
+        p.notes.push(format!("Dates and durations with seconds, rounded to the nearest minute: {rounded}. SAM keeps no finer time than that."));
     }
 }
 

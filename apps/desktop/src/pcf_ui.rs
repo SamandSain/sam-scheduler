@@ -1,6 +1,7 @@
 //! Tools > Global Change specification: export the project's rules to a SAM specification file
 //! and import one (CONTROLS-016). The standard.pcf file form (one specification per line); SAM's earlier SAM-PCF file is still read.
 //! Import is reviewed: choose how name collisions are handled, read the per-rule list, then apply.
+use crate::lang::{told, tr, word};
 use crate::app::App;
 use eframe::egui;
 use sam_commands::{global_change::{self, PcfCollision}, Session};
@@ -34,15 +35,15 @@ fn label(p: PcfCollision) -> &'static str {
 impl App {
     pub(crate) fn pcf_body(&mut self, ui: &mut egui::Ui, draft: &mut Draft) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Global Change specification");
-        ui.label("Export the project's Global Change rules to a file, or import rules from one. A rule that uses a field or test the file format cannot hold is rejected, and the rule is named.");
+        ui.label(tr("Export the project's Global Change rules to a file, or import rules from one. A rule that uses a field or test the file format cannot hold is rejected, and the rule is named."));
         let mut outcome = None;
         let mut close = false;
         ui.horizontal(|ui| {
-            let l = ui.label("File");
+            let l = ui.label(tr("File"));
             crate::file_picker::path_box(ui, &mut draft.path, crate::file_picker::Kind::Save, "Global Change file", f32::INFINITY).labelled_by(l.id);
         });
         if self.lan.active() {
-            ui.label("A company project can export its Global Change rules to a file here. Add rules to a company project in Global Change.");
+            ui.label(tr("A company project can export its Global Change rules to a file here. Add rules to a company project in Global Change."));
         }
         if draft.text.is_none() {
             ui.horizontal(|ui| {
@@ -57,7 +58,7 @@ impl App {
 .map(|()| format!("Exported rules to {}", path.display())),
 );
                 }
-                if ui.add_enabled(!self.lan.active(), crate::kit::cmd("Read file to import")).on_disabled_hover_text("Importing a file is for a local project. Add rules to a company project in Global Change.").clicked() {
+                if ui.add_enabled(!self.lan.active(), crate::kit::cmd("Read file to import")).on_disabled_hover_text(tr("Importing a file is for a local project. Add rules to a company project in Global Change.")).clicked() {
                     let path = PathBuf::from(draft.path.trim());
                     match crate::files::read_to_string(&path).map_err(|e| format!("Could not read {}: {e}", path.display())) {
                         Ok(text) => match self.pcf_review(&text, draft.policy) {
@@ -72,10 +73,10 @@ impl App {
                 }
             });
         } else {
-            crate::theme::strong(ui, "Name collisions");
+            crate::theme::strong(ui, tr("Name collisions"));
             let before = draft.policy;
             for p in [PcfCollision::Refuse, PcfCollision::Replace, PcfCollision::Skip, PcfCollision::Rename] {
-                ui.radio_value(&mut draft.policy, p, label(p));
+                ui.radio_value(&mut draft.policy, p, word(label(p)));
             }
             if draft.policy != before {
                 let text = draft.text.clone().unwrap_or_default();
@@ -84,10 +85,10 @@ impl App {
                     Err(e) => vec![e],
                 };
             }
-            crate::theme::strong(ui, "Review");
+            crate::theme::strong(ui, tr("Review"));
             egui::ScrollArea::vertical().max_height(260.).show(ui, |ui| {
                 for line in &draft.review {
-                    ui.label(line);
+                    ui.label(told(line));
                 }
             });
             ui.horizontal(|ui| {

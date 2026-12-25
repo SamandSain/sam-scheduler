@@ -13,7 +13,8 @@ pub use html_out::{html, html_document};
 pub use layout::lay_out;
 pub use pdf_out::{pdf, take_missing_letters_note, PdfInk};
 pub use text::{fit_text, is_winansi_text, text_width, winansi};
-pub use xlsx_out::xlsx;
+pub use unicode_text::find_script_font_with;
+pub use xlsx_out::{sheet_title, xlsx};
 
 use serde::{Deserialize, Serialize};
 
@@ -136,8 +137,10 @@ pub struct Page {
 }
 
 impl Page {
+    /// The title is SAM's own ("Milestones", "Time Impact Analysis: {}") and is said in the language SAM speaks. Everything else a
+    /// page holds is put in ready to print: SAM's words through sam_lang where the page is made, names as people typed them.
     pub fn new(title: &str, project_line: &str, printed: &str) -> Self {
-        Self { title: title.into(), project_line: project_line.into(), meta: vec![], figures: vec![], notes: vec![], table: Table::default(), footer: FOOTER.into(), printed: printed.into() }
+        Self { title: sam_lang::trs(title.to_owned()), project_line: project_line.into(), meta: vec![], figures: vec![], notes: vec![], table: Table::default(), footer: sam_lang::tr(FOOTER).into(), printed: printed.into() }
     }
 }
 

@@ -2,6 +2,7 @@
 //! (SAM security profiles: named privilege sets, not security profiles). A server
 //! administrator lists accounts, picks an action, reviews the server's Preview in Review Changes and
 //! confirms it. A new token is shown once, in this window, and is dropped when it is dismissed.
+use crate::lang::{told, tr, trs, word};
 use crate::lan::admin::{self, Operation, Reply};
 use crate::app::App;
 use crate::kit::{self, Btn};
@@ -184,6 +185,8 @@ pub(crate) struct Accounts {
     profiles_asked: bool,
     /// The list was asked for once when the window opened.
     asked: bool,
+    /// Why the last thing asked for was not done.
+    problem: Option<String>,
 }
 
 impl Accounts {
@@ -193,7 +196,7 @@ impl Accounts {
         Self { origin, connections: Default::default(), rows: None, selected: None, act: Act::Disable, new_name: String::new(), project: String::new(),
                create_with_password: true, password: Secret::default(), confirmation: Secret::default(),
                role: "Viewer".into(), page: Page::Accounts, profiles: None, catalog: Vec::new(),
-               profile_selected: None, profile_act: ProfileAct::Create, profile_name: String::new(), profile_checks: Vec::new(), template: None, template_note: None, review: None, token: None, waiting: None, committing: false, ldap_page: false, form: None, profile_form: false, profiles_asked: false, asked }
+               profile_selected: None, profile_act: ProfileAct::Create, profile_name: String::new(), profile_checks: Vec::new(), template: None, template_note: None, review: None, token: None, waiting: None, committing: false, ldap_page: false, form: None, profile_form: false, profiles_asked: false, asked, problem: None }
     }
 
     fn request(&self) -> Result<Value, String> {
@@ -234,6 +237,11 @@ impl Accounts {
             Some(rows) if !rows.is_empty() => rows.iter().map(|r| r.name.clone()).collect(),
             _ => vec!["Viewer".to_owned(), "Editor".to_owned()],
         }
+    }
+
+    /// The reason, where the person is looking: the status line can be behind this window.
+    fn problem_line(&self, ui: &mut egui::Ui) {
+        if let Some(words) = &self.problem { ui.add(egui::Label::new(egui::RichText::new(told(words)).color(crate::theme::CRITICAL)).wrap()); }
     }
 
     fn start(&mut self, ctx: &egui::Context, operation: Operation) -> Result<(), String> {
@@ -301,6 +309,7 @@ impl Accounts {
                 self.committing = false;
                 let value = result?;
                 let name = value["request"]["profile_name"].as_str().unwrap_or_default().to_owned();
+                self.profile_form = false;
                 self.start(ctx, Operation::ListProfiles)?;
                 Ok(format!("Profile {name} saved."))
             }
@@ -309,6 +318,7 @@ impl Accounts {
                 self.committing = false;
                 let value = result?;
                 let account = value["request"]["account_id"].as_str().unwrap_or_default().to_owned();
+                self.form = None;
                 if value["after"]["deleted"].as_bool() == Some(true) {
                     if let Some(rows) = self.rows.as_mut() { rows.retain(|row| row.id != account); }
                     self.selected = None;
@@ -353,9 +363,9 @@ impl Accounts {
             ui.horizontal_top(|ui| {
                 ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
                 kit::band_section(ui, &format!("The new token for {account}"), 560., |ui| {
-                    ui.label("A token signs in scripts and the command line as this account. It is shown only once: copy it now and keep it safe.");
+                    ui.label(tr("A token signs in scripts and the command line as this account. It is shown only once: copy it now and keep it safe."));
                     let mut shown = token.clone();
-                    let label = ui.label("New token");
+                    let label = ui.label(tr("New token"));
                     ui.add(egui::TextEdit::singleline(&mut shown).desired_width(520.)).labelled_by(label.id);
                 });
                 kit::command_column(ui, |col| {
@@ -374,7 +384,7 @@ impl Accounts {
                 ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
                 kit::band_section(ui, "What the server will change", 560., |ui| {
                     egui::ScrollArea::vertical().max_height(320.).show(ui, |ui| {
-                        for line in &review.2 { ui.add(egui::Label::new(line).wrap()); }
+                        for line in &review.2 { ui.add(egui::Label::new(told(line)).wrap()); }
                     });
                 });
                 kit::command_column(ui, |col| {
@@ -393,18 +403,18 @@ impl Accounts {
             crate::theme::heading(ui, "SAM Accounts");
             crate::sign_in_ui::status(ui, &self.origin);
             crate::layout::form_grid("sam-accounts-server").show(ui, |ui| {
-                let label = ui.label("SAM Server");
-                ui.add_sized([crate::layout::W_LONG + 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.origin).hint_text("Address of your SAM server")).labelled_by(label.id);
+                let label = ui.label(tr("SAM Server"));
+                ui.add_sized([crate::layout::W_LONG + 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.origin).hint_text(tr("Address of your SAM server"))).labelled_by(label.id);
                 ui.end_row();
             });
             let cloud = crate::menus::browser();
             if cloud {
                 ui.horizontal_wrapped(|ui| {
-                    ui.label(egui::RichText::new("People, seats and billing are managed on the Sam&Sain website:").color(crate::theme::SECONDARY));
-                    ui.hyperlink_to("Open the Team page", team_page(&self.origin));
+                    ui.label(egui::RichText::new(tr("People, seats and billing are managed on the Sam&Sain website:")).color(crate::theme::SECONDARY));
+                    ui.hyperlink_to(tr("Open the Team page"), team_page(&self.origin));
                 });
             } else {
-                ui.label(egui::RichText::new("Only a SAM administrator lists and changes accounts. Every change shows the server's preview first.").color(crate::theme::SECONDARY));
+                ui.label(egui::RichText::new(tr("Only a SAM administrator lists and changes accounts. Every change shows the server's preview first.")).color(crate::theme::SECONDARY));
             }
             let rows = self.rows.as_deref().unwrap_or_default();
             let cells: Vec<[String; 6]> = rows.iter().map(Row::cells).collect();
@@ -477,6 +487,7 @@ impl Accounts {
                 Some(Pressed::Form(act)) => {
                     self.act = act;
                     self.form = Some(act);
+                    self.problem = None;
                     self.password.0.clear();
                     self.confirmation.0.clear();
                 }
@@ -496,18 +507,25 @@ impl Accounts {
             }
             if self.form.is_none() && !busy && let Some(row) = self.selected.and_then(|n| self.rows.as_ref()?.get(n)) {
                 if !row.deleted {
-                    ui.collapsing(format!("Connected apps for {}",row.id), |ui| {
+                    ui.collapsing(trs(format!("Connected apps for {}",row.id)), |ui| {
                         self.connections.show(ui,ctx,&self.origin,Some(&row.id));
                     });
                 }
             }
             if let Some(form) = self.form {
                 self.form_band(ui, form, &mut operation, &mut outcome);
+            } else {
+                self.problem_line(ui);
             }
-            if busy { ui.label("Contacting the SAM server…"); }
+            if busy { ui.label(tr("Contacting the SAM server…")); }
         }
         if let Some(operation) = operation {
+            self.problem = None;
             if let Err(error) = self.start(ctx, operation) { outcome = Some(Err(error)); }
+        }
+        if let Some(result) = &outcome {
+            self.problem = result.as_ref().err().cloned();
+            ctx.request_repaint();
         }
         (close, outcome)
     }
@@ -525,8 +543,9 @@ impl Accounts {
         kit::band_section(ui, &caption, 560., |ui| {
             crate::layout::form_grid(("sam-accounts-form", form.wire())).show(ui, |ui| {
                 if form == Act::Create {
-                    let label = ui.label("New account name");
-                    ui.add_sized([crate::layout::W_LONG - 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.new_name)).labelled_by(label.id);
+                    let label = ui.label(tr("New account name"));
+                    let first = ui.add_sized([crate::layout::W_LONG - 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.new_name)).labelled_by(label.id);
+                    crate::kit::first_field(ui, &first);
                     ui.end_row();
                 }
                 if form == Act::Create {
@@ -541,19 +560,20 @@ impl Accounts {
                     ui.end_row();
                 }
                 if matches!(form, Act::Grant | Act::ChangeRole | Act::RemoveRole) {
-                    let label = ui.label("Roles now");
-                    ui.label(if roles.is_empty() { "none".to_owned() } else { roles.clone() }).labelled_by(label.id);
+                    let label = ui.label(tr("Roles now"));
+                    ui.label(told(if roles.is_empty() { "none".to_owned() } else { roles.clone() })).labelled_by(label.id);
                     ui.end_row();
-                    let label = ui.label("Project ID");
+                    let label = ui.label(tr("Project ID"));
                     ui.add_sized([crate::layout::W_LONG - 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.project)).labelled_by(label.id);
                     ui.end_row();
-                    let label = ui.label("Role");
+                    let label = ui.label(tr("Role"));
                     egui::ComboBox::from_id_salt("sam-accounts-role").selected_text(self.role.clone()).show_ui(ui, |ui| {
-                        for name in self.profile_names() { ui.selectable_value(&mut self.role, name.clone(), name); }
+                        for name in self.profile_names() { ui.selectable_value(&mut self.role, name.clone(), word(name)); }
                     }).response.labelled_by(label.id);
                     ui.end_row();
                 }
             });
+            self.problem_line(ui);
             ui.add_space(crate::layout::SP_XS);
             ui.horizontal(|ui| {
                 if matches!(form, Act::Grant | Act::ChangeRole | Act::RemoveRole) {
@@ -600,7 +620,7 @@ impl Accounts {
     fn profiles_page(&mut self, ui: &mut egui::Ui, operation: &mut Option<Operation>, outcome: &mut Option<Result<String, String>>, close: &mut bool) {
         crate::theme::heading(ui, "Security Profiles");
         crate::sign_in_ui::status(ui, &self.origin);
-        ui.label(egui::RichText::new("SAM profiles are named sets of project privileges. Viewer and Editor are built in. Only a SAM administrator changes them.").color(crate::theme::SECONDARY));
+        ui.label(egui::RichText::new(tr("SAM profiles are named sets of project privileges. Viewer and Editor are built in. Only a SAM administrator changes them.")).color(crate::theme::SECONDARY));
         if self.profiles.is_none() && !self.profiles_asked && !self.origin.trim().is_empty() && self.waiting.is_none() {
             self.profiles_asked = true;
             *operation = Some(Operation::ListProfiles);
@@ -652,22 +672,26 @@ impl Accounts {
                 p
             },
 );
-        if let Some(index) = panel.inner {
+        if let Some(index) = panel.inner && self.profile_selected != Some(index) {
             self.profile_selected = Some(index);
-            if let Some(row) = self.profiles.as_ref().and_then(|r| r.get(index)) {
-                self.profile_checks = self.catalog.iter().map(|(id, _)| row.privileges.contains(id)).collect();
-            }
+            // A new profile that is being filled in stays as it is; the form of another profile closes.
+            self.profile_form &= self.profile_act == ProfileAct::Create;
         }
         match pressed {
             Some(P::Add) => {
                 self.profile_act = ProfileAct::Create;
                 self.profile_form = true;
+                self.problem = None;
                 self.profile_name.clear();
                 self.profile_checks = vec![false; self.catalog.len()];
             }
             Some(P::Edit) => {
                 self.profile_act = ProfileAct::Edit;
                 self.profile_form = true;
+                self.problem = None;
+                if let Some(row) = self.profile_selected.and_then(|i| self.profiles.as_ref()?.get(i)) {
+                    self.profile_checks = self.catalog.iter().map(|(id, _)| row.privileges.contains(id)).collect();
+                }
             }
             Some(P::Delete) => {
                 self.profile_act = ProfileAct::Delete;
@@ -690,16 +714,17 @@ impl Accounts {
             kit::band_section(ui, &caption, 640., |ui| {
                 if self.profile_act == ProfileAct::Create {
                     crate::layout::form_grid("sam-profile-name").show(ui, |ui| {
-                        let label = ui.label("New profile name");
+                        let label = ui.label(tr("New profile name"));
                         ui.add_sized([crate::layout::W_LONG - 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.profile_name)).labelled_by(label.id);
                         ui.end_row();
                     });
                 }
                 crate::privilege_ui::picker(ui, &self.catalog, &mut self.profile_checks, &mut self.template, &mut self.template_note);
                 egui::ScrollArea::vertical().max_height(220.).show(ui, |ui| {
-                    for ((_, words), on) in self.catalog.iter().zip(self.profile_checks.iter_mut()) { ui.checkbox(on, words.as_str()); }
+                    for ((_, words), on) in self.catalog.iter().zip(self.profile_checks.iter_mut()) { ui.checkbox(on, told(words.as_str())); }
                 });
                 crate::privilege_ui::effects_panel(ui, &self.catalog, &self.profile_checks);
+                self.problem_line(ui);
                 ui.add_space(crate::layout::SP_XS);
                 review = kit::button(ui, Btn::new("Review Changes…").default()).clicked();
             });
@@ -710,7 +735,7 @@ impl Accounts {
                 }
             }
         }
-        for line in crate::privilege_ui::not_built_lines() { ui.label(egui::RichText::new(line).color(crate::theme::SECONDARY)); }
+        if !self.profile_form { self.problem_line(ui); }
     }
 }
 

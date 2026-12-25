@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs, word};
 use chrono::Datelike;
 use eframe::egui;
 use sam_commands::Command;
@@ -37,7 +38,7 @@ pub(crate) fn settings_notices(ui: &mut egui::Ui, calendar: &Calendar, imported:
 .filter(|v| DatedCalendarOverride::read(v).is_err())
 .count();
     if unknown > 0 {
-        ui.colored_label(crate::theme::CRITICAL, format!("{unknown} unrecognized exception records kept unchanged. Scheduling stays blocked."));
+        ui.colored_label(crate::theme::CRITICAL, trs(format!("{unknown} unrecognized exception records kept unchanged. Scheduling stays blocked.")));
     }
 }
 
@@ -56,12 +57,12 @@ pub(crate) fn settings_form(
     {
         crate::kit::rule(ui);
         dated_overrides(ui, calendar);
-        ui.label(egui::RichText::new("Workweek").font(crate::theme::semibold(crate::theme::HEADING)));
+        ui.label(egui::RichText::new(tr("Workweek")).font(crate::theme::semibold(crate::theme::HEADING)));
         ui.horizontal_wrapped(|ui| {
             for (index, day) in ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].iter().enumerate() {
                 let value = index as u32 + 1;
                 let mut selected = calendar.working_weekdays.contains(&value);
-                let response=ui.checkbox(&mut selected, *day);
+                let response=ui.checkbox(&mut selected, word(*day));
                 if response.changed() {
                     calendar.working_weekdays.retain(|d| *d != value);
                     if selected { calendar.working_weekdays.push(value); }
@@ -70,21 +71,21 @@ pub(crate) fn settings_form(
             }
         });
         ui.add_space(crate::layout::SP_SM);
-        ui.label(egui::RichText::new("Working hours").font(crate::theme::semibold(crate::theme::HEADING)));
+        ui.label(egui::RichText::new(tr("Working hours")).font(crate::theme::semibold(crate::theme::HEADING)));
         let week_error = sam_engine::validate_weekly_calendar(calendar).err();
         let shift_color = if week_error.is_some() { crate::theme::CRITICAL } else { ui.visuals().text_color() };
         let mut remove = None;
         crate::layout::form_grid("calendar-shifts").show(ui, |ui| {
             for (index, [start, finish]) in calendar.work_intervals.iter_mut().enumerate() {
-                    let label = ui.label(format!("Shift {} start", index + 1));
+                    let label = ui.label(trs(format!("Shift {} start", index + 1)));
                     ui.add_sized([crate::layout::W_SHORT, ui.spacing().interact_size.y], egui::TextEdit::singleline(start).id_salt(("shift-start", index)).text_color(shift_color)).labelled_by(label.id);
-                    let label = ui.label(format!("Shift {} finish", index + 1));
+                    let label = ui.label(trs(format!("Shift {} finish", index + 1)));
                     ui.add_sized([crate::layout::W_SHORT, ui.spacing().interact_size.y], egui::TextEdit::singleline(finish).id_salt(("shift-finish", index)).text_color(shift_color)).labelled_by(label.id);
-                    if ui.button(format!("Remove shift {}", index + 1)).clicked() { remove = Some(index); }
+                    if ui.button(trs(format!("Remove shift {}", index + 1))).clicked() { remove = Some(index); }
                     ui.end_row();
             }
         });
-        if let Some(error) = week_error { ui.colored_label(crate::theme::CRITICAL, error); }
+        if let Some(error) = week_error { ui.colored_label(crate::theme::CRITICAL, told(error)); }
         if let Some(index) = remove { calendar.work_intervals.remove(index); }
         if ui.add(crate::kit::cmd("Add shift")).clicked() {
             // Blank values deliberately require explicit input, never guessed hours.
@@ -92,7 +93,7 @@ pub(crate) fn settings_form(
         }
         ui.add_space(crate::layout::SP_SM);
         // The standard Time Periods button opens Hours per Time Period; this form keeps the same four values.
-        ui.label(egui::RichText::new("Hours per Time Period").font(crate::theme::semibold(crate::theme::HEADING)));
+        ui.label(egui::RichText::new(tr("Hours per Time Period")).font(crate::theme::semibold(crate::theme::HEADING)));
         crate::layout::form_grid("calendar-conversions").show(ui, |ui| {
             for (label, value) in [
                 ("Hours per day", &mut calendar.hours_per_day),
@@ -100,7 +101,7 @@ pub(crate) fn settings_form(
                 ("Hours per month", &mut calendar.hours_per_month),
                 ("Hours per year", &mut calendar.hours_per_year),
             ] {
-                let label = ui.label(label);
+                let label = ui.label(told(label));
                 // Hours to the minute: The standard behaviour allows part hours such as 9.5.
                 let drag = egui::DragValue::from_get_set(|set| {
                     if let Some(h) = set {
@@ -118,18 +119,18 @@ pub(crate) fn settings_form(
 
 pub(crate) fn show_usage(ui: &mut egui::Ui, rows: &[sam_commands::calendars::Usage]) {
     if rows.is_empty() {
-        ui.label("No visible usage.");
+        ui.label(tr("No visible usage."));
         return;
     }
     egui::ScrollArea::vertical().id_salt("calendar-usage").max_height(150.).show(ui, |ui| {
         crate::layout::table_grid("calendar-usage-rows").striped(true).show(ui, |ui| {
             for header in ["Project ID", "Use", "ID"] {
-                crate::theme::strong(ui, header);
+                crate::theme::strong(ui, told(header));
             }
             ui.end_row();
             for row in rows {
                 ui.label(&row.project_id);
-                ui.label(row.kind.label());
+                ui.label(told(row.kind.label()));
                 ui.label(&row.id);
                 ui.end_row();
             }
@@ -138,12 +139,12 @@ pub(crate) fn show_usage(ui: &mut egui::Ui, rows: &[sam_commands::calendars::Usa
 }
 
 fn dated_overrides(ui: &mut egui::Ui, calendar: &mut Calendar) {
-    egui::CollapsingHeader::new(egui::RichText::new("Dated overrides").font(crate::theme::semibold(crate::theme::HEADING))).show(ui, |ui| {
-        ui.small("YYYY-MM-DD, 1900-2200. Each date replaces the weekly hours, including weekends. Hours use the same whole-hour rules as the week.");
-        ui.small("Rows stay in the order you entered them while you edit.");
+    egui::CollapsingHeader::new(egui::RichText::new(tr("Dated overrides")).font(crate::theme::semibold(crate::theme::HEADING))).show(ui, |ui| {
+        ui.small(tr("YYYY-MM-DD, 1900-2200. Each date replaces the weekly hours, including weekends. Hours use the same whole-hour rules as the week."));
+        ui.small(tr("Rows stay in the order you entered them while you edit."));
         if !calendar.mspdi_exceptions.is_empty() {
-            ui.label(format!("{} Microsoft Project exception definitions", calendar.mspdi_exceptions.len()));
-            if ui.add(crate::kit::cmd("Keep effective dates only")).on_hover_text("Apply reviews the change from recurrence rules to individual dated overrides.").clicked() {
+            ui.label(trs(format!("{} Microsoft Project exception definitions", calendar.mspdi_exceptions.len())));
+            if ui.add(crate::kit::cmd("Keep effective dates only")).on_hover_text(tr("Apply reviews the change from recurrence rules to individual dated overrides.")).clicked() {
                 calendar.mspdi_exceptions.clear();
             }
         }
@@ -165,29 +166,29 @@ fn dated_overrides(ui: &mut egui::Ui, calendar: &mut Calendar) {
             ui.push_id(("override", index), |ui| {
                 ui.horizontal_wrapped(|ui| {
                     let caption = format!("Override {ordinal} date");
-                    let label = ui.label(&caption);
+                    let label = ui.label(told(&caption));
                     ui.add(crate::date_picker::DateEdit::new(&mut item.date, crate::date_picker::Kind::Date).name(&caption).width(110.).text_color(if date_invalid {crate::theme::CRITICAL} else {normal})).labelled_by(label.id);
-                    if ui.button(format!("Remove override {ordinal}")).clicked() { remove = Some(index); }
+                    if ui.button(trs(format!("Remove override {ordinal}"))).clicked() { remove = Some(index); }
                     if let Ok(day) = chrono::NaiveDate::parse_from_str(&item.date, "%Y-%m-%d") {
-                        ui.small(format!("{}, normally {}", day.format("%a"), if calendar.working_weekdays.contains(&day.weekday().number_from_monday()) {"working"} else {"nonworking"}));
+                        ui.small(trs(format!("{}, normally {}", day.format("%a"), if calendar.working_weekdays.contains(&day.weekday().number_from_monday()) {"working"} else {"nonworking"})));
                     }
                 });
-                if item.work_intervals.is_empty() { ui.small("Nonworking date (no hours)"); }
+                if item.work_intervals.is_empty() { ui.small(tr("Nonworking date (no hours)")); }
                 let mut remove_shift = None;
                 for (shift, [start, finish]) in item.work_intervals.iter_mut().enumerate() {
                     ui.horizontal_wrapped(|ui| {
-                        let label = ui.label(format!("Override {ordinal} shift {} start", shift + 1));
+                        let label = ui.label(trs(format!("Override {ordinal} shift {} start", shift + 1)));
                         ui.add_sized([65., ui.spacing().interact_size.y], egui::TextEdit::singleline(start).text_color(if shifts_invalid {crate::theme::CRITICAL} else {normal})).labelled_by(label.id);
-                        let label = ui.label(format!("Override {ordinal} shift {} finish", shift + 1));
+                        let label = ui.label(trs(format!("Override {ordinal} shift {} finish", shift + 1)));
                         ui.add_sized([65., ui.spacing().interact_size.y], egui::TextEdit::singleline(finish).text_color(if shifts_invalid {crate::theme::CRITICAL} else {normal})).labelled_by(label.id);
-                        if ui.button(format!("Remove shift {} from override {ordinal}", shift + 1)).clicked() { remove_shift = Some(shift); }
+                        if ui.button(trs(format!("Remove shift {} from override {ordinal}", shift + 1))).clicked() { remove_shift = Some(shift); }
                     });
                 }
                 if let Some(shift) = remove_shift { item.work_intervals.remove(shift); }
                 if let Some(error) = &error {
-                    ui.colored_label(crate::theme::CRITICAL, format!("Override {ordinal}: {error}"));
+                    ui.colored_label(crate::theme::CRITICAL, trs(format!("Override {ordinal}: {error}")));
                 }
-                if ui.button(format!("Add hours to override {ordinal}")).clicked() { item.work_intervals.push([String::new(), String::new()]); }
+                if ui.button(trs(format!("Add hours to override {ordinal}"))).clicked() { item.work_intervals.push([String::new(), String::new()]); }
             });
             *value = serde_json::to_value(item).expect("serializable override");
             crate::kit::rule(ui);
@@ -201,10 +202,10 @@ fn dated_overrides(ui: &mut egui::Ui, calendar: &mut Calendar) {
 
 /// Every calendar of the project with its use counts (UI-03, Calendars in Use; from the standard help, to be confirmed
 pub(crate) fn calendars_in_use_table(ui: &mut egui::Ui, doc: &sam_domain::workspace::ProjectDocument) {
-    egui::CollapsingHeader::new("Calendars in use").id_salt("calendars-in-use").show(ui, |ui| {
+    egui::CollapsingHeader::new(tr("Calendars in use")).id_salt("calendars-in-use").show(ui, |ui| {
         crate::layout::table_grid("calendars-in-use-grid").striped(true).show(ui, |ui| {
             for heading in ["Calendar", "Default", "Activities", "Resources", "Based on it"] {
-                crate::theme::strong(ui, heading);
+                crate::theme::strong(ui, told(heading));
             }
             ui.end_row();
             for row in sam_commands::in_use::calendars_in_use(doc) {
@@ -301,9 +302,9 @@ fn type_and_base(
 ) {
     crate::kit::rule(ui);
     ui.horizontal(|ui| {
-        let label = ui.label("Calendar type");
+        let label = ui.label(tr("Calendar type"));
         egui::ComboBox::from_id_salt("calendar-type")
-.selected_text(type_label(calendar))
+.selected_text(told(type_label(calendar)))
 .width(160.)
 .show_ui(ui, |ui| {
                 for (kind, text) in [
@@ -312,7 +313,7 @@ fn type_and_base(
                     (Some(CalendarType::Project), "Project"),
                     (Some(CalendarType::Resource), "Resource"),
                 ] {
-                    ui.selectable_value(&mut calendar.calendar_type, kind, text);
+                    ui.selectable_value(&mut calendar.calendar_type, kind, told(text));
                 }
             })
 .response
@@ -324,22 +325,22 @@ fn type_and_base(
     }
     // The standard personal resource calendar (CALENDAR.rsrc_private; SHIFTS-3, CALENDARS-3): only a Resource calendar.
     if calendar.calendar_type == Some(CalendarType::Resource) {
-        ui.checkbox(&mut calendar.personal, "Personal calendar (one resource's own; no other resource may use it)");
+        ui.checkbox(&mut calendar.personal, tr("Personal calendar (one resource's own; no other resource may use it)"));
     } else {
         calendar.personal = false;
     }
     if let Some(problem) = type_problem(calendar, adding, input, resources) {
-        ui.colored_label(crate::theme::CRITICAL, problem);
+        ui.colored_label(crate::theme::CRITICAL, told(problem));
     }
     {
         ui.horizontal(|ui| {
             // The standard words and its "(none)" choice.
-            let label = ui.label("Inherit holidays and exceptions from Global Calendar");
+            let label = ui.label(tr("Inherit holidays and exceptions from Global Calendar"));
             egui::ComboBox::from_id_salt("calendar-base")
 .selected_text(calendar.base_calendar_id.as_deref().map_or("(none)".to_owned(), |b| sam_domain::calendars::display_label(input, b)))
 .width(280.)
 .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut calendar.base_calendar_id, None, "(none)");
+                    ui.selectable_value(&mut calendar.base_calendar_id, None, tr("(none)"));
                     let inherits = matches!(calendar.calendar_type, Some(CalendarType::Project | CalendarType::Resource));
                     for base in input.calendars().filter(|c| {
                         inherits && c.calendar_type == Some(CalendarType::Global) && c.base_calendar_id.is_none() && c.id != calendar.id
@@ -354,7 +355,7 @@ fn type_and_base(
     let base = calendar.base_calendar_id.as_deref().and_then(|id| input.calendar_by_id(id));
     if let Some(base) = base {
         if let Ok(resolved) = sam_domain::calendars::resolve(calendar, base) {
-            egui::CollapsingHeader::new(egui::RichText::new(format!("Weekdays with base {}", sam_domain::calendars::display_label(input, &base.id))).font(crate::theme::semibold(crate::theme::HEADING)))
+            egui::CollapsingHeader::new(egui::RichText::new(trs(format!("Weekdays with base {}", sam_domain::calendars::display_label(input, &base.id)))).font(crate::theme::semibold(crate::theme::HEADING)))
 .default_open(true)
 .show(ui, |ui| {
                     crate::layout::table_grid("calendar-inherited").show(ui, |ui| {
@@ -362,16 +363,16 @@ fn type_and_base(
                             let d = index as u32 + 1;
                             let own = calendar.working_weekdays.contains(&d) || calendar.weekday_intervals.contains_key(&d);
                             ui.label(format!("{day} ({})", if own { "own" } else { "from base" }));
-                            ui.label(match resolved.weekday_intervals.get(&d) {
+                            ui.label(told(match resolved.weekday_intervals.get(&d) {
                                 Some(shifts) if !shifts.is_empty() => shifts.iter().map(|[a, b]| format!("{a}-{b}")).collect::<Vec<_>>().join(", "),
                                 _ => "nonworking".to_string(),
-                            });
+                            }));
                             ui.end_row();
                         }
                     });
                     let own: std::collections::BTreeSet<String> = calendar.exceptions.iter().filter_map(|v| DatedCalendarOverride::read(v).ok()).map(|o| o.date).collect();
                     let inherited = base.exceptions.iter().filter_map(|v| DatedCalendarOverride::read(v).ok()).filter(|o| !own.contains(&o.date)).count();
-                    ui.small(format!("{inherited} dated overrides follow the base."));
+                    ui.small(trs(format!("{inherited} dated overrides follow the base.")));
                 });
         }
     }

@@ -10,6 +10,7 @@
 //!
 //! Option labels and order follow help (documented, not captured); the screen
 //! the drop-down lists.
+use crate::lang::{told, tr, word};
 use eframe::egui;
 use sam_domain::schedule::Calendar;
 use sam_domain::user_preferences::{TimeUnits, UnitScale, format_duration, parse_duration, parse_signed_duration};
@@ -113,15 +114,15 @@ pub fn compat_label(key: &str) -> Option<&'static str> {
 /// One labelled drop-down row of a form grid carrying an option list. A stored value that is not on the list
 /// stays selected and is shown as it is. Returns true when the user picked another value.
 pub fn choice_row(ui: &mut egui::Ui, label: &str, value: &mut String, list: &[Choice], enabled: bool) -> bool {
-    let caption = ui.label(label);
+    let caption = ui.label(told(label));
     let before = value.clone();
     ui.add_enabled_ui(enabled, |ui| {
         egui::ComboBox::from_id_salt(("compat-choice", label))
-.selected_text(label_of(list, value))
+.selected_text(word(label_of(list, value)))
 .width(310.)
 .show_ui(ui, |ui| {
                 for choice in list {
-                    ui.selectable_value(value, choice.key.to_string(), choice.label);
+                    ui.selectable_value(value, choice.key.to_string(), word(choice.label));
                 }
             })
 .response
@@ -200,7 +201,7 @@ pub fn hours_text(ui: &mut egui::Ui, salt: impl std::hash::Hash + std::fmt::Debu
         });
     let response = ui
 .add_sized(size, egui::TextEdit::singleline(&mut text))
-.on_hover_text("Type a number and a time unit, such as 5d or 40h; a number alone uses your Time Units preference.");
+.on_hover_text(tr("Type a number and a time unit, such as 5d or 40h; a number alone uses your Time Units preference."));
     if response.changed() {
         let read = if signed {
             crate::rate_display::parse_signed_duration(&text, None)
@@ -244,7 +245,7 @@ pub fn commit_field(ui: &mut egui::Ui, salt: impl std::hash::Hash + std::fmt::De
         shown_field(ui, stored, name, width);
         return None;
     }
-    let response = ui.add(egui::TextEdit::singleline(&mut text).desired_width(crate::theme::fit_width(ui, width))).accessible_name(name);
+    let response = ui.add(egui::TextEdit::singleline(&mut text).desired_width(crate::theme::fit_width(ui, width))).accessible_name(told(name));
     let done = edit_finished(&response);
     ui.data_mut(|d| {
         if done || text == stored {
@@ -265,7 +266,7 @@ pub fn shown_field(ui: &mut egui::Ui, value: &str, name: &str, width: f32) -> eg
     let mut text = value.to_owned();
     let response = ui
 .add(egui::TextEdit::singleline(&mut text).desired_width(crate::theme::fit_width(ui, width)).interactive(false).background_color(crate::theme::PANEL))
-.accessible_name(name);
+.accessible_name(told(name));
     mark_read_only(ui, &response);
     response
 }
@@ -273,7 +274,7 @@ pub fn shown_field(ui: &mut egui::Ui, value: &str, name: &str, width: f32) -> eg
 /// A box the standard behaviour draws disabled whatever the row (Tools > Schedule's Project(s) to schedule and Project Forecast Start
 pub fn greyed_field(ui: &mut egui::Ui, value: &str, name: &str, width: f32) -> egui::Response {
     let mut text = value.to_owned();
-    ui.add_enabled(false, egui::TextEdit::singleline(&mut text).desired_width(crate::theme::fit_width(ui, width))).accessible_name(name)
+    ui.add_enabled(false, egui::TextEdit::singleline(&mut text).desired_width(crate::theme::fit_width(ui, width))).accessible_name(told(name))
 }
 
 /// Reports a widget read only to screen readers and the screen dump (AccessKit), as reports its read-only boxes.
@@ -318,15 +319,15 @@ pub fn commit_choice(ui: &mut egui::Ui, salt: impl std::hash::Hash + std::fmt::D
     let mut value = stored.to_owned();
     ui.add_enabled_ui(enabled, |ui| {
         egui::ComboBox::from_id_salt(("compat-commit-choice", salt))
-.selected_text(label_of(list, &value))
+.selected_text(word(label_of(list, &value)))
 .width(crate::theme::fit_width(ui, width))
 .show_ui(ui, |ui| {
                 for choice in list {
-                    ui.selectable_value(&mut value, choice.key.to_string(), choice.label);
+                    ui.selectable_value(&mut value, choice.key.to_string(), word(choice.label));
                 }
             })
 .response
-.accessible_name(name);
+.accessible_name(told(name));
     });
     (value != stored).then_some(value)
 }
@@ -334,7 +335,7 @@ pub fn commit_choice(ui: &mut egui::Ui, salt: impl std::hash::Hash + std::fmt::D
 /// The standard "..." button beside a field that opens a Select window (Select Activity Calendar, Select WBS,...). Its
 /// accessible name is that window's title.
 pub fn lookup_button(ui: &mut egui::Ui, window: &str, enabled: bool) -> bool {
-    ui.add_enabled(enabled, egui::Button::new("...").min_size(egui::vec2(22., 20.))).accessible_name(window).clicked()
+    ui.add_enabled(enabled, egui::Button::new("...").min_size(egui::vec2(22., 20.))).accessible_name(tr(window)).clicked()
 }
 
 /// A duration's text in the user's units (as [`DurationEdit`] shows it).
@@ -351,11 +352,11 @@ pub fn duration_typed(text: &str, calendar: Option<&Calendar>) -> Result<i64, St
 
 /// One labelled duration row of a form grid. The hover text says how a duration may be typed.
 pub fn duration_row(ui: &mut egui::Ui, label: &str, edit: &mut DurationEdit, enabled: bool) -> egui::Response {
-    let caption = ui.label(label);
+    let caption = ui.label(told(label));
     let response = ui
 .add_enabled(enabled, egui::TextEdit::singleline(&mut edit.text).desired_width(crate::layout::W_MEDIUM))
 .labelled_by(caption.id)
-.on_hover_text("Type a number and a time unit, such as 5d, 40h, 2w or 1.5m; a number alone uses your Time Units preference.");
+.on_hover_text(tr("Type a number and a time unit, such as 5d, 40h, 2w or 1.5m; a number alone uses your Time Units preference."));
     ui.end_row();
     response
 }

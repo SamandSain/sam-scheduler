@@ -10,6 +10,7 @@
 //! server's enterprise dictionary by ID. The same dictionary tab edits local and shared dictionaries.
 //! Every project edit is one reviewed codes command (`Command::EditStructureCodes`), staged in the working copy;
 //! Commit saves and Undo/Redo restores it.
+use crate::lang::{told, tr, trs, word};
 use crate::grid_role::CellWidth;
 use crate::{app::App, theme::*};
 use eframe::egui;
@@ -183,17 +184,17 @@ impl Manager {
 /// A drop-down; `caption` is its accessible name (every control carries one).
 fn choose(ui: &mut egui::Ui, caption: &str, salt: &str, label: &str, current: &mut String, options: &[(String, String)], width: f32) -> egui::Response {
     let shown = options.iter().find(|(id, _)| id == current).map_or_else(|| label.to_owned(), |(_, text)| text.clone());
-    egui::ComboBox::from_id_salt(salt).selected_text(shown).width(width).show_ui(ui, |ui| {
+    egui::ComboBox::from_id_salt(salt).selected_text(word(shown)).width(width).show_ui(ui, |ui| {
         for (id, text) in options {
-            ui.selectable_value(current, id.clone(), text);
+            ui.selectable_value(current, id.clone(), told(text));
         }
-    }).response.on_hover_text(caption).accessible_name(caption)
+    }).response.on_hover_text(told(caption)).accessible_name(told(caption))
 }
 
 fn form(ui: &mut egui::Ui, salt: &str, rows: Vec<(&str, &mut String)>) {
     crate::layout::form_grid(salt.to_owned()).show(ui, |ui| {
         for (label, text) in rows {
-            let l = ui.label(label);
+            let l = ui.label(told(label));
             ui.add(egui::TextEdit::singleline(text).cell_width(260.)).labelled_by(l.id);
             ui.end_row();
         }
@@ -277,7 +278,7 @@ impl CodeFilter {
         let options = std::iter::once((String::new(), "(none)".into()))
 .chain(types.map(|row| (row.id.clone(), row.name.clone()))).collect::<Vec<_>>();
         ui.horizontal(|ui| {
-            ui.label("Code");
+            ui.label(tr("Code"));
             choose(ui, "Code", "directory-code", "(none)", &mut self.code, &options, 150.);
         });
         let code = codes.code_type(subject, &self.code)?;
@@ -286,9 +287,9 @@ impl CodeFilter {
         }
         let options = std::iter::once((String::new(), "(all values)".into())).chain(value_options(code)).collect::<Vec<_>>();
         ui.horizontal(|ui| {
-            ui.label("Filter value");
+            ui.label(tr("Filter value"));
             choose(ui, "Filter value", "directory-value", "(all values)", &mut self.value, &options, 150.);
-            ui.checkbox(&mut self.group, "Group by value");
+            ui.checkbox(&mut self.group, tr("Group by value"));
         });
         let lookup: std::collections::BTreeMap<_, _> = tree_order(code).into_iter().enumerate()
 .map(|(rank, row)| (row.id.as_str(), (rank, row.name.as_str()))).collect();
@@ -373,14 +374,14 @@ impl App {
         let codes = match Codes::read(&doc) {
             Ok(codes) => codes,
             Err(e) => {
-                ui.colored_label(CRITICAL, e);
+                ui.colored_label(CRITICAL, told(e));
                 return (crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(), None);
             }
         };
         let subject = m.subject;
         let noun = m.holder_noun();
         if self.lan.busy() {
-            ui.label("Contacting the SAM server…");
+            ui.label(tr("Contacting the SAM server…"));
             return (false, None);
         }
         let shared = self.lan.active();
@@ -388,7 +389,7 @@ impl App {
         let saved = match local_dictionary {
             Some(Ok(saved)) => saved,
             Some(Err(e)) => {
-                ui.colored_label(CRITICAL, e);
+                ui.colored_label(CRITICAL, told(e));
                 return (crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(), None);
             }
             None => m.remote_dictionary.clone().unwrap_or_default(),
@@ -536,7 +537,7 @@ impl App {
                     m.holder = doc.input.project.id.clone();
                 }
                 if holders.is_empty() {
-                    ui.label(format!("This project has no {noun}s. Add them in Enterprise > {} first.", if subject == Subject::Resource { "Resources" } else { "Roles" }));
+                    ui.label(trs(format!("This project has no {noun}s. Add them in Enterprise > {} first.", if subject == Subject::Resource { "Resources" } else { "Roles" })));
                 }
                 ui.horizontal(|ui| {
                     ui.label(noun.to_owned());
@@ -544,7 +545,7 @@ impl App {
                 });
                 if holders.iter().any(|(id, _)| id == &m.holder) {
                     if types.is_empty() {
-                        ui.label(format!("Add a {noun} code type first."));
+                        ui.label(trs(format!("Add a {noun} code type first.")));
                     }
                     let has_default = types.iter().any(|t| t.default_value_id.is_some() && !codes.assignments.iter().any(|a| a.subject == subject && a.subject_id == m.holder && a.code_id == t.id));
                     if ui.add_enabled(has_default, crate::kit::cmd("Apply unassigned defaults")).clicked() {
@@ -562,7 +563,7 @@ impl App {
                             ui.label(format!("{} | {}", t.id, t.name));
                             choose(ui, &format!("Value for {}", t.name), &format!("ec-pick-{}", t.id), "Select a value", pick, &value_options(t), 240.);
                             let ready = !pick.is_empty() && held.as_deref() != Some(pick.as_str());
-                            if ui.add_enabled(ready, egui::Button::new(if held.is_some() { "Replace" } else { "Assign" })).clicked() {
+                            if ui.add_enabled(ready, egui::Button::new(if held.is_some() { tr("Replace") } else { tr("Assign") })).clicked() {
                                 changes.push(Change::AssignCode { subject, subject_id: m.holder.clone(), code_id: t.id.clone(), value_id: pick.clone(), replace: held.is_some() });
                             }
                             if ui.add_enabled(held.is_some(), crate::kit::cmd("Clear")).clicked() {
@@ -580,18 +581,18 @@ impl App {
             }
             Tab::Enterprise => {
                 if shared {
-                    ui.label("Server administrators can publish and withdraw code types.");
+                    ui.label(tr("Server administrators can publish and withdraw code types."));
                     if ui.add_enabled(m.draft.is_none(), crate::kit::cmd("Reload shared dictionary")).clicked() {
                         return (false, self.start_enterprise_codes(Operation::Read, ui.ctx()).err().map(Err));
                     }
                 } else if self.store.is_none() {
-                    ui.label("The enterprise dictionary needs an open workspace.");
+                    ui.label(tr("The enterprise dictionary needs an open workspace."));
                 }
                 let shown: &[CodeType] = m.draft.as_deref().unwrap_or(&saved.types);
                 let rows: Vec<CodeType> = shown.iter().filter(|t| t.subject == subject).cloned().collect();
                 egui::ScrollArea::vertical().max_height(230.).show(ui, |ui| {
                     if rows.is_empty() {
-                        ui.label(format!("No enterprise {noun} code types yet."));
+                        ui.label(trs(format!("No enterprise {noun} code types yet.")));
                     }
                     for t in &rows {
                         let own = codes.code_type(subject, &t.id);
@@ -600,31 +601,31 @@ impl App {
                             Some(own) if own == t => "same as this project's",
                             Some(_) => "differs from this project's",
                         };
-                        ui.collapsing(format!("{} | {} (value length {}{}) - {state}", t.id, t.name, t.max_length, if t.secure { ", secure" } else { "" }), |ui| {
+                        ui.collapsing(trs(format!("{} | {} (value length {}{}) - {state}", t.id, t.name, t.max_length, if t.secure { ", secure" } else { "" })), |ui| {
                             for v in tree_order(t) {
                                 ui.horizontal(|ui| {
                                     ui.add_space(14. * depth_of(t, &v.id) as f32);
-                                    if ui.small_button("Up").clicked() {
+                                    if ui.small_button(tr("Up")).clicked() {
                                         draft_edit = Some(Draft::MoveValue { code_id: t.id.clone(), id: v.id.clone(), direction: Direction::Up });
                                     }
-                                    if ui.small_button("Down").clicked() {
+                                    if ui.small_button(tr("Down")).clicked() {
                                         draft_edit = Some(Draft::MoveValue { code_id: t.id.clone(), id: v.id.clone(), direction: Direction::Down });
                                     }
                                     ui.label(format!("{} | {}", v.id, v.name));
                                     if t.default_value_id.as_ref() == Some(&v.id) {
-                                        if ui.small_button("Clear default").clicked() {
+                                        if ui.small_button(tr("Clear default")).clicked() {
                                             draft_edit = Some(Draft::SetDefault { code_id: t.id.clone(), value_id: None });
                                         }
-                                    } else if ui.small_button("Set default").clicked() {
+                                    } else if ui.small_button(tr("Set default")).clicked() {
                                         draft_edit = Some(Draft::SetDefault { code_id: t.id.clone(), value_id: Some(v.id.clone()) });
                                     }
-                                    if ui.small_button("Remove value").clicked() {
+                                    if ui.small_button(tr("Remove value")).clicked() {
                                         draft_edit = Some(Draft::RemoveValue { code_id: t.id.clone(), id: v.id.clone() });
                                     }
                                 });
                             }
                             ui.horizontal(|ui| {
-                                if m.draft.is_none() && ui.button(if own.is_some() { "Replace this project's type with it" } else { "Copy to this project" }).clicked() {
+                                if m.draft.is_none() && ui.button(if own.is_some() { tr("Replace this project's type with it") } else { tr("Copy to this project") }).clicked() {
                                     if shared {
                                         changes.push(Change::UseEnterpriseCodeType { subject, id: t.id.clone(), expected_dictionary_revision: Some(saved.revision) });
                                     } else {
@@ -652,15 +653,15 @@ impl App {
                 });
                 for t in &types {
                     if !shown.iter().any(|row| row.subject == subject && row.id == t.id)
-                        && ui.button(format!("Publish {} to dictionary", t.id)).clicked()
+                        && ui.button(trs(format!("Publish {} to dictionary", t.id))).clicked()
                     {
                         draft_edit = Some(Draft::AddType((*t).clone()));
                     }
                 }
                 crate::kit::rule(ui);
-                crate::theme::strong(ui, "New enterprise code type");
+                crate::theme::strong(ui, tr("New enterprise code type"));
                 form(ui, "ec-ent-type", vec![("ID", &mut m.ent_type_id), ("Name", &mut m.ent_type_name), ("Maximum value length", &mut m.ent_type_length)]);
-                ui.checkbox(&mut m.ent_secure, "Secure (changing its values needs the secure codes access item)");
+                ui.checkbox(&mut m.ent_secure, tr("Secure (changing its values needs the secure codes access item)"));
                 if ui.add_enabled(!m.ent_type_id.trim().is_empty() && !m.ent_type_name.trim().is_empty(), crate::kit::cmd("Add enterprise code type")).clicked() {
                     match parse_length(&m.ent_type_length) {
                         Ok(max_length) => {
@@ -670,14 +671,14 @@ impl App {
                     }
                 }
                 let ent_options: Vec<(String, String)> = rows.iter().map(|t| (t.id.clone(), format!("{} | {}", t.id, t.name))).collect();
-                crate::theme::strong(ui, "New enterprise code value");
+                crate::theme::strong(ui, tr("New enterprise code value"));
                 ui.horizontal(|ui| {
-                    ui.label("Code type");
+                    ui.label(tr("Code type"));
                     choose(ui, "Code type", "ec-ent-value-type", "Select a code type", &mut m.ent_value_type, &ent_options, 260.);
                 });
                 form(ui, "ec-ent-value", vec![("ID", &mut m.ent_value_id), ("Value", &mut m.ent_value_name), ("Description", &mut m.ent_value_description)]);
                 ui.horizontal(|ui| {
-                    ui.label("Parent value");
+                    ui.label(tr("Parent value"));
                     choose(ui, "Parent value", "ec-ent-value-parent", "(top value)", &mut m.ent_value_parent, &parent_options(rows.iter().find(|t| t.id == m.ent_value_type)), 260.);
                 });
                 if ui.add_enabled(!m.ent_value_type.is_empty() && !m.ent_value_id.trim().is_empty() && !m.ent_value_name.trim().is_empty(), crate::kit::cmd("Add enterprise code value")).clicked() {
@@ -705,7 +706,7 @@ impl App {
                     });
                     if let Some((_, preview)) = &m.reviewed {
                         for line in &preview.lines {
-                            ui.label(line);
+                            ui.label(told(line));
                         }
                     }
                 }
@@ -713,7 +714,7 @@ impl App {
         }
         if m.discard {
             crate::kit::rule(ui);
-            ui.colored_label(COPPER_TEXT, "Discard the unsaved entry and dictionary edits?");
+            ui.colored_label(COPPER_TEXT, tr("Discard the unsaved entry and dictionary edits?"));
             ui.horizontal(|ui| {
                 if ui.add(crate::kit::cmd("Discard entry")).clicked() {
                     m.clear_forms();

@@ -14,6 +14,7 @@
 //! for the alias, and for a standalone file (the API supports only the database and SQL Server), the sign-in is refused.
 //! `sam-desktop --database-configuration /name=value...` runs the standard command line (sam_commands::database_configuration).
 //! The logic and checks are sam_storage's and sam_commands' database_configuration; this file draws them.
+use crate::lang::{told, tr, trs, word};
 use crate::grid_role::CellWidth;
 use eframe::egui::{self, RichText};
 use sam_commands::database_configuration as actions;
@@ -283,11 +284,11 @@ impl DatabaseConfiguration {
         if self.busy() {
             ui.horizontal(|ui| {
                 ui.spinner();
-                ui.label("Working...");
+                ui.label(tr("Working..."));
             });
         }
         if let Some(error) = &self.error {
-            ui.colored_label(crate::theme::CRITICAL, error);
+            ui.colored_label(crate::theme::CRITICAL, told(error));
         }
         closed
     }
@@ -305,14 +306,14 @@ impl DatabaseConfiguration {
     /// The first start: one button. The whole set-up (a login name and password, another folder, a database that is
     /// already there) stays one press away (24 Dec: a new user met eight steps and a password before the first window).
     fn start_page(&mut self, ui: &mut egui::Ui) -> bool {
-        ui.label(RichText::new("SAM keeps your projects in one file on this computer. No account and no password.").font(crate::theme::semibold(crate::theme::BODY)));
+        ui.label(RichText::new(tr("SAM keeps your projects in one file on this computer. No account and no password.")).font(crate::theme::semibold(crate::theme::BODY)));
         ui.add_space(crate::layout::SP_SM);
         ui.horizontal(|ui| {
-            let label = ui.label("File");
+            let label = ui.label(tr("File"));
             crate::file_picker::path_box(ui, &mut self.draft.new.file, crate::file_picker::Kind::Save, "Your projects file", 430.).labelled_by(label.id);
         });
-        ui.checkbox(&mut self.draft.new.load_sample, "Add two sample projects")
-.on_hover_text("An office fit-out and a warehouse shelving upgrade, to look around in. You can delete them.");
+        ui.checkbox(&mut self.draft.new.load_sample, tr("Add two sample projects"))
+.on_hover_text(tr("An office fit-out and a warehouse shelving upgrade, to look around in. You can delete them."));
         ui.add_space(crate::layout::SP_MD);
         if ui.add_sized([160., 34.], crate::theme::main_button("Start", true)).clicked() {
             let (file, samples) = (self.draft.new.file.trim().to_owned(), self.draft.new.load_sample);
@@ -321,7 +322,7 @@ impl DatabaseConfiguration {
             self.spawn(ui.ctx(), move || Job::Saved(actions::save_first_database(&file, samples)));
         }
         ui.add_space(crate::layout::SP_LG);
-        ui.colored_label(SECONDARY, "Want a password, or do you have a database already?");
+        ui.colored_label(SECONDARY, tr("Want a password, or do you have a database already?"));
         if ui.add(crate::kit::cmd("Set Up a Database...")).clicked() {
             self.error = None;
             self.first_run = false;
@@ -331,16 +332,16 @@ impl DatabaseConfiguration {
 
     fn aliases_page(&mut self, ui: &mut egui::Ui) -> bool {
         if self.book.aliases.is_empty() {
-            ui.label(RichText::new("No database is set up yet. SAM Scheduler needs one before it can open.").font(crate::theme::semibold(crate::theme::BODY)));
-            ui.colored_label(SECONDARY, "Click Add to create a new standalone database or to connect to an existing database.");
+            ui.label(RichText::new(tr("No database is set up yet. SAM Scheduler needs one before it can open.")).font(crate::theme::semibold(crate::theme::BODY)));
+            ui.colored_label(SECONDARY, tr("Click Add to create a new standalone database or to connect to an existing database."));
         } else {
-            ui.colored_label(SECONDARY, "Each alias names a database SAM Scheduler can open. Add one, or select one to modify it.");
+            ui.colored_label(SECONDARY, tr("Each alias names a database SAM Scheduler can open. Add one, or select one to modify it."));
         }
         ui.add_space(crate::layout::SP_SM);
         egui::Frame::new().stroke(egui::Stroke::new(1., BORDER)).inner_margin(4.).show(ui, |ui| {
             crate::layout::table_grid("database-aliases").num_columns(3).striped(true).min_col_width(120.).show(ui, |ui| {
                 for header in ["Alias", "Driver type", "Database"] {
-                    ui.label(RichText::new(header).font(crate::theme::semibold(crate::theme::BODY)));
+                    ui.label(RichText::new(told(header)).font(crate::theme::semibold(crate::theme::BODY)));
                 }
                 ui.end_row();
                 for alias in &self.book.aliases {
@@ -349,7 +350,7 @@ impl DatabaseConfiguration {
                         self.selected = Some(alias.name.clone());
                         self.confirm_delete = None;
                     }
-                    ui.label(alias.driver.label());
+                    ui.label(told(alias.driver.label()));
                     ui.label(&alias.connection);
                     ui.end_row();
                 }
@@ -381,7 +382,7 @@ impl DatabaseConfiguration {
         });
         if let Some(name) = self.confirm_delete.clone() {
             ui.horizontal(|ui| {
-                ui.label(format!("Delete the alias {name}? The database itself is not deleted."));
+                ui.label(trs(format!("Delete the alias {name}? The database itself is not deleted.")));
                 if ui.add(crate::kit::cmd("Delete alias")).clicked() {
                     self.book.remove(&name);
                     match self.book.save(&self.book_path) {
@@ -407,14 +408,14 @@ impl DatabaseConfiguration {
         crate::layout::form_grid("driver-type").num_columns(2).show(ui, |ui| {
             labelled_text(ui, "Database Alias", &mut self.draft.name, "", false, 300.);
             ui.end_row();
-            let label = ui.label("Driver Type");
+            let label = ui.label(tr("Driver Type"));
             egui::ComboBox::from_id_salt("driver-type-list")
-.selected_text(self.draft.driver.label())
+.selected_text(told(self.draft.driver.label()))
 .width(300.)
 .show_ui(ui, |ui| {
                     // Only the installed drivers (the installer's Drivers branch); Modify keeps the alias's own type.
                     for driver in &self.drivers {
-                        ui.selectable_value(&mut self.draft.driver, *driver, driver.label());
+                        ui.selectable_value(&mut self.draft.driver, *driver, told(driver.label()));
                     }
                 })
 .response
@@ -425,20 +426,20 @@ impl DatabaseConfiguration {
         match self.draft.driver {
             Driver::Standalone => {
                 ui.add_enabled_ui(self.draft.replacing.is_none(), |ui| {
-                    ui.radio_value(&mut self.draft.standalone, Standalone::New, "Add a new standalone database and connection");
+                    ui.radio_value(&mut self.draft.standalone, Standalone::New, tr("Add a new standalone database and connection"));
                 });
-                ui.radio_value(&mut self.draft.standalone, Standalone::Existing, "Add a connection to an existing standalone database");
+                ui.radio_value(&mut self.draft.standalone, Standalone::Existing, tr("Add a connection to an existing standalone database"));
             }
             Driver::SqlServer => {
                 crate::layout::form_grid("sql-server-connection").num_columns(2).show(ui, |ui| {
                     labelled_text(ui, "Connection String", &mut self.draft.connection, "server,port/database", false, 300.);
                     ui.end_row();
                 });
-                ui.colored_label(SECONDARY, "server,port/database, or server\\instance/database for a named instance.");
-                ui.checkbox(&mut self.draft.project_checker, "Enable Project Checker")
-.on_hover_text("Lets Admin Superusers and Project Superusers run Tools > Project Checker.");
-                ui.checkbox(&mut self.draft.sql_logging, "Enable SQL Logging")
-.on_hover_text("Logs the SQL that SAM sends to this database, for testing and analysis.");
+                ui.colored_label(SECONDARY, tr("server,port/database, or server\\instance/database for a named instance."));
+                ui.checkbox(&mut self.draft.project_checker, tr("Enable Project Checker"))
+.on_hover_text(tr("Lets Admin Superusers and Project Superusers run Tools > Project Checker."));
+                ui.checkbox(&mut self.draft.sql_logging, tr("Enable SQL Logging"))
+.on_hover_text(tr("Logs the SQL that SAM sends to this database, for testing and analysis."));
                 keystore(ui, &mut self.draft.keystore);
             }
         }
@@ -478,7 +479,7 @@ impl DatabaseConfiguration {
             ui.end_row();
         });
         ui.add_space(crate::layout::SP_SM);
-        ui.label(RichText::new("Base Currency").font(crate::theme::semibold(crate::theme::BODY)).color(BLUE_DEEP));
+        ui.label(RichText::new(tr("Base Currency")).font(crate::theme::semibold(crate::theme::BODY)).color(BLUE_DEEP));
         ui.indent("base-currency", |ui| {
             crate::layout::form_grid("base-currency-grid").num_columns(2).show(ui, |ui| {
                 labelled_text(ui, "Abbreviation", &mut new.currency_abbreviation, "USD", false, 120.);
@@ -511,12 +512,12 @@ impl DatabaseConfiguration {
     fn new_file_page(&mut self, ui: &mut egui::Ui) {
         let before = (self.draft.new.file.clone(), self.draft.new.load_sample);
         ui.horizontal(|ui| {
-            let label = ui.label("File Name");
+            let label = ui.label(tr("File Name"));
             crate::file_picker::path_box(ui, &mut self.draft.new.file, crate::file_picker::Kind::Save, "New standalone database", 330.)
 .labelled_by(label.id);
         });
-        ui.checkbox(&mut self.draft.new.load_sample, "Load sample data")
-.on_hover_text("Adds SAM's two sample projects (an office fit-out and a warehouse shelving upgrade).");
+        ui.checkbox(&mut self.draft.new.load_sample, tr("Load sample data"))
+.on_hover_text(tr("Adds SAM's two sample projects (an office fit-out and a warehouse shelving upgrade)."));
         if before != (self.draft.new.file.clone(), self.draft.new.load_sample) {
             self.test = None;
         }
@@ -545,7 +546,7 @@ impl DatabaseConfiguration {
     fn existing_file_page(&mut self, ui: &mut egui::Ui) {
         let before = self.draft.existing_file.clone();
         ui.horizontal(|ui| {
-            let label = ui.label("File Name");
+            let label = ui.label(tr("File Name"));
             crate::file_picker::path_box(ui, &mut self.draft.existing_file, crate::file_picker::Kind::Open, "Existing standalone database", 330.)
 .labelled_by(label.id);
         });
@@ -579,7 +580,7 @@ impl DatabaseConfiguration {
 
     fn public_login_page(&mut self, ui: &mut egui::Ui) {
         let before = (self.draft.public_user.clone(), self.draft.public_password.clone(), self.draft.public_group.clone());
-        ui.label(RichText::new("Enter public login information").font(crate::theme::semibold(crate::theme::BODY)).color(BLUE_DEEP));
+        ui.label(RichText::new(tr("Enter public login information")).font(crate::theme::semibold(crate::theme::BODY)).color(BLUE_DEEP));
         let kept = !self.draft.kept_password.is_empty();
         crate::layout::form_grid("public-login").num_columns(2).show(ui, |ui| {
             labelled_text(ui, "Public User Name", &mut self.draft.public_user, "", false, 260.);
@@ -589,7 +590,7 @@ impl DatabaseConfiguration {
             labelled_text(ui, "Public Group ID", &mut self.draft.public_group, "1", false, 80.);
             ui.end_row();
         });
-        ui.colored_label(SECONDARY, "The password is kept sealed for your Windows account; it is never written as plain text.");
+        ui.colored_label(SECONDARY, tr("The password is kept sealed for your Windows account; it is never written as plain text."));
         if before != (self.draft.public_user.clone(), self.draft.public_password.clone(), self.draft.public_group.clone()) {
             self.test = None;
         }
@@ -635,11 +636,11 @@ impl DatabaseConfiguration {
             }
             Some(Err(e)) => {
                 ui.add_space(crate::layout::SP_XS);
-                ui.colored_label(crate::theme::CRITICAL, format!("Test failed: {e}"));
+                ui.colored_label(crate::theme::CRITICAL, trs(format!("Test failed: {e}")));
             }
             None => {
                 ui.add_space(crate::layout::SP_XS);
-                ui.colored_label(SECONDARY, "Click Test. Save is available once the test passes.");
+                ui.colored_label(SECONDARY, tr("Click Test. Save is available once the test passes."));
             }
         }
     }
@@ -656,28 +657,28 @@ fn title_row(ui: &mut egui::Ui, title: &str) {
     ui.horizontal(|ui| {
         let (rect, _) = ui.allocate_exact_size(egui::vec2(22., 22.), egui::Sense::hover());
         crate::icons::paint(ui.painter(), rect, crate::icons::IconId::AppMark, true);
-        ui.label(RichText::new(title).font(crate::theme::semibold(crate::theme::HEADING)).color(BLUE_DEEP));
+        ui.label(RichText::new(told(title)).font(crate::theme::semibold(crate::theme::HEADING)).color(BLUE_DEEP));
     });
     crate::kit::rule(ui);
 }
 
 fn labelled_text(ui: &mut egui::Ui, label: &str, value: &mut String, hint: &str, password: bool, width: f32) {
-    let label = ui.label(label);
-    ui.add(egui::TextEdit::singleline(value).password(password).hint_text(hint).desired_width(width)).labelled_by(label.id);
+    let label = ui.label(told(label));
+    ui.add(egui::TextEdit::singleline(value).password(password).hint_text(told(hint)).desired_width(width)).labelled_by(label.id);
 }
 
 fn keystore(ui: &mut egui::Ui, keystore: &mut Keystore) {
     ui.add_space(crate::layout::SP_XS);
-    ui.label(RichText::new("Keystore").font(crate::theme::semibold(crate::theme::BODY)).color(BLUE_DEEP));
+    ui.label(RichText::new(tr("Keystore")).font(crate::theme::semibold(crate::theme::BODY)).color(BLUE_DEEP));
     ui.indent("keystore", |ui| {
-        ui.checkbox(&mut keystore.use_default, "Use default database keystore");
+        ui.checkbox(&mut keystore.use_default, tr("Use default database keystore"));
         ui.add_enabled_ui(!keystore.use_default, |ui| {
             ui.horizontal(|ui| {
-                let label = ui.label("Keystore file");
+                let label = ui.label(tr("Keystore file"));
                 crate::file_picker::path_box(ui, &mut keystore.file, crate::file_picker::Kind::Open, "Keystore file", 250.).labelled_by(label.id);
             });
             ui.horizontal(|ui| {
-                let label = ui.label("Key Name");
+                let label = ui.label(tr("Key Name"));
                 ui.add(egui::TextEdit::singleline(&mut keystore.key_name).desired_width(crate::layout::W_LONG)).labelled_by(label.id);
             });
         });
@@ -811,15 +812,15 @@ impl SignInWindow {
         let hide_configuration = self.book.hide_configuration;
         let checking = self.checking.is_some();
         ui.add_enabled_ui(!checking, |ui| crate::layout::form_grid("sign-in").num_columns(2).show(ui, |ui| {
-            let label = ui.label("Login Name");
+            let label = ui.label(tr("Login Name"));
             ui.add(egui::TextEdit::singleline(&mut self.login).cell_width(250.)).labelled_by(label.id);
             ui.end_row();
-            let label = ui.label("Password");
+            let label = ui.label(tr("Password"));
             ui.add(egui::TextEdit::singleline(&mut self.password).password(true).cell_width(250.)).labelled_by(label.id);
             ui.end_row();
-            let label = ui.label("Database");
+            let label = ui.label(tr("Database"));
             egui::ComboBox::from_id_salt("sign-in-database")
-.selected_text(self.alias.as_str())
+.selected_text(word(self.alias.as_str()))
 .width(250.)
 .show_ui(ui, |ui| {
                     for alias in &self.book.aliases {
@@ -841,11 +842,11 @@ impl SignInWindow {
         if checking {
             ui.horizontal(|ui| {
                 ui.spinner();
-                ui.label("the enterprise Integration API is checking the Login Name and password...");
+                ui.label(tr("the enterprise Integration API is checking the Login Name and password..."));
             });
         }
         if let Some(error) = &self.error {
-            ui.colored_label(crate::theme::CRITICAL, error);
+            ui.colored_label(crate::theme::CRITICAL, told(error));
         }
         let pressed = footer(ui, &[("Connect", alias.is_some() && !checking, true), ("Cancel", !checking, false)]);
         if pressed[1] {

@@ -3,6 +3,7 @@
 //! and row height. SAM uses the same dialog body as View > Table Font and Row (`layouts::table_font_and_row`) and the
 //! same settings (`TableLook`), kept per window beside the workspace in `<workspace>.window-tables.json` (the standard behaviour keeps
 //! them with the window's layout for the user; they are display settings, not project data).
+use crate::lang::told;
 use eframe::egui;
 use sam_domain::layouts::{ActivityLayout, TableLook};
 use std::collections::BTreeMap;
@@ -84,7 +85,7 @@ fn save(ctx: &egui::Context, workspace: &Path, window: &str, look: TableLook) ->
 
 /// A row's text in the window's font: size, bold and italic, and colour (`#RRGGBB`).
 pub(crate) fn text(look: &TableLook, words: &str) -> egui::RichText {
-    let mut t = egui::RichText::new(words);
+    let mut t = egui::RichText::new(told(words));
     if let Some(size) = look.font_size {
         t = t.size(crate::theme::snap(f32::from(size)));
     }
@@ -137,7 +138,7 @@ pub(crate) fn show(ctx: &egui::Context, workspace: &Path, editor: &mut Editor) -
             });
         });
         if let Err(e) = &valid {
-            ui.colored_label(crate::theme::CRITICAL, e);
+            ui.colored_label(crate::theme::CRITICAL, told(e));
         }
     });
     if done.is_none() && crate::kit::dismissed(&window) {

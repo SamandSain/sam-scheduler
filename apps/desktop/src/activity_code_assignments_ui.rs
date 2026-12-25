@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs};
 use crate::{app::App, dialogs::Dialog, theme::*};
 use eframe::egui;
 use crate::grid_role::GridRole;
@@ -124,14 +125,14 @@ impl App {
         let rows = match sam_commands::activity_code_assignments(doc) {
             Ok(rows) => rows,
             Err(e) => {
-                ui.colored_label(CRITICAL, e);
+                ui.colored_label(CRITICAL, told(e));
                 return;
             }
         };
         let codes = match sam_commands::activity_code_directory(doc) {
             Ok(rows) => rows,
             Err(e) => {
-                ui.colored_label(CRITICAL, e);
+                ui.colored_label(CRITICAL, told(e));
                 return;
             }
         };
@@ -202,7 +203,7 @@ impl App {
         } else {
             "Assign Activity Code"
         });
-        ui.label(format!(
+        ui.label(trs(format!(
             "Activity: {} | {}",
             draft.activity_id,
             draft
@@ -211,14 +212,14 @@ impl App {
 .get(&draft.activity_id)
 .map(String::as_str)
 .unwrap_or("")
-));
+)));
         let Some(s) = &self.session else {
             return (false, Some(Err("No open project".into())));
         };
         let codes = match sam_commands::activity_code_directory(&draft.document) {
             Ok(rows) => rows,
             Err(e) => {
-                ui.colored_label(CRITICAL, e);
+                ui.colored_label(CRITICAL, told(e));
                 return (crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked() && draft.request_close(), None);
             }
         };
@@ -227,20 +228,20 @@ impl App {
         let mut close = false;
         if draft.original.is_some() {
             let code = codes.iter().find(|c| c.id == draft.code_id);
-            ui.label(format!(
+            ui.label(trs(format!(
                 "Activity Code: {} | {}",
                 draft.code_id,
                 code.map_or("Unavailable", |c| c.name.as_str())
-));
+)));
             let old = draft.original.as_deref().unwrap();
             let value = code.and_then(|c| c.values.iter().find(|v| v.id == old));
-            ui.label(format!(
+            ui.label(trs(format!(
                 "Current value: {} | {}",
                 old,
                 value.map_or("Unavailable", |v| v.name.as_str())
-));
+)));
         } else {
-            let label = ui.label("Activity Code");
+            let label = ui.label(tr("Activity Code"));
             let previous = draft.code_id.clone();
             egui::ComboBox::from_id_salt("assignment-code")
 .selected_text(codes.iter().find(|c| c.id == draft.code_id).map_or_else(
@@ -271,7 +272,7 @@ impl App {
         }
         if !draft.clear {
             let code = codes.iter().find(|c| c.id == draft.code_id);
-            let label = ui.label("Code value");
+            let label = ui.label(tr("Code value"));
             egui::ComboBox::from_id_salt("assignment-value")
 .selected_text(
                     code.and_then(|c| c.values.iter().find(|v| v.id == draft.value_id))
@@ -300,7 +301,7 @@ impl App {
         }
         crate::kit::rule(ui);
         if draft.discard {
-            ui.colored_label(COPPER_TEXT, "Discard this unsaved code assignment?");
+            ui.colored_label(COPPER_TEXT, tr("Discard this unsaved code assignment?"));
             ui.horizontal(|ui| {
                 if ui.add(crate::kit::cmd("Discard assignment draft")).clicked() {
                     close = true;

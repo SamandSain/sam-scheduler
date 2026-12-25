@@ -2,6 +2,7 @@
 //! and `Kind::Period` (labels, which fields are choices or keys, titles, hints, the record they
 //! build) and the tab's list. Edited by the financial-period bundles only; a financial calendar is
 //! a date dictionary, not a working calendar.
+use crate::lang::{told, tr, trs};
 use super::{Draft, Kind, Removal, StoreAsk, View, edit_button, total_text};
 use eframe::egui;
 use sam_domain::finance::Record;
@@ -71,7 +72,7 @@ pub(super) fn choice_options(i: usize, v: &View) -> Vec<(String, String)> {
 pub(super) fn list(ui: &mut egui::Ui, v: &View, ok: bool, start: &mut Option<Draft>, removal: &mut Option<Removal>, store: &mut Option<StoreAsk>) {
     let range = crate::rate_display::financial_periods();
     if !range.is_open() {
-        ui.small(format!("Showing {} (Edit > User Preferences > Financial Periods).", range.words()));
+        ui.small(trs(format!("Showing {} (Edit > User Preferences > Financial Periods).", range.words())));
     }
     let has_calendar = v.records.iter().any(|r| matches!(r, Record::Calendar { .. }));
     ui.horizontal_wrapped(|ui| {
@@ -84,18 +85,18 @@ pub(super) fn list(ui: &mut egui::Ui, v: &View, ok: bool, start: &mut Option<Dra
     });
     if let Some(report) = &v.report {
         for notice in &report.notices {
-            ui.colored_label(super::COPPER_TEXT, notice);
+            ui.colored_label(super::COPPER_TEXT, told(notice));
         }
     }
     if !has_calendar {
-        ui.label("No financial calendars in this project. Add a calendar first, then its periods.");
+        ui.label(tr("No financial calendars in this project. Add a calendar first, then its periods."));
     }
     if let Some(report) = &v.report
         && !report.planned_expenses_unavailable.is_empty()
     {
-        egui::CollapsingHeader::new("Unavailable planned expense projections").show(ui, |ui| {
+        egui::CollapsingHeader::new(tr("Unavailable planned expense projections")).show(ui, |ui| {
             for notice in &report.planned_expenses_unavailable {
-                ui.label(notice);
+                ui.label(told(notice));
             }
         });
     }
@@ -103,7 +104,7 @@ pub(super) fn list(ui: &mut egui::Ui, v: &View, ok: bool, start: &mut Option<Dra
         if let Record::Calendar { id, name, default } = r {
             ui.separator();
             ui.horizontal_wrapped(|ui| {
-                ui.strong(format!("Calendar {id} | {name}{}", if *default { " (default)" } else { "" }));
+                ui.strong(trs(format!("Calendar {id} | {name}{}", if *default { " (default)" } else { "" })));
                 if edit_button(ui, ok, format!("Edit calendar {id}…")) {
                     *start = Some(Draft::new(Kind::Calendar, Some(r)));
                 }
@@ -123,13 +124,13 @@ pub(super) fn list(ui: &mut egui::Ui, v: &View, ok: bool, start: &mut Option<Dra
                     any = true;
                     let stored = v.report.as_ref().and_then(|r| r.stored_periods.iter().find(|s| s.period_id == *pid));
                     ui.horizontal_wrapped(|ui| {
-                        ui.label(format!("Period {pid} | {pname} | {} to {}", crate::rate_display::date(from), crate::rate_display::date(to)));
+                        ui.label(trs(format!("Period {pid} | {pname} | {} to {}", crate::rate_display::date(from), crate::rate_display::date(to))));
                         let text = format!("{pid} | {pname} | {from} to {to}");
                         if let Some(s) = stored {
-                            ui.label(format!(
+                            ui.label(trs(format!(
                                 "Stored at Data Date {}: {} rows, actual cost {}, actual hours {}",
                                 crate::gantt::display_date_time(&s.data_date, false), s.row_count, total_text(&s.actual_cost), crate::rate_display::units(&s.actual_units_hours)
-));
+)));
                             if edit_button(ui, ok, format!("Replace stored performance {pid}…")) {
                                 *store = Some(StoreAsk { period_id: pid.clone(), text: text.clone(), replace: true });
                             }
@@ -148,20 +149,20 @@ pub(super) fn list(ui: &mut egui::Ui, v: &View, ok: bool, start: &mut Option<Dra
                     });
                     if let Some(report) = &v.report {
                         for amount in report.planned_expenses_by_period.iter().filter(|a| a.period_id.as_deref() == Some(pid)) {
-                            ui.label(format!("Planned expenses {}", crate::rate_display::money(&amount.currency, &amount.planned)));
+                            ui.label(trs(format!("Planned expenses {}", crate::rate_display::money(&amount.currency, &amount.planned))));
                         }
                     }
                     if let Some(rows) = v.records.iter().find_map(|record| match record {
                         Record::PeriodPerformance { period_id, rows, .. } if period_id == pid => Some(rows),
                         _ => None,
                     }) {
-                        egui::CollapsingHeader::new(format!("Posted assignments ({})", rows.len()))
+                        egui::CollapsingHeader::new(trs(format!("Posted assignments ({})", rows.len())))
 .id_salt(("posted-assignments", pid))
 .show(ui, |ui| {
                                 for row in rows {
                                     let hours = row.actual_units_hours.as_deref().map(crate::rate_display::units).unwrap_or_else(|| "Unavailable".into());
                                     let cost = crate::costs::label(row.actual_cost.as_ref());
-                                    ui.label(format!("{} / {} | Actual hours {} | Actual cost {}", row.activity_id, row.resource_id, hours, cost));
+                                    ui.label(trs(format!("{} / {} | Actual hours {} | Actual cost {}", row.activity_id, row.resource_id, hours, cost)));
                                 }
                             });
                     }
@@ -169,14 +170,14 @@ pub(super) fn list(ui: &mut egui::Ui, v: &View, ok: bool, start: &mut Option<Dra
             }
             if let Some(report) = &v.report {
                 for amount in report.planned_expenses_by_period.iter().filter(|a| a.calendar_id == *id && a.period_id.is_none()) {
-                    ui.label(format!("Planned expenses outside this calendar's periods: {}", crate::rate_display::money(&amount.currency, &amount.planned)));
+                    ui.label(trs(format!("Planned expenses outside this calendar's periods: {}", crate::rate_display::money(&amount.currency, &amount.planned))));
                 }
             }
             if !any && hidden == 0 {
-                ui.label("No periods in this calendar.");
+                ui.label(tr("No periods in this calendar."));
             }
             if hidden > 0 {
-                ui.small(format!("{hidden} period(s) outside the displayed range are not listed."));
+                ui.small(trs(format!("{hidden} period(s) outside the displayed range are not listed.")));
             }
         }
     }

@@ -2,6 +2,7 @@
 //! Name, Risk Category, Risk Type, Risk Status, Risk Owner) with Assign and Remove under the list. SAM keeps a
 //! risk's activity links in its own register (`ProjectRisk::activity_ids`), so the tab reads them from there and
 //! assigns or removes through the same reviewed SaveRisk command the Project Risks window uses.
+use crate::lang::{told, tr};
 use crate::app::App;
 use eframe::egui;
 use sam_commands::Command;
@@ -12,7 +13,7 @@ impl App {
         let records = match risk::risks_of(doc) {
             Ok(records) => records,
             Err(error) => {
-                ui.colored_label(crate::theme::CRITICAL, error);
+                ui.colored_label(crate::theme::CRITICAL, told(error));
                 return;
             }
         };
@@ -37,7 +38,7 @@ impl App {
                 ui.label(&r.name);
                 ui.label(r.category.as_deref().unwrap_or(""));
                 ui.label(r.compat.as_ref().and_then(|p| p.mapped.get("risk_type")).map(String::as_str).unwrap_or(""));
-                ui.label(r.status.label());
+                ui.label(told(r.status.label()));
                 ui.label(owner_name(&r.owner_resource_id));
                 ui.end_row();
             }
@@ -45,7 +46,7 @@ impl App {
         let open: Vec<&risk::ProjectRisk> = records.iter().filter(|r| !r.activity_ids.iter().any(|a| a == activity_id)).collect();
         ui.horizontal(|ui| {
             ui.add_enabled_ui(editable && !open.is_empty(), |ui| {
-                ui.menu_button("Assign", |ui| {
+                ui.menu_button(tr("Assign"), |ui| {
                     for r in &open {
                         if ui.button(format!("{}  {}", r.id, r.name)).clicked() {
                             let mut next = (*r).clone();
@@ -57,7 +58,7 @@ impl App {
                 });
             });
             let selected = picked.as_ref().and_then(|id| records.iter().find(|r| &r.id == id));
-            if ui.add_enabled(editable && selected.is_some(), crate::kit::cmd("Remove")).on_hover_text("Unassign the picked risk from the activity").clicked() {
+            if ui.add_enabled(editable && selected.is_some(), crate::kit::cmd("Remove")).on_hover_text(tr("Unassign the picked risk from the activity")).clicked() {
                 if let Some(r) = selected {
                     let mut next = r.clone();
                     next.activity_ids.retain(|a| a != activity_id);

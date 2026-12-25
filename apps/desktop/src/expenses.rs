@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs, word};
 use crate::{app::App, dialogs::Dialog, theme::*};
 use eframe::egui;
 use sam_commands::Command;
@@ -95,7 +96,7 @@ impl Draft {
 }
 
 fn text(ui: &mut egui::Ui, label: &str, value: &mut String, enabled: bool) {
-    let l = ui.label(label);
+    let l = ui.label(told(label));
     ui.add_enabled_ui(enabled, |ui| {
         ui.add_sized([310., 24.], egui::TextEdit::singleline(value))
     })
@@ -149,7 +150,7 @@ impl App {
         }
         if picked.as_ref().is_some_and(|id| !rows.iter().any(|r| &r.id == id)) { picked = None; }
         if let Err(e) = &support {
-            ui.colored_label(CRITICAL, e);
+            ui.colored_label(CRITICAL, told(e));
         }
         ui.horizontal(|ui| {
             if ui.add_enabled(support.is_ok(), crate::kit::cmd("Add")).clicked() {
@@ -174,10 +175,10 @@ impl App {
                     let fill = crate::file_grid::RowFill::begin(ui);
                     let resp = ui.horizontal(|ui| {
                         let resp = fill.cell(ui, picked.as_deref() == Some(r.id.as_str()), item);
-                        if ui.add_enabled(support.is_ok(), egui::Button::new(format!("Edit {}…", r.id))).clicked() {
+                        if ui.add_enabled(support.is_ok(), egui::Button::new(trs(format!("Edit {}…", r.id)))).clicked() {
                             self.open_dialog(Dialog::Expense { draft: Box::new(Draft::new(activity.into(), Some(r))) });
                         }
-                        if ui.add_enabled(support.is_ok(), egui::Button::new(format!("Remove {}…", r.id))).clicked() {
+                        if ui.add_enabled(support.is_ok(), egui::Button::new(trs(format!("Remove {}…", r.id)))).clicked() {
                             self.open_dialog(Dialog::RemoveExpense { id: r.id.clone(), name: r.name.clone() });
                         }
                         resp
@@ -188,7 +189,7 @@ impl App {
                     }
                     ui.label(crate::cost_accounts::label(doc, r.cost_account.as_ref()));
                     ui.label(crate::expense_categories::label(doc, r.category.as_ref()));
-                    ui.label(r.accrual_type.unwrap_or(AccrualType::Unspecified).label());
+                    ui.label(told(r.accrual_type.unwrap_or(AccrualType::Unspecified).label()));
                     ui.label(cost(calc.as_ref().and_then(|c| c.planned.as_ref())));
                     ui.label(cost(r.actual_cost.as_ref()));
                     ui.label(cost(r.remaining_cost.as_ref()));
@@ -199,7 +200,7 @@ impl App {
             });
         });
         if unrecognized {
-            ui.colored_label(CRITICAL, "Unrecognized expense kept. Editing and reporting are blocked; a SAM project export keeps it.");
+            ui.colored_label(CRITICAL, tr("Unrecognized expense kept. Editing and reporting are blocked; a SAM project export keeps it."));
         }
         if let Some(id) = &picked { ui.data_mut(|d| d.insert_temp(pick_key, id.clone())); } else { ui.data_mut(|d| d.remove_temp::<String>(pick_key)); }
     }
@@ -215,9 +216,9 @@ impl App {
         } else {
             "Add Activity Expense"
         });
-        ui.label(format!("Activity: {} | Manual local inputs", d.activity_id));
+        ui.label(trs(format!("Activity: {} | Manual local inputs", d.activity_id)));
         ui.small(
-            "Blank means unknown; 0 is explicit zero. Money requires currency and amount together.",
+            tr("Blank means unknown; 0 is explicit zero. Money requires currency and amount together."),
 );
         let height = (ui.ctx().content_rect().height() - 225.).clamp(160., 360.);
         egui::ScrollArea::vertical()
@@ -230,21 +231,21 @@ impl App {
                         text(ui, "Expense name", &mut d.fields.name, true);
                         text(ui, "Vendor", &mut d.fields.vendor, true);
                         if let Some(s) = &self.session {
-                            let label = ui.label("Expense category");
+                            let label = ui.label(tr("Expense category"));
                             let rows =
                                 sam_domain::expense_categories::recognized_rows(s.document());
                             egui::ComboBox::from_id_salt("expense-category")
 .width(310.)
-.selected_text(crate::expense_categories::label(
+.selected_text(word(crate::expense_categories::label(
                                     s.document(),
                                     d.fields.category.as_ref(),
-))
+)))
 .show_ui(ui, |ui| {
                                     use sam_domain::expense_categories::CategoryAssignment;
                                     ui.selectable_value(
                                         &mut d.fields.category,
                                         Some(CategoryAssignment::Unassigned),
-                                        "Unassigned",
+                                        tr("Unassigned"),
 );
                                     if let Ok(rows) = &rows {
                                         for row in rows {
@@ -263,7 +264,7 @@ impl App {
                             ui.end_row();
                         }
                         if let Some(s) = &self.session {
-                            let label = ui.label("Cost account");
+                            let label = ui.label(tr("Cost account"));
                             // The enterprise (workspace) accounts and the project's own: choosing a workspace account gives the
                             // project its own copy through the ordinary save command when the expense is saved.
                             let rows = sam_domain::cost_accounts::recognized_rows(s.document()).map(|own| {
@@ -271,17 +272,17 @@ impl App {
                             });
                             egui::ComboBox::from_id_salt("expense-cost-account")
 .width(310.)
-.selected_text(crate::cost_accounts::label_with(
+.selected_text(word(crate::cost_accounts::label_with(
                                     s.document(),
                                     &workspace_accounts,
                                     d.fields.cost_account.as_ref(),
-))
+)))
 .show_ui(ui, |ui| {
                                     use sam_domain::cost_accounts::AccountAssignment;
                                     ui.selectable_value(
                                         &mut d.fields.cost_account,
                                         Some(AccountAssignment::Unassigned),
-                                        "Unassigned",
+                                        tr("Unassigned"),
 );
                                     if let Ok(rows) = &rows {
                                         for row in rows {
@@ -299,14 +300,14 @@ impl App {
 .labelled_by(label.id);
                             ui.end_row();
                         }
-                        let label = ui.label("Accrual type");
+                        let label = ui.label(tr("Accrual type"));
                         egui::ComboBox::from_id_salt("expense-accrual-type")
 .width(310.)
 .selected_text(
-                                d.fields
+                                told(d.fields
 .accrual_type
 .unwrap_or(AccrualType::Unspecified)
-.label(),
+.label()),
 )
 .show_ui(ui, |ui| {
                                 for t in [
@@ -318,7 +319,7 @@ impl App {
                                     ui.selectable_value(
                                         &mut d.fields.accrual_type,
                                         Some(t),
-                                        t.label(),
+                                        told(t.label()),
 );
                                 }
                             })
@@ -340,11 +341,11 @@ impl App {
                         }
                     });
             });
-        ui.small("Amounts are exact; there is no currency conversion or automatic actuals. Costs are spread by the activity's start and finish or evenly over working hours.");
-        ui.small("Expense edits keep the schedule; saved performance may become out of date and accepted leveling is cleared (Undo is available).");
+        ui.small(tr("Amounts are exact; there is no currency conversion or automatic actuals. Costs are spread by the activity's start and finish or evenly over working hours."));
+        ui.small(tr("Expense edits keep the schedule; saved performance may become out of date and accepted leveling is cleared (Undo is available)."));
         let (mut close, mut outcome) = (false, None);
         if d.discard {
-            ui.colored_label(COPPER_TEXT, "Discard this unsaved expense draft?");
+            ui.colored_label(COPPER_TEXT, tr("Discard this unsaved expense draft?"));
             ui.horizontal(|ui| {
                 if ui.add(crate::kit::cmd("Discard draft")).clicked() {
                     close = true;
@@ -357,9 +358,9 @@ impl App {
             ui.horizontal(|ui| {
                 if ui
 .button(if d.replace {
-                        "Replace expense"
+                        tr("Replace expense")
                     } else {
-                        "Add expense"
+                        tr("Add expense")
                     })
 .clicked()
                 {
@@ -382,7 +383,7 @@ impl App {
         path: &mut String,
 ) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Cost Account Report");
-        ui.small("Every expense in the project, with the category and cost account it is charged to.");
+        ui.small(tr("Every expense in the project, with the category and cost account it is charged to."));
         let Some(s) = &self.session else {
             return (true, None);
         };
@@ -405,10 +406,10 @@ impl App {
         });
         match &valid {
             Err(e) => {
-                ui.colored_label(CRITICAL, e);
+                ui.colored_label(CRITICAL, told(e));
             }
             Ok(r) => {
-                ui.label(format!("{} | Data date {}", r.project_id, crate::rate_display::date(&r.data_date)));
+                ui.label(trs(format!("{} | Data date {}", r.project_id, crate::rate_display::date(&r.data_date))));
                 let height = (ui.ctx().content_rect().height() - 245.).clamp(100., 330.);
                 egui::ScrollArea::vertical()
 .id_salt("expense-report-rows")
@@ -416,14 +417,14 @@ impl App {
 .auto_shrink([false, true])
 .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
 .show(ui, |ui| {
-                        ui.collapsing(format!("Expense categories ({})", r.categories.len()), |ui| {
-                            if r.categories.is_empty() { ui.label("No expense categories are defined."); }
+                        ui.collapsing(trs(format!("Expense categories ({})", r.categories.len())), |ui| {
+                            if r.categories.is_empty() { ui.label(tr("No expense categories are defined.")); }
                             for row in &r.categories { ui.label(format!("{} | {}", row.id, row.name)); }
                         });
-                        ui.collapsing(format!("Cost accounts ({})", r.cost_accounts.len()), |ui| {
-                            if r.cost_accounts.is_empty() { ui.label("No cost accounts are defined."); }
+                        ui.collapsing(trs(format!("Cost accounts ({})", r.cost_accounts.len())), |ui| {
+                            if r.cost_accounts.is_empty() { ui.label(tr("No cost accounts are defined.")); }
                             for row in &r.cost_accounts {
-                                ui.label(format!("{} | {} | Parent: {}",row.id,row.name,row.parent_id.as_deref().unwrap_or("Root")));
+                                ui.label(trs(format!("{} | {} | Parent: {}",row.id,row.name,row.parent_id.as_deref().unwrap_or("Root"))));
                                 if !row.description.is_empty() { ui.label(&row.description); }
                             }
                         });
@@ -437,8 +438,8 @@ impl App {
                                     "{} | {} | {}",
                                     row.input.activity_id, row.input.id, row.input.name
 ));
-                                ui.label(format!("Category: {}", row.category_name.as_deref().unwrap_or("Unassigned")));
-                                ui.label(format!("Cost account: {}", crate::cost_accounts::label(s.document(), row.input.cost_account.as_ref())));
+                                ui.label(trs(format!("Category: {}", row.category_name.as_deref().unwrap_or("Unassigned"))));
+                                ui.label(trs(format!("Cost account: {}", crate::cost_accounts::label(s.document(), row.input.cost_account.as_ref()))));
                                 crate::layout::table_grid("expense-results").num_columns(4)
 .show(ui, |ui| {
                                         for (i, (label, value)) in [
@@ -450,7 +451,7 @@ impl App {
 .into_iter()
 .enumerate()
                                         {
-                                            ui.label(label);
+                                            ui.label(told(label));
                                             ui.label(value);
                                             if i % 2 == 1 {
                                                 ui.end_row();
@@ -458,25 +459,25 @@ impl App {
                                         }
                                     });
                                 for note in &row.notes {
-                                    ui.small(note);
+                                    ui.small(told(note));
                                 }
                                 if let Some(event) = &row.planned_accrual.event {
-                                    ui.label(format!("Planned endpoint: {} | {}", crate::rate_display::date(&event.date), money(Some(&event.amount))));
-                                    ui.small("A projection from the schedule; not a posted entry or a recorded accrual.");
+                                    ui.label(trs(format!("Planned endpoint: {} | {}", crate::rate_display::date(&event.date), money(Some(&event.amount)))));
+                                    ui.small(tr("A projection from the schedule; not a posted entry or a recorded accrual."));
                                 } else if let Some(d) = &row.planned_accrual.distribution {
-                                    ui.label(format!("Uniform planned: {} over {}", crate::rate_display::money(&d.total.currency, &d.total.amount), crate::rate_display::units_number(d.working_hours)))
-.on_hover_text(format!("{} {} exactly", d.total.currency, crate::rate_display::exact(&d.total.amount)));
-                                    ui.small("Local activity-calendar projection; exact fractions in each hover. Not reference-verified.");
-                                    ui.collapsing(format!("Working intervals ({})", d.intervals.len()), |ui| {
-                                        ui.label(format!("Calendar: {} | Per hour: {}", d.calendar_id, crate::rate_display::money(&d.amount_per_hour.currency, &d.amount_per_hour.amount)))
-.on_hover_text(format!("{} {} exactly", d.amount_per_hour.currency, crate::rate_display::exact(&d.amount_per_hour.amount)));
+                                    ui.label(trs(format!("Uniform planned: {} over {}", crate::rate_display::money(&d.total.currency, &d.total.amount), crate::rate_display::units_number(d.working_hours))))
+.on_hover_text(trs(format!("{} {} exactly", d.total.currency, crate::rate_display::exact(&d.total.amount))));
+                                    ui.small(tr("Local activity-calendar projection; exact fractions in each hover. Not reference-verified."));
+                                    ui.collapsing(trs(format!("Working intervals ({})", d.intervals.len())), |ui| {
+                                        ui.label(trs(format!("Calendar: {} | Per hour: {}", d.calendar_id, crate::rate_display::money(&d.amount_per_hour.currency, &d.amount_per_hour.amount))))
+.on_hover_text(trs(format!("{} {} exactly", d.amount_per_hour.currency, crate::rate_display::exact(&d.amount_per_hour.amount))));
                                         for i in &d.intervals {
-                                            ui.label(format!("{} to {} | {} | {}", crate::rate_display::date(&i.start), crate::rate_display::date(&i.finish), crate::rate_display::units_number(i.working_hours), crate::rate_display::money(&i.amount.currency, &i.amount.amount)))
-.on_hover_text(format!("{} {} exactly", i.amount.currency, crate::rate_display::exact(&i.amount.amount)));
+                                            ui.label(trs(format!("{} to {} | {} | {}", crate::rate_display::date(&i.start), crate::rate_display::date(&i.finish), crate::rate_display::units_number(i.working_hours), crate::rate_display::money(&i.amount.currency, &i.amount.amount))))
+.on_hover_text(trs(format!("{} {} exactly", i.amount.currency, crate::rate_display::exact(&i.amount.amount))));
                                         }
                                     });
                                 } else if let Some(reason) = &row.planned_accrual.unavailable {
-                                    ui.small(format!("Planned accrual unavailable: {reason}"));
+                                    ui.small(trs(format!("Planned accrual unavailable: {reason}")));
                                 }
                             });
                         }
@@ -484,9 +485,9 @@ impl App {
             }
         }
         crate::kit::rule(ui);
-        let l = ui.label("Save the report as");
+        let l = ui.label(tr("Save the report as"));
         crate::file_picker::path_box(ui, path, crate::file_picker::Kind::Save, "New expense report path", f32::INFINITY).labelled_by(l.id);
-        ui.small("JSON includes every activity row and the inputs behind it. An existing file is never overwritten.");
+        ui.small(tr("JSON includes every activity row and the inputs behind it. An existing file is never overwritten."));
         let (mut close, mut outcome) = (false, None);
         ui.horizontal(|ui| {
             if ui

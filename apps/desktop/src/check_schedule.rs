@@ -1,3 +1,4 @@
+use crate::lang::{tr, trs, word};
 use crate::grid_role::CellWidth;
 use crate::{app::App, dialogs::Dialog};
 use eframe::egui;
@@ -97,7 +98,7 @@ impl App {
             // r19: no empty shortcut text, which named the button "Save " (trailing space) in the accessibility tree.
             let (caption, act) = if draft.approval.is_some() { ("Commit", 6) } else { ("Save", 1) };
             if crate::dialogs::column_button(ui, crate::kit::cmd(caption))
-.on_hover_text("Keep these checks and targets with the project")
+.on_hover_text(tr("Keep these checks and targets with the project"))
 .clicked()
             {
                 action = act;
@@ -113,7 +114,7 @@ impl App {
             action = 5;
         }
         ui.horizontal(|ui| {
-            ui.label(egui::RichText::new("Use Check Schedule Parameters from").family(crate::theme::semibold_family()));
+            ui.label(egui::RichText::new(tr("Use Check Schedule Parameters from")).family(crate::theme::semibold_family()));
             ui.add_space(crate::layout::SP_MD);
             crate::compat_fields::shown_field(ui, &project, "Use Check Schedule Parameters from", 300.);
         });
@@ -127,10 +128,10 @@ impl App {
                         ui.label("");
                         ui.label("");
                         ui.label("");
-                        crate::theme::strong(ui, "Target");
+                        crate::theme::strong(ui, tr("Target"));
                         ui.end_row();
                         for i in 0..LABELS.len() {
-                            ui.checkbox(&mut settings.enabled[i], LABELS[i]);
+                            ui.checkbox(&mut settings.enabled[i], word(LABELS[i]));
                             let threshold = match i {
                                 3 => Some(&mut settings.long_lag),
                                 7 => Some(&mut settings.large_float),
@@ -140,7 +141,7 @@ impl App {
                             match threshold {
                                 Some(threshold) => {
                                     ui.add(egui::TextEdit::singleline(threshold).cell_width(80.).horizontal_align(egui::Align::RIGHT))
-.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::TextInput, true, format!("{} threshold", NAMES[i])));
+.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::TextInput, true, trs(format!("{} threshold", NAMES[i]))));
                                 }
                                 None => {
                                     ui.label("");
@@ -152,18 +153,18 @@ impl App {
                             });
                             ui.horizontal(|ui| {
                                 ui.add(egui::TextEdit::singleline(&mut settings.targets[i]).cell_width(52.).horizontal_align(egui::Align::RIGHT))
-.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::TextInput, true, format!("{} target", NAMES[i])));
+.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::TextInput, true, trs(format!("{} target", NAMES[i]))));
                                 ui.label(if i == 13 { "" } else { "%" });
                             });
                             ui.end_row();
                         }
                         for (index, name) in DANGLING_NAMES.into_iter().enumerate() {
-                            ui.checkbox(&mut settings.dangling.enabled[index], name);
+                            ui.checkbox(&mut settings.dangling.enabled[index], word(name));
                             ui.label("");
                             ui.label("<");
                             ui.horizontal(|ui| {
                                 ui.add(egui::TextEdit::singleline(&mut settings.dangling.targets[index]).cell_width(52.).horizontal_align(egui::Align::RIGHT))
-.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::TextInput, true, format!("{name} target")));
+.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::TextInput, true, trs(format!("{name} target"))));
                                 ui.label("%");
                             });
                             ui.end_row();
@@ -172,18 +173,18 @@ impl App {
             });
         ui.add_space(crate::layout::SP_SM);
         ui.horizontal(|ui| {
-            let label = ui.label("Save Report To");
+            let label = ui.label(tr("Save Report To"));
             crate::file_picker::path_box(ui, &mut settings.report_path, crate::file_picker::Kind::Save, "Save Report To", 420.).labelled_by(label.id);
         });
-        ui.checkbox(&mut settings.overwrite, "Overwrite Existing");
+        ui.checkbox(&mut settings.overwrite, tr("Overwrite Existing"));
         if draft.approval.is_some() {
-            ui.label(format!("Review the settings for {}. Commit keeps them with the project if it has not changed since Save.", draft.project));
+            ui.label(trs(format!("Review the settings for {}. Commit keeps them with the project if it has not changed since Save.", draft.project)));
         }
         if action == 5 {
             draft.help_open = !draft.help_open;
         }
         if draft.help_open {
-            ui.label("Select checks and set their targets and thresholds. Check Schedule runs the report. Enter a filename to create a report file. Preview and commit the settings to save them for this project.");
+            ui.label(tr("Select checks and set their targets and thresholds. Check Schedule runs the report. Enter a filename to create a report file. Preview and commit the settings to save them for this project."));
         }
         if action == 3 {
             let path = std::mem::take(&mut settings.report_path);

@@ -3,6 +3,7 @@
 //! what OK keeps is what SAM's sanitizer returns. The standard behaviour keeps these notes as HTML (OBS obs_descr, for one), so SAM keeps
 //! the sanitized HTML; a plain note saved by an earlier SAM build shows as written and opens in the editor as a
 //! paragraph. Print writes the note as a page beside the workspace; Copy puts its text on the clipboard.
+use crate::lang::told;
 use eframe::egui;
 
 /// The editor window while it is open: the note's HTML as typed and the toolbar's prompts.
@@ -67,7 +68,7 @@ pub(crate) fn show_note(ui: &mut egui::Ui, id_salt: &str, note: &str, size: egui
                     }
                 }
             } else {
-                ui.label(note);
+                ui.label(told(note));
             }
         });
     });
@@ -121,7 +122,7 @@ pub(crate) fn show_editor(ctx: &egui::Context, id: &str, editor: &mut Editor) ->
         }
         crate::rich_editor::show(ui, &format!("html-note-editor-{id}"), &mut editor.state, &mut editor.text, 14);
         if let Some(e) = &editor.error {
-            ui.colored_label(crate::theme::CRITICAL, e);
+            ui.colored_label(crate::theme::CRITICAL, told(e));
         }
         ui.horizontal(|ui| {
             ui.add_space(400.);

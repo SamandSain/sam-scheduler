@@ -44,6 +44,14 @@ pub struct RevisionHistory {
 
 pub const REVISION_HISTORY_LIMIT: i64 = 200;
 
+/// What one saved version of a shared project changed. `changes` is None for the first version there is.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RevisionChanges {
+    pub project_id: String,
+    pub revision: i64,
+    pub changes: Option<crate::version_changes::VersionChanges>,
+}
+
 /// The digest that identifies a project state; the same text digest `sam-storage` records for a save.
 pub fn state_digest(state: &ProjectState) -> Result<String, String> {
     serde_json::to_string(state).map(|payload| sam_domain::sha256(payload.as_bytes())).map_err(|error| error.to_string())

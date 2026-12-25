@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs, word};
 use crate::app::App;
 use eframe::egui;
 use sam_commands::Command;
@@ -47,7 +48,7 @@ fn title_matches(title: &str, search: &str) -> bool {
 
 fn optional_text(ui: &mut egui::Ui, title: &str, value: &mut Option<String>) {
     let mut specified = value.is_some();
-    if ui.checkbox(&mut specified, title).changed() {
+    if ui.checkbox(&mut specified, told(title)).changed() {
         *value = specified.then(String::new);
     }
     if let Some(text) = value {
@@ -70,7 +71,7 @@ impl App {
     pub(crate) fn document_details(&mut self, ui: &mut egui::Ui, doc: &ProjectDocument, activity: Option<&str>) {
         let rows = match activity_details::editable(doc) {
             Ok(rows) => rows,
-            Err(error) => { ui.colored_label(crate::theme::CRITICAL, error); return; }
+            Err(error) => { ui.colored_label(crate::theme::CRITICAL, told(error)); return; }
         };
         let shared = self.lan.active();
         let can_edit = !shared || self.lan.can_edit();
@@ -93,8 +94,8 @@ impl App {
                     if crate::file_grid::cell(ui, picked.as_ref() == Some(id), name.as_str()).clicked() {
                         picked = Some(id.clone());
                     }
-                    ui.label(details.status.as_str());
-                    ui.label(if details.work_product { "Yes" } else { "" });
+                    ui.label(told(details.status.as_str()));
+                    ui.label(if details.work_product { tr("Yes") } else { "" });
                     ui.end_row();
                 }
             });
@@ -102,8 +103,8 @@ impl App {
                 let unassigned: Vec<&Record> = rows.iter().filter(|r| matches!(r, Record::Document { id, .. }
                     if !rows.iter().any(|l| matches!(l, Record::Link { activity_id: a, document_id, .. } if a == activity_id && document_id == id)))).collect();
                 ui.add_enabled_ui(can_edit && !unassigned.is_empty(), |ui| {
-                    ui.menu_button("Assign", |ui| {
-                        let label = ui.label("Search titles");
+                    ui.menu_button(tr("Assign"), |ui| {
+                        let label = ui.label(tr("Search titles"));
                         ui.add(egui::TextEdit::singleline(&mut self.control_windows.document_search).desired_width(crate::layout::W_MEDIUM)).labelled_by(label.id);
                         let search = self.control_windows.document_search.clone();
                         for row in unassigned.iter().filter(|r| matches!(r, Record::Document { name, .. } if title_matches(name, &search))) {
@@ -118,7 +119,7 @@ impl App {
                         }
                     });
                 });
-                if ui.add_enabled(can_edit && picked.is_some(), crate::kit::cmd("Remove")).on_hover_text("Unassign the picked document from the activity").clicked() {
+                if ui.add_enabled(can_edit && picked.is_some(), crate::kit::cmd("Remove")).on_hover_text(tr("Unassign the picked document from the activity")).clicked() {
                     if let Some(id) = &picked {
                         change = Some(Edit::UnlinkDocument { activity_id: activity_id.into(), document_id: id.clone() });
                     }
@@ -134,7 +135,7 @@ impl App {
                 None => { ui.data_mut(|d| d.remove::<String>(pick_key)); }
             }
         } else {
-            crate::theme::strong(ui, "Work Products and Documents");
+            crate::theme::strong(ui, tr("Work Products and Documents"));
         }
         let search = self.control_windows.document_search.clone();
         for row in rows.iter().filter(|_| activity.is_none()) {
@@ -150,7 +151,7 @@ impl App {
             ui.push_id(id, |ui| {
                 let words = detail_words(reference_number.as_deref(), details);
                 let heading = if words.is_empty() { format!("{name} ({id})") } else { format!("{name} ({id}) · {words}") };
-                ui.collapsing(heading, |ui| {
+                ui.collapsing(told(heading), |ui| {
                     if !description.is_empty() { ui.label(description); }
                     for (label, value) in [
                         ("Reference no.", reference_number.as_deref().unwrap_or_default()), ("Version", details.version.as_str()),
@@ -159,31 +160,31 @@ impl App {
                     ] {
                         if !value.is_empty() { ui.label(format!("{label}  {value}")); }
                     }
-                    if !details.wbs_ids.is_empty() { ui.label(format!("WBS  {}", details.wbs_ids.join(", "))); }
-                    if let Some(path) = public_location { ui.label(format!("Public location  {path}")); }
-                    if !shared && let Some(path) = private_location { ui.label(format!("Private location  {path}")); }
-                    if !location.is_empty() { ui.label(format!("Saved location  {location}")); }
-                    if let Some(parent) = parent_document_id { ui.label(format!("Parent document  {parent}")); }
+                    if !details.wbs_ids.is_empty() { ui.label(trs(format!("WBS  {}", details.wbs_ids.join(", ")))); }
+                    if let Some(path) = public_location { ui.label(trs(format!("Public location  {path}"))); }
+                    if !shared && let Some(path) = private_location { ui.label(trs(format!("Private location  {path}"))); }
+                    if !location.is_empty() { ui.label(trs(format!("Saved location  {location}"))); }
+                    if let Some(parent) = parent_document_id { ui.label(trs(format!("Parent document  {parent}"))); }
                     if activity.is_none() && !used_by.is_empty() {
-                        ui.label(format!("Used by {}", used_by.join(", ")));
+                        ui.label(trs(format!("Used by {}", used_by.join(", "))));
                     }
                     if can_edit {
                         crate::layout::button_strip(ui, |ui| {
-                            if ui.small_button("Edit").clicked() {
+                            if ui.small_button(tr("Edit")).clicked() {
                                 draft = Some(Draft { record: row.clone(), replace: true, ..self.document_name_lists() });
                             }
                             if ui.add_enabled(used_by.is_empty(), crate::kit::cmd("Remove").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.)).small())
-.on_disabled_hover_text("Unlink the document from its activities first")
+.on_disabled_hover_text(tr("Unlink the document from its activities first"))
 .clicked()
                             {
                                 change = Some(Edit::RemoveDocument { id: id.clone() });
                             }
                             if let Some(activity_id) = activity {
                                 if linked {
-                                    if ui.small_button("Unlink from activity").clicked() {
+                                    if ui.small_button(tr("Unlink from activity")).clicked() {
                                         change = Some(Edit::UnlinkDocument { activity_id: activity_id.into(), document_id: id.clone() });
                                     }
-                                } else if ui.small_button("Link to activity").clicked() {
+                                } else if ui.small_button(tr("Link to activity")).clicked() {
                                     change = Some(Edit::Save { record: Record::Link {
                                         activity_id: activity_id.into(), document_id: id.clone(), wbs_id: None,
                                         work_product: None, source_id: None,
@@ -195,57 +196,58 @@ impl App {
                 });
             });
         }
-        if can_edit && ui.small_button("New document").clicked() {
+        if can_edit && ui.small_button(tr("New document")).clicked() {
             draft = Some(self.document_name_lists());
         }
         if let Some(edit) = draft.as_mut() {
             if let Record::Document { id, name, description, author, reference_number, public_location, private_location, parent_document_id, details, .. } = &mut edit.record {
-                let label = ui.label("Document ID");
-                ui.add_enabled(!edit.replace, egui::TextEdit::singleline(id)).labelled_by(label.id);
-                let label = ui.label("Title");
+                let label = ui.label(tr("Document ID"));
+                let first = ui.add_enabled(!edit.replace, egui::TextEdit::singleline(id)).labelled_by(label.id);
+                crate::kit::first_field(ui, &first);
+                let label = ui.label(tr("Title"));
                 ui.text_edit_singleline(name).labelled_by(label.id);
-                let label = ui.label("Description");
+                let label = ui.label(tr("Description"));
                 ui.text_edit_multiline(description).labelled_by(label.id);
                 optional_text(ui, "Reference number", reference_number);
                 optional_text(ui, "Author", author);
                 // UI-07 details.
-                let label = ui.label("Version");
+                let label = ui.label(tr("Version"));
                 ui.text_edit_singleline(&mut details.version).labelled_by(label.id);
-                let label = ui.label("Revision date (YYYY-MM-DD)");
+                let label = ui.label(tr("Revision date (YYYY-MM-DD)"));
                 ui.add(crate::date_picker::DateEdit::new(&mut details.revision_date, crate::date_picker::Kind::Date).name("Revision date (YYYY-MM-DD)")).labelled_by(label.id);
-                ui.checkbox(&mut details.work_product, "Work product (a deliverable)");
+                ui.checkbox(&mut details.work_product, tr("Work product (a deliverable)"));
                 // Select Document Category: search, Select and Clear over the Admin Categories names.
                 ui.horizontal(|ui| {
-                    ui.label("Category");
+                    ui.label(tr("Category"));
                     let shown = if details.category.is_empty() { "(none)".to_owned() } else { details.category.clone() };
-                    egui::ComboBox::from_id_salt("document-category").selected_text(shown).show_ui(ui, |ui| {
-                        ui.add(egui::TextEdit::singleline(&mut edit.category_search).hint_text("Search categories"));
+                    egui::ComboBox::from_id_salt("document-category").selected_text(word(shown)).show_ui(ui, |ui| {
+                        ui.add(egui::TextEdit::singleline(&mut edit.category_search).hint_text(tr("Search categories")));
                         for name in edit.categories.iter().filter(|n| title_matches(n, &edit.category_search)) {
                             ui.selectable_value(&mut details.category, name.clone(), name.as_str());
                         }
-                        if edit.categories.is_empty() { ui.label("No document categories are available here (Admin > Admin Categories)."); }
-                    }).response.accessible_name("Category");
+                        if edit.categories.is_empty() { ui.label(tr("No document categories are available here (Admin > Admin Categories).")); }
+                    }).response.accessible_name(tr("Category"));
                     if ui.add_enabled(!details.category.is_empty(), crate::kit::cmd("Clear Category")).clicked() { details.category.clear(); }
                 });
                 ui.horizontal(|ui| {
-                    ui.label("Status");
+                    ui.label(tr("Status"));
                     let shown = if details.status.is_empty() { "(none)".to_owned() } else { details.status.clone() };
-                    egui::ComboBox::from_id_salt("document-status").selected_text(shown).show_ui(ui, |ui| {
-                        ui.selectable_value(&mut details.status, String::new(), "(none)");
+                    egui::ComboBox::from_id_salt("document-status").selected_text(word(shown)).show_ui(ui, |ui| {
+                        ui.selectable_value(&mut details.status, String::new(), tr("(none)"));
                         for name in &edit.statuses { ui.selectable_value(&mut details.status, name.clone(), name.as_str()); }
-                        if edit.statuses.is_empty() { ui.label("No document statuses are available here (Admin > Admin Categories)."); }
-                    }).response.accessible_name("Status");
+                        if edit.statuses.is_empty() { ui.label(tr("No document statuses are available here (Admin > Admin Categories).")); }
+                    }).response.accessible_name(tr("Status"));
                 });
                 if shared {
-                    ui.small("On a shared project the Admin Categories lists are not read here; the stored category and status are kept.");
+                    ui.small(tr("On a shared project the Admin Categories lists are not read here; the stored category and status are kept."));
                 }
-                ui.label("WBS assignments");
+                ui.label(tr("WBS assignments"));
                 let mut remove = None;
                 for (index, wbs) in details.wbs_ids.iter().enumerate() {
-                    ui.horizontal(|ui| { ui.label(format!("WBS {wbs}")); if ui.small_button("Remove").clicked() { remove = Some(index); } });
+                    ui.horizontal(|ui| { ui.label(trs(format!("WBS {wbs}"))); if ui.small_button(tr("Remove")).clicked() { remove = Some(index); } });
                 }
                 if let Some(index) = remove { details.wbs_ids.remove(index); }
-                egui::ComboBox::from_label("Assign to WBS").selected_text("Choose a WBS element").show_ui(ui, |ui| {
+                egui::ComboBox::from_label(tr("Assign to WBS")).selected_text(tr("Choose a WBS element")).show_ui(ui, |ui| {
                     let assigned = details.wbs_ids.clone();
                     for wbs in doc.input.wbs.iter().filter(|w| !assigned.contains(&w.id)) {
                         if ui.selectable_label(false, wbs.id.as_str()).clicked() { details.wbs_ids.push(wbs.id.clone()); }
@@ -258,20 +260,20 @@ impl App {
                 egui::ComboBox::from_id_salt("parent-document")
 .selected_text(parent_document_id.as_deref().unwrap_or("No parent document"))
 .show_ui(ui, |ui| {
-                        ui.selectable_value(parent_document_id, None, "No parent document");
+                        ui.selectable_value(parent_document_id, None, tr("No parent document"));
                         for row in &rows {
                             if let Record::Document { id: parent, name, .. } = row && parent != id {
-                                ui.selectable_value(parent_document_id, Some(parent.clone()), name);
+                                ui.selectable_value(parent_document_id, Some(parent.clone()), word(name));
                             }
                         }
-                    }).response.accessible_name("Parent document");
+                    }).response.accessible_name(tr("Parent document"));
             }
             ui.horizontal(|ui| {
                 if ui.add(crate::kit::cmd("Review document")).clicked() {
                     change = Some(Edit::Save { record: edit.record.clone(), replace: edit.replace });
                 }
             });
-            if ui.small_button("Discard draft").clicked() { draft = None; }
+            if ui.small_button(tr("Discard draft")).clicked() { draft = None; }
         }
         if let Some(edit) = change {
             let result = self.apply(Command::EditActivityDetails { edit }).map(|()| "Document change ready for review".into());

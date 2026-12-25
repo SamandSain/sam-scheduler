@@ -1053,6 +1053,17 @@ fn build(store: Option<&Workspace>, source: &Session, map: Mapping) -> Result<(P
         destination.wbs_names.insert(root.id.clone(), map.destination_name.clone());
     }
     destination.resource_directory = resources.iter().map(|r| r.target.clone()).collect();
+    // A file may give a crew a calendar its project owns (a course file, 24 Dec 2026). SAM keeps resources on shared calendars, so a
+    // copy is refused, but a calculation of the file as it is must not lose its resources for that: Level Resources ran without
+    // any and said nothing. Here, and nowhere else, such a calendar counts as a shared one.
+    if store.is_none() {
+        let worked: BTreeSet<String> = destination.resource_directory.iter().filter_map(|r| r.calendar_id.clone()).collect();
+        for calendar in std::iter::once(&mut destination.input.calendar).chain(destination.input.additional_calendars.iter_mut()) {
+            if calendar.calendar_type == Some(sam_domain::calendars::CalendarType::Project) && worked.contains(&calendar.id) {
+                calendar.calendar_type = None;
+            }
+        }
+    }
     let mut material_details = details;
     material_details.extend(assignments.iter().filter_map(|a| a.target_material.clone()));
     let mut role_details = role_review.records;

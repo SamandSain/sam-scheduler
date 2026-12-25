@@ -16,6 +16,7 @@
 //!   data definition each): right-click Run > Report... or "Run Report..." opens Run Report (HTML File or Delimited Text
 //!   File and the file name) and writes the report of the open project as expected. A report whose definition is not
 //!   captured yet is listed with Run greyed.
+use crate::lang::{told, tr, trs};
 use crate::app::App;
 use eframe::egui;
 
@@ -229,7 +230,7 @@ fn timescale(painter: &egui::Painter, rect: egui::Rect, range: (chrono::NaiveDat
         let right = x(next_month(m));
         painter.line_segment([egui::pos2(left, rect.top() + HEADER / 2.), egui::pos2(left, rect.bottom())], egui::Stroke::new(1., crate::theme::PANEL));
         if right - left > 24. {
-            painter.text(egui::pos2((left + right) / 2., rect.top() + HEADER * 0.75), egui::Align2::CENTER_CENTER, m.format("%b").to_string(), font.clone(), crate::theme::INK);
+            painter.text(egui::pos2((left + right) / 2., rect.top() + HEADER * 0.75), egui::Align2::CENTER_CENTER, crate::lang::day(m.format("%b").to_string()), font.clone(), crate::theme::INK);
         }
         if year_shown != Some(m.year()) {
             year_shown = Some(m.year());
@@ -255,8 +256,8 @@ impl App {
                 let _ = crate::compat_dictionary::display_menu(ui, "tracking-projects", "Display: Projects", &crate::compat_dictionary::list_items(None));
                 egui::ScrollArea::both().id_salt("tracking-eps").auto_shrink([false, false]).show(ui, |ui| {
                     crate::layout::table_grid("tracking-eps-grid").num_columns(2).striped(true).show(ui, |ui| {
-                        crate::theme::strong(ui, "WBS Code");
-                        crate::theme::strong(ui, "WBS Name");
+                        crate::theme::strong(ui, tr("WBS Code"));
+                        crate::theme::strong(ui, tr("WBS Name"));
                         ui.end_row();
                         for r in &items {
                             let code = format!("{}{}", "  ".repeat(r.depth), r.id);
@@ -280,8 +281,8 @@ impl App {
                 let half = ((ui.available_height() - 40.) / 2.).max(120.);
                 ui.allocate_ui_with_layout(egui::vec2(ui.available_width(), half), egui::Layout::left_to_right(egui::Align::Min), |ui| {
                     crate::layout::form_grid("tracking-gantt-table").num_columns(2).min_row_height(ROW).show(ui, |ui| {
-                        crate::theme::strong(ui, "WBS Code");
-                        crate::theme::strong(ui, "WBS Name");
+                        crate::theme::strong(ui, tr("WBS Code"));
+                        crate::theme::strong(ui, tr("WBS Name"));
                         ui.end_row();
                         for r in &rows {
                             ui.label(format!("{}{}", "  ".repeat(r.depth.saturating_sub(rows[0].depth)), r.id));
@@ -307,11 +308,11 @@ impl App {
         let mut chosen: Option<String> = ui.data(|d| d.get_temp::<String>(key)).filter(|n| names.contains(n));
         let mut open_dialog = false;
         ui.horizontal(|ui| {
-            let caption = ui.label("Layout Name");
+            let caption = ui.label(tr("Layout Name"));
             let shown = chosen.clone().unwrap_or_else(|| "(Untitled Layout)".to_owned());
             crate::compat_fields::shown_field(ui, &shown, "Layout Name", 160.).labelled_by(caption.id);
             ui.menu_button("...", |ui| {
-                if ui.selectable_label(chosen.is_none(), "(Untitled Layout)").clicked() {
+                if ui.selectable_label(chosen.is_none(), tr("(Untitled Layout)")).clicked() {
                     chosen = None;
                     ui.close();
                 }
@@ -327,8 +328,8 @@ impl App {
                 }
             })
 .response
-.accessible_name("Select Layout Name")
-.on_hover_text("Open Layout");
+.accessible_name(tr("Select Layout Name"))
+.on_hover_text(tr("Open Layout"));
         });
         match chosen {
             Some(n) => ui.data_mut(|d| {
@@ -363,7 +364,7 @@ impl App {
         // Run it, then write it through the one file writer: a new file on the desktop, a download in the browser.
         let out = session.run_builtin_report(&run.id, crate::date_picker::local_today())?;
         crate::files::write_new_io(path, if run.html { &out.html } else { &out.text }).map_err(|e| format!("Cannot create {path}: {e}"))?;
-        Ok(format!("{} written to {path} ({} record{}).", out.name, out.records, if out.records == 1 { "" } else { "s" }))
+        Ok(if out.records == 1 { format!("{} written to {path} (1 record).", out.name) } else { format!("{} written to {path} ({} records).", out.name, out.records) })
     }
 
     /// A new file name for a built-in report's output beside the activity report's default.
@@ -396,14 +397,14 @@ impl App {
         let list_height = (ui.available_height() - 130.).max(120.);
         egui::ScrollArea::vertical().id_salt("reports-view-list").max_height(list_height).auto_shrink([false, false]).show(ui, |ui| {
             crate::layout::table_grid("reports-view-grid").num_columns(3).striped(true).min_col_width(180.).show(ui, |ui| {
-                crate::theme::strong(ui, "Report Name");
-                crate::theme::strong(ui, "Report Scope");
-                crate::theme::strong(ui, "Last Run Date");
+                crate::theme::strong(ui, tr("Report Name"));
+                crate::theme::strong(ui, tr("Report Scope"));
+                crate::theme::strong(ui, tr("Last Run Date"));
                 ui.end_row();
                 for row in &rows {
                     match row {
                         ReportRow::Group { name, depth } => {
-                            ui.label(egui::RichText::new(format!("{}Report Group: {name}", "  ".repeat(*depth))).family(crate::theme::semibold_family()));
+                            ui.label(egui::RichText::new(trs(format!("{}Report Group: {name}", "  ".repeat(*depth)))).family(crate::theme::semibold_family()));
                             ui.label("");
                             ui.label("");
                         }
@@ -411,14 +412,14 @@ impl App {
                             let r = &reports[*index];
                             let on = selected.as_ref().is_some_and(|(p, n)| *p == r.project && *n == r.name);
                             let hint = if r.builtin.is_empty() { format!("{} (project {})", r.title, r.project) } else { r.title.clone() };
-                            let row = crate::file_grid::cell(ui, on, format!("{}{}", "  ".repeat(*depth), r.name)).on_hover_text(hint);
+                            let row = crate::file_grid::cell(ui, on, format!("{}{}", "  ".repeat(*depth), r.name)).on_hover_text(told(hint));
                             if row.clicked() {
                                 selected = Some((r.project.clone(), r.name.clone()));
                             }
                             // The standard right-click Run > Report... (reports-context-menu.png) for a built-in report.
                             if !r.builtin.is_empty() {
                                 row.context_menu(|ui| {
-                                    ui.menu_button("Run", |ui| {
+                                    ui.menu_button(tr("Run"), |ui| {
                                         if ui.add_enabled(r.runnable, crate::kit::cmd("Report...")).clicked() {
                                             selected = Some((r.project.clone(), r.name.clone()));
                                             run_now = Some(r.clone());
@@ -441,27 +442,27 @@ impl App {
         let current = selected.as_ref().and_then(|(p, n)| reports.iter().find(|r| &r.project == p && &r.name == n)).cloned();
         let open = self.session.as_ref().map(|s| s.document().input.project.id.clone());
         let mut new_group: Option<String> = None;
-        if current.is_none() { ui.weak("Select a report to see its details."); }
+        if current.is_none() { ui.weak(tr("Select a report to see its details.")); }
         crate::layout::table_grid("reports-view-details").num_columns(2).show(ui, |ui| {
-            ui.label("Report Name");
-            ui.label("Report Scope");
+            ui.label(tr("Report Name"));
+            ui.label(tr("Report Scope"));
             ui.end_row();
             crate::compat_fields::shown_field(ui, current.as_ref().map_or("", |r| r.name.as_str()), "Report Name", 360.);
             ui.horizontal(|ui| {
                 ui.add_enabled_ui(false, |ui| {
-                    egui::ComboBox::from_id_salt("reports-view-scope").selected_text(current.as_ref().map_or("", |r| r.scope.as_str())).show_ui(ui, |_| {}).response.accessible_name("Report Scope");
+                    egui::ComboBox::from_id_salt("reports-view-scope").selected_text(current.as_ref().map_or("", |r| r.scope.as_str())).show_ui(ui, |_| {}).response.accessible_name(tr("Report Scope"));
                 });
                 // A built-in report runs from here as from the standard Run > Report... (HTML File or Delimited Text File).
                 if let Some(r) = current.as_ref().filter(|r| !r.builtin.is_empty()) {
                     let hint = if r.runnable { "Run this report on the open project" } else { "This report's definition is not available yet" };
-                    if ui.add_enabled(r.runnable, crate::kit::cmd("Run Report...")).on_hover_text(hint).on_disabled_hover_text(hint).clicked() {
+                    if ui.add_enabled(r.runnable, crate::kit::cmd("Run Report...")).on_hover_text(told(hint)).on_disabled_hover_text(told(hint)).clicked() {
                         run_now = Some(r.clone());
                     }
                 }
             });
             ui.end_row();
-            ui.label("Report Group");
-            ui.label("Last Run Date");
+            ui.label(tr("Report Group"));
+            ui.label(tr("Last Run Date"));
             ui.end_row();
             ui.horizontal(|ui| {
                 let group = current.as_ref().map_or(String::new(), |r| r.group.clone());
@@ -484,8 +485,8 @@ impl App {
                     }
                 })
 .response
-.accessible_name("Select Report Group")
-.on_hover_text("Select Report Group");
+.accessible_name(tr("Select Report Group"))
+.on_hover_text(tr("Select Report Group"));
             });
             crate::compat_fields::shown_field(ui, "", "Last Run Date", 220.);
             ui.end_row();
@@ -516,20 +517,20 @@ impl App {
         }
         let Some(mut draft) = run else { return };
         let (mut ok, mut cancel) = (false, false);
-        egui::Window::new("Run Report").id(egui::Id::new("reports-view-run-window")).collapsible(false).resizable(false).show(ui.ctx(), |ui| {
+        egui::Window::new(tr("Run Report")).id(egui::Id::new("reports-view-run-window")).collapsible(false).resizable(false).show(ui.ctx(), |ui| {
             ui.label(draft.name.as_str());
             ui.add_space(crate::layout::SP_XS);
-            ui.label("Report Output Options");
+            ui.label(tr("Report Output Options"));
             let was = draft.html;
-            ui.radio_value(&mut draft.html, true, "HTML File");
-            ui.radio_value(&mut draft.html, false, "Delimited Text File");
+            ui.radio_value(&mut draft.html, true, tr("HTML File"));
+            ui.radio_value(&mut draft.html, false, tr("Delimited Text File"));
             if was != draft.html {
                 let (from, to) = if draft.html { (".csv", ".htm") } else { (".htm", ".csv") };
                 if let Some(stem) = draft.path.strip_suffix(from) {
                     draft.path = format!("{stem}{to}");
                 }
             }
-            ui.label("File name");
+            ui.label(tr("File name"));
             crate::file_picker::path_box(ui, &mut draft.path, crate::file_picker::Kind::Save, "File name", 360.);
             ui.horizontal(|ui| {
                 ok = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "OK"), crate::kit::cmd("OK")).clicked();
@@ -569,7 +570,7 @@ fn gantt(ui: &mut egui::Ui, rows: &[TrackRow], range: (chrono::NaiveDate, chrono
         let bar = egui::Rect::from_min_max(egui::pos2(x(a), y0), egui::pos2(x(b.succ_opt().unwrap_or(b)).max(x(a) + 2.), y1));
         painter.rect_filled(bar, 1., if r.group { crate::theme::INK } else { crate::theme::BLUE });
     }
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, "Project Gantt chart"));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, tr("Project Gantt chart")));
 }
 
 /// The Tracking Profile: the month timescale over the standard value axis. SAM's projects carry no summarized period values
@@ -586,7 +587,7 @@ fn profile(ui: &mut egui::Ui, range: (chrono::NaiveDate, chrono::NaiveDate), hei
     painter.line_segment([egui::pos2(chart.left(), rect.top() + HEADER), egui::pos2(chart.left(), base)], egui::Stroke::new(1., crate::theme::SECONDARY));
     painter.text(egui::pos2(chart.left() - 6., base), egui::Align2::RIGHT_BOTTOM, "$0.00", crate::theme::font(crate::theme::CHART), crate::theme::INK);
     timescale(&painter, chart, range, &x);
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, "Profile"));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, tr("Profile")));
 }
 
 #[cfg(test)]

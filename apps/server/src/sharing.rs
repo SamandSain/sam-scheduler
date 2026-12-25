@@ -90,7 +90,7 @@ pub(crate) fn admit(guest: Guest, need: Need, pattern: &str, method: &Method) ->
             match (guest, part) {
                 (_, Some(part)) if TEAM_ONLY.iter().any(|only| part.starts_with(only)) => false,
                 (Guest::Person, _) => true,
-                (Guest::Link, Some(part)) => if reads { !part.starts_with("discussion") && part != "revisions" } else { LINK_POSTS.contains(&part) },
+                (Guest::Link, Some(part)) => if reads { !part.starts_with("discussion") && !part.starts_with("revisions") } else { LINK_POSTS.contains(&part) },
                 (Guest::Link, None) => false,
             }
         }

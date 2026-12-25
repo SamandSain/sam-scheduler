@@ -1,5 +1,6 @@
 //! Marks an `egui::Grid` as a table for screen readers and for the screen dump (AccessKit role Grid), the way the standard
 //! "no grid". Shared by every window: `crate::layout::form_grid(..).show(ui,..).as_grid(ui, "Roles");`.
+use crate::lang::told;
 use eframe::egui;
 
 pub trait GridRole {
@@ -15,7 +16,7 @@ impl<R> GridRole for egui::InnerResponse<R> {
         let shown = self.response.rect.intersect(ui.clip_rect());
         let rect = if shown.is_positive() { shown } else { self.response.rect };
         ui.interact(rect, id, egui::Sense::hover())
-.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Grid, true, name));
+.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Grid, true, crate::lang::tr(name)));
         self
     }
 }
@@ -29,7 +30,7 @@ pub fn header_labels(ui: &egui::Ui, salt: impl std::hash::Hash + std::fmt::Debug
         let right = header.left() + cols.get(i + 1).copied().unwrap_or(header.width());
         let rect = egui::Rect::from_min_max(egui::pos2(left, header.top()), egui::pos2(right.max(left), header.bottom()));
         ui.interact(rect, base.with(i), egui::Sense::hover())
-.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, *label));
+.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, told(*label)));
     }
 }
 

@@ -39,14 +39,14 @@ pub(crate) fn start(ctx: &egui::Context, origin: String, operation: Operation) -
             },
             Ok(client) => match operation {
                 Operation::List => Reply::List(crate::sign_in_ui::server_reply(&origin, crate::jobs::wait!(client.admin_get("/api/v1/admin/accounts")))),
-                Operation::Preview(request) => Reply::Preview(crate::jobs::wait!(client.admin_post("/api/v1/admin/accounts-preview", &request)).map_err(|e| e.to_string())),
-                Operation::PreviewPassword(request, password) => Reply::Preview(crate::jobs::wait!(client.preview_account_password(&request, &password)).map_err(|e| e.to_string())),
+                Operation::Preview(request) => Reply::Preview(crate::jobs::wait!(client.admin_post("/api/v1/admin/accounts-preview", &request)).map_err(|e| e.plain().to_owned())),
+                Operation::PreviewPassword(request, password) => Reply::Preview(crate::jobs::wait!(client.preview_account_password(&request, &password)).map_err(|e| e.plain().to_owned())),
                 Operation::Commit(request, sha) => Reply::Commit(
-                    crate::jobs::wait!(client.admin_post("/api/v1/admin/accounts", &json!({"request": request, "preview_sha256": sha}))).map_err(|e| e.to_string())),
-                Operation::ListProfiles => Reply::Profiles(crate::jobs::wait!(client.admin_get("/api/v1/admin/profiles")).map_err(|e| e.to_string())),
-                Operation::PreviewProfile(request) => Reply::ProfilePreview(crate::jobs::wait!(client.admin_post("/api/v1/admin/profiles-preview", &request)).map_err(|e| e.to_string())),
+                    crate::jobs::wait!(client.admin_post("/api/v1/admin/accounts", &json!({"request": request, "preview_sha256": sha}))).map_err(|e| e.plain().to_owned())),
+                Operation::ListProfiles => Reply::Profiles(crate::jobs::wait!(client.admin_get("/api/v1/admin/profiles")).map_err(|e| e.plain().to_owned())),
+                Operation::PreviewProfile(request) => Reply::ProfilePreview(crate::jobs::wait!(client.admin_post("/api/v1/admin/profiles-preview", &request)).map_err(|e| e.plain().to_owned())),
                 Operation::CommitProfile(request, sha) => Reply::ProfileCommit(
-                    crate::jobs::wait!(client.admin_post("/api/v1/admin/profiles", &json!({"request": request, "preview_sha256": sha}))).map_err(|e| e.to_string())),
+                    crate::jobs::wait!(client.admin_post("/api/v1/admin/profiles", &json!({"request": request, "preview_sha256": sha}))).map_err(|e| e.plain().to_owned())),
             },
         }
     })).map_err(|error| format!("Could not start the accounts request: {error}"))

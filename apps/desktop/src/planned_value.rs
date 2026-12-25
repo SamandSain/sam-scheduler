@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs};
 use crate::theme::HintResponse;
 use crate::{app::App, dialogs::Dialog, theme::*};
 use eframe::egui;
@@ -51,13 +52,13 @@ pub struct View {
 }
 
 pub(crate) fn wbs_money(ui: &mut egui::Ui, label: &str, value: &WbsMoney) {
-    ui.label(format!(
+    ui.label(trs(format!(
         "{label} total: {}",
         value
 .total
 .as_ref()
 .map_or("Unavailable".into(), |v| money(Some(v)))
-));
+)));
     let partial = !value.unknown_activity_ids.is_empty();
     for amount in &value.known_by_currency {
         ui.label(format!(
@@ -71,14 +72,14 @@ pub(crate) fn wbs_money(ui: &mut egui::Ui, label: &str, value: &WbsMoney) {
 ));
     }
     if partial {
-        ui.label(format!(
+        ui.label(trs(format!(
             "{label} unknown activities: {}",
             value.unknown_activity_ids.join(", ")
-));
-        ui.small("Select Activity details for each unknown activity's reason.");
+)));
+        ui.small(tr("Select Activity details for each unknown activity's reason."));
     }
     for notice in &value.notices {
-        ui.small(notice);
+        ui.small(told(notice));
     }
 }
 
@@ -100,20 +101,20 @@ fn wbs_rows(ui: &mut egui::Ui, report: &WbsPlannedValueReport, subtree: bool) {
         ui.push_id(&row.wbs_id, |ui| {
             crate::kit::rule(ui);
             crate::theme::strong(ui, format!("{} | {}", row.wbs_id, row.baseline_name));
-            ui.small(format!(
+            ui.small(trs(format!(
                 "Frozen parent: {}",
                 row.parent_id.as_deref().unwrap_or("None (root)")
-));
-            ui.small(format!(
+)));
+            ui.small(trs(format!(
                 "Direct activities: {}",
                 if row.direct_activity_ids.is_empty() {
                     "None".into()
                 } else {
                     row.direct_activity_ids.join(", ")
                 }
-));
+)));
             let scope = if subtree { &row.subtree } else { &row.direct };
-            ui.label(format!(
+            ui.label(trs(format!(
                 "{}: {} activities",
                 if subtree {
                     "Inclusive subtree"
@@ -121,9 +122,9 @@ fn wbs_rows(ui: &mut egui::Ui, report: &WbsPlannedValueReport, subtree: bool) {
                     "Direct scope"
                 },
                 scope.activity_count
-));
+)));
             if scope.activity_count == 0 {
-                ui.label("Empty scope - no activities or amounts");
+                ui.label(tr("Empty scope - no activities or amounts"));
             } else {
                 wbs_money(ui, "Resource budget", &scope.budget);
                 wbs_money(ui, "Planned value", &scope.planned_value);
@@ -131,7 +132,7 @@ fn wbs_rows(ui: &mut egui::Ui, report: &WbsPlannedValueReport, subtree: bool) {
         });
     }
     if report.wbs.is_empty() {
-        ui.label("No frozen WBS rows");
+        ui.label(tr("No frozen WBS rows"));
     }
 }
 
@@ -168,41 +169,41 @@ impl App {
         view: &mut View,
 ) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Planned Value — Resource Only");
-        ui.small("Fixed resource budget × elapsed / total working hours. Shown in your Currency format; no currency conversion. No total BAC, expenses, curves, manual buckets or SPI.");
+        ui.small(tr("Fixed resource budget × elapsed / total working hours. Shown in your Currency format; no currency conversion. No total BAC, expenses, curves, manual buckets or SPI."));
         let Some(s) = &self.session else {
             return (true, None);
         };
         let valid = current_report(s, cached);
         match &valid {
             Err(e) => {
-                ui.colored_label(CRITICAL, e);
-                ui.label("Commit your changes, then select a baseline in Project > Maintain Baselines. Original baselines can still be exported there.");
+                ui.colored_label(CRITICAL, told(e));
+                ui.label(tr("Commit your changes, then select a baseline in Project > Maintain Baselines. Original baselines can still be exported there."));
             }
             Ok(report) => {
                 let r = &report.activities;
-                crate::theme::strong(ui, format!(
+                crate::theme::strong(ui, trs(format!(
                     "Baseline: {} (revision {})",
                     r.baseline_name, r.baseline_revision
-));
-                ui.label(format!(
+)));
+                ui.label(trs(format!(
                     "Current revision {} | Data Date {}",
                     r.current_revision, crate::gantt::display_date_time(&r.request.data_date, false)
-));
-                ui.small(format!(
+)));
+                ui.small(trs(format!(
                     "Baseline {}",
                     &r.request.baseline_id[..12.min(r.request.baseline_id.len())]
-))
+)))
 .with_hint(&r.request.baseline_id);
                 ui.horizontal(|ui| {
-                    ui.selectable_value(&mut view.wbs, false, "Activity details");
-                    ui.selectable_value(&mut view.wbs, true, "Frozen WBS");
+                    ui.selectable_value(&mut view.wbs, false, tr("Activity details"));
+                    ui.selectable_value(&mut view.wbs, true, tr("Frozen WBS"));
                 });
                 if view.wbs {
                     ui.horizontal(|ui| {
-                        ui.selectable_value(&mut view.subtree, false, "Direct activities");
-                        ui.selectable_value(&mut view.subtree, true, "Inclusive subtree");
+                        ui.selectable_value(&mut view.subtree, false, tr("Direct activities"));
+                        ui.selectable_value(&mut view.subtree, true, tr("Inclusive subtree"));
                     });
-                    ui.small("Frozen membership. Subtrees include descendants; never add parent and child totals.");
+                    ui.small(tr("Frozen membership. Subtrees include descendants; never add parent and child totals."));
                 }
                 let height = (ui.ctx().content_rect().height() - ui.min_rect().height() - 190.)
 .clamp(70., 280.);
@@ -254,26 +255,26 @@ impl App {
                                                     }),
 ),
                                         ] {
-                                            ui.label(label);
+                                            ui.label(told(label));
                                             ui.label(value);
                                             ui.end_row();
                                         }
                                     });
                                 for note in &row.notices {
-                                    ui.small(note);
+                                    ui.small(told(note));
                                 }
                             });
                         }
                         if r.rows.is_empty() {
-                            ui.label("No baseline activity rows");
+                            ui.label(tr("No baseline activity rows"));
                         }
                     });
             }
         }
         crate::kit::rule(ui);
-        let label = ui.label("New planned-value report path");
+        let label = ui.label(tr("New planned-value report path"));
         crate::file_picker::path_box(ui, path, crate::file_picker::Kind::Save, "New planned-value report path", f32::INFINITY).labelled_by(label.id);
-        ui.small("JSON includes both WBS scopes and every activity row with its reason, whatever the view. An existing file is never replaced.");
+        ui.small(tr("JSON includes both WBS scopes and every activity row with its reason, whatever the view. An existing file is never replaced."));
         let (mut close, mut outcome) = (false, None);
         ui.horizontal(|ui| {
             if ui

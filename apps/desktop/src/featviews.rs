@@ -3,6 +3,7 @@
 //! file and its associated application. This command is enabled when the selected document has a defined private or
 //! public file location." Admin Preferences > Options > Document Security lists the file types that first show a
 //! security warning.
+use crate::lang::{told, tr, word};
 use crate::app::App;
 use crate::gantt::Rows;
 use eframe::egui;
@@ -269,9 +270,9 @@ impl App {
         let shown = crate::theme::Modal::new(egui::Id::new("featviews-launch-warning")).show(ctx, |ui| {
             ui.set_min_width(420.);
             crate::theme::heading(ui, "Security Warning");
-            ui.label("This type of file can run programs on your computer.");
+            ui.label(tr("This type of file can run programs on your computer."));
             ui.label(&path);
-            ui.label("Do you want to open it?");
+            ui.label(tr("Do you want to open it?"));
             ui.horizontal(|ui| {
                 go = ui.add(crate::kit::cmd("Yes")).clicked();
                 cancel = ui.add(crate::kit::cmd("No")).clicked();
@@ -349,7 +350,7 @@ impl App {
             Some(state) => state,
             None => match self.embedded_usage_state() {
                 Ok(state) => Box::new(state),
-                Err(e) => { ui.colored_label(crate::theme::CRITICAL, e); return; }
+                Err(e) => { ui.colored_label(crate::theme::CRITICAL, told(e)); return; }
             },
         };
         self.show_usage_grid(ui, &mut state);
@@ -361,7 +362,7 @@ impl App {
         use sam_domain::usage_profile::Subject;
         let subject = if activity {
             if self.selected.is_empty() {
-                ui.label("Select an activity to see its usage profile.");
+                ui.label(tr("Select an activity to see its usage profile."));
                 return;
             }
             Subject::Activity { activity_id: self.selected.clone() }
@@ -371,7 +372,7 @@ impl App {
 .or_else(|| directory.iter().find(|r| r.resource_type != sam_domain::workspace::ResourceType::Material));
             match chosen {
                 Some(r) => Subject::Resource { resource_id: r.id.clone() },
-                None => { ui.label("The project has no resources."); return; }
+                None => { ui.label(tr("The project has no resources.")); return; }
             }
         };
         // The pane follows the selection; a subject chosen in the pane's own list stays until the selection moves.
@@ -380,7 +381,7 @@ impl App {
         if !right_kind || (activity && selection_moved) {
             match self.embedded_profile_state(subject) {
                 Ok(state) => self.featviews.profile = Some(Box::new(state)),
-                Err(e) => { ui.colored_label(crate::theme::CRITICAL, e); return; }
+                Err(e) => { ui.colored_label(crate::theme::CRITICAL, told(e)); return; }
             }
             self.featviews.profile_for = Some(self.selected.clone());
         }
@@ -397,13 +398,13 @@ impl App {
         ui.horizontal_wrapped(|ui| {
             let u = &mut self.featviews.activity_usage;
             let before = (u.timescale, u.cumulative);
-            egui::ComboBox::from_label("Timescale").selected_text(u.timescale.name()).show_ui(ui, |ui| {
+            egui::ComboBox::from_label(tr("Timescale")).selected_text(word(u.timescale.name())).show_ui(ui, |ui| {
                 for t in Timescale::ALL { ui.selectable_value(&mut u.timescale, t, t.name()); }
             });
-            ui.menu_button("Spreadsheet Fields", |ui| {
-                ui.checkbox(&mut u.remaining, "Remaining Units");
-                ui.checkbox(&mut u.planned, "Planned Units");
-                ui.checkbox(&mut u.cumulative, "Cumulative");
+            ui.menu_button(tr("Spreadsheet Fields"), |ui| {
+                ui.checkbox(&mut u.remaining, tr("Remaining Units"));
+                ui.checkbox(&mut u.planned, tr("Planned Units"));
+                ui.checkbox(&mut u.cumulative, tr("Cumulative"));
             });
             if before != (u.timescale, u.cumulative) { u.data = None; }
         });
@@ -419,12 +420,12 @@ impl App {
         let Some(data) = &u.data else { return };
         let data = match data {
             Ok(d) => d,
-            Err(e) => { ui.colored_label(crate::theme::CRITICAL, e); return; }
+            Err(e) => { ui.colored_label(crate::theme::CRITICAL, told(e)); return; }
         };
         let lines: Vec<(&str, bool)> = [(u.remaining, false), (u.planned, true)].into_iter().filter(|l| l.0)
 .map(|(_, planned)| (if planned { "Planned Units" } else { "Remaining Units" }, planned)).collect();
         if lines.is_empty() {
-            ui.label("Choose a field under Spreadsheet Fields.");
+            ui.label(tr("Choose a field under Spreadsheet Fields."));
             return;
         }
         let items: Vec<&crate::gantt::Row> = self.activity_rows.items.iter().filter(|r| !r.group).collect();
@@ -434,9 +435,9 @@ impl App {
         egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
             crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid("activity-usage-spreadsheet").striped(true).show(ui, |ui| {
                 for h in &left_heads { crate::theme::strong(ui, h); }
-                crate::theme::strong(ui, "Data");
+                crate::theme::strong(ui, tr("Data"));
                 for b in &data.buckets { crate::theme::strong(ui, b); }
-                crate::theme::strong(ui, "Total");
+                crate::theme::strong(ui, tr("Total"));
                 ui.end_row();
                 for (item, cells) in items.iter().zip(&left_cells) {
                     for (n, (caption, planned)) in lines.iter().enumerate() {
@@ -444,9 +445,9 @@ impl App {
                             if n > 0 { ui.label(""); }
                             else if c == 0 {
                                 if crate::file_grid::cell(ui, self.selected == item.id, text).clicked() { chosen = Some(item.id.clone()); }
-                            } else { ui.label(text); }
+                            } else { ui.label(told(text)); }
                         }
-                        ui.label(*caption);
+                        ui.label(told(*caption));
                         let row = data.rows.get(&item.id);
                         for i in 0..data.buckets.len() {
                             let value = row.map(|r| if *planned { &r.planned[i] } else { &r.remaining[i] });
@@ -536,13 +537,13 @@ impl App {
         let mut close = false;
         let mut changed = false;
         ui.horizontal(|ui| {
-            ui.colored_label(crate::theme::BLUE, egui::RichText::new("Additional Activities View").family(crate::theme::semibold_family()));
+            ui.colored_label(crate::theme::BLUE, egui::RichText::new(tr("Additional Activities View")).family(crate::theme::semibold_family()));
             let current = self.featviews.additional.as_ref().and_then(|a| a.layout.clone());
             let mut layout = current.clone();
-            egui::ComboBox::from_label("Layout")
+            egui::ComboBox::from_label(tr("Layout"))
 .selected_text(layout.clone().unwrap_or_else(|| "Classic".into()))
 .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut layout, None, "Classic");
+                    ui.selectable_value(&mut layout, None, tr("Classic"));
                     for n in &names { ui.selectable_value(&mut layout, Some(n.clone()), n); }
                 });
             if layout != current {
@@ -580,8 +581,8 @@ impl App {
         let Some((rows, report)) = a.cache.take() else { return };
         let mut picked = None;
         match &report {
-            Err(e) => { ui.colored_label(crate::theme::CRITICAL, e); }
-            Ok(r) if r.rows.is_empty() => { ui.label(crate::layouts::empty_message(r)); }
+            Err(e) => { ui.colored_label(crate::theme::CRITICAL, told(e)); }
+            Ok(r) if r.rows.is_empty() => { ui.label(told(crate::layouts::empty_message(r))); }
             Ok(r) => {
                 picked = crate::gantt::show_layout(
                     ui, &rows, &self.selected, Some(&self.selected_activities), None, false, "",

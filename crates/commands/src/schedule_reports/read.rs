@@ -166,6 +166,15 @@ pub(super) fn show_actual(s: &str, actual: bool) -> String {
     if actual && !shown.is_empty() { format!("{shown} A") } else { shown }
 }
 
+/// `show` and `show_actual` for a printed page: the month in the language SAM speaks. The report's data keeps the English one.
+pub(super) fn said(s: &str) -> String {
+    sam_lang::day(show(s))
+}
+pub(super) fn said_actual(s: &str, actual: bool) -> String {
+    let shown = said(s);
+    if actual && !shown.is_empty() { format!("{shown} A") } else { shown }
+}
+
 /// Whether an activity of this status has an actual start (in progress or complete).
 pub(super) fn started(status: &str) -> bool {
     status == "in_progress" || status == "completed"

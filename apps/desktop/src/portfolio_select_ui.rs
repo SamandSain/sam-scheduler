@@ -3,6 +3,7 @@
 //! projects (the same filter Enterprise > Project Portfolios > Show in Projects sets). The same window opens from
 //! File > Open's "..." button and returns to Open Project when it closes.
 
+use crate::lang::{told, tr};
 use crate::{app::App, dialogs::Dialog};
 use eframe::egui;
 use sam_domain::portfolios::Listing;
@@ -39,7 +40,7 @@ impl SelectPortfolio {
             names.reverse();
         }
         if let Err(error) = &listing {
-            ui.colored_label(crate::theme::CRITICAL, error);
+            ui.colored_label(crate::theme::CRITICAL, told(error));
         }
         crate::kit::display_menu(ui, "Display: Portfolios", |ui| {
             if ui.add(crate::kit::cmd("Sort by Portfolio Name, A to Z")).clicked() {
@@ -71,7 +72,7 @@ impl SelectPortfolio {
             self.selected = Some(i);
         }
         if let Some(error) = &self.error {
-            ui.colored_label(crate::theme::CRITICAL, error);
+            ui.colored_label(crate::theme::CRITICAL, told(error));
         }
         ui.add_space(crate::layout::SP_SM);
         crate::kit::rule(ui);
@@ -83,7 +84,7 @@ impl SelectPortfolio {
         // column.
         let ok = crate::dialogs::column_button(ui, |ui: &mut egui::Ui| {
             ui.add_enabled(usable, crate::theme::main_button("OK", usable))
-.on_disabled_hover_text(if app.lan.active() { "Portfolios are kept in a local workspace." } else { "Choose a portfolio first." })
+.on_disabled_hover_text(if app.lan.active() { tr("Portfolios are kept in a local workspace.") } else { tr("Choose a portfolio first.") })
         })
 .clicked()
             || (picked.activated.is_some() && usable);

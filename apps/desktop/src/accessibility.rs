@@ -16,11 +16,13 @@ const FILE: &str = "accessibility.json";
 pub struct Settings {
     pub percent: u16,
     pub high_contrast: bool,
+    /// View > Language; none until one is chosen, and SAM then speaks the computer's own language if it can.
+    pub language: Option<&'static str>,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { percent: STANDARD, high_contrast: false }
+        Self { percent: STANDARD, high_contrast: false, language: None }
     }
 }
 
@@ -48,13 +50,50 @@ pub fn load(dir: &Path) -> Settings {
     Settings {
         percent: value.get("text_size_percent").and_then(serde_json::Value::as_i64).map(nearest).unwrap_or(STANDARD),
         high_contrast: value.get("high_contrast").and_then(serde_json::Value::as_bool).unwrap_or(false),
+        language: value.get("language").and_then(serde_json::Value::as_str).and_then(known),
     }
+}
+
+fn known(code: &str) -> Option<&'static str> { crate::lang::LANGUAGES.iter().find(|l| l.code == code).map(|l| l.code) }
+
+/// The language chosen before any workspace is open, or the computer's own. Called once, when the program starts.
+pub fn start_language(ctx: Option<&egui::Context>) {
+    #[cfg(target_arch = "wasm32")]
+    let chosen = crate::browser_storage::get("language").as_deref().and_then(known);
+    #[cfg(not(target_arch = "wasm32"))]
+    let chosen = None;
+    let code = chosen.unwrap_or_else(|| sys_locale::get_locale().map_or(crate::lang::ENGLISH, |l| crate::lang::for_locale(&l)).code);
+    speak(ctx, code);
+}
+
+/// SAM speaks `code` from the next frame on. In the browser its words come from the server first: a page holds one language, not all.
+fn speak(_ctx: Option<&egui::Context>, code: &'static str) {
+    #[cfg(target_arch = "wasm32")]
+    if code != crate::lang::ENGLISH.code && !crate::lang::knows(code) {
+        thread_local! { static ASKED: std::cell::RefCell<Vec<&'static str>> = const { std::cell::RefCell::new(Vec::new()) }; }
+        if ASKED.with(|asked| asked.borrow().contains(&code)) { return; }
+        ASKED.with(|asked| asked.borrow_mut().push(code));
+        let ctx = _ctx.cloned();
+        wasm_bindgen_futures::spawn_local(async move {
+            if let Ok(bytes) = crate::browser_storage::fetch_bytes(&format!("lang/{code}.txt")).await && let Ok(text) = String::from_utf8(bytes) {
+                crate::lang::learn(code, &text);
+                crate::lang::speak(code);
+                if let Some(ctx) = ctx { ctx.request_repaint(); }
+            }
+        });
+        return;
+    }
+    crate::lang::speak(code);
 }
 
 /// Saves beside the workspace. A workspace that is not a folder keeps nothing.
 pub fn save(dir: &Path, settings: Settings) -> Result<(), String> {
+    #[cfg(target_arch = "wasm32")]
+    if let Some(code) = settings.language { crate::browser_storage::set("language", code)?; }
     if !dir.is_dir() { return Ok(()); }
-    let text = serde_json::json!({ "text_size_percent": settings.percent, "high_contrast": settings.high_contrast }).to_string();
+    let mut value = serde_json::json!({ "text_size_percent": settings.percent, "high_contrast": settings.high_contrast });
+    if let Some(code) = settings.language { value["language"] = code.into(); }
+    let text = value.to_string();
     std::fs::write(dir.join(FILE), text).map_err(|e| format!("Could not save the display settings: {e}"))
 }
 
@@ -62,6 +101,12 @@ const APPLIED: &str = "sam-accessibility-applied";
 
 /// Puts `settings` on the interface. Cheap when nothing changed since the last frame.
 pub fn apply(ctx: &egui::Context, settings: Settings) {
+    if let Some(code) = settings.language && code != crate::lang::spoken() {
+        speak(Some(ctx), code);
+        // Han characters are written differently in Chinese, Japanese and Korean: their font is chosen again.
+        ctx.set_font_providers(vec![std::sync::Arc::new(crate::font_faces::ScriptFonts::default())]);
+        ctx.request_repaint();
+    }
     let id = egui::Id::unique(APPLIED);
     let before: Option<(u16, bool)> = ctx.data(|d| d.get_temp(id));
     if before == Some((settings.percent, settings.high_contrast)) { return; }
@@ -140,8 +185,8 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("sam-a11y-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         assert_eq!(load(&dir), Settings::default());
-        save(&dir, Settings { percent: 150, high_contrast: true }).unwrap();
-        assert_eq!(load(&dir), Settings { percent: 150, high_contrast: true });
+        save(&dir, Settings { percent: 150, high_contrast: true, language: Some("en") }).unwrap();
+        assert_eq!(load(&dir), Settings { percent: 150, high_contrast: true, language: Some("en") });
         std::fs::write(dir.join(FILE), "not json").unwrap();
         assert_eq!(load(&dir), Settings::default());
         std::fs::write(dir.join(FILE), r#"{"text_size_percent":123}"#).unwrap();

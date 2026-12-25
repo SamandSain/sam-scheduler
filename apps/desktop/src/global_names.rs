@@ -1,3 +1,4 @@
+use crate::lang::{tr, trs};
 use crate::app::App;
 use eframe::egui;
 use sam_commands::{GlobalNameChange, GlobalNamesPreview, Session};
@@ -30,12 +31,12 @@ impl Draft {
 impl App {
     pub(crate) fn global_names_body(&mut self, ui: &mut egui::Ui, draft: &mut Draft) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Global Change — activity names");
-        ui.label("Select activities and enter their new names. A project imported from a source file cannot be changed here.");
+        ui.label(tr("Select activities and enter their new names. A project imported from a source file cannot be changed here."));
         let mut outcome = None;
         if let Some(preview) = &draft.preview {
-            crate::theme::strong(ui, "Preview: review each change before applying");
+            crate::theme::strong(ui, tr("Preview: review each change before applying"));
             if preview.removes_accepted_leveling() {
-                crate::theme::strong(ui, "Applying these changes removes the accepted leveling scenario. Undo restores it before Commit.");
+                crate::theme::strong(ui, tr("Applying these changes removes the accepted leveling scenario. Undo restores it before Commit."));
             }
             // Window rule 11: the changes as a table of flat cells (r18 walk: one line of text per change).
             let rows: Vec<[String; 3]> = preview.rows().iter().map(|r| [r.activity_id.clone(), r.old_name.clone(), r.new_name.clone()]).collect();
@@ -79,7 +80,7 @@ impl App {
                     }
                     _ => {
                         let selected = row.selected;
-                        ui.add_enabled(selected, egui::TextEdit::singleline(&mut row.new).desired_width(f32::INFINITY)).accessible_name(format!("New name {}", row.id));
+                        ui.add_enabled(selected, egui::TextEdit::singleline(&mut row.new).desired_width(f32::INFINITY)).accessible_name(trs(format!("New name {}", row.id)));
                     }
                 }
             });

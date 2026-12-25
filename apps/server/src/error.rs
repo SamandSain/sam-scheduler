@@ -9,6 +9,8 @@ pub(crate) enum Failure {
     CloudPassRefused,
     /// A project's link that was closed, or never was one (sharing.rs).
     LinkClosed,
+    /// Too many people at once: worth trying again in a moment.
+    Busy,
     PasswordBusy,
     /// Giving an account an editor seat would pass SAM_MAX_EDITORS: nothing was written.
     SeatLimit(String),
@@ -82,6 +84,7 @@ impl fmt::Display for Failure {
             Self::InvalidPassword => formatter.write_str("The SAM username or password is incorrect."),
             Self::CloudPassRefused => formatter.write_str("This sign-in has expired or cannot be used on this server. Sign in again."),
             Self::LinkClosed => formatter.write_str("This link no longer works. Ask the person who sent it for a new one."),
+            Self::Busy => formatter.write_str("SAM is busy with other people's requests. Wait a moment, then try again."),
             Self::PasswordBusy => formatter.write_str("SAM is processing password requests. Wait a moment and retry."),
             Self::ProjectCheckerDisabled => formatter.write_str("Project Checker is disabled on this shared server."),
             Self::Forbidden => formatter.write_str("This account has read-only access."),
@@ -151,6 +154,8 @@ impl From<tokio_postgres::Error> for Failure {
 
 impl From<deadpool_postgres::PoolError> for Failure {
     fn from(error: deadpool_postgres::PoolError) -> Self {
+        // Every connection to the database was in use for five seconds: many people at once, not a fault (24 Dec 2026, 250 people).
+        if matches!(error, deadpool_postgres::PoolError::Timeout(_)) { return Self::Busy; }
         Self::internal(error)
     }
 }
@@ -164,6 +169,13 @@ impl From<serde_json::Error> for Failure {
 #[cfg(test)]
 mod round7_words_tests {
     use super::Failure;
+
+    #[test]
+    fn a_full_database_pool_is_busy_not_broken() {
+        let waited = deadpool_postgres::PoolError::Timeout(deadpool_postgres::TimeoutType::Wait);
+        assert!(matches!(Failure::from(waited), Failure::Busy));
+        assert!(matches!(Failure::from(deadpool_postgres::PoolError::Closed), Failure::Internal(_)));
+    }
 
     /// Round 7 (X-C): every lock and administrator refusal says nothing was saved, once, and a person's own preferences
     /// are not called Admin Preferences.

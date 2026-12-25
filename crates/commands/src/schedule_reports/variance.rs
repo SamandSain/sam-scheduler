@@ -43,7 +43,8 @@ pub struct VarianceReport {
     pub rows: Vec<VarianceRow>,
 }
 
-use super::read::{Ctx, day, days_text, length_text, show, show_actual, started};
+use super::read::{Ctx, day, days_text, length_text, said, said_actual, show, started};
+use sam_lang::{tr, trs};
 use super::Options;
 use crate::Result;
 use crate::report_page::{Align, Cell, Column, Figure, Page, Row, Tone};
@@ -116,36 +117,36 @@ fn var_cell(v: f64) -> Cell {
 pub(super) fn page(report: &VarianceReport, printed: &str) -> Page {
     let h = &report.header;
     let mut page = Page::new(&h.title, &format!("{} \u{00B7} {}", h.project_name, h.project_id), printed);
-    page.meta.push(format!("Data date {}", show(&h.data_date)));
+    page.meta.push(trs(format!("Data date {}", show(&h.data_date))));
     if let Some(b) = &h.baseline {
-        page.meta.push(format!("Against Project Baseline {} ({})", b.name, show(&b.date)));
-        page.meta.push("Largest finish slip first, working days".into());
+        page.meta.push(trs(format!("Against Project Baseline {} ({})", b.name, show(&b.date))));
+        page.meta.push(tr("Largest finish slip first, working days").into());
     }
     if let Some(message) = &report.message {
-        page.notes.push(message.clone());
+        page.notes.push(tr(message).into());
         return page;
     }
     if let Some(f) = &report.figures {
         let tone = |v: f64| if v < 0.0 { Tone::Red } else if v > 0.0 { Tone::Green } else { Tone::Plain };
         page.figures = vec![
-            Figure { label: "Project finish, baseline".into(), value: show(&f.baseline_finish), note: None, tone: Tone::Plain },
-            Figure { label: "Forecast finish".into(), value: show(&f.forecast_finish), note: None, tone: tone(f.finish_variance_days) },
-            Figure { label: "Finish variance".into(), value: days_text(f.finish_variance_days), note: None, tone: tone(f.finish_variance_days) },
-            Figure { label: "Milestones late".into(), value: format!("{} of {}", f.milestones_late, f.milestones_total), note: None, tone: Tone::Plain },
+            Figure { label: tr("Project finish, baseline").into(), value: said(&f.baseline_finish), note: None, tone: Tone::Plain },
+            Figure { label: tr("Forecast finish").into(), value: said(&f.forecast_finish), note: None, tone: tone(f.finish_variance_days) },
+            Figure { label: tr("Finish variance").into(), value: days_text(f.finish_variance_days), note: None, tone: tone(f.finish_variance_days) },
+            Figure { label: tr("Milestones late").into(), value: trs(format!("{} of {}", f.milestones_late, f.milestones_total)), note: None, tone: Tone::Plain },
         ];
         if let Some(e) = &f.earned_schedule {
             let pace = if e.spi_t < 1.0 { Tone::Red } else if e.spi_t > 1.0 { Tone::Green } else { Tone::Plain };
-            page.figures.push(Figure { label: "Finish at this pace".into(), value: show(&e.finish_at_this_pace), note: None, tone: pace });
-            page.notes.push(format!(
+            page.figures.push(Figure { label: tr("Finish at this pace").into(), value: said(&e.finish_at_this_pace), note: None, tone: pace });
+            page.notes.push(trs(format!(
                 "Earned schedule: {} working days have passed; the work done is what the baseline had planned after {}. SPI(t) {:.2}.",
                 length_text(e.passed_days).trim_end_matches('d'),
                 length_text(e.earned_days).trim_end_matches('d'),
                 e.spi_t
-));
-            page.notes.push(format!("Work is measured by {}. Finish at this pace = the baseline's length divided by SPI(t).", e.measured_by));
+)));
+            page.notes.push(trs(format!("Work is measured by {}. Finish at this pace = the baseline's length divided by SPI(t).", e.measured_by)));
         }
     }
-    let col = |t: &str, share: f32, align: Align| Column { title: t.into(), share, align, ticks: vec![] };
+    let col = |t: &str, share: f32, align: Align| Column { title: tr(t).into(), share, align, ticks: vec![] };
     page.table.columns = vec![
         col("Activity", 5.0, Align::Left),
         col("Name", 15.0, Align::Left),
@@ -161,11 +162,11 @@ pub(super) fn page(report: &VarianceReport, printed: &str) -> Page {
             cells: vec![
                 Cell::Text(r.activity_id.clone()),
                 Cell::Text(r.name.clone()),
-                Cell::Date(show(&r.baseline_start)),
-                Cell::Date(show_actual(&r.start, started(&r.status))),
+                Cell::Date(said(&r.baseline_start)),
+                Cell::Date(said_actual(&r.start, started(&r.status))),
                 var_cell(r.start_variance_days),
-                Cell::Date(show(&r.baseline_finish)),
-                Cell::Date(show_actual(&r.finish, r.status == "completed")),
+                Cell::Date(said(&r.baseline_finish)),
+                Cell::Date(said_actual(&r.finish, r.status == "completed")),
                 var_cell(r.finish_variance_days),
             ],
         });

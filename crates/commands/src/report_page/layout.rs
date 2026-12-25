@@ -8,6 +8,8 @@ const ROW_H: f32 = 15.0;
 const HEAD_H: f32 = 18.0;
 const TICKS_H: f32 = 9.0;
 const FOOT_H: f32 = 16.0;
+/// Between the last note and the table.
+const NOTES_GAP: f32 = 5.0;
 const INK: Rgb = [29, 43, 54];
 const GREY: Rgb = [91, 107, 120];
 const RULE: Rgb = [225, 232, 238];
@@ -25,8 +27,30 @@ fn row_height(_row: &Row) -> f32 {
     ROW_H
 }
 
+/// A note on as many lines as it needs: how to fix a failed check is a paragraph, not a line.
+fn note_lines(note: &str, width: f32) -> Vec<String> {
+    let mut lines: Vec<String> = vec![];
+    for part in note.split('\n') {
+        let mut line = String::new();
+        // Chinese, Japanese and Korean may break between any two letters; the others between words.
+        for word in part.split_inclusive(|c: char| c == ' ' || ('\u{2E80}'..'\u{D7B0}').contains(&c) || ('\u{FF00}'..'\u{FFF0}').contains(&c)) {
+            if !line.is_empty() && text_width(&format!("{line}{}", word.trim_end()), 8.5, false) > width {
+                lines.push(std::mem::take(&mut line).trim_end().to_owned());
+            }
+            line.push_str(word);
+        }
+        lines.push(line.trim_end().to_owned());
+    }
+    lines
+}
+
+/// The largest size, down to 7 points, at which a figure's value stands in its box whole.
+fn figure_size(value: &str, width: f32) -> f32 {
+    [15.0, 13.0, 11.0, 9.0, 8.0, 7.0].into_iter().find(|size| text_width(value, *size, true) <= width).unwrap_or(7.0)
+}
+
 /// The height of the title block on the first page, and of the running title on the others.
-fn title_height(page: &Page, first: bool) -> f32 {
+fn title_height(page: &Page, first: bool, width: f32) -> f32 {
     if !first {
         return 20.0;
     }
@@ -35,7 +59,7 @@ fn title_height(page: &Page, first: bool) -> f32 {
     if !page.figures.is_empty() {
         h += 46.0;
     }
-    h += page.notes.len() as f32 * 12.0;
+    h += page.notes.iter().map(|note| note_lines(note, width).len()).sum::<usize>() as f32 * 12.0 + if page.notes.is_empty() { 0.0 } else { NOTES_GAP };
     h
 }
 
@@ -45,14 +69,14 @@ fn head_height(page: &Page) -> f32 {
 
 /// The rows each page holds. A band never ends a page: it moves to the next page with the row that follows it.
 fn break_pages(page: &Page, paper: Paper) -> Vec<std::ops::Range<usize>> {
-    let (_, h) = paper.points();
+    let (w, h) = paper.points();
     let limit = h - MARGIN - FOOT_H;
     let rows = &page.table.rows;
     let mut pages = vec![];
     let mut start = 0;
     loop {
         let first = pages.is_empty();
-        let mut y = MARGIN + title_height(page, first) + head_height(page);
+        let mut y = MARGIN + title_height(page, first, w - 2.0 * MARGIN) + head_height(page);
         let mut i = start;
         while i < rows.len() {
             let mut need = row_height(&rows[i]);
@@ -158,26 +182,33 @@ fn lay_out_one(page: &Page, paper: Paper, offset: usize, total: usize) -> Vec<Pa
             y += (page.meta.len() as f32 * 11.0 + 6.0).max(36.0) + 8.0;
             if !page.figures.is_empty() {
                 let count = page.figures.len() as f32;
-                let fw = ((body_w - 8.0 * (count - 1.0)) / count).min(170.0);
-                for (i, f) in page.figures.iter().enumerate() {
-                    let fx = MARGIN + i as f32 * (fw + 8.0);
+                let share = (body_w - 8.0 * (count - 1.0)) / count;
+                let mut fx = MARGIN;
+                for f in &page.figures {
+                    // A sentence in a box ("8 of 11 counted checks pass") makes its box wider, as far as the page has room.
+                    let fw = (text_width(&f.value, 15.0, true) + 14.5).max(170.0).min(share);
                     d.rect(fx, y, fw, 40.0, BOX);
                     d.rect(fx + 0.5, y + 0.5, fw - 1.0, 39.0, [255, 255, 255]);
                     d.text(fx + 7.0, y + 12.0, 7.5, false, GREY, TextAlign::Left, &fit_text(&f.label, 7.5, false, fw - 14.0));
                     let (color, _) = tone_color(f.tone);
-                    d.text(fx + 7.0, y + 29.0, 15.0, true, color, TextAlign::Left, &fit_text(&f.value, 15.0, true, fw - 14.0));
+                    let size = figure_size(&f.value, fw - 14.0);
+                    d.text(fx + 7.0, y + 29.0, size, true, color, TextAlign::Left, &fit_text(&f.value, size, true, fw - 14.0));
                     if let Some(note) = &f.note {
                         d.text(fx + 7.0, y + 38.0, 6.5, false, GREY, TextAlign::Left, &fit_text(note, 6.5, false, fw - 14.0));
                     }
+                    fx += fw + 8.0;
                 }
                 y += 46.0;
             }
-            for note in &page.notes {
-                d.text(MARGIN, y + 9.0, 8.5, false, INK, TextAlign::Left, &fit_text(note, 8.5, false, body_w));
+            for line in page.notes.iter().flat_map(|note| note_lines(note, body_w)) {
+                d.text(MARGIN, y + 9.0, 8.5, false, INK, TextAlign::Left, &fit_text(&line, 8.5, false, body_w));
                 y += 12.0;
             }
+            if !page.notes.is_empty() {
+                y += NOTES_GAP;
+            }
         } else {
-            d.text(MARGIN, y + 11.0, 10.0, true, INK, TextAlign::Left, &fit_text(&format!("{} (continued)", page.title), 10.0, true, body_w * 0.7));
+            d.text(MARGIN, y + 11.0, 10.0, true, INK, TextAlign::Left, &fit_text(&sam_lang::trs(format!("{} (continued)", page.title)), 10.0, true, body_w * 0.7));
             y += 20.0;
         }
         // The table header, on every page.
@@ -219,7 +250,7 @@ fn lay_out_one(page: &Page, paper: Paper, offset: usize, total: usize) -> Vec<Pa
         let foot_y = h - MARGIN;
         d.line(MARGIN, foot_y - 9.0, MARGIN + body_w, foot_y - 9.0, RULE, 0.5);
         d.text(MARGIN, foot_y, 7.5, false, GREY, TextAlign::Left, &fit_text(&page.footer, 7.5, false, body_w * 0.65));
-        d.text(w - MARGIN, foot_y, 7.5, false, GREY, TextAlign::Right, &format!("Page {} of {} \u{00B7} printed {}", offset + n + 1, total, page.printed));
+        d.text(w - MARGIN, foot_y, 7.5, false, GREY, TextAlign::Right, &sam_lang::trs(format!("Page {} of {} \u{00B7} printed {}", offset + n + 1, total, page.printed)));
         out.push(PageMarks { width: w, height: h, marks: d.marks });
     }
     out

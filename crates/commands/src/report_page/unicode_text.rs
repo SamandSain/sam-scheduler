@@ -31,6 +31,17 @@ const NAMES: [&str; 6] = [
     "NotoSansHebrew-Bold",
 ];
 pub(super) const FONT_COUNT: usize = 6;
+/// The font of this computer for the scripts the embedded ones lack (Chinese, Japanese, Korean...). It is far too large to carry in
+/// the program or to put whole into a PDF, so the PDF holds the shapes of the letters it uses (`pdf_out`, `outline`).
+pub(super) const SCRIPT_FONT: usize = 6;
+static SCRIPT: OnceLock<Option<Loaded>> = OnceLock::new();
+static FIND_SCRIPT: OnceLock<fn() -> Option<(Vec<u8>, u32)>> = OnceLock::new();
+
+/// Tells the PDF writer how to find that font: the file's bytes and the face in it. Asked once, by the first letter that needs it.
+/// Without it (the server, the command line) such letters stay empty boxes, and the page says so.
+pub fn find_script_font_with(find: fn() -> Option<(Vec<u8>, u32)>) {
+    let _ = FIND_SCRIPT.set(find);
+}
 
 /// One embedded font, read once.
 pub(super) struct Loaded {
@@ -43,8 +54,8 @@ pub(super) struct Loaded {
     pub bbox: [f32; 4],
 }
 
-fn load(data: &'static [u8]) -> Option<Loaded> {
-    let font = FontRef::new(data).ok()?;
+fn load(data: &'static [u8], face: u32) -> Option<Loaded> {
+    let font = FontRef::from_index(data, face).ok()?;
     let m = font.metrics(Size::unscaled(), LocationRef::default());
     let b = m.bounds.map_or([0.0, m.descent, m.average_width.unwrap_or(1000.0), m.ascent], |b| [b.x_min, b.y_min, b.x_max, b.y_max]);
     Some(Loaded {
@@ -58,10 +69,13 @@ fn load(data: &'static [u8]) -> Option<Loaded> {
     })
 }
 
-/// The font `id` (0 to 5), or None if its file could not be read.
+/// The font `id` (0 to 5, or [`SCRIPT_FONT`]), or None if its file could not be read.
 pub(super) fn loaded(id: usize) -> Option<&'static Loaded> {
+    if id == SCRIPT_FONT {
+        return SCRIPT.get_or_init(|| { let (bytes, face) = FIND_SCRIPT.get()?()?; load(Box::leak(bytes.into_boxed_slice()), face) }).as_ref();
+    }
     static ALL: OnceLock<Vec<Option<Loaded>>> = OnceLock::new();
-    ALL.get_or_init(|| DATA.iter().map(|d| load(d)).collect()).get(id)?.as_ref()
+    ALL.get_or_init(|| DATA.iter().map(|d| load(d, 0)).collect()).get(id)?.as_ref()
 }
 
 /// The PostScript name of font `id`.
@@ -91,7 +105,7 @@ fn pick_font(c: char, bold: bool, prev: Option<usize>) -> usize {
     if matches!(cp, 0x200B..=0x200F | 0x202A..=0x202E | 0x2060..=0x2069) {
         return prev.unwrap_or(b);
     }
-    [0, 2, 4].into_iter().map(|f| f + b).find(|id| covers(*id, c)).unwrap_or(b)
+    [0, 2, 4].into_iter().map(|f| f + b).chain([SCRIPT_FONT]).find(|id| covers(*id, c)).unwrap_or(b)
 }
 
 /// The width of `c` in 1/1000 em in the embedded font that draws it, None if no embedded font has it.
@@ -132,7 +146,7 @@ pub(super) struct Shaped {
 /// The shaping state of one PDF: the shaper tables of each font, built the first time the font is used.
 #[derive(Default)]
 pub(super) struct Engine {
-    data: [Option<ShaperData>; FONT_COUNT],
+    data: [Option<ShaperData>; FONT_COUNT + 1],
 }
 
 impl Engine {

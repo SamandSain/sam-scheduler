@@ -30,7 +30,6 @@ impl App {
             return;
         }
         self.select_activity(String::new());
-        self.report(Ok(format!(
-            "Dissolved {done} activit{}. Undo is available.", if done == 1 { "y" } else { "ies" })));
+        self.report(Ok(if done == 1 { "Dissolved 1 activity. Undo is available.".to_owned() } else { format!("Dissolved {done} activities. Undo is available.") }));
     }
 }

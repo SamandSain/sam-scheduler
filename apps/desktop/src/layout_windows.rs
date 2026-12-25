@@ -3,6 +3,7 @@
 //! that Open, Save As, Group and Sort and the column settings all shared (DESIGN-MEMORY "Window rules" 4: one window per
 //! layouts in groups under a band, and Open, Cancel | Apply, Delete | Import, Export | Help at the right; Open, Apply, Delete and
 //! Export wait for a chosen layout; with unsaved changes to the layout shown, Open and Apply first ask whether to save them).
+use crate::lang::{told, tr};
 use crate::app::App;
 use crate::kit::{self, Btn};
 use crate::layout::{SP_LG, SP_SM, SP_XS};
@@ -122,13 +123,13 @@ impl App {
                 });
             });
             if let Err(e) = &valid {
-                ui.colored_label(crate::theme::CRITICAL, e);
+                ui.colored_label(crate::theme::CRITICAL, told(e));
             }
             if *help {
                 ui.add_space(SP_XS);
                 ui.weak(match part {
-                    Part::Attachments => "Curtains shade a span of dates on the Gantt chart; text attachments place a note at a date on an activity's row. OK or Apply shows them; Layout > Save keeps them with the layout.",
-                    Part::Network => "What each activity box shows, top to bottom, and how far apart the boxes sit. OK or Apply shows them; Layout > Save keeps them with the layout.",
+                    Part::Attachments => tr("Curtains shade a span of dates on the Gantt chart; text attachments place a note at a date on an activity's row. OK or Apply shows them; Layout > Save keeps them with the layout."),
+                    Part::Network => tr("What each activity box shows, top to bottom, and how far apart the boxes sit. OK or Apply shows them; Layout > Save keeps them with the layout."),
                 });
             }
         });
@@ -181,7 +182,7 @@ impl App {
                 let inner = width - 2. * SP_SM - 2.;
                 ui.set_width(inner);
                 ui.spacing_mut().item_spacing.y = SP_XS;
-                let label = ui.label("Layout Name");
+                let label = ui.label(tr("Layout Name"));
                 let field = ui.add(egui::TextEdit::singleline(name).desired_width(inner)).labelled_by(label.id);
                 if field.changed() {
                     *replace_asked = None;
@@ -195,21 +196,21 @@ impl App {
                     ui.spacing_mut().item_spacing.x = SP_LG;
                     ui.vertical(|ui| {
                         ui.set_width(half);
-                        let label = ui.label("Available to");
+                        let label = ui.label(tr("Available to"));
                         // SAM keeps a project's layouts in the project, so Project is what a layout is saved for.
                         egui::ComboBox::from_id_salt("save-layout-available")
 .width(half)
-.selected_text("Project")
+.selected_text(tr("Project"))
 .show_ui(ui, |ui| {
-                                let _ = ui.selectable_label(true, "Project");
+                                let _ = ui.selectable_label(true, tr("Project"));
                             })
 .response
 .labelled_by(label.id)
-.on_hover_text("Layouts are saved with the open project.");
+.on_hover_text(tr("Layouts are saved with the open project."));
                     });
                     ui.vertical(|ui| {
                         ui.set_width(half);
-                        let label = ui.label("User");
+                        let label = ui.label(tr("User"));
                         ui.add_enabled(false, egui::TextEdit::singleline(&mut String::new()).desired_width(half)).labelled_by(label.id);
                     });
                 });
@@ -218,7 +219,7 @@ impl App {
                     ui.add_space(half + SP_LG);
                     ui.vertical(|ui| {
                         ui.set_width(half);
-                        let label = ui.label("Project");
+                        let label = ui.label(tr("Project"));
                         let mut shown = project.clone();
                         ui.add_enabled(false, egui::TextEdit::singleline(&mut shown).desired_width(half)).labelled_by(label.id);
                     });
@@ -226,11 +227,11 @@ impl App {
             });
             if let Some(m) = message.as_deref() {
                 ui.add_space(SP_XS);
-                ui.colored_label(crate::theme::CRITICAL, m);
+                ui.colored_label(crate::theme::CRITICAL, told(m));
             }
             if shown_help {
                 ui.add_space(SP_XS);
-                ui.weak("Saves the layout shown now under this name with the open project; Commit keeps it. A name already in use asks first, then Save replaces that layout.");
+                ui.weak(tr("Saves the layout shown now under this name with the open project; Commit keeps it. A name already in use asks first, then Save replaces that layout."));
             }
             ui.add_space(SP_SM);
             // The reference's buttons along the bottom, right-aligned: Help, Save, Cancel.
@@ -295,7 +296,7 @@ impl App {
             let modal = crate::theme::Modal::new(egui::Id::new("compat-open-layout-ask")).show(ctx, |ui| {
                 ui.set_width(save_as_width());
                 crate::theme::heading(ui, "Open Layout");
-                ui.label("Would you like to save the changes to this layout?");
+                ui.label(tr("Would you like to save the changes to this layout?"));
                 ui.add_space(SP_SM);
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = SP_SM;
@@ -394,11 +395,11 @@ impl App {
 );
             if let Some(m) = message.as_deref() {
                 ui.add_space(SP_XS);
-                ui.colored_label(crate::theme::CRITICAL, m);
+                ui.colored_label(crate::theme::CRITICAL, told(m));
             }
             if shown_help {
                 ui.add_space(SP_XS);
-                ui.weak("Open shows the chosen layout and closes; Apply shows it and keeps this window open. Import reads a layout file into the project's layouts; Export writes the chosen layout to a file.");
+                ui.weak(tr("Open shows the chosen layout and closes; Apply shows it and keeps this window open. Import reads a layout file into the project's layouts; Export writes the chosen layout to a file."));
             }
         });
         if let Some(g) = fold {

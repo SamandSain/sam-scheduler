@@ -26,7 +26,8 @@ pub struct MilestonesReport {
     pub total: usize,
 }
 
-use super::read::{Ctx, day, days_text, show, show_actual};
+use super::read::{Ctx, day, days_text, said, said_actual, show};
+use sam_lang::{tr, trs};
 use crate::Result;
 use crate::report_page::{Align, Cell, Column, Page, Row, Tone};
 
@@ -72,13 +73,13 @@ pub(super) fn build(ctx: &Ctx) -> Result<MilestonesReport> {
 pub(super) fn page(report: &MilestonesReport, printed: &str) -> Page {
     let h = &report.header;
     let mut page = Page::new(&h.title, &format!("{} \u{00B7} {}", h.project_name, h.project_id), printed);
-    page.meta.push(format!("Data date {}", show(&h.data_date)));
+    page.meta.push(trs(format!("Data date {}", show(&h.data_date))));
     match &report.baseline {
-        Some(b) => page.meta.push(format!("Against Project Baseline {} ({})", b.name, show(&b.date))),
-        None => page.meta.push("The project has no baseline, so there is nothing to measure against".into()),
+        Some(b) => page.meta.push(trs(format!("Against Project Baseline {} ({})", b.name, show(&b.date)))),
+        None => page.meta.push(tr("The project has no baseline, so there is nothing to measure against").into()),
     }
-    page.meta.push("Working days; negative = later than the baseline".into());
-    let col = |t: &str, share: f32, align: Align| Column { title: t.into(), share, align, ticks: vec![] };
+    page.meta.push(tr("Working days; negative = later than the baseline").into());
+    let col = |t: &str, share: f32, align: Align| Column { title: tr(t).into(), share, align, ticks: vec![] };
     page.table.columns = vec![
         col("Activity", 5.0, Align::Left),
         col("Name", 16.0, Align::Left),
@@ -88,7 +89,7 @@ pub(super) fn page(report: &MilestonesReport, printed: &str) -> Page {
         col("Status", 5.0, Align::Left),
     ];
     if report.rows.is_empty() {
-        page.notes.push("The project has no milestones.".into());
+        page.notes.push(tr("The project has no milestones.").into());
     }
     for r in &report.rows {
         let var = match r.variance_days {
@@ -98,16 +99,16 @@ pub(super) fn page(report: &MilestonesReport, printed: &str) -> Page {
             None => Cell::Empty,
         };
         let status = match r.status.as_str() {
-            "Late" => Cell::Mark { text: "Late".into(), tone: Tone::Red },
-            "Early" => Cell::Mark { text: "Early".into(), tone: Tone::Green },
-            other => Cell::Text(other.to_owned()),
+            "Late" => Cell::Mark { text: tr("Late").into(), tone: Tone::Red },
+            "Early" => Cell::Mark { text: tr("Early").into(), tone: Tone::Green },
+            other => Cell::Text(tr(other).to_owned()),
         };
         page.table.rows.push(Row::Cells {
             cells: vec![
                 Cell::Text(r.activity_id.clone()),
                 Cell::Text(r.name.clone()),
-                r.baseline_date.as_deref().map_or(Cell::Empty, |d| Cell::Date(show(d))),
-                Cell::Date(show_actual(&r.forecast_date, r.status == "Done")),
+                r.baseline_date.as_deref().map_or(Cell::Empty, |d| Cell::Date(said(d))),
+                Cell::Date(said_actual(&r.forecast_date, r.status == "Done")),
                 var,
                 status,
             ],

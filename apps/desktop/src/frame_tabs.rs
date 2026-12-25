@@ -6,6 +6,7 @@
 //! Horizontal means the groups are stacked top to bottom (a horizontal divider); Vertical means they sit side by
 //! side (a vertical divider). The tab strips are tiled; the work area below shows the focused tab.
 
+use crate::lang::trs;
 use std::path::Path;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -249,7 +250,7 @@ impl crate::app::App {
                     let selected = ti == group.active && (gi == focused || ti == group.active);
                     if crate::theme::tab(ui, selected, &tab.caption()).clicked() { clicked = Some(tab.clone()); }
                     let closable = matches!(tab, TabId::Global(g) if *g != GlobalTab::Projects);
-                    if closable && crate::theme::close_button(ui).on_hover_text(format!("Close {}", tab.caption())).clicked() { closed = Some(tab.clone()); }
+                    if closable && crate::theme::close_button(ui).on_hover_text(trs(format!("Close {}", tab.caption()))).clicked() { closed = Some(tab.clone()); }
                 }
             });
         };

@@ -5,6 +5,7 @@
 //! written: when the source is missing the paragraph says what is missing instead.
 use crate::Result;
 use crate::schedule_health::report::date_text;
+use sam_lang::{told, tr, trs};
 use std::io::Write;
 
 /// What the compared submission contributes.
@@ -51,7 +52,7 @@ pub(super) struct Facts {
 
 /// The planner's lines.
 fn write_here(what: &str) -> String {
-    format!("[Write here: {what}]")
+    trs(format!("[Write here: {what}]"))
 }
 
 /// One part of the document.
@@ -65,71 +66,73 @@ enum Block {
 }
 
 fn movement_words(c: &ComparedFacts, now_finish: &str) -> String {
-    let base = format!("At {} (data date {}) the project finish was {}.", c.name, date_text(&c.data_date), c.finish.as_deref().map(date_text).unwrap_or_default());
-    match c.movement {
-        Some((0, _)) => format!("{base} It is {} now: the finish did not move.", date_text(now_finish)),
-        Some((n, unit)) if n > 0 => format!("{base} It is {} now: the finish moved {n} {unit} later.", date_text(now_finish)),
-        Some((n, unit)) => format!("{base} It is {} now: the finish moved {} {unit} earlier.", date_text(now_finish), -n),
-        None => format!("{base} It is {} now.", date_text(now_finish)),
-    }
+    let base = trs(format!("At {} (data date {}) the project finish was {}.", c.name, date_text(&c.data_date), c.finish.as_deref().map(date_text).unwrap_or_default()));
+    let now = date_text(now_finish);
+    let moved = trs(match c.movement {
+        Some((0, _)) => format!("It is {now} now: the finish did not move."),
+        Some((n, unit)) if n > 0 => format!("It is {now} now: the finish moved {n} {unit} later."),
+        Some((n, unit)) => format!("It is {now} now: the finish moved {} {unit} earlier.", -n),
+        None => format!("It is {now} now."),
+    });
+    format!("{base} {moved}")
 }
 
 /// The document's blocks.
 fn blocks(f: &Facts) -> Vec<Block> {
     let mut b = vec![
-        Block::Title(format!("Schedule update narrative: {} ({})", f.project_name, f.pack_name)),
-        Block::Fact(format!("{} \u{00B7} data date {}. Facts below are filled in from the project and this pack; the lines in square brackets are for you to write.", f.project_id, date_text(&f.data_date))),
-        Block::Heading("Summary".into()),
-        Block::Write("the update in two or three sentences: where the project stands and what the reader should take from it".into()),
-        Block::Heading("Finish".into()),
+        Block::Title(trs(format!("Schedule update narrative: {} ({})", f.project_name, f.pack_name))),
+        Block::Fact(trs(format!("{} \u{00B7} data date {}. Facts below are filled in from the project and this pack; the lines in square brackets are for you to write.", f.project_id, date_text(&f.data_date)))),
+        Block::Heading(tr("Summary").into()),
+        Block::Write(tr("the update in two or three sentences: where the project stands and what the reader should take from it").into()),
+        Block::Heading(tr("Finish").into()),
     ];
     match (&f.finish, &f.compared) {
         (Some(now), Some(c)) if c.finish.is_some() => b.push(Block::Fact(movement_words(c, now))),
-        (Some(now), Some(c)) => b.push(Block::Fact(format!("The project finish is {}. The finish of {} could not be read from its file, so the movement since it is not stated.", date_text(now), c.name))),
-        (Some(now), None) => b.push(Block::Fact(format!("The project finish is {}. This is the first submission, so there is no earlier finish to compare with.", date_text(now)))),
-        (None, _) => b.push(Block::Fact("The project has not been scheduled, so no finish is stated.".into())),
+        (Some(now), Some(c)) => b.push(Block::Fact(trs(format!("The project finish is {}. The finish of {} could not be read from its file, so the movement since it is not stated.", date_text(now), c.name)))),
+        (Some(now), None) => b.push(Block::Fact(trs(format!("The project finish is {}. This is the first submission, so there is no earlier finish to compare with.", date_text(now))))),
+        (None, _) => b.push(Block::Fact(tr("The project has not been scheduled, so no finish is stated.").into())),
     }
     if let Some(c) = &f.compared {
-        b.push(Block::Fact(format!("{} changes since {} are listed in the Changes file of this pack.", c.changes, c.name)));
+        b.push(Block::Fact(trs(format!("{} changes since {} are listed in the Changes file of this pack.", c.changes, c.name))));
     }
-    b.push(Block::Write("what moved the finish, and what you are doing about it".into()));
-    b.push(Block::Heading("Critical path".into()));
+    b.push(Block::Write(tr("what moved the finish, and what you are doing about it").into()));
+    b.push(Block::Heading(tr("Critical path").into()));
     if f.path.is_empty() {
-        b.push(Block::Fact("No longest path is available: the project has not been scheduled.".into()));
+        b.push(Block::Fact(tr("No longest path is available: the project has not been scheduled.").into()));
     } else {
-        b.push(Block::Fact(format!("The longest path ({}) starts with:", f.path_basis)));
+        b.push(Block::Fact(trs(format!("The longest path ({}) starts with:", told(&f.path_basis)))));
         for (id, name, finish) in &f.path {
-            b.push(Block::Bullet(format!("{id} {name}, finish {}", date_text(finish))));
+            b.push(Block::Bullet(trs(format!("{id} {name}, finish {}", date_text(finish)))));
         }
     }
-    b.push(Block::Write("the risks on the critical path and how they are managed".into()));
-    b.push(Block::Heading("Schedule health".into()));
+    b.push(Block::Write(tr("the risks on the critical path and how they are managed").into()));
+    b.push(Block::Heading(tr("Schedule health").into()));
     match &f.health {
         Some(h) => {
-            b.push(Block::Fact(format!("{} (the 14 standard schedule checks; the Schedule Health report in this pack has the items and how each is fixed).", h.line)));
+            b.push(Block::Fact(trs(format!("{} (the 14 standard schedule checks; the Schedule Health report in this pack has the items and how each is fixed).", h.line))));
             for fail in &h.fails {
                 b.push(Block::Bullet(fail.clone()));
             }
             if !h.deliberate_line.is_empty() {
-                b.push(Block::Fact(h.deliberate_line.clone()));
+                b.push(Block::Fact(told(&h.deliberate_line).into()));
             }
         }
-        None => b.push(Block::Fact("Schedule Health was not included in this pack.".into())),
+        None => b.push(Block::Fact(tr("Schedule Health was not included in this pack.").into())),
     }
-    b.push(Block::Write("why any failing check is acceptable, or when it will be fixed".into()));
-    b.push(Block::Heading("Milestones".into()));
+    b.push(Block::Write(tr("why any failing check is acceptable, or when it will be fixed").into()));
+    b.push(Block::Heading(tr("Milestones").into()));
     if f.milestones.is_empty() {
-        b.push(Block::Fact("The project has no milestones.".into()));
+        b.push(Block::Fact(tr("The project has no milestones.").into()));
     } else {
-        let mut rows = vec![vec!["Activity".to_owned(), "Name".into(), "Baseline".into(), "Forecast".into(), "Status".into()]];
+        let mut rows = vec![["Activity", "Name", "Baseline", "Forecast", "Status"].iter().map(|h| tr(h).to_owned()).collect::<Vec<_>>()];
         for m in &f.milestones {
-            rows.push(vec![m.id.clone(), m.name.clone(), m.baseline.as_deref().map(date_text).unwrap_or_default(), date_text(&m.forecast), m.status.clone()]);
+            rows.push(vec![m.id.clone(), m.name.clone(), m.baseline.as_deref().map(|d| sam_lang::day(date_text(d))).unwrap_or_default(), sam_lang::day(date_text(&m.forecast)), tr(&m.status).into()]);
         }
         b.push(Block::Table(rows));
     }
-    b.push(Block::Write("what the late milestones mean for the contract and who has been told".into()));
-    b.push(Block::Heading("Next period".into()));
-    b.push(Block::Write("the work planned for the next period and anything you need from the reader".into()));
+    b.push(Block::Write(tr("what the late milestones mean for the contract and who has been told").into()));
+    b.push(Block::Heading(tr("Next period").into()));
+    b.push(Block::Write(tr("the work planned for the next period and anything you need from the reader").into()));
     b
 }
 

@@ -1,6 +1,7 @@
 //! SR-LOOKAHEAD and SR-VARIANCE). Six reports from the project's current calculation, printed through the one report
 //! page writer (`sam_commands::report_page`): Print Preview draws the writer's marks, PDF, HTML and Excel write its
 //! files, so what is previewed is what is printed. Nothing is written into the project.
+use crate::lang::{told, tr, trs};
 use crate::app::App;
 use crate::dialogs::Dialog;
 use crate::kit::{self, Btn};
@@ -124,7 +125,7 @@ impl ScheduleReports {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
                 ui.set_width(820.);
-                ui.label(egui::RichText::new(format!("{} · reports read the project as it is now; nothing is changed", self.project_line)).color(theme::SECONDARY));
+                ui.label(egui::RichText::new(trs(format!("{} · reports read the project as it is now; nothing is changed", self.project_line))).color(theme::SECONDARY));
                 ui.add_space(SP_SM);
                 ui.horizontal_top(|ui| {
                     ui.spacing_mut().item_spacing.x = 14.;
@@ -136,8 +137,8 @@ impl ScheduleReports {
                 });
                 if let Some(status) = &self.status {
                     match status {
-                        Ok(t) => ui.colored_label(theme::GAIN_TEXT, t),
-                        Err(t) => ui.colored_label(theme::CRITICAL, t),
+                        Ok(t) => ui.colored_label(theme::GAIN_TEXT, told(t)),
+                        Err(t) => ui.colored_label(theme::CRITICAL, told(t)),
                     };
                 }
             });
@@ -174,8 +175,8 @@ impl ScheduleReports {
                             ui.set_width(280.);
                             ui.spacing_mut().item_spacing.y = 1.;
                             theme::strong(ui, *name);
-                            ui.add(egui::Label::new(egui::RichText::new(*what).color(theme::SECONDARY).size(12.)).wrap());
-                            ui.label(egui::RichText::new(job.to_uppercase()).color(theme::SECONDARY).size(11.));
+                            ui.add(egui::Label::new(egui::RichText::new(told(*what)).color(theme::SECONDARY).size(12.)).wrap());
+                            ui.label(egui::RichText::new(crate::lang::tr(job).to_uppercase()).color(theme::SECONDARY).size(11.));
                         });
                     })
 .response
@@ -202,47 +203,47 @@ impl ScheduleReports {
         ui.add_enabled_ui(period_matters, |ui| {
             kit::option_group(ui, "Period", |ui| {
                 if kind == ReportKind::ProgressThisPeriod {
-                    ui.radio_value(&mut self.when, When::Since, "Since the last submission");
+                    ui.radio_value(&mut self.when, When::Since, tr("Since the last submission"));
                 } else {
                     ui.horizontal(|ui| {
-                        ui.radio_value(&mut self.when, When::Three, "The next 3 weeks from the data date");
-                        ui.label(egui::RichText::new(format!("from {}", crate::rate_display::date(&self.data_date))).color(theme::SECONDARY));
+                        ui.radio_value(&mut self.when, When::Three, tr("The next 3 weeks from the data date"));
+                        ui.label(egui::RichText::new(trs(format!("from {}", crate::rate_display::date(&self.data_date)))).color(theme::SECONDARY));
                     });
-                    ui.radio_value(&mut self.when, When::Six, "The next 6 weeks");
+                    ui.radio_value(&mut self.when, When::Six, tr("The next 6 weeks"));
                 }
                 ui.horizontal(|ui| {
-                    ui.radio_value(&mut self.when, When::FromTo, "From");
-                    ui.add_enabled(self.when == When::FromTo, egui::TextEdit::singleline(&mut self.from).hint_text("03-May-27").desired_width(90.)).accessible_name("From");
-                    ui.label("to");
-                    ui.add_enabled(self.when == When::FromTo, egui::TextEdit::singleline(&mut self.to).hint_text("21-May-27").desired_width(90.)).accessible_name("To");
+                    ui.radio_value(&mut self.when, When::FromTo, tr("From"));
+                    ui.add_enabled(self.when == When::FromTo, egui::TextEdit::singleline(&mut self.from).hint_text(tr("03-May-27")).desired_width(90.)).accessible_name(tr("From"));
+                    ui.label(tr("to"));
+                    ui.add_enabled(self.when == When::FromTo, egui::TextEdit::singleline(&mut self.to).hint_text(tr("21-May-27")).desired_width(90.)).accessible_name(tr("To"));
                 });
             });
         });
         kit::option_group(ui, "Show", |ui| {
-            ui.checkbox(&mut self.group_by_wbs, "Group by WBS");
-            ui.add_enabled_ui(kind == ReportKind::LookAhead, |ui| ui.checkbox(&mut self.bars, "Bars on a daily timescale"));
-            ui.checkbox(&mut self.only_unfinished, "Only unfinished work");
+            ui.checkbox(&mut self.group_by_wbs, tr("Group by WBS"));
+            ui.add_enabled_ui(kind == ReportKind::LookAhead, |ui| ui.checkbox(&mut self.bars, tr("Bars on a daily timescale")));
+            ui.checkbox(&mut self.only_unfinished, tr("Only unfinished work"));
             ui.horizontal(|ui| {
-                ui.add_enabled_ui(self.baseline.is_some() && kind == ReportKind::LookAhead, |ui| ui.checkbox(&mut self.baseline_bars, "Baseline bars"));
+                ui.add_enabled_ui(self.baseline.is_some() && kind == ReportKind::LookAhead, |ui| ui.checkbox(&mut self.baseline_bars, tr("Baseline bars")));
                 let note = match &self.baseline {
                     Some(b) => format!("(Project Baseline: {b})"),
                     None => "(the project has no baseline)".to_owned(),
                 };
-                ui.label(egui::RichText::new(note).color(theme::SECONDARY));
+                ui.label(egui::RichText::new(told(note)).color(theme::SECONDARY));
             });
         });
         kit::option_group(ui, "Output", |ui| {
-            ui.radio_value(&mut self.out, Out::Preview, "Print Preview");
-            ui.radio_value(&mut self.out, Out::Pdf, "PDF");
-            ui.radio_value(&mut self.out, Out::Html, "HTML page");
-            ui.radio_value(&mut self.out, Out::Excel, "Excel workbook");
+            ui.radio_value(&mut self.out, Out::Preview, tr("Print Preview"));
+            ui.radio_value(&mut self.out, Out::Pdf, tr("PDF"));
+            ui.radio_value(&mut self.out, Out::Html, tr("HTML page"));
+            ui.radio_value(&mut self.out, Out::Excel, tr("Excel workbook"));
             ui.horizontal(|ui| {
-                let caption = ui.label("Paper");
-                egui::ComboBox::from_id_salt("sr-paper").selected_text(self.paper.words()).width(220.).show_ui(ui, |ui| {
+                let caption = ui.label(tr("Paper"));
+                egui::ComboBox::from_id_salt("sr-paper").selected_text(told(self.paper.words())).width(220.).show_ui(ui, |ui| {
                     for size in [PaperSize::A3, PaperSize::A4, PaperSize::Letter, PaperSize::Tabloid] {
                         for landscape in [true, false] {
                             let p = Paper { size, landscape };
-                            ui.selectable_value(&mut self.paper, p, p.words());
+                            ui.selectable_value(&mut self.paper, p, told(p.words()));
                         }
                     }
                 })
@@ -291,7 +292,7 @@ fn iso(text: &str) -> Option<String> {
     if t.is_empty() {
         return None;
     }
-    ["%d-%b-%y", "%d-%b-%Y", "%Y-%m-%d"].iter().find_map(|f| chrono::NaiveDate::parse_from_str(t, f).ok()).map(|d| d.format("%Y-%m-%d").to_string()).or_else(|| Some(t.to_owned()))
+    crate::date_picker::typed_day(t).map(|d| d.format("%Y-%m-%d").to_string()).or_else(|| Some(t.to_owned()))
 }
 
 // ------------------------------------------------------------------------------------------------ Print Preview
@@ -343,14 +344,14 @@ impl ReportPreview {
                         let (rect, _) = ui.allocate_exact_size(egui::vec2(page.width * zoom, page.height * zoom), egui::Sense::hover());
                         paint(ui.painter(), rect, page, zoom);
                     });
-                    ui.label(egui::RichText::new(format!("Page {} of {} · {}", self.page + 1, self.laid.len(), self.paper.words())).color(theme::SECONDARY));
+                    ui.label(egui::RichText::new(trs(format!("Page {} of {} · {}", self.page + 1, self.laid.len(), self.paper.words()))).color(theme::SECONDARY));
                 } else {
-                    ui.label("The report has no pages.");
+                    ui.label(tr("The report has no pages."));
                 }
                 if let Some(status) = &self.status {
                     match status {
-                        Ok(t) => ui.colored_label(theme::GAIN_TEXT, t),
-                        Err(t) => ui.colored_label(theme::CRITICAL, t),
+                        Ok(t) => ui.colored_label(theme::GAIN_TEXT, told(t)),
+                        Err(t) => ui.colored_label(theme::CRITICAL, told(t)),
                     };
                 }
             });

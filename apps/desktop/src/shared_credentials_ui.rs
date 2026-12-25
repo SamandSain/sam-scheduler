@@ -1,11 +1,12 @@
 //! Shared-server sign-in and the signed-in user's password review.
+use crate::lang::{told, tr};
 use eframe::egui;
 use sam_lan_client::Client;
 use serde_json::{Value, json};
 use std::{fmt, sync::mpsc::{self, Receiver, TryRecvError}};
 
 pub(crate) fn password_field(ui: &mut egui::Ui, label: &str, password: &mut String) {
-    let label = ui.label(label);
+    let label = ui.label(told(label));
     ui.add(egui::TextEdit::singleline(password).password(true)).labelled_by(label.id);
 }
 
@@ -60,7 +61,7 @@ impl Draft {
         if let Some(receiver) = &self.waiting {
             let result = match receiver.try_recv() {
                 Ok(result) => result,
-                Err(TryRecvError::Empty) => { ui.label("Contacting the SAM server…"); return (false, None); }
+                Err(TryRecvError::Empty) => { ui.label(tr("Contacting the SAM server…")); return (false, None); }
                 Err(TryRecvError::Disconnected) => Err("The SAM sign-in request stopped.".into()),
             };
             self.waiting = None;
@@ -77,7 +78,7 @@ impl Draft {
         }
         if let Some(review) = &self.review {
             crate::theme::heading(ui, "Review Changes");
-            for line in review["effects"].as_array().into_iter().flatten().filter_map(Value::as_str) { ui.label(line); }
+            for line in review["effects"].as_array().into_iter().flatten().filter_map(Value::as_str) { ui.label(told(line)); }
             let (commit, cancel) = crate::dialogs::footer_enabled(ui, "Confirm", true);
             if cancel { self.review = None; }
             if commit && let Some(review) = self.review.take() {
@@ -91,7 +92,7 @@ impl Draft {
             return (false, None);
         }
 
-        let label = ui.label("SAM Server");
+        let label = ui.label(tr("SAM Server"));
         ui.add(egui::TextEdit::singleline(&mut self.origin)).labelled_by(label.id);
         let before = self.action;
         ui.horizontal(|ui| {
@@ -106,7 +107,7 @@ impl Draft {
         }
         let (primary, ready) = match self.action {
             Action::SignIn => {
-                let label = ui.label("Username");
+                let label = ui.label(tr("Username"));
                 ui.add(egui::TextEdit::singleline(&mut self.username)).labelled_by(label.id);
                 password_field(ui, "Password", &mut self.password);
                 ("Sign In", !self.username.trim().is_empty() && !self.password.is_empty())

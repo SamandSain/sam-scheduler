@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs};
 use crate::theme::HintResponse;
 use crate::{app::App, dialogs::Dialog, theme::*};
 use eframe::egui;
@@ -20,12 +21,12 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
         return mspdi_form(ui, &d.resource_id, sheet);
     }
     crate::theme::heading(ui, "Dated Resource Prices");
-    ui.label(format!("Resource: {}", d.resource_id));
-    ui.small("Remaining work only; actuals stay fixed. One currency, each date later than the one before, on a whole hour (YYYY-MM-DD HH:00). Each price starts at its date and hour.");
+    ui.label(trs(format!("Resource: {}", d.resource_id)));
+    ui.small(tr("Remaining work only; actuals stay fixed. One currency, each date later than the one before, on a whole hour (YYYY-MM-DD HH:00). Each price starts at its date and hour."));
     if d.flat_present {
         ui.colored_label(
             CRITICAL,
-            "Clear the flat price in Edit Price and Apply before entering dated prices.",
+            tr("Clear the flat price in Edit Price and Apply before entering dated prices."),
 );
     }
     let mut remove = None;
@@ -37,19 +38,19 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
 .show(ui, |ui| {
                     // The five price columns carry Admin Preferences > Rate Types' titles (lists them wherever a rate type shows).
                     let rate_titles = crate::rate_display::rate_types();
-                    crate::theme::strong(ui, "Effective date");
-                    crate::theme::strong(ui, "Currency");
+                    crate::theme::strong(ui, tr("Effective date"));
+                    crate::theme::strong(ui, tr("Currency"));
                     for title in &rate_titles {
-                        crate::theme::strong(ui, title);
+                        crate::theme::strong(ui, told(title));
                     }
-                    crate::theme::strong(ui, "Max Units/Time");
+                    crate::theme::strong(ui, tr("Max Units/Time"));
                     crate::theme::strong(ui, "");
                     ui.end_row();
                     for (i, row) in d.rows.iter_mut().enumerate() {
                         ui.vertical(|ui| {
                             ui.set_min_width(185.);
                             let caption = format!("Effective date {}", i + 1);
-                            let label = ui.small(&caption);
+                            let label = ui.small(told(&caption));
                             ui.add(crate::date_picker::DateEdit::new(&mut row.effective, crate::date_picker::Kind::DateTime).name(&caption).width(185.))
 .labelled_by(label.id);
                         });
@@ -72,7 +73,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
                         for (k, text) in others.iter_mut().enumerate() {
                             ui.vertical(|ui| {
                                 ui.set_min_width(110.);
-                                let label = ui.small(format!("Price {} of row {}", k + 2, i + 1));
+                                let label = ui.small(trs(format!("Price {} of row {}", k + 2, i + 1)));
                                 ui.add_sized([110., 24.], egui::TextEdit::singleline(text)).labelled_by(label.id);
                             });
                         }
@@ -87,11 +88,11 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
                         let mut max = row.max_units_per_hour.clone().unwrap_or_default();
                         ui.vertical(|ui| {
                             ui.set_min_width(110.);
-                            let label = ui.small(format!("Max Units/Time of row {}", i + 1));
+                            let label = ui.small(trs(format!("Max Units/Time of row {}", i + 1)));
                             ui.add_sized([110., 24.], egui::TextEdit::singleline(&mut max)).labelled_by(label.id);
                         });
                         row.max_units_per_hour = (!max.trim().is_empty()).then(|| max.trim().to_string());
-                        if ui.button(format!("Remove {}", i + 1)).clicked() {
+                        if ui.button(trs(format!("Remove {}", i + 1))).clicked() {
                             remove = Some(i);
                         }
                         ui.end_row();
@@ -121,9 +122,9 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
         }
     });
     if d.rows.is_empty() {
-        ui.label("No dated prices. Apply explicitly clears the stored table.");
+        ui.label(tr("No dated prices. Apply explicitly clears the stored table."));
     }
-    ui.small("Apply changes this entire table; Commit saves it. To switch to flat pricing, clear this table and Apply, then Edit Price. Cancel discards your changes.");
+    ui.small(tr("Apply changes this entire table; Commit saves it. To switch to flat pricing, clear this table and Apply, then Edit Price. Cancel discards your changes."));
     let (mut command, mut cancel) = (None, false);
     ui.horizontal(|ui| {
         if ui
@@ -146,27 +147,27 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
 fn mspdi_form(ui: &mut egui::Ui, resource: &str, sheet: &mut sam_domain::mspdi::RateSheet) -> (Option<Command>, bool) {
     crate::theme::heading(ui, "Microsoft Project Rate Tables");
     ui.label(format!("{resource} ({})", sheet.currency));
-    ui.small("Use YYYY-MM-DDTHH:MM:SS for dates. Rate format 2 is hourly. Blank fields omit the corresponding XML values.");
+    ui.small(tr("Use YYYY-MM-DDTHH:MM:SS for dates. Rate format 2 is hourly. Blank fields omit the corresponding XML values."));
     let mut remove = None;
     egui::ScrollArea::both().id_salt("mspdi-rate-tables").max_height(310.).show(ui, |ui| {
-        ui.collapsing("Default rates and per-use charge", |ui| {
+        ui.collapsing(tr("Default rates and per-use charge"), |ui| {
             rate_fields(ui, &mut sheet.standard, &mut sheet.standard_format, &mut sheet.overtime,
                 &mut sheet.overtime_format, &mut sheet.per_use);
         });
         for (index, row) in sheet.rows.iter_mut().enumerate() {
             ui.push_id(index, |ui| {
                 let label = format!("Table {} - {}", char::from(b'A' + row.table.min(4)), row.from.as_deref().unwrap_or("No start date"));
-                ui.collapsing(label, |ui| {
+                ui.collapsing(told(label), |ui| {
                     egui::ComboBox::from_id_salt("table")
 .selected_text(char::from(b'A' + row.table.min(4)).to_string())
 .show_ui(ui, |ui| for index in 0..5 {
                             ui.selectable_value(&mut row.table, index, char::from(b'A' + index).to_string());
-                        }).response.accessible_name("Cost table");
+                        }).response.accessible_name(tr("Cost table"));
                     optional_rate_date(ui, "Effective from", &mut row.from);
                     optional_rate_date(ui, "Effective to", &mut row.to);
                     rate_fields(ui, &mut row.standard, &mut row.standard_format, &mut row.overtime,
                         &mut row.overtime_format, &mut row.per_use);
-                    if ui.small_button("Remove rate").clicked() { remove = Some(index); }
+                    if ui.small_button(tr("Remove rate")).clicked() { remove = Some(index); }
                 });
             });
         }
@@ -193,7 +194,7 @@ fn rate_fields(ui: &mut egui::Ui, standard: &mut Option<String>, standard_format
 
 fn optional_rate_text(ui: &mut egui::Ui, label: &str, value: &mut Option<String>) {
     ui.horizontal(|ui| {
-        let label = ui.label(label);
+        let label = ui.label(told(label));
         let mut text = value.clone().unwrap_or_default();
         if ui.text_edit_singleline(&mut text).labelled_by(label.id).changed() {
             *value = (!text.is_empty()).then_some(text);
@@ -204,7 +205,7 @@ fn optional_rate_text(ui: &mut egui::Ui, label: &str, value: &mut Option<String>
 /// An optional XML date (YYYY-MM-DDTHH:MM:SS) through the shared date field; blank omits it.
 fn optional_rate_date(ui: &mut egui::Ui, label: &str, value: &mut Option<String>) {
     ui.horizontal(|ui| {
-        let caption = ui.label(label);
+        let caption = ui.label(told(label));
         let mut text = value.clone().unwrap_or_default();
         if ui.add(crate::date_picker::DateEdit::new(&mut text, crate::date_picker::Kind::XmlDateTime).name(label)).labelled_by(caption.id).changed() {
             *value = (!text.is_empty()).then_some(text);
@@ -215,7 +216,7 @@ fn optional_rate_date(ui: &mut egui::Ui, label: &str, value: &mut Option<String>
 fn optional_rate_format(ui: &mut egui::Ui, label: &str, format: &mut Option<u8>) {
     ui.horizontal(|ui| {
         let mut specified = format.is_some();
-        if ui.checkbox(&mut specified, label).changed() {
+        if ui.checkbox(&mut specified, told(label)).changed() {
             *format = specified.then_some(2);
         }
         if let Some(format) = format { ui.add(egui::DragValue::new(format)); }
@@ -241,11 +242,11 @@ pub fn report(
     resource: &str,
 ) {
     crate::kit::rule(ui);
-    crate::theme::strong(ui, "Dated remaining costs");
+    crate::theme::strong(ui, tr("Dated remaining costs"));
     let report = match report {
         Ok(r) => r,
         Err(e) => {
-            ui.colored_label(CRITICAL, format!("Cost report unavailable: {e}"));
+            ui.colored_label(CRITICAL, trs(format!("Cost report unavailable: {e}")));
             return;
         }
     };
@@ -257,22 +258,22 @@ pub fn report(
     if !current {
         ui.colored_label(
             CRITICAL,
-            "Inputs changed. Close and reopen Costs; previous results are hidden.",
+            tr("Inputs changed. Close and reopen Costs; previous results are hidden."),
 );
         return;
     }
-    ui.small(format!(
+    ui.small(trs(format!(
         "Data Date {} · Current inputs, ordinary independent CPM; accepted leveling excluded.",
         crate::gantt::display_date_time(&report.data_date, false)
-));
-    ui.small("No planned or baseline estimate. Amounts use your Currency format; there is no currency conversion.")
+)));
+    ui.small(tr("No planned or baseline estimate. Amounts use your Currency format; there is no currency conversion."))
 .with_hint(&report.scope);
     let Some(row) = report
 .assignments
 .iter()
 .find(|r| r.activity_id == activity && r.resource_id == resource)
     else {
-        ui.label("No calculated assignment in this profile.");
+        ui.label(tr("No calculated assignment in this profile."));
         return;
     };
     crate::layout::form_grid("dated-cost-summary").show(ui, |ui| {
@@ -291,15 +292,15 @@ pub fn report(
 .unwrap_or_else(|| if row.actual_overtime_cost.is_some() { money(row.actual_overtime_cost.as_ref()) } else { "No overtime".into() }),
 ),
         ] {
-            ui.label(title);
+            ui.label(told(title));
             ui.label(value);
             ui.end_row();
         }
     });
-    ui.small(&row.note);
-    ui.collapsing("Working-hour detail", |ui| {
-        ui.label(format!("Allocation calendar: {}", row.calendar_id));
-        ui.small("Units, prices and costs in your User Preferences formats. Start included, finish excluded.");
+    ui.small(told(&row.note));
+    ui.collapsing(tr("Working-hour detail"), |ui| {
+        ui.label(trs(format!("Allocation calendar: {}", row.calendar_id)));
+        ui.small(tr("Units, prices and costs in your User Preferences formats. Start included, finish excluded."));
         egui::ScrollArea::both().max_height(110.).show_rows(
             ui,
             22.,

@@ -13,6 +13,7 @@
 //! (code_window.rs `Of::Activity`, with the Global / EPS / Project radios), each scope's code types a draft; Activity
 //! Step Templates are the standard two lists, the templates over the chosen template's steps with the step's description
 //!.
+use crate::lang::{told, tr, trs, word};
 use crate::grid_role::CellWidth;
 use crate::{app::App, grid_role::GridRole};
 use eframe::egui;
@@ -636,14 +637,14 @@ impl App {
             }
             crate::theme::heading(ui, w.kind.title());
             if let Some(review) = &w.review {
-                crate::theme::strong(ui, "Review Changes");
+                crate::theme::strong(ui, tr("Review Changes"));
                 egui::ScrollArea::vertical().max_height(320.).show(ui, |ui| {
                     for line in review.lines() {
-                        ui.label(line);
+                        ui.label(told(line));
                     }
                 });
                 if let Some(m) = &w.message {
-                    ui.colored_label(crate::theme::CRITICAL, m);
+                    ui.colored_label(crate::theme::CRITICAL, told(m));
                 }
                 crate::kit::rule(ui);
                 ui.horizontal(|ui| {
@@ -680,10 +681,10 @@ impl App {
             // Display bar at the left, the command column at the right, the window exactly as big as the two (kit::list_window).
             // Curves, Shifts and User Defined Fields reach here; the other kinds have their own panes above.
             if w.legacy > 0 {
-                ui.weak(format!(
+                ui.weak(trs(format!(
                     "{} resource code types saved by an earlier SAM build are listed; Close and Confirm save them into the enterprise code dictionary.",
                     w.legacy
-));
+)));
             }
             to_project = scope_choice(ui, &mut w, project_open);
             let (kind, selected) = (w.kind, w.selected);
@@ -733,7 +734,7 @@ impl App {
 );
             if let Some(bar) = &panel.display {
                 egui::Popup::menu(bar).show(|ui| {
-                    ui.add_enabled(false, egui::Button::selectable(true, kind.title()));
+                    ui.add_enabled(false, egui::Button::selectable(true, told(kind.title())));
                 });
             }
             if let Some((i, open)) = pick {
@@ -777,13 +778,13 @@ impl App {
             if w.help {
                 ui.add_space(crate::layout::SP_SM);
                 ui.weak(if project_open {
-                    "These are the workspace's lists. Each project keeps its own copy of the entries it uses. Close lists the changes for review; Confirm keeps them."
+                    tr("These are the workspace's lists. Each project keeps its own copy of the entries it uses. Close lists the changes for review; Confirm keeps them.")
                 } else {
-                    "No project is open: these are the workspace's own lists. A project keeps its own in its document. Close lists the changes for review; Confirm keeps them."
+                    tr("No project is open: these are the workspace's own lists. A project keeps its own in its document. Close lists the changes for review; Confirm keeps them.")
                 });
             }
             if let Some(m) = &w.message {
-                ui.colored_label(crate::theme::CRITICAL, m);
+                ui.colored_label(crate::theme::CRITICAL, told(m));
             }
         });
         cancel |= crate::kit::dismissed(&modal);
@@ -867,7 +868,7 @@ impl App {
                         let low = starts[period - 1] + 1;
                         let high = starts.get(period + 1).map_or(23, |h| h - 1);
                         let mut hour = starts[period];
-                        let label = ui.label("Start Hour");
+                        let label = ui.label(tr("Start Hour"));
                         if ui.add(egui::DragValue::new(&mut hour).range(low..=high).suffix(":00")).labelled_by(label.id).changed() {
                             starts[period] = hour;
                         }
@@ -877,7 +878,7 @@ impl App {
                 ui.ctx().data_mut(|d| d.insert_temp(key, period));
                 if w.help {
                     ui.add_space(crate::layout::SP_SM);
-                    ui.weak("A shift is a day split into periods: each period starts at its start hour and runs to the next one's (the last to midnight). Close returns to the list; the list's Close lists the changes for review.");
+                    ui.weak(tr("A shift is a day split into periods: each period starts at its start hour and runs to the next one's (the last to midnight). Close returns to the list; the list's Close lists the changes for review."));
                 }
             });
             if help {
@@ -908,10 +909,10 @@ impl App {
                                 // A field's data type is one of the reference's types, picked, not typed.
                                 egui::ComboBox::from_id_salt("dictionary-entry-type")
 .width(crate::layout::W_MEDIUM)
-.selected_text(data_type_label(&r.extra))
+.selected_text(told(data_type_label(&r.extra)))
 .show_ui(ui, |ui| {
                                         for (value, label) in DATA_TYPES {
-                                            ui.selectable_value(&mut r.extra, (*value).to_owned(), *label);
+                                            ui.selectable_value(&mut r.extra, (*value).to_owned(), told(*label));
                                         }
                                     })
 .response
@@ -931,7 +932,7 @@ impl App {
                 });
                 if w.help {
                     ui.add_space(crate::layout::SP_SM);
-                    ui.weak("Close returns to the list; the list's Close lists the changes for review and Confirm keeps them.");
+                    ui.weak(tr("Close returns to the list; the list's Close lists the changes for review and Confirm keeps them."));
                 }
             });
             if help {
@@ -1103,10 +1104,10 @@ impl App {
 /// the changes for review. True when Close was pressed.
 fn codes_pane(ui: &mut egui::Ui, w: &mut GlobalDictionaryWindow, subject: Subject) -> bool {
     if w.legacy > 0 {
-        ui.weak(format!(
+        ui.weak(trs(format!(
             "{} resource code types saved by an earlier SAM build are listed; Close and Confirm save them into the enterprise code dictionary.",
             w.legacy
-));
+)));
     }
     let types: Vec<CodeType> = w.code_types.iter().filter(|t| t.subject == subject).cloned().collect();
     let shown = crate::code_window::show(ui, &mut w.code_ui, subject, &types, &[], "dlg-dictionaries");
@@ -1116,7 +1117,7 @@ fn codes_pane(ui: &mut egui::Ui, w: &mut GlobalDictionaryWindow, subject: Subjec
         }
     }
     if let Some(m) = &w.message {
-        ui.colored_label(crate::theme::CRITICAL, m);
+        ui.colored_label(crate::theme::CRITICAL, told(m));
     }
     shown.close
 }
@@ -1198,8 +1199,8 @@ fn cost_accounts_pane(
             let frame = crate::layout::group_frame(ui).show(ui, |ui| {
                 ui.set_min_size(egui::vec2(401., 163.));
                 ui.horizontal(|ui| {
-                    crate::theme::left_cell(ui, [180., 18.], egui::Label::new(egui::RichText::new("Cost Account ID").family(crate::theme::semibold_family())));
-                    ui.label(egui::RichText::new("Cost Account Name").family(crate::theme::semibold_family()));
+                    crate::theme::left_cell(ui, [180., 18.], egui::Label::new(egui::RichText::new(tr("Cost Account ID")).family(crate::theme::semibold_family())));
+                    ui.label(egui::RichText::new(tr("Cost Account Name")).family(crate::theme::semibold_family()));
                 });
                 egui::ScrollArea::vertical().id_salt("ws-cost-accounts-tree").max_height(150.).show(ui, |ui| {
                     let mut hide_below: Option<usize> = None;
@@ -1270,7 +1271,7 @@ fn cost_accounts_pane(
             Some(i) => {
                 let before = w.rows[i].id.clone();
                 ui.vertical(|ui| {
-                    let l = ui.label("Cost Account ID");
+                    let l = ui.label(tr("Cost Account ID"));
                     if ui.add(egui::TextEdit::singleline(&mut w.rows[i].id).desired_width(crate::layout::W_SHORT)).labelled_by(l.id).changed() {
                         // The accounts under it follow its new ID.
                         let now = w.rows[i].id.clone();
@@ -1282,22 +1283,22 @@ fn cost_accounts_pane(
                     }
                 });
                 ui.vertical(|ui| {
-                    let l = ui.label("Cost Account Name");
+                    let l = ui.label(tr("Cost Account Name"));
                     ui.add(egui::TextEdit::singleline(&mut w.rows[i].name).desired_width(crate::layout::W_LONG)).labelled_by(l.id);
                 });
             }
             None => {
                 ui.vertical(|ui| {
-                    let l = ui.label("Cost Account ID");
+                    let l = ui.label(tr("Cost Account ID"));
                     ui.add_enabled(false, egui::TextEdit::singleline(&mut String::new()).desired_width(crate::layout::W_SHORT)).labelled_by(l.id);
                 });
                 ui.vertical(|ui| {
-                    let l = ui.label("Cost Account Name");
+                    let l = ui.label(tr("Cost Account Name"));
                     ui.add_enabled(false, egui::TextEdit::singleline(&mut String::new()).desired_width(crate::layout::W_LONG)).labelled_by(l.id);
                 });
             }
         });
-        ui.label("Cost Account Description");
+        ui.label(tr("Cost Account Description"));
         let note = chosen.map(|i| w.rows[i].detail.clone()).unwrap_or_default();
         crate::html_notes::show_note(ui, "ws-cost-accounts", &note, egui::vec2(389., 114.));
         match crate::html_notes::buttons(ui, chosen.is_some() && w.notes.is_none(), !note.trim().is_empty()) {
@@ -1399,7 +1400,7 @@ fn cost_accounts_pane(
         None => {}
     }
     if let Some(m) = &w.message {
-        ui.colored_label(crate::theme::CRITICAL, m);
+        ui.colored_label(crate::theme::CRITICAL, told(m));
     }
     close
 }
@@ -1455,16 +1456,16 @@ pub(crate) fn templates_pane(
                 egui::ScrollArea::vertical().id_salt("ws-step-templates-grid").max_height(165.).show(ui, |ui| {
                     let _rows = crate::kit::ListRows::begin(ui);
                     crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid("ws-step-templates-rows").num_columns(2).striped(true).min_col_width(80.).show(ui, |ui| {
-                        crate::theme::strong(ui, "Step Template Name");
-                        crate::theme::strong(ui, "Step Count");
+                        crate::theme::strong(ui, tr("Step Template Name"));
+                        crate::theme::strong(ui, tr("Step Count"));
                         ui.end_row();
                         if lists.templates.is_empty() {
-                            ui.label(egui::RichText::new("No step templates yet. Choose Add to create one.").color(crate::theme::SECONDARY));
+                            ui.label(egui::RichText::new(tr("No step templates yet. Choose Add to create one.")).color(crate::theme::SECONDARY));
                             ui.end_row();
                         }
                         for (i, t) in lists.templates.iter_mut().enumerate() {
                             if lists.template_at == Some(i) {
-                                ui.add(egui::TextEdit::singleline(&mut t.name).cell_width(320.)).accessible_name("Step Template Name");
+                                ui.add(egui::TextEdit::singleline(&mut t.name).cell_width(320.)).accessible_name(tr("Step Template Name"));
                             } else if ui.selectable_label(false, &t.name).clicked() {
                                 picked = Some(i);
                             }
@@ -1509,18 +1510,18 @@ pub(crate) fn templates_pane(
                 egui::ScrollArea::vertical().id_salt("ws-template-steps-grid").max_height(155.).show(ui, |ui| {
                     let _rows = crate::kit::ListRows::begin(ui);
                     crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid("ws-template-steps-rows").num_columns(2).striped(true).min_col_width(70.).show(ui, |ui| {
-                        crate::theme::strong(ui, "Step Name");
-                        crate::theme::strong(ui, "Step Weight");
+                        crate::theme::strong(ui, tr("Step Name"));
+                        crate::theme::strong(ui, tr("Step Weight"));
                         ui.end_row();
                         if ti.is_none() || lists.templates[ti.unwrap_or(0)].steps.is_empty() {
-                            ui.label(egui::RichText::new(if ti.is_none() { "Choose a template to see its steps." } else { "This template has no steps yet." }).color(crate::theme::SECONDARY));
+                            ui.label(egui::RichText::new(if ti.is_none() { tr("Choose a template to see its steps.") } else { tr("This template has no steps yet.") }).color(crate::theme::SECONDARY));
                             ui.end_row();
                         }
                         if let Some(t) = ti {
                             for (n, s) in lists.templates[t].steps.iter_mut().enumerate() {
                                 if lists.step_at == Some(n) {
-                                    ui.add(egui::TextEdit::singleline(&mut s.name).cell_width(170.)).accessible_name("Step Name");
-                                    ui.add(egui::DragValue::new(&mut s.weight).range(0..=1_000_000)).accessible_name("Step Weight");
+                                    ui.add(egui::TextEdit::singleline(&mut s.name).cell_width(170.)).accessible_name(tr("Step Name"));
+                                    ui.add(egui::DragValue::new(&mut s.weight).range(0..=1_000_000)).accessible_name(tr("Step Weight"));
                                 } else {
                                     if ui.selectable_label(false, &s.name).clicked() {
                                         picked = Some(n);
@@ -1547,8 +1548,8 @@ pub(crate) fn templates_pane(
                 ui.add_space(crate::layout::SP_XS);
                 let arrow = egui::vec2(29., 21.);
                 let _ = arrow;
-                step_up = ui.add_enabled(step.is_some_and(|s| s > 0), egui::Button::new((crate::icons::atom(crate::icons::IconId::MoveUp, 14.), "Move Up")).min_size(egui::vec2(96., 21.))).on_hover_text("Move the step up").clicked();
-                step_down = ui.add_enabled(step.is_some_and(|s| s + 1 < count), egui::Button::new((crate::icons::atom(crate::icons::IconId::MoveDown, 14.), "Move Down")).min_size(egui::vec2(96., 21.))).on_hover_text("Move the step down").clicked();
+                step_up = ui.add_enabled(step.is_some_and(|s| s > 0), egui::Button::new((crate::icons::atom(crate::icons::IconId::MoveUp, 14.), tr("Move Up"))).min_size(egui::vec2(96., 21.))).on_hover_text(tr("Move the step up")).clicked();
+                step_down = ui.add_enabled(step.is_some_and(|s| s + 1 < count), egui::Button::new((crate::icons::atom(crate::icons::IconId::MoveDown, 14.), tr("Move Down"))).min_size(egui::vec2(96., 21.))).on_hover_text(tr("Move the step down")).clicked();
             });
         });
         ui.vertical(|ui| {
@@ -1622,7 +1623,7 @@ pub(crate) fn templates_pane(
         }
     }
     if let Some(m) = message {
-        ui.colored_label(crate::theme::CRITICAL, m);
+        ui.colored_label(crate::theme::CRITICAL, told(m));
     }
     close
 }
@@ -1648,7 +1649,7 @@ fn activity_codes_pane(ui: &mut egui::Ui, w: &mut GlobalDictionaryWindow, projec
     }
     *copy = shown.extra == Some(0);
     if let Some(m) = &w.message {
-        ui.colored_label(crate::theme::CRITICAL, m);
+        ui.colored_label(crate::theme::CRITICAL, told(m));
     }
     shown.close
 }
@@ -1713,27 +1714,27 @@ fn scope_choice(ui: &mut egui::Ui, w: &mut GlobalDictionaryWindow, project_open:
     match w.kind {
         Kind::ActivityCodes => {
             ui.horizontal(|ui| {
-                if ui.radio(w.filter.is_empty(), "Global").clicked() {
+                if ui.radio(w.filter.is_empty(), tr("Global")).clicked() {
                     w.filter.clear();
                 }
                 // The standard behaviour offers EPS whenever the window opens; EPS codes belong to an EPS node, so with none in the
                 // workspace the choice says where to add one.
                 let first = w.eps.first().map(|(id, _)| id.clone());
-                if ui.radio(!w.filter.is_empty(), "EPS").clicked() && w.filter.is_empty() {
+                if ui.radio(!w.filter.is_empty(), tr("EPS")).clicked() && w.filter.is_empty() {
                     match first {
                         Some(id) => w.filter = id,
                         None => w.message = Some("Add an EPS node in Enterprise > Enterprise Project Structure first.".into()),
                     }
                 }
                 to_project = ui
-.add_enabled(project_open, egui::RadioButton::new(false, "Project"))
-.on_disabled_hover_text("Open a project to see its own codes.")
+.add_enabled(project_open, egui::RadioButton::new(false, tr("Project")))
+.on_disabled_hover_text(tr("Open a project to see its own codes."))
 .clicked();
                 if !w.filter.is_empty() {
-                    let label = ui.label("EPS node");
+                    let label = ui.label(tr("EPS node"));
                     let shown = w.eps.iter().find(|(id, _)| *id == w.filter).map_or_else(|| w.filter.clone(), |(id, name)| format!("{id} · {name}"));
                     egui::ComboBox::from_id_salt("global-dictionary-eps")
-.selected_text(shown)
+.selected_text(word(shown))
 .show_ui(ui, |ui| {
                             for (id, name) in &w.eps {
                                 ui.selectable_value(&mut w.filter, id.clone(), format!("{id} · {name}"));
@@ -1746,13 +1747,13 @@ fn scope_choice(ui: &mut egui::Ui, w: &mut GlobalDictionaryWindow, project_open:
         }
         Kind::Fields => {
             ui.horizontal(|ui| {
-                let label = ui.label("Subject area");
+                let label = ui.label(tr("Subject area"));
                 egui::ComboBox::from_id_salt("global-dictionary-area")
-.selected_text(w.filter.clone())
+.selected_text(word(w.filter.clone()))
 .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut w.filter, ACTIVITIES.to_owned(), ACTIVITIES);
+                        ui.selectable_value(&mut w.filter, ACTIVITIES.to_owned(), told(ACTIVITIES));
                         for subject in subject_udf::Subject::ALL {
-                            ui.selectable_value(&mut w.filter, subject.area().to_owned(), subject.area());
+                            ui.selectable_value(&mut w.filter, subject.area().to_owned(), word(subject.area()));
                         }
                     })
 .response
@@ -1819,8 +1820,8 @@ fn roles_pane(ui: &mut egui::Ui, w: &mut GlobalDictionaryWindow, print_roles: &m
             let frame = crate::layout::group_frame(ui).show(ui, |ui| {
                 ui.set_min_size(egui::vec2(401., 163.));
                 ui.horizontal(|ui| {
-                    crate::theme::left_cell(ui, [180., 18.], egui::Label::new(egui::RichText::new("Role ID").family(crate::theme::semibold_family())));
-                    ui.label(egui::RichText::new("Role Name").family(crate::theme::semibold_family()));
+                    crate::theme::left_cell(ui, [180., 18.], egui::Label::new(egui::RichText::new(tr("Role ID")).family(crate::theme::semibold_family())));
+                    ui.label(egui::RichText::new(tr("Role Name")).family(crate::theme::semibold_family()));
                 });
                 egui::ScrollArea::vertical().id_salt("ws-roles-tree").max_height(150.).show(ui, |ui| {
                     let mut hide_below: Option<usize> = None;
@@ -1894,7 +1895,7 @@ fn roles_pane(ui: &mut egui::Ui, w: &mut GlobalDictionaryWindow, print_roles: &m
             Some(i) => {
                 let before = w.rows[i].id.clone();
                 ui.vertical(|ui| {
-                    let l = ui.label("Role ID");
+                    let l = ui.label(tr("Role ID"));
                     if ui.add(egui::TextEdit::singleline(&mut w.rows[i].id).desired_width(crate::layout::W_SHORT)).labelled_by(l.id).changed() {
                         // The roles under it follow its new ID.
                         let now = w.rows[i].id.clone();
@@ -1906,22 +1907,22 @@ fn roles_pane(ui: &mut egui::Ui, w: &mut GlobalDictionaryWindow, print_roles: &m
                     }
                 });
                 ui.vertical(|ui| {
-                    let l = ui.label("Role Name");
+                    let l = ui.label(tr("Role Name"));
                     ui.add(egui::TextEdit::singleline(&mut w.rows[i].name).desired_width(crate::layout::W_LONG)).labelled_by(l.id);
                 });
             }
             None => {
                 ui.vertical(|ui| {
-                    let l = ui.label("Role ID");
+                    let l = ui.label(tr("Role ID"));
                     ui.add_enabled(false, egui::TextEdit::singleline(&mut String::new()).desired_width(crate::layout::W_SHORT)).labelled_by(l.id);
                 });
                 ui.vertical(|ui| {
-                    let l = ui.label("Role Name");
+                    let l = ui.label(tr("Role Name"));
                     ui.add_enabled(false, egui::TextEdit::singleline(&mut String::new()).desired_width(crate::layout::W_LONG)).labelled_by(l.id);
                 });
             }
         });
-        ui.label("Responsibilities");
+        ui.label(tr("Responsibilities"));
         let note = chosen.map(|i| w.rows[i].extra.clone()).unwrap_or_default();
         crate::html_notes::show_note(ui, "ws-roles", &note, egui::vec2(389., 114.));
         match crate::html_notes::buttons(ui, chosen.is_some() && w.notes.is_none(), !note.trim().is_empty()) {
@@ -1988,7 +1989,7 @@ fn roles_pane(ui: &mut egui::Ui, w: &mut GlobalDictionaryWindow, print_roles: &m
         w.selected = w.rows.len() - 1;
     }
     if let Some(m) = &w.message {
-        ui.colored_label(crate::theme::CRITICAL, m);
+        ui.colored_label(crate::theme::CRITICAL, told(m));
     }
     close
 }

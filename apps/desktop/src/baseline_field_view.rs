@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs, word};
 use eframe::egui;
 use sam_commands::baseline_fields::{Cell, Report, Row, Rule, Subject, field_by_id};
 use sam_domain::baselines::{BaselineSlot, MatchMode};
@@ -51,7 +52,7 @@ impl FieldView {
         currency: Option<&sam_domain::currencies::Dictionary>,
 ) {
         let changed_scope = ui
-.checkbox(&mut self.use_visible, "Use shown activities for totals")
+.checkbox(&mut self.use_visible, tr("Use shown activities for totals"))
 .changed();
         if changed_scope {
             // Build from the new scope next frame, after the activity selection is available.
@@ -69,7 +70,7 @@ impl FieldView {
         let report = match &self.cached {
             Ok(report) => report,
             Err(reason) => {
-                ui.label(reason);
+                ui.label(told(reason));
                 return;
             }
         };
@@ -96,7 +97,7 @@ impl FieldView {
                 (Subject::Document, "Documents"),
                 (Subject::CurrencyDefinition, "Currencies"),
             ] {
-                ui.selectable_value(&mut self.subject, subject, label);
+                ui.selectable_value(&mut self.subject, subject, told(label));
             }
         });
         let choices = report
@@ -119,31 +120,31 @@ impl FieldView {
 )
 .show_ui(ui, |ui| {
                     for field in choices {
-                        ui.selectable_value(&mut self.selected_field, Some(field.id), field.label);
+                        ui.selectable_value(&mut self.selected_field, Some(field.id), word(field.label));
                     }
-                }).response.accessible_name("Baseline field");
+                }).response.accessible_name(tr("Baseline field"));
             egui::ComboBox::from_id_salt("baseline_dictionary_availability")
 .selected_text(match self.availability {
-                    Availability::All => "All values",
-                    Availability::Present => "With a value",
-                    Availability::Unavailable => "Unavailable",
+                    Availability::All => tr("All values"),
+                    Availability::Present => tr("With a value"),
+                    Availability::Unavailable => tr("Unavailable"),
                 })
 .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut self.availability, Availability::All, "All values");
+                    ui.selectable_value(&mut self.availability, Availability::All, tr("All values"));
                     ui.selectable_value(
                         &mut self.availability,
                         Availability::Present,
-                        "With a value",
+                        tr("With a value"),
 );
                     ui.selectable_value(
                         &mut self.availability,
                         Availability::Unavailable,
-                        "Unavailable",
+                        tr("Unavailable"),
 );
-                }).response.accessible_name("Availability");
+                }).response.accessible_name(tr("Availability"));
             ui.add(
                 egui::TextEdit::singleline(&mut self.value_filter)
-.hint_text("Find value")
+.hint_text(tr("Find value"))
 .desired_width(crate::layout::W_MEDIUM),
 );
         });
@@ -151,7 +152,7 @@ impl FieldView {
             return;
         };
         if field.labor_variant.is_some() {
-            ui.checkbox(&mut self.labor_basis, "Use labor units");
+            ui.checkbox(&mut self.labor_basis, tr("Use labor units"));
         }
         let labor = field.labor_variant.filter(|_| self.labor_basis);
         fn value<'a>(
@@ -198,10 +199,10 @@ impl FieldView {
 .show_rows(ui, row_height, rows.len(), |ui, range| {
                 crate::layout::table_grid("baseline_dictionary_grid").num_columns(if show_operands { 4 } else { 2 })
 .show(ui, |ui| {
-                        crate::theme::strong(ui, "ID");
+                        crate::theme::strong(ui, tr("ID"));
                         if show_operands {
-                            crate::theme::strong(ui, "Baseline");
-                            crate::theme::strong(ui, "Current");
+                            crate::theme::strong(ui, tr("Baseline"));
+                            crate::theme::strong(ui, tr("Current"));
                         }
                         crate::theme::strong(ui, field.label);
                         ui.end_row();
@@ -221,11 +222,11 @@ impl FieldView {
                                 (&row.activity_count_population, row.count_members(field))
                             {
                                 ui.push_id((field.id, &row.id), |ui| {
-                                    ui.menu_button(text, |ui| {
-                                        crate::theme::strong(ui, population.scope.label());
+                                    ui.menu_button(told(text), |ui| {
+                                        crate::theme::strong(ui, told(population.scope.label()));
                                         let members = members.collect::<Vec<_>>();
                                         if members.is_empty() {
-                                            ui.weak("No matching activities");
+                                            ui.weak(tr("No matching activities"));
                                         }
                                         egui::ScrollArea::vertical().max_height(200.).show_rows(
                                             ui,
@@ -240,7 +241,7 @@ impl FieldView {
                                     });
                                 });
                             } else {
-                                let cell = ui.label(text);
+                                let cell = ui.label(told(text));
                                 if let Some(provenance) = row.date_provenance.get(field.id) {
                                     cell.on_hover_text(provenance.replace('_', " "));
                                 }
@@ -249,10 +250,10 @@ impl FieldView {
                         }
                     });
             });
-        ui.small(format!("{} rows", rows.len()));
-        egui::CollapsingHeader::new("Field availability").show(ui, |ui| {
+        ui.small(trs(format!("{} rows", rows.len())));
+        egui::CollapsingHeader::new(tr("Field availability")).show(ui, |ui| {
             for notice in &report.notices {
-                ui.small(notice);
+                ui.small(told(notice));
             }
         });
     }

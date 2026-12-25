@@ -1,6 +1,7 @@
 //! Revision History of a company project (Admin > Project Revision History): the saved versions the server lists,
 //! newest first, who saved each and when. It only reads. The list is asked of the server on its own thread so the
 //! window never blocks, and read again each time the window is opened.
+use crate::lang::{told, tr, trs};
 use super::Lan;
 use crate::app::App;
 use eframe::egui;
@@ -58,23 +59,23 @@ impl App {
                 }
             }
         }
-        ui.label("Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.");
+        ui.label(tr("Every saved version of this project on the server, newest first. This window only shows them: it does not change the project."));
         match &self.lan.history.shown {
             None => {
-                ui.label("Reading the versions from the server...");
+                ui.label(tr("Reading the versions from the server..."));
             }
             Some(Err(error)) => {
-                ui.colored_label(crate::theme::CRITICAL, error);
+                ui.colored_label(crate::theme::CRITICAL, told(error));
             }
             Some(Ok(history)) => {
                 egui::ScrollArea::vertical().max_height(350.).show(ui, |ui| {
                     crate::layout::table_grid("shared-revision-history").striped(true).show(ui, |ui| {
                         for heading in ["Version", "Saved (UTC)", "Saved by"] {
-                            crate::theme::strong(ui, heading);
+                            crate::theme::strong(ui, told(heading));
                         }
                         ui.end_row();
                         for entry in &history.revisions {
-                            ui.label(if entry.revision == history.head_revision { format!("{} (current)", entry.revision) } else { entry.revision.to_string() });
+                            ui.label(if entry.revision == history.head_revision { trs(format!("{} (current)", entry.revision)) } else { entry.revision.to_string() });
                             ui.label(&entry.saved_at);
                             ui.label(saved_by(entry));
                             ui.end_row();
@@ -82,7 +83,7 @@ impl App {
                     });
                 });
                 if history.more {
-                    ui.small(format!("Showing the newest {} versions.", history.revisions.len()));
+                    ui.small(trs(format!("Showing the newest {} versions.", history.revisions.len())));
                 }
             }
         }

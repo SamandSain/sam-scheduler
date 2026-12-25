@@ -4,6 +4,7 @@
 //! Every change is a reviewed Preview, then a Commit of exactly that Preview. Original SAM layout
 //! after the standard Approvals help; the standard controls and defaults are unverified.
 
+use crate::lang::{told, tr, trs};
 use crate::app::App;
 use eframe::egui;
 use sam_commands::{
@@ -203,28 +204,28 @@ impl Timesheets {
         }
         crate::theme::heading(ui, "Timesheets");
         ui.small(match &self.origin {
-            Some(origin) => format!("Shared server {origin}: you approve as your signed-in account."),
-            None => "Timesheets kept in this workspace.".into(),
+            Some(origin) => trs(format!("Shared server {origin}: you approve as your signed-in account.")),
+            None => crate::lang::tr("Timesheets kept in this workspace.").into(),
         });
         let busy = self.waiting.is_some();
         ui.add_enabled_ui(!busy, |ui| {
             ui.horizontal(|ui| {
                 if self.origin.is_none() {
-                    let label = ui.label("Approving user");
-                    let _ = ui.add(egui::TextEdit::singleline(&mut self.actor).hint_text("Your name").desired_width(crate::layout::W_MEDIUM)).labelled_by(label.id);
+                    let label = ui.label(tr("Approving user"));
+                    let _ = ui.add(egui::TextEdit::singleline(&mut self.actor).hint_text(tr("Your name")).desired_width(crate::layout::W_MEDIUM)).labelled_by(label.id);
                 }
-                ui.label("Approving As");
-                ui.radio_value(&mut self.role, ApprovingAs::ResourceManager, "Resource Manager");
-                ui.radio_value(&mut self.role, ApprovingAs::ProjectManager, "Project Manager");
+                ui.label(tr("Approving As"));
+                ui.radio_value(&mut self.role, ApprovingAs::ResourceManager, tr("Resource Manager"));
+                ui.radio_value(&mut self.role, ApprovingAs::ProjectManager, tr("Project Manager"));
                 if ui.add(crate::kit::cmd("Refresh")).clicked() {
                     self.run(app, ctx, Operation::Read);
                 }
             });
             ui.horizontal(|ui| {
-                ui.checkbox(&mut self.action_required, "Action Required");
+                ui.checkbox(&mut self.action_required, tr("Action Required"));
                 for status in STATUSES {
                     let mut on = self.statuses.contains(&status);
-                    if ui.checkbox(&mut on, status.label()).changed() {
+                    if ui.checkbox(&mut on, told(status.label())).changed() {
                         if on {
                             self.statuses.insert(status);
                         } else {
@@ -234,9 +235,9 @@ impl Timesheets {
                 }
             });
             ui.horizontal(|ui| {
-                let label = ui.label("Submitted from");
+                let label = ui.label(tr("Submitted from"));
                 ui.add(crate::date_picker::DateEdit::new(&mut self.from, crate::date_picker::Kind::Date).name("Submitted from")).labelled_by(label.id);
-                let label = ui.label("to");
+                let label = ui.label(tr("to"));
                 ui.add(crate::date_picker::DateEdit::new(&mut self.to, crate::date_picker::Kind::Date).name("Submitted to")).labelled_by(label.id);
             });
             self.list(ui);
@@ -244,12 +245,12 @@ impl Timesheets {
             self.delegates(app, ui, ctx);
             if let Some((request, preview)) = &self.review {
                 crate::kit::rule(ui);
-                crate::theme::strong(ui, "Preview");
+                crate::theme::strong(ui, tr("Preview"));
                 for line in &preview.lines {
-                    ui.label(line);
+                    ui.label(told(line));
                 }
                 let approval = PreviewCommit { request: request.clone(), preview_sha256: preview.preview_sha256.clone() };
-                if ui.add(crate::kit::cmd("Commit")).on_hover_text("Saves exactly this Preview, or nothing").clicked() {
+                if ui.add(crate::kit::cmd("Commit")).on_hover_text(tr("Saves exactly this Preview, or nothing")).clicked() {
                     self.run(app, ctx, Operation::Commit(approval));
                 }
             }
@@ -258,17 +259,17 @@ impl Timesheets {
             ui.spinner();
         }
         if let Some(message) = &self.message {
-            ui.label(message);
+            ui.label(told(message));
         }
         if let Some(error) = &self.error {
-            ui.colored_label(ui.visuals().error_fg_color, error);
+            ui.colored_label(ui.visuals().error_fg_color, told(error));
         }
         crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked()
     }
 
     fn list(&mut self, ui: &mut egui::Ui) {
         let Some(book) = &self.book else {
-            ui.label("No timesheets are shown yet. Enter who approves, then press Refresh.");
+            ui.label(tr("No timesheets are shown yet. Enter who approves, then press Refresh."));
             return;
         };
         let shown: Vec<(String, String)> = self
@@ -292,7 +293,7 @@ impl Timesheets {
 .collect();
         egui::ScrollArea::vertical().id_salt("timesheet-list").max_height(200.).show(ui, |ui| {
             if shown.is_empty() {
-                ui.label("No timesheets match.");
+                ui.label(tr("No timesheets match."));
             }
             for (id, text) in shown {
                 let selected = self.selected.as_deref() == Some(id.as_str());
@@ -307,10 +308,10 @@ impl Timesheets {
     fn details(&mut self, app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context) {
         let Some(sheet) = self.selected.as_ref().and_then(|id| self.book.as_ref()?.timesheets.iter().find(|s| &s.id == id)).cloned() else { return };
         crate::kit::rule(ui);
-        crate::theme::strong(ui, format!("{} · {} to {}", sheet.resource, crate::rate_display::date(&sheet.period_start), crate::rate_display::date(&sheet.period_end)));
+        crate::theme::strong(ui, trs(format!("{} · {} to {}", sheet.resource, crate::rate_display::date(&sheet.period_start), crate::rate_display::date(&sheet.period_end))));
         crate::layout::table_grid("timesheet-lines").striped(true).show(ui, |ui| {
             for heading in ["Date", "Project", "Activity", "Overhead", "Regular", "Overtime"] {
-                crate::theme::strong(ui, heading);
+                crate::theme::strong(ui, told(heading));
             }
             ui.end_row();
             for line in &sheet.lines {
@@ -323,12 +324,12 @@ impl Timesheets {
                 ui.end_row();
             }
         });
-        ui.collapsing(format!("Notes ({})", sheet.notes.len()), |ui| {
+        ui.collapsing(trs(format!("Notes ({})", sheet.notes.len())), |ui| {
             for note in &sheet.notes {
                 ui.label(format!("{} {}: {}", note.at, note.by, note.text));
             }
         });
-        ui.collapsing(format!("History ({})", sheet.history.len()), |ui| {
+        ui.collapsing(trs(format!("History ({})", sheet.history.len())), |ui| {
             for event in &sheet.history {
                 ui.label(format!(
                     "{} {} {}: {} -> {}{}{}",
@@ -347,14 +348,14 @@ impl Timesheets {
             if ui.add_enabled(sheet.status.awaiting(), crate::kit::cmd("Approve")).clicked() {
                 action = Some(Action::Approve { timesheet: sheet.id.clone(), as_role: self.role });
             }
-            ui.add(egui::TextEdit::singleline(&mut self.reason).hint_text("rejection reason (optional)"));
+            ui.add(egui::TextEdit::singleline(&mut self.reason).hint_text(tr("rejection reason (optional)")));
             if ui.add_enabled(sheet.status.awaiting(), crate::kit::cmd("Reject")).clicked() {
                 let reason = Some(self.reason.trim().to_owned()).filter(|r| !r.is_empty());
                 action = Some(Action::Reject { timesheet: sheet.id.clone(), as_role: self.role, reason });
             }
         });
         ui.horizontal(|ui| {
-            ui.add(egui::TextEdit::singleline(&mut self.note).hint_text("note"));
+            ui.add(egui::TextEdit::singleline(&mut self.note).hint_text(tr("note")));
             if ui.add_enabled(!self.note.trim().is_empty(), crate::kit::cmd("Add Note")).clicked() {
                 action = Some(Action::AddNote { timesheet: sheet.id.clone(), text: self.note.trim().to_owned() });
             }
@@ -368,8 +369,8 @@ impl Timesheets {
         let Some(book) = self.book.clone() else { return };
         let actor = self.who().unwrap_or_default();
         let mut action = None;
-        ui.collapsing("Delegate", |ui| {
-            ui.label("Delegates you assigned (assign first, activate when you are away):");
+        ui.collapsing(tr("Delegate"), |ui| {
+            ui.label(tr("Delegates you assigned (assign first, activate when you are away):"));
             for delegate in book.delegates.iter().filter(|d| self.origin.is_some() || d.approver == actor) {
                 ui.horizontal(|ui| {
                     let scope = match &delegate.scope {
@@ -389,8 +390,8 @@ impl Timesheets {
                 });
             }
             ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut self.delegate).hint_text("delegate login"));
-                ui.add(egui::TextEdit::singleline(&mut self.delegate_project).hint_text("project (blank: resource manager)"));
+                ui.add(egui::TextEdit::singleline(&mut self.delegate).hint_text(tr("delegate login")));
+                ui.add(egui::TextEdit::singleline(&mut self.delegate_project).hint_text(tr("project (blank: resource manager)")));
                 if ui.add_enabled(!self.delegate.trim().is_empty(), crate::kit::cmd("Assign")).clicked() {
                     let scope = match self.delegate_project.trim() {
                         "" => DelegateScope::ResourceManager,

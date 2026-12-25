@@ -2,6 +2,7 @@
 //! signed in, the projects this account can open as the server's EPS tree (Project ID, name, status, data date, your
 //! access), and Open. Built on the 0.4 kit: the list panel at the left, the command column at the right. The list reads
 //! itself when the window opens; Sign In opens its own window and comes back here.
+use crate::lang::{told, tr, trs};
 use crate::app::{Action, App};
 use crate::dialogs::Dialog;
 use crate::kit::{self, Btn};
@@ -129,7 +130,7 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
     theme::heading(ui, if crate::menus::browser() { "Open Project" } else { "Open Shared Project" });
     let old_origin = origin.clone();
     crate::layout::form_grid("open-shared-server").show(ui, |ui| {
-        let caption = ui.label("SAM server");
+        let caption = ui.label(tr("SAM server"));
         // The browser's server is the page's own address: shown, not editable.
         #[cfg(target_arch = "wasm32")]
         {
@@ -139,10 +140,10 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
         #[cfg(not(target_arch = "wasm32"))]
         {
             // A fixed size: a box that only asks for "up to" a width never widens its grid column (end test pass).
-            ui.add_enabled_ui(!open_here, |ui| ui.add_sized([crate::layout::W_LONG + 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(origin).hint_text("https://sam.example:8443")))
+            ui.add_enabled_ui(!open_here, |ui| ui.add_sized([crate::layout::W_LONG + 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(origin).hint_text(tr("https://sam.example:8443"))))
 .inner
 .labelled_by(caption.id)
-.on_disabled_hover_text("Close the open shared projects to use another server.");
+.on_disabled_hover_text(tr("Close the open shared projects to use another server."));
         }
         ui.end_row();
     });
@@ -281,28 +282,28 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
     }
     if let Some(bar) = &panel.display {
         egui::Popup::menu(bar).show(|ui| {
-            if ui.selectable_label(picker.portfolio.is_none() && !picker.shared_with_me, "All projects").clicked() {
+            if ui.selectable_label(picker.portfolio.is_none() && !picker.shared_with_me, tr("All projects")).clicked() {
                 (picker.portfolio, picker.shared_with_me) = (None, false);
             }
-            if ui.selectable_label(picker.shared_with_me, "Shared with me").clicked() {
+            if ui.selectable_label(picker.shared_with_me, tr("Shared with me")).clicked() {
                 (picker.portfolio, picker.shared_with_me) = (None, true);
             }
             match picker.portfolios.clone() {
                 Some(list) if list.is_empty() => {
-                    ui.label(egui::RichText::new("This account sees no portfolios.").color(theme::SECONDARY));
+                    ui.label(egui::RichText::new(tr("This account sees no portfolios.")).color(theme::SECONDARY));
                 }
                 Some(list) => {
                     for (pid, name, _) in &list {
-                        if ui.selectable_label(picker.portfolio.as_deref() == Some(pid.as_str()), format!("Portfolio {name}")).clicked() {
+                        if ui.selectable_label(picker.portfolio.as_deref() == Some(pid.as_str()), trs(format!("Portfolio {name}"))).clicked() {
                             (picker.portfolio, picker.shared_with_me) = (Some(pid.clone()), false);
                         }
                     }
                 }
                 None if portfolios_busy() => {
-                    ui.label(egui::RichText::new("Reading the portfolios…").color(theme::SECONDARY));
+                    ui.label(egui::RichText::new(tr("Reading the portfolios…")).color(theme::SECONDARY));
                 }
                 None => {
-                    if ui.button("Read the portfolios…").clicked() {
+                    if ui.button(tr("Read the portfolios…")).clicked() {
                         #[cfg(not(target_arch = "wasm32"))]
                         {
                             // web: blocking server call on the UI thread
@@ -326,7 +327,7 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
         id.clear();
     }
     if let Some(note) = &picker.lock_note {
-        ui.label(note);
+        ui.label(told(note));
     }
     *id = picker.selected_ids().join("\n");
     if let Some(ids) = open_now {

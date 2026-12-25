@@ -5,6 +5,7 @@
 //! crates/storage locks.rs; each call runs on its own thread so the window never blocks.
 //! A check-out writes the project to a copy file and an editable workspace beside it, then opens that workspace; a
 //! check-in sends the workspace's current project (or the copy file's own project when there is no workspace).
+use crate::lang::{told, tr, trs};
 use crate::app::{Action, App};
 use eframe::egui;
 use sam_lan_client::Client;
@@ -366,18 +367,18 @@ impl Access {
                 ui.set_width(520.);
                 ui.spacing_mut().item_spacing.y = crate::layout::SP_XS + 2.;
                 ui.label(egui::RichText::new(
-                    "Exclusive access lets only you save the project while others read it. A check-out takes a copy away: nobody saves the \
-                     project until you check the copy in or release it. Nothing expires.",
+                    tr("Exclusive access lets only you save the project while others read it. A check-out takes a copy away: nobody saves the \
+                     project until you check the copy in or release it. Nothing expires."),
 ).color(crate::theme::SECONDARY));
                 if let Some(preview) = &self.preview {
                     let entries = &preview.review().after.baselines;
                     crate::kit::band_section(ui, if preview.is_checkout() { "Review the check-out" } else { "Review the check-in" }, 520., |ui| {
                         if let Some(status) = &self.status {
-                            ui.add(egui::Label::new(status.as_str()).wrap());
+                            ui.add(egui::Label::new(told(status.as_str())).wrap());
                         }
                         if preview.is_checkout() && !entries.is_empty() {
                             ui.add_space(crate::layout::SP_XS);
-                            crate::theme::strong(ui, "Baselines to take with the copy");
+                            crate::theme::strong(ui, tr("Baselines to take with the copy"));
                             egui::ScrollArea::vertical().max_height(200.0).show(ui, |ui| {
                                 for (entry, include) in entries.iter().zip(&mut self.baseline_selection) {
                                     ui.checkbox(include, entry.name.as_deref().unwrap_or(&entry.id))
@@ -389,27 +390,27 @@ impl Access {
                 } else {
                     crate::layout::form_grid("project-access").show(ui, |ui| {
                         let shared = !self.server.trim().is_empty();
-                        let caption = ui.label("Where");
-                        ui.label(if shared { format!("SAM server {}", self.server.trim()) } else { "This computer's workspace".to_owned() }).labelled_by(caption.id);
+                        let caption = ui.label(tr("Where"));
+                        ui.label(told(if shared { trs(format!("SAM server {}", self.server.trim())) } else { "This computer's workspace".to_owned() })).labelled_by(caption.id);
                         ui.end_row();
-                        let caption = ui.label("Project ID");
+                        let caption = ui.label(tr("Project ID"));
                         ui.add_sized([crate::layout::W_LONG - 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.project)).labelled_by(caption.id);
                         ui.end_row();
-                        let caption = ui.label("Copy file (check-out)");
+                        let caption = ui.label(tr("Copy file (check-out)"));
                         ui.add_sized([380., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.copy)).labelled_by(caption.id);
                         ui.end_row();
-                        let caption = ui.label("Baselines to take");
-                        ui.add_sized([crate::layout::W_LONG - 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.baselines).hint_text("all, none, or IDs")).labelled_by(caption.id);
+                        let caption = ui.label(tr("Baselines to take"));
+                        ui.add_sized([crate::layout::W_LONG - 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.baselines).hint_text(tr("all, none, or IDs"))).labelled_by(caption.id);
                         ui.end_row();
                     });
                     if let Some(status) = &self.status {
                         crate::kit::band_section(ui, "Status", 520., |ui| {
-                            ui.add(egui::Label::new(status.as_str()).wrap());
+                            ui.add(egui::Label::new(told(status.as_str())).wrap());
                         });
                     }
                 }
                 if !idle {
-                    ui.label("Contacting the project…");
+                    ui.label(tr("Contacting the project…"));
                 }
             });
             crate::kit::command_column(ui, |col| {

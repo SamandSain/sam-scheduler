@@ -57,8 +57,8 @@ pub fn html(page: &Page) -> String {
 
 /// Several pages as one standalone HTML file, each starting a new printed page.
 pub fn html_document(pages: &[Page]) -> String {
-    let title = pages.first().map(|p| p.title.as_str()).unwrap_or("Report");
-    let mut out = format!("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>{}</title><style>{STYLE}</style></head><body>", esc(title));
+    let title = pages.first().map(|p| p.title.as_str()).unwrap_or_else(|| sam_lang::tr("Report"));
+    let mut out = format!("<!doctype html><html lang=\"{}\"><head><meta charset=\"utf-8\"><title>{}</title><style>{STYLE}</style></head><body>", sam_lang::spoken(), esc(title));
     for (i, page) in pages.iter().enumerate() {
         if i > 0 {
             out.push_str("<div style=\"break-before:page;margin-top:40px\"></div>");
@@ -117,5 +117,5 @@ fn body(page: &Page, out: &mut String) {
         }
         out.push_str("</tbody></table>");
     }
-    out.push_str(&format!("<div class=\"foot\"><span>{}</span><span>Printed {}</span></div>", esc(&page.footer), esc(&page.printed)));
+    out.push_str(&format!("<div class=\"foot\"><span>{}</span><span>{}</span></div>", esc(&page.footer), esc(&sam_lang::trs(format!("Printed {}", page.printed)))));
 }

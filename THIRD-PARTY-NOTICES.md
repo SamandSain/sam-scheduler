@@ -427,6 +427,7 @@ Sam Scheduler original source: GPL-3.0-only. Dependency code keeps its own licen
 | syn | 3.0.9 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | sync_wrapper | 1.0.2 | Apache-2.0 | LICENSE |
 | synstructure | 0.14.0 | MIT | LICENSE |
+| sys-locale | 0.3.2 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | tempfile | 3.27.0 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |
 | termcolor | 1.4.1 | Unlicense OR MIT | COPYING, LICENSE-MIT |
 | thiserror | 1.0.69 | MIT OR Apache-2.0 | LICENSE-APACHE, LICENSE-MIT |

@@ -462,9 +462,10 @@ fn period_start(d: NaiveDate, unit: TimescaleInterval) -> NaiveDate {
 /// A label in `pattern`; `%q` is the quarter's number and `%L` the weekday's first letter (the standard Week/Day 1).
 fn label_in(d: NaiveDateTime, pattern: &str) -> String {
     if pattern == WEEKDAY_LETTER {
-        return d.format("%a").to_string().chars().take(1).collect();
+        return crate::lang::dated(d.format("%a").to_string()).chars().take(1).collect();
     }
-    d.format(&pattern.replace("%q", &(d.month0() / 3 + 1).to_string())).to_string()
+    let text = d.format(&pattern.replace("%q", &(d.month0() / 3 + 1).to_string())).to_string();
+    if pattern.contains("%b") { crate::lang::day(text) } else { crate::lang::dated(text) }
 }
 const WEEKDAY_LETTER: &str = "%L";
 /// The standard Date Interval pairs: the lower tier's label, and the upper tier with its labels from long to short.

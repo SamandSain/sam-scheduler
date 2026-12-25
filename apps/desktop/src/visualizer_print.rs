@@ -1,6 +1,7 @@
 //! summary strips, bars, labels and relationship lines, drawn from the same `Plan` the screen
 //! shows) is cut into pages by the Print dialog's page setup and written with pdf-writer's standard
 //! cut by it. Nothing here reads or writes project data.
+use crate::lang::{told, tr, trs};
 use crate::app::App;
 use crate::gantt_bars::{chart_range, parse_color, ticks};
 use crate::print::{expand, fit_text, rgb, Ink, Fit, Order, PageSetup, Paper, BAND, F1, F2, MAX_PAGES, MM, PX_DAY};
@@ -200,7 +201,7 @@ pub fn render(job: &VizJob, setup: &PageSetup) -> Result<VizPrintout, String> {
             ink.draw(c, F2, 9., 6., top + LANE_PAD + 8., true, &fit_text(&lane.title, 9., true, LANE_WIDTH - 12.));
             if !job.settings.gantt_view {
                 c.set_fill_rgb(0.4, 0.45, 0.5);
-                let count = format!("{} activit{}", lane.bars.len(), if lane.bars.len() == 1 { "y" } else { "ies" });
+                let count = activity_count(lane.bars.len());
                 ink.draw(c, F1, 7.5, 6., top + LANE_PAD + 20., true, &count);
             }
             if job.settings.show_lane_summary() {
@@ -280,29 +281,29 @@ impl App {
     pub fn visualizer_print_body(&mut self, ui: &mut egui::Ui, setup: &mut PageSetup, path: &mut String) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Print Visualizer");
         let Some(Ok(report)) = &self.layout_report else {
-            ui.label("There is no Visualizer to print.");
+            ui.label(tr("There is no Visualizer to print."));
             return (crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(), None);
         };
-        ui.small("Prints the Visualizer as it shows now (swimlanes, bar colors and timescale of this layout) to a PDF file.");
-        egui::ComboBox::from_label("Paper").selected_text(setup.paper.label()).show_ui(ui, |ui| {
+        ui.small(tr("Prints the Visualizer as it shows now (swimlanes, bar colors and timescale of this layout) to a PDF file."));
+        egui::ComboBox::from_label(tr("Paper")).selected_text(told(setup.paper.label())).show_ui(ui, |ui| {
             for paper in Paper::ALL {
-                ui.selectable_value(&mut setup.paper, paper, paper.label());
+                ui.selectable_value(&mut setup.paper, paper, told(paper.label()));
             }
         });
         ui.horizontal(|ui| {
-            ui.selectable_value(&mut setup.landscape, true, "Landscape");
-            ui.selectable_value(&mut setup.landscape, false, "Portrait");
+            ui.selectable_value(&mut setup.landscape, true, tr("Landscape"));
+            ui.selectable_value(&mut setup.landscape, false, tr("Portrait"));
         });
         ui.add(egui::DragValue::new(&mut setup.margin_mm).range(5.0..=50.0).suffix(" mm margins"));
         // The standard Page tab Scaling, shared with the Activities print (printlane).
         crate::planner_print::scaling(ui, setup, true);
         ui.horizontal(|ui| {
-            ui.selectable_value(&mut setup.order, Order::DownThenOver, "Down, then over");
-            ui.selectable_value(&mut setup.order, Order::OverThenDown, "Over, then down");
+            ui.selectable_value(&mut setup.order, Order::DownThenOver, tr("Down, then over"));
+            ui.selectable_value(&mut setup.order, Order::OverThenDown, tr("Over, then down"));
         });
         crate::dialogs::text_field(ui, "Header", &mut setup.header);
         crate::dialogs::text_field(ui, "Footer", &mut setup.footer);
-        ui.small("In headers and footers, {project} shows the project name, {page} the page number, {pages} the number of pages and {date} the date.");
+        ui.small(tr("In headers and footers, {project} shows the project name, {page} the page number, {pages} the number of pages and {date} the date."));
         // The printed date: today on this computer's clock (not the UTC day), in the user's Dates format (fmtsweep,
         // review F12-2).
         let printed = crate::rate_display::day_text(crate::date_picker::local_today());
@@ -319,26 +320,25 @@ impl App {
             show_links: self.relationship_lines,
         };
         if let Some(notice) = plan.notice() {
-            ui.small(notice);
+            ui.small(told(notice));
         }
         let preview = plan_job(&job, setup);
         match &preview {
             Ok(p) => {
-                ui.label(format!(
-                    "{} page{}: {} down by {} across, at {:.0}%.",
+                ui.label(trs(format!(
+                    "Pages: {}, {} down by {} across, at {:.0}%.",
                     p.pages(),
-                    if p.pages() == 1 { "" } else { "s" },
                     p.pages_down,
                     p.pages_across,
                     p.scale * 100.
-));
+)));
             }
             Err(e) => {
-                ui.colored_label(crate::theme::CRITICAL, e);
+                ui.colored_label(crate::theme::CRITICAL, told(e));
             }
         }
         crate::dialogs::text_field(ui, "PDF path", path);
-        ui.small("Choose a new .pdf path; an existing file is never overwritten.");
+        ui.small(tr("Choose a new .pdf path; an existing file is never overwritten."));
         if crate::print::printer_button(ui, preview.is_ok()) {
             let title = format!("{} - Visualizer", job.project);
             return crate::print::printer_outcome(
@@ -352,10 +352,14 @@ impl App {
             }
             let out = render(&job, setup)?;
             crate::files::write_new_io(path.as_str(), &out.pdf).map_err(|e| format!("Cannot create {path}: {e}"))?;
-            Ok(format!("Printed the Visualizer, {} page{}, to {path}.", out.cut.pages(), if out.cut.pages() == 1 { "" } else { "s" }))
+            Ok(if out.cut.pages() == 1 { format!("Printed the Visualizer, 1 page, to {path}.") } else { format!("Printed the Visualizer, {} pages, to {path}.", out.cut.pages()) })
         });
         (cancel, outcome)
     }
+}
+
+pub(crate) fn activity_count(count: usize) -> String {
+    crate::lang::trs(if count == 1 { "1 activity".to_owned() } else { format!("{count} activities") })
 }
 
 #[cfg(test)]

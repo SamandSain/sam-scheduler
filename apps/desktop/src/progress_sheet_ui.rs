@@ -2,6 +2,7 @@
 //! Excel workbook with the cells to fill shaded; the filled workbook comes back as a preview of every value that changes
 //! and every value that needs a person, and Apply sends the changes to Review Changes. Nothing changes before that
 //! confirmation; the engine (`sam_commands::progress_sheet`) never writes the workbook it reads.
+use crate::lang::{told, tr, trs};
 use crate::app::App;
 use crate::dialogs::Dialog;
 use crate::kit::{self, Btn, Col};
@@ -110,21 +111,21 @@ impl ProgressExport {
                 });
                 ui.add_space(SP_SM);
                 kit::option_group(ui, "The sheet", |ui| {
-                    ui.radio_value(&mut self.per_wbs, true, "One sheet per WBS, for each foreman");
-                    ui.radio_value(&mut self.per_wbs, false, "One sheet");
-                    ui.checkbox(&mut self.columns.actuals, "Actual Start, Actual Finish, Remaining Duration");
-                    ui.checkbox(&mut self.columns.percent_complete, "% Complete");
-                    ui.checkbox(&mut self.columns.notes, "A notes column");
+                    ui.radio_value(&mut self.per_wbs, true, tr("One sheet per WBS, for each foreman"));
+                    ui.radio_value(&mut self.per_wbs, false, tr("One sheet"));
+                    ui.checkbox(&mut self.columns.actuals, tr("Actual Start, Actual Finish, Remaining Duration"));
+                    ui.checkbox(&mut self.columns.percent_complete, tr("% Complete"));
+                    ui.checkbox(&mut self.columns.notes, tr("A notes column"));
                 });
                 ui.add_space(SP_SM);
                 ui.horizontal(|ui| {
-                    let caption = ui.label("File");
+                    let caption = ui.label(tr("File"));
                     let w = crate::layout::Width::Long.points(ui);
                     crate::file_picker::path_box(ui, &mut self.path, crate::file_picker::Kind::Save, "Export Progress Sheet", w).labelled_by(caption.id);
                 });
-                ui.label(egui::RichText::new(&self.summary.note).color(theme::SECONDARY));
+                ui.label(egui::RichText::new(told(&self.summary.note)).color(theme::SECONDARY));
                 if let Some(e) = &self.error {
-                    ui.colored_label(theme::CRITICAL, e);
+                    ui.colored_label(theme::CRITICAL, told(e));
                 }
             });
             let any = self.columns.actuals || self.columns.percent_complete || self.columns.notes;
@@ -153,8 +154,8 @@ impl ProgressExport {
 /// One radio choice with its count after it, quiet.
 fn choice(ui: &mut egui::Ui, value: &mut Which, this: Which, label: &str, count: &str) {
     ui.horizontal(|ui| {
-        ui.radio_value(value, this, label);
-        ui.label(egui::RichText::new(count).color(theme::SECONDARY));
+        ui.radio_value(value, this, told(label));
+        ui.label(egui::RichText::new(told(count)).color(theme::SECONDARY));
     });
 }
 
@@ -210,11 +211,11 @@ impl ProgressImport {
                 ui.set_width(880.);
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
                 ui.horizontal(|ui| {
-                    let caption = ui.label("File");
+                    let caption = ui.label(tr("File"));
                     let w = crate::layout::Width::Long.points(ui);
                     crate::file_picker::path_box(ui, &mut chosen, crate::file_picker::Kind::Open, "Import Progress Sheet", w).labelled_by(caption.id);
                 });
-                ui.label(egui::RichText::new("Bring in the filled-in Excel sheet with Browse..., then Read Sheet. SAM shows what would change; nothing changes until you apply it.").color(theme::SECONDARY));
+                ui.label(egui::RichText::new(tr("Bring in the filled-in Excel sheet with Browse..., then Read Sheet. SAM shows what would change; nothing changes until you apply it.")).color(theme::SECONDARY));
             });
             kit::command_column(ui, |col| {
                 if col.button(Btn::new("&Read Sheet").default().enabled(!chosen.trim().is_empty()).why("Bring the sheet in with Browse... first.")) {
@@ -264,7 +265,7 @@ impl ProgressImport {
                             } else {
                                 theme::chip(ui, "Not this project", theme::Chip::Red);
                             }
-                            ui.label(egui::RichText::new(&p.belongs.text).color(theme::SECONDARY));
+                            ui.label(egui::RichText::new(told(&p.belongs.text)).color(theme::SECONDARY));
                         });
                         ui.end_row();
                     }
@@ -274,16 +275,16 @@ impl ProgressImport {
                         "Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).",
                         crate::rate_display::date(&date)
 );
-                    if ui.checkbox(&mut self.move_data_date, words).changed() {
+                    if ui.checkbox(&mut self.move_data_date, told(words)).changed() {
                         self.preview = engine::preview(app, &self.path, self.move_data_date.then_some(date.as_str()));
                     }
                 }
                 match &self.preview {
                     Err(e) => {
-                        ui.colored_label(theme::CRITICAL, e);
+                        ui.colored_label(theme::CRITICAL, told(e));
                     }
                     Ok(p) if p.refused.is_some() => {
-                        ui.colored_label(theme::CRITICAL, p.refused.clone().unwrap_or_default());
+                        ui.colored_label(theme::CRITICAL, told(p.refused.clone().unwrap_or_default()));
                     }
                     Ok(p) => {
                         for note in &p.notes {
@@ -291,14 +292,14 @@ impl ProgressImport {
                                 NoteKind::NeedsYou => theme::LATE_TEXT,
                                 NoteKind::Info => theme::SECONDARY,
                             };
-                            ui.colored_label(colour, &note.text);
+                            ui.colored_label(colour, told(&note.text));
                         }
                         ui.horizontal(|ui| {
                             ui.spacing_mut().item_spacing.x = SP_SM;
-                            theme::chip(ui, &format!("{} values change", p.counts.values_change), theme::Chip::Green);
-                            theme::chip(ui, &format!("{} unchanged", p.counts.unchanged), theme::Chip::Slate);
+                            theme::chip(ui, &crate::lang::trs(format!("{} values change", p.counts.values_change)), theme::Chip::Green);
+                            theme::chip(ui, &crate::lang::trs(format!("{} unchanged", p.counts.unchanged)), theme::Chip::Slate);
                             if p.counts.need_you > 0 {
-                                theme::chip(ui, &format!("{} need you", p.counts.need_you), theme::Chip::Red);
+                                theme::chip(ui, &crate::lang::trs(format!("{} need you", p.counts.need_you)), theme::Chip::Red);
                             }
                         });
                         rows(ui, p, self.only_needs_you);
@@ -307,11 +308,11 @@ impl ProgressImport {
                         if !p.assignment_dates.is_empty() {
                             kit::option_group(ui, "Resource assignments follow their activities", |ui| {
                                 for note in &p.assignment_dates {
-                                    ui.add(egui::Label::new(&note.text).wrap());
+                                    ui.add(egui::Label::new(told(&note.text)).wrap());
                                 }
                             });
                         }
-                        ui.label(egui::RichText::new(&p.footer).color(theme::SECONDARY));
+                        ui.label(egui::RichText::new(told(&p.footer)).color(theme::SECONDARY));
                     }
                 }
             });
@@ -371,7 +372,7 @@ fn rows(ui: &mut egui::Ui, p: &ImportPreview, only_needs_you: bool) {
                     &r.result,
                     colour,
 );
-                response.on_hover_text(format!("{} {} ({}, row {}): {}", r.activity, r.name, r.sheet, r.sheet_row, r.result));
+                response.on_hover_text(trs(format!("{} {} ({}, row {}): {}", r.activity, r.name, r.sheet, r.sheet_row, r.result)));
             }
         });
     });

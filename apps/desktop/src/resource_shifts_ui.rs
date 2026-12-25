@@ -3,6 +3,7 @@
 //! "This resource's shift" picks the resource's shift and states its Max Units/Time and price per shift period at
 //! each effective date. Each Apply sends one command (`EditResourceDetails` for the catalog, `SetResourceShift` for
 //! the resource), so a local Apply stages it for Review Changes. A shared project does not open the dialog.
+use crate::lang::{told, tr, trs};
 use crate::grid_role::CellWidth;
 use crate::{app::App, dialogs::Dialog, theme::CRITICAL};
 use eframe::egui;
@@ -226,12 +227,12 @@ impl Draft {
 /// The dialog body; returns the command Apply sends and whether to close.
 pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
     crate::theme::heading(ui, "Resource Shifts");
-    ui.label(format!("Resource: {}", d.resource_id));
+    ui.label(trs(format!("Resource: {}", d.resource_id)));
     let mut close_early: Option<bool> = None;
     ui.horizontal(|ui| {
-        ui.selectable_value(&mut d.mode, Mode::Define, "Define a shift");
+        ui.selectable_value(&mut d.mode, Mode::Define, tr("Define a shift"));
         let material = d.material;
-        ui.add_enabled_ui(!material, |ui| ui.selectable_value(&mut d.mode, Mode::Assign, "This resource's shift"));
+        ui.add_enabled_ui(!material, |ui| ui.selectable_value(&mut d.mode, Mode::Assign, tr("This resource's shift")));
     });
     crate::kit::rule(ui);
     let mut command = None;
@@ -240,12 +241,12 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
         Mode::Define if d.modify => {
             // The standard "Define Resource Shifts: <name>" window: the shift's periods with Add, Delete and Close.
             let shown = if d.new_name.trim().is_empty() { d.new_id.clone() } else { d.new_name.clone() };
-            crate::theme::strong(ui, format!("Define Resource Shifts: {shown}"));
+            crate::theme::strong(ui, trs(format!("Define Resource Shifts: {shown}")));
             crate::layout::form_grid("shift-define").num_columns(2).show(ui, |ui| {
-                let caption = ui.label("Shift ID");
+                let caption = ui.label(tr("Shift ID"));
                 ui.text_edit_singleline(&mut d.new_id).labelled_by(caption.id);
                 ui.end_row();
-                let caption = ui.label("Shift Name");
+                let caption = ui.label(tr("Shift Name"));
                 ui.text_edit_singleline(&mut d.new_name).labelled_by(caption.id);
                 ui.end_row();
             });
@@ -263,19 +264,19 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
                 }
             });
             crate::layout::table_grid("shift-periods").num_columns(2).striped(true).show(ui, |ui| {
-                crate::theme::strong(ui, "Period");
-                crate::theme::strong(ui, "Start hour");
+                crate::theme::strong(ui, tr("Period"));
+                crate::theme::strong(ui, tr("Start hour"));
                 ui.end_row();
                 for (i, hour) in hours.iter_mut().enumerate() {
                     if crate::file_grid::cell(ui, d.period == Some(i), format!("{}", i + 1)).clicked() {
                         d.period = Some(i);
                     }
-                    ui.add(egui::TextEdit::singleline(hour).cell_width(60.)).accessible_name(&format!("Period {} start hour", i + 1));
+                    ui.add(egui::TextEdit::singleline(hour).cell_width(60.)).accessible_name(&trs(format!("Period {} start hour", i + 1)));
                     ui.end_row();
                 }
             }).as_grid(ui, "Shift Periods");
             d.new_starts = hours.join(", ");
-            ui.small("Hours 0 to 23, ascending. A period runs until the next one starts.");
+            ui.small(tr("Hours 0 to 23, ascending. A period runs until the next one starts."));
             match d.define_command() {
                 Ok(c) => {
                     if ui.add(crate::kit::cmd("Save shift")).clicked() {
@@ -295,7 +296,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
             // The standard Resource Shifts window: "Display: Global Resource Shifts", the shift grid, and Add, Delete and
             // Modify... acting on the selected shift. Delete and Modify... start disabled.
             crate::kit::display_menu(ui, "Display: Global Resource Shifts", |ui| {
-                ui.add_enabled(false, egui::Button::selectable(true, "Global Resource Shifts"));
+                ui.add_enabled(false, egui::Button::selectable(true, tr("Global Resource Shifts")));
             });
             let picked = d.selected.as_ref().and_then(|id| d.shifts.iter().find(|s| &s.id == id)).cloned();
             // One column: Close, Add, Delete, Modify..., then Help.
@@ -332,9 +333,9 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
                 crate::list_dialog::empty_note(ui, "No shifts are defined yet. Choose Add to create one.");
             }
             crate::layout::table_grid("shift-grid").num_columns(3).striped(true).show(ui, |ui| {
-                crate::theme::strong(ui, "Shift ID");
-                crate::theme::strong(ui, "Shift Name");
-                crate::theme::strong(ui, "Period start hours");
+                crate::theme::strong(ui, tr("Shift ID"));
+                crate::theme::strong(ui, tr("Shift Name"));
+                crate::theme::strong(ui, tr("Period start hours"));
                 ui.end_row();
                 for shift in d.shifts.clone() {
                     if crate::file_grid::cell(ui, d.selected.as_deref() == Some(shift.id.as_str()), &shift.id).clicked() {
@@ -348,10 +349,10 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
         }
         Mode::Assign => {
             let mut pick = d.chosen.clone();
-            egui::ComboBox::from_label("Shift")
+            egui::ComboBox::from_label(tr("Shift"))
 .selected_text(pick.clone().unwrap_or_else(|| "None".into()))
 .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut pick, None, "None");
+                    ui.selectable_value(&mut pick, None, tr("None"));
                     for shift in &d.pickable() {
                         ui.selectable_value(&mut pick, Some(shift.id.clone()), format!("{}  {}", shift.id, shift.name));
                     }
@@ -359,30 +360,30 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
             d.choose(pick);
             if d.chosen.is_some() {
                 ui.horizontal(|ui| {
-                    let caption = ui.label("Currency");
+                    let caption = ui.label(tr("Currency"));
                     ui.add(egui::TextEdit::singleline(&mut d.currency).desired_width(60.)).labelled_by(caption.id);
                 });
                 let mut remove = None;
                 for (i, set) in d.sets.iter_mut().enumerate() {
                     crate::layout::group(ui, |ui| {
                         ui.horizontal(|ui| {
-                            let caption = ui.label("Effective");
+                            let caption = ui.label(tr("Effective"));
                             ui.add(crate::date_picker::DateEdit::new(&mut set.effective, crate::date_picker::Kind::DateTime).name("Effective")).labelled_by(caption.id);
-                            if ui.small_button("Remove set").clicked() {
+                            if ui.small_button(tr("Remove set")).clicked() {
                                 remove = Some(i);
                             }
                         });
                         crate::layout::table_grid(("shift-rates", i)).num_columns(3).show(ui, |ui| {
-                            crate::theme::strong(ui, "Period starts at");
-                            crate::theme::strong(ui, "Max Units/Time (h/h)");
-                            crate::theme::strong(ui, "Price / Unit");
+                            crate::theme::strong(ui, tr("Period starts at"));
+                            crate::theme::strong(ui, tr("Max Units/Time (h/h)"));
+                            crate::theme::strong(ui, tr("Price / Unit"));
                             ui.end_row();
                             for p in &mut set.periods {
                                 ui.label(format!("{:02}:00", p.start));
                                 ui.add(egui::TextEdit::singleline(&mut p.units).cell_width(90.))
-.accessible_name(&format!("Max Units/Time from {:02}:00", p.start));
+.accessible_name(&trs(format!("Max Units/Time from {:02}:00", p.start)));
                                 ui.add(egui::TextEdit::singleline(&mut p.price).cell_width(90.))
-.accessible_name(&format!("Price / Unit from {:02}:00", p.start));
+.accessible_name(&trs(format!("Price / Unit from {:02}:00", p.start)));
                                 ui.end_row();
                             }
                         });
@@ -397,12 +398,12 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
                         d.sets.push(blank_set(&d.default_effective, &shift));
                     }
                 }
-                ui.small("Every effective date states every period. Max Units/Time may stay blank on all rows, but Level Resources needs it.");
+                ui.small(tr("Every effective date states every period. Max Units/Time may stay blank on all rows, but Level Resources needs it."));
             }
             match d.assign_command() {
                 Ok(c) => {
                     let label = if d.chosen.is_some() { "Apply shift" } else { "Clear shift" };
-                    if ui.button(label).clicked() {
+                    if ui.button(told(label)).clicked() {
                         command = Some(c);
                     }
                 }
@@ -411,7 +412,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
         }
     }
     if let Some(e) = error {
-        ui.colored_label(CRITICAL, e);
+        ui.colored_label(CRITICAL, told(e));
     }
     // The standard window closes with Close (always enabled), with no Cancel beside it.
     ui.add_space(crate::layout::SP_MD);

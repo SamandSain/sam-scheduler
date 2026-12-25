@@ -4,6 +4,7 @@
 //! Details. The tab edits Relationship Type and Lag in their cells. The 25.12 release's
 //! grids lead with Project ID and WBS, then Activity ID, Activity Name, Relationship
 //! Type, Lag and Driving.
+use crate::lang::told;
 use eframe::egui;
 use sam_domain::{schedule::Relationship, workspace::ProjectDocument};
 
@@ -59,10 +60,10 @@ pub(crate) fn toggled(columns: &[Column], column: Column) -> Vec<Column> {
 /// The Columns menu of one table (Predecessor Columns or Successor Columns).
 pub(crate) fn menu(ui: &mut egui::Ui, table: &str, title: &str) {
     let columns = chosen(ui.ctx(), table);
-    ui.menu_button(title, |ui| {
+    ui.menu_button(told(title), |ui| {
         for (column, label) in COLUMNS {
             let mut on = columns.contains(&column);
-            if ui.add_enabled(column != Column::Id, egui::Checkbox::new(&mut on, label)).changed() {
+            if ui.add_enabled(column != Column::Id, egui::Checkbox::new(&mut on, told(label))).changed() {
                 let next = toggled(&columns, column);
                 ui.ctx().data_mut(|d| d.insert_temp(key(table), next));
             }

@@ -4,6 +4,7 @@
 //! managers sit below the tree. Standalone saves to the workspace; a shared server's OBS is changed by an
 //! administrator. Projects, WBS elements, issues and thresholds choose a manager in Project Details >
 //! Responsible Managers.
+use crate::lang::{told, tr, trs};
 use crate::app::App;
 use eframe::egui;
 use sam_domain::obs::{Change, Directory, Node};
@@ -395,7 +396,7 @@ impl Obs {
                                 }
                                 crate::list_dialog::clipped(ui, name.as_str(), (350. - *depth as f32 * 14.).max(80.));
                             });
-                            let row = row.on_hover_text(format!("Internal ID: {id}"));
+                            let row = row.on_hover_text(trs(format!("Internal ID: {id}")));
                             if row.clicked() {
                                 self.selected = Some(id.clone());
                                 self.modify = None;
@@ -413,7 +414,7 @@ impl Obs {
                     let id = self.selected.clone();
                     let note = id.as_ref().and_then(|id| self.draft.nodes.get(id)).map(|n| n.description.clone()).unwrap_or_default();
                     ui.horizontal(|ui| {
-                        let l = ui.label("OBS Name");
+                        let l = ui.label(tr("OBS Name"));
                         match id.as_ref().and_then(|id| self.draft.nodes.get_mut(id)) {
                             Some(n) => {
                                 ui.add(egui::TextEdit::singleline(&mut n.name).desired_width(crate::layout::W_LONG)).labelled_by(l.id);
@@ -597,9 +598,9 @@ impl Obs {
             }
         }
         crate::kit::rule(ui);
-        ui.collapsing("EPS responsible managers", |ui| {
+        ui.collapsing(tr("EPS responsible managers"), |ui| {
             if self.eps.is_empty() {
-                ui.label("No project groups have been added yet.");
+                ui.label(tr("No project groups have been added yet."));
             }
             let tree = self.draft.tree();
             for (key, name) in self.eps.clone() {
@@ -610,12 +611,12 @@ impl Obs {
                     egui::ComboBox::from_id_salt(("obs-eps", &key))
 .selected_text(current.as_deref().map(|o| self.draft.path(o)).unwrap_or_else(|| "(none)".into()))
 .show_ui(ui, |ui| {
-                            ui.selectable_value(&mut choice, None, "(none)");
+                            ui.selectable_value(&mut choice, None, tr("(none)"));
                             for (depth, id) in &tree {
                                 let label = format!("{}{}", "  ".repeat(*depth), self.draft.nodes[id].name);
-                                ui.selectable_value(&mut choice, Some(id.clone()), label);
+                                ui.selectable_value(&mut choice, Some(id.clone()), told(label));
                             }
-                        }).response.accessible_name("EPS manager");
+                        }).response.accessible_name(tr("EPS manager"));
                     if choice != current {
                         match choice {
                             Some(c) => {
@@ -631,7 +632,7 @@ impl Obs {
         });
         crate::kit::rule(ui);
         if let Some(e) = &self.error {
-            ui.colored_label(crate::theme::CRITICAL, e);
+            ui.colored_label(crate::theme::CRITICAL, told(e));
         } else if let Some(n) = &self.note {
             ui.label(n);
         }

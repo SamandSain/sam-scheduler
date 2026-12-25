@@ -1,5 +1,6 @@
 //! Pieces shared by the standard enterprise dictionary windows (Cost Accounts, OBS, Funding Sources, Project Portfolios,
 //! Print, which writes the window's table as a printable HTML page beside the workspace.
+use crate::lang::{told, tr};
 use eframe::egui;
 use std::path::Path;
 
@@ -161,18 +162,18 @@ pub(crate) fn display_menu(ui: &mut egui::Ui, window: &str, caption: &str, items
                     crate::kit::rule(ui);
                 }
                 Item::Off(label) => {
-                    ui.add_enabled(false, egui::Button::new(label)).on_disabled_hover_text("Not in SAM's version of this window: the list keeps its own columns, font and order");
+                    ui.add_enabled(false, egui::Button::new(told(label))).on_disabled_hover_text(tr("Not in SAM's version of this window: the list keeps its own columns, font and order"));
                 }
                 Item::Do(label, DisplayAct::Details) => {
                     let mut on = details_shown(ui.ctx(), window);
-                    if ui.checkbox(&mut on, label).clicked() {
+                    if ui.checkbox(&mut on, told(label)).clicked() {
                         ui.ctx().data_mut(|d| d.insert_temp(details_key(window), on));
                         chosen = Some(DisplayAct::Details);
                         ui.close();
                     }
                 }
                 Item::Do(label, act) => {
-                    if ui.button(label).clicked() {
+                    if ui.button(told(label)).clicked() {
                         chosen = Some(act);
                         ui.close();
                     }
@@ -230,7 +231,7 @@ pub(crate) enum Answer {
 /// order. Returns the button pressed; Escape answers Cancel, as in the standard behaviour.
 pub(crate) fn message_box(ctx: &egui::Context, id: &str, title: &str, text: &str, buttons: &[Answer]) -> Option<Answer> {
     let mut answer = None;
-    egui::Window::new(title)
+    egui::Window::new(told(title))
 .id(egui::Id::new(("compat-message-box", id)))
         // Over the window's own modal (which is at Foreground): a Middle-order box under it cannot be clicked at all.
 .order(egui::Order::Foreground)
@@ -238,7 +239,7 @@ pub(crate) fn message_box(ctx: &egui::Context, id: &str, title: &str, text: &str
 .resizable(false)
 .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
 .show(ctx, |ui| {
-            ui.label(text);
+            ui.label(told(text));
             ui.add_space(crate::layout::SP_SM);
             ui.horizontal(|ui| {
                 for b in buttons {

@@ -418,7 +418,7 @@ async fn stage(tx: &Transaction<'_>, actor: &Account, request: &AccountRequest, 
             }
             "set-seat" => {
                 let seat = request.seat.clone().unwrap_or_default();
-                if current.seat == seat { return Err(invalid(format!("Account {id} already has {} {seat} seat.", seat_article(&seat)))); }
+                if current.seat == seat { return Err(invalid(if seat == seats::VIEWER { format!("Account {id} already has a viewer seat.") } else { format!("Account {id} already has an editor seat.") })); }
                 if seat == seats::EDITOR {
                     if !current.disabled { seats::require_room(tx, id).await?; }
                     effects.push(format!("Gives account {id} an editor seat, so it can be given write rights."));

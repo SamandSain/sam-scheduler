@@ -15,6 +15,7 @@ pub mod grid_role;
 pub mod guests;
 pub mod icons;
 pub mod kit;
+pub mod lang;
 pub mod layout;
 pub mod menus;
 pub mod compat_fields;

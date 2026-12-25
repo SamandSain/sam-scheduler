@@ -5,6 +5,7 @@
 //! unfinished-draft guard for Save or Undo.
 //! list): the tab applies them and opens Enterprise > Activity Step Templates to change them. The template editor
 //! below is a shared project's, whose server keeps the templates with the project.
+use crate::lang::{told, tr, trs};
 use crate::app::App;
 use eframe::egui;
 use sam_commands::Command;
@@ -75,7 +76,7 @@ impl App {
         let records = match activity_details::editable(doc) {
             Ok(records) => records,
             Err(error) => {
-                ui.colored_label(crate::theme::CRITICAL, error);
+                ui.colored_label(crate::theme::CRITICAL, told(error));
                 return;
             }
         };
@@ -94,13 +95,13 @@ impl App {
                                 replace: true,
                             };
                             let mut done = *completed;
-                            if ui.checkbox(&mut done, format!("{id} / {name} (weight {weight})")).changed() {
+                            if ui.checkbox(&mut done, trs(format!("{id} / {name} (weight {weight})"))).changed() {
                                 self.send_detail(save(None, done), "Step updated");
                             }
                             let key = ui.scope_id().with("step-percent");
                             let saved = percent_complete.as_deref().unwrap_or(if done { "100" } else { "0" });
                             let mut percent = ui.data(|d| d.get_temp::<String>(key)).unwrap_or_else(|| saved.to_owned());
-                            let label = ui.label("Step % Complete");
+                            let label = ui.label(tr("Step % Complete"));
                             ui.add(egui::TextEdit::singleline(&mut percent).desired_width(45.)).labelled_by(label.id);
                             if ui.add_enabled(percent != saved, crate::kit::cmd("Review progress")).clicked() {
                                 let complete = sam_domain::costs::decimal(&percent).is_ok_and(|(amount, scale)| amount == 100 * 10_u128.pow(scale));
@@ -115,7 +116,7 @@ impl App {
                             } else {
                                 ui.data_mut(|d| d.remove::<String>(key));
                             }
-                            if ui.small_button("Remove").clicked() {
+                            if ui.small_button(tr("Remove")).clicked() {
                                 self.send_detail(Edit::RemoveStep { activity_id: owner.clone(), id: id.clone() }, "Step removed");
                             }
                         });
@@ -124,19 +125,19 @@ impl App {
                 Record::Template { id, name, steps } if !workspace => {
                     ui.horizontal(|ui| {
                         let list: Vec<_> = steps.iter().map(|s| format!("{} ({})", s.name, s.weight)).collect();
-                        ui.label(format!("Template {id} — {name} ({} steps): {}", steps.len(), list.join(", ")));
-                        if ui.small_button("Edit template").clicked() {
+                        ui.label(trs(format!("Template {id} — {name} ({} steps): {}", steps.len(), list.join(", "))));
+                        if ui.small_button(tr("Edit template")).clicked() {
                             draft = TemplateDraft { id: id.clone(), name: name.clone(), steps: template_steps_text(steps), editing: true, shift: 1 };
                         }
                         // The standard Copy: a new template from this one's name and steps, its ID still to be typed.
-                        if ui.small_button("Copy").clicked() {
+                        if ui.small_button(tr("Copy")).clicked() {
                             draft = TemplateDraft { id: String::new(), name: name.clone(), steps: template_steps_text(steps), editing: false, shift: 1 };
                         }
-                        if ui.small_button("Apply to this activity").clicked() {
+                        if ui.small_button(tr("Apply to this activity")).clicked() {
                             self.send_detail(Edit::ApplyTemplate { template_id: id.clone(), activity_id: activity_id.to_owned() }, "Template applied");
                         }
                         // The standard Activity Step Templates button is Delete.
-                        if ui.small_button("Delete").clicked() {
+                        if ui.small_button(tr("Delete")).clicked() {
                             self.send_detail(Edit::RemoveTemplate { id: id.clone() }, "Template removed; steps already applied stay");
                         }
                     });
@@ -156,18 +157,19 @@ impl App {
         if ui.add(crate::kit::cmd("Add")).clicked() {
             draft = TemplateDraft::default();
         }
-        ui.label(if draft.editing { "Edit template (Save replaces it; steps already applied to activities stay as they are)" } else { "New template" });
+        ui.label(if draft.editing { tr("Edit template (Save replaces it; steps already applied to activities stay as they are)") } else { tr("New template") });
         ui.horizontal(|ui| {
-            let l = ui.label("Template ID");
-            ui.add_enabled(!draft.editing, egui::TextEdit::singleline(&mut draft.id)).labelled_by(l.id);
-            let l = ui.label("Template name");
+            let l = ui.label(tr("Template ID"));
+            let first = ui.add_enabled(!draft.editing, egui::TextEdit::singleline(&mut draft.id)).labelled_by(l.id);
+            crate::kit::first_field(ui, &first);
+            let l = ui.label(tr("Template name"));
             ui.text_edit_singleline(&mut draft.name).labelled_by(l.id);
         });
-        let l = ui.label("Steps, one per line as Name | weight");
+        let l = ui.label(tr("Steps, one per line as Name | weight"));
         ui.add(egui::TextEdit::multiline(&mut draft.steps).desired_rows(3)).labelled_by(l.id);
         ui.horizontal(|ui| {
             // The standard Shift up and Shift down: move the numbered step line.
-            let l = ui.label("Step");
+            let l = ui.label(tr("Step"));
             let mut line = draft.shift.max(1);
             ui.add(egui::DragValue::new(&mut line).range(1..=999)).labelled_by(l.id);
             draft.shift = line;
@@ -213,8 +215,8 @@ impl App {
         for t in &listed {
             ui.horizontal(|ui| {
                 let list: Vec<_> = t.steps.iter().map(|s| format!("{} ({})", s.name, s.weight)).collect();
-                ui.label(format!("Template {} — {} ({} steps): {}", t.id, t.name, t.steps.len(), list.join(", ")));
-                if ui.small_button("Apply to this activity").clicked() {
+                ui.label(trs(format!("Template {} — {} ({} steps): {}", t.id, t.name, t.steps.len(), list.join(", "))));
+                if ui.small_button(tr("Apply to this activity")).clicked() {
                     self.send_detail(Edit::ApplyTemplate { template_id: t.id.clone(), activity_id: activity_id.to_owned() }, "Template applied");
                 }
             });

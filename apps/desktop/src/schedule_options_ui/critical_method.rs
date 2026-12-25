@@ -1,4 +1,5 @@
 //! Define critical activities as: Total Float less than or equal to [a duration], or Longest Path (the standard radio buttons
+use crate::lang::{told, tr, trs};
 use super::Ctx;
 use crate::theme::COPPER_TEXT;
 use eframe::egui::{self, RichText};
@@ -8,22 +9,22 @@ pub(crate) fn show(ui: &mut egui::Ui, s: &mut ScheduleSettings, c: Ctx) {
     // The 25.12 release's order: "Total Float less than or equal to", its threshold
     // under it, then "Longest Path", one above the other.
     ui.separator();
-    ui.label("Define critical activities as");
+    ui.label(tr("Define critical activities as"));
     ui.add_enabled_ui(c.editable, |ui| {
         let admitted = |key: &str| !c.converted || sam_commands::compat_conversion::admits_value("critical_method", &serde_json::Value::String(key.into()));
-        if ui.add_enabled(admitted("total_float"), egui::RadioButton::new(s.critical_method == "total_float", "Total Float less than or equal to")).clicked() {
+        if ui.add_enabled(admitted("total_float"), egui::RadioButton::new(s.critical_method == "total_float", tr("Total Float less than or equal to"))).clicked() {
             s.critical_method = "total_float".into();
         }
         threshold(ui, s, c);
-        if ui.add_enabled(admitted("longest_path"), egui::RadioButton::new(s.critical_method == "longest_path", "Longest Path")).clicked() {
+        if ui.add_enabled(admitted("longest_path"), egui::RadioButton::new(s.critical_method == "longest_path", tr("Longest Path"))).clicked() {
             s.critical_method = "longest_path".into();
         }
         if !matches!(s.critical_method.as_str(), "total_float" | "longest_path") {
-            ui.label(format!("Stored value: {}", s.critical_method));
+            ui.label(trs(format!("Stored value: {}", s.critical_method)));
         }
     });
     if c.longest_not_calculated && s.critical_method == "longest_path" {
-        ui.label(RichText::new("The last Schedule did not calculate Longest Path; nothing is marked critical by it.").small().color(COPPER_TEXT));
+        ui.label(RichText::new(tr("The last Schedule did not calculate Longest Path; nothing is marked critical by it.")).small().color(COPPER_TEXT));
     }
 }
 
@@ -54,7 +55,7 @@ fn threshold(ui: &mut egui::Ui, s: &mut ScheduleSettings, c: Ctx) {
             }
         }
         if let Some(error) = ui.data(|d| d.get_temp::<String>(error_key)) {
-            ui.colored_label(crate::theme::CRITICAL, error);
+            ui.colored_label(crate::theme::CRITICAL, told(error));
         }
     });
 }

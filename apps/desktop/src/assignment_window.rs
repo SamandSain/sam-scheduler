@@ -16,6 +16,7 @@
 //!   Assignment Codes window on this assignment.
 //!
 //! The window's top bar has the standard "Layout: <name>" and "Display" buttons (planner_profiles.rs).
+use crate::lang::{told, tr};
 use crate::app::App;
 use crate::grid_role::GridRole;
 use crate::compat_fields;
@@ -260,15 +261,15 @@ fn general(app: &mut App, ui: &mut egui::Ui, activity: &str, resource: &str, inf
                         ui.close();
                     }
                     for (id, label) in &accounts {
-                        if ui.add_enabled(info.cost_account_id.as_ref() != Some(id), egui::Button::new(label.as_str())).clicked() {
+                        if ui.add_enabled(info.cost_account_id.as_ref() != Some(id), egui::Button::new(told(label.as_str()))).clicked() {
                             picked_account = Some(Some(id.clone()));
                             ui.close();
                         }
                     }
                 })
 .response
-.accessible_name("Select Cost Account")
-.on_hover_text("Select Cost Account");
+.accessible_name(tr("Select Cost Account"))
+.on_hover_text(tr("Select Cost Account"));
             });
         });
     });
@@ -302,11 +303,11 @@ fn general(app: &mut App, ui: &mut egui::Ui, activity: &str, resource: &str, inf
 .width(180.)
 .show_ui(ui, |ui| {
                             for (i, title) in titles.iter().enumerate() {
-                                ui.selectable_value(&mut chosen, i as u8 + 1, title.as_str());
+                                ui.selectable_value(&mut chosen, i as u8 + 1, told(title.as_str()));
                             }
                         })
 .response
-.accessible_name("Rate Type");
+.accessible_name(tr("Rate Type"));
                 });
                 if chosen != info.price_type {
                     let own = info.own_price.then(|| info.price.clone()).flatten();
@@ -315,7 +316,7 @@ fn general(app: &mut App, ui: &mut egui::Ui, activity: &str, resource: &str, inf
             });
             ui.add_space(crate::layout::SP_XL);
             let mut primary = info.primary;
-            let toggled = ui.add_enabled(editable, egui::Checkbox::new(&mut primary, "Primary Resource")).changed();
+            let toggled = ui.add_enabled(editable, egui::Checkbox::new(&mut primary, tr("Primary Resource"))).changed();
             if toggled {
                 let result = app
 .review_resource_changes(vec![Command::SetPrimaryResource {
@@ -365,8 +366,8 @@ fn codes(app: &mut App, ui: &mut egui::Ui, activity: &str, resource: &str, enabl
         }).collect())
     }).unwrap_or_default();
     crate::layout::table_grid(("assignment-codes", key.as_str())).num_columns(2).striped(true).min_col_width(160.).show(ui, |ui| {
-        crate::theme::strong(ui, "Assignment Code");
-        crate::theme::strong(ui, "Code Value");
+        crate::theme::strong(ui, tr("Assignment Code"));
+        crate::theme::strong(ui, tr("Code Value"));
         ui.end_row();
         for (code, value) in &rows {
             ui.label(code);

@@ -5,6 +5,7 @@
 //! its full path (it is installed beside the app on Windows and inside the app on a Mac), so it works without PATH.
 //! Copy also creates the export and import folders, because the server refuses folders that do not exist. Saving
 //! stays with a person: every agent save asks in the AI tool, except on the projects Admin Preferences (Agents) name.
+use crate::lang::{told, tr, trs};
 use crate::app::App;
 use crate::dialogs::Dialog;
 pub(crate) mod connections;
@@ -309,40 +310,40 @@ impl AiAgent {
             ui.set_max_width(crate::dialogs::TEXT_MEASURE + 140.);
             crate::sign_in_ui::status(ui, origin);
             let address = format!("{}/mcp", origin.trim_end_matches('/'));
-            ui.strong("1. Add this address to your AI app");
+            ui.strong(tr("1. Add this address to your AI app"));
             code_block(ui,&address);
-            if ui.button("Copy address").clicked() { ctx.copy_text(address); }
-            ui.label("Claude or ChatGPT — add a connector and paste the address.");
-            ui.label("Cursor, VS Code or Codex — add an HTTP MCP server and paste the address.");
+            if ui.button(tr("Copy address")).clicked() { ctx.copy_text(address); }
+            ui.label(tr("Claude or ChatGPT — add a connector and paste the address."));
+            ui.label(tr("Cursor, VS Code or Codex — add an HTTP MCP server and paste the address."));
             ui.add_space(SP_SM);
-            theme::strong(ui, "2. Sign in once through your AI app");
-            ui.label("Check the app and your account, then choose read only or allow reviewed saves.");
-            ui.label(self.saving());
+            theme::strong(ui, tr("2. Sign in once through your AI app"));
+            ui.label(tr("Check the app and your account, then choose read only or allow reviewed saves."));
+            ui.label(told(self.saving()));
             if crate::menus::browser() {
                 // On Sam&Sain Cloud: the AI app signs in through the site (OAuth), or an app that cannot uses a personal token.
-                ui.label("Most AI apps open a Sam&Sain sign-in page the first time and ask you to allow access.");
-                ui.label("An app that cannot do that takes a personal token instead. Make one on your account page:");
+                ui.label(tr("Most AI apps open a Sam&Sain sign-in page the first time and ask you to allow access."));
+                ui.label(tr("An app that cannot do that takes a personal token instead. Make one on your account page:"));
                 ui.horizontal(|ui| {
-                    ui.hyperlink_to("cloud.samandsain.com/account", "https://cloud.samandsain.com/account");
-                    if ui.button("Copy page address").clicked() { ctx.copy_text("https://cloud.samandsain.com/account".to_owned()); }
+                    ui.hyperlink_to(tr("cloud.samandsain.com/account"), "https://cloud.samandsain.com/account");
+                    if ui.button(tr("Copy page address")).clicked() { ctx.copy_text("https://cloud.samandsain.com/account".to_owned()); }
                 });
             }
             if !cfg!(target_arch = "wasm32") && let Some(command) = self.sign_in() {
-                ui.collapsing("Use the command line", |ui| {
+                ui.collapsing(tr("Use the command line"), |ui| {
                     code_block(ui,&command);
-                    if ui.button("Copy Sign-in").clicked() { ctx.copy_text(command); }
-                    ui.label("For a local agent, start sam-scheduler mcp --server with your server address after signing in.");
+                    if ui.button(tr("Copy Sign-in")).clicked() { ctx.copy_text(command); }
+                    ui.label(tr("For a local agent, start sam-scheduler mcp --server with your server address after signing in."));
                 });
             }
             ui.separator();
             self.connections.show(ui,ctx,origin,None);
-            return (ui.button("Close").clicked(),None);
+            return (ui.button(tr("Close")).clicked(),None);
         }
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
                 ui.set_max_width(crate::dialogs::TEXT_MEASURE + 120.);
-                ui.label(INTRO);
+                ui.label(told(INTRO));
                 ui.add_space(SP_SM);
                 crate::layout::form_grid("ai-agent").show(ui, |ui| {
                     match &self.reach {
@@ -376,29 +377,29 @@ impl AiAgent {
                     crate::file_picker::path_box(ui, &mut self.in_dir, crate::file_picker::Kind::Folder, "Folder the agent may import from", w).labelled_by(caption.id);
                     ui.end_row();
                 });
-                ui.checkbox(&mut self.read_only, "Read only: the agent may read and preview, but never save");
+                ui.checkbox(&mut self.read_only, tr("Read only: the agent may read and preview, but never save"));
                 ui.add_space(SP_SM);
                 match self.entry() {
                     Some(entry) => {
-                        ui.strong(format!("Entry for {}", self.app.name()));
+                        ui.strong(trs(format!("Entry for {}", self.app.name())));
                         code_block(ui, &entry);
-                        ui.label(egui::RichText::new(format!("{} {} Copy also creates the two folders if they are missing.", self.app.place(), self.app.then())).color(theme::SECONDARY));
+                        ui.label(egui::RichText::new(trs(format!("{} {} Copy also creates the two folders if they are missing.", self.app.place(), self.app.then()))).color(theme::SECONDARY));
                         if self.app == AiApp::ChatGptCodex {
-                            ui.label(egui::RichText::new(NOT_WEB).color(theme::SECONDARY));
+                            ui.label(egui::RichText::new(told(NOT_WEB)).color(theme::SECONDARY));
                         }
                     }
                     None => {
-                        ui.colored_label(theme::CRITICAL, "The command line (sam-scheduler) is not installed with SAM Scheduler, so an AI tool has nothing to start. Run SAM Scheduler's Setup again, choose Change and include Command line.");
+                        ui.colored_label(theme::CRITICAL, tr("The command line (sam-scheduler) is not installed with SAM Scheduler, so an AI tool has nothing to start. Run SAM Scheduler's Setup again, choose Change and include Command line."));
                     }
                 }
                 ui.add_space(SP_SM);
-                ui.strong("Saving");
-                ui.label(egui::RichText::new(self.saving()).color(theme::SECONDARY));
+                ui.strong(tr("Saving"));
+                ui.label(egui::RichText::new(told(self.saving())).color(theme::SECONDARY));
                 if let Some(status) = &self.status {
                     ui.add_space(SP_XS);
                     match status {
-                        Ok(text) => ui.colored_label(theme::GAIN_TEXT, text),
-                        Err(text) => ui.colored_label(theme::CRITICAL, text),
+                        Ok(text) => ui.colored_label(theme::GAIN_TEXT, told(text)),
+                        Err(text) => ui.colored_label(theme::CRITICAL, told(text)),
                     };
                 }
             });
@@ -435,6 +436,6 @@ fn code_block(ui: &mut egui::Ui, text: &str) {
 .inner_margin(egui::Margin::symmetric(8, 6))
 .show(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.add(egui::Label::new(egui::RichText::new(text).monospace()).selectable(true));
+            ui.add(egui::Label::new(egui::RichText::new(told(text)).monospace()).selectable(true));
         });
 }

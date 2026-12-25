@@ -218,6 +218,7 @@ mod leveling_group_ui;
 pub use sam_ui_kit::menus;
 pub use sam_ui_kit::icons;
 pub use sam_ui_kit::kit;
+pub use sam_ui_kit::lang;
 mod command_reasons;
 mod menu_commands;
 mod chart_boxes;
@@ -324,6 +325,8 @@ mod test_dir;
 mod named_controls_guard;
 #[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result {
+    accessibility::start_language(None);
+    sam_commands::report_page::find_script_font_with(font_faces::script_font_file);
     let args: Vec<_> = std::env::args().skip(1).collect();
     // The window that offers to email a crash report, and the installer's silent command line, are not a run of SAM.
     let window = match args.as_slice() {
@@ -421,6 +424,7 @@ fn main() {
                 eframe::WebOptions::default(),
                 Box::new(|cc| {
                     theme::install(&cc.egui_ctx);
+                    accessibility::start_language(Some(&cc.egui_ctx));
                     let mut app = app::App::new(std::path::PathBuf::new());
                     // The browser has no local workspace: SAM starts at the sign-in to the page's own SAM server,
                     // or, on the try-out page (the body says so), straight into the sample with no sign-in.

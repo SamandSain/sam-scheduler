@@ -1,3 +1,4 @@
+use crate::lang::{told, tr};
 use eframe::egui::{self, Color32, FontId, Stroke, TextStyle};
 const HINTS_ID: &str = "sam-hint-help-enabled";
 pub fn hints_enabled(ctx: &egui::Context) -> bool {
@@ -13,10 +14,10 @@ pub trait HintResponse {
 }
 impl HintResponse for egui::Response {
     fn with_hint(self, text: impl Into<egui::WidgetText>) -> Self {
-        if hints_enabled(&self.ctx) { self.on_hover_text(text) } else { self }
+        if hints_enabled(&self.ctx) { self.on_hover_text(crate::lang::message(text.into())) } else { self }
     }
     fn with_disabled_hint(self, text: impl Into<egui::WidgetText>) -> Self {
-        if hints_enabled(&self.ctx) { self.on_disabled_hover_text(text) } else { self }
+        if hints_enabled(&self.ctx) { self.on_disabled_hover_text(crate::lang::message(text.into())) } else { self }
     }
 }
 // Chrome tokens.
@@ -24,18 +25,24 @@ pub const INK: Color32 = Color32::from_rgb(34, 55, 70);
 /// Sam CAD blue: selection, primary buttons and the menu band.
 pub const BLUE: Color32 = Color32::from_rgb(30, 99, 130);
 pub const BLUE_DEEP: Color32 = Color32::from_rgb(21, 74, 98);
-/// Table headers, the time scale and hover.
-pub const BLUE_TINT: Color32 = Color32::from_rgb(228, 240, 247);
-/// Selected rows and toggled toolbar buttons.
-pub const BLUE_SELECT: Color32 = Color32::from_rgb(205, 227, 241);
-pub const BLUE_SELECT_EDGE: Color32 = Color32::from_rgb(156, 198, 228);
+// Blue on a surface says one of two things: selected, or under the pointer and ready to be clicked. Headings, captions, group
+// selected or not or what can be clicked"; one pale blue did all of these jobs).
+/// Under the pointer.
+pub const BLUE_TINT: Color32 = Color32::from_rgb(221, 238, 251);
+/// Selected rows and toggled toolbar buttons; a row also carries the marker (`paint_selected`).
+pub const BLUE_SELECT: Color32 = Color32::from_rgb(158, 204, 238);
+pub const BLUE_SELECT_EDGE: Color32 = Color32::from_rgb(92, 158, 206);
+/// Table headings, captions and the time scale: nothing to click.
+pub const HEAD: Color32 = Color32::from_rgb(230, 234, 238);
+/// A group's row in a list.
+pub const GROUP: Color32 = Color32::from_rgb(239, 242, 244);
 /// The main action (Schedule) and the data date.
 pub const COPPER: Color32 = Color32::from_rgb(199, 118, 50);
 pub const COPPER_TEXT: Color32 = Color32::from_rgb(154, 90, 34);
 pub const COPPER_TINT: Color32 = Color32::from_rgb(251, 229, 208);
 pub const COPPER_EDGE: Color32 = Color32::from_rgb(234, 184, 140);
 /// Docks and chrome; tables, toolbars, details and dialogs sit on white.
-pub const PANEL: Color32 = Color32::from_rgb(238, 244, 248);
+pub const PANEL: Color32 = Color32::from_rgb(242, 244, 246);
 // Darker since r17.
 pub const BORDER: Color32 = Color32::from_rgb(146, 167, 183);
 pub const SECONDARY: Color32 = Color32::from_rgb(90, 109, 123);
@@ -48,7 +55,7 @@ const TEXT_GAMMA: f32 = 0.85;
 /// Icons, focus and links.
 pub const BLUE_BRIGHT: Color32 = Color32::from_rgb(47, 134, 198);
 /// Every other table row.
-pub const STRIPE: Color32 = Color32::from_rgb(247, 250, 252);
+pub const STRIPE: Color32 = Color32::from_rgb(249, 250, 251);
 /// Lines inside a boxed grid (the date window's days).
 pub const GRID_LINE: Color32 = Color32::from_rgb(204, 216, 226);
 /// A floating window's or dialog's edge.
@@ -68,7 +75,7 @@ pub const NOTE_FILL: Color32 = Color32::from_rgb(255, 253, 231);
 /// A dialog's main button (OK, Apply, Select...): white semibold on Sam blue (DESIGN-MEMORY.md "Look"). Every main
 /// button is made here, so they all look alike; `schedule_button` is the copper one that runs the schedule.
 pub fn primary_button(text: &str) -> egui::Button<'static> {
-    let caption = egui::WidgetText::from(egui::RichText::new(text.to_owned()).color(CANVAS).font(semibold(BODY)));
+    let caption = egui::WidgetText::from(egui::RichText::new(crate::lang::button(text)).color(CANVAS).font(semibold(BODY)));
     // Its standard icon before the caption, as every command has (r17; kit::icon_for).
     match crate::kit::icon_for(text) {
         Some(icon) => egui::Button::new((crate::icons::atom(icon, 16.), caption)).wrap_mode(egui::TextWrapMode::Extend).fill(BLUE),
@@ -82,7 +89,7 @@ pub fn main_button(text: &str, enabled: bool) -> egui::Button<'static> {
     if enabled {
         primary_button(text)
     } else {
-        let caption = egui::WidgetText::from(egui::RichText::new(text.to_owned()).color(INK).font(semibold(BODY)));
+        let caption = egui::WidgetText::from(egui::RichText::new(crate::lang::button(text)).color(INK).font(semibold(BODY)));
         match crate::kit::icon_for(text) {
             Some(icon) => egui::Button::new((crate::icons::atom(icon, 16.), caption)).wrap_mode(egui::TextWrapMode::Extend),
             None => egui::Button::new(caption),
@@ -96,7 +103,7 @@ pub fn solid_bars(ui: &mut egui::Ui) -> std::sync::Arc<egui::Style> {
     let original = ui.style().clone();
     ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
     let visuals = ui.visuals_mut();
-    visuals.extreme_bg_color = BLUE_TINT;
+    visuals.extreme_bg_color = HEAD;
     visuals.widgets.inactive.bg_fill = SECONDARY;
     visuals.widgets.hovered.bg_fill = INK;
     visuals.widgets.active.bg_fill = INK;
@@ -144,7 +151,8 @@ pub fn fit_scroll_both<R>(ui: &mut egui::Ui, salt: impl std::hash::Hash + std::f
     let (seen_key, peak_key) = (salt.with("peak-seen"), salt.with("peak-size"));
     let last: u64 = ui.ctx().data(|d| d.get_temp(seen_key)).unwrap_or(0);
     let peak: egui::Vec2 = if frame_nr.saturating_sub(last) > 3 { egui::Vec2::ZERO } else { ui.ctx().data(|d| d.get_temp(peak_key)).unwrap_or(egui::Vec2::ZERO) };
-    let bars = if known.x > room.x || known.y > room.y { egui::scroll_area::ScrollBarVisibility::AlwaysVisible } else { egui::scroll_area::ScrollBarVisibility::VisibleWhenNeeded };
+    // "Always" draws both bars, so a body that is only too tall gets the one it needs and none along its foot.
+    let bars = if known.x > room.x && known.y > room.y { egui::scroll_area::ScrollBarVisibility::AlwaysVisible } else { egui::scroll_area::ScrollBarVisibility::VisibleWhenNeeded };
     let out = ui
 .scope(|ui| {
             let original = solid_bars(ui);
@@ -203,7 +211,7 @@ pub fn details_scroll<R>(ui: &mut egui::Ui, salt: &str, constrain: bool, add: im
     let out = ui
 .scope(|ui| {
             let original = solid_bars(ui);
-            egui::ScrollArea::both().id_salt(salt).auto_shrink([false, false]).scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible).show(ui, |ui| {
+            egui::ScrollArea::both().id_salt(salt).auto_shrink([false, false]).show(ui, |ui| {
                 ui.set_style(original);
                 if constrain {
                     ui.set_max_width(ui.available_width().min(ui.ctx().content_rect().width()));
@@ -248,7 +256,7 @@ impl Modal {
 /// The main button that runs the schedule: copper, the main action's colour.
 pub fn schedule_button(text: &str) -> egui::Button<'static> {
     // Its icon beside the caption, as every command has (r17).
-    let caption = egui::WidgetText::from(egui::RichText::new(text.to_owned()).color(CANVAS).font(semibold(BODY)));
+    let caption = egui::WidgetText::from(egui::RichText::new(crate::lang::button(text)).color(CANVAS).font(semibold(BODY)));
     egui::Button::new((crate::icons::atom(crate::icons::IconId::Schedule, 16.), caption)).wrap_mode(egui::TextWrapMode::Extend).fill(COPPER)
 }
 /// The colour of a drawn control mark (caret, chevron, cross, plus) for the widget's state.
@@ -334,7 +342,7 @@ pub fn close_button(ui: &mut egui::Ui) -> egui::Response {
     for (a, b) in [(egui::vec2(-d, -d), egui::vec2(d, d)), (egui::vec2(d, -d), egui::vec2(-d, d))] {
         ui.painter().line_segment([c + a, c + b], Stroke::new(1.5, colour));
     }
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Button, true, "Close"));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Button, true, tr("Close")));
     response
 }
 /// The type scale (r15-typography, DESIGN-MEMORY.md "Type"): five sizes in points at 100% and nothing between them. Every font in the app
@@ -386,11 +394,11 @@ pub fn semibold_family() -> egui::FontFamily {
 }
 /// A bold line (a section heading inside a window, a field-group title): `ui.strong` drawn in the semibold face.
 pub fn strong(ui: &mut egui::Ui, text: impl Into<egui::RichText>) -> egui::Response {
-    ui.label(text.into().family(semibold_family()))
+    ui.label(crate::lang::rich(text.into()).family(semibold_family()))
 }
 /// Wrapped reading text (help topics, what is new, notes): a line height of 1.45 times the body size, so lines of a paragraph do not crowd.
 pub fn paragraph(text: impl Into<String>) -> egui::RichText {
-    egui::RichText::new(text).line_height(Some(snap(BODY * 1.45)))
+    egui::RichText::new(told(text.into())).line_height(Some(snap(BODY * 1.45)))
 }
 /// Called every frame: when the display scale (the window's own, times the Text Size the planner chose) has changed, the sizes of the
 /// text styles are snapped again, so the body text is a whole number of device pixels at every scale.
@@ -426,10 +434,28 @@ pub const AMBER_TEXT: Color32 = Color32::from_rgb(138, 90, 18);
 pub const AMBER_PANEL: Color32 = Color32::from_rgb(253, 246, 233);
 pub const AMBER_EDGE: Color32 = Color32::from_rgb(226, 196, 143);
 pub const VIOLET_TINT: Color32 = Color32::from_rgb(231, 225, 246);
+const BLUE_CHIP: Color32 = Color32::from_rgb(212, 230, 242);
+/// A selected row of a list: the fill from edge to edge and the marker at its left.
+pub fn paint_selected(painter: &egui::Painter, row: egui::Rect) {
+    painter.rect_filled(row, 0., if high_contrast() { HIGH_SELECT } else { BLUE_SELECT });
+    paint_marker(painter, row);
+}
+/// The same as one shape, for a row whose fill goes under what is drawn already.
+pub fn selected_shape(row: egui::Rect) -> egui::Shape {
+    let (fill, marker) = if high_contrast() { (HIGH_SELECT, Color32::BLACK) } else { (BLUE_SELECT, BLUE) };
+    egui::Shape::Vec(vec![egui::Shape::rect_filled(row, 0., fill), egui::Shape::rect_filled(egui::Rect::from_min_size(row.min, egui::vec2(MARKER, row.height())), 0., marker)])
+}
+/// The marker alone, over a row that is filled already.
+pub fn paint_marker(painter: &egui::Painter, row: egui::Rect) {
+    painter.rect_filled(egui::Rect::from_min_size(row.min, egui::vec2(MARKER, row.height())), 0., if high_contrast() { Color32::BLACK } else { BLUE });
+}
+/// How wide the marker at the left of a selected row is.
+pub const MARKER: f32 = 4.;
 pub fn chip(ui: &mut egui::Ui, text: &str, kind: Chip) -> egui::Response {
+    let text = &*told(text);
     let (fill, fg) = match kind {
         Chip::Green => (GREEN_TINT, GREEN_TEXT),
-        Chip::Blue => (BLUE_SELECT, BLUE_DEEP),
+        Chip::Blue => (BLUE_CHIP, BLUE_DEEP),
         Chip::Copper => (COPPER_TINT, COPPER_TEXT),
         Chip::Slate => (SLATE_TINT, SLATE_TEXT),
         Chip::Red => (FAIL_TINT, LATE_TEXT),
@@ -441,7 +467,7 @@ pub fn chip(ui: &mut egui::Ui, text: &str, kind: Chip) -> egui::Response {
     let (rect, response) = ui.allocate_exact_size(size, egui::Sense::hover());
     ui.painter().rect_filled(rect, egui::CornerRadius::same(10), fill);
     ui.painter().galley(rect.center() - galley.size() / 2., galley, fg);
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Label, true, text));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Label, true, told(text)));
     response
 }
 /// A tab (window tabs, details tabs): the selected one is white with a blue top line, the others quiet.
@@ -469,6 +495,7 @@ pub fn high_contrast() -> bool { HIGH_CONTRAST.with(std::cell::Cell::get) }
 /// The selected row's fill: the soft blue, or a strong yellow with black text in high contrast.
 pub const HIGH_SELECT: Color32 = Color32::from_rgb(255, 224, 102);
 pub fn tab(ui: &mut egui::Ui, selected: bool, caption: &str) -> egui::Response {
+    let caption = &*told(caption);
     // The reference's tab (r17; Page Setup, the details tabs): a box with a border on its top and sides, the chosen one white with
     // its caption in semibold and a blue line along its top, open at the bottom onto its page; the others on the panel colour.
     let hc = high_contrast();
@@ -565,18 +592,21 @@ pub const SIDE_TAB_WIDTH: f32 = 135.;
 pub fn side_tabs<T: Copy + PartialEq, R>(ui: &mut egui::Ui, tabs: &[(T, &str)], current: &mut T, page: impl FnOnce(&mut egui::Ui, T) -> R) -> R {
     ui.horizontal_top(|ui| {
         let column = ui.vertical(|ui| {
-            ui.set_width(SIDE_TAB_WIDTH);
+            // Wider when a caption asks for it (another language).
+            let widest = tabs.iter().map(|(_, title)| ui.painter().layout_no_wrap(told(*title).into_owned(), semibold(BODY), INK).size().x).fold(0., f32::max);
+            let width = SIDE_TAB_WIDTH.max((widest + 24.).ceil());
+            ui.set_width(width);
             // The reference's tab column: one even column of rows, each the column's
             // width, its caption at the left; the chosen row white with a blue bar at its left, the others on the panel colour.
             ui.spacing_mut().item_spacing.y = 0.;
             for (value, title) in tabs {
-                if side_tab(ui, *current == *value, title).clicked() {
+                if side_tab(ui, *current == *value, title, width).clicked() {
                     *current = *value;
                 }
             }
         });
         ui.interact(column.response.rect, column.response.id.with("sam-side-tabs"), egui::Sense::hover())
-.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::TabList, true, "Tabs"));
+.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::TabList, true, tr("Tabs")));
         // The divider is drawn to the height of the content, not with crate::kit::rule(ui): in a horizontal row that one fills
         // the room the window may still grow into, and an auto-sized window grew with it on every frame (the Admin
         // Categories window came out about 1200 px tall and kept moving; lpdesk).
@@ -601,9 +631,10 @@ pub fn side_tabs<T: Copy + PartialEq, R>(ui: &mut egui::Ui, tabs: &[(T, &str)], 
 }
 
 /// One row of the tab column (`side_tabs`).
-fn side_tab(ui: &mut egui::Ui, selected: bool, caption: &str) -> egui::Response {
+fn side_tab(ui: &mut egui::Ui, selected: bool, caption: &str, width: f32) -> egui::Response {
+    let caption = &*told(caption);
     let hc = high_contrast();
-    let (rect, response) = ui.allocate_exact_size(egui::vec2(SIDE_TAB_WIDTH, 28.), egui::Sense::click());
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(width, 28.), egui::Sense::click());
     let fill = if selected { CANVAS } else if response.hovered() { BLUE_TINT } else { PANEL };
     let painter = ui.painter();
     painter.rect_filled(rect, 0., fill);
@@ -642,7 +673,9 @@ pub fn group_box<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> 
 /// command's icon leads it, so every dialog's title carries its icon from the one map in icons.rs.
 pub fn heading(ui: &mut egui::Ui, text: impl Into<egui::RichText>) -> egui::Response {
     let text = text.into();
-    match crate::icons::for_title(text.text()) {
+    let icon = crate::icons::for_title(text.text());
+    let text = crate::lang::rich(text);
+    match icon {
         Some(icon) => {
             ui.horizontal(|ui| {
                 let (rect, _) = ui.allocate_exact_size(egui::vec2(22., 22.), egui::Sense::hover());
@@ -679,7 +712,7 @@ pub fn install(ctx: &egui::Context) {
 .push("Hack".into());
     // The platform's own interface face (Segoe UI and Semibold on Windows, Helvetica Neue on a Mac), read at run time from
     // the system fonts folders and never copied or shipped (font_faces.rs, the one font-folder lookup). Where it is
-    // missing, the bundled faces stay first. The CJK fallback keeps the primary face and metrics for existing characters.
+    // missing, the bundled faces stay first. Other scripts find their font when one is drawn (font_faces::ScriptFonts).
     let mut semibold_faces: Vec<String> = Vec::new();
     let faces = crate::font_faces::ui_faces();
     if let Some(data) = faces.regular {
@@ -690,13 +723,10 @@ pub fn install(ctx: &egui::Context) {
         fonts.font_data.insert("system-ui-semibold".into(), data.into());
         semibold_faces.push("system-ui-semibold".into());
     }
-    if let Some(data) = faces.cjk {
-        fonts.font_data.insert("system-cjk".into(), data.into());
-        fonts.families.get_mut(&egui::FontFamily::Proportional).unwrap().push("system-cjk".into());
-    }
     // The semibold family always exists (headings and chips name it): the platform's semibold face, then every proportional face.
     semibold_faces.extend(fonts.families[&egui::FontFamily::Proportional].iter().cloned());
     fonts.families.insert(egui::FontFamily::Name(SEMIBOLD.into()), semibold_faces);
+    ctx.set_font_providers(vec![std::sync::Arc::new(crate::font_faces::ScriptFonts::default())]);
     ctx.set_fonts(fonts);
     let mut style = egui::Style {
         visuals: egui::Visuals::light(),
@@ -778,7 +808,7 @@ pub fn window_body<R>(ui: &mut egui::Ui, body: impl FnOnce(&mut egui::Ui) -> R) 
     egui::ScrollArea::vertical().id_salt("sam-window-body").max_height(room).show(ui, body).inner
 }
 pub fn field(ui: &mut egui::Ui, label: &str, value: &str) {
-    ui.label(egui::RichText::new(label).small().color(SECONDARY));
+    ui.label(egui::RichText::new(told(label)).small().color(SECONDARY));
     // A field with no value shows a dash, not an empty gap.
     if value.trim().is_empty() { ui.weak("\u{2013}"); } else { ui.label(value); }
     ui.end_row();
@@ -787,9 +817,9 @@ pub fn field(ui: &mut egui::Ui, label: &str, value: &str) {
 pub fn display_value(value: &str) -> String {
     // The standard wording for every enumeration it shows (activity, duration and % complete types, constraints;
     if let Some(label) = crate::compat_fields::compat_label(value) {
-        return label.into();
+        return tr(label).into();
     }
-    match value {
+    let known = match value {
         "task_dependent" => "Task Dependent",
         "resource_dependent" => "Resource Dependent",
         "level_of_effort" => "Level of Effort",
@@ -809,9 +839,9 @@ pub fn display_value(value: &str) -> String {
         "each_project" => "Each project",
         "smallest_of_start_and_finish" => "Smallest of Start Float and Finish Float",
         "predecessor" => "Predecessor Activity Calendar",
-        _ => value,
-    }
-.into()
+        _ => return value.into(),
+    };
+    tr(known).into()
 }
 
 /// A drop-down button's caption with the triangle that marks it as a menu.

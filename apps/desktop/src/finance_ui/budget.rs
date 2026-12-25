@@ -1,5 +1,6 @@
 //! Budget and Spending tab: project and WBS budgets and the dated spending plan. The forms for
 //! `Kind::Budget` and `Kind::Spending` and the tab's list. Edited by the budget bundle only.
+use crate::lang::{tr, trs};
 use super::{Draft, Kind, Removal, View, edit_button, money_text, option_money, optional, total_text};
 use eframe::egui;
 use sam_domain::{
@@ -231,11 +232,11 @@ pub(super) fn list(ui: &mut egui::Ui, v: &View, ok: bool, start: &mut Option<Dra
     // FIN-BUDGET-3: the benefit plan beside the spending plan.
     let benefits: Vec<&Record> = v.records.iter().filter(|r| matches!(r, Record::Benefit { .. })).collect();
     if !benefits.is_empty() {
-        ui.strong("Benefit plan");
+        ui.strong(tr("Benefit plan"));
         for r in benefits {
             if let Record::Benefit { id, scope, date, amount, period_id } = r {
                 ui.horizontal_wrapped(|ui| {
-                    ui.label(format!("Benefit {id} | {} | {} | {} | Period: {}", scope_words(scope), crate::rate_display::date(date), money_text(amount), period_id.as_deref().unwrap_or("none")));
+                    ui.label(trs(format!("Benefit {id} | {} | {} | {} | Period: {}", scope_words(scope), crate::rate_display::date(date), money_text(amount), period_id.as_deref().unwrap_or("none"))));
                     if edit_button(ui, ok, format!("Edit benefit {id}…")) {
                         *start = Some(Draft::new(Kind::Benefit, Some(r)));
                     }
@@ -248,7 +249,7 @@ pub(super) fn list(ui: &mut egui::Ui, v: &View, ok: bool, start: &mut Option<Dra
         ui.add_space(crate::layout::SP_SM);
     }
     let Some(report) = &v.report else { return };
-    ui.strong("Budgets");
+    ui.strong(tr("Budgets"));
     if report.budgets.is_empty() {
         crate::list_dialog::empty_note(ui, "No budgets yet. Choose Add to enter the first budget.");
     }
@@ -257,7 +258,7 @@ pub(super) fn list(ui: &mut egui::Ui, v: &View, ok: bool, start: &mut Option<Dra
         let words = scope_words(&row.scope);
         ui.separator();
         ui.horizontal_wrapped(|ui| {
-            ui.label(format!("Budget {words}: original {} | current {}", option_money(&row.original), option_money(&row.current)));
+            ui.label(trs(format!("Budget {words}: original {} | current {}", option_money(&row.original), option_money(&row.current))));
             if edit_button(ui, ok, format!("Edit budget {words}…")) {
                 *start = Some(Draft::new(Kind::Budget, Some(r)));
             }
@@ -265,30 +266,30 @@ pub(super) fn list(ui: &mut egui::Ui, v: &View, ok: bool, start: &mut Option<Dra
                 *removal = Some(Removal { key: r.key(), text: format!("the budget of {words}") });
             }
         });
-        ui.label(format!(
+        ui.label(trs(format!(
             "Planned spending here: {} | Current budget minus planned spending: {}",
             total_text(&row.direct_spending),
             row.unplanned_budget.as_ref().map_or_else(|| row.notice.clone().unwrap_or_else(|| "not available".into()), |b| crate::rate_display::money(&b.currency, &b.amount))
-));
+)));
     }
     ui.add_space(crate::layout::SP_SM);
-    ui.strong("Spending plan");
-    ui.small("Amounts are shown in your Currency format (Edit > User Preferences > Currency).");
+    ui.strong(tr("Spending plan"));
+    ui.small(tr("Amounts are shown in your Currency format (Edit > User Preferences > Currency)."));
     if report.spending.item_count == 0 {
-        ui.label("No spending plan entries in this project.");
+        ui.label(tr("No spending plan entries in this project."));
     } else {
-        ui.label(format!("All entries: {}", total_text(&report.spending)));
+        ui.label(trs(format!("All entries: {}", total_text(&report.spending))));
     }
     for r in &v.records {
         if let Record::Spending { id, scope, date, amount, period_id } = r {
             ui.separator();
             ui.horizontal_wrapped(|ui| {
-                ui.label(format!(
+                ui.label(trs(format!(
                     "Spending {id} | {} | {date} | {} | Period: {}",
                     scope_words(scope),
                     money_text(amount),
                     period_id.as_deref().unwrap_or("none")
-));
+)));
                 if edit_button(ui, ok, format!("Edit spending {id}…")) {
                     *start = Some(Draft::new(Kind::Spending, Some(r)));
                 }
@@ -300,7 +301,7 @@ pub(super) fn list(ui: &mut egui::Ui, v: &View, ok: bool, start: &mut Option<Dra
     }
     if !report.spending_by_period.is_empty() {
         ui.add_space(crate::layout::SP_SM);
-        ui.strong("Spending by financial period");
+        ui.strong(tr("Spending by financial period"));
         for p in &report.spending_by_period {
             ui.label(format!("{}: {}", p.period_id.as_deref().unwrap_or("No period"), total_text(&p.amount)));
         }
@@ -313,11 +314,11 @@ fn log_list(ui: &mut egui::Ui, v: &View, ok: bool, start: &mut Option<Draft>, re
     let Some(report) = &v.report else { return };
     if !report.budget_log.is_empty() {
         ui.add_space(crate::layout::SP_SM);
-        ui.strong("Budget change log");
+        ui.strong(tr("Budget change log"));
         for row in &report.budget_log {
             ui.separator();
             let words = scope_words(&row.scope);
-            ui.label(format!(
+            ui.label(trs(format!(
                 "{words}: {} approved, {} pending, {} rejected | Current budget from approved changes: {}{}",
                 row.approved_entries,
                 row.pending_entries,
@@ -328,9 +329,9 @@ fn log_list(ui: &mut egui::Ui, v: &View, ok: bool, start: &mut Option<Draft>, re
                     Some(false) => " (differs from the entered current budget)",
                     None => "",
                 }
-));
+)));
             for c in &row.by_currency {
-                ui.small(format!("{}: approved {} | pending {}", c.currency, crate::rate_display::money(&c.currency, &c.approved), crate::rate_display::money(&c.currency, &c.pending)));
+                ui.small(trs(format!("{}: approved {} | pending {}", c.currency, crate::rate_display::money(&c.currency, &c.approved), crate::rate_display::money(&c.currency, &c.pending))));
             }
         }
     }
@@ -338,13 +339,13 @@ fn log_list(ui: &mut egui::Ui, v: &View, ok: bool, start: &mut Option<Draft>, re
         if let Record::BudgetLog { id, scope, date, currency, amount, status, responsible, reason } = r {
             ui.separator();
             ui.horizontal_wrapped(|ui| {
-                ui.label(format!(
+                ui.label(trs(format!(
                     "Change {id} | {} | {date} | {currency} {amount} | {} | Responsible: {} | Reason: {}",
                     scope_words(scope),
                     status.words(),
                     responsible.as_deref().unwrap_or("none"),
                     reason.as_deref().unwrap_or("none")
-));
+)));
                 if edit_button(ui, ok, format!("Edit change {id}…")) {
                     *start = Some(Draft::new(Kind::BudgetLog, Some(r)));
                 }
@@ -356,20 +357,20 @@ fn log_list(ui: &mut egui::Ui, v: &View, ok: bool, start: &mut Option<Draft>, re
     }
     if !report.budget_spreads.is_empty() {
         ui.add_space(crate::layout::SP_SM);
-        ui.strong("Budget spreads");
+        ui.strong(tr("Budget spreads"));
     }
     for row in &report.budget_spreads {
         ui.separator();
         let words = scope_words(&row.scope);
         let Some(r) = v.records.iter().find(|r| matches!(r, Record::BudgetSpread { scope, .. } if *scope == row.scope)) else { continue };
         ui.horizontal_wrapped(|ui| {
-            ui.label(format!(
+            ui.label(trs(format!(
                 "Spread {words}: calendar {} | {} to {} | budget {}",
                 row.calendar_id,
                 row.first_period,
                 row.last_period,
                 option_money(&row.basis)
-));
+)));
             if edit_button(ui, ok, format!("Edit spread {words}…")) {
                 *start = Some(Draft::new(Kind::Spread, Some(r)));
             }
@@ -381,7 +382,7 @@ fn log_list(ui: &mut egui::Ui, v: &View, ok: bool, start: &mut Option<Draft>, re
             ui.small(n.clone());
         }
         for p in &row.parts {
-            ui.small(format!("{} | {} to {} | {} days | {}", p.period_id, crate::rate_display::date(&p.start), crate::rate_display::date(&p.end), p.days, money_text(&p.amount)));
+            ui.small(trs(format!("{} | {} to {} | {} days | {}", p.period_id, crate::rate_display::date(&p.start), crate::rate_display::date(&p.end), p.days, money_text(&p.amount))));
         }
     }
 }

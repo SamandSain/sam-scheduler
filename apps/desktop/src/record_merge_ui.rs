@@ -3,6 +3,7 @@
 //! record by record onto the project as it is now (`sam_commands::record_merge` on the server), conflicts are listed
 //! with a choice each (mine or theirs), and Merge and Save commits exactly the reviewed merge. Each call runs on its
 //! own thread so the window never blocks.
+use crate::lang::{told, tr, trs};
 use crate::app::Action;
 use eframe::egui;
 use sam_commands::record_merge::{Commit, Preview, Request};
@@ -103,24 +104,24 @@ impl RecordMerge {
         }
         let saved = matches!(&outcome, Some(Ok(_))) && self.reopen;
         crate::theme::heading(ui, "Merge with Latest Revision");
-        ui.label(format!(
+        ui.label(trs(format!(
             "Your change to {} was made at revision {} and another user saved since. Changes to different records merge; a value both of you changed needs your choice. Nothing is saved until Merge and Save.",
             self.project, self.base_revision
-));
-        ui.small("Merging needs every project privilege and full visibility.");
+)));
+        ui.small(tr("Merging needs every project privilege and full visibility."));
         let busy = self.waiting.is_some();
         let mut changed = false;
         if let Some(preview) = &self.preview {
             crate::kit::rule(ui);
-            ui.label(&preview.sentence);
+            ui.label(told(&preview.sentence));
             egui::ScrollArea::vertical().max_height(260.).show(ui, |ui| {
                 for conflict in &preview.conflicts {
                     ui.horizontal_wrapped(|ui| {
-                        ui.label(&conflict.sentence);
+                        ui.label(told(&conflict.sentence));
                         let mut side = self.choices.get(&conflict.path).cloned().unwrap_or_default();
                         let before = side.clone();
                         for (id, label) in SIDES {
-                            ui.radio_value(&mut side, id.to_owned(), label);
+                            ui.radio_value(&mut side, id.to_owned(), told(label));
                         }
                         if side != before {
                             self.choices.insert(conflict.path.clone(), side);
@@ -137,7 +138,7 @@ impl RecordMerge {
             }
         }
         if let Some(status) = &self.status {
-            ui.colored_label(crate::theme::CRITICAL, status);
+            ui.colored_label(crate::theme::CRITICAL, told(status));
         }
         let mut close = saved;
         ui.horizontal(|ui| {

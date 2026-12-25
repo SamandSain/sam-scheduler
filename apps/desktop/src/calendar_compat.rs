@@ -4,6 +4,7 @@
 //! inherited Global calendar, OK and Cancel). Every change is a draft of one `Calendar`; OK and the To buttons send
 //! the same `CalendarUpdate` / `AddCalendar` / `DeleteCalendar` commands as before, so the reviewed save routes and
 //! the calendar engine are untouched. Date edits are SAM's dated overrides (`DatedCalendarOverride`).
+use crate::lang::{told, tr, trs};
 use crate::calendar_dialog::CopyInfo;
 use crate::grid_role::GridRole;
 use crate::theme::HintResponse;
@@ -325,7 +326,7 @@ fn list(ui: &mut egui::Ui, calendar: &mut Calendar, adding: &mut bool, doc: &Pro
     crate::theme::heading(ui, "Calendars");
     ui.horizontal(|ui| {
         for kind in [Kind::Global, Kind::Resource, Kind::Project] {
-            let pick = ui.add_enabled(!(compat.catalog && kind == Kind::Project), egui::RadioButton::new(compat.kind == kind, kind.word()));
+            let pick = ui.add_enabled(!(compat.catalog && kind == Kind::Project), egui::RadioButton::new(compat.kind == kind, told(kind.word())));
             if pick.clicked() {
                 compat.kind = kind;
             }
@@ -353,11 +354,11 @@ fn list(ui: &mut egui::Ui, calendar: &mut Calendar, adding: &mut bool, doc: &Pro
     });
     let listed: Vec<&Calendar> = input.calendars().filter(|c| compat.kind.lists(c)).collect();
     if !compat.catalog && let Some(note) = other_kinds_note(input, compat.kind) {
-        ui.small(note);
+        ui.small(told(note));
     }
     if let Some(text) = &mut compat.find {
         ui.horizontal(|ui| {
-            let label = ui.label("Find");
+            let label = ui.label(tr("Find"));
             ui.text_edit_singleline(text).labelled_by(label.id);
             if ui.add(crate::kit::cmd("Close Find")).clicked() {
                 text.clear();
@@ -368,7 +369,7 @@ fn list(ui: &mut egui::Ui, calendar: &mut Calendar, adding: &mut bool, doc: &Pro
         if let Some(hit) = hits.get(compat.found % hits.len().max(1)) && calendar.id != hit.id {
             *calendar = (***hit).clone();
         }
-        ui.small(format!("{} found", hits.len()));
+        ui.small(trs(format!("{} found", hits.len())));
     }
 
     let selected_here = listed.iter().any(|c| c.id == calendar.id);
@@ -386,8 +387,8 @@ fn list(ui: &mut egui::Ui, calendar: &mut Calendar, adding: &mut bool, doc: &Pro
             egui::ScrollArea::vertical().id_salt("calendar-list").max_height(220.).auto_shrink([false, false]).show(ui, |ui| {
                 let _rows = crate::kit::ListRows::begin(ui);
                 crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid("calendar-list-grid").striped(true).num_columns(3).min_col_width(80.).show(ui, |ui| {
-                    crate::theme::strong(ui, "Calendar Name");
-                    crate::theme::strong(ui, "Default");
+                    crate::theme::strong(ui, tr("Calendar Name"));
+                    crate::theme::strong(ui, tr("Default"));
                     ui.end_row();
                     for c in &listed {
                         let shown = sam_domain::calendars::display_label(input, &c.id);
@@ -396,7 +397,7 @@ fn list(ui: &mut egui::Ui, calendar: &mut Calendar, adding: &mut bool, doc: &Pro
                             *calendar = (**c).clone();
                         }
                         let mut is_default = c.id == input.calendar.id;
-                        ui.add_enabled(false, egui::Checkbox::without_text(&mut is_default)).accessible_name(format!("{} Default", sam_domain::calendars::display_label(input, &c.id)));
+                        ui.add_enabled(false, egui::Checkbox::without_text(&mut is_default)).accessible_name(trs(format!("{} Default", sam_domain::calendars::display_label(input, &c.id))));
                         ui.end_row();
                     }
                 // The standard list is a grid control; the screen dump found none.
@@ -453,7 +454,7 @@ fn list(ui: &mut egui::Ui, calendar: &mut Calendar, adding: &mut bool, doc: &Pro
     crate::dialog_help::topic_text(ui, "dlg-calendars");
     // The standard list shows no usage counts or notes: Used By... lists the uses.
     if let Some(error) = &compat.error {
-        ui.colored_label(crate::theme::CRITICAL, error);
+        ui.colored_label(crate::theme::CRITICAL, told(error));
     }
     ui.add_space(crate::layout::SP_XS);
     crate::calendar_dialog::calendars_in_use_table(ui, doc);
@@ -474,7 +475,7 @@ fn copy_from(
 ) -> Option<Command> {
     let input = &doc.input;
     crate::theme::heading(ui, "Select Calendar To Copy From");
-    crate::theme::strong(ui, "Display: Global Calendars");
+    crate::theme::strong(ui, tr("Display: Global Calendars"));
     let mut chosen = chosen.or_else(|| input.calendars().find(|c| Kind::Global.lists(c) && c.id == calendar.id).map(|c| c.id.clone()));
     egui::ScrollArea::vertical().id_salt("calendar-copy-from").max_height(220.).auto_shrink([false, true]).show(ui, |ui| {
         for c in input.calendars().filter(|c| Kind::Global.lists(c)) {
@@ -524,9 +525,9 @@ fn confirm_delete(ui: &mut egui::Ui, calendar: &mut Calendar, doc: &ProjectDocum
     let unknown = calendar.exceptions.iter().any(|v| DatedCalendarOverride::read(v).is_err());
     let mut command = None;
     if rows.is_empty() {
-        ui.label(format!("Delete calendar {}?", sam_domain::calendars::display_label(input, &calendar.id)));
+        ui.label(trs(format!("Delete calendar {}?", sam_domain::calendars::display_label(input, &calendar.id))));
         if unknown {
-            ui.colored_label(crate::theme::CRITICAL, "This calendar holds records SAM does not recognize, so it cannot be deleted.");
+            ui.colored_label(crate::theme::CRITICAL, tr("This calendar holds records SAM does not recognize, so it cannot be deleted."));
         }
         ui.add_space(crate::layout::SP_MD);
         crate::kit::rule(ui);
@@ -539,11 +540,11 @@ fn confirm_delete(ui: &mut egui::Ui, calendar: &mut Calendar, doc: &ProjectDocum
             }
         });
     } else {
-        ui.label(format!("Calendar {} is in use. Choose the calendar that takes over its uses; the calendar is then deleted.", sam_domain::calendars::display_label(input, &calendar.id)));
+        ui.label(trs(format!("Calendar {} is in use. Choose the calendar that takes over its uses; the calendar is then deleted.", sam_domain::calendars::display_label(input, &calendar.id))));
         crate::calendar_dialog::show_usage(ui, &rows);
         // The standard behaviour refuses to delete a calendar in use without a replacement (UI-03): say so, with the rule's own words.
         if let Err(reason) = sam_commands::replacement::calendar_without_replacement(doc, &calendar.id) {
-            ui.small(reason);
+            ui.small(told(reason));
         }
         let others: Vec<(String, String)> = crate::replacement_ui::choices(input.calendars().map(|c| (c.id.as_str(), "")), &calendar.id)
 .into_iter().map(|(id, _)| { let shown = sam_domain::calendars::display_label(input, &id); (id, shown) }).collect();
@@ -603,22 +604,22 @@ pub(crate) fn used_by_rows(doc: &ProjectDocument, calendar_id: &str, resources: 
 fn used_by(ui: &mut egui::Ui, calendar: &Calendar, doc: &ProjectDocument, compat: &mut State) -> Option<Command> {
     crate::theme::heading(ui, "Calendar Used By");
     ui.horizontal(|ui| {
-        ui.radio_value(&mut compat.used_by_resources, false, "Projects");
+        ui.radio_value(&mut compat.used_by_resources, false, tr("Projects"));
         ui.add_space(120.);
-        ui.radio_value(&mut compat.used_by_resources, true, "Resources");
+        ui.radio_value(&mut compat.used_by_resources, true, tr("Resources"));
     });
     let resources = compat.used_by_resources;
     let what = if resources { "Resources" } else { "Projects" };
     let rows = used_by_rows(doc, &calendar.id, resources, compat.catalog);
     crate::layout::group_frame(ui).show(ui, |ui| {
         ui.set_min_size(egui::vec2(320., 200.));
-        crate::theme::strong(ui, format!("{what} using {}", sam_domain::calendars::display_label(&doc.input, &calendar.id)));
+        crate::theme::strong(ui, trs(format!("{what} using {}", sam_domain::calendars::display_label(&doc.input, &calendar.id))));
         egui::ScrollArea::vertical().id_salt("calendar-used-by").max_height(180.).show(ui, |ui| {
             let _rows = crate::kit::ListRows::begin(ui);
             crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid("calendar-used-by-rows").striped(true).num_columns(2).min_col_width(100.).show(ui, |ui| {
                 let header = if resources { ["Resource ID", "Resource Name"] } else { ["Project ID", "Project"] };
                 for title in header {
-                    crate::theme::strong(ui, title);
+                    crate::theme::strong(ui, told(title));
                 }
                 ui.end_row();
                 for [id, name] in &rows {
@@ -680,9 +681,9 @@ fn workweek(ui: &mut egui::Ui, calendar: &mut Calendar, doc: &ProjectDocument, c
     });
     compat.view = View::Workweek(hours);
     let total: u32 = hours.iter().sum();
-    ui.small(format!("Total {total} hours"));
+    ui.small(trs(format!("Total {total} hours")));
     if let Some(error) = &compat.error {
-        ui.colored_label(crate::theme::CRITICAL, error);
+        ui.colored_label(crate::theme::CRITICAL, told(error));
     }
     // The standard column, the dialog frame's; the frame adds Help
     //.
@@ -766,17 +767,17 @@ fn modify(
 .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible).show(ui, |ui| {
         if *adding {
             ui.horizontal(|ui| {
-                let label = ui.label("New Calendar ID");
+                let label = ui.label(tr("New Calendar ID"));
                 ui.text_edit_singleline(&mut calendar.id).labelled_by(label.id);
             });
-            ui.small(format!("Copied from {}. Enter a unique ID; OK adds without assigning activities.", copy.source));
+            ui.small(trs(format!("Copied from {}. Enter a unique ID; OK adds without assigning activities.", copy.source)));
             if copy.excluded > 0 {
-                ui.colored_label(crate::theme::NEGATIVE_FLOAT, format!("{} unrecognized records not copied. The original calendar and source remain unchanged.", copy.excluded));
+                ui.colored_label(crate::theme::NEGATIVE_FLOAT, trs(format!("{} unrecognized records not copied. The original calendar and source remain unchanged.", copy.excluded)));
             }
         }
         ui.horizontal(|ui| {
-            ui.radio_value(&mut compat.detailed, false, "Total work hours/day");
-            ui.radio_value(&mut compat.detailed, true, "Detailed work hours/day");
+            ui.radio_value(&mut compat.detailed, false, tr("Total work hours/day"));
+            ui.radio_value(&mut compat.detailed, true, tr("Detailed work hours/day"));
         });
         month_grid(ui, calendar, input, compat);
         day_panel(ui, calendar, input, compat);
@@ -785,23 +786,27 @@ fn modify(
             for (fill, text) in [(nonwork_fill(ui), "Nonwork day"), (exception_fill(), "Exception to the workweek")] {
                 let (rect, _) = ui.allocate_exact_size(egui::vec2(15., 15.), egui::Sense::hover());
                 ui.painter().rect_filled(rect, 2., fill);
-                ui.label(text);
+                ui.label(told(text));
             }
         });
         crate::kit::rule(ui);
-        egui::CollapsingHeader::new("Calendar settings").default_open(true).show(ui, |ui| {
+        egui::CollapsingHeader::new(tr("Calendar settings")).default_open(true).show(ui, |ui| {
             crate::calendar_dialog::settings_form(ui, calendar, *adding, doc);
         });
         if let Some(error) = &compat.error {
-            ui.colored_label(crate::theme::CRITICAL, error);
+            ui.colored_label(crate::theme::CRITICAL, told(error));
         }
     });
     let problem = draft_problem(calendar);
     if let Some(problem) = &problem {
-        ui.colored_label(crate::theme::CRITICAL, problem);
+        ui.colored_label(crate::theme::CRITICAL, told(problem));
     }
     let blocked = problem.is_some() || (*adding && calendar.id.trim().is_empty()) || crate::calendar_dialog::type_problem(calendar, *adding, input, &doc.resource_directory).is_some();
-    let (ok, cancel) = crate::dialogs::footer_enabled(ui, "OK", !blocked);
+    let (ok, cancel) = if problem.is_none() && *adding && calendar.id.trim().is_empty() {
+        crate::dialogs::footer_why(ui, "OK", Some("Give the calendar an ID first, under Calendar settings."))
+    } else {
+        crate::dialogs::footer_enabled(ui, "OK", !blocked)
+    };
     // The standard column: OK, Cancel, Help, then Work, Nonwork, Standard, Workweek...
     // Workweek... and Time Periods in a row under the month grid).
     crate::dialog_help::frame_column_button(ui, "dlg-calendars");
@@ -865,7 +870,7 @@ fn month_grid(ui: &mut egui::Ui, calendar: &mut Calendar, input: &ProjectSnapsho
         // The standard month caption is a button that picks the month to show.
         ui.menu_button(format!("{} {year}", month_name(month)), |ui| {
             for m in 1..=12 {
-                if ui.button(month_name(m)).clicked() {
+                if ui.button(told(month_name(m))).clicked() {
                     compat.month = Some((year, m));
                     ui.close();
                 }
@@ -880,6 +885,7 @@ fn month_grid(ui: &mut egui::Ui, calendar: &mut Calendar, input: &ProjectSnapsho
     let lead = first.weekday().num_days_from_sunday();
     egui::Grid::new("calendar-month").spacing([4., 4.]).show(ui, |ui| {
         for name in ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] {
+            let name = crate::lang::tr(name);
             ui.add_sized([52., 18.], egui::Label::new(egui::RichText::new(name).small().weak()));
         }
         ui.end_row();
@@ -957,7 +963,7 @@ fn day_panel(ui: &mut egui::Ui, calendar: &mut Calendar, input: &ProjectSnapshot
     let Some(first) = dates.first().copied() else {
         if !compat.detailed {
             ui.horizontal(|ui| {
-                let label = ui.label("Hours");
+                let label = ui.label(tr("Hours"));
                 let mut none = 0.0_f64;
                 ui.add(egui::DragValue::new(&mut none).speed(1.0).range(0.0..=24.0).fixed_decimals(1)).labelled_by(label.id);
             });
@@ -968,7 +974,7 @@ fn day_panel(ui: &mut egui::Ui, calendar: &mut Calendar, input: &ProjectSnapshot
     if !compat.detailed {
         let mut hours = f64::from(shift_minutes(&shifts)) / 60.;
         ui.horizontal(|ui| {
-            let label = ui.label("Hours");
+            let label = ui.label(tr("Hours"));
             let response = ui.add(egui::DragValue::new(&mut hours).speed(1.0).range(0.0..=24.0).fixed_decimals(1)).labelled_by(label.id);
             if response.changed() {
                 let whole = hours.round() as u32;
@@ -985,11 +991,11 @@ fn day_panel(ui: &mut egui::Ui, calendar: &mut Calendar, input: &ProjectSnapshot
         let mut remove = None;
         crate::layout::table_grid("calendar-day-shifts").show(ui, |ui| {
             for (index, [start, finish]) in edited.iter_mut().enumerate() {
-                let label = ui.label(format!("Start {}", index + 1));
+                let label = ui.label(trs(format!("Start {}", index + 1)));
                 ui.add_sized([crate::layout::W_SHORT, ui.spacing().interact_size.y], egui::TextEdit::singleline(start)).labelled_by(label.id);
-                let label = ui.label(format!("Finish {}", index + 1));
+                let label = ui.label(trs(format!("Finish {}", index + 1)));
                 ui.add_sized([crate::layout::W_SHORT, ui.spacing().interact_size.y], egui::TextEdit::singleline(finish)).labelled_by(label.id);
-                if ui.button(format!("Remove {}", index + 1)).clicked() {
+                if ui.button(trs(format!("Remove {}", index + 1))).clicked() {
                     remove = Some(index);
                 }
                 ui.end_row();

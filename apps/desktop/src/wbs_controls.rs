@@ -5,6 +5,7 @@
 //! Changes step and one Undo, and a shared project goes through the finance route's own Preview.
 //! The technique only derives the saved performance inputs at the next "save performance"
 //! review; nothing is recalculated silently.
+use crate::lang::{told, tr, trs, word};
 use crate::grid_role::CellWidth;
 use crate::{app::App, dialogs::footer};
 use eframe::egui;
@@ -173,37 +174,37 @@ impl WbsEv {
         let saved = rows.iter().any(|r| matches!(r, Record::WbsTechnique { wbs_id, .. } if *wbs_id == self.wbs));
         crate::theme::heading(ui, format!("WBS Earned Value: {} {}", self.wbs, name));
         crate::layout::form_grid("wbs-ev-form").show(ui, |ui| {
-            ui.label("Percent complete technique");
+            ui.label(tr("Percent complete technique"));
             let shown = CHOICES.iter().find(|(k, _)| *k == self.choice).map_or("Choose\u{2026}", |(_, v)| *v);
-            egui::ComboBox::from_id_salt("wbs-ev-technique").selected_text(shown).width(310.).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("wbs-ev-technique").selected_text(word(shown)).width(310.).show_ui(ui, |ui| {
                 for (key, words) in CHOICES {
-                    ui.selectable_value(&mut self.choice, key.to_string(), words);
+                    ui.selectable_value(&mut self.choice, key.to_string(), told(words));
                 }
-            }).response.accessible_name("Percent complete technique");
+            }).response.accessible_name(tr("Percent complete technique"));
             ui.end_row();
             if self.choice == "custom_start" {
-                ui.label("Percent when started");
+                ui.label(tr("Percent when started"));
                 ui.add(egui::TextEdit::singleline(&mut self.percent).cell_width(100.));
                 ui.end_row();
             }
-            ui.label("Estimate to complete technique");
+            ui.label(tr("Estimate to complete technique"));
             let shown = ETC_CHOICES.iter().find(|(method, _)| *method == self.etc).map_or("", |(_, label)| *label);
-            egui::ComboBox::from_id_salt("wbs-etc-technique").selected_text(shown).width(310.).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("wbs-etc-technique").selected_text(word(shown)).width(310.).show_ui(ui, |ui| {
                 for (method, label) in ETC_CHOICES {
-                    ui.selectable_value(&mut self.etc, method, label);
+                    ui.selectable_value(&mut self.etc, method, told(label));
                 }
-            }).response.accessible_name("Estimate to complete technique");
+            }).response.accessible_name(tr("Estimate to complete technique"));
             ui.end_row();
             if matches!(self.etc, EtcPolicy::Fixed { .. }) {
-                ui.label("Performance factor");
+                ui.label(tr("Performance factor"));
                 ui.add(egui::TextEdit::singleline(&mut self.factor).cell_width(100.));
                 ui.end_row();
             }
         });
-        ui.small("The technique fills in the saved performance inputs of this WBS's activities the next time performance is saved; it does not recalculate on its own.");
+        ui.small(tr("The technique fills in the saved performance inputs of this WBS's activities the next time performance is saved; it does not recalculate on its own."));
         if self.choice == "wbs_milestones" {
             crate::kit::rule(ui);
-            crate::theme::strong(ui, "Milestones and weights");
+            crate::theme::strong(ui, tr("Milestones and weights"));
             let mine: Vec<&Record> = rows
 .iter()
 .filter(|r| matches!(r, Record::WbsMilestone { wbs_id, .. } if *wbs_id == self.wbs))
@@ -213,16 +214,16 @@ impl WbsEv {
 .map(|r| if let Record::WbsMilestone { weight, .. } = r { u64::from(weight.to_owned()) } else { 0 })
 .sum();
             if mine.is_empty() {
-                ui.label("No milestones yet. Add at least one weighted milestone before saving performance.");
+                ui.label(tr("No milestones yet. Add at least one weighted milestone before saving performance."));
             }
             for record in &mine {
                 let Record::WbsMilestone { id, name, weight, activity_id, .. } = record else { continue };
                 ui.horizontal(|ui| {
                     let share = if total == 0 { 0.0 } else { f64::from(weight.to_owned()) * 100.0 / total as f64 };
-                    ui.label(format!(
+                    ui.label(trs(format!(
                         "{id}  {name}  weight {weight} ({share:.1}%)  activity {}",
                         activity_id.as_deref().unwrap_or("none")
-));
+)));
                     if ui.add(crate::kit::cmd("Remove")).clicked() {
                         let result = app
 .apply(Command::EditFinance { edit: Edit::Remove { key: record.key() } })
@@ -233,23 +234,24 @@ impl WbsEv {
             }
             crate::kit::rule(ui);
             crate::layout::form_grid("wbs-ev-milestone").show(ui, |ui| {
-                ui.label("Milestone ID");
-                ui.add(egui::TextEdit::singleline(&mut self.id).cell_width(150.));
+                ui.label(tr("Milestone ID"));
+                let first = ui.add(egui::TextEdit::singleline(&mut self.id).cell_width(150.));
+                crate::kit::first_field(ui, &first);
                 ui.end_row();
-                ui.label("Milestone name");
+                ui.label(tr("Milestone name"));
                 ui.add(egui::TextEdit::singleline(&mut self.name).cell_width(310.));
                 ui.end_row();
-                ui.label("Weight");
+                ui.label(tr("Weight"));
                 ui.add(egui::TextEdit::singleline(&mut self.weight).cell_width(100.));
                 ui.end_row();
-                ui.label("Done when activity completes");
+                ui.label(tr("Done when activity completes"));
                 let shown = if self.activity.is_empty() { "None yet" } else { self.activity.as_str() };
-                egui::ComboBox::from_id_salt("wbs-ev-activity").selected_text(shown).width(310.).show_ui(ui, |ui| {
-                    ui.selectable_value(&mut self.activity, String::new(), "None yet");
+                egui::ComboBox::from_id_salt("wbs-ev-activity").selected_text(word(shown)).width(310.).show_ui(ui, |ui| {
+                    ui.selectable_value(&mut self.activity, String::new(), tr("None yet"));
                     for (id, name) in &activities {
                         ui.selectable_value(&mut self.activity, id.clone(), format!("{id}  {name}"));
                     }
-                }).response.accessible_name("Done when activity completes");
+                }).response.accessible_name(tr("Done when activity completes"));
                 ui.end_row();
             });
             if ui.add(crate::kit::cmd("Add milestone")).clicked() {

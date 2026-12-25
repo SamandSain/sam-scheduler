@@ -7,6 +7,7 @@
 //! that Preview. With a SAM server named it works on that server's project through the planner's own account; with
 //! the server left empty it works on the open standalone workspace file. Each call runs on its own thread so the
 //! window never blocks. The activity-name window is Tools > Global Change Activity Names... (SAM's own).
+use crate::lang::{told, tr, trs, word};
 #[cfg(target_arch = "wasm32")]
 use sam_commands::SessionLocal as _;
 use crate::app::{Action, App};
@@ -268,14 +269,14 @@ fn show_selection(ui: &mut egui::Ui, report: &Value, selected: &mut BTreeSet<Row
     if rows.peek().is_none() { return; }
     crate::layout::table_grid("global-change-report-rows").striped(true).show(ui, |ui| {
         for label in ["Include", "Project ID", "WBS Code", "Activity ID", "Item", "Changes"] {
-            crate::theme::strong(ui, label);
+            crate::theme::strong(ui, told(label));
         }
         ui.end_row();
         for entry in rows {
             let Some(key) = row_key(entry) else { continue };
             let row = &entry["row"];
             let mut include = selected.contains(&key);
-            if ui.checkbox(&mut include, "").accessible_name(format!("Include {} {}", text_of(row, "activity_id"), text_of(row, "item"))).changed() {
+            if ui.checkbox(&mut include, "").accessible_name(trs(format!("Include {} {}", text_of(row, "activity_id"), text_of(row, "item")))).changed() {
                 if include { selected.insert(key); } else { selected.remove(&key); }
             }
             for field in ["project_id", "wbs_code", "activity_id", "item"] {
@@ -340,16 +341,16 @@ fn copy_id(id: &str, rules: &[Rule]) -> String {
 
 /// The field names a rule may name, picked into `field` (shared with the Modify Global Change window).
 pub(crate) fn field_picker(ui: &mut egui::Ui, id: String, field: &mut String) {
-    egui::ComboBox::from_id_salt(id).selected_text("Fields").show_ui(ui, |ui| {
+    egui::ComboBox::from_id_salt(id).selected_text(tr("Fields")).show_ui(ui, |ui| {
         for name in FIELDS {
-            if ui.selectable_label(field.as_str() == name, name).clicked() {
+            if ui.selectable_label(field.as_str() == name, word(name)).clicked() {
                 *field = name.to_owned();
             }
         }
-        ui.label("Project codes and fields: activity_code:ID, text_field:ID, udf_field:ID");
+        ui.label(tr("Project codes and fields: activity_code:ID, text_field:ID, udf_field:ID"));
     })
 .response
-.accessible_name("Fields");
+.accessible_name(tr("Fields"));
 }
 
 /// One row of the standard Global Change list: a rule saved in the project, or a saved specification (Current User or All
@@ -601,24 +602,24 @@ impl GlobalChangeRules {
             modify |= open_row && idle;
         }
         if let Some(reason) = &unavailable {
-            ui.label(format!("Global Change is unavailable here: {reason}"));
+            ui.label(trs(format!("Global Change is unavailable here: {reason}")));
         }
         if let Some(status) = &self.status {
-            ui.label(status.as_str());
+            ui.label(told(status.as_str()));
         }
         // SAM's own, under the window: the applications that can be undone (each Commit is recorded in the project) and the
         // project Global Change works on.
         ui.horizontal(|ui| {
-            ui.collapsing("Undo history", |ui| {
+            ui.collapsing(tr("Undo history"), |ui| {
                 if history.is_empty() {
-                    ui.label("Nothing to undo.");
+                    ui.label(tr("Nothing to undo."));
                 }
                 for entry in &history {
-                    ui.label(format!(
+                    ui.label(trs(format!(
                         "Application {}: {} \"{}\", {} activity row(s), {} document value(s).",
                         shown(&entry["application"]), text_of(entry, "rule_id"), text_of(entry, "rule_name"),
                         entry.get("rows").and_then(Value::as_array).map_or(0, Vec::len), shown(&entry["document_values"]),
-));
+)));
                 }
                 ui.horizontal(|ui| {
                     if let Some(newest) = history.last().and_then(|e| e.get("application")).and_then(Value::as_u64)
@@ -632,12 +633,12 @@ impl GlobalChangeRules {
                 });
             });
             if !crate::app::in_tryout() {
-                ui.collapsing("Target", |ui| {
+                ui.collapsing(tr("Target"), |ui| {
                     if crate::menus::later_ui() {
-                        let label = ui.label("SAM Server (leave empty for this workspace)");
+                        let label = ui.label(tr("SAM Server (leave empty for this workspace)"));
                         ui.add_enabled(self.review.is_none(), egui::TextEdit::singleline(&mut self.server)).labelled_by(label.id);
                     }
-                    let label = ui.label("Project ID");
+                    let label = ui.label(tr("Project ID"));
                     ui.add_enabled(self.review.is_none(), egui::TextEdit::singleline(&mut self.project)).labelled_by(label.id);
                     read = ui.add_enabled(idle, crate::kit::cmd("Read global changes")).clicked();
                 });
@@ -710,10 +711,10 @@ impl GlobalChangeRules {
                     // SAM's own: where a new global change is saved (the project, or a saved specification scope).
                     if profiles && new {
                         ui.horizontal(|ui| {
-                            let label = ui.label("Save in");
-                            egui::ComboBox::from_id_salt("global-change-save-to").selected_text(target.label()).show_ui(ui, |ui| {
+                            let label = ui.label(tr("Save in"));
+                            egui::ComboBox::from_id_salt("global-change-save-to").selected_text(told(target.label())).show_ui(ui, |ui| {
                                 for choice in [SaveTo::Project, SaveTo::Scope(Scope::CurrentUser), SaveTo::Scope(Scope::Everyone)] {
-                                    ui.selectable_value(&mut target, choice, choice.label());
+                                    ui.selectable_value(&mut target, choice, told(choice.label()));
                                 }
                             }).response.labelled_by(label.id);
                         });
@@ -741,7 +742,7 @@ impl GlobalChangeRules {
             crate::theme::Modal::new(egui::Id::unique("sam-global-change-file")).show(ctx, |ui| {
                 crate::theme::heading(ui, if step == FileStep::Import { "Import Global Change" } else { "Export Global Change" });
                 let kind = if step == FileStep::Import { crate::file_picker::Kind::Open } else { crate::file_picker::Kind::Save };
-                let label = ui.label("Specification File (.pcf)");
+                let label = ui.label(tr("Specification File (.pcf)"));
                 crate::file_picker::path_box(ui, &mut self.specification_file, kind, "Specification File (.pcf)", 360.).labelled_by(label.id);
                 ui.horizontal(|ui| {
                     ok = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "OK"), crate::kit::cmd("OK")).clicked();
@@ -789,11 +790,11 @@ impl GlobalChangeRules {
                 crate::theme::heading(ui, "Global Change Report");
                 egui::ScrollArea::both().max_height((ctx.content_rect().height() - 220.).max(160.)).id_salt("global-change-preview").show(ui, |ui| {
                     for line in operation_lines(&reviewed.report, false) {
-                        ui.label(line);
+                        ui.label(told(line));
                     }
                     show_selection(ui, &reviewed.report, &mut self.selected);
                     for line in schedule_lines(&reviewed.report) {
-                        ui.label(line);
+                        ui.label(told(line));
                     }
                 });
                 let selection_changed = self.selected != approved;

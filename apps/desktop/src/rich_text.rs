@@ -5,6 +5,7 @@
 //! `show` paints those lines. Images are never fetched or decoded here (a link to a
 //! remote image or an inline image shows as `[image: alt]`), and a link opens only
 //! the http, https or mailto address the sanitizer kept.
+use crate::lang::told;
 use eframe::egui;
 use sam_domain::rich_text::{self, Element, Node, Tag};
 
@@ -173,7 +174,7 @@ pub fn show(ui: &mut egui::Ui, html: &str) {
     let lines = match lines(html) {
         Ok(lines) => lines,
         Err(error) => {
-            ui.colored_label(crate::theme::CRITICAL, error);
+            ui.colored_label(crate::theme::CRITICAL, told(error));
             return;
         }
     };

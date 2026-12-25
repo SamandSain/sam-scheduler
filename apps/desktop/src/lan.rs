@@ -21,6 +21,7 @@ pub(crate) mod project_record;
 pub(crate) mod project_rename;
 mod risks;
 mod top_down;
+use crate::lang::{told, tr, trs};
 pub(crate) use network::change_of;
 pub(crate) use baseline::Operation as BaselineOperation;
 
@@ -552,30 +553,30 @@ impl Lan {
         let project = &view.project_view;
         crate::theme::heading(ui, format!("{} · {}", project.id, project.name));
         ui.horizontal_wrapped(|ui| {
-            ui.label("Read-only project view");
+            ui.label(tr("Read-only project view"));
             crate::kit::rule(ui);
-            ui.label(format!("Data Date {}", crate::gantt::display_date_time(&project.data_date, false)));
+            ui.label(trs(format!("Data Date {}", crate::gantt::display_date_time(&project.data_date, false))));
             crate::kit::rule(ui);
             ui.label(match project.schedule {
-                SavedSchedule::Current => "Scheduled",
-                SavedSchedule::PriorOptions => "Last schedule · Options changed",
-                SavedSchedule::Unscheduled => "Not scheduled",
+                SavedSchedule::Current => tr("Scheduled"),
+                SavedSchedule::PriorOptions => tr("Last schedule · Options changed"),
+                SavedSchedule::Unscheduled => tr("Not scheduled"),
             });
         });
         if let Some(retained) = &project.retained_activity_text {
-            ui.collapsing("User Defined Fields", |ui| {
-                ui.label("Activity Text fields from the source file · Read only");
+            ui.collapsing(tr("User Defined Fields"), |ui| {
+                ui.label(tr("Activity Text fields from the source file · Read only"));
                 match retained {
                     ScopedActivityText::Available(fields) => crate::activity_udf_ui::show_retained_fields(ui, fields),
                     ScopedActivityText::Unavailable => {
-                        ui.label("Activity Text fields from the source file are unavailable.");
+                        ui.label(tr("Activity Text fields from the source file are unavailable."));
                     }
                 }
             });
         }
         crate::kit::rule(ui);
         if project.activities.is_empty() {
-            ui.label("No activities");
+            ui.label(tr("No activities"));
             return true;
         }
         let headings = ["Activity ID", "Activity Name", "WBS", "Status", "Original Duration",
@@ -588,7 +589,7 @@ impl Lan {
                     ui.horizontal(|ui| {
                         if index == 0 {
                             for (heading, width) in headings.into_iter().zip(widths) {
-                                crate::theme::left_cell(ui, [width, height], egui::Label::new(egui::RichText::new(heading).family(crate::theme::semibold_family())));
+                                crate::theme::left_cell(ui, [width, height], egui::Label::new(egui::RichText::new(told(heading)).family(crate::theme::semibold_family())));
                             }
                         } else {
                             let activity = &project.activities[index - 1];
@@ -1404,11 +1405,11 @@ impl App {
                 || "unavailable".into(),
                 |activity| crate::rate_display::duration(activity.duration_hours),
 );
-        ui.label(format!(
+        ui.label(trs(format!(
             "{} · Original {} · Revision {} {} · Your edit {}",
             draft.activity_id, crate::rate_display::duration(draft.original_hours), review.project.revision, saved,
             crate::rate_display::duration(draft.hours)
-));
+)));
         let may_reapply = r.role == Some(Role::Editor) && !self.lan.busy();
         let reapply = ui
 .add_enabled(may_reapply, crate::kit::cmd("Reapply my edit"))

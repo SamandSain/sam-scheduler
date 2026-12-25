@@ -2,6 +2,7 @@
 //!. The standard layouts belong to the user, so the Gantt chart's bars and time scale can be set before any project
 //! is open. SAM keeps them in the workspace's global layout (sam_domain::global_layouts): this window edits it with the
 //! same Gantt chart section the project's Layouts dialog has, and a project that holds no layout of its own shows it.
+use crate::lang::{told, tr};
 use crate::{app::App, layouts::Draft};
 use eframe::egui;
 use sam_domain::layouts::ActivityLayout;
@@ -51,12 +52,12 @@ impl App {
         let modal = crate::theme::Modal::new(egui::Id::new("compat-global-layout")).show(ctx, |ui| {
             ui.set_min_width(720.);
             crate::theme::heading(ui, "Layouts");
-            ui.weak("No project is open: these Gantt chart settings are the workspace's layout, shown by every project that has no layout of its own.");
+            ui.weak(tr("No project is open: these Gantt chart settings are the workspace's layout, shown by every project that has no layout of its own."));
             egui::ScrollArea::vertical().id_salt("global-layout-body").max_height(420.).show(ui, |ui| {
                 crate::layouts::gantt_editor(ui, &mut w.draft);
             });
             if let Some(m) = &w.message {
-                ui.colored_label(crate::theme::CRITICAL, m);
+                ui.colored_label(crate::theme::CRITICAL, told(m));
             }
             crate::kit::rule(ui);
             (ok, cancel) = crate::dialogs::button_row(ui, "OK", true);

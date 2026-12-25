@@ -15,6 +15,7 @@
 //! Everything is drawn from theme tokens (theme.rs) and spacing (layout.rs), never a colour or size of its own, so the look can
 //! still change in one place.
 #![allow(dead_code)]
+use crate::lang::{told, tr, trs};
 use eframe::egui::{self, Color32, Stroke};
 
 use crate::icons::{self, IconId};
@@ -115,7 +116,7 @@ pub fn alt_pressed(ui: &egui::Ui, mn: &Mn) -> bool {
 
 /// A check box with an access letter: Alt+letter toggles it.
 pub fn mn_checkbox(ui: &mut egui::Ui, value: &mut bool, caption: &str) -> egui::Response {
-    let mn = Mn::parse(caption);
+    let mn = Mn::parse(tr(caption));
     let mut response = ui.checkbox(value, mn.widget_text(ui));
     if alt_pressed(ui, &mn) {
         *value = !*value;
@@ -126,7 +127,7 @@ pub fn mn_checkbox(ui: &mut egui::Ui, value: &mut bool, caption: &str) -> egui::
 
 /// A radio button with an access letter: Alt+letter picks it.
 pub fn mn_radio<T: PartialEq + Clone>(ui: &mut egui::Ui, value: &mut T, this: T, caption: &str) -> egui::Response {
-    let mn = Mn::parse(caption);
+    let mn = Mn::parse(tr(caption));
     let mut response = ui.radio_value(value, this.clone(), mn.widget_text(ui));
     if alt_pressed(ui, &mn) && *value != this {
         *value = this;
@@ -137,7 +138,7 @@ pub fn mn_radio<T: PartialEq + Clone>(ui: &mut egui::Ui, value: &mut T, this: T,
 
 /// A label with an access letter that belongs to the field `add` draws beside it: Alt+letter moves focus to the field.
 pub fn mn_labelled<R>(ui: &mut egui::Ui, caption: &str, add: impl FnOnce(&mut egui::Ui) -> egui::Response) -> egui::Response {
-    let mn = Mn::parse(caption);
+    let mn = Mn::parse(tr(caption));
     let label = ui.label(mn.widget_text(ui));
     let response = add(ui).labelled_by(label.id);
     if alt_pressed(ui, &mn) {
@@ -232,7 +233,7 @@ pub fn button(ui: &mut egui::Ui, b: Btn) -> egui::Response {
 
 /// As [`button`], at least `width` wide (a command column's one width).
 fn button_at(ui: &mut egui::Ui, b: Btn, width: f32) -> egui::Response {
-    let mn = Mn::parse(b.caption);
+    let mn = Mn::parse(tr(b.caption));
     let color = if !b.enabled {
         theme::DISABLED_TEXT
     } else if b.default {
@@ -253,9 +254,9 @@ fn button_at(ui: &mut egui::Ui, b: Btn, width: f32) -> egui::Response {
     }
     let mut response = ui.add_enabled(b.enabled, button);
     if !b.enabled && !b.why.is_empty() {
-        response = response.on_disabled_hover_text(b.why);
+        response = response.on_disabled_hover_text(told(b.why));
     } else if b.enabled && !b.hint.is_empty() {
-        response = response.on_hover_text(b.hint);
+        response = response.on_hover_text(told(b.hint));
     }
     if b.enabled && alt_pressed(ui, &mn) {
         response.mark_changed();
@@ -280,6 +281,8 @@ pub fn pressed(ui: &egui::Ui, response: &egui::Response) -> bool {
 /// The box a window starts in: as soon as it is shown it takes the typing, with its text chosen so that typing replaces it.
 /// Without it a person types a name, presses Enter and nothing has happened (24 Dec, a first-time user's walk).
 pub fn first_field(ui: &egui::Ui, field: &egui::Response) {
+    // A window's first picture only measures it, with every box disabled: the box is not shown until it can be typed in.
+    if !field.enabled() { return; }
     let (ctx, key, pass) = (ui.ctx(), field.id.with("kit-first-field"), ui.ctx().cumulative_pass_nr());
     let before = ctx.data_mut(|d| { let before = d.get_temp::<u64>(key); d.insert_temp(key, pass); before });
     if before.is_some_and(|before| pass <= before + 2) || ctx.memory(|m| m.focused().is_some()) {
@@ -338,7 +341,7 @@ impl Column<'_> {
         // The width its caption needs (the icon, the text and the button's own padding), not the width it was drawn at, so
         // a column whose long caption has gone narrows again.
         let font = if b.default { theme::semibold(theme::BODY) } else { theme::font(theme::BODY) };
-        let text = self.ui.painter().layout_no_wrap(Mn::parse(b.caption).text, font, theme::INK).size().x;
+        let text = self.ui.painter().layout_no_wrap(Mn::parse(tr(b.caption)).text, font, theme::INK).size().x;
         let spacing = self.ui.spacing();
         // A button's parts (icon, space, caption, space) sit one icon spacing apart, inside the button's padding.
         let needs = (text + ICON + 2. * spacing.button_padding.x + 3. * spacing.icon_spacing).ceil();
@@ -473,7 +476,7 @@ pub fn header_row(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug 
         let response = ui
 .horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = SP_XS;
-                let text = ui.add(egui::Label::new(egui::RichText::new(head.title).font(theme::semibold(theme::BODY))).selectable(false).sense(if head.sortable { egui::Sense::click() } else { egui::Sense::hover() }));
+                let text = ui.add(egui::Label::new(egui::RichText::new(tr(head.title)).font(theme::semibold(theme::BODY))).selectable(false).sense(if head.sortable { egui::Sense::click() } else { egui::Sense::hover() }));
                 if shown {
                     let (rect, _) = ui.allocate_exact_size(egui::vec2(10., 10.), egui::Sense::hover());
                     theme::paint_caret(ui.painter(), rect.center(), sort == Sort::Descending, theme::SECONDARY);
@@ -510,7 +513,7 @@ pub fn group_row(ui: &mut egui::Ui, closed: &mut bool, icon: Option<IconId>, cap
             let (rect, _) = ui.allocate_exact_size(egui::vec2(ICON, ICON), egui::Sense::hover());
             icons::paint(ui.painter(), rect, icon, true);
         }
-        theme::strong(ui, caption);
+        theme::strong(ui, told(caption));
     });
     for _ in 0..blank_cells {
         ui.label("");
@@ -519,7 +522,7 @@ pub fn group_row(ui: &mut egui::Ui, closed: &mut bool, icon: Option<IconId>, cap
     // Window rule 10: the band ends at the list's right edge (the scroll area's room), never at whatever clips it further out (it
     // ran under the Filters window's buttons).
     let right = ui.clip_rect().right().min(ui.max_rect().right()).max(rect.right());
-    ui.painter().set(band, egui::Shape::rect_filled(egui::Rect::from_x_y_ranges(left..=right, rect.y_range()).expand2(egui::vec2(0., 1.)), 0., theme::BLUE_TINT));
+    ui.painter().set(band, egui::Shape::rect_filled(egui::Rect::from_x_y_ranges(left..=right, rect.y_range()).expand2(egui::vec2(0., 1.)), 0., theme::GROUP));
     ui.end_row();
     toggled
 }
@@ -535,7 +538,7 @@ pub fn leaf_row(ui: &mut egui::Ui, levels: f32, min_width: f32, icon: Option<Ico
             let (rect, _) = ui.allocate_exact_size(egui::vec2(ICON, ICON), egui::Sense::hover());
             icons::paint(ui.painter(), rect, icon, true);
         }
-        ui.add(egui::Label::new(caption).selectable(false));
+        ui.add(egui::Label::new(told(caption)).selectable(false));
     });
     let rect = out.response.rect;
     let response = ui.interact(rect, out.response.id.with("kit-row"), egui::Sense::click());
@@ -545,7 +548,7 @@ pub fn leaf_row(ui: &mut egui::Ui, levels: f32, min_width: f32, icon: Option<Ico
 
 /// The Select column's check box of a row: true when it was changed.
 pub fn select_box(ui: &mut egui::Ui, on: &mut bool, name: &str) -> bool {
-    ui.add(egui::Checkbox::without_text(on)).accessible_name(format!("Select {name}")).changed()
+    ui.add(egui::Checkbox::without_text(on)).accessible_name(trs(format!("Select {name}"))).changed()
 }
 
 // ------------------------------------------------------------------------------------------------ option groups
@@ -560,7 +563,7 @@ pub fn option_group<R>(ui: &mut egui::Ui, caption: &str, add: impl FnOnce(&mut e
             if stretch && let Some(right) = fill_right_known(ui) {
                 ui.set_min_width((right - ui.max_rect().left() - PAD - 3.).max(0.));
             }
-            ui.label(caption);
+            ui.label(told(caption));
             ui.add_space(SP_XS);
             add(ui)
         })
@@ -843,7 +846,7 @@ impl<'a> Col<'a> {
     /// content, never from a number written into one window).
     pub fn fit<S: AsRef<str>>(ui: &egui::Ui, title: &'a str, cells: impl IntoIterator<Item = S>) -> Self {
         let measure = |text: &str, font: egui::FontId| ui.painter().layout_no_wrap(text.to_owned(), font, theme::INK).size().x;
-        let widest = cells.into_iter().map(|c| measure(c.as_ref(), theme::font(theme::BODY))).fold(measure(title, theme::semibold(theme::BODY)), f32::max);
+        let widest = cells.into_iter().map(|c| measure(c.as_ref(), theme::font(theme::BODY))).fold(measure(tr(title), theme::semibold(theme::BODY)), f32::max);
         Col { title, width: (widest + 2. * PAD).ceil() }
     }
 }
@@ -892,7 +895,7 @@ pub fn display_bar(ui: &mut egui::Ui, caption: &str, width: f32) -> egui::Respon
 pub fn display_menu<R>(ui: &mut egui::Ui, caption: &str, add: impl FnOnce(&mut egui::Ui) -> R) -> egui::InnerResponse<Option<R>> {
     // As wide as its caption; `bar` widens it to the list under it (r18: a 480-point cap left it short of wider lists and
     // the room it was clamped to made it longer than narrow ones).
-    let text = ui.painter().layout_no_wrap(caption.to_owned(), theme::font(theme::BODY), theme::INK).size().x;
+    let text = ui.painter().layout_no_wrap(told(caption).into_owned(), theme::font(theme::BODY), theme::INK).size().x;
     let response = bar(ui, caption, text + 2. * SP_SM + 16., true);
     let inner = egui::Popup::menu(&response).show(add).map(|r| r.inner);
     egui::InnerResponse { inner, response }
@@ -905,6 +908,7 @@ pub fn menu_bar(ui: &mut egui::Ui, caption: &str, width: f32) -> egui::Response 
 }
 
 fn bar(ui: &mut egui::Ui, caption: &str, width: f32, menu: bool) -> egui::Response {
+    let caption = &*told(caption);
     let sense = if menu { egui::Sense::click() } else { egui::Sense::hover() };
     // Window rule 8: a bar over a list is as wide as that list. In a top-to-bottom column the column's content as it measured
     // the frame before (the list under the bar) sets the width, and the bar claims no more than that, so it never widens the
@@ -922,8 +926,13 @@ fn bar(ui: &mut egui::Ui, caption: &str, width: f32, menu: bool) -> egui::Respon
     };
     let (rect, response) = ui.allocate_exact_size(egui::vec2(width, ROW_H), sense);
     let painter = ui.painter();
-    painter.rect_filled(rect, 0., if response.hovered() && sense.senses_click() { theme::BLUE_TINT } else { theme::PANEL });
-    painter.line_segment([rect.left_bottom(), rect.right_bottom()], Stroke::new(1., theme::BORDER));
+    // One that opens a menu looks like the drop-down it is: white in a border; a plain caption is a grey heading.
+    if sense.senses_click() {
+        painter.rect(rect, 0., if response.hovered() { theme::BLUE_TINT } else { theme::CANVAS }, Stroke::new(1., if response.hovered() { theme::BLUE_SELECT_EDGE } else { theme::BORDER }), egui::StrokeKind::Inside);
+    } else {
+        painter.rect_filled(rect, 0., theme::HEAD);
+        painter.line_segment([rect.left_bottom(), rect.right_bottom()], Stroke::new(1., theme::BORDER));
+    }
     // A "Display:..." bar opens its menu and carries the caret; any other caption is the panel's plain title ("Define Shifts").
     let mut x = rect.left() + SP_SM;
     if menu {
@@ -958,7 +967,7 @@ pub fn tab_table<R>(ui: &mut egui::Ui, salt: impl std::hash::Hash + std::fmt::De
             });
             let inner = inner.as_grid(ui, name).inner;
             let rect = egui::Rect::from_x_y_ranges(ui.max_rect().left() - SP_XS..=ui.max_rect().right() + SP_XS, top..=top + ROW_H);
-            ui.painter().set(band, egui::Shape::rect_filled(rect, 0., theme::BLUE_TINT));
+            ui.painter().set(band, egui::Shape::rect_filled(rect, 0., theme::HEAD));
             ui.painter().line_segment([rect.left_bottom(), rect.right_bottom()], Stroke::new(1., theme::BORDER));
             inner
         })
@@ -975,7 +984,7 @@ pub fn with_heading_band<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -
     // In a framed list the band runs to the list's inner edge, as its rows do (window rule 10).
     let right = list_right(ui).map_or(ui.min_rect().right() + SP_XS, |r| r.max(ui.min_rect().right()));
     let rect = egui::Rect::from_x_y_ranges(left - SP_XS..=right, top - 2.0..=top + ROW_H);
-    ui.painter().set(band, egui::Shape::rect_filled(rect, 0., theme::BLUE_TINT));
+    ui.painter().set(band, egui::Shape::rect_filled(rect, 0., theme::HEAD));
     ui.painter().line_segment([rect.left_bottom(), rect.right_bottom()], Stroke::new(1., theme::BORDER));
     inner
 }
@@ -989,7 +998,7 @@ pub fn heading_band(ui: &mut egui::Ui, cols: &[Col]) {
         let mut x = rect.left();
         for (i, col) in cols.iter().enumerate() {
             let cell = egui::Rect::from_x_y_ranges(x..=x + col.width, rect.y_range());
-            let name = col.title.to_owned();
+            let name = tr(col.title).to_owned();
             if !name.trim().is_empty() {
                 ui.interact(cell, band_response.id.with(("heading", i)), egui::Sense::hover()).widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, name.clone()));
             }
@@ -999,12 +1008,12 @@ pub fn heading_band(ui: &mut egui::Ui, cols: &[Col]) {
     let painter = ui.painter();
     // Over the scroll bar's strip too, to the panel's edge (window rule 10).
     let band = egui::Rect::from_x_y_ranges(rect.left()..=ui.max_rect().right().max(rect.right()), rect.y_range());
-    painter.rect_filled(band, 0., theme::BLUE_TINT);
+    painter.rect_filled(band, 0., theme::HEAD);
     painter.line_segment([band.left_bottom(), band.right_bottom()], Stroke::new(1., theme::BORDER));
     let mut x = rect.left();
     for (i, col) in cols.iter().enumerate() {
         let cell = egui::Rect::from_x_y_ranges(x..=x + col.width, rect.y_range());
-        paint_cell_text(painter, cell, cell.left() + SP_SM, cell.center().y, col.title, theme::semibold(theme::BODY), theme::INK);
+        paint_cell_text(painter, cell, cell.left() + SP_SM, cell.center().y, tr(col.title), theme::semibold(theme::BODY), theme::INK);
         x += col.width;
         if i + 1 < cols.len() {
             painter.line_segment([egui::pos2(x, rect.top() + 3.), egui::pos2(x, rect.bottom() - 3.)], Stroke::new(1., theme::BORDER));
@@ -1051,7 +1060,7 @@ pub fn list_row_tinted(ui: &mut egui::Ui, cols: &[Col], selected: bool, icon: Op
     let (rect, response) = ui.allocate_exact_size(egui::vec2(cols_width(cols), ROW_H), egui::Sense::click());
     let painter = ui.painter();
     if selected {
-        painter.rect_filled(rect, 0., theme::BLUE_SELECT);
+        theme::paint_selected(painter, rect);
     } else if response.hovered() {
         painter.rect_filled(rect, 0., theme::BLUE_TINT);
     }
@@ -1128,7 +1137,7 @@ pub fn list_panel<R>(
                         ui.add_space(SP_SM);
                         ui.horizontal(|ui| {
                             ui.add_space(SP_SM);
-                            ui.add(egui::Label::new(egui::RichText::new(empty).color(theme::SECONDARY)).wrap());
+                            ui.add(egui::Label::new(egui::RichText::new(told(empty)).color(theme::SECONDARY)).wrap());
                         });
                     }
                     rows(ui)
@@ -1190,7 +1199,7 @@ pub fn list_window<R, C>(
 pub fn list_group_row(ui: &mut egui::Ui, cols: &[Col], caption: &str, closed: bool) -> egui::Response {
     let (rect, response) = ui.allocate_exact_size(egui::vec2(cols_width(cols), ROW_H), egui::Sense::click());
     let painter = ui.painter();
-    painter.rect_filled(rect, 0., if response.hovered() { theme::BLUE_SELECT } else { theme::BLUE_TINT });
+    painter.rect_filled(rect, 0., if response.hovered() { theme::BLUE_TINT } else { theme::GROUP });
     let boxed = egui::Rect::from_center_size(egui::pos2(rect.left() + SP_SM + 5., rect.center().y), egui::vec2(9., 9.));
     painter.rect_filled(boxed, 0., theme::CANVAS);
     painter.rect_stroke(boxed, 0., Stroke::new(1., theme::SECONDARY), egui::StrokeKind::Inside);
@@ -1200,7 +1209,7 @@ pub fn list_group_row(ui: &mut egui::Ui, cols: &[Col], caption: &str, closed: bo
     }
     painter.text(egui::pos2(boxed.right() + SP_SM, rect.center().y), egui::Align2::LEFT_CENTER, caption, theme::semibold(theme::BODY), theme::INK);
     let name = caption.to_owned();
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, if closed { format!("Expand {name}") } else { format!("Collapse {name}") }));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, if closed { trs(format!("Expand {name}")) } else { trs(format!("Collapse {name}")) }));
     response
 }
 
@@ -1218,9 +1227,11 @@ pub fn band_section<R>(ui: &mut egui::Ui, caption: &str, width: f32, add: impl F
                 egui::Frame::new()
 .inner_margin(egui::Margin { left: SP_SM as i8, right: SP_SM as i8, top: SP_XS as i8, bottom: SP_XS as i8 })
 .show(ui, |ui| {
-                        ui.set_width(width - 2. - 2. * SP_SM);
+                        let inner = width - 2. - 2. * SP_SM;
+                        ui.set_width(inner);
                         ui.spacing_mut().item_spacing.y = SP_XS;
-                        add(ui)
+                        let left = ui.max_rect().left();
+                        with_fill(ui, left, inner, add)
                     })
 .inner
             })
@@ -1233,7 +1244,7 @@ pub fn band_section<R>(ui: &mut egui::Ui, caption: &str, width: f32, add: impl F
 /// Cancel, Apply, Copy, Paste, Modify..., Help,...; `icon_for`), the one source of every such button in SAM (r17); a caption with
 /// no standard icon is a plain button. The caption never wraps.
 pub fn cmd(caption: &str) -> egui::Button<'static> {
-    let text = egui::WidgetText::from(caption.to_owned());
+    let text = egui::WidgetText::from(crate::lang::button(caption).into_owned());
     match icon_for(caption) {
         Some(icon) => egui::Button::new((icons::atom(icon, ICON), text)).wrap_mode(egui::TextWrapMode::Extend),
         None => egui::Button::new(text),
@@ -1397,7 +1408,7 @@ pub fn align_cell<R>(ui: &mut egui::Ui, col: usize, add: impl FnOnce(&mut egui::
 
 /// A caption in alignment column 0 (window rule 9).
 pub fn label_cell(ui: &mut egui::Ui, text: &str) -> egui::Response {
-    align_cell(ui, 0, |ui| ui.label(text))
+    align_cell(ui, 0, |ui| ui.label(told(text)))
 }
 
 // look at how floaty this looks") ----
@@ -1503,7 +1514,7 @@ pub fn table_row(ui: &mut egui::Ui, cols: &[Col], selected: bool, mut cell: impl
     let (rect, response) = ui.allocate_exact_size(egui::vec2(width, ROW_H), egui::Sense::click());
     let painter = ui.painter().clone();
     if selected {
-        painter.rect_filled(rect, 0., theme::BLUE_SELECT);
+        theme::paint_selected(&painter, rect);
     }
     let mut x = rect.left();
     for (i, col) in cols.iter().enumerate() {
@@ -1525,3 +1536,16 @@ pub fn table_row(ui: &mut egui::Ui, cols: &[Col], selected: bool, mut cell: impl
     response
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_command_keeps_its_icon_in_every_language() {
+        for language in crate::lang::LANGUAGES {
+            crate::lang::speak(language.code);
+            assert_eq!([icon_for("&Close"), icon_for("Cancel"), icon_for("&Help")], [Some(IconId::CloseAll), Some(IconId::Cancel), Some(IconId::Help)], "{}", language.code);
+        }
+        crate::lang::speak("en");
+    }
+}

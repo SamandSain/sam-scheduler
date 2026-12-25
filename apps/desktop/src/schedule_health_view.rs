@@ -3,7 +3,7 @@
 //! only lays them out the way the frames do (design\0.4 Main, HS-CPT, HS-CPLI, HS-NOBASE).
 use crate::app::App;
 use crate::schedule_health_ui::{CheckLine, Detail, Figure, HealthExport, Item, ReviewLine, State, Tone, View};
-use sam_commands::schedule_health::report::{self as r, Report};
+use sam_commands::schedule_health::{report::{self as r, Report}, said};
 use std::path::Path;
 
 /// "NYPS-U04" -> a name Windows takes for a file.
@@ -46,9 +46,9 @@ pub(crate) fn view(rep: &Report) -> View {
             number: c.number as u8,
             name: c.name.clone(),
             what: c.what_counted.clone(),
-            counted: c.counted_text.clone(),
+            counted: said::value(&c.counted_text),
             result: c.result_text.clone(),
-            target: c.target_text.clone(),
+            target: said::value(&c.target_text),
             state: Some(match c.state {
                 r::State::Pass => State::Pass,
                 r::State::Fail => State::Fail,
@@ -77,7 +77,7 @@ pub(crate) fn view(rep: &Report) -> View {
         not_counted: rep.summary.not_counted,
         not_counted_words,
         summary: rep.summary.line.clone(),
-        fix_first: rep.fix_first.text.clone(),
+        fix_first: said::fix_first(&rep.fix_first),
         checks,
         details,
         review,
@@ -126,7 +126,7 @@ fn detail(rep: &Report, c: &r::Check) -> Detail {
                 })
 .collect();
             Detail {
-                heading: format!("12 · Critical path test: {}", t.headline),
+                heading: said::detail_headline(12, &t.headline),
                 meaning: format!("{}{not_counted}", t.explanation),
                 fix_heading: "How to fix".into(),
                 fix: t.how_to_fix.clone(),
@@ -144,8 +144,8 @@ fn detail(rep: &Report, c: &r::Check) -> Detail {
             if x.not_counted_reason.is_none() {
                 let days = |d: Option<f64>, signed: bool| d.map(|d| if signed && d > 0. { format!("+{}d", trim(d)) } else { format!("{}d", trim(d)) }).unwrap_or_default();
                 figures = vec![
-                    Figure { label: "Path length".into(), value: days(x.path_length_days, false), note: x.from_to_text.clone(), tone: Tone::Plain },
-                    Figure { label: "Float to the target".into(), value: days(x.float_days, true), note: x.float_note.clone(), tone: Tone::Plain },
+                    Figure { label: "Path length".into(), value: days(x.path_length_days, false), note: said::from_to(&x.from_to_text), tone: Tone::Plain },
+                    Figure { label: "Float to the target".into(), value: days(x.float_days, true), note: said::item(&x.float_note), tone: Tone::Plain },
                     Figure {
                         label: "Index".into(),
                         value: x.index_text.clone(),
@@ -159,7 +159,7 @@ fn detail(rep: &Report, c: &r::Check) -> Detail {
                 ];
             }
             Detail {
-                heading: format!("13 · Critical path length index: {}", x.headline),
+                heading: said::detail_headline(13, &x.headline),
                 meaning: format!("{}{not_counted}", x.explanation),
                 fix_heading: "How to fix (when it fails)".into(),
                 fix: x.how_to_fix.clone(),
@@ -169,7 +169,7 @@ fn detail(rep: &Report, c: &r::Check) -> Detail {
             }
         }
         _ if c.item_unit == "relationships" => Detail {
-            heading: c.headline.clone(),
+            heading: said::headline(c),
             meaning: format!("{}{not_counted}", c.means),
             fix_heading: "How to fix".into(),
             fix: c.how_to_fix.clone(),
@@ -193,11 +193,11 @@ fn detail(rep: &Report, c: &r::Check) -> Detail {
                     deliberate: reason(&x.deliberate),
                 })
 .collect(),
-            caption: c.items_note.clone(),
+            caption: said::items_note(&c.items_note, false),
 ..Default::default()
         },
         _ => Detail {
-            heading: c.headline.clone(),
+            heading: said::headline(c),
             meaning: format!("{}{not_counted}", c.means),
             fix_heading: "How to fix".into(),
             fix: c.how_to_fix.clone(),
@@ -214,7 +214,7 @@ fn detail(rep: &Report, c: &r::Check) -> Detail {
                     deliberate: reason(&a.deliberate),
                 })
 .collect(),
-            caption: c.items_note.clone(),
+            caption: said::items_note(&c.items_note, false),
 ..Default::default()
         },
     }

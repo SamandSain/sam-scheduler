@@ -4,6 +4,7 @@
 //! its own, so a bundle that gives an option its calculation edits that option's file and none
 //! other. The widgets every section uses live here. the project documentation names each file's
 //! planned owner.
+use crate::lang::{told, tr, trs, word};
 use crate::theme::{SECONDARY};
 use eframe::egui::{self, RichText};
 
@@ -54,9 +55,9 @@ pub(super) fn check(ui: &mut egui::Ui, mut value: bool, label: &str) {
     ui.horizontal(|ui| {
         ui.scope(|ui| {
             ui.visuals_mut().disabled_alpha = 1.;
-            ui.add_enabled(false, egui::Checkbox::new(&mut value, label));
+            ui.add_enabled(false, egui::Checkbox::new(&mut value, told(label)));
         });
-        ui.label(RichText::new("Read only").small().color(SECONDARY));
+        ui.label(RichText::new(tr("Read only")).small().color(SECONDARY));
     });
 }
 /// One of 25.12 release's radio groups on the General tab: When scheduling
@@ -65,14 +66,14 @@ pub(super) fn check(ui: &mut egui::Ui, mut value: bool, label: &str) {
 /// its admission table does not name; a project on SAM's own rules shows the stored choice read-only.
 pub(super) fn radios(ui: &mut egui::Ui, c: Ctx, field: &str, title: &str, value: &mut String, options: &[(&str, &str)]) {
     ui.separator();
-    ui.label(title);
+    ui.label(told(title));
     ui.add_enabled_ui(c.editable, |ui| {
         ui.horizontal(|ui| {
             for (key, words) in options {
                 let admitted = !c.converted || sam_commands::compat_conversion::admits_value(field, &serde_json::Value::String((*key).into()));
                 let size = egui::vec2(170., ui.spacing().interact_size.y);
                 ui.allocate_ui_with_layout(size, egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                    if ui.add_enabled(admitted, egui::RadioButton::new(value == key, *words)).clicked() {
+                    if ui.add_enabled(admitted, egui::RadioButton::new(value == key, told(*words))).clicked() {
                         *value = (*key).to_string();
                     }
                 });
@@ -80,7 +81,7 @@ pub(super) fn radios(ui: &mut egui::Ui, c: Ctx, field: &str, title: &str, value:
         });
     });
     if !options.iter().any(|(key, _)| value == key) {
-        ui.label(format!("Stored value: {value}"));
+        ui.label(trs(format!("Stored value: {value}")));
     }
 }
 /// One of the standard drop-downs (Compute Total Float as): the caption, then the drop-down named by it under it, as the 25.12 release
@@ -88,18 +89,18 @@ pub(super) fn radios(ui: &mut egui::Ui, c: Ctx, field: &str, title: &str, value:
 /// rules shows it read-only.
 pub(super) fn combo(ui: &mut egui::Ui, c: Ctx, field: &str, title: &str, value: &mut String, options: &[(&str, &str)]) {
     ui.vertical(|ui| {
-        let caption = ui.label(title);
+        let caption = ui.label(told(title));
         let shown = options.iter().find(|(key, _)| value == key).map_or_else(|| value.clone(), |(_, words)| (*words).to_owned());
         ui.add_enabled_ui(c.editable, |ui| {
             egui::ComboBox::from_id_salt(("schedule-option", field))
-.selected_text(shown)
+.selected_text(word(shown))
 .width(300.)
 .show_ui(ui, |ui| {
                     for (key, words) in options {
                         if c.converted && !sam_commands::compat_conversion::admits_value(field, &serde_json::Value::String((*key).into())) {
-                            ui.add_enabled(false, egui::Button::selectable(false, *words));
+                            ui.add_enabled(false, egui::Button::selectable(false, told(*words)));
                         } else {
-                            ui.selectable_value(value, (*key).to_string(), *words);
+                            ui.selectable_value(value, (*key).to_string(), told(*words));
                         }
                     }
                 })
@@ -116,11 +117,11 @@ pub(super) fn flag(ui: &mut egui::Ui, converted: bool, field: &str, value: &mut 
         ui.horizontal(|ui| {
             ui.scope(|ui| {
                 ui.visuals_mut().disabled_alpha = 1.;
-                ui.add_enabled(false, egui::Checkbox::new(&mut shown, label));
+                ui.add_enabled(false, egui::Checkbox::new(&mut shown, told(label)));
             });
-            ui.label(RichText::new("Not available yet for this project").small().color(SECONDARY));
+            ui.label(RichText::new(tr("Not available yet for this project")).small().color(SECONDARY));
         });
     } else {
-        ui.checkbox(value, label);
+        ui.checkbox(value, told(label));
     }
 }

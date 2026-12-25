@@ -3,6 +3,7 @@
 //! The standard built-in layouts show are drawn as the standard behaviour uses them (bar shapes 0 to 6; endpoint 2, the summary bar's downward ends;
 //! 4, the milestone diamond; patterns 0 solid, 4 and 5 the baselines' hatches); the other pictures are SAM's reading of
 //! The standard list order. Each list item is named by its code, as the standard are.
+use crate::lang::told;
 use eframe::egui::{self, Color32, Painter, Pos2, Rect, Shape, Stroke, Vec2};
 
 /// middle, 6 its bottom half; 0 draws no bar.
@@ -280,13 +281,13 @@ fn code_combo_cell(ui: &mut egui::Ui, salt: impl std::hash::Hash + std::fmt::Deb
                 let r = ui.horizontal(|ui| {
                     let (rect, _) = ui.allocate_exact_size(Vec2::new(26., 16.), egui::Sense::hover());
                     sample(ui.painter(), rect, what(code), color);
-                    ui.selectable_value(value, code, words(code))
+                    ui.selectable_value(value, code, told(words(code)))
                 });
                 let _ = r;
             }
         })
 .response
-.accessible_name(name)
+.accessible_name(told(name))
 .on_hover_text(format!("{name}: {}", words(*value)));
     // The chosen picture inside the box, left of its arrow.
     let arrow = ui.spacing().icon_width + ui.spacing().button_padding.x;

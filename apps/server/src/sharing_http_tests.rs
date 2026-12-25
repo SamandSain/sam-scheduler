@@ -48,6 +48,75 @@ async fn rename(app: &Router, token: &str, name: &str) -> (StatusCode, Value) {
     post(app, "/api/v1/projects/H1/activity-network", token, json!({"request": request, "preview_sha256": preview["preview_sha256"]})).await
 }
 
+/// Everybody on a project can ask what a version changed, and is told as much of it as they may see.
+#[tokio::test]
+async fn what_a_version_changed_is_told_to_each_person_as_they_may_see_it() {
+    let Some(lab) = Lab::new().await else { return };
+    let store = lab.store();
+    store.migrate().await.unwrap();
+    let app = crate::api::router(store.clone());
+    let boss = "c5".repeat(32);
+    bootstrap(&store, "operator", &boss, true).await;
+    harbour(&store).await;
+    store.set_profile("H1", "operator", "Editor").await.unwrap();
+    let stranger = member(&app, &boss, "eve", "editor").await;
+    let version = |token: String, project: &str, revision: i64| { let (app, path) = (app.clone(), format!("/api/v1/projects/{project}/revisions/{revision}")); async move { call(&app, Method::GET, &path, Some(&token), None).await } };
+    crate::sharing::TEST_OUTSIDE.scope(true, async {
+        share(&app, &boss, json!({"add": {"who": "dana@example.com", "role": "editor"}})).await.unwrap();
+        let dana = guest(&store, "dana@example.com", true, None).await.unwrap();
+        assert_eq!(rename(&app, &dana, "Dig deeper").await.0, StatusCode::OK);
+        // A version with an expense, saved by somebody who sees the costs.
+        let client = store.pool().get().await.unwrap();
+        let mut state: Value = serde_json::from_slice(client.query_one("SELECT state_payload FROM sam_project_revisions WHERE revision = 2", &[]).await.unwrap().get(0)).unwrap();
+        state["document"]["activity_expenses"] = json!([{"kind": "sam_activity_expense_v1", "id": "X1", "activity_id": "A1000", "name": "Crane", "vendor": "", "planned_units": "1", "price_per_unit": {"currency": "CAD", "amount": "777"}, "actual_cost": null, "remaining_cost": null}]);
+        state["document"]["input"]["activities"][0]["duration_hours"] = json!(24);
+        client.execute("INSERT INTO sam_project_revisions (project_id, revision, state_payload, editor_account_id) VALUES ('H1', 3, $1, 'operator')", &[&serde_json::to_vec(&state).unwrap()]).await.unwrap();
+        client.execute("UPDATE sam_projects SET head_revision = 3 WHERE project_id = 'H1'", &[]).await.unwrap();
+
+        let (status, first) = version(boss.clone(), "H1", 1).await;
+        assert_eq!((status, &first), (StatusCode::OK, &json!({"project_id": "H1", "revision": 1, "changes": null})));
+        let (status, named) = version(boss.clone(), "H1", 2).await;
+        assert_eq!(status, StatusCode::OK, "{named}");
+        assert_eq!(named["changes"]["rows"], json!([{"activity": "A1000", "name": "Dig deeper", "what": "Activity Name", "before": "Dig", "after": "Dig deeper"}]));
+        // Dana edits without seeing costs: the list of versions, and what each changed, without them.
+        let (status, list) = call(&app, Method::GET, "/api/v1/projects/H1/revisions", Some(&dana), None).await;
+        assert_eq!((status, list["revisions"][1]["saved_by"].as_str()), (StatusCode::OK, Some("dana.guest")), "{list}");
+        let whole = version(boss.clone(), "H1", 3).await.1;
+        assert!(whole["changes"]["total"] == 2 && whole.to_string().contains("777"), "{whole}");
+        let part = version(dana.clone(), "H1", 3).await.1;
+        assert!(part["changes"]["total"] == 1 && part["changes"]["rows"][0]["what"] == "Original Duration" && !part.to_string().contains("777") && !part.to_string().contains("Expenses"), "{part}");
+        // Whoever only opened the link, somebody who is not on the project, and a version there is not.
+        let token = share(&app, &boss, json!({"link": {"role": "viewer"}})).await.unwrap().sharing.token.unwrap();
+        let visitor = call(&app, Method::POST, "/api/v1/session/link", None, Some(json!({"token": token}))).await.1["token"].as_str().unwrap().to_owned();
+        assert!(!version(visitor, "H1", 2).await.0.is_success());
+        assert_eq!(version(stranger.clone(), "H1", 2).await.0, StatusCode::NOT_FOUND);
+        assert_eq!(version(boss.clone(), "H1", 9).await.0, StatusCode::NOT_FOUND);
+
+        // It is worked out once, and again after its rows have changed shape.
+        let kept = || async { store.pool().get().await.unwrap().query_one("SELECT count(*), coalesce(min(format), 0), min(project_id) FROM sam_revision_changes", &[]).await.unwrap() };
+        assert_eq!((kept().await.get::<_, i64>(0), kept().await.get::<_, i32>(1)), (2, sam_commands::version_changes::FORMAT));
+        client.execute("UPDATE sam_revision_changes SET changes = jsonb_set(changes, '{moved}', '41')", &[]).await.unwrap();
+        assert_eq!(version(boss.clone(), "H1", 2).await.1["changes"]["moved"], 41);
+        client.execute("UPDATE sam_revision_changes SET format = 0", &[]).await.unwrap();
+        assert_eq!(version(boss.clone(), "H1", 2).await.1, named);
+        // It follows the project to another ID, and goes with it.
+        let request = json!({"expected_revision": 3, "new_id": "H2"});
+        let (status, preview) = post(&app, "/api/v1/projects/H1/rename-preview", &boss, request.clone()).await;
+        assert_eq!(status, StatusCode::OK, "{preview}");
+        let (status, renamed) = post(&app, "/api/v1/projects/H1/rename", &boss, json!({"request": request, "preview_sha256": preview["preview_sha256"]})).await;
+        assert_eq!(status, StatusCode::OK, "{renamed}");
+        assert_eq!((kept().await.get::<_, i64>(0), kept().await.get::<_, String>(2)), (2, "H2".into()));
+        assert_eq!(version(boss.clone(), "H2", 2).await.1["changes"], named["changes"]);
+        let row = version(boss.clone(), "H2", 4).await.1["changes"]["rows"][0].clone();
+        assert_eq!((row["what"].as_str(), row["before"].as_str(), row["after"].as_str()), (Some("Project ID"), Some("H1"), Some("H2")), "{row}");
+        let (_, preview) = post(&app, "/api/v1/projects/H2/delete-preview", &boss, json!({"project": "H2"})).await;
+        let (status, deleted) = post(&app, "/api/v1/projects/H2/delete", &boss, json!({"request": {"project": "H2"}, "preview_sha256": preview["preview_sha256"]})).await;
+        assert_eq!(status, StatusCode::OK, "{deleted}");
+        assert_eq!(kept().await.get::<_, i64>(0), 0);
+    }).await;
+    lab.finish().await;
+}
+
 /// A project with a baseline of another one opens only for people who have both, and the Share window says so.
 #[tokio::test]
 async fn sharing_a_project_that_holds_data_of_another_one_says_so() {

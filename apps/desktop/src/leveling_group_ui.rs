@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs};
 use crate::{app::App, theme::CRITICAL};
 use eframe::egui;
 use sam_commands::{
@@ -185,17 +186,17 @@ impl Draft {
         let mut action = None;
         crate::theme::heading(ui, "Level Resources");
         if busy {
-            ui.label("Waiting for the shared workspace…");
+            ui.label(tr("Waiting for the shared workspace…"));
         } else if dirty {
-            ui.label("Commit or discard the open project changes before leveling.");
+            ui.label(tr("Commit or discard the open project changes before leveling."));
         } else if shared && !writable {
-            ui.label("Refresh the group to check Editor access. Saved results can be viewed here.");
+            ui.label(tr("Refresh the group to check Editor access. Saved results can be viewed here."));
         }
         egui::ScrollArea::vertical().max_height((ui.ctx().content_rect().height() - 160.).max(180.))
 .show(ui, |ui| {
                 ui.add_enabled_ui(writable, |ui| {
                     crate::layout::button_strip(ui, |ui| {
-                        let label = ui.label("Use scheduling options from");
+                        let label = ui.label(tr("Use scheduling options from"));
                         let before = self.source.clone();
                         egui::ComboBox::from_id_salt("level-settings-source").selected_text(&self.source).show_ui(ui, |ui| {
                             for s in &members {
@@ -222,24 +223,24 @@ impl Draft {
                         if let Some(hours) = options.minimum_preserved_float_hours.filter(|h| *h > 0) {
                             line.push_str(&format!(" · {} minimum float", crate::rate_display::whole_hours(hours)));
                         }
-                        ui.small(line);
+                        ui.small(told(line));
                     }
                     ui.horizontal_wrapped(|ui| {
-                        let label = ui.label("Preserve minimum float when leveling");
+                        let label = ui.label(tr("Preserve minimum float when leveling"));
                         let edit = ui.add(egui::TextEdit::singleline(&mut self.min_float).desired_width(64.))
 .labelled_by(label.id)
-.on_hover_text("Total Float every delayed activity keeps. Needs Level settings that are within total float.");
+.on_hover_text(tr("Total Float every delayed activity keeps. Needs Level settings that are within total float."));
                         if edit.changed() {
                             self.min_float_edited = true;
                             self.source_edited = true;
                             changed = true;
                         }
                     });
-                    egui::CollapsingHeader::new("Shared resource IDs").show(ui, |ui| {
+                    egui::CollapsingHeader::new(tr("Shared resource IDs")).show(ui, |ui| {
                         for s in &members {
                             for resource in &sam_commands::resource_copy::view_directory(s.document()) {
                                 ui.horizontal(|ui| {
-                                    let label = ui.label(format!("{} / {} shared ID", project(s), resource.id));
+                                    let label = ui.label(trs(format!("{} / {} shared ID", project(s), resource.id)));
                                     let value = self.mappings.entry((project(s).to_owned(), resource.id.clone())).or_default();
                                     changed |= ui.add(egui::TextEdit::singleline(value).desired_width(crate::layout::W_MEDIUM))
 .labelled_by(label.id).changed();
@@ -247,7 +248,7 @@ impl Draft {
                             }
                         }
                     });
-                    egui::CollapsingHeader::new("Activity priorities").show(ui, |ui| {
+                    egui::CollapsingHeader::new(tr("Activity priorities")).show(ui, |ui| {
                         if ui.add(crate::kit::cmd("Fill from project priorities")).clicked() {
                             for s in &members {
                                 let priority = sam_domain::project_record::effective(s.document()).leveling_priority.to_string();
@@ -260,7 +261,7 @@ impl Draft {
                         for s in &members {
                             for activity in &s.document().input.activities {
                                 ui.horizontal(|ui| {
-                                    let label = ui.label(format!("{} / {} priority", project(s), activity.id));
+                                    let label = ui.label(trs(format!("{} / {} priority", project(s), activity.id)));
                                     let value = self.priorities.entry((project(s).to_owned(), activity.id.clone()))
 .or_insert_with(|| "0".into());
                                     changed |= ui.add(egui::TextEdit::singleline(value).desired_width(64.))
@@ -277,7 +278,7 @@ impl Draft {
                     crate::theme::heading(ui, "Level preview");
                     show_reports(ui, preview.reports());
                     if !shared {
-                        let label = ui.label("New group backup path");
+                        let label = ui.label(tr("New group backup path"));
                         crate::file_picker::path_box(ui, &mut self.backup, crate::file_picker::Kind::Save, "New group backup path", 420.).labelled_by(label.id);
                     }
                 } else if let Some(group) = accepted(&members) {
@@ -373,20 +374,20 @@ enum Action { Refresh, Save { close: bool }, Preview, Accept }
 
 fn show_reports(ui: &mut egui::Ui, reports: &BTreeMap<String, LevelingReport>) {
     for (project, report) in reports {
-        ui.label(format!("{project} · Data Date {}", crate::gantt::display_date_time(&report.data_date, false)));
+        ui.label(trs(format!("{project} · Data Date {}", crate::gantt::display_date_time(&report.data_date, false))));
         for row in &report.material_assignments_not_leveled {
-            ui.label(format!("{} / {} · Material quantity excluded from leveling", row.activity_id, row.resource_id));
+            ui.label(trs(format!("{} / {} · Material quantity excluded from leveling", row.activity_id, row.resource_id)));
         }
     }
     crate::layout::table_grid("group-level-results").striped(true).show(ui, |ui| {
         for heading in ["Project / activity", "CPM start / finish", "Level start / finish", "Late start / finish", "Float hours", "Result"] {
-            crate::theme::strong(ui, heading);
+            crate::theme::strong(ui, told(heading));
         }
         ui.end_row();
         for (project, report) in reports {
             for row in &report.activities {
                 ui.label(format!("{project}\n{}", row.activity_id))
-.on_hover_text(format!("Priority {} · Placement {}", row.priority, row.placement_order));
+.on_hover_text(trs(format!("Priority {} · Placement {}", row.priority, row.placement_order)));
                 // Dates in the user's Dates format (fmtsweep).
                 let d = crate::rate_display::date_time;
                 ui.label(format!("{}\n{}", d(&row.baseline_start), d(&row.baseline_finish)));
@@ -394,16 +395,16 @@ fn show_reports(ui: &mut egui::Ui, reports: &BTreeMap<String, LevelingReport>) {
                 ui.label(format!("{}\n{}", row.late_start.as_deref().map_or_else(|| "—".into(), d), row.late_finish.as_deref().map_or_else(|| "—".into(), d)));
                 // Total float in the user's Duration Format (fmtsweep).
                 let hours = |value: Option<i64>| value.map_or_else(|| "—".into(), |h| crate::rate_display::duration_minutes(h * 60));
-                ui.label(format!("CPM {}\nLevel {}", hours(row.total_float_hours), hours(row.leveled_total_float_hours)));
+                ui.label(trs(format!("CPM {}\nLevel {}", hours(row.total_float_hours), hours(row.leveled_total_float_hours))));
                 if report.unable_to_level.contains(&row.activity_id) {
-                    ui.colored_label(CRITICAL, "Unable to level");
+                    ui.colored_label(CRITICAL, tr("Unable to level"));
                 } else if report.overallocated_within_float.contains(&row.activity_id) {
-                    ui.label("Overallocated within float");
+                    ui.label(tr("Overallocated within float"));
                 } else if row.delay_elapsed_hours != 0 {
-                    let label = ui.label(format!("{} elapsed h delay", row.delay_elapsed_hours));
+                    let label = ui.label(trs(format!("{} elapsed h delay", row.delay_elapsed_hours)));
                     if let Some(delay) = &row.delay {
-                        label.on_hover_text(format!("Predecessor {} elapsed h · Resource {} elapsed h",
-                            delay.predecessor_elapsed_hours, delay.resource_elapsed_hours));
+                        label.on_hover_text(trs(format!("Predecessor {} elapsed h · Resource {} elapsed h",
+                            delay.predecessor_elapsed_hours, delay.resource_elapsed_hours)));
                     }
                 } else {
                     ui.label("—");

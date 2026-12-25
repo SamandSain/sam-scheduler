@@ -3,6 +3,7 @@
 //! Users: each account's global profile, and its OBS assignments with the project security profile each
 //! gives on the projects that OBS element (or one below it) is responsible for. A standalone workspace has
 //! no accounts, so the window only says so.
+use crate::lang::{told, tr, trs, word};
 use crate::app::App;
 use eframe::egui;
 use sam_domain::global_security::{Change, GLOBAL_PRIVILEGES, GlobalProfile, NO_GLOBAL_PRIVILEGES, Settings, UserObs};
@@ -130,7 +131,7 @@ impl GlobalSecurity {
         crate::theme::heading(ui, "Users and Global Profiles");
         let mut close = false;
         if !app.lan.active() {
-            ui.label("A standalone workspace has no accounts. Open a shared project to manage its server's users and global profiles.");
+            ui.label(tr("A standalone workspace has no accounts. Open a shared project to manage its server's users and global profiles."));
             if crate::list_dialog::close_button(ui) {
                 close = true;
             }
@@ -173,19 +174,19 @@ impl GlobalSecurity {
                         crate::kit::rule(ui);
                         ui.vertical(|ui| {
                             if self.account.is_empty() {
-                                ui.label("Select an account.");
+                                ui.label(tr("Select an account."));
                                 return;
                             }
                             let account = self.account.clone();
                             ui.horizontal(|ui| {
-                                ui.label("Global profile");
+                                ui.label(tr("Global profile"));
                                 let current = draft.accounts.get(&account).cloned().unwrap_or_else(|| NO_GLOBAL_PRIVILEGES.into());
                                 let mut choice = current.clone();
-                                egui::ComboBox::from_id_salt("gs-global").selected_text(&current).show_ui(ui, |ui| {
+                                egui::ComboBox::from_id_salt("gs-global").selected_text(word(&current)).show_ui(ui, |ui| {
                                     for name in draft.profiles.keys() {
-                                        ui.selectable_value(&mut choice, name.clone(), name);
+                                        ui.selectable_value(&mut choice, name.clone(), word(name));
                                     }
-                                }).response.accessible_name("Global profile");
+                                }).response.accessible_name(tr("Global profile"));
                                 if choice != current {
                                     if choice == NO_GLOBAL_PRIVILEGES {
                                         draft.accounts.remove(&account);
@@ -194,13 +195,13 @@ impl GlobalSecurity {
                                     }
                                 }
                             });
-                            crate::theme::strong(ui, "OBS assignments (project access)");
+                            crate::theme::strong(ui, tr("OBS assignments (project access)"));
                             let mine: Vec<UserObs> = draft.user_obs.iter().filter(|u| u.account == account).cloned().collect();
                             for u in mine {
                                 ui.horizontal(|ui| {
                                     let name = self.obs.iter().find(|o| o.1 == u.obs).map(|o| o.2.clone()).unwrap_or_else(|| u.obs.clone());
                                     ui.label(format!("{name}: {}", u.profile));
-                                    if ui.small_button("Remove").clicked() {
+                                    if ui.small_button(tr("Remove")).clicked() {
                                         draft.user_obs.remove(&u);
                                     }
                                 });
@@ -212,20 +213,20 @@ impl GlobalSecurity {
                                         for (depth, id, name) in &self.obs {
                                             ui.selectable_value(&mut self.add_obs.0, id.clone(), format!("{}{name}", "  ".repeat(*depth)));
                                         }
-                                    }).response.accessible_name("OBS element");
+                                    }).response.accessible_name(tr("OBS element"));
                                 egui::ComboBox::from_id_salt("gs-proj-profile")
-.selected_text(if self.add_obs.1.is_empty() { "Project profile".to_string() } else { self.add_obs.1.clone() })
+.selected_text(told(if self.add_obs.1.is_empty() { "Project profile".to_string() } else { self.add_obs.1.clone() }))
 .show_ui(ui, |ui| {
                                         for p in &self.project_profiles {
-                                            ui.selectable_value(&mut self.add_obs.1, p.clone(), p);
+                                            ui.selectable_value(&mut self.add_obs.1, p.clone(), told(p));
                                         }
-                                    }).response.accessible_name("Project profile");
+                                    }).response.accessible_name(tr("Project profile"));
                                 let ready = !self.add_obs.0.is_empty() && !self.add_obs.1.is_empty();
                                 if ui.add_enabled(ready, crate::kit::cmd("Assign")).clicked() {
                                     draft.user_obs.insert(UserObs { account: account.clone(), obs: self.add_obs.0.clone(), profile: self.add_obs.1.clone() });
                                 }
                             });
-                            ui.small("An OBS assignment gives the profile on every project whose responsible manager is that element or one below it. An explicit project grant (SAM Accounts) wins.");
+                            ui.small(tr("An OBS assignment gives the profile on every project whose responsible manager is that element or one below it. An explicit project grant (SAM Accounts) wins."));
                         });
                     });
                 }
@@ -247,11 +248,11 @@ impl GlobalSecurity {
                             let name = self.profile.clone();
                             if let Some(p) = draft.profiles.get_mut(&name) {
                                 crate::theme::strong(ui, &name);
-                                ui.checkbox(&mut p.superuser, "Superuser (every global privilege)");
+                                ui.checkbox(&mut p.superuser, tr("Superuser (every global privilege)"));
                                 ui.add_enabled_ui(!p.superuser, |ui| {
                                     for (id, label) in GLOBAL_PRIVILEGES {
                                         let mut on = p.privileges.contains(*id);
-                                        if ui.checkbox(&mut on, *label).changed() {
+                                        if ui.checkbox(&mut on, told(*label)).changed() {
                                             if on { p.privileges.insert(id.to_string()); } else { p.privileges.remove(*id); }
                                         }
                                     }
@@ -261,7 +262,7 @@ impl GlobalSecurity {
                                     self.profile.clear();
                                 }
                             } else {
-                                ui.label("Select a profile.");
+                                ui.label(tr("Select a profile."));
                             }
                             ui.horizontal(|ui| {
                                 ui.text_edit_singleline(&mut self.new_profile);
@@ -280,7 +281,7 @@ impl GlobalSecurity {
         }
         crate::kit::rule(ui);
         if let Some(e) = &self.error {
-            ui.colored_label(crate::theme::CRITICAL, e);
+            ui.colored_label(crate::theme::CRITICAL, told(e));
         } else if let Some(n) = &self.note {
             ui.label(n);
         }
@@ -291,11 +292,11 @@ impl GlobalSecurity {
             self.approval = None;
         }
         if let Some((change, preview)) = &self.approval {
-            ui.label(format!("Review the global security change"));
-            ui.collapsing("Approved profiles, accounts and OBS assignments", |ui| {
+            ui.label(trs(format!("Review the global security change")));
+            ui.collapsing(tr("Approved profiles, accounts and OBS assignments"), |ui| {
                 egui::ScrollArea::vertical().max_height(200.).show(ui, |ui| {
                     if let Ok(text) = serde_json::to_string_pretty(change) {
-                        ui.monospace(text);
+                        ui.monospace(told(text));
                     }
                 });
             });

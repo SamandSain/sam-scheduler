@@ -5,6 +5,7 @@
 //! and Confirm commits exactly that Preview. Cancel, a stale revision and a lost administrator grant write nothing.
 //! A type that projects are bound to is read-only here (the server refuses it, naming the reviewed company fields
 //! batch). No parity is claimed for the route or its rules.
+use crate::lang::{told, tr, trs};
 use crate::app::App;
 use eframe::egui;
 use sam_commands::{
@@ -182,7 +183,7 @@ impl Shared {
     pub(crate) fn show(&mut self, app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Global and EPS Activity Codes");
         if app.lan.busy() {
-            ui.label("Contacting the SAM server\u{2026}");
+            ui.label(tr("Contacting the SAM server\u{2026}"));
             return (false, None);
         }
         if let Some((request, preview)) = self.review.clone() {
@@ -190,12 +191,12 @@ impl Shared {
         }
         let before = (self.origin.clone(), self.namespace.clone());
         ui.horizontal(|ui| {
-            let label = ui.label("SAM Server");
-            ui.add(egui::TextEdit::singleline(&mut self.origin).hint_text("Address of your SAM server").desired_width(crate::layout::W_LONG)).labelled_by(label.id);
+            let label = ui.label(tr("SAM Server"));
+            ui.add(egui::TextEdit::singleline(&mut self.origin).hint_text(tr("Address of your SAM server")).desired_width(crate::layout::W_LONG)).labelled_by(label.id);
         });
         ui.horizontal(|ui| {
-            let label = ui.label("Namespace");
-            ui.add(egui::TextEdit::singleline(&mut self.namespace).hint_text("Name of the shared code set").desired_width(crate::layout::W_LONG)).labelled_by(label.id);
+            let label = ui.label(tr("Namespace"));
+            ui.add(egui::TextEdit::singleline(&mut self.namespace).hint_text(tr("Name of the shared code set")).desired_width(crate::layout::W_LONG)).labelled_by(label.id);
         });
         if (self.origin.clone(), self.namespace.clone()) != before {
             self.reset();
@@ -203,10 +204,10 @@ impl Shared {
         let mut operation = None;
         let mut error = None;
         let ready = !self.origin.trim().is_empty() && !self.namespace.trim().is_empty();
-        if ui.add_enabled(ready, crate::kit::cmd("Open Dictionary")).on_disabled_hover_text("Enter the server address and the name of the shared code set first.").clicked() {
+        if ui.add_enabled(ready, crate::kit::cmd("Open Dictionary")).on_disabled_hover_text(tr("Enter the server address and the name of the shared code set first.")).clicked() {
             operation = Some(Operation::Open(self.namespace.trim().to_owned()));
         }
-        ui.label("Administrators only. A type that projects already use is read-only here.");
+        ui.label(tr("Administrators only. A type that projects already use is read-only here."));
         if self.directory.is_none() {
             crate::list_dialog::empty_note(ui, "Enter the server address and the name of the shared code set, then choose Open Dictionary to list its code types.");
         }
@@ -220,8 +221,8 @@ impl Shared {
             }) {
                 let (origin, project) = app.lan.target();
                 let can_copy = operation.is_none() && app.lan.can_edit() && origin == self.origin.trim();
-                if ui.add_enabled(can_copy, egui::Button::new(format!("Copy to project {project}")))
-.on_disabled_hover_text("Open an editable project on this SAM server.").clicked()
+                if ui.add_enabled(can_copy, egui::Button::new(trs(format!("Copy to project {project}"))))
+.on_disabled_hover_text(tr("Open an editable project on this SAM server.")).clicked()
                 {
                     copy = Some(CompanySource { namespace: self.namespace.trim().to_owned(),
                         scope: entry.scope.clone(), expected_revision: entry.revision, code: entry.definition.clone() });
@@ -244,16 +245,16 @@ impl Shared {
         let Some(directory) = self.directory.clone() else { return };
         crate::kit::rule(ui);
         if directory.entries.is_empty() {
-            ui.label("This namespace has no company activity code types yet.");
+            ui.label(tr("This namespace has no company activity code types yet."));
         }
         crate::layout::table_grid("company-activity-codes").striped(true).show(ui, |ui| {
             for heading in ["Scope", "ID", "Name", "Values", "Revision", "Projects", "Secure"] {
-                crate::theme::strong(ui, heading);
+                crate::theme::strong(ui, told(heading));
             }
             ui.end_row();
             for entry in &directory.entries {
                 let fill = crate::file_grid::RowFill::begin(ui);
-                ui.label(entry.scope.label());
+                ui.label(told(entry.scope.label()));
                 let chosen = self.selected.as_deref() == Some(entry.definition.id.as_str());
                 if fill.cell(ui, chosen, &entry.definition.id).clicked() && !chosen {
                     self.selected = Some(entry.definition.id.clone());
@@ -267,26 +268,26 @@ impl Shared {
                 ui.label(entry.definition.values.len().to_string());
                 ui.label(entry.revision.to_string());
                 ui.label(entry.bound_projects.to_string());
-                ui.label(if entry.definition.secure { "secure" } else { "" });
+                ui.label(if entry.definition.secure { tr("secure") } else { "" });
                 ui.end_row();
             }
         });
         crate::kit::rule(ui);
-        crate::theme::strong(ui, "Add Type");
+        crate::theme::strong(ui, tr("Add Type"));
         crate::layout::form_grid("company-activity-codes-add").show(ui, |ui| {
             for (caption, value) in [("ID", &mut self.fields.id), ("Name", &mut self.fields.name), ("Maximum length", &mut self.fields.max_length)] {
-                let label = ui.label(caption);
+                let label = ui.label(told(caption));
                 ui.add(egui::TextEdit::singleline(value)).labelled_by(label.id);
                 ui.end_row();
             }
-            ui.label("Scope");
+            ui.label(tr("Scope"));
             ui.horizontal(|ui| {
-                ui.selectable_value(&mut self.fields.eps, false, "Global");
-                ui.selectable_value(&mut self.fields.eps, true, "EPS");
+                ui.selectable_value(&mut self.fields.eps, false, tr("Global"));
+                ui.selectable_value(&mut self.fields.eps, true, tr("EPS"));
             });
             ui.end_row();
             if self.fields.eps {
-                let label = ui.label("EPS node ID");
+                let label = ui.label(tr("EPS node ID"));
                 ui.add(egui::TextEdit::singleline(&mut self.fields.owner)).labelled_by(label.id);
                 ui.end_row();
             }
@@ -303,9 +304,9 @@ impl Shared {
         }
         if let Some(entry) = self.selected.as_deref().and_then(|id| directory.entries.iter().find(|e| e.definition.id == id)) {
             crate::kit::rule(ui);
-            crate::theme::strong(ui, format!("Selected type {} ({})", entry.definition.id, entry.scope.label()));
+            crate::theme::strong(ui, trs(format!("Selected type {} ({})", entry.definition.id, entry.scope.label())));
             if entry.bound_projects > 0 {
-                ui.label(format!("Bound to {} project(s): read-only here.", entry.bound_projects));
+                ui.label(trs(format!("Bound to {} project(s): read-only here.", entry.bound_projects)));
             }
             self.draw_selected(ui, entry, operation, error);
         }
@@ -317,7 +318,7 @@ impl Shared {
 ) {
         egui::ScrollArea::vertical().id_salt("company-code-values").max_height(145.).show(ui, |ui| {
             crate::layout::table_grid("company-code-value-rows").striped(true).show(ui, |ui| {
-                for heading in ["Value ID", "Name", "Parent", "Color"] { crate::theme::strong(ui, heading); }
+                for heading in ["Value ID", "Name", "Parent", "Color"] { crate::theme::strong(ui, told(heading)); }
                 ui.end_row();
                 for value in &entry.definition.values {
                     if entry.bound_projects > 0 {
@@ -340,7 +341,7 @@ impl Shared {
         let mut change = None;
         ui.horizontal(|ui| {
             let label = if entry.definition.secure { "Lift secure mark" } else { "Make type secure" };
-            if ui.button(label).clicked() {
+            if ui.button(told(label)).clicked() {
                 let mut definition = entry.definition.clone();
                 definition.secure = !definition.secure;
                 change = Some(Change::SaveType { scope: entry.scope.clone(), expected_revision: entry.revision, definition });
@@ -355,7 +356,7 @@ impl Shared {
                 ("Description", &mut self.fields.value_description), ("Parent value ID (blank for a root)", &mut self.fields.value_parent),
                 ("Color (#RRGGBB, blank for none)", &mut self.fields.value_color),
             ] {
-                let label = ui.label(caption);
+                let label = ui.label(told(caption));
                 ui.add(egui::TextEdit::singleline(value)).labelled_by(label.id);
                 ui.end_row();
             }
@@ -413,9 +414,9 @@ impl Shared {
         &mut self, app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, request: Request, preview: Preview,
 ) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Review Changes");
-        ui.label(format!("Company activity codes of namespace {}", preview.namespace));
+        ui.label(trs(format!("Company activity codes of namespace {}", preview.namespace)));
         egui::ScrollArea::vertical().max_height(300.).show(ui, |ui| {
-            for line in &preview.lines { ui.label(line); }
+            for line in &preview.lines { ui.label(told(line)); }
         });
         let (confirm, cancel) = crate::dialogs::footer(ui, "Confirm");
         if cancel {

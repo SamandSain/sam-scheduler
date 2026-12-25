@@ -2,6 +2,7 @@
 //! Currency display choices. Standalone, the dialog reads and saves the local workspace's one user; with a shared
 //! project open it reads and saves the signed-in account's own record on SAM's server. A save takes effect at once
 //! for every duration shown (crate::rate_display); stored values and calculations never change.
+use crate::lang::{told, tr, trs, word};
 use crate::grid_role::CellWidth;
 use crate::app::App;
 use eframe::egui;
@@ -179,7 +180,7 @@ impl UserPreferences {
                     }
                 }
                 Err(TryRecvError::Empty) => {
-                    ui.label("Contacting the SAM server…");
+                    ui.label(tr("Contacting the SAM server…"));
                     ctx.request_repaint_after(std::time::Duration::from_millis(50));
                     return (false, None);
                 }
@@ -197,8 +198,8 @@ impl UserPreferences {
         let mut close = false;
         let mut operation = None;
         if let Some((_, preview)) = &self.review {
-            crate::theme::strong(ui, "Review User Preferences");
-            for line in &preview.lines { ui.label(line); }
+            crate::theme::strong(ui, tr("Review User Preferences"));
+            for line in &preview.lines { ui.label(told(line)); }
             let (confirm, cancel) = crate::dialogs::footer(ui, "Confirm");
             if confirm {
                 if let Some((request, preview)) = self.review.take() {
@@ -208,7 +209,7 @@ impl UserPreferences {
                 self.review = None;
             }
         } else if self.draft.is_none() {
-            ui.label("The preferences could not be read. Close this window and open it again.");
+            ui.label(tr("The preferences could not be read. Close this window and open it again."));
             close = crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked();
         } else {
             // Where the preferences are kept is in Help (dlg-preferences); the standard window names no store.
@@ -229,9 +230,9 @@ impl UserPreferences {
                         use sam_domain::baselines::MatchMode;
                         ui.add_space(crate::layout::SP_SM);
                         ui.horizontal(|ui| {
-                            ui.label("Match baseline activities by");
+                            ui.label(tr("Match baseline activities by"));
                             for mode in [MatchMode::ActivityId, MatchMode::Guid] {
-                                ui.radio_value(&mut settings.baseline_match, mode, mode.label());
+                                ui.radio_value(&mut settings.baseline_match, mode, told(mode.label()));
                             }
                         });
                     }
@@ -250,8 +251,8 @@ impl UserPreferences {
                         crate::layout::band_heading(ui, "Startup Filters");
                         crate::layout::form_grid("up-startup-filters").show(ui, |ui| {
                             ui.label("");
-                            crate::theme::strong(ui, "Current project data only");
-                            crate::theme::strong(ui, "View all data (No Filter)");
+                            crate::theme::strong(ui, tr("Current project data only"));
+                            crate::theme::strong(ui, tr("View all data (No Filter)"));
                             ui.end_row();
                             for (i, row) in sam_domain::user_preferences::STARTUP_FILTER_ROWS.iter().enumerate() {
                                 ui.horizontal(|ui| {
@@ -260,17 +261,17 @@ impl UserPreferences {
                                     ui.label(*row);
                                 });
                                 let all = &mut settings.application.view_all[i];
-                                ui.radio_value(all, false, "").on_hover_text(format!("{row}: current project data only"));
-                                ui.radio_value(all, true, "").on_hover_text(format!("{row}: view all data (no filter)"));
+                                ui.radio_value(all, false, "").on_hover_text(trs(format!("{row}: current project data only")));
+                                ui.radio_value(all, true, "").on_hover_text(trs(format!("{row}: view all data (no filter)")));
                                 ui.end_row();
                             }
                         });
                         ui.add_space(crate::layout::SP_SM);
-                        ui.checkbox(&mut settings.application.defer_resource_summaries, "Resource and role summaries");
-                        ui.checkbox(&mut settings.application.defer_large_text, "Large text data fields");
+                        ui.checkbox(&mut settings.application.defer_resource_summaries, tr("Resource and role summaries"));
+                        ui.checkbox(&mut settings.application.defer_large_text, tr("Large text data fields"));
                         ui.add_space(crate::layout::SP_SM);
                         crate::layout::band_heading(ui, "Open Project Data");
-                        ui.checkbox(&mut settings.application.restrict_to_summary_data, "Restrict Projects and Tracking views to summary data");
+                        ui.checkbox(&mut settings.application.restrict_to_summary_data, tr("Restrict Projects and Tracking views to summary data"));
                     }
                 }
             }
@@ -327,15 +328,15 @@ impl UserPreferences {
 }
 
 fn combo<T: Copy + PartialEq>(ui: &mut egui::Ui, label: &str, table: &[(T, &'static str)], value: &mut T) {
-    let caption = ui.label(label);
-    egui::ComboBox::from_id_salt(label).selected_text(words(table, *value)).show_ui(ui, |ui| {
-        for (v, w) in table { ui.selectable_value(value, *v, *w); }
+    let caption = ui.label(told(label));
+    egui::ComboBox::from_id_salt(label).selected_text(told(words(table, *value))).show_ui(ui, |ui| {
+        for (v, w) in table { ui.selectable_value(value, *v, word(*w)); }
     }).response.labelled_by(caption.id);
     ui.end_row();
 }
 
 fn digits(ui: &mut egui::Ui, label: &str, value: &mut u32, range: std::ops::RangeInclusive<u32>) {
-    let caption = ui.label(label);
+    let caption = ui.label(told(label));
     ui.add(egui::DragValue::new(value).range(range)).labelled_by(caption.id);
     ui.end_row();
 }
@@ -352,31 +353,31 @@ fn time_units(ui: &mut egui::Ui, s: &mut Settings, scale: &UnitScale) {
         crate::layout::section(ui, title, |ui| {
         ui.set_width(ui.available_width());
         crate::layout::form_grid(salt).num_columns(4).show(ui, |ui| {
-            let caption = ui.label("Unit");
-            egui::ComboBox::from_id_salt((salt, "unit")).selected_text(words(units, t.unit)).show_ui(ui, |ui| {
-                for (v, w) in units { ui.selectable_value(&mut t.unit, *v, *w); }
+            let caption = ui.label(tr("Unit"));
+            egui::ComboBox::from_id_salt((salt, "unit")).selected_text(told(words(units, t.unit))).show_ui(ui, |ui| {
+                for (v, w) in units { ui.selectable_value(&mut t.unit, *v, word(*w)); }
             }).response.labelled_by(caption.id);
-            let caption = ui.label("Decimals");
+            let caption = ui.label(tr("Decimals"));
             egui::ComboBox::from_id_salt((salt, "decimals")).selected_text(t.decimal_places.to_string()).show_ui(ui, |ui| {
-                for (v, w) in decimals { ui.selectable_value(&mut t.decimal_places, *v, *w); }
+                for (v, w) in decimals { ui.selectable_value(&mut t.decimal_places, *v, word(*w)); }
             }).response.labelled_by(caption.id);
             ui.end_row();
             // The first column is as wide for both formats, so Unit and Decimals stand level in Units and Duration Format.
-            ui.scope(|ui| { ui.set_min_width(150.); ui.checkbox(&mut t.show_label, label); });
+            ui.scope(|ui| { ui.set_min_width(150.); ui.checkbox(&mut t.show_label, told(label)); });
             // The 25.12 release's Sub-unit box, captioned with the next smaller unit ("Minutes" beside Hour, "Hours" beside Day)
             // and greyed while the label is off.
             match t.unit.smaller() {
                 Some(small) => {
                     let enabled = t.show_label;
-                    ui.add_enabled(enabled, egui::Checkbox::new(&mut t.sub_unit, small.plural()))
-.on_disabled_hover_text("Turn on the unit label first; this adds the smaller unit to it.");
+                    ui.add_enabled(enabled, egui::Checkbox::new(&mut t.sub_unit, told(small.plural())))
+.on_disabled_hover_text(tr("Turn on the unit label first; this adds the smaller unit to it."));
                 }
                 None => { ui.label(""); }
             }
             ui.end_row();
             ui.label("");
             ui.label("");
-            let caption = ui.label("Sample");
+            let caption = ui.label(tr("Sample"));
             let mut sample = format_duration(sample_minutes, scale, t).unwrap_or_else(|e| e);
             // The standard sample boxes are live and read only.
             ui.add(egui::TextEdit::singleline(&mut sample).cell_width(90.).interactive(false)).labelled_by(caption.id);
@@ -395,9 +396,9 @@ fn time_units(ui: &mut egui::Ui, s: &mut Settings, scale: &UnitScale) {
     ui.add_space(crate::layout::SP_SM);
     crate::layout::section(ui, "Units/Time Format", |ui| {
         ui.set_width(ui.available_width());
-        ui.label("Resource Units/Time can be shown as a percentage or as units per duration");
+        ui.label(tr("Resource Units/Time can be shown as a percentage or as units per duration"));
         for v in [UnitsPerTime::Percentage, UnitsPerTime::UnitsPerDuration] {
-            ui.radio_value(&mut s.units_per_time, v, v.label());
+            ui.radio_value(&mut s.units_per_time, v, told(v.label()));
         }
     });
 }
@@ -409,32 +410,32 @@ fn dates(ui: &mut egui::Ui, d: &mut Dates) {
     ui.horizontal_top(|ui| {
         ui.vertical(|ui| {
             for (order, words) in ORDERS {
-                ui.radio_value(&mut d.order, order, words);
+                ui.radio_value(&mut d.order, order, told(words));
             }
         });
         ui.add_space(40.);
         ui.vertical(|ui| {
             let mut four = d.year_digits == 4;
-            if ui.checkbox(&mut four, "4-digit year").changed() { d.year_digits = if four { 4 } else { 2 }; }
-            ui.checkbox(&mut d.month_names, "Month name");
-            ui.checkbox(&mut d.leading_zeros, "Leading zeroes");
+            if ui.checkbox(&mut four, tr("4-digit year")).changed() { d.year_digits = if four { 4 } else { 2 }; }
+            ui.checkbox(&mut d.month_names, tr("Month name"));
+            ui.checkbox(&mut d.leading_zeros, tr("Leading zeroes"));
             ui.horizontal(|ui| {
-                let caption = ui.label("Separator");
-                egui::ComboBox::from_id_salt("up-separator").selected_text(d.separator.as_str())
+                let caption = ui.label(tr("Separator"));
+                egui::ComboBox::from_id_salt("up-separator").selected_text(word(d.separator.as_str()))
 .show_ui(ui, |ui| {
                         // The standard list: -,. and /.
-                        for s in ["-", ".", "/"] { ui.selectable_value(&mut d.separator, s.to_string(), s); }
+                        for s in ["-", ".", "/"] { ui.selectable_value(&mut d.separator, s.to_string(), word(s)); }
                     }).response.labelled_by(caption.id);
             });
         });
     });
     crate::kit::rule(ui);
     crate::layout::band_heading(ui, "Time Format");
-    if ui.radio(d.show_time && !d.clock_24_hour, "12 hour (1:30 PM)").clicked() { d.show_time = true; d.clock_24_hour = false; }
-    if ui.radio(d.show_time && d.clock_24_hour, "24 hour (13:30)").clicked() { d.show_time = true; d.clock_24_hour = true; }
-    if ui.radio(!d.show_time, "Do not show time").clicked() { d.show_time = false; }
-    ui.add_enabled(d.show_time, egui::Checkbox::new(&mut d.show_minutes, "Show minutes"))
-.on_disabled_hover_text("Choose a 12 hour or 24 hour time format first.");
+    if ui.radio(d.show_time && !d.clock_24_hour, tr("12 hour (1:30 PM)")).clicked() { d.show_time = true; d.clock_24_hour = false; }
+    if ui.radio(d.show_time && d.clock_24_hour, tr("24 hour (13:30)")).clicked() { d.show_time = true; d.clock_24_hour = true; }
+    if ui.radio(!d.show_time, tr("Do not show time")).clicked() { d.show_time = false; }
+    ui.add_enabled(d.show_time, egui::Checkbox::new(&mut d.show_minutes, tr("Show minutes")))
+.on_disabled_hover_text(tr("Choose a 12 hour or 24 hour time format first."));
     crate::kit::rule(ui);
     // r18: today's date at 1:30 pm, as the reference's sample shows today.
     let today = {
@@ -446,7 +447,7 @@ fn dates(ui: &mut egui::Ui, d: &mut Dates) {
         DateParts { year: today.year(), month: today.month(), day: today.day(), hour: 13, minute: 30 }
     };
     ui.horizontal(|ui| {
-        let caption = ui.label("Sample");
+        let caption = ui.label(tr("Sample"));
         let mut text = format_date(sample, d, true).unwrap_or_else(|e| e);
         // Live and read only, as the standard.
         ui.add(egui::TextEdit::singleline(&mut text).desired_width(crate::layout::W_MEDIUM).interactive(false)).labelled_by(caption.id);
@@ -464,11 +465,11 @@ fn password(ui: &mut egui::Ui) {
     crate::layout::band_heading(ui, "User Password");
     // On Sam&Sain Cloud people sign in with their Sam&Sain account: its password is changed on the website.
     if crate::menus::browser() {
-        ui.label("Your password is managed on the Sam&Sain website.");
-        ui.hyperlink_to("cloud.samandsain.com", "https://cloud.samandsain.com/account");
+        ui.label(tr("Your password is managed on the Sam&Sain website."));
+        ui.hyperlink_to(tr("cloud.samandsain.com"), "https://cloud.samandsain.com/account");
         return;
     }
-    ui.label("Change the password you use to sign in to the application.");
+    ui.label(tr("Change the password you use to sign in to the application."));
     ui.add_space(crate::layout::SP_SM);
     // Left aligned under the sentence and named for what it does, not for the tab.
     if ui.add(crate::kit::cmd("Change Password...").min_size(egui::vec2(140., 25.))).clicked() {
@@ -483,24 +484,24 @@ fn password(ui: &mut egui::Ui) {
 fn calculations(ui: &mut egui::Ui, c: &mut sam_domain::user_preferences::Calculations, retain_lag: &mut bool) {
     use sam_domain::user_preferences::{AssignmentRecalc, PriceSource, ReplaceBasis};
     crate::layout::band_heading(ui, "Resource Assignments");
-    ui.label("When adding or removing multiple resource assignments on activities");
+    ui.label(tr("When adding or removing multiple resource assignments on activities"));
     for v in [AssignmentRecalc::Preserve, AssignmentRecalc::Recalculate] {
-        ui.radio_value(&mut c.resource_assignments, v, v.words());
+        ui.radio_value(&mut c.resource_assignments, v, told(v.words()));
     }
     crate::kit::rule(ui);
     crate::layout::band_heading(ui, "Assignment Staffing");
-    ui.label("When assigning a resource to an existing activity assignment:");
+    ui.label(tr("When assigning a resource to an existing activity assignment:"));
     for v in [ReplaceBasis::NewResource, ReplaceBasis::Current, ReplaceBasis::Prompt] {
-        ui.radio_value(&mut c.replace_resource, v, v.words());
+        ui.radio_value(&mut c.replace_resource, v, told(v.words()));
     }
     ui.add_space(crate::layout::SP_SM);
-    ui.label("When a resource and role share an activity assignment:");
+    ui.label(tr("When a resource and role share an activity assignment:"));
     for v in [PriceSource::Resource, PriceSource::Role, PriceSource::Prompt] {
-        ui.radio_value(&mut c.price_per_unit, v, v.words());
+        ui.radio_value(&mut c.price_per_unit, v, told(v.words()));
     }
     crate::kit::rule(ui);
     crate::layout::band_heading(ui, "Dissolving Activities");
-    ui.checkbox(retain_lag, "Retain Lag");
+    ui.checkbox(retain_lag, tr("Retain Lag"));
 }
 
 /// The 25.12 release's Application tab: Startup Window (Application Startup
@@ -511,37 +512,37 @@ fn application(ui: &mut egui::Ui, a: &mut sam_domain::user_preferences::Applicat
     use sam_domain::user_preferences::StartupWindow;
     crate::layout::band_heading(ui, "Startup Window");
     ui.horizontal(|ui| {
-        let caption = ui.label("Application Startup Window");
-        egui::ComboBox::from_id_salt("up-startup-window").selected_text(a.startup_window.label()).show_ui(ui, |ui| {
-            for w in StartupWindow::ALL { ui.selectable_value(&mut a.startup_window, w, w.label()); }
+        let caption = ui.label(tr("Application Startup Window"));
+        egui::ComboBox::from_id_salt("up-startup-window").selected_text(told(a.startup_window.label())).show_ui(ui, |ui| {
+            for w in StartupWindow::ALL { ui.selectable_value(&mut a.startup_window, w, told(w.label())); }
         }).response.labelled_by(caption.id);
     });
-    ui.checkbox(&mut a.show_welcome, "Show the Welcome dialog at startup");
+    ui.checkbox(&mut a.show_welcome, tr("Show the Welcome dialog at startup"));
     crate::kit::rule(ui);
     crate::layout::band_heading(ui, "Group and Sorting");
-    ui.label("Labels on grouping bands");
-    ui.checkbox(&mut a.band_ids, "Show ID / Code");
-    ui.checkbox(&mut a.band_names, "Show Name / Description");
+    ui.label(tr("Labels on grouping bands"));
+    ui.checkbox(&mut a.band_ids, tr("Show ID / Code"));
+    ui.checkbox(&mut a.band_names, tr("Show Name / Description"));
     crate::kit::rule(ui);
     crate::layout::band_heading(ui, "Codes");
-    ui.label("Specify how to display code values");
-    ui.radio_value(&mut a.code_descriptions, false, "Code Value");
-    ui.radio_value(&mut a.code_descriptions, true, "Description");
+    ui.label(tr("Specify how to display code values"));
+    ui.radio_value(&mut a.code_descriptions, false, tr("Code Value"));
+    ui.radio_value(&mut a.code_descriptions, true, tr("Description"));
     crate::kit::rule(ui);
     // The 25.12 release's Financial Period Data: the range as two boxes
     // joined by "to", and Select.
     crate::layout::band_heading(ui, "Financial Period Data");
-    ui.label("Select a date range to load Financial Period Data");
+    ui.label(tr("Select a date range to load Financial Period Data"));
     let open = egui::Id::new("up-financial-period-select");
     let mut selecting = ui.data(|d| d.get_temp::<bool>(open)).unwrap_or(false);
     ui.horizontal(|ui| {
         for (n, (label, value)) in [("Start Date", &periods.from), ("End Date", &periods.to)].into_iter().enumerate() {
             if n == 1 {
-                ui.label("to");
+                ui.label(tr("to"));
             }
             let mut shown = if value.is_empty() { String::new() } else { crate::gantt::display_date(&format!("{value} 00:00"), false) };
             // Live and read only: The standard behaviour fills them from Select.
-            ui.add(egui::TextEdit::singleline(&mut shown).desired_width(crate::layout::W_SHORT).interactive(false)).accessible_name(label);
+            ui.add(egui::TextEdit::singleline(&mut shown).desired_width(crate::layout::W_SHORT).interactive(false)).accessible_name(told(label));
         }
         // The standard Select opens its own window, Select Financial Period Range, over User Preferences; while it is open the
         // row's button gives way to the window's own Select.
@@ -562,35 +563,35 @@ fn resource_analysis(ui: &mut egui::Ui, s: &mut Settings) {
     use sam_domain::user_preferences::{AnalysisInterval, AnalysisProjects, RemainingDates};
     let r = &mut s.resource_analysis;
     crate::layout::band_heading(ui, "All Projects");
-    ui.radio_value(&mut r.projects, AnalysisProjects::AllClosed, "All closed projects (except what-if projects)");
+    ui.radio_value(&mut r.projects, AnalysisProjects::AllClosed, tr("All closed projects (except what-if projects)"));
     ui.horizontal(|ui| {
-        ui.radio_value(&mut r.projects, AnalysisProjects::ClosedWithPriority, "All closed projects with a leveling priority");
-        ui.label("equal/higher than");
-        ui.add(egui::DragValue::new(&mut r.leveling_priority).range(1..=100)).on_hover_text("Leveling priority");
+        ui.radio_value(&mut r.projects, AnalysisProjects::ClosedWithPriority, tr("All closed projects with a leveling priority"));
+        ui.label(tr("equal/higher than"));
+        ui.add(egui::DragValue::new(&mut r.leveling_priority).range(1..=100)).on_hover_text(tr("Leveling priority"));
     });
-    ui.radio_value(&mut r.projects, AnalysisProjects::OpenedOnly, "Opened projects only");
+    ui.radio_value(&mut r.projects, AnalysisProjects::OpenedOnly, tr("Opened projects only"));
     crate::kit::rule(ui);
     crate::layout::band_heading(ui, "Time-Distributed Data");
-    ui.radio_value(&mut r.remaining_dates, RemainingDates::RemainingEarly, "Remaining Early dates");
-    ui.radio_value(&mut r.remaining_dates, RemainingDates::Forecast, "Forecast dates");
+    ui.radio_value(&mut r.remaining_dates, RemainingDates::RemainingEarly, tr("Remaining Early dates"));
+    ui.radio_value(&mut r.remaining_dates, RemainingDates::Forecast, tr("Forecast dates"));
     ui.horizontal(|ui| {
-        let caption = ui.label("Interval for time-distributed resource calculations");
-        egui::ComboBox::from_id_salt("up-analysis-interval").selected_text(r.interval.word()).show_ui(ui, |ui| {
-            for i in AnalysisInterval::ALL { ui.selectable_value(&mut r.interval, i, i.word()); }
+        let caption = ui.label(tr("Interval for time-distributed resource calculations"));
+        egui::ComboBox::from_id_salt("up-analysis-interval").selected_text(told(r.interval.word())).show_ui(ui, |ui| {
+            for i in AnalysisInterval::ALL { ui.selectable_value(&mut r.interval, i, told(i.word())); }
         }).response.labelled_by(caption.id);
     });
     crate::kit::rule(ui);
     crate::layout::band_heading(ui, "Display the Role Limit based on");
-    if ui.radio(s.role_limit_source == RoleLimitSource::Dictionary, "Custom role limit").clicked() {
+    if ui.radio(s.role_limit_source == RoleLimitSource::Dictionary, tr("Custom role limit")).clicked() {
         s.role_limit_source = RoleLimitSource::Dictionary;
     }
     let calculated = s.role_limit_source.calculated();
-    if ui.radio(calculated, "Calculated primary resources' limit").clicked() && !calculated {
+    if ui.radio(calculated, tr("Calculated primary resources' limit")).clicked() && !calculated {
         s.role_limit_source = RoleLimitSource::AllPrimaryResources;
     }
     let mut exclude = s.role_limit_source == RoleLimitSource::ActivePrimaryResources;
-    if ui.add_enabled(calculated, egui::Checkbox::new(&mut exclude, "Exclude inactive resources"))
-.on_disabled_hover_text("Choose \"Calculated primary resources' limit\" first.").changed() {
+    if ui.add_enabled(calculated, egui::Checkbox::new(&mut exclude, tr("Exclude inactive resources")))
+.on_disabled_hover_text(tr("Choose \"Calculated primary resources' limit\" first.")).changed() {
         s.role_limit_source = if exclude { RoleLimitSource::ActivePrimaryResources } else { RoleLimitSource::AllPrimaryResources };
     }
 }
@@ -601,28 +602,28 @@ fn role_profile(ui: &mut egui::Ui, s: &mut Settings) {
     use sam_domain::{usage_grid::Timescale, usage_profile::Measure};
     let o = &mut s.role_profile;
     crate::layout::band_heading(ui, "Display");
-    ui.checkbox(&mut o.show_limit, "Show the role limit as a line");
-    ui.checkbox(&mut o.mark_over_limit, "Mark the buckets where demand is above the limit");
-    ui.checkbox(&mut o.show_cumulative, "Show the running total");
+    ui.checkbox(&mut o.show_limit, tr("Show the role limit as a line"));
+    ui.checkbox(&mut o.mark_over_limit, tr("Mark the buckets where demand is above the limit"));
+    ui.checkbox(&mut o.show_cumulative, tr("Show the running total"));
     crate::kit::rule(ui);
     crate::layout::band_heading(ui, "Open the profile with");
     ui.horizontal(|ui| {
-        let caption = ui.label("Units");
-        egui::ComboBox::from_id_salt("rp-measure").selected_text(o.measure.name()).show_ui(ui, |ui| {
-            ui.selectable_value(&mut o.measure, Measure::Planned, "planned");
-            ui.selectable_value(&mut o.measure, Measure::Remaining, "remaining");
+        let caption = ui.label(tr("Units"));
+        egui::ComboBox::from_id_salt("rp-measure").selected_text(word(o.measure.name())).show_ui(ui, |ui| {
+            ui.selectable_value(&mut o.measure, Measure::Planned, tr("planned"));
+            ui.selectable_value(&mut o.measure, Measure::Remaining, tr("remaining"));
         }).response.labelled_by(caption.id);
-        let caption = ui.label("Timescale");
-        egui::ComboBox::from_id_salt("rp-scale").selected_text(o.timescale.name()).show_ui(ui, |ui| {
+        let caption = ui.label(tr("Timescale"));
+        egui::ComboBox::from_id_salt("rp-scale").selected_text(word(o.timescale.name())).show_ui(ui, |ui| {
             for t in Timescale::ALL { ui.selectable_value(&mut o.timescale, t, t.name()); }
         }).response.labelled_by(caption.id);
     });
-    ui.small("The role limit follows User Preferences > Resource Analysis > Display the Role Limit based on. Changes are reviewed before they are saved.");
+    ui.small(tr("The role limit follows User Preferences > Resource Analysis > Display the Role Limit based on. Changes are reviewed before they are saved."));
 }
 
 fn assistance(ui: &mut egui::Ui, a: &mut sam_domain::user_preferences::Assistance) {
-    ui.checkbox(&mut a.warn_out_of_sequence, "Warn about out-of-sequence activities");
-    ui.checkbox(&mut a.use_new_activity_wizard, "Use New Activity Wizard");
+    ui.checkbox(&mut a.warn_out_of_sequence, tr("Warn about out-of-sequence activities"));
+    ui.checkbox(&mut a.use_new_activity_wizard, tr("Use New Activity Wizard"));
 }
 
 fn currency(ui: &mut egui::Ui, c: &mut Currency) {
@@ -630,13 +631,13 @@ fn currency(ui: &mut egui::Ui, c: &mut Currency) {
         digits(ui, "Digits after decimal", &mut c.decimal_places, 0..=4);
         combo(ui, "Negative amounts", &NEGATIVES, &mut c.negative);
     });
-    ui.checkbox(&mut c.show_symbol, "Show currency symbol");
-    ui.checkbox(&mut c.group_thousands, "Group thousands");
-    ui.checkbox(&mut c.decimal_comma, "Decimal comma");
+    ui.checkbox(&mut c.show_symbol, tr("Show currency symbol"));
+    ui.checkbox(&mut c.group_thousands, tr("Group thousands"));
+    ui.checkbox(&mut c.decimal_comma, tr("Decimal comma"));
     crate::kit::rule(ui);
     let positive = format_amount("1234567.895", "$", c).unwrap_or_else(|e| e);
     let negative = format_amount("-1234.5", "$", c).unwrap_or_else(|e| e);
-    ui.label(format!("Sample: {positive}   {negative}"));
+    ui.label(trs(format!("Sample: {positive}   {negative}")));
 }
 
 /// The standard Select Financial Period Range window: Start Date and End
@@ -649,7 +650,7 @@ fn financial_periods(ctx: &egui::Context, open: egui::Id, f: &mut FinancialPerio
             ui.horizontal_top(|ui| {
                 for (label, value) in [("Start Date", &mut f.from), ("End Date", &mut f.to)] {
                     ui.vertical(|ui| {
-                        let caption = ui.label(label);
+                        let caption = ui.label(told(label));
                         ui.add(crate::date_picker::DateEdit::new(value, crate::date_picker::Kind::Date).name(label).width(137.)).labelled_by(caption.id);
                     });
                     ui.add_space(crate::layout::SP_XL);
@@ -662,7 +663,7 @@ fn financial_periods(ctx: &egui::Context, open: egui::Id, f: &mut FinancialPerio
             if ui.add_enabled(f.validate().is_ok(), crate::kit::cmd("Select").min_size(size)).clicked() { done = true; }
         });
         if let Err(e) = f.validate() {
-            ui.colored_label(crate::theme::CRITICAL, e);
+            ui.colored_label(crate::theme::CRITICAL, told(e));
         }
     });
     if !done && crate::kit::dismissed(&window) {

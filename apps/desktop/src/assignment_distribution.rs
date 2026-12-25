@@ -1,3 +1,4 @@
+use crate::lang::{tr, trs};
 use crate::{app::App, dialogs::Dialog};
 use eframe::egui;
 use sam_commands::Command;
@@ -53,13 +54,13 @@ pub fn form(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Result<Command, Str
     ui.label(format!("{} / {}", draft.activity, draft.resource));
     if !draft.replace {
         ui.horizontal(|ui| {
-            ui.selectable_value(&mut draft.mode, Mode::Curve, "Curve");
-            ui.selectable_value(&mut draft.mode, Mode::Manual, "Manual");
+            ui.selectable_value(&mut draft.mode, Mode::Curve, tr("Curve"));
+            ui.selectable_value(&mut draft.mode, Mode::Manual, tr("Manual"));
         });
     }
     match draft.mode {
         Mode::Curve => {
-            let label = ui.label("Curve");
+            let label = ui.label(tr("Curve"));
             egui::ComboBox::from_id_salt("assignment-curve")
 .selected_text(draft.curves.get(&draft.curve).map(String::as_str).unwrap_or("Select curve"))
 .show_ui(ui, |ui| {
@@ -69,8 +70,8 @@ pub fn form(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Result<Command, Str
                 }).response.labelled_by(label.id);
         }
         Mode::Manual => {
-            let label = ui.label("One working hour per row: start | finish | planned hours | remaining hours");
-            ui.small("Enter dates as YYYY-MM-DD HH:MM. Bucket totals must match the saved assignment.");
+            let label = ui.label(tr("One working hour per row: start | finish | planned hours | remaining hours"));
+            ui.small(tr("Enter dates as YYYY-MM-DD HH:MM. Bucket totals must match the saved assignment."));
             ui.add(egui::TextEdit::multiline(&mut draft.buckets).desired_rows(7).desired_width(520.)).labelled_by(label.id);
         }
     }
@@ -92,8 +93,8 @@ impl App {
         let held = &assignment.distribution;
         ui.horizontal(|ui| {
             ui.label(match held {
-                Some(AssignmentDistribution::Curve { curve_name, .. }) => format!("Curve {curve_name}"),
-                Some(AssignmentDistribution::Manual { buckets, .. }) => format!("Manual distribution ({} working hours)", buckets.len()),
+                Some(AssignmentDistribution::Curve { curve_name, .. }) => trs(format!("Curve {curve_name}")),
+                Some(AssignmentDistribution::Manual { buckets, .. }) => trs(format!("Manual distribution ({} working hours)", buckets.len())),
                 None => "Distribution follows the standard allocation".into(),
             });
             if ui.add_enabled(allowed && activity.status == "not_started", crate::kit::cmd("Edit Distribution")).clicked() {

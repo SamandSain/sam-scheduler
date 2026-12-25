@@ -2,6 +2,7 @@
 //! (Up or Down), Find Next and Cancel. It searches activity IDs and names in the order of the activities table, from
 //! the selected activity, and selects and scrolls to the match like the toolbar's Find Next. The toolbar's Find box
 //! (quick find) is unchanged.
+use crate::lang::{told, tr};
 use crate::app::App;
 use eframe::egui;
 
@@ -61,20 +62,21 @@ impl App {
         ui.horizontal_top(|ui| {
             ui.vertical(|ui| {
                 ui.horizontal(|ui| {
-                    let what = ui.label("Find what:");
-                    ui.add(egui::TextEdit::singleline(&mut draft.text).desired_width(190.)).labelled_by(what.id);
+                    let what = ui.label(tr("Find what:"));
+                    let first = ui.add(egui::TextEdit::singleline(&mut draft.text).desired_width(190.)).labelled_by(what.id);
+                    crate::kit::first_field(ui, &first);
                 });
                 ui.add_space(crate::layout::SP_SM);
                 ui.horizontal_top(|ui| {
                     ui.vertical(|ui| {
-                        ui.checkbox(&mut draft.whole_word, "Match whole word only");
-                        ui.checkbox(&mut draft.match_case, "Match case");
+                        ui.checkbox(&mut draft.whole_word, tr("Match whole word only"));
+                        ui.checkbox(&mut draft.match_case, tr("Match case"));
                     });
                     ui.add_space(crate::layout::SP_SM);
                     crate::layout::section(ui, "Direction", |ui| {
                         ui.horizontal(|ui| {
-                            ui.radio_value(&mut draft.up, true, "Up");
-                            ui.radio_value(&mut draft.up, false, "Down");
+                            ui.radio_value(&mut draft.up, true, tr("Up"));
+                            ui.radio_value(&mut draft.up, false, tr("Down"));
                         });
                     });
                 });
@@ -119,7 +121,7 @@ impl App {
             };
         }
         if !draft.message.is_empty() {
-            ui.label(&draft.message);
+            ui.label(told(&draft.message));
         }
         (cancel, outcome)
     }

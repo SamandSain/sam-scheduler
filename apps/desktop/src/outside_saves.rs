@@ -5,6 +5,7 @@
 //! saved it, because the window's own saves move its revision with them. A notice strip then says so and offers
 //! Reload, which is the ordinary Refresh (so unsaved edits get the usual Save or Discard question first).
 //! Shared (server) projects are not watched here: their saves already surface through the server's revision answers.
+use crate::lang::told;
 use crate::app::{Action, App};
 use eframe::egui;
 use std::time::Duration;
@@ -91,7 +92,7 @@ impl App {
 .frame(egui::Frame::NONE.fill(crate::theme::COPPER_TINT).inner_margin(egui::Margin::symmetric(6, 3)))
 .show(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.colored_label(crate::theme::COPPER_TEXT, text);
+                    ui.colored_label(crate::theme::COPPER_TEXT, told(text));
                     reload = ui.add(crate::kit::cmd("Reload")).clicked();
                 });
             });

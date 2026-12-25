@@ -9,6 +9,7 @@
 //! `plan_sheet` (the page cut) and `render` (the PDF). The sheet is cut into pages by the page setup (paper,
 //! orientation, margins, scale, fit to pages or fit timescale to pages wide, page order, header and footer) and
 //! written with pdf-writer's standard Helvetica. Nothing here reads or writes project data.
+use crate::lang::{told, tr, trs};
 use crate::gantt::{Row, Rows};
 use crate::gantt_bars::{chart_range, line_style, plan_row, ticks_with};
 use chrono::NaiveDateTime;
@@ -52,7 +53,8 @@ pub use sam_domain::page_setup::{Fit, Order, PageSetup, Paper, Part};
 
 /// A header or footer with its fields filled in.
 pub fn expand(text: &str, project: &str, page: usize, pages: usize, date: &str) -> String {
-    text.replace("{project}", project)
+    // SAM's own default line ("Page {page} of {pages}") prints in the language SAM speaks; a line a person wrote stays as it is.
+    crate::lang::tr(text).replace("{project}", project)
 .replace("{pages}", &pages.to_string())
 .replace("{page}", &page.to_string())
 .replace("{date}", date)
@@ -327,6 +329,15 @@ pub fn wrap_text(text: &str, size: f32, bold: bool, max: f32, lines: usize) -> V
     let mut out: Vec<String> = Vec::new();
     let mut current = String::new();
     for word in text.split_whitespace() {
+        // Chinese, Japanese and Korean write without spaces: a word too wide for the column goes on in the next line.
+        if word.chars().any(|c| c >= '\u{2E80}') && text_width(word, size, bold) > max {
+            if !current.is_empty() { out.push(std::mem::take(&mut current)); }
+            for c in word.chars() {
+                if !current.is_empty() && text_width(&format!("{current}{c}"), size, bold) > max { out.push(std::mem::take(&mut current)); }
+                current.push(c);
+            }
+            continue;
+        }
         let joined = if current.is_empty() { word.to_owned() } else { format!("{current} {word}") };
         if current.is_empty() || text_width(&joined, size, bold) <= max {
             current = joined;
@@ -422,14 +433,15 @@ fn hex_rgb(hex: &str) -> Option<[u8; 3]> {
 /// The heading a printed column shows: the layout's own title (Edit Column), else the screen's heading.
 fn column_title(report: &ActivityReport, column: ActivityColumn) -> String {
     use ActivityColumn as C;
-    match (report.layout.table.titles.get(&column), column) {
-        (Some(title), _) => title.clone(),
-        (None, C::TotalFloatHours) => "Total Float".into(),
-        (None, C::OriginalDurationHours) => "Original Duration".into(),
-        (None, C::RemainingDurationHours) => "Remaining Duration".into(),
-        (None, C::FreeFloatHours) => "Free Float".into(),
-        (None, c) => c.label().into(),
-    }
+    let own = match (report.layout.table.titles.get(&column), column) {
+        (Some(title), _) => return title.clone(),
+        (None, C::TotalFloatHours) => "Total Float",
+        (None, C::OriginalDurationHours) => "Original Duration",
+        (None, C::RemainingDurationHours) => "Remaining Duration",
+        (None, C::FreeFloatHours) => "Free Float",
+        (None, c) => c.label(),
+    };
+    crate::lang::tr(own).into()
 }
 
 /// An activity's cell as expected: the value as the screen shows it, or nothing. SAM's screen words for a
@@ -1468,7 +1480,7 @@ fn planner_band(header: bool) -> Band {
     let sections = if header {
         vec![text(Align::Left, ""), text(Align::Center, ""), text(Align::Right, "[date] [time]")]
     } else {
-        vec![text(Align::Left, ""), text(Align::Center, "Page [page_number] of [total_pages]"), text(Align::Right, "")]
+        vec![text(Align::Left, ""), text(Align::Center, crate::lang::tr("Page [page_number] of [total_pages]")), text(Align::Right, "")]
     };
     Band { include_on: sam_domain::page_setup::IncludeOn::AllPages, height_in: if header { 0.25 } else { 0.5 }, dividers: true, sections }
 }
@@ -1776,7 +1788,7 @@ pub(crate) fn paint_page(painter: &egui::Painter, rect: egui::Rect, marks: &[Mar
             Mark::Picture { x, y, w, h, .. } => {
                 let r = egui::Rect::from_min_size(at(*x, *y), egui::vec2(w * z, h * z));
                 p.rect_filled(r, 0., egui::Color32::from_gray(228));
-                p.text(r.center(), egui::Align2::CENTER_CENTER, "Picture", egui::FontId::proportional((8. * z).max(1.)), egui::Color32::from_gray(90));
+                p.text(r.center(), egui::Align2::CENTER_CENTER, tr("Picture"), egui::FontId::proportional((8. * z).max(1.)), egui::Color32::from_gray(90));
             }
             Mark::Clip { x, y, w, h } => {
                 let r = egui::Rect::from_min_size(at(*x, *y), egui::vec2(w * z, h * z)).intersect(p.clip_rect());
@@ -1800,7 +1812,7 @@ use std::io::Write as _;
 pub(crate) fn printer_button(ui: &mut egui::Ui, enabled: bool) -> bool {
     cfg!(windows)
         && ui.add_enabled(enabled, crate::kit::cmd("Print…"))
-.on_hover_text("Choose a printer and pages in the Windows print dialog. Save PDF keeps a file instead.")
+.on_hover_text(tr("Choose a printer and pages in the Windows print dialog. Save PDF keeps a file instead."))
 .clicked()
 }
 
@@ -1822,7 +1834,7 @@ pub(crate) fn printer_ready() -> bool {
 /// The dialog's answer for a Print… press: close on a sent job, stay open on a cancel or an error.
 pub(crate) fn printer_outcome(result: Result<Option<usize>, String>) -> (bool, Option<Result<String, String>>) {
     match result {
-        Ok(Some(n)) => (true, Some(Ok(format!("Sent {n} page{} to the printer.", if n == 1 { "" } else { "s" })))),
+        Ok(Some(n)) => (true, Some(Ok(if n == 1 { "Sent 1 page to the printer.".to_owned() } else { format!("Sent {n} pages to the printer.") }))),
         Ok(None) => (false, None),
         Err(e) => (false, Some(Err(e))),
     }
@@ -1833,9 +1845,9 @@ pub(crate) fn timescale_box(ui: &mut egui::Ui, label: &str, value: &mut Option<S
     let mut text = value.clone().unwrap_or_default();
     ui.horizontal(|ui| {
         let caption = ui.label(format!("{label}:"));
-        ui.add(egui::TextEdit::singleline(&mut text).desired_width(crate::layout::W_MEDIUM).hint_text(if label.contains("Start") { "earliest start" } else { "latest finish" }))
+        ui.add(egui::TextEdit::singleline(&mut text).desired_width(crate::layout::W_MEDIUM).hint_text(if label.contains("Start") { tr("earliest start") } else { tr("latest finish") }))
 .labelled_by(caption.id)
-.on_hover_text("YYYY-MM-DD, or PS, PF, DD, CD, CW or CM. Empty: the earliest start or latest finish of the activities printed.");
+.on_hover_text(tr("YYYY-MM-DD, or PS, PF, DD, CD, CW or CM. Empty: the earliest start or latest finish of the activities printed."));
     });
     let trimmed = text.trim();
     *value = (!trimmed.is_empty()).then(|| trimmed.to_owned());
@@ -1863,7 +1875,7 @@ pub(crate) fn printed_now() -> (String, String) {
             let time = if dates.clock_24_hour { now.format("%H:%M") } else { now.format("%I:%M %p") };
             (crate::date_picker::shown(&stored, crate::date_picker::Kind::Date, Some(&dates)), time.to_string())
         }
-        None => (now.format("%d-%b-%y").to_string(), now.format("%I:%M %p").to_string()),
+        None => (crate::lang::day(now.format("%d-%b-%y").to_string()), now.format("%I:%M %p").to_string()),
     }
 }
 
@@ -1933,20 +1945,20 @@ impl App {
         }
         crate::theme::heading(ui, "Print");
         let Some(Ok(report)) = &self.layout_report else {
-            ui.label("There is no Activities view to print.");
+            ui.label(tr("There is no Activities view to print."));
             return (crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(), None);
         };
-        ui.small("Prints the Activities view as it shows now (the layout's columns, filter, Find, collapsed groups, bands, Gantt bars and timescale) to a PDF file or a printer.");
+        ui.small(tr("Prints the Activities view as it shows now (the layout's columns, filter, Find, collapsed groups, bands, Gantt bars and timescale) to a PDF file or a printer."));
         if report.layout.page.is_some() {
-            ui.small("This page setup started from the layout's own (Layouts > Page Setup keeps a page setup with a layout).");
+            ui.small(tr("This page setup started from the layout's own (Layouts > Page Setup keeps a page setup with a layout)."));
         }
         // r18: the same captioned boxes and radio buttons as Page Setup (the options were toggle buttons, the paper's caption
         // after its box and the margins a button reading "12.7 mm margins").
         crate::layout::section(ui, "Orientation", |ui| {
             ui.set_min_width(380.);
             ui.horizontal(|ui| {
-                ui.radio_value(&mut setup.landscape, false, "Portrait");
-                ui.radio_value(&mut setup.landscape, true, "Landscape");
+                ui.radio_value(&mut setup.landscape, false, tr("Portrait"));
+                ui.radio_value(&mut setup.landscape, true, tr("Landscape"));
             });
         });
         crate::layout::section(ui, "Paper", |ui| {
@@ -1954,9 +1966,9 @@ impl App {
             // Window rule 9: on the window's columns, as the Scaling rows below.
             ui.horizontal(|ui| {
                 let caption = crate::kit::label_cell(ui, "Paper size:");
-                egui::ComboBox::from_id_salt("print-paper").selected_text(setup.paper.label()).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("print-paper").selected_text(told(setup.paper.label())).show_ui(ui, |ui| {
                     for paper in Paper::ALL {
-                        ui.selectable_value(&mut setup.paper, paper, paper.label());
+                        ui.selectable_value(&mut setup.paper, paper, told(paper.label()));
                     }
                 }).response.labelled_by(caption.id);
             });
@@ -1972,14 +1984,14 @@ impl App {
         crate::layout::section(ui, "Print", |ui| {
             ui.set_min_width(380.);
             ui.horizontal(|ui| {
-                ui.radio_value(&mut setup.part, Part::TableAndChart, "Table and chart");
-                ui.radio_value(&mut setup.part, Part::TableOnly, "Table only");
-                ui.radio_value(&mut setup.part, Part::ChartOnly, "Chart only");
+                ui.radio_value(&mut setup.part, Part::TableAndChart, tr("Table and chart"));
+                ui.radio_value(&mut setup.part, Part::TableOnly, tr("Table only"));
+                ui.radio_value(&mut setup.part, Part::ChartOnly, tr("Chart only"));
             });
             ui.horizontal(|ui| {
-                ui.label("Page order:");
-                ui.radio_value(&mut setup.order, Order::DownThenOver, "Down, then over");
-                ui.radio_value(&mut setup.order, Order::OverThenDown, "Over, then down");
+                ui.label(tr("Page order:"));
+                ui.radio_value(&mut setup.order, Order::DownThenOver, tr("Down, then over"));
+                ui.radio_value(&mut setup.order, Order::OverThenDown, tr("Over, then down"));
             });
         });
         timescale_box(ui, "Timescale Start", &mut setup.timescale_start);
@@ -1987,33 +1999,32 @@ impl App {
         // A header or footer with the standard sections is edited in File > Page Setup; SAM's one-line text otherwise.
         for (name, band, text) in [("Header", setup.header_band.is_some(), &mut setup.header), ("Footer", setup.footer_band.is_some(), &mut setup.footer)] {
             if band {
-                ui.small(format!("{name}: set in File > Page Setup > {name}."));
+                ui.small(trs(format!("{name}: set in File > Page Setup > {name}.")));
             } else {
                 crate::dialogs::text_field(ui, name, text);
             }
         }
-        ui.small("In headers and footers, {project} shows the project name, {page} the page number, {pages} the number of pages and {date} the date. File > Page Setup sets the header and footer.");
+        ui.small(tr("In headers and footers, {project} shows the project name, {page} the page number, {pages} the number of pages and {date} the date. File > Page Setup sets the header and footer."));
         let (printed, time) = printed_now();
         let job = self.print_job(report, &printed, &time);
         let preview = plan_job(&job, setup);
         match &preview {
             Ok(p) => {
-                ui.label(format!(
-                    "{} page{}: {} down by {} across, at {:.0}% (about {} rows a page).",
+                ui.label(trs(format!(
+                    "Pages: {}, {} down by {} across, at {:.0}% (about {} rows a page).",
                     p.pages(),
-                    if p.pages() == 1 { "" } else { "s" },
                     p.pages_down,
                     p.pages_across,
                     p.scale * 100.,
                     p.rows_per_page
-));
+)));
             }
             Err(e) => {
-                ui.colored_label(crate::theme::CRITICAL, e);
+                ui.colored_label(crate::theme::CRITICAL, told(e));
             }
         }
         crate::dialogs::text_field(ui, "PDF path", path);
-        ui.small("Choose a new .pdf path; an existing file is never overwritten.");
+        ui.small(tr("Choose a new .pdf path; an existing file is never overwritten."));
         if printer_button(ui, preview.is_ok()) {
             let title = format!("{} - Activities", job.project);
             return printer_outcome(render(&job, setup).and_then(|out| send_to_printer(&title, &out.pdf, setup, out.plan.pages())));
@@ -2025,7 +2036,7 @@ impl App {
             }
             let out = render(&job, setup)?;
             crate::files::write_new_io(path.as_str(), &out.pdf).map_err(|e| format!("Cannot create {path}: {e}"))?;
-            Ok(format!("Printed {} page{} to {path}.", out.plan.pages(), if out.plan.pages() == 1 { "" } else { "s" }))
+            Ok(printed_pages(out.plan.pages(), &path.to_string()))
         });
         (cancel, outcome)
     }
@@ -2649,4 +2660,9 @@ pub(crate) mod tests {
             assert_eq!(opened, closed);
         }
     }
+}
+
+/// The answer to a finished print to a file.
+pub(crate) fn printed_pages(pages: usize, path: &str) -> String {
+    if pages == 1 { format!("Printed 1 page to {path}.") } else { format!("Printed {pages} pages to {path}.") }
 }

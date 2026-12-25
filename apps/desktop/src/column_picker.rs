@@ -1,6 +1,7 @@
 //! The layout dialog's custom columns and field pickers (INTERFACE-007, INTERFACE-014,
 //! INTERFACE-015): activity code, activity field, project code and resource code columns, the
 //! field choice of a filter rule and the ID choice of a group level. Edits the draft only.
+use crate::lang::{told, tr, word};
 use crate::theme::HintResponse;
 use eframe::egui;
 use sam_domain::{
@@ -121,10 +122,10 @@ pub fn rule_operators(rule: &FilterRule) -> Vec<FilterOperator> {
 pub fn rule_field_picker(ui: &mut egui::Ui, salt: impl std::hash::Hash + std::fmt::Debug, rule: &mut FilterRule, choices: &FieldChoices, label: &egui::Response) {
     let shown = rule.field.as_ref().map_or_else(|| rule.column.label().to_owned(), |f| choices.shown(f));
     egui::ComboBox::from_id_salt(salt)
-.selected_text(shown)
+.selected_text(word(shown))
 .show_ui(ui, |ui| {
             for c in sam_domain::layouts::ActivityColumn::ALL {
-                if ui.selectable_label(rule.field.is_none() && rule.column == c, c.label()).clicked() {
+                if ui.selectable_label(rule.field.is_none() && rule.column == c, told(c.label())).clicked() {
                     rule.column = c;
                     rule.field = None;
                 }
@@ -134,7 +135,7 @@ pub fn rule_field_picker(ui: &mut egui::Ui, salt: impl std::hash::Hash + std::fm
             }
             for (f, text) in &choices.fields {
                 let on = rule.field.as_ref().is_some_and(|r| r.source == f.source && r.id == f.id);
-                if ui.selectable_label(on, text).clicked() && !on {
+                if ui.selectable_label(on, told(text)).clicked() && !on {
                     rule.field = Some(f.clone());
                     rule.value.clear();
                     rule.high_value.clear();
@@ -148,7 +149,7 @@ pub fn rule_field_picker(ui: &mut egui::Ui, salt: impl std::hash::Hash + std::fm
 /// The custom columns of the layout dialog: reorder, remove and add. Returns after editing the
 /// draft's list; nothing is saved until the layout is.
 pub fn custom_columns_editor(ui: &mut egui::Ui, columns: &mut Vec<CustomField>, choices: &FieldChoices) {
-    egui::CollapsingHeader::new("Code and field columns").id_salt("layout-custom-columns").default_open(!columns.is_empty()).show(ui, |ui| {
+    egui::CollapsingHeader::new(tr("Code and field columns")).id_salt("layout-custom-columns").default_open(!columns.is_empty()).show(ui, |ui| {
         let mut swap = None;
         let mut remove = None;
         let count = columns.len();
@@ -172,13 +173,13 @@ pub fn custom_columns_editor(ui: &mut egui::Ui, columns: &mut Vec<CustomField>, 
         if let Some(i) = remove {
             columns.remove(i);
         }
-        let label = ui.label("Add code or field column");
+        let label = ui.label(tr("Add code or field column"));
         egui::ComboBox::from_id_salt("add-custom-column")
-.selected_text("Choose…")
+.selected_text(tr("Choose…"))
 .show_ui(ui, |ui| {
                 for (f, text) in &choices.fields {
                     let shown = columns.iter().any(|c| c.source == f.source && c.id == f.id);
-                    if !shown && columns.len() < MAX_CUSTOM_COLUMNS && ui.selectable_label(false, text).clicked() {
+                    if !shown && columns.len() < MAX_CUSTOM_COLUMNS && ui.selectable_label(false, told(text)).clicked() {
                         columns.push(f.clone());
                     }
                 }
@@ -186,9 +187,9 @@ pub fn custom_columns_editor(ui: &mut egui::Ui, columns: &mut Vec<CustomField>, 
 .response
 .labelled_by(label.id);
         if choices.fields.is_empty() {
-            ui.small("This project has no activity codes, activity fields, project codes or resource codes yet.");
+            ui.small(tr("This project has no activity codes, activity fields, project codes or resource codes yet."));
         } else {
-            ui.small("Each column shows the value the activity has: its code value, its field value, the project's code value, or the code value of its primary resource. A blank cell means it has none. These columns come after the standard columns, are not totalled in group headings and cannot be sorted on.");
+            ui.small(tr("Each column shows the value the activity has: its code value, its field value, the project's code value, or the code value of its primary resource. A blank cell means it has none. These columns come after the standard columns, are not totalled in group headings and cannot be sorted on."));
         }
     });
 }

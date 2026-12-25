@@ -215,7 +215,7 @@ pub fn blank<'a>(size: f32) -> egui::Atom<'a> {
 
 /// Whether a menu item is a choice or a toggle that shows its check mark instead of an icon.
 pub fn is_choice(cmd: Cmd) -> bool {
-    matches!(cmd, Cmd::RecentProject(_) | Cmd::ToggleToolbar(_) | Cmd::ProjectsFilter(_) | Cmd::ProjectsGroup(_) | Cmd::ProjectsColumns(_) | Cmd::ProjectsGroupBy(_) | Cmd::ShowTop(_) | Cmd::ShowBottom(_) | Cmd::LaunchDocument | Cmd::LaunchPart(_) | Cmd::AdditionalActivities | Cmd::ChartTemplate(0..=3))
+    matches!(cmd, Cmd::Language(_) | Cmd::RecentProject(_) | Cmd::ToggleToolbar(_) | Cmd::ProjectsFilter(_) | Cmd::ProjectsGroup(_) | Cmd::ProjectsColumns(_) | Cmd::ProjectsGroupBy(_) | Cmd::ShowTop(_) | Cmd::ShowBottom(_) | Cmd::LaunchDocument | Cmd::LaunchPart(_) | Cmd::AdditionalActivities | Cmd::ChartTemplate(0..=3))
 }
 
 /// The icon of the menu command a dialog or section title names ("Schedule" for Tools > Schedule..., "Calendars"
@@ -534,6 +534,7 @@ fn command_icon(cmd: Cmd, caption: &str, list: &[Entry]) -> Option<IconId> {
         Cmd::TextSizeDown => I::TextSmaller,
         Cmd::TextSizeStandard => I::TextStandard,
         Cmd::HighContrast => I::Contrast,
+        Cmd::Language(_) => return None,
         Cmd::ResetToolbars => I::ToolbarsReset,
         Cmd::AssignmentsWindow => I::Assignments,
         Cmd::AssignBaselines => I::BaselineAssign,

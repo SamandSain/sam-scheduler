@@ -41,7 +41,8 @@ pub struct LookAheadReport {
     pub activities: usize,
 }
 
-use super::read::{Ctx, group_rows, length_text, parse_day, show, show_actual, started};
+use super::read::{Ctx, group_rows, length_text, parse_day, said_actual, show, started};
+use sam_lang::{tr, trs};
 use super::{Options, Period, PeriodUsed};
 use crate::Result;
 use crate::report_page::{Align, Bar, Cell, Column, Page, Row, Span, Tone};
@@ -144,12 +145,20 @@ pub(super) fn build(ctx: &Ctx, opts: &Options) -> Result<LookAheadReport> {
 pub(super) fn page(report: &LookAheadReport, opts: &Options, printed: &str) -> Page {
     let h = &report.header;
     let mut page = Page::new(&h.title, &format!("{} \u{00B7} {}", h.project_name, h.project_id), printed);
-    page.meta.push(format!("Data date {}", show(&h.data_date)));
+    page.meta.push(trs(format!("Data date {}", show(&h.data_date))));
     if let Some(p) = &h.period {
-        page.meta.push(format!("Period {} to {}", show(&p.from), show(&p.to)));
+        page.meta.push(trs(format!("Period {} to {}", show(&p.from), show(&p.to))));
     }
-    page.meta.push(format!("{}{}", if opts.only_unfinished { "Unfinished work" } else { "All work in the period" }, if opts.group_by_wbs { " by WBS" } else { "" }));
-    let col = |t: &str, share: f32, align: Align| Column { title: t.into(), share, align, ticks: vec![] };
+    page.meta.push(
+        tr(match (opts.only_unfinished, opts.group_by_wbs) {
+            (true, true) => "Unfinished work by WBS",
+            (true, false) => "Unfinished work",
+            (false, true) => "All work in the period by WBS",
+            (false, false) => "All work in the period",
+        })
+.into(),
+);
+    let col = |t: &str, share: f32, align: Align| Column { title: tr(t).into(), share, align, ticks: vec![] };
     let mut columns = vec![
         col("Activity", 4.6, Align::Left),
         col("Name", 14.0, Align::Left),
@@ -163,7 +172,7 @@ pub(super) fn page(report: &LookAheadReport, opts: &Options, printed: &str) -> P
     }
     page.table.columns = columns;
     if report.groups.iter().all(|g| g.rows.is_empty()) {
-        page.notes.push("No unfinished work starts or runs in this period.".into());
+        page.notes.push(tr("No unfinished work starts or runs in this period.").into());
     }
     let of_days = report.days.len();
     for g in &report.groups {
@@ -183,8 +192,8 @@ pub(super) fn page(report: &LookAheadReport, opts: &Options, printed: &str) -> P
                 Cell::Text(r.activity_id.clone()),
                 Cell::Text(r.name.clone()),
                 Cell::Number(length_text(r.remaining_days)),
-                Cell::Date(show_actual(&r.start, started(&r.status))),
-                Cell::Date(show_actual(&r.finish, r.status == "completed")),
+                Cell::Date(said_actual(&r.start, started(&r.status))),
+                Cell::Date(said_actual(&r.finish, r.status == "completed")),
                 float,
             ];
             if opts.bars {
@@ -193,7 +202,7 @@ pub(super) fn page(report: &LookAheadReport, opts: &Options, printed: &str) -> P
                         let baseline = if opts.baseline_bars { baseline_span(report, r) } else { None };
                         Cell::Bar(Bar { first_day: f, days: l - f + 1, of_days, critical: r.critical, done: r.done as f32, baseline })
                     }
-                    _ => Cell::Note("before this period".into()),
+                    _ => Cell::Note(tr("before this period").into()),
                 });
             }
             page.table.rows.push(Row::Cells { cells });

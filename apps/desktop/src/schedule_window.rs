@@ -9,6 +9,7 @@
 //! The standard behaviour writes its log when it schedules: text (UTF-8 with a byte-order mark and CRLF as expected) or, with As Html, the same
 //! report as an HTML page. Overwrite existing replaces the file; Append to existing adds the new report after it.
 //! View Log opens the file with the program Windows uses for it as expected.
+use crate::lang::tr;
 use eframe::egui;
 use std::io::Write;
 use std::path::Path;
@@ -68,24 +69,24 @@ pub(crate) fn set_own_data_date(ctx: &egui::Context, own: bool) {
 /// to all open projects" chosen.
 pub(crate) fn data_date_section(ui: &mut egui::Ui, projects: usize, own: &mut bool, date: &mut String) {
     crate::layout::form_grid("schedule-window-dates").num_columns(2).show(ui, |ui| {
-        let caption = ui.label("Project(s) to schedule");
+        let caption = ui.label(tr("Project(s) to schedule"));
         crate::compat_fields::greyed_field(ui, &projects.to_string(), "Project(s) to schedule", 137.).labelled_by(caption.id);
         ui.end_row();
-        ui.radio_value(own, true, "All Projects use their own data date");
+        ui.radio_value(own, true, tr("All Projects use their own data date"));
         ui.end_row();
-        ui.radio_value(own, false, "Apply selected data date to all open projects");
+        ui.radio_value(own, false, tr("Apply selected data date to all open projects"));
         // The 25.12 release and 22.12 report the date box enabled with either choice,
         // so it is always typeable; the date is used only with "Apply selected data date to all open projects".
         ui.add(crate::date_picker::DateEdit::new(date, crate::date_picker::Kind::DateTime).name("Current Data Date").width(160.));
         ui.end_row();
-        let caption = ui.label("Project Forecast Start Date");
+        let caption = ui.label(tr("Project Forecast Start Date"));
         crate::compat_fields::greyed_field(ui, "", "Project Forecast Start Date", 137.).labelled_by(caption.id);
         ui.end_row();
     });
     // SAM keeps no project forecast start, so the standard check box stays greyed as the standard behaviour shows it without one.
     let mut set_forecast = false;
-    ui.add_enabled(false, egui::Checkbox::new(&mut set_forecast, "Set Data Date and Planned Start to Project Forecast Start during scheduling"))
-.on_disabled_hover_text("The project has no Project Forecast Start Date.");
+    ui.add_enabled(false, egui::Checkbox::new(&mut set_forecast, tr("Set Data Date and Planned Start to Project Forecast Start during scheduling")))
+.on_disabled_hover_text(tr("The project has no Project Forecast Start Date."));
 }
 
 /// The log file box with its "...", shared by the Schedule and Level Resources windows: The standard behaviour keeps the box typeable with
@@ -93,7 +94,7 @@ pub(crate) fn data_date_section(ui: &mut egui::Ui, projects: usize, own: &mut bo
 pub(crate) fn log_file_row(ui: &mut egui::Ui, log: &mut LogOptions, width: f32) {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 2.;
-        ui.add(egui::TextEdit::singleline(&mut log.path).desired_width(width)).accessible_name("Log file");
+        ui.add(egui::TextEdit::singleline(&mut log.path).desired_width(width)).accessible_name(tr("Log file"));
         if crate::compat_fields::lookup_button(ui, "Select Log File", log.on)
             && let Some(chosen) = crate::file_picker::pick(crate::file_picker::Kind::Save, "Log file", &log.path)
         {
@@ -101,7 +102,7 @@ pub(crate) fn log_file_row(ui: &mut egui::Ui, log: &mut LogOptions, width: f32) 
         }
     });
     if crate::app::in_tryout() {
-        ui.small("In the browser the log is downloaded as a file with this name.");
+        ui.small(tr("In the browser the log is downloaded as a file with this name."));
     }
 }
 
@@ -109,15 +110,15 @@ pub(crate) fn log_file_row(ui: &mut egui::Ui, log: &mut LogOptions, width: f32) 
 pub(crate) fn log_section(ui: &mut egui::Ui, log: &mut LogOptions) {
     crate::kit::rule(ui);
     ui.horizontal(|ui| {
-        ui.checkbox(&mut log.on, "Log to file");
+        ui.checkbox(&mut log.on, tr("Log to file"));
         ui.add_space(crate::layout::SP_XL);
-        ui.add_enabled(log.on, egui::Checkbox::new(&mut log.html, "As Html"));
+        ui.add_enabled(log.on, egui::Checkbox::new(&mut log.html, tr("As Html")));
     });
     log_file_row(ui, log, 330.);
     ui.add_enabled_ui(log.on, |ui| {
         ui.horizontal(|ui| {
-            ui.radio_value(&mut log.append, false, "Overwrite existing");
-            ui.radio_value(&mut log.append, true, "Append to existing");
+            ui.radio_value(&mut log.append, false, tr("Overwrite existing"));
+            ui.radio_value(&mut log.append, true, tr("Append to existing"));
         });
     });
 }

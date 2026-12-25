@@ -9,6 +9,7 @@
 //! editor writes is trusted: the notebook saves only what the sanitizer returns, and
 //! the preview shows exactly that. Fonts, colours and alignment are not offered
 //! (not mapped from the standard behaviour; behaviour).
+use crate::lang::tr;
 use eframe::egui;
 use egui::text::{CCursor, CCursorRange};
 
@@ -214,43 +215,43 @@ pub fn show(ui: &mut egui::Ui, id_salt: &str, state: &mut EditorState, text: &mu
             ("Numbered", Format::Numbered),
             ("Clear formatting", Format::Clear),
         ] {
-            if ui.small_button(name).on_hover_text("Applies to the selected text, or at the caret").clicked() {
+            if ui.small_button(crate::lang::tr(name)).on_hover_text(tr("Applies to the selected text, or at the caret")).clicked() {
                 pending = Some(format);
             }
         }
     });
     ui.horizontal(|ui| {
-        let link = ui.label("Link address");
-        ui.add(egui::TextEdit::singleline(&mut state.link_url).hint_text("https://").desired_width(crate::layout::W_MEDIUM)).labelled_by(link.id);
-        if ui.small_button("Insert link").clicked() && !state.link_url.trim().is_empty() {
+        let link = ui.label(tr("Link address"));
+        ui.add(egui::TextEdit::singleline(&mut state.link_url).hint_text(tr("https://")).desired_width(crate::layout::W_MEDIUM)).labelled_by(link.id);
+        if ui.small_button(tr("Insert link")).clicked() && !state.link_url.trim().is_empty() {
             pending = Some(Format::Link(state.link_url.trim().to_owned()));
         }
     });
     ui.horizontal(|ui| {
-        let src = ui.label("Image address");
-        ui.add(egui::TextEdit::singleline(&mut state.image_src).hint_text("https://").desired_width(crate::layout::W_MEDIUM)).labelled_by(src.id);
-        let alt = ui.label("Description");
+        let src = ui.label(tr("Image address"));
+        ui.add(egui::TextEdit::singleline(&mut state.image_src).hint_text(tr("https://")).desired_width(crate::layout::W_MEDIUM)).labelled_by(src.id);
+        let alt = ui.label(tr("Description"));
         ui.add(egui::TextEdit::singleline(&mut state.image_alt).desired_width(crate::layout::W_MEDIUM)).labelled_by(alt.id);
-        if ui.small_button("Insert image").clicked() && !state.image_src.trim().is_empty() {
+        if ui.small_button(tr("Insert image")).clicked() && !state.image_src.trim().is_empty() {
             pending = Some(Format::Image { src: state.image_src.trim().to_owned(), alt: state.image_alt.trim().to_owned() });
         }
     });
     ui.horizontal(|ui| {
         let (mut r, mut c) = (state.rows(), state.cols());
-        let rows_label = ui.label("Table rows");
+        let rows_label = ui.label(tr("Table rows"));
         ui.add(egui::DragValue::new(&mut r).range(1..=20)).labelled_by(rows_label.id);
-        let cols_label = ui.label("columns");
+        let cols_label = ui.label(tr("columns"));
         ui.add(egui::DragValue::new(&mut c).range(1..=10)).labelled_by(cols_label.id);
         state.table_rows = r;
         state.table_cols = c;
-        if ui.small_button("Insert table").clicked() {
+        if ui.small_button(tr("Insert table")).clicked() {
             pending = Some(Format::Table { rows: r, cols: c });
         }
     });
     let mut changed = false;
     let output = egui::TextEdit::multiline(text).id(id).desired_rows(rows).desired_width(480.0).code_editor().show(ui);
     // The text box is named for assistive technology (and for a test that looks it up).
-    output.response.clone().widget_info(|| egui::WidgetInfo::labeled(egui::Role::MultilineTextInput, true, "HTML note text"));
+    output.response.clone().widget_info(|| egui::WidgetInfo::labeled(egui::Role::MultilineTextInput, true, tr("HTML note text")));
     changed |= output.response.changed();
     if let Some(format) = pending {
         let selection = egui::TextEdit::load_state(&ctx, id)

@@ -5,6 +5,7 @@
 //! Replace and Replace All stage their edits through the Global Change preview and apply route
 //! (`Session::preview_global_names` / `apply_global_names_preview`), so each press is one reviewed, undoable step and
 //! checks for unfinished drafts. It changes activity names only, including those on imported schedules.
+use crate::lang::tr;
 use crate::grid_role::CellWidth;
 
 use crate::app::App;
@@ -100,17 +101,18 @@ impl App {
         ui.horizontal_top(|ui| {
             ui.vertical(|ui| {
                 egui::Grid::new("replace-fields").num_columns(2).spacing([6., 8.]).show(ui, |ui| {
-                    let what = ui.label("Find what:");
-                    ui.add(egui::TextEdit::singleline(&mut draft.find).cell_width(171.)).labelled_by(what.id);
+                    let what = ui.label(tr("Find what:"));
+                    let first = ui.add(egui::TextEdit::singleline(&mut draft.find).cell_width(171.)).labelled_by(what.id);
+                    crate::kit::first_field(ui, &first);
                     ui.end_row();
-                    let with = ui.label("Replace with:");
+                    let with = ui.label(tr("Replace with:"));
                     ui.add(egui::TextEdit::singleline(&mut draft.with).cell_width(171.)).labelled_by(with.id);
                     ui.end_row();
                 });
                 ui.add_space(crate::layout::SP_SM);
                 // The standard Edit > Replace is Windows' own Replace dialog: both options are check boxes (its template's auto
-                ui.checkbox(&mut draft.whole_word, "Match whole word only");
-                ui.checkbox(&mut draft.match_case, "Match case");
+                ui.checkbox(&mut draft.whole_word, tr("Match whole word only"));
+                ui.checkbox(&mut draft.match_case, tr("Match case"));
             });
             ui.add_space(crate::layout::SP_SM);
             ui.vertical(|ui| {

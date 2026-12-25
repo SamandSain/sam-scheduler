@@ -8,6 +8,7 @@
 //! and Review Changes lists the change exactly as before. A refused value is reported and the field shows the
 //! activity's value again. The header and General fields are named "Details..." for screen readers and tests, so
 //! they stay apart from the Add Activity dialog's fields of the same captions.
+use crate::lang::{told, tr, word};
 use crate::activity_form::Form;
 use crate::app::App;
 use crate::date_picker::Kind;
@@ -42,7 +43,7 @@ fn group<R>(ui: &mut egui::Ui, title: &str, body: impl FnOnce(&mut egui::Ui) -> 
     crate::layout::group_frame(ui)
 .inner_margin(egui::Margin::symmetric(8, 6))
 .show(ui, |ui| {
-            crate::theme::strong(ui, title);
+            crate::theme::strong(ui, told(title));
             body(ui)
         })
 .inner
@@ -137,7 +138,7 @@ impl App {
                 let size = egui::vec2(26., 13.);
                 // r18: a plain up and down arrow, as the reference draws them (the move icons shrank to unreadable marks).
                 let arrow = |ui: &mut egui::Ui, up: bool, name: &str| {
-                    let r = ui.add(egui::Button::new("").min_size(size)).on_hover_text(name).accessible_name(name);
+                    let r = ui.add(egui::Button::new("").min_size(size)).on_hover_text(name).accessible_name(told(name));
                     let c = r.rect.center();
                     let (dy, color) = (if up { -1. } else { 1. }, if r.hovered() { crate::theme::BLUE } else { crate::theme::INK });
                     ui.painter().add(egui::Shape::convex_polygon(
@@ -154,7 +155,7 @@ impl App {
                     step = Some(true);
                 }
             });
-            ui.label("Activity");
+            ui.label(tr("Activity"));
             if let Some(id) = compat_fields::commit_field(ui, ("detail-activity-id", a.id.as_str()), &a.id, "Details Activity ID", 110., editable) {
                 self.commit_general(d, a, |f| f.id = id.trim().to_owned());
             }
@@ -163,7 +164,7 @@ impl App {
                 self.commit_general(d, a, |f| f.name = name.trim().to_owned());
             }
             ui.add_space(crate::layout::SP_XL);
-            ui.label("Project");
+            ui.label(tr("Project"));
             compat_fields::shown_field(ui, &d.input.project.id, "Details Project", 160.);
         });
         ui.add_space(crate::layout::SP_XS);
@@ -195,7 +196,7 @@ impl App {
         let id = a.id.as_str();
         crate::layout::table_grid(("activity-general", id)).num_columns(4).show(ui, |ui| {
             for caption in ["Activity Type", "Duration Type", "% Complete Type", "Activity Calendar"] {
-                ui.label(caption);
+                ui.label(told(caption));
             }
             ui.end_row();
             if let Some(kind) = compat_fields::commit_choice(ui, ("general-activity-type", id), &a.activity_type, &ACTIVITY_TYPES, "Details Activity Type", 190., editable) {
@@ -240,7 +241,7 @@ impl App {
             });
             ui.end_row();
             for caption in ["WBS", "Responsible Manager", "Primary Resource"] {
-                ui.label(caption);
+                ui.label(told(caption));
             }
             ui.end_row();
             ui.horizontal(|ui| {
@@ -321,12 +322,12 @@ impl App {
             ui.vertical(|ui| {
                 group(ui, "Duration", |ui| {
                     crate::layout::table_grid(("status-duration", id)).num_columns(2).show(ui, |ui| {
-                        ui.label("Original");
+                        ui.label(tr("Original"));
                         if let Some(typed) = compat_fields::commit_field(ui, ("status-original", id), &shown(Some(i64::from(a.duration_hours.minutes()))), "Original Duration", 90., editable && !fixed_duration) {
                             self.commit_original(d, a, &typed);
                         }
                         ui.end_row();
-                        ui.label("Actual");
+                        ui.label(tr("Actual"));
                         let actual_shown = if started { actual_minutes } else { Some(0) };
                         if let Some(typed) = compat_fields::commit_field(ui, ("status-actual", id), &shown(actual_shown), "Actual Duration", 90., editable && started && draft.takes_actual_duration()) {
                             match compat_fields::duration_typed(&typed, calendar) {
@@ -335,7 +336,7 @@ impl App {
                             }
                         }
                         ui.end_row();
-                        ui.label("Remaining");
+                        ui.label(tr("Remaining"));
                         if let Some(typed) = compat_fields::commit_field(ui, ("status-remaining", id), &shown(remaining_minutes), "Remaining Duration", 90., editable && !finished && !fixed_duration) {
                             match compat_fields::duration_typed(&typed, calendar) {
                                 Ok(minutes) => self.commit_progress(d, a, CellChange::Remaining(sam_domain::work_time::format_minutes(minutes))),
@@ -344,7 +345,7 @@ impl App {
                         }
                         ui.end_row();
                         // At Complete is Actual plus Remaining; typing it sets Remaining (the standard behaviour).
-                        ui.label("At Complete");
+                        ui.label(tr("At Complete"));
                         let at_complete = remaining_minutes.map(|r| r + if started { actual_minutes.unwrap_or(0) } else { 0 });
                         if let Some(typed) = compat_fields::commit_field(ui, ("status-at-complete", id), &shown(at_complete), "At Complete Duration", 90., editable && !finished && !fixed_duration) {
                             let actual = if started { actual_minutes.unwrap_or(0) } else { 0 };
@@ -360,7 +361,7 @@ impl App {
                 group(ui, "Float", |ui| {
                     crate::layout::table_grid(("status-float", id)).num_columns(2).show(ui, |ui| {
                         for (caption, key) in [("Total Float", "total_float_hr_cnt"), ("Free Float", "free_float_hr_cnt")] {
-                            ui.label(caption);
+                            ui.label(told(caption));
                             let value = match crate::gantt::FloatValue::activity(&self.calculated(id, key), finished) {
                                 crate::gantt::FloatValue::Hours(hours) => crate::rate_display::duration_text(&hours),
                                 _ => String::new(),
@@ -376,7 +377,7 @@ impl App {
                     crate::layout::table_grid(("status-status", id)).num_columns(4).show(ui, |ui| {
                         // Started and its date. A start milestone's one date is its Actual Start (ticks Finished with it).
                         let mut on = started;
-                        let start_box = ui.add_enabled(editable && !(a.activity_type == "finish_milestone"), egui::Checkbox::new(&mut on, "Started"));
+                        let start_box = ui.add_enabled(editable && !(a.activity_type == "finish_milestone"), egui::Checkbox::new(&mut on, tr("Started")));
                         if start_box.changed() {
                             // A milestone is Not Started or Completed; a task's tick makes it In Progress, its clearing
                             // Not Started (both actual dates cleared).
@@ -397,7 +398,7 @@ impl App {
                             "units" => "Units %",
                             _ => "Duration %",
                         };
-                        ui.label(percent_caption);
+                        ui.label(told(percent_caption));
                         // Shown to two decimals at most, as the standard behaviour shows a percentage (66.67%, 100%); SAM keeps the exact value.
                         let percent = sam_domain::percent_complete::activity_percent(a).ok().flatten().map(|p| match p.parse::<f64>() {
                             Ok(v) => format!("{}%", format!("{:.2}", v).trim_end_matches('0').trim_end_matches('.')),
@@ -414,7 +415,7 @@ impl App {
                         // Finished and its date: The standard behaviour offers Finished once Started is ticked.
                         let mut done = finished;
                         let finish_open = editable && (started || a.activity_type == "finish_milestone") && a.activity_type != "start_milestone";
-                        if ui.add_enabled(finish_open, egui::Checkbox::new(&mut done, "Finished")).changed() {
+                        if ui.add_enabled(finish_open, egui::Checkbox::new(&mut done, tr("Finished"))).changed() {
                             let change = match (done, milestone(a)) {
                                 (true, _) => CellChange::Status("completed".into()),
                                 (false, true) => CellChange::NotStarted,
@@ -426,19 +427,19 @@ impl App {
                         if let Some(date) = compat_fields::commit_date(ui, ("status-finish", id), &finish, "Actual Finish", Kind::DateTime, editable && finished && a.activity_type != "start_milestone", Some(&early_finish)) {
                             self.commit_progress(d, a, CellChange::ActualFinish(date));
                         }
-                        ui.label("Suspend");
+                        ui.label(tr("Suspend"));
                         let suspend = a.suspend_date.clone().unwrap_or_default();
                         let suspend_open = editable && started && !finished && draft.takes_details() && d.source_xer.is_none();
                         if let Some(date) = compat_fields::commit_date(ui, ("status-suspend", id), &suspend, "Suspend", Kind::DateTime, suspend_open, None) {
                             self.commit_progress(d, a, CellChange::Suspend(date));
                         }
                         ui.end_row();
-                        ui.label("Exp Finish");
+                        ui.label(tr("Exp Finish"));
                         let expected = a.expected_finish.clone().unwrap_or_default();
                         if let Some(date) = compat_fields::commit_date(ui, ("status-expected", id), &expected, "Expected Finish", Kind::DateTime, editable && !finished && draft.takes_details(), Some(&early_finish)) {
                             self.commit_progress(d, a, CellChange::ExpectedFinish(date));
                         }
-                        ui.label("Resume");
+                        ui.label(tr("Resume"));
                         let resume = a.resume_date.clone().unwrap_or_default();
                         if let Some(date) = compat_fields::commit_date(ui, ("status-resume", id), &resume, "Resume", Kind::DateTime, editable && started && !finished && draft.takes_details(), None) {
                             self.commit_progress(d, a, CellChange::Resume(date));
@@ -455,7 +456,7 @@ impl App {
 .map(|r| r.relationship_conflicts().map(|v| v.iter().map(|c| c.message(|date| crate::gantt::display_date_time(date, false))).collect::<Vec<_>>().join("\n")).unwrap_or_else(|e| e))
 .unwrap_or_default();
         if !conflicts.is_empty() {
-            ui.colored_label(crate::theme::NEGATIVE_FLOAT, conflicts);
+            ui.colored_label(crate::theme::NEGATIVE_FLOAT, told(conflicts));
         }
     }
 
@@ -474,7 +475,7 @@ impl App {
         };
         group(ui, "Constraints", |ui| {
             crate::layout::table_grid(("status-constraints", id)).num_columns(4).show(ui, |ui| {
-                ui.label("Primary");
+                ui.label(tr("Primary"));
                 let list = compat_fields::primary_constraints_for(&a.activity_type);
                 // SAM's rule for which activities take a constraint (the retired Edit constraint button's).
                 let primary_open = editable && held && a.status != "completed" && crate::constraint_dialog::edit_support(a).is_ok();
@@ -489,7 +490,7 @@ impl App {
                         };
                     });
                 }
-                ui.label("Secondary");
+                ui.label(tr("Secondary"));
                 let secondary_open = editable && held && primary_kind.is_some_and(|k| k.can_be_secondary());
                 let secondary_list: &[Choice] = &compat_fields::SECONDARY_CONSTRAINTS;
                 if let Some(chosen) = compat_fields::commit_choice(ui, ("status-secondary", id), &key(secondary.map(|(k, _)| k)), secondary_list, "Secondary Constraint", 170., secondary_open) {
@@ -504,13 +505,13 @@ impl App {
                     });
                 }
                 ui.end_row();
-                ui.label("Date");
+                ui.label(tr("Date"));
                 let primary_date = date_of(primary);
                 let primary_dated = primary_kind.is_some_and(|k| k.takes_date());
                 if let Some(date) = compat_fields::commit_date(ui, ("status-primary-date", id), &primary_date, "Primary Constraint Date", Kind::DateTime, editable && held && primary_dated, None) {
                     self.commit_constraints(d, a, |draft| draft.date = date);
                 }
-                ui.label("Date");
+                ui.label(tr("Date"));
                 let secondary_date = date_of(secondary);
                 if let Some(date) = compat_fields::commit_date(ui, ("status-secondary-date", id), &secondary_date, "Secondary Constraint Date", Kind::DateTime, secondary_open && secondary.is_some(), None) {
                     self.commit_constraints(d, a, |draft| draft.secondary_date = date);
@@ -521,7 +522,7 @@ impl App {
                 //.
                 let saved = crate::constraint_dialog::Draft::new(a).with_descriptions(d);
                 for (slot, kind) in [(0usize, primary_kind), (1, secondary.map(|(k, _)| k))] {
-                    let label = ui.label("Description");
+                    let label = ui.label(tr("Description"));
                     if let Some(audit) = &saved.audit[slot] {
                         label.on_hover_text(audit);
                     }
@@ -565,9 +566,9 @@ impl App {
         let mut chosen = ui.data(|d| d.get_temp::<usize>(key)).unwrap_or(0).min(CHOICES.len() - 1);
         let rows = self.session.as_ref().map(|s| sam_commands::activity_summary::status_rows(s, &a.id));
         crate::layout::group_frame(ui).show(ui, |ui| ui.vertical(|ui| {
-            ui.menu_button(CHOICES[chosen], |ui| {
+            ui.menu_button(word(CHOICES[chosen]), |ui| {
                 for (i, caption) in CHOICES.iter().enumerate() {
-                    if ui.button(*caption).clicked() {
+                    if ui.button(told(*caption)).clicked() {
                         chosen = i;
                         ui.close();
                     }
@@ -588,7 +589,7 @@ impl App {
                     ("Remaining", value(|r| &r.remaining)),
                     ("At Complete", value(|r| &r.at_completion)),
                 ] {
-                    ui.label(caption);
+                    ui.label(told(caption));
                     compat_fields::shown_field(ui, &text, &format!("{} {caption}", CHOICES[chosen]), 110.);
                     ui.end_row();
                 }

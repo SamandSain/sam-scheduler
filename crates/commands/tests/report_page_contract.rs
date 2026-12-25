@@ -1,6 +1,6 @@
 //! The report page writer: a table longer than a page repeats its header and never ends a page on a band; the PDF starts
 //! with %PDF and has the page count the layout says; the footer numbers pages across pages. Written now, run at the end.
-use sam_commands::report_page::{Align, Cell, Column, Mark, Page, PageMarks, Paper, PaperSize, Row, lay_out, pdf};
+use sam_commands::report_page::{Align, Cell, Column, Figure, Mark, Page, PageMarks, Paper, PaperSize, Row, Tone, lay_out, pdf};
 
 fn long_page(bands: usize, per_band: usize) -> Page {
     let mut page = Page::new("Long report", "Invented Project \u{00B7} INV-1", "04-May-27");
@@ -278,4 +278,30 @@ fn mixed_names_keep_one_span_around_visual_direction_runs() {
     assert_eq!(runs.len(), 2);
     assert_eq!(runs[0].concat(), "Δ");
     assert_eq!(runs[1].concat(), "حدث جديد עברית ".chars().rev().collect::<String>());
+}
+
+/// A long note is printed whole, line under line, and the table still starts below it; a long figure is set smaller, not cut.
+#[test]
+fn a_long_note_wraps_and_a_long_figure_is_set_smaller() {
+    let sentence = "Link each open activity to the work that must happen before it and to the work that waits for it. ";
+    let mut page = Page::new("Schedule Health", "Invented \u{b7} INV", "04-May-27");
+    page.figures = vec![Figure { label: "Result".into(), value: "11 of 13 counted checks pass".into(), note: None, tone: Tone::Plain }; 4];
+    page.notes = vec![sentence.repeat(12)];
+    page.table.columns = vec![Column { title: "Activity".into(), share: 1.0, align: Align::Left, ticks: vec![] }];
+    page.table.rows = (0..40).map(|n| Row::Cells { cells: vec![Cell::Text(format!("A{n}"))] }).collect();
+    for landscape in [true, false] {
+        let paper = Paper { size: PaperSize::A4, landscape };
+        let marks = lay_out(&[page.clone()], paper);
+        let texts: Vec<(f32, String)> = marks[0].marks.iter().filter_map(|m| match m { Mark::Text { y, text, .. } => Some((*y, text.clone())), _ => None }).collect();
+        let printed = texts.iter().map(|(_, t)| t.as_str()).collect::<Vec<_>>().join(" ");
+        assert!(printed.contains(sentence.repeat(12).trim()), "the whole note is on the page: {printed}");
+        assert!(texts.iter().any(|(_, t)| t == "11 of 13 counted checks pass"), "the figure is whole");
+        let note_end = texts.iter().filter(|(_, t)| t.ends_with("waits for it.") || t.contains("activity to the work")).map(|(y, _)| *y).fold(0.0, f32::max);
+        let head = texts.iter().find(|(_, t)| t == "Activity").unwrap().0;
+        assert!(head > note_end, "the table starts under the note");
+        let rows: usize = marks.iter().flat_map(|p| &p.marks).filter(|m| matches!(m, Mark::Text { text, .. } if text.starts_with('A') && text[1..].parse::<usize>().is_ok())).count();
+        assert_eq!(rows, 40, "every row is printed once");
+        let (_, height) = paper.points();
+        assert!(texts.iter().all(|(y, _)| *y <= height - 30.0), "nothing runs off the page");
+    }
 }

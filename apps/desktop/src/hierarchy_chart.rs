@@ -2,6 +2,7 @@
 //! Resources windows can show their rows as a tree of boxes. `parents_from_depths` builds the tree
 //! from the rows the table already shows, `place` applies Arrange Children and Align Children, and
 //! `show` draws it. Presentation only: nothing here changes a schedule input.
+use crate::lang::{told, tr, trs};
 use crate::app::{App, View};
 use crate::chart_boxes::*;
 use crate::menus::Cmd;
@@ -204,9 +205,9 @@ fn color(c: [u8; 3]) -> Color32 {
 pub fn show(ui: &mut egui::Ui, kind: ChartKind, state: &ChartState, nodes: &[Node]) -> Option<(String, bool)> {
     if nodes.is_empty() {
         ui.label(match kind {
-            ChartKind::Projects => "No projects to show in the chart.",
-            ChartKind::Wbs => "No WBS elements to show in the chart.",
-            ChartKind::Resources => "No resources to show in the chart.",
+            ChartKind::Projects => tr("No projects to show in the chart."),
+            ChartKind::Wbs => tr("No WBS elements to show in the chart."),
+            ChartKind::Resources => tr("No resources to show in the chart."),
         });
         return None;
     }
@@ -302,15 +303,15 @@ pub fn dialogs(ctx: &egui::Context, kind: ChartKind, state: &mut ChartState) -> 
     let mut refusal = None;
     match &mut dialog {
         ChartDialog::Template(draft) => {
-            let shown = egui::Window::new("Chart Box Template").collapsible(false).show(ctx, |ui| crate::theme::window_body(ui, |ui| {
-                ui.label(format!("Reusable chart box for the {} window.", kind.title()));
+            let shown = egui::Window::new(tr("Chart Box Template")).collapsible(false).show(ctx, |ui| crate::theme::window_body(ui, |ui| {
+                ui.label(trs(format!("Reusable chart box for the {} window.", kind.title())));
                 ui.horizontal(|ui| {
-                    let label = ui.label("Name");
+                    let label = ui.label(tr("Name"));
                     ui.text_edit_singleline(&mut draft.name).labelled_by(label.id);
                 });
                 for field in BoxField::ALL {
                     let mut on = draft.fields.contains(&field);
-                    if ui.checkbox(&mut on, field.label()).changed() {
+                    if ui.checkbox(&mut on, told(field.label())).changed() {
                         if on {
                             draft.fields.push(field);
                         } else {
@@ -318,7 +319,7 @@ pub fn dialogs(ctx: &egui::Context, kind: ChartKind, state: &mut ChartState) -> 
                         }
                     }
                 }
-                ui.small("Fields show in the order they were ticked.");
+                ui.small(tr("Fields show in the order they were ticked."));
                 ui.horizontal(|ui| {
                     if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Save and use"), crate::kit::cmd("Save and use")).clicked() {
                         match state.save_template(kind, draft.clone()) {
@@ -337,7 +338,7 @@ pub fn dialogs(ctx: &egui::Context, kind: ChartKind, state: &mut ChartState) -> 
             }
         }
         ChartDialog::FontAndColors(look) => {
-            let shown = egui::Window::new("Chart Font and Colors").collapsible(false).show(ctx, |ui| crate::theme::window_body(ui, |ui| {
+            let shown = egui::Window::new(tr("Chart Font and Colors")).collapsible(false).show(ctx, |ui| crate::theme::window_body(ui, |ui| {
                 // The standard Edit Font & Color box for the box text (the Font dialog offers the sizes the chart draws), then
                 // the Color dialog for the box fill and the lines.
                 let mut font = crate::compat_pickers::FontChoice { size: look.font_size.round() as u8, color: look.text, ..Default::default() };
@@ -347,10 +348,10 @@ pub fn dialogs(ctx: &egui::Context, kind: ChartKind, state: &mut ChartState) -> 
                     look.text = font.color;
                 }
                 crate::layout::form_grid("chart-colors").num_columns(2).show(ui, |ui| {
-                    ui.label("Box fill");
+                    ui.label(tr("Box fill"));
                     crate::compat_pickers::color_button(ui, "chart-fill", "Box fill", &mut look.fill);
                     ui.end_row();
-                    ui.label("Lines");
+                    ui.label(tr("Lines"));
                     crate::compat_pickers::color_button(ui, "chart-lines", "Lines", &mut look.line);
                     ui.end_row();
                 });

@@ -3,6 +3,7 @@
 //! the project is saved only through the server's Preview and Commit; a layout of your own keeps
 //! the expected-revision save. A Viewer reads shared layouts and cannot change them. Each call runs
 //! on its own thread so the dialog never blocks. Layouts never change project data.
+use crate::lang::{told, tr, trs};
 use super::Lan;
 use crate::theme::HintResponse;
 use eframe::egui;
@@ -201,13 +202,13 @@ impl Panel {
         let mut exit = Exit::Stay;
         let Some(listing) = self.listing.clone() else {
             match &self.error {
-                Some(error) => ui.colored_label(crate::theme::COPPER_TEXT, error),
-                None => ui.label("Loading the layouts of this shared project…"),
+                Some(error) => ui.colored_label(crate::theme::COPPER_TEXT, told(error)),
+                None => ui.label(tr("Loading the layouts of this shared project…")),
             };
-            if ui.button("Reload layouts").clicked() {
+            if ui.button(tr("Reload layouts")).clicked() {
                 self.refresh(&ctx, client, id);
             }
-            if ui.button("Back to the layout editor").clicked() {
+            if ui.button(tr("Back to the layout editor")).clicked() {
                 exit = Exit::Back;
             }
             return exit;
@@ -218,10 +219,10 @@ impl Panel {
         if !editor {
             ui.colored_label(
                 crate::theme::COPPER_TEXT,
-                "You are a Viewer on this project: layouts shared with the project are read-only. You can still keep layouts of your own.",
+                tr("You are a Viewer on this project: layouts shared with the project are read-only. You can still keep layouts of your own."),
 );
         }
-        ui.small("Layouts only change how things look; nothing here changes the project. A layout shared with the project is checked on the server before it is saved.");
+        ui.small(tr("Layouts only change how things look; nothing here changes the project. A layout shared with the project is checked on the server before it is saved."));
         crate::dialogs::text_field(ui, "Layout name", name);
         let idle = !self.busy() && self.review.is_none();
         let mut ask: Option<Request> = None;
@@ -229,19 +230,19 @@ impl Panel {
         egui::ScrollArea::vertical().id_salt("shared-layout-list").max_height(120.).show(ui, |ui| {
             crate::layout::table_grid("shared-layout-grid").striped(true).show(ui, |ui| {
                 if listing.records.is_empty() {
-                    ui.label("No layouts are saved on the server for this project yet.");
+                    ui.label(tr("No layouts are saved on the server for this project yet."));
                     ui.end_row();
                 }
                 for record in &listing.records {
                     let shared = record.scope == Scope::Project;
-                    ui.label(if shared { "Shared with project" } else { "Mine" });
+                    ui.label(if shared { tr("Shared with project") } else { tr("Mine") });
                     ui.label(format!("{}", record.name));
-                    if ui.button("Open").with_hint(format!("Load {} into the editor above", record.name)).clicked() {
+                    if ui.button(tr("Open")).with_hint(format!("Load {} into the editor above", record.name)).clicked() {
                         open = Some(record.clone());
                     }
                     let (to, label) = if shared { (Scope::User, "Copy to mine") } else { (Scope::Project, "Copy to project") };
                     let copy_allowed = idle && (to == Scope::User || editor);
-                    if ui.add_enabled(copy_allowed, egui::Button::new(label))
+                    if ui.add_enabled(copy_allowed, egui::Button::new(told(label)))
 .with_disabled_hint(if idle { "Only a project Editor can share a layout with the project" } else { "Finish the open review first" })
 .clicked()
                     {
@@ -250,13 +251,13 @@ impl Panel {
                             action: Action::Copy { from_scope: record.scope, from_name: record.name.clone(), from_revision: record.revision } });
                     }
                     let change_allowed = idle && (!shared || editor);
-                    if ui.add_enabled(change_allowed, egui::Button::new("Delete"))
+                    if ui.add_enabled(change_allowed, egui::Button::new(tr("Delete")))
 .with_disabled_hint(if idle { "Only a project Editor can delete a layout shared with the project" } else { "Finish the open review first" })
 .clicked()
                     {
                         ask = Some(Request { scope: record.scope, name: record.name.clone(), expected_revision: record.revision, action: Action::Delete });
                     }
-                    if ui.add_enabled(change_allowed && !name.is_empty() && *name != record.name, egui::Button::new("Rename to Layout name"))
+                    if ui.add_enabled(change_allowed && !name.is_empty() && *name != record.name, egui::Button::new(tr("Rename to Layout name")))
 .with_disabled_hint("Type a different Layout name above, then rename")
 .clicked()
                     {
@@ -274,14 +275,14 @@ impl Panel {
         }
         crate::layout::button_strip(ui, |ui| {
             let can_name = !name.is_empty() && layout.validate().is_ok();
-            if ui.add_enabled(idle && can_name, egui::Button::new("Save to my layouts").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.)))
+            if ui.add_enabled(idle && can_name, egui::Button::new(tr("Save to my layouts")).min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.)))
 .with_disabled_hint("Give the layout a name and a valid setup first")
 .clicked()
             {
                 ask = Some(Request { scope: Scope::User, name: name.clone(), expected_revision: record_revision(&listing, Scope::User, name),
                     action: Action::Save { layout: layout.clone() } });
             }
-            if ui.add_enabled(idle && can_name && editor, egui::Button::new("Share with project…").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.)))
+            if ui.add_enabled(idle && can_name && editor, egui::Button::new(tr("Share with project…")).min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.)))
 .with_disabled_hint(if editor { "Give the layout a name and a valid setup first" } else { "Viewers cannot change layouts shared with the project" })
 .clicked()
             {
@@ -301,14 +302,14 @@ impl Panel {
         if let Some(review) = &self.review {
             crate::layout::section(ui, "Review before saving", |ui| {
                 ui.label(&review.preview.action);
-                ui.label(format!("Seen by: {}", review.preview.who_sees));
+                ui.label(trs(format!("Seen by: {}", review.preview.who_sees)));
                 for line in &review.preview.settings {
-                    ui.small(line);
+                    ui.small(told(line));
                 }
                 if !review.preview.replaces.is_empty() {
-                    ui.label("This replaces:");
+                    ui.label(tr("This replaces:"));
                     for line in &review.preview.replaces {
-                        ui.small(line);
+                        ui.small(told(line));
                     }
                 }
             });
@@ -316,8 +317,8 @@ impl Panel {
             let mut cancel = false;
             ui.horizontal(|ui| {
                 let label = if review.request.scope == Scope::Project { "Approve and save shared layout" } else { "Approve and save layout" };
-                approve = ui.add_enabled(!self.busy(), egui::Button::new(label)).clicked();
-                cancel = ui.button("Cancel review").clicked();
+                approve = ui.add_enabled(!self.busy(), egui::Button::new(told(label))).clicked();
+                cancel = ui.button(tr("Cancel review")).clicked();
             });
             if approve {
                 let approval = PreviewCommit { request: review.request.clone(), preview_sha256: review.preview.preview_sha256.clone() };
@@ -329,17 +330,17 @@ impl Panel {
             }
         }
         if let Some(error) = &self.error {
-            ui.colored_label(crate::theme::COPPER_TEXT, error);
+            ui.colored_label(crate::theme::COPPER_TEXT, told(error));
         }
         if let Some(notice) = &self.notice {
-            ui.small(notice);
+            ui.small(told(notice));
         }
         ui.separator();
         ui.horizontal(|ui| {
-            if ui.button("Back to the layout editor").clicked() {
+            if ui.button(tr("Back to the layout editor")).clicked() {
                 exit = Exit::Back;
             }
-            if ui.button("Close").clicked() {
+            if ui.button(tr("Close")).clicked() {
                 exit = Exit::Close;
             }
         });

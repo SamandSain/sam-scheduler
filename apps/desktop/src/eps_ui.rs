@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs, word};
 use std::{collections::BTreeMap, path::PathBuf};
 
 use eframe::egui;
@@ -151,7 +152,7 @@ impl Mode {
 
 fn labelled_edit(ui: &mut egui::Ui, caption: &str, value: &mut String, enabled: bool) {
     ui.horizontal(|ui| {
-        let label = ui.label(caption);
+        let label = ui.label(told(caption));
         ui.add_enabled(enabled, egui::TextEdit::singleline(value)).labelled_by(label.id);
     });
 }
@@ -175,7 +176,7 @@ const EPS_GREYED: &str = "Not offered in the EPS window, which is a table of the
 
 fn eps_menu(ui: &mut egui::Ui, on: bool, can_paste: bool, act: &mut Option<EpsAct>) {
     let greyed = |ui: &mut egui::Ui, label: &str| {
-        ui.add_enabled(false, crate::kit::cmd(label)).on_disabled_hover_text(EPS_GREYED);
+        ui.add_enabled(false, crate::kit::cmd(label)).on_disabled_hover_text(told(EPS_GREYED));
     };
     greyed(ui, "Details");
     greyed(ui, "Chart View");
@@ -220,7 +221,7 @@ fn eps_display_menu(ui: &mut egui::Ui) {
             let shortcut = match *label { "Find" => "Ctrl+F", _ => "" };
             // No shortcut text when there is none: an empty one leaves a trailing space in the item's name.
             let button = crate::kit::cmd(*label);
-            ui.add_enabled(false, if shortcut.is_empty() { button } else { button.shortcut_text(crate::menus::key_label(shortcut)) }).on_disabled_hover_text(EPS_GREYED);
+            ui.add_enabled(false, if shortcut.is_empty() { button } else { button.shortcut_text(crate::menus::key_label(shortcut)) }).on_disabled_hover_text(told(EPS_GREYED));
         }
     }
 }
@@ -245,7 +246,7 @@ pub(crate) fn eps_name(name: &str) -> String {
     if name.chars().any(char::is_alphanumeric) { name.trim().to_owned() } else { "(no name)".to_owned() }
 }
 fn eps_name_text(name: &str) -> egui::RichText {
-    if name.chars().any(char::is_alphanumeric) { egui::RichText::new(name) } else { egui::RichText::new("(no name)").color(crate::theme::SECONDARY) }
+    if name.chars().any(char::is_alphanumeric) { egui::RichText::new(name) } else { egui::RichText::new(tr("(no name)")).color(crate::theme::SECONDARY) }
 }
 /// "Name (ID)" for an EPS node in a group band or a drop-down; the ID is left out when it is blank.
 pub(crate) fn eps_label(name: &str, id: &str) -> String {
@@ -261,8 +262,8 @@ fn choose_node(
     // The EPS as an indented tree in its saved sibling order (EPS-3); a node being moved and its branch are
     // left out, so it cannot be placed under itself.
     let rows = tree(directory, exclude);
-    egui::ComboBox::from_label(caption).selected_text(display).height(320.).show_ui(ui, |ui| {
-        ui.selectable_value(selected, None, empty);
+    egui::ComboBox::from_label(told(caption)).selected_text(word(display)).height(320.).show_ui(ui, |ui| {
+        ui.selectable_value(selected, None, told(empty));
         for (depth, id) in rows {
             let name = directory.nodes.get(&id).map_or_else(|| eps_name(""), |n| eps_name(&n.name));
             // The tree's depth is shown by indentation; the item's accessible name is the node without it.
@@ -377,8 +378,8 @@ impl Editor {
                         let tree_frame = crate::layout::group_frame(ui).show(ui, |ui| {
                             ui.set_width(list_w);
                             ui.horizontal(|ui| {
-                                crate::theme::left_cell(ui, [150., 18.], egui::Label::new(egui::RichText::new("EPS ID").family(crate::theme::semibold_family())));
-                                ui.label(egui::RichText::new("EPS Name").family(crate::theme::semibold_family()));
+                                crate::theme::left_cell(ui, [150., 18.], egui::Label::new(egui::RichText::new(tr("EPS ID")).family(crate::theme::semibold_family())));
+                                ui.label(egui::RichText::new(tr("EPS Name")).family(crate::theme::semibold_family()));
                             });
                             egui::ScrollArea::vertical().id_salt("eps-tree").max_height(260.).show(ui, |ui| {
                                 let root_on = root_chosen && pending.is_none();
@@ -398,7 +399,7 @@ impl Editor {
                                     let text = format!("{}{id}", "    ".repeat(depth));
                                     let on = selected.as_deref() == Some(id.as_str()) && pending.is_none();
                                     let row = crate::file_grid::columns_row(ui, on, &format!("{id} · {name}"), |ui| {
-                                        crate::theme::left_cell(ui, [150., 18.], egui::Label::new(text.as_str()).selectable(false));
+                                        crate::theme::left_cell(ui, [150., 18.], egui::Label::new(told(text.as_str())).selectable(false));
                                         ui.add(egui::Label::new(eps_name_text(name)).selectable(false));
                                     });
                                     if row.clicked() || row.secondary_clicked() {
@@ -420,7 +421,7 @@ impl Editor {
                         // The selected node's fields under the tree, edited in place.
                         let node = selected.as_ref().and_then(|id| saved.nodes.get(id).map(|n| (id.clone(), n.clone())));
                         ui.horizontal(|ui| {
-                            ui.label("EPS ID");
+                            ui.label(tr("EPS ID"));
                             match (pending.as_mut(), &node) {
                                 (Some(p), _) => {
                                     if let Some(typed) = crate::compat_fields::commit_field(ui, ("eps-pending-id", p.parent.clone()), &p.id, "EPS ID", 110., true) {
@@ -442,7 +443,7 @@ impl Editor {
                                     crate::compat_fields::shown_field(ui, "", "EPS ID", 110.);
                                 }
                             }
-                            ui.label("EPS Name");
+                            ui.label(tr("EPS Name"));
                             match (pending.as_mut(), &node) {
                                 (Some(p), _) => {
                                     if let Some(typed) = crate::compat_fields::commit_field(ui, ("eps-pending-name", p.parent.clone()), &p.name, "EPS Name", 260., true) {
@@ -470,7 +471,7 @@ impl Editor {
                             }
                         });
                         ui.horizontal(|ui| {
-                            ui.label("Responsible Manager");
+                            ui.label(tr("Responsible Manager"));
                             // The OBS element chosen for this node (the OBS dialog's EPS responsible managers).
                             // The root's manager is kept under the OBS's root key, as Projects > Details keeps it.
                             let manager_key = if root_chosen { Some(sam_domain::eps::ROOT_KEY.to_owned()) } else { selected.clone() };
@@ -478,7 +479,7 @@ impl Editor {
                             crate::compat_fields::shown_field(ui, &current, "Responsible Manager", 300.);
                             // The standard "..." button beside the box opens Select Responsible Manager.
                             let can = selected.is_some() && pending.is_none() && self.obs.is_some() && self.picker.is_none();
-                            if ui.add_enabled(can, egui::Button::new("...")).accessible_name("Select Responsible Manager").clicked() {
+                            if ui.add_enabled(can, egui::Button::new("...")).accessible_name(tr("Select Responsible Manager")).clicked() {
                                 // The standard lookup opens with a row current (the node's manager, else the OBS's first element), so
                                 let current = manager_key.as_ref().and_then(|id| self.obs.as_ref().and_then(|o| o.eps_managers.get(id).cloned()));
                                 let first = self.obs.as_ref().and_then(|o| o.tree().into_iter().next().map(|(_, id)| id));
@@ -500,7 +501,7 @@ impl Editor {
                                 crate::theme::heading(ui, "Select Responsible Manager");
                                 crate::kit::display_menu(ui, "Display: Current EPS/Projects", |ui| {
                                     for off in ["Columns", "Table Font and Row...", "Filter By", "Expand All", "Collapse All"] {
-                                        ui.add_enabled(false, egui::Button::new(off)).on_disabled_hover_text("Not in SAM's version of this window: the list keeps its own columns, font and order");
+                                        ui.add_enabled(false, egui::Button::new(off)).on_disabled_hover_text(tr("Not in SAM's version of this window: the list keeps its own columns, font and order"));
                                     }
                                     crate::kit::rule(ui);
                                     if ui.add(crate::kit::cmd("Remove Manager")).clicked() {
@@ -511,7 +512,7 @@ impl Editor {
                                 });
                                 ui.horizontal(|ui| {
                                     ui.add_space(70.);
-                                    let typed = ui.add(egui::TextEdit::singleline(&mut find).desired_width(crate::layout::W_MEDIUM)).on_hover_text("Type to find an OBS element");
+                                    let typed = ui.add(egui::TextEdit::singleline(&mut find).desired_width(crate::layout::W_MEDIUM)).on_hover_text(tr("Type to find an OBS element"));
                                     if typed.changed() && !find.trim().is_empty() {
                                         let word = find.trim().to_lowercase();
                                         if let Some((_, id)) = obs.tree().into_iter().find(|(_, id)| obs.nodes.get(id).is_some_and(|n| n.name.to_lowercase().contains(&word))) {
@@ -522,7 +523,7 @@ impl Editor {
                                 ui.horizontal_top(|ui| {
                                     let tree = crate::theme::group_box(ui, |ui| {
                                         ui.set_min_size(egui::vec2(238., 208.));
-                                        crate::theme::strong(ui, "OBS Name");
+                                        crate::theme::strong(ui, tr("OBS Name"));
                                         egui::ScrollArea::vertical().id_salt("eps-manager-tree").max_height(190.).show(ui, |ui| {
                                             for (depth, id) in obs.tree() {
                                                 let name = obs.nodes.get(&id).map_or("", |n| n.name.as_str());
@@ -537,7 +538,7 @@ impl Editor {
                                                 }
                                             }
                                             if obs.nodes.is_empty() {
-                                                ui.label("The OBS is empty: add elements in Enterprise > OBS.");
+                                                ui.label(tr("The OBS is empty: add elements in Enterprise > OBS."));
                                             }
                                         });
                                     });
@@ -546,20 +547,20 @@ impl Editor {
                                     ui.vertical(|ui| {
                                         let size = egui::vec2(24., 22.);
                                         ui.add_space(crate::layout::SP_XS);
-                                        if ui.add_enabled(choice.is_some(), egui::Button::new(crate::icons::atom(crate::icons::IconId::Ok, 16.)).min_size(size)).on_hover_text("Select").accessible_name("Select").clicked() {
+                                        if ui.add_enabled(choice.is_some(), egui::Button::new(crate::icons::atom(crate::icons::IconId::Ok, 16.)).min_size(size)).on_hover_text(tr("Select")).accessible_name(tr("Select")).clicked() {
                                             done = Some(true);
                                         }
-                                        if ui.add(egui::Button::new(crate::icons::atom(crate::icons::IconId::Cancel, 16.)).min_size(size)).on_hover_text("Cancel").accessible_name("Cancel").clicked() {
+                                        if ui.add(egui::Button::new(crate::icons::atom(crate::icons::IconId::Cancel, 16.)).min_size(size)).on_hover_text(tr("Cancel")).accessible_name(tr("Cancel")).clicked() {
                                             done = Some(false);
                                         }
-                                        if ui.add(egui::Button::new(crate::icons::atom(crate::icons::IconId::Help, 16.)).min_size(size)).on_hover_text("Help").accessible_name("Help").clicked() {
+                                        if ui.add(egui::Button::new(crate::icons::atom(crate::icons::IconId::Help, 16.)).min_size(size)).on_hover_text(tr("Help")).accessible_name(tr("Help")).clicked() {
                                             help = !help;
                                         }
                                     });
                                 });
                                 if help {
                                     let t = crate::dialog_help::topic("dlg-dictionaries");
-                                    ui.small(t.title);
+                                    ui.small(told(t.title));
                                     ui.small(t.body);
                                 }
                             });
@@ -581,7 +582,7 @@ impl Editor {
                         if *confirm_delete && let Some((id, n)) = &node {
                             // asks before it deletes.
                             ui.horizontal(|ui| {
-                                ui.label(format!("Delete EPS node {id} ({}) and everything under it?", n.name));
+                                ui.label(trs(format!("Delete EPS node {id} ({}) and everything under it?", n.name)));
                                 // Enter answers Yes, the standard default button of the question.
                                 if ui.add(crate::kit::cmd("Yes")).clicked() || crate::dialogs::enter_pressed(ui) {
                                     let mut change = empty(saved);
@@ -694,7 +695,7 @@ impl Editor {
             }
             Mode::Placement { project, target } => {
                 if show_heading { crate::theme::heading(ui, "Project Placement"); }
-                ui.label(format!("Project {project}"));
+                ui.label(trs(format!("Project {project}")));
                 choose_node(ui, "EPS destination", "Unplaced", target, saved, None);
                 let (save, cancel) = crate::dialogs::footer(ui, "Save Placement");
                 let mut change = empty(saved);
@@ -952,7 +953,7 @@ impl Shared {
         self.origin = crate::sign_in_ui::fixed_origin(std::mem::take(&mut self.origin));
         crate::sign_in_ui::status(ui, &self.origin);
         if app.lan.busy() {
-            ui.label("Contacting the SAM server…");
+            ui.label(tr("Contacting the SAM server…"));
             return (false, None);
         }
         if let Some((request, preview)) = &self.review {
@@ -987,10 +988,10 @@ impl Shared {
         }
         if let Some(namespaces) = &self.namespaces {
             if namespaces.is_empty() {
-                ui.label("This account has no EPS management grants.");
+                ui.label(tr("This account has no EPS management grants."));
             } else {
                 let previous = self.namespace.clone();
-                egui::ComboBox::from_label("EPS namespace")
+                egui::ComboBox::from_label(tr("EPS namespace"))
 .selected_text(self.namespace.as_deref().unwrap_or("Select namespace"))
 .show_ui(ui, |ui| {
                         for namespace in namespaces {
@@ -1008,12 +1009,12 @@ impl Shared {
         let close;
         if let Some(editor) = &mut self.directory {
             let previous = self.project.clone();
-            egui::ComboBox::from_label("EPS operation")
+            egui::ComboBox::from_label(tr("EPS operation"))
 .selected_text(self.project.as_deref().unwrap_or("Edit nodes"))
 .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut self.project, None, "Edit nodes");
+                    ui.selectable_value(&mut self.project, None, tr("Edit nodes"));
                     for project in &self.projects {
-                        ui.selectable_value(&mut self.project, Some(project.clone()), format!("Place {project}"));
+                        ui.selectable_value(&mut self.project, Some(project.clone()), trs(format!("Place {project}")));
                     }
                 });
             if self.project != previous {
@@ -1053,9 +1054,9 @@ impl Shared {
         &mut self, app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, request: EpsRequest, preview: EpsPreview,
 ) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Review Changes");
-        ui.label(format!("Shared EPS namespace {}", preview.namespace));
+        ui.label(trs(format!("Shared EPS namespace {}", preview.namespace)));
         for line in &preview.lines {
-            ui.label(line);
+            ui.label(told(line));
         }
         let (confirm, cancel) = crate::dialogs::footer(ui, "Confirm");
         if cancel {

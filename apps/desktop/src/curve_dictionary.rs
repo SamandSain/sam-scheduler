@@ -4,6 +4,7 @@
 //! saves nothing; attaching a curve to an assignment stays on the dedicated distribution routes.
 //! Saving or removing a curve is one `edit_resource_details` command shown in Review Changes with
 //! distribution authority (`sam_commands` desktop review), so Undo/Redo and Commit apply as for any edit.
+use crate::lang::{told, tr, trs, word};
 use crate::grid_role::CellWidth;
 use crate::{app::App, dialogs::Dialog, rate_display::exact, theme::*};
 use eframe::egui;
@@ -126,10 +127,10 @@ impl App {
         // A shared project's curve changes go to the server's resource Preview like other resource details (B28).
         let ok = rows.is_ok() && (self.can_edit_project());
         if let Err(e) = &rows {
-            ui.colored_label(CRITICAL, e);
+            ui.colored_label(CRITICAL, told(e));
         }
         if self.lan.active() && !self.lan.can_edit() {
-            ui.colored_label(COPPER_TEXT, "This account can read the curves of this shared project but not change them.");
+            ui.colored_label(COPPER_TEXT, tr("This account can read the curves of this shared project but not change them."));
         }
         let curves: Vec<(String, String, Vec<u32>)> = rows
 .iter()
@@ -196,7 +197,7 @@ impl App {
 );
         if let Some(bar) = &panel.display {
             egui::Popup::menu(bar).show(|ui| {
-                ui.add_enabled(false, egui::Button::selectable(true, "Resource Curves"));
+                ui.add_enabled(false, egui::Button::selectable(true, tr("Resource Curves")));
             });
         }
         if let Some((id, open)) = pick {
@@ -230,10 +231,11 @@ impl App {
                     ui.vertical(|ui| {
                         ui.set_max_width(560.);
                         crate::layout::form_grid("curve-fields").show(ui, |ui| {
-                            let l = ui.label("Curve ID");
-                            ui.add_enabled(!d.replace, egui::TextEdit::singleline(&mut d.id).desired_width(crate::layout::W_MEDIUM)).labelled_by(l.id);
+                            let l = ui.label(tr("Curve ID"));
+                            let first = ui.add_enabled(!d.replace, egui::TextEdit::singleline(&mut d.id).desired_width(crate::layout::W_MEDIUM)).labelled_by(l.id);
+                            crate::kit::first_field(ui, &first);
                             ui.end_row();
-                            let l = ui.label("Curve Name");
+                            let l = ui.label(tr("Curve Name"));
                             ui.add(egui::TextEdit::singleline(&mut d.name).desired_width(crate::layout::W_LONG)).labelled_by(l.id);
                             ui.end_row();
                         });
@@ -248,7 +250,7 @@ impl App {
                                     }
                                 }
                             });
-                            ui.weak("Whole numbers from 0 to 1,000,000; at least one above zero.");
+                            ui.weak(tr("Whole numbers from 0 to 1,000,000; at least one above zero."));
                         });
                         if d.replace {
                             ui.add_space(crate::layout::SP_SM);
@@ -259,7 +261,7 @@ impl App {
                             preview_section(ui, doc, &curves, &mut m.preview);
                         }
                         if d.discard {
-                            ui.colored_label(COPPER_TEXT, "Discard this unsaved curve?");
+                            ui.colored_label(COPPER_TEXT, tr("Discard this unsaved curve?"));
                             ui.horizontal(|ui| {
                                 if ui.add(crate::kit::cmd("Discard curve draft")).clicked() {
                                     back = true;
@@ -302,8 +304,8 @@ impl App {
             // Delete asks first, in a small window of its own.
             let ask = crate::theme::Modal::new(egui::Id::new("project-curve-delete")).show(ui.ctx(), |ui| {
                 crate::theme::heading(ui, "Delete Resource Curve");
-                ui.label(format!("Delete curve {id}?"));
-                ui.weak("Assignments that already use this curve keep their own copy of it.");
+                ui.label(trs(format!("Delete curve {id}?")));
+                ui.weak(tr("Assignments that already use this curve keep their own copy of it."));
                 ui.add_space(crate::layout::SP_SM);
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = crate::layout::SP_SM;
@@ -352,7 +354,7 @@ impl App {
 /// Density shape and the exact percent of units per 5% of duration.
 fn profile_section(ui: &mut egui::Ui, doc: &sam_domain::workspace::ProjectDocument, id: &str, weights: &[u32]) {
     crate::kit::rule(ui);
-    crate::theme::strong(ui, format!("Profile of {id}"));
+    crate::theme::strong(ui, trs(format!("Profile of {id}")));
     let (response, painter) = ui.allocate_painter(egui::vec2(21. * 14., 56.), egui::Sense::hover());
     let top = weights.iter().copied().max().unwrap_or(1).max(1) as f32;
     for (i, w) in weights.iter().enumerate() {
@@ -363,7 +365,7 @@ fn profile_section(ui: &mut egui::Ui, doc: &sam_domain::workspace::ProjectDocume
     }
     match sam_commands::resource_distribution::curve_profile(doc, id) {
         Ok(p) => {
-            ui.small("Percent of the assignment's units in each 5% of duration (sums to 100):");
+            ui.small(tr("Percent of the assignment's units in each 5% of duration (sums to 100):"));
             egui::ScrollArea::horizontal().id_salt("curve-profile").show(ui, |ui| {
                 crate::layout::table_grid("curve-profile-grid").striped(true).show(ui, |ui| {
                     for i in 0..p.percent_per_five.len() {
@@ -378,21 +380,21 @@ fn profile_section(ui: &mut egui::Ui, doc: &sam_domain::workspace::ProjectDocume
             });
         }
         Err(e) => {
-            ui.colored_label(CRITICAL, e);
+            ui.colored_label(CRITICAL, told(e));
         }
     }
 }
 
 /// Read-only preview of one curve over one assignment in the chosen timescale.
 fn preview_section(ui: &mut egui::Ui, doc: &sam_domain::workspace::ProjectDocument, curves: &[(String, String, Vec<u32>)], p: &mut Preview) {
-    crate::theme::strong(ui, "Preview on an assignment");
+    crate::theme::strong(ui, tr("Preview on an assignment"));
     let pairs = assignments(doc);
     if pairs.is_empty() {
         crate::list_dialog::empty_note(ui, "This project has no resource assignments to preview a curve on.");
     }
     ui.horizontal_wrapped(|ui| {
         egui::ComboBox::from_id_salt("curve-preview-assignment")
-.selected_text(if p.activity_id.is_empty() { "Choose an assignment".to_string() } else { format!("{} | {}", p.activity_id, p.resource_id) })
+.selected_text(told(if p.activity_id.is_empty() { "Choose an assignment".to_string() } else { format!("{} | {}", p.activity_id, p.resource_id) }))
 .show_ui(ui, |ui| {
                 for (a, r) in &pairs {
                     if ui.selectable_label(p.activity_id == *a && p.resource_id == *r, format!("{a} | {r}")).clicked() {
@@ -402,22 +404,22 @@ fn preview_section(ui: &mut egui::Ui, doc: &sam_domain::workspace::ProjectDocume
                 }
             })
 .response
-.accessible_name("Preview assignment");
+.accessible_name(tr("Preview assignment"));
         egui::ComboBox::from_id_salt("curve-preview-curve")
-.selected_text(if p.curve_id.is_empty() { "Choose a curve".to_string() } else { sam_domain::resource_distribution::curve_display_id(&p.curve_id) })
+.selected_text(told(if p.curve_id.is_empty() { "Choose a curve".to_string() } else { sam_domain::resource_distribution::curve_display_id(&p.curve_id) }))
 .show_ui(ui, |ui| {
                 for (id, name, _) in curves {
                     ui.selectable_value(&mut p.curve_id, id.clone(), format!("{} | {name}", sam_domain::resource_distribution::curve_display_id(id)));
                 }
             })
 .response
-.accessible_name("Preview curve");
-        ui.label("Timescale");
-        egui::ComboBox::from_id_salt("curve-preview-scale").selected_text(p.scale.name()).show_ui(ui, |ui| {
+.accessible_name(tr("Preview curve"));
+        ui.label(tr("Timescale"));
+        egui::ComboBox::from_id_salt("curve-preview-scale").selected_text(word(p.scale.name())).show_ui(ui, |ui| {
             for t in Timescale::ALL {
                 ui.selectable_value(&mut p.scale, t, t.name());
             }
-        }).response.accessible_name("Preview timescale");
+        }).response.accessible_name(tr("Preview timescale"));
         let ready = !p.activity_id.is_empty() && !p.curve_id.is_empty();
         if ui.add_enabled(ready, crate::kit::cmd("Preview buckets")).clicked() {
             let request = CurveRequest {
@@ -431,22 +433,22 @@ fn preview_section(ui: &mut egui::Ui, doc: &sam_domain::workspace::ProjectDocume
     });
     let Some((hash, result)) = &p.result else { return };
     if *hash != document_hash(doc) {
-        ui.colored_label(CRITICAL, "Inputs changed. Press Preview buckets again; previous values are hidden.");
+        ui.colored_label(CRITICAL, tr("Inputs changed. Press Preview buckets again; previous values are hidden."));
         return;
     }
     match result {
         Err(e) => {
-            ui.colored_label(CRITICAL, e);
+            ui.colored_label(CRITICAL, told(e));
         }
         Ok(r) => {
-            ui.label(format!("{} on {} | {} | Planned {} | Remaining {}", r.curve_name, r.activity_id, r.resource_id, crate::rate_display::units(&r.planned_units_hours), crate::rate_display::units(&r.remaining_units_hours)))
-.on_hover_text(format!("Planned {} h, remaining {} h (exact)", exact(&r.planned_units_hours), exact(&r.remaining_units_hours)));
-            ui.small("Units in your Units Format (Edit > User Preferences > Time Units); exact hours in each hover.");
+            ui.label(trs(format!("{} on {} | {} | Planned {} | Remaining {}", r.curve_name, r.activity_id, r.resource_id, crate::rate_display::units(&r.planned_units_hours), crate::rate_display::units(&r.remaining_units_hours))))
+.on_hover_text(trs(format!("Planned {} h, remaining {} h (exact)", exact(&r.planned_units_hours), exact(&r.remaining_units_hours))));
+            ui.small(tr("Units in your Units Format (Edit > User Preferences > Time Units); exact hours in each hover."));
             egui::ScrollArea::both().id_salt("curve-buckets").max_height(240.).show(ui, |ui| {
                 crate::layout::table_grid("curve-bucket-grid").striped(true).show(ui, |ui| {
-                    crate::theme::strong(ui, "Bucket");
-                    crate::theme::strong(ui, "Planned");
-                    crate::theme::strong(ui, "Remaining");
+                    crate::theme::strong(ui, tr("Bucket"));
+                    crate::theme::strong(ui, tr("Planned"));
+                    crate::theme::strong(ui, tr("Remaining"));
                     ui.end_row();
                     for b in &r.buckets {
                         ui.label(&b.bucket.label);

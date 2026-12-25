@@ -4,6 +4,7 @@
 //! command, so it takes the same reviewed route as every other role edit (a local Apply opens the
 //! Review Changes window; a shared project previews it on the server first). Schedule, the resource
 //! reports and the cost reports ignore a demand: it carries no resource.
+use crate::lang::{told, tr, trs};
 use crate::grid_role::CellWidth;
 use crate::theme::*;
 use eframe::egui;
@@ -137,8 +138,8 @@ pub fn demands_section(
     error: &mut Option<String>,
 ) {
     crate::kit::rule(ui);
-    crate::theme::strong(ui, format!("Role demand for {} | {}", row.id, row.name));
-    ui.small("Role-only estimates use the primary rate at the project Data Date.");
+    crate::theme::strong(ui, trs(format!("Role demand for {} | {}", row.id, row.name)));
+    ui.small(tr("Role-only estimates use the primary rate at the project Data Date."));
     let rates = sam_domain::resource_details::read(doc).unwrap_or_default().into_iter().find_map(|record| match record {
         Record::RoleRates { role_id, rates } if role_id == row.id => Some(rates),
         _ => None,
@@ -146,34 +147,34 @@ pub fn demands_section(
     for d in &row.demands {
         ui.push_id(("demand", &d.activity_id), |ui| {
             crate::layout::button_strip(ui, |ui| {
-                ui.label(format!(
+                ui.label(trs(format!(
                     "{} | planned {} | remaining {} | minimum {}",
                     d.activity_id,
                     crate::rate_display::units(&d.planned_hours),
                     crate::rate_display::units(&d.remaining_hours),
                     d.minimum_proficiency.as_ref().map_or("none", Proficiency::label)
-));
+)));
                 if !rates.is_empty() {
                     let estimate = |hours: &str| sam_commands::role_demand_cost(&rates, &doc.input.project.data_date, hours)
 .ok().flatten().map_or_else(|| "Unavailable".into(), |m| crate::rate_display::money(&m.currency, &m.amount));
-                    ui.label(format!("Estimated cost: planned {}, remaining {}", estimate(&d.planned_hours), estimate(&d.remaining_hours)));
+                    ui.label(trs(format!("Estimated cost: planned {}, remaining {}", estimate(&d.planned_hours), estimate(&d.remaining_hours))));
                 }
-                if ui.add_enabled(ok, egui::Button::new(format!("Change demand {}…", d.activity_id))).clicked() {
+                if ui.add_enabled(ok, egui::Button::new(trs(format!("Change demand {}…", d.activity_id)))).clicked() {
                     state.draft = Some(DemandDraft::from_demand(d));
                     state.fill = None;
                 }
-                if ui.add_enabled(ok, egui::Button::new(format!("Fill demand {}…", d.activity_id))).clicked() {
+                if ui.add_enabled(ok, egui::Button::new(trs(format!("Fill demand {}…", d.activity_id)))).clicked() {
                     state.fill = Some(FillDraft { activity_id: d.activity_id.clone(), resource_id: String::new() });
                     state.draft = None;
                 }
-                if ui.add_enabled(ok, egui::Button::new(format!("Remove demand {}", d.activity_id))).clicked() {
+                if ui.add_enabled(ok, egui::Button::new(trs(format!("Remove demand {}", d.activity_id)))).clicked() {
                     *command = Some(remove_demand_command(&d.activity_id, &row.id));
                 }
             });
         });
     }
     if row.demands.is_empty() {
-        ui.label("No activity asks this role for hours.");
+        ui.label(tr("No activity asks this role for hours."));
     }
     let mut cancel = false;
     if let Some(f) = &mut state.fill {
@@ -182,14 +183,14 @@ pub fn demands_section(
             Some(d) => {
                 let candidates = fill_candidates(row, d);
                 crate::layout::button_strip(ui, |ui| {
-                    ui.label(format!("Fill {} with", f.activity_id));
+                    ui.label(trs(format!("Fill {} with", f.activity_id)));
                     egui::ComboBox::from_id_salt("role-demand-fill-resource")
-.selected_text(if f.resource_id.is_empty() { "Choose a resource".to_string() } else { f.resource_id.clone() })
+.selected_text(told(if f.resource_id.is_empty() { "Choose a resource".to_string() } else { f.resource_id.clone() }))
 .show_ui(ui, |ui| {
                             for id in &candidates {
                                 ui.selectable_value(&mut f.resource_id, id.clone(), id);
                             }
-                        }).response.accessible_name("Resource to fill the demand with");
+                        }).response.accessible_name(tr("Resource to fill the demand with"));
                     if ui.add_enabled(ok && !f.resource_id.is_empty(), crate::kit::cmd("Fill demand").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
                         *command = Some(fill_demand_command(&f.activity_id, &row.id, &f.resource_id));
                     }
@@ -198,9 +199,9 @@ pub fn demands_section(
                     }
                 });
                 if candidates.is_empty() {
-                    ui.small("No resource holds this role at the demand's minimum level; qualify one first.");
+                    ui.small(tr("No resource holds this role at the demand's minimum level; qualify one first."));
                 } else {
-                    ui.small("The resource must already have hours on the activity. The demand becomes a role link; the link keeps the demand's minimum, or the resource's own level when none is stated.");
+                    ui.small(tr("The resource must already have hours on the activity. The demand becomes a role link; the link keeps the demand's minimum, or the resource's own level when none is stated."));
                 }
             }
         }
@@ -208,39 +209,39 @@ pub fn demands_section(
     if let Some(d) = &mut state.draft {
         let eligible = eligible_activities(doc, row);
         crate::layout::form_grid("role-demand-fields").show(ui, |ui| {
-            ui.label("Activity");
+            ui.label(tr("Activity"));
             if d.replace {
                 ui.label(&d.activity_id);
             } else {
                 egui::ComboBox::from_id_salt("role-demand-activity")
-.selected_text(if d.activity_id.is_empty() { "Choose an activity".to_string() } else { d.activity_id.clone() })
+.selected_text(told(if d.activity_id.is_empty() { "Choose an activity".to_string() } else { d.activity_id.clone() }))
 .show_ui(ui, |ui| {
                         for id in &eligible {
                             ui.selectable_value(&mut d.activity_id, id.clone(), id);
                         }
-                    }).response.accessible_name("Activity");
+                    }).response.accessible_name(tr("Activity"));
             }
             ui.end_row();
-            let l = ui.label("Planned hours");
+            let l = ui.label(tr("Planned hours"));
             ui.add(egui::TextEdit::singleline(&mut d.planned).cell_width(120.)).labelled_by(l.id);
             ui.end_row();
-            let l = ui.label("Remaining hours");
-            ui.add(egui::TextEdit::singleline(&mut d.remaining).cell_width(120.).hint_text("same as planned")).labelled_by(l.id);
+            let l = ui.label(tr("Remaining hours"));
+            ui.add(egui::TextEdit::singleline(&mut d.remaining).cell_width(120.).hint_text(tr("same as planned"))).labelled_by(l.id);
             ui.end_row();
-            ui.label("Minimum proficiency");
+            ui.label(tr("Minimum proficiency"));
             egui::ComboBox::from_id_salt("role-demand-minimum")
 .selected_text(d.minimum.as_ref().map_or("None", Proficiency::label))
 .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut d.minimum, None, "None");
+                    ui.selectable_value(&mut d.minimum, None, tr("None"));
                     for level in Proficiency::ALL {
                         let label = level.label();
-                        ui.selectable_value(&mut d.minimum, Some(level), label);
+                        ui.selectable_value(&mut d.minimum, Some(level), told(label));
                     }
-                }).response.accessible_name("Minimum proficiency");
+                }).response.accessible_name(tr("Minimum proficiency"));
             ui.end_row();
         });
         if !d.replace && eligible.is_empty() {
-            ui.small("No unstarted Task Dependent activity is free of a demand or resource link for this role.");
+            ui.small(tr("No unstarted Task Dependent activity is free of a demand or resource link for this role."));
         }
         ui.horizontal(|ui| {
             let label = if d.replace { "Save demand" } else { "Add demand" };
@@ -262,7 +263,7 @@ pub fn demands_section(
         state.fill = None;
     }
     if let Some(e) = error {
-        ui.colored_label(CRITICAL, e.as_str());
+        ui.colored_label(CRITICAL, told(e.as_str()));
     }
 }
 

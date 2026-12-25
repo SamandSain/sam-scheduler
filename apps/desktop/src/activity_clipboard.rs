@@ -1,4 +1,5 @@
 //! Drafts for the activity paste and renumber workflow.
+use crate::lang::{told, tr};
 use crate::{
     app::{App, View},
     dialogs::Dialog,
@@ -74,11 +75,11 @@ impl App {
         match result {
             Ok(clip) => {
                 self.activity_clipboard = Some(clip);
-                let noun = if count == 1 { "activity" } else { "activities" };
-                self.report(Ok(if cut {
-                    format!("Cut {count} {noun}. Click the WBS group to put them under, then choose Edit > Paste.")
-                } else {
-                    format!("Copied {count} {noun}. Click the WBS group to put them under, then choose Edit > Paste.")
+                self.report(Ok(match (cut, count) {
+                    (true, 1) => "Cut 1 activity. Click the WBS group to put it under, then choose Edit > Paste.".to_owned(),
+                    (true, _) => format!("Cut {count} activities. Click the WBS group to put them under, then choose Edit > Paste."),
+                    (false, 1) => "Copied 1 activity. Click the WBS group to put it under, then choose Edit > Paste.".to_owned(),
+                    (false, _) => format!("Copied {count} activities. Click the WBS group to put them under, then choose Edit > Paste."),
                 }));
             }
             Err(e) => self.report(Err(e)),
@@ -177,29 +178,29 @@ impl App {
         draft: &mut CopyDraft,
 ) -> (bool, Option<Dialog>, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Copy Activity Options");
-        ui.label("Specify the activity information to be copied");
+        ui.label(tr("Specify the activity information to be copied"));
         // The standard behaviour hides chkReuse on this form; its OK handler does not read it.
         ui.set_min_width(480.);
         ui.columns(2, |columns| {
             let left = &mut columns[0];
-            left.checkbox(&mut draft.options.resources, "Resource & Role Assignments");
+            left.checkbox(&mut draft.options.resources, tr("Resource & Role Assignments"));
             left.add_enabled_ui(draft.options.resources, |ui| {
-                ui.checkbox(&mut draft.options.assignment_codes, "Assignment Codes");
+                ui.checkbox(&mut draft.options.assignment_codes, tr("Assignment Codes"));
             });
-            left.checkbox(&mut draft.options.relationships, "Relationships");
+            left.checkbox(&mut draft.options.relationships, tr("Relationships"));
             left.add_enabled_ui(draft.options.relationships, |ui| {
-                ui.checkbox(&mut draft.options.only_between, "Only between copied activities");
+                ui.checkbox(&mut draft.options.only_between, tr("Only between copied activities"));
             });
-            left.checkbox(&mut draft.options.expenses, "Expenses");
-            left.checkbox(&mut draft.options.activity_codes, "Activity Codes");
+            left.checkbox(&mut draft.options.expenses, tr("Expenses"));
+            left.checkbox(&mut draft.options.activity_codes, tr("Activity Codes"));
             let right = &mut columns[1];
-            right.checkbox(&mut draft.options.specifications, "Specifications");
-            right.checkbox(&mut draft.options.steps, "Steps");
-            right.checkbox(&mut draft.options.attributes, "Attributes");
-            right.checkbox(&mut draft.options.documents, "WPs & Docs");
-            right.checkbox(&mut draft.options.risks, "Risks");
+            right.checkbox(&mut draft.options.specifications, tr("Specifications"));
+            right.checkbox(&mut draft.options.steps, tr("Steps"));
+            right.checkbox(&mut draft.options.attributes, tr("Attributes"));
+            right.checkbox(&mut draft.options.documents, tr("WPs & Docs"));
+            right.checkbox(&mut draft.options.risks, tr("Risks"));
         });
-        ui.checkbox(&mut draft.skip_next, "Do not show this dialog again.");
+        ui.checkbox(&mut draft.skip_next, tr("Do not show this dialog again."));
         let mut next = None;
         let mut outcome = None;
         let mut cancel = false;
@@ -238,19 +239,19 @@ impl App {
         let field = |ui: &mut egui::Ui, caption: &str, value: &mut String, width: f32| {
             ui.horizontal(|ui| {
                 ui.add_space(crate::layout::SP_LG);
-                let label = crate::theme::left_cell(ui, [150., 22.], egui::Label::new(caption));
+                let label = crate::theme::left_cell(ui, [150., 22.], egui::Label::new(told(caption)));
                 ui.add(egui::TextEdit::singleline(value).desired_width(width)).labelled_by(label.id);
             });
         };
-        ui.radio_value(&mut draft.mode, 0, "Increment Activity ID based on selected activities");
+        ui.radio_value(&mut draft.mode, 0, tr("Increment Activity ID based on selected activities"));
         field(ui, "Increment Value", &mut draft.increment, 70.);
         ui.add_space(crate::layout::SP_SM);
-        ui.radio_value(&mut draft.mode, 1, "Auto-number");
+        ui.radio_value(&mut draft.mode, 1, tr("Auto-number"));
         field(ui, "Activity ID Prefix", &mut draft.prefix, 110.);
         field(ui, "Activity ID Suffix", &mut draft.suffix, 110.);
         field(ui, "Increment", &mut draft.step, 70.);
         ui.add_space(crate::layout::SP_SM);
-        ui.radio_value(&mut draft.mode, 2, "Replace beginning characters");
+        ui.radio_value(&mut draft.mode, 2, tr("Replace beginning characters"));
         field(ui, "Number of characters", &mut draft.characters, 70.);
         field(ui, "Replace With", &mut draft.replacement, 110.);
         let (ok, cancel) = crate::dialogs::button_row(ui, "OK", true);
@@ -326,14 +327,14 @@ impl App {
         draft: &mut DuplicateDraft,
 ) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Duplicates");
-        ui.label("Specify a different value for each duplicate Activity ID.");
+        ui.label(tr("Specify a different value for each duplicate Activity ID."));
         egui::ScrollArea::vertical()
 .max_height(300.)
 .show(ui, |ui| {
                 for index in &draft.duplicated {
                     ui.horizontal(|ui| {
                         ui.label(draft.rows[*index].original.as_str());
-                        let label = ui.label("New Activity ID");
+                        let label = ui.label(tr("New Activity ID"));
                         ui.text_edit_singleline(&mut draft.rows[*index].proposed)
 .labelled_by(label.id);
                     });

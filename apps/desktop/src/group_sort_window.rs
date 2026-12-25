@@ -7,6 +7,7 @@
 //! Move Down | Help). Group and Sort used to be a corner of the one big "Activity layouts" window.
 //!
 //! A control whose behaviour SAM does not have is drawn disabled and says why when the pointer rests on it (DESIGN-MEMORY:
+use crate::lang::{told, tr, trs, word};
 use crate::app::App;
 use crate::kit::{self, Btn, Col};
 use crate::layout::{SP_SM, SP_XL, SP_XS};
@@ -199,11 +200,11 @@ impl App {
             });
             if let Some(m) = &g.message {
                 ui.add_space(SP_XS);
-                ui.colored_label(crate::theme::CRITICAL, m);
+                ui.colored_label(crate::theme::CRITICAL, told(m));
             }
             if g.help {
                 ui.add_space(SP_XS);
-                ui.weak("Group By sets the bands the activities are grouped under, one level per row; the empty row adds a level. Group By Options apply to the chosen row. Sort... sets the order of the activities inside their bands. Apply shows the result and keeps the window open; OK shows it and closes; Layout > Save keeps it with the layout.");
+                ui.weak(tr("Group By sets the bands the activities are grouped under, one level per row; the empty row adds a level. Group By Options apply to the chosen row. Sort... sets the order of the activities inside their bands. Apply shows the result and keeps the window open; OK shows it and closes; Layout > Save keeps it with the layout."));
             }
         });
         set_levels(&mut g.layout, levels);
@@ -285,31 +286,31 @@ impl App {
                             cell(ui, SORT_COLS[0].width, |ui| {
                                 egui::ComboBox::from_id_salt(("group-sort-field", i))
 .width(SORT_COLS[0].width - 3. * SP_XS)
-.selected_text(key.field.label())
+.selected_text(told(key.field.label()))
 .show_ui(ui, |ui| {
                                         for col in C::ALL {
-                                            ui.selectable_value(&mut key.field, col, col.label());
+                                            ui.selectable_value(&mut key.field, col, told(col.label()));
                                         }
                                     })
 .response
-.accessible_name(format!("Sort key {} field", i + 1))
-.on_hover_text("The field the activities are sorted by");
+.accessible_name(trs(format!("Sort key {} field", i + 1)))
+.on_hover_text(tr("The field the activities are sorted by"));
                             });
                             cell(ui, SORT_COLS[1].width, |ui| {
                                 egui::ComboBox::from_id_salt(("group-sort-order", i))
 .width(SORT_COLS[1].width - 3. * SP_XS)
-.selected_text(if key.descending { "Descending" } else { "Ascending" })
+.selected_text(if key.descending { tr("Descending") } else { tr("Ascending") })
 .show_ui(ui, |ui| {
-                                        ui.selectable_value(&mut key.descending, false, "Ascending");
-                                        ui.selectable_value(&mut key.descending, true, "Descending");
+                                        ui.selectable_value(&mut key.descending, false, tr("Ascending"));
+                                        ui.selectable_value(&mut key.descending, true, tr("Descending"));
                                     })
 .response
-.accessible_name(format!("Sort key {} order", i + 1));
+.accessible_name(trs(format!("Sort key {} order", i + 1)));
                             });
                         });
                         let rect = row.response.rect;
                         if i == chosen {
-                            ui.painter().set(bg, egui::Shape::rect_filled(rect, 0., crate::theme::BLUE_SELECT));
+                            ui.painter().set(bg, crate::theme::selected_shape(rect));
                         }
                         grid_lines(ui, rect, &SORT_COLS);
                         if ui.rect_contains_pointer(rect) && ui.input(|i| i.pointer.primary_clicked()) {
@@ -333,7 +334,7 @@ impl App {
             draft.at = chosen;
             if draft.help {
                 ui.add_space(SP_XS);
-                ui.weak("The activities inside each band run by the first key, then the next for equal values. OK keeps the keys for Group and Sort; its Apply or OK shows them.");
+                ui.weak(tr("The activities inside each band run by the first key, then the next for equal values. OK keeps the keys for Group and Sort; its Apply or OK shows them."));
             }
         });
         if help {
@@ -378,13 +379,13 @@ fn display_options(ui: &mut egui::Ui, layout: &mut ActivityLayout, width: f32) {
             ui.add_space(SP_XL);
             ui.vertical(|ui| {
                 ui.add_enabled_ui(totals, |ui| {
-                    kit::mn_checkbox(ui, &mut d.grand_totals, "Show &Grand Totals").on_disabled_hover_text("Turn on Show Group Totals first.");
-                    kit::mn_checkbox(ui, &mut d.summaries_only, "Show Su&mmaries Only").on_disabled_hover_text("Turn on Show Group Totals first.");
+                    kit::mn_checkbox(ui, &mut d.grand_totals, "Show &Grand Totals").on_disabled_hover_text(tr("Turn on Show Group Totals first."));
+                    kit::mn_checkbox(ui, &mut d.summaries_only, "Show Su&mmaries Only").on_disabled_hover_text(tr("Turn on Show Group Totals first."));
                 });
             });
         });
-        ui.add_enabled(false, egui::Checkbox::new(&mut d.shrink_bands, "Shrink vertical grouping bands"))
-.on_disabled_hover_text("SAM draws its bands across the rows; it has no vertical grouping bands to shrink.");
+        ui.add_enabled(false, egui::Checkbox::new(&mut d.shrink_bands, tr("Shrink vertical grouping bands")))
+.on_disabled_hover_text(tr("SAM draws its bands across the rows; it has no vertical grouping bands to shrink."));
     });
 }
 
@@ -400,49 +401,49 @@ fn group_by_grid(ui: &mut egui::Ui, levels: &mut Vec<GroupLevel>, chosen: &mut u
                 cell(ui, COLS[0].width, |ui| {
                     egui::ComboBox::from_id_salt(("group-by-level", i))
 .width(COLS[0].width - 3. * SP_XS)
-.selected_text(caption_of(level, choices))
+.selected_text(word(caption_of(level, choices)))
 .show_ui(ui, |ui| {
                             for (b, c, s) in choices {
-                                if ui.selectable_label(level.by == *b && level.code == *c, s).clicked() {
+                                if ui.selectable_label(level.by == *b && level.code == *c, word(s)).clicked() {
                                     level.by = *b;
                                     level.code = c.clone();
                                 }
                             }
                         })
 .response
-.accessible_name(format!("Group level {}", i + 1))
-.on_hover_text(format!("Level {}: what its bands group by", i + 1));
+.accessible_name(trs(format!("Group level {}", i + 1)))
+.on_hover_text(trs(format!("Level {}: what its bands group by", i + 1)));
                 });
                 cell(ui, COLS[1].width, |ui| {
-                    ui.add_enabled(false, egui::Checkbox::without_text(&mut true)).accessible_name(format!("Indent level {}", i + 1)).on_disabled_hover_text("SAM indents every level's bands under the level above.");
+                    ui.add_enabled(false, egui::Checkbox::without_text(&mut true)).accessible_name(trs(format!("Indent level {}", i + 1))).on_disabled_hover_text(tr("SAM indents every level's bands under the level above."));
                 });
                 cell(ui, COLS[2].width, |ui| {
                     let text = if level.by == GroupBy::Wbs { "All" } else { "" };
-                    ui.add_enabled(false, egui::Label::new(text)).on_disabled_hover_text("WBS bands go as deep as the WBS goes.");
+                    ui.add_enabled(false, egui::Label::new(told(text))).on_disabled_hover_text(tr("WBS bands go as deep as the WBS goes."));
                 });
                 cell(ui, COLS[3].width, |ui| {
-                    ui.add_enabled(false, egui::Label::new("")).on_disabled_hover_text("These levels group by value; intervals apply to date and number fields.");
+                    ui.add_enabled(false, egui::Label::new("")).on_disabled_hover_text(tr("These levels group by value; intervals apply to date and number fields."));
                 });
                 cell(ui, COLS[4].width, |ui| {
-                    ui.add(egui::Checkbox::without_text(&mut level.page_break)).accessible_name(format!("Page break at level {}", i + 1)).on_hover_text("Printing starts a new page at each of this level's bands.");
+                    ui.add(egui::Checkbox::without_text(&mut level.page_break)).accessible_name(trs(format!("Page break at level {}", i + 1))).on_hover_text(tr("Printing starts a new page at each of this level's bands."));
                 });
                 cell(ui, COLS[5].width, |ui| {
                     // The level's band as it is drawn: its colour (SAM's own for the level when none is chosen) with a sample
                     // of its text on it, the reference's "12 Arial" cell.
                     let fallback = crate::gantt::default_band(i);
                     let mut rgb = rgb_of(level.band_color.as_deref()).map_or([fallback.r(), fallback.g(), fallback.b()], |c| c);
-                    if egui::color_picker::color_edit_button_srgb(ui, &mut rgb).on_hover_text("The band colour of this level").changed() {
+                    if egui::color_picker::color_edit_button_srgb(ui, &mut rgb).on_hover_text(tr("The band colour of this level")).changed() {
                         level.band_color = Some(hex(rgb));
                     }
                     ui.add_space(SP_XS);
                     let (rect, _) = ui.allocate_exact_size(egui::vec2(COLS[5].width - 48., kit::ROW_H - 2.), egui::Sense::hover());
                     ui.painter().rect_filled(rect, 2., egui::Color32::from_rgb(rgb[0], rgb[1], rgb[2]));
-                    ui.painter().text(egui::pos2(rect.left() + SP_XS, rect.center().y), egui::Align2::LEFT_CENTER, "Band text", crate::theme::semibold(crate::theme::BODY), crate::theme::INK);
+                    ui.painter().text(egui::pos2(rect.left() + SP_XS, rect.center().y), egui::Align2::LEFT_CENTER, tr("Band text"), crate::theme::semibold(crate::theme::BODY), crate::theme::INK);
                 });
             });
             let rect = row.response.rect;
             if i == *chosen {
-                ui.painter().set(bg, egui::Shape::rect_filled(rect, 0., crate::theme::BLUE_SELECT));
+                ui.painter().set(bg, crate::theme::selected_shape(rect));
             }
             grid_lines(ui, rect, &COLS);
             if ui.rect_contains_pointer(rect) && ui.input(|i| i.pointer.primary_clicked()) {
@@ -465,8 +466,8 @@ fn group_by_grid(ui: &mut egui::Ui, levels: &mut Vec<GroupLevel>, chosen: &mut u
                             }
                         })
 .response
-.accessible_name("Add a group level")
-.on_hover_text("Pick a field to add a level");
+.accessible_name(tr("Add a group level"))
+.on_hover_text(tr("Pick a field to add a level"));
                     if let Some((b, c, _)) = picked {
                         levels.push(GroupLevel::new(*b, c.clone()));
                         *chosen = levels.len() - 1;
@@ -482,13 +483,13 @@ fn group_by_grid(ui: &mut egui::Ui, levels: &mut Vec<GroupLevel>, chosen: &mut u
 fn group_by_options(ui: &mut egui::Ui, level: Option<&mut GroupLevel>, hide_empty: &mut bool, width: f32) {
     kit::band_section(ui, "Group By Options", width, |ui| {
         // Hide if empty: bands with no activity under them (an empty WBS element, or one the filter empties) are left out.
-        kit::mn_checkbox(ui, hide_empty, "&Hide if empty").on_hover_text("Leave out the bands that have no activities under them");
+        kit::mn_checkbox(ui, hide_empty, "&Hide if empty").on_hover_text(tr("Leave out the bands that have no activities under them"));
         let Some(level) = level else {
-            ui.weak("Add a Group By level to set its other options.");
+            ui.weak(tr("Add a Group By level to set its other options."));
             return;
         };
         kit::mn_checkbox(ui, &mut level.sort_alphabetically, "Sort bands &alphabetically");
-        ui.label("Show:");
+        ui.label(tr("Show:"));
         kit::mn_checkbox(ui, &mut level.show_title, "T&itle");
         kit::mn_checkbox(ui, &mut level.show_id, "I&D / Code");
         let mut name = !level.hide_name;

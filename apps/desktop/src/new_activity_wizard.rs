@@ -12,6 +12,7 @@
 //! "Use New Activity Wizard" is a persisted preference (User Preferences > Assistance, read through
 //! `rate_display::use_new_activity_wizard`), on by default as in the standard behaviour; the "Do not show this wizard again."
 //! check box on each page sets it for this session and saves it to the local workspace's preferences.
+use crate::lang::{told, tr, trs, word};
 use crate::grid_role::CellWidth;
 use crate::app::App;
 use crate::theme::display_value;
@@ -62,33 +63,33 @@ impl App {
         // number (its TPage index, `Step::compat_page`) for the screen dump's "Edit > Add > page <N>" records.
         crate::theme::heading(ui, "New Activity");
         crate::kit::rule(ui);
-        ui.label(egui::RichText::new(draft.step.label()).font(crate::theme::semibold(crate::theme::TITLE)));
+        ui.label(egui::RichText::new(told(draft.step.label())).font(crate::theme::semibold(crate::theme::TITLE)));
         let Some(doc) = self.session.as_ref().map(|s| s.document().clone()) else {
-            ui.label("Open a project to add activities.");
+            ui.label(tr("Open a project to add activities."));
             return (crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(), None);
         };
         // The 25.12 release's pages: each page's sentence in the standard words, its field at the foot.
         let sentence = |ui: &mut egui::Ui, text: &str| {
-            ui.label(text);
+            ui.label(told(text));
             ui.add_space(crate::layout::SP_XL);
         };
         match draft.step {
             Step::Id => {
                 // The standard "Activity Name" page: its sentence, then Activity ID and Activity Name ("New Activity" proposed).
                 sentence(ui, "Enter an Activity ID and Activity Name.  The Activity ID uniquely identifies the activity.");
-                let caption = ui.label("Activity ID");
+                let caption = ui.label(tr("Activity ID"));
                 ui.add_sized([crate::layout::W_SHORT, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut draft.id)).labelled_by(caption.id);
                 if let Some(error) = &draft.numbering_error {
-                    ui.colored_label(crate::theme::CRITICAL, format!("Auto-numbering unavailable: {error}"));
+                    ui.colored_label(crate::theme::CRITICAL, trs(format!("Auto-numbering unavailable: {error}")));
                 }
-                let caption = ui.label("Activity Name");
+                let caption = ui.label(tr("Activity Name"));
                 let name = ui.add_sized([crate::layout::W_LONG, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut draft.name)).labelled_by(caption.id);
                 crate::kit::first_field(ui, &name);
             }
             Step::Wbs => {
                 sentence(ui, "Select a Work Breakdown Structure (WBS) element for this activity.\n\nThe WBS is a hierarchical arrangement of the products and services produced by a project. Project management responsibilities are assigned via the WBS.");
                 // The standard WBS field is a box with a "..." button that opens the WBS to pick from (TCDBEditButton).
-                let caption = ui.label("WBS");
+                let caption = ui.label(tr("WBS"));
                 let mut current = doc.wbs_names.get(&draft.wbs).map(|n| format!("{}  {}", draft.wbs, n)).unwrap_or_else(|| draft.wbs.clone());
                 ui.horizontal(|ui| {
                     ui.add(egui::TextEdit::singleline(&mut current).interactive(false).desired_width(crate::layout::W_MEDIUM)).labelled_by(caption.id);
@@ -99,30 +100,30 @@ impl App {
                                 ui.close();
                             }
                         }
-                    }).response.accessible_name("Select WBS");
+                    }).response.accessible_name(tr("Select WBS"));
                 });
             }
             Step::Type => {
                 sentence(ui, "Choose an Activity Type for this activity.\n\nUse Task Dependent for most activities.  Use Resource Dependent when the assigned resources' availability controls the activity schedule. Milestones are zero-duration activities which mark significant project events.  Level of Effort activities have durations which are driven by other activities.  Administration activities are examples of Level of Effort.");
-                let caption = ui.label("Activity Type");
+                let caption = ui.label(tr("Activity Type"));
                 let choices = draft.type_choices();
-                egui::ComboBox::from_id_salt("new-activity-wizard-type").selected_text(display_value(&draft.activity_type)).width(145.).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("new-activity-wizard-type").selected_text(word(display_value(&draft.activity_type))).width(145.).show_ui(ui, |ui| {
                     for t in choices {
-                        ui.selectable_value(&mut draft.activity_type, t.clone(), display_value(&t));
+                        ui.selectable_value(&mut draft.activity_type, t.clone(), word(display_value(&t)));
                     }
                 }).response.labelled_by(caption.id);
             }
             Step::DurationType => {
                 sentence(ui, "Choose a Duration Type for this activity.\n\nFixed Duration and Units/Time activities will take the same amount of time no matter what resources are assigned to it. Fixed Units activities require a fixed amount of work and will be finished faster if more resources are assigned. Fixed Units/Time activities have resources with fixed productivity output per time period.  Fixed Duration and Units activities indicate that neither the activity's duration nor units will change regardless of the number of resources assigned to the activity.");
-                let caption = ui.label("Duration Type");
+                let caption = ui.label(tr("Duration Type"));
                 let choices = draft.duration_type_choices();
                 egui::ComboBox::from_id_salt("new-activity-wizard-duration-type")
-.selected_text(crate::project_fields_ui::duration_type_label(&draft.duration_type))
+.selected_text(told(crate::project_fields_ui::duration_type_label(&draft.duration_type)))
 .width(172.)
 .show_ui(ui, |ui| {
                         for t in choices {
                             let label = crate::project_fields_ui::duration_type_label(&t).to_owned();
-                            ui.selectable_value(&mut draft.duration_type, t, label);
+                            ui.selectable_value(&mut draft.duration_type, t, told(label));
                         }
                     })
 .response
@@ -135,8 +136,8 @@ impl App {
                 crate::layout::group_frame(ui).show(ui, |ui| {
                     ui.set_min_size(egui::vec2(460., 80.));
                     crate::layout::table_grid("new-activity-wizard-resources").num_columns(2).striped(true).min_col_width(100.).show(ui, |ui| {
-                        crate::theme::strong(ui, "Resource ID");
-                        crate::theme::strong(ui, "Resource Name");
+                        crate::theme::strong(ui, tr("Resource ID"));
+                        crate::theme::strong(ui, tr("Resource Name"));
                         ui.end_row();
                         for (i, row) in draft.resources.iter().enumerate() {
                             let name = doc.resource_directory.iter().find(|r| r.id == row.resource_id).map(|r| r.name.clone()).unwrap_or_default();
@@ -157,7 +158,7 @@ impl App {
 .collect();
                 ui.horizontal(|ui| {
                     // The standard Assign opens the resources to pick; SAM lists the project's Labor and Nonlabor resources.
-                    ui.menu_button("Assign", |ui| {
+                    ui.menu_button(tr("Assign"), |ui| {
                         for (id, name) in &available {
                             if ui.button(format!("{id}  {name}")).clicked() {
                                 draft.assign(id);
@@ -176,7 +177,7 @@ impl App {
                 ui.horizontal_top(|ui| {
                     for (labor, caption) in [(true, "High Labor Units"), (false, "High Nonlabor Units")] {
                         ui.vertical(|ui| {
-                            let label = ui.label(caption);
+                            let label = ui.label(told(caption));
                             let assigned = draft.assigned_of_kind(&doc, labor);
                             match draft.units_row(&doc, labor) {
                                 // SAM keeps units on assignments: the one assigned resource of the kind takes them.
@@ -187,7 +188,7 @@ impl App {
                                 None if assigned > 1 => {
                                     let mut shown = "0".to_owned();
                                     ui.add_enabled(false, egui::TextEdit::singleline(&mut shown).desired_width(67.)).labelled_by(label.id)
-.on_disabled_hover_text("Several resources of this kind are assigned: edit each assignment's units in the Resources tab after Finish.");
+.on_disabled_hover_text(tr("Several resources of this kind are assigned: edit each assignment's units in the Resources tab after Finish."));
                                 }
                                 // None assigned: The standard behaviour keeps the box live. A value other than 0 is refused on Next with the way to keep it.
                                 None => {
@@ -198,15 +199,15 @@ impl App {
                         ui.add_space(40.);
                     }
                     ui.vertical(|ui| {
-                        let caption = ui.label("High Duration");
+                        let caption = ui.label(tr("High Duration"));
                         crate::compat_fields::hours_text(ui, "new-activity-wizard-duration", &mut draft.hours, false, [67., 20.]).labelled_by(caption.id);
                     });
                 });
             }
             Step::Relationships => {
                 sentence(ui, "Would you like to assign predecessor and successor activities?");
-                ui.radio_value(&mut draft.relationships, true, "Yes, I would like to configure relationships now.");
-                ui.radio_value(&mut draft.relationships, false, "No, continue.");
+                ui.radio_value(&mut draft.relationships, true, tr("Yes, I would like to configure relationships now."));
+                ui.radio_value(&mut draft.relationships, false, tr("No, continue."));
             }
             Step::Predecessors | Step::Successors => {
                 // The standard pages 11 and 12: Activity ID, Activity Name and Relationship Type, with Assign and Remove.
@@ -222,18 +223,18 @@ impl App {
                 crate::layout::group_frame(ui).show(ui, |ui| {
                     ui.set_min_size(egui::vec2(460., 80.));
                     crate::layout::table_grid(("new-activity-wizard-links", successor)).num_columns(3).striped(true).min_col_width(80.).show(ui, |ui| {
-                        crate::theme::strong(ui, "Activity ID");
-                        crate::theme::strong(ui, "Activity Name");
-                        crate::theme::strong(ui, "Relationship Type");
+                        crate::theme::strong(ui, tr("Activity ID"));
+                        crate::theme::strong(ui, tr("Activity Name"));
+                        crate::theme::strong(ui, tr("Relationship Type"));
                         ui.end_row();
                         for (i, row) in rows.iter_mut().enumerate() {
                             if crate::file_grid::cell(ui, selected == Some(i), row.activity_id.as_str()).clicked() {
                                 picked = Some(i);
                             }
                             ui.label(doc.activity_names.get(&row.activity_id).cloned().unwrap_or_default());
-                            egui::ComboBox::from_id_salt(("new-activity-wizard-link-type", successor, i)).selected_text(row.relationship_type.clone()).width(60.).show_ui(ui, |ui| {
-                                for t in RELATIONSHIP_TYPES { ui.selectable_value(&mut row.relationship_type, t.to_string(), t); }
-                            }).response.accessible_name(&format!("{} Relationship Type", row.activity_id));
+                            egui::ComboBox::from_id_salt(("new-activity-wizard-link-type", successor, i)).selected_text(word(row.relationship_type.clone())).width(60.).show_ui(ui, |ui| {
+                                for t in RELATIONSHIP_TYPES { ui.selectable_value(&mut row.relationship_type, t.to_string(), told(t)); }
+                            }).response.accessible_name(&trs(format!("{} Relationship Type", row.activity_id)));
                             ui.end_row();
                         }
                     }).as_grid(ui, if successor { "Successors" } else { "Predecessors" });
@@ -247,7 +248,7 @@ impl App {
 .map(|a| (a.id.clone(), doc.activity_names.get(&a.id).cloned().unwrap_or_default()))
 .collect();
                 ui.horizontal(|ui| {
-                    ui.menu_button("Assign", |ui| {
+                    ui.menu_button(tr("Assign"), |ui| {
                         for (id, name) in &available {
                             if ui.button(format!("{id}  {name}")).clicked() {
                                 draft.assign_link(successor, id);
@@ -262,8 +263,8 @@ impl App {
             }
             Step::MoreDetails => {
                 sentence(ui, "Would you like to configure more activity details?\n\nEach activity can be assigned:\n- Project Expenses\n- Activity Codes\n- Work Products and Documents");
-                ui.radio_value(&mut draft.more_details, true, "Yes, continue configuring activity information.");
-                ui.radio_value(&mut draft.more_details, false, "No, thanks.");
+                ui.radio_value(&mut draft.more_details, true, tr("Yes, continue configuring activity information."));
+                ui.radio_value(&mut draft.more_details, false, tr("No, thanks."));
             }
             Step::Expenses => {
                 // The standard page 13: Expense Item and Budgeted Cost, with Add and Delete.
@@ -274,15 +275,15 @@ impl App {
                     ui.set_min_size(egui::vec2(460., 80.));
                     crate::layout::table_grid("new-activity-wizard-expenses").num_columns(3).striped(true).show(ui, |ui| {
                         ui.label("");
-                        crate::theme::strong(ui, "Expense Item");
-                        crate::theme::strong(ui, format!("Budgeted Cost ({})", draft.currency));
+                        crate::theme::strong(ui, tr("Expense Item"));
+                        crate::theme::strong(ui, trs(format!("Budgeted Cost ({})", draft.currency)));
                         ui.end_row();
                         for (i, row) in draft.expenses.iter_mut().enumerate() {
                             if crate::file_grid::cell(ui, selected == Some(i), format!("{}", i + 1)).clicked() {
                                 picked = Some(i);
                             }
-                            ui.add(egui::TextEdit::singleline(&mut row.name).cell_width(220.)).accessible_name(&format!("Expense Item {}", i + 1));
-                            ui.add(egui::TextEdit::singleline(&mut row.cost).cell_width(90.)).accessible_name(&format!("Budgeted Cost {}", i + 1));
+                            ui.add(egui::TextEdit::singleline(&mut row.name).cell_width(220.)).accessible_name(&trs(format!("Expense Item {}", i + 1)));
+                            ui.add(egui::TextEdit::singleline(&mut row.cost).cell_width(90.)).accessible_name(&trs(format!("Budgeted Cost {}", i + 1)));
                             ui.end_row();
                         }
                     }).as_grid(ui, "Expenses");
@@ -309,9 +310,9 @@ impl App {
                 crate::layout::group_frame(ui).show(ui, |ui| {
                     ui.set_min_size(egui::vec2(460., 80.));
                     crate::layout::table_grid("new-activity-wizard-codes").num_columns(3).striped(true).min_col_width(80.).show(ui, |ui| {
-                        crate::theme::strong(ui, "Activity Code");
-                        crate::theme::strong(ui, "Activity Code Value");
-                        crate::theme::strong(ui, "Description");
+                        crate::theme::strong(ui, tr("Activity Code"));
+                        crate::theme::strong(ui, tr("Activity Code Value"));
+                        crate::theme::strong(ui, tr("Description"));
                         ui.end_row();
                         for (i, row) in draft.codes.iter().enumerate() {
                             let code = codes.iter().find(|c| c.id == row.code_id);
@@ -329,7 +330,7 @@ impl App {
                     draft.row_selected = picked;
                 }
                 ui.horizontal(|ui| {
-                    ui.menu_button("Assign", |ui| {
+                    ui.menu_button(tr("Assign"), |ui| {
                         for code in &codes {
                             ui.menu_button(code.name.clone(), |ui| {
                                 for value in &code.values {
@@ -357,15 +358,15 @@ impl App {
                 crate::layout::group_frame(ui).show(ui, |ui| {
                     ui.set_min_size(egui::vec2(460., 80.));
                     crate::layout::table_grid("new-activity-wizard-documents").num_columns(2).striped(true).min_col_width(80.).show(ui, |ui| {
-                        crate::theme::strong(ui, "Title");
-                        crate::theme::strong(ui, "Work Product");
+                        crate::theme::strong(ui, tr("Title"));
+                        crate::theme::strong(ui, tr("Work Product"));
                         ui.end_row();
                         for (i, id) in draft.documents.iter().enumerate() {
                             let title = documents.iter().find(|d| &d.0 == id).map(|d| d.1.clone()).unwrap_or_else(|| id.clone());
                             if crate::file_grid::cell(ui, selected == Some(i), title).clicked() {
                                 picked = Some(i);
                             }
-                            ui.label("No");
+                            ui.label(tr("No"));
                             ui.end_row();
                         }
                     }).as_grid(ui, "Work Products and Documents");
@@ -375,7 +376,7 @@ impl App {
                 }
                 ui.horizontal(|ui| {
                     let unassigned: Vec<(String, String)> = documents.iter().filter(|d| !draft.documents.contains(&d.0)).cloned().collect();
-                    ui.menu_button("Assign", |ui| {
+                    ui.menu_button(tr("Assign"), |ui| {
                         for (id, name) in &unassigned {
                             if ui.button(name.as_str()).clicked() {
                                 draft.assign_document(id);
@@ -390,13 +391,13 @@ impl App {
             }
             Step::Review => {
                 // The standard last page (18). SAM adds the activity when Finish is pressed, on this page or any other.
-                ui.label("You have successfully added a new activity.  You may update information for this activity at any time from the Activity Grid.");
+                ui.label(tr("You have successfully added a new activity.  You may update information for this activity at any time from the Activity Grid."));
             }
         }
         ui.add_space(crate::layout::SP_SM);
         // The standard "Do not show this wizard again." (the inverse of User Preferences > Assistance > Use New Activity Wizard).
         let mut wizard_off = !self.use_new_activity_wizard.unwrap_or_else(crate::rate_display::use_new_activity_wizard);
-        if ui.checkbox(&mut wizard_off, "Do not show this wizard again.").changed() {
+        if ui.checkbox(&mut wizard_off, tr("Do not show this wizard again.")).changed() {
             self.use_new_activity_wizard = Some(!wizard_off);
             self.remember_wizard_choice(!wizard_off);
         }

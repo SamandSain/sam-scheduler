@@ -185,6 +185,7 @@ pub mod report_page;
 pub mod schedule_reports;
 /// Schedule Comparison (INTERFACE-023): original against revised project or baseline.
 pub mod schedule_comparison;
+pub mod version_changes;
 pub mod time_impact;
 pub mod schedule_health;
 /// Schedule Health and Time Impact Analysis laid out as report pages (0.4).
@@ -2502,15 +2503,19 @@ impl Session {
     fn from_persisted_state_with(state: ProjectState, revision: i64, defer: bool) -> Result<(Self, bool)> {
         Self::from_persisted_state_checked(state, revision, defer, true)
     }
-    /// `recalculate`: compare the saved dates with a fresh calculation.
+    /// `recalculate`: compare the saved dates with a fresh calculation. A state that passed before, to the letter, in this same
+    /// program is not calculated again: a server reads the same version for everybody who opens it (`already_checked`).
     fn from_persisted_state_checked(mut state: ProjectState, revision: i64, defer: bool, recalculate: bool) -> Result<(Self, bool)> {
+        let globals = sam_exchange::project_import::current_global_data();
+        let mut early = if recalculate && !defer && globals.is_none() && state.calculation.is_some() { Some(json(&state)?) } else { None };
+        let digest = early.as_deref().map(sha256);
+        let recalculate = recalculate && !digest.as_deref().is_some_and(already_checked);
         let verified = |doc: &ProjectDocument, calc: &CalculatedSchedule| if recalculate { verify_saved_calculation(doc, calc) } else { Ok(Some(true)) };
         state.validate_leveling_options()?;
         baselines::validate_saved(&state)?;
         // check against a fresh calculation (another) do not depend on each other; they run side by side and
         // their outcomes are read in the order the steps ran one after the other, so the same error comes first.
         // The check only counts when the saved results are current, as before.
-        let globals = sam_exchange::project_import::current_global_data();
         let (checked, calc_state) = if cfg!(target_arch = "wasm32") {
             // The browser cannot start a thread: the same two pieces of work, one after the other, give the same
             // outcomes in the same order (the checks' error first, then the saved bytes').
@@ -2526,7 +2531,7 @@ impl Session {
                 validate(&state.document)?;
                 sam_domain::summaries::validate_state(&state.summaries)?;
                 reflections::validate_saved(&state)?;
-                json(&state)
+                early.take().map_or_else(|| json(&state), Ok)
             })();
             (checked, calc_state)
         } else {
@@ -2543,12 +2548,14 @@ impl Session {
                 }).ok()
             });
             // The saved bytes are made while the checks run; their error (none in practice) follows the checks'.
-            let saved = std::thread::Builder::new().stack_size(16 << 20).spawn_scoped(scope, || json(&state)).ok();
+            let early = early.take();
+            let saved = if early.is_none() { std::thread::Builder::new().stack_size(16 << 20).spawn_scoped(scope, || json(&state)).ok() } else { None };
             let checked = (|| {
                 validate(&state.document)?;
                 sam_domain::summaries::validate_state(&state.summaries)?;
                 reflections::validate_saved(&state)?;
                 match saved {
+                    None if early.is_some() => Ok(early.unwrap_or_default()),
                     Some(handle) => handle.join().unwrap_or_else(|_| Err("Saving the project bytes failed".to_owned())),
                     None => json(&state),
                 }
@@ -2608,6 +2615,7 @@ impl Session {
         // A leveling is checked the same way as the dates, by leveling the whole project again.
         let mut notices = if recalculate { leveling::reconcile_saved(&mut state, revision)? } else { Vec::new() };
         let pending_leveling_cleanup = !notices.is_empty();
+        if let Some(digest) = digest.filter(|_| recalculate && !changed && !pending_leveling_cleanup) { remember_checked(digest); }
         notices.extend(baselines::notices(&state));
         // state is serialized again only then).
         let dirty = !compat_conversion::is_legacy(&state.document) && (changed || pending_leveling_cleanup) && json(&state)? != saved_bytes;
@@ -4170,6 +4178,20 @@ fn current(doc: &ProjectDocument, calc: &CalculatedSchedule) -> Result<bool> {
     ];
     Ok(PREVIOUS.contains(&calc.engine_source_sha256.as_str())
         && verify_saved_calculation(doc, calc)? == Some(true))
+}
+
+/// The checksums of the states whose saved dates this program has compared with a fresh calculation, the latest last.
+static CHECKED: std::sync::Mutex<std::collections::VecDeque<String>> = std::sync::Mutex::new(std::collections::VecDeque::new());
+const MOST_CHECKED: usize = 512;
+
+fn already_checked(digest: &str) -> bool {
+    CHECKED.lock().unwrap_or_else(std::sync::PoisonError::into_inner).iter().any(|one| one == digest)
+}
+
+fn remember_checked(digest: String) {
+    let mut checked = CHECKED.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    if checked.len() >= MOST_CHECKED { checked.pop_front(); }
+    checked.push_back(digest);
 }
 
 /// Somebody who may not see costs has the saved dates without what the assignments cost (reader_view.rs), so that is not

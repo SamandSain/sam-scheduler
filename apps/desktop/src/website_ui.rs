@@ -6,6 +6,7 @@
 //! Reports. Graphics holds
 //! Select Activity Layouts to Publish and Select Tracking Layouts to Publish: each chosen saved layout
 //! is published as its own table page (SAM publishes tables, not chart images).
+use crate::lang::{told, tr, trs, word};
 use crate::app::App;
 use crate::theme::*;
 use eframe::egui;
@@ -71,7 +72,7 @@ pub fn fresh_folder(base: &std::path::Path) -> String {
 
 /// A colour field: a clickable swatch beside the #rrggbb text, label above like every other field.
 fn colour_field(ui: &mut egui::Ui, label: &str, value: &mut String) {
-    let name = ui.label(label);
+    let name = ui.label(told(label));
     ui.horizontal(|ui| {
         let parsed = {
             let t = value.trim().trim_start_matches('#');
@@ -102,7 +103,7 @@ impl App {
     pub fn website_body(&mut self, ui: &mut egui::Ui, draft: &mut Draft) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Publish Project Website");
         if self.session.is_none() {
-            ui.label("Open a project to publish its website.");
+            ui.label(tr("Open a project to publish its website."));
             return (crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(), None);
         }
         ui.horizontal(|ui| {
@@ -115,18 +116,18 @@ impl App {
         crate::kit::tab_body(ui, |ui| match draft.tab {
             Tab::General => {
                 crate::dialogs::text_field(ui, "Website title", &mut draft.options.title);
-                let label = ui.label("Description (shown on the home page)");
+                let label = ui.label(tr("Description (shown on the home page)"));
                 ui.add(egui::TextEdit::multiline(&mut draft.options.description).desired_rows(3).desired_width(f32::INFINITY)).labelled_by(label.id);
                 crate::dialogs::text_field(ui, "New folder", &mut draft.folder);
-                ui.small("The folder must not exist or must be empty. Pages are plain HTML with one stylesheet, with no scripts or outside links.");
+                ui.small(tr("The folder must not exist or must be empty. Pages are plain HTML with one stylesheet, with no scripts or outside links."));
                 crate::kit::rule(ui);
                 // Web Site Display Properties (UI-07): a built-in colour scheme, then any colour changed by hand.
-                crate::theme::strong(ui, "Display");
+                crate::theme::strong(ui, tr("Display"));
                 let display = &mut draft.options.display;
-                let scheme_label = ui.label("Colour scheme");
-                egui::ComboBox::from_id_salt("website-colour-scheme").selected_text(if display.scheme.is_empty() { "(custom)".to_owned() } else { display.scheme.clone() }).show_ui(ui, |ui| {
+                let scheme_label = ui.label(tr("Colour scheme"));
+                egui::ComboBox::from_id_salt("website-colour-scheme").selected_text(told(if display.scheme.is_empty() { "(custom)".to_owned() } else { display.scheme.clone() })).show_ui(ui, |ui| {
                     for (name, ..) in sam_commands::WEBSITE_SCHEMES {
-                        if ui.selectable_label(display.scheme == name, name).clicked() {
+                        if ui.selectable_label(display.scheme == name, word(name)).clicked() {
                             if let Some(scheme) = sam_commands::SiteDisplay::scheme(name) { *display = scheme; }
                         }
                     }
@@ -138,39 +139,39 @@ impl App {
                 if *display != before && sam_commands::SiteDisplay::scheme(&display.scheme).is_some_and(|s| s != *display) {
                     display.scheme = format!("{} (changed)", before.scheme.trim_end_matches(" (changed)"));
                 }
-                ui.small("Click a swatch to pick a colour, or type it as #rrggbb. Display choices apply to this publication only; they are not saved with the project.");
+                ui.small(tr("Click a swatch to pick a colour, or type it as #rrggbb. Display choices apply to this publication only; they are not saved with the project."));
             }
             Tab::Topics => {
-                crate::theme::strong(ui, "Topics");
-                ui.checkbox(&mut draft.options.activities, "Activities (the selected layout)");
-                ui.checkbox(&mut draft.options.issues, "Issues");
-                ui.checkbox(&mut draft.options.wbs, "WBS");
-                ui.checkbox(&mut draft.options.documents, "Work products and documents (locations are not published)");
+                crate::theme::strong(ui, tr("Topics"));
+                ui.checkbox(&mut draft.options.activities, tr("Activities (the selected layout)"));
+                ui.checkbox(&mut draft.options.issues, tr("Issues"));
+                ui.checkbox(&mut draft.options.wbs, tr("WBS"));
+                ui.checkbox(&mut draft.options.documents, tr("Work products and documents (locations are not published)"));
             }
             Tab::Graphics => {
-                crate::theme::strong(ui, "Activity layouts to publish");
+                crate::theme::strong(ui, tr("Activity layouts to publish"));
                 if draft.layouts.is_empty() {
-                    ui.small("No saved activity layouts yet. Save a layout in the Activities window and it is listed here.");
+                    ui.small(tr("No saved activity layouts yet. Save a layout in the Activities window and it is listed here."));
                 }
                 for (name, on) in &mut draft.layouts {
                     ui.checkbox(on, name.as_str());
                 }
                 crate::kit::rule(ui);
-                crate::theme::strong(ui, "Tracking layouts to publish");
+                crate::theme::strong(ui, tr("Tracking layouts to publish"));
                 if draft.tracking.is_empty() {
-                    ui.small("No saved Tracking layouts yet. Save one in the Tracking window and it is listed here.");
+                    ui.small(tr("No saved Tracking layouts yet. Save one in the Tracking window and it is listed here."));
                 }
                 for (name, on) in &mut draft.tracking {
                     ui.checkbox(on, name.as_str());
                 }
-                ui.small("Each chosen layout is published as its own table page.");
+                ui.small(tr("Each chosen layout is published as its own table page."));
             }
             Tab::Reports => {
                 if draft.reports.is_empty() {
-                    ui.small("No saved reports yet. Save a report from Tools > Reports... and it is listed here.");
+                    ui.small(tr("No saved reports yet. Save a report from Tools > Reports... and it is listed here."));
                 }
                 for (name, on) in &mut draft.reports {
-                    ui.checkbox(on, format!("Report: {name}"));
+                    ui.checkbox(on, trs(format!("Report: {name}")));
                 }
             }
         });
@@ -194,10 +195,10 @@ impl App {
         }
         match &draft.preview {
             Some(Ok(text)) => {
-                ui.label(text);
+                ui.label(told(text));
             }
             Some(Err(e)) => {
-                ui.colored_label(CRITICAL, e);
+                ui.colored_label(CRITICAL, told(e));
             }
             None => {}
         }

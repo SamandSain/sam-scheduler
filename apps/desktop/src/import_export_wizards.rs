@@ -5,6 +5,7 @@
 //! help) offer more entries than SAM builds; SAM's own specification is this table, and the entries
 //! offers that SAM refuses are listed with the reason, so the difference is visible instead of silent.
 
+use crate::lang::told;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Direction {
     Import,
@@ -134,11 +135,11 @@ pub(crate) fn show(ui: &mut eframe::egui::Ui, direction: Direction) {
         Direction::Import => "Import formats and restrictions",
         Direction::Export => "Export formats and restrictions",
     };
-    ui.collapsing(title, |ui| {
+    ui.collapsing(told(title), |ui| {
         // The list scrolls inside the dialog, so the buttons under it stay in view.
         eframe::egui::ScrollArea::vertical().id_salt("export-formats-list").max_height(150.).auto_shrink([false, true]).show(ui, |ui| {
             for line in lines(direction) {
-                ui.small(line);
+                ui.small(told(line));
             }
         });
     });

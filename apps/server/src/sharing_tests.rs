@@ -17,6 +17,7 @@ fn a_guest_has_projects_and_nothing_else_of_the_company() {
         (&get, "/api/v1/projects/{id}/discussion", true, false),
         (&get, "/api/v1/projects/{id}/discussion-summary", true, false),
         (&get, "/api/v1/projects/{id}/revisions", true, false),
+        (&get, "/api/v1/projects/{id}/revisions/{revision}", true, false),
         (&post, "/api/v1/projects/{id}/check-schedule", true, true),
         (&post, "/api/v1/projects/{id}/activity-network", true, false),
         (&post, "/api/v1/projects/{id}/activity-network-preview", true, false),

@@ -310,15 +310,38 @@ fn in_short(net: &Net, from: &str, request: &Request, back: &[Step], forward: &[
     format!("{text}.")
 }
 
+/// The trace in short, in the language SAM speaks: what drives the activity, and what it drives, a sentence each.
+pub fn in_short_said(trace: &Trace) -> String {
+    use sam_lang::{spoken, trs};
+    if spoken() == "en" { return trace.in_short.clone(); }
+    let end = if ["ja", "zh-CN"].contains(&spoken()) { "\u{3002}" } else { "." };
+    let text = trace.in_short.trim_end_matches('.');
+    let (driven, drives) = text.split_once(", and it ").map_or((text, None), |(driven, drives)| (driven, Some(drives)));
+    let first = format!("{}{end}", trs(driven.to_owned()));
+    // The second one names the activity again: "it" has no one word for an activity elsewhere.
+    match drives {
+        Some(drives) => format!("{first} {}{end}", trs(format!("{} {drives}", trace.activity_id))),
+        None => first,
+    }
+}
+
+/// How a step is tied to the one before it: "FS to B1200", "SS +2d from B1200". In every other language an arrow says it, whatever
+/// the order of its words.
+pub fn tie(step: &Step, lag: &str, forward: bool) -> String {
+    let word = match (sam_lang::spoken() == "en", forward) { (true, true) => "from", (true, false) => "to", (false, true) => "\u{2190}", (false, false) => "\u{2192}" };
+    format!("{}{lag} {word} {}", step.relationship_type, step.tied_to)
+}
+
 /// The trace as a page for PDF, HTML and Excel; `days` writes a working time in the reader's unit.
 pub fn page(trace: &Trace, project_name: &str, data_date: &str, printed: &str, days: &dyn Fn(i64) -> String, date: &dyn Fn(&str) -> String) -> crate::report_page::Page {
     use crate::report_page::{Align, Cell, Column, Page, Row, Tone};
+    use sam_lang::{told, tr, trs};
     let mut page = Page::new("Driving Path", &format!("{project_name} \u{00B7} {}", trace.project_id), printed);
-    page.meta.push(format!("Data date {}", date(data_date)));
-    page.meta.push(format!("From {} {}", trace.activity_id, trace.activity_name));
-    page.notes.push(trace.in_short.clone());
-    page.notes.push("Relative float: the working time an activity can slip before it moves the other. 0 is driving.".into());
-    let col = |t: &str, share: f32, align: Align| Column { title: t.into(), share, align, ticks: vec![] };
+    page.meta.push(trs(format!("Data date {}", date(data_date))));
+    page.meta.push(trs(format!("From {} {}", trace.activity_id, trace.activity_name)));
+    page.notes.push(in_short_said(trace));
+    page.notes.push(tr("Relative float: the working time an activity can slip before it moves the other. 0 is driving.").into());
+    let col = |t: &str, share: f32, align: Align| Column { title: tr(t).into(), share, align, ticks: vec![] };
     page.table.columns = vec![
         col("Activity", 6.0, Align::Left), col("Name", 16.0, Align::Left), col("Tie", 9.0, Align::Left), col("Start", 6.0, Align::Left),
         col("Finish", 6.0, Align::Left), col("Relative float", 6.0, Align::Right), col("Note", 12.0, Align::Left),
@@ -327,18 +350,18 @@ pub fn page(trace: &Trace, project_name: &str, data_date: &str, printed: &str, d
         if steps.is_empty() {
             continue;
         }
-        page.table.rows.push(Row::Band { label });
+        page.table.rows.push(Row::Band { label: trs(label) });
         for s in steps {
             let lag = if s.lag_hours.minutes() == 0 { String::new() } else { format!(" {}{}", if s.lag_hours.minutes() > 0 { "+" } else { "" }, days(i64::from(s.lag_hours.minutes()))) };
             let float = days(s.relative_float_minutes);
             page.table.rows.push(Row::Cells { cells: vec![
                 Cell::Text(s.id.clone()),
                 Cell::Text(s.name.clone()),
-                Cell::Text(format!("{}{lag} {word} {}", s.relationship_type, s.tied_to)),
+                Cell::Text(tie(s, &lag, word == "from")),
                 Cell::Date(date(&s.start)),
                 Cell::Date(date(&s.finish)),
                 if s.driving() { Cell::Mark { text: float, tone: Tone::Red } } else { Cell::Number(float) },
-                s.note.clone().map_or(Cell::Empty, Cell::Text),
+                s.note.as_deref().map_or(Cell::Empty, |note| Cell::Text(told(note).into())),
             ] });
         }
     }

@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs};
 use crate::{
     jobs::{job, spawn, wait},
     theme,
@@ -98,73 +99,73 @@ impl Panel {
         }
         let mut action = None;
         if let Some(value) = &self.once {
-            ui.strong("Copy this token now. You cannot see it again after you close this window.");
+            ui.strong(tr("Copy this token now. You cannot see it again after you close this window."));
             super::code_block(ui, value);
-            if ui.button("Copy token and hide").clicked() {
+            if ui.button(tr("Copy token and hide")).clicked() {
                 ctx.copy_text(value.clone());
                 self.once = None;
             }
         }
         if let Some(msg) = &self.message {
-            ui.colored_label(theme::CRITICAL, msg);
+            ui.colored_label(theme::CRITICAL, told(msg));
         }
         if self.waiting.is_some() {
-            ui.label("Contacting SAM…");
+            ui.label(tr("Contacting SAM…"));
             return;
         }
         ui.horizontal(|ui| {
-            ui.strong("Connected apps and tokens");
-            if ui.button("Refresh list").clicked() {
+            ui.strong(tr("Connected apps and tokens"));
+            if ui.button(tr("Refresh list")).clicked() {
                 action = Some(Action::List);
             }
         });
         if self.rows.is_empty() && self.message.is_none() {
-            ui.label("No connected apps or tokens.");
+            ui.label(tr("No connected apps or tokens."));
         }
         egui::ScrollArea::vertical().max_height(145.).show(ui, |ui| {
             for row in &self.rows {
                 ui.push_id(&row.id, |ui| {
                     ui.horizontal_wrapped(|ui| {
                         ui.strong(&row.name);
-                        ui.label(if row.oauth { "App" } else { "Token" });
+                        ui.label(if row.oauth { tr("App") } else { tr("Token") });
                         ui.monospace(format!("{}…", row.prefix));
-                        ui.label(if row.read_only { "Read only" } else { "Reviewed saves" });
+                        ui.label(if row.read_only { tr("Read only") } else { tr("Reviewed saves") });
                         if self.confirm.as_ref() == Some(&row.id) {
-                            if ui.button("Confirm revoke").clicked() {
+                            if ui.button(tr("Confirm revoke")).clicked() {
                                 action = Some(Action::Revoke(row.id.clone()));
                                 self.confirm = None;
                             }
-                            if ui.button("Cancel").clicked() {
+                            if ui.button(tr("Cancel")).clicked() {
                                 self.confirm = None;
                             }
-                        } else if ui.button("Revoke").clicked() {
+                        } else if ui.button(tr("Revoke")).clicked() {
                             self.confirm = Some(row.id.clone());
                         }
                     });
-                    ui.small(format!(
+                    ui.small(trs(format!(
                         "Last used {}   ·   Expires {}",
                         row.last_used.as_deref().unwrap_or("never"),
                         row.expires
-));
+)));
                 });
             }
         });
         if account.is_none() && self.once.is_none() {
             ui.separator();
-            ui.strong("Personal token for an app that takes a header");
-            ui.label("Keep it private. Use it as the Bearer value in the Authorization header.");
+            ui.strong(tr("Personal token for an app that takes a header"));
+            ui.label(tr("Keep it private. Use it as the Bearer value in the Authorization header."));
             ui.horizontal_wrapped(|ui| {
                 ui.add(
                     egui::TextEdit::singleline(&mut self.name)
-.hint_text("Token name")
+.hint_text(tr("Token name"))
 .desired_width(170.),
 );
-                ui.label("Expires in");
+                ui.label(tr("Expires in"));
                 ui.add(egui::DragValue::new(&mut self.days).range(1..=365).suffix(" days"));
             });
-            ui.checkbox(&mut self.allow_save, "Allow reviewed saves. Leave off for read only.");
+            ui.checkbox(&mut self.allow_save, tr("Allow reviewed saves. Leave off for read only."));
             if ui
-.add_enabled(!self.name.trim().is_empty(), egui::Button::new("Make token"))
+.add_enabled(!self.name.trim().is_empty(), egui::Button::new(tr("Make token")))
 .clicked()
             {
                 action = Some(Action::Make(self.name.trim().into(), !self.allow_save, self.days));

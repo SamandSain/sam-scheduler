@@ -7,6 +7,7 @@
 //! Changes is confirmed (`lan/risks.rs`). SAM's scoring matrix (Impact tab) is SAM's own: The standard behaviour has no such
 //! window. gapsF2b (capplan C04 c04-risks*): the Impact tab has the standard Pre-Response, Response and Post-Response boxes, the
 //! Activities tab the standard columns with Assign and Remove, Notes is editable, and User Defined Fields is the standard grid.
+use crate::lang::{told, tr, trs};
 use crate::app::App;
 use crate::docked_views::{RISK_TABS, above, commit_memo, date_shown, next_id, pick, record_table, tab_strip};
 use crate::grid_role::GridRole;
@@ -199,16 +200,16 @@ fn level_choice(ui: &mut egui::Ui, salt: &str, stored: &str, levels: &[Level], n
     let mut value = stored.to_owned();
     ui.add_enabled_ui(enabled, |ui| {
         egui::ComboBox::from_id_salt(("risk-level", salt))
-.selected_text(if value.is_empty() { "(none)".to_owned() } else { value.clone() })
+.selected_text(told(if value.is_empty() { "(none)".to_owned() } else { value.clone() }))
 .width(150.)
 .show_ui(ui, |ui| {
-                ui.selectable_value(&mut value, String::new(), "(none)");
+                ui.selectable_value(&mut value, String::new(), tr("(none)"));
                 for level in levels {
                     ui.selectable_value(&mut value, level.label.clone(), format!("{} ({})", level.label, level.value));
                 }
             })
 .response
-.accessible_name(name);
+.accessible_name(told(name));
     });
     (value != stored).then_some(value)
 }
@@ -224,8 +225,8 @@ fn level_rows(ui: &mut egui::Ui, id: &str, levels: &mut Vec<Level>) {
             ui.add(egui::DragValue::new(&mut level.value).range(1..=100).prefix("value "));
             let (amount, hint) = if id == "probability" { (&mut level.percent, "percent") } else { (&mut level.cost, "cost") };
             let mut text = amount.clone().unwrap_or_default();
-            if ui.add(egui::TextEdit::singleline(&mut text).desired_width(crate::layout::W_SHORT).hint_text(hint).id_salt((id, index, "amount")))
-.on_hover_text("The exposure cost is this percent of the cost impact level's cost")
+            if ui.add(egui::TextEdit::singleline(&mut text).desired_width(crate::layout::W_SHORT).hint_text(told(hint)).id_salt((id, index, "amount")))
+.on_hover_text(tr("The exposure cost is this percent of the cost impact level's cost"))
 .changed()
             {
                 *amount = (!text.trim().is_empty()).then(|| text.trim().to_owned());
@@ -238,7 +239,7 @@ fn level_rows(ui: &mut egui::Ui, id: &str, levels: &mut Vec<Level>) {
     if let Some(index) = remove {
         levels.remove(index);
     }
-    if levels.len() < 9 && ui.button(format!("Add {id} level")).clicked() {
+    if levels.len() < 9 && ui.button(trs(format!("Add {id} level"))).clicked() {
         let next = levels.last().map_or(1, |l| (l.value + 1).min(100));
         levels.push(Level { label: format!("Level {}", levels.len() + 1), value: next, percent: None, cost: None });
     }
@@ -268,9 +269,9 @@ impl App {
         let refused = risk::edit_document(doc).err();
         let rows: Vec<(String, Vec<String>)> = records.as_ref().map(|r| r.iter().map(|r| (r.id.clone(), risk_cells(doc, r))).collect()).unwrap_or_default();
         if let Err(error) = &records {
-            ui.colored_label(crate::theme::CRITICAL, error);
+            ui.colored_label(crate::theme::CRITICAL, told(error));
         } else if let Some(error) = &refused {
-            ui.colored_label(crate::theme::CRITICAL, error);
+            ui.colored_label(crate::theme::CRITICAL, told(error));
         }
         // A reviewed Add is chosen before Confirm writes it: keep the choice while a Review is open.
         if !matches!(self.dialog, Some(crate::dialogs::Dialog::Review { .. })) && self.docked.risk.as_ref().is_some_and(|c| !rows.iter().any(|(id, _)| id == c)) {
@@ -377,7 +378,7 @@ impl App {
                 crate::kit::rule(ui);
                 ui.horizontal_top(|ui| {
                     crate::layout::form_grid("risk-general-1").num_columns(2).show(ui, |ui| {
-                        ui.label("Category");
+                        ui.label(tr("Category"));
                         if let Some(c) = pick(ui, &shown.category.clone().unwrap_or_default(), "Risk Category", 124., on, || {
                             std::iter::once((String::new(), String::new())).chain(categories.iter().map(|c| (c.clone(), c.clone()))).collect()
                         }) {
@@ -385,19 +386,19 @@ impl App {
                             committed = true;
                         }
                         ui.end_row();
-                        ui.label("Type");
+                        ui.label(tr("Type"));
                         if let Some(t) = compat_fields::commit_choice(ui, ("risk-type", &shown.id), &risk_type(&shown), &TYPES, "Type", 140., on).as_deref().and_then(RiskType::parse) {
                             draft.risk_type = Some(t);
                             committed = true;
                         }
                         ui.end_row();
-                        ui.label("Owner");
+                        ui.label(tr("Owner"));
                         if let Some(o) = pick(ui, &owner, "Owner", 124., on, || std::iter::once((String::new(), String::new())).chain(resources.iter().cloned()).collect()) {
                             draft.owner_resource_id = o;
                             committed = true;
                         }
                         ui.end_row();
-                        ui.label("Status");
+                        ui.label(tr("Status"));
                         if let Some(s) = compat_fields::commit_choice(ui, ("risk-status", &shown.id), shown.status.label(), &STATUSES, "Status", 140., on).as_deref().and_then(status_of) {
                             draft.status = s;
                             committed = true;
@@ -406,32 +407,32 @@ impl App {
                     });
                     ui.add_space(crate::layout::SP_XL);
                     crate::layout::form_grid("risk-general-2").num_columns(2).show(ui, |ui| {
-                        ui.label("Exposure Start");
+                        ui.label(tr("Exposure Start"));
                         compat_fields::shown_field(ui, &exposure_start, "Exposure Start", 150.);
                         ui.end_row();
-                        ui.label("Exposure Finish");
+                        ui.label(tr("Exposure Finish"));
                         compat_fields::shown_field(ui, &exposure_finish, "Exposure Finish", 150.);
                         ui.end_row();
                         // The standard exposure costs: the probability level's percent of the cost impact level's cost (gapsF2b; the
                         // matrix's percents and costs; to confirm against the standard filled captures).
-                        ui.label("Pre-Response Exposure Cost");
+                        ui.label(tr("Pre-Response Exposure Cost"));
                         // In the user's Currency format, the base currency (fmtsweep).
                         let cost = |cents: u64| crate::rate_display::money(&crate::rate_display::base_currency(), &risk::money_text(cents));
                         compat_fields::shown_field(ui, &matrix.pre_exposure(&shown).map(cost).unwrap_or_default(), "Pre-Response Exposure Cost", 150.);
                         ui.end_row();
-                        ui.label("Post-Response Exposure Cost");
+                        ui.label(tr("Post-Response Exposure Cost"));
                         compat_fields::shown_field(ui, &matrix.post_exposure(&shown).map(cost).unwrap_or_default(), "Post-Response Exposure Cost", 150.);
                         ui.end_row();
                     });
                     ui.add_space(crate::layout::SP_XL);
                     crate::layout::form_grid("risk-general-3").num_columns(2).show(ui, |ui| {
-                        ui.label("Identified On");
+                        ui.label(tr("Identified On"));
                         if let Some(d) = compat_fields::commit_date(ui, ("risk-identified-on", &shown.id), shown.date_identified.as_deref().unwrap_or(""), "Identified On", crate::date_picker::Kind::Date, on, None) {
                             draft.date_identified = d.get(..10).unwrap_or(&d).to_owned();
                             committed = true;
                         }
                         ui.end_row();
-                        ui.label("Identified By");
+                        ui.label(tr("Identified By"));
                         ui.horizontal(|ui| {
                             let by = shown.identified_by.clone().unwrap_or_default();
                             if let Some(text) = compat_fields::commit_field(ui, ("risk-identified-by", &shown.id), &by, "Identified By", 150., on) {
@@ -441,7 +442,7 @@ impl App {
                             ui.add_enabled_ui(on, |ui| {
                                 ui.menu_button("...", |ui| {
                                     for (id, label) in &resources {
-                                        if ui.button(label).clicked() {
+                                        if ui.button(told(label)).clicked() {
                                             draft.identified_by = resource_name(doc, id);
                                             committed = true;
                                             ui.close();
@@ -452,7 +453,7 @@ impl App {
                         });
                         ui.end_row();
                         // SAM's own: the stated amount the project stands to lose (the standard behaviour calculates its exposure costs).
-                        ui.label("Cost Exposure");
+                        ui.label(tr("Cost Exposure"));
                         let exposure = shown.cost_exposure.clone().unwrap_or_default();
                         if let Some(text) = compat_fields::commit_field(ui, ("risk-cost-exposure", &shown.id), &exposure, "Cost Exposure", 150., on) {
                             draft.cost_exposure = text.trim().to_owned();
@@ -471,27 +472,27 @@ impl App {
                 ui.horizontal_top(|ui| {
                     crate::theme::group_box(ui, |ui| {
                         ui.set_width(300.);
-                        crate::theme::strong(ui, "Pre-Response");
+                        crate::theme::strong(ui, tr("Pre-Response"));
                         crate::layout::form_grid("risk-impact-pre").num_columns(2).show(ui, |ui| {
-                            ui.label("Probability");
+                            ui.label(tr("Probability"));
                             if let Some(p) = level_choice(ui, "probability", shown.probability.as_deref().unwrap_or(""), &matrix.probability, "Pre-Response Probability", on) {
                                 draft.probability = p;
                                 committed = true;
                             }
                             ui.end_row();
-                            ui.label("Schedule");
+                            ui.label(tr("Schedule"));
                             if let Some(p) = level_choice(ui, "schedule", shown.schedule_impact.as_deref().unwrap_or(""), &matrix.impact, "Pre-Response Schedule", on) {
                                 draft.schedule_impact = p;
                                 committed = true;
                             }
                             ui.end_row();
-                            ui.label("Cost");
+                            ui.label(tr("Cost"));
                             if let Some(p) = level_choice(ui, "cost", shown.cost_impact.as_deref().unwrap_or(""), &matrix.impact, "Pre-Response Cost", on) {
                                 draft.cost_impact = p;
                                 committed = true;
                             }
                             ui.end_row();
-                            ui.label("Score");
+                            ui.label(tr("Score"));
                             let score = matrix.score(&shown).map(|s| format!("{s} ({})", matrix.band(s))).unwrap_or_default();
                             compat_fields::shown_field(ui, &score, "Pre-Response Score", 150.);
                             ui.end_row();
@@ -499,31 +500,31 @@ impl App {
                     });
                     crate::theme::group_box(ui, |ui| {
                         ui.set_width(280.);
-                        crate::theme::strong(ui, "Response");
+                        crate::theme::strong(ui, tr("Response"));
                         ui.horizontal(|ui| {
-                            ui.label("Response Type");
+                            ui.label(tr("Response Type"));
                             let current = shown.response_type.clone().unwrap_or_default();
                             let mut value = current.clone();
                             ui.add_enabled_ui(response_on, |ui| {
                                 egui::ComboBox::from_id_salt(("risk-response-type", &shown.id))
-.selected_text(if value.is_empty() { "(none)".to_owned() } else { value.clone() })
+.selected_text(told(if value.is_empty() { "(none)".to_owned() } else { value.clone() }))
 .width(130.)
 .show_ui(ui, |ui| {
-                                        ui.selectable_value(&mut value, String::new(), "(none)");
+                                        ui.selectable_value(&mut value, String::new(), tr("(none)"));
                                         let listed = risk::RESPONSE_TYPES.iter().map(|t| (*t).to_owned());
                                         for t in listed.chain((!current.is_empty() && !risk::RESPONSE_TYPES.contains(&current.as_str())).then(|| current.clone())) {
-                                            ui.selectable_value(&mut value, t.clone(), t);
+                                            ui.selectable_value(&mut value, t.clone(), told(t));
                                         }
                                     })
 .response
-.accessible_name("Response Type");
+.accessible_name(tr("Response Type"));
                             });
                             if value != current {
                                 draft.response_type = value;
                                 committed = true;
                             }
                         });
-                        ui.label("Response Description");
+                        ui.label(tr("Response Description"));
                         if let Some(text) = commit_memo(ui, ("risk-response", &shown.id), &shown.response_plan, "Response Description", response_on) {
                             draft.response_plan = text;
                             committed = true;
@@ -531,27 +532,27 @@ impl App {
                     });
                     crate::theme::group_box(ui, |ui| {
                         ui.set_width(300.);
-                        crate::theme::strong(ui, "Post-Response");
+                        crate::theme::strong(ui, tr("Post-Response"));
                         crate::layout::form_grid("risk-impact-post").num_columns(2).show(ui, |ui| {
-                            ui.label("Probability");
+                            ui.label(tr("Probability"));
                             if let Some(p) = level_choice(ui, "post-probability", shown.post_probability.as_deref().unwrap_or(""), &matrix.probability, "Post-Response Probability", response_on) {
                                 draft.post_probability = p;
                                 committed = true;
                             }
                             ui.end_row();
-                            ui.label("Schedule");
+                            ui.label(tr("Schedule"));
                             if let Some(p) = level_choice(ui, "post-schedule", shown.post_schedule_impact.as_deref().unwrap_or(""), &matrix.impact, "Post-Response Schedule", response_on) {
                                 draft.post_schedule_impact = p;
                                 committed = true;
                             }
                             ui.end_row();
-                            ui.label("Cost");
+                            ui.label(tr("Cost"));
                             if let Some(p) = level_choice(ui, "post-cost", shown.post_cost_impact.as_deref().unwrap_or(""), &matrix.impact, "Post-Response Cost", response_on) {
                                 draft.post_cost_impact = p;
                                 committed = true;
                             }
                             ui.end_row();
-                            ui.label("Score");
+                            ui.label(tr("Score"));
                             let score = matrix.post_score(&shown).map(|s| format!("{s} ({})", matrix.band(s))).unwrap_or_default();
                             compat_fields::shown_field(ui, &score, "Post-Response Score", 150.);
                             ui.end_row();
@@ -589,7 +590,7 @@ impl App {
                 });
                 ui.horizontal(|ui| {
                     ui.add_enabled_ui(on, |ui| {
-                        ui.menu_button("Assign", |ui| {
+                        ui.menu_button(tr("Assign"), |ui| {
                             egui::ScrollArea::vertical().max_height(260.).show(ui, |ui| {
                                 for (id, name) in activity_names.iter().filter(|(a, _)| !shown.activity_ids.contains(a)) {
                                     if ui.button(format!("{id} - {name}")).clicked() {
@@ -629,7 +630,7 @@ impl App {
             }
             6 => {
                 // The standard Notes (PRORISK notes; gapsF2b: the risk's own field, edited in place).
-                crate::theme::strong(ui, "Notes");
+                crate::theme::strong(ui, tr("Notes"));
                 if let Some(text) = commit_memo(ui, ("risk-notes", &shown.id), &notes, "Notes", on) {
                     draft.notes = text;
                     committed = true;
@@ -652,12 +653,12 @@ impl App {
     fn risk_matrix_window(&mut self, ctx: &egui::Context) {
         let Some(m) = self.risk_ui.matrix.as_mut() else { return };
         let (mut save, mut close) = (false, false);
-        egui::Window::new("Scoring Matrix").default_width(460.).collapsible(false).show(ctx, |ui| {
-            crate::theme::strong(ui, "Probability levels");
+        egui::Window::new(tr("Scoring Matrix")).default_width(460.).collapsible(false).show(ctx, |ui| {
+            crate::theme::strong(ui, tr("Probability levels"));
             level_rows(ui, "probability", &mut m.probability);
-            crate::theme::strong(ui, "Impact levels");
+            crate::theme::strong(ui, tr("Impact levels"));
             level_rows(ui, "impact", &mut m.impact);
-            crate::theme::strong(ui, "Score bands");
+            crate::theme::strong(ui, tr("Score bands"));
             let mut remove = None;
             for (index, band) in m.bands.iter_mut().enumerate() {
                 ui.horizontal(|ui| {
@@ -671,7 +672,7 @@ impl App {
                 let next = m.bands.last().map_or(0, |b| b.min_score + 1);
                 m.bands.push(Band { label: format!("Band {}", m.bands.len() + 1), min_score: next });
             }
-            if let Err(error) = m.validate() { ui.colored_label(crate::theme::CRITICAL, error); }
+            if let Err(error) = m.validate() { ui.colored_label(crate::theme::CRITICAL, told(error)); }
             ui.horizontal(|ui| {
                 save = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "OK"), crate::kit::cmd("OK")).clicked();
                 close = crate::dialogs::column_button(ui, crate::kit::cmd("Cancel")).clicked();

@@ -204,6 +204,10 @@ fn cost_source_opaque_material_and_export_guards() {
     d.input.activities[0].actual_start = None;
     d.input.activities[0].remaining_duration_hours = None;
     d.input.activities[0].resources[0]["actual_units_hours"] = json!("0");
+    // A Not Started activity's assignment holds no actual dates.
+    let row = d.input.activities[0].resources[0].as_object_mut().unwrap();
+    row.remove("actual_start");
+    row.remove("actual_finish");
     d.input.activities[0]
 .resources
 .push(json!({"unknown":"keep exact"}));

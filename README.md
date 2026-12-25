@@ -60,6 +60,7 @@ Nothing to install yet? [Try SAM in your browser](https://cloud.samandsain.com/t
 | **Screens** | Projects, Activities with Gantt, WBS, Resource Assignments, Resources, Tracking, Reports, Trace Logic, network view, usage profile and spreadsheet, layouts, grouping and filters, Activity details tabs |
 | **Exchange** | Import and export XER and XML, MSPDI XML, MPX, XLSX, and SDEF. Unknown tables and columns are reported, not dropped silently. A file SAM writes as MSPDI XML or MPX comes back with its Activity IDs, links, calendars and dates; MPX has no field for an activity's calendar, so SAM keeps it in a text field its own reader understands ([details](docs/xer-xml-compatibility.md)) |
 | **Output** | Print preview, page setup, PDF and report output |
+| **Languages** | English, Chinese (Simplified), Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish and Turkish, in the windows and in the reports ([details](docs/LANGUAGES.md)) |
 | **Data** | Local SQLite workspaces with backup and restore, checked revisions so a save never silently overwrites another person's edit, optional shared server (PostgreSQL) |
 | **Agents** | `sam-scheduler mcp` exposes SAM as an MCP tool server; 182 tools, every Commit is approved by a person |
 
@@ -93,7 +94,7 @@ Nothing to install yet? [Try SAM in your browser](https://cloud.samandsain.com/t
 ## Install
 
 1. Open the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest).
-2. Download `SAM-Scheduler-0.4.11-x64.msi`.
+2. Download `SAM-Scheduler-0.4.12-x64.msi`.
 3. Check the SHA-256 against `SHA256SUMS.txt` on the same page.
 4. Run the installer. SAM Scheduler appears in the Start menu.
 
@@ -101,7 +102,7 @@ Requirements: 64-bit Windows 10 or 11, and a graphics driver with OpenGL 2.0 or 
 
 ### macOS (Apple Silicon)
 
-1. Download `SAM-Scheduler-0.4.11-macos-arm64.dmg` from the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest) and check its SHA-256 against `SHA256SUMS.txt`.
+1. Download `SAM-Scheduler-0.4.12-macos-arm64.dmg` from the [Releases page](https://github.com/SamandSain/sam-scheduler/releases/latest) and check its SHA-256 against `SHA256SUMS.txt`.
 2. Open the disk image and drag **SAM Scheduler** onto **Applications**.
 3. The app is not yet signed or notarized, so the first time you open it macOS will refuse. Open **System Settings > Privacy & Security**, scroll to the message about SAM Scheduler, and choose **Open Anyway**.
 
@@ -157,6 +158,7 @@ Run `sam-scheduler help` for the full list. Code layout: crates `domain`, `engin
 | [Time Impact Analysis](docs/TIME-IMPACT-ANALYSIS.md) | what one event does to the finish, and what drives it |
 | [Working together](docs/SHARED-PROJECTS.md) | several planners in one shared project: sign in, who may edit, exclusive access, saves that never overwrite |
 | [Server setup](docs/SERVER-SETUP.md) | for IT: set up, run and back up the SAM shared server |
+| [Languages](docs/LANGUAGES.md) | choose one, correct a translation, add a language |
 | [Command line and MCP server](docs/COMMAND-LINE-AND-MCP.md) | the command line, the agent call and the MCP tool server for AI agents |
 | [Building from source](docs/building.md) | toolchain, build, check, installer |
 | [Architecture](docs/architecture.md) | crates, principles, the engine |

@@ -6,6 +6,7 @@
 //! then a Commit of exactly that Preview (the revision, state and report are hashed). With a SAM server named it works
 //! on that server's project through the planner's own account; with the server left empty it works on the open
 //! standalone workspace file. Each call runs on its own thread so the window never blocks.
+use crate::lang::{told, tr, trs, word};
 use crate::app::{Action, App};
 use eframe::egui;
 use sam_commands::{
@@ -333,7 +334,7 @@ impl Reflections {
                     });
                 }
                 Err(TryRecvError::Empty) => {
-                    ui.label("Contacting the project…");
+                    ui.label(tr("Contacting the project…"));
                     ctx.request_repaint_after(std::time::Duration::from_millis(50));
                     return (false, None);
                 }
@@ -344,14 +345,14 @@ impl Reflections {
             }
         }
         ui.label(
-            "A reflection is a working copy of the project kept beside it. Edit it, then merge selected changes back, \
-             publish it as its own project, or discard it. Every change shows a Preview first and commits exactly that Preview.",
+            tr("A reflection is a working copy of the project kept beside it. Edit it, then merge selected changes back, \
+             publish it as its own project, or discard it. Every change shows a Preview first and commits exactly that Preview."),
 );
         if crate::menus::later_ui() {
-            let label = ui.label("SAM Server (leave empty for this workspace)");
+            let label = ui.label(tr("SAM Server (leave empty for this workspace)"));
             ui.add(egui::TextEdit::singleline(&mut self.server)).labelled_by(label.id);
         }
-        let label = ui.label("Project ID (the project that holds the reflection)");
+        let label = ui.label(tr("Project ID (the project that holds the reflection)"));
         ui.add(egui::TextEdit::singleline(&mut self.project)).labelled_by(label.id);
         let idle = self.waiting.is_none();
         let mut task = None;
@@ -367,31 +368,32 @@ impl Reflections {
         let mut next_review = None;
         match self.report.clone() {
             None => {
-                ui.label("The reflection has not been read yet.");
+                ui.label(tr("The reflection has not been read yet."));
             }
             Some(report) => {
                 for line in report_lines(&report) {
-                    ui.label(line);
+                    ui.label(told(line));
                 }
                 if report.get("reflection").is_none_or(Value::is_null) && report.get("unavailable").is_none() {
-                    let label = ui.label("New reflection ID");
-                    ui.add(egui::TextEdit::singleline(&mut self.new_id)).labelled_by(label.id);
-                    let label = ui.label("New reflection name");
+                    let label = ui.label(tr("New reflection ID"));
+                    let first = ui.add(egui::TextEdit::singleline(&mut self.new_id)).labelled_by(label.id);
+                    crate::kit::first_field(ui, &first);
+                    let label = ui.label(tr("New reflection name"));
                     ui.add(egui::TextEdit::singleline(&mut self.new_name).desired_width(420.)).labelled_by(label.id);
                     if ui.add_enabled(idle, crate::kit::cmd("Preview Create reflection")).clicked() {
                         next_review = Some(vec![Change::CreateReflection { id: self.new_id.trim().to_owned(), name: self.new_name.trim().to_owned() }]);
                     }
                 }
                 if has_open_reflection(&report) {
-                    crate::theme::strong(ui, "Changes since the reflection was created");
-                    ui.label("Select the changes to merge. A conflicting change needs a rule: keep the reflection's value or the source's.");
+                    crate::theme::strong(ui, tr("Changes since the reflection was created"));
+                    ui.label(tr("Select the changes to merge. A conflicting change needs a rule: keep the reflection's value or the source's."));
                     egui::ScrollArea::vertical().max_height(220.).id_salt("reflection-changes").show(ui, |ui| {
                         for row in change_rows(&report) {
                             let id = text_of(row, "change").to_owned();
                             let merged = text_of(row, "state") == "already_in_source";
                             ui.horizontal_wrapped(|ui| {
                                 let mut on = self.selected.contains(&id);
-                                if ui.add_enabled(!merged, egui::Checkbox::new(&mut on, change_line(row))).changed() {
+                                if ui.add_enabled(!merged, egui::Checkbox::new(&mut on, told(change_line(row)))).changed() {
                                     if on { self.selected.insert(id.clone()); } else { self.selected.remove(&id); }
                                 }
                             });
@@ -404,16 +406,16 @@ impl Reflections {
                                     None => "Choose a rule",
                                 };
                                 ui.horizontal(|ui| {
-                                    ui.label(format!("Rule for {id}:"));
-                                    egui::ComboBox::from_id_salt(format!("reflection-rule-{id}")).selected_text(current).show_ui(ui, |ui| {
+                                    ui.label(trs(format!("Rule for {id}:")));
+                                    egui::ComboBox::from_id_salt(format!("reflection-rule-{id}")).selected_text(word(current)).show_ui(ui, |ui| {
                                         if allowed.contains(&"reflection")
-                                            && ui.selectable_label(self.rules.get(&id) == Some(&Use::Reflection), "Keep the reflection's value").clicked() {
+                                            && ui.selectable_label(self.rules.get(&id) == Some(&Use::Reflection), tr("Keep the reflection's value")).clicked() {
                                             self.rules.insert(id.clone(), Use::Reflection);
                                         }
-                                        if ui.selectable_label(self.rules.get(&id) == Some(&Use::Source), "Keep the source's value").clicked() {
+                                        if ui.selectable_label(self.rules.get(&id) == Some(&Use::Source), tr("Keep the source's value")).clicked() {
                                             self.rules.insert(id.clone(), Use::Source);
                                         }
-                                    }).response.accessible_name(format!("Rule for {id}"));
+                                    }).response.accessible_name(trs(format!("Rule for {id}")));
                                 });
                             }
                         }
@@ -422,7 +424,7 @@ impl Reflections {
                         next_review = Some(vec![merge_change(&self.selected, &self.rules)]);
                     }
                     crate::kit::rule(ui);
-                    let label = ui.label("Edit the reflection: one command, or a list of them");
+                    let label = ui.label(tr("Edit the reflection: one command, or a list of them"));
                     ui.add(egui::TextEdit::multiline(&mut self.edit).desired_rows(3).desired_width(f32::INFINITY)).labelled_by(label.id);
                     if ui.add_enabled(idle && !self.edit.trim().is_empty(), crate::kit::cmd("Preview Edit reflection")).clicked() {
                         match edit_change(&self.edit) {
@@ -447,11 +449,11 @@ impl Reflections {
         }
         if let Some(reviewed) = &self.review {
             crate::kit::rule(ui);
-            crate::theme::strong(ui, "Preview: what this change would save");
+            crate::theme::strong(ui, tr("Preview: what this change would save"));
             egui::ScrollArea::vertical().max_height(180.).id_salt("reflection-preview").show(ui, |ui| {
-                ui.label(format!("{} operation(s) ready on version {}.", reviewed.request.changes.len(), reviewed.request.expected_revision));
+                ui.label(trs(format!("{} operation(s) ready on version {}.", reviewed.request.changes.len(), reviewed.request.expected_revision)));
                 for line in report_lines(&reviewed.report) {
-                    ui.label(line);
+                    ui.label(told(line));
                 }
             });
             let mut cancel = false;
@@ -466,19 +468,19 @@ impl Reflections {
             }
         }
         crate::kit::rule(ui);
-        crate::theme::strong(ui, "Publish the reflection as its own project");
-        ui.label("The new project is a copy of the reflection's working version, not yet scheduled; the source and its reflection do not change.");
-        let label = ui.label("New project ID");
+        crate::theme::strong(ui, tr("Publish the reflection as its own project"));
+        ui.label(tr("The new project is a copy of the reflection's working version, not yet scheduled; the source and its reflection do not change."));
+        let label = ui.label(tr("New project ID"));
         ui.add(egui::TextEdit::singleline(&mut self.publish_id)).labelled_by(label.id);
-        let label = ui.label("New project name");
+        let label = ui.label(tr("New project name"));
         ui.add(egui::TextEdit::singleline(&mut self.publish_name).desired_width(420.)).labelled_by(label.id);
         ui.horizontal_wrapped(|ui| {
-            ui.checkbox(&mut self.options.baselines, "Baselines");
-            ui.checkbox(&mut self.options.resources, "Resources and assignments");
-            ui.checkbox(&mut self.options.finance, "Finance and costs");
-            ui.checkbox(&mut self.options.codes_and_fields, "Codes and fields");
-            ui.checkbox(&mut self.options.notes_and_details, "Notes, steps and details");
-            ui.checkbox(&mut self.options.issues, "Issues");
+            ui.checkbox(&mut self.options.baselines, tr("Baselines"));
+            ui.checkbox(&mut self.options.resources, tr("Resources and assignments"));
+            ui.checkbox(&mut self.options.finance, tr("Finance and costs"));
+            ui.checkbox(&mut self.options.codes_and_fields, tr("Codes and fields"));
+            ui.checkbox(&mut self.options.notes_and_details, tr("Notes, steps and details"));
+            ui.checkbox(&mut self.options.issues, tr("Issues"));
         });
         let reflection_id = self.report.as_ref().and_then(|r| r.get("reflection")).map(|r| text_of(r, "id").to_owned()).unwrap_or_default();
         if ui.add_enabled(idle && !reflection_id.is_empty(), crate::kit::cmd("Preview Publish as project")).clicked() {
@@ -493,10 +495,10 @@ impl Reflections {
             }));
         }
         if let Some(review) = &self.publish_review {
-            crate::theme::strong(ui, "New project Preview");
+            crate::theme::strong(ui, tr("New project Preview"));
             egui::ScrollArea::vertical().max_height(180.).id_salt("reflection-publish-preview").show(ui, |ui| {
                 for line in &review.preview.lines {
-                    ui.label(line);
+                    ui.label(told(line));
                 }
             });
             let mut cancel = false;
@@ -514,7 +516,7 @@ impl Reflections {
             }
         }
         if let Some(status) = &self.status {
-            ui.label(status.as_str());
+            ui.label(told(status.as_str()));
         }
         let close = crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked();
         if let Some(task) = task {

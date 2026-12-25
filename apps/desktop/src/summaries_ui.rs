@@ -11,6 +11,7 @@
 //!
 //! The row, spread and report text are pure functions of the stored values, kept apart from egui so
 //! the unit tests at the end of this file read them without a window.
+use crate::lang::{told, tr, trs, word};
 #[cfg(target_arch = "wasm32")]
 use sam_commands::SessionLocal as _;
 use crate::{app::App, theme::*};
@@ -388,7 +389,7 @@ fn table(ui: &mut egui::Ui, id: &str, heads: &[&str], body: Vec<Vec<String>>) {
 fn show_values(ui: &mut egui::Ui, id: &str, values: &Value, spread: &mut usize) {
     let all = rows(values);
     if all.len() > MAX_ROWS_SHOWN {
-        ui.colored_label(COPPER_TEXT, format!("Showing the first {MAX_ROWS_SHOWN} of {} rows. The summary keeps every row.", all.len()));
+        ui.colored_label(COPPER_TEXT, trs(format!("Showing the first {MAX_ROWS_SHOWN} of {} rows. The summary keeps every row.", all.len())));
     }
     let body: Vec<Vec<String>> = all
 .iter()
@@ -404,21 +405,21 @@ fn show_values(ui: &mut egui::Ui, id: &str, values: &Value, spread: &mut usize) 
     if !choices.is_empty() {
         *spread = (*spread).min(choices.len() - 1);
         ui.horizontal(|ui| {
-            ui.label("Spread of");
-            egui::ComboBox::from_id_salt(format!("{id}-spread")).selected_text(choices[*spread].0.clone()).show_ui(ui, |ui| {
+            ui.label(tr("Spread of"));
+            egui::ComboBox::from_id_salt(format!("{id}-spread")).selected_text(word(choices[*spread].0.clone())).show_ui(ui, |ui| {
                 for (i, (label, _)) in choices.iter().enumerate() {
-                    ui.selectable_value(spread, i, label.clone());
+                    ui.selectable_value(spread, i, told(label.clone()));
                 }
-            }).response.accessible_name("Spread of");
-            ui.label(format!("by {}", period_text(&txt(&values["period"]))));
+            }).response.accessible_name(tr("Spread of"));
+            ui.label(trs(format!("by {}", period_text(&txt(&values["period"])))));
         });
         table(ui, &format!("{id}-spread-table"), &SPREAD_COLUMNS, spread_rows(&values["buckets"], &choices[*spread].1));
     }
     let dates = date_lines(values);
     if !dates.is_empty() {
-        crate::theme::strong(ui, "Late and baseline dates");
+        crate::theme::strong(ui, tr("Late and baseline dates"));
         for line in dates.iter().take(MAX_ROWS_SHOWN) {
-            ui.label(line);
+            ui.label(told(line));
         }
     }
     let mut fields = custom_lines(&values["project"]);
@@ -426,9 +427,9 @@ fn show_values(ui: &mut egui::Ui, id: &str, values: &Value, spread: &mut usize) 
         fields.extend(custom_lines(&w["values"]).into_iter().map(|l| format!("WBS {}: {l}", txt(&w["wbs_id"]))));
     }
     if !fields.is_empty() {
-        crate::theme::strong(ui, "Custom fields");
+        crate::theme::strong(ui, tr("Custom fields"));
         for line in fields.iter().take(MAX_ROWS_SHOWN) {
-            ui.label(line);
+            ui.label(told(line));
         }
     }
 }
@@ -447,17 +448,17 @@ impl App {
     /// summary, as Summarize Project stores it) and lists what happened to each project.
     pub fn summarize_all_body(&mut self, ui: &mut egui::Ui, d: &mut AllDraft) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Summarize All Projects");
-        ui.label("Summarizes every project in this workspace for the period chosen and saves each summary with its project. Undo does not reach a saved summary; Clear in Summarize Project removes one afterwards.");
+        ui.label(tr("Summarizes every project in this workspace for the period chosen and saves each summary with its project. Undo does not reach a saved summary; Clear in Summarize Project removes one afterwards."));
         ui.horizontal(|ui| {
-            ui.label("Period");
-            egui::ComboBox::from_id_salt("summarize-all-period").selected_text(CHOICES[d.choice].1).show_ui(ui, |ui| {
+            ui.label(tr("Period"));
+            egui::ComboBox::from_id_salt("summarize-all-period").selected_text(word(CHOICES[d.choice].1)).show_ui(ui, |ui| {
                 for (i, (_, words)) in CHOICES.iter().enumerate() {
-                    ui.selectable_value(&mut d.choice, i, *words);
+                    ui.selectable_value(&mut d.choice, i, told(*words));
                 }
-            }).response.accessible_name("Period");
+            }).response.accessible_name(tr("Period"));
         });
         if CHOICES[d.choice].0 == "financial_period" {
-            ui.label("Each project is summarized by its own first financial calendar; a project with none is reported as not summarized.");
+            ui.label(tr("Each project is summarized by its own first financial calendar; a project with none is reported as not summarized."));
         }
         let mut outcome = None;
         let mut close = false;
@@ -472,7 +473,7 @@ impl App {
             close = crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked();
         });
         for line in &d.results {
-            ui.label(line);
+            ui.label(told(line));
         }
         (close, outcome)
     }
@@ -522,17 +523,17 @@ impl App {
         if d.report.as_ref().is_none_or(|(at, _)| *at != revision) {
             d.report = Some((revision, summaries::report(session)));
         }
-        ui.label("Removes the summary stored with this project. Activities, costs and every other record stay as they are.");
+        ui.label(tr("Removes the summary stored with this project. Activities, costs and every other record stay as they are."));
         crate::kit::rule(ui);
         let stored = matches!(&d.report, Some((_, Ok(r))) if !r["stored"].is_null());
         match &d.report {
             Some((_, Ok(report))) => {
                 for line in report_lines(report) {
-                    ui.label(line);
+                    ui.label(told(line));
                 }
             }
             Some((_, Err(e))) => {
-                ui.colored_label(CRITICAL, e);
+                ui.colored_label(CRITICAL, told(e));
             }
             None => {}
         }
@@ -540,7 +541,7 @@ impl App {
         let mut act = None;
         let mut close = false;
         if d.confirm_clear && stored {
-            ui.colored_label(COPPER_TEXT, "Delete the stored summary?");
+            ui.colored_label(COPPER_TEXT, tr("Delete the stored summary?"));
         }
         ui.horizontal(|ui| {
             if d.confirm_clear && stored {
@@ -551,7 +552,7 @@ impl App {
                 if ui.add(crate::kit::cmd("Keep it")).clicked() {
                     d.confirm_clear = false;
                 }
-            } else if ui.add_enabled(stored && editable && !busy, crate::kit::cmd("Delete Summary...")).on_disabled_hover_text("No summary is stored for this project.").clicked() {
+            } else if ui.add_enabled(stored && editable && !busy, crate::kit::cmd("Delete Summary...")).on_disabled_hover_text(tr("No summary is stored for this project.")).clicked() {
                 d.confirm_clear = true;
             }
             close = crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked();
@@ -572,12 +573,12 @@ impl App {
             return self.delete_summaries_body(ui, d);
         }
         crate::theme::heading(ui, "Summarize Project");
-        ui.label(SCOPE);
+        ui.label(told(SCOPE));
         let shared = self.lan.active();
         let editable = !shared || self.lan.can_edit();
         let busy = self.lan.busy();
         if !editable {
-            ui.colored_label(COPPER_TEXT, "View only: this account cannot edit the shared project.");
+            ui.colored_label(COPPER_TEXT, tr("View only: this account cannot edit the shared project."));
         }
         // The stored summary's report, read again whenever the saved revision changes or on Refresh.
         let revision = session.revision();
@@ -588,46 +589,46 @@ impl App {
         let mut act: Option<Do> = None;
         crate::kit::rule(ui);
         ui.horizontal(|ui| {
-            ui.label("Period");
-            egui::ComboBox::from_id_salt("summarize-period").selected_text(CHOICES[d.choice].1).show_ui(ui, |ui| {
+            ui.label(tr("Period"));
+            egui::ComboBox::from_id_salt("summarize-period").selected_text(word(CHOICES[d.choice].1)).show_ui(ui, |ui| {
                 for (i, (_, words)) in CHOICES.iter().enumerate() {
-                    if ui.selectable_value(&mut d.choice, i, *words).changed() {
+                    if ui.selectable_value(&mut d.choice, i, told(*words)).changed() {
                         d.preview = None;
                     }
                 }
-            }).response.accessible_name("Period");
+            }).response.accessible_name(tr("Period"));
             if CHOICES[d.choice].0 == "financial_period" {
-                ui.label("Calendar");
+                ui.label(tr("Calendar"));
                 if d.calendar.is_empty() {
                     if let Some(first) = calendars.first() {
                         d.calendar = first.clone();
                     }
                 }
                 let shown = if d.calendar.is_empty() { "No financial calendar".to_owned() } else { d.calendar.clone() };
-                egui::ComboBox::from_id_salt("summarize-calendar").selected_text(shown).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("summarize-calendar").selected_text(word(shown)).show_ui(ui, |ui| {
                     for c in &calendars {
                         if ui.selectable_value(&mut d.calendar, c.clone(), c.clone()).changed() {
                             d.preview = None;
                         }
                     }
-                }).response.accessible_name("Calendar");
+                }).response.accessible_name(tr("Calendar"));
             }
         });
         let shared_ready = self.lan.summary_preview().is_some();
         let needs_calendar = CHOICES[d.choice].0 == "financial_period" && d.calendar.is_empty();
         if needs_calendar {
-            ui.colored_label(COPPER_TEXT, "This project has no financial calendar. Add one under Admin > Financial Periods, or choose another period.");
+            ui.colored_label(COPPER_TEXT, tr("This project has no financial calendar. Add one under Admin > Financial Periods, or choose another period."));
         }
         let stored_now = matches!(&d.report, Some((_, Ok(r))) if !r["stored"].is_null());
         ui.horizontal(|ui| {
-            if ui.add_enabled(!busy && !needs_calendar, crate::kit::cmd("Preview")).on_hover_text("Shows what Summarize would store. Writes nothing.").clicked() {
+            if ui.add_enabled(!busy && !needs_calendar, crate::kit::cmd("Preview")).on_hover_text(tr("Shows what Summarize would store. Writes nothing.")).clicked() {
                 act = Some(Do::Preview);
             }
             let label = if shared { "Preview on the server" } else { "Summarize" };
-            if ui.add_enabled(editable && !busy && !shared_ready && !needs_calendar, egui::Button::new(label)).clicked() {
+            if ui.add_enabled(editable && !busy && !shared_ready && !needs_calendar, egui::Button::new(told(label))).clicked() {
                 act = Some(Do::Store);
             }
-            if ui.add_enabled(editable && !busy && !shared_ready && stored_now, crate::kit::cmd("Clear stored summary")).on_disabled_hover_text("No summary is stored for this project.").clicked() {
+            if ui.add_enabled(editable && !busy && !shared_ready && stored_now, crate::kit::cmd("Clear stored summary")).on_disabled_hover_text(tr("No summary is stored for this project.")).clicked() {
                 d.confirm_clear = true;
             }
             if ui.add_enabled(!busy, crate::kit::cmd("Refresh")).clicked() {
@@ -635,7 +636,7 @@ impl App {
             }
         });
         if d.confirm_clear && stored_now {
-            ui.colored_label(COPPER_TEXT, "Remove the stored summary? Nothing else in the project changes.");
+            ui.colored_label(COPPER_TEXT, tr("Remove the stored summary? Nothing else in the project changes."));
             ui.horizontal(|ui| {
                 if ui.add(crate::kit::cmd("Clear it")).clicked() {
                     d.confirm_clear = false;
@@ -649,14 +650,14 @@ impl App {
         if shared {
             if let Some(report) = self.lan.summary_preview() {
                 crate::kit::rule(ui);
-                crate::theme::strong(ui, "The server's Preview (nothing is saved until you Commit it)");
+                crate::theme::strong(ui, tr("The server's Preview (nothing is saved until you Commit it)"));
                 for line in report_lines(report) {
-                    ui.label(line);
+                    ui.label(told(line));
                 }
                 if let Some(values) = stored_values(report) {
                     show_values(ui, "summarize-shared", values, &mut d.spread);
                 } else {
-                    ui.label("Committing it removes the stored summary.");
+                    ui.label(tr("Committing it removes the stored summary."));
                 }
                 ui.horizontal(|ui| {
                     if ui.add_enabled(!busy, crate::kit::cmd("Commit to the shared project")).clicked() {
@@ -670,27 +671,27 @@ impl App {
         }
         if let Some(preview) = &d.preview {
             crate::kit::rule(ui);
-            crate::theme::strong(ui, "Preview: what Summarize would store");
+            crate::theme::strong(ui, tr("Preview: what Summarize would store"));
             match preview {
                 Ok(values) => show_values(ui, "summarize-preview", values, &mut d.spread),
                 Err(e) => {
-                    ui.colored_label(CRITICAL, e);
+                    ui.colored_label(CRITICAL, told(e));
                 }
             }
         }
         crate::kit::rule(ui);
-        crate::theme::strong(ui, "Stored summary");
+        crate::theme::strong(ui, tr("Stored summary"));
         match &d.report {
             Some((_, Ok(report))) => {
                 for line in report_lines(report) {
-                    ui.label(line);
+                    ui.label(told(line));
                 }
                 if let Some(values) = stored_values(report) {
                     show_values(ui, "summarize-stored", values, &mut d.spread);
                 }
             }
             Some((_, Err(e))) => {
-                ui.colored_label(CRITICAL, e);
+                ui.colored_label(CRITICAL, told(e));
             }
             None => {}
         }

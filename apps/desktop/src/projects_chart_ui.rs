@@ -4,6 +4,7 @@
 //! Default beside it and the chosen bar's Bar Style and Bar Labels below; no Copy From... (the standard behaviour has none there).
 //! Options... opens Bar Chart Options with the two tabs the standard behaviour has for this window (bar_chart_options.rs). The editing is
 //! of the Projects window's chart (sam_domain::projects_chart); App::apply_view_draft makes it the chart shown.
+use crate::lang::{told, tr, trs};
 use crate::grid_role::CellWidth;
 use crate::theme::HintResponse;
 use eframe::egui;
@@ -23,7 +24,7 @@ fn preview(ui: &mut egui::Ui, bar: &ProjectBar) {
     let mut g = sam_domain::layouts::GanttSettings::default();
     g.bars.insert(sam_domain::layouts::BarKind::Planned, bar.setting());
     crate::bar_chart_options::paint_bar_sample(ui.painter(), rect, &g.resolved(sam_domain::layouts::BarKind::Planned));
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, format!("Preview of the {} bar", bar.name)));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, trs(format!("Preview of the {} bar", bar.name))));
 }
 
 /// The standard Bars window over the Projects window's chart. Returns true when Options... changed the chart's options.
@@ -42,20 +43,20 @@ pub(crate) fn bars_editor(ui: &mut egui::Ui, chart: &mut ProjectsChart, mut comm
         egui::ScrollArea::vertical().id_salt("projects-bars").max_height(190.).show(ui, |ui| {
             crate::layout::table_grid("projects-bars-table").num_columns(5).striped(true)
 .show(ui, |ui| {
-                    crate::theme::strong(ui, "Display");
-                    crate::theme::strong(ui, "Name");
-                    crate::theme::strong(ui, "Timescale");
-                    crate::theme::strong(ui, "Filter");
-                    crate::theme::strong(ui, "Preview");
+                    crate::theme::strong(ui, tr("Display"));
+                    crate::theme::strong(ui, tr("Name"));
+                    crate::theme::strong(ui, tr("Timescale"));
+                    crate::theme::strong(ui, tr("Filter"));
+                    crate::theme::strong(ui, tr("Preview"));
                     ui.end_row();
                     for (i, bar) in list.iter_mut().enumerate() {
-                        ui.checkbox(&mut bar.show, "").accessible_name(format!("Display the {} bar", bar.name));
+                        ui.checkbox(&mut bar.show, "").accessible_name(trs(format!("Display the {} bar", bar.name)));
                         let stroke = if picked == i { egui::Stroke::new(1.5, crate::theme::BLUE) } else { egui::Stroke::NONE };
                         let name = egui::Frame::NONE
 .stroke(stroke)
 .corner_radius(3.)
 .show(ui, |ui| {
-                                ui.add(egui::TextEdit::singleline(&mut bar.name).cell_width(150.)).accessible_name(format!("Name of bar {}", i + 1))
+                                ui.add(egui::TextEdit::singleline(&mut bar.name).cell_width(150.)).accessible_name(trs(format!("Name of bar {}", i + 1)))
                             })
 .inner;
                         if name.clicked() || name.gained_focus() {
@@ -63,21 +64,21 @@ pub(crate) fn bars_editor(ui: &mut egui::Ui, chart: &mut ProjectsChart, mut comm
                         }
                         // The standard Timescale column: the dates the bar spans; the standard behaviour shows Current Bar for its Projects bars.
                         egui::ComboBox::from_id_salt(("projects-bar-timescale", i))
-.selected_text(CURRENT_BAR)
+.selected_text(told(CURRENT_BAR))
 .show_ui(ui, |ui| {
-                                let _ = ui.selectable_label(true, CURRENT_BAR);
+                                let _ = ui.selectable_label(true, told(CURRENT_BAR));
                             })
 .response
-.accessible_name(format!("Timescale of bar {}", i + 1));
+.accessible_name(trs(format!("Timescale of bar {}", i + 1)));
                         egui::ComboBox::from_id_salt(("projects-bar-filter", i))
-.selected_text(bar.filter.label())
+.selected_text(told(bar.filter.label()))
 .show_ui(ui, |ui| {
                                 for f in ProjectBarFilter::ALL {
-                                    ui.selectable_value(&mut bar.filter, f, f.label());
+                                    ui.selectable_value(&mut bar.filter, f, told(f.label()));
                                 }
                             })
 .response
-.accessible_name(format!("Filter of bar {}", i + 1))
+.accessible_name(trs(format!("Filter of bar {}", i + 1)))
 .with_hint("Which rows of the Projects window get the bar");
                         preview(ui, bar);
                         ui.end_row();
@@ -171,16 +172,16 @@ fn bar_style(ui: &mut egui::Ui, i: usize, bar: &mut ProjectBar) {
     crate::layout::form_grid(("projects-bar-style", i)).num_columns(4)
 .show(ui, |ui| {
             ui.label("");
-            crate::theme::strong(ui, "Start");
-            crate::theme::strong(ui, "Bar");
-            crate::theme::strong(ui, "Finish");
+            crate::theme::strong(ui, tr("Start"));
+            crate::theme::strong(ui, tr("Bar"));
+            crate::theme::strong(ui, tr("Finish"));
             ui.end_row();
-            ui.label("Shape");
+            ui.label(tr("Shape"));
             code_combo(ui, ("projects-start-shape", i), &format!("Start shape of the {} bar", bar.name), &COMPAT_END_SHAPES, &mut start.shape, Sample::End, end_shape_words, color);
             code_combo(ui, ("projects-bar-shape", i), &format!("Shape of the {} bar", bar.name), &COMPAT_BAR_SHAPES, &mut bar.middle_shape, Sample::Bar, bar_shape_words, color);
             code_combo(ui, ("projects-end-shape", i), &format!("Finish shape of the {} bar", bar.name), &COMPAT_END_SHAPES, &mut end.shape, Sample::End, end_shape_words, color);
             ui.end_row();
-            ui.label("Color");
+            ui.label(tr("Color"));
             let mut start_color = start.color.clone().unwrap_or_else(|| bar.color.clone());
             if crate::compat_pickers::color_button_hex(ui, ("projects-start-color", i), &format!("Start color of the {} bar", bar.name), &mut start_color).changed() {
                 start.color = Some(start_color);
@@ -191,13 +192,13 @@ fn bar_style(ui: &mut egui::Ui, i: usize, bar: &mut ProjectBar) {
                 end.color = Some(end_color);
             }
             ui.end_row();
-            ui.label("Pattern");
+            ui.label(tr("Pattern"));
             code_combo(ui, ("projects-start-pattern", i), &format!("Start pattern of the {} bar", bar.name), &COMPAT_PATTERNS, &mut start.pattern, Sample::Pattern, pattern_words, color);
             code_combo(ui, ("projects-bar-pattern", i), &format!("Pattern of the {} bar", bar.name), &COMPAT_PATTERNS, &mut bar.pattern, Sample::Pattern, pattern_words, color);
             code_combo(ui, ("projects-end-pattern", i), &format!("Finish pattern of the {} bar", bar.name), &COMPAT_PATTERNS, &mut end.pattern, Sample::Pattern, pattern_words, color);
             ui.end_row();
             // The standard Row spinner (1 by default).
-            let caption = ui.label("Row");
+            let caption = ui.label(tr("Row"));
             ui.add(egui::DragValue::new(&mut bar.row).range(1..=MAX_PROJECT_BAR_ROW))
 .labelled_by(caption.id)
 .with_hint(format!("Row of the {} bar (1 is the bar's own row)", bar.name));
@@ -217,28 +218,28 @@ fn bar_labels(ui: &mut egui::Ui, i: usize, bar: &mut ProjectBar) {
     let mut add = false;
     crate::layout::table_grid(("projects-bar-labels", i)).num_columns(2).striped(true)
 .show(ui, |ui| {
-            crate::theme::strong(ui, "Position");
-            crate::theme::strong(ui, "Label");
+            crate::theme::strong(ui, tr("Position"));
+            crate::theme::strong(ui, tr("Label"));
             ui.end_row();
             if bar.label != BarLabel::None {
                 egui::ComboBox::from_id_salt(("projects-label-side", i))
 .selected_text(LabelSide::ALL.iter().find(|(s, _)| *s == bar.label_side).map_or("Right", |(_, t)| *t))
 .show_ui(ui, |ui| {
                         for (v, t) in LabelSide::ALL {
-                            ui.selectable_value(&mut bar.label_side, v, t);
+                            ui.selectable_value(&mut bar.label_side, v, told(t));
                         }
                     })
 .response
-.accessible_name(format!("Position of the {} bar's label", bar.name));
+.accessible_name(trs(format!("Position of the {} bar's label", bar.name)));
                 egui::ComboBox::from_id_salt(("projects-label-field", i))
 .selected_text(ProjectBar::LABELS.iter().find(|(l, _)| *l == bar.label).map_or("", |(_, t)| *t))
 .show_ui(ui, |ui| {
                         for (v, t) in ProjectBar::LABELS.into_iter().filter(|(v, _)| *v != BarLabel::None) {
-                            ui.selectable_value(&mut bar.label, v, t);
+                            ui.selectable_value(&mut bar.label, v, told(t));
                         }
                     })
 .response
-.accessible_name(format!("Label of the {} bar", bar.name));
+.accessible_name(trs(format!("Label of the {} bar", bar.name)));
                 ui.end_row();
             }
             // The standard Add makes any number of labels: the further ones, each with its position and field.
@@ -247,20 +248,20 @@ fn bar_labels(ui: &mut egui::Ui, i: usize, bar: &mut ProjectBar) {
 .selected_text(LabelSide::ALL.iter().find(|(s, _)| *s == entry.position).map_or("Right", |(_, t)| *t))
 .show_ui(ui, |ui| {
                         for (v, t) in LabelSide::ALL {
-                            ui.selectable_value(&mut entry.position, v, t);
+                            ui.selectable_value(&mut entry.position, v, told(t));
                         }
                     })
 .response
-.accessible_name(format!("Position of label {} of the {} bar", n + 2, bar.name));
+.accessible_name(trs(format!("Position of label {} of the {} bar", n + 2, bar.name)));
                 egui::ComboBox::from_id_salt(("projects-extra-field", i, n))
 .selected_text(ProjectBar::LABELS.iter().find(|(l, _)| *l == entry.field).map_or("", |(_, t)| *t))
 .show_ui(ui, |ui| {
                         for (v, t) in ProjectBar::LABELS.into_iter().filter(|(v, _)| *v != BarLabel::None) {
-                            ui.selectable_value(&mut entry.field, v, t);
+                            ui.selectable_value(&mut entry.field, v, told(t));
                         }
                     })
 .response
-.accessible_name(format!("Label {} of the {} bar", n + 2, bar.name));
+.accessible_name(trs(format!("Label {} of the {} bar", n + 2, bar.name)));
                 ui.end_row();
             }
         })

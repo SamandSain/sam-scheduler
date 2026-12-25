@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs};
 use crate::grid_role::CellWidth;
 use crate::theme::HintResponse;
 use crate::{app::App, dialogs::Dialog, theme::*};
@@ -60,16 +61,16 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
     } else {
         "Assign Resource"
     });
-    ui.label(format!("Activity: {}", d.activity_id));
+    ui.label(trs(format!("Activity: {}", d.activity_id)));
     crate::layout::form_grid("assignment-fields")
 .show(ui, |ui| {
-            let resource_label = ui.label("Resource");
+            let resource_label = ui.label(tr("Resource"));
             if d.existing {
                 crate::theme::strong(ui, &d.resource_id);
             } else {
                 egui::ComboBox::from_id_salt("assignment-resource")
 .selected_text(if d.resource_id.is_empty() {
-                        "Select a resource"
+                        tr("Select a resource")
                     } else {
                         &d.resource_id
                     })
@@ -93,7 +94,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
                 ("Budgeted Units", &mut d.planned),
                 ("Remaining Units", &mut d.remaining),
             ] {
-                let label = ui.label(label);
+                let label = ui.label(told(label));
                 ui.add(egui::TextEdit::singleline(value).cell_width(280.))
 .labelled_by(label.id);
                 ui.end_row();
@@ -103,9 +104,9 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
     if let Err(error) = &parsed
         && (!d.planned.trim().is_empty() || !d.remaining.trim().is_empty())
     {
-        ui.colored_label(CRITICAL, error);
+        ui.colored_label(CRITICAL, told(error));
     }
-    ui.label(SCOPE);
+    ui.label(told(SCOPE));
     crate::kit::rule(ui);
     let mut command = None;
     let mut close = false;
@@ -113,7 +114,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
         if ui
 .add_enabled(
                 !d.resource_id.is_empty() && parsed.is_ok(),
-                egui::Button::new(if d.existing { "Apply" } else { "Assign" }),
+                egui::Button::new(if d.existing { tr("Apply") } else { tr("Assign") }),
 )
 .clicked()
             && let Ok((planned, remaining)) = parsed.clone()
@@ -206,7 +207,7 @@ impl App {
         let guard = sam_commands::require_assignment_edit(doc, &a.id);
         let estimates = guard.is_ok() && a.status == "not_started";
         if a.activity_type == "resource_dependent" {
-            ui.label(sam_commands::RESOURCE_SCHEDULE_SCOPE)
+            ui.label(told(sam_commands::RESOURCE_SCHEDULE_SCOPE))
 .with_hint(crate::activity_work_type::SCHEDULE);
         } else {
         }
@@ -238,10 +239,10 @@ impl App {
         // shows its header even when the activity has no assignment; Add Resource, Add Role, Assign by Role and Remove
         // sit beneath it. No caption naming the activity (the tab's header row already shows it).
         if rows.len() != a.resources.len() {
-            ui.label(format!(
+            ui.label(trs(format!(
                 "{} unrecognized record(s) kept unchanged. A SAM project export keeps them; an XER export of an edited project is not allowed.",
                 a.resources.len() - rows.len()
-));
+)));
         }
         // The standard list is a grid: reported as one Grid node, its rows drawn in a
         // fixed area so the buttons stay under it as the standard do.
@@ -318,7 +319,7 @@ impl App {
                     });
                 }
             });
-            ui.small(format!(
+            ui.small(trs(format!(
                 "Saved fixed rate: {}. {}",
                 row.fixed_units_per_hour
 .as_ref()
@@ -331,7 +332,7 @@ impl App {
                 } else {
                     "Scenario input; not used by Task Dependent Schedule."
                 }
-));
+)));
         }
         // The standard behaviour shows no hint under the grid when no assignment is selected.
     }
@@ -371,7 +372,7 @@ impl App {
         let header_menu = ui.interact(header, egui::Id::NULL.with(("activity-resources-header", a.id.as_str())), egui::Sense::click());
         let progress_menu = |ui: &mut egui::Ui, open: &mut bool| {
             let button = ui.add_enabled(progress_unavailable.is_none(), crate::kit::cmd("Edit progress\u{2026}"));
-            let button = match &progress_unavailable { Some(reason) => button.on_disabled_hover_text(reason.as_str()), None => button };
+            let button = match &progress_unavailable { Some(reason) => button.on_disabled_hover_text(told(reason.as_str())), None => button };
             if button.clicked() {
                 *open = true;
                 ui.close();
@@ -453,7 +454,7 @@ impl App {
                     let mut on = row.primary;
                     let changed = ui
 .put(cell, |ui: &mut egui::Ui| ui.add_enabled(editable, egui::Checkbox::without_text(&mut on)))
-.accessible_name(format!("{} Primary Resource", row.resource_id))
+.accessible_name(trs(format!("{} Primary Resource", row.resource_id)))
 .changed();
                     if changed {
                         let result = self
@@ -468,7 +469,7 @@ impl App {
                     rect,
                     cols[column] + 6.,
                     cols[column + 1] - 4.,
-                    RichText::new(text.as_str()),
+                    RichText::new(told(text.as_str())),
 )
 .with_hint(text.as_str());
             }
@@ -516,21 +517,21 @@ impl App {
             if a.activity_type != "resource_dependent" {
                 // The standard Budgeted and Remaining Units / Time in its Units/Time Format ("4h/d" or "50%"); the exact
                 // fractions are in the hint.
-                ui.label(format!(
+                ui.label(trs(format!(
                     "{}: Budgeted Units / Time {} | Remaining Units / Time {}",
                     result.resource_id,
                     crate::rate_display::units_per_time(&result.planned_units_per_hour),
                     crate::rate_display::units_per_time(&result.remaining_units_per_hour)
-)).with_hint(format!("Exact: {} h/h budgeted, {} h/h remaining. Budgeted uses Original Duration; remaining uses Remaining Duration. No availability check or leveling.", result.planned_units_per_hour, result.remaining_units_per_hour));
+))).with_hint(format!("Exact: {} h/h budgeted, {} h/h remaining. Budgeted uses Original Duration; remaining uses Remaining Duration. No availability check or leveling.", result.planned_units_per_hour, result.remaining_units_per_hour));
             }
             if a.status == "completed" {
-                ui.label("No remaining allocation (Finished).");
+                ui.label(tr("No remaining allocation (Finished)."));
             } else {
-                ui.label(format!(
+                ui.label(trs(format!(
                     "Remaining allocation: {} to {}",
                     crate::gantt::display_date_time(&result.start, false),
                     crate::gantt::display_date_time(&result.finish, false)
-));
+)));
             }
             if a.activity_type == "resource_dependent" {
                 let late = self
@@ -542,17 +543,17 @@ impl App {
 .and_then(|v| serde_json::from_str::<Vec<ResourceLateWindow>>(v).ok())
 .and_then(|rows| rows.into_iter().find(|r| r.resource_id == row.resource_id));
                 if let Some(late) = late {
-                    ui.label(format!("Late window: {} to {}",crate::gantt::display_date_time(&late.late_start,false),crate::gantt::display_date_time(&late.late_finish,false)))
+                    ui.label(trs(format!("Late window: {} to {}",crate::gantt::display_date_time(&late.late_start,false),crate::gantt::display_date_time(&late.late_finish,false))))
 .with_hint("Exact fixed rate on this resource calendar. Driving assignments set the dates; a nondriving one takes the activity dates. No availability check or leveling.");
                 }
             }
         } else {
             match sam_commands::require_schedule_calculation(doc) {
                 Ok(()) => {
-                    ui.label("Rates and allocation: not calculated. Run Schedule after editing.");
+                    ui.label(tr("Rates and allocation: not calculated. Run Schedule after editing."));
                 }
                 Err(reason) => {
-                    ui.colored_label(CRITICAL, reason);
+                    ui.colored_label(CRITICAL, told(reason));
                 }
             }
         }

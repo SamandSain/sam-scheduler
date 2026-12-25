@@ -5,6 +5,7 @@
 //! is drawn here from the `ReportSheet` the commands crate builds, so the PDF, the CSV and
 //! `workspace run-report` show the same rows. The standard wizard (the database 22.12 help, not captured from
 //! the installed application) has more subject areas; those are part 2.
+use crate::lang::{told, tr, trs};
 use crate::app::App;
 use crate::print::{fit_text, Ink, Paper};
 use eframe::egui;
@@ -327,12 +328,12 @@ impl App {
     pub fn report_wizard_body(&mut self, ui: &mut egui::Ui, draft: &mut Draft) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Report Wizard");
         if self.session.is_none() {
-            ui.label("Open a project to create reports.");
+            ui.label(tr("Open a project to create reports."));
             return (crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(), None);
         }
         ui.horizontal_wrapped(|ui| {
             for step in Step::ALL {
-                if ui.selectable_label(draft.step == step, step.label()).clicked() {
+                if ui.selectable_label(draft.step == step, told(step.label())).clicked() {
                     draft.go(step);
                 }
             }
@@ -344,28 +345,28 @@ impl App {
         });
         match draft.step {
             Step::Start => {
-                ui.label("Subject area");
-                egui::ComboBox::from_label("Subject").selected_text(draft.def.subject.label()).show_ui(ui, |ui| {
+                ui.label(tr("Subject area"));
+                egui::ComboBox::from_label(tr("Subject")).selected_text(told(draft.def.subject.label())).show_ui(ui, |ui| {
                     for subject in ReportSubject::ALL {
-                        ui.selectable_value(&mut draft.def.subject, subject, subject.label());
+                        ui.selectable_value(&mut draft.def.subject, subject, told(subject.label()));
                     }
                 });
                 ui.add_space(crate::layout::SP_SM);
                 let count: usize = saved.iter().map(|(_, names)| names.len()).sum();
                 if count == 0 {
-                    crate::theme::strong(ui, "New report");
-                } else if ui.radio(draft.editing.is_none(), "Create a new report").clicked() {
+                    crate::theme::strong(ui, tr("New report"));
+                } else if ui.radio(draft.editing.is_none(), tr("Create a new report")).clicked() {
                     draft.editing = None;
                 }
-                ui.label(if count == 0 { "Reports you save from this wizard are listed here.".to_owned() } else { format!("Reports saved from this wizard ({count}), by group: choose one to change it.") });
+                ui.label(told(if count == 0 { "Reports you save from this wizard are listed here.".to_owned() } else { trs(format!("Reports saved from this wizard ({count}), by group: choose one to change it.")) }));
                 // Select Report Group (UI-04): narrow the list to one group.
                 if draft.group_filter.as_ref().is_some_and(|g| !saved.iter().any(|(group, _)| group == g)) {
                     draft.group_filter = None;
                 }
-                egui::ComboBox::from_label("Report group")
+                egui::ComboBox::from_label(tr("Report group"))
 .selected_text(draft.group_filter.as_deref().unwrap_or("All groups"))
 .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut draft.group_filter, None, "All groups");
+                        ui.selectable_value(&mut draft.group_filter, None, tr("All groups"));
                         for (group, _) in &saved {
                             ui.selectable_value(&mut draft.group_filter, Some(group.clone()), group);
                         }
@@ -384,9 +385,9 @@ impl App {
                     }
                 });
                 ui.add_space(crate::layout::SP_SM);
-                ui.label("Start from a layout: its fields, filter, grouping and sorting become this report's.");
+                ui.label(tr("Start from a layout: its fields, filter, grouping and sorting become this report's."));
                 crate::layout::button_strip(ui, |ui| {
-                    if crate::layout::strip_button(ui, "Classic layout").on_hover_text("The standard Activities layout").clicked() {
+                    if crate::layout::strip_button(ui, "Classic layout").on_hover_text(tr("The standard Activities layout")).clicked() {
                         action = Some(Action::ApplyLayout(None));
                     }
                     for name in &layouts {
@@ -397,16 +398,16 @@ impl App {
                 });
             }
             Step::Fields => {
-                ui.label("Fields, left to right (Activity ID always stays):");
+                ui.label(tr("Fields, left to right (Activity ID always stays):"));
                 let shown = draft.def.layout.columns.clone();
                 let mut moves: Option<(usize, bool)> = None;
                 for (i, column) in shown.iter().enumerate() {
                     ui.horizontal(|ui| {
-                        ui.label(column.label());
-                        if ui.small_button("Up").clicked() {
+                        ui.label(told(column.label()));
+                        if ui.small_button(tr("Up")).clicked() {
                             moves = Some((i, true));
                         }
-                        if ui.small_button("Down").clicked() {
+                        if ui.small_button(tr("Down")).clicked() {
                             moves = Some((i, false));
                         }
                     });
@@ -415,42 +416,42 @@ impl App {
                     draft.move_column(i, up);
                 }
                 crate::kit::rule(ui);
-                ui.label("Show or hide:");
+                ui.label(tr("Show or hide:"));
                 ui.horizontal_wrapped(|ui| {
                     for column in ActivityColumn::ALL {
                         let mut on = draft.def.layout.columns.contains(&column);
                         let before = on;
-                        if ui.add_enabled(column != ActivityColumn::Id, egui::Checkbox::new(&mut on, column.label())).changed() && on != before {
+                        if ui.add_enabled(column != ActivityColumn::Id, egui::Checkbox::new(&mut on, told(column.label()))).changed() && on != before {
                             draft.set_column(column, on);
                         }
                     }
                 });
             }
             Step::GroupSort => {
-                ui.label(format!("Group by (up to {MAX_GROUP_LEVELS} levels):"));
+                ui.label(trs(format!("Group by (up to {MAX_GROUP_LEVELS} levels):")));
                 let mut remove: Option<usize> = None;
                 for (i, level) in draft.def.layout.group_by.iter_mut().enumerate() {
                     ui.horizontal(|ui| {
-                        egui::ComboBox::from_id_salt(("report-group", i)).selected_text(level.by.label()).show_ui(ui, |ui| {
+                        egui::ComboBox::from_id_salt(("report-group", i)).selected_text(told(level.by.label())).show_ui(ui, |ui| {
                             for by in GroupBy::ALL {
-                                ui.selectable_value(&mut level.by, by, by.label());
+                                ui.selectable_value(&mut level.by, by, told(by.label()));
                             }
-                        }).response.accessible_name(format!("Group level {}", i + 1));
+                        }).response.accessible_name(trs(format!("Group level {}", i + 1)));
                         if level.by == GroupBy::Code {
                             let mut code = level.code.clone().unwrap_or_default();
-                            ui.label("Code ID");
+                            ui.label(tr("Code ID"));
                             if ui.add(egui::TextEdit::singleline(&mut code).desired_width(crate::layout::W_SHORT)).changed() {
                                 level.code = (!code.is_empty()).then_some(code);
                             }
                         } else {
                             level.code = None;
                         }
-                        ui.checkbox(&mut level.descending, "Descending");
+                        ui.checkbox(&mut level.descending, tr("Descending"));
                         let mut totals = !level.no_totals;
-                        if ui.checkbox(&mut totals, "Totals").changed() {
+                        if ui.checkbox(&mut totals, tr("Totals")).changed() {
                             level.no_totals = !totals;
                         }
-                        if ui.small_button("Remove").clicked() {
+                        if ui.small_button(tr("Remove")).clicked() {
                             remove = Some(i);
                         }
                     });
@@ -464,44 +465,44 @@ impl App {
                     draft.def.layout.grouping = sam_domain::layouts::ActivityGrouping::None;
                 }
                 crate::kit::rule(ui);
-                ui.label("Sort within groups by:");
+                ui.label(tr("Sort within groups by:"));
                 let current = draft.def.layout.sort.clone();
                 let text = current.as_ref().map_or("Activity ID (default)".to_string(), |s| {
                     s.custom.as_ref().map_or_else(|| s.field.label().to_string(), |f| f.describe())
                 });
                 ui.horizontal(|ui| {
-                    egui::ComboBox::from_id_salt("report-sort").selected_text(text).show_ui(ui, |ui| {
-                        if ui.selectable_label(current.is_none(), "Activity ID (default)").clicked() {
+                    egui::ComboBox::from_id_salt("report-sort").selected_text(told(text)).show_ui(ui, |ui| {
+                        if ui.selectable_label(current.is_none(), tr("Activity ID (default)")).clicked() {
                             draft.def.layout.sort = None;
                         }
                         for column in ActivityColumn::ALL {
-                            if ui.selectable_label(current.as_ref().is_some_and(|s| s.custom.is_none() && s.field == column), column.label()).clicked() {
+                            if ui.selectable_label(current.as_ref().is_some_and(|s| s.custom.is_none() && s.field == column), told(column.label())).clicked() {
                                 let descending = current.as_ref().is_some_and(|s| s.descending);
                                 draft.def.layout.sort = Some(ActivitySort { field: column, descending, custom: None });
                             }
                         }
-                   }).response.accessible_name("Sort within groups by");
+                   }).response.accessible_name(tr("Sort within groups by"));
                     if let Some(sort) = &mut draft.def.layout.sort {
-                        ui.checkbox(&mut sort.descending, "Descending");
+                        ui.checkbox(&mut sort.descending, tr("Descending"));
                     }
                 });
             }
             Step::Filter => {
                 let layout = &mut draft.def.layout;
-                ui.label("Named filter (from the layout this report started from):");
-                if crate::file_grid::row(ui, layout.active_filter.is_none(), "No named filter").clicked() {
+                ui.label(tr("Named filter (from the layout this report started from):"));
+                if crate::file_grid::row(ui, layout.active_filter.is_none(), crate::lang::tr("No named filter")).clicked() {
                     layout.active_filter = None;
                 }
                 // The standard Default filters.
                 for (key, name, _) in sam_domain::layouts::DEFAULT_FILTERS {
-                    if crate::file_grid::row(ui, layout.active_filter.as_deref() == Some(key), format!("{name} (Default)")).clicked() {
+                    if crate::file_grid::row(ui, layout.active_filter.as_deref() == Some(key), crate::lang::trs(format!("{} (Default)", crate::lang::word(name.to_string())))).clicked() {
                         layout.active_filter = Some(key.into());
                     }
                 }
                 let names: Vec<String> = layout.filters.keys().cloned().collect();
                 for name in &names {
                     let rules = layout.filters.get(name).map_or(0, |f| f.all_rules().len());
-                    let label = format!("{name} ({rules} rule{})", if rules == 1 { "" } else { "s" });
+                    let label = crate::lang::trs(if rules == 1 { format!("{name} (1 rule)") } else { format!("{name} ({rules} rules)") });
                     if crate::file_grid::row(ui, layout.active_filter.as_deref() == Some(name.as_str()), label).clicked() {
                         layout.active_filter = Some(name.clone());
                     }
@@ -516,7 +517,7 @@ impl App {
                 let groups: Vec<String> = saved.iter().map(|(g, _)| g.clone()).filter(|g| g != sam_domain::reports::UNGROUPED).collect();
                 if !groups.is_empty() {
                     ui.horizontal_wrapped(|ui| {
-                        ui.small("Existing groups:");
+                        ui.small(tr("Existing groups:"));
                         for group in groups {
                             if ui.small_button(&group).clicked() {
                                 draft.def.group = group;
@@ -525,22 +526,22 @@ impl App {
                     });
                 }
                 if let Err(e) = sam_domain::reports::validate_group(&draft.def.group) {
-                    ui.colored_label(crate::theme::COPPER_TEXT, e);
+                    ui.colored_label(crate::theme::COPPER_TEXT, told(e));
                 }
-                ui.label("Description");
-                ui.add(egui::TextEdit::multiline(&mut draft.def.description).desired_rows(3).desired_width(f32::INFINITY)).accessible_name("Description");
+                ui.label(tr("Description"));
+                ui.add(egui::TextEdit::multiline(&mut draft.def.description).desired_rows(3).desired_width(f32::INFINITY)).accessible_name(tr("Description"));
                 crate::dialogs::text_field(ui, "Page header", &mut draft.def.header);
                 insert_page_variable(ui, "header_variables", &mut draft.def.header);
                 crate::dialogs::text_field(ui, "Page footer", &mut draft.def.footer);
                 insert_page_variable(ui, "footer_variables", &mut draft.def.footer);
-                ui.checkbox(&mut draft.def.show_data_date, "Show the Data Date under the title");
+                ui.checkbox(&mut draft.def.show_data_date, tr("Show the Data Date under the title"));
                 ui.horizontal(|ui| {
-                    ui.selectable_value(&mut draft.def.landscape, true, "Landscape");
-                    ui.selectable_value(&mut draft.def.landscape, false, "Portrait");
+                    ui.selectable_value(&mut draft.def.landscape, true, tr("Landscape"));
+                    ui.selectable_value(&mut draft.def.landscape, false, tr("Portrait"));
                 });
-                egui::ComboBox::from_label("Paper").selected_text(draft.paper.label()).show_ui(ui, |ui| {
+                egui::ComboBox::from_label(tr("Paper")).selected_text(told(draft.paper.label())).show_ui(ui, |ui| {
                     for paper in Paper::ALL {
-                        ui.selectable_value(&mut draft.paper, paper, paper.label());
+                        ui.selectable_value(&mut draft.paper, paper, told(paper.label()));
                     }
                 });
             }
@@ -555,17 +556,17 @@ impl App {
                         // The rows in the user's formats, as the PDF and CSV write them (fmtsweep).
                         let sheet = &shown_sheet(sheet, &draft.def.layout.columns);
                         if !sheet.header.is_empty() { ui.label(sheet.baseline_page_text(&sheet.header)); }
-                        ui.label(format!(
+                        ui.label(trs(format!(
                             "{} of {} activities, {} columns, {} rows with group headings.",
                             sheet.activity_count,
                             sheet.total_activity_count,
                             sheet.headings.len(),
                             sheet.rows.len()
-));
+)));
                         egui::ScrollArea::both().max_height(190.).auto_shrink([false, true]).show(ui, |ui| {
                             crate::layout::table_grid("report-preview-grid").striped(true).show(ui, |ui| {
                                 for heading in &sheet.headings {
-                                    ui.label(egui::RichText::new(heading).family(crate::theme::semibold_family()).color(crate::theme::INK));
+                                    ui.label(egui::RichText::new(told(heading)).family(crate::theme::semibold_family()).color(crate::theme::INK));
                                 }
                                 ui.end_row();
                                 for row in sheet.rows.iter().take(12) {
@@ -581,13 +582,13 @@ impl App {
                                 }
                             });
                             if sheet.rows.len() > 12 {
-                                ui.small(format!("... and {} more rows", sheet.rows.len() - 12));
+                                ui.small(trs(format!("... and {} more rows", sheet.rows.len() - 12)));
                             }
                         });
                         if !sheet.footer.is_empty() { ui.label(sheet.baseline_page_text(&sheet.footer)); }
                     }
                     Some(Err(e)) => {
-                        ui.colored_label(crate::theme::CRITICAL, e);
+                        ui.colored_label(crate::theme::CRITICAL, told(e));
                     }
                     None => {}
                 }
@@ -599,18 +600,18 @@ impl App {
                 let company = self.lan.active();
                 let why = "A saved report is kept inside the project, and the company's server does not take that change yet. Run it, then save the PDF or CSV.";
                 ui.horizontal(|ui| {
-                    if ui.add_enabled(valid_name && !exists && ready && !company, crate::kit::cmd("Save new")).on_disabled_hover_text(if company { why } else { "Name the report and run it first." }).clicked() {
+                    if ui.add_enabled(valid_name && !exists && ready && !company, crate::kit::cmd("Save new")).on_disabled_hover_text(if company { why } else { tr("Name the report and run it first.") }).clicked() {
                         action = Some(Action::Save { replace: false });
                     }
-                    if ui.add_enabled(valid_name && exists && ready && !company, crate::kit::cmd("Replace saved")).on_disabled_hover_text(if company { why } else { "Choose a saved name and run the report first." }).clicked() {
+                    if ui.add_enabled(valid_name && exists && ready && !company, crate::kit::cmd("Replace saved")).on_disabled_hover_text(if company { why } else { tr("Choose a saved name and run the report first.") }).clicked() {
                         action = Some(Action::Save { replace: true });
                     }
-                    if ui.add_enabled((draft.editing.is_some() || exists) && !company, crate::kit::cmd("Delete saved")).on_disabled_hover_text(if company { why } else { "There is no saved report of this name." }).clicked() {
+                    if ui.add_enabled((draft.editing.is_some() || exists) && !company, crate::kit::cmd("Delete saved")).on_disabled_hover_text(if company { why } else { tr("There is no saved report of this name.") }).clicked() {
                         draft.confirm_delete = true;
                     }
                 });
                 if draft.confirm_delete {
-                    ui.colored_label(crate::theme::COPPER_TEXT, format!("Delete the saved report \"{}\"?", draft.editing.as_deref().unwrap_or(draft.name.as_str())));
+                    ui.colored_label(crate::theme::COPPER_TEXT, trs(format!("Delete the saved report \"{}\"?", draft.editing.as_deref().unwrap_or(draft.name.as_str()))));
                     ui.horizontal(|ui| {
                         if ui.add(crate::kit::cmd("Yes, delete it")).clicked() {
                             action = Some(Action::Delete);
@@ -623,7 +624,7 @@ impl App {
                 crate::kit::rule(ui);
                 crate::dialogs::text_field(ui, "PDF path", &mut draft.pdf_path);
                 crate::dialogs::text_field(ui, "CSV path", &mut draft.csv_path);
-                ui.small("Pick new file names. An existing file is never overwritten. CSV holds values only.");
+                ui.small(tr("Pick new file names. An existing file is never overwritten. CSV holds values only."));
                 ui.horizontal(|ui| {
                     if ui.add_enabled(ready, crate::kit::cmd("Save PDF")).clicked() {
                         action = Some(Action::Pdf);
@@ -706,7 +707,7 @@ impl App {
                 let printed = crate::rate_display::day_text(crate::date_picker::local_today());
                 let out = render(&shown_sheet(sheet, &draft.def.layout.columns), draft.paper, 12.7, &printed)?;
                 write_new_file(&draft.pdf_path, &out.pdf)?;
-                Ok(format!("Report written to {} ({} page{}).", draft.pdf_path, out.pages, if out.pages == 1 { "" } else { "s" }))
+                Ok(if out.pages == 1 { format!("Report written to {} (1 page).", draft.pdf_path) } else { format!("Report written to {} ({} pages).", draft.pdf_path, out.pages) })
             }
             Action::Csv => {
                 if !path_has(&draft.csv_path, "csv") {
@@ -722,20 +723,20 @@ impl App {
 
 fn insert_page_variable(ui: &mut egui::Ui, id: &str, text: &mut String) {
     use sam_domain::reports::{BASELINE_PAGE_FIELDS, BASELINE_PAGE_SLOTS, PAGE_FIELDS};
-    egui::ComboBox::from_id_salt(id).selected_text("Insert variable").show_ui(ui, |ui| {
+    egui::ComboBox::from_id_salt(id).selected_text(tr("Insert variable")).show_ui(ui, |ui| {
         for key in PAGE_FIELDS {
             if ui.selectable_label(false, key).clicked() { text.push_str(&format!("{{{key}}}")); }
         }
         for (prefix, label, _) in BASELINE_PAGE_SLOTS {
-            ui.collapsing(label, |ui| {
+            ui.collapsing(told(label), |ui| {
                 for (field, label) in BASELINE_PAGE_FIELDS {
-                    if ui.selectable_label(false, label).clicked() {
+                    if ui.selectable_label(false, told(label)).clicked() {
                         text.push_str(&format!("{{{prefix}.{field}}}"));
                     }
                 }
             });
         }
-    }).response.accessible_name(format!("Insert variable into {}", id.replace('_', " ")));
+    }).response.accessible_name(trs(format!("Insert variable into {}", id.replace('_', " "))));
 }
 
 #[cfg(test)]

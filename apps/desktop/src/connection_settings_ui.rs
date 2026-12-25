@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs};
 use eframe::egui;
 use sam_storage::{
     Workspace,
@@ -29,21 +30,21 @@ impl ConnectionSettings {
     pub(crate) fn show(&mut self, ui: &mut egui::Ui) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Database Connection Settings");
         ui.label(self.workspace.display().to_string());
-        ui.small("Open Enterprise database uses this workspace setting as the default for SQL Server reads.");
+        ui.small(tr("Open Enterprise database uses this workspace setting as the default for SQL Server reads."));
         let mut outcome = None;
         if let Some(preview) = &self.preview {
-            ui.label(format!(
+            ui.label(trs(format!(
                 "Read Timeout  {} → {}",
                 preview.before.read_timeout_label(),
                 preview.after.read_timeout_label()
-));
-            ui.label(format!(
+)));
+            ui.label(trs(format!(
                 "Certificate pin  {} → {}",
                 preview.before.certificate_pin_label(),
                 preview.after.certificate_pin_label()
-));
+)));
             if preview.after.trusted_certificate.is_some() {
-                ui.colored_label(ui.visuals().warn_fg_color, CERTIFICATE_PIN_WARNING);
+                ui.colored_label(ui.visuals().warn_fg_color, told(CERTIFICATE_PIN_WARNING));
             }
             if ui.add(crate::kit::cmd("Commit")).clicked() {
                 outcome = Some((|| {
@@ -59,14 +60,14 @@ impl ConnectionSettings {
                 self.preview = None;
             }
         } else {
-            let label = ui.label("Read Timeout (seconds)");
-            ui.add(egui::TextEdit::singleline(&mut self.draft).hint_text("Profile default"))
+            let label = ui.label(tr("Read Timeout (seconds)"));
+            ui.add(egui::TextEdit::singleline(&mut self.draft).hint_text(tr("Profile default")))
 .labelled_by(label.id);
-            let pin_label = ui.label("SQL Server certificate fingerprint (optional)");
-            ui.add(egui::TextEdit::singleline(&mut self.pin).hint_text("Off: the system trust store decides"))
+            let pin_label = ui.label(tr("SQL Server certificate fingerprint (optional)"));
+            ui.add(egui::TextEdit::singleline(&mut self.pin).hint_text(tr("Off: the system trust store decides")))
 .labelled_by(pin_label.id);
             if !self.pin.trim().is_empty() {
-                ui.colored_label(ui.visuals().warn_fg_color, CERTIFICATE_PIN_WARNING);
+                ui.colored_label(ui.visuals().warn_fg_color, told(CERTIFICATE_PIN_WARNING));
             }
             if ui.add(crate::kit::cmd("Preview")).clicked() {
                 match self.preview() {

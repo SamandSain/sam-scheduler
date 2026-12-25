@@ -4,6 +4,7 @@
 //! and commits exactly that approval; the server pushes the calendar into every bound project at the revisions the
 //! request names. SAM's own screen: The standard behaviour keeps Global calendars in one database, which SAM's server mirrors by
 //! namespace. Standalone projects keep their calendars in Enterprise > Calendars.
+use crate::lang::{told, tr, trs};
 use eframe::egui;
 use crate::jobs::wait;
 use sam_lan_client::Client;
@@ -134,23 +135,23 @@ fn read_calendars(ctx: &egui::Context, origin: String, namespace: String) -> Res
 fn show_lifecycle_preview(ui: &mut egui::Ui, receipt: &Value) {
     let id = receipt["calendar_id"].as_str().unwrap_or_default();
     if receipt["retired"].as_bool() == Some(true) {
-        ui.label(format!("Retire company calendar {id}. Its ID and original definition will stay in the archive."));
+        ui.label(trs(format!("Retire company calendar {id}. Its ID and original definition will stay in the archive.")));
         return;
     }
     let previous = receipt["bindings_before"].as_object();
     let remaining = receipt["bindings_after"].as_object();
     if let (Some(previous), Some(remaining)) = (previous, remaining) {
         for (project, local) in previous.iter().filter(|(id, _)| !remaining.contains_key(*id)) {
-            ui.label(format!("Release {id} from project {project}. The project keeps calendar {}.",
-                local.as_str().unwrap_or_default()));
+            ui.label(trs(format!("Release {id} from project {project}. The project keeps calendar {}.",
+                local.as_str().unwrap_or_default())));
         }
     }
     let uses = &receipt["local_uses"];
-    if uses["project_default"].as_bool() == Some(true) { ui.label("Project default calendar stays assigned."); }
+    if uses["project_default"].as_bool() == Some(true) { ui.label(tr("Project default calendar stays assigned.")); }
     for (label, key) in [("Activities", "activities"), ("Resources", "resources"), ("Derived calendars", "base_of")] {
         if let Some(ids) = uses[key].as_array().filter(|ids| !ids.is_empty()) {
             let words = ids.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(", ");
-            ui.label(format!("{label} that keep the local calendar · {words}"));
+            ui.label(trs(format!("{label} that keep the local calendar · {words}")));
         }
     }
 }
@@ -221,11 +222,11 @@ impl CompanyCalendars {
         self.poll(ctx);
         if self.waiting.is_some() {
             ctx.request_repaint_after(std::time::Duration::from_millis(50));
-            ui.label("Contacting the SAM server…");
+            ui.label(tr("Contacting the SAM server…"));
             return (false, None);
         }
         if self.origin.is_some() {
-            let label = ui.label("Namespace");
+            let label = ui.label(tr("Namespace"));
             if ui.add_enabled(self.waiting.is_none(), egui::TextEdit::singleline(&mut self.namespace)).labelled_by(label.id).changed() {
                 self.listing.clear();
                 self.selected = None;
@@ -246,7 +247,7 @@ impl CompanyCalendars {
             crate::dialog_help::topic_text(ui, "dlg-calendars");
             return (close, copy);
         };
-        ui.small("Workweek changes update bound projects. Releasing a binding keeps the project's calendar and its assignments.");
+        ui.small(tr("Workweek changes update bound projects. Releasing a binding keeps the project's calendar and its assignments."));
         let namespace_before = self.namespace.clone();
         ui.horizontal(|ui| {
             if ui.add_enabled(self.waiting.is_none() && !self.namespace.trim().is_empty(), crate::kit::cmd("Read")).clicked() {
@@ -271,7 +272,7 @@ impl CompanyCalendars {
             self.review = None;
         }
         if let Some(e) = &self.error {
-            ui.colored_label(crate::theme::CRITICAL, e);
+            ui.colored_label(crate::theme::CRITICAL, told(e));
         }
         if let Some(n) = &self.notice {
             ui.label(n);
@@ -298,7 +299,7 @@ impl CompanyCalendars {
                     }
                     ui.label(row.get("revision").map(Value::to_string).unwrap_or_default());
                     let days = weekdays_of(calendar);
-                    ui.label(WEEKDAYS.iter().filter(|(d, _)| days.contains(d)).map(|(_, n)| *n).collect::<Vec<_>>().join(" "));
+                    ui.label(WEEKDAYS.iter().filter(|(d, _)| days.contains(d)).map(|(_, n)| crate::lang::tr(n)).collect::<Vec<_>>().join(" "));
                     ui.label(calendar.get("hours_per_day").map(Value::to_string).unwrap_or_default());
                     ui.label(row.get("targets").and_then(Value::as_array).map_or(0, Vec::len).to_string());
                     ui.end_row();
@@ -306,26 +307,26 @@ impl CompanyCalendars {
             });
         });
         if self.listing.is_empty() {
-            ui.label("No company calendars read yet. Enter the namespace and Read.");
+            ui.label(tr("No company calendars read yet. Enter the namespace and Read."));
         }
         if let Some(row) = self.selected.and_then(|index| self.listing.get(index)) {
             let targets = row["targets"].as_array().map_or(&[][..], Vec::as_slice);
             let mut draft = None;
-            crate::theme::strong(ui, "Bound Projects");
+            crate::theme::strong(ui, tr("Bound Projects"));
             if targets.is_empty() {
-                ui.label("No bound projects.");
+                ui.label(tr("No bound projects."));
                 if ui.add(crate::kit::cmd("Retire Calendar")).clicked() {
                     draft = Some(lifecycle_request(self.namespace.trim(), row, None));
                 }
             } else {
                 egui::ScrollArea::vertical().id_salt("company-calendar-bindings").max_height(130.).show(ui, |ui| {
                     crate::layout::table_grid("company-calendar-bound-projects").striped(true).show(ui, |ui| {
-                        for title in ["Project", "Project calendar", "Project revision", ""] { crate::theme::strong(ui, title); }
+                        for title in ["Project", "Project calendar", "Project revision", ""] { crate::theme::strong(ui, told(title)); }
                         ui.end_row();
                         for target in targets {
-                            ui.label(target["project_id"].as_str().unwrap_or_default());
-                            ui.label(target["local_id"].as_str().unwrap_or_default());
-                            ui.label(target["expected_revision"].to_string());
+                            ui.label(target[tr("project_id")].as_str().unwrap_or_default());
+                            ui.label(target[tr("local_id")].as_str().unwrap_or_default());
+                            ui.label(target[tr("expected_revision")].to_string());
                             if ui.add(crate::kit::cmd("Release binding")).clicked() {
                                 draft = Some(lifecycle_request(self.namespace.trim(), row, Some(target)));
                             }
@@ -348,10 +349,10 @@ impl CompanyCalendars {
                 let mut days = weekdays_of(&request["object"]["definition"]);
                 let before = days.clone();
                 ui.horizontal(|ui| {
-                    ui.label("Working days");
+                    ui.label(tr("Working days"));
                     for (d, n) in WEEKDAYS {
                         let mut on = days.contains(&d);
-                        if ui.checkbox(&mut on, n).changed() {
+                        if ui.checkbox(&mut on, crate::lang::tr(n)).changed() {
                             if on { days.push(d) } else { days.retain(|x| *x != d) }
                         }
                     }
@@ -363,7 +364,7 @@ impl CompanyCalendars {
                     self.review = None;
                 }
             }
-            ui.collapsing("Request Details", |ui| {
+            ui.collapsing(tr("Request Details"), |ui| {
                 egui::ScrollArea::vertical().id_salt("company-calendar-request").max_height(200.).show(ui, |ui| {
                     if ui.add(egui::TextEdit::multiline(&mut self.request).code_editor().desired_width(f32::INFINITY)).changed() {
                         self.review = None;
@@ -373,17 +374,17 @@ impl CompanyCalendars {
         }
         if let Some((_, preview)) = &self.review {
             crate::kit::rule(ui);
-            crate::theme::strong(ui, "Review Changes");
+            crate::theme::strong(ui, tr("Review Changes"));
             egui::ScrollArea::vertical().id_salt("company-calendar-preview").max_height(160.).show(ui, |ui| {
                 let receipt = &preview["result"]["receipt"];
                 if receipt.get("bindings_before").is_some() { show_lifecycle_preview(ui, receipt); }
-                else { ui.monospace(words(preview)); }
+                else { ui.monospace(told(words(preview))); }
             });
         } else if let Ok(draft) = serde_json::from_str::<Value>(&self.request) {
             match draft["operation"]["kind"].as_str() {
-                Some("retire") => { ui.label("Preview retirement of the selected company calendar."); }
-                Some("release") => { ui.label(format!("Preview release for project {}.",
-                    draft["operation"]["project_id"].as_str().unwrap_or_default())); }
+                Some("retire") => { ui.label(tr("Preview retirement of the selected company calendar.")); }
+                Some("release") => { ui.label(trs(format!("Preview release for project {}.",
+                    draft["operation"]["project_id"].as_str().unwrap_or_default()))); }
                 _ => {}
             }
         }
@@ -421,9 +422,9 @@ impl CompanyCalendars {
     }
 
     fn show_usage(&mut self, app: &crate::app::App, ui: &mut egui::Ui) {
-        egui::CollapsingHeader::new("Used By").default_open(true).show(ui, |ui| {
+        egui::CollapsingHeader::new(tr("Used By")).default_open(true).show(ui, |ui| {
             ui.horizontal(|ui| {
-                let label = ui.label("Catalog calendar ID");
+                let label = ui.label(tr("Catalog calendar ID"));
                 if ui.add_enabled(self.waiting.is_none(), egui::TextEdit::singleline(&mut self.usage_id)).labelled_by(label.id).changed() {
                     self.usage = None;
                 }
@@ -455,7 +456,7 @@ impl CompanyCalendars {
                 crate::calendar_dialog::show_usage(ui, rows);
             }
             if self.origin.is_none() && let Some(error) = &self.error {
-                ui.colored_label(crate::theme::CRITICAL, error);
+                ui.colored_label(crate::theme::CRITICAL, told(error));
             }
         });
     }

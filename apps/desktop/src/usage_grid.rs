@@ -1,4 +1,5 @@
 //! Usage spreadsheet dialog: resources (and their activity assignments) against calendar buckets.
+use crate::lang::{told, tr, trs, word};
 use crate::rate_display::exact;
 use crate::theme::*;
 use crate::{app::App, dialogs::Dialog};
@@ -153,12 +154,12 @@ impl App {
     /// Draws the dialog; returns true when it should close.
     pub fn show_usage_grid(&mut self, ui: &mut egui::Ui, state: &mut State) -> bool {
         if !state.embedded { crate::theme::heading(ui, "Usage Spreadsheet"); }
-        ui.small("Exact hours for each period. Range Paste changes how assignments are spread over the coming periods.").with_hint(sam_domain::usage_grid::SCOPE);
-        ui.label(format!("Project {} / Data Date {}", state.grid.project_id, crate::gantt::display_date_time(&state.grid.data_date, false)));
+        ui.small(tr("Exact hours for each period. Range Paste changes how assignments are spread over the coming periods.")).with_hint(sam_domain::usage_grid::SCOPE);
+        ui.label(trs(format!("Project {} / Data Date {}", state.grid.project_id, crate::gantt::display_date_time(&state.grid.data_date, false))));
         let mut refresh = false;
         ui.horizontal_wrapped(|ui| {
             let before = state.request.timescale;
-            egui::ComboBox::from_label("Timescale").selected_text(state.request.timescale.name()).show_ui(ui, |ui| {
+            egui::ComboBox::from_label(tr("Timescale")).selected_text(word(state.request.timescale.name())).show_ui(ui, |ui| {
                 for t in Timescale::ALL { ui.selectable_value(&mut state.request.timescale, t, t.name()); }
             });
             refresh |= before != state.request.timescale;
@@ -166,24 +167,24 @@ impl App {
 .filter_map(|r| if let sam_domain::finance::Record::Calendar { id, .. } = r { Some(id) } else { None }).collect();
             if !calendars.is_empty() {
                 let before = state.financial.clone();
-                egui::ComboBox::from_label("Financial period").selected_text(state.financial.as_deref().map_or("none".to_string(), |c| format!("calendar {c}"))).show_ui(ui, |ui| {
-                    ui.selectable_value(&mut state.financial, None, "none");
-                    for c in &calendars { ui.selectable_value(&mut state.financial, Some(c.clone()), format!("calendar {c}")); }
+                egui::ComboBox::from_label(tr("Financial period")).selected_text(state.financial.as_deref().map_or("none".to_string(), |c| format!("calendar {c}"))).show_ui(ui, |ui| {
+                    ui.selectable_value(&mut state.financial, None, tr("none"));
+                    for c in &calendars { ui.selectable_value(&mut state.financial, Some(c.clone()), trs(format!("calendar {c}"))); }
                 });
                 refresh |= before != state.financial;
             }
             let before = state.request.cumulative;
-            ui.checkbox(&mut state.request.cumulative, "Cumulative");
+            ui.checkbox(&mut state.request.cumulative, tr("Cumulative"));
             refresh |= before != state.request.cumulative;
-            let changed = ui.checkbox(&mut state.planned, "Planned").changed()
-                | ui.checkbox(&mut state.remaining, "Remaining").changed()
-                | ui.checkbox(&mut state.activities, "Activities").changed();
+            let changed = ui.checkbox(&mut state.planned, tr("Planned")).changed()
+                | ui.checkbox(&mut state.remaining, tr("Remaining")).changed()
+                | ui.checkbox(&mut state.activities, tr("Activities")).changed();
             if changed { state.range = RangeState::default(); }
         });
         ui.horizontal(|ui| {
-            let l = ui.label("From (YYYY-MM-DD)");
+            let l = ui.label(tr("From (YYYY-MM-DD)"));
             ui.add(crate::date_picker::DateEdit::new(&mut state.from, crate::date_picker::Kind::Date).name("From (YYYY-MM-DD)")).labelled_by(l.id);
-            let l = ui.label("To");
+            let l = ui.label(tr("To"));
             ui.add(crate::date_picker::DateEdit::new(&mut state.to, crate::date_picker::Kind::Date).name("To")).labelled_by(l.id);
             refresh |= ui.add(crate::kit::cmd("Refresh")).clicked();
         });
@@ -196,23 +197,23 @@ impl App {
                 None => {}
             }
         }
-        if let Some(e) = &state.error { ui.colored_label(CRITICAL, e); }
+        if let Some(e) = &state.error { ui.colored_label(CRITICAL, told(e)); }
         let current = state.grid_valid && self.session.as_ref().and_then(|s| serde_json::to_vec(s.document()).ok())
 .is_some_and(|b| sam_domain::sha256(&b) == state.grid.document_sha256);
         if !current {
-            ui.colored_label(CRITICAL, "Inputs changed. Press Refresh; previous values are hidden.");
+            ui.colored_label(CRITICAL, tr("Inputs changed. Press Refresh; previous values are hidden."));
         }
         let lines = state.measure_labels();
         if current && state.grid.rows.is_empty() {
-            ui.label("No labor or nonlabor hours to show: the project has no resource assignments in this window.");
+            ui.label(tr("No labor or nonlabor hours to show: the project has no resource assignments in this window."));
         } else if current && lines.is_empty() {
-            ui.label("Choose Planned and/or Remaining.");
+            ui.label(tr("Choose Planned and/or Remaining."));
         } else if current {
             let (columns, hidden) = visible_columns(&state.grid, state.financial.is_some(), &crate::rate_display::financial_periods());
             if hidden > 0 {
-                ui.small(format!("{hidden} financial period(s) are outside your displayed range ({}) and are not shown; Total still counts them. Edit > User Preferences > Financial Periods.", crate::rate_display::financial_periods().words()));
+                ui.small(trs(format!("{hidden} financial period(s) are outside your displayed range ({}) and are not shown; Total still counts them. Edit > User Preferences > Financial Periods.", crate::rate_display::financial_periods().words())));
             }
-            ui.small("Units in your Units Format (Edit > User Preferences > Time Units); each cell's exact hours are in its hover. Cumulative rows keep their window totals in the Total column.");
+            ui.small(tr("Units in your Units Format (Edit > User Preferences > Time Units); each cell's exact hours are in its hover. Cumulative rows keep their window totals in the Total column."));
             let financial = state.financial.is_some();
             let displayed: Vec<Line> = state.grid.rows.iter().enumerate()
 .filter(|(_, row)| state.activities || row.activity_id.is_none())
@@ -221,7 +222,7 @@ impl App {
 .into_iter().flatten().map(move |measure| Line { row, measure })
                 }).collect();
             if !financial {
-                ui.label("Click the first and last cells of the range. Click the same cell twice to select it alone.");
+                ui.label(tr("Click the first and last cells of the range. Click the same cell twice to select it alone."));
                 let selection = state.range.selection(&displayed);
                 ui.horizontal(|ui| {
                     if ui.add_enabled(selection.is_some(), crate::kit::cmd("Range Copy")).clicked() {
@@ -242,10 +243,10 @@ impl App {
             }
             egui::ScrollArea::both().max_height(if state.embedded { f32::INFINITY } else { 320. }).show(ui, |ui| {
                 crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid("usage-grid").striped(true).show(ui, |ui| {
-                    crate::theme::strong(ui, "Resource / Activity");
-                    crate::theme::strong(ui, "Data");
+                    crate::theme::strong(ui, tr("Resource / Activity"));
+                    crate::theme::strong(ui, tr("Data"));
                     for i in &columns { crate::theme::strong(ui, &state.grid.buckets[*i].label); }
-                    crate::theme::strong(ui, "Total");
+                    crate::theme::strong(ui, tr("Total"));
                     ui.end_row();
                     for (display_row, line) in displayed.iter().enumerate() {
                         let row = &state.grid.rows[line.row];
@@ -261,13 +262,13 @@ impl App {
                         } else {
                             ui.label("");
                         }
-                        ui.label(line.measure.label());
+                        ui.label(told(line.measure.label()));
                         // Units in the user's Units Format (fmtsweep); the exact hours stay in the hover.
                         for &column in &columns {
                             let text = crate::rate_display::units(&values[column]);
                             if financial {
-                                ui.label(text).on_hover_text(format!("{} h", exact(&values[column])));
-                            } else if ui.selectable_label(state.range.selected(display_row, column), text).on_hover_text(format!("{} h", exact(&values[column]))).clicked() {
+                                ui.label(told(text)).on_hover_text(format!("{} h", exact(&values[column])));
+                            } else if ui.selectable_label(state.range.selected(display_row, column), told(text)).on_hover_text(format!("{} h", exact(&values[column]))).clicked() {
                                 state.range.click((display_row, column));
                             }
                         }
@@ -281,7 +282,7 @@ impl App {
             }
         }
         if current && state.financial.is_none() && state.error.is_none() {
-            ui.collapsing("Role limits", |ui| {
+            ui.collapsing(tr("Role limits"), |ui| {
                 if let Some(session) = &self.session {
                     let limits = state.roles.get_or_insert_with(|| self.usage_role_limit_source().and_then(|source|
                         sam_commands::usage_grid::role_limits::from_buckets(session.document(), &state.grid.buckets, &state.request, source)
@@ -294,15 +295,15 @@ impl App {
     }
     fn usage_paste_panel(&mut self, ui: &mut egui::Ui, state: &mut State, displayed: &[Line]) {
         crate::kit::rule(ui);
-        ui.label("Paste Excel values here. Blanks keep the current value. Each assignment must keep its planned and remaining totals.");
+        ui.label(tr("Paste Excel values here. Blanks keep the current value. Each assignment must keep its planned and remaining totals."));
         if ui.add(egui::TextEdit::multiline(&mut state.range.paste).desired_rows(3).desired_width(410.)).changed() {
             state.range.review = None;
         }
         if let Some(review) = &state.range.review {
-            ui.label(format!("Review Range Paste for {} · revision {}", review.project, review.approval.request.expected_revision));
+            ui.label(trs(format!("Review Range Paste for {} · revision {}", review.project, review.approval.request.expected_revision)));
             egui::ScrollArea::vertical().max_height(135.).show(ui, |ui| {
                 for cell in &review.cells {
-                    ui.label(format!("{} / {} · {} · {}: {} to {}", cell.activity, cell.resource, cell.measure, cell.bucket, crate::rate_display::units(&cell.before.to_string()), crate::rate_display::units(&cell.after.to_string())));
+                    ui.label(trs(format!("{} / {} · {} · {}: {} to {}", cell.activity, cell.resource, cell.measure, cell.bucket, crate::rate_display::units(&cell.before.to_string()), crate::rate_display::units(&cell.after.to_string()))));
                 }
             });
             let committing = crate::dialogs::browser_call::working(ui.ctx(), "usage-commit");
@@ -426,21 +427,21 @@ impl App {
 pub(crate) fn show_role_limits(ui: &mut egui::Ui, limits: &Result<RoleLimits, String>, chart: &mut Option<String>) {
     let limits = match limits {
         Ok(limits) => limits,
-        Err(reason) => { ui.colored_label(CRITICAL, reason); return; }
+        Err(reason) => { ui.colored_label(CRITICAL, told(reason)); return; }
     };
     if limits.lines.is_empty() {
-        ui.label("No roles are defined.");
+        ui.label(tr("No roles are defined."));
         return;
     }
     if limits.buckets.is_empty() {
-        ui.label("Enter From and To dates to see role capacity in a window without usage.");
+        ui.label(tr("Enter From and To dates to see role capacity in a window without usage."));
         return;
     }
-    ui.label(format!("{} · limit hours", limits.source.label()));
-    egui::ComboBox::from_label("Display").selected_text(chart.as_deref().unwrap_or("Spreadsheet")).show_ui(ui, |ui| {
-        ui.selectable_value(chart, None, "Spreadsheet");
+    ui.label(trs(format!("{} · limit hours", limits.source.label())));
+    egui::ComboBox::from_label(tr("Display")).selected_text(chart.as_deref().unwrap_or("Spreadsheet")).show_ui(ui, |ui| {
+        ui.selectable_value(chart, None, tr("Spreadsheet"));
         for line in &limits.lines {
-            ui.selectable_value(chart, Some(line.role_id.clone()), format!("{} histogram", line.name));
+            ui.selectable_value(chart, Some(line.role_id.clone()), trs(format!("{} histogram", line.name)));
         }
     });
     if let Some(line) = chart.as_ref().and_then(|id| limits.lines.iter().find(|line| &line.role_id == id)) {
@@ -449,7 +450,7 @@ pub(crate) fn show_role_limits(ui: &mut egui::Ui, limits: &Result<RoleLimits, St
     }
     egui::ScrollArea::both().id_salt("role-limits").max_height(180.).show(ui, |ui| {
         crate::layout::table_grid("role-limits").striped(true).show(ui, |ui| {
-            crate::theme::strong(ui, "Role");
+            crate::theme::strong(ui, tr("Role"));
             for bucket in &limits.buckets { crate::theme::strong(ui, &bucket.label); }
             ui.end_row();
             for line in &limits.lines {

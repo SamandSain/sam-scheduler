@@ -3,6 +3,7 @@
 //! notification history. Shared projects only: a standalone workspace has no server, no E-Mail settings and no mail
 //! capture, and Notify is unavailable there. Recording a notification only writes SAM's local mail capture and the
 //! issue's history on the server; the window never contacts a mail server.
+use crate::lang::{tr, trs};
 use crate::app::App;
 use eframe::egui;
 use sam_domain::issue_notify::{Member, Notify, Record};
@@ -87,36 +88,36 @@ impl App {
         }
         if !notify.started { notify.started = true; operation = Some(Operation::Load); }
         let busy = notify.waiting.is_some();
-        let shown = egui::Window::new(format!("Notify: {}", notify.issue_id)).default_width(560.).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.content_rect().center()).show(ctx, |ui| crate::theme::window_body(ui, |ui| {
-            ui.small(format!("Issue {} | {}. Notifications are recorded in SAM's local mail capture and the issue's history; none is sent.", notify.issue_id, notify.title));
+        let shown = egui::Window::new(trs(format!("Notify: {}", notify.issue_id))).default_width(560.).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.content_rect().center()).show(ctx, |ui| crate::theme::window_body(ui, |ui| {
+            ui.small(trs(format!("Issue {} | {}. Notifications are recorded in SAM's local mail capture and the issue's history; none is sent.", notify.issue_id, notify.title)));
             ui.add_enabled_ui(!busy, |ui| {
-                crate::theme::strong(ui, "To");
+                crate::theme::strong(ui, tr("To"));
                 let mut remove = None;
                 for (index, address) in notify.to.iter().enumerate() {
                     ui.horizontal(|ui| { ui.label(address); if ui.add(crate::kit::cmd("Remove")).clicked() { remove = Some(index); } });
                 }
                 if let Some(index) = remove { notify.to.remove(index); }
-                if notify.to.is_empty() { ui.label("No recipients yet."); }
+                if notify.to.is_empty() { ui.label(tr("No recipients yet.")); }
                 let mut picked = None;
-                egui::ComboBox::from_label("Add a project member").selected_text("Choose a member").show_ui(ui, |ui| {
+                egui::ComboBox::from_label(tr("Add a project member")).selected_text(tr("Choose a member")).show_ui(ui, |ui| {
                     for member in &notify.members {
                         match &member.address {
                             Some(address) => if ui.selectable_label(false, format!("{} | {address}", member.account_id)).clicked() { picked = Some(address.clone()); },
-                            None => { ui.add_enabled(false, egui::Button::new(format!("{} | no SMTP address set", member.account_id))); }
+                            None => { ui.add_enabled(false, egui::Button::new(trs(format!("{} | no SMTP address set", member.account_id)))); }
                         }
                     }
                 });
                 if let Some(address) = picked { notify.add(&address); }
                 ui.horizontal(|ui| {
-                    let label = ui.label("Other address");
+                    let label = ui.label(tr("Other address"));
                     ui.text_edit_singleline(&mut notify.manual).labelled_by(label.id);
                     if ui.add(crate::kit::cmd("Add Address")).clicked() {
                         let typed = std::mem::take(&mut notify.manual);
                         notify.add(&typed);
                     }
                 });
-                ui.horizontal(|ui| { let label = ui.label("Subject"); ui.text_edit_singleline(&mut notify.subject).labelled_by(label.id); });
-                let label = ui.label("Message");
+                ui.horizontal(|ui| { let label = ui.label(tr("Subject")); ui.text_edit_singleline(&mut notify.subject).labelled_by(label.id); });
+                let label = ui.label(tr("Message"));
                 ui.text_edit_multiline(&mut notify.body).labelled_by(label.id);
                 ui.horizontal(|ui| {
                     if ui.add(crate::kit::cmd("Record Notification")).clicked() {
@@ -126,13 +127,13 @@ impl App {
                     if ui.add(crate::kit::cmd("Close Notify")).clicked() { keep = false; }
                 });
             });
-            if busy { ui.label("Contacting the SAM server…"); }
+            if busy { ui.label(tr("Contacting the SAM server…")); }
             crate::kit::rule(ui);
-            crate::theme::strong(ui, "Notification history");
-            if notify.history.is_empty() { ui.label("No notifications recorded for this issue."); }
+            crate::theme::strong(ui, tr("Notification history"));
+            if notify.history.is_empty() { ui.label(tr("No notifications recorded for this issue.")); }
             for record in &notify.history {
-                ui.label(format!("#{} {} by {} from {} to {}: {}", record.seq, crate::rate_display::date_time(&record.recorded_at), record.sender, record.from,
-                    record.to.join(", "), record.subject));
+                ui.label(trs(format!("#{} {} by {} from {} to {}: {}", record.seq, crate::rate_display::date_time(&record.recorded_at), record.sender, record.from,
+                    record.to.join(", "), record.subject)));
             }
         }));
         // Escape closes it, as the standard dialogs close.

@@ -1,6 +1,7 @@
 //! The Visualizer view (INTERFACE-022, part 1): the layout's group headings become swimlanes,
 //! draw the chart. `plan` and `heights` are pure; `show` only paints and reports a clicked ID.
 //! Presentation only: it reads the rows the table already shows and changes no schedule input.
+use crate::lang::{told, tr, trs};
 use crate::gantt::{display_date, Row};
 use crate::gantt_bars::{band_span, chart_range, parse_color, ticks, x_of};
 use crate::theme::*;
@@ -55,7 +56,7 @@ impl Plan {
     pub fn notice(&self) -> Option<String> {
         let mut parts = Vec::new();
         if self.unscheduled > 0 {
-            parts.push(format!("{} activit{} without dates", self.unscheduled, if self.unscheduled == 1 { "y" } else { "ies" }));
+            parts.push(if self.unscheduled == 1 { "1 activity without dates".to_owned() } else { format!("{} activities without dates", self.unscheduled) });
         }
         if self.filtered_out > 0 {
             parts.push(format!("{} hidden by this layout's settings", self.filtered_out));
@@ -299,10 +300,10 @@ pub fn show(
     show_links: bool,
 ) -> Option<String> {
     if let Some(notice) = plan.notice() {
-        ui.label(notice);
+        ui.label(told(notice));
     }
     let Some(first_moment) = plan.first else {
-        ui.label("Nothing to draw yet: the activities have no dates. Schedule the project (F9) and they appear here.");
+        ui.label(tr("Nothing to draw yet: the activities have no dates. Schedule the project (F9) and they appear here."));
         return None;
     };
     let (first, days) = chart_range(Some(first_moment), plan.last, &gantt.timescale, zoom * gantt.zoom_factor(), data_date);
@@ -362,7 +363,7 @@ pub fn show(
                 painter.text(
                     Pos2::new(origin.x + 8., top + LANE_PAD + 22.),
                     Align2::LEFT_CENTER,
-                    format!("{} activit{}", lane.bars.len(), if lane.bars.len() == 1 { "y" } else { "ies" }),
+                    crate::visualizer_print::activity_count(lane.bars.len()),
                     crate::theme::font(crate::theme::CHART),
                     SECONDARY,
 );

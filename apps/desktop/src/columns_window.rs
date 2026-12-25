@@ -6,6 +6,7 @@
 //! OK and Apply make the edited columns the Activities window's layout, the same preview the Bars, Time Scale and Table
 //! Font windows use (View > Layout > Save keeps it); Default puts back the default columns; Edit Column... edits the
 //! selected column's title, width and alignment. Activity ID stays in every layout, as before.
+use crate::lang::{told, tr};
 use crate::grid_role::CellWidth;
 use crate::app::App;
 use crate::dialogs::Dialog;
@@ -164,7 +165,7 @@ pub(crate) fn reset(layout: &mut ActivityLayout) {
 /// One of the window's drawn arrows: a filled triangle pointing right, left, up or down (two for add all / remove
 /// all), in the theme's blue or the disabled grey. Its accessible name says what it does.
 fn arrow(ui: &mut egui::Ui, name: &str, direction: egui::Vec2, double: bool, enabled: bool) -> bool {
-    let response = ui.add_enabled(enabled, egui::Button::new("").min_size(egui::vec2(30., 30.))).accessible_name(name);
+    let response = ui.add_enabled(enabled, egui::Button::new("").min_size(egui::vec2(30., 30.))).accessible_name(told(name));
     let colour = if enabled { crate::theme::INK } else { crate::theme::DISABLED_TEXT };
     let centre = response.rect.center();
     let across = egui::vec2(-direction.y, direction.x);
@@ -224,7 +225,7 @@ impl App {
             ui.vertical(|ui| {
                 ui.set_width(list_w + 2.);
                 let all_open = draft.closed.is_empty();
-                let header = ui.add(egui::Button::new((crate::theme::caret_atom(all_open), "Available Options")).min_size(egui::vec2(list_w, 18.)));
+                let header = ui.add(egui::Button::new((crate::theme::caret_atom(all_open), tr("Available Options"))).min_size(egui::vec2(list_w, 18.)));
                 if header.clicked() {
                     if all_open {
                         draft.closed = groups.iter().map(|(g, _)| *g).collect();
@@ -308,7 +309,7 @@ impl App {
             // Selected Options.
             ui.vertical(|ui| {
                 ui.set_width(list_w + 2.);
-                crate::theme::left_cell(ui, [list_w, 18.], egui::Label::new(egui::RichText::new("Selected Options").family(crate::theme::semibold_family())));
+                crate::theme::left_cell(ui, [list_w, 18.], egui::Label::new(egui::RichText::new(tr("Selected Options")).family(crate::theme::semibold_family())));
                 egui::Frame::new().stroke(egui::Stroke::new(1., crate::theme::BORDER)).fill(crate::theme::CANVAS).show(ui, |ui| {
                     ui.set_width(list_w);
                     ui.set_min_height(253.);
@@ -376,7 +377,7 @@ impl App {
         });
         crate::dialog_help::topic_text(ui, "dlg-layouts");
         if let Err(e) = draft.layout.validate() {
-            ui.colored_label(crate::theme::CRITICAL, e);
+            ui.colored_label(crate::theme::CRITICAL, told(e));
         }
         if default {
             reset(&mut draft.layout);
@@ -484,16 +485,16 @@ fn edit_column_modal(ui: &egui::Ui, layout: &mut ActivityLayout, edit: &mut Opti
     crate::theme::Modal::new(egui::Id::unique("columns-edit-column")).show(ui.ctx(), |ui| {
         crate::theme::heading(ui, "Edit Column");
         crate::layout::form_grid("columns-edit-column-grid").num_columns(2).show(ui, |ui| {
-            let caption = ui.label("Title");
+            let caption = ui.label(tr("Title"));
             ui.add(egui::TextEdit::singleline(&mut e.title).cell_width(220.)).labelled_by(caption.id);
             ui.end_row();
-            let caption = ui.label("Width");
+            let caption = ui.label(tr("Width"));
             ui.add(egui::DragValue::new(&mut e.width).range(MIN_COLUMN_WIDTH..=MAX_COLUMN_WIDTH)).labelled_by(caption.id);
             ui.end_row();
-            let caption = ui.label("Alignment");
-            egui::ComboBox::from_id_salt("columns-edit-align").width(110.).selected_text(e.align.label()).show_ui(ui, |ui| {
+            let caption = ui.label(tr("Alignment"));
+            egui::ComboBox::from_id_salt("columns-edit-align").width(110.).selected_text(told(e.align.label())).show_ui(ui, |ui| {
                 for a in ColumnAlign::ALL {
-                    ui.selectable_value(&mut e.align, a, a.label());
+                    ui.selectable_value(&mut e.align, a, told(a.label()));
                 }
             }).response.labelled_by(caption.id);
             ui.end_row();

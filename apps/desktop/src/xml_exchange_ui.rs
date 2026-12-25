@@ -1,5 +1,6 @@
 //! File > Import / Export of XML (EXCHANGE-004 part 3): the preview summary the import dialog shows. The
 //! checks, the import and the export are in `sam_commands::xml_exchange`, shared with the command line.
+use crate::lang::told;
 use sam_exchange::xml_import::XmlImportReport;
 
 pub(crate) const IMPORT_HELP: &str = "Preview an XML file of one or several projects (a plain .xml, or a .zip holding one). Each project keeps its own part of the file with the shared definitions and the baselines it owns, and is written back with only your edits. Anything SAM cannot read is rejected, with the place in the file.";
@@ -39,6 +40,6 @@ pub(crate) fn summary_lines(report: &XmlImportReport) -> Vec<String> {
 
 pub(crate) fn summary(ui: &mut eframe::egui::Ui, report: &XmlImportReport) {
     for line in summary_lines(report) {
-        ui.label(line);
+        ui.label(told(line));
     }
 }

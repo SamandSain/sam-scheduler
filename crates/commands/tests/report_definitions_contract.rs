@@ -87,7 +87,7 @@ fn grouped_reports_put_a_heading_before_each_group() {
 fn create_replace_and_delete_are_explicit() {
     let mut s = fixture();
     let def = ReportDefinition::new("One", layout(&[C::Id]));
-    assert!(s.save_report_definition("One", def.clone(), true).unwrap_err().contains("unknown report"));
+    assert!(s.save_report_definition("One", def.clone(), true).unwrap_err().contains("no saved report named"));
     s.save_report_definition("One", def.clone(), false).unwrap();
     assert!(s.save_report_definition("One", def.clone(), false).unwrap_err().contains("already exists"));
     let mut changed = def.clone();

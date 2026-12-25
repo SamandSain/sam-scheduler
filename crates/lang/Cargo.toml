@@ -1,0 +1,21 @@
+[package]
+name = "sam-lang"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "SAM's words in other languages: the lookup, and one text file for each language."
+
+[dependencies]
+# The languages are packed into the program (build.rs).
+miniz_oxide.workspace = true
+
+[build-dependencies]
+miniz_oxide.workspace = true
+
+[features]
+# Per-thread language instead of a process-wide one, so parallel tests do not hear each other's (sam-ui-kit/test-state).
+test-state = []
+
+[lints]
+workspace = true

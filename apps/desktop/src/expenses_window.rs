@@ -4,6 +4,7 @@
 //! a Totals row, click-a-header sorting and a filter box. It reads the committed expense report
 //! (`Session::expense_report`), so the figures are the ones the Activity Expense Report and the export carry; editing
 //! stays on each activity's Expenses tab, and Report... opens the full report.
+use crate::lang::{told, tr, trs};
 use crate::app::App;
 use eframe::egui;
 use sam_domain::expenses::{ExpenseReport, AccrualType};
@@ -145,20 +146,20 @@ impl App {
             ui.set_min_width(980_f32.min(ui.ctx().content_rect().width() - 90.));
             crate::theme::heading(ui, "Expenses");
             match &w.report {
-                Err(e) => { ui.colored_label(crate::theme::CRITICAL, e.as_str()); }
-                Ok(r) => { ui.label(format!("{} | Data Date {}", r.project_id, crate::gantt::display_date_time(&r.data_date, false))); }
+                Err(e) => { ui.colored_label(crate::theme::CRITICAL, told(e.as_str())); }
+                Ok(r) => { ui.label(trs(format!("{} | Data Date {}", r.project_id, crate::gantt::display_date_time(&r.data_date, false)))); }
             }
             ui.horizontal(|ui| {
-                let caption = ui.label("Filter");
+                let caption = ui.label(tr("Filter"));
                 ui.add(egui::TextEdit::singleline(&mut w.filter).desired_width(crate::layout::W_MEDIUM)).labelled_by(caption.id);
-                ui.weak(format!("{} of {} expenses", shown.len(), rows.len()));
+                ui.weak(trs(format!("{} of {} expenses", shown.len(), rows.len())));
             });
             let height = (ui.ctx().content_rect().height() - 300.).clamp(120., 420.);
             egui::ScrollArea::both().id_salt("expenses-window-rows").max_height(height).scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible).show(ui, |ui| {
                 crate::layout::table_grid("expenses-window").striped(true).num_columns(COLUMNS.len()).show(ui, |ui| {
                     for (c, name) in COLUMNS.iter().enumerate() {
                         // The sorted column carries a drawn caret (down: descending), never a glyph.
-                        let text = egui::RichText::new(*name).family(crate::theme::semibold_family());
+                        let text = egui::RichText::new(crate::lang::tr(name)).family(crate::theme::semibold_family());
                         let button = match w.sort { Some((s, d)) if s == c => egui::Button::new((text, crate::theme::caret_atom(d))), _ => egui::Button::new(text) };
                         if ui.add(button.frame(false)).clicked() {
                             w.sort = match w.sort { Some((s, false)) if s == c => Some((c, true)), Some((s, true)) if s == c => None, _ => Some((c, false)) };
@@ -172,13 +173,13 @@ impl App {
                         ui.end_row();
                     }
                     if !shown.is_empty() {
-                        crate::theme::strong(ui, "Totals");
+                        crate::theme::strong(ui, tr("Totals"));
                         for _ in 1..9 { ui.label(""); }
-                        for t in &totals { ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| crate::theme::strong(ui, t)); }
+                        for t in &totals { ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| crate::theme::strong(ui, told(t))); }
                         ui.end_row();
                     }
                 });
-                if rows.is_empty() && w.report.is_ok() { ui.label("No expenses recorded."); }
+                if rows.is_empty() && w.report.is_ok() { ui.label(tr("No expenses recorded.")); }
             });
             crate::kit::rule(ui);
             ui.horizontal(|ui| {

@@ -12,6 +12,7 @@ use crate::{sheet_from, ReportSheet, SheetRow};
 use sam_domain::layouts::ActivityLayout;
 use sam_domain::project_issues::{self, ProjectIssue};
 use sam_domain::reports::ReportDefinition;
+use sam_lang::{told, tr, trs};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
@@ -197,30 +198,37 @@ fn page(title: &str, site: &str, here: &str, pages: &[(String, String)], body: &
         nav.push_str(&format!("<a href=\"{}\"{class}>{}</a>", escape(file), escape(label)));
     }
     format!(
-        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>{t} - {s}</title>\n<link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n<header><h1>{s}</h1></header>\n<nav>{nav}</nav>\n<main>\n<h2>{t}</h2>\n{body}</main>\n</body>\n</html>\n",
+        "<!DOCTYPE html>\n<html lang=\"{lang}\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>{t} - {s}</title>\n<link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n<header><h1>{s}</h1></header>\n<nav>{nav}</nav>\n<main>\n<h2>{t}</h2>\n{body}</main>\n</body>\n</html>\n",
+        lang = sam_lang::spoken(),
         t = escape(title),
         s = escape(site),
 )
+}
+
+/// The start of a table with SAM's headings.
+fn head(headings: &[&str]) -> String {
+    let cells: String = headings.iter().map(|h| format!("<th>{}</th>", escape(tr(h)))).collect();
+    format!("<table>\n<thead><tr>{cells}</tr></thead>\n<tbody>\n")
 }
 
 /// A Tracking layout's table (UI-07): its period and data date, whether the stored summary is current, its notes,
 /// then the rows indented by depth.
 fn tracking_html(report: &crate::tracking::TrackingReport) -> String {
     let mut out = String::new();
-    let mut meta = vec![format!("Period: {}", report.period)];
+    let mut meta = vec![trs(format!("Period: {}", tr(&report.period)))];
     if let Some(d) = &report.data_date {
-        meta.push(format!("Data Date: {d}"));
+        meta.push(trs(format!("Data Date: {d}")));
     }
     out.push_str(&format!("<p class=\"meta\">{}</p>\n", escape(&meta.join(" | "))));
     if !report.current {
-        out.push_str("<p class=\"note\">The stored summary is not current; Summarize the project to refresh it.</p>\n");
+        out.push_str(&format!("<p class=\"note\">{}</p>\n", escape(tr("The stored summary is not current; Summarize the project to refresh it."))));
     }
     for n in report.stale_reasons.iter().chain(&report.notes) {
-        out.push_str(&format!("<p class=\"note\">{}</p>\n", escape(n)));
+        out.push_str(&format!("<p class=\"note\">{}</p>\n", escape(&told(n))));
     }
-    out.push_str("<table>\n<thead><tr><th>ID</th><th>Name</th>");
+    out.push_str(&format!("<table>\n<thead><tr><th>{}</th><th>{}</th>", escape(tr("ID")), escape(tr("Name"))));
     for h in &report.columns {
-        out.push_str(&format!("<th>{}</th>", escape(h)));
+        out.push_str(&format!("<th>{}</th>", escape(tr(h))));
     }
     out.push_str("</tr></thead>\n<tbody>\n");
     for row in &report.rows {
@@ -238,18 +246,18 @@ fn tracking_html(report: &crate::tracking::TrackingReport) -> String {
 pub fn sheet_html(sheet: &ReportSheet) -> String {
     let mut out = String::new();
     out.push_str(&paragraphs(&sheet.description));
-    let mut meta = vec![format!("Project: {}", sheet.project_name)];
+    let mut meta = vec![trs(format!("Project: {}", sheet.project_name))];
     if let Some(d) = &sheet.data_date {
-        meta.push(format!("Data Date: {d}"));
+        meta.push(trs(format!("Data Date: {d}")));
     }
-    meta.push(format!("{} of {} activities", sheet.activity_count, sheet.total_activity_count));
+    meta.push(trs(format!("{} of {} activities", sheet.activity_count, sheet.total_activity_count)));
     out.push_str(&format!("<p class=\"meta\">{}</p>\n", escape(&meta.join(" | "))));
     for n in &sheet.notices {
-        out.push_str(&format!("<p class=\"note\">{}</p>\n", escape(n)));
+        out.push_str(&format!("<p class=\"note\">{}</p>\n", escape(&told(n))));
     }
     out.push_str("<table>\n<thead><tr>");
     for h in &sheet.headings {
-        out.push_str(&format!("<th>{}</th>", escape(h)));
+        out.push_str(&format!("<th>{}</th>", escape(tr(h))));
     }
     out.push_str("</tr></thead>\n<tbody>\n");
     for row in &sheet.rows {
@@ -287,9 +295,9 @@ pub fn sheet_html(sheet: &ReportSheet) -> String {
 
 fn issues_html(issues: &[ProjectIssue]) -> String {
     if issues.is_empty() {
-        return "<p>The project has no issues.</p>\n".into();
+        return format!("<p>{}</p>\n", escape(tr("The project has no issues.")));
     }
-    let mut out = String::from("<table>\n<thead><tr><th>ID</th><th>Title</th><th>Status</th><th>Priority</th><th>Owner</th><th>Activities</th><th>Description</th></tr></thead>\n<tbody>\n");
+    let mut out = head(&["ID", "Title", "Status", "Priority", "Owner", "Activities", "Description"]);
     for i in issues {
         let status = format!("{:?}", i.status);
         let priority = format!("{:?}", i.priority);
@@ -297,8 +305,8 @@ fn issues_html(issues: &[ProjectIssue]) -> String {
             "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>\n",
             escape(&i.id),
             escape(&i.title),
-            escape(&status),
-            escape(&priority),
+            escape(tr(&status)),
+            escape(tr(&priority)),
             escape(i.owner_resource_id.as_deref().unwrap_or("")),
             escape(&i.activity_ids.join(", ")),
             escape(&i.description)
@@ -309,7 +317,7 @@ fn issues_html(issues: &[ProjectIssue]) -> String {
 }
 
 fn wbs_html(doc: &sam_domain::workspace::ProjectDocument) -> String {
-    let mut out = String::from("<table>\n<thead><tr><th>WBS</th><th>Name</th><th>Parent</th><th>Activities</th></tr></thead>\n<tbody>\n");
+    let mut out = head(&["WBS", "Name", "Parent", "Activities"]);
     for w in &doc.input.wbs {
         let count = doc.input.activities.iter().filter(|a| a.wbs == w.id).count();
         out.push_str(&format!(
@@ -335,7 +343,7 @@ fn documents_html(rows: &[sam_domain::activity_details::Record]) -> String {
             links.entry(document_id.as_str()).or_default().push(activity_id.as_str());
         }
     }
-    let mut out = String::from("<table>\n<thead><tr><th>Title</th><th>Reference</th><th>Version</th><th>Author</th><th>Revision date</th><th>Category</th><th>Status</th><th>Work product</th><th>Activities</th><th>WBS</th><th>Description</th></tr></thead>\n<tbody>\n");
+    let mut out = head(&["Title", "Reference", "Version", "Author", "Revision date", "Category", "Status", "Work product", "Activities", "WBS", "Description"]);
     let mut any = false;
     for row in rows {
         let Record::Document { id, name, description, author, reference_number, details, .. } = row else { continue };
@@ -345,11 +353,11 @@ fn documents_html(rows: &[sam_domain::activity_details::Record]) -> String {
             "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>\n",
             escape(name), escape(reference_number.as_deref().unwrap_or_default()), escape(&details.version), escape(author.as_deref().unwrap_or_default()),
             escape(&details.revision_date), escape(&details.category), escape(&details.status),
-            if details.work_product { "Yes" } else { "No" }, escape(&activities), escape(&details.wbs_ids.join(", ")), escape(description)
+            escape(tr(if details.work_product { "Yes" } else { "No" })), escape(&activities), escape(&details.wbs_ids.join(", ")), escape(description)
 ));
     }
     if !any {
-        return "<p>The project has no work products or documents.</p>\n".into();
+        return format!("<p>{}</p>\n", escape(tr("The project has no work products or documents.")));
     }
     out.push_str("</tbody>\n</table>\n");
     out
@@ -379,7 +387,7 @@ impl Session {
             }
         };
         let mut notices = Vec::new();
-        let mut pages: Vec<(String, String)> = vec![("index.html".into(), "Home".into())];
+        let mut pages: Vec<(String, String)> = vec![("index.html".into(), tr("Home").into())];
         // (file, label, body)
         let mut bodies: Vec<(String, String, String)> = Vec::new();
         let mut data_date = String::new();
@@ -390,8 +398,8 @@ impl Session {
             let sheet = sheet_from("Activities", &definition, &report);
             data_date = report.data_date.clone();
             project_name = report.project_name.clone();
-            pages.push(("activities.html".into(), "Activities".into()));
-            bodies.push(("activities.html".into(), "Activities".into(), sheet_html(&sheet)));
+            pages.push(("activities.html".into(), tr("Activities").into()));
+            bodies.push(("activities.html".into(), tr("Activities").into(), sheet_html(&sheet)));
         }
         // UI-07 Graphics tab: each chosen saved activity layout and Tracking layout is its own page.
         let mut chosen = std::collections::BTreeSet::new();
@@ -434,21 +442,21 @@ impl Session {
         if options.issues {
             match project_issues::edit_document(self.document()) {
                 Ok(rows) => {
-                    pages.push(("issues.html".into(), "Issues".into()));
-                    bodies.push(("issues.html".into(), "Issues".into(), issues_html(&rows)));
+                    pages.push(("issues.html".into(), tr("Issues").into()));
+                    bodies.push(("issues.html".into(), tr("Issues").into(), issues_html(&rows)));
                 }
                 Err(e) => notices.push(format!("The issues page was left out: {e}")),
             }
         }
         if options.wbs {
-            pages.push(("wbs.html".into(), "WBS".into()));
-            bodies.push(("wbs.html".into(), "WBS".into(), wbs_html(self.document())));
+            pages.push(("wbs.html".into(), tr("WBS").into()));
+            bodies.push(("wbs.html".into(), tr("WBS").into(), wbs_html(self.document())));
         }
         if options.documents {
             match sam_domain::activity_details::editable(self.document()) {
                 Ok(rows) => {
-                    pages.push(("documents.html".into(), "Work Products & Documents".into()));
-                    bodies.push(("documents.html".into(), "Work Products & Documents".into(), documents_html(&rows)));
+                    pages.push(("documents.html".into(), tr("Work Products & Documents").into()));
+                    bodies.push(("documents.html".into(), tr("Work Products & Documents").into(), documents_html(&rows)));
                 }
                 Err(e) => notices.push(format!("The documents page was left out: {e}")),
             }
@@ -457,9 +465,9 @@ impl Session {
             return Err("Choose at least one section for the website: Activities, a saved report, Issues, WBS or Documents.".into());
         }
         let mut home = paragraphs(&options.description);
-        home.push_str(&format!("<p class=\"meta\">Project: {}", escape(&project_name)));
+        home.push_str(&format!("<p class=\"meta\">{}", escape(&trs(format!("Project: {project_name}")))));
         if !data_date.is_empty() {
-            home.push_str(&format!(" | Data Date: {}", escape(&data_date)));
+            home.push_str(&format!(" | {}", escape(&trs(format!("Data Date: {data_date}")))));
         }
         home.push_str("</p>\n<ul>\n");
         for (file, label) in pages.iter().skip(1) {
@@ -467,10 +475,10 @@ impl Session {
         }
         home.push_str("</ul>\n");
         for n in &notices {
-            home.push_str(&format!("<p class=\"note\">{}</p>\n", escape(n)));
+            home.push_str(&format!("<p class=\"note\">{}</p>\n", escape(&told(n))));
         }
         let mut files = vec![
-            WebsiteFile { path: "index.html".into(), html: page("Home", &options.title, "index.html", &pages, &home) },
+            WebsiteFile { path: "index.html".into(), html: page(tr("Home"), &options.title, "index.html", &pages, &home) },
             WebsiteFile { path: "style.css".into(), html: options.display.style() },
         ];
         for (file, label, body) in bodies {

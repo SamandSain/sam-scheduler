@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs, word};
 #[cfg(target_arch = "wasm32")]
 use sam_commands::SessionLocal as _;
 use crate::{
@@ -80,22 +81,22 @@ impl Page {
             match library(app) {
                 Ok(library) => self.library = Some(library),
                 Err(e) => {
-                    ui.label(e);
+                    ui.label(told(e));
                     out.close = crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked();
                     return out;
                 }
             }
         }
         if let Some((change, review)) = &self.template_review {
-            crate::theme::strong(ui, format!(
+            crate::theme::strong(ui, trs(format!(
                 "Review CPP templates · revision {} → {}",
                 review.before.revision, review.after.revision
-));
+)));
             egui::ScrollArea::vertical()
 .max_height(260.)
 .show(ui, |ui| {
                     if let Ok(text) = serde_json::to_string_pretty(&change.edit) {
-                        ui.monospace(text);
+                        ui.monospace(told(text));
                     }
                 });
             let (commit, back) = crate::dialogs::footer(ui, "Commit Template Change");
@@ -124,27 +125,27 @@ impl Page {
             return out;
         }
         if let Some((target, request, review)) = &self.export_review {
-            crate::theme::strong(ui, "CPP Package Preview");
+            crate::theme::strong(ui, tr("CPP Package Preview"));
             ui.label(target);
-            ui.label(format!(
+            ui.label(trs(format!(
                 "Saved project revision {}",
                 review.project_revision
-));
+)));
             if let Some(revision) = review.baseline_revision {
-                ui.label(format!("Baseline revision {revision}"));
+                ui.label(trs(format!("Baseline revision {revision}")));
             }
             for (dataset, count) in &review.report.datasets {
-                ui.label(format!("{dataset} · {count} rows"));
+                ui.label(trs(format!("{dataset} · {count} rows")));
             }
-            ui.label(format!(
+            ui.label(trs(format!(
                 "{} assignments → {} rows · {} combined groups · {} full-path mappings",
                 review.report.assignment_inputs,
                 review.report.assignment_groups,
                 review.report.combined_groups,
                 review.report.code_path_mappings
-));
+)));
             for notice in &review.report.notices {
-                ui.small(notice);
+                ui.small(told(notice));
             }
             let (write, back) = crate::dialogs::footer(ui, "Create CPP Package");
             if write || crate::dialogs::browser_call::working(ui.ctx(), "cpp-read") {
@@ -171,7 +172,7 @@ impl Page {
                         ("Auto Map Unmapped Fields", false),
                         ("Auto Map All Fields", true),
                     ] {
-                        if ui.button(label).clicked() {
+                        if ui.button(told(label)).clicked() {
                             if let Err(e) = cpp::auto_map(doc, draft, replace) {
                                 out.result = Some(Err(e));
                             }
@@ -206,8 +207,8 @@ impl Page {
         let label = selected
 .map_or("Select a template", |template| template.name.as_str())
 .to_owned();
-        egui::ComboBox::from_label("Template")
-.selected_text(label)
+        egui::ComboBox::from_label(tr("Template"))
+.selected_text(told(label))
 .show_ui(ui, |ui| {
                 for (key, template) in &state.templates {
                     ui.selectable_value(&mut self.selected, Some(key.clone()), &template.name);
@@ -275,18 +276,18 @@ impl Page {
 .find(|b| Some(&b.id) == self.baseline.as_ref())
 .map_or("Forecast only", |b| b.name.as_str())
 .to_owned();
-        egui::ComboBox::from_label("Baseline")
-.selected_text(name)
+        egui::ComboBox::from_label(tr("Baseline"))
+.selected_text(word(name))
 .show_ui(ui, |ui| {
-                ui.selectable_value(&mut self.baseline, None, "Forecast only");
+                ui.selectable_value(&mut self.baseline, None, tr("Forecast only"));
                 for baseline in baselines {
                     ui.selectable_value(&mut self.baseline, Some(baseline.id), baseline.name);
                 }
             });
-        ui.label("New ZIP file");
+        ui.label(tr("New ZIP file"));
         file_picker::path_box(ui, path, Kind::Save, "CPP package", 420.);
         let (preview, close) =
-            crate::dialogs::footer_enabled(ui, "Preview CPP Package", selected.is_some());
+            crate::dialogs::footer_why(ui, "Preview CPP Package", selected.is_none().then_some("Choose a template first."));
         out.close = close;
         if preview || crate::dialogs::browser_call::working(ui.ctx(), "cpp-preview") {
             if let Some(template) = selected {
@@ -476,7 +477,7 @@ fn mapping_editor(ui: &mut egui::Ui, template: &mut Template, candidates: &[Cand
         crate::dialogs::date_field(ui, "CPP status date (YYYY-MM-DD)", &mut template.status_date, crate::date_picker::Kind::Date);
     });
     ui.horizontal(|ui| {
-        ui.label("Export revision");
+        ui.label(tr("Export revision"));
         ui.add(egui::DragValue::new(&mut template.export_revision));
     });
     egui::ScrollArea::vertical()
@@ -487,13 +488,13 @@ fn mapping_editor(ui: &mut egui::Ui, template: &mut Template, candidates: &[Cand
                     ui.label(format!("{} · {}", field.dataset(), field.column()));
                     let mut choice = template.fields.get(&field).cloned();
                     egui::ComboBox::from_id_salt("source")
-.selected_text(mapping_label(choice.as_ref()))
+.selected_text(told(mapping_label(choice.as_ref())))
 .show_ui(ui, |ui| {
-                            ui.selectable_value(&mut choice, None, "Unmapped");
+                            ui.selectable_value(&mut choice, None, tr("Unmapped"));
                             if ui
 .selectable_label(
                                     matches!(choice, Some(Mapping::Constant { .. })),
-                                    "Fixed value",
+                                    tr("Fixed value"),
 )
 .clicked()
                             {
@@ -507,12 +508,12 @@ fn mapping_editor(ui: &mut egui::Ui, template: &mut Template, candidates: &[Cand
                                 ui.selectable_value(
                                     &mut choice,
                                     Some(Mapping::ActivityName),
-                                    "Activity Name",
+                                    tr("Activity Name"),
 );
                                 ui.selectable_value(
                                     &mut choice,
                                     Some(Mapping::WbsId),
-                                    "Activity WBS ID",
+                                    tr("Activity WBS ID"),
 );
                             }
                             for candidate in candidates {
@@ -538,12 +539,12 @@ fn mapping_editor(ui: &mut egui::Ui, template: &mut Template, candidates: &[Cand
                                     choice = Some(candidate.mapping.clone());
                                 }
                             }
-                        }).response.accessible_name("Source");
+                        }).response.accessible_name(tr("Source"));
                     if let Some(Mapping::Constant { value }) = &mut choice {
                         ui.text_edit_singleline(value);
                     }
                     if let Some(Mapping::ActivityCode { full_path, .. }) = &mut choice {
-                        ui.checkbox(full_path, "Include code value path");
+                        ui.checkbox(full_path, tr("Include code value path"));
                     }
                     if let Some(mapping) = choice {
                         template.fields.insert(field, mapping);

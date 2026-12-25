@@ -5,6 +5,7 @@
 //! see) or imported (administrator, reviewed first). Each call runs on its own thread so the dialog
 //! never blocks. Layouts never change project data. The standard layout sharing was never observed, so
 //! this claims no parity.
+use crate::lang::{told, tr, trs};
 use crate::theme::HintResponse;
 use eframe::egui;
 use sam_commands::lan::PreviewCommit;
@@ -101,12 +102,8 @@ pub(crate) fn delete_request(record: &Record) -> Request {
 /// The words of a receipt.
 pub(crate) fn receipt_words(receipt: &Receipt) -> String {
     let who = sam_lan_client::layouts::scope_label(receipt.scope, &receipt.account);
-    format!(
-        "{} layout{} written for {who}: {}.",
-        receipt.writes,
-        if receipt.writes == 1 { "" } else { "s" },
-        receipt.names.join(", ")
-)
+    let names = receipt.names.join(", ");
+    if receipt.writes == 1 { format!("1 layout written for {who}: {names}.") } else { format!("{} layouts written for {who}: {names}.", receipt.writes) }
 }
 
 /// Read a PLF file (at most 4 MiB) and build the import request from it, or say plainly why not.
@@ -249,13 +246,13 @@ impl Panel {
         let mut exit = ScopeExit::Stay;
         let Some(listing) = self.listing.clone() else {
             match &self.error {
-                Some(error) => ui.colored_label(crate::theme::COPPER_TEXT, error),
-                None => ui.label("Loading the layouts…"),
+                Some(error) => ui.colored_label(crate::theme::COPPER_TEXT, told(error)),
+                None => ui.label(tr("Loading the layouts…")),
             };
-            if ui.button("Reload layouts").clicked() && !self.busy() {
+            if ui.button(tr("Reload layouts")).clicked() && !self.busy() {
                 self.refresh(&ctx, client.clone());
             }
-            if ui.button("Back to shared layouts").clicked() {
+            if ui.button(tr("Back to shared layouts")).clicked() {
                 exit = ScopeExit::Shared;
             }
             return exit;
@@ -263,11 +260,11 @@ impl Panel {
         let admin = listing.administrator;
         let role = if admin { "SAM administrator" } else { "not an administrator" };
         crate::sign_in_ui::signed_line(ui, origin, Some(&listing.account), Some(role));
-        ui.small("Layouts change how the project looks. The server checks each layout change before saving it.");
+        ui.small(tr("Layouts change how the project looks. The server checks each layout change before saving it."));
         if !admin {
             ui.colored_label(
                 crate::theme::COPPER_TEXT,
-                "Only a SAM administrator changes these layouts. You can open them and export them.",
+                tr("Only a SAM administrator changes these layouts. You can open them and export them."),
 );
         }
         let idle = !self.busy() && self.review.is_none();
@@ -276,16 +273,16 @@ impl Panel {
         egui::ScrollArea::vertical().id_salt("layout-scope-list").max_height(140.).show(ui, |ui| {
             crate::layout::table_grid("layout-scope-grid").striped(true).show(ui, |ui| {
                 if listing.records.is_empty() {
-                    ui.label("No layouts are available to all users or handed to you.");
+                    ui.label(tr("No layouts are available to all users or handed to you."));
                     ui.end_row();
                 }
                 for record in &listing.records {
-                    ui.label(sam_lan_client::layouts::scope_label(record.scope, &record.account));
-                    ui.label(format!("{} (by {})", record.name, record.updated_by));
-                    if ui.button("Open").with_hint(format!("Load {} into the editor", record.name)).clicked() {
+                    ui.label(told(sam_lan_client::layouts::scope_label(record.scope, &record.account)));
+                    ui.label(trs(format!("{} (by {})", record.name, record.updated_by)));
+                    if ui.button(tr("Open")).with_hint(format!("Load {} into the editor", record.name)).clicked() {
                         open = Some(record.clone());
                     }
-                    if ui.add_enabled(idle && admin, egui::Button::new("Delete"))
+                    if ui.add_enabled(idle && admin, egui::Button::new(tr("Delete")))
 .with_disabled_hint(if admin { "Finish the open review first" } else { "Only a SAM administrator can delete these layouts" })
 .clicked()
                     {
@@ -307,10 +304,10 @@ impl Panel {
         ui.separator();
         crate::dialogs::text_field(ui, "File path", &mut self.file_path);
         if admin {
-            ui.strong("Save the editor's layout, or import a file");
+            ui.strong(tr("Save the editor's layout, or import a file"));
             ui.horizontal(|ui| {
-                ui.radio_value(&mut self.scope, Scope::Global, "All users");
-                ui.radio_value(&mut self.scope, Scope::Account, "One user");
+                ui.radio_value(&mut self.scope, Scope::Global, tr("All users"));
+                ui.radio_value(&mut self.scope, Scope::Account, tr("One user"));
             });
             if self.scope == Scope::Account {
                 crate::dialogs::text_field(ui, "Account", &mut self.account);
@@ -319,13 +316,13 @@ impl Panel {
             crate::dialogs::text_field(ui, "Layout name", name);
             let can_save = idle && account_ok && !name.is_empty() && layout.validate().is_ok();
             crate::layout::button_strip(ui, |ui| {
-                if ui.add_enabled(can_save, egui::Button::new("Save layout…").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.)))
+                if ui.add_enabled(can_save, egui::Button::new(tr("Save layout…")).min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.)))
 .with_disabled_hint("Choose who gets it, give the layout a name and a valid setup first")
 .clicked()
                 {
                     ask = Some(save_request(&listing, self.scope, &self.account, name, layout));
                 }
-                if ui.add_enabled(idle && account_ok && !self.file_path.trim().is_empty(), egui::Button::new("Import file…").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.)))
+                if ui.add_enabled(idle && account_ok && !self.file_path.trim().is_empty(), egui::Button::new(tr("Import file…")).min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.)))
 .with_disabled_hint("Type the path of a SAM layout file and choose who gets it")
 .clicked()
                 {
@@ -333,7 +330,7 @@ impl Panel {
                 }
             });
         }
-        if ui.add_enabled(idle && !self.file_path.trim().is_empty(), egui::Button::new("Export what I see to a new file"))
+        if ui.add_enabled(idle && !self.file_path.trim().is_empty(), egui::Button::new(tr("Export what I see to a new file")))
 .with_disabled_hint("Type the path of a new file")
 .clicked()
         {
@@ -345,14 +342,14 @@ impl Panel {
         if let Some(review) = &self.review {
             crate::layout::section(ui, "Review before saving", |ui| {
                 for line in &review.preview.lines {
-                    ui.small(line);
+                    ui.small(told(line));
                 }
             });
             let mut approve = false;
             let mut cancel = false;
             ui.horizontal(|ui| {
-                approve = ui.add_enabled(!self.busy(), egui::Button::new("Approve and save")).clicked();
-                cancel = ui.button("Cancel review").clicked();
+                approve = ui.add_enabled(!self.busy(), egui::Button::new(tr("Approve and save"))).clicked();
+                cancel = ui.button(tr("Cancel review")).clicked();
             });
             if approve {
                 let approval = PreviewCommit { request: review.request.clone(), preview_sha256: review.preview.preview_sha256.clone() };
@@ -364,20 +361,20 @@ impl Panel {
             }
         }
         if let Some(error) = &self.error {
-            ui.colored_label(crate::theme::COPPER_TEXT, error);
+            ui.colored_label(crate::theme::COPPER_TEXT, told(error));
         }
         if let Some(notice) = &self.notice {
-            ui.small(notice);
+            ui.small(told(notice));
         }
         ui.separator();
         ui.horizontal(|ui| {
-            if ui.button("Reload layouts").clicked() && !self.busy() {
+            if ui.button(tr("Reload layouts")).clicked() && !self.busy() {
                 self.refresh(&ctx, client.clone());
             }
-            if ui.button("Back to shared layouts").clicked() {
+            if ui.button(tr("Back to shared layouts")).clicked() {
                 exit = ScopeExit::Shared;
             }
-            if ui.button("Close").clicked() {
+            if ui.button(tr("Close")).clicked() {
                 exit = ScopeExit::Close;
             }
         });

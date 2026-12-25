@@ -2,9 +2,11 @@
 //! inline SVG to scale, per-window detail) and XLSX (one sheet per section). PDF is the desktop's print pipeline.
 use super::measure::parse_day;
 use super::report::*;
+use crate::time_impact::export::option_word;
 use crate::Result;
 use sam_exchange::xlsx_table::{SheetData, workbook_sheets};
 use std::fmt::Write as _;
+use sam_lang::{told, tr, trs};
 use std::path::Path;
 
 /// The report as JSON: the same data the command line and the agent operation return.
@@ -36,29 +38,43 @@ fn span(s: &Option<Span>) -> String {
 fn text(v: &Option<String>) -> String {
     v.clone().unwrap_or_default()
 }
-fn yes_no(v: bool) -> &'static str {
-    if v { "Yes" } else { "No" }
+/// What a revision was and became: a constraint with its date, a choice of SAM's, or a number.
+fn revision_said(kind: RevisionKind, v: &Option<String>) -> String {
+    match kind {
+        // A name or a WBS a person chose.
+        RevisionKind::Other | RevisionKind::Wbs => text(v),
+        _ => v.as_deref().map(|v| sam_lang::with_date(v).into_owned()).unwrap_or_default(),
+    }
 }
-fn result_word(r: ProgressResult) -> &'static str {
-    match r {
+/// The activity a revision is of; the project's own calendar stands there by SAM's word for it.
+fn revised(id: &str) -> String {
+    if id == "Default calendar" { tr(id).into() } else { id.to_owned() }
+}
+fn yes_no(v: bool) -> String {
+    tr(if v { "Yes" } else { "No" }).to_owned()
+}
+fn result_word(r: ProgressResult) -> String {
+    tr(match r {
         ProgressResult::OnPlan => "On plan",
         ProgressResult::Behind => "Behind",
         ProgressResult::Early => "Early",
         ProgressResult::NotStarted => "Not started",
         ProgressResult::Removed => "Removed",
-    }
+    })
+.to_owned()
 }
-fn check_word(r: CheckResult) -> &'static str {
-    match r {
+fn check_word(r: CheckResult) -> String {
+    tr(match r {
         CheckResult::Pass => "OK",
         CheckResult::Warning => "Warning",
         CheckResult::Difference => "Difference",
         CheckResult::NotChecked => "Not checked",
         CheckResult::Error => "Error",
-    }
+    })
+.to_owned()
 }
-fn kind_word(k: RevisionKind) -> &'static str {
-    match k {
+fn kind_word(k: RevisionKind) -> String {
+    tr(match k {
         RevisionKind::ActivityAdded => "Added",
         RevisionKind::ActivityDeleted => "Deleted",
         RevisionKind::Duration => "Duration",
@@ -70,20 +86,43 @@ fn kind_word(k: RevisionKind) -> &'static str {
         RevisionKind::ActivityType => "Activity type",
         RevisionKind::Settings => "Schedule options",
         RevisionKind::Other => "Other",
+    })
+.to_owned()
+}
+fn basis_word(basis: Basis) -> &'static str {
+    match basis {
+        Basis::SamRecalculation => "SAM's recalculation of every update",
+        Basis::FileDates => "Each file's own dates",
+    }
+}
+fn unit_word(unit: Unit) -> &'static str {
+    match unit {
+        Unit::WorkingDays => "Working days",
+        Unit::CalendarDays => "Calendar days",
     }
 }
 fn source_text(s: &Source) -> String {
     match s {
         Source::File { path } => path.clone(),
-        Source::Revision { project_id, revision } => format!("Workspace project {project_id}, revision {}", revision.map_or("current".to_owned(), |r| r.to_string())),
-        Source::Baseline { project_id, baseline_id } => format!("Workspace project {project_id}, baseline {baseline_id}"),
+        Source::Revision { project_id, revision } => match revision {
+            Some(revision) => trs(format!("Workspace project {project_id}, revision {revision}")),
+            None => trs(format!("Workspace project {project_id}, as it is now")),
+        },
+        Source::Baseline { project_id, baseline_id } => trs(format!("Workspace project {project_id}, baseline {baseline_id}")),
     }
 }
 
 // ---------- XLSX ----------
 
 fn sheet(name: &str, headers: &[&str], rows: Vec<Vec<String>>) -> SheetData {
-    SheetData { name: name.to_owned(), headers: headers.iter().map(|h| (*h).to_owned()).collect(), rows }
+    SheetData { name: crate::report_page::sheet_title(tr(name)), headers: headers.iter().map(|h| tr(h).to_owned()).collect(), rows }
+}
+
+/// The first column of a list of items holds SAM's words.
+fn items_said(rows: &mut [Vec<String>]) {
+    for item in rows.iter_mut().filter_map(|row| row.first_mut()) {
+        *item = tr(item).to_owned();
+    }
 }
 
 pub fn to_xlsx(r: &Report) -> Result<Vec<u8>> {
@@ -93,7 +132,7 @@ pub fn to_xlsx(r: &Report) -> Result<Vec<u8>> {
         vec!["Analysis".into(), r.name.clone()],
         vec!["Project".into(), format!("{} {}", r.project_id, r.project_name)],
         vec!["Updates".into(), s.updates.to_string()],
-        vec!["Windows".into(), s.windows.to_string()],
+        vec!["Analysis windows".into(), s.windows.to_string()],
         vec!["First forecast finish".into(), text(&s.first_finish)],
         vec!["Last forecast finish".into(), text(&s.last_finish)],
         vec!["Movement".into(), opt_days(&s.total_movement)],
@@ -104,11 +143,12 @@ pub fn to_xlsx(r: &Report) -> Result<Vec<u8>> {
         vec!["Differences against the files".into(), s.differences.to_string()],
     ];
     for n in &r.notes {
-        summary.push(vec!["Note".into(), n.clone()]);
+        summary.push(vec!["Note".into(), told(n).into()]);
     }
+    items_said(&mut summary);
     sheets.push(sheet("Summary", &["Item", "Value"], summary));
     sheets.push(sheet(
-        "Windows",
+        "Analysis windows",
         &["Window", "From update", "To update", "From data date", "To data date", "Calendar", "Finish at start", "Finish at end", "Moved", "Cumulative", "Half-step finish", "Progress effect", "Revision effect", "Split adds up", "Driving activity", "Path moved", "Cause code", "Analyst note", "Problems"],
         r.windows
 .iter()
@@ -116,9 +156,9 @@ pub fn to_xlsx(r: &Report) -> Result<Vec<u8>> {
                 vec![
                     w.id.clone(), w.from_update.clone(), w.to_update.clone(), w.from_data_date.clone(), w.to_data_date.clone(), w.calendar.id.clone(),
                     text(&w.finish_at_start), text(&w.finish_at_end), opt_days(&w.movement), opt_days(&w.cumulative), text(&w.half_step_finish),
-                    opt_days(&w.progress_effect), opt_days(&w.revision_effect), w.split_adds_up.map(|v| yes_no(v).to_owned()).unwrap_or_default(),
-                    w.driving_activity.as_ref().map(|d| format!("{} {}", d.id, d.name)).unwrap_or_default(), yes_no(w.path_moved).into(),
-                    w.note.as_ref().map(|n| n.code.clone()).unwrap_or_default(), w.note.as_ref().map(|n| n.text.clone()).unwrap_or_default(), w.problems.join(" "),
+                    opt_days(&w.progress_effect), opt_days(&w.revision_effect), w.split_adds_up.map(|v| yes_no(v)).unwrap_or_default(),
+                    w.driving_activity.as_ref().map(|d| format!("{} {}", d.id, d.name)).unwrap_or_default(), yes_no(w.path_moved),
+                    w.note.as_ref().map(|n| n.code.clone()).unwrap_or_default(), w.note.as_ref().map(|n| n.text.clone()).unwrap_or_default(), w.problems.iter().map(|p| told(p)).collect::<Vec<_>>().join(" "),
                 ]
             })
 .collect(),
@@ -127,7 +167,7 @@ pub fn to_xlsx(r: &Report) -> Result<Vec<u8>> {
     for w in &r.windows {
         for (which, rows) in [("Start", &w.driving_path_start), ("End", &w.driving_path_end), ("Near", &w.near_path)] {
             for p in rows {
-                path_rows.push(vec![w.id.clone(), which.into(), p.id.clone(), p.name.clone(), yes_no(p.on_path_at_start).into(), yes_no(p.on_path_at_end).into(), text(&p.finish_at_start), text(&p.finish_at_end), opt_days(&p.moved), span(&p.total_float_at_start), span(&p.total_float_at_end), p.why.clone()]);
+                path_rows.push(vec![w.id.clone(), tr(which).into(), p.id.clone(), p.name.clone(), yes_no(p.on_path_at_start), yes_no(p.on_path_at_end), text(&p.finish_at_start), text(&p.finish_at_end), opt_days(&p.moved), span(&p.total_float_at_start), span(&p.total_float_at_end), told(&p.why).into()]);
             }
         }
     }
@@ -135,49 +175,47 @@ pub fn to_xlsx(r: &Report) -> Result<Vec<u8>> {
     let mut rows = vec![];
     for w in &r.windows {
         for p in &w.progress {
-            rows.push(vec![w.id.clone(), p.id.clone(), p.name.clone(), text(&p.planned_start), text(&p.planned_finish), format!("{}%", p.planned_percent), text(&p.actual_start), text(&p.actual_finish), format!("{}%", p.percent_complete), result_word(p.result).into(), yes_no(p.on_path).into(), opt_days(&p.finish_movement)]);
+            rows.push(vec![w.id.clone(), p.id.clone(), p.name.clone(), text(&p.planned_start), text(&p.planned_finish), format!("{}%", p.planned_percent), text(&p.actual_start), text(&p.actual_finish), format!("{}%", p.percent_complete), result_word(p.result), yes_no(p.on_path), opt_days(&p.finish_movement)]);
         }
     }
     sheets.push(sheet("Progress", &["Window", "Activity ID", "Activity Name", "Planned start", "Planned finish", "Planned by the later data date", "Actual start", "Actual finish", "% complete", "Result", "On path", "Finish movement"], rows));
     let mut rows = vec![];
     for w in &r.windows {
         for v in &w.revisions {
-            rows.push(vec![w.id.clone(), kind_word(v.kind).into(), v.activity_id.clone(), v.name.clone(), text(&v.related_activity_id), text(&v.field), text(&v.in_start), text(&v.in_end), yes_no(v.on_path).into(), opt_days(&v.effect)]);
+            rows.push(vec![w.id.clone(), kind_word(v.kind), revised(&v.activity_id), revised(&v.name), text(&v.related_activity_id), v.field.as_deref().map(|f| told(super::revisions::field_words(f)).into()).unwrap_or_default(), revision_said(v.kind, &v.in_start), revision_said(v.kind, &v.in_end), yes_no(v.on_path), opt_days(&v.effect)]);
         }
     }
     sheets.push(sheet("Revisions", &["Window", "Change", "Activity ID", "Activity Name", "Related activity", "Field", "In the earlier update", "In the later update", "On path", "Effect on the finish"], rows));
     let mut rows = vec![];
     for w in &r.windows {
         for h in &w.schedules {
-            rows.push(vec![w.id.clone(), h.name.clone(), h.data_date.clone(), h.logic_from.clone(), h.progress_from.clone(), text(&h.finish), h.left_out_added.to_string(), h.kept_deleted.to_string(), h.progress_applied.to_string()]);
+            rows.push(vec![w.id.clone(), trs(h.name.clone()), h.data_date.clone(), told(&h.logic_from).into(), told(&h.progress_from).into(), text(&h.finish), h.left_out_added.to_string(), h.kept_deleted.to_string(), h.progress_applied.to_string()]);
         }
     }
-    sheets.push(sheet("Half-step", &["Window", "Schedule", "Data date", "Logic and durations", "Progress", "Finish", "Added activities left out", "Deleted activities kept", "Activities that took progress"], rows));
+    sheets.push(sheet("Half-step", &["Window", "Schedule name", "Data date", "Logic and durations", "Progress", "Finish", "Added activities left out", "Deleted activities kept", "Activities that took progress"], rows));
     let mut rows = vec![];
     for u in &r.updates {
         for c in &u.checks {
-            rows.push(vec![u.label.clone(), c.title.clone(), check_word(c.result).into(), c.what.clone(), c.activities.join(", ")]);
+            rows.push(vec![u.label.clone(), told(&c.title).into(), check_word(c.result), told(&c.what).into(), c.activities.join(", ")]);
         }
     }
-    sheets.push(sheet("Checks", &["Update", "Check", "Result", "What was found", "Activities"], rows));
+    sheets.push(sheet("Checks", &["Schedule update", "Check", "Result", "What was found", "Activities"], rows));
     let mut rows = vec![];
     for u in &r.updates {
-        rows.push(vec![u.label.clone(), u.data_date.clone(), source_text(&u.source), u.source_sha256.clone(), u.source_bytes.to_string(), u.activity_count.to_string(), text(&u.sam_finish), text(&u.file_finish), yes_no(u.included).into(), text(&u.left_out_reason), u.calendar.id.clone(), u.options.critical_method.clone(), u.options.progress_mode.clone()]);
+        rows.push(vec![u.label.clone(), u.data_date.clone(), source_text(&u.source), u.source_sha256.clone(), u.source_bytes.to_string(), u.activity_count.to_string(), text(&u.sam_finish), text(&u.file_finish), yes_no(u.included), u.left_out_reason.as_deref().map(|why| told(why).into()).unwrap_or_default(), u.calendar.id.clone(), tr(option_word(&u.options.critical_method)).into(), tr(option_word(&u.options.progress_mode)).into()]);
     }
-    sheets.push(sheet("Updates", &["Update", "Data date", "Source", "SHA-256", "Bytes", "Activities", "SAM finish", "File's own finish", "Included", "Reason left out", "Calendar", "Critical method", "Progress mode"], rows));
-    sheets.push(sheet(
-        "Settings",
-        &["Setting", "Value"],
-        vec![
-            vec!["Basis".into(), format!("{:?}", r.settings.basis)],
-            vec!["Unit".into(), format!("{:?}", r.settings.unit)],
-            vec!["Calendar".into(), r.settings.calendar.clone().unwrap_or_else(|| "Project default".into())],
-            vec!["Half-step".into(), yes_no(r.settings.half_step).into()],
+    sheets.push(sheet("Updates", &["Schedule update", "Data date", "Source", "SHA-256", "Bytes", "Activities", "SAM finish", "File's own finish", "Included", "Reason left out", "Calendar", "Critical method", "Progress mode"], rows));
+    let mut settings = vec![
+            vec!["Basis".into(), tr(basis_word(r.settings.basis)).into()],
+            vec!["Unit".into(), tr(unit_word(r.settings.unit)).into()],
+            vec!["Calendar".into(), r.settings.calendar.clone().unwrap_or_else(|| tr("Project default").into())],
+            vec!["Half-step".into(), yes_no(r.settings.half_step)],
             vec!["Near the path within (days)".into(), r.settings.near_days.to_string()],
             vec!["Measured milestones".into(), r.settings.milestones.join(", ")],
-            vec!["Windows".into(), r.settings.windows.clone()],
-        ],
-));
+            vec!["Analysis windows".into(), tr(match r.settings.windows.as_str() { "consecutive" => "Between each update and the next", "chosen" => "At chosen dates and milestones", other => other }).into()],
+        ];
+    items_said(&mut settings);
+    sheets.push(sheet("Settings", &["Setting", "Value"], settings));
     workbook_sheets(&sheets)
 }
 
@@ -190,7 +228,7 @@ fn esc(s: &str) -> String {
 fn table(out: &mut String, headers: &[&str], rows: &[Vec<String>]) {
     out.push_str("<table><thead><tr>");
     for h in headers {
-        let _ = write!(out, "<th>{}</th>", esc(h));
+        let _ = write!(out, "<th>{}</th>", esc(tr(h)));
     }
     out.push_str("</tr></thead><tbody>");
     for r in rows {
@@ -201,6 +239,18 @@ fn table(out: &mut String, headers: &[&str], rows: &[Vec<String>]) {
         out.push_str("</tr>");
     }
     out.push_str("</tbody></table>");
+}
+
+fn h2(out: &mut String, heading: &str) {
+    let _ = write!(out, "<h2>{}</h2>", esc(tr(heading)));
+}
+
+fn note(out: &mut String, sentence: &str) {
+    let _ = write!(out, "<p class=\"note\">{}</p>", esc(sentence));
+}
+
+fn sentence(out: &mut String, sentence: &str) {
+    let _ = write!(out, "<p>{}</p>", esc(sentence));
 }
 
 /// The forecast-finish step chart as an inline SVG drawn to scale: data dates across, forecast finish up (later is
@@ -222,7 +272,7 @@ pub fn chart_svg(r: &Report) -> String {
     let x = |d: i64| left + (d - x0) as f64 / ((x1 - x0).max(1)) as f64 * (w - left - right);
     let y = |d: i64| h - bottom - (d - y0) as f64 / ((y1 - y0).max(1)) as f64 * (h - top - bottom);
     let mut s = String::new();
-    let _ = write!(s, "<svg viewBox=\"0 0 {w} {h}\" width=\"100%\" role=\"img\" aria-label=\"Forecast finish by update\">");
+    let _ = write!(s, "<svg viewBox=\"0 0 {w} {h}\" width=\"100%\" role=\"img\" aria-label=\"{}\">", esc(tr("Forecast finish by update")));
     let _ = write!(s, "<rect x=\"0\" y=\"0\" width=\"{w}\" height=\"{h}\" fill=\"#fff\"/>");
     let _ = write!(s, "<line x1=\"{left}\" y1=\"{}\" x2=\"{}\" y2=\"{}\" stroke=\"#888\"/>", h - bottom, w - right, h - bottom);
     let _ = write!(s, "<line x1=\"{left}\" y1=\"{top}\" x2=\"{left}\" y2=\"{}\" stroke=\"#888\"/>", h - bottom);
@@ -244,7 +294,7 @@ pub fn chart_svg(r: &Report) -> String {
     {
         let _ = write!(s, "<text x=\"{:.1}\" y=\"{:.1}\" font-size=\"10\" text-anchor=\"end\">{}</text>", left - 4.0, y(f.num_days_from_ce() as i64) + 3.0, esc(last.finish_at_end.as_deref().and_then(|d| d.get(..10)).unwrap_or("")));
     }
-    let _ = write!(s, "<text x=\"{left}\" y=\"{}\" font-size=\"11\" fill=\"#c0392b\">Progress effect</text><text x=\"{}\" y=\"{}\" font-size=\"11\" fill=\"#2471a3\">Revision effect</text>", h - 6.0, left + 110.0, h - 6.0);
+    let _ = write!(s, "<text x=\"{left}\" y=\"{}\" font-size=\"11\" fill=\"#c0392b\">{}</text><text x=\"{}\" y=\"{}\" font-size=\"11\" fill=\"#2471a3\">{}</text>", h - 6.0, esc(tr("Progress effect")), left + 180.0, h - 6.0, esc(tr("Revision effect")));
     s.push_str("</svg>");
     s
 }
@@ -253,38 +303,40 @@ use chrono::Datelike;
 
 pub fn to_html(r: &Report) -> String {
     let mut o = String::new();
-    let title = if r.name.is_empty() { format!("Window Analysis: {}", r.project_name) } else { format!("Window Analysis: {}", r.name) };
+    let title = trs(format!("Window Analysis: {}", if r.name.is_empty() { &r.project_name } else { &r.name }));
     let _ = write!(
         o,
-        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{}</title><style>body{{font-family:Segoe UI,Arial,sans-serif;margin:24px;color:#1b1b1b}}table{{border-collapse:collapse;margin:8px 0 18px;font-size:13px}}th,td{{border:1px solid #bbb;padding:3px 7px;text-align:left}}th{{background:#e8ecf1}}h1{{font-size:22px}}h2{{font-size:17px;margin-top:26px}}h3{{font-size:14px}}.note{{color:#444;font-size:13px}}</style></head><body><h1>{}</h1>",
+        "<!doctype html><html lang=\"{}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{}</title><style>body{{font-family:Segoe UI,Arial,sans-serif;margin:24px;color:#1b1b1b}}table{{border-collapse:collapse;margin:8px 0 18px;font-size:13px}}th,td{{border:1px solid #bbb;padding:3px 7px;text-align:left}}th{{background:#e8ecf1}}h1{{font-size:22px}}h2{{font-size:17px;margin-top:26px}}h3{{font-size:14px}}.note{{color:#444;font-size:13px}}</style></head><body><h1>{}</h1>",
+        sam_lang::spoken(),
         esc(&title),
         esc(&title)
 );
     let s = &r.summary;
     let _ = write!(
         o,
-        "<p>{} {} &middot; {}, {} &middot; counted in {}</p>",
+        "<p>{} {} &middot; {}, {} &middot; {}</p>",
         esc(&r.project_id),
         esc(&r.project_name),
-        super::counted(s.updates, "update", "updates"),
-        super::counted(s.windows, "window", "windows"),
-        match r.settings.unit {
-            Unit::WorkingDays => "working days",
-            Unit::CalendarDays => "calendar days",
-        }
+        esc(&trs(super::counted(s.updates, "update", "updates"))),
+        esc(&trs(super::counted(s.windows, "window", "windows"))),
+        esc(tr(match r.settings.unit {
+            Unit::WorkingDays => "counted in working days",
+            Unit::CalendarDays => "counted in calendar days",
+        }))
 );
-    let _ = write!(
-        o,
-        "<h2>Summary</h2><p>The forecast finish moved {} ({} calendar days) from {} to {}: {} from progress and {} from revisions. Driving path moved in: {}.</p>",
-        esc(&opt_days(&s.total_movement)),
+    h2(&mut o, "Summary");
+    let moved = trs(format!(
+        "The forecast finish moved {} ({} calendar days) from {} to {}: {} from progress and {} from revisions.",
+        opt_days(&s.total_movement),
         s.total_movement.as_ref().map_or(0, |m| m.calendar_days),
-        esc(&text(&s.first_finish)),
-        esc(&text(&s.last_finish)),
-        esc(&opt_days(&s.total_progress_effect)),
-        esc(&opt_days(&s.total_revision_effect)),
-        if s.path_moved_in.is_empty() { "none".to_owned() } else { esc(&s.path_moved_in.join(", ")) }
-);
-    o.push_str("<h2>Windows</h2>");
+        text(&s.first_finish),
+        text(&s.last_finish),
+        opt_days(&s.total_progress_effect),
+        opt_days(&s.total_revision_effect)
+));
+    let path = if s.path_moved_in.is_empty() { tr("The driving path did not move.").to_owned() } else { trs(format!("Driving path moved in: {}.", s.path_moved_in.join(", "))) };
+    let _ = write!(o, "<p>{} {}</p>", esc(&moved), esc(&path));
+    h2(&mut o, "Analysis windows");
     table(
         &mut o,
         &["Window", "From update", "To update", "Finish at start", "Finish at end", "Moved", "Total", "Progress", "Revisions", "Driving activity", "Path moved"],
@@ -293,64 +345,68 @@ pub fn to_html(r: &Report) -> String {
 .map(|w| {
                 vec![
                     w.id.clone(), w.from_update.clone(), w.to_update.clone(), text(&w.finish_at_start), text(&w.finish_at_end), opt_days(&w.movement), opt_days(&w.cumulative), opt_days(&w.progress_effect), opt_days(&w.revision_effect),
-                    w.driving_activity.as_ref().map(|d| format!("{} {}", d.id, d.name)).unwrap_or_default(), yes_no(w.path_moved).into(),
+                    w.driving_activity.as_ref().map(|d| format!("{} {}", d.id, d.name)).unwrap_or_default(), yes_no(w.path_moved),
                 ]
             })
 .collect::<Vec<_>>(),
 );
-    o.push_str("<h2>Forecast finish by update</h2>");
+    h2(&mut o, "Forecast finish by update");
     o.push_str(&chart_svg(r));
-    o.push_str("<h2>Updates</h2>");
+    h2(&mut o, "Updates");
     table(
         &mut o,
-        &["Update", "Data date", "Source", "SHA-256", "SAM finish", "File's own finish", "Warnings", "Included"],
-        &r.updates.iter().map(|u| vec![u.label.clone(), u.data_date.clone(), source_text(&u.source), u.source_sha256.clone(), text(&u.sam_finish), text(&u.file_finish), u.warnings.to_string(), if u.included { "Yes".into() } else { format!("No: {}", text(&u.left_out_reason)) }]).collect::<Vec<_>>(),
+        &["Schedule update", "Data date", "Source", "SHA-256", "SAM finish", "File's own finish", "Warnings", "Included"],
+        &r.updates.iter().map(|u| vec![u.label.clone(), u.data_date.clone(), source_text(&u.source), u.source_sha256.clone(), text(&u.sam_finish), text(&u.file_finish), u.warnings.to_string(), if u.included { yes_no(true) } else { trs(format!("No: {}", text(&u.left_out_reason))) }]).collect::<Vec<_>>(),
 );
-    o.push_str("<h2>Update checks</h2>");
+    h2(&mut o, "Update checks");
     let mut rows = vec![];
     for u in &r.updates {
         for c in u.checks.iter().filter(|c| !matches!(c.result, CheckResult::Pass)) {
-            rows.push(vec![u.label.clone(), c.title.clone(), check_word(c.result).into(), c.what.clone()]);
+            rows.push(vec![u.label.clone(), told(&c.title).into(), check_word(c.result), told(&c.what).into()]);
         }
     }
-    table(&mut o, &["Update", "Check", "Result", "What was found"], &rows);
-    o.push_str("<h2>Each window</h2>");
+    table(&mut o, &["Schedule update", "Check", "Result", "What was found"], &rows);
+    h2(&mut o, "Each window");
     for w in &r.windows {
-        let _ = write!(o, "<h3>{} &middot; {} ({}) to {} ({}): moved {}", esc(&w.id), esc(&w.from_update), esc(w.from_data_date.get(..10).unwrap_or("")), esc(&w.to_update), esc(w.to_data_date.get(..10).unwrap_or("")), esc(&opt_days(&w.movement)));
+        let day = |date: &str| date.get(..10).unwrap_or("").to_owned();
+        let mut title = trs(format!("{} \u{b7} {} ({}) to {} ({}): moved {}", w.id, w.from_update, day(&w.from_data_date), w.to_update, day(&w.to_data_date), opt_days(&w.movement)));
         if w.progress_effect.is_some() {
-            let _ = write!(o, " (progress {}, revisions {})", esc(&opt_days(&w.progress_effect)), esc(&opt_days(&w.revision_effect)));
+            title.push(' ');
+            title.push_str(&trs(format!("(progress {}, revisions {})", opt_days(&w.progress_effect), opt_days(&w.revision_effect))));
         }
-        o.push_str("</h3>");
+        let _ = write!(o, "<h3>{}</h3>", esc(&title));
         for p in &w.problems {
-            let _ = write!(o, "<p class=\"note\">{}</p>", esc(p));
+            note(&mut o, &told(p));
         }
         if let Some(n) = &w.note {
-            let _ = write!(o, "<p class=\"note\">Analyst: {} {}</p>", esc(&n.code), esc(&n.text));
+            note(&mut o, &trs(format!("Analyst: {} {}", n.code, n.text)));
         }
         if let Some(d) = &w.driving_activity {
-            let _ = write!(o, "<p>Driving activity: {} {} introduced {} (its own move {}, inherited {}).</p>", esc(&d.id), esc(&d.name), esc(&days(&d.introduced)), esc(&days(&d.moved)), esc(&days(&d.inherited)));
+            sentence(&mut o, &trs(format!("Driving activity: {} {} introduced {} (its own move {}, inherited {}).", d.id, d.name, days(&d.introduced), days(&d.moved), days(&d.inherited))));
         }
         if w.path_moved {
-            let _ = write!(o, "<p>The driving path moved: {}</p>", esc(w.path_moved_reason.as_deref().unwrap_or("")));
+            sentence(&mut o, &trs(format!("The driving path moved: {}", told(w.path_moved_reason.as_deref().unwrap_or("")))));
         }
-        o.push_str("<p>Driving path at the window's end</p>");
-        table(&mut o, &["Activity ID", "Activity Name", "On path at start", "Finish at start", "Finish at end", "Moved", "Total float", "Why it moved"], &w.driving_path_end.iter().map(|p| vec![p.id.clone(), p.name.clone(), yes_no(p.on_path_at_start).into(), text(&p.finish_at_start), text(&p.finish_at_end), opt_days(&p.moved), span(&p.total_float_at_end), p.why.clone()]).collect::<Vec<_>>());
+        sentence(&mut o, tr("Driving path at the window's end"));
+        table(&mut o, &["Activity ID", "Activity Name", "On path at start", "Finish at start", "Finish at end", "Moved", "Total float", "Why it moved"], &w.driving_path_end.iter().map(|p| vec![p.id.clone(), p.name.clone(), yes_no(p.on_path_at_start), text(&p.finish_at_start), text(&p.finish_at_end), opt_days(&p.moved), span(&p.total_float_at_end), told(&p.why).into()]).collect::<Vec<_>>());
         if !w.revisions.is_empty() {
-            o.push_str("<p>Revisions</p>");
-            table(&mut o, &["Change", "Activity ID", "Activity Name", "In the earlier update", "In the later update", "On path", "Effect"], &w.revisions.iter().map(|v| vec![kind_word(v.kind).into(), v.activity_id.clone(), v.name.clone(), text(&v.in_start), text(&v.in_end), yes_no(v.on_path).into(), opt_days(&v.effect)]).collect::<Vec<_>>());
+            sentence(&mut o, tr("Revisions"));
+            table(&mut o, &["Change", "Activity ID", "Activity Name", "In the earlier update", "In the later update", "On path", "Effect"], &w.revisions.iter().map(|v| vec![kind_word(v.kind), revised(&v.activity_id), revised(&v.name), revision_said(v.kind, &v.in_start), revision_said(v.kind, &v.in_end), yes_no(v.on_path), opt_days(&v.effect)]).collect::<Vec<_>>());
         }
         if !w.progress.is_empty() {
-            let _ = write!(o, "<p>Progress: {} planned, {} on plan, {} behind, {} early, {} not started</p>", w.progress_summary.planned, w.progress_summary.on_plan, w.progress_summary.behind, w.progress_summary.early, w.progress_summary.not_started);
-            table(&mut o, &["Activity ID", "Activity Name", "Planned start", "Planned finish", "Planned by", "Actual start", "Actual finish", "% complete", "Result", "On path"], &w.progress.iter().map(|p| vec![p.id.clone(), p.name.clone(), text(&p.planned_start), text(&p.planned_finish), format!("{}%", p.planned_percent), text(&p.actual_start), text(&p.actual_finish), format!("{}%", p.percent_complete), result_word(p.result).into(), yes_no(p.on_path).into()]).collect::<Vec<_>>());
+            let p = &w.progress_summary;
+            sentence(&mut o, &trs(format!("Progress: {} planned, {} on plan, {} behind, {} early, {} not started", p.planned, p.on_plan, p.behind, p.early, p.not_started)));
+            table(&mut o, &["Activity ID", "Activity Name", "Planned start", "Planned finish", "Planned by the later data date", "Actual start", "Actual finish", "% complete", "Result", "On path"], &w.progress.iter().map(|p| vec![p.id.clone(), p.name.clone(), text(&p.planned_start), text(&p.planned_finish), format!("{}%", p.planned_percent), text(&p.actual_start), text(&p.actual_finish), format!("{}%", p.percent_complete), result_word(p.result), yes_no(p.on_path)]).collect::<Vec<_>>());
         }
         if !w.schedules.is_empty() {
-            o.push_str("<p>The three schedules behind the split</p>");
-            table(&mut o, &["Schedule", "Data date", "Logic and durations", "Progress", "Finish"], &w.schedules.iter().map(|h| vec![h.name.clone(), h.data_date.clone(), h.logic_from.clone(), h.progress_from.clone(), text(&h.finish)]).collect::<Vec<_>>());
+            sentence(&mut o, tr("The three schedules behind the split"));
+            table(&mut o, &["Schedule name", "Data date", "Logic and durations", "Progress", "Finish"], &w.schedules.iter().map(|h| vec![trs(h.name.clone()), h.data_date.clone(), told(&h.logic_from).into(), told(&h.progress_from).into(), text(&h.finish)]).collect::<Vec<_>>());
         }
     }
-    o.push_str("<h2>What the numbers rest on</h2><ul>");
+    h2(&mut o, "What the numbers rest on");
+    o.push_str("<ul>");
     for n in &r.notes {
-        let _ = write!(o, "<li>{}</li>", esc(n));
+        let _ = write!(o, "<li>{}</li>", esc(&told(n)));
     }
     o.push_str("</ul></body></html>");
     o

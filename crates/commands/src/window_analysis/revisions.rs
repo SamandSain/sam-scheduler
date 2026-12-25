@@ -42,7 +42,7 @@ pub(crate) fn words(field: Option<&str>, v: &serde_json::Value) -> String {
                 return format!("Working on {date}, {}", spans.join(", "));
             }
             if let (Some(kind), Some(date)) = (text("type").or_else(|| text("kind")), text("date")) {
-                return format!("{} {date}", code_words(&kind));
+                return format!("{} {date}", constraint_word(&kind));
             }
             // An empty field inside a record is left out, not printed as "None" (an added activity read "Actual finish: None").
             map.iter().filter(|(k, x)| k.as_str() != "kind" && !x.is_null() && !matches!(x, Value::Array(items) if items.is_empty())).map(|(k, x)| format!("{}: {}", code_words(k), words(Some(k), x))).collect::<Vec<_>>().join(", ")
@@ -51,6 +51,29 @@ pub(crate) fn words(field: Option<&str>, v: &serde_json::Value) -> String {
 }
 
 /// "start_on_or_after" reads "Start on or after"; any other text is kept as it is.
+/// A field's name in words: "Lag" for lag_hours.
+pub(crate) fn field_words(field: &str) -> String {
+    let base = field.strip_suffix("_hours").unwrap_or(field);
+    let text = match base {
+        "duration" => "Duration".to_owned(),
+        "remaining_duration" => "Remaining duration".to_owned(),
+        "lag" => "Lag".to_owned(),
+        "constraints" => "Constraint".to_owned(),
+        "physical_percent_complete" => "Physical % complete".to_owned(),
+        other => code_words(other),
+    };
+    text
+}
+
+/// A constraint's name as the windows write it; what SAM keeps without calculating it keeps its own name.
+fn constraint_word(kind: &str) -> String {
+    match kind {
+        "sam_mandatory_start_v1" => "Mandatory Start".into(),
+        "sam_mandatory_finish_v1" => "Mandatory Finish".into(),
+        other => code_words(other),
+    }
+}
+
 pub(crate) fn code_words(s: &str) -> String {
     if !s.is_empty() && s.chars().all(|c| c.is_ascii_lowercase() || c == '_') {
         let spaced = s.replace('_', " ");

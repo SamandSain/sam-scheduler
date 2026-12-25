@@ -40,7 +40,8 @@ pub struct ProgressReport {
     pub progressed: usize,
 }
 
-use super::read::{Ctx, day, group_rows, last_submission, length_text, parse_day, show};
+use super::read::{Ctx, day, group_rows, last_submission, length_text, parse_day, said, show};
+use sam_lang::{tr, trs};
 use super::{Options, Period, PeriodUsed};
 use crate::Result;
 use crate::report_page::{Align, Cell, Column, Page, Row};
@@ -134,14 +135,19 @@ pub(super) fn build(ctx: &Ctx, opts: &Options) -> Result<ProgressReport> {
 pub(super) fn page(report: &ProgressReport, opts: &Options, printed: &str) -> Page {
     let h = &report.header;
     let mut page = Page::new(&h.title, &format!("{} \u{00B7} {}", h.project_name, h.project_id), printed);
-    page.meta.push(format!("Data date {}", show(&h.data_date)));
+    page.meta.push(trs(format!("Data date {}", show(&h.data_date))));
     if let Some(p) = &h.period {
-        page.meta.push(format!("Period {} to {}", show(&p.from), show(&p.to)));
-        page.meta.push(format!("Starts from {}", report.start_source));
+        page.meta.push(trs(format!("Period {} to {}", show(&p.from), show(&p.to))));
+        page.meta.push(trs(format!("Starts from {}", report.start_source)));
     }
-    page.meta.push(format!("{} started, {} finished, {} moved on{}", report.started, report.finished, report.progressed, if opts.group_by_wbs { ", by WBS" } else { "" }));
-    page.meta.push("An activity that started and finished in the period counts as both a start and a finish.".to_owned());
-    let col = |t: &str, share: f32, align: Align| Column { title: t.into(), share, align, ticks: vec![] };
+    let (started, finished, moved) = (report.started, report.finished, report.progressed);
+    page.meta.push(trs(if opts.group_by_wbs {
+        format!("{started} started, {finished} finished, {moved} moved on, by WBS")
+    } else {
+        format!("{started} started, {finished} finished, {moved} moved on")
+    }));
+    page.meta.push(tr("An activity that started and finished in the period counts as both a start and a finish.").into());
+    let col = |t: &str, share: f32, align: Align| Column { title: tr(t).into(), share, align, ticks: vec![] };
     page.table.columns = vec![
         col("Activity", 5.0, Align::Left),
         col("Name", 14.0, Align::Left),
@@ -152,7 +158,7 @@ pub(super) fn page(report: &ProgressReport, opts: &Options, printed: &str) -> Pa
         col("What changed", 12.0, Align::Left),
     ];
     if report.groups.iter().all(|g| g.rows.is_empty()) {
-        page.notes.push("No activity started, finished or moved on in this period.".into());
+        page.notes.push(tr("No activity started, finished or moved on in this period.").into());
     }
     for g in &report.groups {
         if g.rows.is_empty() {
@@ -166,11 +172,11 @@ pub(super) fn page(report: &ProgressReport, opts: &Options, printed: &str) -> Pa
                 cells: vec![
                     Cell::Text(r.activity_id.clone()),
                     Cell::Text(r.name.clone()),
-                    r.actual_start.as_deref().map_or(Cell::Empty, |d| Cell::Date(show(d))),
-                    r.actual_finish.as_deref().map_or(Cell::Empty, |d| Cell::Date(show(d))),
+                    r.actual_start.as_deref().map_or(Cell::Empty, |d| Cell::Date(said(d))),
+                    r.actual_finish.as_deref().map_or(Cell::Empty, |d| Cell::Date(said(d))),
                     Cell::Number(format!("{}%", r.percent_complete as i64)),
                     Cell::Number(length_text(r.remaining_days)),
-                    Cell::Text(r.what_changed.clone()),
+                    Cell::Text(trs(r.what_changed.clone())),
                 ],
             });
         }

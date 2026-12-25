@@ -35,7 +35,8 @@ pub struct OpenEndsReport {
     pub marks_read: bool,
 }
 
-use super::read::{Ctx, day, deliberate_marks, show};
+use super::read::{Ctx, day, deliberate_marks, said, show};
+use sam_lang::{tr, trs};
 use crate::Result;
 use crate::report_page::{Align, Cell, Column, Page, Row};
 use std::collections::BTreeSet;
@@ -91,15 +92,23 @@ pub(super) fn build(ctx: &Ctx) -> Result<OpenEndsReport> {
     Ok(OpenEndsReport { header: ctx.header("Open Ends and Constraints"), open_ends, constraints, marks_read })
 }
 
+fn no_words(missing: &str) -> &'static str {
+    match missing {
+        "predecessor" => "No predecessor",
+        "successor" => "No successor",
+        _ => "No predecessor and successor",
+    }
+}
+
 pub(super) fn page(report: &OpenEndsReport, printed: &str) -> Page {
     let h = &report.header;
     let mut page = Page::new(&h.title, &format!("{} \u{00B7} {}", h.project_name, h.project_id), printed);
-    page.meta.push(format!("Data date {}", show(&h.data_date)));
-    page.meta.push(format!("{} activities missing logic, {} constraints", report.open_ends.len(), report.constraints.len()));
+    page.meta.push(trs(format!("Data date {}", show(&h.data_date))));
+    page.meta.push(trs(format!("{} activities missing logic, {} constraints", report.open_ends.len(), report.constraints.len())));
     if report.marks_read {
-        page.meta.push("Reasons are the ones marked deliberate in Schedule Health".into());
+        page.meta.push(tr("Reasons are the ones marked deliberate in Schedule Health").into());
     }
-    let col = |t: &str, share: f32, align: Align| Column { title: t.into(), share, align, ticks: vec![] };
+    let col = |t: &str, share: f32, align: Align| Column { title: tr(t).into(), share, align, ticks: vec![] };
     page.table.columns = vec![
         col("Activity", 5.0, Align::Left),
         col("Name", 15.0, Align::Left),
@@ -108,20 +117,20 @@ pub(super) fn page(report: &OpenEndsReport, printed: &str) -> Page {
         col("Deliberate: the reason", 18.0, Align::Left),
     ];
     let reason = |r: &Option<String>| r.as_ref().map_or(Cell::Empty, |t| Cell::Text(t.clone()));
-    page.table.rows.push(Row::Band { label: format!("Missing a predecessor or a successor ({})", report.open_ends.len()) });
+    page.table.rows.push(Row::Band { label: trs(format!("Missing a predecessor or a successor ({})", report.open_ends.len())) });
     if report.open_ends.is_empty() {
-        page.table.rows.push(Row::Cells { cells: vec![Cell::Empty, Cell::Note("Every activity has the logic it needs.".into())] });
+        page.table.rows.push(Row::Cells { cells: vec![Cell::Empty, Cell::Note(tr("Every activity has the logic it needs.").into())] });
     }
     for r in &report.open_ends {
-        page.table.rows.push(Row::Cells { cells: vec![Cell::Text(r.activity_id.clone()), Cell::Text(r.name.clone()), Cell::Text(format!("No {}", r.missing)), Cell::Empty, reason(&r.deliberate_reason)] });
+        page.table.rows.push(Row::Cells { cells: vec![Cell::Text(r.activity_id.clone()), Cell::Text(r.name.clone()), Cell::Text(tr(no_words(&r.missing)).into()), Cell::Empty, reason(&r.deliberate_reason)] });
     }
-    page.table.rows.push(Row::Band { label: format!("Constraints ({})", report.constraints.len()) });
+    page.table.rows.push(Row::Band { label: trs(format!("Constraints ({})", report.constraints.len())) });
     if report.constraints.is_empty() {
-        page.table.rows.push(Row::Cells { cells: vec![Cell::Empty, Cell::Note("No activity has a constraint.".into())] });
+        page.table.rows.push(Row::Cells { cells: vec![Cell::Empty, Cell::Note(tr("No activity has a constraint.").into())] });
     }
     for r in &report.constraints {
         page.table.rows.push(Row::Cells {
-            cells: vec![Cell::Text(r.activity_id.clone()), Cell::Text(r.name.clone()), Cell::Text(r.constraint.clone()), r.date.as_deref().map_or(Cell::Empty, |d| Cell::Date(show(d))), reason(&r.deliberate_reason)],
+            cells: vec![Cell::Text(r.activity_id.clone()), Cell::Text(r.name.clone()), Cell::Text(tr(&r.constraint).into()), r.date.as_deref().map_or(Cell::Empty, |d| Cell::Date(said(d))), reason(&r.deliberate_reason)],
         });
     }
     page

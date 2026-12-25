@@ -1,6 +1,7 @@
 //! Funding Sources tab: funding sources (with a chosen parent) and the one allocation per source.
 //! The forms for `Kind::Source` and `Kind::Funding` and the tab's list. Edited by the funding
 //! bundles only.
+use crate::lang::{tr, trs};
 use super::{Draft, Kind, Removal, View, edit_button, money_text, optional, total_text};
 use eframe::egui;
 use sam_domain::finance::Record;
@@ -103,18 +104,18 @@ pub(super) fn list(ui: &mut egui::Ui, v: &View, ok: bool, start: &mut Option<Dra
     }
     if let Some(report) = &v.report {
         if sources {
-            ui.label(format!("Project funding total: {}", total_text(&report.project_funding)));
+            ui.label(trs(format!("Project funding total: {}", total_text(&report.project_funding))));
             if let Some(total) = &report.project_share_percent {
-                ui.label(format!("Project funding shares: {total}%"));
+                ui.label(trs(format!("Project funding shares: {total}%")));
             }
-            ui.small("Entered amounts are shown as typed.");
+            ui.small(tr("Entered amounts are shown as typed."));
         }
         for row in &report.funding {
             let Some(r) = v.records.iter().find(|r| matches!(r, Record::Source { id, .. } if *id == row.id)) else { continue };
             let Record::Source { id, name, parent_id, enterprise_id } = r else { continue };
             ui.separator();
             ui.horizontal_wrapped(|ui| {
-                ui.strong(format!("Source {id} | {name}"));
+                ui.strong(trs(format!("Source {id} | {name}")));
                 if edit_button(ui, ok, format!("Edit source {id}…")) {
                     *start = Some(Draft::new(Kind::Source, Some(r)));
                 }
@@ -122,17 +123,17 @@ pub(super) fn list(ui: &mut egui::Ui, v: &View, ok: bool, start: &mut Option<Dra
                     *removal = Some(Removal { key: r.key(), text: format!("funding source {id} | {name}") });
                 }
             });
-            ui.label(format!("Parent: {}", parent_id.as_deref().unwrap_or("none")));
+            ui.label(trs(format!("Parent: {}", parent_id.as_deref().unwrap_or("none"))));
             if let Some(e) = enterprise_id {
-                ui.label(format!("Enterprise source: {e}"));
+                ui.label(trs(format!("Enterprise source: {e}")));
             }
             let allocation = v.records.iter().find(|r| matches!(r, Record::Funding { source_id, .. } if source_id == id));
             ui.horizontal_wrapped(|ui| {
                 match allocation {
                     Some(a @ Record::Funding { amount, share_percent, .. }) => {
-                        ui.label(format!("Allocation: {}", money_text(amount)));
+                        ui.label(trs(format!("Allocation: {}", money_text(amount))));
                         if let Some(share) = share_percent {
-                            ui.label(format!("Share: {share}%"));
+                            ui.label(trs(format!("Share: {share}%")));
                         }
                         if edit_button(ui, ok, format!("Edit allocation {id}…")) {
                             *start = Some(Draft::new(Kind::Funding, Some(a)));
@@ -142,12 +143,12 @@ pub(super) fn list(ui: &mut egui::Ui, v: &View, ok: bool, start: &mut Option<Dra
                         }
                     }
                     _ => {
-                        ui.label("Allocation: none");
+                        ui.label(tr("Allocation: none"));
                     }
                 }
             });
             if row.subtree.item_count > row.direct.item_count {
-                ui.label(format!("This source and its child sources: {}", total_text(&row.subtree)));
+                ui.label(trs(format!("This source and its child sources: {}", total_text(&row.subtree))));
             }
         }
     }

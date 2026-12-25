@@ -262,15 +262,6 @@ pub fn effects(ids: &[String]) -> Effects {
     }
 }
 
-/// What stays unbuilt for ADMINISTRATION-002, in words a screen or a report may show.
-pub const NOT_BUILT: [&str; 5] = [
-    "Global security profiles and the per-OBS project security profiles",
-    "Admin Superuser and Project Superuser",
-    "Per-field privileges",
-    "An audit log of who read or changed what",
-    "A resource hierarchy with branch access roots",
-];
-
 #[cfg(test)]
 mod tests {
     use super::*;

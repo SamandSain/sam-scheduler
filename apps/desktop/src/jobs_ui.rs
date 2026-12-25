@@ -4,6 +4,7 @@
 //! cancel or retry a run. Types: Schedule, Apply Actuals, Summarize (by period), Export (XER), Batch Reports
 //! and the shared backup. Administrators, or accounts whose global profile holds Job Services. A standalone
 //! workspace has no job runner, so the window only says so.
+use crate::lang::{told, tr, trs, word};
 use crate::grid_role::CellWidth;
 use crate::app::App;
 use eframe::egui;
@@ -219,7 +220,7 @@ impl Jobs {
         crate::theme::heading(ui, "Job Services");
         let mut close = false;
         if !app.lan.active() {
-            ui.label("Job Services run on a shared SAM server. Open a shared project to manage its server's jobs.");
+            ui.label(tr("Job Services run on a shared SAM server. Open a shared project to manage its server's jobs."));
             if crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked() {
                 close = true;
             }
@@ -291,68 +292,69 @@ impl Jobs {
             ui.vertical(|ui| {
                 let f = &mut self.form;
                 crate::layout::form_grid("job-form").num_columns(2).show(ui, |ui| {
-                    ui.label("Job ID");
-                    ui.add_enabled(f.new, egui::TextEdit::singleline(&mut f.job_id).cell_width(160.));
+                    ui.label(tr("Job ID"));
+                    let first = ui.add_enabled(f.new, egui::TextEdit::singleline(&mut f.job_id).cell_width(160.));
+                    crate::kit::first_field(ui, &first);
                     ui.end_row();
-                    ui.label("Name");
+                    ui.label(tr("Name"));
                     ui.text_edit_singleline(&mut f.name);
                     ui.end_row();
-                    ui.label("Type");
+                    ui.label(tr("Type"));
                     egui::ComboBox::from_id_salt("job-kind").selected_text(label(&f.kind).to_string()).show_ui(ui, |ui| {
                         for (k, l) in KINDS {
-                            ui.selectable_value(&mut f.kind, k.to_string(), *l);
+                            ui.selectable_value(&mut f.kind, k.to_string(), word(*l));
                         }
-                    }).response.accessible_name("Type");
+                    }).response.accessible_name(tr("Type"));
                     ui.end_row();
-                    ui.label("Runs");
-                    egui::ComboBox::from_id_salt("job-every").selected_text(match f.every.as_str() { "daily" => "Daily", "weekly" => "Weekly", "monthly" => "Monthly", _ => "Every N seconds" }).show_ui(ui, |ui| {
-                        ui.selectable_value(&mut f.every, "interval".to_string(), "Every N seconds");
-                        ui.selectable_value(&mut f.every, "daily".to_string(), "Daily");
-                        ui.selectable_value(&mut f.every, "weekly".to_string(), "Weekly");
-                        ui.selectable_value(&mut f.every, "monthly".to_string(), "Monthly");
-                    }).response.accessible_name("Runs");
+                    ui.label(tr("Runs"));
+                    egui::ComboBox::from_id_salt("job-every").selected_text(match f.every.as_str() { "daily" => tr("Daily"), "weekly" => tr("Weekly"), "monthly" => tr("Monthly"), _ => tr("Every N seconds") }).show_ui(ui, |ui| {
+                        ui.selectable_value(&mut f.every, "interval".to_string(), tr("Every N seconds"));
+                        ui.selectable_value(&mut f.every, "daily".to_string(), tr("Daily"));
+                        ui.selectable_value(&mut f.every, "weekly".to_string(), tr("Weekly"));
+                        ui.selectable_value(&mut f.every, "monthly".to_string(), tr("Monthly"));
+                    }).response.accessible_name(tr("Runs"));
                     ui.end_row();
                     if f.every == "interval" {
-                        ui.label("Every (seconds)");
+                        ui.label(tr("Every (seconds)"));
                         ui.text_edit_singleline(&mut f.interval);
                         ui.end_row();
                     } else {
                         let zone = if f.use_server_time_zone { "server" } else { &f.time_zone };
-                        ui.label(format!("At ({zone}, HH:MM)"));
+                        ui.label(trs(format!("At ({zone}, HH:MM)")));
                         ui.text_edit_singleline(&mut f.at);
                         ui.end_row();
                         if f.every == "weekly" {
-                            ui.label("On");
+                            ui.label(tr("On"));
                             ui.horizontal(|ui| {
                                 for (i, name) in ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].iter().enumerate() {
-                                    ui.checkbox(&mut f.days[i], *name);
+                                    ui.checkbox(&mut f.days[i], word(*name));
                                 }
                             });
                             ui.end_row();
                         }
                         if f.every == "monthly" {
-                            ui.label("Day of the month");
+                            ui.label(tr("Day of the month"));
                             ui.text_edit_singleline(&mut f.day);
                             ui.end_row();
                         }
                     }
-                    ui.label("Attempts per run");
+                    ui.label(tr("Attempts per run"));
                     ui.text_edit_singleline(&mut f.attempts);
                     ui.end_row();
-                    ui.label("Retry wait (seconds)");
+                    ui.label(tr("Retry wait (seconds)"));
                     ui.text_edit_singleline(&mut f.retry);
                     ui.end_row();
-                    ui.label("Projects");
-                    ui.add(egui::TextEdit::singleline(&mut f.projects).hint_text("blank: every project; else IDs, comma separated"));
+                    ui.label(tr("Projects"));
+                    ui.add(egui::TextEdit::singleline(&mut f.projects).hint_text(tr("blank: every project; else IDs, comma separated")));
                     ui.end_row();
-                    ui.label("EPS nodes");
-                    ui.add(egui::TextEdit::singleline(&mut f.eps).hint_text("namespace/node ID, comma separated; their projects and those below"));
+                    ui.label(tr("EPS nodes"));
+                    ui.add(egui::TextEdit::singleline(&mut f.eps).hint_text(tr("namespace/node ID, comma separated; their projects and those below")));
                     ui.end_row();
                 });
-                ui.checkbox(&mut f.enabled, "Enabled");
+                ui.checkbox(&mut f.enabled, tr("Enabled"));
                 if !f.new {
-                    ui.checkbox(&mut f.use_server_time_zone, "Use the server time zone")
-.on_hover_text("Review how the configured zone changes this schedule before committing.");
+                    ui.checkbox(&mut f.use_server_time_zone, tr("Use the server time zone"))
+.on_hover_text(tr("Review how the configured zone changes this schedule before committing."));
                 }
             });
         });
@@ -404,7 +406,7 @@ impl Jobs {
                 }
             }
             let deleting = crate::dialogs::browser_call::working(ui.ctx(), "jobs-delete-preview");
-            if ui.add_enabled(!self.form.new, crate::kit::cmd("Delete…")).on_hover_text("Preview a delete; Commit to delete").clicked() || deleting {
+            if ui.add_enabled(!self.form.new, crate::kit::cmd("Delete…")).on_hover_text(tr("Preview a delete; Commit to delete")).clicked() || deleting {
                 match self.request("delete") {
                     Ok(r) => self.preview = self.post(app, "jobs-delete-preview", "/api/v1/admin/jobs-preview", r),
                     Err(e) => self.error = Some(e),
@@ -419,10 +421,10 @@ impl Jobs {
         });
         if let Some(p) = &self.preview {
             if let Some(zone) = p["after"]["time_zone"].as_str() {
-                ui.label(format!("Time zone {zone}"));
+                ui.label(trs(format!("Time zone {zone}")));
             }
             if let Some(due) = p["next_due"].as_str() {
-                ui.label(format!("Next due {due} (UTC)"));
+                ui.label(trs(format!("Next due {due} (UTC)")));
             }
             for e in p["effects"].as_array().into_iter().flatten() {
                 ui.label(e.as_str().unwrap_or_default());
@@ -430,7 +432,7 @@ impl Jobs {
         }
         crate::kit::rule(ui);
         crate::theme::strong(ui, match &self.selected {
-            Some(id) => format!("Runs of {id}"),
+            Some(id) => trs(format!("Runs of {id}")),
             None => "Recent runs".into(),
         });
         egui::ScrollArea::vertical().id_salt("job-runs").max_height(180.).show(ui, |ui| {
@@ -446,18 +448,18 @@ impl Jobs {
                         r["error"].as_str().or(r["note"].as_str()).unwrap_or_default()
 ));
                     if let Some(due) = r["scheduled_for_local"].as_str() {
-                        ui.label(format!("Due {due} {}", r["time_zone"].as_str().unwrap_or("UTC")));
+                        ui.label(trs(format!("Due {due} {}", r["time_zone"].as_str().unwrap_or("UTC"))));
                     } else if let Some(zone) = r["time_zone"].as_str() {
-                        ui.label(format!("Job zone {zone}"));
+                        ui.label(trs(format!("Job zone {zone}")));
                     }
                     let (cancel_key, retry_key) = (format!("jobs-cancel-{id}"), format!("jobs-retry-{id}"));
                     let (cancelling, retrying) = (crate::dialogs::browser_call::working(ui.ctx(), &cancel_key), crate::dialogs::browser_call::working(ui.ctx(), &retry_key));
-                    if matches!(state.as_str(), "queued" | "running") && (ui.small_button("Cancel").clicked() || cancelling) {
+                    if matches!(state.as_str(), "queued" | "running") && (ui.small_button(tr("Cancel")).clicked() || cancelling) {
                         if self.post(app, &cancel_key, &format!("/api/v1/admin/job-runs/{id}/cancel"), Value::Null).is_some() {
                             self.reload(app);
                         }
                     }
-                    if state == "failed" && (ui.small_button("Retry").clicked() || retrying) {
+                    if state == "failed" && (ui.small_button(tr("Retry")).clicked() || retrying) {
                         if self.post(app, &retry_key, &format!("/api/v1/admin/job-runs/{id}/retry"), Value::Null).is_some() {
                             self.reload(app);
                         }
@@ -466,7 +468,7 @@ impl Jobs {
             }
         });
         if let Some(e) = &self.error {
-            ui.colored_label(crate::theme::CRITICAL, e);
+            ui.colored_label(crate::theme::CRITICAL, told(e));
         } else if let Some(n) = &self.note {
             ui.label(n);
         }

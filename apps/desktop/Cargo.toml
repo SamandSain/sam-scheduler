@@ -15,6 +15,7 @@ log = { version = "0.4", features = ["std"] }
 egui_tiles.workspace = true
 pdf-writer.workspace = true
 spellbook.workspace = true
+sys-locale.workspace = true
 # Helpers that call the SAM server are written once: blocking on the desktop, async in the browser (jobs.rs).
 maybe-async = "0.2"
 # The desktop: exactly the dependencies it has always had.

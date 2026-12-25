@@ -78,6 +78,20 @@ impl Default for Settings {
     }
 }
 
+/// The folder in what `reg query... /v Personal` prints, with "%USERPROFILE%" and the like filled in.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn personal_folder(printed: &str, variable: impl Fn(&str) -> Option<String>) -> Option<std::path::PathBuf> {
+    let value = printed.lines().find_map(|line| {
+        let (name, value) = line.trim().split_once("REG_EXPAND_SZ").or_else(|| line.trim().split_once("REG_SZ"))?;
+        (name.trim() == "Personal").then(|| value.trim())
+    })?;
+    let mut folder = String::new();
+    for (i, part) in value.split('%').enumerate() {
+        if i % 2 == 0 { folder.push_str(part); } else { folder.push_str(&variable(part)?); }
+    }
+    (!folder.is_empty()).then(|| std::path::PathBuf::from(folder))
+}
+
 /// The user's Documents folder as the Windows shell has it, including a redirected folder (Shell Folders\Personal);
 /// elsewhere, or when the shell does not say, the home folder's Documents. Looked up once per run. r18: the one source
 /// for every default path SAM suggests (the Schedule log, Check Schedule and Project Checker reports had two different
@@ -86,24 +100,18 @@ pub fn documents_folder() -> Option<std::path::PathBuf> {
     static FOLDER: std::sync::OnceLock<Option<std::path::PathBuf>> = std::sync::OnceLock::new();
     FOLDER
 .get_or_init(|| {
-            // No console window flashes up for the lookup (CREATE_NO_WINDOW).
+            // "User Shell Folders" is the one Windows itself reads; "Shell Folders" is a copy for old programs and can name a
+            // folder of long ago (24 Dec: a drawing program's), so it is only asked when the first says nothing.
             #[cfg(windows)]
-            let documents = std::os::windows::process::CommandExt::creation_flags(&mut std::process::Command::new("reg"), 0x0800_0000)
-.args([
-                    "query",
-                    r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders",
-                    "/v",
-                    "Personal",
-                ])
+            let documents = ["User Shell Folders", "Shell Folders"].iter()
+.find_map(|key| {
+                    // No console window flashes up for the lookup (CREATE_NO_WINDOW).
+                    let output = std::os::windows::process::CommandExt::creation_flags(&mut std::process::Command::new("reg"), 0x0800_0000)
+.args(["query", &format!(r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\{key}"), "/v", "Personal"])
 .output()
 .ok()
-.filter(|output| output.status.success())
-.and_then(|output| String::from_utf8(output.stdout).ok())
-.and_then(|output| {
-                    output.lines().find_map(|line| {
-                        let (name, value) = line.trim().split_once("REG_SZ")?;
-                        (name.trim() == "Personal").then(|| std::path::PathBuf::from(value.trim()))
-                    })
+.filter(|output| output.status.success())?;
+                    personal_folder(&String::from_utf8(output.stdout).ok()?, |name| std::env::var(name).ok())
                 })
 .or_else(|| {
                     std::env::var_os("USERPROFILE").map(|p| std::path::PathBuf::from(p).join("Documents"))
@@ -148,6 +156,16 @@ impl Settings {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_documents_folder_is_the_one_windows_names() {
+        let home = |name: &str| (name == "USERPROFILE").then(|| r"C:\Users\Jo".to_owned());
+        let printed = |kind: &str, value: &str| format!("\r\nHKEY_CURRENT_USER\\Software\r\n    Personal    {kind}    {value}\r\n\r\n");
+        assert_eq!(personal_folder(&printed("REG_EXPAND_SZ", r"%USERPROFILE%\OneDrive\Documents"), home), Some(r"C:\Users\Jo\OneDrive\Documents".into()));
+        assert_eq!(personal_folder(&printed("REG_SZ", r"D:\My Documents"), home), Some(r"D:\My Documents".into()));
+        assert_eq!(personal_folder(&printed("REG_EXPAND_SZ", r"%NOBODY%\Documents"), home), None);
+        assert_eq!(personal_folder("", home), None);
+    }
 
     #[test]
     fn defaults_follow_the_form_and_decided_thresholds() {

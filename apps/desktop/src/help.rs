@@ -4,6 +4,7 @@
 //! Online Help opens the location an administrator keeps in Admin Preferences > Options; the desktop
 //! learns it when those preferences have been read, and says so plainly until then.
 
+use crate::lang::{told, tr, trs};
 use eframe::egui;
 
 pub struct Topic {
@@ -354,8 +355,9 @@ pub fn online_help(ctx: &egui::Context) -> Option<(String, bool)> {
 pub fn show(ui: &mut egui::Ui, state: &mut HelpState, close: &mut bool) {
     crate::theme::heading(ui, "SAM Scheduler Help");
     ui.horizontal(|ui| {
-        ui.add(egui::Label::new("Search").selectable(false));
-        ui.add(egui::TextEdit::singleline(&mut state.query).desired_width(crate::layout::W_LONG).hint_text("a word or two")).accessible_name("Search");
+        ui.add(egui::Label::new(tr("Search")).selectable(false));
+        let first = ui.add(egui::TextEdit::singleline(&mut state.query).desired_width(crate::layout::W_LONG).hint_text(tr("a word or two"))).accessible_name(tr("Search"));
+        crate::kit::first_field(ui, &first);
     });
     crate::kit::rule(ui);
     let found = search(&state.query);
@@ -369,7 +371,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut HelpState, close: &mut bool) {
         ui.vertical(|ui| {
             ui.set_width(190.);
             egui::ScrollArea::vertical().id_salt("help-topics").max_height(pane_height).show(ui, |ui| {
-                if found.is_empty() { ui.label("No topic matches."); }
+                if found.is_empty() { ui.label(tr("No topic matches.")); }
                 for t in &found {
                     let i = index_of(t.id);
                     if crate::file_grid::row_wrapped(ui, state.topic == i, t.title).clicked() { state.topic = i; }
@@ -382,11 +384,11 @@ pub fn show(ui: &mut egui::Ui, state: &mut HelpState, close: &mut bool) {
             egui::ScrollArea::vertical().id_salt("help-body").max_height(pane_height).show(ui, |ui| {
                 if !found.is_empty() {
                     let t = &TOPICS[state.topic];
-                    ui.label(egui::RichText::new(t.title).font(crate::theme::semibold(crate::theme::HEADING)));
+                    ui.label(egui::RichText::new(told(t.title)).font(crate::theme::semibold(crate::theme::HEADING)));
                     ui.add_space(crate::layout::SP_XS);
                     ui.label(crate::theme::paragraph(crate::menus::key_label(body_of(t))));
                     for line in extra_lines(t.id) {
-                        ui.label(crate::theme::paragraph(line));
+                        ui.label(crate::theme::paragraph(told(line)));
                     }
                 }
             });
@@ -399,11 +401,11 @@ pub fn show(ui: &mut egui::Ui, state: &mut HelpState, close: &mut bool) {
 pub fn show_whats_new(ui: &mut egui::Ui, close: &mut bool) {
     ui.set_width(460.);
     crate::theme::heading(ui, "What's New");
-    ui.label(egui::RichText::new(format!("SAM Scheduler {}", env!("CARGO_PKG_VERSION"))).color(crate::theme::SECONDARY));
+    ui.label(egui::RichText::new(trs(format!("SAM Scheduler {}", env!("CARGO_PKG_VERSION")))).color(crate::theme::SECONDARY));
     crate::kit::rule(ui);
     for (title, text) in WHATS_NEW {
-        ui.label(egui::RichText::new(*title).family(crate::theme::semibold_family()).color(crate::theme::INK));
-        ui.add(egui::Label::new(crate::theme::paragraph(*text)).wrap());
+        ui.label(egui::RichText::new(told(*title)).family(crate::theme::semibold_family()).color(crate::theme::INK));
+        ui.add(egui::Label::new(crate::theme::paragraph(told(*text))).wrap());
         ui.add_space(crate::layout::SP_SM);
     }
     crate::kit::rule(ui);

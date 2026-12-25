@@ -2,6 +2,7 @@
 //! (ETC, EAC, VAC and the to-complete performance index) the reviewed finance report derives from
 //! the saved performance inputs and the frozen baseline. It adds no `Kind` form: the inputs
 //! themselves stay in Project > Performance Inputs and Earned Cost.
+use crate::lang::{told, tr, trs};
 use eframe::egui;
 use sam_commands::{Session, finance_network};
 use sam_domain::dated_costs::ExactMoney;
@@ -36,18 +37,18 @@ pub(super) fn lines(row: &ForecastRow) -> Vec<String> {
 }
 
 pub(super) fn list(ui: &mut egui::Ui, session: &Session) {
-    ui.small("Forecasts use the saved manual performance inputs and the fixed budget baseline. Amounts are exact, with no rounding and no currency conversion. Only manual percent complete is supported.");
+    ui.small(tr("Forecasts use the saved manual performance inputs and the fixed budget baseline. Amounts are exact, with no rounding and no currency conversion. Only manual percent complete is supported."));
     match finance_network::report(session) {
         Err(e) => {
-            ui.colored_label(crate::theme::CRITICAL, e);
+            ui.colored_label(crate::theme::CRITICAL, told(e));
         }
         Ok(report) => {
             if let Some(why) = &report.performance_unavailable {
-                ui.label(format!("No forecast: {why}"));
+                ui.label(trs(format!("No forecast: {why}")));
             }
             for row in &report.forecast {
                 ui.separator();
-                ui.strong(format!("Activity {}", row.activity_id));
+                ui.strong(trs(format!("Activity {}", row.activity_id)));
                 for l in lines(row) {
                     ui.label(l);
                 }

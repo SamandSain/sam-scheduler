@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs};
 use crate::{app::App, theme::*};
 use eframe::egui;
 use sam_commands::Command;
@@ -117,16 +118,16 @@ pub struct Cells {
 fn in_use_list(ui: &mut egui::Ui, uses: &Result<Vec<sam_commands::in_use::Use>, String>) {
     match uses {
         Err(e) => {
-            ui.colored_label(CRITICAL, format!("Uses cannot be listed: {e}"));
+            ui.colored_label(CRITICAL, trs(format!("Uses cannot be listed: {e}")));
         }
         Ok(uses) if uses.is_empty() => {
-            ui.small("Not in use in this project.");
+            ui.small(tr("Not in use in this project."));
         }
         Ok(uses) => {
-            ui.colored_label(COPPER_TEXT, format!("In use: {}", sam_commands::in_use::summary(uses)));
+            ui.colored_label(COPPER_TEXT, trs(format!("In use: {}", sam_commands::in_use::summary(uses))));
             egui::ScrollArea::vertical().id_salt("account-in-use").max_height(140.).show(ui, |ui| {
                 for u in uses {
-                    ui.small(u.line());
+                    ui.small(told(u.line()));
                 }
             });
         }
@@ -289,7 +290,7 @@ impl App {
         let own_rows = own.clone().unwrap_or_default();
         let from_workspace = |id: &str| merged.iter().any(|(o, a)| *o == Origin::Workspace && a.id == id);
         if let Err(e) = &support {
-            ui.colored_label(CRITICAL, e);
+            ui.colored_label(CRITICAL, told(e));
         }
         let mut command = None;
         let mut back = false;
@@ -297,9 +298,9 @@ impl App {
         let mut outcome: Option<Result<String, String>> = None;
         if let Some(row) = &m.remove {
             crate::kit::rule(ui);
-            ui.label(format!("Remove {} | {}?", row.id, row.name));
+            ui.label(trs(format!("Remove {} | {}?", row.id, row.name)));
             ui.label(
-                "Parents and assigned accounts cannot be removed. Reparent children and clear or reassign expenses first.",
+                tr("Parents and assigned accounts cannot be removed. Reparent children and clear or reassign expenses first."),
 );
             // UI-03 Cost Account in Use.
             let uses = sam_commands::in_use::cost_account(s.document(), &row.id);
@@ -374,13 +375,13 @@ impl App {
                 ui.vertical(|ui| {
                     ui.set_width(413.);
                     if let Err(e) = &rows {
-                        ui.colored_label(CRITICAL, e);
+                        ui.colored_label(CRITICAL, told(e));
                     }
                     let frame = crate::layout::group_frame(ui).show(ui, |ui| {
                         ui.set_min_width(401.);
                         ui.horizontal(|ui| {
-                            crate::theme::left_cell(ui, [180., 18.], egui::Label::new(egui::RichText::new("Cost Account ID").family(crate::theme::semibold_family())));
-                            ui.label(egui::RichText::new("Cost Account Name").family(crate::theme::semibold_family()));
+                            crate::theme::left_cell(ui, [180., 18.], egui::Label::new(egui::RichText::new(tr("Cost Account ID")).family(crate::theme::semibold_family())));
+                            ui.label(egui::RichText::new(tr("Cost Account Name")).family(crate::theme::semibold_family()));
                         });
                         // r18: the list keeps its height with few rows (it shrank to one line beside the full button column).
                         egui::ScrollArea::vertical().id_salt("account-directory").max_height(height).min_scrolled_height(height).auto_shrink([false, false]).show(ui, |ui| {
@@ -421,11 +422,11 @@ impl App {
                             }
                             if pending_new {
                                 ui.horizontal(|ui| {
-                                    let _ = ui.add_sized([170., 18.], egui::Button::selectable(true, ("(New)", egui::Atom::grow())));
+                                    let _ = ui.add_sized([170., 18.], egui::Button::selectable(true, (tr("(New)"), egui::Atom::grow())));
                                 });
                             }
                             if rows_ok.is_empty() && !pending_new {
-                                ui.label("No cost accounts in this project.");
+                                ui.label(tr("No cost accounts in this project."));
                             }
                         });
                     });
@@ -463,14 +464,14 @@ impl App {
                 let editable = support.is_ok() && !chosen_in_workspace && m.cells.is_some();
                 ui.horizontal_top(|ui| {
                     ui.vertical(|ui| {
-                        let l = ui.label("Cost Account ID");
+                        let l = ui.label(tr("Cost Account ID"));
                         let mut blank = String::new();
                         let text = m.cells.as_mut().map_or(&mut blank, |c| &mut c.id);
                         let r = ui.add_enabled(editable, egui::TextEdit::singleline(text).desired_width(crate::layout::W_SHORT)).labelled_by(l.id);
                         leave_cells |= r.lost_focus();
                     });
                     ui.vertical(|ui| {
-                        let l = ui.label("Cost Account Name");
+                        let l = ui.label(tr("Cost Account Name"));
                         let mut blank = String::new();
                         let text = m.cells.as_mut().map_or(&mut blank, |c| &mut c.name);
                         let r = ui.add_enabled(editable, egui::TextEdit::singleline(text).desired_width(crate::layout::W_LONG)).labelled_by(l.id);
@@ -478,9 +479,9 @@ impl App {
                     });
                 });
                 if chosen_in_workspace {
-                    ui.small("Enterprise account: Modify opens the workspace list, which saves through a reviewed Preview.");
+                    ui.small(tr("Enterprise account: Modify opens the workspace list, which saves through a reviewed Preview."));
                 }
-                ui.label("Cost Account Description");
+                ui.label(tr("Cost Account Description"));
                 let note = chosen.as_ref().map(|r| r.description.clone()).unwrap_or_default();
                 crate::html_notes::show_note(ui, "cost-accounts", &note, egui::vec2(389., 114.));
                 match crate::html_notes::buttons(ui, support.is_ok() && chosen.is_some() && m.notes.is_none(), !note.trim().is_empty()) {

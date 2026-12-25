@@ -9,6 +9,7 @@
 //! EPPM database writes. Original SAM layout; the standard controls and defaults are unverified.
 //! SAM sends no email: The standard "Notify Team Member by Email" is shown disabled.
 
+use crate::lang::{told, tr, trs};
 use crate::eppm_ui::{alias_book_path, with_database};
 use eframe::egui;
 use sam_commands::eppm::{
@@ -116,31 +117,31 @@ impl StatusUpdates {
             ui.spinner();
         }
         if let Some(message) = &self.message {
-            ui.label(message);
+            ui.label(told(message));
         }
         if let Some(error) = &self.error {
-            ui.colored_label(ui.visuals().error_fg_color, error);
+            ui.colored_label(ui.visuals().error_fg_color, told(error));
         }
         crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked()
     }
 
     fn connection(&mut self, ui: &mut egui::Ui) {
         crate::layout::form_grid("status-updates-connection").num_columns(2).show(ui, |ui| {
-            ui.label("EPPM database");
+            ui.label(tr("EPPM database"));
             egui::ComboBox::from_id_salt("status-updates-alias").selected_text(self.alias.clone().unwrap_or_else(|| "Choose an alias".into())).show_ui(ui, |ui| {
                 for alias in &self.aliases {
                     ui.selectable_value(&mut self.alias, Some(alias.name.clone()), &alias.name);
                 }
-            }).response.accessible_name("EPPM database");
+            }).response.accessible_name(tr("EPPM database"));
             ui.end_row();
-            ui.label("Password");
-            let _ = ui.add(egui::TextEdit::singleline(&mut self.secret).password(true).hint_text("not saved")).accessible_name("Password");
+            ui.label(tr("Password"));
+            let _ = ui.add(egui::TextEdit::singleline(&mut self.secret).password(true).hint_text(tr("not saved"))).accessible_name(tr("Password"));
             ui.end_row();
-            ui.label("Reviewer (source login)");
-            ui.add(egui::TextEdit::singleline(&mut self.reviewer)).accessible_name("Reviewer (source login)");
+            ui.label(tr("Reviewer (source login)"));
+            ui.add(egui::TextEdit::singleline(&mut self.reviewer)).accessible_name(tr("Reviewer (source login)"));
             ui.end_row();
-            ui.label("Projects");
-            ui.add(egui::TextEdit::singleline(&mut self.projects).hint_text("project IDs (proj_id), comma separated")).accessible_name("Projects");
+            ui.label(tr("Projects"));
+            ui.add(egui::TextEdit::singleline(&mut self.projects).hint_text(tr("project IDs (proj_id), comma separated"))).accessible_name(tr("Projects"));
             ui.end_row();
         });
         let projects: Result<Vec<i64>, _> = self.projects.split(',').map(str::trim).filter(|p| !p.is_empty()).map(str::parse).collect();
@@ -154,20 +155,20 @@ impl StatusUpdates {
 
     fn toolbar(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
-            ui.label("Group By");
+            ui.label(tr("Group By"));
             let label = match self.grouping {
                 Some(Grouping::Resource) => "Resource",
                 Some(Grouping::Review) => "Review",
                 _ => "Project",
             };
-            egui::ComboBox::from_id_salt("status-updates-group").selected_text(label).show_ui(ui, |ui| {
-                ui.selectable_value(&mut self.grouping, Some(Grouping::Project), "Project");
-                ui.selectable_value(&mut self.grouping, Some(Grouping::Resource), "Resource");
-                ui.selectable_value(&mut self.grouping, Some(Grouping::Review), "Review");
-            }).response.accessible_name("Group by");
+            egui::ComboBox::from_id_salt("status-updates-group").selected_text(told(label)).show_ui(ui, |ui| {
+                ui.selectable_value(&mut self.grouping, Some(Grouping::Project), tr("Project"));
+                ui.selectable_value(&mut self.grouping, Some(Grouping::Resource), tr("Resource"));
+                ui.selectable_value(&mut self.grouping, Some(Grouping::Review), tr("Review"));
+            }).response.accessible_name(tr("Group by"));
             crate::kit::rule(ui);
             for (state, label) in [(State::Pending, "Pending"), (State::Held, "Held"), (State::Rejected, "Rejected")] {
-                if ui.radio_value(&mut self.view, Some(state), label).changed() {
+                if ui.radio_value(&mut self.view, Some(state), told(label)).changed() {
                     self.selected.clear();
                     self.editor = None;
                     self.reviewed = None;
@@ -184,7 +185,7 @@ impl StatusUpdates {
             groups.entry(status_review::group(update, grouping)).or_default().push(index);
         }
         if groups.is_empty() {
-            ui.label(format!("No {} status updates for these projects.", format!("{view:?}").to_lowercase()));
+            ui.label(trs(format!("No {} status updates for these projects.", format!("{view:?}").to_lowercase())));
             return;
         }
         egui::ScrollArea::vertical().id_salt("status-update-cards").max_height(360.).show(ui, |ui| {
@@ -196,7 +197,7 @@ impl StatusUpdates {
                     crate::layout::group_frame(ui).show(ui, |ui| {
                         let mut checked = self.selected.contains(&id);
                         let title = format!("{} · {}", update.activity_id, update.activity_name);
-                        if ui.checkbox(&mut checked, title).changed() {
+                        if ui.checkbox(&mut checked, told(title)).changed() {
                             if checked {
                                 self.selected.insert(id);
                             } else {
@@ -204,17 +205,17 @@ impl StatusUpdates {
                             }
                             self.reviewed = None;
                         }
-                        ui.small(format!(
+                        ui.small(trs(format!(
                             "Submitted by {} on {}{}",
                             update.submitted_by.as_deref().unwrap_or("unknown"),
                             update.submitted_date.as_deref().unwrap_or("unknown date"),
                             if update.overridden { " · overridden" } else { "" }
-));
+)));
                         crate::layout::table_grid(("status-update-fields", id)).striped(true).show(ui, |ui| {
-                            crate::theme::strong(ui, "Field");
-                            crate::theme::strong(ui, "Current");
-                            crate::theme::strong(ui, "Submitted");
-                            crate::theme::strong(ui, "Override");
+                            crate::theme::strong(ui, tr("Field"));
+                            crate::theme::strong(ui, tr("Current"));
+                            crate::theme::strong(ui, tr("Submitted"));
+                            crate::theme::strong(ui, tr("Override"));
                             ui.end_row();
                             for change in &update.changes {
                                 ui.label(change.field);
@@ -224,18 +225,18 @@ impl StatusUpdates {
                                 ui.end_row();
                             }
                         });
-                        ui.collapsing("View More", |ui| {
-                            ui.label(format!("Reviewers: {}", if update.reviewers.is_empty() { "none assigned".into() } else { update.reviewers.join(", ") }));
+                        ui.collapsing(tr("View More"), |ui| {
+                            ui.label(trs(format!("Reviewers: {}", if update.reviewers.is_empty() { "none assigned".into() } else { update.reviewers.join(", ") })));
                             if let (Some(by), Some(date)) = (&update.rejected_by, &update.rejected_date) {
-                                ui.label(format!("Rejected by {by} on {}", crate::rate_display::date_time(date)));
+                                ui.label(trs(format!("Rejected by {by} on {}", crate::rate_display::date_time(date))));
                             }
                             if let Some(date) = &update.held_date {
-                                ui.label(format!("Held since {}", crate::rate_display::date_time(date)));
+                                ui.label(trs(format!("Held since {}", crate::rate_display::date_time(date))));
                             }
                             if update.assignment_changes > 0 {
-                                ui.label(format!("{} assignment change(s) in this update (shown, not applied by SAM)", update.assignment_changes));
+                                ui.label(trs(format!("{} assignment change(s) in this update (shown, not applied by SAM)", update.assignment_changes)));
                             }
-                            ui.label("Discussion");
+                            ui.label(tr("Discussion"));
                             for comment in &update.discussion {
                                 ui.small(format!(
                                     "{} {}: {}{}",
@@ -259,10 +260,10 @@ impl StatusUpdates {
     fn actions(&mut self, ui: &mut egui::Ui) {
         let view = self.view.unwrap_or(State::Pending);
         let any = !self.selected.is_empty();
-        ui.checkbox(&mut self.agreed, "The company agreed to direct EPPM database writes")
-.on_hover_text("EPPM publishes no status-review service, so a decision writes the database directly");
+        ui.checkbox(&mut self.agreed, tr("The company agreed to direct EPPM database writes"))
+.on_hover_text(tr("EPPM publishes no status-review service, so a decision writes the database directly"));
         if !self.core_writes.enabled {
-            ui.small("Approve also changes the activity in the enterprise database: it needs enterprise writes allowed in Admin Preferences and this database marked as a test database.");
+            ui.small(tr("Approve also changes the activity in the enterprise database: it needs enterprise writes allowed in Admin Preferences and this database marked as a test database."));
         }
         let mut decision = None;
         ui.horizontal(|ui| {
@@ -296,7 +297,7 @@ impl StatusUpdates {
             Some(Editor::Reject { reason }) => {
                 let mut close = false;
                 crate::layout::section(ui, "Reject Status Updates", |ui| {
-                    ui.label("Comment for the team member (kept in the activity's discussion; optional)");
+                    ui.label(tr("Comment for the team member (kept in the activity's discussion; optional)"));
                     ui.text_edit_multiline(reason);
                     ui.horizontal(|ui| {
                         if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Reject"), crate::kit::cmd("Reject")).clicked() {
@@ -317,10 +318,10 @@ impl StatusUpdates {
                 let mut overrides = None;
                 crate::layout::section(ui, "Override Status Updates", |ui| {
                     for ((transaction, task), fields) in values.iter_mut() {
-                        ui.label(format!("Update {transaction}, activity {task}"));
+                        ui.label(trs(format!("Update {transaction}, activity {task}")));
                         crate::layout::form_grid(("override-fields", *transaction, *task)).show(ui, |ui| {
-                            crate::theme::strong(ui, "Field");
-                            crate::theme::strong(ui, "New");
+                            crate::theme::strong(ui, tr("Field"));
+                            crate::theme::strong(ui, tr("New"));
                             ui.end_row();
                             for (field, value) in fields.iter_mut() {
                                 ui.label(field.as_str());
@@ -330,7 +331,7 @@ impl StatusUpdates {
                         });
                     }
                     let mut notify = false;
-                    ui.add_enabled(false, egui::Checkbox::new(&mut notify, "Notify Team Member by Email")).on_disabled_hover_text("SAM sends no email");
+                    ui.add_enabled(false, egui::Checkbox::new(&mut notify, tr("Notify Team Member by Email"))).on_disabled_hover_text(tr("SAM sends no email"));
                     ui.horizontal(|ui| {
                         if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Override"), crate::kit::cmd("Override")).clicked() {
                             overrides = Some(values.clone());
@@ -355,11 +356,11 @@ impl StatusUpdates {
         }
         if let Some((plan, evaluation)) = &self.reviewed {
             let (plan, digest) = (plan.clone(), evaluation.sha256.clone());
-            ui.label(format!("Preview: {} row(s) change.", evaluation.rows.len()));
+            ui.label(trs(format!("Preview: {} row(s) change.", evaluation.rows.len())));
             for row in &evaluation.rows {
                 ui.small(format!("{:?} {} {:?}", row.operation, row.table, row.key));
             }
-            if ui.add_enabled(self.agreed, crate::kit::cmd("Commit")).on_hover_text("Writes exactly this Preview, or nothing").clicked() {
+            if ui.add_enabled(self.agreed, crate::kit::cmd("Commit")).on_hover_text(tr("Writes exactly this Preview, or nothing")).clicked() {
                 self.start(ui.ctx(), Job::Commit(plan, digest));
             }
         }

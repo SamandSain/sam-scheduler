@@ -6,6 +6,7 @@
 //! Commit; a shared project sends it for review first. gapsF2b (capplan C04 c04-issues-details / -notes / -udf): Details
 //! is the standard threshold box (Threshold Parameter, Lower and Upper Threshold, Actual Value) over the Applies to WBS /
 //! Resource / Activity box, Notes is the standard Issue Notes memo with Modify, Print and Copy, and User Defined Fields the standard grid.
+use crate::lang::{told, tr};
 use crate::{app::App, issue_draft::IssueDraft};
 use crate::docked_views::{ISSUE_TABS, above, commit_memo, date_shown, next_id, pick, record_table, tab_strip};
 use crate::compat_fields::{self, Choice};
@@ -102,7 +103,7 @@ impl App {
         let records = project_issues::edit_document(doc);
         let rows: Vec<(String, Vec<String>)> = records.as_ref().map(|r| r.iter().map(|i| (i.id.clone(), issue_cells(doc, i))).collect()).unwrap_or_default();
         if let Err(error) = &records {
-            ui.colored_label(crate::theme::CRITICAL, error);
+            ui.colored_label(crate::theme::CRITICAL, told(error));
         }
         // A reviewed Add is chosen before Confirm writes it: keep the choice while its row is not in the table yet.
         if self.docked.issue_pending.as_ref().is_some_and(|p| rows.iter().any(|(id, _)| id == p)) {
@@ -326,21 +327,21 @@ impl App {
             }
             2 => {
                 // The standard Issue Notes memo with Modify, Print and Copy (capplan C04 c04-issues-notes); PROJISSU issue_notes.
-                crate::theme::strong(ui, "Issue Notes");
+                crate::theme::strong(ui, tr("Issue Notes"));
                 if let Some(text) = commit_memo(ui, ("issue-notes", &shown.id), &shown.description, "Issue Notes", on) {
                     draft.description = text;
                     committed = true;
                 }
                 ui.horizontal(|ui| {
                     // SAM edits the notes in place above, so the standard Modify (its notes editor) has nothing to open.
-                    ui.add_enabled(false, crate::kit::cmd("Modify")).on_disabled_hover_text("Type in the Issue Notes box; SAM saves the notes when you leave it");
-                    ui.add_enabled(false, crate::kit::cmd("Print")).on_disabled_hover_text("Printing a single note is not available in SAM; use Copy");
+                    ui.add_enabled(false, crate::kit::cmd("Modify")).on_disabled_hover_text(tr("Type in the Issue Notes box; SAM saves the notes when you leave it"));
+                    ui.add_enabled(false, crate::kit::cmd("Print")).on_disabled_hover_text(tr("Printing a single note is not available in SAM; use Copy"));
                     if ui.add_enabled(!shown.description.is_empty(), crate::kit::cmd("Copy")).clicked() {
                         ui.ctx().copy_text(shown.description.clone());
                     }
                 });
                 // SAM's own: the issue's dated tracking history (who added what, and when).
-                ui.collapsing("Tracking history", |ui| {
+                ui.collapsing(tr("Tracking history"), |ui| {
                     crate::layout::table_grid("issue-notes-grid").striped(true).num_columns(3).show(ui, |ui| {
                         for head in ["Date", "User", "Note"] {
                             crate::theme::strong(ui, head);
@@ -349,7 +350,7 @@ impl App {
                         for note in &shown.tracking.history {
                             ui.label(date_shown(&note.at));
                             ui.label(&note.by);
-                            ui.label(&note.text);
+                            ui.label(told(&note.text));
                             ui.end_row();
                         }
                     });

@@ -1,4 +1,5 @@
 //! File exchange template catalog for a connected shared server.
+use crate::lang::{told, tr, trs};
 use crate::app::App;
 use eframe::egui;
 use sam_commands::{
@@ -55,7 +56,7 @@ impl State {
         crate::dialogs::browser_call::show_working(ui);
         let (origin, _) = app.lan.target();
         if origin.is_empty() {
-            ui.label("Open a shared project to manage its server's templates.");
+            ui.label(tr("Open a shared project to manage its server's templates."));
             return (crate::list_dialog::close_button(ui), None);
         }
         if self.loaded_origin.as_deref() != Some(origin.as_str()) {
@@ -70,15 +71,15 @@ impl State {
             self.error = calm(self.load(origin.clone()));
         }
         if let Some((request, preview)) = &self.review {
-            ui.label(format!(
+            ui.label(trs(format!(
                 "Review template catalog revision {}",
                 preview.revision
-));
+)));
             egui::ScrollArea::vertical()
 .max_height(230.)
 .show(ui, |ui| {
                     for (label, entry) in [("Before", &preview.before), ("After", &preview.after)] {
-                        crate::theme::strong(ui, label);
+                        crate::theme::strong(ui, told(label));
                         ui.monospace(
                             entry
 .as_ref()
@@ -149,28 +150,28 @@ impl State {
                     }
                 });
             ui.horizontal(|ui| {
-                ui.label("Name");
+                ui.label(tr("Name"));
                 ui.text_edit_singleline(&mut self.name);
-                egui::ComboBox::from_label("Family")
-.selected_text(self.family.unwrap_or(Family::Excel).label())
+                egui::ComboBox::from_label(tr("Family"))
+.selected_text(told(self.family.unwrap_or(Family::Excel).label()))
 .show_ui(ui, |ui| {
                         for family in [Family::Microsoft, Family::Compat, Family::Excel] {
                             ui.selectable_value(
                                 &mut self.family,
                                 Some(family),
-                                family.label(),
+                                told(family.label()),
 );
                         }
                     });
-                egui::ComboBox::from_label("Scope")
-.selected_text(self.scope.unwrap_or(Scope::Personal).label())
+                egui::ComboBox::from_label(tr("Scope"))
+.selected_text(told(self.scope.unwrap_or(Scope::Personal).label()))
 .show_ui(ui, |ui| {
                         for scope in [Scope::Personal, Scope::Shared] {
-                            ui.selectable_value(&mut self.scope, Some(scope), scope.label());
+                            ui.selectable_value(&mut self.scope, Some(scope), told(scope.label()));
                         }
                     });
             });
-            let label = ui.label("Template settings");
+            let label = ui.label(tr("Template settings"));
             ui.add(
                 egui::TextEdit::multiline(&mut self.settings)
 .desired_width(470.)
@@ -191,9 +192,9 @@ impl State {
 .add_enabled(
                         occupied,
                         egui::Button::new(if existing {
-                            "Preview Edit"
+                            tr("Preview Edit")
                         } else {
-                            "Preview Create"
+                            tr("Preview Create")
                         }),
 )
 .clicked()
@@ -246,7 +247,7 @@ impl State {
             });
         }
         if let Some(error) = &self.error {
-            ui.colored_label(crate::theme::CRITICAL, error);
+            ui.colored_label(crate::theme::CRITICAL, told(error));
         }
         (crate::list_dialog::close_button(ui), None)
     }

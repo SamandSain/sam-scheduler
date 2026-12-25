@@ -84,7 +84,7 @@ pub(crate) const TABLES: &[(&str, &str)] = &[
 // Check-out locks belong to the running server (a restore never revives an old lock), and captured mail is the test
 // mode's outbox.
 // Restore account hashes and audit history, but never resurrect a signed-in session.
-pub(crate) const EXCLUDED: &[&str] = &["sam_schema_version", "sam_job_definitions", "sam_job_runs", "sam_project_locks", "sam_mail_capture", "sam_password_sessions", "sam_cloud_passes", "sam_agent_clients", "sam_agent_codes", "sam_agent_grants", "sam_spent_refresh", "sam_export_bases"];
+pub(crate) const EXCLUDED: &[&str] = &["sam_schema_version", "sam_job_definitions", "sam_job_runs", "sam_project_locks", "sam_mail_capture", "sam_password_sessions", "sam_cloud_passes", "sam_agent_clients", "sam_agent_codes", "sam_agent_grants", "sam_spent_refresh", "sam_export_bases", "sam_revision_changes"];
 const FORMAT: u32 = 1;
 const PROJECT_CHECKER_PROFILE_MIGRATION: &str = "062-project-checker-profile.sql";
 const BASELINE_CONVERSION_MIGRATION: &str = "063-baseline-conversion.sql";
@@ -116,6 +116,9 @@ const AGENT_ACCESS_MIGRATION: &str = "078-agent-access.sql";
 /// shared, and gets the profiles.
 const SHARE_PROFILES_MIGRATION: &str = "079-share-profiles.sql";
 const PROJECT_SHARING_MIGRATION: &str = "080-project-sharing.sql";
+/// Adds `sam_revision_changes`, which the server works out again (see EXCLUDED), so a backup written just before it has the
+/// current shape.
+const REVISION_CHANGES_MIGRATION: &str = "081-revision-changes.sql";
 const MAIL_SEALED_COLUMNS: [&str; 1] = ["password_sealed"];
 const RETIREMENT_COLUMNS: [&str; 1] = ["retired"];
 const PASSWORD_COLUMNS: [&str; 4] = ["password_algorithm", "password_iterations", "password_salt", "password_hash"];
@@ -227,7 +230,7 @@ impl BackupSchema {
         let before_ldap = Self { ldap_sign_in: false, ..before_timesheets };
         let plain = Self { mail_password_sealed: false, ..before_ldap };
         let legacy = Self { calendar_retirement: false, exchange_templates: false, cpp_templates: false, account_deletion: false, ..plain };
-        if version == SCHEMA_VERSION {
+        if version == SCHEMA_VERSION || version == schema_before_migration(REVISION_CHANGES_MIGRATION) {
             Some(Self::CURRENT)
         } else if version == schema_before_migration(PROJECT_SHARING_MIGRATION) || version == schema_before_migration(SHARE_PROFILES_MIGRATION) {
             Some(before_sharing)

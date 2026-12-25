@@ -152,3 +152,18 @@ pub(crate) fn set_unsaved(on: bool) {
         let _ = if on { body.set_attribute("data-unsaved", "1") } else { body.remove_attribute("data-unsaved") };
     }
 }
+
+/// A file of this site: a sample project, the words of a language.
+pub(crate) async fn fetch_bytes(address: &str) -> Result<Vec<u8>, String> {
+    let cannot = || format!("The browser could not fetch {address}.");
+    use wasm_bindgen::JsCast as _;
+    use wasm_bindgen_futures::JsFuture;
+    let window = web_sys::window().ok_or_else(cannot)?;
+    let response = JsFuture::from(window.fetch_with_str(address)).await.map_err(|_| cannot())?;
+    let response: web_sys::Response = response.dyn_into().map_err(|_| cannot())?;
+    if !response.ok() {
+        return Err(cannot());
+    }
+    let buffer = JsFuture::from(response.array_buffer().map_err(|_| cannot())?).await.map_err(|_| cannot())?;
+    Ok(web_sys::js_sys::Uint8Array::new(&buffer).to_vec())
+}

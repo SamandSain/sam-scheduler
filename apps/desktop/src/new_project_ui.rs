@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs, word};
 #[cfg(target_arch = "wasm32")]
 use sam_commands::SessionLocal as _;
 use crate::grid_role::CellWidth;
@@ -82,15 +83,15 @@ fn tree(nodes: &sam_domain::eps::Directory, namespace: Option<&str>) -> Vec<EpsR
 
 fn eps_label(choices: &Choices, placement: Option<&Placement>) -> String {
     placement.and_then(|p| choices.eps.iter().find(|r| &r.placement == p))
-        .map(|r| {
+.map(|r| {
             let named = if r.name == r.id { r.name.clone() } else { format!("{} ({})", r.name, r.id) };
             match &r.placement.namespace { Some(ns) => format!("{ns} / {named}"), None => named }
         })
-        .unwrap_or_default()
+.unwrap_or_default()
 }
 
 /// The EPS a workspace starts with, as a server does: without one a new user could not create a project before finding out
-/// how to add an EPS.
+/// how to add an EPS (a teacher's first try with 0.4.9, 24 Dec 2026).
 fn first_eps(db: &mut Workspace) -> Result<(), String> {
     let saved = db.eps_directory()?;
     if !saved.nodes.is_empty() { return Ok(()); }
@@ -109,6 +110,10 @@ fn missing(request: &Request) -> Vec<&'static str> {
 
 /// "a Project ID and a Project Name".
 fn listed(names: &[&str]) -> String {
+    // Another language names the boxes themselves, one after the other: articles and "and" are English grammar.
+    if crate::lang::spoken() != "en" {
+        return names.iter().map(|name| crate::lang::tr(name.trim_start_matches("an ").trim_start_matches("a "))).collect::<Vec<_>>().join(", ");
+    }
     match names { [] => String::new(), [one] => (*one).to_owned(), [first @ .., last] => format!("{} and {last}", first.join(", ")) }
 }
 
@@ -299,7 +304,7 @@ impl Wizard {
                 }
             }
         }
-        if let Some(error) = &self.error { ui.colored_label(crate::theme::CRITICAL, error); }
+        if let Some(error) = &self.error { ui.colored_label(crate::theme::CRITICAL, told(error)); }
         if self.choices.is_none() {
             if ui.add(crate::kit::cmd("Reload project choices")).clicked() {
                 let target = self.target.clone();
@@ -315,23 +320,23 @@ impl Wizard {
         if self.step < last {
             crate::theme::strong(ui, PAGES[self.step]);
         } else {
-            crate::theme::strong(ui, "Review New Project");
+            crate::theme::strong(ui, tr("Review New Project"));
         }
         ui.add_space(crate::layout::SP_SM);
         let mut open_picker = false;
         crate::layout::form_grid(("new-project-page", self.step)).num_columns(2).show(ui, |ui| match self.step {
             0 => {
-                let caption = ui.label("EPS");
+                let caption = ui.label(tr("EPS"));
                 ui.horizontal(|ui| {
-                    ui.add_enabled(false, egui::TextEdit::singleline(&mut eps_label(choices, self.request.placement.as_ref())).hint_text("No EPS chosen yet").cell_width(300.))
+                    ui.add_enabled(false, egui::TextEdit::singleline(&mut eps_label(choices, self.request.placement.as_ref())).hint_text(tr("No EPS chosen yet")).cell_width(300.))
 .labelled_by(caption.id);
-                    open_picker = ui.add(crate::kit::cmd("Choose\u{2026}")).on_hover_text("Select EPS: the enterprise folder the project is created in").clicked();
+                    open_picker = ui.add(crate::kit::cmd("Choose\u{2026}")).on_hover_text(tr("Select EPS: the enterprise folder the project is created in")).clicked();
                 });
                 ui.end_row();
             }
             1 => {
                 for (label, value) in [("Project ID", &mut self.request.id), ("Project Name", &mut self.request.name)] {
-                    let caption = ui.label(label);
+                    let caption = ui.label(told(label));
                     let field = ui.add(egui::TextEdit::singleline(value).cell_width(300.)).labelled_by(caption.id);
                     if label == "Project ID" { crate::kit::first_field(ui, &field); }
                     ui.end_row();
@@ -339,38 +344,38 @@ impl Wizard {
             }
             2 => {
                 // The standard dates page with the shared date field; a typed or picked day without a time starts at 08:00.
-                let caption = ui.label("Planned Start");
+                let caption = ui.label(tr("Planned Start"));
                 ui.add(crate::date_picker::DateEdit::new(&mut self.request.planned_start, crate::date_picker::Kind::DateTime).name("Planned Start").default_time(8, 0))
 .labelled_by(caption.id);
                 ui.end_row();
-                let caption = ui.label("Must Finish By");
+                let caption = ui.label(tr("Must Finish By"));
                 ui.add(crate::date_picker::DateEdit::new(&mut self.finish, crate::date_picker::Kind::DateTime).name("Must Finish By"))
 .labelled_by(caption.id);
                 ui.end_row();
             }
             3 => {
-                let caption = ui.label("Responsible Manager");
+                let caption = ui.label(tr("Responsible Manager"));
                 let selected = choices.managers.iter().find(|(id, _)| Some(id) == self.request.manager.as_ref());
                 egui::ComboBox::from_id_salt("new-project-manager").selected_text(selected.map_or("", |(_, name)| name)).width(300.)
 .show_ui(ui, |ui| {
                         ui.selectable_value(&mut self.request.manager, None, "");
-                        for (id, name) in &choices.managers { ui.selectable_value(&mut self.request.manager, Some(id.clone()), name); }
+                        for (id, name) in &choices.managers { ui.selectable_value(&mut self.request.manager, Some(id.clone()), word(name)); }
                     }).response.labelled_by(caption.id);
                 ui.end_row();
             }
             4 => {
-                let caption = ui.label("Rate Type");
-                egui::ComboBox::from_id_salt("new-project-rate-type").selected_text(&choices.rates[usize::from(self.request.rate_type.clamp(1, 5) - 1)]).width(300.)
+                let caption = ui.label(tr("Rate Type"));
+                egui::ComboBox::from_id_salt("new-project-rate-type").selected_text(word(&choices.rates[usize::from(self.request.rate_type.clamp(1, 5) - 1)])).width(300.)
 .show_ui(ui, |ui| {
                         for (index, name) in choices.rates.iter().enumerate() {
-                            ui.selectable_value(&mut self.request.rate_type, index as u8 + 1, name);
+                            ui.selectable_value(&mut self.request.rate_type, index as u8 + 1, word(name));
                         }
                     }).response.labelled_by(caption.id);
                 ui.end_row();
             }
             _ => {
                 if let Some(review) = &self.review {
-                    for line in &review.lines { ui.label(line); ui.end_row(); }
+                    for line in &review.lines { ui.label(told(line)); ui.end_row(); }
                 }
             }
         });
@@ -381,7 +386,7 @@ impl Wizard {
         let missing = missing(&self.request);
         let ready = missing.is_empty();
         ui.add_space(crate::layout::SP_SM);
-        if !ready && self.step < last { ui.label(format!("Finish still needs {}.", listed(&missing))); }
+        if !ready && self.step < last { ui.label(trs(format!("Finish still needs {}.", listed(&missing)))); }
         let primary = project_action(self.step, ready, self.review.is_some());
         let clicks = crate::dialogs::wizard_footer(ui, ("Prev", self.step > self.first_step()), self.step + 1 < last, Some(primary), Some("Cancel"));
         if clicks.finish && self.step == last && let Some(review) = &self.review {
@@ -443,12 +448,12 @@ impl Wizard {
     /// workspaces, and servers where the account manages an EPS, as Enterprise > Enterprise Project Structure does), Cancel leaves the choice as it was.
     fn show_picker(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) -> (bool, Option<Result<String, String>>, Option<Action>) {
         let (Some(choices), Some(picker)) = (&self.choices, &mut self.picker) else { return (false, None, None) };
-        crate::theme::strong(ui, "Select EPS");
-        if let Some(error) = &picker.error { ui.colored_label(crate::theme::CRITICAL, error); }
+        crate::theme::strong(ui, tr("Select EPS"));
+        if let Some(error) = &picker.error { ui.colored_label(crate::theme::CRITICAL, told(error)); }
         egui::ScrollArea::vertical().id_salt("select-eps-tree").max_height(280.).show(ui, |ui| {
             crate::layout::table_grid("select-eps-rows").num_columns(2).show(ui, |ui| {
-                crate::theme::strong(ui, "EPS ID");
-                crate::theme::strong(ui, "EPS Name");
+                crate::theme::strong(ui, tr("EPS ID"));
+                crate::theme::strong(ui, tr("EPS Name"));
                 ui.end_row();
                 for row in &choices.eps {
                     let chosen = picker.selected.as_ref() == Some(&row.placement);
@@ -465,7 +470,7 @@ impl Wizard {
         if let Some((id, name)) = &mut picker.adding {
             crate::layout::form_grid("select-eps-add").num_columns(2).show(ui, |ui| {
                 for (label, value) in [("EPS ID", id), ("EPS Name", name)] {
-                    let caption = ui.label(label);
+                    let caption = ui.label(told(label));
                     let field = ui.add(egui::TextEdit::singleline(value).cell_width(240.)).labelled_by(caption.id);
                     if label == "EPS ID" { crate::kit::first_field(ui, &field); }
                     ui.end_row();
@@ -480,7 +485,7 @@ impl Wizard {
         ui.horizontal(|ui| {
             select = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Select"), |ui: &mut eframe::egui::Ui| ui.add_enabled(picker.selected.is_some(), crate::kit::cmd("Select"))).clicked();
             if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Add"), |ui: &mut eframe::egui::Ui| ui.add_enabled(choices.can_add_eps && picker.adding.is_none(), crate::kit::cmd("Add")))
-.on_disabled_hover_text("Your account does not manage an EPS on the server. An administrator adds EPS nodes in Enterprise > Enterprise Project Structure.").clicked()
+.on_disabled_hover_text(tr("Your account does not manage an EPS on the server. An administrator adds EPS nodes in Enterprise > Enterprise Project Structure.")).clicked()
             {
                 picker.adding = Some((String::new(), String::new()));
             }

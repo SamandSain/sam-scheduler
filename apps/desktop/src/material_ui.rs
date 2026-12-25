@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs, word};
 use crate::{app::App, dialogs::Dialog, theme::CRITICAL};
 use eframe::egui;
 use sam_commands::Command;
@@ -93,7 +94,7 @@ impl Draft {
 }
 
 fn input(ui: &mut egui::Ui, caption: &str, text: &mut String, multiline: bool) {
-    let label = ui.label(caption);
+    let label = ui.label(told(caption));
     let edit = if multiline {
         egui::TextEdit::multiline(text).desired_rows(4)
     } else {
@@ -117,7 +118,7 @@ pub fn form(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Result<Command, Str
             ui.label(resource.as_str());
             input(ui, "YYYY-MM-DD HH:MM | currency | price per base unit", rows, true);
             if *replace {
-                ui.small("Clear every row to remove the dated table.");
+                ui.small(tr("Clear every row to remove the dated table."));
             }
         }
         Draft::Assignment { activity, resource, choices, unit, planned, remaining, replace } => {
@@ -127,8 +128,8 @@ pub fn form(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Result<Command, Str
                 ui.label(resource.as_str());
             } else {
                 let selected = resource.clone();
-                let label = ui.label("Material resource");
-                egui::ComboBox::from_id_salt("material-assignment-resource").selected_text(&selected)
+                let label = ui.label(tr("Material resource"));
+                egui::ComboBox::from_id_salt("material-assignment-resource").selected_text(word(&selected))
 .show_ui(ui, |ui| {
                         for (id, _) in choices.iter() {
                             ui.selectable_value(resource, id.clone(), id);
@@ -138,12 +139,12 @@ pub fn form(ui: &mut egui::Ui, draft: &mut Draft) -> (Option<Result<Command, Str
                     *unit = choices.iter().find(|(id, _)| id == resource).map(|(_, units)| units[0].clone()).unwrap_or_default();
                 }
             }
-            let label = ui.label("Unit");
-            egui::ComboBox::from_id_salt("material-assignment-unit").selected_text(unit.as_str())
+            let label = ui.label(tr("Unit"));
+            egui::ComboBox::from_id_salt("material-assignment-unit").selected_text(word(unit.as_str()))
 .show_ui(ui, |ui| {
                     if let Some((_, units)) = choices.iter().find(|(id, _)| id == resource) {
                         for choice in units {
-                            ui.selectable_value(unit, choice.clone(), choice);
+                            ui.selectable_value(unit, choice.clone(), word(choice));
                         }
                     }
                 }).response.labelled_by(label.id);
@@ -169,7 +170,7 @@ impl App {
         let records = match resource_details::editable(session.document()) {
             Ok(records) => records,
             Err(error) => {
-                ui.colored_label(CRITICAL, error);
+                ui.colored_label(CRITICAL, told(error));
                 return;
             }
         };
@@ -183,9 +184,9 @@ impl App {
             _ => None,
         });
         if let Some((base, units, price)) = spec {
-            ui.label(format!("Base unit {base} | {} conversion(s) | Flat price {}", units.len(), crate::costs::label(price.as_ref())));
+            ui.label(trs(format!("Base unit {base} | {} conversion(s) | Flat price {}", units.len(), crate::costs::label(price.as_ref()))));
         } else {
-            ui.label("Define a base unit before assigning this Material resource.");
+            ui.label(tr("Define a base unit before assigning this Material resource."));
         }
         ui.horizontal(|ui| {
             if ui.add_enabled(allowed, crate::kit::cmd("Edit Material Units")).clicked() {
@@ -223,7 +224,7 @@ impl App {
         let edit = self.can_edit_project();
         let unassigned: Vec<_> = choices.iter().filter(|(id, _)| !rows.iter().any(|row| row.resource() == Some(id.as_str()))).cloned().collect();
         crate::kit::rule(ui);
-        crate::theme::strong(ui, "Material Assignments");
+        crate::theme::strong(ui, tr("Material Assignments"));
         if let Some((id, units)) = unassigned.first()
             && ui.add_enabled(edit && activity.status == "not_started", crate::kit::cmd("Add Material Assignment")).clicked()
         {
@@ -235,7 +236,7 @@ impl App {
         for row in rows {
             let Record::MaterialAssignment { activity_id, resource_id, unit, planned, actual, remaining } = row else { continue };
             ui.push_id(resource_id, |ui| crate::layout::button_strip(ui, |ui| {
-                ui.label(format!("{resource_id} | Planned {planned} | Actual {actual} | Remaining {remaining} {unit}"));
+                ui.label(trs(format!("{resource_id} | Planned {planned} | Actual {actual} | Remaining {remaining} {unit}")));
                 if activity.status == "not_started" {
                     if ui.add_enabled(edit, crate::kit::cmd("Edit Material Assignment").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked() {
                         self.open_material(Draft::Assignment {

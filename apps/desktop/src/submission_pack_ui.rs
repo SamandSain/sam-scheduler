@@ -6,6 +6,7 @@
 //!
 //! The engine (`sam_commands::submission_pack`) builds every file but the layout PDF, which only the desktop's print
 //! pipeline draws: this window prints it and hands the bytes to the build.
+use crate::lang::{told, tr, word};
 use crate::app::App;
 use crate::dialogs::Dialog;
 use crate::kit::{self, Btn, Col};
@@ -107,10 +108,10 @@ impl SubmissionPack {
                         let w = crate::layout::Width::Long.points(ui);
                         crate::file_picker::path_box(ui, &mut self.request.folder, crate::file_picker::Kind::Folder, "Folder for the pack", w).labelled_by(caption.id);
                     });
-                    ui.checkbox(&mut self.request.settings.zip, "Also as one .zip, ready to send");
+                    ui.checkbox(&mut self.request.settings.zip, tr("Also as one .zip, ready to send"));
                 }
                 #[cfg(target_arch = "wasm32")]
-                ui.label(egui::RichText::new("The pack downloads as one .zip, ready to send.").color(theme::SECONDARY));
+                ui.label(egui::RichText::new(tr("The pack downloads as one .zip, ready to send.")).color(theme::SECONDARY));
                 if let Some(warning) = &self.setup.health_warning {
                     egui::Frame::new()
 .fill(theme::AMBER_PANEL)
@@ -127,13 +128,13 @@ impl SubmissionPack {
                         });
                 }
                 if let Some(files) = &self.contents {
-                    theme::strong(ui, "The pack will hold");
+                    theme::strong(ui, tr("The pack will hold"));
                     for f in files {
                         ui.label(egui::RichText::new(format!("\u{2022} {f}")).color(theme::SECONDARY));
                     }
                 }
                 if let Some(e) = &self.error {
-                    ui.colored_label(theme::CRITICAL, e);
+                    ui.colored_label(theme::CRITICAL, told(e));
                 }
             });
             kit::command_column(ui, |col| {
@@ -188,21 +189,22 @@ impl SubmissionPack {
     fn form(&mut self, ui: &mut egui::Ui) {
         crate::layout::form_grid("sp-form").show(ui, |ui| {
             let caption = kit::label_cell(ui, "Pack");
-            ui.add(egui::TextEdit::singleline(&mut self.request.name).desired_width(420.)).labelled_by(caption.id);
+            let first = ui.add(egui::TextEdit::singleline(&mut self.request.name).desired_width(420.)).labelled_by(caption.id);
+            crate::kit::first_field(ui, &first);
             ui.end_row();
             kit::label_cell(ui, "The update");
-            ui.label(&self.setup.update_line);
+            ui.label(told(&self.setup.update_line));
             ui.end_row();
             let caption = kit::label_cell(ui, "Compared with");
             let shown = match &self.request.compared_with {
                 Some(name) => self.setup.submissions.iter().find(|s| &s.name == name).map(|s| s.line.clone()).unwrap_or_else(|| name.clone()),
                 None => "Nothing: this is the first submission".to_owned(),
             };
-            egui::ComboBox::from_id_salt("sp-compared").selected_text(shown).width(420.).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("sp-compared").selected_text(word(shown)).width(420.).show_ui(ui, |ui| {
                 for s in &self.setup.submissions {
                     ui.selectable_value(&mut self.request.compared_with, Some(s.name.clone()), &s.line);
                 }
-                ui.selectable_value(&mut self.request.compared_with, None, "Nothing: this is the first submission");
+                ui.selectable_value(&mut self.request.compared_with, None, tr("Nothing: this is the first submission"));
             })
 .response
 .labelled_by(caption.id);
@@ -217,14 +219,14 @@ impl SubmissionPack {
         let layout = app.layout_report.as_ref().and_then(|r| r.as_ref().ok()).and_then(|r| r.layout_name.clone()).unwrap_or_else(|| "the Activities layout".to_owned());
         kit::option_group(ui, "What goes in", |ui| {
             ui.horizontal(|ui| {
-                ui.checkbox(&mut s.xer, "Schedule file (XER), in the version the owner asked for");
-                egui::ComboBox::from_id_salt("sp-xer").selected_text(s.xer_version.clone()).width(90.).show_ui(ui, |ui| {
+                ui.checkbox(&mut s.xer, tr("Schedule file (XER), in the version the owner asked for"));
+                egui::ComboBox::from_id_salt("sp-xer").selected_text(word(s.xer_version.clone())).width(90.).show_ui(ui, |ui| {
                     for v in &self.setup.xer_versions {
                         ui.selectable_value(&mut s.xer_version, v.clone(), v);
                     }
                 })
 .response
-.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "XER version"));
+.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, tr("XER version")));
             });
             option(ui, &mut s.health, "Schedule Health report (PDF)", &notes.health);
             let changes = match &self.request.compared_with {
@@ -240,7 +242,7 @@ impl SubmissionPack {
                     ui.indent("sp-layouts", |ui| {
                         for name in project_layouts {
                             let mut on = chosen.contains(name);
-                            if ui.checkbox(&mut on, name).changed() {
+                            if ui.checkbox(&mut on, word(name)).changed() {
                                 if on { chosen.insert(name.clone()); } else { chosen.remove(name); }
                             }
                         }
@@ -307,9 +309,9 @@ impl SubmissionPack {
 /// A checkbox with its note after it, quiet.
 fn option(ui: &mut egui::Ui, on: &mut bool, label: &str, note: &str) {
     ui.horizontal_wrapped(|ui| {
-        ui.checkbox(on, label);
+        ui.checkbox(on, told(label));
         if !note.is_empty() {
-            ui.label(egui::RichText::new(note).color(theme::SECONDARY).size(12.));
+            ui.label(egui::RichText::new(told(note)).color(theme::SECONDARY).size(12.));
         }
     });
 }
@@ -349,7 +351,7 @@ impl PackBuilt {
             ui.vertical(|ui| {
                 ui.set_width(600.);
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
-                ui.label(egui::RichText::new(&b.summary).color(theme::SECONDARY));
+                ui.label(egui::RichText::new(told(&b.summary)).color(theme::SECONDARY));
                 let cols = [Col::new("File", 380.), Col::new("Size", 80.), Col::new("SHA-256", 120.)];
                 egui::Frame::new().stroke(egui::Stroke::new(1., theme::BORDER)).fill(theme::CANVAS).show(ui, |ui| {
                     ui.spacing_mut().item_spacing.y = 0.;
@@ -361,9 +363,9 @@ impl PackBuilt {
                         }
                     });
                 });
-                ui.label(&b.recorded);
+                ui.label(told(&b.recorded));
                 for note in &b.notes {
-                    ui.label(egui::RichText::new(note).color(theme::SECONDARY));
+                    ui.label(egui::RichText::new(told(note)).color(theme::SECONDARY));
                 }
             });
             kit::command_column(ui, |col| {

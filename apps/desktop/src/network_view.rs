@@ -1,6 +1,7 @@
 //! The Activity Network view: each activity is a box, laid out in columns by logic (an
 //! activity sits one column right of its furthest predecessor), with a line per relationship.
 //! Presentation only: it reads the rows the table already shows and changes no schedule input.
+use crate::lang::tr;
 use crate::gantt::Row;
 use crate::theme::*;
 use eframe::egui::{self, Align2, FontId, Pos2, Rect, Sense, Stroke, Vec2};
@@ -117,9 +118,9 @@ const MIN_SCALE: f32 = 0.3;
 pub const COMPAT_LEVELS: [([u8; 3], [u8; 3]); 5] = [
     ([21, 74, 98], [255, 255, 255]),
     ([30, 99, 130], [255, 255, 255]),
-    ([205, 227, 241], [34, 55, 70]),
-    ([228, 240, 247], [34, 55, 70]),
-    ([238, 244, 248], [34, 55, 70]),
+    ([212, 219, 226], [34, 55, 70]),
+    ([230, 234, 238], [34, 55, 70]),
+    ([242, 244, 246], [34, 55, 70]),
 ];
 
 /// A group heading's code and title: a WBS row's code and name, or a layout group's value from its heading text
@@ -270,8 +271,8 @@ fn wbs_pane(ui: &mut egui::Ui, bands: &[Band]) {
     egui::ScrollArea::both().id_salt("network-wbs-pane").auto_shrink([false, false]).show(ui, |ui| {
         crate::layout::table_grid("network-wbs").striped(true).num_columns(2)
 .show(ui, |ui| {
-                crate::theme::strong(ui, "WBS Code");
-                crate::theme::strong(ui, "WBS Name");
+                crate::theme::strong(ui, tr("WBS Code"));
+                crate::theme::strong(ui, tr("WBS Name"));
                 ui.end_row();
                 for b in bands {
                     ui.push_id(&b.id, |ui| {
@@ -306,7 +307,7 @@ pub fn show(
     let plan = plan(rows, links, settings, spans, extras.remaining);
     let cells = crate::chart_boxes::place_template(&crate::chart_boxes::COMPAT_BOX_TEMPLATE);
     if plan.placed.is_empty() {
-        ui.label("No activities to show in the network.");
+        ui.label(tr("No activities to show in the network."));
         return None;
     }
     let full = ui.available_rect_before_wrap();

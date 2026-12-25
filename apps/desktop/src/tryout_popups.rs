@@ -94,6 +94,7 @@ pub(crate) fn project_file_name(project_id: &str) -> String {
     format!("{}.xer", if stem.is_empty() { "My project".to_owned() } else { stem })
 }
 
+use crate::lang::{told, tr};
 #[cfg(target_arch = "wasm32")]
 pub(crate) use web::{show, strip};
 
@@ -234,15 +235,15 @@ mod web {
         paint_icon(painter, tile.shrink(9.), action, if main { Color32::WHITE } else { SECOND_ICON });
         let text = if main { Color32::WHITE } else { INK };
         let x = tile.right() + 14.;
-        painter.text(Pos2::new(x, rect.center().y - 2.), Align2::LEFT_BOTTOM, caption, crate::theme::semibold(16.), text);
-        painter.text(Pos2::new(x, rect.center().y + 2.), Align2::LEFT_TOP, line, FontId::proportional(12.5), text.gamma_multiply(0.85));
+        painter.text(Pos2::new(x, rect.center().y - 2.), Align2::LEFT_BOTTOM, crate::lang::tr(caption), crate::theme::semibold(16.), text);
+        painter.text(Pos2::new(x, rect.center().y + 2.), Align2::LEFT_TOP, crate::lang::tr(line), FontId::proportional(12.5), text.gamma_multiply(0.85));
         response
     }
 
     /// A small strip button: Install for free (the blue gradient) or Subscribe (a light outline on the navy).
     fn mini_button(ui: &mut egui::Ui, main: bool, caption: &str) -> egui::Response {
         let font = crate::theme::semibold(13.);
-        let galley = ui.painter().layout_no_wrap(caption.to_owned(), font, Color32::WHITE);
+        let galley = ui.painter().layout_no_wrap(crate::lang::tr(caption).to_owned(), font, Color32::WHITE);
         let icon = if main { 16. } else { 0. };
         let size = Vec2::new(galley.size().x + 26. + icon, 26.);
         let (rect, response) = ui.allocate_exact_size(size, Sense::click());
@@ -273,7 +274,7 @@ mod web {
             ui.add_space(4.);
             ui.horizontal_centered(|ui| {
                 ui.add_space(12.);
-                ui.label(egui::RichText::new("Try-out · your work is kept in this browser").color(STRIP_TEXT).font(crate::theme::semibold(13.)));
+                ui.label(egui::RichText::new(tr("Try-out · your work is kept in this browser")).color(STRIP_TEXT).font(crate::theme::semibold(13.)));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.add_space(10.);
                     if mini_button(ui, false, "Subscribe").clicked() {
@@ -334,7 +335,7 @@ mod web {
             // The way out, as a plain underlined line.
             ui.vertical_centered(|ui| {
                 ui.add_space(4.);
-                let link = ui.add(egui::Label::new(egui::RichText::new(words.dismiss).color(MUTED).underline().size(13.5)).sense(Sense::click()));
+                let link = ui.add(egui::Label::new(egui::RichText::new(told(words.dismiss)).color(MUTED).underline().size(13.5)).sense(Sense::click()));
                 if link.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                     dismissed = true;
                 }

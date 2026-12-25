@@ -73,34 +73,32 @@ pub fn fonts_dirs() -> &'static [std::path::PathBuf] {
     })
 }
 
-/// The bytes of a font file by name, searched in every font folder (and, off Windows, one folder level below each, as
-/// Linux groups fonts by family); the name matches without regard to case.
+/// The bytes of a font file by name, searched in every font folder; the name matches without regard to case. Off Windows the
+/// folders below are searched too: Linux groups fonts by kind and family ("opentype/noto/NotoSansCJK-Regular.ttc").
 pub fn read_font_file(file: &str) -> Option<Vec<u8>> {
-    for dir in fonts_dirs() {
-        if let Ok(bytes) = std::fs::read(dir.join(file)) {
-            return Some(bytes);
-        }
-        let Ok(entries) = std::fs::read_dir(dir) else { continue };
-        let entries: Vec<_> = entries.flatten().collect();
-        let matches = |e: &std::fs::DirEntry| e.file_name().to_string_lossy().eq_ignore_ascii_case(file);
-        if let Some(e) = entries.iter().find(|e| matches(e)) {
-            if let Ok(bytes) = std::fs::read(e.path()) {
-                return Some(bytes);
-            }
-        }
-        if cfg!(not(target_os = "windows")) {
-            for sub in entries.iter().filter(|e| e.path().is_dir()) {
-                if let Ok(inner) = std::fs::read_dir(sub.path()) {
-                    if let Some(e) = inner.flatten().find(|e| matches(e)) {
-                        if let Ok(bytes) = std::fs::read(e.path()) {
-                            return Some(bytes);
-                        }
-                    }
-                }
+    fonts_dirs().iter().find_map(|dir| std::fs::read(dir.join(file)).ok()).or_else(|| std::fs::read(font_files().get(&file.to_lowercase())?).ok())
+}
+
+/// Every font file of this machine by its name in small letters (the folders are listed once, not read).
+fn font_files() -> &'static BTreeMap<String, std::path::PathBuf> {
+    static LISTING: OnceLock<BTreeMap<String, std::path::PathBuf>> = OnceLock::new();
+    fn list(dir: &std::path::Path, deeper: u8, names: &mut BTreeMap<String, std::path::PathBuf>) {
+        for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+            let path = entry.path();
+            if deeper > 0 && path.is_dir() {
+                list(&path, deeper - 1, names);
+            } else {
+                names.entry(entry.file_name().to_string_lossy().to_lowercase()).or_insert(path);
             }
         }
     }
-    None
+    LISTING.get_or_init(|| {
+        let mut names = BTreeMap::new();
+        for dir in fonts_dirs() {
+            list(dir, if cfg!(target_os = "windows") { 0 } else { 3 }, &mut names);
+        }
+        names
+    })
 }
 
 /// The first of `cands` that this machine has, as egui font data (the face index set for a collection).
@@ -127,8 +125,6 @@ fn load_first(cands: &[Cand]) -> Option<egui::FontData> {
 pub struct UiFaces {
     pub regular: Option<egui::FontData>,
     pub semibold: Option<egui::FontData>,
-    /// A face with Chinese and Japanese characters, appended after the others.
-    pub cjk: Option<egui::FontData>,
 }
 
 /// Helvetica Neue's face inside HelveticaNeue.ttc used for SAM's semibold (10 is Medium, 1 is Bold).
@@ -136,15 +132,88 @@ const MAC_SEMIBOLD_INDEX: u32 = 1;
 
 pub fn ui_faces() -> UiFaces {
     if cfg!(target_os = "windows") {
-        UiFaces { regular: load_first(&[("segoeui.ttf", 0)]), semibold: load_first(&[("seguisb.ttf", 0)]), cjk: load_first(&[("msyh.ttc", 0)]) }
+        UiFaces { regular: load_first(&[("segoeui.ttf", 0)]), semibold: load_first(&[("seguisb.ttf", 0)]) }
     } else if cfg!(target_os = "macos") {
         UiFaces {
             regular: load_first(&[("HelveticaNeue.ttc", 0), ("Helvetica.ttc", 0), ("SFNS.ttf", 0)]),
             semibold: load_first(&[("HelveticaNeue.ttc", MAC_SEMIBOLD_INDEX), ("Helvetica.ttc", 1)]),
-            cjk: load_first(&[("Hiragino Sans GB.ttc", 0), ("STHeiti Light.ttc", 0)]),
         }
     } else {
-        UiFaces { regular: None, semibold: None, cjk: None }
+        UiFaces { regular: None, semibold: None }
+    }
+}
+
+/// Finds this machine's font for a character SAM's own faces lack (Chinese, Japanese, Korean, Thai, Hindi...) the first time one is
+/// drawn, so nobody loads a script's font who never meets the script. Han characters differ between the languages that use them,
+/// so their font follows the language SAM speaks. The browser has no font folders and finds none.
+#[derive(Default)]
+pub struct ScriptFonts {
+    /// The files given so far: a font without the wanted character is not given twice.
+    given: std::sync::Mutex<std::collections::BTreeSet<(String, &'static str)>>,
+}
+
+impl egui::epaint::text::FontProvider for ScriptFonts {
+    fn font_for(&self, request: &egui::FallbackRequest<'_>) -> Option<egui::FontInsert> {
+        let family = format!("{:?}", request.family);
+        for &(file, index) in script_files(request.cluster.chars().next()?, crate::lang::spoken()) {
+            if !self.given.lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert((family.clone(), file)) { continue; }
+            if let Some(data) = load_first(&[(file, index)]) {
+                return Some(egui::FontInsert { name: format!("system:{file}"), data, families: Vec::new() });
+            }
+        }
+        None
+    }
+}
+
+/// This machine's font for Chinese, Japanese and Korean, for the PDF writer: the file's bytes and the face in it.
+pub fn script_font_file() -> Option<(Vec<u8>, u32)> {
+    script_files('\u{4E00}', crate::lang::spoken()).iter().find_map(|&(file, face)| Some((read_font_file(file)?, face)))
+}
+
+/// The files that may hold `c`, the likeliest first.
+fn script_files(c: char, language: &str) -> &'static [Cand] {
+    #[derive(PartialEq)]
+    enum Script { Hangul, Kana, Han, Thai, Indic, Other }
+    let script = match u32::from(c) {
+        0x1100..=0x11FF | 0x3130..=0x318F | 0xA960..=0xA97F | 0xAC00..=0xD7FF => Script::Hangul,
+        0x3040..=0x30FF | 0x31F0..=0x31FF | 0xFF61..=0xFF9F => Script::Kana,
+        0x2E80..=0x303F | 0x3100..=0x312F | 0x3190..=0x31EF | 0x3200..=0x9FFF | 0xF900..=0xFAFF | 0xFE30..=0xFE4F | 0xFF00..=0xFFEF | 0x20000..=0x3FFFF => Script::Han,
+        0x0E00..=0x0EFF | 0x1780..=0x17FF => Script::Thai,
+        0x0900..=0x0DFF => Script::Indic,
+        _ => Script::Other,
+    };
+    let script = match (script, language) {
+        (Script::Han, "ja") => Script::Kana,
+        (Script::Han, "ko") => Script::Hangul,
+        (script, _) => script,
+    };
+    let traditional = language == "zh-TW";
+    if cfg!(target_os = "windows") {
+        match script {
+            Script::Hangul => &[("malgun.ttf", 0), ("gulim.ttc", 0), ("msyh.ttc", 0)],
+            Script::Kana => &[("YuGothR.ttc", 0), ("meiryo.ttc", 0), ("msgothic.ttc", 0), ("msyh.ttc", 0)],
+            Script::Han if traditional => &[("msjh.ttc", 0), ("mingliu.ttc", 0), ("msyh.ttc", 0), ("simsun.ttc", 0)],
+            Script::Han => &[("msyh.ttc", 0), ("simsun.ttc", 0), ("msjh.ttc", 0), ("YuGothR.ttc", 0), ("msgothic.ttc", 0)],
+            Script::Thai => &[("LeelawUI.ttf", 0), ("tahoma.ttf", 0)],
+            Script::Indic => &[("Nirmala.ttc", 0), ("Nirmala.ttf", 0)],
+            Script::Other => &[("seguisym.ttf", 0), ("ebrima.ttf", 0), ("arial.ttf", 0)],
+        }
+    } else if cfg!(target_os = "macos") {
+        match script {
+            Script::Hangul => &[("AppleSDGothicNeo.ttc", 0), ("Arial Unicode.ttf", 0)],
+            Script::Kana => &[("ヒラギノ角ゴシック W3.ttc", 0), ("Hiragino Sans GB.ttc", 0), ("Arial Unicode.ttf", 0)],
+            Script::Han => &[("Hiragino Sans GB.ttc", 0), ("STHeiti Light.ttc", 0), ("Arial Unicode.ttf", 0)],
+            Script::Thai => &[("ThonburiUI.ttc", 0), ("Thonburi.ttc", 0), ("Arial Unicode.ttf", 0)],
+            Script::Indic => &[("Kohinoor.ttc", 0), ("Arial Unicode.ttf", 0)],
+            Script::Other => &[("Arial Unicode.ttf", 0), ("Apple Symbols.ttf", 0)],
+        }
+    } else {
+        match script {
+            Script::Hangul | Script::Kana | Script::Han => &[("NotoSansCJK-Regular.ttc", 0), ("DroidSansFallbackFull.ttf", 0), ("wqy-microhei.ttc", 0)],
+            Script::Thai => &[("NotoSansThai-Regular.ttf", 0), ("Loma.ttf", 0)],
+            Script::Indic => &[("NotoSansDevanagari-Regular.ttf", 0), ("Lohit-Devanagari.ttf", 0)],
+            Script::Other => &[("DejaVuSans.ttf", 0), ("NotoSans-Regular.ttf", 0)],
+        }
     }
 }
 
@@ -165,26 +234,8 @@ pub fn faces() -> &'static [String] {
     })
 }
 
-/// Whether a font file is installed (the folders are listed once, not read).
-fn have_file(file: &str) -> bool {
-    static LISTING: OnceLock<std::collections::BTreeSet<String>> = OnceLock::new();
-    LISTING
-.get_or_init(|| {
-            let mut names = std::collections::BTreeSet::new();
-            for dir in fonts_dirs() {
-                for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
-                    names.insert(e.file_name().to_string_lossy().to_lowercase());
-                    if cfg!(not(target_os = "windows")) && e.path().is_dir() {
-                        for i in std::fs::read_dir(e.path()).into_iter().flatten().flatten() {
-                            names.insert(i.file_name().to_string_lossy().to_lowercase());
-                        }
-                    }
-                }
-            }
-            names
-        })
-.contains(&file.to_lowercase())
-}
+/// Whether a font file is installed.
+fn have_file(file: &str) -> bool { font_files().contains_key(&file.to_lowercase()) }
 
 /// True when the face is SAM's own (or none is named).
 pub fn is_sam_face(face: Option<&str>) -> bool {

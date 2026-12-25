@@ -3,6 +3,7 @@
 //! gets it from one place. It opens SAM's own help topic for the dialog inside the same frame, so the dialog, its
 //! draft and any review stay as they were; pressing it again hides the topic. The text is SAM's own (crate::help),
 //! never the standard. What the standard Help opens (its own help page for the dialog) is SAM's choice here, to be confirmed by
+use crate::lang::{told, tr};
 use crate::dialogs::Dialog;
 use eframe::egui;
 
@@ -252,7 +253,7 @@ pub(crate) fn footer(ui: &mut egui::Ui, dialog: &Dialog) {
     // In the standard button column with the dialog's other commands.
     let key = shown_id(id);
     let shown = ui.ctx().data(|d| d.get_temp::<bool>(key)).unwrap_or(false);
-    if crate::dialogs::column_button(ui, crate::kit::cmd("Help")).on_hover_text("SAM's help for this dialog").clicked() {
+    if crate::dialogs::column_button(ui, crate::kit::cmd("Help")).on_hover_text(tr("SAM's help for this dialog")).clicked() {
         ui.ctx().data_mut(|d| d.insert_temp(key, !shown));
     }
     topic_text(ui, id);
@@ -281,7 +282,7 @@ pub(crate) fn column_button(ui: &mut egui::Ui, id: &'static str, size: egui::Vec
     ui.ctx().data_mut(|d| d.insert_temp(own_help_key(ui), pass));
     let key = shown_id(id);
     let shown = ui.ctx().data(|d| d.get_temp::<bool>(key)).unwrap_or(false);
-    if ui.add(crate::kit::cmd("Help").min_size(size)).on_hover_text("SAM's help for this dialog").clicked() {
+    if ui.add(crate::kit::cmd("Help").min_size(size)).on_hover_text(tr("SAM's help for this dialog")).clicked() {
         ui.ctx().data_mut(|d| d.insert_temp(key, !shown));
     }
 }
@@ -308,7 +309,7 @@ pub(crate) fn frame_column_button(ui: &mut egui::Ui, id: &'static str) {
     ui.ctx().data_mut(|d| d.insert_temp(own_help_key(ui), pass));
     let key = shown_id(id);
     let shown = ui.ctx().data(|d| d.get_temp::<bool>(key)).unwrap_or(false);
-    if crate::dialogs::column_button(ui, crate::kit::cmd("Help")).on_hover_text("SAM's help for this dialog").clicked() {
+    if crate::dialogs::column_button(ui, crate::kit::cmd("Help")).on_hover_text(tr("SAM's help for this dialog")).clicked() {
         ui.ctx().data_mut(|d| d.insert_temp(key, !shown));
     }
 }
@@ -340,12 +341,12 @@ fn topic_body(ui: &mut egui::Ui, t: &crate::help::Topic, max_height: f32) {
         ui.set_max_height(max_height);
         solid_bars(ui);
         egui::ScrollArea::vertical().id_salt("sam-dialog-help-text").max_height(max_height).auto_shrink([false, true]).show(ui, |ui| {
-            crate::theme::strong(ui, t.title);
+            crate::theme::strong(ui, told(t.title));
             ui.label(crate::help::body_of(t));
             for line in crate::help::extra_lines(t.id) {
-                ui.label(line);
+                ui.label(told(line));
             }
-            ui.small(if crate::menus::browser() { "The Help menu lists every topic." } else { "Help > Local Help lists every topic." });
+            ui.small(if crate::menus::browser() { tr("The Help menu lists every topic.") } else { tr("Help > Local Help lists every topic.") });
         });
     });
 }
@@ -384,7 +385,7 @@ pub(crate) fn topic_text(ui: &mut egui::Ui, id: &'static str) {
         (screen.center(), egui::Align2::CENTER_CENTER)
     };
     let mut open = true;
-    egui::Window::new("Help")
+    egui::Window::new(tr("Help"))
 .id(egui::Id::new("sam-dialog-help-window").with(id))
 .order(egui::Order::Tooltip)
 .open(&mut open)

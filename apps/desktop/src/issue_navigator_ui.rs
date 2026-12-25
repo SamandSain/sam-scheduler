@@ -3,6 +3,7 @@
 //! details, history and Notify), Issue History (dated notes, added only), Tools > Monitor Thresholds (every
 //! threshold with its own window or one new window). Labels are SAM's own. Every change goes through the existing reviewed issue and
 //! threshold commands: staged until Commit standalone, sent for review on a shared project.
+use crate::lang::{told, tr, trs};
 use crate::{app::{App, View}, issue_draft::IssueDraft, threshold_draft::monitor_window};
 use eframe::egui;
 use sam_commands::Command;
@@ -86,11 +87,11 @@ impl App {
         let mut history = None;
         let mut notify = None;
         let mut close = false;
-        let shown = egui::Window::new("Issue Navigator").default_width(680.).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.content_rect().center()).show(ctx, |ui| crate::theme::window_body(ui, |ui| {
-            ui.small("Issues of the open project. Each button opens where the issue points; nothing here changes the project.");
-            ui.checkbox(&mut self.control_windows.navigator_closed, "Also list closed issues");
+        let shown = egui::Window::new(tr("Issue Navigator")).default_width(680.).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.content_rect().center()).show(ctx, |ui| crate::theme::window_body(ui, |ui| {
+            ui.small(tr("Issues of the open project. Each button opens where the issue points; nothing here changes the project."));
+            ui.checkbox(&mut self.control_windows.navigator_closed, tr("Also list closed issues"));
             match &rows {
-                Err(error) => { ui.colored_label(crate::theme::CRITICAL, error); }
+                Err(error) => { ui.colored_label(crate::theme::CRITICAL, told(error)); }
                 Ok(rows) => {
                     let listed: Vec<&ProjectIssue> = rows.iter().filter(|r| self.control_windows.navigator_closed || r.status != IssueStatus::Closed).collect();
                     egui::ScrollArea::vertical().max_height(360.).show(ui, |ui| {
@@ -111,19 +112,19 @@ impl App {
                                 ui.label(words.join(" | "));
                                 ui.horizontal(|ui| {
                                     ui.push_id(&row.id, |ui| {
-                                        if ui.add_enabled(jumps.layout.is_some(), crate::kit::cmd("Tracking")).on_disabled_hover_text("No saved Tracking layout is named for this issue.").clicked() { open_tracking = jumps.layout.clone(); }
+                                        if ui.add_enabled(jumps.layout.is_some(), crate::kit::cmd("Tracking")).on_disabled_hover_text(tr("No saved Tracking layout is named for this issue.")).clicked() { open_tracking = jumps.layout.clone(); }
                                         if ui.add_enabled(jumps.activity.is_some(), crate::kit::cmd("Activities")).clicked() { go = jumps.activity.clone().map(|a| (View::Activities, a)); }
                                         if ui.add_enabled(jumps.wbs.is_some(), crate::kit::cmd("WBS")).clicked() { go = jumps.wbs.clone().map(|w| (View::Wbs, w)); }
                                         if ui.add_enabled(jumps.resource.is_some(), crate::kit::cmd("Resources")).clicked() { go = jumps.resource.clone().map(|r| (View::Resources, r)); }
                                         if ui.add_enabled(!editing, crate::kit::cmd("Issue Details")).clicked() { details = Some((*row).clone()); }
                                         if ui.add(crate::kit::cmd("History")).clicked() { history = Some((*row).clone()); }
-                                        if crate::menus::later_ui() && ui.add_enabled(shared_target, crate::kit::cmd("Notify")).on_disabled_hover_text("Notify needs a shared project.").clicked() { notify = Some((*row).clone()); }
+                                        if crate::menus::later_ui() && ui.add_enabled(shared_target, crate::kit::cmd("Notify")).on_disabled_hover_text(tr("Notify needs a shared project.")).clicked() { notify = Some((*row).clone()); }
                                     });
                                 });
                                 ui.end_row();
                             }
                         });
-                        if listed.is_empty() { ui.label("No issues to list."); }
+                        if listed.is_empty() { ui.label(tr("No issues to list.")); }
                     });
                 }
             }
@@ -180,25 +181,25 @@ impl App {
         let can_add = !shared || self.lan.can_edit();
         let mut add = false;
         let mut close = false;
-        let shown = egui::Window::new(format!("Issue History: {}", row.id)).default_width(520.).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.content_rect().center()).show(ctx, |ui| crate::theme::window_body(ui, |ui| {
+        let shown = egui::Window::new(trs(format!("Issue History: {}", row.id))).default_width(520.).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.content_rect().center()).show(ctx, |ui| crate::theme::window_body(ui, |ui| {
             ui.label(format!("{} | {}", row.id, row.title));
-            crate::theme::strong(ui, "History notes");
+            crate::theme::strong(ui, tr("History notes"));
             egui::ScrollArea::vertical().max_height(220.).show(ui, |ui| {
-                if row.tracking.history.is_empty() { ui.label("No notes yet."); }
+                if row.tracking.history.is_empty() { ui.label(tr("No notes yet.")); }
                 for note in &row.tracking.history {
                     ui.label(format!("{} | {}", note.at, note.by));
-                    ui.label(&note.text);
+                    ui.label(told(&note.text));
                     crate::kit::rule(ui);
                 }
             });
-            crate::theme::strong(ui, "Add a note");
+            crate::theme::strong(ui, tr("Add a note"));
             ui.horizontal(|ui| {
-                let label = ui.label("Added by");
+                let label = ui.label(tr("Added by"));
                 ui.add(egui::TextEdit::singleline(&mut self.control_windows.history_by).desired_width(crate::layout::W_MEDIUM)).labelled_by(label.id);
             });
-            let label = ui.label("Note");
+            let label = ui.label(tr("Note"));
             ui.add(egui::TextEdit::multiline(&mut self.control_windows.history_note).desired_rows(3).desired_width(f32::INFINITY)).labelled_by(label.id);
-            ui.small("Notes are dated in UTC and kept in order. A note cannot be edited or removed once saved.");
+            ui.small(tr("Notes are dated in UTC and kept in order. A note cannot be edited or removed once saved."));
             ui.horizontal(|ui| {
                 add = ui.add_enabled(can_add && !self.control_windows.history_note.trim().is_empty(), crate::kit::cmd("Add Note")).clicked();
                 close = ui.add(crate::kit::cmd("Close History")).clicked();
@@ -239,22 +240,22 @@ impl App {
         let mut undo = false;
         let mut close = false;
         // Centred from the first frame, with the title drawn as the dialog heading (the window's own title bar is pale grey).
-        let shown = egui::Window::new("Monitor Thresholds").title_bar(false).default_width(460.).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).show(ctx, |ui| crate::theme::window_body(ui, |ui| {
+        let shown = egui::Window::new(tr("Monitor Thresholds")).title_bar(false).default_width(460.).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).show(ctx, |ui| crate::theme::window_body(ui, |ui| {
             crate::theme::heading(ui, "Monitor Thresholds");
             let w = &mut self.control_windows;
-            ui.radio_value(&mut w.monitor_new_window, false, "Each threshold's own monitoring window");
-            ui.radio_value(&mut w.monitor_new_window, true, "One new window for this check");
+            ui.radio_value(&mut w.monitor_new_window, false, tr("Each threshold's own monitoring window"));
+            ui.radio_value(&mut w.monitor_new_window, true, tr("One new window for this check"));
             ui.add_enabled_ui(w.monitor_new_window, |ui| {
                 ui.horizontal(|ui| {
-                    let label = ui.label("From");
+                    let label = ui.label(tr("From"));
                     ui.add(crate::date_picker::DateEdit::new(&mut w.monitor_from, crate::date_picker::Kind::DateTime).name("From").hint("Date, or a data-date offset such as DD-2w")).labelled_by(label.id);
-                    let label = ui.label("To");
+                    let label = ui.label(tr("To"));
                     ui.add(crate::date_picker::DateEdit::new(&mut w.monitor_to, crate::date_picker::Kind::DateTime).name("To").hint("Date, or a data-date offset such as DD-2w")).labelled_by(label.id);
                 });
             });
-            ui.small("The check shows the issues it would raise in Review Changes first; nothing is saved until you confirm.");
-            if no_project { ui.label("No project is open."); } else if !any { ui.label("The project has no thresholds. Add them under Project > Thresholds."); }
-            if let Some(notice) = &self.threshold_notice { ui.colored_label(crate::theme::CRITICAL, notice); }
+            ui.small(tr("The check shows the issues it would raise in Review Changes first; nothing is saved until you confirm."));
+            if no_project { ui.label(tr("No project is open.")); } else if !any { ui.label(tr("The project has no thresholds. Add them under Project > Thresholds.")); }
+            if let Some(notice) = &self.threshold_notice { ui.colored_label(crate::theme::CRITICAL, told(notice)); }
             ui.horizontal(|ui| {
                 monitor = ui.add_enabled(any && self.review_staged.is_none(), crate::kit::cmd("Monitor")).clicked();
                 undo = ui.add_enabled(undoable && self.review_staged.is_none(), crate::kit::cmd("Undo Latest Check or Removal")).clicked();

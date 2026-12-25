@@ -4,6 +4,7 @@
 //! a newly created activity or expense takes. Applies through `Command::EditProjectRecord`, the same command the
 //! shared server's project-record route runs. A new Project ID (the standard behaviour "You can type a new unique ID in this field")
 //! goes on its own through Review Changes and is saved at once.
+use crate::lang::{told, tr, trs, word};
 use crate::grid_role::CellWidth;
 use crate::date_picker::{DateEdit, Kind};
 use crate::app::App;
@@ -301,7 +302,7 @@ impl Draft {
 }
 
 fn row(ui: &mut egui::Ui, label: &str, add: impl FnOnce(&mut egui::Ui) -> egui::Response) {
-    let caption = ui.label(label);
+    let caption = ui.label(told(label));
     add(ui).labelled_by(caption.id);
     ui.end_row();
 }
@@ -347,10 +348,10 @@ impl App {
         crate::kit::tab_body(ui, |ui| crate::layout::form_grid("project-fields").num_columns(2).show(ui, |ui| match draft.tab {
             Tab::Managers => match draft.obs.clone() {
                 Some(Ok(tree)) if tree.is_empty() => {
-                    row(ui, "OBS", |ui| ui.label("The OBS is empty: add elements in Enterprise > OBS."));
+                    row(ui, "OBS", |ui| ui.label(tr("The OBS is empty: add elements in Enterprise > OBS.")));
                 }
                 Some(Err(e)) => {
-                    row(ui, "OBS", |ui| ui.colored_label(crate::theme::CRITICAL, e));
+                    row(ui, "OBS", |ui| ui.colored_label(crate::theme::CRITICAL, told(e)));
                 }
                 Some(Ok(tree)) => {
                     for (key, label) in draft.subjects.clone() {
@@ -361,12 +362,12 @@ impl App {
 .width(260.)
 .selected_text(current.as_deref().map(|id| tree.iter().find(|t| t.1 == id).map(|t| t.2.clone()).unwrap_or_else(|| format!("{id} (not in the OBS)"))).unwrap_or_else(|| "(none)".into()))
 .show_ui(ui, |ui| {
-                                    ui.selectable_value(&mut choice, None, "(none)");
+                                    ui.selectable_value(&mut choice, None, tr("(none)"));
                                     for (depth, id, name) in &tree {
                                         ui.selectable_value(&mut choice, Some(id.clone()), format!("{}{name}", "  ".repeat(*depth)));
                                     }
                                 })
-.response.accessible_name("Responsible Manager")});
+.response.accessible_name(tr("Responsible Manager"))});
                         if choice != current {
                             match choice {
                                 Some(c) => { draft.responsible_managers.insert(key, c); }
@@ -382,13 +383,13 @@ impl App {
                 row(ui, "Project Name", |ui| ui.add(egui::TextEdit::singleline(&mut draft.name).cell_width(310.)));
                 row(ui, "Status", |ui| {
                     egui::ComboBox::from_id_salt("project-status")
-.selected_text(draft.status.label())
+.selected_text(told(draft.status.label()))
 .show_ui(ui, |ui| {
                             for status in ProjectStatus::ALL {
-                                ui.selectable_value(&mut draft.status, status, status.label());
+                                ui.selectable_value(&mut draft.status, status, told(status.label()));
                             }
                         })
-.response.accessible_name("Status")});
+.response.accessible_name(tr("Status"))});
                 row(ui, "Leveling Priority", |ui| ui.add(egui::TextEdit::singleline(&mut draft.priority).cell_width(80.)));
                 row(ui, "Project Web Site URL", |ui| ui.add(egui::TextEdit::singleline(&mut draft.web_site_url).cell_width(310.)));
             }
@@ -401,18 +402,18 @@ impl App {
             Tab::Settings => {
                 row(ui, "Fiscal year begins on the 1st day of", |ui| {
                     egui::ComboBox::from_id_salt("project-fiscal-start")
-.selected_text(FISCAL_MONTHS[(draft.fiscal_start_month.clamp(1, 12) - 1) as usize])
+.selected_text(word(FISCAL_MONTHS[(draft.fiscal_start_month.clamp(1, 12) - 1) as usize]))
 .show_ui(ui, |ui| {
                             for (i, month) in FISCAL_MONTHS.iter().enumerate() {
-                                ui.selectable_value(&mut draft.fiscal_start_month, i as u32 + 1, *month);
+                                ui.selectable_value(&mut draft.fiscal_start_month, i as u32 + 1, word(*month));
                             }
                         })
-.response.accessible_name("Fiscal year begins on the 1st day of")});
+.response.accessible_name(tr("Fiscal year begins on the 1st day of"))});
                 row(ui, "Character for separating code fields for the WBS tree", |ui| ui.add(egui::TextEdit::singleline(&mut draft.options.code_separator).cell_width(40.).char_limit(1)));
                 row(ui, "Baseline for earned value calculations", |ui| {
                     ui.vertical(|ui| {
-                        ui.radio_value(&mut draft.options.use_project_baseline, true, "Project baseline");
-                        ui.radio_value(&mut draft.options.use_project_baseline, false, "User's primary baseline");
+                        ui.radio_value(&mut draft.options.use_project_baseline, true, tr("Project baseline"));
+                        ui.radio_value(&mut draft.options.use_project_baseline, false, tr("User's primary baseline"));
                     })
 .response
                 });
@@ -430,7 +431,7 @@ impl App {
                 for (i, note) in draft.notebook.iter_mut().enumerate() {
                     row(ui, &format!("Topic {}", i + 1), |ui| ui.add(egui::TextEdit::singleline(&mut note.topic).cell_width(310.)));
                     row(ui, &format!("Notes {}", i + 1), |ui| ui.add(egui::TextEdit::multiline(&mut note.text).desired_width(crate::layout::W_LONG).desired_rows(4)));
-                    row(ui, "", |ui| { let b = ui.button(format!("Remove Topic {}", i + 1)); if b.clicked() { remove = Some(i); } b });
+                    row(ui, "", |ui| { let b = ui.button(trs(format!("Remove Topic {}", i + 1))); if b.clicked() { remove = Some(i); } b });
                 }
                 if let Some(i) = remove { draft.notebook.remove(i); }
                 row(ui, "", |ui| {
@@ -455,8 +456,8 @@ impl App {
                 // How a changed actual updates the assignment (B09 follow-up).
                 row(ui, "When actual units change", |ui| {
                     ui.vertical(|ui| {
-                        ui.radio_value(&mut draft.add_actual_to_remaining, false, "Subtract Actual from At Completion");
-                        ui.radio_value(&mut draft.add_actual_to_remaining, true, "Add Actual to Remaining");
+                        ui.radio_value(&mut draft.add_actual_to_remaining, false, tr("Subtract Actual from At Completion"));
+                        ui.radio_value(&mut draft.add_actual_to_remaining, true, tr("Add Actual to Remaining"));
                     })
 .response
                 });
@@ -481,60 +482,60 @@ impl App {
                 // The standard behaviour shows the two reset rules as a radio pair (one PROJECT column, reset_planned_flag).
                 row(ui, "When remaining and original differ", |ui| {
                     ui.vertical(|ui| {
-                        ui.radio_value(&mut draft.options.reset_original_to_remaining, true, "Reset Original Duration and Units to Remaining");
-                        ui.radio_value(&mut draft.options.reset_original_to_remaining, false, "Reset Remaining Duration and Units to Original");
+                        ui.radio_value(&mut draft.options.reset_original_to_remaining, true, tr("Reset Original Duration and Units to Remaining"));
+                        ui.radio_value(&mut draft.options.reset_original_to_remaining, false, tr("Reset Remaining Duration and Units to Original"));
                     })
 .response
                 });
                 row(ui, "Default Price / Unit", |ui| ui.add(egui::TextEdit::singleline(&mut draft.price).cell_width(110.)));
                 row(ui, "Default Price Time Units", |ui| {
                     egui::ComboBox::from_id_salt("project-default-price-time")
-.selected_text(draft.options.default_price_time_unit.clone())
+.selected_text(word(draft.options.default_price_time_unit.clone()))
 .show_ui(ui, |ui| {
                             for unit in sam_domain::project_options::PRICE_TIME_UNITS {
-                                ui.selectable_value(&mut draft.options.default_price_time_unit, unit.to_owned(), unit);
+                                ui.selectable_value(&mut draft.options.default_price_time_unit, unit.to_owned(), word(unit));
                             }
                         })
-.response.accessible_name("Default Price Time Units")});
+.response.accessible_name(tr("Default Price Time Units"))});
             }
             Tab::Defaults => {
                 row(ui, "Default Activity Type", |ui| {
                     egui::ComboBox::from_id_salt("project-default-activity-type")
-.selected_text(activity_type_label(&draft.activity_type))
+.selected_text(told(activity_type_label(&draft.activity_type)))
 .show_ui(ui, |ui| {
                             for t in ACTIVITY_TYPES {
-                                ui.selectable_value(&mut draft.activity_type, t.to_owned(), activity_type_label(t));
+                                ui.selectable_value(&mut draft.activity_type, t.to_owned(), told(activity_type_label(t)));
                             }
                         })
-.response.accessible_name("Default Activity Type")});
+.response.accessible_name(tr("Default Activity Type"))});
                 row(ui, "Default Duration Type", |ui| {
                     egui::ComboBox::from_id_salt("project-default-duration-type")
-.selected_text(duration_type_label(&draft.duration_type))
+.selected_text(told(duration_type_label(&draft.duration_type)))
 .show_ui(ui, |ui| {
                             for t in DURATION_TYPES {
-                                ui.selectable_value(&mut draft.duration_type, t.to_owned(), duration_type_label(t));
+                                ui.selectable_value(&mut draft.duration_type, t.to_owned(), told(duration_type_label(t)));
                             }
                         })
-.response.accessible_name("Default Duration Type")});
+.response.accessible_name(tr("Default Duration Type"))});
                 let percent = draft.percent_complete_type.clone();
-                row(ui, "Default Percent Complete Type", |ui| ui.label(if percent == "duration" { "Duration" } else { "Unavailable" }));
+                row(ui, "Default Percent Complete Type", |ui| ui.label(if percent == "duration" { tr("Duration") } else { tr("Unavailable") }));
                 // The standard time units: typed as 5d or 40h, a number alone in the user's unit; kept in whole hours.
                 row(ui, "Default Duration", |ui| crate::compat_fields::hours_text(ui, "project-default-duration", &mut draft.duration_hours, false, [80., 24.]));
                 let own = draft.project_calendar.clone();
                 row(ui, "Default Calendar", |ui| {
                     let shown = if draft.calendar_id.is_empty() { format!("{} (project calendar)", sam_domain::calendars::display_name(&own)) } else { sam_domain::calendars::display_name(&draft.calendar_id).to_owned() };
                     egui::ComboBox::from_id_salt("project-default-calendar")
-.selected_text(shown)
+.selected_text(word(shown))
 .show_ui(ui, |ui| {
-                            ui.selectable_value(&mut draft.calendar_id, String::new(), format!("{} (project calendar)", sam_domain::calendars::display_name(&own)));
+                            ui.selectable_value(&mut draft.calendar_id, String::new(), trs(format!("{} (project calendar)", sam_domain::calendars::display_name(&own))));
                             for id in draft.calendars.clone() {
                                 if id != own {
                                     let shown = sam_domain::calendars::display_name(&id).to_owned();
-                                    ui.selectable_value(&mut draft.calendar_id, id.clone(), shown);
+                                    ui.selectable_value(&mut draft.calendar_id, id.clone(), word(shown));
                                 }
                             }
                         })
-.response.accessible_name("Default Calendar")});
+.response.accessible_name(tr("Default Calendar"))});
                 row(ui, "Increment Activity ID based on selected activity", |ui| ui.checkbox(&mut draft.options.id_from_selected, ""));
                 row(ui, "Default Cost Account", |ui| {
                     let shown = draft
@@ -543,19 +544,19 @@ impl App {
 .find(|(id, _)| *id == draft.cost_account_id)
 .map_or("None".to_owned(), |(id, name)| format!("{id}  {name}"));
                     egui::ComboBox::from_id_salt("project-default-cost-account")
-.selected_text(shown)
+.selected_text(word(shown))
 .show_ui(ui, |ui| {
-                            ui.selectable_value(&mut draft.cost_account_id, String::new(), "None");
+                            ui.selectable_value(&mut draft.cost_account_id, String::new(), tr("None"));
                             for (id, name) in draft.accounts.clone() {
                                 ui.selectable_value(&mut draft.cost_account_id, id.clone(), format!("{id}  {name}"));
                             }
                         })
-.response.accessible_name("Default Cost Account")});
+.response.accessible_name(tr("Default Cost Account"))});
             }
         }));
         if draft.tab == Tab::Calculations && draft.confirm_link_budget {
             crate::kit::rule(ui);
-            ui.label("All of the Remaining Cost and Unit values for not started activities will be recalculated from the Budgeted Cost and Units. Do you wish to continue?");
+            ui.label(tr("All of the Remaining Cost and Unit values for not started activities will be recalculated from the Budgeted Cost and Units. Do you wish to continue?"));
             ui.horizontal(|ui| {
                 if ui.add(crate::kit::cmd("Yes")).clicked() { draft.options.link_budget_at_completion = true; draft.confirm_link_budget = false; }
                 if ui.add(crate::kit::cmd("No")).clicked() { draft.confirm_link_budget = false; }
@@ -563,28 +564,28 @@ impl App {
         }
         match draft.tab {
             Tab::General => {
-                ui.small("Leveling Priority is 1 (highest) to 100 (lowest). A new Project ID is saved at once, in the project and every record naming it; apply it on its own.");
+                ui.small(tr("Leveling Priority is 1 (highest) to 100 (lowest). A new Project ID is saved at once, in the project and every record naming it; apply it on its own."));
             }
             Tab::Dates => {
-                ui.small("YYYY-MM-DD HH:MM. Data Date releases remaining work; Must Finish By is calculated by the scheduler.");
+                ui.small(tr("YYYY-MM-DD HH:MM. Data Date releases remaining work; Must Finish By is calculated by the scheduler."));
             }
             Tab::Settings => {
-                ui.small("The month the project's fiscal year begins; fiscal periods and rollups use it. The separator joins WBS codes in a path.");
+                ui.small(tr("The month the project's fiscal year begins; fiscal periods and rollups use it. The separator joins WBS codes in a path."));
             }
             Tab::Notebook => {
-                ui.small("The project's own notebook topics. A topic name is up to 32 characters.");
+                ui.small(tr("The project's own notebook topics. A topic name is up to 32 characters."));
             }
             Tab::Resources => {
-                ui.small("Defaults for resource assignments in this project.");
+                ui.small(tr("Defaults for resource assignments in this project."));
             }
             Tab::Calculations => {
-                ui.small("When actual units change: Subtract Actual from At Completion keeps at-completion units; Add Actual to Remaining keeps remaining units. The default price is for activities without a resource or role.");
+                ui.small(tr("When actual units change: Subtract Actual from At Completion keeps at-completion units; Add Actual to Remaining keeps remaining units. The default price is for activities without a resource or role."));
             }
             Tab::Defaults => {
-                ui.small("A new activity takes these types, duration and calendar; a new expense takes the cost account. The Resources and Calculations tabs hold the resource switches and the default price per unit.");
+                ui.small(tr("A new activity takes these types, duration and calendar; a new expense takes the cost account. The Resources and Calculations tabs hold the resource switches and the default price per unit."));
             }
             Tab::Managers => {
-                ui.small("The OBS element responsible for the project, each WBS element, issue and threshold. An issue a threshold generates takes the threshold's manager. Edit the OBS in Enterprise > OBS.");
+                ui.small(tr("The OBS element responsible for the project, each WBS element, issue and threshold. An issue a threshold generates takes the threshold's manager. Edit the OBS in Enterprise > OBS."));
             }
         }
         let (ok, cancel) = crate::dialogs::footer(ui, "Apply");

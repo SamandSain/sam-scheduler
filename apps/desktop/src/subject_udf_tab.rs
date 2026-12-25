@@ -3,6 +3,7 @@
 //! and a "Hide empty rows" check box under it). Values are edited through the reviewed field drafts of
 //! udf_ui.rs, in the same dialog the Subject Area picker opens (one command, `EditSubjectUdfs`), so the tab adds no
 //! second save route.
+use crate::lang::{told, tr, trs};
 use crate::{app::App, dialogs::Dialog, udf_ui};
 use eframe::egui;
 use crate::grid_role::GridRole;
@@ -22,7 +23,7 @@ impl App {
         let mut open_value: Option<String> = None;
         match Fields::read(doc) {
             Err(e) => {
-                ui.colored_label(crate::theme::CRITICAL, e);
+                ui.colored_label(crate::theme::CRITICAL, told(e));
             }
             Ok(fields) => {
                 let definitions: Vec<_> = fields.definitions.iter().filter(|d| d.subject == subject).collect();
@@ -38,10 +39,10 @@ crate::layout::table_grid(("subject-udf-rows", subject.label())).num_columns(4).
                                 continue;
                             }
                             ui.label(&d.name);
-                            ui.label(udf_ui::type_name(d.data_type));
+                            ui.label(told(udf_ui::type_name(d.data_type)));
                             ui.label(value.map_or("", |v| v.value.as_str()));
                             // SAM's own: the value is edited in the reviewed field draft (edits the cell in place).
-                            if !subject_id.is_empty() && ui.small_button(format!("Edit {}", d.name)).clicked() {
+                            if !subject_id.is_empty() && ui.small_button(trs(format!("Edit {}", d.name))).clicked() {
                                 open_value = Some(d.id.clone());
                             }
                             ui.end_row();
@@ -55,7 +56,7 @@ crate::layout::table_grid(("subject-udf-rows", subject.label())).num_columns(4).
                 open_manager = true;
             }
             ui.add_space(60.);
-            ui.checkbox(&mut hide, "Hide empty rows");
+            ui.checkbox(&mut hide, tr("Hide empty rows"));
         });
         ui.data_mut(|d| d.insert_temp(hide_key, hide));
         if open_manager || open_value.is_some() {

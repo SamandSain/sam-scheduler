@@ -3,6 +3,7 @@
 //! Assign adds the selected resource to the activity at once with the standard default units (one unit an hour over the
 //! Original Duration), and the window stays open for the next one; Remove takes an assigned one off. Every change is
 //! the same reviewed command the Resources tab sends.
+use crate::lang::{told, tr, trs};
 use crate::{app::App, grid_role::GridRole};
 use eframe::egui;
 use sam_domain::{assignments::ResourceAssignment, workspace::ResourceType};
@@ -71,24 +72,24 @@ fn display_caption(p: &Picker, noun: &str) -> String {
 
 /// The Display menu's items.
 fn display_items(ui: &mut egui::Ui, p: &mut Picker, noun: &str, one: &str) {
-    ui.menu_button("Columns", |ui| {
+    ui.menu_button(tr("Columns"), |ui| {
         for column in [format!("{one} ID"), format!("{one} Name")] {
             let mut on = true;
-            ui.add_enabled(false, egui::Checkbox::new(&mut on, column)).on_disabled_hover_text("SAM's Assign windows list these two columns.");
+            ui.add_enabled(false, egui::Checkbox::new(&mut on, column)).on_disabled_hover_text(tr("SAM's Assign windows list these two columns."));
         }
     });
-    ui.add_enabled(false, crate::kit::cmd("Table Font and Row...")).on_disabled_hover_text("SAM's lists keep one font and row height.");
+    ui.add_enabled(false, crate::kit::cmd("Table Font and Row...")).on_disabled_hover_text(tr("SAM's lists keep one font and row height."));
     crate::kit::rule(ui);
-    ui.menu_button("Filter By", |ui| {
+    ui.menu_button(tr("Filter By"), |ui| {
         for (scope, label) in [(Scope::CurrentProject, format!("Current Project's {noun}")), (Scope::All, format!("All {noun}"))] {
-            if ui.selectable_label(p.scope == scope, label).clicked() {
+            if ui.selectable_label(p.scope == scope, told(label)).clicked() {
                 p.scope = scope;
                 ui.close();
             }
         }
     });
-    ui.menu_button("Group and Sort By", |ui| {
-        ui.add_enabled(false, crate::kit::cmd("Default")).on_disabled_hover_text("SAM lists them by ID.");
+    ui.menu_button(tr("Group and Sort By"), |ui| {
+        ui.add_enabled(false, crate::kit::cmd("Default")).on_disabled_hover_text(tr("SAM lists them by ID."));
     });
     crate::kit::rule(ui);
     let flat = "SAM lists them in one level: nothing to expand or collapse";
@@ -133,8 +134,9 @@ pub(crate) fn show_buttons(ui: &mut egui::Ui, p: &mut Picker, noun: &str, one: &
                 ui.add_space(crate::layout::SP_XS);
                 ui.horizontal(|ui| {
                     ui.add_space(crate::layout::SP_SM);
-                    let caption = ui.label("Search");
-                    ui.add(egui::TextEdit::singleline(&mut p.search).desired_width(width - 80.)).labelled_by(caption.id);
+                    let caption = ui.label(tr("Search"));
+                    let first = ui.add(egui::TextEdit::singleline(&mut p.search).desired_width(width - 80.)).labelled_by(caption.id);
+                    crate::kit::first_field(ui, &first);
                 });
                 ui.add_space(crate::layout::SP_XS);
                 let selected = p.selected.clone();
@@ -264,12 +266,12 @@ impl App {
             crate::theme::heading(ui, "Assign Resources");
             pressed = show(ui, &mut w.picker, "Resources", "Resource", &rows, [can_assign, can_remove, can_replace], &replace_why, RESOURCES_HELP);
             if let Some(why) = &refusal {
-                ui.label(why);
+                ui.label(told(why));
             }
             if let Some((old, new)) = &w.ask {
                 use sam_domain::user_preferences::ReplaceBasis;
                 ui.add_space(crate::layout::SP_SM);
-                ui.label(format!("Replace {old} with {new}: which Units/Time and overtime factor does the assignment take?"));
+                ui.label(trs(format!("Replace {old} with {new}: which Units/Time and overtime factor does the assignment take?")));
                 ui.horizontal(|ui| {
                     if ui.add(crate::kit::cmd("Keep the assignment's")).clicked() { answer = Some(Some(ReplaceBasis::Current)); }
                     if ui.add(crate::kit::cmd("Take the new resource's")).clicked() { answer = Some(Some(ReplaceBasis::NewResource)); }
@@ -278,8 +280,8 @@ impl App {
             }
             if let Some(m) = &w.message {
                 match m {
-                    Ok(t) => ui.label(t),
-                    Err(t) => ui.colored_label(crate::theme::CRITICAL, t),
+                    Ok(t) => ui.label(told(t)),
+                    Err(t) => ui.colored_label(crate::theme::CRITICAL, told(t)),
                 };
             }
         });

@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs};
 use crate::{app::App, planner_table::{self, Row}, print::{self, Fit, Order, PageSetup, Paper}};
 use eframe::egui;
 use sam_domain::planner_profiles::{Column, Layout, View};
@@ -13,23 +14,23 @@ pub(crate) fn read_file(path: &str) -> Result<Vec<u8>, String> {
 }
 
 pub(crate) fn page_setup(ui: &mut egui::Ui, setup: &mut PageSetup) {
-    egui::ComboBox::from_label("Paper").selected_text(setup.paper.label()).show_ui(ui, |ui| {
-        for paper in Paper::ALL { ui.selectable_value(&mut setup.paper, paper, paper.label()); }
+    egui::ComboBox::from_label(tr("Paper")).selected_text(told(setup.paper.label())).show_ui(ui, |ui| {
+        for paper in Paper::ALL { ui.selectable_value(&mut setup.paper, paper, told(paper.label())); }
     });
     ui.horizontal(|ui| {
-        ui.radio_value(&mut setup.landscape, false, "Portrait");
-        ui.radio_value(&mut setup.landscape, true, "Landscape");
+        ui.radio_value(&mut setup.landscape, false, tr("Portrait"));
+        ui.radio_value(&mut setup.landscape, true, tr("Landscape"));
         ui.add(egui::DragValue::new(&mut setup.margin_mm).range(5.0..=50.0).suffix(" mm margins"));
     });
     let timescale = setup.part != print::Part::TableOnly;
     scaling(ui, setup, timescale);
     ui.horizontal(|ui| {
-        ui.radio_value(&mut setup.order, Order::DownThenOver, "Down, then over");
-        ui.radio_value(&mut setup.order, Order::OverThenDown, "Over, then down");
+        ui.radio_value(&mut setup.order, Order::DownThenOver, tr("Down, then over"));
+        ui.radio_value(&mut setup.order, Order::OverThenDown, tr("Over, then down"));
     });
     crate::dialogs::text_field(ui, "Header", &mut setup.header);
     crate::dialogs::text_field(ui, "Footer", &mut setup.footer);
-    ui.small("In headers and footers, {project} shows the project name, {page} the page number, {pages} the number of pages and {date} the date.");
+    ui.small(tr("In headers and footers, {project} shows the project name, {page} the page number, {pages} the number of pages and {date} the date."));
 }
 
 /// The standard Page tab Scaling (the standard help): Adjust to N% normal size, Fit to N page(s) wide by N tall, and, where a
@@ -53,21 +54,21 @@ pub(crate) fn scaling(ui: &mut egui::Ui, setup: &mut PageSetup, timescale: bool)
     // the next, so these rows line up with every other box of the window (Paper size, Width, Height).
     use crate::kit::align_cell as cell;
     ui.horizontal(|ui| {
-        cell(ui, 0, |ui| ui.radio_value(&mut mode, 0, "Adjust to:"));
-        cell(ui, 1, |ui| ui.add(egui::DragValue::new(&mut percent).range(10..=400)).accessible_name("Adjust to percent normal size"));
-        cell(ui, 2, |ui| ui.label("% normal size"));
+        cell(ui, 0, |ui| ui.radio_value(&mut mode, 0, tr("Adjust to:")));
+        cell(ui, 1, |ui| ui.add(egui::DragValue::new(&mut percent).range(10..=400)).accessible_name(tr("Adjust to percent normal size")));
+        cell(ui, 2, |ui| ui.label(tr("% normal size")));
     });
     ui.horizontal(|ui| {
-        cell(ui, 0, |ui| ui.radio_value(&mut mode, 1, "Fit to:"));
-        cell(ui, 1, |ui| ui.add(egui::DragValue::new(&mut wide).range(1..=50)).accessible_name("Fit to pages wide"));
-        cell(ui, 2, |ui| ui.label("page(s) wide by"));
-        cell(ui, 3, |ui| ui.add(egui::DragValue::new(&mut tall).range(1..=50)).accessible_name("Fit to pages tall"));
-        cell(ui, 4, |ui| ui.label("tall"));
+        cell(ui, 0, |ui| ui.radio_value(&mut mode, 1, tr("Fit to:")));
+        cell(ui, 1, |ui| ui.add(egui::DragValue::new(&mut wide).range(1..=50)).accessible_name(tr("Fit to pages wide")));
+        cell(ui, 2, |ui| ui.label(tr("page(s) wide by")));
+        cell(ui, 3, |ui| ui.add(egui::DragValue::new(&mut tall).range(1..=50)).accessible_name(tr("Fit to pages tall")));
+        cell(ui, 4, |ui| ui.label(tr("tall")));
     });
     ui.horizontal(|ui| {
-        cell(ui, 0, |ui| ui.add_enabled_ui(timescale || mode == 2, |ui| ui.radio_value(&mut mode, 2, "Fit timescale to:")));
-        cell(ui, 1, |ui| ui.add_enabled(timescale || mode == 2, egui::DragValue::new(&mut across).range(1..=50)).accessible_name("Fit timescale to pages wide"));
-        cell(ui, 2, |ui| ui.label("page(s) wide"));
+        cell(ui, 0, |ui| ui.add_enabled_ui(timescale || mode == 2, |ui| ui.radio_value(&mut mode, 2, tr("Fit timescale to:"))));
+        cell(ui, 1, |ui| ui.add_enabled(timescale || mode == 2, egui::DragValue::new(&mut across).range(1..=50)).accessible_name(tr("Fit timescale to pages wide")));
+        cell(ui, 2, |ui| ui.label(tr("page(s) wide")));
     });
     setup.fit = match mode {
         0 => Fit::Percent(percent),
@@ -102,8 +103,8 @@ impl Job {
     pub(crate) fn new(app: &App, view: View, setup: &PageSetup, layout: &Layout) -> Result<Self, String> {
         layout.validate(view)?;
         let rows = planner_table::arrange(planner_table::rows(app, view).0, layout);
-        let title = if view == View::Projects { view.label().into() } else {
-            app.session.as_ref().map_or_else(|| view.label().into(), |s| format!("{} \u{b7} {}", s.document().name, view.label()))
+        let title = if view == View::Projects { tr(view.label()).into() } else {
+            app.session.as_ref().map_or_else(|| tr(view.label()).into(), |s| format!("{} \u{b7} {}", s.document().name, tr(view.label())))
         };
         let (printed, time) = print::printed_now();
         let title_column = planner_table::title_column(&layout.columns);
@@ -120,10 +121,10 @@ impl Job {
         }).collect();
         let sheet = print::TableSheet {
             title: title.clone(),
-            layout: view.label().to_owned(),
+            layout: tr(view.label()).to_owned(),
             printed,
             time,
-            columns: layout.columns.iter().map(|c| (planner_table::caption(view, *c).to_owned(), column_width(*c) * 0.75)).collect(),
+            columns: layout.columns.iter().map(|c| (tr(planner_table::caption(view, *c)).to_owned(), column_width(*c) * 0.75)).collect(),
             lines,
             chart: view == View::Projects,
         };
@@ -141,16 +142,16 @@ impl Job {
 pub(crate) fn print_controls(app: &mut App, ui: &mut egui::Ui, view: View, setup: &PageSetup, layout: &Layout) -> bool {
     let job = match Job::new(app, view, setup, layout) {
         Ok(job) => job,
-        Err(e) => { ui.colored_label(crate::theme::CRITICAL, e); return false; }
+        Err(e) => { ui.colored_label(crate::theme::CRITICAL, told(e)); return false; }
     };
     let pages = job.laid.pages.len();
-    ui.label(format!("{pages} page(s) \u{b7} {} down \u{d7} {} across", job.laid.plan.pages_down, job.laid.plan.pages_across));
-    ui.collapsing("Page Preview", |ui| {
+    ui.label(trs(format!("{pages} page(s) \u{b7} {} down \u{d7} {} across", job.laid.plan.pages_down, job.laid.plan.pages_across)));
+    ui.collapsing(tr("Page Preview"), |ui| {
         let id = egui::Id::unique(("planner-print-preview", view.label()));
         let mut page = ui.data_mut(|data| data.get_temp::<usize>(id).unwrap_or(1)).clamp(1, pages);
         ui.horizontal(|ui| {
             ui.add(egui::DragValue::new(&mut page).range(1..=pages).prefix("Page "));
-            ui.label(format!("of {pages}"));
+            ui.label(trs(format!("of {pages}")));
         });
         ui.data_mut(|data| data.insert_temp(id, page));
         let (width, height) = (job.laid.frame.page_w, job.laid.frame.page_h);
@@ -170,8 +171,8 @@ pub(crate) fn print_controls(app: &mut App, ui: &mut egui::Ui, view: View, setup
         let id = egui::Id::unique(("planner-pdf", view.label()));
         let mut path = ui.data_mut(|data| data.get_temp::<String>(id).unwrap_or_default());
         // The PDF's file box, named by its caption.
-        let caption = ui.label("PDF File");
-        ui.add(egui::TextEdit::singleline(&mut path)).labelled_by(caption.id).accessible_name("PDF File");
+        let caption = ui.label(tr("PDF File"));
+        ui.add(egui::TextEdit::singleline(&mut path)).labelled_by(caption.id).accessible_name(tr("PDF File"));
         ui.data_mut(|data| data.insert_temp(id, path.clone()));
         if ui.add(crate::kit::cmd("Save PDF")).clicked() {
             let path = Path::new(&path);
@@ -192,7 +193,7 @@ mod tests {
     fn sheet(lines: Vec<TableLine>, chart: bool) -> TableSheet {
         TableSheet {
             title: "Projects".into(), layout: "Classic".into(), printed: "24-Nov-26".into(), time: "09:35".into(),
-            columns: vec![("Project ID".into(), 95.), ("Project Name".into(), 135.)], lines, chart,
+            columns: vec![(tr("Project ID").into(), 95.), (tr("Project Name").into(), 135.)], lines, chart,
         }
     }
     fn texts(marks: &[Mark]) -> Vec<&str> {

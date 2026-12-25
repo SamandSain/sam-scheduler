@@ -3,6 +3,7 @@
 //! `ReadScope::Admin`; stored passwords are never part of the snapshot. The "Change a
 //! security or settings row" panel (gap audit item 12) changes one row through the reviewed
 //! writer: read the current row, Preview every row it would write, then Commit exactly that
+use crate::lang::{told, tr, trs, word};
 use eframe::egui;
 use sam_commands::compat_database::{self, Change, Evaluation, Operation, Plan, WriteRow};
 use sam_commands::{compat_security, compat_settings};
@@ -98,16 +99,16 @@ impl AdminDiagnostics {
 
     /// Draws the diagnostics; returns a request for the dialog's worker when the change panel asks for one.
     pub(crate) fn show(&mut self, ui: &mut egui::Ui, catalog: Option<&Catalog>) -> Option<AdminRequest> {
-        ui.label("Read from the open database. Stored passwords are never read. Changes are made only through Preview and Commit below.");
+        ui.label(tr("Read from the open database. Stored passwords are never read. Changes are made only through Preview and Commit below."));
         if !self.tables.missing.is_empty() {
-            ui.label(format!("Not in this database: {}", self.tables.missing.join(", ")));
+            ui.label(trs(format!("Not in this database: {}", self.tables.missing.join(", "))));
         }
-        ui.collapsing("Enterprise user access", |ui| self.show_identity(ui, catalog));
-        ui.collapsing("Source settings", |ui| show_settings(ui, &self.settings));
+        ui.collapsing(tr("Enterprise user access"), |ui| self.show_identity(ui, catalog));
+        ui.collapsing(tr("Source settings"), |ui| show_settings(ui, &self.settings));
         let mut request = None;
         // MVP: writing into a database is off (sam_storage::compat_write::writes_enabled).
         if sam_storage::compat_write::writes_enabled() {
-            ui.collapsing("Change an enterprise security or settings row", |ui| request = self.show_editor(ui));
+            ui.collapsing(tr("Change an enterprise security or settings row"), |ui| request = self.show_editor(ui));
         }
         request
     }
@@ -148,11 +149,11 @@ impl AdminDiagnostics {
 
     fn show_editor(&mut self, ui: &mut egui::Ui) -> Option<AdminRequest> {
         let tables = compat_database::ADMIN_TABLES;
-        ui.small("One row at a time. Read the current row, Preview what would be written, then Commit exactly that preview. The enterprise user name above writes the change and must hold the Admin Superuser profile, except for its own settings rows.");
+        ui.small(tr("One row at a time. Read the current row, Preview what would be written, then Commit exactly that preview. The enterprise user name above writes the change and must hold the Admin Superuser profile, except for its own settings rows."));
         let editor = &mut self.editor;
         let mut changed = false;
         let before = editor.table;
-        egui::ComboBox::from_label("Table")
+        egui::ComboBox::from_label(tr("Table"))
 .selected_text(format!("{} ({})", tables[editor.table].name, tables[editor.table].plan))
 .show_ui(ui, |ui| {
                 for (index, table) in tables.iter().enumerate() {
@@ -169,7 +170,7 @@ impl AdminDiagnostics {
         }
         ui.horizontal(|ui| {
             for operation in table.operations {
-                changed |= ui.radio_value(&mut editor.operation, *operation, operation_label(*operation)).changed();
+                changed |= ui.radio_value(&mut editor.operation, *operation, told(operation_label(*operation))).changed();
             }
         });
         let key_columns: Vec<&str> = table.key.split_whitespace().collect();
@@ -180,26 +181,26 @@ impl AdminDiagnostics {
                 ui.end_row();
             }
             if editor.operation != Operation::Delete && !table.columns.is_empty() {
-                ui.label("Column");
+                ui.label(tr("Column"));
                 let mut column = editor.column.min(table.columns.len() - 1);
                 egui::ComboBox::from_id_salt("compat-admin-change-column")
-.selected_text(table.columns[column])
+.selected_text(word(table.columns[column]))
 .show_ui(ui, |ui| {
                         for (index, name) in table.columns.iter().enumerate() {
-                            ui.selectable_value(&mut column, index, *name);
+                            ui.selectable_value(&mut column, index, word(*name));
                         }
-                    }).response.accessible_name("Column");
+                    }).response.accessible_name(tr("Column"));
                 changed |= column != editor.column;
                 editor.column = column;
                 ui.end_row();
-                ui.label("New value");
+                ui.label(tr("New value"));
                 ui.horizontal(|ui| {
                     changed |= ui.add_enabled(!editor.empty, egui::TextEdit::singleline(&mut editor.value)).changed();
-                    changed |= ui.checkbox(&mut editor.empty, "Empty").changed();
+                    changed |= ui.checkbox(&mut editor.empty, tr("Empty")).changed();
                 });
                 ui.end_row();
             }
-            let caption = ui.label("Write time");
+            let caption = ui.label(tr("Write time"));
             changed |= ui.add(crate::date_picker::DateEdit::new(&mut editor.stamp, crate::date_picker::Kind::DateTimeSeconds).name("Write time")).labelled_by(caption.id).changed();
             ui.end_row();
         });
@@ -227,7 +228,7 @@ impl AdminDiagnostics {
             let ready = key_complete && !actor.is_empty() && (!needs_base || base_matches);
             if ui
 .add_enabled(ready, crate::kit::cmd("Preview"))
-.on_disabled_hover_text("Enter the enterprise user name above and the complete key, and read the current row first.")
+.on_disabled_hover_text(tr("Enter the enterprise user name above and the complete key, and read the current row first."))
 .clicked()
             {
                 let mut values = WriteRow::new();
@@ -258,7 +259,7 @@ impl AdminDiagnostics {
         }
         if let Some((plan, evaluation)) = &editor.reviewed {
             crate::kit::rule(ui);
-            crate::theme::strong(ui, "Preview: every row this change writes");
+            crate::theme::strong(ui, tr("Preview: every row this change writes"));
             for row in &evaluation.rows {
                 ui.label(format!("{} {} {}", operation_label(row.operation), row.table, keys(&row.key)));
                 let empty = WriteRow::new();
@@ -269,17 +270,17 @@ impl AdminDiagnostics {
                     }
                 }
                 if row.after.is_none() {
-                    ui.small("  removed");
+                    ui.small(tr("  removed"));
                 } else if row.soft_delete {
-                    ui.small("  marked deleted");
+                    ui.small(tr("  marked deleted"));
                 }
             }
-            if ui.add(crate::kit::cmd("Commit")).on_hover_text("Writes exactly this Preview, or nothing if anything changed since.").clicked() {
+            if ui.add(crate::kit::cmd("Commit")).on_hover_text(tr("Writes exactly this Preview, or nothing if anything changed since.")).clicked() {
                 request = Some(AdminRequest::Commit(plan.clone(), evaluation.sha256.clone()));
             }
         }
         if let Some(done) = &editor.done {
-            ui.label(done.as_str());
+            ui.label(told(done.as_str()));
         }
         unverified(ui, WRITE_UNVERIFIED);
         request
@@ -287,7 +288,7 @@ impl AdminDiagnostics {
 
     fn show_identity(&mut self, ui: &mut egui::Ui, catalog: Option<&Catalog>) {
         ui.horizontal(|ui| {
-            let label = ui.label("Enterprise user name");
+            let label = ui.label(tr("Enterprise user name"));
             let edited = ui.add(egui::TextEdit::singleline(&mut self.user_name)).labelled_by(label.id).changed();
             if edited {
                 self.identity = None;
@@ -299,21 +300,21 @@ impl AdminDiagnostics {
         match &self.identity {
             None => {}
             Some(Err(error)) => {
-                ui.label(error);
+                ui.label(told(error));
             }
             Some(Ok(identity)) => {
-                ui.label(format!(
+                ui.label(trs(format!(
                     "{} (user {}) · security profile {} · all resources: {}",
                     identity.user_name,
                     identity.user_id,
                     identity.profile_id.map_or_else(|| "none".to_owned(), |id| id.to_string()),
                     if identity.all_resources { "yes" } else { "no" }
-));
+)));
                 let allowed = identity.global_privileges.values().filter(|allowed| **allowed).count();
-                ui.label(format!(
+                ui.label(trs(format!(
                     "Global privileges: {} read, {allowed} allowed. SAM maps no privilege numbers yet: only the Admin Superuser profile may change security and settings rows here, and project writes check the user and its grants.",
                     identity.global_privileges.len()
-));
+)));
                 if let Some(catalog) = catalog {
                     let visible: Vec<&str> = catalog
 .projects
@@ -321,22 +322,22 @@ impl AdminDiagnostics {
 .filter(|project| identity.may_see_project(project.source_id))
 .map(|project| project.code.as_str())
 .collect();
-                    ui.label(format!(
+                    ui.label(trs(format!(
                         "Listed projects this user may open: {}",
                         if visible.is_empty() { "none".to_owned() } else { visible.join(", ") }
-));
+)));
                 }
                 egui::ScrollArea::vertical().id_salt("compat-admin-grants").max_height(140.).show(ui, |ui| {
                     crate::layout::table_grid("compat-admin-grant-grid").striped(true).show(ui, |ui| {
-                        crate::theme::strong(ui, "Project");
-                        crate::theme::strong(ui, "WBS");
-                        crate::theme::strong(ui, "Access");
-                        crate::theme::strong(ui, "OBS owners");
+                        crate::theme::strong(ui, tr("Project"));
+                        crate::theme::strong(ui, tr("WBS"));
+                        crate::theme::strong(ui, tr("Access"));
+                        crate::theme::strong(ui, tr("OBS owners"));
                         ui.end_row();
                         for grant in &identity.grants {
                             ui.label(grant.proj_id.to_string());
                             ui.label(grant.wbs_id.map_or_else(|| "whole project".to_owned(), |id| id.to_string()));
-                            ui.label(if grant.allowed { "allowed" } else { "refused" });
+                            ui.label(if grant.allowed { tr("allowed") } else { tr("refused") });
                             let owners = identity
 .obs_by_project
 .get(&grant.proj_id)
@@ -349,7 +350,7 @@ impl AdminDiagnostics {
                 });
                 if !identity.resource_roots.is_empty() {
                     let roots: Vec<String> = identity.resource_roots.iter().map(i64::to_string).collect();
-                    ui.label(format!("Resource security roots: {}", roots.join(", ")));
+                    ui.label(trs(format!("Resource security roots: {}", roots.join(", "))));
                 }
                 unverified(ui, identity.unverified.as_slice());
             }
@@ -366,12 +367,12 @@ fn effect(effect: compat_settings::Effect) -> &'static str {
 }
 
 fn show_settings(ui: &mut egui::Ui, settings: &compat_settings::Settings) {
-    ui.label(format!("Settings version {}", settings.revision));
+    ui.label(trs(format!("Settings version {}", settings.revision)));
     egui::ScrollArea::vertical().id_salt("compat-admin-settings").max_height(220.).show(ui, |ui| {
         crate::layout::table_grid("compat-admin-prefs").striped(true).show(ui, |ui| {
-            crate::theme::strong(ui, "Admin preference");
-            crate::theme::strong(ui, "Value");
-            crate::theme::strong(ui, "Effect");
+            crate::theme::strong(ui, tr("Admin preference"));
+            crate::theme::strong(ui, tr("Value"));
+            crate::theme::strong(ui, tr("Effect"));
             ui.end_row();
             for preference in &settings.admin {
                 ui.label(preference.name.as_str());
@@ -383,10 +384,10 @@ fn show_settings(ui: &mut egui::Ui, settings: &compat_settings::Settings) {
         if !settings.scoped.is_empty() {
             crate::kit::rule(ui);
             crate::layout::table_grid("compat-admin-scoped").striped(true).show(ui, |ui| {
-                crate::theme::strong(ui, "Scope");
-                crate::theme::strong(ui, "Namespace");
-                crate::theme::strong(ui, "Setting");
-                crate::theme::strong(ui, "Value");
+                crate::theme::strong(ui, tr("Scope"));
+                crate::theme::strong(ui, tr("Namespace"));
+                crate::theme::strong(ui, tr("Setting"));
+                crate::theme::strong(ui, tr("Value"));
                 ui.end_row();
                 for scoped in &settings.scoped {
                     ui.label(scoped.user_id.map_or_else(|| "global".to_owned(), |id| format!("user {id}")));
@@ -405,23 +406,23 @@ fn show_settings(ui: &mut egui::Ui, settings: &compat_settings::Settings) {
         if !settings.labels.is_empty() {
             crate::kit::rule(ui);
             for label in &settings.labels {
-                ui.label(format!("{}.{} is labelled \"{}\"", label.table, label.column, label.label));
+                ui.label(trs(format!("{}.{} is labelled \"{}\"", label.table, label.column, label.label)));
             }
         }
         for term in &settings.industry_terms {
             ui.label(format!("{}: {}", term.name, term.value.as_deref().unwrap_or("")));
         }
         for (table, rows) in &settings.retained_rows {
-            ui.label(format!("{table}: {rows} rows kept as read"));
+            ui.label(trs(format!("{table}: {rows} rows kept as read")));
         }
     });
     unverified(ui, settings.unverified.as_slice());
 }
 
 fn unverified(ui: &mut egui::Ui, notes: &[&str]) {
-    ui.collapsing("Rules not yet confirmed", |ui| {
+    ui.collapsing(tr("Rules not yet confirmed"), |ui| {
         for note in notes {
-            ui.label(*note);
+            ui.label(told(*note));
         }
     });
 }

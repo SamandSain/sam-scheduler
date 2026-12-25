@@ -3,6 +3,7 @@
 //!
 //! Each choice in the window is saved when it is made, and the server says in words what is true then. A person who may not
 //! share sees whose project it is and can still copy its address.
+use crate::lang::{told, tr, trs, word};
 use crate::{app::{Action, App}, dialogs::Dialog, jobs::{job, spawn, wait}, kit::{self, Btn}, layout::{SP_MD, SP_SM, SP_XS}, theme};
 use eframe::egui::{self, Color32};
 use sam_domain::sharing::{self, Change, Changed, Person, Role, Sharing, Target, Team};
@@ -101,11 +102,11 @@ impl Share {
                 ui.set_width(WIDTH);
                 ui.spacing_mut().item_spacing.y = SP_XS;
                 match &self.sharing {
-                    None => { ui.label(if busy { "Reading who has this project…" } else { "Close this window and open it again to try once more." }); }
+                    None => { ui.label(if busy { tr("Reading who has this project…") } else { tr("Close this window and open it again to try once more.") }); }
                     Some(sharing) => ui.add_enabled_ui(!busy, |ui| {
                         if sharing.can_share { change = add_row(ui, &mut self.who, &mut self.role, sharing.outside); }
                         // One line of its own, so the window does not jump when an answer comes.
-                        ui.label(egui::RichText::new(if busy { "Saving…" } else { self.said.as_deref().unwrap_or(" ") }).color(theme::GREEN_TEXT));
+                        ui.label(egui::RichText::new(if busy { tr("Saving…") } else { self.said.as_deref().unwrap_or(" ") }).color(theme::GREEN_TEXT));
                         change = change.take().or(people(ui, sharing));
                         change = change.take().or(anyone_else(ui, sharing));
                     }).inner,
@@ -130,9 +131,9 @@ impl Share {
 /// The three roles in a list, `extra` under them. Returns what was picked.
 fn role_choice<T: Copy + PartialEq>(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug, named: egui::Id, now: &str, choices: &[(T, &str, &str)], held: T) -> Option<T> {
     let mut picked = None;
-    egui::ComboBox::from_id_salt(("share-role", id)).selected_text(now).width(ROLE_WIDTH).show_ui(ui, |ui| {
+    egui::ComboBox::from_id_salt(("share-role", id)).selected_text(word(now)).width(ROLE_WIDTH).show_ui(ui, |ui| {
         for (value, label, hint) in choices {
-            if ui.selectable_label(held == *value, *label).on_hover_text(*hint).clicked() { picked = Some(*value); }
+            if ui.selectable_label(held == *value, told(*label)).on_hover_text(told(*hint)).clicked() { picked = Some(*value); }
         }
     }).response.labelled_by(named);
     picked.filter(|value| *value != held)
@@ -145,13 +146,13 @@ const ROLES: [(Role, &str, &str); 3] = [(Role::Viewer, "Viewer", LOOKS), (Role::
 
 fn add_row(ui: &mut egui::Ui, who: &mut String, role: &mut Role, outside: bool) -> Option<Change> {
     let mut add = false;
-    let caption = ui.label(if outside { "Add people by email" } else { "Add people by account name or email" });
+    let caption = ui.label(if outside { tr("Add people by email") } else { tr("Add people by account name or email") });
     ui.horizontal(|ui| {
         let width = WIDTH - ROLE_WIDTH - 90.;
-        let field = ui.add_sized([width, ui.spacing().interact_size.y], egui::TextEdit::singleline(who).hint_text("name@company.com")).labelled_by(caption.id);
+        let field = ui.add_sized([width, ui.spacing().interact_size.y], egui::TextEdit::singleline(who).hint_text(tr("name@company.com"))).labelled_by(caption.id);
         add |= field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
         if let Some(picked) = role_choice(ui, "new", caption.id, role.label(), &ROLES, *role) { *role = picked; }
-        add |= ui.add_enabled(!who.trim().is_empty(), kit::cmd("Add")).on_disabled_hover_text("Type who to add.").clicked();
+        add |= ui.add_enabled(!who.trim().is_empty(), kit::cmd("Add")).on_disabled_hover_text(tr("Type who to add.")).clicked();
     });
     (add && !who.trim().is_empty()).then(|| Change::Add { who: who.trim().to_owned(), role: *role })
 }
@@ -165,8 +166,8 @@ fn line<R>(ui: &mut egui::Ui, mark: Option<(&str, Color32)>, title: &str, under:
             ui.set_width(WIDTH - ROLE_WIDTH - if mark.is_some() { 60. } else { 24. });
             ui.spacing_mut().item_spacing.y = 0.;
             if under.is_empty() { ui.add_space(8.); }
-            let title = ui.add(egui::Label::new(title).truncate());
-            if !under.is_empty() { ui.add(egui::Label::new(egui::RichText::new(under).size(theme::SMALL).color(theme::SECONDARY)).truncate()); }
+            let title = ui.add(egui::Label::new(told(title)).truncate());
+            if !under.is_empty() { ui.add(egui::Label::new(egui::RichText::new(told(under)).size(theme::SMALL).color(theme::SECONDARY)).truncate()); }
             title.id
         }).inner;
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| end(ui, text)).inner
@@ -176,15 +177,15 @@ fn line<R>(ui: &mut egui::Ui, mark: Option<(&str, Color32)>, title: &str, under:
 fn people(ui: &mut egui::Ui, sharing: &Sharing) -> Option<Change> {
     let mut change = None;
     ui.add_space(SP_SM);
-    theme::strong(ui, "People with access");
-    if sharing.people.is_empty() { ui.label(egui::RichText::new("You opened this project with a link.").color(theme::SECONDARY)); }
+    theme::strong(ui, tr("People with access"));
+    if sharing.people.is_empty() { ui.label(egui::RichText::new(tr("You opened this project with a link.")).color(theme::SECONDARY)); }
     egui::ScrollArea::vertical().id_salt("share-people").max_height(230.).auto_shrink([false, true]).show(ui, |ui| {
         for person in &sharing.people {
             let title = if person.you { format!("{} (you)", person.name) } else { person.name.clone() };
             let colour = crate::live_ui::colour_for(&person.account);
             line(ui, Some((&crate::live_ui::initials(&person.name), colour)), &title, &about(person), |ui, named| {
-                if person.owner { ui.label("Owner"); return; }
-                if !sharing.can_share || person.you || person.fixed { ui.label(person.role.label()); return; }
+                if person.owner { ui.label(tr("Owner")); return; }
+                if !sharing.can_share || person.you || person.fixed { ui.label(told(person.role.label())); return; }
                 let held = if person.waits_to_edit { Role::Editor } else { person.role };
                 let choices: Vec<(Option<Role>, &str, &str)> = ROLES.iter().map(|(role, label, hint)| (Some(*role), *label, *hint)).chain([(None, "Remove", "Takes the project away from them again")]).collect();
                 match role_choice(ui, &person.account, named, held.label(), &choices, Some(held)) {
@@ -212,7 +213,7 @@ fn about(person: &Person) -> String {
 fn anyone_else(ui: &mut egui::Ui, sharing: &Sharing) -> Option<Change> {
     let mut change = None;
     ui.add_space(SP_MD);
-    theme::strong(ui, "Who can open it");
+    theme::strong(ui, tr("Who can open it"));
     let (team, closed) = match sharing.team {
         Team::Everybody => ("Everyone on your team", "Your team and the people above"),
         Team::Administrators => ("Administrators", "Administrators and the people above"),
@@ -235,11 +236,11 @@ fn anyone_else(ui: &mut egui::Ui, sharing: &Sharing) -> Option<Change> {
     });
     if sharing.can_decide {
         let (mut costs, mut editors) = (sharing.show_costs, sharing.editors_share);
-        if sharing.outside && ui.checkbox(&mut costs, "Show costs and rates to people outside your team").changed() { change = Some(Change::Costs { shown: costs }); }
-        if ui.checkbox(&mut editors, "Editors can share this project").changed() { change = Some(Change::EditorsShare { on: editors }); }
+        if sharing.outside && ui.checkbox(&mut costs, tr("Show costs and rates to people outside your team")).changed() { change = Some(Change::Costs { shown: costs }); }
+        if ui.checkbox(&mut editors, tr("Editors can share this project")).changed() { change = Some(Change::EditorsShare { on: editors }); }
     } else if !sharing.can_share {
         let owner = sharing.people.iter().find(|p| p.owner).map_or("its owner", |p| p.name.as_str());
-        ui.label(egui::RichText::new(format!("To share it with somebody else, ask {owner} or an administrator.")).color(theme::SECONDARY));
+        ui.label(egui::RichText::new(trs(format!("To share it with somebody else, ask {owner} or an administrator."))).color(theme::SECONDARY));
     }
     change
 }
@@ -265,9 +266,9 @@ impl App {
         if !self.can_share_project() { return; }
         let visiting = self.visiting();
         let (caption, hint) = if visiting { ("Sign In", "Sign in to comment, to edit, or to keep this project among yours") } else { ("Share", "Choose who can open this project, and what they can do") };
-        let text = egui::RichText::new(caption).color(theme::BLUE_DEEP).family(theme::semibold(theme::BODY).family);
+        let text = egui::RichText::new(told(caption)).color(theme::BLUE_DEEP).family(theme::semibold(theme::BODY).family);
         ui.spacing_mut().button_padding = egui::vec2(SP_MD, SP_XS);
-        if ui.add(egui::Button::new(text).fill(theme::CANVAS).corner_radius(4)).on_hover_text(hint).clicked() {
+        if ui.add(egui::Button::new(text).fill(theme::CANVAS).corner_radius(4)).on_hover_text(told(hint)).clicked() {
             if visiting {
                 let mut window = crate::sign_in_ui::SignIn::new(self.lan.target().0);
                 window.target = self.visited.clone().map(Target::Link);

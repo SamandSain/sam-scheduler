@@ -4,6 +4,7 @@
 //! interface inventory. SAM's own labels.
 //!
 //! Not built: The standard Open Last, which needs a record of the last project used; SAM keeps none yet.
+use crate::lang::tr;
 use eframe::egui;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -32,7 +33,7 @@ pub(crate) fn show(ui: &mut egui::Ui, has_projects: bool) -> Option<Choice> {
         choice = Some(Choice::New);
     }
     let open = ui.add_enabled_ui(has_projects, |ui| ui.add_sized(size, crate::kit::cmd("Open an existing project…"))).inner;
-    if open.on_disabled_hover_text("This workspace has no saved projects yet. Create one first.").clicked() {
+    if open.on_disabled_hover_text(tr("This workspace has no saved projects yet. Create one first.")).clicked() {
         choice = Some(Choice::Open);
     }
     // Shared-server windows are hidden in the first release (menus::SHARED_SERVER_UI).
@@ -40,7 +41,7 @@ pub(crate) fn show(ui: &mut egui::Ui, has_projects: bool) -> Option<Choice> {
         choice = Some(Choice::OpenShared);
     }
     ui.add_space(crate::layout::SP_XS);
-    ui.small("Turn this window off in Edit > User Preferences > Application.");
+    ui.small(tr("Turn this window off in Edit > User Preferences > Application."));
     if crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked() {
         choice = Some(Choice::Close);
     }

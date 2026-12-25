@@ -6,6 +6,7 @@
 //! Windows has, marks the default, and keeps the chosen printer for the Windows print dialog the Print buttons open
 //! (windows_print.rs passes it to both print scripts, which pre-select it). Paper and orientation stay in Page Setup,
 //! which SAM keeps per layout. The choice is a convenience file in the user's application data folder, never a record.
+use crate::lang::{told, tr};
 use crate::app::App;
 use eframe::egui;
 use std::path::PathBuf;
@@ -248,23 +249,23 @@ impl App {
             ui.set_min_width(420.);
             crate::theme::heading(ui, "Print Setup");
             match &w.printers {
-                None => { ui.horizontal(|ui| { ui.spinner(); ui.label("Looking for the printers installed on this computer…"); }); }
-                Some(Err(e)) => { ui.colored_label(crate::theme::CRITICAL, e); }
-                Some(Ok(p)) if p.names.is_empty() => { ui.label("No printer is installed in Windows. Save PDF still works from the Print window."); }
+                None => { ui.horizontal(|ui| { ui.spinner(); ui.label(tr("Looking for the printers installed on this computer…")); }); }
+                Some(Err(e)) => { ui.colored_label(crate::theme::CRITICAL, told(e)); }
+                Some(Ok(p)) if p.names.is_empty() => { ui.label(tr("No printer is installed in Windows. Save PDF still works from the Print window.")); }
                 Some(Ok(p)) => {
                     let current = w.chosen.clone().or_else(|| p.default.clone());
-                    let caption = ui.label("Name");
+                    let caption = ui.label(tr("Name"));
                     egui::ComboBox::from_id_salt("print-setup-printer").width(300.)
 .selected_text(current.clone().unwrap_or_else(|| "Windows default printer".into()))
 .show_ui(ui, |ui| {
                             for name in &p.names {
                                 let label = if p.default.as_deref() == Some(name) { format!("{name} (default)") } else { name.clone() };
-                                if ui.selectable_label(current.as_deref() == Some(name), label).clicked() {
+                                if ui.selectable_label(current.as_deref() == Some(name), told(label)).clicked() {
                                     w.chosen = Some(name.clone());
                                 }
                             }
                         }).response.labelled_by(caption.id);
-                    ui.weak("Paper size and orientation are set in Page Setup for each layout.");
+                    ui.weak(tr("Paper size and orientation are set in Page Setup for each layout."));
                 }
             }
             crate::kit::rule(ui);

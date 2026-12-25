@@ -20,6 +20,7 @@
 //!   WBS category values; Select assigns, Clear removes (`Command::SetWbsCategory`, the WBS route). The standard behaviour opens it by
 //!   double-clicking the WBS category column of the WBS window; SAM's WBS table has no configurable columns yet, so
 //!   it opens from the WBS element's right-click menu.
+use crate::lang::{told, tr, trs, word};
 #[cfg(target_arch = "wasm32")]
 use sam_commands::SessionLocal as _;
 use crate::grid_role::CellWidth;
@@ -121,8 +122,8 @@ impl LinkPicker {
         let pressed = crate::assign_picker::show_buttons(ui, &mut self.picker, "Activities", "Activity", &rows, [can_assign, can_remove, false], None, LINKS_HELP);
         if let Some(m) = &self.message {
             match m {
-                Ok(t) => ui.label(t),
-                Err(t) => ui.colored_label(crate::theme::CRITICAL, t),
+                Ok(t) => ui.label(told(t)),
+                Err(t) => ui.colored_label(crate::theme::CRITICAL, told(t)),
             };
         }
         if let Some((other, _)) = selected {
@@ -174,13 +175,13 @@ impl WbsMergeDelete {
         let parent = doc.input.wbs.iter().find(|w| w.id == self.id).and_then(|w| w.parent.clone()).unwrap_or_default();
         let parent_name = doc.wbs_names.get(&parent).cloned().unwrap_or_default();
         let (children, direct, all) = wbs_contents(doc, &self.id);
-        ui.label(format!("WBS {}  {name}: {children} child elements, {direct} activities directly under it, {all} in the branch.", self.id));
-        ui.radio_value(&mut self.choice, WbsChoice::Merge, format!("Merge into the parent {parent} {parent_name}"));
-        ui.small("Child elements take this element's place under the parent in their current order; its own activities move to the parent.");
-        ui.radio_value(&mut self.choice, WbsChoice::Delete, "Delete this element and all elements below it");
-        ui.small("Available only when the branch holds no activities. Relationships are never removed by this dialog.");
-        let enabled = self.choice == WbsChoice::Merge || all == 0;
-        let (ok, cancel) = crate::dialogs::footer_enabled(ui, "Apply", enabled);
+        ui.label(trs(format!("WBS {}  {name}: {children} child elements, {direct} activities directly under it, {all} in the branch.", self.id)));
+        ui.radio_value(&mut self.choice, WbsChoice::Merge, trs(format!("Merge into the parent {parent} {parent_name}")));
+        ui.small(tr("Child elements take this element's place under the parent in their current order; its own activities move to the parent."));
+        ui.radio_value(&mut self.choice, WbsChoice::Delete, tr("Delete this element and all elements below it"));
+        ui.small(tr("Available only when the branch holds no activities. Relationships are never removed by this dialog."));
+        let kept = self.choice != WbsChoice::Merge && all != 0;
+        let (ok, cancel) = crate::dialogs::footer_why(ui, "Apply", kept.then_some("This branch still has activities, so it cannot be deleted. Move them first, or merge the element."));
         if !ok {
             return (cancel, None);
         }
@@ -219,7 +220,7 @@ impl SelectByWbs {
         let Some(doc) = app.session.as_ref().map(|s| s.document()) else {
             return (crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(), None);
         };
-        ui.label("Select WBS");
+        ui.label(tr("Select WBS"));
         let depth = |id: &str| {
             let mut d = 0;
             let mut at = doc.input.wbs.iter().find(|w| w.id == id);
@@ -262,10 +263,10 @@ impl SelectByWbs {
                 }
             }
         });
-        ui.checkbox(&mut self.include_lower, "Include activities in lower WBS elements");
+        ui.checkbox(&mut self.include_lower, tr("Include activities in lower WBS elements"));
         let ids = activities_in(doc, &self.wbs, self.include_lower);
-        ui.label(format!("{} activities will be selected", ids.len()));
-        let (ok, cancel) = crate::dialogs::footer_enabled(ui, "Select", !ids.is_empty());
+        ui.label(trs(format!("{} activities will be selected", ids.len())));
+        let (ok, cancel) = crate::dialogs::footer_why(ui, "Select", ids.is_empty().then_some("There are no activities here. Choose another WBS element."));
         if !ok {
             return (cancel, None);
         }
@@ -302,16 +303,25 @@ impl StepTemplatePicker {
         } else {
             app.selected_activities.iter().cloned().collect()
         };
-        ui.label(format!("Selected activities: {}", targets.len()));
+        ui.label(trs(format!("Selected activities: {}", targets.len())));
         let list = templates(session);
         if list.is_empty() {
-            ui.label("No step templates yet. Create one in Enterprise > Activity Step Templates.");
+            ui.label(tr("No step templates yet. Create one in Enterprise > Activity Step Templates."));
         }
         for (id, name, n) in &list {
-            ui.radio_value(&mut self.template, id.clone(), format!("{id}  {name}  ({n} steps)"));
+            ui.radio_value(&mut self.template, id.clone(), trs(format!("{id}  {name}  ({n} steps)")));
         }
-        ui.small("The template's steps are added to each selected activity, not yet completed. If an activity already uses one of the step IDs, nothing is added.");
-        let (ok, cancel) = crate::dialogs::footer_enabled(ui, "Assign", !targets.is_empty() && list.iter().any(|t| t.0 == self.template));
+        ui.small(tr("The template's steps are added to each selected activity, not yet completed. If an activity already uses one of the step IDs, nothing is added."));
+        let why = if targets.is_empty() {
+            Some("Select the activities first, in the Activities window.")
+        } else if !list.is_empty() && !list.iter().any(|t| t.0 == self.template) {
+            Some("Choose a step template.")
+        } else if list.is_empty() {
+            Some("There is no step template to assign yet.")
+        } else {
+            None
+        };
+        let (ok, cancel) = crate::dialogs::footer_why(ui, "Assign", why);
         if !ok {
             return (cancel, None);
         }
@@ -375,7 +385,7 @@ impl WorkProducts {
             return (crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(), None);
         };
         if let Err(e) = activity_details::editable(doc) {
-            ui.colored_label(crate::theme::CRITICAL, e);
+            ui.colored_label(crate::theme::CRITICAL, told(e));
             return (crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(), None);
         }
         let list = documents(doc);
@@ -386,27 +396,27 @@ impl WorkProducts {
         let assigned = assigned_activities(doc, &self.document);
         let mut action: Option<(Edit, String)> = None;
         if list.is_empty() {
-            ui.label("This project has no work products or documents yet. Add one below.");
+            ui.label(tr("This project has no work products or documents yet. Add one below."));
         }
         egui::ScrollArea::vertical().id_salt("wp-documents").max_height(140.).show(ui, |ui| {
             for (id, name, location) in &list {
                 let shown = if location.is_empty() { format!("{id}  {name}") } else { format!("{id}  {name}  ({location})") };
-                ui.radio_value(&mut self.document, id.clone(), shown);
+                ui.radio_value(&mut self.document, id.clone(), word(shown));
             }
         });
         if !self.document.is_empty() {
             let launch = app.launch_target_for(&self.document);
-            if ui.add_enabled(launch.is_some(), crate::kit::cmd("Launch")).on_disabled_hover_text("The document has no private or public file location").clicked() {
+            if ui.add_enabled(launch.is_some(), crate::kit::cmd("Launch")).on_disabled_hover_text(tr("The document has no private or public file location")).clicked() {
                 app.launch_document_by_id(&self.document);
             }
         }
         if !self.document.is_empty() && ui.add(crate::kit::cmd("Remove document")).clicked() {
             action = Some((Edit::RemoveDocument { id: self.document.clone() }, "Document removed; Commit saves".into()));
         }
-        ui.collapsing("Add a work product or document", |ui| {
+        ui.collapsing(tr("Add a work product or document"), |ui| {
             crate::layout::form_grid("wp-new").num_columns(2).show(ui, |ui| {
                 for (label, value) in [("ID", &mut self.new_id), ("Title", &mut self.new_name), ("Description", &mut self.new_description), ("Location", &mut self.new_location)] {
-                    let l = ui.label(label);
+                    let l = ui.label(told(label));
                     ui.add(egui::TextEdit::singleline(value).cell_width(280.)).labelled_by(l.id);
                     ui.end_row();
                 }
@@ -430,10 +440,10 @@ impl WorkProducts {
         });
         if !self.document.is_empty() {
             crate::kit::rule(ui);
-            crate::theme::strong(ui, format!("Assign WBS or Activities: {}", self.document));
-            ui.small(format!("Assigned to {} activities. SAM assigns documents to activities; WBS elements are not offered.", assigned.len()));
+            crate::theme::strong(ui, trs(format!("Assign WBS or Activities: {}", self.document)));
+            ui.small(trs(format!("Assigned to {} activities. SAM assigns documents to activities; WBS elements are not offered.", assigned.len())));
             ui.horizontal(|ui| {
-                let l = ui.label("Find");
+                let l = ui.label(tr("Find"));
                 ui.text_edit_singleline(&mut self.search).labelled_by(l.id);
             });
             egui::ScrollArea::vertical().id_salt("wp-activities").max_height(220.).show(ui, |ui| {
@@ -441,7 +451,7 @@ impl WorkProducts {
                     let on = assigned.contains(&c.id);
                     ui.horizontal(|ui| {
                         ui.label(format!("{}  {}  [{}]{}", c.id, c.name, c.wbs, if on { "  assigned" } else { "" }));
-                        if ui.small_button(if on { "Remove" } else { "Assign" }).clicked() {
+                        if ui.small_button(if on { tr("Remove") } else { tr("Assign") }).clicked() {
                             let said = if on { format!("{} removed from {}; Commit saves", self.document, c.id) } else { format!("{} assigned to {}; Commit saves", self.document, c.id) };
                             action = Some((assignment_edit(&self.document, &c.id, on), said));
                         }
@@ -512,28 +522,28 @@ impl WbsCategoryPicker {
         let (category, values) = match &self.values {
             Ok((category, values)) => (category.clone(), values.clone()),
             Err(e) if crate::dialogs::browser_call::is_busy(e) => {
-                ui.label(e.as_str());
+                ui.label(told(e.as_str()));
                 return (crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(), None);
             }
             Err(e) => {
-                ui.colored_label(crate::theme::CRITICAL, format!("WBS category values unavailable: {e}"));
+                ui.colored_label(crate::theme::CRITICAL, trs(format!("WBS category values unavailable: {e}")));
                 return (crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(), None);
             }
         };
-        ui.label(format!("WBS {}  {name}", self.id));
+        ui.label(trs(format!("WBS {}  {name}", self.id)));
         ui.label(format!("{category}: {}", current.as_deref().unwrap_or("none assigned")));
         let heading = match self.sort {
             None => "Value",
             Some(true) => "Value (A to Z)",
             Some(false) => "Value (Z to A)",
         };
-        if ui.button(heading).on_hover_text("Click to sort the values").clicked() {
+        if ui.button(told(heading)).on_hover_text(tr("Click to sort the values")).clicked() {
             self.sort = Some(!self.sort.unwrap_or(false));
         }
         let mut picked = None;
         egui::ScrollArea::vertical().max_height(260.).show(ui, |ui| {
             if values.is_empty() {
-                ui.label("Admin Categories hold no WBS category values. Add them on the WBS Categories tab.");
+                ui.label(tr("Admin Categories hold no WBS category values. Add them on the WBS Categories tab."));
             }
             for value in category_rows(&values, self.sort) {
                 let row = crate::file_grid::row(ui, self.chosen.as_deref() == Some(value.as_str()), &value);

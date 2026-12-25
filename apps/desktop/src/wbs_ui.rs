@@ -30,7 +30,7 @@ impl App {
     }
 
     /// The selected node when it exists in the open project and is not the project root.
-    fn selected_wbs_below_root(&self, action: &str) -> Result<String, String> {
+    fn selected_wbs_below_root(&self, need: &str, root: &str) -> Result<String, String> {
         let session = self.require_wbs_window()?;
         let node = session
 .document()
@@ -38,15 +38,15 @@ impl App {
 .wbs
 .iter()
 .find(|w| w.id == self.selected_wbs)
-.ok_or_else(|| format!("Select the WBS node to be {action}"))?;
+.ok_or_else(|| need.to_owned())?;
         if node.parent.is_none() {
-            return Err(format!("The project root cannot be {action}; select a WBS node below it"));
+            return Err(root.to_owned());
         }
         Ok(node.id.clone())
     }
 
     pub fn move_selected_wbs(&mut self, direction: Move) {
-        let result = self.selected_wbs_below_root("moved").and_then(|id| {
+        let result = self.selected_wbs_below_root("Select the WBS element to move", "The project root cannot be moved; select a WBS element below it").and_then(|id| {
             self.apply(Command::MoveWbs { id, direction })
 .map(|()| "WBS node moved. Undo is available.".to_string())
         });
@@ -54,7 +54,7 @@ impl App {
     }
 
     pub fn copy_selected_wbs(&mut self) {
-        let result = self.selected_wbs_below_root("copied").map(|id| {
+        let result = self.selected_wbs_below_root("Select the WBS element to copy", "The project root cannot be copied; select a WBS element below it").map(|id| {
             let project = self
 .session
 .as_ref()
@@ -69,7 +69,7 @@ impl App {
 
     /// Cut the selected branch: the next Paste moves it under the selected node (WBS-3).
     pub fn cut_selected_wbs(&mut self) {
-        let result = self.selected_wbs_below_root("cut").map(|id| {
+        let result = self.selected_wbs_below_root("Select the WBS element to cut", "The project root cannot be cut; select a WBS element below it").map(|id| {
             let project = self
 .session
 .as_ref()

@@ -4,6 +4,7 @@
 //! default units (one an hour over the Original Duration); SAM stores that as the activity's role demand (hours by
 //! the role with no resource chosen yet), one reviewed command like every other role edit. Remove takes this
 //! activity's demand for the role off. Assign by Role (a resource under the role) is the Resources by Role window.
+use crate::lang::told;
 use crate::app::App;
 use crate::assign_picker::{self, Picker, Row};
 use eframe::egui;
@@ -70,8 +71,8 @@ impl App {
             pressed = assign_picker::show(ui, &mut w.picker, "Roles", "Role", &rows, [can_assign, can_remove, can_replace], &replace_why, ROLES_HELP);
             if let Some(m) = &w.message {
                 match m {
-                    Ok(t) => ui.label(t),
-                    Err(t) => ui.colored_label(crate::theme::CRITICAL, t),
+                    Ok(t) => ui.label(told(t)),
+                    Err(t) => ui.colored_label(crate::theme::CRITICAL, told(t)),
                 };
             }
         });

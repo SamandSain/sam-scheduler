@@ -3,6 +3,7 @@
 //! the project and activity data types the user picks, grouped by activity or by data type, sent to
 //! an HTML, CSV or ASCII text file (the database Visualizer help 92140 to 92144). Read-only: both sides are
 //! read from saved state and nothing is written to either store.
+use sam_lang::{told, tr, trs};
 use crate::{Result, Session, current};
 use sam_domain::{
     schedule::Activity,
@@ -316,6 +317,35 @@ fn hours(v: &str) -> String {
     format!("{v} h")
 }
 
+/// "Start On or After 2027-01-04 08:00"; a constraint SAM keeps without reading it stays as it is stored.
+fn constraint_words(a: &Activity) -> String {
+    let words = |stored: &serde_json::Value| {
+        let one = Activity { constraints: vec![stored.clone()], resources: Vec::new(), ..a.clone() };
+        match sam_engine::primary_constraint(&one) {
+            Ok(Some((kind, Some(date)))) => format!("{} {date}", kind.label()),
+            Ok(Some((kind, None))) => kind.label().to_owned(),
+            _ => stored.to_string(),
+        }
+    };
+    a.constraints.iter().map(words).collect::<Vec<_>>().join("; ")
+}
+
+/// "E1 Permit, 2.5 units at 4.08 CAD, actual 1 CAD": what is not filled in is left out.
+fn expense_words(e: &serde_json::Value) -> String {
+    let money = |v: &serde_json::Value| match (&v["amount"], &v["currency"]) {
+        (serde_json::Value::Null, _) => text_of(v),
+        (amount, currency) => format!("{} {}", text_of(amount), text_of(currency)),
+    };
+    let mut words = format!("{} {}", text_of(&e["id"]), text_of(&e["name"]));
+    let units = text_of(&e["planned_units"]);
+    let parts = [
+        (", ", units.clone(), " units"), (if units.is_empty() { ", " } else { " at " }, money(&e["price_per_unit"]), if units.is_empty() { " a unit" } else { "" }),
+        (", actual ", money(&e["actual_cost"]), ""), (", remaining ", money(&e["remaining_cost"]), ""),
+    ];
+    for (lead, text, tail) in parts.iter().filter(|(_, text, _)| !text.is_empty()) { words.extend([lead, text.as_str(), tail]); }
+    words
+}
+
 fn text_of(v: &serde_json::Value) -> String {
     match v {
         serde_json::Value::String(s) => s.clone(),
@@ -348,13 +378,7 @@ impl<'a> Indexed<'a> {
         let mut expenses: BTreeMap<String, Vec<String>> = BTreeMap::new();
         for e in &doc.activity_expenses {
             let id = text_of(&e["activity_id"]);
-            expenses.entry(id).or_default().push(format!(
-                "{} {} units {} price {}",
-                text_of(&e["id"]),
-                text_of(&e["name"]),
-                text_of(&e["planned_units"]),
-                text_of(&e["price_per_unit"])
-));
+            expenses.entry(id).or_default().push(expense_words(e));
         }
         for v in expenses.values_mut() {
             v.sort();
@@ -406,7 +430,7 @@ impl<'a> Indexed<'a> {
                 if v.is_empty() { v } else { hours(&v) }
             }
             "Expected Finish" => a.expected_finish.clone().unwrap_or_default(),
-            "Constraints" => a.constraints.iter().map(|c| c.to_string()).collect::<Vec<_>>().join("; "),
+            "Constraints" => constraint_words(a),
             "Predecessors" => self.preds.get(id).map(|v| v.join("; ")).unwrap_or_default(),
             "Successors" => self.succs.get(id).map(|v| v.join("; ")).unwrap_or_default(),
             "Resource Assignments" => {
@@ -654,31 +678,38 @@ fn delimited(report: &Report, delimiter: char, qualifier: Option<char>) -> Strin
 fn html(report: &Report) -> String {
     let e = crate::website::escape;
     let (head, rows) = table(report);
-    let mut out = String::from("<!doctype html><html><head><meta charset=\"utf-8\"><title>Schedule Comparison</title><style>body{font-family:Arial,sans-serif;font-size:13px}table{border-collapse:collapse}td,th{border:1px solid #999;padding:3px 6px;vertical-align:top}th{background:#dde6ee}h2{margin-top:18px}.finish{font-size:16px;font-weight:bold}thead{display:table-header-group}tr{break-inside:avoid}svg{max-width:100%;height:auto}@page{size:landscape;margin:12mm}@media print{body{font-size:11px}h2{break-after:avoid}th{print-color-adjust:exact;-webkit-print-color-adjust:exact}svg{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body>");
-    out.push_str("<h1>Schedule Comparison</h1>");
-    out.push_str(&format!("<p>Original: {}<br>Revised: {}<br>Grouped by {}</p>", e(&report.original), e(&report.revised), if report.group_by_activity { "activity" } else { "data type" }));
+    let title = e(tr("Schedule Comparison"));
+    let mut out = format!("<!doctype html><html lang=\"{}\"><head><meta charset=\"utf-8\"><title>{title}</title>", sam_lang::spoken());
+    out.push_str("<style>body{font-family:Arial,sans-serif;font-size:13px}table{border-collapse:collapse}td,th{border:1px solid #999;padding:3px 6px;vertical-align:top}th{background:#dde6ee}h2{margin-top:18px}.finish{font-size:16px;font-weight:bold}thead{display:table-header-group}tr{break-inside:avoid}svg{max-width:100%;height:auto}@page{size:landscape;margin:12mm}@media print{body{font-size:11px}h2{break-after:avoid}th{print-color-adjust:exact;-webkit-print-color-adjust:exact}svg{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body>");
+    out.push_str(&format!("<h1>{title}</h1>"));
     out.push_str(&format!(
-        "<p>Added {} · Deleted {} · Changed {} · Unchanged {}</p>",
-        report.summary.added, report.summary.deleted, report.summary.changed, report.summary.unchanged
+        "<p>{}<br>{}<br>{}</p>",
+        e(&trs(format!("Original: {}", trs(report.original.clone())))),
+        e(&trs(format!("Revised: {}", trs(report.revised.clone())))),
+        e(tr(if report.group_by_activity { "Grouped by activity" } else { "Grouped by data type" }))
 ));
+    out.push_str(&format!("<p>{}</p>", e(&trs(format!("Added {} \u{B7} Deleted {} \u{B7} Changed {} \u{B7} Unchanged {}", report.summary.added, report.summary.deleted, report.summary.changed, report.summary.unchanged)))));
     if !report.not_compared.is_empty() {
-        out.push_str("<p>Not compared:</p><ul>");
+        out.push_str(&format!("<p>{}</p><ul>", e(tr("Not compared:"))));
         for n in &report.not_compared {
-            out.push_str(&format!("<li>{}</li>", e(n)));
+            out.push_str(&format!("<li>{}</li>", e(&told(n))));
         }
         out.push_str("</ul>");
     }
     // What a reader looks for first: the project finish, the milestones and the chart; every change follows.
     out.push_str(&finish_and_milestones(report));
     out.push_str(&chart_svg(report));
-    out.push_str("<h2>Every change</h2><table><thead><tr>");
+    out.push_str(&format!("<h2>{}</h2><table><thead><tr>", e(tr("Every change"))));
     for h in head {
-        out.push_str(&format!("<th>{}</th>", e(h)));
+        out.push_str(&format!("<th>{}</th>", e(tr(h))));
     }
     out.push_str("</tr></thead>");
     for r in rows {
         out.push_str("<tr>");
-        for c in r {
+        // The change and the data type are SAM's words; so are the values of the types that are a choice of SAM's list.
+        let said = [&r[0], &r[3]].iter().any(|t| ["Activity Status", "Activity Type", "Percent Complete Type", "Duration Type", "Constraints"].contains(&t.as_str()));
+        for (n, c) in r.iter().enumerate() {
+            let c = if n == 0 || n == 3 || said && n > 3 { sam_lang::with_date(c) } else { c.into() };
             out.push_str(&format!("<td>{}</td>", e(&c)));
         }
         out.push_str("</tr>");
@@ -694,18 +725,22 @@ fn finish_and_milestones(report: &Report) -> String {
     let mut out = String::new();
     let f = &report.finish;
     if !f.original.is_empty() && !f.revised.is_empty() {
-        out.push_str(&format!("<p class=\"finish\">Project finish: {} to {}. {}.</p>", e(&f.original), e(&f.revised), e(&f.words())));
+        out.push_str(&format!("<p class=\"finish\">{} {}.</p>", e(&trs(format!("Project finish: {} to {}.", f.original, f.revised))), e(&trs(f.words()))));
     }
     if report.milestones.is_empty() {
         return out;
     }
     let moved = report.milestones.iter().filter(|m| m.moved()).count();
-    out.push_str(&format!("<h2>Milestones</h2><p>{moved} of {} moved.</p>", report.milestones.len()));
+    out.push_str(&format!("<h2>{}</h2><p>{}</p>", e(tr("Milestones")), e(&trs(format!("{moved} of {} moved.", report.milestones.len())))));
     if moved > 0 {
-        out.push_str("<table><thead><tr><th>Activity ID</th><th>Milestone</th><th>Original</th><th>Revised</th><th>Movement</th></tr></thead>");
+        out.push_str("<table><thead><tr>");
+        for h in ["Activity ID", "Milestone", "Original", "Revised", "Movement"] {
+            out.push_str(&format!("<th>{}</th>", e(tr(h))));
+        }
+        out.push_str("</tr></thead>");
         for m in report.milestones.iter().filter(|m| m.moved()) {
             out.push_str(&format!("<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
-                e(&m.activity_id), e(&m.activity_name), e(&m.original), e(&m.revised), e(&m.words())));
+                e(&m.activity_id), e(&m.activity_name), e(&m.original), e(&m.revised), e(&trs(m.words()))));
         }
         out.push_str("</table>");
     }
@@ -763,19 +798,20 @@ pub fn chart_svg(report: &Report) -> String {
     let scale = |m: i64| label + (m - lo) as f64 / ((hi - lo).max(1) as f64) * width;
     let rows = report.bars.len().min(500);
     let (wide, high) = (label + width + 40.0, rows as f64 * 26.0 + 48.0);
-    let mut out = String::from("<h2>Comparison chart</h2>");
+    let mut out = format!("<h2>{}</h2>", e(tr("Comparison chart")));
     if rows < report.bars.len() {
-        out.push_str(&format!("<p>The first {rows} of {} listed activities.</p>", report.bars.len()));
+        out.push_str(&format!("<p>{}</p>", e(&trs(format!("The first {rows} of {} listed activities.", report.bars.len())))));
     }
     out.push_str(&format!("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{wide}\" height=\"{high}\" viewBox=\"0 0 {wide} {high}\" font-family=\"Arial\" font-size=\"11\">"));
     // The dates along the top, each with its line down the chart.
     let base = chrono::NaiveDate::from_ymd_opt(2000, 1, 1).unwrap_or_default();
     let date = |minutes: i64| base + chrono::Duration::minutes(minutes);
     for (day, name) in axis_marks(date(lo), date(hi), 8) {
+        let name = sam_lang::dated(name);
         let at = scale((day - base).num_minutes().max(lo));
         out.push_str(&format!("<line x1=\"{at:.1}\" y1=\"34\" x2=\"{at:.1}\" y2=\"{high}\" stroke=\"#d5dbe1\"/><text x=\"{at:.1}\" y=\"30\" text-anchor=\"middle\" fill=\"#555\">{name}</text>"));
     }
-    out.push_str("<rect x=\"0\" y=\"0\" width=\"12\" height=\"8\" fill=\"#9a9a9a\"/><text x=\"16\" y=\"8\">Original</text><rect x=\"80\" y=\"0\" width=\"12\" height=\"8\" fill=\"#1e6382\"/><text x=\"96\" y=\"8\">Revised</text>");
+    out.push_str(&format!("<rect x=\"0\" y=\"0\" width=\"12\" height=\"8\" fill=\"#9a9a9a\"/><text x=\"16\" y=\"8\">{}</text><rect x=\"100\" y=\"0\" width=\"12\" height=\"8\" fill=\"#1e6382\"/><text x=\"116\" y=\"8\">{}</text>", e(tr("Original")), e(tr("Revised"))));
     for (i, b) in report.bars.iter().take(rows).enumerate() {
         let y = 42.0 + i as f64 * 26.0;
         out.push_str(&format!("<text x=\"0\" y=\"{}\">{} {}</text>", y + 12.0, e(&b.activity_id), e(&b.activity_name.chars().take(24).collect::<String>())));

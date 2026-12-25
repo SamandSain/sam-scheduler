@@ -2,6 +2,7 @@
 //! what it says in the current window, or it is disabled and its tooltip gives a plain reason. `command_hold` is the
 //! gate's own list of window and state conditions (it feeds `command_available`), `disabled_why` turns any refusal
 //! into words, and `run` reports the same words as a calm status line instead of a generic failure.
+use crate::lang::{tr, trs};
 use crate::app::{App, View};
 use crate::menus::{Cmd, When};
 use eframe::egui;
@@ -179,10 +180,10 @@ impl App {
             let total = self.projects_total.max(shown);
             let mut all = false;
             ui.horizontal_wrapped(|ui| {
-                ui.colored_label(crate::theme::COPPER_TEXT, format!("Filter: {name} (showing {shown} of {total} projects)"));
-                all = ui.small_button("Show All Projects").clicked();
+                ui.colored_label(crate::theme::COPPER_TEXT, trs(format!("Filter: {name} (showing {shown} of {total} projects)")));
+                all = ui.small_button(tr("Show All Projects")).clicked();
                 if shown == 0 {
-                    ui.label("No projects match this filter.");
+                    ui.label(tr("No projects match this filter."));
                 }
             });
             if all {
@@ -195,11 +196,11 @@ impl App {
             let (found, total) = (self.schedule_view.found, self.schedule_view.total);
             let mut off = false;
             ui.horizontal_wrapped(|ui| {
-                ui.colored_label(crate::theme::COPPER_TEXT, format!(
-                    "Check Schedule: {} (showing {found} of {total} activities)", crate::layouts::schedule_check_name(check)));
-                off = ui.small_button("Show All Activities").clicked();
+                ui.colored_label(crate::theme::COPPER_TEXT, trs(format!(
+                    "Check Schedule: {} (showing {found} of {total} activities)", crate::layouts::schedule_check_name(check))));
+                off = ui.small_button(tr("Show All Activities")).clicked();
                 if found == 0 {
-                    ui.label("No activities match this check.");
+                    ui.label(tr("No activities match this check."));
                 }
             });
             if off {

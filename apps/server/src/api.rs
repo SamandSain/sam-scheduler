@@ -48,6 +48,7 @@ impl IntoResponse for Failure {
             Self::CloudPassRefused => (StatusCode::UNAUTHORIZED, "cloud_pass_refused", None),
             Self::LinkClosed => (StatusCode::NOT_FOUND, "link_closed", None),
             Self::PasswordBusy => (StatusCode::TOO_MANY_REQUESTS, "password_busy", None),
+            Self::Busy => (StatusCode::SERVICE_UNAVAILABLE, "server_busy", None),
             Self::SeatLimit(_) => (StatusCode::CONFLICT, "seat_limit", None),
             Self::ViewerSeat(_) => (StatusCode::UNPROCESSABLE_ENTITY, "viewer_seat", None),
             Self::ProjectCheckerDisabled => (StatusCode::FORBIDDEN, "project_checker_disabled", None),
@@ -229,6 +230,7 @@ fn application_api(store: Store) -> Router {
 .route("/api/v1/projects/{id}/export-base", get(export_base))
 .route("/api/v1/projects/{id}/lock", get(lock_status))
 .route("/api/v1/projects/{id}/revisions", get(revision_history))
+.route("/api/v1/projects/{id}/revisions/{revision}", get(revision_changes))
 .route("/api/v1/projects/{id}/check-schedule", post(check_schedule))
 .route("/api/v1/project-checker", post(project_checker))
 .route("/api/v1/projects/{id}/lock-exclusive", post(lock_exclusive))
@@ -2508,6 +2510,9 @@ async fn lock_status(State(store): State<Store>, account: Account, Path(id): Pat
 }
 async fn revision_history(State(store): State<Store>, account: Account, Path(id): Path<String>) -> Result<Response, Failure> {
     Ok(project_response(store.revision_history(&account, &id).await?))
+}
+async fn revision_changes(State(store): State<Store>, account: Account, Path((id, revision)): Path<(String, i64)>) -> Result<Response, Failure> {
+    Ok(project_response(store.revision_changes(&account, &id, revision).await?))
 }
 async fn lock_exclusive(State(store): State<Store>, account: Account, Path(id): Path<String>) -> Result<Response, Failure> {
     Ok(project_response(store.take_exclusive(&account, &id).await?))

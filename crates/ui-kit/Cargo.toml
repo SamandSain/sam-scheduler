@@ -12,6 +12,8 @@ sam-engine.workspace = true
 # No local storage: the drawing code only reads the session it is handed (the browser build has no database).
 sam-commands = { path = "../commands", default-features = false }
 chrono.workspace = true
+# The words of the other languages (lang.rs).
+sam-lang.workspace = true
 
 # The desktop keeps today's windowing features through the workspace entry.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
@@ -22,10 +24,13 @@ eframe.workspace = true
 eframe = { version = "0.37.0", default-features = false, features = ["glow"] }
 js-sys = "0.3"
 
+[dev-dependencies]
+sam-lang = { workspace = true, features = ["test-state"] }
+
 [features]
 # Per-thread display state instead of process-wide state, so parallel tests do not see each other's preferences (the
 # desktop's tests turn it on; it is also on in this crate's own tests).
-test-state = []
+test-state = ["sam-lang/test-state"]
 
 [lints]
 workspace = true

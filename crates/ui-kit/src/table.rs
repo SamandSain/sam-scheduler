@@ -25,13 +25,13 @@ pub fn elide(painter: &egui::Painter, text: &str, font: &FontId, max: f32) -> St
 }
 pub fn header(ui: &mut egui::Ui, width: f32, height: f32, cols: &[f32], labels: &[&str]) -> Rect {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(width, height), Sense::hover());
-    ui.painter().rect_filled(rect, 0., crate::theme::BLUE_TINT);
-    ui.painter().line_segment([rect.left_bottom(), rect.right_bottom()], egui::Stroke::new(1., crate::theme::BLUE_SELECT_EDGE));
+    ui.painter().rect_filled(rect, 0., crate::theme::HEAD);
+    ui.painter().line_segment([rect.left_bottom(), rect.right_bottom()], egui::Stroke::new(1., crate::theme::BORDER));
     for (i, label) in labels.iter().enumerate() {
         // A label never spills into the next column, however narrow this one is: it ends in "…" instead.
         let right = rect.left() + cols.get(i + 1).copied().unwrap_or(rect.width());
         let clip = Rect::from_min_max(Pos2::new(rect.left() + cols[i], rect.top()), Pos2::new(right, rect.bottom()));
-        let text = elide(ui.painter(), label, &header_font(), right - (rect.left() + cols[i]) - 10.);
+        let text = elide(ui.painter(), crate::lang::tr(label), &header_font(), right - (rect.left() + cols[i]) - 10.);
         ui.painter().with_clip_rect(clip).text(Pos2::new(rect.left() + cols[i] + 7., rect.center().y), Align2::LEFT_CENTER, text, header_font(), INK);
     }
     rect
@@ -41,7 +41,7 @@ pub fn row_fill(index: usize, selected: bool, group: bool) -> Color32 {
     if selected {
         if crate::theme::high_contrast() { crate::theme::HIGH_SELECT } else { crate::theme::BLUE_SELECT }
     } else if group {
-        crate::theme::BLUE_TINT
+        crate::theme::GROUP
     } else if index.is_multiple_of(2) {
         crate::theme::STRIPE
     } else {
@@ -57,13 +57,13 @@ pub fn header_frozen(ui: &mut egui::Ui, header: Rect, cols: &[f32], labels: &[&s
         Pos2::new(header.left() + shift, header.top()),
         Pos2::new(header.left() + cols[count] + shift, header.bottom()),
 );
-    ui.painter().rect_filled(block, 0., crate::theme::BLUE_TINT);
+    ui.painter().rect_filled(block, 0., crate::theme::HEAD);
     for (i, label) in labels.iter().take(count).enumerate() {
         let clip = Rect::from_min_max(
             Pos2::new(header.left() + cols[i] + shift, header.top()),
             Pos2::new(header.left() + cols[i + 1] + shift, header.bottom()),
 );
-        let text = elide(ui.painter(), label, &header_font(), cols[i + 1] - cols[i] - 10.);
+        let text = elide(ui.painter(), crate::lang::tr(label), &header_font(), cols[i + 1] - cols[i] - 10.);
         ui.painter().with_clip_rect(clip).text(
             Pos2::new(header.left() + cols[i] + shift + 7., header.center().y),
             Align2::LEFT_CENTER,
@@ -94,7 +94,7 @@ pub fn row(
     ui.painter().line_segment([egui::pos2(rect.left(), y), egui::pos2(rect.right(), y)], egui::Stroke::new(1., crate::theme::GRID_LINE));
     if selected {
         // The selected row's Sam blue marker (the approved look).
-        ui.painter().rect_filled(Rect::from_min_size(rect.min, Vec2::new(3., rect.height())), 0., crate::theme::BLUE);
+        crate::theme::paint_marker(ui.painter(), rect);
     }
     (rect, response)
 }

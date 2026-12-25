@@ -1,6 +1,7 @@
 //! Workspace > Status, Upgrade and Restore…: the open standalone workspace's schema
 //! version and integrity, an upgrade that backs up first, rotated backups with retention, restoring one project
 //! from a backup, and the recent workspaces. SAM's own window after the 22.12 release's database administration help.
+use crate::lang::{told, tr, trs, word};
 use crate::app::App;
 use eframe::egui;
 use std::path::{Path, PathBuf};
@@ -62,46 +63,46 @@ impl WorkspaceAdmin {
         let mut outcome = None;
         let mut open_recent: Option<PathBuf> = None;
         if app.lan.active() {
-            ui.label("A shared project is open. The SAM server's database is administered on the server (see your administrator).");
+            ui.label(tr("A shared project is open. The SAM server's database is administered on the server (see your administrator)."));
         }
         match app.store.as_mut() {
             None => {
-                ui.label("No workspace is open.");
+                ui.label(tr("No workspace is open."));
             }
             Some(store) => {
                 if self.status.is_none() {
                     self.status = Some(store.schema_status());
                 }
-                ui.label(format!("Workspace: {}", store.path().display()));
+                ui.label(trs(format!("Workspace: {}", store.path().display())));
                 match &self.status {
                     Some(Ok(s)) => {
-                        ui.label(format!("Workspace version {} (this SAM version supports up to {}). Check: {}.", s.version, s.latest, s.integrity));
-                        for line in s.plain_words() { ui.label(line); }
-                        for p in &s.pending { ui.label(format!("Pending: {p}")); }
+                        ui.label(trs(format!("Workspace version {} (this SAM version supports up to {}). Check: {}.", s.version, s.latest, s.integrity)));
+                        for line in s.plain_words() { ui.label(told(line)); }
+                        for p in &s.pending { ui.label(trs(format!("Pending: {p}"))); }
                     }
-                    Some(Err(e)) => { ui.colored_label(crate::theme::CRITICAL, e); }
+                    Some(Err(e)) => { ui.colored_label(crate::theme::CRITICAL, told(e)); }
                     None => {}
                 }
                 let pending = matches!(&self.status, Some(Ok(s)) if !s.pending.is_empty());
                 crate::kit::rule(ui);
-                crate::theme::strong(ui, "Upgrade (optional)");
-                ui.label("Backup first to (a new file)");
-                ui.add(egui::TextEdit::singleline(&mut self.upgrade_backup).desired_width(f32::INFINITY)).accessible_name("Backup first to (a new file)");
-                if ui.add_enabled(pending, crate::kit::cmd("Back Up and Upgrade")).on_hover_text("Older SAM builds cannot open an upgraded workspace; the backup can").clicked() {
+                crate::theme::strong(ui, tr("Upgrade (optional)"));
+                ui.label(tr("Backup first to (a new file)"));
+                ui.add(egui::TextEdit::singleline(&mut self.upgrade_backup).desired_width(f32::INFINITY)).accessible_name(tr("Backup first to (a new file)"));
+                if ui.add_enabled(pending, crate::kit::cmd("Back Up and Upgrade")).on_hover_text(tr("Older SAM builds cannot open an upgraded workspace; the backup can")).clicked() {
                     let result = store.upgrade(Path::new(self.upgrade_backup.trim()));
                     self.status = None;
                     outcome = Some(result.map(|s| format!("Workspace upgraded to version {}. Backup: {}", s.version, self.upgrade_backup.trim())));
                 }
                 crate::kit::rule(ui);
-                crate::theme::strong(ui, "Rotated backups");
-                ui.label("Folder");
+                crate::theme::strong(ui, tr("Rotated backups"));
+                ui.label(tr("Folder"));
                 crate::file_picker::path_box(ui, &mut self.rotate_folder, crate::file_picker::Kind::Folder, "Backup folder", f32::INFINITY);
                 ui.horizontal(|ui| {
-                    ui.label("Keep");
-                    ui.add(egui::TextEdit::singleline(&mut self.keep).desired_width(40.)).accessible_name("Keep");
-                    ui.label("backups");
+                    ui.label(tr("Keep"));
+                    ui.add(egui::TextEdit::singleline(&mut self.keep).desired_width(40.)).accessible_name(tr("Keep"));
+                    ui.label(tr("backups"));
                 });
-                if ui.add(crate::kit::cmd("Back Up Now")).on_hover_text("Names the backup after this workspace and the time, and removes this workspace's older backups beyond the number kept").clicked() {
+                if ui.add(crate::kit::cmd("Back Up Now")).on_hover_text(tr("Names the backup after this workspace and the time, and removes this workspace's older backups beyond the number kept")).clicked() {
                     let result = self.keep.trim().parse::<usize>().map_err(|_| "Keep is a whole number of backups.".to_string())
 .and_then(|keep| store.backup_rotated_report(Path::new(self.rotate_folder.trim()), keep));
                     outcome = Some(result.map(|made| {
@@ -113,9 +114,9 @@ impl WorkspaceAdmin {
                     }));
                 }
                 crate::kit::rule(ui);
-                crate::theme::strong(ui, "Restore one project from a backup");
-                ui.label("Backup workspace");
-                ui.add(egui::TextEdit::singleline(&mut self.restore_backup).desired_width(f32::INFINITY)).accessible_name("Backup workspace");
+                crate::theme::strong(ui, tr("Restore one project from a backup"));
+                ui.label(tr("Backup workspace"));
+                ui.add(egui::TextEdit::singleline(&mut self.restore_backup).desired_width(f32::INFINITY)).accessible_name(tr("Backup workspace"));
                 if ui.add(crate::kit::cmd("List Projects")).clicked() {
                     match sam_storage::Workspace::backup_projects(Path::new(self.restore_backup.trim())) {
                         Ok(list) => { self.restore_projects = list; self.lines.clear(); }
@@ -123,8 +124,8 @@ impl WorkspaceAdmin {
                     }
                 }
                 if !self.restore_projects.is_empty() {
-                    egui::ComboBox::from_label("Project").selected_text(self.restore_project.clone()).show_ui(ui, |ui| {
-                        for p in &self.restore_projects { ui.selectable_value(&mut self.restore_project, p.clone(), p); }
+                    egui::ComboBox::from_label(tr("Project")).selected_text(word(self.restore_project.clone())).show_ui(ui, |ui| {
+                        for p in &self.restore_projects { ui.selectable_value(&mut self.restore_project, p.clone(), told(p)); }
                     });
                     let current = store.list().ok().and_then(|l| l.into_iter().find(|s| s.id == self.restore_project)).map(|s| s.revision);
                     let words = match current {
@@ -132,24 +133,24 @@ impl WorkspaceAdmin {
                         None => format!("Restore {} as a new project", self.restore_project),
                     };
                     let open = app.session.as_ref().is_some_and(|s| s.document().input.project.id == self.restore_project);
-                    if ui.add_enabled(!self.restore_project.is_empty() && !open, egui::Button::new(words)).on_disabled_hover_text("Close the project first").clicked() {
+                    if ui.add_enabled(!self.restore_project.is_empty() && !open, egui::Button::new(told(words))).on_disabled_hover_text(tr("Close the project first")).clicked() {
                         let result = store.restore_project_from(Path::new(self.restore_backup.trim()), &self.restore_project, current);
                         outcome = Some(result.map(|r| format!("Project {} restored from the backup at revision {r}. History keeps the earlier revisions.", self.restore_project)));
                     }
                 }
             }
         }
-        for line in &self.lines { ui.small(line); }
+        for line in &self.lines { ui.small(told(line)); }
         crate::kit::rule(ui);
-        crate::theme::strong(ui, "Recent workspaces");
+        crate::theme::strong(ui, tr("Recent workspaces"));
         let recents = recent();
         if recents.is_empty() {
-            ui.label("No workspaces opened yet.");
+            ui.label(tr("No workspaces opened yet."));
         }
         for path in recents {
             ui.horizontal(|ui| {
                 ui.label(path.display().to_string());
-                if ui.small_button("Open").clicked() { open_recent = Some(path.clone()); }
+                if ui.small_button(tr("Open")).clicked() { open_recent = Some(path.clone()); }
             });
         }
         let close = crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked();

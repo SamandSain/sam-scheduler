@@ -3,6 +3,7 @@
 //! import added is removed; a replaced one gets its earlier revision back as a new revision (so the undo is itself in
 //! Revision History). It is refused, in plain words, once anything has changed a project since the import. Rules:
 //! crates/commands import_safety.rs; the command line and MCP run the same Preview and Commit.
+use crate::lang::{told, tr, trs};
 use crate::app::{Action, App};
 use eframe::egui;
 use sam_commands::import_safety::{self, UndoPreview};
@@ -53,7 +54,7 @@ impl UndoImport {
                     });
                 }
                 Err(TryRecvError::Empty) => {
-                    ui.label("Undoing the import\u{2026}");
+                    ui.label(tr("Undoing the import\u{2026}"));
                     ctx.request_repaint_after(std::time::Duration::from_millis(50));
                     return (false, None);
                 }
@@ -67,29 +68,29 @@ impl UndoImport {
         let mut task = None;
         match (&self.status, &self.preview) {
             (Some(done), _) => {
-                ui.label(done.as_str());
+                ui.label(told(done.as_str()));
             }
             (None, Err(reason)) => {
-                ui.label(reason.as_str());
+                ui.label(told(reason.as_str()));
             }
             (None, Ok(preview)) => {
-                ui.label(format!("This takes back the import of {} made on {}.", preview.source, preview.time_text));
+                ui.label(trs(format!("This takes back the import of {} made on {}.", preview.source, preview.time_text)));
                 crate::kit::rule(ui);
                 egui::ScrollArea::vertical().max_height(260.).id_salt("undo-import-lines").show(ui, |ui| {
                     for line in &preview.lines {
-                        ui.label(line);
+                        ui.label(told(line));
                     }
                 });
-                ui.label(format!("The workspace as it was before the import is saved at {}.", preview.backup));
+                ui.label(trs(format!("The workspace as it was before the import is saved at {}.", preview.backup)));
                 let open_project = app.session.is_some();
                 if let Some(reason) = &preview.refusal {
                     crate::kit::rule(ui);
-                    ui.label(reason.as_str());
+                    ui.label(told(reason.as_str()));
                 } else if open_project {
-                    ui.label("Close the open project first: the import may have changed it.");
+                    ui.label(tr("Close the open project first: the import may have changed it."));
                 }
                 let allowed = idle && preview.refusal.is_none() && !open_project;
-                if ui.add_enabled(allowed, crate::kit::cmd("Undo Import")).on_hover_text("Does exactly what is listed above; nothing else changes").clicked() {
+                if ui.add_enabled(allowed, crate::kit::cmd("Undo Import")).on_hover_text(tr("Does exactly what is listed above; nothing else changes")).clicked() {
                     task = Some(preview.preview_sha256.clone());
                 }
             }

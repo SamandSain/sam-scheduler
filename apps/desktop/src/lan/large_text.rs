@@ -4,6 +4,7 @@
 //! replaces the deferred one (Refresh, F5), `Lan::can_edit` is off, `saved_session` refuses exports and
 //! `allowed` limits the menus to commands that only look, so a placeholder is never saved, copied, printed or
 //! exported. Imported projects keep these texts in their retained source, read here on demand as well.
+use crate::lang::{told, tr, trs};
 use super::{Lan, Reply};
 use crate::{app::App, menus::Cmd};
 use eframe::egui;
@@ -95,17 +96,17 @@ impl App {
     pub(crate) fn deferred_text_pane(&mut self, ui: &mut egui::Ui, object: Object) -> bool {
         let Some(remote) = self.lan.remote.as_ref() else { return false };
         let Some(deferral) = remote.large_text.deferral.as_ref() else { return false };
-        ui.small(format!(
+        ui.small(trs(format!(
             "Long text is loaded when needed ({} KB not loaded yet). This tab is read-only until it is all loaded.",
             deferral.bytes().div_ceil(1024)
-));
+)));
         if !deferral.pending(&object) {
-            ui.label("Nothing on this tab was deferred.");
+            ui.label(tr("Nothing on this tab was deferred."));
         } else {
             let start = match remote.large_text.details.get(&object) {
                 None => !self.lan.busy(),
                 Some(Detail::Loading) => {
-                    ui.label("Reading from the server…");
+                    ui.label(tr("Reading from the server…"));
                     false
                 }
                 Some(Detail::Loaded(payload)) => {
@@ -113,12 +114,12 @@ impl App {
                     false
                 }
                 Some(Detail::Failed(error)) => {
-                    ui.colored_label(crate::theme::CRITICAL, error);
-                    ui.button("Read again").clicked()
+                    ui.colored_label(crate::theme::CRITICAL, told(error));
+                    ui.button(tr("Read again")).clicked()
                 }
             };
             if remote.large_text.details.get(&object).is_none() && self.lan.busy() {
-                ui.label("Waiting for another shared request to finish…");
+                ui.label(tr("Waiting for another shared request to finish…"));
             }
             if start {
                 let ctx = ui.ctx().clone();
@@ -127,7 +128,7 @@ impl App {
                 }
             }
         }
-        if ui.button("Read all details (Refresh)").clicked() {
+        if ui.button(tr("Read all details (Refresh)")).clicked() {
             let ctx = ui.ctx().clone();
             let result = self.start_shared_refresh(&ctx);
             if let Err(error) = result {
@@ -159,14 +160,14 @@ pub(crate) fn show_content(ui: &mut egui::Ui, content: &Content) {
     match content {
         Content::Notebook(notes) => {
             if notes.is_empty() {
-                ui.label("No notebook topics on this activity.");
+                ui.label(tr("No notebook topics on this activity."));
             }
             for note in notes {
                 ui.label(format!("{} — {}{}", note.topic_id, note.topic, if note.html.is_some() { " (formatted)" } else { "" }));
                 match &note.html {
                     Some(html) => crate::rich_text::show(ui, html),
                     None => {
-                        ui.label(note.text.as_str());
+                        ui.label(told(note.text.as_str()));
                     }
                 }
                 ui.separator();
@@ -174,26 +175,26 @@ pub(crate) fn show_content(ui: &mut egui::Ui, content: &Content) {
         }
         Content::ResourceFeedback(records) => {
             if records.is_empty() {
-                ui.label("No feedback on this activity.");
+                ui.label(tr("No feedback on this activity."));
             }
             for record in records {
                 let Record::Feedback { id, direction, resource_id, text, unread, .. } = record else { continue };
                 let who = if resource_id.is_empty() { "all resources".to_owned() } else { resource_id.clone() };
                 ui.horizontal_wrapped(|ui| {
                     ui.label(match direction {
-                        FeedbackKind::NoteToResource => format!("{id} - Note to {who}"),
-                        FeedbackKind::ResourceFeedback => format!("{id} - Feedback from {who}"),
+                        FeedbackKind::NoteToResource => trs(format!("{id} - Note to {who}")),
+                        FeedbackKind::ResourceFeedback => trs(format!("{id} - Feedback from {who}")),
                     });
                     if *unread {
-                        ui.colored_label(crate::theme::CRITICAL, "New");
+                        ui.colored_label(crate::theme::CRITICAL, tr("New"));
                     }
-                    ui.label(text.as_str());
+                    ui.label(told(text.as_str()));
                 });
             }
         }
         Content::ResourceNotes(notes) => {
             if notes.text.is_empty() {
-                ui.label("No notes on this resource.");
+                ui.label(tr("No notes on this resource."));
             } else {
                 match notes.format {
                     project_payload::NotesFormat::Html => crate::rich_text::show(ui, &notes.text),
@@ -204,7 +205,7 @@ pub(crate) fn show_content(ui: &mut egui::Ui, content: &Content) {
             }
         }
         Content::Calendar(calendar) => {
-            ui.label(format!("Calendar {}", calendar.id));
+            ui.label(trs(format!("Calendar {}", calendar.id)));
         }
     }
 }
@@ -216,7 +217,7 @@ pub(crate) fn retained_detail(ui: &mut egui::Ui, doc: &ProjectDocument, revision
     let cached: Option<Result<Payload, String>> = ui.data_mut(|data| data.get_temp(key));
     match cached {
         None => {
-            if ui.button(label).clicked() {
+            if ui.button(told(label)).clicked() {
                 let request = project_payload::Request { version: project_payload::VERSION, expected_revision: revision, object };
                 let result = project_payload::materialized(doc, revision, &request);
                 ui.data_mut(|data| data.insert_temp(key, result));
@@ -224,7 +225,7 @@ pub(crate) fn retained_detail(ui: &mut egui::Ui, doc: &ProjectDocument, revision
         }
         Some(Ok(payload)) => show_content(ui, &payload.content),
         Some(Err(error)) => {
-            ui.colored_label(crate::theme::CRITICAL, error);
+            ui.colored_label(crate::theme::CRITICAL, told(error));
         }
     }
 }

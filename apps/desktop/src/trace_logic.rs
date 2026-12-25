@@ -5,6 +5,7 @@
 //! solid when the saved result holds no driving flags). Clicking a box selects that activity in the
 //! top layout, so the trace steps forward or backward. Read-only; works for a standalone project and
 //! a shared project opened with full access.
+use crate::lang::{told, tr};
 use crate::app::App;
 use crate::theme::CRITICAL;
 use eframe::egui::{self, Pos2, Rect, RichText, Vec2};
@@ -18,50 +19,50 @@ const GAP: Vec2 = Vec2::new(46., 14.);
 impl App {
     pub(crate) fn trace_logic_panel(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
-            crate::theme::strong(ui, "Trace Logic");
+            crate::theme::strong(ui, tr("Trace Logic"));
             crate::kit::rule(ui);
             let mut p = self.trace_options.predecessor_levels;
             let mut s = self.trace_options.successor_levels;
-            let label = ui.label("Number of predecessor levels");
+            let label = ui.label(tr("Number of predecessor levels"));
             ui.add(egui::DragValue::new(&mut p).range(0..=MAX_LEVELS)).labelled_by(label.id);
-            let label = ui.label("Number of successor levels");
+            let label = ui.label(tr("Number of successor levels"));
             ui.add(egui::DragValue::new(&mut s).range(0..=MAX_LEVELS)).labelled_by(label.id);
             self.trace_options.predecessor_levels = p;
             self.trace_options.successor_levels = s;
-            let label = ui.label("Zoom");
+            let label = ui.label(tr("Zoom"));
             let mut pct = (self.trace_zoom * 100.).round() as u32;
             ui.add(egui::DragValue::new(&mut pct).range(50..=200).suffix("%")).labelled_by(label.id);
             self.trace_zoom = pct as f32 / 100.;
-            if ui.add(crate::kit::cmd("Print…")).on_hover_text("Write the trace as a printable HTML page beside the workspace").clicked() {
+            if ui.add(crate::kit::cmd("Print…")).on_hover_text(tr("Write the trace as a printable HTML page beside the workspace")).clicked() {
                 let result = self.print_trace();
                 self.report(result);
             }
-            if ui.add(crate::kit::cmd("Activity Details")).on_hover_text("Show Activity Details on the bottom instead").clicked() {
+            if ui.add(crate::kit::cmd("Activity Details")).on_hover_text(tr("Show Activity Details on the bottom instead")).clicked() {
                 self.bottom_trace = false;
             }
         });
         crate::kit::rule(ui);
         let Some(session) = self.session.as_ref() else {
-            ui.label("Open a project to trace its logic.");
+            ui.label(tr("Open a project to trace its logic."));
             return;
         };
         if self.selected.is_empty() {
-            ui.label("Select an activity in the Activities window to trace its predecessors and successors.");
+            ui.label(tr("Select an activity in the Activities window to trace its predecessors and successors."));
             return;
         }
         let report = match sam_commands::trace_logic::trace(session.state(), &self.selected, &self.trace_options) {
             Ok(r) => r,
             Err(e) => {
-                ui.colored_label(CRITICAL, e.to_string());
+                ui.colored_label(CRITICAL, told(e.to_string()));
                 return;
             }
         };
         match report.results {
             "stale" => {
-                ui.colored_label(CRITICAL, "The project changed after the last Schedule: dates, float and driving lines are the last saved ones. Press F9 to reschedule.");
+                ui.colored_label(CRITICAL, tr("The project changed after the last Schedule: dates, float and driving lines are the last saved ones. Press F9 to reschedule."));
             }
             "not_scheduled" => {
-                ui.label("Not scheduled yet: the boxes show logic only. Press F9 to schedule.");
+                ui.label(tr("Not scheduled yet: the boxes show logic only. Press F9 to schedule."));
             }
             _ => {}
         }
@@ -106,7 +107,7 @@ fn draw(ui: &mut egui::Ui, report: &Report, zoom: f32) -> Option<String> {
     let size = Vec2::new(columns * (bx.x + gp.x) + gp.x, height * (bx.y + gp.y) + gp.y);
     let mut clicked = None;
     if report.nodes.len() == 1 {
-        ui.colored_label(crate::theme::SECONDARY, "No predecessors or successors within the levels shown.");
+        ui.colored_label(crate::theme::SECONDARY, tr("No predecessors or successors within the levels shown."));
     }
     // The diagram scrolls inside what is left of the window instead of running past the status bar.
     let room = (ui.ctx().content_rect().bottom() - ui.cursor().top() - 36.).clamp(80., ui.available_height().max(80.));
@@ -154,9 +155,9 @@ fn draw(ui: &mut egui::Ui, report: &Report, zoom: f32) -> Option<String> {
                 ui.label(RichText::new(format!("{}  {}", n.id, n.name)).family(crate::theme::semibold_family()));
                 ui.label(format!("{} · {}", n.activity_type, n.status.replace('_', " ")));
                 if n.critical == Some(true) {
-                    ui.colored_label(CRITICAL, "Critical");
+                    ui.colored_label(CRITICAL, tr("Critical"));
                 }
-                ui.label("Click to trace from this activity");
+                ui.label(tr("Click to trace from this activity"));
             });
             if response.clicked() && n.level != 0 {
                 clicked = Some(n.id.clone());

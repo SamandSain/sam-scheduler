@@ -6,6 +6,7 @@
 //! (`units_tab`, screenblk), in this window (a second tab), and opens it directly from Admin > Units of Measure.
 //! Standalone, the dialog reads and saves the local workspace; with a shared project open it uses SAM's own server
 //! (any account reads; only a server administrator reviews and commits). Every change goes through Review Changes.
+use crate::lang::{told, tr, trs, word};
 use crate::grid_role::CellWidth;
 use crate::{app::App, dialogs::footer_enabled};
 use eframe::egui;
@@ -229,7 +230,7 @@ impl Currencies {
                     *outcome = Some(result);
                 }
                 Err(TryRecvError::Empty) => {
-                    ui.label("Contacting the SAM server…");
+                    ui.label(tr("Contacting the SAM server…"));
                     ctx.request_repaint_after(std::time::Duration::from_millis(50));
                     return false;
                 }
@@ -259,9 +260,9 @@ impl Currencies {
         }
         let mut operation = None;
         if let Some((lines, sha, reviewed)) = self.review.as_ref().map(|r| (r.lines.clone(), r.sha.clone(), r.request.clone())) {
-            crate::theme::strong(ui, "Review Changes: Units of Measure");
+            crate::theme::strong(ui, tr("Review Changes: Units of Measure"));
             egui::ScrollArea::vertical().id_salt("units-review").max_height(300.).show(ui, |ui| {
-                for line in &lines { ui.label(line); }
+                for line in &lines { ui.label(told(line)); }
             });
             ui.horizontal(|ui| {
                 if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Confirm"), |ui: &mut eframe::egui::Ui| ui.add_enabled(!self.committing, crate::kit::cmd("Confirm"))).clicked() {
@@ -287,7 +288,7 @@ impl Currencies {
                 });
             }
         } else {
-            ui.label("The units could not be read. Close this window and open it again.");
+            ui.label(tr("The units could not be read. Close this window and open it again."));
         }
         if let Some(operation) = operation {
             if let Some(result) = self.run(app, ctx, operation) { outcome = Some(result); }
@@ -315,7 +316,7 @@ impl Currencies {
         if let Some((lines, sha, reviewed)) = self.review.as_ref().map(|r| (r.lines.clone(), r.sha.clone(), r.request.clone())) {
             crate::theme::heading(ui, "Review Changes");
             egui::ScrollArea::vertical().max_height(360.).show(ui, |ui| {
-                for line in &lines { ui.label(line); }
+                for line in &lines { ui.label(told(line)); }
             });
             let (confirm, cancel) = footer_enabled(ui, "Confirm", !self.committing);
             if confirm {
@@ -324,14 +325,14 @@ impl Currencies {
             }
             if cancel { self.review = None; }
         } else if self.draft.is_none() {
-            ui.label("The currencies could not be read. Close this window and open it again.");
+            ui.label(tr("The currencies could not be read. Close this window and open it again."));
             close = crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked();
         } else {
             // Where these are kept, who may change them and the built-in list are in Help (dlg-admin); the standard window names no
             // store and shows no note.
             // The standard Currencies window has no Units of Measure page: Admin > Units of Measure and Admin
             // Categories' Units of Measure tab open the units, so General and Appearance are this window's tabs.
-            if let Some(note) = &self.note { ui.small(note.clone()); }
+            if let Some(note) = &self.note { ui.small(told(note.clone())); }
             if let Some(draft) = self.draft.as_mut() {
                 match self.page {
                     Page::Currencies => currencies_page(ui, draft, &mut self.selected, &mut self.detail, &mut self.note, &mut self.display, &mut close),
@@ -376,7 +377,7 @@ fn currencies_page(ui: &mut egui::Ui, d: &mut Dictionary, selected: &mut Option<
     });
     if display.find_open {
         ui.horizontal(|ui| {
-            let caption = ui.label("Find");
+            let caption = ui.label(tr("Find"));
             let edit = ui.add(egui::TextEdit::singleline(&mut display.find).desired_width(crate::layout::W_MEDIUM)).labelled_by(caption.id);
             if (ui.add(crate::kit::cmd("Find Next")).clicked() || (edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)))) && !display.find.trim().is_empty() { find_next = true; }
             if ui.add(crate::kit::cmd("Close Find")).clicked() { display.find_open = false; }
@@ -408,12 +409,12 @@ fn currencies_page(ui: &mut egui::Ui, d: &mut Dictionary, selected: &mut Option<
     egui::ScrollArea::vertical().max_height(220.).max_width(660.).auto_shrink([false, false]).id_salt("cur-grid-scroll").show(ui, |ui| {
         let _rows = crate::kit::ListRows::begin(ui);
         crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid("cur-grid").num_columns(5).striped(true).show(ui, |ui| {
-            for title in ["Base", "Currency ID", "Currency Name", "Currency Symbol", "Exchange Rate"] { crate::theme::strong(ui, title); }
+            for title in ["Base", "Currency ID", "Currency Name", "Currency Symbol", "Exchange Rate"] { crate::theme::strong(ui, told(title)); }
             ui.end_row();
             for (i, c) in d.currencies.iter().enumerate() {
                 let fill = crate::file_grid::RowFill::begin(ui);
                 let mut is_base = c.id == d.base;
-                if ui.checkbox(&mut is_base, "").on_hover_text("Base currency").changed() && is_base { make_base = Some(i); }
+                if ui.checkbox(&mut is_base, "").on_hover_text(tr("Base currency")).changed() && is_base { make_base = Some(i); }
                 let on = *selected == Some(i);
                 for text in [c.id.as_str(), c.name.as_str(), c.symbol.as_str(), c.exchange_rate.as_str()] {
                     if fill.cell(ui, on, text).clicked() { pick = Some(i); }
@@ -431,7 +432,7 @@ fn currencies_page(ui: &mut egui::Ui, d: &mut Dictionary, selected: &mut Option<
             *close |= ui.add(crate::kit::cmd("Close").min_size(size)).clicked();
             ui.add_space(crate::layout::SP_SM);
             add = ui.add_enabled(d.currencies.len() < MAX_CURRENCIES, crate::kit::cmd("Add").min_size(size)).clicked();
-            delete = ui.add_enabled(deletable.is_some(), crate::kit::cmd("Delete").min_size(size)).on_disabled_hover_text("The base currency cannot be deleted.").clicked();
+            delete = ui.add_enabled(deletable.is_some(), crate::kit::cmd("Delete").min_size(size)).on_disabled_hover_text(tr("The base currency cannot be deleted.")).clicked();
             ui.add_space(crate::layout::SP_SM);
             crate::dialog_help::column_button(ui, "dlg-admin", size);
         });
@@ -461,7 +462,7 @@ fn currencies_page(ui: &mut egui::Ui, d: &mut Dictionary, selected: &mut Option<
     // Window rule 12: the details framed under their tabs.
     crate::kit::tab_body(ui, |ui| {
     let Some(i) = selected.filter(|&i| i < d.currencies.len()) else {
-        ui.label("Select a currency to see its details.");
+        ui.label(tr("Select a currency to see its details."));
         return;
     };
     let was_base = d.currencies[i].id == d.base;
@@ -486,7 +487,7 @@ fn currencies_page(ui: &mut egui::Ui, d: &mut Dictionary, selected: &mut Option<
             crate::layout::form_grid("cur-appearance").num_columns(2).show(ui, |ui| {
                 format_combo(ui, "Decimal symbol", &COMPAT_DECIMAL_SYMBOLS, &mut a.decimal_symbol, 64.);
                 ui.vertical(|ui| {
-                    let caption = ui.add(egui::Label::new("Number of decimal places").wrap_mode(egui::TextWrapMode::Extend));
+                    let caption = ui.add(egui::Label::new(tr("Number of decimal places")).wrap_mode(egui::TextWrapMode::Extend));
                     egui::ComboBox::from_id_salt("Number of decimal places").selected_text(a.decimal_places.to_string()).width(50.).show_ui(ui, |ui| {
                         for n in COMPAT_DECIMAL_PLACES { ui.selectable_value(&mut a.decimal_places, n, n.to_string()); }
                     }).response.labelled_by(caption.id);
@@ -496,14 +497,14 @@ fn currencies_page(ui: &mut egui::Ui, d: &mut Dictionary, selected: &mut Option<
                 ui.end_row();
             });
             crate::layout::group_frame(ui).show(ui, |ui| {
-                ui.label("$ = Sample currency symbol");
+                ui.label(tr("$ = Sample currency symbol"));
                 crate::layout::form_grid("cur-appearance-formats").num_columns(2).show(ui, |ui| {
                     format_combo(ui, "Positive currency format", &COMPAT_POSITIVE_ORDER, &mut a.positive_format, 82.);
                     format_combo(ui, "Negative currency format", &COMPAT_NEGATIVE_ORDER, &mut a.negative_format, 82.);
                     ui.end_row();
                 });
             });
-            if let Ok((positive, negative)) = sample { ui.label(format!("Sample: {positive}   {negative}")); }
+            if let Ok((positive, negative)) = sample { ui.label(trs(format!("Sample: {positive}   {negative}"))); }
         }
     }
     if was_base && d.currencies[i].id != old_id { d.base = d.currencies[i].id.clone(); }
@@ -511,7 +512,7 @@ fn currencies_page(ui: &mut egui::Ui, d: &mut Dictionary, selected: &mut Option<
 }
 
 fn field(ui: &mut egui::Ui, label: &str, value: &mut String, width: f32, enabled: bool) {
-    let caption = ui.label(label);
+    let caption = ui.label(told(label));
     ui.add_enabled(enabled, egui::TextEdit::singleline(value).desired_width(width)).labelled_by(caption.id);
     ui.end_row();
 }
@@ -520,9 +521,9 @@ fn field(ui: &mut egui::Ui, label: &str, value: &mut String, width: f32, enabled
 fn format_combo(ui: &mut egui::Ui, label: &str, options: &[&str], value: &mut String, width: f32) {
     ui.vertical(|ui| {
         // The caption on one line over its list, as the standard behaviour draws it (SAM's dump picture: it wrapped to the list's width).
-        let caption = ui.add(egui::Label::new(label).wrap_mode(egui::TextWrapMode::Extend));
-        egui::ComboBox::from_id_salt(label).selected_text(value.clone()).width(width).show_ui(ui, |ui| {
-            for option in options { ui.selectable_value(value, (*option).to_string(), *option); }
+        let caption = ui.add(egui::Label::new(told(label)).wrap_mode(egui::TextWrapMode::Extend));
+        egui::ComboBox::from_id_salt(label).selected_text(word(value.clone())).width(width).show_ui(ui, |ui| {
+            for option in options { ui.selectable_value(value, (*option).to_string(), word(*option)); }
         }).response.labelled_by(caption.id);
     });
 }
@@ -545,16 +546,16 @@ fn units_page(ui: &mut egui::Ui, d: &mut Dictionary, selected: &mut Option<usize
                 egui::ScrollArea::vertical().max_height(294.).id_salt("unit-grid-scroll").show(ui, |ui| {
                     let _rows = crate::kit::ListRows::begin(ui);
                     crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid("unit-grid").num_columns(2).striped(true).show(ui, |ui| {
-                        crate::theme::strong(ui, "Unit Abbreviation");
-                        crate::theme::strong(ui, "Unit Name");
+                        crate::theme::strong(ui, tr("Unit Abbreviation"));
+                        crate::theme::strong(ui, tr("Unit Name"));
                         ui.end_row();
                         if d.units.is_empty() {
-                            ui.label(egui::RichText::new("No units of measure yet. Choose Add to create one.").color(crate::theme::SECONDARY));
+                            ui.label(egui::RichText::new(tr("No units of measure yet. Choose Add to create one.")).color(crate::theme::SECONDARY));
                             ui.end_row();
                         }
                         for (i, unit) in d.units.iter_mut().enumerate() {
-                            let a = ui.add(egui::TextEdit::singleline(&mut unit.abbreviation).cell_width(90.)).accessible_name(format!("Unit Abbreviation {}", i + 1));
-                            let n = ui.add(egui::TextEdit::singleline(&mut unit.name).cell_width(160.)).accessible_name(format!("Unit Name {}", i + 1));
+                            let a = ui.add(egui::TextEdit::singleline(&mut unit.abbreviation).cell_width(90.)).accessible_name(trs(format!("Unit Abbreviation {}", i + 1)));
+                            let n = ui.add(egui::TextEdit::singleline(&mut unit.name).cell_width(160.)).accessible_name(trs(format!("Unit Name {}", i + 1)));
                             if a.has_focus() || n.has_focus() || a.clicked() || n.clicked() { pick = Some(i); }
                             ui.end_row();
                         }

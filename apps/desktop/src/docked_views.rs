@@ -10,6 +10,7 @@
 //!
 //! click, Edit > Add adding a row and Edit > Delete deleting the chosen one, and the standard details tabs at the bottom with
 //! every field edited in place (risk_ui.rs, issues_ui.rs, thresholds_ui.rs).
+use crate::lang::{told, tr, trs};
 use crate::app::{App, View};
 use crate::grid_role::GridRole;
 use crate::menus::Cmd;
@@ -93,7 +94,7 @@ pub(crate) fn record_table(ui: &mut egui::Ui, name: &str, heads: &[&str], rows: 
                 for (column, cell) in cells.iter().enumerate() {
                     let response = fill.cell(ui, on, cell.as_str());
                     // A blank cell has no text to read: it is named by its column and row, so every cell has a name.
-                    let response = if cell.trim().is_empty() { response.accessible_name(format!("{} of {key} (blank)", heads.get(column).copied().unwrap_or("Cell"))) } else { response };
+                    let response = if cell.trim().is_empty() { response.accessible_name(trs(format!("{} of {key} (blank)", heads.get(column).copied().unwrap_or("Cell")))) } else { response };
                     if response.clicked() {
                         *chosen = Some(key.clone());
                     }
@@ -103,7 +104,7 @@ pub(crate) fn record_table(ui: &mut egui::Ui, name: &str, heads: &[&str], rows: 
         }).as_grid(ui, name);
         if rows.is_empty() {
             ui.add_space(crate::layout::SP_SM);
-            ui.label("Nothing is listed yet. Use Edit > Add to create the first one.");
+            ui.label(tr("Nothing is listed yet. Use Edit > Add to create the first one."));
         }
     });
 }
@@ -125,7 +126,7 @@ pub(crate) fn tab_strip(ui: &mut egui::Ui, tabs: &[&str], current: &mut usize) {
 pub(crate) fn above<R>(ui: &mut egui::Ui, caption: &str, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
     ui.vertical(|ui| {
         // SAM's dump: Project Issues' Date Identified 9 px wide and 255 tall, the WBS Anticipated Dates).
-        ui.add(egui::Label::new(caption).wrap_mode(egui::TextWrapMode::Extend));
+        ui.add(egui::Label::new(told(caption)).wrap_mode(egui::TextWrapMode::Extend));
         add(ui)
     })
 .inner
@@ -142,7 +143,7 @@ pub(crate) fn pick(ui: &mut egui::Ui, shown: &str, name: &str, width: f32, enabl
             ui.menu_button("...", |ui| {
                 egui::ScrollArea::vertical().max_height(280.).show(ui, |ui| {
                     for (key, label) in choices() {
-                        if ui.button(label).clicked() {
+                        if ui.button(told(label)).clicked() {
                             picked = Some(key);
                             ui.close();
                         }
@@ -150,8 +151,8 @@ pub(crate) fn pick(ui: &mut egui::Ui, shown: &str, name: &str, width: f32, enabl
                 });
             })
 .response
-.on_hover_text(format!("Select {name}"))
-.accessible_name(format!("Select {name}"));
+.on_hover_text(trs(format!("Select {name}")))
+.accessible_name(trs(format!("Select {name}")));
         });
     });
     picked
@@ -164,7 +165,7 @@ pub(crate) fn commit_memo(ui: &mut egui::Ui, salt: impl std::hash::Hash + std::f
     let mut text = ui.data(|d| d.get_temp::<(String, String)>(key)).filter(|(_, s)| s == stored).map_or_else(|| stored.to_owned(), |(t, _)| t);
     let response = ui
 .add_enabled(enabled, egui::TextEdit::multiline(&mut text).desired_width(f32::INFINITY).desired_rows(6))
-.accessible_name(name);
+.accessible_name(told(name));
     let done = response.lost_focus();
     ui.data_mut(|d| {
         if done || text == stored {
@@ -375,10 +376,10 @@ impl App {
         let (name, mut layout) = shown.unwrap_or_else(|| ("Activity Resource Assignments".to_owned(), Layout::standard(Planner::Assignments)));
         let mut open_layouts = false;
         ui.horizontal(|ui| {
-            open_layouts = ui.button(format!("Layout: {name}")).clicked();
-            ui.menu_button("Display", |ui| {
-                ui.checkbox(&mut layout.group_totals, "Group Totals");
-                ui.checkbox(&mut layout.grand_totals, "Grand Total");
+            open_layouts = ui.button(trs(format!("Layout: {name}"))).clicked();
+            ui.menu_button(tr("Display"), |ui| {
+                ui.checkbox(&mut layout.group_totals, tr("Group Totals"));
+                ui.checkbox(&mut layout.grand_totals, tr("Grand Total"));
             });
         });
         if open_layouts {
@@ -389,7 +390,7 @@ impl App {
         let table = crate::cell_edit::Table::Assignments;
         let (rows, unavailable) = crate::planner_table::rows(self, Planner::Assignments);
         if unavailable > 0 {
-            ui.label(format!("{unavailable} assignment record(s) from the source file cannot be shown."));
+            ui.label(trs(format!("{unavailable} assignment record(s) from the source file cannot be shown.")));
         }
         let rows = crate::planner_table::arrange(rows, &layout);
         // The standard Display pane beside the table: Remaining Units per period, read only.

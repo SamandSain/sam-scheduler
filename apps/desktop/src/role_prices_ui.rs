@@ -1,6 +1,7 @@
 //! The Roles window's Prices tab (the standard behaviour: a role's dated Price / Unit 1 to 5 and Max Units/Time, from an effective date).
 //! One Save stages the role's whole table as one `EditResourceDetails` command (the same reviewed route as every
 //! other role edit); an assignment whose Rate Source is Role follows the saved table (commands::costs).
+use crate::lang::{tr, trs};
 use crate::grid_role::CellWidth;
 use eframe::egui;
 use crate::grid_role::GridRole;
@@ -112,7 +113,7 @@ pub fn show(ui: &mut egui::Ui, doc: &ProjectDocument, role_id: &str, state: &mut
                 state.rows.remove(i);
             }
         }
-        let label = ui.label("Currency");
+        let label = ui.label(tr("Currency"));
         ui.add(egui::TextEdit::singleline(&mut state.currency).desired_width(60.)).labelled_by(label.id);
         if ui.add_enabled(ok && state.changed(), crate::kit::cmd("Save prices")).clicked() {
             match state.command() {
@@ -126,15 +127,15 @@ pub fn show(ui: &mut egui::Ui, doc: &ProjectDocument, role_id: &str, state: &mut
         }
     });
     if state.rows.is_empty() {
-        ui.label("This role has no prices.");
+        ui.label(tr("This role has no prices."));
     }
     egui::ScrollArea::horizontal().id_salt("role-prices-scroll").show(ui, |ui| {
         crate::layout::table_grid("role-prices-grid").num_columns(7).striped(true).show(ui, |ui| {
-            crate::theme::strong(ui, "Effective Date");
+            crate::theme::strong(ui, tr("Effective Date"));
             for t in 0..5 {
                 crate::theme::strong(ui, titles.get(t).cloned().unwrap_or_default());
             }
-            crate::theme::strong(ui, "Max Units/Time");
+            crate::theme::strong(ui, tr("Max Units/Time"));
             ui.end_row();
             for (i, row) in state.rows.iter_mut().enumerate() {
                 let on = state.selected == Some(i);
@@ -144,19 +145,19 @@ pub fn show(ui: &mut egui::Ui, doc: &ProjectDocument, role_id: &str, state: &mut
                         state.selected = Some(i);
                     }
                     ui.add_enabled(ok, egui::TextEdit::singleline(&mut row.effective).cell_width(120.))
-.accessible_name(format!("Effective Date, row {}", i + 1));
+.accessible_name(trs(format!("Effective Date, row {}", i + 1)));
                 });
                 for (t, price) in row.prices.iter_mut().enumerate() {
                     ui.add_enabled(ok, egui::TextEdit::singleline(price).cell_width(70.))
-.accessible_name(format!("{}, row {}", titles.get(t).cloned().unwrap_or_default(), i + 1));
+.accessible_name(trs(format!("{}, row {}", titles.get(t).cloned().unwrap_or_default(), i + 1)));
                 }
                 ui.add_enabled(ok, egui::TextEdit::singleline(&mut row.max_units).cell_width(70.))
-.accessible_name(format!("Max Units/Time, row {}", i + 1));
+.accessible_name(trs(format!("Max Units/Time, row {}", i + 1)));
                 ui.end_row();
             }
         }).as_grid(ui, "Role Prices");
     });
-    ui.small("Effective Date is YYYY-MM-DD HH:MM, ascending. A price applies from its date until the next row. An assignment whose Rate Source is Role is priced from these rows, never from its resource's.");
+    ui.small(tr("Effective Date is YYYY-MM-DD HH:MM, ascending. A price applies from its date until the next row. An assignment whose Rate Source is Role is priced from these rows, never from its resource's."));
 }
 
 #[cfg(test)]

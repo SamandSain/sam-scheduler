@@ -1,3 +1,4 @@
+use crate::lang::{told, tr};
 use crate::app::App;
 use crate::grid_role::GridRole;
 use eframe::egui;
@@ -218,18 +219,18 @@ impl App {
             Ok(rows) => rows,
             Err(_) if crate::app::in_tryout() && doc.source_xer.is_some() => {
                 // The browser try-out's sample comes from a file: its steps are kept as they were and not edited here.
-                ui.label("This project's steps come from the file it was imported from, so they cannot be changed in the browser. Install SAM free to edit steps; add steps to a project made with File > New.");
+                ui.label(tr("This project's steps come from the file it was imported from, so they cannot be changed in the browser. Install SAM free to edit steps; add steps to a project made with File > New."));
                 return;
             }
             Err(error) => {
-                ui.colored_label(crate::theme::CRITICAL, error);
-                ui.label("The original records are kept; editing is not available.");
+                ui.colored_label(crate::theme::CRITICAL, told(error));
+                ui.label(tr("The original records are kept; editing is not available."));
                 return;
             }
         };
         // The same guarded summary as the CLI refuses a step list it cannot read; the standard tab shows no count.
         if let Err(error) = activity_steps::summarize_document(doc) {
-            ui.colored_label(crate::theme::CRITICAL, error);
+            ui.colored_label(crate::theme::CRITICAL, told(error));
             return;
         }
         let activity_rows: Vec<_> = rows.iter().filter(|row| row.activity_id == activity_id).collect();
@@ -267,15 +268,15 @@ impl App {
             ui.vertical(|ui| {
                 ui.set_width(300.);
                 crate::layout::table_grid(("steps-grid", activity_id)).striped(true).num_columns(2).show(ui, |ui| {
-                    crate::theme::strong(ui, "Step Name");
-                    crate::theme::strong(ui, "Completed");
+                    crate::theme::strong(ui, tr("Step Name"));
+                    crate::theme::strong(ui, tr("Completed"));
                     ui.end_row();
                     for row in activity_rows.iter().copied() {
                         if crate::file_grid::cell(ui, selected.as_deref() == Some(row.id.as_str()), row.name.as_str()).on_hover_text(row.id.as_str()).clicked() {
                             selected = Some(row.id.clone());
                         }
                         let mut done = row.completed;
-                        if ui.checkbox(&mut done, "").on_hover_text("Completed").changed() {
+                        if ui.checkbox(&mut done, "").on_hover_text(tr("Completed")).changed() {
                             toggled = Some((row.id.clone(), done, false));
                         }
                         ui.end_row();
@@ -285,7 +286,7 @@ impl App {
                             selected = Some(w.id.clone());
                         }
                         let mut done = w.completed;
-                        if ui.checkbox(&mut done, "").on_hover_text("Completed").changed() {
+                        if ui.checkbox(&mut done, "").on_hover_text(tr("Completed")).changed() {
                             toggled = Some((w.id.clone(), done, true));
                         }
                         ui.end_row();
@@ -407,28 +408,28 @@ impl App {
         if let Some(id) = &selected { ui.data_mut(|d| d.insert_temp(pick_key, id.clone())); } else { ui.data_mut(|d| d.remove_temp::<String>(pick_key)); }
         crate::kit::rule(ui);
         let editing = self.step_draft.editing();
-        ui.label(if editing { "Edit step" } else { "New step" });
+        ui.label(if editing { tr("Edit step") } else { tr("New step") });
         ui.horizontal(|ui| {
-            let id_label = ui.label("Step ID");
+            let id_label = ui.label(tr("Step ID"));
             ui.add_enabled(
                 !editing,
                 egui::TextEdit::singleline(&mut self.step_draft.id),
 )
 .labelled_by(id_label.id);
-            let name_label = ui.label("Step name");
+            let name_label = ui.label(tr("Step name"));
             ui.text_edit_singleline(&mut self.step_draft.name)
 .labelled_by(name_label.id);
-            ui.checkbox(&mut self.step_draft.completed, "Complete");
+            ui.checkbox(&mut self.step_draft.completed, tr("Complete"));
         });
         // The step's description, as the standard HTML editor edits it (select text, then a format; Ctrl+B, Ctrl+I, Ctrl+U).
-        ui.label("Step description");
+        ui.label(tr("Step description"));
         {
             let draft = &mut self.step_draft;
             crate::rich_editor::show(ui, "step_description_editor", &mut draft.editor, &mut draft.description, 3);
         }
         ui.horizontal(|ui| {
             if ui
-.button(if editing { "Replace step" } else { "Add step" })
+.button(if editing { tr("Replace step") } else { tr("Add step") })
 .clicked()
             {
                 let result = self.save_step_draft(&rows, &weighted, activity_id);
@@ -437,7 +438,7 @@ impl App {
                 }
                 self.report(result);
             }
-            if (editing || self.step_draft.has_changes()) && ui.button(if editing { "Cancel edit" } else { "Discard draft" }).clicked() {
+            if (editing || self.step_draft.has_changes()) && ui.button(if editing { tr("Cancel edit") } else { tr("Discard draft") }).clicked() {
                 self.step_draft = StepDraft { context: self.step_draft.context.clone(), ..Default::default() };
                 self.report(Ok("Step draft discarded".into()));
             }

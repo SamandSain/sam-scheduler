@@ -5,6 +5,7 @@
 //! The window draws a [`View`]: display text built once from the engine's report (`sam_commands::schedule_health`), so
 //! what it shows is exactly what the exports and the command line carry. It writes nothing into the project; Mark
 //! Deliberate writes only the marks file beside the workspace.
+use crate::lang::{told, tr, trs};
 use crate::app::App;
 use crate::dialogs::Dialog;
 use crate::kit::{self, Btn, Col};
@@ -205,7 +206,7 @@ impl ScheduleHealth {
                 match &self.view {
                     None => {
                         let text = self.error.clone().unwrap_or_else(|| "Open a project to check its schedule.".to_owned());
-                        ui.colored_label(theme::CRITICAL, text);
+                        ui.colored_label(theme::CRITICAL, told(text));
                     }
                     Some(view) => {
                         let view = view.clone();
@@ -262,21 +263,21 @@ impl ScheduleHealth {
     }
 
     fn body(&mut self, ui: &mut egui::Ui, view: &View) {
-        ui.label(egui::RichText::new(&view.line).color(theme::SECONDARY));
+        ui.label(egui::RichText::new(told(&view.line)).color(theme::SECONDARY));
         // The summary: pass, fail, not counted, then "N of M checks pass".
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = SP_SM;
-            theme::chip(ui, &format!("{} pass", view.pass), theme::Chip::Green);
+            theme::chip(ui, &crate::lang::trs(format!("{} pass", view.pass)), theme::Chip::Green);
             if view.fail > 0 {
-                theme::chip(ui, &format!("{} fail", view.fail), theme::Chip::Red);
+                theme::chip(ui, &crate::lang::trs(format!("{} fail", view.fail)), theme::Chip::Red);
             }
             if view.not_counted > 0 {
-                theme::chip(ui, &format!("{} {}", view.not_counted, view.not_counted_words), theme::Chip::Slate);
+                theme::chip(ui, &format!("{} {}", view.not_counted, crate::lang::word(&view.not_counted_words)), theme::Chip::Slate);
             }
             theme::strong(ui, &view.summary);
         });
         if !view.fix_first.is_empty() {
-            ui.label(egui::RichText::new(&view.fix_first).color(theme::SECONDARY));
+            ui.label(egui::RichText::new(told(&view.fix_first)).color(theme::SECONDARY));
         }
         self.table(ui, view);
         review(ui, view);
@@ -296,19 +297,19 @@ impl ScheduleHealth {
                         ui.label(check.number.to_string());
                     }
                     1 => {
-                        ui.label(&check.name);
+                        ui.label(told(&check.name));
                     }
                     2 => {
-                        ui.label(egui::RichText::new(&check.what).color(theme::SECONDARY));
+                        ui.label(egui::RichText::new(told(&check.what)).color(theme::SECONDARY));
                     }
                     3 => {
-                        ui.label(&check.counted);
+                        ui.label(told(&check.counted));
                     }
                     4 => {
-                        ui.label(&check.result);
+                        ui.label(told(&check.result));
                     }
                     5 => {
-                        ui.label(egui::RichText::new(&check.target).color(theme::SECONDARY));
+                        ui.label(egui::RichText::new(told(&check.target)).color(theme::SECONDARY));
                     }
                     _ => match &check.state {
                         Some(State::Pass) => {
@@ -324,7 +325,7 @@ impl ScheduleHealth {
                     },
                 });
                 let name = format!("{} {}: {} {}", check.number, check.name, check.result, state_words(&check.state));
-                let response = response.on_hover_text(&check.what);
+                let response = response.on_hover_text(told(&check.what));
                 response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, name.clone()));
                 if response.clicked() {
                     self.selected = i;
@@ -347,12 +348,12 @@ impl ScheduleHealth {
             ui.spacing_mut().item_spacing.x = SP_SM * 2.;
             ui.vertical(|ui| {
                 ui.set_width(left);
-                theme::strong(ui, &detail.heading);
-                ui.label(theme::paragraph(&detail.meaning));
+                theme::strong(ui, told(&detail.heading));
+                ui.label(theme::paragraph(told(&detail.meaning)));
                 if !detail.fix.is_empty() {
                     ui.add_space(SP_XS);
-                    theme::strong(ui, &detail.fix_heading);
-                    ui.label(theme::paragraph(&detail.fix));
+                    theme::strong(ui, told(&detail.fix_heading));
+                    ui.label(theme::paragraph(told(&detail.fix)));
                 }
             });
             ui.vertical(|ui| {
@@ -364,7 +365,7 @@ impl ScheduleHealth {
                         }
                     });
                     if !detail.figures_note.is_empty() {
-                        ui.label(egui::RichText::new(&detail.figures_note).color(theme::SECONDARY));
+                        ui.label(egui::RichText::new(told(&detail.figures_note)).color(theme::SECONDARY));
                     }
                 }
                 if !detail.heads.is_empty() {
@@ -381,7 +382,7 @@ impl ScheduleHealth {
                                 let tinted: Vec<(&str, egui::Color32)> = item.cells.iter().map(|(t, tone)| (t.as_str(), tone.colour())).collect();
                                 let response = kit::list_row_tinted(ui, &cols, self.item == Some(i), None, &tinted);
                                 let response = match &item.deliberate {
-                                    Some(reason) => response.on_hover_text(format!("Marked deliberate: {reason}")),
+                                    Some(reason) => response.on_hover_text(trs(format!("Marked deliberate: {reason}"))),
                                     None => response,
                                 };
                                 if response.clicked() {
@@ -392,7 +393,7 @@ impl ScheduleHealth {
                     });
                 }
                 if !detail.caption.is_empty() {
-                    ui.label(egui::RichText::new(&detail.caption).color(theme::SECONDARY));
+                    ui.label(egui::RichText::new(told(&detail.caption)).color(theme::SECONDARY));
                 }
             });
         });
@@ -421,7 +422,7 @@ fn review(ui: &mut egui::Ui, view: &View) {
 .show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.spacing_mut().item_spacing.y = 2.;
-            theme::strong(ui, "Review items, not counted in the 14 (a reviewer will ask about them)");
+            theme::strong(ui, tr("Review items, not counted in the 14 (a reviewer will ask about them)"));
             let width = ui.available_width();
             for line in &view.review {
                 ui.horizontal(|ui| {
@@ -430,18 +431,18 @@ fn review(ui: &mut egui::Ui, view: &View) {
                     let left = egui::Layout::left_to_right(egui::Align::Center);
                     ui.allocate_ui_with_layout(egui::vec2(text_w, 20.), left, |ui| {
                         ui.set_width(text_w);
-                        ui.add(egui::Label::new(&line.text).truncate());
+                        ui.add(egui::Label::new(told(&line.text)).truncate());
                     });
                     ui.allocate_ui_with_layout(egui::vec2(120., 20.), egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         ui.set_width(120.);
-                        ui.label(&line.count);
+                        ui.label(told(&line.count));
                     });
                     ui.add_space(SP_SM);
                     theme::chip(ui, "Review", theme::Chip::Amber);
                 });
             }
             for line in &view.deliberate {
-                ui.label(egui::RichText::new(line).color(theme::SECONDARY));
+                ui.label(egui::RichText::new(told(line)).color(theme::SECONDARY));
             }
         });
 }
@@ -457,10 +458,10 @@ fn figure(ui: &mut egui::Ui, f: &Figure) {
             ui.vertical(|ui| {
                 ui.set_min_width(120.);
                 ui.spacing_mut().item_spacing.y = 2.;
-                ui.label(egui::RichText::new(&f.label).color(theme::SECONDARY));
-                ui.label(egui::RichText::new(&f.value).font(theme::semibold(18.)).color(f.tone.colour()));
+                ui.label(egui::RichText::new(told(&f.label)).color(theme::SECONDARY));
+                ui.label(egui::RichText::new(told(&f.value)).font(theme::semibold(18.)).color(f.tone.colour()));
                 if !f.note.is_empty() {
-                    ui.label(egui::RichText::new(&f.note).color(theme::SECONDARY).size(12.));
+                    ui.label(egui::RichText::new(told(&f.note)).color(theme::SECONDARY).size(12.));
                 }
             });
         });
@@ -512,15 +513,15 @@ impl HealthMark {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
                 ui.set_width(440.);
-                ui.label(egui::RichText::new(format!("{} · counted in {}", self.label, self.check_name)).color(theme::SECONDARY));
-                let caption = ui.label("Why it is deliberate");
+                ui.label(egui::RichText::new(trs(format!("{} · counted in {}", self.label, self.check_name))).color(theme::SECONDARY));
+                let caption = ui.label(tr("Why it is deliberate"));
                 ui.add(egui::TextEdit::multiline(&mut self.reason).desired_rows(5).desired_width(f32::INFINITY)).labelled_by(caption.id);
                 ui.label(
-                    egui::RichText::new("It is still counted. Schedule Health, its export and the Submission Pack list it as deliberate with your reason, so the reviewer sees why. Remove Mark takes it back.")
+                    egui::RichText::new(tr("It is still counted. Schedule Health, its export and the Submission Pack list it as deliberate with your reason, so the reviewer sees why. Remove Mark takes it back."))
 .color(theme::SECONDARY),
 );
                 if let Some(e) = &self.error {
-                    ui.colored_label(theme::CRITICAL, e);
+                    ui.colored_label(theme::CRITICAL, told(e));
                 }
             });
             kit::command_column(ui, |col| {
@@ -613,33 +614,33 @@ impl HealthExport {
                 ui.set_width(520.);
                 kit::option_group(ui, "Format", |ui| {
                     let before = self.format;
-                    ui.radio_value(&mut self.format, Format::Html, "HTML page, to read, print or send");
-                    ui.radio_value(&mut self.format, Format::Xlsx, "Excel workbook: the summary, then one sheet per failed check");
-                    ui.radio_value(&mut self.format, Format::Pdf, "PDF, as the Submission Pack puts it");
-                    ui.radio_value(&mut self.format, Format::Json, "JSON, the same data the command line and MCP return");
+                    ui.radio_value(&mut self.format, Format::Html, tr("HTML page, to read, print or send"));
+                    ui.radio_value(&mut self.format, Format::Xlsx, tr("Excel workbook: the summary, then one sheet per failed check"));
+                    ui.radio_value(&mut self.format, Format::Pdf, tr("PDF, as the Submission Pack puts it"));
+                    ui.radio_value(&mut self.format, Format::Json, tr("JSON, the same data the command line and MCP return"));
                     if before != self.format {
                         self.path = PathBuf::from(&self.path).with_extension(self.format.suffix()).display().to_string();
                     }
                 });
                 ui.add_space(SP_SM);
                 kit::option_group(ui, "Contents", |ui| {
-                    ui.checkbox(&mut self.items, "The activities behind each failed check");
-                    ui.checkbox(&mut self.fixes, "How to fix each failed check");
-                    ui.checkbox(&mut self.review, "Review items and items marked deliberate, with your reasons");
+                    ui.checkbox(&mut self.items, tr("The activities behind each failed check"));
+                    ui.checkbox(&mut self.fixes, tr("How to fix each failed check"));
+                    ui.checkbox(&mut self.review, tr("Review items and items marked deliberate, with your reasons"));
                     ui.label(
-                        egui::RichText::new("Always included: the 14 results, the project, its data date, the thresholds and targets, and the SAM version.")
+                        egui::RichText::new(tr("Always included: the 14 results, the project, its data date, the thresholds and targets, and the SAM version."))
 .color(theme::SECONDARY)
 .size(12.),
 );
                 });
                 ui.add_space(SP_SM);
                 ui.horizontal(|ui| {
-                    let caption = ui.label("File");
+                    let caption = ui.label(tr("File"));
                     let w = crate::layout::Width::Long.points(ui);
                     crate::file_picker::path_box(ui, &mut self.path, crate::file_picker::Kind::Save, "Export Schedule Health", w).labelled_by(caption.id);
                 });
                 if let Some(e) = &self.error {
-                    ui.colored_label(theme::CRITICAL, e);
+                    ui.colored_label(theme::CRITICAL, told(e));
                 }
             });
             kit::command_column(ui, |col| {

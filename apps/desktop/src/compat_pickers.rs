@@ -10,6 +10,7 @@
 //!
 //! Each control keeps its open dialog in egui memory under its own id and draws it as a modal above the dialog it sits
 //! in, so a caller only calls the control every frame. The look (fonts, colours, buttons) is SAM's.
+use crate::lang::{told, tr, word};
 use eframe::egui::{self, Color32, RichText, Stroke};
 use std::fmt::Debug;
 use std::hash::Hash;
@@ -53,7 +54,7 @@ pub(crate) fn color_dialog_body(ui: &mut egui::Ui, state: &mut ColorDialog) -> O
     crate::theme::heading(ui, "Color");
     ui.horizontal_top(|ui| {
         ui.vertical(|ui| {
-            ui.label("Basic colors:");
+            ui.label(tr("Basic colors:"));
             egui::Grid::new("compat-basic-colors").spacing([2., 2.]).show(ui, |ui| {
                 for (i, c) in BASIC_COLORS.iter().enumerate() {
                     if swatch(ui, *c, state.chosen == *c, &format!("Basic color {}", hex(*c))).clicked() {
@@ -65,7 +66,7 @@ pub(crate) fn color_dialog_body(ui: &mut egui::Ui, state: &mut ColorDialog) -> O
                 }
             });
             ui.add_space(crate::layout::SP_SM);
-            ui.label("Custom colors:");
+            ui.label(tr("Custom colors:"));
             egui::Grid::new("compat-custom-colors").spacing([2., 2.]).show(ui, |ui| {
                 for (i, c) in custom.iter().enumerate() {
                     if swatch(ui, *c, state.chosen == *c && state.next_custom == i, &format!("Custom color {}", i + 1)).clicked() {
@@ -90,7 +91,7 @@ pub(crate) fn color_dialog_body(ui: &mut egui::Ui, state: &mut ColorDialog) -> O
                     let (rect, _) = ui.allocate_exact_size(egui::vec2(64., 40.), egui::Sense::hover());
                     ui.painter().rect_filled(rect, 1., rgb(state.chosen));
                     ui.painter().rect_stroke(rect, 1., Stroke::new(1., crate::theme::BORDER), egui::StrokeKind::Inside);
-                    ui.label("Color|Solid");
+                    ui.label(tr("Color|Solid"));
                 });
                 let (mut h, mut s, mut l) = to_hsl(state.chosen);
                 let [mut r, mut g, mut b] = state.chosen;
@@ -98,7 +99,7 @@ pub(crate) fn color_dialog_body(ui: &mut egui::Ui, state: &mut ColorDialog) -> O
                     let mut hsl_changed = false;
                     let mut rgb_changed = false;
                     let number = |ui: &mut egui::Ui, label: &str, value: &mut u16, max: u16| {
-                        let caption = ui.label(label);
+                        let caption = ui.label(told(label));
                         ui.add(egui::DragValue::new(value).range(0..=max)).labelled_by(caption.id).changed()
                     };
                     hsl_changed |= number(ui, "Hue:", &mut h, 239);
@@ -164,7 +165,7 @@ fn spectrum(ui: &mut egui::Ui, chosen: &mut [u8; 3]) {
             let sat = ((1. - (p.y - rect.top()) / rect.height()) * 240.).clamp(0., 240.) as u16;
             *chosen = from_hsl(hue, sat, if l == 0 || l == 240 { 120 } else { l });
         }
-        response.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Slider, true, "Hue and saturation"));
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Slider, true, tr("Hue and saturation")));
         let (bar, response) = ui.allocate_exact_size(egui::vec2(14., 120.), egui::Sense::click_and_drag());
         let steps = 24;
         for i in 0..steps {
@@ -178,7 +179,7 @@ fn spectrum(ui: &mut egui::Ui, chosen: &mut [u8; 3]) {
             let lum = ((1. - (p.y - bar.top()) / bar.height()) * 240.).clamp(0., 240.) as u16;
             *chosen = from_hsl(h, s, lum);
         }
-        response.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Slider, true, "Luminosity"));
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Slider, true, tr("Luminosity")));
     });
 }
 
@@ -227,7 +228,7 @@ pub fn color_button(ui: &mut egui::Ui, salt: impl Hash + Debug, name: &str, colo
     let label = name.to_owned();
     let value = hex(*color);
     response.widget_info(move || {
-        let mut info = egui::WidgetInfo::labeled(egui::accesskit::Role::Button, enabled, &label);
+        let mut info = egui::WidgetInfo::labeled(egui::accesskit::Role::Button, enabled, told(&label));
         info.current_text_value = Some(value.clone());
         info
     });
@@ -284,7 +285,7 @@ impl FontChoice {
     }
     /// The sample text in this font, as SAM draws it.
     pub fn sample(&self, text: &str) -> RichText {
-        let mut t = RichText::new(text).size(crate::theme::snap(f32::from(self.size)));
+        let mut t = RichText::new(told(text)).size(crate::theme::snap(f32::from(self.size)));
         if self.bold {
             t = t.font(crate::theme::semibold(f32::from(self.size)));
         }
@@ -304,7 +305,7 @@ impl FontChoice {
         if crate::font_faces::is_sam_face(Some(&self.family)) {
             return self.sample(text);
         }
-        let mut t = RichText::new(text).font(crate::font_faces::font_id(ctx, Some(&self.family), f32::from(self.size), self.bold));
+        let mut t = RichText::new(told(text)).font(crate::font_faces::font_id(ctx, Some(&self.family), f32::from(self.size), self.bold));
         if self.italic {
             t = t.italics();
         }
@@ -344,7 +345,7 @@ fn font_dialog_body(ui: &mut egui::Ui, state: &mut FontDialog) -> Option<bool> {
     crate::theme::heading(ui, "Font");
     ui.horizontal_top(|ui| {
         ui.vertical(|ui| {
-            let caption = ui.label("Font:");
+            let caption = ui.label(tr("Font:"));
             ui.add_enabled(false, egui::TextEdit::singleline(&mut state.choice.family).desired_width(crate::layout::W_MEDIUM)).labelled_by(caption.id);
             egui::Frame::NONE.stroke(Stroke::new(1., crate::theme::BORDER)).show(ui, |ui| {
                 ui.set_min_size(egui::vec2(150., 90.));
@@ -355,14 +356,14 @@ fn font_dialog_body(ui: &mut egui::Ui, state: &mut FontDialog) -> Option<bool> {
                         }
                     });
                 } else {
-                    ui.selectable_value(&mut state.choice.family, SAM_FACE.to_owned(), SAM_FACE);
+                    ui.selectable_value(&mut state.choice.family, SAM_FACE.to_owned(), told(SAM_FACE));
                 }
             });
         });
         ui.vertical(|ui| {
-            ui.label("Font style:");
+            ui.label(tr("Font style:"));
             let mut style = state.choice.style().to_owned();
-            ui.add_enabled(false, egui::TextEdit::singleline(&mut style).desired_width(crate::layout::W_SHORT)).accessible_name("Font style");
+            ui.add_enabled(false, egui::TextEdit::singleline(&mut style).desired_width(crate::layout::W_SHORT)).accessible_name(tr("Font style"));
             egui::Frame::NONE.stroke(Stroke::new(1., crate::theme::BORDER)).show(ui, |ui| {
                 ui.set_min_size(egui::vec2(110., 90.));
                 for (word, b, i) in [("Regular", false, false), ("Italic", false, true), ("Bold", true, false), ("Bold Italic", true, true)] {
@@ -376,7 +377,7 @@ fn font_dialog_body(ui: &mut egui::Ui, state: &mut FontDialog) -> Option<bool> {
             });
         });
         ui.vertical(|ui| {
-            let caption = ui.label("Size:");
+            let caption = ui.label(tr("Size:"));
             let typed = ui.add(egui::TextEdit::singleline(&mut state.size_text).desired_width(50.)).labelled_by(caption.id);
             if typed.changed()
                 && let Ok(n) = state.size_text.trim().parse::<u8>()
@@ -399,15 +400,15 @@ fn font_dialog_body(ui: &mut egui::Ui, state: &mut FontDialog) -> Option<bool> {
     ui.horizontal_top(|ui| {
         crate::layout::group(ui, |ui| {
             ui.vertical(|ui| {
-                ui.label("Effects");
-                ui.add_enabled(effects, egui::Checkbox::new(&mut state.choice.strikeout, "Strikeout"));
-                ui.add_enabled(effects, egui::Checkbox::new(&mut state.choice.underline, "Underline"));
-                let caption = ui.label("Color:");
+                ui.label(tr("Effects"));
+                ui.add_enabled(effects, egui::Checkbox::new(&mut state.choice.strikeout, tr("Strikeout")));
+                ui.add_enabled(effects, egui::Checkbox::new(&mut state.choice.underline, tr("Underline")));
+                let caption = ui.label(tr("Color:"));
                 let shown = FONT_COLORS.iter().find(|(_, c)| *c == state.choice.color).map_or("Custom", |(n, _)| n);
                 ui.add_enabled_ui(color, |ui| {
-                    egui::ComboBox::from_id_salt("compat-font-color").selected_text(shown).show_ui(ui, |ui| {
+                    egui::ComboBox::from_id_salt("compat-font-color").selected_text(word(shown)).show_ui(ui, |ui| {
                         for (name, c) in FONT_COLORS {
-                            ui.selectable_value(&mut state.choice.color, c, name);
+                            ui.selectable_value(&mut state.choice.color, c, word(name));
                         }
                     }).response.labelled_by(caption.id);
                 });
@@ -417,13 +418,13 @@ fn font_dialog_body(ui: &mut egui::Ui, state: &mut FontDialog) -> Option<bool> {
             crate::layout::group(ui, |ui| {
                 ui.set_min_size(egui::vec2(170., 60.));
                 ui.vertical_centered(|ui| {
-                    ui.label("Sample");
+                    ui.label(tr("Sample"));
                     ui.label(state.choice.sample_in(ui.ctx(), SAMPLE));
                 });
             });
-            let caption = ui.label("Script:");
-            egui::ComboBox::from_id_salt("compat-font-script").selected_text("Western").show_ui(ui, |ui| {
-                let _ = ui.selectable_label(true, "Western");
+            let caption = ui.label(tr("Script:"));
+            egui::ComboBox::from_id_salt("compat-font-script").selected_text(tr("Western")).show_ui(ui, |ui| {
+                let _ = ui.selectable_label(true, tr("Western"));
             }).response.labelled_by(caption.id);
         });
     });
@@ -465,10 +466,10 @@ pub fn font_button(ui: &mut egui::Ui, salt: impl Hash + Debug, name: &str, choic
 pub fn edit_font_and_color(ui: &mut egui::Ui, salt: impl Hash + Debug + Copy, choice: &mut FontChoice, support: FontSupport) -> bool {
     let mut changed = false;
     crate::layout::form_grid(("compat-edit-font-color", salt)).num_columns(2).show(ui, |ui| {
-        ui.label("Font");
+        ui.label(tr("Font"));
         changed |= font_button(ui, (salt, "font"), "Font", choice, FontSupport { color: false, ..support }).changed();
         ui.end_row();
-        ui.label("Color");
+        ui.label(tr("Color"));
         changed |= color_button(ui, (salt, "color"), "Color", &mut choice.color).changed();
         ui.end_row();
     });

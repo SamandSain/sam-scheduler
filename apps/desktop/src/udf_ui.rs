@@ -4,6 +4,7 @@
 //! entry for every data type, and the typed drafts. Edits stage as one `EditSubjectUdfs`
 //! command in the project's working copy (Commit saves, Undo/Redo restores), the same way
 //! activity fields do; the reviewed Preview/Commit routes stay with the shared server and CLI.
+use crate::lang::{told, tr, trs, word};
 use crate::{app::App, theme::*};
 use eframe::egui;
 use sam_commands::{Command, Session, subject_udf::Change};
@@ -341,7 +342,7 @@ impl App {
         let fields = match readable(doc) {
             Ok(fields) => fields,
             Err(e) => {
-                ui.colored_label(CRITICAL, e);
+                ui.colored_label(CRITICAL, told(e));
                 return (crate::list_dialog::close_button(ui), None);
             }
         };
@@ -396,14 +397,14 @@ impl App {
                         }
                         // An enterprise field changes in the workspace list, through its reviewed Preview.
                         let enterprise_field = in_workspace(&d.id);
-                        if ui.button(format!("Edit {}…", d.id)).clicked() {
+                        if ui.button(trs(format!("Edit {}…", d.id))).clicked() {
                             if enterprise_field {
                                 open_workspace = true;
                             } else {
                                 open = Some(Draft::definition(s, subject, Some(&d.id), false));
                             }
                         }
-                        if ui.button(format!("Remove {}…", d.id)).clicked() {
+                        if ui.button(trs(format!("Remove {}…", d.id))).clicked() {
                             if enterprise_field {
                                 open_workspace = true;
                             } else {
@@ -411,7 +412,7 @@ impl App {
                             }
                         }
                         if enterprise_field {
-                            ui.weak(if held(&d.id) { "Enterprise" } else { "Enterprise, not yet in this project" });
+                            ui.weak(if held(&d.id) { tr("Enterprise") } else { tr("Enterprise, not yet in this project") });
                         }
                     });
                 });
@@ -424,12 +425,12 @@ impl App {
             state.selected = list.first().map(|(id, _)| id.clone()).unwrap_or_default();
         }
         if list.is_empty() {
-            ui.label(format!("This project has no {} to hold values.", subject.label()));
+            ui.label(trs(format!("This project has no {} to hold values.", subject.label())));
         } else if !definitions.is_empty() {
             ui.horizontal(|ui| {
-                let caption = ui.label(format!("Values for {}", subject.label()));
+                let caption = ui.label(trs(format!("Values for {}", subject.label())));
                 let shown = list.iter().find(|(id, _)| id == &state.selected).map_or(String::new(), |(id, name)| format!("{id} | {name}"));
-                egui::ComboBox::from_id_salt("subject-udf-subject").selected_text(shown).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("subject-udf-subject").selected_text(word(shown)).show_ui(ui, |ui| {
                     for (id, name) in &list {
                         ui.selectable_value(&mut state.selected, id.clone(), format!("{id} | {name}"));
                     }
@@ -501,38 +502,39 @@ impl App {
         let subject_label = d.subject.label();
         let (action, edit) = match &d.kind {
             Kind::Definition { id, remove } => {
-                crate::theme::strong(ui, format!(
+                crate::theme::strong(ui, trs(format!(
                     "{} {} field definition",
                     if *remove { "Remove" } else if id.is_some() { "Edit" } else { "Add" },
                     subject_label
-));
-                let l = ui.label("Field ID");
-                ui.add_enabled(id.is_none(), egui::TextEdit::singleline(&mut d.id).desired_width(400.)).labelled_by(l.id);
+)));
+                let l = ui.label(tr("Field ID"));
+                let first = ui.add_enabled(id.is_none(), egui::TextEdit::singleline(&mut d.id).desired_width(400.)).labelled_by(l.id);
+                crate::kit::first_field(ui, &first);
                 ui.horizontal_wrapped(|ui| {
-                    ui.label("Data Type");
+                    ui.label(tr("Data Type"));
                     if id.is_none() {
                         for t in ALL_TYPES {
-                            ui.selectable_value(&mut d.data_type, t, type_name(t));
+                            ui.selectable_value(&mut d.data_type, t, told(type_name(t)));
                         }
                     } else {
-                        ui.label(format!("{} (fixed)", type_name(d.data_type)));
+                        ui.label(trs(format!("{} (fixed)", type_name(d.data_type))));
                     }
                 });
                 if *remove {
-                    ui.label(format!("Title: {}", d.text));
-                    ui.label("Clear every value of this field before removing it.");
+                    ui.label(trs(format!("Title: {}", d.text)));
+                    ui.label(tr("Clear every value of this field before removing it."));
                 } else {
-                    let l = ui.label("Title");
+                    let l = ui.label(tr("Title"));
                     ui.add(egui::TextEdit::singleline(&mut d.text).desired_width(400.)).labelled_by(l.id);
                     if d.data_type == DataType::Cost {
                         d.default_value = None;
                     } else {
                         let mut enabled = d.default_value.is_some();
-                        if ui.checkbox(&mut enabled, "Set a SAM default").changed() {
+                        if ui.checkbox(&mut enabled, tr("Set a SAM default")).changed() {
                             d.default_value = enabled.then(String::new);
                         }
                         if let Some(value) = &mut d.default_value {
-                            let label = ui.label("Default value");
+                            let label = ui.label(tr("Default value"));
                             if matches!(d.data_type, DataType::StartDate | DataType::FinishDate) {
                                 ui.add(crate::date_picker::DateEdit::new(value, crate::date_picker::Kind::DateTime).name("Default value")).labelled_by(label.id);
                             } else {
@@ -552,21 +554,21 @@ impl App {
                     type_name(d.data_type)
 ));
                 ui.label(format!("{}: {subject_id}", subject_label));
-                ui.label(format!("Field: {} | {}", d.id, d.label));
+                ui.label(trs(format!("Field: {} | {}", d.id, d.label)));
                 ui.label(original.as_ref().map_or_else(|| "Current value: Not set".into(), |v| format!("Current value: {v}")));
                 if *clear {
-                    ui.label("This removes the stored value; the field becomes Not set.");
+                    ui.label(tr("This removes the stored value; the field becomes Not set."));
                 } else if d.data_type == DataType::Indicator {
-                    ui.label("Indicator color (required)");
+                    ui.label(tr("Indicator color (required)"));
                     ui.horizontal(|ui| {
                         for color in ["red", "yellow", "green", "blue"] {
-                            ui.selectable_value(&mut d.text, color.to_owned(), color);
+                            ui.selectable_value(&mut d.text, color.to_owned(), word(color));
                         }
                     });
-                    ui.label(if d.text.is_empty() { "No color selected".to_owned() } else { format!("Selected: {}", d.text) });
+                    ui.label(told(if d.text.is_empty() { "No color selected".to_owned() } else { trs(format!("Selected: {}", d.text)) }));
                 } else {
                     let caption = format!("{} value", type_name(d.data_type));
-                    let l = ui.label(&caption);
+                    let l = ui.label(told(&caption));
                     if matches!(d.data_type, DataType::StartDate | DataType::FinishDate) {
                         ui.add(crate::date_picker::DateEdit::new(&mut d.text, crate::date_picker::Kind::DateTime).name(&caption).width(260.)).labelled_by(l.id);
                     } else {
@@ -581,11 +583,11 @@ impl App {
             }
         };
         crate::kit::rule(ui);
-        ui.small(SAVE);
+        ui.small(told(SAVE));
         let mut close = false;
         let mut apply = false;
         if d.discard && edit {
-            ui.colored_label(COPPER_TEXT, "Discard this unsaved user field?");
+            ui.colored_label(COPPER_TEXT, tr("Discard this unsaved user field?"));
             ui.horizontal(|ui| {
                 if ui.add(crate::kit::cmd("Discard field draft")).clicked() {
                     close = true;

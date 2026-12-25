@@ -6,6 +6,7 @@
 //! `export_uncefact`, `xlsx_exchange`), so both refuse the same things. Imports preview first and stage the project
 //! like the expected result XML (Commit Changes saves it); outputs are create-only. An export of a shared project writes from the
 //! saved revision, as `lan export-*` does. SAM's own build for each format: no parity is claimed.
+use crate::lang::{told, tr, trs, word};
 #[cfg(target_arch = "wasm32")]
 use sam_commands::SessionLocal as _;
 #[cfg(target_arch = "wasm32")]
@@ -158,19 +159,19 @@ pub(crate) enum ImportTab {
 pub(crate) fn import_tabs(ui: &mut egui::Ui, current: ImportTab, path: &str, shared: bool) -> Option<Dialog> {
     let mut next = None;
     ui.horizontal_wrapped(|ui| {
-        if !shared && !crate::app::in_tryout() && ui.selectable_label(current == ImportTab::Sam, "SAM project (.sam.json)").clicked() && current != ImportTab::Sam {
+        if !shared && !crate::app::in_tryout() && ui.selectable_label(current == ImportTab::Sam, tr("SAM project (.sam.json)")).clicked() && current != ImportTab::Sam {
             next = Some(Dialog::File { action: FileAction::Import, path: path.to_owned(), export_date: String::new(), currency: String::new(), xer_inputs_only: false, xer_preview: None });
         }
-        if ui.selectable_label(current == ImportTab::Xer, "Source project (.xer)").clicked() && current != ImportTab::Xer {
+        if ui.selectable_label(current == ImportTab::Xer, tr("Source project (.xer)")).clicked() && current != ImportTab::Xer {
             next = Some(Dialog::ImportXer { path: path.to_owned(), encoding: "windows1252".into(), context: default_context(), manager_policy: None, globals: Default::default() });
         }
-        if ui.selectable_label(current == ImportTab::Xml, "XML (.xml, .zip)").clicked() && current != ImportTab::Xml {
+        if ui.selectable_label(current == ImportTab::Xml, tr("XML (.xml, .zip)")).clicked() && current != ImportTab::Xml {
             next = Some(Dialog::ImportXml { path: path.to_owned(), context: default_context() });
         }
         for format in IMPORT_FORMATS.into_iter().filter(|format| (!shared || matches!(format, Format::Xlsx | Format::WbsXlsx)) && *format != Format::Mpx) {
             // The standard behaviour offers one Microsoft Project choice and its XML or MPX type in a drop-down on the page.
             let on = current == ImportTab::Other(format) || (format == Format::MspXml && current == ImportTab::Other(Format::Mpx));
-            if ui.selectable_label(on, format.tab_label()).clicked() && !on {
+            if ui.selectable_label(on, told(format.tab_label())).clicked() && !on {
                 next = Some(Dialog::Formats(Box::new(Page::new(Direction::Import, format, path))));
             }
         }
@@ -183,7 +184,7 @@ pub(crate) fn export_tabs(ui: &mut egui::Ui, current: Option<Format>, path: &str
     let mut next = None;
     for format in EXPORT_FORMATS.into_iter().filter(|f| *f != Format::Mpx) {
         let on = current == Some(format) || (format == Format::MspXml && current == Some(Format::Mpx));
-        if ui.selectable_label(on, format.tab_label()).clicked() && !on {
+        if ui.selectable_label(on, told(format.tab_label())).clicked() && !on {
             next = Some(Dialog::Formats(Box::new(Page::new(Direction::Export, format, path))));
         }
     }
@@ -450,7 +451,7 @@ impl Page {
             app.session.as_ref().ok_or("No open project")?
         };
         let target = Path::new(path);
-        let notes = |notices: &[String]| if notices.is_empty() { String::new() } else { format!(" {}", notices.join(" ")) };
+        let notes = |notices: &[String]| if notices.is_empty() { String::new() } else { format!(" {}", notices.iter().map(|n| crate::lang::told(n)).collect::<Vec<_>>().join(" ")) };
         Ok(match self.format {
             Format::WbsXlsx => {
                 write_out(target, |t| session.export_wbs_xlsx(t), || session.export_wbs_xlsx_bytes().map(|bytes| (bytes, ())))?;
@@ -680,11 +681,11 @@ impl Page {
             let version = (self.direction == Direction::Export && self.format == Format::MspXml).then_some(self.msp_version);
             let mut chosen = (self.format, version);
             ui.horizontal(|ui| {
-                let caption = ui.label("Type");
+                let caption = ui.label(tr("Type"));
                 let shown = types.iter().find(|(_, f, v)| (*f, *v) == chosen).map_or("", |(name, _, _)| *name);
-                egui::ComboBox::from_id_salt("msp-type").selected_text(shown).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("msp-type").selected_text(word(shown)).show_ui(ui, |ui| {
                     for (name, format, v) in &types {
-                        ui.selectable_value(&mut chosen, (*format, *v), *name);
+                        ui.selectable_value(&mut chosen, (*format, *v), word(*name));
                     }
                 }).response.labelled_by(caption.id);
             });
@@ -700,7 +701,7 @@ impl Page {
             return self.cpp.show(app, ui, &mut self.path, out);
         }
         if exporting && app.lan.active() {
-            ui.small("This project is shared: the file is written from its saved version, not from edits you have not committed.");
+            ui.small(tr("This project is shared: the file is written from its saved version, not from edits you have not committed."));
         }
         if let Some(preview) = &self.preview {
             let mut change = false;
@@ -713,16 +714,16 @@ impl Page {
                         ui.label(l);
                     });
                     for (document, report) in projects {
-                        ui.collapsing(format!("{} - Data Date {}", report.project_id, crate::gantt::display_date_time(&document.input.project.data_date, false)), |ui| crate::dialogs::source_summary(ui, report));
+                        ui.collapsing(trs(format!("{} - Data Date {}", report.project_id, crate::gantt::display_date_time(&document.input.project.data_date, false))), |ui| crate::dialogs::source_summary(ui, report));
                     }
                 }
                 Preview::Wbs { review, .. } => {
-                    ui.label(format!("Project {} · revision {} · {} changed rows", review.project_id, review.revision, review.changes.len()));
+                    ui.label(trs(format!("Project {} · revision {} · {} changed rows", review.project_id, review.revision, review.changes.len())));
                     egui::ScrollArea::vertical().max_height(220.).show(ui, |ui| {
                         for change in &review.changes {
                             let label = |node: &sam_exchange::xlsx_wbs::Node| format!("{} · parent {} · position {}", node.name, node.parent.as_deref().unwrap_or("root"), node.position);
-                            ui.label(format!("{} · {}: {} to {}", change.workbook_row.map_or_else(|| "Row from the source file".into(), |row| format!("Row {row}")), change.after.code,
-                                change.before.as_ref().map_or_else(|| "New".into(), label), label(&change.after)));
+                            ui.label(trs(format!("{} · {}: {} to {}", change.workbook_row.map_or_else(|| "Row from the source file".into(), |row| format!("Row {row}")), change.after.code,
+                                change.before.as_ref().map_or_else(|| "New".into(), label), label(&change.after))));
                         }
                     });
                 }
@@ -751,7 +752,7 @@ impl Page {
         }
         self.fields(app, ui);
         if exporting && self.format == Format::Sdef && app.session.as_ref().is_some_and(|s| !s.state().baselines.is_empty()) {
-            ui.label("SDEF includes the current schedule only. Your baselines stay in SAM.");
+            ui.label(tr("SDEF includes the current schedule only. Your baselines stay in SAM."));
         }
         let (ok, cancel) = crate::dialogs::footer(ui, if exporting { "Save" } else { "Preview Import" });
         out.close = cancel;
@@ -811,19 +812,19 @@ impl Page {
         let native = app.session.as_ref().is_none_or(|s| s.document().source_xer.is_none());
         crate::layout::form_grid("exchange-format-fields").num_columns(2).show(ui, |ui| {
             let label = ui.label(match (crate::menus::browser(), exporting) {
-                (true, false) => "File to bring in",
-                (true, true) => "File name",
-                _ => "Full file path",
+                (true, false) => tr("File to bring in"),
+                (true, true) => tr("File name"),
+                _ => tr("Full file path"),
             });
             let kind = if exporting { crate::file_picker::Kind::Save } else { crate::file_picker::Kind::Open };
             crate::file_picker::path_box(ui, &mut self.path, kind, self.format.label(), 420.).labelled_by(label.id);
             ui.end_row();
             match (self.format, exporting) {
                 (Format::IpmdarSpd, true) => {
-                    let label = ui.label("Duration units");
+                    let label = ui.label(tr("Duration units"));
                     egui::ComboBox::from_id_salt("ipmdar-units").selected_text(self.units.clone()).show_ui(ui, |ui| {
-                        ui.selectable_value(&mut self.units, "days".into(), "days");
-                        ui.selectable_value(&mut self.units, "hours".into(), "hours");
+                        ui.selectable_value(&mut self.units, "days".into(), tr("days"));
+                        ui.selectable_value(&mut self.units, "hours".into(), tr("hours"));
                     }).response.labelled_by(label.id);
                     ui.end_row();
                     optional_file(ui, "Metadata file (optional)", &mut self.extra_file);
@@ -832,26 +833,26 @@ impl Page {
                 (Format::Uncefact, true) => optional_file(ui, "Template file (optional)", &mut self.extra_file),
                 (Format::Xlsx, true) => {
                     if native {
-                        let label = ui.label("Export date");
+                        let label = ui.label(tr("Export date"));
                         ui.add(crate::date_picker::DateEdit::new(&mut self.export_date, crate::date_picker::Kind::Date).name("Export date")).labelled_by(label.id);
                         ui.end_row();
-                        let label = ui.label("Currency code");
-                        ui.add(egui::TextEdit::singleline(&mut self.currency).hint_text("CAD")).labelled_by(label.id);
+                        let label = ui.label(tr("Currency code"));
+                        ui.add(egui::TextEdit::singleline(&mut self.currency).hint_text(tr("CAD"))).labelled_by(label.id);
                         ui.end_row();
                     }
-                    let label = ui.label("Layout");
+                    let label = ui.label(tr("Layout"));
                     egui::ComboBox::from_id_salt("xlsx-layout")
 .selected_text(match self.layout {
-                            Layout::Tables => "XER tables, one worksheet each",
-                            Layout::Subjects => "One worksheet per subject",
-                            Layout::Compat => "Source template (export only)",
-                            Layout::Template => "A SAM template",
+                            Layout::Tables => tr("XER tables, one worksheet each"),
+                            Layout::Subjects => tr("One worksheet per subject"),
+                            Layout::Compat => tr("Source template (export only)"),
+                            Layout::Template => tr("A SAM template"),
                         })
 .show_ui(ui, |ui| {
-                            ui.selectable_value(&mut self.layout, Layout::Compat, "Source template (export only)");
-                            ui.selectable_value(&mut self.layout, Layout::Tables, "XER tables, one worksheet each");
-                            ui.selectable_value(&mut self.layout, Layout::Subjects, "One worksheet per subject");
-                            ui.selectable_value(&mut self.layout, Layout::Template, "A SAM template");
+                            ui.selectable_value(&mut self.layout, Layout::Compat, tr("Source template (export only)"));
+                            ui.selectable_value(&mut self.layout, Layout::Tables, tr("XER tables, one worksheet each"));
+                            ui.selectable_value(&mut self.layout, Layout::Subjects, tr("One worksheet per subject"));
+                            ui.selectable_value(&mut self.layout, Layout::Template, tr("A SAM template"));
                         })
 .response
 .labelled_by(label.id);
@@ -863,7 +864,7 @@ impl Page {
                 (Format::Xlsx, false) => {
                     template_field(ui, "Template (optional)", &mut self.template);
                     if app.lan.active() {
-                        ui.checkbox(&mut self.replace_shared, "Review replacements for matching shared projects");
+                        ui.checkbox(&mut self.replace_shared, tr("Review replacements for matching shared projects"));
                         ui.end_row();
                     }
                 }
@@ -872,18 +873,18 @@ impl Page {
         });
         if !exporting && self.format != Format::WbsXlsx {
             ui.add_space(crate::layout::SP_SM);
-            crate::theme::strong(ui, "Local calculation choices");
-            ui.small("These choices are not established by the imported file.");
-            ui.checkbox(&mut self.context.automatic_scheduling, "Schedule automatically when a change affects dates");
-            ui.checkbox(&mut self.context.level_during_scheduling, "Level resources during scheduling");
-            ui.checkbox(&mut self.context.recalculate_assignment_costs, "Recalculate assignment costs after scheduling");
-            ui.checkbox(&mut self.context.admin_use_assigned_calendar_conversions, "Use assigned calendar conversion factors");
+            crate::theme::strong(ui, tr("Local calculation choices"));
+            ui.small(tr("These choices are not established by the imported file."));
+            ui.checkbox(&mut self.context.automatic_scheduling, tr("Schedule automatically when a change affects dates"));
+            ui.checkbox(&mut self.context.level_during_scheduling, tr("Level resources during scheduling"));
+            ui.checkbox(&mut self.context.recalculate_assignment_costs, tr("Recalculate assignment costs after scheduling"));
+            ui.checkbox(&mut self.context.admin_use_assigned_calendar_conversions, tr("Use assigned calendar conversion factors"));
         }
     }
 }
 
 fn optional_file(ui: &mut egui::Ui, text: &str, value: &mut String) {
-    let label = ui.label(text);
+    let label = ui.label(told(text));
     crate::file_picker::path_box(ui, value, crate::file_picker::Kind::Open, text, 420.).labelled_by(label.id);
     ui.end_row();
 }
@@ -892,13 +893,13 @@ fn optional_file(ui: &mut egui::Ui, text: &str, value: &mut String) {
 /// field with `builtin:NAME`.
 fn template_field(ui: &mut egui::Ui, text: &str, value: &mut String) {
     optional_file(ui, text, value);
-    let label = ui.label("Built-in template");
+    let label = ui.label(tr("Built-in template"));
     let chosen = value.strip_prefix("builtin:").unwrap_or("").to_owned();
     egui::ComboBox::from_id_salt("xlsx-builtin-template")
-.selected_text(if chosen.is_empty() { "(none chosen)".to_owned() } else { chosen.clone() })
+.selected_text(told(if chosen.is_empty() { "(none chosen)".to_owned() } else { chosen.clone() }))
 .show_ui(ui, |ui| {
             for (name, _) in xlsx_template::BUILTIN.iter() {
-                if ui.selectable_label(chosen == *name, *name).clicked() {
+                if ui.selectable_label(chosen == *name, word(*name)).clicked() {
                     *value = format!("builtin:{name}");
                 }
             }
@@ -906,7 +907,7 @@ fn template_field(ui: &mut egui::Ui, text: &str, value: &mut String) {
 .response
 .labelled_by(label.id);
     ui.end_row();
-    ui.small("Use a SAM template file.");
+    ui.small(tr("Use a SAM template file."));
     ui.end_row();
 }
 

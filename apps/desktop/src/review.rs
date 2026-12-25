@@ -4,6 +4,7 @@
 //! here as exact before and after values. Confirm applies exactly that Preview to the
 //! working copy as one Undo step; Cancel or Escape changes nothing. Commit saves later.
 //! The shared (LAN) desktop does not open these dialogs and keeps its own flow.
+use crate::lang::{told, tr, trs};
 #[cfg(target_arch = "wasm32")]
 use sam_commands::SessionLocal as _;
 use crate::{app::App, dialogs::{Dialog, footer}};
@@ -161,15 +162,15 @@ impl App {
 ) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Review Changes");
         let Some(shown) = preview.as_ref() else {
-            ui.label("This Preview can no longer be applied. Nothing was changed.");
+            ui.label(tr("This Preview can no longer be applied. Nothing was changed."));
             return (crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(), None);
         };
         if shared {
-            ui.label("Nothing has changed yet. Confirm saves exactly the values below to the shared project; Cancel saves nothing.");
+            ui.label(tr("Nothing has changed yet. Confirm saves exactly the values below to the shared project; Cancel saves nothing."));
         } else if shown.is_persisted_conversion() {
-            ui.label("Commit Conversion saves the reviewed values as a new project revision.");
+            ui.label(tr("Commit Conversion saves the reviewed values as a new project revision."));
         } else if shown.is_project_rename() {
-            ui.label("Nothing has changed yet. Confirm saves the new Project ID at once, in this project and every record below that names it; Cancel changes nothing.");
+            ui.label(tr("Nothing has changed yet. Confirm saves the new Project ID at once, in this project and every record below that names it; Cancel changes nothing."));
         } else {
             ui.label(crate::app::words_for(
                 "Confirm applies these values to the open project. Commit then saves them.",
@@ -178,14 +179,14 @@ impl App {
         }
         // Rows listed only as context (the same Before and After) are not counted as changes.
         let n = shown.lines().iter().filter(|l| l.before != l.after).count();
-        ui.small(if n == 1 { "1 value changes.".to_string() } else { format!("{n} values change.") });
+        ui.small(told(if n == 1 { "1 value changes.".to_string() } else { trs(format!("{n} values change.")) }));
         if shown.clears_calculation() {
-            crate::theme::strong(ui, "Calculated dates are cleared by this change. Run Schedule (F9) to refresh them.");
+            crate::theme::strong(ui, tr("Calculated dates are cleared by this change. Run Schedule (F9) to refresh them."));
         }
         if !shown.progress_warnings().is_empty() {
-            ui.colored_label(crate::theme::COPPER_TEXT, "Out-of-sequence progress");
+            ui.colored_label(crate::theme::COPPER_TEXT, tr("Out-of-sequence progress"));
             egui::ScrollArea::vertical().id_salt("progress-warnings").max_height(90.).show(ui, |ui| {
-                for warning in shown.progress_warnings() { ui.label(warning); }
+                for warning in shown.progress_warnings() { ui.label(told(warning)); }
             });
         }
         ui.add_space(crate::layout::SP_SM);
@@ -207,9 +208,9 @@ impl App {
             let out = egui::ScrollArea::vertical().min_scrolled_height(height).max_height(height).auto_shrink([false, false]).scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::VisibleWhenNeeded).show(ui, |ui| {
                 let clip = ui.clip_rect();
                 crate::layout::table_grid("review-values").striped(true).min_col_width(120.).max_col_width(250.).show(ui, |ui| {
-                    crate::theme::strong(ui, "Item");
-                    crate::theme::strong(ui, "Before");
-                    crate::theme::strong(ui, "After");
+                    crate::theme::strong(ui, tr("Item"));
+                    crate::theme::strong(ui, tr("Before"));
+                    crate::theme::strong(ui, tr("After"));
                     ui.end_row();
                     for (n, line) in shown.lines().iter().enumerate() {
                         let [item, field, before, after] = labelled(line);
@@ -230,7 +231,7 @@ impl App {
         });
         if overflow {
             let (first, last) = (visible.first().copied().unwrap_or(1), visible.last().copied().unwrap_or(0));
-            ui.colored_label(crate::theme::COPPER_TEXT, format!("Showing {first}\u{2013}{last} of {total} changes. Scroll to see the rest."));
+            ui.colored_label(crate::theme::COPPER_TEXT, trs(format!("Showing {first}\u{2013}{last} of {total} changes. Scroll to see the rest.")));
         }
         let conversion = shown.is_persisted_conversion();
         let (confirm, cancel) = footer(ui, if conversion { "Commit Conversion" } else { "Confirm" });

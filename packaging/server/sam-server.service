@@ -14,6 +14,8 @@ Wants=network-online.target
 Type=simple
 User=sam-server
 Group=sam-server
+# Hands memory back after a large project was calculated (glibc keeps it otherwise). Measured 24 Dec 2026: half the memory, same speed.
+Environment=MALLOC_ARENA_MAX=1 MALLOC_TRIM_THRESHOLD_=131072 MALLOC_MMAP_THRESHOLD_=131072
 ExecStart=/usr/local/bin/sam-server --config /etc/sam-server/server.conf serve
 Restart=on-failure
 RestartSec=60

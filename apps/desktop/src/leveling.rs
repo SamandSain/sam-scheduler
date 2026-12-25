@@ -14,6 +14,7 @@
 //! does: SAM's request carries one explicit priority per activity, numbered in the order the listed fields sort them; an
 //! empty list keeps each activity's Activity Leveling Priority, as before. The choices are kept for the session per
 //! project, as the standard behaviour keeps them with the project.
+use crate::lang::{told, tr, trs, word};
 #[cfg(target_arch = "wasm32")]
 use sam_commands::SessionLocal as _;
 use crate::grid_role::CellWidth;
@@ -172,9 +173,9 @@ fn exact_money(m: Option<&sam_domain::dated_costs::ExactMoney>) -> String {
 /// window's choice, which shares).
 fn log_section(ui: &mut egui::Ui, log: &mut LogOptions) {
     ui.horizontal(|ui| {
-        ui.checkbox(&mut log.on, "Log to file");
+        ui.checkbox(&mut log.on, tr("Log to file"));
         ui.add_space(120.);
-        ui.add_enabled(log.on, egui::Checkbox::new(&mut log.html, "As Html"));
+        ui.add_enabled(log.on, egui::Checkbox::new(&mut log.html, tr("As Html")));
     });
     // The Schedule window's log file row (the standard behaviour keeps the box typeable with Log to file off and greys only its "...":
     crate::schedule_window::log_file_row(ui, log, 360.);
@@ -325,33 +326,33 @@ impl App {
         ui.horizontal_top(|ui| {
             ui.vertical(|ui| {
                 ui.set_width(450.);
-                let caption = ui.label("Use scheduling options from");
-                egui::ComboBox::from_id_salt("level-options-from").selected_text(&project).width(420.).show_ui(ui, |ui| {
+                let caption = ui.label(tr("Use scheduling options from"));
+                egui::ComboBox::from_id_salt("level-options-from").selected_text(word(&project)).width(420.).show_ui(ui, |ui| {
                     let _ = ui.selectable_label(true, &project);
                 }).response.labelled_by(caption.id);
                 crate::layout::group_frame(ui).show(ui, |ui| {
                     ui.set_width(438.);
                     // The project's Level resources during scheduling (Schedule Options' flag): Schedule levels with it.
                     let mut auto = auto_level;
-                    if ui.add_enabled(auto_admitted, egui::Checkbox::new(&mut auto, "Automatically level resources when scheduling"))
-.on_disabled_hover_text("Not available yet for this project").changed()
+                    if ui.add_enabled(auto_admitted, egui::Checkbox::new(&mut auto, tr("Automatically level resources when scheduling")))
+.on_disabled_hover_text(tr("Not available yet for this project")).changed()
                     {
                         auto_changed = Some(auto);
                     }
                     ui.horizontal(|ui| {
-                        ui.checkbox(&mut o.consider_other, "Consider assignments in other projects with priority equal/higher than");
+                        ui.checkbox(&mut o.consider_other, tr("Consider assignments in other projects with priority equal/higher than"));
                         // The standard spin box (TCDBSpinEdit), -99 until a priority from 1 to 100 is set.
                         let mut priority: i32 = o.other_priority.trim().parse().unwrap_or(-99);
                         if ui.add_enabled(o.consider_other, egui::DragValue::new(&mut priority).range(-99..=100))
-.accessible_name("Priority equal/higher than").changed()
+.accessible_name(tr("Priority equal/higher than")).changed()
                         {
                             o.other_priority = priority.to_string();
                         }
                     });
-                    ui.checkbox(&mut o.preserve_scheduled_dates, "Preserve scheduled early and late dates");
-                    ui.checkbox(&mut o.recalculate_costs, "Recalculate assignment costs after leveling");
+                    ui.checkbox(&mut o.preserve_scheduled_dates, tr("Preserve scheduled early and late dates"));
+                    ui.checkbox(&mut o.recalculate_costs, tr("Recalculate assignment costs after leveling"));
                     ui.horizontal(|ui| {
-                        ui.checkbox(&mut o.level_all, "Level all resources");
+                        ui.checkbox(&mut o.level_all, tr("Level all resources"));
                         ui.add_space(crate::layout::SP_MD);
                         if ui.add_enabled(!o.level_all, crate::kit::cmd("Select Resources...")).clicked() {
                             draft.selecting = Some(o.selected.clone());
@@ -360,12 +361,12 @@ impl App {
                 });
                 crate::layout::group_frame(ui).show(ui, |ui| {
                     ui.set_width(438.);
-                    ui.checkbox(&mut o.within_total_float, "Level resources only within activity Total Float");
+                    ui.checkbox(&mut o.within_total_float, tr("Level resources only within activity Total Float"));
                     crate::layout::form_grid("level-within-float").num_columns(2).show(ui, |ui| {
-                        let caption = ui.label("Preserve minimum float when leveling");
+                        let caption = ui.label(tr("Preserve minimum float when leveling"));
                         ui.add(egui::TextEdit::singleline(&mut o.min_float).cell_width(57.)).labelled_by(caption.id);
                         ui.end_row();
-                        let caption = ui.label("Max percent to over-allocate resources");
+                        let caption = ui.label(tr("Max percent to over-allocate resources"));
                         // The standard spin box (TCDBSpinEdit); a saved decimal percentage shows as typed until changed here.
                         let mut percent: u32 = o.over_percent.trim().parse().unwrap_or(0);
                         if ui.add_enabled(o.within_total_float, egui::DragValue::new(&mut percent).range(0..=1000)).labelled_by(caption.id).changed() {
@@ -376,30 +377,30 @@ impl App {
                 });
                 crate::layout::group_frame(ui).show(ui, |ui| {
                     ui.set_width(438.);
-                    ui.label("Leveling priorities");
+                    ui.label(tr("Leveling priorities"));
                     // What opening the window found in the file's own list (Level writes its own notes, shown with the result).
                     for note in &draft.notes {
-                        ui.label(egui::RichText::new(note.as_str()).color(SECONDARY));
+                        ui.label(egui::RichText::new(told(note.as_str())).color(SECONDARY));
                     }
                     egui::ScrollArea::vertical().id_salt("level-priorities").max_height(96.).show(ui, |ui| {
                         let _rows = crate::kit::ListRows::begin(ui);
                         crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid("level-priorities-grid").striped(true).num_columns(2).min_col_width(200.).show(ui, |ui| {
-                            crate::theme::strong(ui, "Field Name");
-                            crate::theme::strong(ui, "Sort Order");
+                            crate::theme::strong(ui, tr("Field Name"));
+                            crate::theme::strong(ui, tr("Sort Order"));
                             ui.end_row();
                             for (index, row) in o.priorities.iter_mut().enumerate() {
-                                let field = egui::ComboBox::from_id_salt(("level-priority-field", index)).selected_text(row.field.label()).width(200.)
+                                let field = egui::ComboBox::from_id_salt(("level-priority-field", index)).selected_text(told(row.field.label())).width(200.)
 .show_ui(ui, |ui| {
                                         for f in Field::ALL {
-                                            ui.selectable_value(&mut row.field, f, f.label());
+                                            ui.selectable_value(&mut row.field, f, told(f.label()));
                                         }
-                                    }).response.accessible_name(format!("Field Name {}", index + 1));
+                                    }).response.accessible_name(trs(format!("Field Name {}", index + 1)));
                                 let order = egui::ComboBox::from_id_salt(("level-priority-order", index))
-.selected_text(if row.descending { "Descending" } else { "Ascending" }).width(140.)
+.selected_text(if row.descending { tr("Descending") } else { tr("Ascending") }).width(140.)
 .show_ui(ui, |ui| {
-                                        ui.selectable_value(&mut row.descending, false, "Ascending");
-                                        ui.selectable_value(&mut row.descending, true, "Descending");
-                                    }).response.accessible_name(format!("Sort Order {}", index + 1));
+                                        ui.selectable_value(&mut row.descending, false, tr("Ascending"));
+                                        ui.selectable_value(&mut row.descending, true, tr("Descending"));
+                                    }).response.accessible_name(trs(format!("Sort Order {}", index + 1)));
                                 if field.clicked() || order.clicked() {
                                     draft.chosen_priority = Some(index);
                                 }
@@ -407,7 +408,7 @@ impl App {
                             }
                         })).as_grid(ui, "Leveling priorities");
                         if o.priorities.is_empty() {
-                            ui.label("No priorities yet: activities are leveled in their schedule order. Choose Add to rank them by a field.");
+                            ui.label(tr("No priorities yet: activities are leveled in their schedule order. Choose Add to rank them by a field."));
                         }
                     });
                     ui.horizontal(|ui| {
@@ -433,13 +434,13 @@ impl App {
                 if cleanup {
                     crate::layout::group_frame(ui).show(ui, |ui| {
                         ui.set_width(438.);
-                        ui.label("Commit (F10) saves this cleanup. The original scenario remains in its preserved revision.");
+                        ui.label(tr("Commit (F10) saves this cleanup. The original scenario remains in its preserved revision."));
                         commit_cleanup = ui.add(crate::kit::cmd("Commit Cleanup")).clicked();
                     });
                 } else if let Some((unable, overallocated)) = &accepted {
                     crate::layout::group_frame(ui).show(ui, |ui| {
                         ui.set_width(438.);
-                        ui.label("Leveled scenario");
+                        ui.label(tr("Leveled scenario"));
                         for (words, ids, colour) in [("Unable to level", unable, CRITICAL), ("Overallocated within float", overallocated, COPPER_TEXT)] {
                             if !ids.is_empty() {
                                 ui.add(egui::Label::new(egui::RichText::new(format!("{words}: {ids}")).color(colour)).truncate()).on_hover_text(ids.as_str());
@@ -543,13 +544,13 @@ impl App {
             crate::theme::heading(ui, "Select Resources");
             egui::ScrollArea::vertical().max_height(280.).show(ui, |ui| {
                 crate::layout::table_grid("level-select-resources").striped(true).num_columns(3).show(ui, |ui| {
-                    crate::theme::strong(ui, "Level");
-                    crate::theme::strong(ui, "Resource ID");
-                    crate::theme::strong(ui, "Resource Name");
+                    crate::theme::strong(ui, tr("Level"));
+                    crate::theme::strong(ui, tr("Resource ID"));
+                    crate::theme::strong(ui, tr("Resource Name"));
                     ui.end_row();
                     for (id, name) in resources {
                         let mut on = ticked.contains(id);
-                        if ui.checkbox(&mut on, "").on_hover_text(format!("Level {id}")).accessible_name(format!("Level {id}")).changed() {
+                        if ui.checkbox(&mut on, "").on_hover_text(trs(format!("Level {id}"))).accessible_name(trs(format!("Level {id}"))).changed() {
                             if on { ticked.insert(id.clone()); } else { ticked.remove(id); }
                         }
                         ui.label(id.as_str());
@@ -579,9 +580,9 @@ impl App {
         // Size the result for the four date columns, not the options page's text.
         // A smaller window keeps the table's own horizontal scroll bar.
         ui.set_width(review_width(crate::dialogs::dialog_room(ui).x));
-        ui.label("The leveled dates, kept as a separate scenario once accepted:");
+        ui.label(tr("The leveled dates, kept as a separate scenario once accepted:"));
         for note in &draft.notes {
-            ui.add(egui::Label::new(note.as_str()).truncate()).on_hover_text(note.as_str());
+            ui.add(egui::Label::new(told(note.as_str())).truncate()).on_hover_text(told(note.as_str()));
         }
         for (ids, words, colour) in [(&p.report.unable_to_level, "Unable to level", CRITICAL), (&p.report.overallocated_within_float, "Overallocated within float", COPPER_TEXT)] {
             if !ids.is_empty() {
@@ -606,14 +607,14 @@ impl App {
                     ui.label(crate::rate_display::date_time(&row.proposed_finish));
                     let delay = ui.label(format!("{}h", row.delay_elapsed_hours));
                     if let Some(detail) = &row.delay {
-                        delay.on_hover_text(format!("Predecessor delay: {} elapsed h\nResource delay: {} elapsed h", detail.predecessor_elapsed_hours, detail.resource_elapsed_hours));
+                        delay.on_hover_text(trs(format!("Predecessor delay: {} elapsed h\nResource delay: {} elapsed h", detail.predecessor_elapsed_hours, detail.resource_elapsed_hours)));
                     }
                     ui.end_row();
                 }
             }).as_grid(ui, "Leveled dates");
             if !p.report.leveled_costs.is_empty() {
                 ui.add_space(crate::layout::SP_SM);
-                ui.label("Assignment costs at the leveled dates (Recalculate assignment costs after leveling):");
+                ui.label(tr("Assignment costs at the leveled dates (Recalculate assignment costs after leveling):"));
                 crate::layout::table_grid("level-review-costs").striped(true).num_columns(5).show(ui, |ui| {
                     for head in ["Activity ID", "Resource ID", "Price / Unit", "Remaining Cost", "At Completion Cost"] {
                         crate::theme::strong(ui, head);
@@ -632,7 +633,7 @@ impl App {
         });
         // The browser try-out keeps the scenario in the project in memory: there is no backup file to name.
         if !crate::app::in_tryout() {
-            let caption = ui.label("New backup path");
+            let caption = ui.label(tr("New backup path"));
             crate::file_picker::path_box(ui, &mut draft.backup, crate::file_picker::Kind::Save, "New backup path", 600.).labelled_by(caption.id);
         }
         let (mut accept, mut cancel) = (false, false);

@@ -1,10 +1,10 @@
 [workspace]
-members = ["crates/domain", "crates/exchange", "crates/compare", "crates/engine", "crates/storage", "crates/commands", "crates/lan-client", "crates/agent", "apps/cli", "apps/desktop", "apps/server", "crates/service-host", "crates/ui-kit", "apps/web", "crates/storage-web", "crates/commands-web"]
+members = ["crates/domain", "crates/exchange", "crates/compare", "crates/engine", "crates/storage", "crates/commands", "crates/lan-client", "crates/agent", "apps/cli", "apps/desktop", "apps/server", "crates/service-host", "crates/ui-kit", "apps/web", "crates/storage-web", "crates/commands-web", "crates/lang"]
 resolver = "2"
 exclude = ["vendor"]
 
 [workspace.package]
-version = "0.4.11"
+version = "0.4.12"
 edition = "2024"
 rust-version = "1.99"
 license = "GPL-3.0-only"
@@ -25,6 +25,7 @@ sam-storage = { path = "crates/storage" }
 sam-commands = { path = "crates/commands" }
 sam-lan-client = { path = "crates/lan-client" }
 sam-ui-kit = { path = "crates/ui-kit" }
+sam-lang = { path = "crates/lang" }
 sam-agent = { path = "crates/agent" }
 rusqlite = { version = "0.40.2", features = ["bundled", "backup", "hooks"] }
 # "clipboard": copy and paste in every text box.
@@ -49,6 +50,8 @@ unicode-bidi = "0.3.18"
 miniz_oxide = "0.8.9"
 # spellbook: Hunspell-compatible spell checking; the dictionary files are data, not part of this crate (apps/desktop).
 spellbook = "0.4.2"
+# sys-locale: the language this computer or browser is set to, for the first start (apps/desktop).
+sys-locale = { version = "0.3", features = ["js"] }
 # egui_tiles: dockable, splittable panes. 0.18.0 is the release built for egui 0.37 (egui_dock stops at egui 0.36) (apps/desktop).
 egui_tiles = "0.18.0"
 # and stdio transport only, without the macros, because the tools are built from the agent registry at run time

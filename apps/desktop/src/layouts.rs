@@ -1,4 +1,5 @@
 //! Activities presentation drafts are local to the view until an explicit named save.
+use crate::lang::{told, tr, trs, word};
 use crate::grid_role::CellWidth;
 use crate::theme::HintResponse;
 use crate::{app::App, dialogs::Dialog, gantt, theme::*};
@@ -187,12 +188,12 @@ impl App {
         let mut open = true;
         let centre = ctx.content_rect().center();
         let mut close_it = false;
-        let shown = egui::Window::new("Check Schedule Thresholds").default_pos(egui::pos2(centre.x - 150., centre.y - 80.)).open(&mut open).show(ctx, |ui| crate::theme::window_body(ui, |ui| {
-            ui.label("A check flags an activity or relationship above the limit set here. Limits are in hours; the same working day that the Duration column uses applies.");
+        let shown = egui::Window::new(tr("Check Schedule Thresholds")).default_pos(egui::pos2(centre.x - 150., centre.y - 80.)).open(&mut open).show(ctx, |ui| crate::theme::window_body(ui, |ui| {
+            ui.label(tr("A check flags an activity or relationship above the limit set here. Limits are in hours; the same working day that the Duration column uses applies."));
             crate::layout::form_grid("check-schedule-thresholds").num_columns(2).show(ui, |ui| {
-                let label = ui.label("Long Lags"); ui.add(egui::TextEdit::singleline(&mut self.schedule_view.settings.long_lag).desired_width(crate::layout::W_SHORT)).labelled_by(label.id); ui.end_row();
-                let label = ui.label("Large Float"); ui.add(egui::TextEdit::singleline(&mut self.schedule_view.settings.large_float).desired_width(crate::layout::W_SHORT)).labelled_by(label.id); ui.end_row();
-                let label = ui.label("Large Durations"); ui.add(egui::TextEdit::singleline(&mut self.schedule_view.settings.large_duration).desired_width(crate::layout::W_SHORT)).labelled_by(label.id); ui.end_row();
+                let label = ui.label(tr("Long Lags")); ui.add(egui::TextEdit::singleline(&mut self.schedule_view.settings.long_lag).desired_width(crate::layout::W_SHORT)).labelled_by(label.id); ui.end_row();
+                let label = ui.label(tr("Large Float")); ui.add(egui::TextEdit::singleline(&mut self.schedule_view.settings.large_float).desired_width(crate::layout::W_SHORT)).labelled_by(label.id); ui.end_row();
+                let label = ui.label(tr("Large Durations")); ui.add(egui::TextEdit::singleline(&mut self.schedule_view.settings.large_duration).desired_width(crate::layout::W_SHORT)).labelled_by(label.id); ui.end_row();
             });
             if crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked() { close_it = true; }
         }));
@@ -241,8 +242,8 @@ impl App {
     /// The bar of a shared project: layouts live on the server, so the project's own saved
     /// selection is not offered; a layout opened from the server shows as a preview.
     fn shared_layout_bar(&mut self, ui: &mut egui::Ui) -> Option<crate::menus::Cmd> {
-        ui.label("Layout:");
-        ui.label(if self.layout_preview.is_some() { "Opened from the server, not saved in the project" } else { "Built-in: Classic schedule" });
+        ui.label(tr("Layout:"));
+        ui.label(if self.layout_preview.is_some() { tr("Opened from the server, not saved in the project") } else { tr("Built-in: Classic schedule") });
         if ui.add(crate::kit::cmd("Layouts…")).clicked() {
             self.layout_dialog();
         }
@@ -265,14 +266,14 @@ impl App {
         };
         let name = s.state().activity_layouts.active.clone().unwrap_or_else(|| "Classic Schedule Layout".into());
         let layout = self.visible_layout();
-        let filters: Vec<String> = layout.selection.keys.iter().map(|k| filter_caption(&layout, k)).collect();
-        let filter = if filters.is_empty() { "All Activities".to_owned() } else { filters.join(", ") };
+        let filters: Vec<String> = layout.selection.keys.iter().map(|k| word(filter_caption(&layout, k)).into_owned()).collect();
+        let filter = if filters.is_empty() { tr("All Activities").to_owned() } else { filters.join(", ") };
         let mut context = None;
         let groups = layout.grouping == G::Wbs || !layout.group_by.is_empty();
-        let bar = crate::kit::menu_bar(ui, &format!("Layout: {name}"), 300.);
+        let bar = crate::kit::menu_bar(ui, &trs(format!("Layout: {}", word(&name))), 300.);
         egui::Popup::menu(&bar).show(|ui| crate::gantt::context_entries(ui, crate::menus::VIEW_OPTIONS_CONTEXT, &mut context, groups));
         egui::Popup::context_menu(&bar).id(bar.id.with("right-click-menu")).show(|ui| crate::gantt::context_entries(ui, crate::menus::VIEW_OPTIONS_CONTEXT, &mut context, groups));
-        if crate::kit::menu_bar(ui, &format!("Filter: {filter}"), 260.).clicked() {
+        if crate::kit::menu_bar(ui, &trs(format!("Filter: {filter}")), 260.).clicked() {
             context = Some(crate::menus::Cmd::Filters);
         }
         if let Some(Ok(report)) = &self.layout_report
@@ -300,7 +301,7 @@ impl App {
         }
         if self.layout_preview.is_some() {
             // One line, never broken (it wrapped to "Preview — not" / "saved" in the layout bar's row).
-            ui.add(egui::Label::new(egui::RichText::new("Preview — not saved").color(COPPER_TEXT)).wrap_mode(egui::TextWrapMode::Extend));
+            ui.add(egui::Label::new(egui::RichText::new(tr("Preview — not saved")).color(COPPER_TEXT)).wrap_mode(egui::TextWrapMode::Extend));
             if ui.add(crate::kit::cmd("Discard preview")).clicked() {
                 self.layout_preview = None;
                 self.refresh_layout();
@@ -330,7 +331,7 @@ impl App {
         };
         if let Some((change, preview)) = &draft.local_review {
             crate::theme::heading(ui, "Review layout change");
-            for line in &preview.changes { ui.label(line); }
+            for line in &preview.changes { ui.label(told(line)); }
             let (apply, cancel) = ui.horizontal(|ui| (
                 ui.add(crate::kit::cmd("Stage reviewed layout")).clicked(),
                 ui.add(crate::kit::cmd("Back")).clicked(),
@@ -360,9 +361,9 @@ impl App {
             - ui.spacing().window_margin.sum().y - ui.spacing().item_spacing.y * 4.;
         egui::ScrollArea::vertical().id_salt("layouts-dialog-body").max_height(room.max(160.)).show(ui, |ui| {
         let mut load = None;
-        let label = ui.label("Saved layout");
+        let label = ui.label(tr("Saved layout"));
         egui::ComboBox::from_id_salt("load-layout")
-.selected_text("Choose…")
+.selected_text(tr("Choose…"))
 .show_ui(ui, |ui| {
                 for name in names {
                     if ui.selectable_label(false, &name).clicked() {
@@ -381,7 +382,7 @@ impl App {
         let mut set_width: Option<(C, u16)> = None;
         let mut set_title: Option<(C, String)> = None;
         let mut set_align: Option<(C, ColumnAlign)> = None;
-        ui.label("Columns (title and alignment are this layout's own)");
+        ui.label(tr("Columns (title and alignment are this layout's own)"));
         egui::ScrollArea::vertical()
 .max_height(190.)
 .show(ui, |ui| {
@@ -392,7 +393,7 @@ impl App {
                                 egui::vec2(180., ui.spacing().interact_size.y),
                                 egui::Layout::left_to_right(egui::Align::Center),
                                 |ui| {
-                                    ui.label(column.label());
+                                    ui.label(told(column.label()));
                                 },
 );
                             if ui
@@ -431,7 +432,7 @@ impl App {
                             // Edit Column (UI-04): the heading shown for this column, and its alignment.
                             let mut title = draft.layout.table.titles.get(column).cloned().unwrap_or_default();
                             if ui
-.add(egui::TextEdit::singleline(&mut title).cell_width(110.).hint_text(column.label()))
+.add(egui::TextEdit::singleline(&mut title).cell_width(110.).hint_text(told(column.label())))
 .with_hint(format!("Title shown for {} (blank keeps the usual heading)", column.label()))
 .changed()
                             {
@@ -439,17 +440,17 @@ impl App {
                             }
                             let align = draft.layout.table.align_of(*column);
                             egui::ComboBox::from_id_salt(("layout-column-align", index))
-.selected_text(align.label())
+.selected_text(told(align.label()))
 .width(90.)
 .show_ui(ui, |ui| {
                                     for a in ColumnAlign::ALL {
-                                        if ui.selectable_label(a == align, a.label()).clicked() {
+                                        if ui.selectable_label(a == align, told(a.label())).clicked() {
                                             set_align = Some((*column, a));
                                         }
                                     }
                                 })
 .response
-.with_hint(format!("Alignment of {}", column.label())).accessible_name("Column alignment");
+.with_hint(format!("Alignment of {}", column.label())).accessible_name(tr("Column alignment"));
                             ui.end_row();
                         }
                     });
@@ -492,7 +493,7 @@ impl App {
         }
         table_font_and_row(ui, &mut draft.layout);
         ui.horizontal(|ui| {
-            let label = ui.label("Frozen columns");
+            let label = ui.label(tr("Frozen columns"));
             let mut frozen = draft.layout.frozen_columns;
             let max = draft.layout.columns.len().saturating_sub(1) as u8;
             ui.add(egui::DragValue::new(&mut frozen).range(0..=max))
@@ -500,13 +501,13 @@ impl App {
 .with_hint("Leading columns that stay in view while the table scrolls sideways");
             draft.layout.frozen_columns = frozen.min(max);
         });
-        let label = ui.label("Add column");
+        let label = ui.label(tr("Add column"));
         egui::ComboBox::from_id_salt("add-layout-column")
-.selected_text("Choose…")
+.selected_text(tr("Choose…"))
 .show_ui(ui, |ui| {
                 for c in C::ALL {
                     if !draft.layout.columns.contains(&c)
-                        && ui.selectable_label(false, c.label()).clicked()
+                        && ui.selectable_label(false, told(c.label())).clicked()
                     {
                         draft.layout.columns.push(c);
                     }
@@ -516,9 +517,9 @@ impl App {
 .labelled_by(label.id);
         if draft.layout.group_by.is_empty() {
             ui.horizontal(|ui| {
-                ui.label("Group");
-                ui.selectable_value(&mut draft.layout.grouping, G::Wbs, "WBS");
-                ui.selectable_value(&mut draft.layout.grouping, G::None, "Flat list");
+                ui.label(tr("Group"));
+                ui.selectable_value(&mut draft.layout.grouping, G::Wbs, tr("WBS"));
+                ui.selectable_value(&mut draft.layout.grouping, G::None, tr("Flat list"));
             });
         }
         let codes: Vec<(String, String)> = s
@@ -553,27 +554,27 @@ impl App {
         }
         filters_and_groups_editor(ui, draft, &codes);
         ui.horizontal_wrapped(|ui| {
-            let label = ui.label("Sort by");
+            let label = ui.label(tr("Sort by"));
             let current = draft.layout.sort.as_ref().map(|s| (s.field, s.custom.clone()));
             let mut key = current.clone();
             let custom = draft.layout.custom_columns.clone();
             egui::ComboBox::from_id_salt("layout-sort-field")
 .selected_text(key.as_ref().map_or_else(|| "Activity ID (default)".to_string(), |k| sort_key_label(k, &choices)))
 .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut key, None, "Activity ID (default)");
+                    ui.selectable_value(&mut key, None, tr("Activity ID (default)"));
                     for col in C::ALL {
-                        ui.selectable_value(&mut key, Some((col, None)), col.label());
+                        ui.selectable_value(&mut key, Some((col, None)), told(col.label()));
                     }
                     for f in &custom {
-                        ui.selectable_value(&mut key, Some((C::Id, Some(f.clone()))), choices.shown(f));
+                        ui.selectable_value(&mut key, Some((C::Id, Some(f.clone()))), word(choices.shown(f)));
                     }
                 }).response.labelled_by(label.id);
             if key != current {
                 draft.layout.sort = key.map(|(field, custom)| ActivitySort { field, descending: false, custom });
             }
             if let Some(sort) = &mut draft.layout.sort {
-                ui.radio_value(&mut sort.descending, false, "Ascending");
-                ui.radio_value(&mut sort.descending, true, "Descending");
+                ui.radio_value(&mut sort.descending, false, tr("Ascending"));
+                ui.radio_value(&mut sort.descending, true, tr("Descending"));
             }
         });
         let mut remove_sort = None;
@@ -581,22 +582,22 @@ impl App {
         let custom = draft.layout.custom_columns.clone();
         for (index, sort) in draft.layout.sort_then.iter_mut().enumerate() {
             ui.horizontal_wrapped(|ui| {
-                let label = ui.label(format!("Then by {}", index + 1));
+                let label = ui.label(trs(format!("Then by {}", index + 1)));
                 let mut key = (sort.field, sort.custom.clone());
                 egui::ComboBox::from_id_salt(("layout-sort-then", index))
-.selected_text(sort_key_label(&key, &choices))
+.selected_text(told(sort_key_label(&key, &choices)))
 .show_ui(ui, |ui| {
                         for col in C::ALL {
-                            ui.selectable_value(&mut key, (col, None), col.label());
+                            ui.selectable_value(&mut key, (col, None), told(col.label()));
                         }
                         for f in &custom {
-                            ui.selectable_value(&mut key, (C::Id, Some(f.clone())), choices.shown(f));
+                            ui.selectable_value(&mut key, (C::Id, Some(f.clone())), word(choices.shown(f)));
                         }
                     }).response.labelled_by(label.id);
                 (sort.field, sort.custom) = key;
-                ui.radio_value(&mut sort.descending, false, "Ascending");
-                ui.radio_value(&mut sort.descending, true, "Descending");
-                if ui.button(format!("Remove sort {}", index + 1)).clicked() { remove_sort = Some(index); }
+                ui.radio_value(&mut sort.descending, false, tr("Ascending"));
+                ui.radio_value(&mut sort.descending, true, tr("Descending"));
+                if ui.button(trs(format!("Remove sort {}", index + 1))).clicked() { remove_sort = Some(index); }
             });
         }
         });
@@ -624,7 +625,7 @@ impl App {
         crate::layout::button_strip(ui, |ui| {
             if !shared_project {
                 // Layout files (LAYOUTS-3): the SAM PLF format the server's layout scopes also use.
-                ui.label("Layout file");
+                ui.label(tr("Layout file"));
                 crate::file_picker::path_box(ui, &mut draft.file_path, crate::file_picker::Kind::Save, "Layout file (.plf)", 220.);
                 if crate::layout::strip_button(ui, "Export layouts").with_hint("Write this project's saved layouts to a new file (an existing file is never overwritten)").clicked() {
                     let path = draft.file_path.trim().to_owned();
@@ -638,7 +639,7 @@ impl App {
                         Ok(format!("Saved layouts written to {path}."))
                     })());
                 }
-                ui.checkbox(&mut draft.file_replace, "Replace existing");
+                ui.checkbox(&mut draft.file_replace, tr("Replace existing"));
                 // The standard layout files and built-in layouts (INTERFACE-013).
                 if crate::layout::strip_button(ui, "Import source layout").with_hint("Read a source layout file (the own layout text) as a saved layout of this project").clicked() {
                     let path = draft.file_path.trim().to_owned();
@@ -669,14 +670,14 @@ impl App {
                     })());
                 }
                 egui::ComboBox::from_id_salt("compat-builtin-layout")
-.selected_text(if draft.compat_builtin.is_empty() { "Built-In Layouts".to_string() } else { draft.compat_builtin.clone() })
+.selected_text(told(if draft.compat_builtin.is_empty() { "Built-In Layouts".to_string() } else { draft.compat_builtin.clone() }))
 .show_ui(ui, |ui| {
                         for (name, _, _) in sam_domain::compat_layout::builtin() {
-                            ui.selectable_value(&mut draft.compat_builtin, name.clone(), name);
+                            ui.selectable_value(&mut draft.compat_builtin, name.clone(), word(name));
                         }
                     })
 .response
-.accessible_name("Built-In Layout");
+.accessible_name(tr("Built-In Layout"));
                 if ui.add_enabled(!draft.compat_builtin.is_empty(), crate::kit::cmd("Add Built-In Layout").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).with_disabled_hint("Choose a built-in layout from the list first").with_hint("Add the chosen built-in layout to this project's saved layouts and show it").clicked() {
                     let name = draft.compat_builtin.clone();
                     let replace = draft.file_replace;
@@ -782,7 +783,7 @@ impl App {
         };
         match &self.layout_report {
             Some(Ok(r)) => {
-                ui.label(format!(
+                ui.label(trs(format!(
                     "{} of {} activities{}{}",
                     r.matched_activity_count,
                     r.total_activity_count,
@@ -792,21 +793,21 @@ impl App {
                     } else {
                         ""
                     }
-));
+)));
                 ui.label(if r.layout_preview {
-                    "Layout being previewed"
+                    tr("Layout being previewed")
                 } else {
-                    "Selected layout"
+                    tr("Selected layout")
                 });
                 if !r.quick_find.is_empty() {
-                    ui.label(format!(
+                    ui.label(trs(format!(
                         "Temporary Find: {} (with the layout filter)",
                         r.quick_find
-));
+)));
                 }
             }
             Some(Err(e)) => {
-                ui.colored_label(CRITICAL, e);
+                ui.colored_label(CRITICAL, told(e));
             }
             None => {}
         }
@@ -821,7 +822,7 @@ impl App {
                 *path = std::path::Path::new(path.as_str()).with_extension("json").display().to_string();
             }
         });
-        ui.small("Use a new .json or .csv file name; an existing file is never overwritten.");
+        ui.small(tr("Use a new .json or .csv file name; an existing file is never overwritten."));
         let (save, cancel) = crate::dialogs::footer(ui, "Export JSON");
         // Export CSV stands in the same button column, under Export JSON and Cancel.
         let csv = crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Export CSV"), crate::kit::cmd("Export CSV")).clicked();
@@ -928,24 +929,24 @@ fn filters_and_groups_editor(ui: &mut egui::Ui, draft: &mut Draft, codes: &[(Str
 /// starts from it. Edits the draft only; the layout's own Save routes keep it.
 fn page_setup_editor(ui: &mut egui::Ui, draft: &mut Draft) {
     use sam_domain::page_setup::{PageSetup, Part};
-    egui::CollapsingHeader::new("Page Setup").id_salt("layout-page-setup").default_open(false).show(ui, |ui| {
+    egui::CollapsingHeader::new(tr("Page Setup")).id_salt("layout-page-setup").default_open(false).show(ui, |ui| {
         let mut keep = draft.layout.page.is_some();
-        if ui.checkbox(&mut keep, "Keep a page setup with this layout").changed() {
+        if ui.checkbox(&mut keep, tr("Keep a page setup with this layout")).changed() {
             draft.layout.page = keep.then(PageSetup::default);
             keep_version_5(&mut draft.layout);
         }
         if let Some(page) = &mut draft.layout.page {
             crate::planner_print::page_setup(ui, page);
             ui.horizontal(|ui| {
-                ui.radio_value(&mut page.part, Part::TableAndChart, "Table and chart");
-                ui.radio_value(&mut page.part, Part::TableOnly, "Table only");
-                ui.radio_value(&mut page.part, Part::ChartOnly, "Chart only");
+                ui.radio_value(&mut page.part, Part::TableAndChart, tr("Table and chart"));
+                ui.radio_value(&mut page.part, Part::TableOnly, tr("Table only"));
+                ui.radio_value(&mut page.part, Part::ChartOnly, tr("Chart only"));
             });
             if let Err(e) = page.validate() {
-                ui.colored_label(crate::theme::CRITICAL, e);
+                ui.colored_label(crate::theme::CRITICAL, told(e));
             }
         } else {
-            ui.small("Without one, File > Print starts from SAM's default page setup.");
+            ui.small(tr("Without one, File > Print starts from SAM's default page setup."));
         }
     });
 }
@@ -1000,7 +1001,7 @@ pub(crate) fn edit_network_fields(settings: &mut sam_domain::layouts::NetworkSet
 /// From the standard help, to be confirmed by the interface inventory.
 fn network_editor(ui: &mut egui::Ui, draft: &mut Draft) {
     let open = ui.data_mut(|d| d.remove_temp::<bool>(network_options_open_id())).unwrap_or(false);
-    egui::CollapsingHeader::new("Activity Network Options").id_salt("layout-network").default_open(false).open(open.then_some(true)).show(ui, |ui| {
+    egui::CollapsingHeader::new(tr("Activity Network Options")).id_salt("layout-network").default_open(false).open(open.then_some(true)).show(ui, |ui| {
         network_options_body(ui, &mut draft.layout);
     });
 }
@@ -1010,7 +1011,7 @@ fn network_editor(ui: &mut egui::Ui, draft: &mut Draft) {
 pub(crate) fn network_options_body(ui: &mut egui::Ui, layout: &mut ActivityLayout) {
     use sam_domain::layouts::{NetworkField, NetworkSpacing, MAX_NETWORK_FIELDS};
         let n = &mut layout.network;
-        ui.small("What each activity box shows, top to bottom, and how far apart the boxes sit.");
+        ui.small(tr("What each activity box shows, top to bottom, and how far apart the boxes sit."));
         let shown = n.shown_fields();
         let mut edit = None;
         for (index, field) in shown.iter().enumerate() {
@@ -1028,12 +1029,12 @@ pub(crate) fn network_options_body(ui: &mut egui::Ui, layout: &mut ActivityLayou
             });
         }
         if shown.len() < MAX_NETWORK_FIELDS {
-            let label = ui.label("Add box field");
+            let label = ui.label(tr("Add box field"));
             egui::ComboBox::from_id_salt("network-add-field")
-.selected_text("Choose a field")
+.selected_text(tr("Choose a field"))
 .show_ui(ui, |ui| {
                     for f in NetworkField::ALL.into_iter().filter(|f| !shown.contains(f)) {
-                        if ui.selectable_label(false, f.label()).clicked() {
+                        if ui.selectable_label(false, told(f.label())).clicked() {
                             edit = Some(NetworkEdit::Add(f));
                         }
                     }
@@ -1045,12 +1046,12 @@ pub(crate) fn network_options_body(ui: &mut egui::Ui, layout: &mut ActivityLayou
             edit_network_fields(n, edit);
         }
         ui.horizontal(|ui| {
-            ui.label("Box spacing");
+            ui.label(tr("Box spacing"));
             for s in NetworkSpacing::ALL {
-                ui.radio_value(&mut n.spacing, s, s.label());
+                ui.radio_value(&mut n.spacing, s, told(s.label()));
             }
         });
-        ui.checkbox(&mut n.link_labels, "Show relationship type and lag on each line");
+        ui.checkbox(&mut n.link_labels, tr("Show relationship type and lag on each line"));
         if ui.add_enabled(!n.is_default(), crate::kit::cmd("Restore network defaults")).clicked() {
             *n = Default::default();
         }
@@ -1062,16 +1063,16 @@ fn level_ids(by: GroupBy, codes: &[(String, String)], choices: &crate::column_pi
 }
 fn group_levels_editor(ui: &mut egui::Ui, draft: &mut Draft, codes: &[(String, String)]) {
     let choices = crate::column_picker::FieldChoices::stashed(ui);
-    egui::CollapsingHeader::new("Group levels").id_salt("layout-group-levels").default_open(false).show(ui, |ui| {
+    egui::CollapsingHeader::new(tr("Group levels")).id_salt("layout-group-levels").default_open(false).show(ui, |ui| {
         let mut remove = None;
         for (i, level) in draft.layout.group_by.iter_mut().enumerate() {
             ui.horizontal_wrapped(|ui| {
-                let label = ui.label(format!("Level {}", i + 1));
+                let label = ui.label(trs(format!("Level {}", i + 1)));
                 egui::ComboBox::from_id_salt(("group-level-by", i))
-.selected_text(level.by.label())
+.selected_text(told(level.by.label()))
 .show_ui(ui, |ui| {
                         for by in GroupBy::WITH_FIELDS {
-                            ui.selectable_value(&mut level.by, by, by.label());
+                            ui.selectable_value(&mut level.by, by, told(by.label()));
                         }
                     })
 .response
@@ -1080,10 +1081,10 @@ fn group_levels_editor(ui: &mut egui::Ui, draft: &mut Draft, codes: &[(String, S
                     let chosen = level.code.clone().unwrap_or_default();
                     let ids = level_ids(level.by, codes, &choices);
                     let shown = ids.iter().find(|c| c.0 == chosen).map_or("Choose…".to_owned(), |c| c.1.clone());
-                    let code_label = ui.label(if level.by == GroupBy::Code { "Code" } else { "Field or code type" });
-                    egui::ComboBox::from_id_salt(("group-level-code", i)).selected_text(shown).show_ui(ui, |ui| {
+                    let code_label = ui.label(if level.by == GroupBy::Code { tr("Code") } else { tr("Field or code type") });
+                    egui::ComboBox::from_id_salt(("group-level-code", i)).selected_text(word(shown)).show_ui(ui, |ui| {
                         for (id, name) in &ids {
-                            if ui.selectable_label(chosen == *id, name).clicked() {
+                            if ui.selectable_label(chosen == *id, word(name)).clicked() {
                                 level.code = Some(id.clone());
                             }
                         }
@@ -1091,13 +1092,13 @@ fn group_levels_editor(ui: &mut egui::Ui, draft: &mut Draft, codes: &[(String, S
                 } else {
                     level.code = None;
                 }
-                if ui.button(format!("Remove level {}", i + 1)).clicked() {
+                if ui.button(trs(format!("Remove level {}", i + 1))).clicked() {
                     remove = Some(i);
                 }
             });
             ui.horizontal_wrapped(|ui| {
-                ui.checkbox(&mut level.descending, format!("Level {} highest first", i + 1));
-                ui.checkbox(&mut level.no_totals, format!("Level {} without column totals", i + 1));
+                ui.checkbox(&mut level.descending, trs(format!("Level {} highest first", i + 1)));
+                ui.checkbox(&mut level.no_totals, trs(format!("Level {} without column totals", i + 1)));
                 let mut title = level.title.clone().unwrap_or_default();
                 crate::dialogs::text_field(ui, &format!("Level {} title (blank for {})", i + 1, level.by.label()), &mut title);
                 title.truncate(MAX_TITLE_BYTES);
@@ -1110,13 +1111,13 @@ fn group_levels_editor(ui: &mut egui::Ui, draft: &mut Draft, codes: &[(String, S
         if let Some(i) = remove {
             draft.layout.group_by.remove(i);
         }
-        let label = ui.label("Add group level");
+        let label = ui.label(tr("Add group level"));
         let mut add = None;
         egui::ComboBox::from_id_salt("add-group-level")
-.selected_text("Choose…")
+.selected_text(tr("Choose…"))
 .show_ui(ui, |ui| {
                 for by in GroupBy::WITH_FIELDS {
-                    if (!by.takes_id() || !level_ids(by, codes, &choices).is_empty()) && draft.layout.group_by.len() < MAX_GROUP_LEVELS && ui.selectable_label(false, by.label()).clicked() {
+                    if (!by.takes_id() || !level_ids(by, codes, &choices).is_empty()) && draft.layout.group_by.len() < MAX_GROUP_LEVELS && ui.selectable_label(false, told(by.label())).clicked() {
                         add = Some(by);
                     }
                 }
@@ -1129,24 +1130,24 @@ fn group_levels_editor(ui: &mut egui::Ui, draft: &mut Draft, codes: &[(String, S
             draft.layout.grouping = G::None;
         }
         if !draft.layout.group_by.is_empty() {
-            ui.small("Group levels replace the single WBS group; remove them to use it again.");
+            ui.small(tr("Group levels replace the single WBS group; remove them to use it again."));
         }
-        ui.small("Each group row shows its activity count and totals: durations add up, float shows the lowest value, Start the earliest and Finish the latest, unless a summary rule below says otherwise. Activities with no value are grouped as No value, last.");
+        ui.small(tr("Each group row shows its activity count and totals: durations add up, float shows the lowest value, Start the earliest and Finish the latest, unless a summary rule below says otherwise. Activities with no value are grouped as No value, last."));
         let shown: Vec<C> = draft.layout.columns.clone();
-        egui::CollapsingHeader::new("Summary rules").id_salt("layout-summary-rules").default_open(false).show(ui, |ui| {
+        egui::CollapsingHeader::new(tr("Summary rules")).id_salt("layout-summary-rules").default_open(false).show(ui, |ui| {
             for column in shown {
                 let offered = GroupTotal::offered_for(column.kind());
                 let current = draft.layout.summary_rules.get(&column).copied();
                 let default = column.group_total();
-                let label = ui.label(column.label());
+                let label = ui.label(told(column.label()));
                 egui::ComboBox::from_id_salt(("summary-rule", column.label()))
 .selected_text(current.or(default).map_or("none", |t| t.label()))
 .show_ui(ui, |ui| {
-                        if ui.selectable_label(current.is_none(), format!("Default ({})", default.map_or("none", |t| t.label()))).clicked() {
+                        if ui.selectable_label(current.is_none(), trs(format!("Default ({})", default.map_or("none", |t| t.label())))).clicked() {
                             draft.layout.summary_rules.remove(&column);
                         }
                         for rule in offered {
-                            if ui.selectable_label(current == Some(rule), rule.label()).clicked() {
+                            if ui.selectable_label(current == Some(rule), told(rule.label())).clicked() {
                                 draft.layout.summary_rules.insert(column, rule);
                             }
                         }
@@ -1163,89 +1164,89 @@ fn group_levels_editor(ui: &mut egui::Ui, draft: &mut Draft, codes: &[(String, S
 /// The Visualizer section of the layout dialog (INTERFACE-022). Edits the draft only.
 fn visualizer_editor(ui: &mut egui::Ui, draft: &mut Draft) {
     use sam_domain::layouts::{BarLabel, VisualizerLaneBy, VisualizerRowSize, VisualizerSort, MAX_VISUALIZER_LANE_LEVEL};
-    egui::CollapsingHeader::new("Visualizer").id_salt("layout-visualizer").default_open(false).show(ui, |ui| {
-        ui.small("Group headings of this layout become swimlanes; the Gantt bar colors and timescale above draw the chart.");
+    egui::CollapsingHeader::new(tr("Visualizer")).id_salt("layout-visualizer").default_open(false).show(ui, |ui| {
+        ui.small(tr("Group headings of this layout become swimlanes; the Gantt bar colors and timescale above draw the chart."));
         let v = &mut draft.layout.visualizer;
         ui.horizontal(|ui| {
-            ui.selectable_value(&mut v.gantt_view, false, "Timescaled Logic Diagram");
-            ui.selectable_value(&mut v.gantt_view, true, "Gantt");
+            ui.selectable_value(&mut v.gantt_view, false, tr("Timescaled Logic Diagram"));
+            ui.selectable_value(&mut v.gantt_view, true, tr("Gantt"));
         });
         let lane_text = |l: Option<u8>| match l {
             None => "Innermost heading".to_owned(),
             Some(0) => "One lane".to_owned(),
             Some(n) => format!("Heading level {n}"),
         };
-        let label = ui.label("Swimlane");
+        let label = ui.label(tr("Swimlane"));
         egui::ComboBox::from_id_salt("viz-lane")
-.selected_text(lane_text(v.lane_level))
+.selected_text(told(lane_text(v.lane_level)))
 .show_ui(ui, |ui| {
-                ui.selectable_value(&mut v.lane_level, None, lane_text(None));
+                ui.selectable_value(&mut v.lane_level, None, told(lane_text(None)));
                 for n in 0..=MAX_VISUALIZER_LANE_LEVEL {
-                    ui.selectable_value(&mut v.lane_level, Some(n), lane_text(Some(n)));
+                    ui.selectable_value(&mut v.lane_level, Some(n), told(lane_text(Some(n))));
                 }
             })
 .response
 .labelled_by(label.id);
-        let label = ui.label("Lanes by");
+        let label = ui.label(tr("Lanes by"));
         egui::ComboBox::from_id_salt("viz-lane-by")
-.selected_text(v.lane_by.label())
+.selected_text(told(v.lane_by.label()))
 .show_ui(ui, |ui| {
                 for b in VisualizerLaneBy::ALL {
-                    ui.selectable_value(&mut v.lane_by, b, b.label());
+                    ui.selectable_value(&mut v.lane_by, b, told(b.label()));
                 }
             })
 .response
 .labelled_by(label.id);
-        let label = ui.label("Order bars in a lane by");
+        let label = ui.label(tr("Order bars in a lane by"));
         egui::ComboBox::from_id_salt("viz-sort")
-.selected_text(v.sort.label())
+.selected_text(told(v.sort.label()))
 .show_ui(ui, |ui| {
                 for s in VisualizerSort::ALL {
-                    ui.selectable_value(&mut v.sort, s, s.label());
+                    ui.selectable_value(&mut v.sort, s, told(s.label()));
                 }
             })
 .response
 .labelled_by(label.id);
-        let label = ui.label("Bar label");
+        let label = ui.label(tr("Bar label"));
         let names = BarLabel::ALL;
         let mut chosen = v.label();
         egui::ComboBox::from_id_salt("viz-label")
 .selected_text(names.iter().find(|(b, _)| *b == chosen).map_or("", |(_, t)| *t))
 .show_ui(ui, |ui| {
                 for (b, t) in names {
-                    ui.selectable_value(&mut chosen, b, t);
+                    ui.selectable_value(&mut chosen, b, told(t));
                 }
             })
 .response
 .labelled_by(label.id);
         v.labels = (chosen != BarLabel::Name).then_some(chosen);
-        let label = ui.label("Row height");
+        let label = ui.label(tr("Row height"));
         egui::ComboBox::from_id_salt("viz-size")
-.selected_text(v.row_size.label())
+.selected_text(told(v.row_size.label()))
 .show_ui(ui, |ui| {
                 for s in VisualizerRowSize::ALL {
-                    ui.selectable_value(&mut v.row_size, s, s.label());
+                    ui.selectable_value(&mut v.row_size, s, told(s.label()));
                 }
             })
 .response
 .labelled_by(label.id);
-        ui.checkbox(&mut v.critical_only, "Critical activities only");
-        ui.checkbox(&mut v.hide_milestones, "Hide milestones");
+        ui.checkbox(&mut v.critical_only, tr("Critical activities only"));
+        ui.checkbox(&mut v.hide_milestones, tr("Hide milestones"));
         let mut links = !v.hide_links;
-        if ui.checkbox(&mut links, "Draw relationship lines").changed() {
+        if ui.checkbox(&mut links, tr("Draw relationship lines")).changed() {
             v.hide_links = !links;
         }
         let mut summary = !v.hide_lane_summary;
-        if ui.checkbox(&mut summary, "Draw each lane's summary span").changed() {
+        if ui.checkbox(&mut summary, tr("Draw each lane's summary span")).changed() {
             v.hide_lane_summary = !summary;
         }
         use sam_domain::layouts::{CurtainFill, VisualizerCurtain, MAX_VISUALIZER_CURTAINS};
-        ui.collapsing("Curtains", |ui| {
+        ui.collapsing(tr("Curtains"), |ui| {
             let mut remove = None;
             for (index, curtain) in v.curtains.iter_mut().enumerate() {
                 ui.push_id(index, |ui| {
                     ui.horizontal(|ui| {
-                        ui.checkbox(&mut curtain.visible, "Display curtain");
+                        ui.checkbox(&mut curtain.visible, tr("Display curtain"));
                         if ui.add(crate::kit::cmd("Remove")).clicked() {
                             remove = Some(index);
                         }
@@ -1256,8 +1257,8 @@ fn visualizer_editor(ui: &mut egui::Ui, draft: &mut Draft) {
                     curtain.dates.to = (!finish.is_empty()).then_some(finish);
                     crate::dialogs::text_field(ui, "Color (#RRGGBB)", &mut curtain.color);
                     ui.horizontal(|ui| {
-                        ui.selectable_value(&mut curtain.fill, CurtainFill::Solid, "Solid");
-                        ui.selectable_value(&mut curtain.fill, CurtainFill::Stripes, "Stripes");
+                        ui.selectable_value(&mut curtain.fill, CurtainFill::Solid, tr("Solid"));
+                        ui.selectable_value(&mut curtain.fill, CurtainFill::Stripes, tr("Stripes"));
                     });
                 });
                 crate::kit::rule(ui);
@@ -1281,7 +1282,7 @@ fn visualizer_editor(ui: &mut egui::Ui, draft: &mut Draft) {
         let key = ui.id().with("viz-template");
         let (mut path, mut name, mut note, mut incoming): (_, _, _, Option<sam_domain::layouts::VisualizerTemplate>) =
             ui.data_mut(|d| d.get_temp::<(String, String, String, Option<sam_domain::layouts::VisualizerTemplate>)>(key)).unwrap_or_default();
-        ui.small("Visualizer template: these settings in a .json file of their own, to load into another layout.");
+        ui.small(tr("Visualizer template: these settings in a .json file of their own, to load into another layout."));
         crate::dialogs::text_field(ui, "Template name", &mut name);
         crate::dialogs::text_field(ui, "Template file", &mut path);
         ui.horizontal(|ui| {
@@ -1300,15 +1301,15 @@ fn visualizer_editor(ui: &mut egui::Ui, draft: &mut Draft) {
             }
         });
         if !note.is_empty() {
-            ui.small(&note);
+            ui.small(told(&note));
         }
         if let Some(template) = &incoming {
             let mode = if template.settings.gantt_view { "Gantt" } else { "Timescaled Logic Diagram" };
-            ui.label(format!("{} · {mode} · {} curtain(s)", template.name, template.settings.curtains.len()));
+            ui.label(trs(format!("{} · {mode} · {} curtain(s)", template.name, template.settings.curtains.len())));
             for curtain in &template.settings.curtains {
                 let finish = curtain.dates.to.as_deref().map_or_else(|| "Data date".into(), crate::rate_display::date);
                 let visibility = if curtain.visible { "shown" } else { "hidden" };
-                ui.small(format!("{} to {finish} · {} · {} · {visibility}", crate::rate_display::date(&curtain.dates.from), curtain.color, match curtain.fill { sam_domain::layouts::CurtainFill::Solid => "solid", sam_domain::layouts::CurtainFill::Stripes => "stripes" }));
+                ui.small(trs(format!("{} to {finish} · {} · {} · {visibility}", crate::rate_display::date(&curtain.dates.from), curtain.color, match curtain.fill { sam_domain::layouts::CurtainFill::Solid => "solid", sam_domain::layouts::CurtainFill::Stripes => "stripes" })));
             }
             if ui.add(crate::kit::cmd("Use template")).clicked() {
                 *v = incoming.take().expect("template preview").settings;
@@ -1320,21 +1321,21 @@ fn visualizer_editor(ui: &mut egui::Ui, draft: &mut Draft) {
 pub(crate) fn gantt_editor(ui: &mut egui::Ui, draft: &mut Draft) {
     use sam_domain::layouts::{TimescaleFormat, TimescaleInterval};
     let open = ui.data_mut(|d| d.remove_temp::<bool>(gantt_options_open_id())).unwrap_or(false);
-    egui::CollapsingHeader::new("Gantt chart").id_salt("layout-gantt").default_open(false).open(open.then_some(true)).show(ui, |ui| {
+    egui::CollapsingHeader::new(tr("Gantt chart")).id_salt("layout-gantt").default_open(false).open(open.then_some(true)).show(ui, |ui| {
         bars_editor(ui, &mut draft.layout, false, None);
         let lines = draft.layout.gantt.relationship_lines;
-        let label = ui.label("Relationship lines");
+        let label = ui.label(tr("Relationship lines"));
         egui::ComboBox::from_id_salt("gantt-lines")
-.selected_text(match lines { None => "Follow View menu", Some(true) => "Shown", Some(false) => "Hidden" })
+.selected_text(match lines { None => tr("Follow View menu"), Some(true) => tr("Shown"), Some(false) => tr("Hidden") })
 .show_ui(ui, |ui| {
-                ui.selectable_value(&mut draft.layout.gantt.relationship_lines, None, "Follow View menu");
-                ui.selectable_value(&mut draft.layout.gantt.relationship_lines, Some(true), "Shown");
-                ui.selectable_value(&mut draft.layout.gantt.relationship_lines, Some(false), "Hidden");
+                ui.selectable_value(&mut draft.layout.gantt.relationship_lines, None, tr("Follow View menu"));
+                ui.selectable_value(&mut draft.layout.gantt.relationship_lines, Some(true), tr("Shown"));
+                ui.selectable_value(&mut draft.layout.gantt.relationship_lines, Some(false), tr("Hidden"));
             })
 .response
 .labelled_by(label.id);
         let mut distinguish = draft.layout.gantt.driving_lines != Some(false);
-        if ui.checkbox(&mut distinguish, "Draw non-driving lines thin and dashed (when the schedule knows which links drive)").changed() {
+        if ui.checkbox(&mut distinguish, tr("Draw non-driving lines thin and dashed (when the schedule knows which links drive)")).changed() {
             draft.layout.gantt.driving_lines = if distinguish { None } else { Some(false) };
         }
         // The standard Bars dialog opens Bar Chart Options from its Options... button: it sits with the Bars list's
@@ -1343,13 +1344,13 @@ pub(crate) fn gantt_editor(ui: &mut egui::Ui, draft: &mut Draft) {
         // The standard Time Scale Date Interval: its pairs set both tiers; SAM's own interval stays the choice when
         // none is picked. The 25.12 release's whole list: Day/Shift and Day/Hour divide the day, the Financial Period
         // pairs show the Financial Period Calendar's periods.
-        let label = ui.label("Date Interval");
+        let label = ui.label(tr("Date Interval"));
         egui::ComboBox::from_id_salt("gantt-date-interval")
 .selected_text(scale.tiers.map_or("Automatic", sam_domain::layouts::TimescaleTiers::label))
 .show_ui(ui, |ui| {
-                ui.selectable_value(&mut scale.tiers, None, "Automatic");
+                ui.selectable_value(&mut scale.tiers, None, tr("Automatic"));
                 for t in sam_domain::layouts::TimescaleTiers::COMPAT_LIST {
-                    ui.selectable_value(&mut scale.tiers, Some(t), t.label());
+                    ui.selectable_value(&mut scale.tiers, Some(t), told(t.label()));
                 }
             })
 .response
@@ -1362,22 +1363,22 @@ pub(crate) fn gantt_editor(ui: &mut egui::Ui, draft: &mut Draft) {
         let pair = scale.tiers.is_some();
         // A Date Interval pair decides the tiers and their labels, so these two are off while one is chosen.
         ui.add_enabled_ui(!pair, |ui| {
-            let label = ui.label("Timescale interval");
+            let label = ui.label(tr("Timescale interval"));
             egui::ComboBox::from_id_salt("gantt-interval")
-.selected_text(scale.interval.label())
+.selected_text(told(scale.interval.label()))
 .show_ui(ui, |ui| {
                     for i in TimescaleInterval::ALL {
-                        ui.selectable_value(&mut scale.interval, i, i.label());
+                        ui.selectable_value(&mut scale.interval, i, told(i.label()));
                     }
                 })
 .response
 .labelled_by(label.id);
-            let label = ui.label("Timescale date format");
+            let label = ui.label(tr("Timescale date format"));
             egui::ComboBox::from_id_salt("gantt-format")
-.selected_text(scale.date_format.label())
+.selected_text(word(scale.date_format.label()))
 .show_ui(ui, |ui| {
                     for f in TimescaleFormat::ALL {
-                        ui.selectable_value(&mut scale.date_format, f, f.label());
+                        ui.selectable_value(&mut scale.date_format, f, told(f.label()));
                     }
                 })
 .response
@@ -1394,7 +1395,7 @@ pub(crate) fn gantt_editor(ui: &mut egui::Ui, draft: &mut Draft) {
         }
         for (name, band) in [("Progress spotlight", &mut draft.layout.gantt.spotlight), ("Curtain", &mut draft.layout.gantt.curtain)] {
             let mut on = band.is_some();
-            ui.checkbox(&mut on, name);
+            ui.checkbox(&mut on, word(name));
             if !on {
                 *band = None;
                 continue;
@@ -1415,7 +1416,7 @@ pub(crate) fn gantt_editor(ui: &mut egui::Ui, draft: &mut Draft) {
         if draft.layout.uses_version_4() {
             draft.layout.version = draft.layout.version.max(sam_domain::layouts::GANTT_VERSION);
         }
-        ui.small("The baseline bar uses the project's baseline. Settings are saved with the layout and change no project data.");
+        ui.small(tr("The baseline bar uses the project's baseline. Settings are saved with the layout and change no project data."));
     });
 }
 
@@ -1576,7 +1577,7 @@ pub(crate) fn bars_editor(ui: &mut egui::Ui, layout: &mut ActivityLayout, offer_
                                 // The standard Name column is edited in the list itself; clicking it chooses the bar to style.
                                 let r = ui
 .add(egui::TextEdit::singleline(&mut set.name).frame(egui::Frame::NONE).desired_width(ui.available_width()))
-.accessible_name(format!("Name of the {} bar", kind.label()));
+.accessible_name(trs(format!("Name of the {} bar", kind.label())));
                                 name_picked |= r.clicked() || r.gained_focus();
                             }
                             2 => {
@@ -1586,35 +1587,35 @@ pub(crate) fn bars_editor(ui: &mut egui::Ui, layout: &mut ActivityLayout, offer_
 .show_ui(ui, |ui| {
                                         if kind.is_extra() {
                                             for other in DEFAULT_BAR_ORDER {
-                                                ui.selectable_value(&mut chosen_source, other, other.label());
+                                                ui.selectable_value(&mut chosen_source, other, told(other.label()));
                                             }
                                         } else {
-                                            ui.selectable_value(&mut timescale, kind, kind.label());
+                                            ui.selectable_value(&mut timescale, kind, told(kind.label()));
                                             for other in DEFAULT_BAR_ORDER.into_iter().filter(|k| !list.contains(k)) {
-                                                ui.selectable_value(&mut timescale, other, other.label());
+                                                ui.selectable_value(&mut timescale, other, told(other.label()));
                                             }
                                         }
                                     })
 .response
-.accessible_name(format!("Timescale of the {} bar", kind.label()));
+.accessible_name(trs(format!("Timescale of the {} bar", kind.label())));
                             }
                             3 | 4 => {
                                 // The standard User Start Date and User Finish Date: a bar on a custom timescale names its own date
                                 // fields; every timescale SAM draws has its dates, so the cells stay blank as expected.
-                                ui.weak("").on_hover_text("This bar uses the dates of its timescale");
+                                ui.weak("").on_hover_text(tr("This bar uses the dates of its timescale"));
                             }
                             5 => {
                                 egui::ComboBox::from_id_salt(("gantt-filter", kind as u8))
 .width(ui.available_width())
-.selected_text(set.filter.label())
+.selected_text(told(set.filter.label()))
 .show_ui(ui, |ui| {
                                         for v in sam_domain::layouts::BarFilter::ALL {
-                                            ui.selectable_value(&mut set.filter, v, v.label());
+                                            ui.selectable_value(&mut set.filter, v, told(v.label()));
                                         }
                                     })
 .response
 .with_hint(format!("Which activities get the {} bar", kind.label()))
-.accessible_name("Gantt filter");
+.accessible_name(tr("Gantt filter"));
                             }
                             _ => {
                                 // The standard Preview column: the bar in its style (the legend's picture), across the cell.
@@ -1655,18 +1656,18 @@ pub(crate) fn bars_editor(ui: &mut egui::Ui, layout: &mut ActivityLayout, offer_
         if tab == 0 {
             crate::layout::form_grid("layout-gantt-bar-style").num_columns(4).show(ui, |ui| {
                 ui.label("");
-                crate::theme::strong(ui, "Start");
-                crate::theme::strong(ui, "Bar");
-                crate::theme::strong(ui, "Finish");
+                crate::theme::strong(ui, tr("Start"));
+                crate::theme::strong(ui, tr("Bar"));
+                crate::theme::strong(ui, tr("Finish"));
                 ui.end_row();
-                ui.label("Shape");
+                ui.label(tr("Shape"));
                 let mut start = set.start.clone().unwrap_or_default();
                 crate::bar_style::code_combo(ui, ("gantt-start-shape", kind as u8), &format!("Start shape of the {} bar", kind.label()), &COMPAT_END_SHAPES, &mut start.shape, crate::bar_style::Sample::End, crate::bar_style::end_shape_words, color);
                 crate::bar_style::code_combo(ui, ("gantt-bar-shape", kind as u8), &format!("Shape of the {} bar", kind.label()), &COMPAT_BAR_SHAPES, &mut set.middle_shape, crate::bar_style::Sample::Bar, crate::bar_style::bar_shape_words, color);
                 let mut end = set.end.clone().unwrap_or_default();
                 crate::bar_style::code_combo(ui, ("gantt-end-shape", kind as u8), &format!("Finish shape of the {} bar", kind.label()), &COMPAT_END_SHAPES, &mut end.shape, crate::bar_style::Sample::End, crate::bar_style::end_shape_words, color);
                 ui.end_row();
-                ui.label("Color");
+                ui.label(tr("Color"));
                 let mut start_color = start.color.clone().unwrap_or_else(|| set.color.clone());
                 if crate::compat_pickers::color_button_hex(ui, ("gantt-start-color", kind as u8), &format!("Start color of the {} bar", kind.label()), &mut start_color).changed() {
                     start.color = Some(start_color);
@@ -1678,7 +1679,7 @@ pub(crate) fn bars_editor(ui: &mut egui::Ui, layout: &mut ActivityLayout, offer_
                     end.color = Some(end_color);
                 }
                 ui.end_row();
-                ui.label("Pattern");
+                ui.label(tr("Pattern"));
                 crate::bar_style::code_combo(ui, ("gantt-start-pattern", kind as u8), &format!("Start pattern of the {} bar", kind.label()), &COMPAT_PATTERNS, &mut start.pattern, crate::bar_style::Sample::Pattern, crate::bar_style::pattern_words, color);
                 crate::bar_style::code_combo(ui, ("gantt-bar-pattern", kind as u8), &format!("Pattern of the {} bar", kind.label()), &COMPAT_PATTERNS, &mut set.pattern, crate::bar_style::Sample::Pattern, crate::bar_style::pattern_words, color);
                 crate::bar_style::code_combo(ui, ("gantt-end-pattern", kind as u8), &format!("Finish pattern of the {} bar", kind.label()), &COMPAT_PATTERNS, &mut end.pattern, crate::bar_style::Sample::Pattern, crate::bar_style::pattern_words, color);
@@ -1687,7 +1688,7 @@ pub(crate) fn bars_editor(ui: &mut egui::Ui, layout: &mut ActivityLayout, offer_
                 set.start = if start == none && before.start.is_none() { None } else { Some(start) };
                 set.end = if end == none && before.end.is_none() { None } else { Some(end) };
                 // The standard Row spinner (1 is the first row): SAM draws a bar on its top, middle or bottom row.
-                let caption = ui.label("Row");
+                let caption = ui.label(tr("Row"));
                 let mut row = match set.row { BarRow::Top => 1u8, BarRow::Middle => 2, BarRow::Bottom => 3 };
                 ui.add(egui::DragValue::new(&mut row).range(1..=3)).labelled_by(caption.id).with_hint(format!("Row of the {} bar (1 is the top row)", kind.label()));
                 set.row = match row { 1 => BarRow::Top, 2 => BarRow::Middle, _ => BarRow::Bottom };
@@ -1697,16 +1698,16 @@ pub(crate) fn bars_editor(ui: &mut egui::Ui, layout: &mut ActivityLayout, offer_
         } else if tab == 1 {
             // The standard Bar Settings.
             crate::layout::section(ui, "Grouping Band Settings", |ui| {
-                ui.checkbox(&mut set.when_collapsed, "Show bar when collapsed")
+                ui.checkbox(&mut set.when_collapsed, tr("Show bar when collapsed"))
 .with_hint(format!("Keep the {} bar on a grouping band while the band is collapsed", set.name));
-                ui.checkbox(&mut set.group_band, "Show bar for grouping bands")
+                ui.checkbox(&mut set.group_band, tr("Show bar for grouping bands"))
 .with_hint(format!("Draw the {} bar on each grouping band too, across the activities under it", set.name));
             });
             // The standard Bar Necking Settings (Activities window; probe picture pic-bars-bar-settings-tab.png): both off by default.
             crate::layout::section(ui, "Bar Necking Settings", |ui| {
-                ui.checkbox(&mut set.neck_calendar, "Calendar nonwork time")
+                ui.checkbox(&mut set.neck_calendar, tr("Calendar nonwork time"))
 .with_hint(format!("Draw the {} bar thin across the activity calendar's nonwork days", set.name));
-                ui.checkbox(&mut set.neck_activity, "Activity nonwork intervals")
+                ui.checkbox(&mut set.neck_activity, tr("Activity nonwork intervals"))
 .with_hint(format!("Draw the {} bar thin across the activity's suspended time", set.name));
             });
         } else {
@@ -1827,38 +1828,38 @@ fn bar_labels_grid(ui: &mut egui::Ui, kind: sam_domain::layouts::BarKind, set: &
     let mut add = false;
     crate::layout::table_grid(("layout-gantt-bar-labels", kind as u8)).num_columns(3).striped(true).show(ui, |ui| {
         crate::theme::strong(ui, "#");
-        crate::theme::strong(ui, "Position");
-        crate::theme::strong(ui, "Label");
+        crate::theme::strong(ui, tr("Position"));
+        crate::theme::strong(ui, tr("Label"));
         ui.end_row();
         for (i, e) in entries.iter_mut().enumerate() {
             if crate::file_grid::cell(ui, picked == i, (i + 1).to_string()).with_hint("Choose the label").clicked() {
                 picked = i;
             }
             egui::ComboBox::from_id_salt(("gantt-label-side", kind as u8, i))
-.selected_text(e.side.label())
+.selected_text(told(e.side.label()))
 .show_ui(ui, |ui| {
                     for (v, t) in LabelSide::ALL {
-                        ui.selectable_value(&mut e.side, v, t);
+                        ui.selectable_value(&mut e.side, v, told(t));
                     }
                 })
 .response
-.accessible_name(format!("Position of label {} of the {} bar", i + 1, kind.label()));
+.accessible_name(trs(format!("Position of label {} of the {} bar", i + 1, kind.label())));
             let shown = match &e.topic {
                 Some(topic) => format!("Notebook: {topic}"),
                 None => e.field.label().to_owned(),
             };
             egui::ComboBox::from_id_salt(("gantt-label-field", kind as u8, i))
-.selected_text(shown)
+.selected_text(word(shown))
 .show_ui(ui, |ui| {
                     for (v, t) in BarLabel::ALL.into_iter().filter(|(v, _)| *v != BarLabel::None) {
-                        if ui.selectable_label(e.topic.is_none() && e.field == v, t).clicked() {
+                        if ui.selectable_label(e.topic.is_none() && e.field == v, told(t)).clicked() {
                             e.field = v;
                             e.topic = None;
                         }
                     }
                     if i == 0 {
                         for topic in topics {
-                            if ui.selectable_label(e.topic.as_ref() == Some(topic), format!("Notebook: {topic}")).clicked() {
+                            if ui.selectable_label(e.topic.as_ref() == Some(topic), trs(format!("Notebook: {topic}"))).clicked() {
                                 e.topic = Some(topic.clone());
                                 e.field = BarLabel::None;
                             }
@@ -1866,7 +1867,7 @@ fn bar_labels_grid(ui: &mut egui::Ui, kind: sam_domain::layouts::BarKind, set: &
                     }
                 })
 .response
-.accessible_name(format!("Label {} of the {} bar", i + 1, kind.label()));
+.accessible_name(trs(format!("Label {} of the {} bar", i + 1, kind.label())));
             ui.end_row();
         }
     })
@@ -1937,26 +1938,26 @@ fn calendar_rows(ui: &mut egui::Ui, scale: &mut sam_domain::layouts::Timescale, 
             ui.add_enabled_ui(on, |ui| {
                 crate::compat_fields::shown_field(ui, &shown, caption, 150.).labelled_by(label.id);
                 ui.menu_button("...", |ui| {
-                    if ui.selectable_label(value.is_none(), "The first").clicked() {
+                    if ui.selectable_label(value.is_none(), tr("The first")).clicked() {
                         *value = None;
                         ui.close();
                     }
                     for (id, name) in options.iter() {
-                        if ui.selectable_label(value.as_deref() == Some(id.as_str()), name).clicked() {
+                        if ui.selectable_label(value.as_deref() == Some(id.as_str()), word(name)).clicked() {
                             *value = Some(id.clone());
                             ui.close();
                         }
                     }
                 })
 .response
-.on_hover_text(format!("Select {caption}"));
+.on_hover_text(trs(format!("Select {caption}")));
             });
             if on && uses && options.is_empty() {
-                ui.small(hint);
+                ui.small(told(hint));
             }
         };
         if grid {
-            let label = ui.label(caption);
+            let label = ui.label(told(caption));
             ui.horizontal(|ui| row(ui, label));
             ui.end_row();
         } else {
@@ -1965,7 +1966,7 @@ fn calendar_rows(ui: &mut egui::Ui, scale: &mut sam_domain::layouts::Timescale, 
             ui.horizontal(|ui| {
                 let label = crate::kit::align_cell(ui, 0, |ui| {
                     ui.add_space(crate::layout::SP_LG);
-                    ui.label(caption)
+                    ui.label(told(caption))
                 });
                 crate::kit::align_cell(ui, 1, |ui| row(ui, label));
             });
@@ -1986,14 +1987,14 @@ pub(crate) fn timescale_font_buttons(ui: &mut egui::Ui, scale: &mut sam_domain::
 /// The standard Font & Color of the Time Scale (AaBbYyZz and Default Font).
 pub(crate) fn timescale_font(ui: &mut egui::Ui, scale: &mut sam_domain::layouts::Timescale) {
     ui.horizontal(|ui| {
-        ui.label("Font & Color");
+        ui.label(tr("Font & Color"));
         font_buttons(ui, scale);
     });
 }
 
 /// The same as a row of a two-column grid: the caption, then the buttons.
 pub(crate) fn timescale_font_cells(ui: &mut egui::Ui, scale: &mut sam_domain::layouts::Timescale) {
-    ui.label("Font & Color");
+    ui.label(tr("Font & Color"));
     ui.horizontal(|ui| font_buttons(ui, scale));
     ui.end_row();
 }
@@ -2083,7 +2084,7 @@ pub(crate) fn table_font_and_row_with(ui: &mut egui::Ui, layout: &mut ActivityLa
         crate::layout::form_grid("table-font-color").show(ui, |ui| {
             // The Font button (AaBbYyZz) opens the Font dialog: face, style, size and colour, each
             // stored with the layout and drawn by the table.
-            ui.label("Font");
+            ui.label(tr("Font"));
             let ink = [crate::theme::INK.r(), crate::theme::INK.g(), crate::theme::INK.b()];
             let t = &layout.table;
             let mut font = crate::compat_pickers::FontChoice {
@@ -2104,7 +2105,7 @@ pub(crate) fn table_font_and_row_with(ui: &mut egui::Ui, layout: &mut ActivityLa
             }
             ui.end_row();
             // The Color button: the rows' background.
-            ui.label("Color");
+            ui.label(tr("Color"));
             let mut back = layout.table.back_color.clone().unwrap_or_else(|| "#FFFFFF".into());
             if crate::compat_pickers::color_button_hex(ui, "table-row-color", "Table row color", &mut back).changed() {
                 layout.table.back_color = Some(back);
@@ -2121,7 +2122,7 @@ pub(crate) fn table_font_and_row_with(ui: &mut egui::Ui, layout: &mut ActivityLa
         // Keep Current Row Heights is on until a height is chosen; off, the rows either grow to their content (Optimize height
         // by row content, with Do not exceed n lines) or all take one height (Select height for all rows).
         let mut keep = !layout.table.optimize_rows && layout.table.row_height.is_none();
-        if ui.checkbox(&mut keep, "Keep Current Row Heights").with_hint("On: every row keeps the height it has").changed() {
+        if ui.checkbox(&mut keep, tr("Keep Current Row Heights")).with_hint("On: every row keeps the height it has").changed() {
             if keep {
                 layout.table.optimize_rows = false;
                 layout.table.max_lines = None;
@@ -2135,14 +2136,14 @@ pub(crate) fn table_font_and_row_with(ui: &mut egui::Ui, layout: &mut ActivityLa
             ui.vertical(|ui| {
                 ui.add_enabled_ui(!keep, |ui| {
                     let optimize = layout.table.optimize_rows;
-                    if ui.radio(optimize, "Optimize height by row content").clicked() {
+                    if ui.radio(optimize, tr("Optimize height by row content")).clicked() {
                         layout.table.optimize_rows = true;
                         layout.table.row_height = None;
                     }
                     ui.horizontal(|ui| {
                         ui.add_space(crate::layout::SP_XL);
                         let mut limit = layout.table.max_lines.is_some();
-                        if ui.add_enabled(layout.table.optimize_rows, egui::Checkbox::new(&mut limit, "Do not exceed")).changed() {
+                        if ui.add_enabled(layout.table.optimize_rows, egui::Checkbox::new(&mut limit, tr("Do not exceed"))).changed() {
                             layout.table.max_lines = limit.then_some(2);
                         }
                         if let Some(n) = &mut layout.table.max_lines {
@@ -2154,9 +2155,9 @@ pub(crate) fn table_font_and_row_with(ui: &mut egui::Ui, layout: &mut ActivityLa
                             let box_ = ui.add_enabled(false, egui::DragValue::new(&mut shown));
                             crate::kit::name_number(&box_, "Lines per row", f64::from(shown));
                         }
-                        ui.label("lines per row");
+                        ui.label(tr("lines per row"));
                     });
-                    if ui.radio(!layout.table.optimize_rows, "Select height for all rows").clicked() {
+                    if ui.radio(!layout.table.optimize_rows, tr("Select height for all rows")).clicked() {
                         layout.table.optimize_rows = false;
                         layout.table.max_lines = None;
                         layout.table.row_height.get_or_insert(DEFAULT_ROW_HEIGHT);
@@ -2180,7 +2181,7 @@ pub(crate) fn table_font_and_row_with(ui: &mut egui::Ui, layout: &mut ActivityLa
     ui.add_space(crate::layout::SP_SM);
     crate::layout::group_frame(ui).show(ui, |ui| {
         ui.set_width(WIDTH - 2. - 2. * crate::layout::SP_SM);
-        ui.checkbox(&mut layout.table.show_icons, "Show Icons").with_hint("Show the icons of the table's cells");
+        ui.checkbox(&mut layout.table.show_icons, tr("Show Icons")).with_hint("Show the icons of the table's cells");
     });
     keep_version_5(layout);
 }
@@ -2190,7 +2191,7 @@ pub(crate) fn gantt_attachments_editor(ui: &mut egui::Ui, layout: &mut ActivityL
     use sam_domain::layouts::{CurtainFill, TextAttachment, VisualizerCurtain, MAX_GANTT_ATTACHMENTS};
     let g = &mut layout.gantt;
     crate::kit::rule(ui);
-    ui.label("Text attachments: a note at a date, on an activity's row (blank activity: the first row).");
+    ui.label(tr("Text attachments: a note at a date, on an activity's row (blank activity: the first row)."));
     let mut remove_text = None;
     for (i, t) in g.texts.iter_mut().enumerate() {
         ui.horizontal_wrapped(|ui| {
@@ -2198,14 +2199,14 @@ pub(crate) fn gantt_attachments_editor(ui: &mut egui::Ui, layout: &mut ActivityL
             ui.add(egui::TextEdit::singleline(&mut t.text).desired_width(crate::layout::W_MEDIUM)).with_hint(format!("Text of attachment {}", i + 1));
             ui.add(crate::date_picker::DateEdit::new(&mut t.date, crate::date_picker::Kind::Date).name(format!("Date of text attachment {}", i + 1))).with_hint(format!("Date of text attachment {}", i + 1));
             let mut activity = t.activity.clone().unwrap_or_default();
-            if ui.add(egui::TextEdit::singleline(&mut activity).desired_width(crate::layout::W_SHORT).hint_text("Activity ID")).with_hint(format!("Activity row of text attachment {}", i + 1)).changed() {
+            if ui.add(egui::TextEdit::singleline(&mut activity).desired_width(crate::layout::W_SHORT).hint_text(tr("Activity ID"))).with_hint(format!("Activity row of text attachment {}", i + 1)).changed() {
                 t.activity = Some(activity.trim().to_owned()).filter(|a| !a.is_empty());
             }
             let mut color = t.color.clone().unwrap_or_else(|| "#223746".into());
             if crate::compat_pickers::color_button_hex(ui, ("text-attachment-color", i), &format!("Color of text attachment {}", i + 1), &mut color).changed() {
                 t.color = Some(color);
             }
-            if ui.small_button("Remove").with_hint(format!("Remove text attachment {}", i + 1)).clicked() {
+            if ui.small_button(tr("Remove")).with_hint(format!("Remove text attachment {}", i + 1)).clicked() {
                 remove_text = Some(i);
             }
         });
@@ -2216,7 +2217,7 @@ pub(crate) fn gantt_attachments_editor(ui: &mut egui::Ui, layout: &mut ActivityL
     if ui.add_enabled(g.texts.len() < MAX_GANTT_ATTACHMENTS, crate::kit::cmd("Add text attachment")).clicked() {
         g.texts.push(TextAttachment { text: "Note".into(), date: g.timescale.start.clone().unwrap_or_default(), ..Default::default() });
     }
-    ui.label("Curtain attachments: coloured bands of days drawn behind the bars (blank end: the Data Date).");
+    ui.label(tr("Curtain attachments: coloured bands of days drawn behind the bars (blank end: the Data Date)."));
     let mut remove_curtain = None;
     for (i, c) in g.curtains.iter_mut().enumerate() {
         ui.horizontal_wrapped(|ui| {
@@ -2227,9 +2228,9 @@ pub(crate) fn gantt_attachments_editor(ui: &mut egui::Ui, layout: &mut ActivityL
                 c.dates.to = Some(to.trim().to_owned()).filter(|t| !t.is_empty());
             }
             crate::compat_pickers::color_button_hex(ui, ("curtain-attachment-color", i), &format!("Color of curtain attachment {}", i + 1), &mut c.color);
-            ui.selectable_value(&mut c.fill, CurtainFill::Solid, "Solid");
-            ui.selectable_value(&mut c.fill, CurtainFill::Stripes, "Stripes");
-            if ui.small_button("Remove").with_hint(format!("Remove curtain attachment {}", i + 1)).clicked() {
+            ui.selectable_value(&mut c.fill, CurtainFill::Solid, tr("Solid"));
+            ui.selectable_value(&mut c.fill, CurtainFill::Stripes, tr("Stripes"));
+            if ui.small_button(tr("Remove")).with_hint(format!("Remove curtain attachment {}", i + 1)).clicked() {
                 remove_curtain = Some(i);
             }
         });

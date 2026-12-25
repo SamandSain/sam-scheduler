@@ -416,6 +416,10 @@ impl Session {
     #[cfg(feature = "local-store")]
     fn prepare_leveling_inner(&self, request: &[u8], store: Option<&Workspace>) -> Result<WorkspaceLevelingProposal> {
         self.require_saved_leveling()?;
+        // Schedule goes on without the resources of a file it cannot read; leveling without them would do nothing and look done.
+        if crate::assignments::retained_assignments(self.document()) && let Err(why) = crate::resource_copy::schedule_projection(self.document()) {
+            return Err(format!("Level Resources cannot read the resources of the imported file, so nothing was leveled. {why}"));
+        }
         let parsed = parse_request(request)?;
         let closed_project_demand = if let Some(scope) = &parsed.closed_projects {
             let store = store.ok_or("Closed-project leveling requires a saved workspace preview.")?;

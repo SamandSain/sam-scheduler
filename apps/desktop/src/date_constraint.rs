@@ -12,6 +12,7 @@
 //! SAM keeps no planned dates (Schedule calculates them), so the typed date holds only through the constraint: Yes
 //! applies Start On or Finish On on the typed date through Review Changes; No keeps nothing. The help does not name
 //! the application setting that switches the Confirmation off, nor its exact words; SAM always asks.
+use crate::lang::{told, tr};
 use sam_commands::Command;
 
 /// Which date was typed.
@@ -78,8 +79,8 @@ impl Prompt {
 /// The Confirmation body: the question and Yes / No. Returns `Some(true)` for Yes, `Some(false)` for No.
 pub(crate) fn show(ui: &mut eframe::egui::Ui, prompt: &Prompt) -> Option<bool> {
     crate::theme::heading(ui, "Confirmation");
-    ui.label(prompt.question());
-    ui.small("Without a constraint, the date you entered may be changed when the project is scheduled.");
+    ui.label(told(prompt.question()));
+    ui.small(tr("Without a constraint, the date you entered may be changed when the project is scheduled."));
     ui.add_space(crate::layout::SP_SM);
     let mut answer = None;
     ui.horizontal(|ui| {

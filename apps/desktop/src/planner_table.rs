@@ -1,3 +1,4 @@
+use crate::lang::{told, tr};
 use crate::app::App;
 use sam_domain::{assignments::ResourceAssignment, costs, planner_profiles::{CodeName, Column, Layout, ProjectCreation, View}};
 use std::{cmp::Ordering, collections::{BTreeMap, BTreeSet}};
@@ -500,7 +501,7 @@ impl<'a> UsageColumn<'a> {
             painter.text(egui::pos2(left + 3., rect.center().y), egui::Align2::LEFT_CENTER, &bucket.label, crate::theme::font(crate::theme::CHART), crate::theme::INK);
         }
         ui.interact(rect, ui.id().with("usage-header"), egui::Sense::hover())
-.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, "Remaining Units"));
+.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, tr("Remaining Units")));
     }
 
     /// One assignment row's cells (blank for a heading row).
@@ -619,10 +620,10 @@ fn show_inner(ui: &mut eframe::egui::Ui, rows: &[Row], layout: &Layout, selected
                             ui.horizontal(|ui| {
                                 let (rect, _) = ui.allocate_exact_size(egui::vec2(16., 16.), egui::Sense::hover());
                                 crate::icons::paint(ui.painter(), rect, crate::icons::IconId::RowProject, true);
-                                fill.cell(ui, row.id == selected || multi_selected.contains(&row.id), styled(format!("{indent}{}", shown(row, *column))))
+                                fill.cell(ui, row.id == selected || multi_selected.contains(&row.id), styled(format!("{indent}{}", said(row, *column))))
                             }).inner
                         } else if index == title_column {
-                            fill.cell(ui, row.id == selected || multi_selected.contains(&row.id), styled(format!("{indent}{}", shown(row, *column))))
+                            fill.cell(ui, row.id == selected || multi_selected.contains(&row.id), styled(format!("{indent}{}", said(row, *column))))
                         } else {
                             ui.add(egui::Label::new(styled(shown(row, *column))).sense(egui::Sense::click()))
                         };
@@ -656,7 +657,7 @@ fn show_inner(ui: &mut eframe::egui::Ui, rows: &[Row], layout: &Layout, selected
                                 let band_slot = (key == View::Projects).then(|| ui.painter().add(eframe::egui::Shape::Noop));
                                 ui.add_space(indent);
                                 let name = format!("{} {cell}", if closed { "Expand" } else { "Collapse" });
-                                let toggle = crate::theme::tree_toggle(ui, closed).accessible_name(name);
+                                let toggle = crate::theme::tree_toggle(ui, closed).accessible_name(told(name));
                                 let words = if key == View::Projects {
                                     if projects_icons {
                                         let (rect, _) = ui.allocate_exact_size(egui::vec2(16., 16.), egui::Sense::hover());
@@ -665,7 +666,7 @@ fn show_inner(ui: &mut eframe::egui::Ui, rows: &[Row], layout: &Layout, selected
                                     let (_, ink, size, _) = crate::gantt::eps_level(row.group_path.len().saturating_sub(1));
                                     eframe::egui::RichText::new(&cell).family(crate::theme::semibold_family()).size(crate::theme::snap(size)).color(ink)
                                 } else {
-                                    eframe::egui::RichText::new(&cell).family(crate::theme::semibold_family())
+                                    eframe::egui::RichText::new(crate::lang::tr(&cell)).family(crate::theme::semibold_family())
                                 };
                                 let heading = ui.add(eframe::egui::Label::new(words).sense(eframe::egui::Sense::click()));
                                 if let Some(slot) = band_slot {
@@ -697,7 +698,7 @@ fn show_inner(ui: &mut eframe::egui::Ui, rows: &[Row], layout: &Layout, selected
                                 let (rect, _) = ui.allocate_exact_size(egui::vec2(16., 16.), egui::Sense::hover());
                                 crate::icons::paint(ui.painter(), rect, crate::icons::IconId::RowProject, true);
                             }
-                            fill.cell(ui, row.id == selected || multi_selected.contains(&row.id), styled(shown(row, *column)))
+                            fill.cell(ui, row.id == selected || multi_selected.contains(&row.id), styled(said(row, *column)))
                         }).inner;
                         if response.clicked() { chosen = Some((row.id.clone(), false)); }
                         if response.double_clicked() { chosen = Some((row.id.clone(), true)); }
@@ -820,6 +821,12 @@ pub(crate) fn shown(row: &Row, column: Column) -> String {
     } else {
         row.field(column).to_owned()
     }
+}
+
+/// `shown` on the screen: a column of SAM's own values speaks the person's language, everything a person named stays as it is.
+fn said(row: &Row, column: Column) -> String {
+    let text = shown(row, column);
+    if matches!(column, Column::Status | Column::CheckoutStatus) { crate::lang::word(text).into_owned() } else { text }
 }
 
 /// The Projects, WBS and Resource Assignments columns that hold a date.

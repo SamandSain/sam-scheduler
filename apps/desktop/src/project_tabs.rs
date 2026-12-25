@@ -1,5 +1,6 @@
 //! Budget Log, Spending Plan, Budget Summary, Dates, Funding, Codes, Defaults, Resources, Settings, Calculations;
 //! Resources, Settings and Calculations tabs are edited in place as the standard are.
+use crate::lang::{told, tr};
 use crate::app::App;
 use crate::dialogs::Dialog;
 use crate::menus::{Body, Cmd};
@@ -159,10 +160,10 @@ fn budget_summary_boxes(ui: &mut egui::Ui, d: &ProjectDocument, of: &Scope) {
             crate::layout::group(ui, |ui| {
                 ui.set_min_width(150.);
                 ui.vertical(|ui| {
-                    crate::theme::strong(ui, title);
+                    crate::theme::strong(ui, told(title));
                     ui.add_space(crate::layout::SP_XS);
                     for (caption, value) in boxes {
-                        ui.label(caption);
+                        ui.label(told(caption));
                         crate::compat_fields::shown_field(ui, &show(value), caption, 110.);
                         ui.add_space(crate::layout::SP_XS);
                     }
@@ -217,9 +218,9 @@ fn record_table(ui: &mut egui::Ui, salt: &str, header: &[&str], data: &[Vec<Stri
     // A framed table with its headings on a tinted band, and a plain sentence when it holds nothing (r14 mainwin: bare
     // headings over a blank pane read as unfinished).
     egui::Frame::new().stroke(egui::Stroke::new(1., crate::theme::BORDER)).inner_margin(egui::Margin::symmetric(8, 6)).show(ui, |ui| {
-        egui::Frame::new().fill(crate::theme::BLUE_TINT).inner_margin(egui::Margin::symmetric(4, 3)).show(ui, |ui| {
+        egui::Frame::new().fill(crate::theme::HEAD).inner_margin(egui::Margin::symmetric(4, 3)).show(ui, |ui| {
             crate::layout::table_grid(salt).num_columns(header.len().max(1)).striped(true).min_col_width(90.).show(ui, |ui| {
-                for title in header { crate::theme::strong(ui, *title); }
+                for title in header { crate::theme::strong(ui, told(*title)); }
                 ui.end_row();
                 for (i, row) in data.iter().enumerate() {
                     for cell in row {
@@ -232,7 +233,7 @@ fn record_table(ui: &mut egui::Ui, salt: &str, header: &[&str], data: &[Vec<Stri
             }).as_grid(ui, grid);
         });
         if data.is_empty() {
-            ui.weak("Nothing recorded yet.");
+            ui.weak(tr("Nothing recorded yet."));
         }
     });
     ui.ctx().data_mut(|d| match picked {
@@ -296,16 +297,16 @@ impl App {
                     let zero = crate::rate_display::money(&crate::rate_display::base_currency(), "0");
                     let (original, current) = summary.first().map_or((zero.clone(), zero), |r| (r[0].clone(), r[1].clone()));
                     ui.horizontal(|ui| {
-                        ui.label("Original Budget:");
+                        ui.label(tr("Original Budget:"));
                         crate::compat_fields::shown_field(ui, &original, "Original Budget", 110.);
-                        ui.label("Current Budget:");
+                        ui.label(tr("Current Budget:"));
                         crate::compat_fields::shown_field(ui, &current, "Current Budget", 110.);
                         // No pending change is recorded apart from the log, so the proposed budget is the current one.
-                        ui.label("Proposed Budget:");
+                        ui.label(tr("Proposed Budget:"));
                         crate::compat_fields::shown_field(ui, &current, "Proposed Budget", 110.);
                     });
                     ui.add_space(crate::layout::SP_XS);
-                    crate::theme::strong(ui, "Budget Change Log");
+                    crate::theme::strong(ui, tr("Budget Change Log"));
                 }
                 let (header, data) = rows_in(d, body, &scope);
                 let grid = if body == Body::BudgetLog { "Budget Change Log" } else { "Spending Plan" };
@@ -315,7 +316,7 @@ impl App {
                     let target = picked.and_then(|i| row_records(d, body, &scope).into_iter().nth(i));
                     ui.horizontal(|ui| {
                         if ui.add_enabled(editable, crate::kit::cmd("Add")).clicked() { self.run(Cmd::Finance(2), ui.ctx()); }
-                        if ui.add_enabled(editable && target.is_some(), crate::kit::cmd("Delete")).on_disabled_hover_text("Select a budget change first").clicked()
+                        if ui.add_enabled(editable && target.is_some(), crate::kit::cmd("Delete")).on_disabled_hover_text(tr("Select a budget change first")).clicked()
                             && let Some(t) = target
                         {
                             self.remove_tab_record(crate::finance_ui::Tab::Budget, t);
@@ -336,7 +337,7 @@ impl App {
                     _ => None,
                 }).collect();
                 ui.horizontal(|ui| {
-                    ui.label("% Complete");
+                    ui.label(tr("% Complete"));
                     crate::compat_fields::shown_field(ui, "0%", "% Complete", 80.);
                 });
                 ui.add_space(crate::layout::SP_XS);
@@ -345,7 +346,7 @@ impl App {
                 ui.add_space(crate::layout::SP_SM);
                 ui.horizontal(|ui| {
                     if ui.add_enabled(editable, crate::kit::cmd("Add")).clicked() { self.run(Cmd::WbsEarnedValue, ui.ctx()); }
-                    if ui.add_enabled(editable && target.is_some(), crate::kit::cmd("Delete")).on_disabled_hover_text("Select a WBS milestone first").clicked()
+                    if ui.add_enabled(editable && target.is_some(), crate::kit::cmd("Delete")).on_disabled_hover_text(tr("Select a WBS milestone first")).clicked()
                         && let Some(t) = target
                     {
                         self.remove_tab_record(crate::finance_ui::Tab::Budget, t);
@@ -379,7 +380,7 @@ impl App {
                 ui.add_space(crate::layout::SP_SM);
                 ui.horizontal(|ui| {
                     if ui.add_enabled(editable, crate::kit::cmd("Add")).clicked() { self.run(Cmd::Finance(2), ui.ctx()); }
-                    if ui.add_enabled(editable && target.is_some(), crate::kit::cmd("Delete")).on_disabled_hover_text("Select a budget change first").clicked()
+                    if ui.add_enabled(editable && target.is_some(), crate::kit::cmd("Delete")).on_disabled_hover_text(tr("Select a budget change first")).clicked()
                         && let Some(t) = target
                     {
                         self.remove_tab_record(crate::finance_ui::Tab::Budget, t);
@@ -397,14 +398,14 @@ impl App {
                     if ui.add_enabled(editable, crate::kit::cmd(first)).clicked() { self.run(cmd, ui.ctx()); }
                     if body == Body::Funding {
                         let target = picked.and_then(|i| row_records(d, body, &Scope::Project).into_iter().nth(i));
-                        if ui.add_enabled(editable && target.is_some(), crate::kit::cmd(second)).on_disabled_hover_text("Select a funding row first").clicked()
+                        if ui.add_enabled(editable && target.is_some(), crate::kit::cmd(second)).on_disabled_hover_text(tr("Select a funding row first")).clicked()
                             && let Some(t) = target
                         {
                             self.remove_tab_record(crate::finance_ui::Tab::Funding, t);
                         }
                     } else if ui.add_enabled(editable && picked.is_some(), crate::kit::cmd(second))
-.on_hover_text("Opens Project Codes, where the picked code is removed")
-.on_disabled_hover_text("Select a code row first")
+.on_hover_text(tr("Opens Project Codes, where the picked code is removed"))
+.on_disabled_hover_text(tr("Select a code row first"))
 .clicked()
                     {
                         self.run(cmd, ui.ctx());
@@ -416,8 +417,8 @@ impl App {
             Body::Notebook => {
                 crate::layout::form_grid("project-tab-fields").num_columns(2).show(ui, |ui| {
                     if record.options.notebook.is_empty() {
-                        ui.label("Topics");
-                        ui.label("None recorded for this project.");
+                        ui.label(tr("Topics"));
+                        ui.label(tr("None recorded for this project."));
                         ui.end_row();
                     }
                     for topic in &record.options.notebook {

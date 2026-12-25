@@ -6,7 +6,7 @@ use sam_exchange::xlsx_table::{SheetData, workbook_sheets};
 fn sheet_name(title: &str, used: &[String]) -> String {
     let mut base: String = title.chars().filter(|c| !"[]:*?/\\".contains(*c)).take(28).collect();
     if base.trim().is_empty() {
-        base = "Report".into();
+        base = sam_lang::tr("Report").into();
     }
     let mut name = base.clone();
     let mut n = 2;
@@ -15,6 +15,12 @@ fn sheet_name(title: &str, used: &[String]) -> String {
         n += 1;
     }
     name
+}
+
+/// A sheet's name as Excel takes it: at most 31 letters, without the signs it refuses. A word of another language may be longer.
+pub fn sheet_title(title: &str) -> String {
+    let name: String = title.chars().filter(|c| !"[]:*?/\\".contains(*c)).take(31).collect();
+    name.trim().trim_matches('\'').to_owned()
 }
 
 fn cell_text(cell: &Cell) -> String {
@@ -26,7 +32,8 @@ fn cell_text(cell: &Cell) -> String {
             if b.days == 0 {
                 String::new()
             } else {
-                format!("day {} to day {}{}", b.first_day + 1, b.first_day + b.days, if b.critical { " (critical)" } else { "" })
+                let (from, to) = (b.first_day + 1, b.first_day + b.days);
+                sam_lang::trs(if b.critical { format!("day {from} to day {to} (critical)") } else { format!("day {from} to day {to}") })
             }
         }
     }
@@ -63,7 +70,7 @@ pub fn xlsx(pages: &[Page]) -> Result<Vec<u8>, String> {
             }
         }
         rows.push(vec![]);
-        rows.push(vec![page.footer.clone(), format!("Printed {}", page.printed)]);
+        rows.push(vec![page.footer.clone(), sam_lang::trs(format!("Printed {}", page.printed))]);
         // The table header sits above its rows: put it after the title lines by making it the first table row.
         let header_at = rows.iter().position(|r| r.is_empty()).map_or(0, |i| i + 1);
         rows.insert(header_at, headers);

@@ -1,4 +1,5 @@
 //! Usage Profile dialog: one resource's or one activity's planned/remaining units per bucket, as a chart and a table.
+use crate::lang::{told, tr, trs, word};
 use crate::theme::*;
 use crate::{app::App, dialogs::Dialog};
 use eframe::egui;
@@ -88,21 +89,21 @@ impl App {
     pub fn show_usage_profile(&self, ui: &mut egui::Ui, state: &mut State) -> bool {
         if !state.embedded { crate::theme::heading(ui, "Usage Profile"); }
         let current = self.session.as_ref().and_then(|s| serde_json::to_vec(s.document()).ok()).is_some_and(|b| sam_domain::sha256(&b) == state.profile.document_sha256);
-        if !current { ui.colored_label(CRITICAL, "Inputs changed. Press Refresh; previous values are hidden."); }
-        ui.small("Read-only exact hours per time bucket for one resource or one activity. Full scope (hover).").with_hint(sam_domain::usage_profile::SCOPE);
-        ui.label(format!("Project {} / Data Date {}", state.profile.project_id, crate::gantt::display_date_time(&state.profile.data_date, false)));
+        if !current { ui.colored_label(CRITICAL, tr("Inputs changed. Press Refresh; previous values are hidden.")); }
+        ui.small(tr("Read-only exact hours per time bucket for one resource or one activity. Full scope (hover).")).with_hint(sam_domain::usage_profile::SCOPE);
+        ui.label(trs(format!("Project {} / Data Date {}", state.profile.project_id, crate::gantt::display_date_time(&state.profile.data_date, false))));
         let mut refresh = false;
         let doc = self.session.as_ref().map(|s| s.document());
         ui.horizontal_wrapped(|ui| {
             let is_resource = matches!(state.request.subject, Subject::Resource { .. });
-            if ui.add(egui::Button::selectable(is_resource, "Resource").frame_when_inactive(true)).clicked() && !is_resource {
+            if ui.add(egui::Button::selectable(is_resource, tr("Resource")).frame_when_inactive(true)).clicked() && !is_resource {
                 if let Some(r) = doc.map(sam_commands::resource_copy::view_directory).and_then(|d| d.into_iter().find(|r| r.resource_type != ResourceType::Material)) {
                     state.request.subject = Subject::Resource { resource_id: r.id.clone() };
                     refresh = true;
                 }
             }
             let is_role = matches!(state.request.subject, Subject::Role { .. });
-            if ui.add(egui::Button::selectable(is_role, "Role").frame_when_inactive(true)).clicked() && !is_role {
+            if ui.add(egui::Button::selectable(is_role, tr("Role")).frame_when_inactive(true)).clicked() && !is_role {
                 let first = doc.and_then(|d| sam_domain::resource_details::read(d).ok()).and_then(|records| records.into_iter().find_map(|r| match r {
                     sam_domain::resource_details::Record::Role { id, .. } => Some(id),
                     _ => None,
@@ -117,14 +118,14 @@ impl App {
                     state.error = Some("No roles are defined.".into());
                 }
             }
-            if ui.add(egui::Button::selectable(!is_resource && !is_role, "Activity").frame_when_inactive(true)).clicked() && (is_resource || is_role) {
+            if ui.add(egui::Button::selectable(!is_resource && !is_role, tr("Activity")).frame_when_inactive(true)).clicked() && (is_resource || is_role) {
                 if let Some(a) = doc.and_then(|d| d.input.activities.first()) {
                     state.request.subject = Subject::Activity { activity_id: a.id.clone() };
                     refresh = true;
                 }
             }
             let shown = match &state.request.subject { Subject::Resource { resource_id } => self.usage_profile_resource_name(resource_id), Subject::Activity { activity_id } => activity_id.clone(), Subject::Role { role_id } => role_id.clone() };
-            egui::ComboBox::from_label("Subject").selected_text(shown).show_ui(ui, |ui| {
+            egui::ComboBox::from_label(tr("Subject")).selected_text(word(shown)).show_ui(ui, |ui| {
                 let Some(doc) = doc else { return };
                 match &mut state.request.subject {
                     Subject::Resource { resource_id } => {
@@ -144,20 +145,20 @@ impl App {
                     }
                 }
             });
-            egui::ComboBox::from_label("Timescale").selected_text(state.request.timescale.name()).show_ui(ui, |ui| {
+            egui::ComboBox::from_label(tr("Timescale")).selected_text(word(state.request.timescale.name())).show_ui(ui, |ui| {
                 for t in Timescale::ALL { refresh |= ui.selectable_value(&mut state.request.timescale, t, t.name()).clicked(); }
             });
-            refresh |= ui.selectable_value(&mut state.request.measure, Measure::Planned, "Planned").clicked();
-            refresh |= ui.selectable_value(&mut state.request.measure, Measure::Remaining, "Remaining").clicked();
-            if ui.checkbox(&mut state.cumulative, "Cumulative").changed() { state.roles = None; }
-            ui.checkbox(&mut state.table, "Table");
+            refresh |= ui.selectable_value(&mut state.request.measure, Measure::Planned, tr("Planned")).clicked();
+            refresh |= ui.selectable_value(&mut state.request.measure, Measure::Remaining, tr("Remaining")).clicked();
+            if ui.checkbox(&mut state.cumulative, tr("Cumulative")).changed() { state.roles = None; }
+            ui.checkbox(&mut state.table, tr("Table"));
             // Role Profile Options (the standard options window for a role's profile): kept in User Preferences and changed through Preview and Commit.
             if ui.add_enabled(matches!(state.request.subject, Subject::Role { .. }), crate::kit::cmd("Role Profile Options...")).clicked() { state.want_options = true; }
         });
         ui.horizontal(|ui| {
-            let l = ui.label("From (YYYY-MM-DD)");
+            let l = ui.label(tr("From (YYYY-MM-DD)"));
             ui.add(crate::date_picker::DateEdit::new(&mut state.from, crate::date_picker::Kind::Date).name("From (YYYY-MM-DD)")).labelled_by(l.id);
-            let l = ui.label("To");
+            let l = ui.label(tr("To"));
             ui.add(crate::date_picker::DateEdit::new(&mut state.to, crate::date_picker::Kind::Date).name("To")).labelled_by(l.id);
             refresh |= ui.add(crate::kit::cmd("Refresh")).clicked();
         });
@@ -169,21 +170,21 @@ impl App {
                 None => {}
             }
         }
-        if let Some(e) = &state.error { if e.starts_with("No roles") { ui.colored_label(crate::theme::SECONDARY, e); } else { ui.colored_label(CRITICAL, e); } }
+        if let Some(e) = &state.error { if e.starts_with("No roles") { ui.colored_label(crate::theme::SECONDARY, told(e)); } else { ui.colored_label(CRITICAL, told(e)); } }
         if current && state.profile.points.is_empty() {
-            ui.label("No Labor/Nonlabor hours in this window.");
+            ui.label(tr("No Labor/Nonlabor hours in this window."));
         } else if current {
-            ui.label(format!("Total {} h (displays as {})", crate::rate_display::exact(&state.profile.total_units_hours), crate::rate_display::units(&state.profile.total_units_hours)));
+            ui.label(trs(format!("Total {} h (displays as {})", crate::rate_display::exact(&state.profile.total_units_hours), crate::rate_display::units(&state.profile.total_units_hours))));
             if state.table { Self::usage_profile_table(ui, state); } else { Self::usage_profile_chart(ui, state); }
             ui.small(&state.profile.display_note);
             if !state.profile.contributors.is_empty() {
                 let what = match state.profile.subject { Subject::Resource { .. } => "Activities", Subject::Activity { .. } => "Resources", Subject::Role { .. } => "Primary resources" };
-                ui.label(what);
+                ui.label(told(what));
                 for c in &state.profile.contributors { ui.label(format!("    {}: {}", c.id, crate::rate_display::units(&c.total_units_hours))).on_hover_text(format!("{} h", crate::rate_display::exact(&c.total_units_hours))); }
             }
         }
         if current && state.error.is_none() {
-            ui.collapsing("Role limits", |ui| {
+            ui.collapsing(tr("Role limits"), |ui| {
                 if let Some(doc) = doc {
                     let request = sam_domain::usage_grid::Request {
                         timescale: state.request.timescale, from: state.request.from.clone(),
@@ -241,11 +242,11 @@ impl App {
         if let Some(pos) = response.hover_pos() {
             let i = (((pos.x - rect.left()) / slot) as usize).min(points.len().saturating_sub(1));
             if let Some(p) = points.get(i) {
-                response.on_hover_text(format!("{} ({} to {})\n{} h (displays as {})\nrunning {}", p.label, crate::rate_display::date(&p.start), crate::rate_display::date(&p.finish), crate::rate_display::exact(&p.units_hours), crate::rate_display::units(&p.units_hours), crate::rate_display::units(&p.cumulative_units_hours)));
+                response.on_hover_text(trs(format!("{} ({} to {})\n{} h (displays as {})\nrunning {}", p.label, crate::rate_display::date(&p.start), crate::rate_display::date(&p.finish), crate::rate_display::exact(&p.units_hours), crate::rate_display::units(&p.units_hours), crate::rate_display::units(&p.cumulative_units_hours))));
             }
         }
-        if state.profile.limit_hours.is_some() && state.options.show_limit { ui.small("Red line: the role's limit per bucket. Red bars: demand above the limit."); }
-        ui.small(format!("Tallest bar {} per bucket{}.", crate::rate_display::units_number(top), if state.cumulative { format!("; line is the running total, scaled to {}", crate::rate_display::units_number(run_top)) } else { String::new() }));
+        if state.profile.limit_hours.is_some() && state.options.show_limit { ui.small(tr("Red line: the role's limit per bucket. Red bars: demand above the limit.")); }
+        ui.small(trs(format!("Tallest bar {} per bucket{}.", crate::rate_display::units_number(top), if state.cumulative { format!("; line is the running total, scaled to {}", crate::rate_display::units_number(run_top)) } else { String::new() })));
     }
     fn usage_profile_table(ui: &mut egui::Ui, state: &State) {
         egui::ScrollArea::both().max_height(260.).show(ui, |ui| {

@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs, word};
 use crate::{app::App, dialogs::Dialog, theme::*};
 use eframe::egui;
 use sam_commands::Command;
@@ -43,27 +44,27 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
     } else {
         "Resource Units & Prices"
     });
-    ui.label(format!("Resource: {}", d.resource_id));
+    ui.label(trs(format!("Resource: {}", d.resource_id)));
     if let Some(a) = &d.activity_id {
-        ui.label(format!("Activity: {a}"));
+        ui.label(trs(format!("Activity: {a}")));
     }
     if d.dated_report.is_some() {
-        ui.small("Edit historical actual separately. The dated estimate below uses current project inputs, not this change.");
+        ui.small(tr("Edit historical actual separately. The dated estimate below uses current project inputs, not this change."));
     } else {
-        ui.label(SCOPE);
+        ui.label(told(SCOPE));
     }
     if !actual && d.dated_present {
         ui.colored_label(
             CRITICAL,
-            "Clear dated prices and Apply in Edit Dated Prices before entering a flat price.",
+            tr("Clear dated prices and Apply in Edit Dated Prices before entering a flat price."),
 );
     }
     ui.checkbox(
         &mut d.enabled,
         if actual {
-            "Store explicit historical Actual cost"
+            tr("Store explicit historical Actual cost")
         } else {
-            "Store flat price per hour"
+            tr("Store flat price per hour")
         },
 );
     crate::layout::form_grid("cost-fields").show(ui, |ui| {
@@ -78,18 +79,18 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
                 &mut d.amount,
 ),
         ] {
-            let l = ui.label(title);
+            let l = ui.label(told(title));
             if let (Some(dictionary), "Currency") = (&d.dictionary, title) {
                 ui.add_enabled_ui(d.enabled, |ui| {
                     egui::ComboBox::from_id_salt("cost-currency")
-.selected_text(value.clone())
+.selected_text(word(value.clone()))
 .width(240.)
 .show_ui(ui, |ui| {
                             for c in &dictionary.currencies {
                                 ui.selectable_value(value, c.id.clone(), format!("{} ({})", c.id, c.name));
                             }
                         })
-.response.accessible_name("Currency")})
+.response.accessible_name(tr("Currency"))})
 .inner
 .labelled_by(l.id);
                 ui.end_row();
@@ -103,7 +104,7 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
             ui.end_row();
         }
     });
-    ui.small(if actual{"Enter the total so far, not a rate. This does not change Actual units. Clear the checkbox to remove the cost; a missing cost stays unknown."}else{"This flat price reprices planned and remaining estimates for every assignment on all dates. Actual costs keep their own amount and currency. Clear the checkbox to remove the price."});
+    ui.small(if actual{tr("Enter the total so far, not a rate. This does not change Actual units. Clear the checkbox to remove the cost; a missing cost stays unknown.")}else{tr("This flat price reprices planned and remaining estimates for every assignment on all dates. Actual costs keep their own amount and currency. Clear the checkbox to remove the price.")});
     let money = d.enabled.then(|| Money {
         currency: d.currency.clone(),
         amount: d.amount.clone(),
@@ -116,12 +117,12 @@ pub fn form(ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {
         })
 .transpose();
     if let Err(reason) = &valid {
-        ui.colored_label(CRITICAL, reason);
+        ui.colored_label(CRITICAL, told(reason));
     }
     ui.small(if d.dated_report.is_some() {
-        "Apply sets the actual cost; reopen Costs to recalculate dated estimates. Commit saves."
+        tr("Apply sets the actual cost; reopen Costs to recalculate dated estimates. Commit saves.")
     } else {
-        "Apply makes the changes and clears calculated results; Schedule recalculates. Commit saves."
+        tr("Apply makes the changes and clears calculated results; Schedule recalculates. Commit saves.")
     });
     let (mut command, mut close) = (None, false);
     ui.horizontal(|ui| {
@@ -161,7 +162,7 @@ impl App {
 .and_then(|rows| rows.into_iter().find(|r| r.resource_id == resource));
         if let Some(row) = row {
             crate::kit::rule(ui);
-            crate::theme::strong(ui, "Calculated costs (exact)");
+            crate::theme::strong(ui, tr("Calculated costs (exact)"));
             crate::layout::form_grid("calculated-costs").show(ui, |ui| {
                 for (title, value) in [
                     ("Planned estimate", row.planned.as_ref()),
@@ -169,14 +170,14 @@ impl App {
                     ("Historical actual", row.actual.as_ref()),
                     ("At completion", row.at_completion.as_ref()),
                 ] {
-                    ui.label(title);
+                    ui.label(told(title));
                     ui.label(label(value));
                     ui.end_row();
                 }
             });
-            ui.small(row.note);
+            ui.small(told(row.note));
         } else {
-            ui.label("Costs not calculated. Run Schedule after editing.");
+            ui.label(tr("Costs not calculated. Run Schedule after editing."));
         }
     }
     pub fn cost_dialog(&mut self, ui: &mut egui::Ui, d: &mut Draft) -> (Option<Command>, bool) {

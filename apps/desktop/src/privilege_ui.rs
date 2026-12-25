@@ -6,6 +6,7 @@
 //!   refuses and redacts regardless, and an older server that sends no access list gates nothing.
 //! * The template picker and effects panel on the Profiles page of the SAM Accounts window.
 //! * The redaction notice shown in the status bar (`lan.rs::description`) and under a reader's screens.
+use crate::lang::{told, tr};
 use crate::menus::{Cmd, Pane};
 use eframe::egui;
 use sam_commands::privilege_templates::{self as templates, Module, ReaderAccess, TEMPLATES};
@@ -76,7 +77,7 @@ pub(crate) fn effect_lines(ids: &[String]) -> Vec<String> {
 /// The template picker and effects panel under the Profiles page's checkboxes. `selected` is the picked template
 /// index (None before a pick) and `note` keeps the last "not offered" words.
 pub(crate) fn picker(ui: &mut egui::Ui, catalog: &[(String, String)], checks: &mut [bool], selected: &mut Option<usize>, note: &mut Option<String>) {
-    egui::ComboBox::from_label("Start from template")
+    egui::ComboBox::from_label(tr("Start from template"))
 .selected_text(selected.map_or("Choose a template", |i| TEMPLATES[i].name))
 .show_ui(ui, |ui| {
             for (index, template) in TEMPLATES.iter().enumerate() {
@@ -87,27 +88,19 @@ pub(crate) fn picker(ui: &mut egui::Ui, catalog: &[(String, String)], checks: &m
             }
         });
     if let Some(index) = *selected {
-        ui.label(TEMPLATES[index].purpose);
+        ui.label(told(TEMPLATES[index].purpose));
     }
     if let Some(note) = note.as_ref() {
-        ui.label(note.as_str());
+        ui.label(told(note.as_str()));
     }
 }
 
 pub(crate) fn effects_panel(ui: &mut egui::Ui, catalog: &[(String, String)], checks: &[bool]) {
     crate::kit::rule(ui);
-    ui.label("What this profile gives an account");
+    ui.label(tr("What this profile gives an account"));
     for line in effect_lines(&ticked(catalog, checks)) {
-        ui.label(line);
+        ui.label(told(line));
     }
-}
-
-/// The page of what stays unbuilt, shown at the foot of the Profiles page so an administrator is not left to assume
-/// The standard global profiles, superusers or an audit log exist.
-pub(crate) fn not_built_lines() -> Vec<String> {
-    std::iter::once("Not part of SAM security profiles:".to_owned())
-.chain(templates::NOT_BUILT.iter().map(|line| format!("  {line}")))
-.collect()
 }
 
 #[cfg(test)]
@@ -153,6 +146,5 @@ mod tests {
         assert!(lines.iter().any(|l| l == "Shows: nothing."));
         assert!(lines.iter().any(|l| l.starts_with("The server will not allow this: A profile must include view")));
         assert!(lines.iter().any(|l| l.contains("Can edit costs and finance but not see them")));
-        assert!(not_built_lines().iter().any(|l| l.contains("Per-field privileges")));
     }
 }

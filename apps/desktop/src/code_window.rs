@@ -20,6 +20,7 @@
 //! Description; `id` is SAM's own key, made from the Code Value when a value is added. The window only reports what was
 //! asked (`Edit`); the caller applies it: a project through its reviewed codes command, the workspace through its
 //! dictionary draft (`apply_to`) and Preview / Commit.
+use crate::lang::{told, tr, trs};
 use crate::grid_role::CellWidth;
 use crate::grid_role::GridRole;
 use eframe::egui;
@@ -359,7 +360,7 @@ fn display_menu(ui: &mut egui::Ui, caption: &str, tree_items: bool, extras: &[&s
     let (mut expand, mut collapse, mut extra) = (false, false, None);
     crate::kit::display_menu(ui, caption, |ui| {
         let off = |ui: &mut egui::Ui, text: &str| {
-            ui.add_enabled(false, crate::kit::cmd(text)).on_disabled_hover_text("Not in SAM's version of this window: the list keeps its own columns, font and order");
+            ui.add_enabled(false, crate::kit::cmd(text)).on_disabled_hover_text(tr("Not in SAM's version of this window: the list keeps its own columns, font and order"));
         };
         if tree_items {
             off(ui, "Chart View");
@@ -390,7 +391,7 @@ fn display_menu(ui: &mut egui::Ui, caption: &str, tree_items: bool, extras: &[&s
         if !extras.is_empty() {
             crate::kit::rule(ui);
             for (i, text) in extras.iter().enumerate() {
-                if ui.button(*text).clicked() {
+                if ui.button(told(*text)).clicked() {
                     extra = Some(i);
                     ui.close();
                 }
@@ -412,7 +413,7 @@ pub(crate) fn show(ui: &mut egui::Ui, state: &mut State, subject: Subject, types
 fn color_cell(ui: &mut egui::Ui, color: &mut Option<String>, editing: bool) -> bool {
     if editing {
         let mut c = color.as_deref().and_then(rgb).unwrap_or([255, 255, 255]);
-        let r = ui.color_edit_button_srgb(&mut c).on_hover_text("Color").accessible_name("Color");
+        let r = ui.color_edit_button_srgb(&mut c).on_hover_text(tr("Color")).accessible_name(tr("Color"));
         if r.changed() {
             *color = Some(hex(c));
             return true;
@@ -459,7 +460,7 @@ pub(crate) fn show_for(ui: &mut egui::Ui, state: &mut State, of: Of, types: &[Co
                         }
                     })
 .response
-.on_hover_text(format!("{} code", of.noun())).accessible_name("Code type");
+.on_hover_text(trs(format!("{} code", of.noun()))).accessible_name(tr("Code type"));
                 if picked != before {
                     state.commit_cells(types, &mut out.edits);
                     state.type_id = picked;
@@ -485,7 +486,7 @@ pub(crate) fn show_for(ui: &mut egui::Ui, state: &mut State, of: Of, types: &[Co
                             crate::theme::strong(ui, of.value_header());
                             crate::theme::strong(ui, of.description_header());
                             if of.colors() {
-                                crate::theme::strong(ui, "Color");
+                                crate::theme::strong(ui, tr("Color"));
                             }
                             ui.end_row();
                             // The empty list's note is drawn under the grid, wrapped to the list's width (window rules 3 and 8: a
@@ -539,7 +540,7 @@ pub(crate) fn show_for(ui: &mut egui::Ui, state: &mut State, of: Of, types: &[Co
                                 } else if {
                                     let cell = ui.selectable_label(false, &v.description);
                                     // A blank description has no text to read: name it by its column and value.
-                                    let cell = if v.description.trim().is_empty() { cell.accessible_name(format!("{} of {} (blank)", of.description_header(), v.name)) } else { cell };
+                                    let cell = if v.description.trim().is_empty() { cell.accessible_name(trs(format!("{} of {} (blank)", of.description_header(), v.name))) } else { cell };
                                     cell.clicked()
                                 } {
                                     clicked = Some(v.id.clone());
@@ -558,7 +559,7 @@ pub(crate) fn show_for(ui: &mut egui::Ui, state: &mut State, of: Of, types: &[Co
                             // The row Add started, at the foot of the grid until its Code Value is typed.
                             if state.cells.as_ref().is_some_and(|c| c.id.is_none()) {
                                 if let Some(c) = state.cells.as_mut() {
-                                    let r = ui.add(egui::TextEdit::singleline(&mut c.value).cell_width(150.).hint_text("(New)")).accessible_name(of.value_header());
+                                    let r = ui.add(egui::TextEdit::singleline(&mut c.value).cell_width(150.).hint_text(tr("(New)"))).accessible_name(of.value_header());
                                     if r.lost_focus() {
                                         state.commit_cells(types, &mut out.edits);
                                     }
@@ -581,7 +582,7 @@ pub(crate) fn show_for(ui: &mut egui::Ui, state: &mut State, of: Of, types: &[Co
                                 state.select(types, &id, &mut out.edits);
                             }
                         }))
-.as_grid(ui, &format!("{} Code Values", of.noun()));
+.as_grid(ui, &crate::lang::trs(format!("{} Code Values", of.noun())));
                     let note = match shown {
                         None if types.is_empty() => Some(of.no_types_message()),
                         None => Some("Choose a code type above to see its values.".to_owned()),
@@ -702,9 +703,9 @@ fn definitions(ctx: &egui::Context, state: &mut State, of: Of, types: &[CodeType
                         let _rows = crate::kit::ListRows::begin(ui);
                         crate::kit::with_heading_band(ui, |ui| crate::layout::table_grid(("code-window-definitions-rows", of.salt())).num_columns(3).striped(true)
 .show(ui, |ui| {
-                                crate::theme::strong(ui, format!("{} Code", of.noun()));
-                                crate::theme::strong(ui, "Secure Code");
-                                crate::theme::strong(ui, "Max Code Length");
+                                crate::theme::strong(ui, trs(format!("{} Code", of.noun())));
+                                crate::theme::strong(ui, tr("Secure Code"));
+                                crate::theme::strong(ui, tr("Max Code Length"));
                                 ui.end_row();
                                 let mut clicked: Option<String> = None;
                                 for t in types {
@@ -715,7 +716,7 @@ fn definitions(ctx: &egui::Context, state: &mut State, of: Of, types: &[CodeType
                                         if ui.selectable_label(false, &t.name).clicked() {
                                             clicked = Some(t.id.clone());
                                         }
-                                        ui.add_enabled(false, egui::Checkbox::without_text(&mut t.secure.clone())).accessible_name(format!("{} Secure Code", t.name)).on_disabled_hover_text("Select the code to change it");
+                                        ui.add_enabled(false, egui::Checkbox::without_text(&mut t.secure.clone())).accessible_name(trs(format!("{} Secure Code", t.name))).on_disabled_hover_text(tr("Select the code to change it"));
                                         ui.label(t.max_length.to_string());
                                     }
                                     ui.end_row();
@@ -784,10 +785,10 @@ fn definitions(ctx: &egui::Context, state: &mut State, of: Of, types: &[CodeType
 fn type_cells(ui: &mut egui::Ui, state: &mut State, types: &[CodeType], edits: &mut Vec<Edit>, of: Of) {
     let mut commit = false;
     if let Some(c) = state.def_cells.as_mut() {
-        let r = ui.add(egui::TextEdit::singleline(&mut c.name).desired_width(crate::layout::W_MEDIUM).hint_text("(New)")).accessible_name(format!("{} Code", of.noun()));
+        let r = ui.add(egui::TextEdit::singleline(&mut c.name).desired_width(crate::layout::W_MEDIUM).hint_text(tr("(New)"))).accessible_name(trs(format!("{} Code", of.noun())));
         commit |= r.lost_focus();
-        commit |= ui.add(egui::Checkbox::without_text(&mut c.secure)).accessible_name("Secure Code").changed();
-        let r = ui.add(egui::DragValue::new(&mut c.max_length).range(1..=255)).accessible_name("Max Code Length");
+        commit |= ui.add(egui::Checkbox::without_text(&mut c.secure)).accessible_name(tr("Secure Code")).changed();
+        let r = ui.add(egui::DragValue::new(&mut c.max_length).range(1..=255)).accessible_name(tr("Max Code Length"));
         commit |= r.drag_stopped() || r.lost_focus();
     }
     if commit {

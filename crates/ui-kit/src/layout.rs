@@ -11,6 +11,7 @@
 //!   * `section`: a bold heading, then its content one `SP_SM` below, with one gap after it.
 //! Typography (sizes, weights, colours) is not set here.
 #![allow(dead_code)]
+use crate::lang::told;
 use eframe::egui;
 
 pub const SP_XS: f32 = 4.;
@@ -119,11 +120,11 @@ pub fn section<R>(ui: &mut egui::Ui, heading: &str, add: impl FnOnce(&mut egui::
                     // The band spans the box from border to border, whatever width the content took.
                     let content = ui.min_rect();
                     let rect = egui::Rect::from_min_max(egui::pos2(content.left() - SP_SM + 1., top + 1.), egui::pos2(content.right() + SP_SM - 1., top + BAND));
-                    let galley = ui.painter().layout_no_wrap(heading.to_owned(), crate::theme::semibold(crate::theme::BODY), crate::theme::INK);
+                    let galley = ui.painter().layout_no_wrap(told(heading).into_owned(), crate::theme::semibold(crate::theme::BODY), crate::theme::INK);
                     // r19: the painted heading is in the accessibility tree too, as a label over its band (it was invisible to
                     // screen readers and to the tests that look a section up by its heading).
                     let id = ui.id().with(("section-heading", heading, (top * 10.) as i32));
-                    ui.interact(rect, id, egui::Sense::hover()).widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, heading));
+                    ui.interact(rect, id, egui::Sense::hover()).widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, told(heading)));
                     ui.painter().set(
                         band,
                         egui::Shape::Vec(vec![
@@ -141,7 +142,7 @@ pub fn section<R>(ui: &mut egui::Ui, heading: &str, add: impl FnOnce(&mut egui::
 
 /// A labelled row of a form grid: the label in the first column, the field in the next, then the row ends.
 pub fn row<R>(ui: &mut egui::Ui, label: &str, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
-    let caption = ui.label(label);
+    let caption = ui.label(told(label));
     let out = ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = SP_SM;
         add(ui)
@@ -153,7 +154,7 @@ pub fn row<R>(ui: &mut egui::Ui, label: &str, add: impl FnOnce(&mut egui::Ui) ->
 
 /// A labelled one-line text box of a form grid, at a standard width.
 pub fn text_row(ui: &mut egui::Ui, label: &str, value: &mut String, width: Width) -> egui::Response {
-    let caption = ui.label(label);
+    let caption = ui.label(told(label));
     let w = width.points(ui);
     let response = ui.add_sized([w, ui.spacing().interact_size.y], egui::TextEdit::singleline(value)).labelled_by(caption.id);
     ui.end_row();
@@ -164,7 +165,7 @@ pub fn text_row(ui: &mut egui::Ui, label: &str, value: &mut String, width: Width
 pub fn stacked<R>(ui: &mut egui::Ui, label: &str, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
     ui.vertical(|ui| {
         ui.spacing_mut().item_spacing.y = SP_XS;
-        ui.label(label);
+        ui.label(told(label));
         add(ui)
     })
 .inner
@@ -202,7 +203,9 @@ pub fn button_strip<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) 
 pub fn strip_button(ui: &mut egui::Ui, text: impl Into<egui::WidgetText>) -> egui::Response {
     // Its command's icon beside the caption, as every command has (r17; kit::icon_for).
     let text: egui::WidgetText = text.into();
-    let button = match crate::kit::icon_for(text.text()) {
+    let icon = crate::kit::icon_for(text.text());
+    let text = crate::lang::widget(text);
+    let button = match icon {
         Some(icon) => egui::Button::new((crate::icons::atom(icon, 16.), text)).wrap_mode(egui::TextWrapMode::Extend),
         None => egui::Button::new(text),
     };
@@ -212,6 +215,7 @@ pub fn strip_button(ui: &mut egui::Ui, text: impl Into<egui::WidgetText>) -> egu
 /// A caption band across the room the page has, the reference's group caption (r17; User Preferences "Date Format", "Time
 /// Format",...): the heading in semibold on the panel band, a rule above and below it, then a small gap.
 pub fn band_heading(ui: &mut egui::Ui, heading: &str) -> egui::Response {
+    let heading = &*told(heading);
     ui.add_space(SP_XS);
     let width = ui.available_width().min(DIALOG_WIDTH);
     let (rect, response) = ui.allocate_exact_size(egui::vec2(width, 22.), egui::Sense::hover());

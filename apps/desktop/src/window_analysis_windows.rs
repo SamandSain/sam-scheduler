@@ -2,6 +2,7 @@
 //! Analysis wizard (WA-UPD, WA-UPD-EMPTY, WA-UPD-ERROR, WA-WIN, WA-SET) with Update Checks (WA-CHECKS) and Running
 //! (WA-RUN), and Export Window Analysis (WA-EXPORT). The engine (`sam_commands::window_analysis`) reads, checks, runs,
 //! saves and exports; these windows only ask and show. The updates are never written.
+use crate::lang::{told, tr, trs, word};
 #[cfg(target_arch = "wasm32")]
 use sam_commands::SessionLocal as _;
 use crate::app::{App, View};
@@ -382,8 +383,8 @@ impl WaWizard {
             1 => ("Windows and measures", "Step 2 of 3 \u{b7} Where each window starts and ends, and which finish is measured"),
             _ => ("Calculation", "Step 3 of 3 \u{b7} How each update is calculated and how each window is split"),
         };
-        ui.label(egui::RichText::new(title).font(theme::semibold(theme::TITLE)));
-        ui.label(egui::RichText::new(step).color(theme::SECONDARY));
+        ui.label(egui::RichText::new(told(title)).font(theme::semibold(theme::TITLE)));
+        ui.label(egui::RichText::new(told(step)).color(theme::SECONDARY));
         ui.add_space(SP_SM);
         match self.page {
             0 => self.page_updates(app, ui),
@@ -391,7 +392,7 @@ impl WaWizard {
             _ => self.page_calculation(ui),
         }
         if let Some(p) = &self.problem {
-            ui.label(egui::RichText::new(p).color(theme::LATE_TEXT));
+            ui.label(egui::RichText::new(told(p)).color(theme::LATE_TEXT));
         }
         ui.add_space(SP_SM);
         let blocked = self.blocked();
@@ -543,21 +544,21 @@ impl WaWizard {
         let refused = self.refused();
         if !refused.is_empty() {
             let names: Vec<String> = refused.iter().map(|r| format!("{} ({})", source_words(&r.request.source), r.refusal().unwrap_or("it cannot be read"))).collect();
-            ui.add(egui::Label::new(egui::RichText::new(format!(
+            ui.add(egui::Label::new(egui::RichText::new(trs(format!(
                 "{} cannot be used: {}. Remove them, or add updates of the same project at other data dates.",
                 crate::window_analysis_ui::count(refused.len(), "file", "files"), names.join("; ")
-)).color(theme::LATE_TEXT)).wrap());
+))).color(theme::LATE_TEXT)).wrap());
         } else if let Some(first) = self.rows.iter().find_map(|r| r.read.as_ref().and_then(|x| x.row.as_ref())) {
             let usable = self.usable_count();
-            ui.label(egui::RichText::new(format!(
+            ui.label(egui::RichText::new(trs(format!(
                 "Project {} {} \u{b7} {} make {} \u{b7} sorted by data date",
                 first.project_id,
                 first.name,
                 sam_commands::window_analysis::counted(usable, "update", "updates"),
                 sam_commands::window_analysis::counted(usable.saturating_sub(1), "window", "windows")
-)).color(theme::SECONDARY));
+))).color(theme::SECONDARY));
         } else if self.rows.is_empty() {
-            ui.label(egui::RichText::new("Next stays off until two updates are listed.").color(theme::SECONDARY));
+            ui.label(egui::RichText::new(tr("Next stays off until two updates are listed.")).color(theme::SECONDARY));
         }
         if crate::app::in_tryout() {
             // The browser's chooser answers on a later frame: the file brought in becomes the next row.
@@ -571,7 +572,7 @@ impl WaWizard {
                 self.read_all(app);
             }
             if let Some(note) = crate::file_picker::upload_status(ADD_FILES_KEY) {
-                ui.label(egui::RichText::new(note).color(theme::SECONDARY));
+                ui.label(egui::RichText::new(told(note)).color(theme::SECONDARY));
             }
             if add_samples {
                 // The samples exist only in the browser try-out (and its unit tests).
@@ -647,16 +648,16 @@ impl WaWizard {
         kit::option_group(ui, "Windows", |ui| {
             let usable = self.usable_count();
             let mut chosen = self.settings.windows == "chosen";
-            let between = ui.radio_value(&mut chosen, false, format!("Between each pair of updates next to each other in time ({})", sam_commands::window_analysis::counted(usable.saturating_sub(1), "window", "windows"))).changed();
-            let at = ui.radio_value(&mut chosen, true, "At chosen dates and milestones").changed();
+            let between = ui.radio_value(&mut chosen, false, trs(format!("Between each pair of updates next to each other in time ({})", sam_commands::window_analysis::counted(usable.saturating_sub(1), "window", "windows")))).changed();
+            let at = ui.radio_value(&mut chosen, true, tr("At chosen dates and milestones")).changed();
             if between || at {
                 self.settings.windows = if chosen { "chosen".into() } else { "consecutive".into() };
             }
             ui.add_enabled_ui(chosen, |ui| {
                 ui.horizontal(|ui| {
                     ui.add_space(SP_LG);
-                    let caption = ui.label("Window ends");
-                    ui.add(egui::TextEdit::singleline(&mut self.new_end).hint_text("A date (2027-04-30) or a milestone's activity ID").desired_width(260.)).labelled_by(caption.id);
+                    let caption = ui.label(tr("Window ends"));
+                    ui.add(egui::TextEdit::singleline(&mut self.new_end).hint_text(tr("A date (2027-04-30) or a milestone's activity ID")).desired_width(260.)).labelled_by(caption.id);
                     if ui.add(kit::cmd("Add")).clicked() && !self.new_end.trim().is_empty() {
                         self.settings.window_ends.push(self.new_end.trim().to_owned());
                         self.new_end.clear();
@@ -666,8 +667,8 @@ impl WaWizard {
                 for (i, end) in self.settings.window_ends.iter().enumerate() {
                     ui.horizontal(|ui| {
                         ui.add_space(SP_LG * 2.);
-                        ui.label(end);
-                        if ui.small_button("Remove").clicked() {
+                        ui.label(told(end));
+                        if ui.small_button(tr("Remove")).clicked() {
                             drop = Some(i);
                         }
                     });
@@ -680,7 +681,7 @@ impl WaWizard {
         ui.add_space(SP_SM);
         kit::option_group(ui, "Measure the finish of", |ui| {
             let mut always = true;
-            ui.add_enabled(false, egui::Checkbox::new(&mut always, "Project finish (always measured)"));
+            ui.add_enabled(false, egui::Checkbox::new(&mut always, tr("Project finish (always measured)")));
             let mut drop = None;
             for (i, id) in self.settings.milestones.iter().enumerate() {
                 ui.horizontal(|ui| {
@@ -694,8 +695,8 @@ impl WaWizard {
                 self.settings.milestones.remove(i);
             }
             ui.horizontal(|ui| {
-                let caption = ui.label("Milestone");
-                ui.add(egui::TextEdit::singleline(&mut self.new_milestone).hint_text("Its activity ID").desired_width(200.)).labelled_by(caption.id);
+                let caption = ui.label(tr("Milestone"));
+                ui.add(egui::TextEdit::singleline(&mut self.new_milestone).hint_text(tr("Its activity ID")).desired_width(200.)).labelled_by(caption.id);
                 if ui.add(kit::cmd("Add Milestone")).clicked() && !self.new_milestone.trim().is_empty() {
                     let id = self.new_milestone.trim().to_owned();
                     if !self.settings.milestones.contains(&id) {
@@ -704,16 +705,16 @@ impl WaWizard {
                     self.new_milestone.clear();
                 }
             });
-            ui.label(egui::RichText::new("A milestone missing from an update is named on Checks.").color(theme::SECONDARY));
+            ui.label(egui::RichText::new(tr("A milestone missing from an update is named on Checks.")).color(theme::SECONDARY));
         });
         ui.add_space(SP_SM);
         kit::option_group(ui, "Units", |ui| {
             crate::layout::form_grid("wa-units").show(ui, |ui| {
                 // Each drop-down is named by its caption, for a screen reader (the window walk's accessibility check).
                 let caption = kit::label_cell(ui, "Count in");
-                egui::ComboBox::from_id_salt("wa-unit").selected_text(match self.settings.unit { Unit::WorkingDays => "Working days", Unit::CalendarDays => "Calendar days" }).show_ui(ui, |ui| {
-                    ui.selectable_value(&mut self.settings.unit, Unit::WorkingDays, "Working days");
-                    ui.selectable_value(&mut self.settings.unit, Unit::CalendarDays, "Calendar days");
+                egui::ComboBox::from_id_salt("wa-unit").selected_text(match self.settings.unit { Unit::WorkingDays => tr("Working days"), Unit::CalendarDays => tr("Calendar days") }).show_ui(ui, |ui| {
+                    ui.selectable_value(&mut self.settings.unit, Unit::WorkingDays, tr("Working days"));
+                    ui.selectable_value(&mut self.settings.unit, Unit::CalendarDays, tr("Calendar days"));
                 }).response.labelled_by(caption.id);
                 ui.end_row();
                 let caption = kit::label_cell(ui, "Calendar");
@@ -722,8 +723,8 @@ impl WaWizard {
                 calendars.dedup();
                 let shown = self.settings.calendar.clone().unwrap_or_else(|| "Each update's project calendar".into());
                 ui.add_enabled_ui(self.settings.unit == Unit::WorkingDays, |ui| {
-                    egui::ComboBox::from_id_salt("wa-calendar").selected_text(shown).show_ui(ui, |ui| {
-                        ui.selectable_value(&mut self.settings.calendar, None, "Each update's project calendar");
+                    egui::ComboBox::from_id_salt("wa-calendar").selected_text(word(shown)).show_ui(ui, |ui| {
+                        ui.selectable_value(&mut self.settings.calendar, None, tr("Each update's project calendar"));
                         for c in calendars {
                             ui.selectable_value(&mut self.settings.calendar, Some(c.clone()), c);
                         }
@@ -739,28 +740,29 @@ impl WaWizard {
         crate::layout::form_grid("wa-name").show(ui, |ui| {
             let caption = kit::label_cell(ui, "Analysis name");
             let w = crate::layout::Width::Long.points(ui);
-            ui.add(egui::TextEdit::singleline(&mut self.name).desired_width(w)).labelled_by(caption.id);
+            let first = ui.add(egui::TextEdit::singleline(&mut self.name).desired_width(w)).labelled_by(caption.id);
+            crate::kit::first_field(ui, &first);
             ui.end_row();
         });
         ui.add_space(SP_SM);
         kit::option_group(ui, "Calculation of each update", |ui| {
-            ui.radio_value(&mut self.settings.basis, Basis::SamRecalculation, "SAM recalculates every update at its own data date, with its own saved schedule options");
-            ui.label(egui::RichText::new("      The file's own dates are kept beside SAM's; any difference is listed on Checks.").color(theme::SECONDARY));
-            ui.radio_value(&mut self.settings.basis, Basis::FileDates, "Use each file's own dates as they are, without recalculating");
-            ui.label(egui::RichText::new("      The numbers are then only as good as each file's last calculation.").color(theme::SECONDARY));
+            ui.radio_value(&mut self.settings.basis, Basis::SamRecalculation, tr("SAM recalculates every update at its own data date, with its own saved schedule options"));
+            ui.label(egui::RichText::new(tr("      The file's own dates are kept beside SAM's; any difference is listed on Checks.")).color(theme::SECONDARY));
+            ui.radio_value(&mut self.settings.basis, Basis::FileDates, tr("Use each file's own dates as they are, without recalculating"));
+            ui.label(egui::RichText::new(tr("      The numbers are then only as good as each file's last calculation.")).color(theme::SECONDARY));
         });
         ui.add_space(SP_SM);
         kit::option_group(ui, "Split each window", |ui| {
             let can = self.settings.basis == Basis::SamRecalculation;
-            ui.add_enabled(can, egui::Checkbox::new(&mut self.settings.half_step, "Half-step: separate the effect of progress from the effect of revisions"))
-.on_disabled_hover_text("The split needs SAM's recalculation of every update.");
-            ui.label(egui::RichText::new("      The half-step keeps the earlier update's logic and durations and takes the later update's progress.").color(theme::SECONDARY));
+            ui.add_enabled(can, egui::Checkbox::new(&mut self.settings.half_step, tr("Half-step: separate the effect of progress from the effect of revisions")))
+.on_disabled_hover_text(tr("The split needs SAM's recalculation of every update."));
+            ui.label(egui::RichText::new(tr("      The half-step keeps the earlier update's logic and durations and takes the later update's progress.")).color(theme::SECONDARY));
         });
         ui.add_space(SP_SM);
         kit::option_group(ui, "Driving path", |ui| {
             crate::layout::form_grid("wa-path").show(ui, |ui| {
                 kit::label_cell(ui, "Path");
-                ui.label("Longest path");
+                ui.label(tr("Longest path"));
                 ui.end_row();
                 let caption = kit::label_cell(ui, "Near the path within");
                 ui.add(egui::DragValue::new(&mut self.settings.near_days).range(0..=365).suffix("d")).labelled_by(caption.id);
@@ -771,7 +773,7 @@ impl WaWizard {
         let usable = self.usable_count();
         let half = if self.settings.half_step && self.settings.basis == Basis::SamRecalculation { format!(" and {} half-step schedules", usable.saturating_sub(1)) } else { String::new() };
         let calc = if self.settings.basis == Basis::SamRecalculation { format!("Finish calculates {usable} updates{half}") } else { format!("Finish reads {usable} updates' own dates") };
-        ui.label(format!("{calc}, then opens the Window Analysis view. The updates are not changed."));
+        ui.label(trs(format!("{calc}, then opens the Window Analysis view. The updates are not changed.")));
     }
 
     // ---- WA-CHECKS
@@ -784,18 +786,18 @@ impl WaWizard {
         let (mut ok, mut cancel) = (false, false);
         let modal = theme::Modal::new(egui::Id::new("wa-checks")).show(ctx, |ui| {
             theme::heading(ui, format!("Update Checks: {}", row.label));
-            ui.label(egui::RichText::new(format!(
+            ui.label(egui::RichText::new(trs(format!(
                 "{} \u{b7} data date {} \u{b7} {} activities \u{b7} {}, {}",
                 source_words(&row.source), crate::rate_display::date(&row.data_date), row.activity_count,
                 crate::window_analysis_ui::count(row.warnings, "warning", "warnings"), crate::window_analysis_ui::count(row.differences, "difference", "differences")
-)).color(theme::SECONDARY));
+))).color(theme::SECONDARY));
             ui.horizontal_top(|ui| {
                 ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
                 ui.vertical(|ui| {
                     ui.set_max_width(560.);
                     kit::tab_table(ui, ("wa-checks", i), "Update Checks", &["Check", "Result", "What was found"], kit::ROW_H * 4., |ui| {
                         for c in &row.checks {
-                            ui.label(&c.title);
+                            ui.label(told(&c.title));
                             let (words, colour) = match c.result {
                                 CheckResult::Pass => ("OK", theme::GREEN_TEXT),
                                 CheckResult::Warning => ("Warning", theme::COPPER_TEXT),
@@ -803,20 +805,20 @@ impl WaWizard {
                                 CheckResult::NotChecked => ("Not checked", theme::SECONDARY),
                                 CheckResult::Error => ("Could not calculate", theme::LATE_TEXT),
                             };
-                            ui.label(egui::RichText::new(words).color(colour));
-                            ui.label(&c.what);
+                            ui.label(egui::RichText::new(told(words)).color(colour));
+                            ui.label(told(&c.what));
                             ui.end_row();
                         }
                     });
                     ui.add_space(SP_SM);
                     kit::option_group(ui, "Use of this update", |ui| {
-                        ui.radio_value(&mut include, true, "Include it as it is; the warnings go into the report");
-                        ui.radio_value(&mut include, false, "Leave it out of the analysis");
+                        ui.radio_value(&mut include, true, tr("Include it as it is; the warnings go into the report"));
+                        ui.radio_value(&mut include, false, tr("Leave it out of the analysis"));
                         ui.add_enabled_ui(!include, |ui| {
                             ui.horizontal(|ui| {
                                 ui.add_space(SP_LG);
-                                let caption = ui.label("Reason");
-                                ui.add(egui::TextEdit::singleline(&mut reason).hint_text("Required when the update is left out").desired_width(320.)).labelled_by(caption.id);
+                                let caption = ui.label(tr("Reason"));
+                                ui.add(egui::TextEdit::singleline(&mut reason).hint_text(tr("Required when the update is left out")).desired_width(320.)).labelled_by(caption.id);
                             });
                         });
                     });
@@ -854,7 +856,7 @@ impl WaWizard {
             crate::layout::form_grid("wa-ws").show(ui, |ui| {
                 let caption = kit::label_cell(ui, "Project");
                 let shown = projects.iter().find(|p| p.id == pick.project).map(|p| format!("{} {}", p.id, p.name)).unwrap_or_else(|| pick.project.clone());
-                egui::ComboBox::from_id_salt("wa-ws-project").selected_text(shown).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("wa-ws-project").selected_text(word(shown)).show_ui(ui, |ui| {
                     for p in &projects {
                         if ui.selectable_label(p.id == pick.project, format!("{} {}", p.id, p.name)).clicked() {
                             switch = Some(p.id.clone());
@@ -863,9 +865,9 @@ impl WaWizard {
                 }).response.labelled_by(caption.id);
                 ui.end_row();
             });
-            ui.label(egui::RichText::new("Each saved revision or baseline of the project is one update; tick the ones to compare.").color(theme::SECONDARY));
+            ui.label(egui::RichText::new(tr("Each saved revision or baseline of the project is one update; tick the ones to compare.")).color(theme::SECONDARY));
             let mut now = pick.picked.contains(&None);
-            if ui.checkbox(&mut now, "The project as it is now").changed() {
+            if ui.checkbox(&mut now, tr("The project as it is now")).changed() {
                 if now { pick.picked.insert(None); } else { pick.picked.remove(&None); }
             }
             egui::ScrollArea::vertical().max_height(240.).show(ui, |ui| {
@@ -877,7 +879,7 @@ impl WaWizard {
                 }
                 for r in pick.revisions.iter().rev() {
                     let mut on = pick.picked.contains(&Some(*r));
-                    if ui.checkbox(&mut on, format!("Revision {r}")).changed() {
+                    if ui.checkbox(&mut on, trs(format!("Revision {r}"))).changed() {
                         if on { pick.picked.insert(Some(*r)); } else { pick.picked.remove(&Some(*r)); }
                     }
                 }
@@ -971,16 +973,16 @@ impl WaWizard {
                         }
                     }
                     let text = if label.is_empty() { words.to_owned() } else { format!("{words}: {label}") };
-                    ui.label(if step.is_some() { egui::RichText::new(text) } else { egui::RichText::new(text).color(theme::DISABLED_TEXT) });
+                    ui.label(if step.is_some() { egui::RichText::new(told(text)) } else { egui::RichText::new(told(text)).color(theme::DISABLED_TEXT) });
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.label(egui::RichText::new(counts).color(theme::SECONDARY));
+                        ui.label(egui::RichText::new(told(counts)).color(theme::SECONDARY));
                     });
                 });
             }
             let fraction = if total == 0 { 0. } else { finished as f32 / total as f32 };
             ui.add(egui::ProgressBar::new(fraction).desired_width(420.));
             ui.horizontal(|ui| {
-                ui.label(egui::RichText::new("Cancel stops here and saves nothing.").color(theme::SECONDARY));
+                ui.label(egui::RichText::new(tr("Cancel stops here and saves nothing.")).color(theme::SECONDARY));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     cancel = ui.add(kit::cmd("Cancel")).clicked();
                 });
@@ -1038,20 +1040,20 @@ impl WaExport {
             ui.vertical(|ui| {
                 kit::option_group(ui, "Format", |ui| {
                     let before = self.format;
-                    ui.radio_value(&mut self.format, Format::Html, "HTML page: the window table, the chart and every window's detail");
-                    ui.radio_value(&mut self.format, Format::Xlsx, "Excel workbook (.xlsx), one sheet per section");
-                    ui.radio_value(&mut self.format, Format::Json, "JSON, the same data the command line and MCP return");
-                    ui.radio_value(&mut self.format, Format::Pdf, "PDF: the windows table, then each window's driving path");
+                    ui.radio_value(&mut self.format, Format::Html, tr("HTML page: the window table, the chart and every window's detail"));
+                    ui.radio_value(&mut self.format, Format::Xlsx, tr("Excel workbook (.xlsx), one sheet per section"));
+                    ui.radio_value(&mut self.format, Format::Json, tr("JSON, the same data the command line and MCP return"));
+                    ui.radio_value(&mut self.format, Format::Pdf, tr("PDF: the windows table, then each window's driving path"));
                     if before != self.format {
                         let p = PathBuf::from(&self.path);
                         self.path = p.with_extension(self.format.suffix()).display().to_string();
                     }
                 });
                 ui.add_space(SP_SM);
-                ui.label(egui::RichText::new("Every export names the update files with their fingerprints, data dates, calendar and settings, so the result can be reproduced.").color(theme::SECONDARY));
+                ui.label(egui::RichText::new(tr("Every export names the update files with their fingerprints, data dates, calendar and settings, so the result can be reproduced.")).color(theme::SECONDARY));
                 ui.add_space(SP_SM);
                 ui.horizontal(|ui| {
-                    let caption = ui.label("File");
+                    let caption = ui.label(tr("File"));
                     let w = crate::layout::Width::Long.points(ui);
                     crate::file_picker::path_box(ui, &mut self.path, crate::file_picker::Kind::Save, "Export Window Analysis", w).labelled_by(caption.id);
                 });

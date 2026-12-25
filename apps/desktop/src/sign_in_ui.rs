@@ -5,6 +5,7 @@
 //! Built on the 0.4 kit, replacing the earlier sign-in form.
 //! A server run by Sam&Sain Cloud also offers "Sign in with Sam&Sain" (18 Dec 2026): the person signs in on the cloud site in
 //! their browser, and SAM never sees that password. The window asks the server whether to show it.
+use crate::lang::{told, tr, trs};
 use crate::kit::{self, Btn};
 use crate::layout::SP_XS;
 use crate::theme;
@@ -198,15 +199,21 @@ fn status_text(origin: &str, account: Option<&str>, role: Option<&str>) -> egui:
     let host = server.strip_prefix("https://").or_else(|| server.strip_prefix("http://")).unwrap_or(&server);
     let mut job = egui::text::LayoutJob::default();
     let plain = egui::text::TextFormat { font_id: theme::font(theme::HEADING), color: theme::INK, ..Default::default() };
-    job.append("Signed in", 0., plain.clone());
-    if let Some(name) = account {
-        job.append(" as ", 0., plain.clone());
-        job.append(name, 0., egui::text::TextFormat { font_id: theme::semibold(theme::HEADING), ..plain.clone() });
-    }
-    let link = if account.is_some() { "on" } else { "to" };
-    job.append(&format!(" {link} {host}"), 0., plain.clone());
-    if let Some(role) = role {
-        job.append(&format!(" ({role})"), 0., plain);
+    let bold = egui::text::TextFormat { font_id: theme::semibold(theme::HEADING), ..plain.clone() };
+    // One sentence, so that a language can order it its own way; the account is then found in it for its heavier face.
+    let said = match (account, role) {
+        (Some(name), Some(role)) => trs(format!("Signed in as {name} on {host} ({role})")),
+        (Some(name), None) => trs(format!("Signed in as {name} on {host}")),
+        (None, Some(role)) => trs(format!("Signed in to {host} ({role})")),
+        (None, None) => trs(format!("Signed in to {host}")),
+    };
+    match account.and_then(|name| said.split_once(name).map(|(before, after)| (before, name, after))) {
+        Some((before, name, after)) => {
+            job.append(before, 0., plain.clone());
+            job.append(name, 0., bold);
+            job.append(after, 0., plain);
+        }
+        None => job.append(&said, 0., plain),
     }
     job
 }
@@ -224,14 +231,14 @@ pub(crate) fn catalog_status(ui: &mut egui::Ui, origin: &str, loaded: bool) -> b
     let session = accounts().lock().ok().and_then(|map| map.get(&key(origin)).cloned());
     // Opening a link to one project is no sign-in: this person can still sign in as themselves.
     if session.as_ref().and_then(|account| account.as_deref()).is_some_and(sam_lan_client::sharing::is_visitor) {
-        theme::strong(ui, "You opened a project with a link. Sign in to comment or edit.");
+        theme::strong(ui, tr("You opened a project with a link. Sign in to comment or edit."));
         return false;
     }
     if loaded || session.is_some() {
         signed_line(ui, origin, session.flatten().as_deref(), None);
         true
     } else {
-        theme::strong(ui, "Not signed in");
+        theme::strong(ui, tr("Not signed in"));
         false
     }
 }
@@ -421,24 +428,24 @@ impl SignIn {
             ui.vertical(|ui| {
                 ui.set_width(380.);
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
-                ui.label(egui::RichText::new(format!("Server: {}", self.origin.trim())).color(theme::SECONDARY));
+                ui.label(egui::RichText::new(trs(format!("Server: {}", self.origin.trim()))).color(theme::SECONDARY));
                 if offered {
                     if kit::button(ui, controls.submit("Sign in &with Sam&&Sain", true).default()).clicked() {
                         open_browser = true;
                     }
-                    ui.label(egui::RichText::new(if cfg!(target_arch = "wasm32") { "You need no SAM password." } else { "Opens your browser. You need no SAM password." }).color(theme::SECONDARY));
+                    ui.label(egui::RichText::new(if cfg!(target_arch = "wasm32") { tr("You need no SAM password.") } else { tr("Opens your browser. You need no SAM password.") }).color(theme::SECONDARY));
                     ui.add_space(SP_XS);
                     if simple {
                         if ui.link("Use a SAM password").clicked() {
                             self.use_password = true;
                         }
                     } else {
-                        ui.label("Or use a SAM password:");
+                        ui.label(tr("Or use a SAM password:"));
                     }
                 }
                 if !simple {
                 crate::layout::form_grid("sign-in").show(ui, |ui| {
-                    let caption = ui.label("Account");
+                    let caption = ui.label(tr("Account"));
                     let account = ui.add_enabled_ui(!busy, |ui| ui.add_sized([crate::layout::W_LONG - 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut self.account))).inner.labelled_by(caption.id);
                     if !self.focused {
                         account.request_focus();
@@ -454,20 +461,20 @@ impl SignIn {
                 // The company directory password is the desktop's own; Sam&Sain Cloud has no directory sign-in.
                 if !(offered && crate::menus::browser()) {
                     kit::mn_checkbox(ui, &mut self.directory, "Use my company &directory password");
-                    ui.label(egui::RichText::new("Only when your server is set up for directory sign-in; ask IT if you are not sure.").color(theme::SECONDARY));
+                    ui.label(egui::RichText::new(tr("Only when your server is set up for directory sign-in; ask IT if you are not sure.")).color(theme::SECONDARY));
                 }
                 }
                 if in_browser {
-                    ui.label("Finish signing in in your browser, then come back here.");
+                    ui.label(tr("Finish signing in in your browser, then come back here."));
                 } else if busy {
-                    ui.label("Signing in…");
+                    ui.label(tr("Signing in…"));
                 }
                 if let Some(error) = &self.error {
-                    ui.add(egui::Label::new(egui::RichText::new(error).color(theme::CRITICAL)).wrap());
+                    ui.add(egui::Label::new(egui::RichText::new(told(error)).color(theme::CRITICAL)).wrap());
                 }
                 if !simple {
                     ui.label(
-                        egui::RichText::new("The password goes to the server over its encrypted connection and is not kept on this computer.")
+                        egui::RichText::new(tr("The password goes to the server over its encrypted connection and is not kept on this computer."))
 .color(theme::SECONDARY),
 );
                 }
@@ -497,7 +504,7 @@ impl SignIn {
 
 /// A password field in a form grid row: its caption, then the text drawn as dots. Returns the field's response.
 pub(crate) fn password_field(ui: &mut egui::Ui, caption: &str, value: &mut String) -> egui::Response {
-    let label = ui.label(caption);
+    let label = ui.label(told(caption));
     ui.add_sized([crate::layout::W_LONG - 60., ui.spacing().interact_size.y], egui::TextEdit::singleline(value).password(true)).labelled_by(label.id)
 }
 

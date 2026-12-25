@@ -1,5 +1,6 @@
 //! have and SAM lacked. Each runs an existing SAM path: links go through `App::apply` (the reviewed Preview →
 //! Commit route), the view choices only change what the window shows, and the rest open existing dialogs.
+use crate::lang::{told, tr, trs, word};
 use crate::app::{App, View};
 use crate::dialogs::Dialog;
 use crate::gantt::Row;
@@ -459,8 +460,12 @@ impl App {
         set_curtains_shown(&mut layout.gantt, shown);
         self.layout_preview = Some(layout);
         self.refresh_layout();
-        let noun = if count == 1 { "curtain" } else { "curtains" };
-        self.report(Ok(format!("{} {count} {noun} in the Gantt chart.", if shown { "Showing" } else { "Hiding" })));
+        self.report(Ok(match (shown, count) {
+            (true, 1) => "Showing 1 curtain in the Gantt chart.".to_owned(),
+            (true, _) => format!("Showing {count} curtains in the Gantt chart."),
+            (false, 1) => "Hiding 1 curtain in the Gantt chart.".to_owned(),
+            (false, _) => format!("Hiding {count} curtains in the Gantt chart."),
+        }));
     }
 
     fn open_bottom_usage(&mut self, cmd: Cmd) {
@@ -547,13 +552,13 @@ impl App {
     /// Customize Details: one switch per details tab of the window; OK keeps the choice for this session.
     pub(crate) fn customize_details_body(&mut self, ui: &mut egui::Ui, pane: Pane, shown: &mut [bool]) -> bool {
         crate::theme::heading(ui, format!("Customize {} Details", window_name(pane)));
-        ui.label("The details tabs this window shows. Kept until the window closes.");
+        ui.label(tr("The details tabs this window shows. Kept until the window closes."));
         for (tab, on) in menus::detail_tabs(pane).iter().zip(shown.iter_mut()) {
-            ui.checkbox(on, tab.caption);
+            ui.checkbox(on, word(tab.caption));
         }
         let any = shown.iter().any(|s| *s);
         if !any {
-            ui.colored_label(CRITICAL, "Keep at least one tab shown.");
+            ui.colored_label(CRITICAL, tr("Keep at least one tab shown."));
         }
         let (ok, cancel) = crate::dialogs::footer_enabled(ui, "OK", any);
         if ok {
@@ -587,7 +592,7 @@ impl App {
             for t in bar.tools.iter().filter(|t| !t.shown && crate::menus::shown(t.cmd)) {
                 let enabled = self.command_available(t.cmd) && self.enabled(t.when);
                 let reason = if enabled { String::new() } else { self.disabled_why(t.cmd, t.when) };
-                if ui.add_enabled(enabled, crate::kit::cmd(t.caption())).on_disabled_hover_text(reason).clicked() {
+                if ui.add_enabled(enabled, crate::kit::cmd(t.caption())).on_disabled_hover_text(told(reason)).clicked() {
                     run = Some(t.cmd);
                 }
             }
@@ -595,7 +600,7 @@ impl App {
                 crate::kit::rule(ui);
             }
             if let Some(i) = TOOLBAR_NAMES.iter().position(|n| *n == bar.name)
-                && ui.button(format!("Hide the {} Toolbar", bar.name)).clicked()
+                && ui.button(trs(format!("Hide the {} Toolbar", bar.name))).clicked()
             {
                 run = Some(Cmd::ToggleToolbar(i as u8));
             }
@@ -607,7 +612,7 @@ impl App {
                 self.run(cmd, ctx);
             }
         });
-        menu.response.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Button, true, menus::MORE_BUTTONS));
+        menu.response.widget_info(|| egui::WidgetInfo::labeled(egui::accesskit::Role::Button, true, told(menus::MORE_BUTTONS)));
     }
 }
 

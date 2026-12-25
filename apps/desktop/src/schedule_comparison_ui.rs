@@ -3,6 +3,7 @@
 //! and what to compare in six groups (Fields... lists every data type). Compare opens the results: how far the project finish moved, the
 //! dated chart, the milestones and every change. Save Report... writes them as HTML, CSV or ASCII text. Read-only. In a shared project the
 //! choices are the open project, its submissions and its baselines (other shared projects: `lan schedule-comparison`).
+use crate::lang::{told, tr, trs, word};
 #[cfg(target_arch = "wasm32")]
 use sam_commands::SessionLocal as _;
 use crate::app::App;
@@ -256,8 +257,8 @@ impl ScheduleComparison {
                 if let Some(r) = &self.message {
                     ui.add_space(crate::layout::SP_SM);
                     match r {
-                        Ok(t) => { ui.label(t); }
-                        Err(e) => { ui.colored_label(crate::theme::CRITICAL, e); }
+                        Ok(t) => { ui.label(told(t)); }
+                        Err(e) => { ui.colored_label(crate::theme::CRITICAL, told(e)); }
                     }
                 }
             });
@@ -314,16 +315,16 @@ impl ScheduleComparison {
     }
 
     fn setup(&mut self, ui: &mut egui::Ui) {
-        ui.label("Compare two versions of a schedule: what was added, deleted and changed, and how the finish moved.");
+        ui.label(tr("Compare two versions of a schedule: what was added, deleted and changed, and how the finish moved."));
         let quick = self.quick();
         if !quick.is_empty() {
             ui.add_space(crate::layout::SP_XS);
             ui.horizontal(|ui| {
-                let caption = ui.label("Quick choice");
+                let caption = ui.label(tr("Quick choice"));
                 let at = quick.iter().position(|(_, r, o)| self.revised.as_ref() == Some(r) && self.original.as_ref() == Some(o));
                 egui::ComboBox::from_id_salt("sc-quick").width(440.).selected_text(at.map_or("Chosen below", |i| quick[i].0.as_str())).show_ui(ui, |ui| {
                     for (i, (name, revised, original)) in quick.iter().enumerate() {
-                        if ui.selectable_label(at == Some(i), name).clicked() {
+                        if ui.selectable_label(at == Some(i), word(name)).clicked() {
                             (self.revised, self.original) = (Some(revised.clone()), Some(original.clone()));
                         }
                     }
@@ -332,13 +333,13 @@ impl ScheduleComparison {
         }
         for (salt, caption, chosen) in [("sc-revised", "Revised (the newer one)", &mut self.revised), ("sc-original", "Original (compared against)", &mut self.original)] {
             ui.add_space(crate::layout::SP_SM);
-            crate::theme::strong(ui, caption);
+            crate::theme::strong(ui, told(caption));
             if let Some(side) = sides(ui, salt, &self.choices, chosen.as_ref()) {
                 *chosen = Some(side);
             }
         }
         if self.choices.len() < 2 {
-            ui.label("This is the only schedule here. Record a submission (Tools > Submission Pack), capture a baseline, or import the other schedule to compare with it.");
+            ui.label(tr("This is the only schedule here. Record a submission (Tools > Submission Pack), capture a baseline, or import the other schedule to compare with it."));
         }
         ui.add_space(crate::layout::SP_SM);
         kit::option_group(ui, "What to compare", |ui| {
@@ -347,7 +348,7 @@ impl ScheduleComparison {
                 let all = project.len() + activity.len();
                 let mut on = held == all;
                 let shown = if held > 0 && held < all { format!("{name} ({held} of {all})") } else { (*name).to_owned() };
-                if ui.checkbox(&mut on, shown).changed() {
+                if ui.checkbox(&mut on, word(shown)).changed() {
                     for f in *project {
                         if on { self.project_fields.insert(f); } else { self.project_fields.remove(f); }
                     }
@@ -356,24 +357,24 @@ impl ScheduleComparison {
                     }
                 }
             }
-            ui.label(egui::RichText::new("Activities match by Activity ID. Unchanged activities are counted, not listed.").color(crate::theme::SECONDARY));
+            ui.label(egui::RichText::new(tr("Activities match by Activity ID. Unchanged activities are counted, not listed.")).color(crate::theme::SECONDARY));
         });
     }
 
     fn fields(&mut self, ui: &mut egui::Ui) {
         ui.columns(2, |cols| {
-            crate::theme::strong(&mut cols[0], "Project Information");
+            crate::theme::strong(&mut cols[0], tr("Project Information"));
             for f in PROJECT_FIELDS {
                 let mut on = self.project_fields.contains(f);
-                if cols[0].checkbox(&mut on, *f).changed() {
+                if cols[0].checkbox(&mut on, word(*f)).changed() {
                     if on { self.project_fields.insert(f); } else { self.project_fields.remove(f); }
                 }
             }
-            crate::theme::strong(&mut cols[1], "Activity Information");
+            crate::theme::strong(&mut cols[1], tr("Activity Information"));
             egui::ScrollArea::vertical().max_height(320.).show(&mut cols[1], |ui| {
                 for f in ACTIVITY_FIELDS {
                     let mut on = self.activity_fields.contains(f);
-                    if ui.checkbox(&mut on, *f).changed() {
+                    if ui.checkbox(&mut on, word(*f)).changed() {
                         if on { self.activity_fields.insert(f); } else { self.activity_fields.remove(f); }
                     }
                 }
@@ -386,24 +387,24 @@ impl ScheduleComparison {
         kit::option_group(ui, "Save Report", |ui| {
             let before = self.kind;
             ui.horizontal(|ui| {
-                ui.radio_value(&mut self.kind, Kind::Html, "HTML page, to read, print or send");
-                ui.radio_value(&mut self.kind, Kind::Csv, "CSV file");
-                ui.radio_value(&mut self.kind, Kind::Ascii, "ASCII text file");
+                ui.radio_value(&mut self.kind, Kind::Html, tr("HTML page, to read, print or send"));
+                ui.radio_value(&mut self.kind, Kind::Csv, tr("CSV file"));
+                ui.radio_value(&mut self.kind, Kind::Ascii, tr("ASCII text file"));
             });
             if self.kind == Kind::Ascii {
                 ui.horizontal(|ui| {
-                    ui.label("File delimiter");
-                    egui::ComboBox::from_id_salt("sc-delim").selected_text(self.delimiter.label()).show_ui(ui, |ui| {
+                    ui.label(tr("File delimiter"));
+                    egui::ComboBox::from_id_salt("sc-delim").selected_text(told(self.delimiter.label())).show_ui(ui, |ui| {
                         for d in [Delimiter::Tab, Delimiter::Comma, Delimiter::Semicolon, Delimiter::Space, Delimiter::Pipe] {
-                            ui.selectable_value(&mut self.delimiter, d, d.label());
+                            ui.selectable_value(&mut self.delimiter, d, told(d.label()));
                         }
-                    }).response.accessible_name("File delimiter");
-                    ui.label("Text qualifier");
-                    egui::ComboBox::from_id_salt("sc-qual").selected_text(self.qualifier.label()).show_ui(ui, |ui| {
+                    }).response.accessible_name(tr("File delimiter"));
+                    ui.label(tr("Text qualifier"));
+                    egui::ComboBox::from_id_salt("sc-qual").selected_text(told(self.qualifier.label())).show_ui(ui, |ui| {
                         for q in [Qualifier::DoubleQuote, Qualifier::SingleQuote, Qualifier::None] {
-                            ui.selectable_value(&mut self.qualifier, q, q.label());
+                            ui.selectable_value(&mut self.qualifier, q, told(q.label()));
                         }
-                    }).response.accessible_name("Text qualifier");
+                    }).response.accessible_name(tr("Text qualifier"));
                 });
             }
             if self.kind != before {
@@ -417,9 +418,9 @@ impl ScheduleComparison {
                     self.path.push_str(ext);
                 }
             }
-            ui.checkbox(&mut self.group_by_activity, "Group report by activity").on_hover_text("When cleared, the report is grouped by data type");
+            ui.checkbox(&mut self.group_by_activity, tr("Group report by activity")).on_hover_text(tr("When cleared, the report is grouped by data type"));
             ui.horizontal(|ui| {
-                let caption = ui.label("Output File");
+                let caption = ui.label(tr("Output File"));
                 crate::file_picker::path_box(ui, &mut self.path, crate::file_picker::Kind::Save, "Output File", 300.).labelled_by(caption.id);
             });
         });
@@ -463,9 +464,9 @@ fn results(ui: &mut egui::Ui, drawn: &Drawn, view: &mut View) {
     ui.set_width(size.x + 2.);
     let f = &report.finish;
     if f.original.is_empty() || f.revised.is_empty() {
-        crate::theme::strong(ui, "Project finish: schedule both projects to compare their finish dates.");
+        crate::theme::strong(ui, tr("Project finish: schedule both projects to compare their finish dates."));
     } else {
-        crate::theme::strong(ui, format!("Project finish: {} to {}. {}.", date(&f.original), date(&f.revised), f.words()));
+        crate::theme::strong(ui, trs(format!("Project finish: {} to {}. {}.", date(&f.original), date(&f.revised), f.words())));
     }
     ui.add_space(crate::layout::SP_XS);
     let moved = report.milestones.iter().filter(|m| m.moved()).count();
@@ -482,7 +483,7 @@ fn results(ui: &mut egui::Ui, drawn: &Drawn, view: &mut View) {
     });
     match view {
         View::Chart => {
-            crate::theme::strong(ui, "Comparison chart (grey original, blue revised)");
+            crate::theme::strong(ui, tr("Comparison chart (grey original, blue revised)"));
             draw_chart(ui, &report.bars);
         }
         View::Milestones => {
@@ -527,7 +528,7 @@ fn draw_chart(ui: &mut egui::Ui, bars: &[sam_commands::schedule_comparison::Bar]
     let (Some(lo), Some(hi)) = (spans.iter().map(|s| s.0).min(), spans.iter().map(|s| s.1).max()) else {
         ui.allocate_ui(size, |ui| {
             ui.set_min_size(egui::vec2(size.x, size.y - crate::kit::ROW_H));
-            ui.label("No listed activity has dates to draw.");
+            ui.label(tr("No listed activity has dates to draw."));
         });
         return;
     };
@@ -545,7 +546,7 @@ fn draw_chart(ui: &mut egui::Ui, bars: &[sam_commands::schedule_comparison::Bar]
         let x = |t: i64| head.left() + LABEL + (t - lo) as f32 / ((hi - lo).max(1) as f32) * width;
         let mark_width = ui.painter().layout_no_wrap("30 Sep 2026".into(), font.clone(), crate::theme::INK).size().x + crate::layout::SP_MD;
         let marks = sam_commands::schedule_comparison::axis_marks(day(lo), day(hi), (width / mark_width) as usize);
-        ui.painter().rect_filled(head, 0., crate::theme::BLUE_TINT);
+        ui.painter().rect_filled(head, 0., crate::theme::HEAD);
         for (date, name) in &marks {
             ui.painter().text(egui::pos2(x(start_of(*date).max(lo)), head.center().y), egui::Align2::CENTER_CENTER, name, font.clone(), crate::theme::INK);
         }
@@ -570,7 +571,7 @@ fn draw_chart(ui: &mut egui::Ui, bars: &[sam_commands::schedule_comparison::Bar]
             }
             if let Some(b) = response.hover_pos().and_then(|p| bars.get(((p.y - area.top()) / ROW).max(0.) as usize)) {
                 let words = |span: &Option<(String, String)>| span.as_ref().map_or("not in this schedule, or no dates".to_owned(), |(s, f)| format!("{} to {}", crate::rate_display::date(s), crate::rate_display::date(f)));
-                response.on_hover_text(format!("{} {}\nOriginal: {}\nRevised: {}", b.activity_id, b.activity_name, words(&b.original), words(&b.revised)));
+                response.on_hover_text(trs(format!("{} {}\nOriginal: {}\nRevised: {}", b.activity_id, b.activity_name, words(&b.original), words(&b.revised))));
             }
         });
     });

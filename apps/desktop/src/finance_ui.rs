@@ -8,6 +8,7 @@
 //!
 //! This file holds what every topic shares (tabs, the draft, the dialog frame and the dispatch);
 //! each topic's forms and list live in its own module beside it.
+use crate::lang::{told, tr, trs, word};
 use crate::{app::App, theme::*};
 use eframe::egui;
 use sam_commands::{
@@ -245,11 +246,11 @@ fn choice_options(kind: Kind, i: usize, v: &View, own: &str) -> Vec<(String, Str
 
 fn form(ui: &mut egui::Ui, d: &mut Draft, v: &View) {
     crate::kit::rule(ui);
-    crate::theme::strong(ui, d.kind.title(d.replace));
+    crate::theme::strong(ui, told(d.kind.title(d.replace)));
     let own = d.fields.first().cloned().unwrap_or_default();
     crate::layout::form_grid("finance-fields").show(ui, |ui| {
         for (i, label) in d.kind.labels().iter().enumerate() {
-            let l = ui.label(*label);
+            let l = ui.label(told(*label));
             let fixed = d.replace && d.kind.is_key(i);
             if d.kind.is_choice(i) {
                 let options = choice_options(d.kind, i, v, &own);
@@ -260,10 +261,10 @@ fn form(ui: &mut egui::Ui, d: &mut Draft, v: &View) {
                 ui.add_enabled_ui(!fixed, |ui| {
                     egui::ComboBox::from_id_salt(format!("finance-choice-{i}"))
 .width(310.)
-.selected_text(shown)
+.selected_text(word(shown))
 .show_ui(ui, |ui| {
                             for (value, text) in options {
-                                ui.selectable_value(&mut d.fields[i], value, text);
+                                ui.selectable_value(&mut d.fields[i], value, told(text));
                             }
                         })
 .response
@@ -282,7 +283,7 @@ fn form(ui: &mut egui::Ui, d: &mut Draft, v: &View) {
             ui.end_row();
         }
     });
-    ui.small(d.kind.hint());
+    ui.small(told(d.kind.hint()));
 }
 
 fn edit_button(ui: &mut egui::Ui, on: bool, text: String) -> bool {
@@ -320,17 +321,17 @@ impl App {
         // r19: the chosen tab's page framed under the tabs (window rule 12), not hanging from the row of tabs.
         crate::kit::tab_body(ui, |ui| {
             if m.tab == Tab::Periods {
-                ui.label(SCOPE);
+                ui.label(told(SCOPE));
             }
             if !editable {
-                ui.colored_label(COPPER_TEXT, "View only: this account cannot edit the shared project.");
+                ui.colored_label(COPPER_TEXT, tr("View only: this account cannot edit the shared project."));
             }
             if let Some(e) = &v.problem {
-                ui.colored_label(CRITICAL, e);
+                ui.colored_label(CRITICAL, told(e));
             }
             if m.tab == Tab::Periods && m.draft.is_none() && m.remove.is_none() && m.store.is_none() {
                 if self.lan.active() {
-                    ui.small("Enterprise financial calendars are copied into a project from a standalone workspace.");
+                    ui.small(tr("Enterprise financial calendars are copied into a project from a standalone workspace."));
                 } else {
                     let calendars = self.store.as_ref().and_then(|w| w.finance_dictionary().ok()).map(|d| d.dictionary.period_calendars).unwrap_or_default();
                     ui.horizontal_wrapped(|ui| {
@@ -345,7 +346,7 @@ impl App {
             if let Some(d) = &mut m.draft {
                 form(ui, d, &v);
                 if d.discard {
-                    ui.colored_label(COPPER_TEXT, "Discard this unsaved finance draft?");
+                    ui.colored_label(COPPER_TEXT, tr("Discard this unsaved finance draft?"));
                     ui.horizontal(|ui| {
                         if ui.add(crate::kit::cmd("Discard finance draft")).clicked() {
                             back = true;
@@ -370,11 +371,11 @@ impl App {
                 }
             } else if let Some(a) = &m.store {
                 crate::kit::rule(ui);
-                crate::theme::strong(ui, if a.replace { "Replace stored performance" } else { "Store period performance" });
-                ui.label(format!("Period {}.", a.text));
-                ui.label("Each assignment with an actual saves its actual units and cost for this period: the current actual minus what the earlier stored periods of the same calendar hold. Stored rows are not changed by later edits to the assignments.");
+                crate::theme::strong(ui, if a.replace { tr("Replace stored performance") } else { tr("Store period performance") });
+                ui.label(trs(format!("Period {}.", a.text)));
+                ui.label(tr("Each assignment with an actual saves its actual units and cost for this period: the current actual minus what the earlier stored periods of the same calendar hold. Stored rows are not changed by later edits to the assignments."));
                 ui.horizontal(|ui| {
-                    if ui.add_enabled(ok, egui::Button::new(if a.replace { "Replace stored performance" } else { "Store performance" })).clicked() {
+                    if ui.add_enabled(ok, egui::Button::new(if a.replace { tr("Replace stored performance") } else { tr("Store performance") })).clicked() {
                         command = Some(Ok(Command::EditFinance { edit: Edit::StorePeriod { period_id: a.period_id.clone(), replace: a.replace, figures: None } }));
                     }
                     if ui.add(crate::kit::cmd("Cancel store")).clicked() {
@@ -385,23 +386,23 @@ impl App {
                 crate::kit::rule(ui);
                 if r.key.starts_with("period:") {
                     ui.label(sam_domain::finance_periods::DELETE_CONFIRM);
-                    ui.small(format!("Period to delete: {}", r.text));
+                    ui.small(trs(format!("Period to delete: {}", r.text)));
                     if v.records.iter().any(|x| matches!(x, sam_domain::finance::Record::PeriodPerformance { period_id, rows, activities, .. }
                         if Some(period_id.as_str()) == r.key.strip_prefix("period:") && (!rows.is_empty() || !activities.is_empty())))
                     {
                         ui.colored_label(COPPER_TEXT, sam_domain::finance_periods::DELETE_STORED_REFUSAL);
                     }
                 } else {
-                    ui.label(format!("Remove {}?", r.text));
-                    ui.label("A record that other records refer to cannot be removed. Unlink or remove those first.");
+                    ui.label(trs(format!("Remove {}?", r.text)));
+                    ui.label(tr("A record that other records refer to cannot be removed. Unlink or remove those first."));
                 }
                 // UI-03 Funding Source in Use and the financial calendar and period uses (from the standard help, to be
                 let uses = sam_commands::in_use::finance_record(&v.records, &r.key);
                 if !uses.is_empty() {
-                    ui.colored_label(COPPER_TEXT, format!("In use: {}", sam_commands::in_use::summary(&uses)));
+                    ui.colored_label(COPPER_TEXT, trs(format!("In use: {}", sam_commands::in_use::summary(&uses))));
                     egui::ScrollArea::vertical().id_salt("finance-in-use").max_height(140.).show(ui, |ui| {
                         for u in &uses {
-                            ui.small(u.line());
+                            ui.small(told(u.line()));
                         }
                     });
                 }
@@ -504,7 +505,7 @@ impl App {
             }
         }
         crate::kit::rule(ui);
-        ui.small("Changes are shown in Review Changes first. A shared project is saved only when you confirm the review.");
+        ui.small(tr("Changes are shown in Review Changes first. A shared project is saved only when you confirm the review."));
         (crate::list_dialog::close_button(ui) && m.request_close(), None)
     }
 }

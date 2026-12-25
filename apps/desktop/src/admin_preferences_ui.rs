@@ -2,6 +2,7 @@
 //! Standalone, the dialog reads and saves the local workspace; with a shared project open it uses SAM's own server
 //! (a server administrator reviews and commits; other accounts cannot). Every change goes through Review Changes:
 //! the Preview names each changed setting in plain words and Confirm saves only what was reviewed.
+use crate::lang::{told, tr, trs, word};
 use crate::grid_role::CellWidth;
 use crate::{app::App, dialogs::footer_enabled};
 use eframe::egui;
@@ -196,7 +197,7 @@ impl AdminPreferences {
                     outcome = Some(result);
                 }
                 Err(TryRecvError::Empty) => {
-                    ui.label("Contacting the SAM server…");
+                    ui.label(tr("Contacting the SAM server…"));
                     ctx.request_repaint_after(std::time::Duration::from_millis(50));
                     return (false, None);
                 }
@@ -218,7 +219,7 @@ impl AdminPreferences {
         if let Some((lines, sha, reviewed)) = self.review.as_ref().map(|r| (r.lines.clone(), r.sha.clone(), r.request.clone())) {
             crate::theme::heading(ui, "Review Changes");
             egui::ScrollArea::vertical().max_height(360.).show(ui, |ui| {
-                for line in &lines { ui.label(line); }
+                for line in &lines { ui.label(told(line)); }
             });
             let (confirm, cancel) = footer_enabled(ui, "Confirm", !self.committing);
             if confirm {
@@ -227,7 +228,7 @@ impl AdminPreferences {
             }
             if cancel { self.review = None; }
         } else if self.draft.is_none() {
-            ui.label("The preferences could not be read. Close this window and open it again.");
+            ui.label(tr("The preferences could not be read. Close this window and open it again."));
             close = crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked();
         } else {
             // Where these are kept, and who may change them, is in Help (dlg-admin); the standard window names no store.
@@ -267,13 +268,13 @@ impl AdminPreferences {
 }
 
 fn number(ui: &mut egui::Ui, label: &str, value: &mut u32, range: std::ops::RangeInclusive<u32>) {
-    let caption = ui.label(label);
+    let caption = ui.label(told(label));
     ui.add(egui::DragValue::new(value).range(range)).labelled_by(caption.id);
     ui.end_row();
 }
 
 fn number_box(ui: &mut egui::Ui, label: &str, value: &mut u32, range: std::ops::RangeInclusive<u32>, width: f32) {
-    let caption = ui.label(label);
+    let caption = ui.label(told(label));
     let key = ui.make_persistent_id(("ap-number-box", label));
     let mut text = ui
 .data(|d| d.get_temp::<(String, u32)>(key))
@@ -288,14 +289,14 @@ fn number_box(ui: &mut egui::Ui, label: &str, value: &mut u32, range: std::ops::
 }
 
 fn text(ui: &mut egui::Ui, label: &str, value: &mut String, width: f32) {
-    let caption = ui.label(label);
+    let caption = ui.label(told(label));
     ui.add(egui::TextEdit::singleline(value).desired_width(width)).labelled_by(caption.id);
     ui.end_row();
 }
 
 /// A number kept in tenths (hours) or hundredths, shown with its decimals.
 fn scaled(ui: &mut egui::Ui, label: &str, value: &mut u32, scale: f64, decimals: usize, enabled: bool) {
-    let caption = ui.label(label);
+    let caption = ui.label(told(label));
     let mut shown = f64::from(*value) / scale;
     let response = ui.add_enabled(enabled, egui::DragValue::new(&mut shown).fixed_decimals(decimals).speed(1.0 / scale)).labelled_by(caption.id);
     if response.changed() { *value = (shown.max(0.) * scale).round() as u32; }
@@ -303,9 +304,9 @@ fn scaled(ui: &mut egui::Ui, label: &str, value: &mut u32, scale: f64, decimals:
 }
 
 fn combo<T: Copy + PartialEq>(ui: &mut egui::Ui, label: &str, table: &[(T, &'static str)], value: &mut T) {
-    let caption = ui.label(label);
-    egui::ComboBox::from_id_salt(label).selected_text(words(table, *value)).show_ui(ui, |ui| {
-        for (v, w) in table { ui.selectable_value(value, *v, *w); }
+    let caption = ui.label(told(label));
+    egui::ComboBox::from_id_salt(label).selected_text(told(words(table, *value))).show_ui(ui, |ui| {
+        for (v, w) in table { ui.selectable_value(value, *v, word(*w)); }
     }).response.labelled_by(caption.id);
     ui.end_row();
 }
@@ -318,16 +319,16 @@ fn tab_body(ui: &mut egui::Ui, tab: Tab, s: &mut Settings, report_set: &mut usiz
                 combo(ui, "First day of week", &WEEKDAYS, &mut s.general.first_day_of_week);
                 number_box(ui, "Default Duration (days)", &mut s.general.default_duration_days, 1..=999, 60.);
             });
-            ui.checkbox(&mut s.general.finish_date_filters_use_start_of_period, "Finish date filters use start of Current Date, Week, and Month");
-            ui.checkbox(&mut s.general.password_policy_enabled, "Enable password policy");
+            ui.checkbox(&mut s.general.finish_date_filters_use_start_of_period, tr("Finish date filters use start of Current Date, Week, and Month"));
+            ui.checkbox(&mut s.general.password_policy_enabled, tr("Enable password policy"));
             if shared {
-                ui.checkbox(&mut s.general.project_checker_enabled, "Enable Project Checker");
+                ui.checkbox(&mut s.general.project_checker_enabled, tr("Enable Project Checker"));
             }
             // What the policy asks of a password is in Help (dlg-admin); the standard tab shows only the check box.
         }
         Tab::DataLimits => {
             crate::layout::band_heading(ui, "Data Limits");
-            ui.label("Specify the maximum number of levels for trees.");
+            ui.label(tr("Specify the maximum number of levels for trees."));
             let d = &mut s.data_limits;
             crate::layout::form_grid("ap-limits").num_columns(2).show(ui, |ui| {
                 number(ui, "EPS/WBS tree maximum levels", &mut d.eps_wbs_levels, 1..=25);
@@ -350,7 +351,7 @@ fn tab_body(ui: &mut egui::Ui, tab: Tab, s: &mut Settings, report_set: &mut usiz
             });
         }
         Tab::IdLengths => {
-            ui.label("Specify the maximum number of characters to allow for ID fields at each tree level.");
+            ui.label(tr("Specify the maximum number of characters to allow for ID fields at each tree level."));
             let i = &mut s.id_lengths;
             crate::layout::form_grid("ap-ids").num_columns(2).show(ui, |ui| {
                 number(ui, "Project ID maximum characters", &mut i.project, 1..=40);
@@ -364,17 +365,17 @@ fn tab_body(ui: &mut egui::Ui, tab: Tab, s: &mut Settings, report_set: &mut usiz
         Tab::TimePeriods => {
             let t = &mut s.time_periods;
             crate::layout::section(ui, "Hours per Time Period", |ui| {
-                ui.label("Specify the number of work hours for each time period.");
+                ui.label(tr("Specify the number of work hours for each time period."));
                 crate::layout::form_grid("ap-hours").num_columns(2).show(ui, |ui| {
                     scaled(ui, "Hours/Day", &mut t.hours_per_day_tenths, 10., 1, true);
                     scaled(ui, "Hours/Week", &mut t.hours_per_week_tenths, 10., 1, true);
                     scaled(ui, "Hours/Month", &mut t.hours_per_month_tenths, 10., 1, true);
                     scaled(ui, "Hours/Year", &mut t.hours_per_year_tenths, 10., 1, true);
                 });
-                ui.checkbox(&mut t.use_assigned_calendar, "Use assigned calendar to specify the number of work hours for each time period");
+                ui.checkbox(&mut t.use_assigned_calendar, tr("Use assigned calendar to specify the number of work hours for each time period"));
             });
             crate::layout::section(ui, "Time Period Abbreviations", |ui| {
-                ui.label("Specify the abbreviation for each time period.");
+                ui.label(tr("Specify the abbreviation for each time period."));
                 crate::layout::form_grid("ap-abbr").num_columns(2).show(ui, |ui| {
                     text(ui, "Minutes", &mut t.minutes_abbreviation, 50.);
                     text(ui, "Hours", &mut t.hours_abbreviation, 50.);
@@ -388,25 +389,25 @@ fn tab_body(ui: &mut egui::Ui, tab: Tab, s: &mut Settings, report_set: &mut usiz
         Tab::EarnedValue => {
             let e = &mut s.earned_value;
             crate::layout::section(ui, "Technique for computing performance percent complete", |ui| {
-                ui.radio_value(&mut e.percent_complete, PercentCompleteTechnique::ActivityPercentComplete, "Activity % Complete");
-                ui.radio_value(&mut e.percent_complete, PercentCompleteTechnique::WbsMilestones, "Use WBS Milestones");
-                ui.radio_value(&mut e.percent_complete, PercentCompleteTechnique::ZeroHundred, "0/100 % Complete");
-                ui.radio_value(&mut e.percent_complete, PercentCompleteTechnique::FiftyFifty, "50/50 % Complete");
+                ui.radio_value(&mut e.percent_complete, PercentCompleteTechnique::ActivityPercentComplete, tr("Activity % Complete"));
+                ui.radio_value(&mut e.percent_complete, PercentCompleteTechnique::WbsMilestones, tr("Use WBS Milestones"));
+                ui.radio_value(&mut e.percent_complete, PercentCompleteTechnique::ZeroHundred, tr("0/100 % Complete"));
+                ui.radio_value(&mut e.percent_complete, PercentCompleteTechnique::FiftyFifty, tr("50/50 % Complete"));
                 ui.horizontal(|ui| {
-                    ui.radio_value(&mut e.percent_complete, PercentCompleteTechnique::Custom, "Custom % Complete");
+                    ui.radio_value(&mut e.percent_complete, PercentCompleteTechnique::Custom, tr("Custom % Complete"));
                     let custom = e.percent_complete == PercentCompleteTechnique::Custom;
                     // The standard behaviour shows the spinner with no caption of its own.
-                    ui.add_enabled(custom, egui::DragValue::new(&mut e.custom_percent).range(0..=100)).accessible_name("Custom % Complete value");
+                    ui.add_enabled(custom, egui::DragValue::new(&mut e.custom_percent).range(0..=100)).accessible_name(tr("Custom % Complete value"));
                 });
             });
             crate::layout::section(ui, "Technique for computing Estimate to Complete (ETC)", |ui| {
-                ui.radio_value(&mut e.etc, EtcTechnique::RemainingCost, "ETC = remaining cost for activity");
-                ui.label("or ETC = PF * (Budget at Completion - Earned Value), where:");
-                ui.radio_value(&mut e.etc, EtcTechnique::PfOne, "PF = 1");
-                ui.radio_value(&mut e.etc, EtcTechnique::PfOneOverCpi, "PF = 1/CPI");
-                ui.radio_value(&mut e.etc, EtcTechnique::PfOneOverCpiSpi, "PF = 1/(CPI * SPI)");
+                ui.radio_value(&mut e.etc, EtcTechnique::RemainingCost, tr("ETC = remaining cost for activity"));
+                ui.label(tr("or ETC = PF * (Budget at Completion - Earned Value), where:"));
+                ui.radio_value(&mut e.etc, EtcTechnique::PfOne, tr("PF = 1"));
+                ui.radio_value(&mut e.etc, EtcTechnique::PfOneOverCpi, tr("PF = 1/CPI"));
+                ui.radio_value(&mut e.etc, EtcTechnique::PfOneOverCpiSpi, tr("PF = 1/(CPI * SPI)"));
                 ui.horizontal(|ui| {
-                    ui.radio_value(&mut e.etc, EtcTechnique::PfFixed, "PF =");
+                    ui.radio_value(&mut e.etc, EtcTechnique::PfFixed, tr("PF ="));
                     let fixed = e.etc == EtcTechnique::PfFixed;
                     // The standard PF box is a plain text box beside "PF ="; two decimals.
                     let shown = format!("{}.{:02}", e.performance_factor_hundredths / 100, e.performance_factor_hundredths % 100);
@@ -429,11 +430,11 @@ fn tab_body(ui: &mut egui::Ui, tab: Tab, s: &mut Settings, report_set: &mut usiz
         }
         Tab::Reports => {
             crate::layout::band_heading(ui, "Report Headers and Footers");
-            ui.label("Specify three sets of header, footer, and custom labels to place on application reports.");
+            ui.label(tr("Specify three sets of header, footer, and custom labels to place on application reports."));
             ui.horizontal(|ui| {
-                ui.radio_value(report_set, 0, "First Set");
-                ui.radio_value(report_set, 1, "Second Set");
-                ui.radio_value(report_set, 2, "Third Set");
+                ui.radio_value(report_set, 0, tr("First Set"));
+                ui.radio_value(report_set, 1, tr("Second Set"));
+                ui.radio_value(report_set, 2, tr("Third Set"));
             });
             let n = (*report_set).min(2);
             let set = &mut s.reports[n];
@@ -448,39 +449,39 @@ fn tab_body(ui: &mut egui::Ui, tab: Tab, s: &mut Settings, report_set: &mut usiz
             let o = &mut s.options;
             crate::layout::band_heading(ui, "Specify the interval to summarize and store resource spreads");
             crate::layout::group(ui, |ui| {
-                ui.label("Select summarization periods");
-                ui.checkbox(&mut o.summarize_by_calendar, "By calendar");
+                ui.label(tr("Select summarization periods"));
+                ui.checkbox(&mut o.summarize_by_calendar, tr("By calendar"));
                 crate::layout::form_grid("ap-summary").num_columns(2).show(ui, |ui| {
                     combo(ui, "WBS Level", &INTERVALS, &mut o.wbs_level_interval);
                     combo(ui, "Resource/Role Assignment Level", &INTERVALS, &mut o.assignment_level_interval);
                 });
-                ui.checkbox(&mut o.summarize_by_financial_period, "By financial period");
+                ui.checkbox(&mut o.summarize_by_financial_period, tr("By financial period"));
             });
             crate::layout::section(ui, "Online Help URL", |ui| {
-                ui.add(egui::TextEdit::singleline(&mut o.online_help_url).desired_width(420.)).accessible_name("Online Help URL");
-                ui.checkbox(&mut o.always_launch_online_help, "Always launch Online Help for the F1 shortcut key and context-sensitive help");
+                ui.add(egui::TextEdit::singleline(&mut o.online_help_url).desired_width(420.)).accessible_name(tr("Online Help URL"));
+                ui.checkbox(&mut o.always_launch_online_help, tr("Always launch Online Help for the F1 shortcut key and context-sensitive help"));
             });
             crate::layout::section(ui, "Document Security", |ui| {
-                ui.label("Show security warning when launching these types of files.");
-                ui.add(egui::TextEdit::singleline(&mut o.security_warning_extensions).desired_width(420.)).accessible_name("Show security warning when launching these types of files.");
+                ui.label(tr("Show security warning when launching these types of files."));
+                ui.add(egui::TextEdit::singleline(&mut o.security_warning_extensions).desired_width(420.)).accessible_name(tr("Show security warning when launching these types of files."));
             });
             crate::layout::section(ui, "Cost Spread", |ui| {
-                ui.label("Spread cost based on");
-                ui.radio_value(&mut o.cost_spread, CostSpread::Linear, "Linear Spread");
-                ui.radio_value(&mut o.cost_spread, CostSpread::Unit, "Unit Spread");
+                ui.label(tr("Spread cost based on"));
+                ui.radio_value(&mut o.cost_spread, CostSpread::Linear, tr("Linear Spread"));
+                ui.radio_value(&mut o.cost_spread, CostSpread::Unit, tr("Unit Spread"));
             });
             crate::kit::rule(ui);
-            ui.label("XER import template");
+            ui.label(tr("XER import template"));
             crate::dialogs::responsible_manager_import_policy(ui, &mut s.xer_responsible_manager);
             if crate::menus::outside_ui() { compat_core_writes(ui, &mut s.compat_core_writes); }
             agent_commits(ui, &mut s.agent_commits);
         }
         Tab::RateTypes => {
             crate::layout::band_heading(ui, "Resource and Role Rate Types");
-            ui.label("Specify titles for Resource and Role Rate Types.");
+            ui.label(tr("Specify titles for Resource and Role Rate Types."));
             crate::layout::table_grid("ap-rates").num_columns(2).striped(true).show(ui, |ui| {
-                crate::theme::strong(ui, "Default Title");
-                crate::theme::strong(ui, "User-defined Title");
+                crate::theme::strong(ui, tr("Default Title"));
+                crate::theme::strong(ui, tr("User-defined Title"));
                 ui.end_row();
                 for (n, title) in s.rate_types.iter_mut().enumerate() {
                     let caption = ui.label(RATE_TYPE_DEFAULT_TITLES[n]);
@@ -499,7 +500,7 @@ fn tab_body(ui: &mut egui::Ui, tab: Tab, s: &mut Settings, report_set: &mut usiz
                 (Industry::HighTechnology, Industry::ManufacturingAndOthers, "High-Technology, Manufacturing and Others"),
                 (Industry::Utilities, Industry::OilAndGas, "Utilities, Oil and Gas"),
             ] {
-                if ui.radio(s.industry == value || s.industry == also, title).clicked() && s.industry != value && s.industry != also {
+                if ui.radio(s.industry == value || s.industry == also, told(title)).clicked() && s.industry != value && s.industry != also {
                     s.industry = value;
                 }
             }
@@ -508,13 +509,13 @@ fn tab_body(ui: &mut egui::Ui, tab: Tab, s: &mut Settings, report_set: &mut usiz
             crate::layout::band_heading(ui, "Exception Site List");
             crate::layout::table_grid("ap-sites").num_columns(3).striped(true).show(ui, |ui| {
                 crate::theme::strong(ui, "");
-                crate::theme::strong(ui, "Site");
-                crate::theme::strong(ui, "Enabled");
+                crate::theme::strong(ui, tr("Site"));
+                crate::theme::strong(ui, tr("Enabled"));
                 ui.end_row();
                 for (index, row) in s.exception_sites.iter_mut().enumerate() {
                     let picked = *site_selected == Some(index);
                     if crate::file_grid::cell(ui, picked, format!("{}", index + 1)).clicked() { *site_selected = Some(index); }
-                    let caption = ui.label(format!("Site {}", index + 1));
+                    let caption = ui.label(trs(format!("Site {}", index + 1)));
                     ui.add(egui::TextEdit::singleline(&mut row.site).cell_width(300.)).labelled_by(caption.id);
                     ui.checkbox(&mut row.enabled, "");
                     ui.end_row();
@@ -569,13 +570,13 @@ mod tests {
 fn compat_core_writes(ui: &mut egui::Ui, setting: &mut sam_domain::admin_preferences::CompatCoreWrites) {
     use sam_domain::admin_preferences::{MAX_TEST_DATABASES, TestDatabase};
     crate::layout::section(ui, "Enterprise databases", |ui| {
-        ui.checkbox(&mut setting.enabled, "Write activities, relationships, assignments, WBS, resources and roles (marked test databases only)");
+        ui.checkbox(&mut setting.enabled, tr("Write activities, relationships, assignments, WBS, resources and roles (marked test databases only)"));
         let mut remove = None;
         for (index, db) in setting.test_databases.iter_mut().enumerate() {
             ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut db.name).desired_width(crate::layout::W_MEDIUM).hint_text("Name"));
-                ui.add(egui::TextEdit::singleline(&mut db.fingerprint).desired_width(crate::layout::W_LONG).hint_text("Test fingerprint"));
-                if ui.small_button("Remove").clicked() {
+                ui.add(egui::TextEdit::singleline(&mut db.name).desired_width(crate::layout::W_MEDIUM).hint_text(tr("Name")));
+                ui.add(egui::TextEdit::singleline(&mut db.fingerprint).desired_width(crate::layout::W_LONG).hint_text(tr("Test fingerprint")));
+                if ui.small_button(tr("Remove")).clicked() {
                     remove = Some(index);
                 }
             });
@@ -587,7 +588,7 @@ fn compat_core_writes(ui: &mut egui::Ui, setting: &mut sam_domain::admin_prefere
             setting.test_databases.push(TestDatabase::default());
         }
         if let Err(error) = setting.validate() {
-            ui.colored_label(crate::theme::CRITICAL, error);
+            ui.colored_label(crate::theme::CRITICAL, told(error));
         }
     });
 }
@@ -599,12 +600,12 @@ fn agent_commits(ui: &mut egui::Ui, setting: &mut sam_domain::admin_preferences:
     use sam_domain::admin_preferences::MAX_AGENT_COMMIT_PROJECTS;
     crate::layout::section(ui, "Agents", |ui| {
         // SAM-only (no counterpart): the projects an MCP agent saves without asking a person. How it works is in Help.
-        ui.label("Projects agents may save without approval");
+        ui.label(tr("Projects agents may save without approval"));
         let mut remove = None;
         for (index, id) in setting.projects.iter_mut().enumerate() {
             ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(id).desired_width(crate::layout::W_MEDIUM).hint_text("Project ID"));
-                if ui.small_button("Remove").clicked() {
+                ui.add(egui::TextEdit::singleline(id).desired_width(crate::layout::W_MEDIUM).hint_text(tr("Project ID")));
+                if ui.small_button(tr("Remove")).clicked() {
                     remove = Some(index);
                 }
             });
@@ -616,7 +617,7 @@ fn agent_commits(ui: &mut egui::Ui, setting: &mut sam_domain::admin_preferences:
             setting.projects.push(String::new());
         }
         if let Err(error) = setting.validate() {
-            ui.colored_label(crate::theme::CRITICAL, error);
+            ui.colored_label(crate::theme::CRITICAL, told(error));
         }
     });
 }

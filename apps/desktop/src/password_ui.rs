@@ -2,6 +2,7 @@
 //! a signed-in planner changes their own SAM server password: the current one, the new one twice, the server's preview,
 //! then Confirm. Administrators set other people's passwords in Admin > SAM Accounts... Passwords are dropped as soon as
 //! they are sent. Built on the 0.4 kit.
+use crate::lang::{told, tr};
 use crate::kit::{self, Btn};
 use crate::layout::SP_XS;
 use crate::theme;
@@ -128,7 +129,7 @@ impl ChangePassword {
                 if let Some((lines, _)) = &self.review {
                     kit::band_section(ui, "What the server will change", 400., |ui| {
                         for line in lines {
-                            ui.add(egui::Label::new(line).wrap());
+                            ui.add(egui::Label::new(told(line)).wrap());
                         }
                     });
                 } else {
@@ -142,10 +143,10 @@ impl ChangePassword {
                     });
                 }
                 if busy {
-                    ui.label("Contacting the SAM server…");
+                    ui.label(tr("Contacting the SAM server…"));
                 }
                 if let Some(error) = &self.error {
-                    ui.add(egui::Label::new(egui::RichText::new(error).color(theme::CRITICAL)).wrap());
+                    ui.add(egui::Label::new(egui::RichText::new(told(error)).color(theme::CRITICAL)).wrap());
                 }
             });
             kit::command_column(ui, |col| {

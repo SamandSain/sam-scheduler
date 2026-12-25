@@ -1,3 +1,4 @@
+use crate::lang::{told, tr, trs};
 use crate::{app::App, dialogs::Dialog};
 use eframe::egui;
 use sam_commands::{Session, group_schedule_review as group_review, project_group as commands};
@@ -138,22 +139,22 @@ impl ScheduleDraft {
             let (accept, decline) = match prompt {
                 Confirmation::LatestFinish => {
                     crate::theme::heading(ui, "Latest Finish of Open Projects");
-                    ui.label("Calculate float using the latest finish across all open projects?");
+                    ui.label(tr("Calculate float using the latest finish across all open projects?"));
                     ("OK", "Cancel")
                 }
                 Confirmation::ConflictingOptions => {
                     crate::theme::heading(ui, "Conflicting Schedule Options");
-                    ui.label(format!("Use the scheduling options from {} for all open projects?", self.source));
+                    ui.label(trs(format!("Use the scheduling options from {} for all open projects?", self.source)));
                     ("Yes", "No")
                 }
                 Confirmation::ResetOptions => {
                     crate::theme::heading(ui, "Default Schedule Options");
-                    ui.label(format!("Reset the scheduling options from {} to their defaults?", self.source));
+                    ui.label(trs(format!("Reset the scheduling options from {} to their defaults?", self.source)));
                     ("Yes", "No")
                 }
                 Confirmation::LeaveResetOptions => {
                     crate::theme::heading(ui, "Save Schedule Options");
-                    ui.label(format!("Save the scheduling options for {}?", self.source));
+                    ui.label(trs(format!("Save the scheduling options for {}?", self.source)));
                     ("Yes", "No")
                 }
             };
@@ -216,7 +217,7 @@ impl ScheduleDraft {
             return (false, None);
         }
         if log.on && log.path.trim().is_empty() {
-            ui.colored_label(crate::theme::CRITICAL, "Enter the log file, or turn Log to file off.");
+            ui.colored_label(crate::theme::CRITICAL, tr("Enter the log file, or turn Log to file off."));
         }
         let latest_finish = app.group_settings(&self.source)
 .is_some_and(|settings| settings.float_end_date == "all_projects");
@@ -256,7 +257,7 @@ impl ScheduleDraft {
         let (_, preview) = self.options_review.as_ref()?;
         crate::theme::heading(ui, "Review Schedule Options");
         if preview.lines.is_empty() {
-            ui.label("The open projects already use these options.");
+            ui.label(tr("The open projects already use these options."));
         }
         egui::ScrollArea::vertical().max_height(280.).show(ui, |ui| {
             for line in &preview.lines {
@@ -296,7 +297,7 @@ impl ScheduleDraft {
 
     fn show_options(&mut self, app: &App, ui: &mut egui::Ui) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Schedule Options");
-        ui.label("Use scheduling options from");
+        ui.label(tr("Use scheduling options from"));
         egui::ScrollArea::vertical().max_height(190.0).show(ui, |ui| {
             for id in app.open_group_ids() {
                 ui.radio_value(&mut self.source, id.clone(), id);
@@ -304,7 +305,7 @@ impl ScheduleDraft {
         });
         if let Some(settings) = app.group_settings(&self.source) {
             let float_scope = if settings.float_end_date == "each_project" { "Each project" } else { "Opened projects" };
-            ui.label(format!("Calculate float based on finish date of {float_scope}"));
+            ui.label(trs(format!("Calculate float based on finish date of {float_scope}")));
         }
         ui.horizontal(|ui| {
             if crate::dialogs::column_button(ui, crate::theme::primary_button("OK")).clicked() || crate::dialogs::enter_pressed(ui) {
@@ -342,25 +343,25 @@ impl ScheduleDraft {
     fn show_review(&mut self, app: &mut App, ui: &mut egui::Ui) -> (bool, Option<Result<String, String>>) {
         let Some(preview) = self.review.as_ref() else { return (false, None) };
         crate::theme::heading(ui, "Review Changes");
-        ui.label(format!(
+        ui.label(trs(format!(
             "Schedule {} using options from {}. Confirm applies these results to the open projects. F10 commits them together.",
             preview.projects().join(", "),
             preview.source(),
-));
+)));
         let n = preview.lines().iter().filter(|l| l.before != l.after).count();
-        ui.small(if n == 1 { "1 value changes.".to_string() } else { format!("{n} values change.") });
+        ui.small(told(if n == 1 { "1 value changes.".to_string() } else { trs(format!("{n} values change.")) }));
         ui.add_space(crate::layout::SP_SM);
         egui::ScrollArea::vertical().id_salt("group-schedule-review").max_height((ui.ctx().content_rect().height() - 300.).max(120.)).show(ui, |ui| {
             crate::layout::table_grid("group-schedule-review-values").striped(true).min_col_width(100.).show(ui, |ui| {
-                crate::theme::strong(ui, "Project");
-                crate::theme::strong(ui, "Item");
-                crate::theme::strong(ui, "Before");
-                crate::theme::strong(ui, "After");
+                crate::theme::strong(ui, tr("Project"));
+                crate::theme::strong(ui, tr("Item"));
+                crate::theme::strong(ui, tr("Before"));
+                crate::theme::strong(ui, tr("After"));
                 ui.end_row();
                 for line in preview.lines().iter().filter(|l| l.before != l.after) {
                     ui.label(&line.project);
                     ui.vertical(|ui| {
-                        ui.label(&line.subject);
+                        ui.label(told(&line.subject));
                         ui.small(&line.field);
                     });
                     ui.label(&line.before);
@@ -411,20 +412,20 @@ pub(crate) struct DefaultDraft {
 impl DefaultDraft {
     pub(crate) fn show(&mut self, app: &mut App, ui: &mut egui::Ui) -> (bool, Option<Result<String, String>>) {
         crate::theme::heading(ui, "Set Default Project");
-        ui.label("Open projects");
+        ui.label(tr("Open projects"));
         for id in app.open_group_ids() {
             ui.radio_value(&mut self.choice, id.clone(), id);
         }
         if app.open_group_ids().len() < 2 {
-            ui.small("Only one project is open, so it is the default. Open more projects to choose between them.");
+            ui.small(tr("Only one project is open, so it is the default. Open more projects to choose between them."));
         }
         let members: Vec<_> = app.open_group_ids().iter().filter_map(|id| app.group_member(id)).collect();
         if let Ok(report) = commands::default_report(&members, &self.choice) {
             crate::kit::rule(ui);
-            ui.label("Schedule Options and edits stay with each project. The default project supplies the options the group Schedule starts from.");
+            ui.label(tr("Schedule Options and edits stay with each project. The default project supplies the options the group Schedule starts from."));
             for row in &report.members {
                 let options = if row.options_match_default { "options match" } else { "options differ" };
-                ui.label(format!("{}: Data Date {}, {options}", row.id, crate::gantt::display_date_time(&row.data_date, false)));
+                ui.label(trs(format!("{}: Data Date {}, {options}", row.id, crate::gantt::display_date_time(&row.data_date, false))));
             }
         }
         crate::kit::rule(ui);

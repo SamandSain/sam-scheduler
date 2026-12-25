@@ -11,6 +11,7 @@
 //! workspace, or the shared server's route), writes its HTML report to Save Report To (replacing an existing file only
 //! with Overwrite Existing) and opens it with the program Windows uses for it, as the standard behaviour opens its report. The choices are
 //! kept for the session.
+use crate::lang::{told, tr, word};
 use crate::{app::App, dialogs::Dialog, grid_role::GridRole};
 use eframe::egui;
 use sam_commands::project_checker::{self, Category, Options, Report, Request};
@@ -186,11 +187,11 @@ impl App {
                     // Available Projects: the search box over the EPS root and its projects.
                     ui.vertical(|ui| {
                         ui.set_width((WIDTH - 56.) / 2.);
-                        ui.vertical_centered(|ui| { ui.label("Available Projects"); });
+                        ui.vertical_centered(|ui| { ui.label(tr("Available Projects")); });
                         ui.add(egui::TextEdit::singleline(&mut draft.search).desired_width(crate::layout::W_LONG).hint_text(""))
-.accessible_name("Available Projects");
+.accessible_name(tr("Available Projects"));
                         if let Some(Err(error)) = &draft.available {
-                            ui.colored_label(crate::theme::CRITICAL, error.as_str());
+                            ui.colored_label(crate::theme::CRITICAL, told(error.as_str()));
                         }
                         egui::ScrollArea::both().id_salt("checker-available").max_height(LIST_H - 32.).min_scrolled_height(LIST_H - 32.).show(ui, |ui| {
                             egui::Grid::new("checker-available-grid").num_columns(2).min_col_width(150.).spacing([4., 2.]).show(ui, |ui| {
@@ -198,9 +199,9 @@ impl App {
                                     if crate::theme::tree_toggle(ui, !draft.open).clicked() {
                                         draft.open = !draft.open;
                                     }
-                                    ui.label("EPS");
+                                    ui.label(tr("EPS"));
                                 });
-                                ui.label("Enterprise");
+                                ui.label(tr("Enterprise"));
                                 ui.end_row();
                                 if draft.open {
                                     for (id, name) in shown_projects(&names, &draft.search, &draft.selected) {
@@ -241,7 +242,7 @@ impl App {
                     // Selected Projects.
                     ui.vertical(|ui| {
                         ui.set_width((WIDTH - 56.) / 2.);
-                        ui.vertical_centered(|ui| { ui.label("Selected Projects"); });
+                        ui.vertical_centered(|ui| { ui.label(tr("Selected Projects")); });
                         egui::Frame::new().stroke(egui::Stroke::new(1., crate::theme::BORDER)).fill(crate::theme::CANVAS).show(ui, |ui| {
                             ui.set_width((WIDTH - 56.) / 2. - 6.);
                             ui.set_min_height(LIST_H);
@@ -249,7 +250,7 @@ impl App {
                                 crate::layout::form_grid("checker-selected-grid").num_columns(2).min_col_width(150.).show(ui, |ui| {
                                     let mut unselect = None;
                                     if draft.selected.is_empty() {
-                                        ui.weak("No projects chosen yet.");
+                                        ui.weak(tr("No projects chosen yet."));
                                         ui.end_row();
                                     }
                                     for id in &draft.selected {
@@ -283,7 +284,7 @@ impl App {
                         let mut on = choices.options.categories.contains(&category);
                         let size = egui::vec2(258., ui.spacing().interact_size.y);
                         ui.allocate_ui_with_layout(size, egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                            if ui.checkbox(&mut on, category_box(category)).changed() {
+                            if ui.checkbox(&mut on, word(category_box(category))).changed() {
                                 if on {
                                     choices.options.categories.insert(category);
                                 } else {
@@ -297,7 +298,7 @@ impl App {
             crate::layout::section(ui, "Report", |ui| {
                 ui.set_width(WIDTH);
                 ui.horizontal(|ui| {
-                    let caption = ui.label("Save Report To");
+                    let caption = ui.label(tr("Save Report To"));
                     ui.spacing_mut().item_spacing.x = 2.;
                     ui.add(egui::TextEdit::singleline(&mut choices.output).desired_width(500.)).labelled_by(caption.id);
                     if crate::compat_fields::lookup_button(ui, "Save Report To", true)
@@ -315,7 +316,7 @@ impl App {
                     ] {
                         let size = egui::vec2(196., ui.spacing().interact_size.y);
                         ui.allocate_ui_with_layout(size, egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                            ui.checkbox(on, label);
+                            ui.checkbox(on, told(label));
                         });
                     }
                 });
@@ -327,7 +328,7 @@ impl App {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 close = ui.add_enabled(!busy, crate::kit::cmd("Close").min_size(egui::vec2(97., 30.))).clicked();
                 run = ui.add_enabled(!busy && !draft.selected.is_empty(), crate::theme::main_button("Run Report", !busy && !draft.selected.is_empty()).min_size(egui::vec2(97., 30.)))
-.on_disabled_hover_text(if busy { "The report is running." } else { "Choose a project on the left, then press the right arrow (or double-click it) to add it to Selected Projects." })
+.on_disabled_hover_text(if busy { tr("The report is running.") } else { tr("Choose a project on the left, then press the right arrow (or double-click it) to add it to Selected Projects.") })
 .clicked();
                 if busy {
                     ui.spinner();
@@ -377,7 +378,7 @@ impl App {
 
 /// The standard select and unselect arrow buttons: a small blue triangle pointing right or left, drawn (no text glyph).
 fn arrow_button(ui: &mut egui::Ui, name: &str, right: bool, enabled: bool) -> egui::Response {
-    let response = ui.add_enabled(enabled, egui::Button::new("").min_size(egui::vec2(25., 25.))).accessible_name(name);
+    let response = ui.add_enabled(enabled, egui::Button::new("").min_size(egui::vec2(25., 25.))).accessible_name(told(name));
     let c = response.rect.center();
     let colour = if enabled { crate::theme::BLUE_BRIGHT } else { crate::theme::DISABLED_TEXT };
     let (tip, base) = if right { (c.x + 4., c.x - 3.) } else { (c.x - 4., c.x + 3.) };

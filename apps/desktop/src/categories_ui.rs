@@ -7,6 +7,7 @@
 //! layout and reviews them through that dictionary (screenblk; the same list as Admin > Units of Measure). Standalone, the dialog reads and saves the local workspace; with a shared server it uses SAM's own
 //! (any account reads; only a server administrator reviews and commits). Every change goes through Review Changes,
 //! and a change the assignment guard would refuse is shown in the review and cannot be confirmed.
+use crate::lang::{told, tr, trs};
 use crate::grid_role::CellWidth;
 use crate::{app::App, dialogs::{footer_enabled, Dialog}};
 use eframe::egui;
@@ -219,7 +220,7 @@ impl AdminCategories {
                     outcome = Some(result);
                 }
                 Err(TryRecvError::Empty) => {
-                    ui.label("Contacting the SAM server…");
+                    ui.label(tr("Contacting the SAM server…"));
                     ctx.request_repaint_after(std::time::Duration::from_millis(50));
                     return (false, None);
                 }
@@ -243,11 +244,11 @@ impl AdminCategories {
         {
             crate::theme::heading(ui, "Review Changes");
             egui::ScrollArea::vertical().max_height(360.).show(ui, |ui| {
-                for line in &lines { ui.label(line); }
+                for line in &lines { ui.label(told(line)); }
                 if !refusals.is_empty() {
                     ui.add_space(crate::layout::SP_SM);
-                    crate::theme::strong(ui, "These would break assignments, so nothing can be saved:");
-                    for line in &refusals { ui.colored_label(crate::theme::CRITICAL, line); }
+                    crate::theme::strong(ui, tr("These would break assignments, so nothing can be saved:"));
+                    for line in &refusals { ui.colored_label(crate::theme::CRITICAL, told(line)); }
                 }
             });
             let (confirm, cancel) = footer_enabled(ui, "Confirm", !self.committing && refusals.is_empty());
@@ -257,7 +258,7 @@ impl AdminCategories {
             }
             if cancel { self.review = None; }
         } else if self.draft.is_none() {
-            ui.label("The categories could not be read. Close this window and open it again.");
+            ui.label(tr("The categories could not be read. Close this window and open it again."));
             close = crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked();
         } else {
             // Where these are kept, who may change them and the built-in lists are in Help (dlg-admin); the standard window names
@@ -272,7 +273,7 @@ impl AdminCategories {
                 // The standard Units of Measure tab: the grid with Add, Delete, Shift up and Shift down
                 // and its Display: menu. The units are the currency dictionary's (Admin > Units of Measure shows the same
                 // list), so the tab reviews and saves them through that dictionary.
-                crate::theme::strong(ui, "Units Of Measure");
+                crate::theme::strong(ui, tr("Units Of Measure"));
                 let units = units.get_or_insert_with(|| crate::currency_ui::Currencies::new(origin.clone(), crate::currency_ui::Page::Units));
                 if let Some(result) = units.units_tab(app, ui, ctx) { outcome = Some(result); }
             } else if let Some(draft) = draft.as_mut() {
@@ -283,14 +284,14 @@ impl AdminCategories {
                         list_page(ui, "Expense Categories", "Expense Category", &mut draft.expense_categories, sel);
                         ui.add_space(crate::layout::SP_SM);
                         if ui.add_enabled(project_open && !changed, crate::kit::cmd("Project expense categories…"))
-.on_disabled_hover_text("Open a project, and review or discard your changes here first.").clicked() {
+.on_disabled_hover_text(tr("Open a project, and review or discard your changes here first.")).clicked() {
                             *next = Some(Next::ProjectExpenseCategories);
                         }
                     }
                     Tab::Wbs => {
                         ui.horizontal(|ui| {
-                            crate::theme::strong(ui, "WBS Category:");
-                            ui.add(egui::TextEdit::singleline(&mut draft.wbs_category).desired_width(crate::layout::W_LONG)).accessible_name("WBS Category");
+                            crate::theme::strong(ui, tr("WBS Category:"));
+                            ui.add(egui::TextEdit::singleline(&mut draft.wbs_category).desired_width(crate::layout::W_LONG)).accessible_name(tr("WBS Category"));
                         });
                         list_page(ui, "", "Category Value", &mut draft.wbs_values, sel);
                     }
@@ -353,14 +354,14 @@ fn buttons<T>(ui: &mut egui::Ui, rows: &mut Vec<T>, selected: &mut Option<usize>
             if let Some(i) = sel { *selected = shift(rows, i, false); }
         }
         if risk {
-            button(ui, false, crate::kit::cmd("Shift Left")).on_disabled_hover_text("SAM's risk categories are a flat list.");
-            button(ui, false, crate::kit::cmd("Shift Right")).on_disabled_hover_text("SAM's risk categories are a flat list.");
+            button(ui, false, crate::kit::cmd("Shift Left")).on_disabled_hover_text(tr("SAM's risk categories are a flat list."));
+            button(ui, false, crate::kit::cmd("Shift Right")).on_disabled_hover_text(tr("SAM's risk categories are a flat list."));
         }
     });
 }
 
 fn list_page(ui: &mut egui::Ui, heading: &str, column: &str, list: &mut Vec<String>, selected: &mut Option<usize>) {
-    if !heading.is_empty() { crate::theme::strong(ui, heading); }
+    if !heading.is_empty() { crate::theme::strong(ui, told(heading)); }
     // The standard "Display: <list>" button over the grid (Document Status's list is "Document Status Codes").
     crate::display_menu::display_menu(ui, if heading.is_empty() { "WBS Categories" } else { heading });
     let mut pick = None;
@@ -387,20 +388,20 @@ fn list_page(ui: &mut egui::Ui, heading: &str, column: &str, list: &mut Vec<Stri
 }
 
 fn notebook_page(ui: &mut egui::Ui, topics: &mut Vec<NotebookTopic>, selected: &mut Option<usize>) {
-    crate::theme::strong(ui, "Notebook");
+    crate::theme::strong(ui, tr("Notebook"));
     crate::display_menu::display_menu(ui, "Notebook Topics");
     let mut pick = None;
     if selected.is_none() && !topics.is_empty() { *selected = Some(0); }
     ui.horizontal_top(|ui| {
     egui::ScrollArea::vertical().max_height(300.).id_salt("cat-notebook-scroll").show(ui, |ui| {
         crate::layout::table_grid("cat-notebook-grid").num_columns(5).striped(true).show(ui, |ui| {
-            for title in ["Notebook Topic", "EPS", "Proj", "WBS", "Act"] { crate::theme::strong(ui, title); }
+            for title in ["Notebook Topic", "EPS", "Proj", "WBS", "Act"] { crate::theme::strong(ui, told(title)); }
             ui.end_row();
             for (i, t) in topics.iter_mut().enumerate() {
-                let name = ui.add(egui::TextEdit::singleline(&mut t.name).cell_width(260.)).accessible_name(format!("Notebook Topic {}", i + 1));
+                let name = ui.add(egui::TextEdit::singleline(&mut t.name).cell_width(260.)).accessible_name(trs(format!("Notebook Topic {}", i + 1)));
                 let mut touched = name.has_focus() || name.clicked();
                 for (value, hint) in [(&mut t.eps, "EPS"), (&mut t.project, "Project"), (&mut t.wbs, "WBS"), (&mut t.activity, "Activity")] {
-                    touched |= ui.checkbox(value, "").on_hover_text(hint).accessible_name(format!("{hint} for topic {}", i + 1)).clicked();
+                    touched |= ui.checkbox(value, "").on_hover_text(told(hint)).accessible_name(trs(format!("{hint} for topic {}", i + 1))).clicked();
                 }
                 if touched { pick = Some(i); }
                 ui.end_row();

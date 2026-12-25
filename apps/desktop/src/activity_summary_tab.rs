@@ -2,6 +2,7 @@
 //! selected activity. Read-only; values come from `sam_commands::activity_summary`, which reads the
 //! saved inputs and the current calculation. The chosen option is kept in egui memory, so it stays
 //! the same when the selected activity changes and when the tab is closed and opened again.
+use crate::lang::{told, tr};
 use crate::app::App;
 use eframe::egui;
 use sam_commands::activity_summary::{self, ActivitySummary, DateRow, Row};
@@ -71,9 +72,9 @@ fn amount_grid(ui: &mut egui::Ui, id: &str, rows: &[Row], duration: Option<&Dura
         }
         // The standard third Units row, Duration.
         if let Some(cells) = duration {
-            ui.label("Duration");
+            ui.label(tr("Duration"));
             for text in cells {
-                ui.label(text);
+                ui.label(told(text));
             }
             ui.end_row();
         }
@@ -132,20 +133,20 @@ impl App {
         let key = egui::Id::new("activity-summary-option");
         let mut option = ui.data(|d| d.get_temp::<Option3>(key)).unwrap_or(Option3::Units);
         let Some(session) = self.session.as_ref() else {
-            ui.label("The Summary tab reads the open local project; this project has no local session here.");
+            ui.label(tr("The Summary tab reads the open local project; this project has no local session here."));
             return;
         };
         let duration = duration_row(session.document(), activity_id);
         match activity_summary::activity_summary(session, activity_id) {
             Ok(summary) => draw(ui, &summary, option, duration.as_ref()),
             Err(e) => {
-                ui.colored_label(crate::theme::CRITICAL, e);
+                ui.colored_label(crate::theme::CRITICAL, told(e));
             }
         }
         // The standard three radio buttons sit under the table (Display units, Display cost, Display dates).
         ui.horizontal(|ui| {
             for (value, caption) in Option3::ALL {
-                ui.radio_value(&mut option, value, caption);
+                ui.radio_value(&mut option, value, told(caption));
             }
         });
         ui.data_mut(|d| d.insert_temp(key, option));

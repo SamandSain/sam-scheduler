@@ -9,6 +9,7 @@
 //!
 //! Nothing is written here: a new link is one ordinary command through `App::apply`, so it waits in Review Changes like
 //! every other edit, and a shared project reads the server's Preview.
+use crate::lang::told;
 use eframe::egui::{self, CursorIcon, Id, Pos2, Rect, Sense, Stroke, Vec2};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -111,7 +112,7 @@ pub fn interact(ui: &mut egui::Ui, row: Rect, id: &str, bar: Rect) -> Option<egu
         let c = Pos2::new(if end == End::Start { bar.left() - GAP } else { bar.right() + GAP }, bar.center().y);
         let hit = Rect::from_center_size(c, Vec2::splat(HANDLE * 2. + 4.));
         let tip = if end == End::Start { "Drag onto another bar to link from this activity's start" } else { "Drag onto another bar to link from this activity's finish" };
-        let response = ui.interact(hit, ui.id().with(("gantt-link", id, end == End::Start)), Sense::click_and_drag()).on_hover_text(tip);
+        let response = ui.interact(hit, ui.id().with(("gantt-link", id, end == End::Start)), Sense::click_and_drag()).on_hover_text(told(tip));
         // r29: a click or right-click on a handle is its row's (a drag-only handle kept the row's menu from opening).
         if response.clicked() || response.secondary_clicked() || response.double_clicked() {
             clicked = Some(match clicked.take() { Some(c) => c | response.clone(), None => response.clone() });

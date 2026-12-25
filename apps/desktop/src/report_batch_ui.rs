@@ -3,6 +3,7 @@
 //! window from the standard help, to be confirmed by the interface inventory. A batch only STORES its reports and
 //! recipients: this window sends nothing, and nothing in it connects to a mail server. Changes are reviewed (Preview),
 //! then saved to the working copy (Commit), and the project's Commit keeps them.
+use crate::lang::{told, tr, trs, word};
 use crate::app::App;
 use crate::grid_role::GridRole as _;
 use eframe::egui;
@@ -78,17 +79,17 @@ impl App {
             draft.read_members(&origin, &project);
         }
         let Some(session) = self.session.as_ref() else {
-            ui.label("Open a project to keep report batches.");
+            ui.label(tr("Open a project to keep report batches."));
             return (crate::dialogs::column_button(ui, crate::kit::cmd("Close")).clicked(), None);
         };
-        ui.label("A batch lists saved reports and the people they are meant for. SAM keeps the list; it sends nothing from here.");
+        ui.label(tr("A batch lists saved reports and the people they are meant for. SAM keeps the list; it sends nothing from here."));
         let batches = session.report_batches().clone();
         let reports: Vec<String> = session.report_definitions().keys().cloned().collect();
         let mut load: Option<Option<String>> = None;
         ui.horizontal_wrapped(|ui| {
-            if ui.selectable_label(draft.editing.is_none(), "New batch").clicked() { load = Some(None); }
+            if ui.selectable_label(draft.editing.is_none(), tr("New batch")).clicked() { load = Some(None); }
             for name in batches.keys() {
-                if ui.selectable_label(draft.editing.as_deref() == Some(name), name).clicked() { load = Some(Some(name.clone())); }
+                if ui.selectable_label(draft.editing.as_deref() == Some(name), word(name)).clicked() { load = Some(Some(name.clone())); }
             }
         });
         if let Some(which) = load {
@@ -103,19 +104,19 @@ impl App {
         // Window rule 10 (r18 walk): the batch's fields, its reports and its recipients each in a captioned box (they were
         // loose under title-sized headings, the notes in small type).
         crate::layout::section(ui, "Batch", |ui| crate::layout::form_grid("batch-name-grid").num_columns(2).show(ui, |ui| {
-            let l = ui.label("Batch name");
+            let l = ui.label(tr("Batch name"));
             changed |= ui.add_enabled(draft.editing.is_none(), egui::TextEdit::singleline(&mut draft.name).desired_width(420.)).labelled_by(l.id).changed();
             ui.end_row();
-            let l = ui.label("Description");
+            let l = ui.label(tr("Description"));
             changed |= ui.add(egui::TextEdit::singleline(&mut draft.batch.description).desired_width(420.)).labelled_by(l.id).changed();
             ui.end_row();
         }));
         crate::layout::section(ui, "Assign Reports", |ui| {
-        if reports.is_empty() { ui.label("This project has no saved reports yet. Create one in the Report Wizard."); }
+        if reports.is_empty() { ui.label(tr("This project has no saved reports yet. Create one in the Report Wizard.")); }
         crate::layout::table_grid("batch-reports").striped(true).show(ui, |ui| {
             for name in &reports {
                 let mut on = draft.batch.reports.contains(name);
-                if ui.checkbox(&mut on, name).changed() {
+                if ui.checkbox(&mut on, word(name)).changed() {
                     if on { draft.batch.reports.push(name.clone()); } else { draft.batch.reports.retain(|r| r != name); }
                     changed = true;
                 }
@@ -127,19 +128,19 @@ impl App {
         let mut remove = None;
         crate::layout::section(ui, "Assign Recipients", |ui| {
         crate::layout::table_grid("batch-recipients").striped(true).min_col_width(170.).show(ui, |ui| {
-            crate::theme::strong(ui, "Name"); crate::theme::strong(ui, "E-Mail address"); ui.end_row();
+            crate::theme::strong(ui, tr("Name")); crate::theme::strong(ui, tr("E-Mail address")); ui.end_row();
             if draft.batch.recipients.is_empty() {
-                ui.weak("No recipients yet"); ui.label(""); ui.end_row();
+                ui.weak(tr("No recipients yet")); ui.label(""); ui.end_row();
             }
             for (i, r) in draft.batch.recipients.iter().enumerate() {
                 ui.label(&r.name); ui.label(&r.address);
-                if ui.add(crate::kit::cmd("Remove")).on_hover_text(format!("Remove {}", r.address)).clicked() { remove = Some(i); }
+                if ui.add(crate::kit::cmd("Remove")).on_hover_text(trs(format!("Remove {}", r.address))).clicked() { remove = Some(i); }
                 ui.end_row();
             }
         }).as_grid(ui, "Assign Recipients");
-            crate::theme::strong(ui, "Select Recipient");
+            crate::theme::strong(ui, tr("Select Recipient"));
             if draft.members.is_empty() {
-                ui.label("No project members are offered here (a standalone workspace has none). Type an address below.");
+                ui.label(tr("No project members are offered here (a standalone workspace has none). Type an address below."));
             }
             let members = draft.members.clone();
             for (name, address) in &members {
@@ -150,9 +151,9 @@ impl App {
                 }
             }
             ui.horizontal(|ui| {
-                let l = ui.label("Name");
+                let l = ui.label(tr("Name"));
                 ui.add(egui::TextEdit::singleline(&mut draft.typed_name).desired_width(160.)).labelled_by(l.id);
-                let l = ui.label("E-Mail address");
+                let l = ui.label(tr("E-Mail address"));
                 ui.add(egui::TextEdit::singleline(&mut draft.typed).desired_width(220.)).labelled_by(l.id);
                 if ui.add(crate::kit::cmd("Add recipient")).clicked() {
                     let address = draft.typed.trim().to_owned();
@@ -172,13 +173,13 @@ impl App {
         });
         if let Some(i) = remove { draft.batch.recipients.remove(i); changed = true; }
         if changed { draft.review = None; }
-        if let Some(e) = &draft.error { ui.colored_label(crate::theme::CRITICAL, e); }
+        if let Some(e) = &draft.error { ui.colored_label(crate::theme::CRITICAL, told(e)); }
         crate::kit::rule(ui);
         let replace = draft.editing.is_some();
         let mut outcome = None;
         let mut close = false;
         if let Some((lines, hash)) = draft.review.clone() {
-            crate::theme::strong(ui, "Review Batch");
+            crate::theme::strong(ui, tr("Review Batch"));
             for l in &lines { ui.label(l); }
             let (confirm, cancel) = crate::dialogs::footer(ui, "Commit");
             if confirm {
@@ -196,7 +197,7 @@ impl App {
             {
                 let ready = !draft.name.trim().is_empty() && !draft.batch.reports.is_empty();
                 let need = crate::dialogs::column_text_width(ui, "Delete batch");
-                if crate::dialogs::column_button_for(ui, need, |ui: &mut egui::Ui| ui.add_enabled(ready, crate::kit::cmd("Review Batch")).on_disabled_hover_text("Name the batch and tick at least one report first")).clicked() {
+                if crate::dialogs::column_button_for(ui, need, |ui: &mut egui::Ui| ui.add_enabled(ready, crate::kit::cmd("Review Batch")).on_disabled_hover_text(tr("Name the batch and tick at least one report first"))).clicked() {
                     match self.session.as_ref().ok_or_else(|| "No open project".to_owned()).and_then(|s| s.preview_batch_save(&draft.name, &draft.batch, replace)) {
                         Ok(review) => { draft.review = Some(review); draft.error = None; }
                         Err(e) => draft.error = Some(e),

@@ -3,6 +3,7 @@
 //! Standalone only: a shared project's codes go through the codes route (the shared desktop route is separate).
 //! Every edit is one reviewed codes command (`Command::EditStructureCodes`), staged in the working copy; Commit
 //! saves and Undo/Redo restores it.
+use crate::lang::{told, tr, word};
 use crate::grid_role::CellWidth;
 use crate::{app::App, theme::*};
 use eframe::egui;
@@ -78,11 +79,11 @@ impl Manager {
 /// A drop-down; `caption` is its accessible name (every control carries one).
 fn choose(ui: &mut egui::Ui, caption: &str, salt: &str, label: &str, current: &mut String, options: &[(String, String)], width: f32) {
     let shown = options.iter().find(|(id, _)| id == current).map_or_else(|| label.to_owned(), |(_, text)| text.clone());
-    egui::ComboBox::from_id_salt(salt).selected_text(shown).width(width).show_ui(ui, |ui| {
+    egui::ComboBox::from_id_salt(salt).selected_text(word(shown)).width(width).show_ui(ui, |ui| {
         for (id, text) in options {
-            ui.selectable_value(current, id.clone(), text);
+            ui.selectable_value(current, id.clone(), told(text));
         }
-    }).response.accessible_name(caption);
+    }).response.accessible_name(told(caption));
 }
 
 impl App {
@@ -96,7 +97,7 @@ impl App {
         let codes = match Codes::read(&doc) {
             Ok(codes) => codes,
             Err(e) => {
-                ui.colored_label(CRITICAL, e);
+                ui.colored_label(CRITICAL, told(e));
                 return (crate::list_dialog::close_button(ui), None);
             }
         };
@@ -141,7 +142,7 @@ impl App {
                 return (false, Some(Err(e)));
             }
             close = shown.close && m.request_close();
-        } else if ui.add(crate::kit::cmd("Back")).on_hover_text("Back to the assignment code types and values").clicked() {
+        } else if ui.add(crate::kit::cmd("Back")).on_hover_text(tr("Back to the assignment code types and values")).clicked() {
             m.tab = Tab::Types;
         }
         match m.tab {
@@ -149,11 +150,11 @@ impl App {
             Tab::Types => {}
             Tab::Assign => {
                 if rows.is_empty() {
-                    ui.label("This project has no resource assignments. Assign resources in Activities > Resources first.");
+                    ui.label(tr("This project has no resource assignments. Assign resources in Activities > Resources first."));
                 }
                 let options: Vec<(String, String)> = rows.iter().map(|r| (assignment_codes::key(&r.activity_id, &r.resource_id), format!("{} / {}", r.activity_id, r.resource_id))).collect();
                 ui.horizontal(|ui| {
-                    ui.label("Assignment");
+                    ui.label(tr("Assignment"));
                     choose(ui, "Assignment", "asg-pick", "Select an assignment", &mut m.assignment, &options, 320.);
                 });
                 if let Some(row) = rows.iter().find(|r| assignment_codes::key(&r.activity_id, &r.resource_id) == m.assignment) {
@@ -170,7 +171,7 @@ impl App {
                             let values: Vec<(String, String)> = t.values.iter().map(|v| (v.id.clone(), format!("{} | {}", v.id, v.name))).collect();
                             choose(ui, &format!("Value for {}", t.name), &format!("asg-pick-{}", t.id), "Select a value", pick, &values, 240.);
                             let ready = !pick.is_empty() && held.as_deref() != Some(pick.as_str());
-                            if ui.add_enabled(ready, egui::Button::new(if held.is_some() { "Replace" } else { "Assign" })).clicked() {
+                            if ui.add_enabled(ready, egui::Button::new(if held.is_some() { tr("Replace") } else { tr("Assign") })).clicked() {
                                 changes.push(Change::AssignCode {
                                     subject: Subject::Assignment,
                                     subject_id: m.assignment.clone(),
@@ -188,12 +189,12 @@ impl App {
                 }
             }
             Tab::View => {
-                ui.label("Choose a code type to list the assignments that hold one of its values, narrow them to one value, or group them by value.");
+                ui.label(tr("Choose a code type to list the assignments that hold one of its values, narrow them to one value, or group them by value."));
                 if types.is_empty() {
                     crate::list_dialog::empty_note(ui, "No assignment code types yet. Add one on the Code types and values tab.");
                 }
                 ui.horizontal(|ui| {
-                    ui.label("Code type");
+                    ui.label(tr("Code type"));
                     let before = m.view_code.clone();
                     choose(ui, "Code type", "asg-view-code", "Select a code type", &mut m.view_code, &type_options, 260.);
                     if before != m.view_code {
@@ -203,10 +204,10 @@ impl App {
                 if let Some(t) = types.iter().find(|t| t.id == m.view_code) {
                     let values: Vec<(String, String)> = std::iter::once((String::new(), "(any value)".to_owned())).chain(t.values.iter().map(|v| (v.id.clone(), format!("{} | {}", v.id, v.name)))).collect();
                     ui.horizontal(|ui| {
-                        ui.label("Filter on value");
+                        ui.label(tr("Filter on value"));
                         choose(ui, "Value", "asg-view-value", "(any value)", &mut m.view_value, &values, 260.);
-                        ui.checkbox(&mut m.view_children, "Include child values");
-                        ui.checkbox(&mut m.view_group, "Group by this code");
+                        ui.checkbox(&mut m.view_children, tr("Include child values"));
+                        ui.checkbox(&mut m.view_group, tr("Group by this code"));
                     });
                     let shown: Vec<&assignment_codes::Row> = if m.view_value.is_empty() {
                         rows.iter().collect()
@@ -233,7 +234,7 @@ impl App {
                             }
                         }
                         if shown.is_empty() {
-                            ui.label("No assignment matches.");
+                            ui.label(tr("No assignment matches."));
                         }
                     });
                 }
@@ -243,7 +244,7 @@ impl App {
             crate::kit::rule(ui);
         }
         if m.discard {
-            ui.colored_label(COPPER_TEXT, "Discard the unsaved entry?");
+            ui.colored_label(COPPER_TEXT, tr("Discard the unsaved entry?"));
             ui.horizontal(|ui| {
                 if ui.add(crate::kit::cmd("Discard entry")).clicked() {
                     m.clear_type_form();
