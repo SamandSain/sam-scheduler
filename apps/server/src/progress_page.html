@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Progress</title>
+<!-- Progress by phone (progress_links.rs). It loads nothing else and talks only to this server. What somebody taps stays on the phone until it is sent, because the signal on a site comes and goes. -->
+<style nonce="SAM_NONCE">
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#eef1f5;color:#1c2736;font:17px/1.4 system-ui,"Segoe UI",Roboto,Arial,sans-serif;padding-bottom:104px}
+header{background:#14233a;color:#fff;padding:18px 18px 16px}h1{font-size:22px;font-weight:600;margin:0;overflow-wrap:anywhere}header p{margin:4px 0 0;color:#c3cedb;font-size:16px}
+main{max-width:560px;margin:0 auto;padding:6px 14px}h2{font-size:15px;font-weight:600;color:#55657a;margin:18px 4px 8px}
+article{background:#fff;border:1px solid #d3dbe4;border-radius:12px;padding:14px;margin-bottom:10px}article.done{border-color:#2f8a5b}article.on{border-color:#1b6390}
+h3{font-size:18px;font-weight:600;margin:0;overflow-wrap:anywhere}article>small{color:#55657a;font-size:15px}
+.pair{display:flex;gap:8px;margin-top:12px}.pair button{flex:1}
+button{font:inherit;font-weight:600;min-height:50px;border-radius:10px;border:1px solid #8496a9;background:#fff;color:#1c2736;padding:6px 10px;cursor:pointer}
+button[aria-pressed=true]{background:#1b6390;border-color:#1b6390;color:#fff}button.fin[aria-pressed=true]{background:#2f7d55;border-color:#2f7d55}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #f0a13a;outline-offset:2px}
+label{display:block;margin-top:12px;font-size:16px;color:#3d4c5f}input,textarea{display:block;width:100%;font:inherit;font-size:17px;min-height:48px;margin-top:4px;padding:8px 10px;border:1px solid #8496a9;border-radius:10px;background:#fff;color:inherit}textarea{min-height:76px}
+.left{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:center;margin-top:4px}.left output{text-align:center;font-weight:600;font-size:19px}.left button{font-size:24px;padding:0}
+.plain{border:0;background:none;color:#1b6390;text-decoration:underline;font-weight:500;padding:0;min-height:44px}
+footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #d3dbe4;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}footer div{max-width:560px;margin:0 auto}
+#send{width:100%;background:#1b6390;border-color:#1b6390;color:#fff;font-size:18px;min-height:54px}#send:disabled{background:#c5d0db;border-color:#c5d0db;color:#4b5a6c;cursor:default}
+#said{margin:0 0 8px;font-size:16px;text-align:center}#said.bad{color:#a8312a}#said.good{color:#1f6a47;font-weight:600}
+#whole{max-width:560px;margin:14vh auto 0;padding:0 22px;text-align:center}#whole b{display:block;font-size:22px;margin-bottom:8px}
+</style>
+<header><h1 id="project"></h1><p id="for"></p></header>
+<main id="list"></main>
+<div id="whole" role="status"></div>
+<footer hidden><div><p id="said" role="status" hidden></p><button id="send" type="button" disabled></button></div></footer>
+<noscript><p>This page needs JavaScript.</p></noscript>
+<script nonce="SAM_NONCE">
+'use strict';
+{
+const words="SAM_WORDS",$=(id)=>document.getElementById(id),token=location.pathname.split('/')[2]||'',kept='sam-progress-'+token.slice(0,16);
+const lang=(navigator.languages||[navigator.language]).map((l)=>[l,l.split('-')[0],l.toLowerCase().startsWith('pt')?'pt-BR':'',l.toLowerCase().startsWith('zh')?'zh-CN':''].find((c)=>words[c])).find(Boolean)||'en';
+document.documentElement.lang=lang;
+const t=(key,...values)=>(words[lang][key]||words.en[key]).replace(/\{(\d)\}/g,(_,n)=>values[n]);
+const pad=(n)=>String(n).padStart(2,'0'),iso=(d)=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,today=()=>iso(new Date());
+const day=(text)=>{const [y,m,d]=text.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(lang,{weekday:'short',day:'numeric',month:'short'});};
+const days=(n)=>{const whole=Math.round(n*10)/10;return whole===1?t('day'):t('days',whole.toLocaleString(lang));};
+const make=(tag,props={},...inside)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props)){if(k==='on')e.addEventListener('click',v);else if(k in e)e[k]=v;else e.setAttribute(k,v);}e.append(...inside);return e;};
+let asked=null,taps={},busy=false;
+
+const keep=()=>{try{localStorage.setItem(kept,JSON.stringify(taps));}catch{/* a private window keeps nothing */}};
+const stop=(title,text)=>{$('list').replaceChildren();document.querySelector('footer').hidden=true;$('whole').replaceChildren(make('b',{textContent:title}),text);};
+const say=(text,kind)=>{const s=$('said');s.hidden=!text;s.textContent=text||'';s.className=kind||'';};
+
+// What was tapped, as the server takes it: only activities somebody said something about.
+const answers=()=>asked.tasks.flatMap((k)=>{const a=taps[k.activity];if(!a)return [];const out={activity:k.activity};
+  if(a.finished){out.finished=a.finished;if(k.milestone)out.started=a.finished;else if(!k.started)out.started=a.started||a.finished;}
+  else if(a.started&&!k.started)out.started=a.started;
+  if(!a.finished&&!k.milestone&&(k.started||a.started)&&a.left!=null)out.left=a.left;
+  if(a.note&&a.note.trim())out.note=a.note.trim();
+  return Object.keys(out).length>1?[out]:[];});
+const count=()=>{const n=answers().length,b=$('send');b.disabled=!n||busy;b.textContent=busy?t('sending'):t('send',asked.planner);if(n&&!busy)say(n===1?t('one'):t('many',n));else if(!busy)say('');};
+const change=(k,what)=>{taps[k.activity]={...taps[k.activity],...what};keep();draw(k);count();};
+
+const dated=(caption,value,min,set)=>make('label',{},caption,make('input',{type:'date',value,max:today(),min:min||'',onchange:(e)=>set(e.target.value||today())}));
+function card(k){
+  const a=taps[k.activity]||{},going=!!(k.started||a.started)&&!a.finished&&!k.milestone,box=make('article',{id:'a-'+k.activity,className:a.finished?'done':a.started||a.left!=null||a.note?'on':''});
+  box.append(make('h3',{textContent:k.name||k.activity}),make('small',{textContent:k.started?t('since',day(k.started)):k.milestone?(k.finish?t('due',day(k.finish)):''):k.start&&k.finish?`${day(k.start)} – ${day(k.finish)}`:''}));
+  const pair=make('div',{className:'pair'});
+  if(!k.started&&!k.milestone)pair.append(make('button',{type:'button',textContent:t('started'),'aria-pressed':String(!!a.started&&!a.finished),on:()=>change(k,a.started&&!a.finished?{started:undefined,left:undefined}:{started:a.started||today(),finished:undefined,left:a.left??k.left})}));
+  pair.append(make('button',{type:'button',className:'fin',textContent:t(k.milestone?'done':'finished'),'aria-pressed':String(!!a.finished),on:()=>change(k,a.finished?{finished:undefined}:{finished:today(),started:k.started||k.milestone?undefined:a.started||(k.start&&k.start<today()?k.start:today())})}));
+  box.append(pair);
+  if(a.started&&!k.started)box.append(dated(t('startedOn'),a.started,'',(v)=>change(k,{started:v,finished:a.finished&&a.finished<v?v:a.finished})));
+  if(a.finished)box.append(dated(t('finishedOn'),a.finished,k.started||a.started||'',(v)=>change(k,{finished:v})));
+  if(going){
+    const left=a.left??k.left,step=(by)=>change(k,{left:Math.max(.5,Math.round((left+by)*2)/2)});
+    box.append(make('label',{},t('left'),make('div',{className:'left'},make('button',{type:'button',textContent:'−','aria-label':t('less'),on:()=>step(left<=1?-.5:-1)}),make('output',{textContent:days(left)}),make('button',{type:'button',textContent:'+','aria-label':t('more'),on:()=>step(left<1?.5:1)}))));
+  }
+  if(a.open||a.note)box.append(make('label',{},t('note'),make('textarea',{value:a.note||'',maxLength:1000,oninput:(e)=>{taps[k.activity]={...taps[k.activity],note:e.target.value,open:true};keep();count();}})));
+  else box.append(make('button',{type:'button',className:'plain',textContent:t('addNote'),on:()=>{change(k,{open:true});$('a-'+k.activity).querySelector('textarea').focus();}}));
+  return box;
+}
+const draw=(k)=>$('a-'+k.activity).replaceWith(card(k));
+
+async function send(){
+  busy=true;count();say('');
+  try{
+    const r=await fetch('/p/'+token,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers:answers()})});
+    if(r.ok){busy=false;try{localStorage.removeItem(kept);}catch{/* nothing kept */}$('list').replaceChildren();$('whole').replaceChildren(make('b',{textContent:t('sent')}),t('looks',asked.planner),document.createElement('br'),make('button',{type:'button',className:'plain',textContent:t('again'),on:()=>{$('whole').replaceChildren();show();}}));document.querySelector('footer').hidden=true;return;}
+    const why=await r.json().catch(()=>({}));busy=false;count();
+    if(r.status===410||r.status===404)return stop(t('ended'),t('askNew'));
+    say(why.message||t('notSent'),'bad');
+  }catch{busy=false;count();say(t('offline'),'bad');}
+}
+function show(){
+  $('project').textContent=asked.project;$('for').textContent=t('for',asked.person);document.title=asked.project;
+  if(!asked.tasks.length)return stop(t('allDone'),t('thanks'));
+  const list=$('list');list.replaceChildren();const places=new Set(asked.tasks.map((k)=>k.place));
+  for(const place of places){if(places.size>1)list.append(make('h2',{textContent:place}));for(const k of asked.tasks)if(k.place===place)list.append(card(k));}
+  document.querySelector('footer').hidden=false;$('send').onclick=send;count();
+}
+(async()=>{
+  $('whole').textContent=t('reading');
+  try{
+    const r=await fetch(`/p/${token}/list`);
+    if(r.status===404)return stop(t('ended'),t('askNew'));
+    if(!r.ok)throw r.status;
+    asked=await r.json();
+    // What was sent and not looked over yet can still be changed; what was tapped here and not sent comes first.
+    for(const a of asked.answers)taps[a.activity]={started:a.started,finished:a.finished,left:a.left,note:a.note};
+    try{taps={...taps,...JSON.parse(localStorage.getItem(kept)||'{}')};}catch{/* nothing kept */}
+    $('whole').replaceChildren();show();
+  }catch{stop(t('offlineTitle'),t('offlineText'));}
+})();
+}
+</script>
+</html>

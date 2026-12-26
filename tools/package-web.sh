@@ -70,6 +70,7 @@ mkdir "$stage/$name"
 cp -a "$dist/." "$stage/$name/"
 # Trunk leaves an empty lock file in its output folder; it is not part of the app.
 rm -f "$stage/$name/.trunk-lock"
+bash "$root/tools/web-fonts.sh" "$stage/$name"
 # A server gives out the page at / and everything else under /web/: the page is told so, or it looks for the words of a language beside itself.
 sed -i '0,/<meta charset="utf-8" \/>/s//&\n  <base href="\/web\/" \/>/' "$stage/$name/index.html"
 [ "$(grep -c '<base href="/web/" />' "$stage/$name/index.html")" = 1 ] || { echo "The page could not be told where its files are." >&2; exit 1; }

@@ -37,7 +37,7 @@ pub(super) const SCRIPT_FONT: usize = 6;
 static SCRIPT: OnceLock<Option<Loaded>> = OnceLock::new();
 static FIND_SCRIPT: OnceLock<fn() -> Option<(Vec<u8>, u32)>> = OnceLock::new();
 
-/// Tells the PDF writer how to find that font: the file's bytes and the face in it. Asked once, by the first letter that needs it.
+/// Tells the PDF writer how to find that font: the file's bytes and the face in it. Asked by the first letter that needs it, once (in the browser until it has arrived).
 /// Without it (the server, the command line) such letters stay empty boxes, and the page says so.
 pub fn find_script_font_with(find: fn() -> Option<(Vec<u8>, u32)>) {
     let _ = FIND_SCRIPT.set(find);
@@ -72,7 +72,11 @@ fn load(data: &'static [u8], face: u32) -> Option<Loaded> {
 /// The font `id` (0 to 5, or [`SCRIPT_FONT`]), or None if its file could not be read.
 pub(super) fn loaded(id: usize) -> Option<&'static Loaded> {
     if id == SCRIPT_FONT {
-        return SCRIPT.get_or_init(|| { let (bytes, face) = FIND_SCRIPT.get()?()?; load(Box::leak(bytes.into_boxed_slice()), face) }).as_ref();
+        if let Some(known) = SCRIPT.get() { return known.as_ref(); }
+        let found = FIND_SCRIPT.get().and_then(|find| find()).and_then(|(bytes, face)| load(Box::leak(bytes.into_boxed_slice()), face));
+        // The browser fetches it: not here yet is not never.
+        if found.is_none() && cfg!(target_arch = "wasm32") { return None; }
+        return SCRIPT.get_or_init(|| found).as_ref();
     }
     static ALL: OnceLock<Vec<Option<Loaded>>> = OnceLock::new();
     ALL.get_or_init(|| DATA.iter().map(|d| load(d, 0)).collect()).get(id)?.as_ref()

@@ -139,7 +139,8 @@ pub(crate) async fn require_admin_allowed(tx: &Transaction<'_>, id: &str) -> Res
     Ok(())
 }
 
-/// Before an account moves to a viewer seat: it must not be an administrator and must hold only read-only profiles.
+/// Before an account moves to a viewer seat: it must not be an administrator and must hold only read-only profiles. What it has
+/// from a place in the organization becomes read-only with it (organization.rs).
 pub(crate) async fn require_can_become_viewer(tx: &Transaction<'_>, id: &str) -> Result<(), Failure> {
     if tx.query_opt("SELECT 1 FROM sam_admins WHERE account_id = $1", &[&id]).await?.is_some() {
         return Err(Failure::ViewerSeat(format!("Account {id} is a SAM administrator. Remove the administrator role before giving it a viewer seat.")));
@@ -147,7 +148,7 @@ pub(crate) async fn require_can_become_viewer(tx: &Transaction<'_>, id: &str) ->
     let rows = tx.query(
         "SELECT m.project_id, m.profile, p.privileges FROM sam_project_memberships m
          JOIN sam_security_profiles p ON p.profile_name = m.profile
-         WHERE m.account_id = $1 AND m.granted_by_obs IS DISTINCT FROM '' ORDER BY m.project_id COLLATE \"C\"", &[&id]).await?;
+         WHERE m.account_id = $1 AND (m.granted_by_obs IS NULL OR m.granted_by_obs <> '' AND m.profile <> ALL($2)) ORDER BY m.project_id COLLATE \"C\"", &[&id, &crate::organization::profiles()]).await?;
     let writing: Vec<String> = rows.iter()
 .filter(|row| allows_writing(&row.get::<_, Vec<String>>(2)))
 .map(|row| format!("{} ({})", row.get::<_, String>(0), row.get::<_, String>(1))).collect();

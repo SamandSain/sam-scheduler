@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Schedule</title>
+<!-- The page for an owner (outside.rs): dates, milestones and progress of one project. It loads nothing else, talks only to this server and changes nothing. -->
+<style nonce="SAM_NONCE">
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#f4f5f7;color:#1c2736;font:17px/1.5 system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 20px 56px}
+h1,h2,.big{font-family:Georgia,"Times New Roman",serif;font-weight:400;color:#12233b;margin:0;line-height:1.15}h1{font-size:34px;overflow-wrap:anywhere}h2{font-size:23px;margin:38px 0 12px}
+.big{font-size:27px;margin-top:22px}.when{display:flex;flex-wrap:wrap;gap:6px 26px;color:#4b5667;margin:6px 0 0}
+.bar{height:12px;border-radius:6px;background:#dce0e6;margin:26px 0 8px;overflow:hidden}.bar i{display:block;height:100%;background:#1b6390;border-radius:6px}
+ol{list-style:none;margin:0;padding:0;background:#fff;border:1px solid #dce0e6;border-radius:10px}li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:13px 18px;border-bottom:1px solid #dce0e6}li:last-child{border-bottom:0}
+li b{font-weight:500;overflow-wrap:anywhere}li time{color:#4b5667;white-space:nowrap}li i{font-style:normal;color:#1e7a5e;font-weight:700}li.done b{color:#4b5667}li.next{background:#eef4f8}li.next b,li.next time{font-weight:600;color:#12233b}
+footer{margin-top:30px;color:#4b5667;font-size:15px}#whole{margin-top:18vh;text-align:center;font-size:19px}
+</style>
+<main>
+<div id="whole" role="status"></div>
+<div id="page" hidden>
+<h1 id="project"></h1>
+<p class="big" id="finish"></p>
+<p class="when"><span id="must"></span></p>
+<div class="bar" id="bar" role="img"><i></i></div><p id="done"></p>
+<section id="stones"><h2></h2><ol id="list"></ol></section>
+<footer id="asof"></footer>
+</div>
+</main>
+<noscript><p>This page needs JavaScript.</p></noscript>
+<script nonce="SAM_NONCE">
+'use strict';
+{
+const words="SAM_WORDS",$=(id)=>document.getElementById(id),token=location.pathname.split('/')[2]||'';
+const lang=(navigator.languages||[navigator.language]).map((l)=>[l,l.split('-')[0],{pt:'pt-BR',zh:'zh-CN'}[l.split('-')[0]]]).flat().find((l)=>l&&words[l])||'en',say=words[lang];
+const fill=(text,...with_)=>{for(const w of with_)text=text.replace('{}',w);return text;};
+const day=(d)=>new Date(d+'T00:00:00Z').toLocaleDateString(lang==='en'?'en-GB':lang,{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
+const tell=(text)=>{$('page').hidden=true;$('whole').hidden=false;$('whole').textContent=text;};
+document.documentElement.lang=lang;tell(say.wait);$('stones').firstElementChild.textContent=say.stones;
+const load=async()=>{
+  let answer;
+  try{answer=await fetch('/o/'+encodeURIComponent(token)+'/show',{cache:'no-store'});}catch{return tell(say.away);}
+  if(!answer.ok)return tell(answer.status===422?say.empty:answer.status===429?say.many:answer.status>=500?say.away:say.gone);
+  const s=await answer.json();
+  document.title=s.project;
+  $('project').textContent=s.project;
+  $('finish').textContent=s.finish?fill(say.finish,day(s.finish)):'';
+  $('must').textContent=s.must_finish?fill(say.must,day(s.must_finish)):'';
+  $('bar').firstElementChild.style.width=s.done+'%';$('bar').setAttribute('aria-label',fill(say.done,s.done));
+  $('done').textContent=fill(say.done,s.done);
+  const next=s.milestones.find((m)=>!m.done);
+  $('list').replaceChildren(...s.milestones.map((m)=>{const li=document.createElement('li'),i=document.createElement('i'),b=document.createElement('b'),t=document.createElement('time');li.className=m.done?'done':m===next?'next':'';i.textContent=m.done?'✓':'';if(m.done){i.setAttribute('role','img');i.setAttribute('aria-label',say.ok);}b.textContent=m.name||m.id;t.textContent=day(m.date);t.dateTime=m.date;li.append(i,b,t);return li;}));
+  $('stones').hidden=!s.milestones.length;
+  $('asof').textContent=(s.as_of?(s.update?fill(say.update,s.update,day(s.as_of)):fill(say.asof,day(s.as_of)))+' ':'')+say.keep;
+  $('whole').hidden=true;$('page').hidden=false;
+};
+load();setInterval(()=>{if(!document.hidden)load();},300000);
+}
+</script>

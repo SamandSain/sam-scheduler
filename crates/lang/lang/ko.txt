@@ -381,6 +381,9 @@ predecessor and successor
 &Change
 변경
 
+{}: not summarized: {}
+{}: 요약하지 않음: {}
+
 &Schedule
 일정 계산
 
@@ -2799,6 +2802,9 @@ Auto-numbering unavailable: {}. Enter an Activity ID manually or edit the projec
 Reset All Toolbars
 모든 도구 모음 초기화
 
+{} toolbar
+{} 도구 모음
+
 ID or name
 ID 또는 이름
 
@@ -2819,6 +2825,15 @@ Open one project by itself to share it.
 
 Only a project on your SAM server can be shared. File > Export sends a copy of this one.
 SAM 서버에 있는 프로젝트만 공유할 수 있습니다. 파일 > 내보내기로 이 프로젝트의 사본을 보낼 수 있습니다.
+
+You can look at this project and not change it.
+이 프로젝트는 볼 수만 있고 변경할 수 없습니다.
+
+Open one project by itself to ask for its progress.
+진도를 요청하려면 프로젝트 하나만 여십시오.
+
+Progress by phone needs a project on a SAM server, so the site can reach it. Export Progress Sheet makes an Excel sheet to send instead.
+휴대폰 진도 보고에는 현장에서 접속할 수 있도록 SAM 서버에 있는 프로젝트가 필요합니다. 대신 진도 시트 내보내기로 Excel 시트를 만들어 보낼 수 있습니다.
 
 Zoom To Best Fit works on the Activity Network.
 최적 맞춤 확대/축소는 액티비티 네트워크에서 작동합니다.
@@ -4464,6 +4479,15 @@ Activity ID
 Presence
 존재 여부
 
+{} baseline
+기준공정 {}
+
+{} current
+현재 {}
+
+{} delta
+{} 차이
+
 Baseline Comparison: {}
 기준공정 비교: {}
 
@@ -5259,9 +5283,6 @@ An administrator ends someone else's exclusive access or check-out
 Circular Relationships: {}
 순환 연관관계: {}
 
-Delete Relationship...
-연관관계 삭제...
-
 No relationships go round in a loop, so the project can be scheduled (F9).
 순환하는 연관관계가 없으므로 프로젝트의 일정을 계산할 수 있습니다(F9).
 
@@ -5285,6 +5306,9 @@ Delete the picked relationship. Undo brings it back.
 
 Copied. Paste it into an email or a sheet.
 복사했습니다. 이메일이나 시트에 붙여넣으십시오.
+
+{} loops
+순환 {}개
 
 {} can't be scheduled: its relationships make {}. In a loop each activity waits for the next, so none of them can start. Change or delete one relationship in each loop.
 {}의 일정을 계산할 수 없습니다. 연관관계에 {}이(가) 있습니다. 순환 구조에서는 각 액티비티가 다음 액티비티를 기다리므로 어느 것도 착수할 수 없습니다. 각 순환에서 연관관계 하나를 변경하거나 삭제하십시오.
@@ -5333,9 +5357,6 @@ Why the one in red: {}
 
 Could not start the request: {}
 요청을 시작할 수 없습니다: {}
-
-Copy to This &Computer...
-이 컴퓨터로 복사...
 
 Link copied. It opens for the people who have this project.
 링크를 복사했습니다. 이 프로젝트 권한이 있는 사람만 열 수 있습니다.
@@ -5414,6 +5435,9 @@ Open several projects together, so their links and resources show at once
 
 Choose who can open this project, and what they can do
 이 프로젝트를 열 수 있는 사람과 할 수 있는 작업 선택
+
+Copy to This &Computer...
+이 컴퓨터로 복사...
 
 Puts a copy of this project on this computer
 이 프로젝트의 사본을 이 컴퓨터에 저장합니다
@@ -8304,9 +8328,6 @@ Enter the working days as a number from 0 to 1000.
 Trace Driving Path: {}
 주도 경로 추적: {}
 
-Export...
-내보내기...
-
 Choose an activity, then Trace.
 액티비티를 선택한 다음 추적을 누르십시오.
 
@@ -9399,14 +9420,14 @@ A project with that ID already exists. Import does not overwrite existing projec
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {}({}): 액티비티 {}개, 연관관계 {}개, 달력 {}개, WBS로 가져온 요약 작업 {}개
 
+{} bytes
+{}바이트
+
 {} resources, {} assignments, {} rate rows and {} recurring exceptions
 자원 {}개, 배정 {}개, 단가 행 {}개, 반복 예외 {}개
 
 {} resources and {} assignments; notes kept: {} activity notebook notes, {} resource notes
 자원 {}개, 배정 {}개. 메모 유지: 액티비티 노트 메모 {}개, 자원 메모 {}개
-
-Not imported: {} ({})
-가져오지 않음: {} ({})
 
 The schedule can be calculated.
 공정표를 계산할 수 있습니다.
@@ -9447,6 +9468,9 @@ SAM 프로젝트, 공정표 및 원본 파일...
 This project is shared: the file is written from its saved version, not from edits you have not committed.
 이 프로젝트는 공유 프로젝트이므로 반영하지 않은 편집이 아니라 저장된 버전으로 파일을 씁니다.
 
+Fields of the file that SAM does not use: {}
+SAM이 사용하지 않는 파일 필드: {}
+
 {} - Data Date {}
 {} - 데이터 기준일 {}
 
@@ -9470,6 +9494,9 @@ Change the file or settings
 
 Import Project
 프로젝트 가져오기
+
+Created {}.
+{}을(를) 만들었습니다.
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF에는 현재 공정표만 포함됩니다. 기준공정은 SAM에 남습니다.
@@ -9566,6 +9593,219 @@ Preview Delete
 
 Preview Copy Across Scopes
 범위 간 복사 미리 보기
+
+Exercise
+과제
+
+Put up by
+출제자
+
+Yours
+내 상태
+
+Handed in
+제출 일시
+
+Student
+수강생
+
+Different
+차이점
+
+What
+항목
+
+Answer
+정답
+
+No answer
+정답 없음
+
+Not started
+미착수
+
+Handed in {}
+제출 {}
+
+not started
+시작 전
+
+working on it
+작업 중
+
+Saving…
+저장 중…
+
+Exercises
+과제
+
+Reading the exercises…
+과제를 읽는 중…
+
+The exercises could not be read.
+과제를 읽을 수 없습니다.
+
+Nothing for the class yet. Choose New to put up an exercise.
+아직 수업용 과제가 없습니다. 과제를 내려면 새로 만들기를 선택하십시오.
+
+Your teacher has not put up an exercise yet.
+강사가 아직 과제를 내지 않았습니다.
+
+Handing in stopped
+제출 마감
+
+Remove {}? What the class handed in stays as their own projects.
+{}을(를) 제거하시겠습니까? 수강생이 제출한 것은 각자의 프로젝트로 남습니다.
+
+Keep it
+유지
+
+Change Exercise
+과제 변경
+
+New Exercise
+새 과제
+
+The class starts from
+수강생의 시작 프로젝트
+
+Reading your projects…
+프로젝트를 읽는 중…
+
+Your answer
+내 정답
+
+Everybody gets a copy of the first project. The answer is a project you finished yourself; the class never sees it, and SAM compares what they hand in with it.
+모두가 첫 번째 프로젝트의 복사본을 받습니다. 정답은 직접 완성한 프로젝트입니다. 수강생에게는 보이지 않으며, SAM이 제출물을 정답과 비교합니다.
+
+Give the exercise a name.
+과제 이름을 지정하십시오.
+
+Choose the project the class starts from.
+수강생이 시작할 프로젝트를 선택하십시오.
+
+&Save
+저장
+
+What was handed in could not be read.
+제출물을 읽을 수 없습니다.
+
+Reading what was handed in…
+제출물을 읽는 중…
+
+Nobody is in this class yet. Invite them on your company's Team page.
+이 수업에는 아직 아무도 없습니다. 회사의 팀 페이지에서 초대하십시오.
+
+&Open Copy
+복사본 열기
+
+Pick somebody who has started.
+시작한 사람을 선택하십시오.
+
+Opens what this person works on, to look at it or to write a comment
+이 사람의 작업을 열어 보거나 댓글을 남깁니다
+
+&Export to Excel
+Excel로 내보내기
+
+There is nothing to export yet.
+아직 내보낼 것이 없습니다.
+
+&Refresh
+새로 고침
+
+Export to Excel
+Excel로 내보내기
+
+Has worked on it since. What was handed in counts.
+제출 후에도 작업했습니다. 제출한 내용이 인정됩니다.
+
+The answer finishes {}.
+정답의 완료일은 {}입니다.
+
+Has not started.
+아직 시작하지 않았습니다.
+
+Is working on it. What is handed in shows here.
+작업 중입니다. 제출하면 여기에 표시됩니다.
+
+This exercise has no answer to compare with. Choose Change to give it one.
+이 과제에는 비교할 정답이 없습니다. 변경을 선택하여 지정하십시오.
+
+Comparing with the answer…
+정답과 비교하는 중…
+
+The same as the answer.
+정답과 같습니다.
+
+It is open already.
+이미 열려 있습니다.
+
+&Start
+시작
+
+Pick an exercise.
+과제를 선택하십시오.
+
+This exercise is closed.
+마감된 과제입니다.
+
+Makes your own copy and opens it
+내 복사본을 만들어 엽니다
+
+Start it first.
+먼저 시작하십시오.
+
+Save your changes first.
+먼저 변경 내용을 저장하십시오.
+
+You handed this in, and nothing has changed since.
+이미 제출했으며 그 후 변경된 내용이 없습니다.
+
+&Hand In
+제출
+
+Your teacher sees it as it is saved now. You can hand it in again later
+강사에게는 지금 저장된 상태가 보입니다. 나중에 다시 제출할 수 있습니다
+
+&Results
+결과
+
+Who handed in, and what is different from your answer
+누가 제출했는지, 정답과 무엇이 다른지
+
+&New...
+새로 만들기...
+
+Chan&ge...
+변경...
+
+S&top Handing In
+제출 마감
+
+Nobody can start it or hand it in any more
+더 이상 시작하거나 제출할 수 없습니다
+
+&Open Again
+다시 열기
+
+The class can start it and hand it in again
+수강생이 시작하고 다시 제출할 수 있습니다
+
+Re&move...
+제거...
+
+Class
+수업
+
+Hand In
+제출
+
+Your teacher sees this project as it is saved now. You can hand it in again later
+강사에게는 이 프로젝트의 지금 저장된 상태가 보입니다. 나중에 다시 제출할 수 있습니다
+
+The exercises of your class
+내 수업의 과제
 
 Unknown category: {}
 알 수 없는 범주: {}
@@ -10106,9 +10346,6 @@ H&ighlight activities in current layout which match criteria
 
 Ap&ply
 적용
-
-&New...
-새로 만들기...
 
 Pick a Global, User Defined or layout filter. The Default filters stay.
 전역, 사용자 정의 또는 레이아웃 필터를 선택하십시오. 기본 필터는 유지됩니다.
@@ -11901,6 +12138,18 @@ Sharing a project
 Share (at the right end of the menu bar, or File > Share Project) chooses who can open the project you have open on your server, and each choice is saved at once. The project belongs to whoever made it; that person and administrators can share it, and editors too when Editors can share this project is on.\n\nA Viewer sees the schedule and everybody's changes as they are made. A Commenter also comments on activities. An Editor also changes the schedule. Restricted means only the people listed, and your team where the whole team opens every project, can open it. With the link open to anyone, whoever has it can look without signing in, and signs in to comment or edit. Closing the link ends it for good; the next one is new.\n\nPeople outside your team see no costs and rates unless you turn that on, and an editor who does not see them cannot change resources, costs or baselines. Remove takes the project away at once, also from somebody who has it open.\n\nCopy Link copies the project's address. Paste it into Open Shared Project, or open it in a browser. What others share with you is under Open Project, Display: Shared with me.
 공유(메뉴 모음 오른쪽 끝 또는 파일 > 프로젝트 공유)는 서버에서 열어 둔 프로젝트를 누가 열 수 있는지 선택하며, 선택은 즉시 저장됩니다. 프로젝트의 소유자는 만든 사람입니다. 소유자와 관리자가 공유할 수 있고, '편집자가 이 프로젝트를 공유할 수 있음'이 켜져 있으면 편집자도 공유할 수 있습니다.\n\n뷰어는 공정표와 모든 사용자의 변경 사항을 실시간으로 봅니다. 댓글 작성자는 액티비티에 댓글도 답니다. 편집자는 공정표도 변경합니다. 제한은 나열된 사람과, 팀 전체가 모든 프로젝트를 여는 경우에는 팀만 열 수 있다는 뜻입니다. 링크를 누구에게나 공개하면 링크를 가진 사람은 로그인 없이 볼 수 있고, 댓글이나 편집은 로그인 후 가능합니다. 링크를 닫으면 완전히 종료되며, 다음 링크는 새로 만듭니다.\n\n팀 외부 사용자는 사용자가 켜지 않는 한 비용과 단가를 볼 수 없으며, 비용을 볼 수 없는 편집자는 자원, 비용, 기준공정을 변경할 수 없습니다. 제거하면 프로젝트를 열고 있는 사람을 포함해 즉시 접근이 해제됩니다.\n\n링크 복사는 프로젝트 주소를 복사합니다. 공유 프로젝트 열기에 붙여넣거나 브라우저에서 여십시오. 다른 사람이 공유해 준 항목은 프로젝트 열기의 표시: 나와 공유됨에 있습니다.
 
+Progress by phone
+휴대폰 진도 보고
+
+File > Progress by Phone asks somebody on the site how the work is going. It needs a project on a SAM server.\n\nChoose New, write who it is for and which activities to ask about, and choose Make Link. The link is copied; paste it into a message. Whoever opens it on a phone needs no app and no account. They see the names and dates of those activities, grouped as in the WBS, and nothing else of the project: no costs, no resources, no other activities. They tap Started or Finished, change the day if it was not today, say how many working days are left, add a note, and send. Without a signal the taps stay on the phone until they can be sent.\n\nAn answer changes nothing by itself. Progress (1) appears at the right end of the menu bar, and Look Over shows each value beside what the project has, as Import Progress Sheet does: what changes, what is unchanged and what needs you. When an actual date is after the data date, SAM offers to move the data date first. While people work in the project together, Apply saves the changes; otherwise it sends them to Review Changes. Notes go into each activity's Notebook.\n\nThe same link can be used again until it ends after 14 days. It no longer asks about what is done. Stop Link ends it at once. Activities whose progress comes from resource assignments or from other activities are not asked about.
+파일 > 휴대폰 진도 보고는 현장 담당자에게 작업 진행 상황을 묻습니다. SAM 서버에 있는 프로젝트가 필요합니다.\n\n새로 만들기를 선택하고, 받는 사람과 물어볼 액티비티를 지정한 다음 링크 만들기를 선택하십시오. 링크가 복사되면 메시지에 붙여 넣으십시오. 휴대폰에서 링크를 여는 사람은 앱도 계정도 필요 없습니다. 해당 액티비티의 이름과 날짜만 WBS별로 묶여 보이며, 비용, 자원, 다른 액티비티 등 프로젝트의 다른 내용은 보이지 않습니다. 받은 사람은 착수 또는 완료를 누르고, 오늘이 아니면 날짜를 바꾸고, 남은 작업일수를 입력하고, 메모를 추가한 다음 보냅니다. 신호가 없으면 보낼 수 있을 때까지 입력 내용이 휴대폰에 남습니다.\n\n답변만으로는 아무것도 바뀌지 않습니다. 메뉴 모음 오른쪽 끝에 진도 (1)이 나타나며, 살펴보기는 진도 시트 가져오기처럼 각 값을 프로젝트의 값과 나란히 보여 줍니다. 바뀌는 것, 변경 없는 것, 확인이 필요한 것이 표시됩니다. 실제 날짜가 데이터 기준일보다 뒤이면 SAM이 먼저 데이터 기준일을 옮기도록 제안합니다. 여러 사람이 프로젝트에서 함께 작업하는 동안에는 적용하면 변경이 저장되고, 그렇지 않으면 변경 검토로 보냅니다. 메모는 각 액티비티의 노트에 들어갑니다.\n\n같은 링크는 14일 후 만료될 때까지 다시 사용할 수 있습니다. 완료된 작업은 더 이상 묻지 않습니다. 링크 중지를 누르면 즉시 종료됩니다. 진도가 자원 배정이나 다른 액티비티에서 산출되는 액티비티는 묻지 않습니다.
+
+Exercises for a class
+수업용 과제
+
+On a SAM server where people open only their own projects, an administrator is the teacher and everybody else with an editor place is the class. Exercises are in Open Project, and at the right end of the menu bar beside History.\n\nThe teacher chooses New, gives the exercise a name and picks the project the class starts from. The answer is a project the teacher finished; the class never sees it. Stop Handing In closes an exercise, and Remove takes it off the list. Either way the class keeps its projects.\n\nEach student chooses Start, which makes a copy of their own and opens it, works on it as on any project, and presses Hand In. The version saved at that moment counts. Working on and handing in again is possible while the exercise is open.\n\nResults lists the class: who handed in and when, when their project finishes, and what is different from the answer. An activity is matched by its name, or by its ID when the names differ, so it does not matter in what order somebody typed them. Compared are activities, relationships and lags, durations, constraints, calendars, activity types, resource assignments, progress, WBS places, names, and the project's start, data date and must finish date. Pick a student to see each difference. Open Copy opens their project. Export to Excel writes the class and every difference to a workbook.
+각자 자기 프로젝트만 여는 SAM 서버에서는 관리자가 강사이고, 편집자 좌석을 가진 나머지 모두가 수강생입니다. 과제는 프로젝트 열기와 메뉴 모음 오른쪽 끝의 이력 옆에 있습니다.\n\n강사는 새로 만들기를 선택해 과제 이름을 지정하고 수강생이 시작할 프로젝트를 고릅니다. 정답은 강사가 완성한 프로젝트이며 수강생에게는 보이지 않습니다. 제출 마감은 과제를 닫고, 제거는 목록에서 뺍니다. 어느 경우든 수강생의 프로젝트는 남습니다.\n\n수강생이 시작을 선택하면 자신의 복사본이 만들어져 열립니다. 여느 프로젝트처럼 작업한 뒤 제출을 누릅니다. 그 순간 저장된 버전이 인정됩니다. 과제가 열려 있는 동안에는 계속 작업하고 다시 제출할 수 있습니다.\n\n결과에는 수강생 목록이 표시됩니다. 누가 언제 제출했는지, 그 프로젝트가 언제 끝나는지, 정답과 무엇이 다른지 볼 수 있습니다. 액티비티는 이름으로 짝을 짓고, 이름이 다르면 ID로 짝을 지으므로 입력한 순서는 상관없습니다. 비교 항목은 액티비티, 연관관계와 래그, 기간, 제약조건, 달력, 액티비티 유형, 자원 배정, 진도, WBS 위치, 이름, 프로젝트의 시작일, 데이터 기준일, 완료 기한입니다. 수강생을 선택하면 모든 차이점을 볼 수 있습니다. 복사본 열기는 그 사람의 프로젝트를 엽니다. Excel로 내보내기는 수강생 목록과 모든 차이점을 통합 문서에 기록합니다.
+
 History of a shared project
 공유 프로젝트의 이력
 
@@ -12468,6 +12717,9 @@ Children aligned {} {}
 Chart box template: {}
 차트 상자 템플릿: {}
 
+{} copy
+{} 복사본
+
 This server is older than your SAM. It lists the versions, and says what changed in them once it is updated.
 이 서버는 사용 중인 SAM보다 오래된 버전입니다. 버전은 나열되며, 서버를 업데이트하면 변경 내용이 표시됩니다.
 
@@ -12528,9 +12780,6 @@ Version {} is back, saved as version {}. Schedule to get its dates.
 History: {}
 이력: {}
 
-Saving…
-저장 중…
-
 This is the project as it is now.
 이것은 현재 프로젝트 상태입니다.
 
@@ -12551,9 +12800,6 @@ When
 
 Who
 변경한 사람
-
-What
-항목
 
 Reading what changed…
 변경 내용을 읽는 중…
@@ -13323,11 +13569,14 @@ The commit receipt did not confirm the schedule. Refresh before retrying.
 Shared project committed. The next action failed: {}
 공유 프로젝트를 반영했습니다. 다음 작업이 실패했습니다: {}
 
-Scheduled. The new dates show for everybody.
-일정을 계산했습니다. 새 날짜가 모든 사용자에게 표시됩니다.
-
 Shared project committed.
 공유 프로젝트를 반영했습니다.
+
+Scheduled. The finish moved from {} to {}. The new dates show for everybody.
+일정이 계산되었습니다. 종료일이 {}에서 {}(으)로 이동했습니다. 새 날짜는 모두에게 표시됩니다.
+
+Scheduled. The new dates show for everybody.
+일정을 계산했습니다. 새 날짜가 모든 사용자에게 표시됩니다.
 
 Refresh to check the current shared version.
 현재 공유 버전을 확인하려면 새로 고치십시오.
@@ -14099,6 +14348,9 @@ Find: {}
 
 {} of {} activities
 액티비티 {1}개 중 {0}개
+
+{} highlighted
+강조 표시 {}개
 
 Clear Find
 찾기 지우기
@@ -15513,9 +15765,6 @@ Open a project: the progress line belongs to its Activities layout.
 Open a project to export its Activities table.
 액티비티 표를 내보내려면 프로젝트를 여십시오.
 
-Export to Excel
-Excel로 내보내기
-
 Exported {} rows to {}
 {}개 행을 {}에 내보냈습니다
 
@@ -15698,9 +15947,6 @@ EPS ID {}이(가) 이미 있습니다.
 
 New Project
 새 프로젝트
-
-Created {}.
-{}을(를) 만들었습니다.
 
 Created {}. Could not refresh the project list: {}
 {}을(를) 만들었습니다. 프로젝트 목록을 새로 고칠 수 없습니다: {}
@@ -16020,6 +16266,9 @@ No projects listed yet.
 Nobody has shared a project with you on this server yet.
 이 서버에서 아직 아무도 프로젝트를 공유하지 않았습니다.
 
+You have no projects here yet. Choose Exercises to start one.
+아직 여기에 프로젝트가 없습니다. 과제를 선택해 시작하세요.
+
 No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Shared Project...
 이 계정에 열려 있는 공유 프로젝트가 없습니다. 관리자가 관리 > 프로젝트 액세스...에서 권한을 부여하거나, 새 공유 프로젝트...로 만드십시오.
 
@@ -16031,6 +16280,9 @@ Select two or more projects to open together.
 
 &New Project...
 새 프로젝트...
+
+E&xercises...
+과제...
 
 Check &Lock
 잠금 확인
@@ -17580,14 +17832,14 @@ A page is too short for one row at this scale; lower the scale or the margins.
 The margins, header and footer leave less than one inch of paper to print on.
 여백, 머리글, 바닥글을 빼면 인쇄할 용지가 1인치 미만입니다.
 
+Page [page_number] of [total_pages]
+[page_number] / [total_pages]페이지
+
 Checked
 검토
 
 Approved
 승인
-
-Page [page_number] of [total_pages]
-[page_number] / [total_pages]페이지
 
 Picture
 그림
@@ -18051,6 +18303,99 @@ Costs and units are not calculated. Actual Duration is entered on the source rul
 Actual dates and units stay as entered. No historical distribution is inferred.
 실적 날짜와 투입량은 입력한 그대로 유지합니다. 과거 분포는 추정하지 않습니다.
 
+Sent to
+받는 사람
+
+Asked
+요청일
+
+1 activity, {}
+액티비티 1개, {}
+
+{} activities, {}
+액티비티 {}개, {}
+
+Looked over
+살펴봄
+
+No answer yet
+아직 답변 없음
+
+Ended without an answer
+답변 없이 만료됨
+
+The link for {} is copied. Paste it into a message to them.
+{} 님에게 보낼 링크를 복사했습니다. 그분께 보낼 메시지에 붙여 넣으십시오.
+
+Progress by Phone
+휴대폰 진도 보고
+
+Nobody was asked yet. Choose New, send the link, and the answers come back here.
+아직 요청한 사람이 없습니다. 새로 만들기를 선택해 링크를 보내면 답변이 여기로 들어옵니다.
+
+Reading the questions…
+질문을 읽는 중…
+
+The questions could not be read.
+질문을 읽을 수 없습니다.
+
+&Look Over...
+살펴보기...
+
+There is no answer yet.
+아직 답변이 없습니다.
+
+What the answers would change. Nothing changes before you accept it
+답변으로 바뀌는 내용. 수락하기 전까지는 아무것도 바뀌지 않습니다
+
+&Copy Link
+링크 복사
+
+This link no longer works.
+이 링크는 더 이상 작동하지 않습니다.
+
+&Stop Link
+링크 중지
+
+Nobody can open it any more. What was answered stays
+이제 아무도 열 수 없습니다. 받은 답변은 남습니다
+
+Ask for Progress
+진도 요청
+
+Who is it for?
+누구에게 보냅니까?
+
+Marco, site superintendent
+Marco, 현장 소장
+
+Unfinished work starting by {}
+{}까지 시작하는 미완료 작업
+
+All unfinished work
+모든 미완료 작업
+
+The activities chosen in Activities ({})
+액티비티에서 선택한 액티비티({})
+
+They open the link on their phone, without an app or an account, and tap Started or Finished. They see the names and dates of these activities and nothing else. The link works for 14 days, and nothing changes until you have looked it over.
+받은 사람은 앱이나 계정 없이 휴대폰에서 링크를 열고 착수 또는 완료를 누릅니다. 이 액티비티들의 이름과 날짜만 보입니다. 링크는 14일 동안 작동하며, 살펴보기 전까지는 아무것도 바뀌지 않습니다.
+
+&Make Link
+링크 만들기
+
+Write who it is for.
+받는 사람을 입력하십시오.
+
+This server is older than your SAM. Progress by phone works once it is updated.
+이 서버는 사용 중인 SAM보다 이전 버전입니다. 서버를 업데이트하면 휴대폰 진도 보고를 사용할 수 있습니다.
+
+Progress ({})
+진도 ({})
+
+Somebody on the site sent progress. Look it over
+현장에서 진도를 보냈습니다. 살펴보십시오
+
 Import Progress Sheet
 진도 시트 가져오기
 
@@ -18075,9 +18420,6 @@ Actual Start, Actual Finish, Remaining Duration
 A notes column
 메모 열
 
-&Save
-저장
-
 Choose at least one kind of cell to fill, and the file.
 입력할 셀 종류를 하나 이상 선택하고 파일을 선택하십시오.
 
@@ -18090,6 +18432,9 @@ Bring in the filled-in Excel sheet with Browse..., then Read Sheet. SAM shows wh
 Bring the sheet in with Browse... first.
 먼저 찾아보기...로 시트를 가져오십시오.
 
+Progress from {}
+{} 님이 보낸 진도
+
 Belongs to
 소속
 
@@ -18099,8 +18444,8 @@ This project
 Not this project
 이 프로젝트 아님
 
-Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
-먼저 데이터 기준일을 {}(으)로 옮기십시오. 시트의 진도가 그 날짜까지입니다. 같은 변경 검토에 들어가며, 그 후 일정을 계산하십시오(F9).
+Move the data date to {} first, because the progress runs to it. Then schedule (F9).
+진도가 {}까지이므로 먼저 데이터 기준일을 그 날짜로 옮기십시오. 그런 다음 일정을 계산하십시오(F9).
 
 {} values change
 값 {}개 변경
@@ -18114,11 +18459,23 @@ Move the data date to {} first: the sheet's progress runs to it. It goes into th
 Resource assignments follow their activities
 자원 배정은 해당 액티비티를 따름
 
+Notes from the phone
+휴대폰에서 온 메모
+
+Notes from the sheet
+시트에서 온 메모
+
 &Apply...
 적용...
 
+Nothing in the answers changes this project.
+답변 중에 이 프로젝트를 바꾸는 내용이 없습니다.
+
 Nothing in the sheet changes this project.
 시트에 이 프로젝트를 바꾸는 항목이 없습니다.
+
+The answers are in Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
+답변이 변경 검토에 있습니다. 거기에서 확인하기 전까지는 아무것도 바뀌지 않으며, 그 후 프로젝트의 일정을 계산하십시오(F9).
 
 The sheet's changes are in Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
 시트의 변경 사항이 변경 검토에 있습니다. 거기에서 확인하기 전까지는 아무것도 바뀌지 않으며, 그 후 프로젝트의 일정을 계산하십시오(F9).
@@ -18129,17 +18486,26 @@ Show &Every Row
 Show What &Needs You
 확인이 필요한 항목 표시
 
+Nothing in the answers needs you.
+답변에 확인이 필요한 항목이 없습니다.
+
 Nothing in the sheet needs you.
 시트에 확인이 필요한 항목이 없습니다.
 
-In SAM
-SAM 값
+From the site
+현장 입력
 
 From the sheet
 시트 값
 
+In SAM
+SAM 값
+
 {} {} ({}, row {}): {}
 {} {} ({}, {}행): {}
+
+It changes
+변경됩니다
 
 Scheduling Rule Checks
 일정 계산 규칙 점검
@@ -19395,9 +19761,6 @@ Delete the saved report "{}"?
 Yes, delete it
 예, 삭제
 
-Keep it
-유지
-
 CSV path
 CSV 경로
 
@@ -19914,6 +20277,9 @@ Confirm applies these values to the open project. Commit then saves them.
 Confirm applies these values to the open project in this browser.
 확인하면 이 값을 이 브라우저의 열린 프로젝트에 적용합니다.
 
+Show every value that changes ({})
+바뀌는 값 모두 표시({})
+
 Calculated dates are cleared by this change. Run Schedule (F9) to refresh them.
 이 변경으로 계산된 날짜가 지워집니다. 일정 계산(F9)으로 새로 고치십시오.
 
@@ -19928,6 +20294,51 @@ Commit Conversion
 
 The conversion committed.
 변환을 반영했습니다.
+
+The project finishes on {}.
+프로젝트는 {}에 종료됩니다.
+
+The project still finishes on {}.
+프로젝트는 여전히 {}에 종료됩니다.
+
+The project finishes on {}, 1 day later than before ({}).
+프로젝트는 {}에 종료되며, 이전보다 1일 늦습니다({}).
+
+The project finishes on {}, 1 day earlier than before ({}).
+프로젝트는 {}에 종료되며, 이전보다 1일 빠릅니다({}).
+
+The project finishes on {}, {} days later than before ({}).
+프로젝트는 {}에 종료되며, 이전보다 {}일 늦습니다({}).
+
+The project finishes on {}, {} days earlier than before ({}).
+프로젝트는 {}에 종료되며, 이전보다 {}일 빠릅니다({}).
+
+That is after its Must Finish By date, {}.
+이는 완료 기한 {} 이후입니다.
+
+No activity finishes on another day.
+종료일이 바뀌는 액티비티가 없습니다.
+
+Finish later: {}. Finish earlier: {}.
+종료 늦어짐: {}. 종료 빨라짐: {}.
+
+Became critical: {}. No longer critical: {}.
+주공정이 됨: {}. 주공정에서 벗어남: {}.
+
+Finish before
+이전 종료일
+
+Finish now
+현재 종료
+
+Float before
+이전 여유
+
+Float now
+현재 여유
+
+The {} largest of {} are listed.
+변경 {1}건 중 가장 큰 {0}건을 표시합니다.
 
 Step ID
 단계 ID
@@ -20502,9 +20913,6 @@ Schedule Comparison: Results
 &Compare
 비교
 
-&Results
-결과
-
 The last comparison
 마지막 비교
 
@@ -20585,9 +20993,6 @@ When cleared, the report is grouped by data type
 
 Output File
 출력 파일
-
-Save Report...
-보고서 저장...
 
 Project finish: schedule both projects to compare their finish dates.
 프로젝트 종료: 종료일을 비교하려면 두 프로젝트의 일정을 계산하십시오.
@@ -20744,9 +21149,6 @@ How to fix
 
 Activity name
 액티비티 이름
-
-Finish before
-이전 종료일
 
 Moved by
 이동량
@@ -21110,9 +21512,6 @@ Close this window and open it again to try once more.
 
 &Done
 완료
-
-&Copy Link
-링크 복사
 
 Sees the schedule and everybody's changes as they are made
 공정표와 모든 사용자의 변경 사항을 실시간으로 봅니다
@@ -21768,6 +22167,15 @@ Duration % Complete
 Estimate Time to Complete (h)
 완료까지 추정 시간(h)
 
+{} unknown
+알 수 없음 {}개
+
+{} material records
+자재 기록 {}개
+
+{} assignments
+배정 {}개
+
 Labor planned
 노무 계획
 
@@ -21780,14 +22188,32 @@ Nonlabor planned
 Nonlabor remaining
 비노무 잔여
 
-WBS {}{}
-WBS {}{}
+Late Start
+늦은 시작
+
+Late Finish
+늦은 종료
+
+BL Project Start
+BL 프로젝트 시작
+
+BL Project Finish
+BL 프로젝트 종료
 
 Custom fields unavailable: {}
 사용자 정의 필드를 사용할 수 없음: {}
 
 {} ({}): set on {} activities
 {}({}): 액티비티 {}개에 설정
+
+sum {}
+합계 {}
+
+earliest {}
+가장 이른 날짜 {}
+
+latest {}
+가장 늦은 날짜 {}
 
 Financial period, calendar {}
 회계 기간, 달력 {}
@@ -21833,9 +22259,6 @@ period
 
 Late and baseline dates
 늦은 날짜 및 기준공정 날짜
-
-WBS {}: {}
-WBS {}: {}
 
 Custom fields
 사용자 정의 필드
@@ -23835,11 +24258,14 @@ Publish
 Website published: {} files in {}
 웹사이트를 게시했습니다: {1}에 파일 {0}개
 
-Create a new project…
-새 프로젝트 만들기…
-
 Open an existing project…
 기존 프로젝트 열기…
+
+Open {}
+{} 열기
+
+Create a new project…
+새 프로젝트 만들기…
 
 This workspace has no saved projects yet. Create one first.
 이 작업공간에는 아직 저장된 프로젝트가 없습니다. 먼저 만드십시오.
@@ -23873,6 +24299,9 @@ A window analysis compares a project's schedule updates one period at a time: ho
 
 Window Analysis...
 윈도우 분석...
+
+Export...
+내보내기...
 
 Note...
 메모...
@@ -23975,9 +24404,6 @@ Behind
 
 Early
 선행
-
-Not started
-미착수
 
 Not in the later update
 이후 업데이트에 없음
@@ -24747,6 +25173,9 @@ Hour up
 Hour down
 시간 내리기
 
+{} calendar
+{} 달력
+
 Calendar for {}
 {}의 달력
 
@@ -24836,6 +25265,9 @@ This view is read-only.
 
 {} with a value
 {}에 값 있음
+
+{} total
+합계 {}
 
 Expand group
 그룹 펼치기
@@ -24974,6 +25406,9 @@ Import Progress Sheet...
 
 Export Progress Sheet...
 진도 시트 내보내기...
+
+Progress by Phone...
+휴대폰 진도 보고...
 
 Send Project...
 프로젝트 보내기...
@@ -26745,9 +27180,6 @@ BL 프로젝트 조기 시작
 BL Project Expense Cost
 BL 프로젝트 경비
 
-BL Project Finish
-BL 프로젝트 종료
-
 BL Project Free Float
 BL 프로젝트 자유여유
 
@@ -26780,9 +27212,6 @@ BL 프로젝트 미착수 액티비티
 
 BL Project Remaining Duration
 BL 프로젝트 잔여 기간
-
-BL Project Start
-BL 프로젝트 시작
 
 BL Project Total Cost
 BL 프로젝트 총비용
@@ -28695,9 +29124,6 @@ Activity {} is not in project {}
 Select a not started or in progress activity to show its critical paths.
 주공정선을 표시하려면 미착수 또는 진행 중인 액티비티를 선택하십시오.
 
-The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
-최장 경로를 사용할 수 없습니다. 이 프로젝트는 총여유로 주공정 액티비티를 찾습니다. 일정 계산 옵션 critical_method를 longest_path로 설정하고 일정을 다시 계산한 후 최장 경로를 읽으십시오.
-
 The longest path needs a Schedule first: schedule the project, then read the longest path.
 최장 경로에는 먼저 일정 계산이 필요합니다. 프로젝트 일정을 계산한 후 최장 경로를 읽으십시오.
 
@@ -29144,6 +29570,9 @@ Dated
 
 Flat
 고정
+
+{} rates
+단가 {}개
 
 Dated Max Units/Time
 기간별 최대 시간당 투입량
@@ -29603,6 +30032,69 @@ The template catalog exceeds 1,000 entries or 4 MiB.
 
 Template revisions exhausted.
 템플릿 리비전이 모두 사용되었습니다.
+
+1 relationship
+연관관계 1개
+
+1 duration
+기간 1개
+
+1 constraint
+제약조건 1개
+
+1 calendar
+달력 1개
+
+1 activity type
+액티비티 유형 1개
+
+1 resource assignment
+자원 배정 1개
+
+1 progress update
+진도 업데이트 1개
+
+1 name
+이름 1개
+
+1 project date
+프로젝트 날짜 1개
+
+{} durations
+기간 {}개
+
+{} constraints
+제약조건 {}개
+
+{} calendars
+달력 {}개
+
+{} activity types
+액티비티 유형 {}개
+
+{} resource assignments
+자원 배정 {}개
+
+{} progress updates
+진도 업데이트 {}개
+
+{} WBS places
+WBS 위치 {}개
+
+{} names
+이름 {}개
+
+{} project dates
+프로젝트 날짜 {}개
+
+nothing
+없음
+
+Physical % Complete
+물리적 % 완료
+
+Missing
+누락
 
 Unknown Category ID to replace
 교체할 범주 ID를 알 수 없습니다
@@ -30543,12 +31035,6 @@ Resources leveled during scheduling across {} projects ({} shared resources): {}
 Activity Leveling Priority
 액티비티 평준화 우선순위
 
-Late Start
-늦은 시작
-
-Late Finish
-늦은 종료
-
 Resource Dependent Schedule uses driving assignments, their resource calendars and their remaining units. Bounded whole-hour FS placement is identified as SAM compatibility in the Schedule results.
 자원 종속 일정 계산은 주도 배정, 해당 자원 달력 및 잔여 투입량을 사용합니다. 범위가 제한된 정시 FS 배치는 일정 계산 결과에서 SAM 호환 방식으로 표시됩니다.
 
@@ -31050,6 +31536,9 @@ Choose an existing activity for every {} row, or remove the row.
 {} is listed twice as a {}.
 {}이(가) {}(으)로 두 번 나열되었습니다.
 
+{} hours
+{}시간
+
 Confirm the displayed Planned Start before reviewing the project.
 프로젝트를 검토하기 전에 표시된 계획 시작을 확인하십시오.
 
@@ -31169,6 +31658,12 @@ OBS 가져오기는 새 요소만 추가할 수 있습니다.
 
 The OBS import changed since Preview. Nothing was saved.
 미리 보기 이후에 OBS 가져오기가 변경되었습니다. 저장된 내용이 없습니다.
+
+In progress
+진행 중
+
+WBS summary
+WBS 요약
 
 Run date {} is not YYYY-MM-DD: {}
 실행 날짜 {}이(가) YYYY-MM-DD 형식이 아닙니다: {}
@@ -31548,9 +32043,6 @@ The project's data date is not a date.
 Unfinished work starting by {} (the next three weeks)
 {}까지 시작하는 미완료 작업(향후 3주)
 
-All unfinished work
-모든 미완료 작업
-
 The activities chosen in Activities
 액티비티에서 선택한 액티비티
 
@@ -31571,6 +32063,12 @@ Fill the shaded cells (dates as dd-mmm-yy, remaining duration in working days). 
 
 {} on {} saved to {}.
 {1}의 {0}을(를) {2}에 저장했습니다.
+
+1 sheet
+시트 1개
+
+{} sheets
+시트 {}개
 
 Name the file with .xlsx at the end. Nothing was exported.
 파일 이름 끝에 .xlsx를 지정하십시오. 내보낸 내용이 없습니다.
@@ -31593,9 +32091,6 @@ It is after the data date ({}); the data date has to move to cover it.
 A milestone has one date: its Actual Start and Actual Finish must be the same day.
 마일스톤의 날짜는 하나입니다. 실제 시작과 실제 종료가 같은 날이어야 합니다.
 
-The Actual Start on the sheet {}, so this finish cannot be taken yet: see the Actual Start row for what to do.
-시트의 실제 시작이 {}이므로 아직 이 종료를 받을 수 없습니다. 조치 방법은 실제 시작 행을 참조하십시오.
-
 It has an Actual Finish but no Actual Start: fill the Actual Start too.
 실제 종료는 있지만 실제 시작이 없습니다. 실제 시작도 입력하십시오.
 
@@ -31613,9 +32108,6 @@ Remaining is longer than SAM allows (87,840 hours).
 
 A milestone has no remaining duration.
 마일스톤에는 잔여 기간이 없습니다.
-
-The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
-시트의 실제 시작이 {}이므로 아직 이 잔여를 받을 수 없습니다. 조치 방법은 실제 시작 행을 참조하십시오.
 
 It has Remaining but no Actual Start: fill the Actual Start too.
 잔여는 있지만 실제 시작이 없습니다. 실제 시작도 입력하십시오.
@@ -31683,14 +32175,14 @@ The sheet was made when the data date was {}; this project's data date is {}. Ev
 The project has been saved since the sheet was made (revision {}, now {}). Values are compared with the project as it is now.
 시트를 만든 이후에 프로젝트가 저장되었습니다(리비전 {}, 현재 {}). 값은 현재 프로젝트와 비교합니다.
 
-The Notebook holds records SAM cannot edit ({}), so the sheet's notes are not read.
-노트에 SAM이 편집할 수 없는 레코드({})가 있어 시트의 메모를 읽지 않습니다.
-
 Sheet "{}" is not one SAM wrote, so it was not read.
 시트 "{}"은(는) SAM이 작성한 것이 아니어서 읽지 않았습니다.
 
 Sheet "{}" cannot be read: {}
 시트 "{}"을(를) 읽을 수 없습니다: {}
+
+The Notebook holds records SAM cannot edit ({}), so the sheet's notes are not read.
+노트에 SAM이 편집할 수 없는 레코드({})가 있어 시트의 메모를 읽지 않습니다.
 
 {} is not a data date. Give it as YYYY-MM-DD or YYYY-MM-DD HH:MM.
 {}은(는) 데이터 기준일이 아닙니다. YYYY-MM-DD 또는 YYYY-MM-DD HH:MM 형식으로 지정하십시오.
@@ -31698,8 +32190,8 @@ Sheet "{}" cannot be read: {}
 The new data date {} is before the project's data date {}; a sheet can only move it later.
 새 데이터 기준일 {}이(가) 프로젝트의 데이터 기준일 {}보다 앞섭니다. 시트로는 뒤로만 옮길 수 있습니다.
 
-Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
-새 데이터 기준일 {}을(를) 기준으로 읽었습니다. 적용하면 같은 변경 검토에서 먼저 프로젝트의 데이터 기준일을 그 날짜로 옮깁니다.
+Compared with the new data date {}. Apply moves the project's data date there first.
+새 데이터 기준일 {}과(와) 비교했습니다. 적용하면 먼저 프로젝트의 데이터 기준일을 그 날짜로 옮깁니다.
 
 Listed twice: the first one ({}, row {}) is read; this one is not.
 두 번 나열됨: 첫 번째({}, {}행)를 읽고 이 항목은 읽지 않습니다.
@@ -31710,14 +32202,8 @@ Not in this project; not read. Add it in Activities if it belongs.
 Changes, but out of sequence: {}. Kept as reported; Schedule Health lists it for review.{}
 변경 사항이지만 순서 이탈: {}. 보고한 대로 유지하며, 공정표 건전성에서 검토 대상으로 나열합니다.{}
 
-Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
-시트의 메모는 각 액티비티의 노트에 들어갑니다. 적용하면 모든 변경을 변경 검토로 보내며, 거기에서 확인하기 전까지 아무것도 바뀌지 않습니다. 그런 다음 일정 계산(F9)을 실행하십시오.
-
-1 resource assignment
-자원 배정 1개
-
-{} resource assignments
-자원 배정 {}개
+Notes go into each activity's Notebook. Nothing changes until you choose Apply. Then schedule (F9).
+메모는 각 액티비티의 노트에 들어갑니다. 적용을 선택하기 전까지는 아무것도 바뀌지 않습니다. 그런 다음 일정을 계산하십시오(F9).
 
 {} {} the activity's actual start, {}, and actual finish, {}.
 {} {} 액티비티의 실제 시작 {}, 실제 종료 {}.
@@ -31730,6 +32216,30 @@ Notes from the sheet go into each activity's Notebook. Apply sends every change 
 
 {} {} actual dates removed.
 {} {} 실제 날짜가 제거됨.
+
+The Actual Start needs you first: see its row.
+먼저 실제 시작을 확인해야 합니다. 해당 행을 보십시오.
+
+{} answered on a phone, at data date {}.
+{} 님이 휴대폰에서 답변했습니다. 데이터 기준일: {}.
+
+{} answered on a phone. It was asked for at data date {}, and the project is at {} now.
+{} 님이 휴대폰에서 답변했습니다. 요청 당시 데이터 기준일은 {}이었고, 프로젝트는 현재 {}입니다.
+
+The project has been saved since this was asked for. The answers are compared with the project as it is now.
+요청한 후에 프로젝트가 저장되었습니다. 답변은 현재 상태의 프로젝트와 비교됩니다.
+
+There is nothing to ask about: no unfinished activity whose progress can be given on a phone.
+요청할 내용이 없습니다. 휴대폰에서 진도를 입력할 수 있는 미완료 액티비티가 없습니다.
+
+That is {} activities, too many for a phone. Choose at most {}.
+액티비티가 {}개여서 휴대폰에는 너무 많습니다. {}개 이하로 선택하십시오.
+
+These answers do not belong to this list.
+이 답변은 이 목록의 것이 아닙니다.
+
+A note is at most {} letters long.
+메모는 최대 {}자입니다.
 
 Business Rules
 업무 규칙
@@ -33303,9 +33813,6 @@ Upgrade complete
 Critical Method
 주공정 판정 방식
 
-Physical % Complete
-물리적 % 완료
-
 Double quote ( " )
 큰따옴표( " )
 
@@ -34079,9 +34586,6 @@ Total float of {} working days or less, least float first ({})
 
 No other activity has so little float.
 이렇게 여유가 작은 다른 액티비티는 없습니다.
-
-In progress
-진행 중
 
 The period ends ({}) before it starts ({}). Swap the two dates.
 기간의 종료({})가 시작({})보다 앞섭니다. 두 날짜를 바꾸십시오.
@@ -34928,6 +35432,9 @@ Save current state before summarizing
 
 A fresh summary cannot be computed now: {}
 지금은 새 요약을 계산할 수 없습니다: {}
+
+{} changed
+{} 변경됨
 
 Unknown summarization period {}; the supported periods are "totals", "week", "month", "quarter", "year" and "financial_period". Nothing was written
 알 수 없는 요약 기간 {}. 지원하는 기간은 "totals", "week", "month", "quarter", "year" 및 "financial_period"입니다. 기록된 내용이 없습니다
@@ -39348,9 +39855,6 @@ Actual work
 Critical remaining work
 주공정 잔여 작업
 
-WBS summary
-WBS 요약
-
 Early dates
 조기 날짜
 
@@ -40556,6 +41060,9 @@ Default Price / Unit must be zero or more, with at most four decimal places
 
 WBS notebook {}: the key names a WBS element as wbs:<code>
 WBS 노트 {}: 키는 WBS 요소를 wbs:<code> 형식으로 지정합니다
+
+WBS {}: {}
+WBS {}: {}
 
 Default Rate Type must be from 1 to 5.
 기본 단가 유형은 1에서 5 사이여야 합니다.
@@ -44844,6 +45351,84 @@ Project {} is now at revision {}. Reopen the group before scheduling again.
 Exchange template catalog revision mismatch.
 교환 템플릿 카탈로그 리비전이 일치하지 않습니다.
 
+Give the exercise a name of at most {} letters.
+과제 이름은 {}자 이내로 지정하십시오.
+
+The answer is a project of its own. The class starts from the other one.
+정답은 별도의 프로젝트여야 합니다. 수강생은 다른 쪽에서 시작합니다.
+
+Everybody here can open every project, so the class would see the answer and each other's work. Turn that off first: it is a switch on your company's Team page.
+여기서는 모두가 모든 프로젝트를 열 수 있어 수강생이 정답과 서로의 작업을 보게 됩니다. 먼저 끄십시오. 회사의 팀 페이지에 있는 스위치입니다.
+
+Choose a project to start from that you can open.
+열 수 있는 시작 프로젝트를 선택하십시오.
+
+Choose an answer that you can open.
+열 수 있는 정답을 선택하십시오.
+
+{} also holds data of {}, which the class cannot open. Start from a copy of it without that.
+{}에는 수강생이 열 수 없는 {}의 데이터도 들어 있습니다. 해당 데이터를 뺀 복사본에서 시작하십시오.
+
+{} is changed. Copies that were made before stay as they are.
+{}을(를) 변경했습니다. 이전에 만든 복사본은 그대로입니다.
+
+A server holds at most {} exercises. Remove one first.
+서버에는 과제를 최대 {}개까지 둘 수 있습니다. 먼저 하나를 제거하십시오.
+
+{} is there for the class now.
+{}을(를) 이제 수강생이 볼 수 있습니다.
+
+{} can open the answer.
+{}은(는) 정답을 열 수 있습니다.
+
+{} people of the class can open the answer.
+수강생 {}명이 정답을 열 수 있습니다.
+
+This exercise is no longer there.
+이 과제는 더 이상 없습니다.
+
+This is the copy you started.
+내가 시작한 복사본입니다.
+
+You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
+여기서는 뷰어 좌석인데, 과제는 편집해서 수행합니다. 강사에게 편집자 좌석을 요청하십시오.
+
+No Project ID is free for this copy.
+이 복사본에 쓸 수 있는 프로젝트 ID가 없습니다.
+
+{} is yours to work on. Press Hand In when you are done.
+이제 {}에서 작업하십시오. 끝나면 제출을 누르십시오.
+
+This project is not an exercise of yours.
+이 프로젝트는 내 과제가 아닙니다.
+
+{} is closed. Ask {} to open it again.
+{0}은(는) 마감되었습니다. {1}에게 다시 열어 달라고 요청하십시오.
+
+You handed this in already, and nothing has changed since.
+이미 제출했으며 그 후 변경된 내용이 없습니다.
+
+Handed in again. {} sees this version now.
+다시 제출했습니다. 이제 {}에게 이 버전이 보입니다.
+
+Handed in. {} can see it now.
+제출했습니다. 이제 {}이(가) 볼 수 있습니다.
+
+It has no dates: press F9 to schedule it, then hand it in again.
+날짜가 없습니다. F9를 눌러 일정을 계산한 뒤 다시 제출하십시오.
+
+The project {} starts from was deleted. Choose Change and give it another one.
+{}의 시작 프로젝트가 삭제되었습니다. 변경을 선택해 다른 프로젝트를 지정하십시오.
+
+{} is open again.
+{}을(를) 다시 열었습니다.
+
+{} is closed. Nobody can start it or hand it in.
+{}은(는) 마감되었습니다. 시작하거나 제출할 수 없습니다.
+
+{} is removed. The copies stay with the class as ordinary projects.
+{}을(를) 제거했습니다. 복사본은 일반 프로젝트로 수강생에게 남습니다.
+
 Injected fault.
 주입한 오류.
 
@@ -45432,6 +46017,9 @@ SAM 로컬 테스트 리스너: http://{}
 Could not listen for Ctrl+C: {error}
 Ctrl+C를 수신할 수 없습니다: {error}
 
+This time zone is not known.
+알 수 없는 시간대입니다.
+
 The project has no issue {}.
 프로젝트에 이슈 {}이(가) 없습니다.
 
@@ -45470,6 +46058,9 @@ There is no such SAM account.
 
 The kind is project or account.
 종류는 project 또는 account입니다.
+
+Saved by
+저장한 사람
 
 SAM could not generate secure random bytes.
 SAM이 안전한 난수 바이트를 생성할 수 없습니다.
@@ -45584,6 +46175,30 @@ An edit Preview had no profile.
 
 A profile that was to be deleted changed while it was being deleted.
 삭제하려던 프로필이 삭제하는 동안 변경되었습니다.
+
+This question is no longer there.
+이 질문은 더 이상 없습니다.
+
+Write who it is for, in at most {} letters.
+받는 사람을 {}자 이내로 입력하십시오.
+
+This project has {} links that work already. Stop the old ones first.
+이 프로젝트에는 이미 작동하는 링크가 {}개 있습니다. 먼저 이전 링크를 중지하십시오.
+
+The link for {} is ready. Send it to them; it works for {} days.
+{} 님의 링크가 준비되었습니다. 그분께 보내십시오. {}일 동안 작동합니다.
+
+The link for {} no longer works.
+{} 님의 링크는 더 이상 작동하지 않습니다.
+
+The answers of {} are looked over.
+{} 님의 답변을 살펴보았습니다.
+
+There is no answer to this question yet.
+이 질문에는 아직 답변이 없습니다.
+
+Tap Started or Finished first.
+먼저 착수 또는 완료를 누르십시오.
 
 Apply Actuals can change the scheduling data date
 실적 적용은 일정 계산 데이터 기준일을 변경할 수 있습니다
@@ -47492,6 +48107,9 @@ The file holds no date to count {} of those lags from, so a share of the working
 
 {} on a summary task could not be moved to the tasks inside it and left out: the links into {}. Add the logic by hand.
 {} 요약 작업에 있고 그 안의 작업으로 옮길 수 없어 제외했습니다: {}(으)로 들어가는 연결. 로직을 직접 추가하십시오.
+
+1 link
+연관관계 1개
 
 {} no usable date and left out: {}.
 {} 사용할 수 있는 날짜가 없어 제외했습니다: {}.
@@ -50514,6 +51132,9 @@ The new Project ID did not report success ({}). Open the workspace again and che
 The {} record is too large.
 {} 레코드가 너무 큽니다.
 
+1 WBS place
+WBS 위치 1개
+
 1 date or duration
 날짜 또는 기간 1개
 
@@ -50526,14 +51147,26 @@ Compared with: {}, data date {}\n
 Data date: {}\n
 데이터 기준일: {}\n
 
+Delete Relationship...
+연관관계 삭제...
+
 Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
 서버에 저장된 이 프로젝트의 모든 버전(최신순)입니다. 이 창은 표시만 하며 프로젝트를 변경하지 않습니다.
 
 Held by
 보유자
 
+Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
+먼저 데이터 기준일을 {}(으)로 옮기십시오. 시트의 진도가 그 날짜까지입니다. 같은 변경 검토에 들어가며, 그 후 일정을 계산하십시오(F9).
+
 No {}
 {} 없음
+
+Not imported: {} ({})
+가져오지 않음: {} ({})
+
+Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
+시트의 메모는 각 액티비티의 노트에 들어갑니다. 적용하면 모든 변경을 변경 검토로 보내며, 거기에서 확인하기 전까지 아무것도 바뀌지 않습니다. 그런 다음 일정 계산(F9)을 실행하십시오.
 
 Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
 프로젝트 열기는 작업공간의 프로젝트를 나열합니다. 포트폴리오를 선택하면 해당 프로젝트만 나열합니다. 여러 프로젝트 열기는 여러 개를 함께 열어 연결과 자원을 한 번에 표시합니다.
@@ -50547,6 +51180,9 @@ Planned by
 Project: {} {}\n
 프로젝트: {} {}\n
 
+Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
+새 데이터 기준일 {}을(를) 기준으로 읽었습니다. 적용하면 같은 변경 검토에서 먼저 프로젝트의 데이터 기준일을 그 날짜로 옮깁니다.
+
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\n브라우저 체험판
 
@@ -50559,11 +51195,11 @@ SAM Scheduler가 오류로 중단되었습니다. 다시 열려면 페이지를 
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 지난번에 SAM이 예기치 않게 종료되었습니다. 충돌 보고서를 {}에 저장했습니다. 어디에도 전송하지 않았습니다.
 
+Save Report...
+보고서 저장...
+
 Saved (UTC)
 저장 시각(UTC)
-
-Saved by
-저장한 사람
 
 Schedule Health: {}\n
 공정표 건전성: {}\n
@@ -50574,14 +51210,26 @@ Showing the newest {} versions.
 Submission Pack {}\n
 제출 패키지 {}\n
 
+The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
+시트의 실제 시작이 {}이므로 아직 이 잔여를 받을 수 없습니다. 조치 방법은 실제 시작 행을 참조하십시오.
+
+The Actual Start on the sheet {}, so this finish cannot be taken yet: see the Actual Start row for what to do.
+시트의 실제 시작이 {}이므로 아직 이 종료를 받을 수 없습니다. 조치 방법은 실제 시작 행을 참조하십시오.
+
 The XER file for project {} is attached.\n\n
 프로젝트 {}의 XER 파일을 첨부합니다.\n\n
+
+The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
+최장 경로를 사용할 수 없습니다. 이 프로젝트는 총여유로 주공정 액티비티를 찾습니다. 일정 계산 옵션 critical_method를 longest_path로 설정하고 일정을 다시 계산한 후 최장 경로를 읽으십시오.
 
 The request stopped before the server answered. Close this window and open it again.
 서버가 응답하기 전에 요청이 중단되었습니다. 이 창을 닫고 다시 여십시오.
 
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 이 버전: 자원 투입량 및 단가와 액티비티 자원 비용의 기간별 잔여 자원 비용, 별도의 자원 평준화 미리 보기/확정/내보내기/복구, 프로젝트, WBS, 액티비티, 부호 있는 작업 시간 래그를 가진 FS/SS/FF/SF 연관관계, 주간 근무 교대조와 명시적 날짜별 재정의, 날짜와 여유, 리비전 이력, 로컬 백업, SAM 프로젝트/CSV 교환, 원본 파일을 보관하는 XER 가져오기, XER 내보내기.
+
+WBS {}{}
+WBS {}{}
 
 {} It is {} now.
 {} 현재는 {}입니다.
@@ -50606,120 +51254,3 @@ This version: dated remaining resource costs in Resources Units & Prices and Act
 
 {} started, {} finished, {} moved on{}
 착수 {}, 완료 {}, 진행 {}{}
-
-The project finishes on {}.
-프로젝트는 {}에 종료됩니다.
-
-The project still finishes on {}.
-프로젝트는 여전히 {}에 종료됩니다.
-
-The project finishes on {}, 1 day later than before ({}).
-프로젝트는 {}에 종료되며, 이전보다 1일 늦습니다({}).
-
-The project finishes on {}, 1 day earlier than before ({}).
-프로젝트는 {}에 종료되며, 이전보다 1일 빠릅니다({}).
-
-The project finishes on {}, {} days later than before ({}).
-프로젝트는 {}에 종료되며, 이전보다 {}일 늦습니다({}).
-
-The project finishes on {}, {} days earlier than before ({}).
-프로젝트는 {}에 종료되며, 이전보다 {}일 빠릅니다({}).
-
-That is after its Must Finish By date, {}.
-이는 완료 기한 {} 이후입니다.
-
-No activity finishes on another day.
-종료일이 바뀌는 액티비티가 없습니다.
-
-Finish later: {}. Finish earlier: {}.
-종료 늦어짐: {}. 종료 빨라짐: {}.
-
-Became critical: {}. No longer critical: {}.
-주공정이 됨: {}. 주공정에서 벗어남: {}.
-
-Show every value that changes ({})
-바뀌는 값 모두 표시({})
-
-Finish now
-현재 종료
-
-Float before
-이전 여유
-
-Float now
-현재 여유
-
-The {} largest of {} are listed.
-변경 {1}건 중 가장 큰 {0}건을 표시합니다.
-
-Scheduled. The finish moved from {} to {}. The new dates show for everybody.
-일정이 계산되었습니다. 종료일이 {}에서 {}(으)로 이동했습니다. 새 날짜는 모두에게 표시됩니다.
-
-1 relationship
-연관관계 1개
-
-1 duration
-기간 1개
-
-1 constraint
-제약조건 1개
-
-1 calendar
-달력 1개
-
-1 WBS place
-WBS 위치 1개
-
-1 name
-이름 1개
-
-{} loops
-순환 {}개
-
-{} rates
-단가 {}개
-
-1 sheet
-시트 1개
-
-{} sheets
-시트 {}개
-
-{} highlighted
-강조 표시 {}개
-
-{} hours
-{}시간
-
-{} bytes
-{}바이트
-
-{} copy
-{} 복사본
-
-{} calendar
-{} 달력
-
-{} baseline
-기준공정 {}
-
-{} current
-현재 {}
-
-{} delta
-{} 차이
-
-{} total
-합계 {}
-
-{} unknown
-알 수 없음 {}개
-
-{} toolbar
-{} 도구 모음
-
-{} changed
-{} 변경됨
-
-1 link
-연관관계 1개

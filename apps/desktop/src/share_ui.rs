@@ -246,7 +246,7 @@ fn anyone_else(ui: &mut egui::Ui, sharing: &Sharing) -> Option<Change> {
 }
 
 /// Opening an address: who asked, and the answer on its way.
-pub(crate) struct Following { origin: String, token: String, answer: Receiver<Result<(Option<String>, String), String>> }
+pub(crate) struct Following { origin: String, target: Target, answer: Receiver<Result<(Option<String>, String), String>> }
 
 impl App {
     /// The open project is on a server that can share it.
@@ -287,6 +287,16 @@ impl App {
     /// Opens what an address points at. A link opens as the person who is signed in to that server; without a sign-in it
     /// opens for looking, and where that is not possible the sign-in window comes first.
     pub(crate) fn open_target(&mut self, origin: String, target: Target, ctx: &egui::Context) -> Result<(), String> {
+        // A server of a company SAM Cloud signed this person in to: the sign-in comes from there, as in Open Project.
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Target::Project(id) = &target && sam_lan_client::cloud_app::knows(&origin) {
+            let (server, project) = (origin.clone(), id.clone());
+            let answer = spawn("sam-cloud-enter", ctx, job!(move { sam_lan_client::cloud_app::with_server(&server, Client::project_catalog).map(|_| (None, project)) }))
+.map_err(|error| format!("Could not start the request: {error}"))?;
+            self.following_link = Some(Following { origin, target, answer });
+            self.report(Ok("Opening the project…".into()));
+            return Ok(());
+        }
         let token = match target {
             Target::Project(id) if Client::from_env(&origin).is_ok() => { self.request(Action::OpenShared { origin, id }, ctx); return Ok(()) }
             Target::Project(_) => { self.sign_in_for(origin, target, None); return Ok(()) }
@@ -304,7 +314,7 @@ impl App {
             }
             wait!(Client::visit_link(&server, &secret)).map(|(account, project)| (Some(account), project))
         })).map_err(|error| format!("Could not start the request: {error}"))?;
-        self.following_link = Some(Following { origin, token, answer });
+        self.following_link = Some(Following { origin, target: Target::Link(token), answer });
         self.report(Ok("Opening the project…".into()));
         Ok(())
     }
@@ -317,14 +327,14 @@ impl App {
             Err(TryRecvError::Empty) => return ctx.request_repaint_after(std::time::Duration::from_millis(100)),
             Err(TryRecvError::Disconnected) => Err("The request stopped before the server answered. Try again.".into()),
         };
-        let Some(Following { origin, token, .. }) = self.following_link.take() else { return };
+        let Some(Following { origin, target, .. }) = self.following_link.take() else { return };
         match answer {
             Ok((visitor, id)) => {
-                self.visited = visitor.is_some().then_some(token);
+                self.visited = match target { Target::Link(token) if visitor.is_some() => Some(token), _ => None };
                 if let Some(account) = visitor { crate::sign_in_ui::remember(&origin, &account); }
                 self.request(Action::OpenShared { origin, id }, ctx);
             }
-            Err(error) => self.sign_in_for(origin, Target::Link(token), Some(error)),
+            Err(error) => self.sign_in_for(origin, target, Some(error)),
         }
     }
 

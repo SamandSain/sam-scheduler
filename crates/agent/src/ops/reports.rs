@@ -244,7 +244,7 @@ fn register_window_analysis(builder: &mut Builder) {
                     *path = context.input_path(path)?.display().to_string();
                 }
             }
-            show(sam_commands::window_analysis::run_plain(&analysis, opened.store()))
+            show(sam_commands::window_analysis::run_plain(&analysis, opened.store()).and_then(|report| sam_commands::window_analysis::export::without_folders(&report)))
         }),
     });
 }

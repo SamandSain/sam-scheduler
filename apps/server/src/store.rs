@@ -21,6 +21,7 @@ mod project_checker;
 /// Enterprise data shared by the server's projects: one Commit changes it in every project that holds it.
 mod shared_enterprise;
 pub(crate) use company::authorize_company_actor;
+pub(crate) use catalog::LISTING_FORMAT;
 pub(crate) const COMPANY_BATCH_LOCK: i64 = migration::BATCH_LOCK;
 #[cfg(test)]
 mod authz_tests;
@@ -119,6 +120,10 @@ pub(crate) const MIGRATIONS: &[(&str, &str)] = migrations![
     "080-project-sharing.sql",
     "081-revision-changes.sql",
     "082-history-lines.sql",
+    "083-exercises.sql",
+    "084-progress-links.sql",
+    "085-project-facts.sql",
+    "086-updates.sql",
 ];
 /// The EPS every server starts with when it has none: the namespace, and its one root node.
 pub(crate) const DEFAULT_EPS_NAMESPACE: &str = "Company";

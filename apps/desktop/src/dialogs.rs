@@ -408,6 +408,8 @@ pub enum Dialog {
     ChangePassword(Box<crate::password_ui::ChangePassword>),
     /// Who can open the project, and its link (share_ui.rs).
     Share(Box<crate::share_ui::Share>),
+    Exercises(Box<crate::exercises_ui::Window>),
+    ProgressLinks(Box<crate::progress_links_ui::Window>),
     /// Who changed what in the open shared project, and bringing a version back (history_ui.rs).
     ProjectHistory(Box<crate::history_ui::History>),
     SharedDuration { id: String, hours: crate::compat_fields::DurationEdit },
@@ -1936,8 +1938,14 @@ impl App {
                     crate::dialog_help::topic_text(ui, "dlg-open");
                 },
                 Dialog::Welcome => {
-                    let choice = crate::welcome_ui::show(ui, self.projects.items.iter().any(|row| !row.group));
+                    let last = match self.last_shared.clone() {
+                        Some(shared) => Some((Action::OpenTarget { origin: shared.origin, target: sam_domain::sharing::Target::Project(shared.id) }, shared.name)),
+                        None => self.recent_projects.iter().find_map(|id| self.projects.items.iter().find(|row| !row.group && &row.id == id))
+.map(|row| (Action::Open(row.id.clone()), if row.name.trim().is_empty() { row.id.clone() } else { row.name.clone() })),
+                    };
+                    let choice = crate::welcome_ui::show(ui, self.projects.items.iter().any(|row| !row.group), last.as_ref().map(|(_, name)| name.as_str()));
                     match choice {
+                        Some(crate::welcome_ui::Choice::Last) => { action = last.map(|(open, _)| open); close = true; }
                         Some(crate::welcome_ui::Choice::New) => { action = Some(Action::New); close = true; }
                         Some(crate::welcome_ui::Choice::Open) => replacement = Some(Dialog::OpenProject),
                         Some(crate::welcome_ui::Choice::OpenShared) => {
@@ -2211,6 +2219,18 @@ impl App {
                 },
                 Dialog::Share(window) => {
                     (close, outcome) = window.show(ui, ctx);
+                },
+                Dialog::ProgressLinks(window) => {
+                    let shown = window.show(ui, ctx);
+                    (close, outcome) = (shown.close, shown.outcome);
+                    if let Some(known) = shown.known { self.progress_links.links = known; }
+                    if let Some((link, sent)) = shown.answers { replacement = Some(Dialog::ProgressImport(Box::new(crate::progress_sheet_ui::ProgressImport::from_phone(self, link, sent)))); }
+                },
+                Dialog::Exercises(window) => {
+                    let shown = window.show(ui, ctx);
+                    (close, outcome) = (shown.close, shown.outcome);
+                    if let Some(known) = shown.known { self.exercises.exercises = Some(known); }
+                    if let Some(next) = shown.action { action = Some(next); }
                 },
                 #[cfg(not(target_arch = "wasm32"))]
                 Dialog::OpenPlaces(window) => {
@@ -3334,9 +3354,9 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
             }
             });
             });
-            // Every dialog's Help button: one shared button in this frame.
             let in_sight = column_bottom(ui).is_some_and(|bottom| bottom <= ui.ctx().content_rect().bottom());
             ui.ctx().data_mut(|d| d.insert_temp(beside, in_sight));
+            // Every dialog's Help button: one shared button in this frame.
             crate::dialog_help::footer(ui, &dialog);
             column_reserve(ui);
             crate::dialog_help::set_current(ui.ctx(), None);
@@ -3366,7 +3386,7 @@ let made=sam_exchange::project_export::export_dictionary(&doc,export_date,curren
             // A window that offers several actions stays open after each one (the Report Wizard's last step saves the
             // Expense Categories and Cost Accounts managers and Edit > Replace (Find Next, Replace and Replace All leave it open) are such windows too: The standard behaviour keeps them open after each Add, and the staged
             // change's Review comes back to them when it is confirmed (tfD2).
-            if result.is_ok() && !kept_list && !matches!(&dialog, Dialog::ActivityFields { .. } | Dialog::ExpenseCategories { .. } | Dialog::CostAccounts { .. } | Dialog::FindReplace { .. } | Dialog::Find { .. } | Dialog::ReportWizard { .. } | Dialog::ReportBatches { .. } | Dialog::Columns { .. } | Dialog::Filters { .. } | Dialog::FilterEdit { .. } | Dialog::ViewBars { .. } | Dialog::ViewTimeScale { .. } | Dialog::ViewTableFont { .. } | Dialog::Eps(_) | Dialog::GroupLevel(_) | Dialog::Accounts(_) | Dialog::AdminPreferences(_) | Dialog::UserPreferences(_) | Dialog::Currencies(_) | Dialog::AdminCategories(_) | Dialog::ProjectAccess(_) | Dialog::WbsEarnedValue(_) | Dialog::ProjectCopyDelete(_) | Dialog::WorkOffline(_) | Dialog::RecordMerge(_) | Dialog::LdapSettings(_) | Dialog::LdapSignIn(_) | Dialog::SignIn(_) | Dialog::Share(_) | Dialog::FundingDictionary(_) | Dialog::Reflections(_) | Dialog::GlobalChangeRules(_) | Dialog::Calendar { .. } | Dialog::GlobalCalendars(_) | Dialog::TopDown { .. }) {
+            if result.is_ok() && !kept_list && !matches!(&dialog, Dialog::ActivityFields { .. } | Dialog::ExpenseCategories { .. } | Dialog::CostAccounts { .. } | Dialog::FindReplace { .. } | Dialog::Find { .. } | Dialog::ReportWizard { .. } | Dialog::ReportBatches { .. } | Dialog::Columns { .. } | Dialog::Filters { .. } | Dialog::FilterEdit { .. } | Dialog::ViewBars { .. } | Dialog::ViewTimeScale { .. } | Dialog::ViewTableFont { .. } | Dialog::Eps(_) | Dialog::GroupLevel(_) | Dialog::Accounts(_) | Dialog::AdminPreferences(_) | Dialog::UserPreferences(_) | Dialog::Currencies(_) | Dialog::AdminCategories(_) | Dialog::ProjectAccess(_) | Dialog::WbsEarnedValue(_) | Dialog::ProjectCopyDelete(_) | Dialog::WorkOffline(_) | Dialog::RecordMerge(_) | Dialog::LdapSettings(_) | Dialog::LdapSignIn(_) | Dialog::SignIn(_) | Dialog::Share(_) | Dialog::Exercises(_) | Dialog::ProgressLinks(_) | Dialog::FundingDictionary(_) | Dialog::Reflections(_) | Dialog::GlobalChangeRules(_) | Dialog::Calendar { .. } | Dialog::GlobalCalendars(_) | Dialog::TopDown { .. }) {
                 close = true;
             }
             self.report(result);

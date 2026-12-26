@@ -617,7 +617,10 @@ impl Store {
                         let roots = canonical_roots(request)?;
                         tx.execute("UPDATE sam_project_memberships SET resource_roots = $3, granted_by_obs = NULL WHERE project_id = $1 AND account_id = $2", &[&project, &id, &roots]).await?;
                     }
-                    "set-seat" => seats::save_seat(&tx, id, &preview.after.seat).await?,
+                    "set-seat" => {
+                        seats::save_seat(&tx, id, &preview.after.seat).await?;
+                        if preview.after.seat == seats::VIEWER { crate::organization::became_viewer(&tx, id, &actor.id).await?; }
+                    }
                     "make-admin" => { tx.execute("INSERT INTO sam_admins (account_id) VALUES ($1)", &[&id]).await?; }
                     "remove-admin" => { tx.execute("DELETE FROM sam_admins WHERE account_id = $1", &[&id]).await?; }
                     _ => return Err(Failure::Invariant("Unknown staged account action.")),

@@ -381,6 +381,9 @@ predecessor and successor
 &Change
 変更
 
+{}: not summarized: {}
+{}: 集計していません: {}
+
 &Schedule
 スケジュール計算
 
@@ -2799,6 +2802,9 @@ Auto-numbering unavailable: {}. Enter an Activity ID manually or edit the projec
 Reset All Toolbars
 すべてのツールバーをリセット
 
+{} toolbar
+{}ツールバー
+
 ID or name
 IDまたは名称
 
@@ -2819,6 +2825,15 @@ Open one project by itself to share it.
 
 Only a project on your SAM server can be shared. File > Export sends a copy of this one.
 共有できるのはSAMサーバー上のプロジェクトのみです。ファイル > エクスポート で、このプロジェクトのコピーを送れます。
+
+You can look at this project and not change it.
+このプロジェクトは閲覧できますが、変更できません。
+
+Open one project by itself to ask for its progress.
+進捗を依頼するには、プロジェクトを1つだけ開いてください。
+
+Progress by phone needs a project on a SAM server, so the site can reach it. Export Progress Sheet makes an Excel sheet to send instead.
+スマホで進捗報告には、現場から接続できるようにSAMサーバー上のプロジェクトが必要です。代わりに「進捗シートをエクスポート」でExcelシートを作成して送れます。
 
 Zoom To Best Fit works on the Activity Network.
 「全体を画面に合わせる」はアクティビティネットワークで使えます。
@@ -4464,6 +4479,15 @@ Activity ID
 Presence
 有無
 
+{} baseline
+ベースラインの{}
+
+{} current
+現在の{}
+
+{} delta
+{}の差分
+
 Baseline Comparison: {}
 ベースライン比較: {}
 
@@ -5259,9 +5283,6 @@ An administrator ends someone else's exclusive access or check-out
 Circular Relationships: {}
 循環リレーションシップ: {}
 
-Delete Relationship...
-リレーションシップを削除...
-
 No relationships go round in a loop, so the project can be scheduled (F9).
 ループになっているリレーションシップはないため、プロジェクトをスケジュール計算できます(F9)。
 
@@ -5285,6 +5306,9 @@ Delete the picked relationship. Undo brings it back.
 
 Copied. Paste it into an email or a sheet.
 コピーしました。メールや表に貼り付けてください。
+
+{} loops
+ループ {} 件
 
 {} can't be scheduled: its relationships make {}. In a loop each activity waits for the next, so none of them can start. Change or delete one relationship in each loop.
 {} はスケジュール計算できません。リレーションシップが {} を作っています。ループ内では各アクティビティが次のアクティビティを待つため、どれも開始できません。各ループのリレーションシップを1つ変更または削除してください。
@@ -5333,9 +5357,6 @@ Why the one in red: {}
 
 Could not start the request: {}
 要求を開始できませんでした: {}
-
-Copy to This &Computer...
-このコンピューターにコピー...
 
 Link copied. It opens for the people who have this project.
 リンクをコピーしました。このプロジェクトを持つ人は開けます。
@@ -5414,6 +5435,9 @@ Open several projects together, so their links and resources show at once
 
 Choose who can open this project, and what they can do
 このプロジェクトを開ける人と、その人ができることを選びます
+
+Copy to This &Computer...
+このコンピューターにコピー...
 
 Puts a copy of this project on this computer
 このプロジェクトのコピーをこのコンピューターに置きます
@@ -8304,9 +8328,6 @@ Enter the working days as a number from 0 to 1000.
 Trace Driving Path: {}
 ドライビングパスのトレース: {}
 
-Export...
-エクスポート...
-
 Choose an activity, then Trace.
 アクティビティを選んでから「トレース」を押してください。
 
@@ -9399,14 +9420,14 @@ A project with that ID already exists. Import does not overwrite existing projec
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {}({}): アクティビティ {} 件、リレーションシップ {} 件、カレンダー {} 件、サマリータスク(WBS) {} 件
 
+{} bytes
+{} バイト
+
 {} resources, {} assignments, {} rate rows and {} recurring exceptions
 リソース {} 件、割り当て {} 件、単価行 {} 件、繰り返し例外 {} 件
 
 {} resources and {} assignments; notes kept: {} activity notebook notes, {} resource notes
 リソース {} 件、割り当て {} 件。メモは保持: アクティビティのノートブックメモ {} 件、リソースのメモ {} 件
-
-Not imported: {} ({})
-インポートしませんでした: {}({})
 
 The schedule can be calculated.
 スケジュールは計算できます。
@@ -9447,6 +9468,9 @@ SAMプロジェクト、スケジュール表、元ファイル...
 This project is shared: the file is written from its saved version, not from edits you have not committed.
 このプロジェクトは共有されています。ファイルは保存済みの版から書き出され、未コミットの編集は含まれません。
 
+Fields of the file that SAM does not use: {}
+SAM が使わないファイルの項目: {}
+
 {} - Data Date {}
 {} - データ日付 {}
 
@@ -9470,6 +9494,9 @@ Change the file or settings
 
 Import Project
 プロジェクトをインポート
+
+Created {}.
+{} を作成しました。
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEFには現在のスケジュールのみが含まれます。ベースラインはSAMに残ります。
@@ -9566,6 +9593,219 @@ Preview Delete
 
 Preview Copy Across Scopes
 範囲をまたぐコピーをプレビュー
+
+Exercise
+演習
+
+Put up by
+出題者
+
+Yours
+自分の状況
+
+Handed in
+提出日時
+
+Student
+受講者
+
+Different
+相違点
+
+What
+対象
+
+Answer
+解答
+
+No answer
+解答なし
+
+Not started
+未開始
+
+Handed in {}
+提出 {}
+
+not started
+未開始
+
+working on it
+作業中
+
+Saving…
+保存しています…
+
+Exercises
+演習
+
+Reading the exercises…
+演習を読み込んでいます…
+
+The exercises could not be read.
+演習を読み込めませんでした。
+
+Nothing for the class yet. Choose New to put up an exercise.
+クラス向けの演習はまだありません。「新規」を選んで出題してください。
+
+Your teacher has not put up an exercise yet.
+講師はまだ演習を出題していません。
+
+Handing in stopped
+提出締め切り
+
+Remove {}? What the class handed in stays as their own projects.
+{} を削除しますか？ クラスが提出したものは各自のプロジェクトとして残ります。
+
+Keep it
+保持する
+
+Change Exercise
+演習の変更
+
+New Exercise
+新しい演習
+
+The class starts from
+クラスの開始プロジェクト
+
+Reading your projects…
+プロジェクトを読み込んでいます…
+
+Your answer
+あなたの解答
+
+Everybody gets a copy of the first project. The answer is a project you finished yourself; the class never sees it, and SAM compares what they hand in with it.
+全員が最初のプロジェクトのコピーを受け取ります。解答はあなた自身が完成させたプロジェクトです。クラスには表示されず、SAM が提出物をこれと比較します。
+
+Give the exercise a name.
+演習に名前を付けてください。
+
+Choose the project the class starts from.
+クラスが開始に使うプロジェクトを選んでください。
+
+&Save
+保存
+
+What was handed in could not be read.
+提出物を読み込めませんでした。
+
+Reading what was handed in…
+提出物を読み込んでいます…
+
+Nobody is in this class yet. Invite them on your company's Team page.
+このクラスにはまだ誰もいません。会社のチームページで招待してください。
+
+&Open Copy
+コピーを開く
+
+Pick somebody who has started.
+開始した人を選んでください。
+
+Opens what this person works on, to look at it or to write a comment
+この人の作業内容を開き、確認やコメントができます
+
+&Export to Excel
+Excelにエクスポート
+
+There is nothing to export yet.
+エクスポートするものはまだありません。
+
+&Refresh
+更新
+
+Export to Excel
+Excelにエクスポート
+
+Has worked on it since. What was handed in counts.
+その後も作業しています。評価されるのは提出した内容です。
+
+The answer finishes {}.
+解答の終了日は {} です。
+
+Has not started.
+まだ開始していません。
+
+Is working on it. What is handed in shows here.
+作業中です。提出されるとここに表示されます。
+
+This exercise has no answer to compare with. Choose Change to give it one.
+この演習には比較する解答がありません。「変更」を選んで設定してください。
+
+Comparing with the answer…
+解答と比較しています…
+
+The same as the answer.
+解答と同じです。
+
+It is open already.
+すでに開いています。
+
+&Start
+開始
+
+Pick an exercise.
+演習を選んでください。
+
+This exercise is closed.
+この演習は締め切られています。
+
+Makes your own copy and opens it
+自分用のコピーを作成して開きます
+
+Start it first.
+先に開始してください。
+
+Save your changes first.
+先に変更を保存してください。
+
+You handed this in, and nothing has changed since.
+提出済みで、その後の変更はありません。
+
+&Hand In
+提出
+
+Your teacher sees it as it is saved now. You can hand it in again later
+講師には現在保存されている内容が表示されます。後で再提出できます
+
+&Results
+結果
+
+Who handed in, and what is different from your answer
+誰が提出したか、解答と何が違うか
+
+&New...
+新規...
+
+Chan&ge...
+変更...
+
+S&top Handing In
+提出を締め切る
+
+Nobody can start it or hand it in any more
+誰も開始も提出もできなくなります
+
+&Open Again
+再開する
+
+The class can start it and hand it in again
+クラスは再び開始と提出ができます
+
+Re&move...
+削除...
+
+Class
+クラス
+
+Hand In
+提出
+
+Your teacher sees this project as it is saved now. You can hand it in again later
+講師にはこのプロジェクトの現在保存されている内容が表示されます。後で再提出できます
+
+The exercises of your class
+あなたのクラスの演習
 
 Unknown category: {}
 不明なカテゴリ: {}
@@ -10106,9 +10346,6 @@ H&ighlight activities in current layout which match criteria
 
 Ap&ply
 適用
-
-&New...
-新規...
 
 Pick a Global, User Defined or layout filter. The Default filters stay.
 グローバル、ユーザー定義、またはレイアウトのフィルターを選んでください。既定のフィルターは残ります。
@@ -11901,6 +12138,18 @@ Sharing a project
 Share (at the right end of the menu bar, or File > Share Project) chooses who can open the project you have open on your server, and each choice is saved at once. The project belongs to whoever made it; that person and administrators can share it, and editors too when Editors can share this project is on.\n\nA Viewer sees the schedule and everybody's changes as they are made. A Commenter also comments on activities. An Editor also changes the schedule. Restricted means only the people listed, and your team where the whole team opens every project, can open it. With the link open to anyone, whoever has it can look without signing in, and signs in to comment or edit. Closing the link ends it for good; the next one is new.\n\nPeople outside your team see no costs and rates unless you turn that on, and an editor who does not see them cannot change resources, costs or baselines. Remove takes the project away at once, also from somebody who has it open.\n\nCopy Link copies the project's address. Paste it into Open Shared Project, or open it in a browser. What others share with you is under Open Project, Display: Shared with me.
 「共有」(メニューバーの右端、または ファイル > プロジェクトを共有)で、サーバー上で開いているプロジェクトを開ける人を選びます。各選択はすぐに保存されます。プロジェクトは作成者のもので、作成者と管理者が共有できます。「編集者もこのプロジェクトを共有できる」がオンの場合は編集者も共有できます。\n\n閲覧者は、スケジュールと全員の変更を随時確認できます。コメント投稿者は、アクティビティにコメントもできます。編集者はスケジュールも変更できます。「限定」では、一覧の人と、チーム全員がすべてのプロジェクトを開ける場合のチームだけが開けます。リンクを誰にでも公開すると、リンクを持つ人はサインインせずに閲覧でき、コメントや編集にはサインインが必要です。リンクを閉じると完全に無効になり、次のリンクは新しくなります。\n\nチーム外の人には、表示をオンにしない限りコストと単価は見えません。それらが見えない編集者は、リソース、コスト、ベースラインを変更できません。「削除」はプロジェクトへのアクセスを直ちに取り消し、開いている人も対象です。\n\n「リンクをコピー」はプロジェクトのアドレスをコピーします。「共有プロジェクトを開く」に貼り付けるか、ブラウザーで開いてください。他の人があなたと共有したものは、「プロジェクトを開く」の「表示: 自分と共有」にあります。
 
+Progress by phone
+スマホで進捗報告
+
+File > Progress by Phone asks somebody on the site how the work is going. It needs a project on a SAM server.\n\nChoose New, write who it is for and which activities to ask about, and choose Make Link. The link is copied; paste it into a message. Whoever opens it on a phone needs no app and no account. They see the names and dates of those activities, grouped as in the WBS, and nothing else of the project: no costs, no resources, no other activities. They tap Started or Finished, change the day if it was not today, say how many working days are left, add a note, and send. Without a signal the taps stay on the phone until they can be sent.\n\nAn answer changes nothing by itself. Progress (1) appears at the right end of the menu bar, and Look Over shows each value beside what the project has, as Import Progress Sheet does: what changes, what is unchanged and what needs you. When an actual date is after the data date, SAM offers to move the data date first. While people work in the project together, Apply saves the changes; otherwise it sends them to Review Changes. Notes go into each activity's Notebook.\n\nThe same link can be used again until it ends after 14 days. It no longer asks about what is done. Stop Link ends it at once. Activities whose progress comes from resource assignments or from other activities are not asked about.
+ファイル > スマホで進捗報告 は、現場の人に作業の状況をたずねます。SAMサーバー上のプロジェクトが必要です。\n\n「新規」を選び、宛先とたずねるアクティビティを指定して、「リンクを作成」を選びます。リンクはコピーされるので、メッセージに貼り付けてください。スマホで開く人には、アプリもアカウントも不要です。表示されるのは対象アクティビティの名前と日付(WBSごとにグループ化)だけで、コスト、リソース、他のアクティビティなど、プロジェクトのほかの内容は見えません。相手は「開始した」または「終わった」をタップし、今日でなければ日付を変え、残りの作業日数を入力し、メモを追加して送信します。電波がないときは、送信できるまで入力内容はスマホに残ります。\n\n回答だけでは何も変わりません。メニューバーの右端に「進捗 (1)」が表示され、「内容を確認」では「進捗シートをインポート」と同じように、各値をプロジェクトの値と並べて表示します。変更されるもの、変更がないもの、対応が必要なものがわかります。実績日がデータ日付より後の場合、SAMは先にデータ日付を移動することを提案します。複数の人がプロジェクトで同時に作業している間は、「適用」で変更が保存されます。それ以外の場合は「変更の確認」に送られます。メモは各アクティビティのノートブックに入ります。\n\n同じリンクは、14日後に終了するまで何度でも使えます。完了した作業はたずねなくなります。「リンクを停止」ですぐに終了できます。進捗がリソース割り当てや他のアクティビティから決まるアクティビティは、たずねません。
+
+Exercises for a class
+クラス向けの演習
+
+On a SAM server where people open only their own projects, an administrator is the teacher and everybody else with an editor place is the class. Exercises are in Open Project, and at the right end of the menu bar beside History.\n\nThe teacher chooses New, gives the exercise a name and picks the project the class starts from. The answer is a project the teacher finished; the class never sees it. Stop Handing In closes an exercise, and Remove takes it off the list. Either way the class keeps its projects.\n\nEach student chooses Start, which makes a copy of their own and opens it, works on it as on any project, and presses Hand In. The version saved at that moment counts. Working on and handing in again is possible while the exercise is open.\n\nResults lists the class: who handed in and when, when their project finishes, and what is different from the answer. An activity is matched by its name, or by its ID when the names differ, so it does not matter in what order somebody typed them. Compared are activities, relationships and lags, durations, constraints, calendars, activity types, resource assignments, progress, WBS places, names, and the project's start, data date and must finish date. Pick a student to see each difference. Open Copy opens their project. Export to Excel writes the class and every difference to a workbook.
+各自が自分のプロジェクトだけを開ける SAM サーバーでは、管理者が講師、編集者の席を持つほかの全員がクラスになります。演習は「プロジェクトを開く」と、メニューバー右端の「履歴」の隣にあります。\n\n講師は「新規」を選び、演習に名前を付けて、クラスが開始に使うプロジェクトを選びます。解答は講師が完成させたプロジェクトで、クラスには表示されません。「提出を締め切る」で演習を終了し、「削除」で一覧から外します。どちらの場合もクラスのプロジェクトは残ります。\n\n受講者は「開始」を選ぶと自分用のコピーが作成されて開きます。通常のプロジェクトと同じように作業し、「提出」を押します。評価されるのはその時点で保存されている内容です。演習が受付中の間は、作業を続けて再提出できます。\n\n「結果」にはクラスが一覧表示されます。誰がいつ提出したか、そのプロジェクトがいつ終了するか、解答と何が違うかがわかります。アクティビティは名称で照合し、名称が違う場合は ID で照合するため、入力した順番は関係ありません。比較するのは、アクティビティ、リレーションシップとラグ、所要期間、制約、カレンダー、アクティビティタイプ、リソース割り当て、進捗、WBS の位置、名称、プロジェクトの開始日、データ日付、必達終了日です。受講者を選ぶと相違点がすべて表示されます。「コピーを開く」でその人のプロジェクトを開きます。「Excelにエクスポート」はクラスとすべての相違点をブックに書き出します。
+
 History of a shared project
 共有プロジェクトの履歴
 
@@ -12468,6 +12717,9 @@ Children aligned {} {}
 Chart box template: {}
 チャートボックステンプレート: {}
 
+{} copy
+{} のコピー
+
 This server is older than your SAM. It lists the versions, and says what changed in them once it is updated.
 このサーバーはお使いの SAM より古いバージョンです。バージョンは一覧表示されますが、変更内容はサーバーを更新すると表示されます。
 
@@ -12528,9 +12780,6 @@ Version {} is back, saved as version {}. Schedule to get its dates.
 History: {}
 履歴: {}
 
-Saving…
-保存しています…
-
 This is the project as it is now.
 これは現在のプロジェクトの状態です。
 
@@ -12551,9 +12800,6 @@ When
 
 Who
 変更者
-
-What
-対象
 
 Reading what changed…
 変更内容を読み込んでいます…
@@ -13323,11 +13569,14 @@ The commit receipt did not confirm the schedule. Refresh before retrying.
 Shared project committed. The next action failed: {}
 共有プロジェクトをコミットしました。次の操作が失敗しました: {}
 
-Scheduled. The new dates show for everybody.
-スケジュール計算しました。新しい日付は全員に表示されます。
-
 Shared project committed.
 共有プロジェクトをコミットしました。
+
+Scheduled. The finish moved from {} to {}. The new dates show for everybody.
+スケジュール計算が完了しました。終了日は {} から {} に移りました。新しい日付は全員に表示されます。
+
+Scheduled. The new dates show for everybody.
+スケジュール計算しました。新しい日付は全員に表示されます。
 
 Refresh to check the current shared version.
 現在の共有バージョンを確認するには更新してください。
@@ -14099,6 +14348,9 @@ Find: {}
 
 {} of {} activities
 {} / {} 件のアクティビティ
+
+{} highlighted
+ハイライト {} 件
 
 Clear Find
 検索をクリア
@@ -15513,9 +15765,6 @@ Open a project: the progress line belongs to its Activities layout.
 Open a project to export its Activities table.
 アクティビティ表をエクスポートするには、プロジェクトを開いてください。
 
-Export to Excel
-Excelにエクスポート
-
 Exported {} rows to {}
 {} 行を {} にエクスポートしました
 
@@ -15698,9 +15947,6 @@ EPS ID {} はすでに存在します。
 
 New Project
 新規プロジェクト
-
-Created {}.
-{} を作成しました。
 
 Created {}. Could not refresh the project list: {}
 {} を作成しました。プロジェクト一覧を更新できませんでした: {}
@@ -16020,6 +16266,9 @@ No projects listed yet.
 Nobody has shared a project with you on this server yet.
 このサーバーで、あなたとプロジェクトを共有した人はまだいません。
 
+You have no projects here yet. Choose Exercises to start one.
+ここにはまだプロジェクトがありません。「演習」を選んで始めてください。
+
 No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Shared Project...
 このアカウントに公開されている共有プロジェクトはありません。管理者が 管理 > プロジェクトアクセス... でアクセスを付与するか、「新規共有プロジェクト...」で作成してください。
 
@@ -16031,6 +16280,9 @@ Select two or more projects to open together.
 
 &New Project...
 新規プロジェクト...
+
+E&xercises...
+演習...
 
 Check &Lock
 ロックを確認
@@ -17580,14 +17832,14 @@ A page is too short for one row at this scale; lower the scale or the margins.
 The margins, header and footer leave less than one inch of paper to print on.
 余白、ヘッダー、フッターで、印刷できる用紙の範囲が1インチ未満になっています。
 
+Page [page_number] of [total_pages]
+ページ [page_number] / [total_pages]
+
 Checked
 確認者
 
 Approved
 承認者
-
-Page [page_number] of [total_pages]
-ページ [page_number] / [total_pages]
 
 Picture
 画像
@@ -18051,6 +18303,99 @@ Costs and units are not calculated. Actual Duration is entered on the source rul
 Actual dates and units stay as entered. No historical distribution is inferred.
 実績日と実績数量は入力したままです。過去の配分は推定しません。
 
+Sent to
+送信先
+
+Asked
+依頼日
+
+1 activity, {}
+1件のアクティビティ、{}
+
+{} activities, {}
+{}件のアクティビティ、{}
+
+Looked over
+確認済み
+
+No answer yet
+未回答
+
+Ended without an answer
+回答なしで終了
+
+The link for {} is copied. Paste it into a message to them.
+{}宛てのリンクをコピーしました。相手へのメッセージに貼り付けてください。
+
+Progress by Phone
+スマホで進捗報告
+
+Nobody was asked yet. Choose New, send the link, and the answers come back here.
+まだ誰にも依頼していません。「新規」を選んでリンクを送ると、回答がここに届きます。
+
+Reading the questions…
+質問を読み込んでいます…
+
+The questions could not be read.
+質問を読み込めませんでした。
+
+&Look Over...
+内容を確認...
+
+There is no answer yet.
+まだ回答はありません。
+
+What the answers would change. Nothing changes before you accept it
+回答で変わる内容。承認するまで何も変更されません
+
+&Copy Link
+リンクをコピー
+
+This link no longer works.
+このリンクは使えなくなりました。
+
+&Stop Link
+リンクを停止
+
+Nobody can open it any more. What was answered stays
+もう誰も開けません。回答済みの内容は残ります
+
+Ask for Progress
+進捗を依頼
+
+Who is it for?
+宛先はどなたですか？
+
+Marco, site superintendent
+Marco、現場監督
+
+Unfinished work starting by {}
+{}までに開始する未完了の作業
+
+All unfinished work
+未完了の作業すべて
+
+The activities chosen in Activities ({})
+「アクティビティ」で選択したアクティビティ({})
+
+They open the link on their phone, without an app or an account, and tap Started or Finished. They see the names and dates of these activities and nothing else. The link works for 14 days, and nothing changes until you have looked it over.
+相手はアプリもアカウントもなしでスマホからリンクを開き、「開始した」または「終わった」をタップします。表示されるのはこれらのアクティビティの名前と日付だけです。リンクは14日間有効で、内容を確認するまで何も変わりません。
+
+&Make Link
+リンクを作成
+
+Write who it is for.
+宛先を入力してください。
+
+This server is older than your SAM. Progress by phone works once it is updated.
+このサーバーはお使いのSAMより古いバージョンです。サーバーが更新されると、スマホで進捗報告を使えます。
+
+Progress ({})
+進捗 ({})
+
+Somebody on the site sent progress. Look it over
+現場から進捗が届きました。内容を確認してください
+
 Import Progress Sheet
 進捗シートをインポート
 
@@ -18075,9 +18420,6 @@ Actual Start, Actual Finish, Remaining Duration
 A notes column
 メモ列
 
-&Save
-保存
-
 Choose at least one kind of cell to fill, and the file.
 入力するセルの種類を1つ以上と、ファイルを選んでください。
 
@@ -18090,6 +18432,9 @@ Bring in the filled-in Excel sheet with Browse..., then Read Sheet. SAM shows wh
 Bring the sheet in with Browse... first.
 先に「参照...」でシートを取り込んでください。
 
+Progress from {}
+{}からの進捗
+
 Belongs to
 所属
 
@@ -18099,8 +18444,8 @@ This project
 Not this project
 このプロジェクトではない
 
-Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
-先にデータ日付を {} に移動してください。シートの進捗はその日までです。同じ「変更の確認」に入ります。その後、スケジュール計算(F9)してください。
+Move the data date to {} first, because the progress runs to it. Then schedule (F9).
+進捗は{}までのため、先にデータ日付をその日に移動してください。その後、スケジュール計算(F9)してください。
 
 {} values change
 {} 件の値が変わります
@@ -18114,11 +18459,23 @@ Move the data date to {} first: the sheet's progress runs to it. It goes into th
 Resource assignments follow their activities
 リソース割り当てはアクティビティに従います
 
+Notes from the phone
+スマホからのメモ
+
+Notes from the sheet
+シートからのメモ
+
 &Apply...
 適用...
 
+Nothing in the answers changes this project.
+回答には、このプロジェクトを変更する内容はありません。
+
 Nothing in the sheet changes this project.
 シートには、このプロジェクトを変更するものはありません。
+
+The answers are in Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
+回答は「変更の確認」にあります。そこで確定するまで何も変わりません。その後、プロジェクトをスケジュール計算してください(F9)。
 
 The sheet's changes are in Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
 シートの変更は「変更の確認」にあります。そこで確定するまで何も変わりません。その後、プロジェクトをスケジュール計算してください(F9)。
@@ -18129,17 +18486,26 @@ Show &Every Row
 Show What &Needs You
 対応が必要なものを表示
 
+Nothing in the answers needs you.
+回答には対応が必要なものはありません。
+
 Nothing in the sheet needs you.
 シートには対応が必要なものはありません。
 
-In SAM
-SAM内
+From the site
+現場から
 
 From the sheet
 シートから
 
+In SAM
+SAM内
+
 {} {} ({}, row {}): {}
 {} {}({}、行 {}): {}
+
+It changes
+変わります
 
 Scheduling Rule Checks
 スケジュール計算ルールのチェック
@@ -19395,9 +19761,6 @@ Delete the saved report "{}"?
 Yes, delete it
 はい、削除する
 
-Keep it
-保持する
-
 CSV path
 CSVのパス
 
@@ -19914,6 +20277,9 @@ Confirm applies these values to the open project. Commit then saves them.
 Confirm applies these values to the open project in this browser.
 「確定」はこれらの値を、このブラウザーの開いているプロジェクトに適用します。
 
+Show every value that changes ({})
+変わる値をすべて表示 ({})
+
 Calculated dates are cleared by this change. Run Schedule (F9) to refresh them.
 この変更で計算日付はクリアされます。更新するにはスケジュール計算(F9)を実行してください。
 
@@ -19928,6 +20294,51 @@ Commit Conversion
 
 The conversion committed.
 変換をコミットしました。
+
+The project finishes on {}.
+プロジェクトは {} に終了します。
+
+The project still finishes on {}.
+プロジェクトの終了は {} のままです。
+
+The project finishes on {}, 1 day later than before ({}).
+プロジェクトは {} に終了します。以前より 1 日遅くなります（{}）。
+
+The project finishes on {}, 1 day earlier than before ({}).
+プロジェクトは {} に終了します。以前より 1 日早くなります（{}）。
+
+The project finishes on {}, {} days later than before ({}).
+プロジェクトは {} に終了します。以前より {} 日遅くなります（{}）。
+
+The project finishes on {}, {} days earlier than before ({}).
+プロジェクトは {} に終了します。以前より {} 日早くなります（{}）。
+
+That is after its Must Finish By date, {}.
+これは必達終了日 {} より後です。
+
+No activity finishes on another day.
+終了日が変わるアクティビティはありません。
+
+Finish later: {}. Finish earlier: {}.
+終了が遅くなる: {}。終了が早くなる: {}。
+
+Became critical: {}. No longer critical: {}.
+クリティカルになる: {}。クリティカルでなくなる: {}。
+
+Finish before
+変更前の終了
+
+Finish now
+現在の終了
+
+Float before
+変更前フロート
+
+Float now
+現フロート
+
+The {} largest of {} are listed.
+{1} 件中、変化の大きい {0} 件を表示しています。
 
 Step ID
 ステップID
@@ -20502,9 +20913,6 @@ Schedule Comparison: Results
 &Compare
 比較
 
-&Results
-結果
-
 The last comparison
 前回の比較
 
@@ -20585,9 +20993,6 @@ When cleared, the report is grouped by data type
 
 Output File
 出力ファイル
-
-Save Report...
-レポートを保存...
 
 Project finish: schedule both projects to compare their finish dates.
 プロジェクトの終了日: 終了日を比較するには、両方のプロジェクトをスケジュール計算してください。
@@ -20744,9 +21149,6 @@ How to fix
 
 Activity name
 アクティビティ名
-
-Finish before
-変更前の終了
 
 Moved by
 移動量
@@ -21110,9 +21512,6 @@ Close this window and open it again to try once more.
 
 &Done
 完了
-
-&Copy Link
-リンクをコピー
 
 Sees the schedule and everybody's changes as they are made
 スケジュールと全員の変更を随時確認できます
@@ -21768,6 +22167,15 @@ Duration % Complete
 Estimate Time to Complete (h)
 完成までの残り時間の見積り(時間)
 
+{} unknown
+不明 {} 件
+
+{} material records
+資材レコード {} 件
+
+{} assignments
+割り当て {} 件
+
 Labor planned
 労務 予定
 
@@ -21780,14 +22188,32 @@ Nonlabor planned
 Nonlabor remaining
 非労務 残り
 
-WBS {}{}
-WBS {}{}
+Late Start
+最遅開始
+
+Late Finish
+最遅終了
+
+BL Project Start
+BLプロジェクト 開始
+
+BL Project Finish
+BLプロジェクト 終了
 
 Custom fields unavailable: {}
 カスタムフィールドを利用できません: {}
 
 {} ({}): set on {} activities
 {}({}): {} 件のアクティビティに設定
+
+sum {}
+合計 {}
+
+earliest {}
+最も早い日付 {}
+
+latest {}
+最も遅い日付 {}
 
 Financial period, calendar {}
 会計期間、カレンダー {}
@@ -21833,9 +22259,6 @@ period
 
 Late and baseline dates
 最遅日とベースライン日付
-
-WBS {}: {}
-WBS {}: {}
 
 Custom fields
 カスタムフィールド
@@ -23835,11 +24258,14 @@ Publish
 Website published: {} files in {}
 Webサイトを発行しました: {1} に {0} ファイル
 
-Create a new project…
-新しいプロジェクトを作成…
-
 Open an existing project…
 既存のプロジェクトを開く…
+
+Open {}
+{} を開く
+
+Create a new project…
+新しいプロジェクトを作成…
 
 This workspace has no saved projects yet. Create one first.
 このワークスペースには保存されたプロジェクトがまだありません。先に作成してください。
@@ -23873,6 +24299,9 @@ A window analysis compares a project's schedule updates one period at a time: ho
 
 Window Analysis...
 ウィンドウ分析...
+
+Export...
+エクスポート...
 
 Note...
 メモ...
@@ -23975,9 +24404,6 @@ Behind
 
 Early
 前倒し
-
-Not started
-未開始
 
 Not in the later update
 後の更新にありません
@@ -24747,6 +25173,9 @@ Hour up
 Hour down
 時を戻す
 
+{} calendar
+{}のカレンダー
+
 Calendar for {}
 {} のカレンダー
 
@@ -24836,6 +25265,9 @@ This view is read-only.
 
 {} with a value
 {} 値あり
+
+{} total
+合計 {}
 
 Expand group
 グループを展開
@@ -24974,6 +25406,9 @@ Import Progress Sheet...
 
 Export Progress Sheet...
 進捗シートをエクスポート...
+
+Progress by Phone...
+スマホで進捗報告...
 
 Send Project...
 プロジェクトを送信...
@@ -26745,9 +27180,6 @@ BLプロジェクト 最早開始
 BL Project Expense Cost
 BLプロジェクト 経費コスト
 
-BL Project Finish
-BLプロジェクト 終了
-
 BL Project Free Float
 BLプロジェクト フリーフロート
 
@@ -26780,9 +27212,6 @@ BLプロジェクト 未開始アクティビティ
 
 BL Project Remaining Duration
 BLプロジェクト 残所要期間
-
-BL Project Start
-BLプロジェクト 開始
 
 BL Project Total Cost
 BLプロジェクト 合計コスト
@@ -28695,9 +29124,6 @@ Activity {} is not in project {}
 Select a not started or in progress activity to show its critical paths.
 クリティカルパスを表示するには、未開始か進行中のアクティビティを選んでください。
 
-The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
-最長パスは利用できません。このプロジェクトはトータルフロートでクリティカルアクティビティを判定します。スケジュール計算オプション critical_method を longest_path にしてもう一度スケジュール計算してから、最長パスを参照してください。
-
 The longest path needs a Schedule first: schedule the project, then read the longest path.
 最長パスには先にスケジュール計算が必要です。プロジェクトをスケジュール計算してから、最長パスを参照してください。
 
@@ -29144,6 +29570,9 @@ Dated
 
 Flat
 固定
+
+{} rates
+単価 {} 件
 
 Dated Max Units/Time
 日付別の最大数量/時間
@@ -29603,6 +30032,69 @@ The template catalog exceeds 1,000 entries or 4 MiB.
 
 Template revisions exhausted.
 テンプレートのリビジョンを使い切りました。
+
+1 relationship
+リレーションシップ 1 件
+
+1 duration
+所要期間 1 件
+
+1 constraint
+制約 1 件
+
+1 calendar
+カレンダー 1 件
+
+1 activity type
+アクティビティタイプ 1 件
+
+1 resource assignment
+1件のリソース割り当て
+
+1 progress update
+進捗更新 1 件
+
+1 name
+名称 1 件
+
+1 project date
+プロジェクト日付 1 件
+
+{} durations
+所要期間 {} 件
+
+{} constraints
+制約 {} 件
+
+{} calendars
+カレンダー {} 件
+
+{} activity types
+アクティビティタイプ {} 件
+
+{} resource assignments
+{}件のリソース割り当て
+
+{} progress updates
+進捗更新 {} 件
+
+{} WBS places
+WBS の位置 {} 件
+
+{} names
+名称 {} 件
+
+{} project dates
+プロジェクト日付 {} 件
+
+nothing
+なし
+
+Physical % Complete
+出来高進捗率
+
+Missing
+不足
 
 Unknown Category ID to replace
 置き換え対象のカテゴリIDが不明です
@@ -30543,12 +31035,6 @@ Resources leveled during scheduling across {} projects ({} shared resources): {}
 Activity Leveling Priority
 アクティビティ平準化優先度
 
-Late Start
-最遅開始
-
-Late Finish
-最遅終了
-
 Resource Dependent Schedule uses driving assignments, their resource calendars and their remaining units. Bounded whole-hour FS placement is identified as SAM compatibility in the Schedule results.
 リソース依存のスケジュール計算は、ドライビングする割り当て、そのリソースカレンダー、残数量を使います。範囲を限った整数時間のFS配置は、スケジュール結果でSAMの互換処理として示します。
 
@@ -31050,6 +31536,9 @@ Choose an existing activity for every {} row, or remove the row.
 {} is listed twice as a {}.
 {} が{}として2回指定されています。
 
+{} hours
+{} 時間
+
 Confirm the displayed Planned Start before reviewing the project.
 プロジェクトを確認する前に、表示された予定開始を確認してください。
 
@@ -31169,6 +31658,12 @@ OBSのインポートで追加できるのは新しい要素だけです。
 
 The OBS import changed since Preview. Nothing was saved.
 プレビューの後にOBSのインポートが変更されました。何も保存されていません。
+
+In progress
+進行中
+
+WBS summary
+WBSサマリー
 
 Run date {} is not YYYY-MM-DD: {}
 実行日 {} は YYYY-MM-DD ではありません: {}
@@ -31548,9 +32043,6 @@ The project's data date is not a date.
 Unfinished work starting by {} (the next three weeks)
 {} までに開始する未完了の作業(今後3週間)
 
-All unfinished work
-未完了の作業すべて
-
 The activities chosen in Activities
 「アクティビティ」で選んだアクティビティ
 
@@ -31571,6 +32063,12 @@ Fill the shaded cells (dates as dd-mmm-yy, remaining duration in working days). 
 
 {} on {} saved to {}.
 {1} の {0} を {2} に保存しました。
+
+1 sheet
+1 シート
+
+{} sheets
+{} シート
 
 Name the file with .xlsx at the end. Nothing was exported.
 ファイル名の末尾に .xlsx を付けてください。何もエクスポートされていません。
@@ -31593,9 +32091,6 @@ It is after the data date ({}); the data date has to move to cover it.
 A milestone has one date: its Actual Start and Actual Finish must be the same day.
 マイルストーンの日付は1つです。実績開始と実績終了は同じ日にしてください。
 
-The Actual Start on the sheet {}, so this finish cannot be taken yet: see the Actual Start row for what to do.
-シートの実績開始に問題があり({})、この終了はまだ取り込めません。対処は実績開始の行を確認してください。
-
 It has an Actual Finish but no Actual Start: fill the Actual Start too.
 実績終了がありますが、実績開始がありません。実績開始も入力してください。
 
@@ -31613,9 +32108,6 @@ Remaining is longer than SAM allows (87,840 hours).
 
 A milestone has no remaining duration.
 マイルストーンに残所要期間はありません。
-
-The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
-シートの実績開始に問題があり({})、この残りはまだ取り込めません。対処は実績開始の行を確認してください。
 
 It has Remaining but no Actual Start: fill the Actual Start too.
 残りがありますが、実績開始がありません。実績開始も入力してください。
@@ -31683,14 +32175,14 @@ The sheet was made when the data date was {}; this project's data date is {}. Ev
 The project has been saved since the sheet was made (revision {}, now {}). Values are compared with the project as it is now.
 シートを作った後にプロジェクトが保存されています(リビジョン {}、現在 {})。値は現在のプロジェクトと比較します。
 
-The Notebook holds records SAM cannot edit ({}), so the sheet's notes are not read.
-ノートブックにSAMが編集できないレコードがあるため({})、シートのメモは読み込みません。
-
 Sheet "{}" is not one SAM wrote, so it was not read.
 シート「{}」はSAMが書いたものではないため、読み込みません。
 
 Sheet "{}" cannot be read: {}
 シート「{}」を読み取れません: {}
+
+The Notebook holds records SAM cannot edit ({}), so the sheet's notes are not read.
+ノートブックにSAMが編集できないレコードがあるため({})、シートのメモは読み込みません。
 
 {} is not a data date. Give it as YYYY-MM-DD or YYYY-MM-DD HH:MM.
 {} はデータ日付ではありません。YYYY-MM-DD か YYYY-MM-DD HH:MM で入力してください。
@@ -31698,8 +32190,8 @@ Sheet "{}" cannot be read: {}
 The new data date {} is before the project's data date {}; a sheet can only move it later.
 新しいデータ日付 {} は、プロジェクトのデータ日付 {} より前です。シートで変更できるのは、後の日付にする場合だけです。
 
-Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
-新しいデータ日付 {} を基準に読み込みました。「適用」すると、同じ「変更の確認」の中で、先にプロジェクトのデータ日付をそこに移します。
+Compared with the new data date {}. Apply moves the project's data date there first.
+新しいデータ日付 {} と比較しています。「適用」すると、先にプロジェクトのデータ日付をその日に移動します。
 
 Listed twice: the first one ({}, row {}) is read; this one is not.
 2回指定されています。最初のもの({}、{} 行目)を読み込み、こちらは読み込みません。
@@ -31710,14 +32202,8 @@ Not in this project; not read. Add it in Activities if it belongs.
 Changes, but out of sequence: {}. Kept as reported; Schedule Health lists it for review.{}
 順序外の変更です: {}。報告どおりに保持します。スケジュール健全性で確認項目に出ます。{}
 
-Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
-シートのメモは、各アクティビティのノートブックに入ります。「適用」するとすべての変更が「変更の確認」に送られ、そこで確定するまで何も変わりません。その後、「スケジュール」(F9)を実行してください。
-
-1 resource assignment
-1件のリソース割り当て
-
-{} resource assignments
-{}件のリソース割り当て
+Notes go into each activity's Notebook. Nothing changes until you choose Apply. Then schedule (F9).
+メモは各アクティビティのノートブックに入ります。「適用」を選ぶまで何も変わりません。その後、スケジュール計算(F9)してください。
 
 {} {} the activity's actual start, {}, and actual finish, {}.
 {0}は、アクティビティの実績開始 {2} と実績終了 {3} を{1}。
@@ -31730,6 +32216,30 @@ Notes from the sheet go into each activity's Notebook. Apply sends every change 
 
 {} {} actual dates removed.
 {}は{}実績日が削除されます。
+
+The Actual Start needs you first: see its row.
+先に「実績開始」への対応が必要です。該当の行を確認してください。
+
+{} answered on a phone, at data date {}.
+{}がスマホで回答しました。データ日付は{}です。
+
+{} answered on a phone. It was asked for at data date {}, and the project is at {} now.
+{}がスマホで回答しました。依頼時のデータ日付は{}で、プロジェクトは現在{}です。
+
+The project has been saved since this was asked for. The answers are compared with the project as it is now.
+依頼後にプロジェクトが保存されています。回答は現在のプロジェクトと比較します。
+
+There is nothing to ask about: no unfinished activity whose progress can be given on a phone.
+依頼できる内容がありません。スマホで進捗を入力できる未完了のアクティビティがありません。
+
+That is {} activities, too many for a phone. Choose at most {}.
+アクティビティが{}件あり、スマホには多すぎます。{}件以内で選んでください。
+
+These answers do not belong to this list.
+これらの回答はこの一覧のものではありません。
+
+A note is at most {} letters long.
+メモは{}文字以内です。
 
 Business Rules
 ビジネスルール
@@ -33303,9 +33813,6 @@ Upgrade complete
 Critical Method
 クリティカル判定方法
 
-Physical % Complete
-出来高進捗率
-
 Double quote ( " )
 二重引用符 ( " )
 
@@ -34079,9 +34586,6 @@ Total float of {} working days or less, least float first ({})
 
 No other activity has so little float.
 これほどフロートが小さいアクティビティは他にありません。
-
-In progress
-進行中
 
 The period ends ({}) before it starts ({}). Swap the two dates.
 期間の終了({})が開始({})より前です。2つの日付を入れ替えてください。
@@ -34928,6 +35432,9 @@ Save current state before summarizing
 
 A fresh summary cannot be computed now: {}
 今は最新のサマリーを計算できません: {}
+
+{} changed
+{}が変更されました
 
 Unknown summarization period {}; the supported periods are "totals", "week", "month", "quarter", "year" and "financial_period". Nothing was written
 不明な集計期間 {}。サポートする期間は "totals"、"week"、"month"、"quarter"、"year"、"financial_period" です。何も書き込まれていません
@@ -39348,9 +39855,6 @@ Actual work
 Critical remaining work
 クリティカルな残作業
 
-WBS summary
-WBSサマリー
-
 Early dates
 早い日付
 
@@ -40556,6 +41060,9 @@ Default Price / Unit must be zero or more, with at most four decimal places
 
 WBS notebook {}: the key names a WBS element as wbs:<code>
 WBSノートブック {}: キーは wbs:<code> の形式でWBS要素を指定します
+
+WBS {}: {}
+WBS {}: {}
 
 Default Rate Type must be from 1 to 5.
 既定の単価タイプは1から5にしてください。
@@ -44844,6 +45351,84 @@ Project {} is now at revision {}. Reopen the group before scheduling again.
 Exchange template catalog revision mismatch.
 交換テンプレートのカタログのリビジョンが一致しません。
 
+Give the exercise a name of at most {} letters.
+演習の名前は {} 文字以内にしてください。
+
+The answer is a project of its own. The class starts from the other one.
+解答は別のプロジェクトにします。クラスはもう一方から開始します。
+
+Everybody here can open every project, so the class would see the answer and each other's work. Turn that off first: it is a switch on your company's Team page.
+ここでは全員がすべてのプロジェクトを開けるため、クラスに解答や互いの作業が見えてしまいます。先にオフにしてください。会社のチームページにあるスイッチです。
+
+Choose a project to start from that you can open.
+自分が開ける開始プロジェクトを選んでください。
+
+Choose an answer that you can open.
+自分が開ける解答を選んでください。
+
+{} also holds data of {}, which the class cannot open. Start from a copy of it without that.
+{} には、クラスが開けない {} のデータも含まれています。そのデータを除いたコピーから始めてください。
+
+{} is changed. Copies that were made before stay as they are.
+{} を変更しました。以前に作成されたコピーはそのままです。
+
+A server holds at most {} exercises. Remove one first.
+サーバーに保持できる演習は {} 件までです。先にどれかを削除してください。
+
+{} is there for the class now.
+{} をクラスに公開しました。
+
+{} can open the answer.
+{} は解答を開くことができます。
+
+{} people of the class can open the answer.
+クラスの {} 人が解答を開くことができます。
+
+This exercise is no longer there.
+この演習はもうありません。
+
+This is the copy you started.
+これはあなたが開始したコピーです。
+
+You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
+ここでは閲覧者の席のため、演習はできません（演習には編集が必要です）。講師に編集者の席を依頼してください。
+
+No Project ID is free for this copy.
+このコピーに使えるプロジェクトIDがありません。
+
+{} is yours to work on. Press Hand In when you are done.
+{} で作業できます。終わったら「提出」を押してください。
+
+This project is not an exercise of yours.
+このプロジェクトはあなたの演習ではありません。
+
+{} is closed. Ask {} to open it again.
+{0} は締め切られています。{1} に再開を依頼してください。
+
+You handed this in already, and nothing has changed since.
+すでに提出済みで、その後の変更はありません。
+
+Handed in again. {} sees this version now.
+再提出しました。{} にはこの版が表示されます。
+
+Handed in. {} can see it now.
+提出しました。{} が確認できます。
+
+It has no dates: press F9 to schedule it, then hand it in again.
+日付がありません。F9 を押してスケジュールしてから、もう一度提出してください。
+
+The project {} starts from was deleted. Choose Change and give it another one.
+{} の開始プロジェクトは削除されました。「変更」を選んで別のプロジェクトを指定してください。
+
+{} is open again.
+{} を再開しました。
+
+{} is closed. Nobody can start it or hand it in.
+{} を締め切りました。開始も提出もできません。
+
+{} is removed. The copies stay with the class as ordinary projects.
+{} を削除しました。コピーは通常のプロジェクトとしてクラスに残ります。
+
 Injected fault.
 注入した障害。
 
@@ -45432,6 +46017,9 @@ SAMのローカルテストリスナーは http://{} です
 Could not listen for Ctrl+C: {error}
 Ctrl+C を待ち受けできませんでした: {error}
 
+This time zone is not known.
+このタイムゾーンは認識できません。
+
 The project has no issue {}.
 プロジェクトに課題 {} はありません。
 
@@ -45470,6 +46058,9 @@ There is no such SAM account.
 
 The kind is project or account.
 種類は project か account です。
+
+Saved by
+保存者
 
 SAM could not generate secure random bytes.
 SAMは安全な乱数を生成できませんでした。
@@ -45584,6 +46175,30 @@ An edit Preview had no profile.
 
 A profile that was to be deleted changed while it was being deleted.
 削除するプロファイルが、削除中に変更されました。
+
+This question is no longer there.
+この質問はもうありません。
+
+Write who it is for, in at most {} letters.
+宛先を{}文字以内で入力してください。
+
+This project has {} links that work already. Stop the old ones first.
+このプロジェクトには有効なリンクがすでに{}件あります。先に古いリンクを停止してください。
+
+The link for {} is ready. Send it to them; it works for {} days.
+{}宛てのリンクができました。相手に送ってください。有効期間は{}日間です。
+
+The link for {} no longer works.
+{}宛てのリンクは使えなくなりました。
+
+The answers of {} are looked over.
+{}の回答は確認済みです。
+
+There is no answer to this question yet.
+この質問にはまだ回答がありません。
+
+Tap Started or Finished first.
+先に「開始した」または「終わった」をタップしてください。
 
 Apply Actuals can change the scheduling data date
 実績を適用は、スケジュール計算のデータ日付を変えることがあります
@@ -47492,6 +48107,9 @@ The file holds no date to count {} of those lags from, so a share of the working
 
 {} on a summary task could not be moved to the tasks inside it and left out: the links into {}. Add the logic by hand.
 {}サマリータスクにあり、中のタスクに移せなかったため除外しました: {}へのリンクです。ロジックは手動で追加してください。
+
+1 link
+リレーションシップ 1 件
 
 {} no usable date and left out: {}.
 {}使用できる日付がないため、除外しました: {}。
@@ -50514,6 +51132,9 @@ The new Project ID did not report success ({}). Open the workspace again and che
 The {} record is too large.
 {} レコードが大きすぎます。
 
+1 WBS place
+WBS の位置 1 件
+
 1 date or duration
 1件の日付または所要期間
 
@@ -50526,14 +51147,26 @@ Compared with: {}, data date {}\n
 Data date: {}\n
 データ日付: {}\n
 
+Delete Relationship...
+リレーションシップを削除...
+
 Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
 サーバー上のこのプロジェクトのすべての保存バージョンを新しい順に表示します。このウィンドウは表示のみで、プロジェクトは変更しません。
 
 Held by
 保持の根拠
 
+Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
+先にデータ日付を {} に移動してください。シートの進捗はその日までです。同じ「変更の確認」に入ります。その後、スケジュール計算(F9)してください。
+
 No {}
 {}なし
+
+Not imported: {} ({})
+インポートしませんでした: {}({})
+
+Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
+シートのメモは、各アクティビティのノートブックに入ります。「適用」するとすべての変更が「変更の確認」に送られ、そこで確定するまで何も変わりません。その後、「スケジュール」(F9)を実行してください。
 
 Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
 「プロジェクトを開く」はワークスペースのプロジェクトを一覧表示します。ポートフォリオを選ぶと、そのプロジェクトのみを表示します。「複数のプロジェクトを開く」は複数をまとめて開き、リンクとリソースを一度に表示します。
@@ -50547,6 +51180,9 @@ Planned by
 Project: {} {}\n
 プロジェクト: {} {}\n
 
+Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
+新しいデータ日付 {} を基準に読み込みました。「適用」すると、同じ「変更の確認」の中で、先にプロジェクトのデータ日付をそこに移します。
+
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\nブラウザー体験版
 
@@ -50559,11 +51195,11 @@ SAM Schedulerはエラーのため停止しました。ページを再読み込�
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 前回、SAMは予期せず停止しました。クラッシュレポートを {} に保存しました。どこにも送信していません。
 
+Save Report...
+レポートを保存...
+
 Saved (UTC)
 保存日時 (UTC)
-
-Saved by
-保存者
 
 Schedule Health: {}\n
 スケジュール健全性: {}\n
@@ -50574,14 +51210,26 @@ Showing the newest {} versions.
 Submission Pack {}\n
 提出パック {}\n
 
+The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
+シートの実績開始に問題があり({})、この残りはまだ取り込めません。対処は実績開始の行を確認してください。
+
+The Actual Start on the sheet {}, so this finish cannot be taken yet: see the Actual Start row for what to do.
+シートの実績開始に問題があり({})、この終了はまだ取り込めません。対処は実績開始の行を確認してください。
+
 The XER file for project {} is attached.\n\n
 プロジェクト {} のXERファイルを添付します。\n\n
+
+The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
+最長パスは利用できません。このプロジェクトはトータルフロートでクリティカルアクティビティを判定します。スケジュール計算オプション critical_method を longest_path にしてもう一度スケジュール計算してから、最長パスを参照してください。
 
 The request stopped before the server answered. Close this window and open it again.
 サーバーが応答する前に要求が中断しました。このウィンドウを閉じて開き直してください。
 
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 このバージョン: 「リソースの数量と単価」と「アクティビティ」「リソース」「コスト」の日付別残リソースコスト、独立したリソース平準化のプレビュー/承認/エクスポート/復元、プロジェクト、WBS、アクティビティ、符号付き稼働時間ラグを持つFS/SS/FF/SFリレーションシップ、週の稼働シフトと明示的な日付指定の上書き、日付とフロート、リビジョン履歴、ローカルバックアップ、SAMプロジェクト/CSVのやり取り、元ファイルを保持するXERインポート、XERエクスポート。
+
+WBS {}{}
+WBS {}{}
 
 {} It is {} now.
 {} 現在は {} です。
@@ -50606,120 +51254,3 @@ This version: dated remaining resource costs in Resources Units & Prices and Act
 
 {} started, {} finished, {} moved on{}
 開始 {}、終了 {}、前進 {}{}
-
-The project finishes on {}.
-プロジェクトは {} に終了します。
-
-The project still finishes on {}.
-プロジェクトの終了は {} のままです。
-
-The project finishes on {}, 1 day later than before ({}).
-プロジェクトは {} に終了します。以前より 1 日遅くなります（{}）。
-
-The project finishes on {}, 1 day earlier than before ({}).
-プロジェクトは {} に終了します。以前より 1 日早くなります（{}）。
-
-The project finishes on {}, {} days later than before ({}).
-プロジェクトは {} に終了します。以前より {} 日遅くなります（{}）。
-
-The project finishes on {}, {} days earlier than before ({}).
-プロジェクトは {} に終了します。以前より {} 日早くなります（{}）。
-
-That is after its Must Finish By date, {}.
-これは必達終了日 {} より後です。
-
-No activity finishes on another day.
-終了日が変わるアクティビティはありません。
-
-Finish later: {}. Finish earlier: {}.
-終了が遅くなる: {}。終了が早くなる: {}。
-
-Became critical: {}. No longer critical: {}.
-クリティカルになる: {}。クリティカルでなくなる: {}。
-
-Show every value that changes ({})
-変わる値をすべて表示 ({})
-
-Finish now
-現在の終了
-
-Float before
-変更前フロート
-
-Float now
-現フロート
-
-The {} largest of {} are listed.
-{1} 件中、変化の大きい {0} 件を表示しています。
-
-Scheduled. The finish moved from {} to {}. The new dates show for everybody.
-スケジュール計算が完了しました。終了日は {} から {} に移りました。新しい日付は全員に表示されます。
-
-1 relationship
-リレーションシップ 1 件
-
-1 duration
-所要期間 1 件
-
-1 constraint
-制約 1 件
-
-1 calendar
-カレンダー 1 件
-
-1 WBS place
-WBS の位置 1 件
-
-1 name
-名称 1 件
-
-{} loops
-ループ {} 件
-
-{} rates
-単価 {} 件
-
-1 sheet
-1 シート
-
-{} sheets
-{} シート
-
-{} highlighted
-ハイライト {} 件
-
-{} hours
-{} 時間
-
-{} bytes
-{} バイト
-
-{} copy
-{} のコピー
-
-{} calendar
-{}のカレンダー
-
-{} baseline
-ベースラインの{}
-
-{} current
-現在の{}
-
-{} delta
-{}の差分
-
-{} total
-合計 {}
-
-{} unknown
-不明 {} 件
-
-{} toolbar
-{}ツールバー
-
-{} changed
-{}が変更されました
-
-1 link
-リレーションシップ 1 件

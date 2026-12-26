@@ -436,7 +436,7 @@ impl SignIn {
                     ui.label(egui::RichText::new(if cfg!(target_arch = "wasm32") { tr("You need no SAM password.") } else { tr("Opens your browser. You need no SAM password.") }).color(theme::SECONDARY));
                     ui.add_space(SP_XS);
                     if simple {
-                        if ui.link("Use a SAM password").clicked() {
+                        if ui.link(tr("Use a SAM password")).clicked() {
                             self.use_password = true;
                         }
                     } else {

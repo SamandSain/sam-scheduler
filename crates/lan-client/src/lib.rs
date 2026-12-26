@@ -23,6 +23,8 @@ pub use checkout::{CheckinStage, CheckoutStage};
 pub mod discussion;
 mod live;
 pub mod sharing;
+pub mod exercises;
+pub mod progress_links;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod eppm;
 pub mod draft;
@@ -226,6 +228,13 @@ impl Client {
         let sent = if record_commit::watched(path) { record_commit::body_bytes(&request) } else { None };
         let result = self.send_project(request).await;
         self.after_record_commit(result, path, &[], sent.as_deref()).await
+    }
+
+    /// One write that anybody signed in may send, to an address outside the administration's (a workbook, an exchange
+    /// template): the server says what the person may do.
+    pub(crate) async fn server_post<T: DeserializeOwned>(&self, path: &str, body: &impl serde::Serialize) -> Result<T, RequestError> {
+        let url = self.origin.join(path).map_err(|error| RequestError::new(None, None, format!("Invalid SAM server URL: {error}")))?;
+        self.send_project(self.http.post(url).json(body)).await
     }
 
     /// The company (Global) calendars of a migration namespace with the projects bound to each (administrator).
@@ -1140,6 +1149,35 @@ mod tests {
 #[cfg(test)]
 mod body_policy_contract {
     use super::*;
+
+    /// A workbook and an exchange template are anybody's to send, and the server decides. Until 25 Dec 2026 both were refused
+    /// here, before they left, because their addresses are not the administration's.
+    #[test]
+    fn a_workbook_and_a_template_are_sent_to_the_server() {
+        use sam_commands::{exchange_templates, lan::PreviewCommit, obs_import::FileRequest};
+        let asked = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let heard = asked.clone();
+        let client = Client::in_process("http://127.0.0.1:1", &"a".repeat(64), std::sync::Arc::new(move |request| {
+            heard.lock().unwrap().push(format!("{} {}", request.method(), request.url().path()));
+            Err(RequestError::new(Some(503), None, "arrived"))
+        })).unwrap();
+        let context = serde_json::json!({"automatic_scheduling": false, "level_during_scheduling": false, "recalculate_assignment_costs": false, "admin_use_assigned_calendar_conversions": true});
+        let file = |kind: &str| -> FileRequest { serde_json::from_value(serde_json::json!({"source": {"format": kind, "bytes": "AAEC"}, "context": context})).unwrap() };
+        let template = || -> exchange_templates::Request {
+            serde_json::from_value(serde_json::json!({"expected_revision": 0, "change": {"operation": "delete", "key": {"family": "excel", "scope": "shared", "name": "Weekly"}}})).unwrap()
+        };
+        let mut sent = |what: &dyn Fn() -> RequestError, to: &str| {
+            assert!(what().to_string().contains("arrived"), "{}", what());
+            assert_eq!(asked.lock().unwrap().last().unwrap(), &format!("POST {to}"));
+        };
+        sent(&|| client.preview_compat_import(&file("xlsx")).unwrap_err(), "/api/v1/xlsx-import-preview");
+        sent(&|| client.commit_compat_import(file("xlsx"), "code").unwrap_err(), "/api/v1/xlsx-import");
+        sent(&|| client.preview_compat_import(&file("xml")).unwrap_err(), "/api/v1/admin/source-import-preview");
+        sent(&|| client.commit_compat_import(file("xml"), "code").unwrap_err(), "/api/v1/admin/source-import");
+        sent(&|| client.preview_exchange_template(&template()).unwrap_err(), "/api/v1/exchange-templates-preview");
+        sent(&|| client.commit_exchange_template(&PreviewCommit { request: template(), preview_sha256: "code".into() }).unwrap_err(), "/api/v1/exchange-templates");
+    }
+
     #[test]
     fn oversized_preview_is_refused_before_connection() {
         let client = Client { local: None, http: HttpClient::new(), origin: Url::parse("http://127.0.0.1:1").unwrap(), token: "private-token".into() };

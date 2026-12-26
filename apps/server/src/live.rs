@@ -107,6 +107,14 @@ impl Hub {
         names
     }
 
+    /// Who is in any of these projects and where, but never what they are typing.
+    pub(crate) fn here(&self, projects: &[String]) -> Vec<crate::right_now::Here> {
+        let inner = self.inner();
+        projects.iter().filter_map(|id| inner.rooms.get(id).map(|room| (id, room))).flat_map(|(id, room)| room.people.values().map(|seat| crate::right_now::Here {
+            project: id.clone(), name: seat.person.name.clone(), edit: seat.person.can_edit, page: seat.person.place.page.clone(), activity: seat.person.place.activity.clone(),
+        })).collect()
+    }
+
     fn enter(&self, project: &str, who: Arrival) -> Result<(u64, mpsc::Receiver<Arc<str>>), Failure> {
         let mut inner = self.inner();
         if inner.closed { return Err(Failure::Invalid("The SAM server is stopping. Try again in a moment.".into())); }

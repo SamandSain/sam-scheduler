@@ -381,6 +381,9 @@ predecessor and successor
 &Change
 &Изменить
 
+{}: not summarized: {}
+{}: не сведён: {}
+
 &Schedule
 &Рассчитать
 
@@ -2799,6 +2802,9 @@ Auto-numbering unavailable: {}. Enter an Activity ID manually or edit the projec
 Reset All Toolbars
 Сбросить все панели инструментов
 
+{} toolbar
+Панель инструментов «{}»
+
 ID or name
 ID или название
 
@@ -2819,6 +2825,15 @@ Open one project by itself to share it.
 
 Only a project on your SAM server can be shared. File > Export sends a copy of this one.
 Общим можно сделать только проект на вашем сервере SAM. Файл > Экспорт отправит копию этого проекта.
+
+You can look at this project and not change it.
+Вы можете просматривать этот проект, но не можете его изменять.
+
+Open one project by itself to ask for its progress.
+Откройте один проект отдельно, чтобы запросить его прогресс.
+
+Progress by phone needs a project on a SAM server, so the site can reach it. Export Progress Sheet makes an Excel sheet to send instead.
+Для прогресса по телефону нужен проект на сервере SAM, чтобы до него можно было достучаться с площадки. «Экспортировать ведомость прогресса» вместо этого создаёт лист Excel для отправки.
 
 Zoom To Best Fit works on the Activity Network.
 «Масштаб по размеру» работает в сетевом графике.
@@ -4464,6 +4479,15 @@ ID работы
 Presence
 Наличие
 
+{} baseline
+{} (базовый план)
+
+{} current
+{} (текущее)
+
+{} delta
+{} (отклонение)
+
 Baseline Comparison: {}
 Сравнение базовых планов: {}
 
@@ -5259,9 +5283,6 @@ An administrator ends someone else's exclusive access or check-out
 Circular Relationships: {}
 Циклические связи: {}
 
-Delete Relationship...
-Удалить связь...
-
 No relationships go round in a loop, so the project can be scheduled (F9).
 Нет связей, образующих цикл, поэтому график проекта можно рассчитать (F9).
 
@@ -5285,6 +5306,9 @@ Delete the picked relationship. Undo brings it back.
 
 Copied. Paste it into an email or a sheet.
 Скопировано. Вставьте в письмо или таблицу.
+
+{} loops
+Циклов: {}
 
 {} can't be scheduled: its relationships make {}. In a loop each activity waits for the next, so none of them can start. Change or delete one relationship in each loop.
 График {} нельзя рассчитать: его связи образуют {}. В цикле каждая работа ждёт следующую, поэтому ни одна не может начаться. Измените или удалите по одной связи в каждом цикле.
@@ -5333,9 +5357,6 @@ Why the one in red: {}
 
 Could not start the request: {}
 Не удалось начать запрос: {}
-
-Copy to This &Computer...
-Копировать на этот &компьютер...
 
 Link copied. It opens for the people who have this project.
 Ссылка скопирована. Она открывается для людей, у которых есть этот проект.
@@ -5414,6 +5435,9 @@ Open several projects together, so their links and resources show at once
 
 Choose who can open this project, and what they can do
 Выберите, кто может открыть этот проект и что они могут делать
+
+Copy to This &Computer...
+Копировать на этот &компьютер...
 
 Puts a copy of this project on this computer
 Помещает копию этого проекта на этот компьютер
@@ -8304,9 +8328,6 @@ Enter the working days as a number from 0 to 1000.
 Trace Driving Path: {}
 Трассировка определяющего пути: {}
 
-Export...
-Экспорт...
-
 Choose an activity, then Trace.
 Выберите работу, затем нажмите «Проследить».
 
@@ -9399,14 +9420,14 @@ A project with that ID already exists. Import does not overwrite existing projec
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {} ({}): работ: {}, связей: {}, календарей: {}, сводных задач как ИСР: {}
 
+{} bytes
+Байт: {}
+
 {} resources, {} assignments, {} rate rows and {} recurring exceptions
 Ресурсов: {}, назначений: {}, строк ставок: {}, повторяющихся исключений: {}
 
 {} resources and {} assignments; notes kept: {} activity notebook notes, {} resource notes
 ресурсов: {}, назначений: {}; сохранённые заметки: заметок блокнота работ: {}, заметок ресурсов: {}
-
-Not imported: {} ({})
-Не импортировано: {} ({})
 
 The schedule can be calculated.
 График можно рассчитать.
@@ -9447,6 +9468,9 @@ SAM project, schedule table and source files...
 This project is shared: the file is written from its saved version, not from edits you have not committed.
 Этот проект общий: файл записывается из сохранённой версии, а не из незафиксированных правок.
 
+Fields of the file that SAM does not use: {}
+Поля файла, которые SAM не использует: {}
+
 {} - Data Date {}
 {} - дата данных {}
 
@@ -9470,6 +9494,9 @@ Change the file or settings
 
 Import Project
 Импортировать проект
+
+Created {}.
+Создан проект {}.
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF включает только текущий график. Ваши базовые планы остаются в SAM.
@@ -9566,6 +9593,219 @@ Preview Delete
 
 Preview Copy Across Scopes
 Просмотр копирования между областями
+
+Exercise
+Упражнение
+
+Put up by
+Кто задал
+
+Yours
+Ваше состояние
+
+Handed in
+Сдано
+
+Student
+Учащийся
+
+Different
+Отличия
+
+What
+Что
+
+Answer
+Решение
+
+No answer
+Нет решения
+
+Not started
+Не начата
+
+Handed in {}
+Сдано {}
+
+not started
+не начато
+
+working on it
+в работе
+
+Saving…
+Сохранение…
+
+Exercises
+Упражнения
+
+Reading the exercises…
+Чтение упражнений…
+
+The exercises could not be read.
+Не удалось прочитать упражнения.
+
+Nothing for the class yet. Choose New to put up an exercise.
+Для группы пока ничего нет. Нажмите «Создать», чтобы задать упражнение.
+
+Your teacher has not put up an exercise yet.
+Преподаватель ещё не задал ни одного упражнения.
+
+Handing in stopped
+Сдача закрыта
+
+Remove {}? What the class handed in stays as their own projects.
+Удалить {}? Сданные группой работы останутся как их собственные проекты.
+
+Keep it
+Оставить
+
+Change Exercise
+Изменить упражнение
+
+New Exercise
+Новое упражнение
+
+The class starts from
+Группа начинает с
+
+Reading your projects…
+Чтение ваших проектов…
+
+Your answer
+Ваше решение
+
+Everybody gets a copy of the first project. The answer is a project you finished yourself; the class never sees it, and SAM compares what they hand in with it.
+Каждый получает копию первого проекта. Решение — это проект, который вы доделали сами; группа его не видит, а SAM сравнивает с ним сданные работы.
+
+Give the exercise a name.
+Дайте упражнению название.
+
+Choose the project the class starts from.
+Выберите проект, с которого начинает группа.
+
+&Save
+&Сохранить
+
+What was handed in could not be read.
+Не удалось прочитать сданные работы.
+
+Reading what was handed in…
+Чтение сданных работ…
+
+Nobody is in this class yet. Invite them on your company's Team page.
+В этой группе пока никого нет. Пригласите людей на странице команды вашей компании.
+
+&Open Copy
+&Открыть копию
+
+Pick somebody who has started.
+Выберите того, кто уже начал.
+
+Opens what this person works on, to look at it or to write a comment
+Открывает работу этого человека, чтобы посмотреть или прокомментировать
+
+&Export to Excel
+&Экспорт в Excel
+
+There is nothing to export yet.
+Пока нечего экспортировать.
+
+&Refresh
+О&бновить
+
+Export to Excel
+Экспорт в Excel
+
+Has worked on it since. What was handed in counts.
+После сдачи работа продолжалась. Засчитывается сданное.
+
+The answer finishes {}.
+Решение заканчивается {}.
+
+Has not started.
+Ещё не начинал.
+
+Is working on it. What is handed in shows here.
+Работает над ним. Сданная работа появится здесь.
+
+This exercise has no answer to compare with. Choose Change to give it one.
+У этого упражнения нет решения для сравнения. Нажмите «Изменить», чтобы указать его.
+
+Comparing with the answer…
+Сравнение с решением…
+
+The same as the answer.
+Совпадает с решением.
+
+It is open already.
+Он уже открыт.
+
+&Start
+&Начать
+
+Pick an exercise.
+Выберите упражнение.
+
+This exercise is closed.
+Это упражнение закрыто.
+
+Makes your own copy and opens it
+Создаёт вашу копию и открывает её
+
+Start it first.
+Сначала начните его.
+
+Save your changes first.
+Сначала сохраните изменения.
+
+You handed this in, and nothing has changed since.
+Вы уже сдали это, и с тех пор ничего не изменилось.
+
+&Hand In
+&Сдать
+
+Your teacher sees it as it is saved now. You can hand it in again later
+Преподаватель видит работу в том виде, в каком она сохранена сейчас. Позже можно сдать снова
+
+&Results
+&Результаты
+
+Who handed in, and what is different from your answer
+Кто сдал и что отличается от вашего решения
+
+&New...
+&Создать...
+
+Chan&ge...
+&Изменить...
+
+S&top Handing In
+Пре&кратить приём
+
+Nobody can start it or hand it in any more
+Начать или сдать его больше нельзя
+
+&Open Again
+Открыть сно&ва
+
+The class can start it and hand it in again
+Группа может начинать и сдавать снова
+
+Re&move...
+&Удалить...
+
+Class
+Группа
+
+Hand In
+Сдать
+
+Your teacher sees this project as it is saved now. You can hand it in again later
+Преподаватель видит этот проект в том виде, в каком он сохранён сейчас. Позже можно сдать снова
+
+The exercises of your class
+Упражнения вашей группы
 
 Unknown category: {}
 Неизвестная категория: {}
@@ -10106,9 +10346,6 @@ H&ighlight activities in current layout which match criteria
 
 Ap&ply
 При&менить
-
-&New...
-&Создать...
 
 Pick a Global, User Defined or layout filter. The Default filters stay.
 Выберите глобальный, пользовательский фильтр или фильтр макета. Фильтры по умолчанию остаются.
@@ -11901,6 +12138,18 @@ Sharing a project
 Share (at the right end of the menu bar, or File > Share Project) chooses who can open the project you have open on your server, and each choice is saved at once. The project belongs to whoever made it; that person and administrators can share it, and editors too when Editors can share this project is on.\n\nA Viewer sees the schedule and everybody's changes as they are made. A Commenter also comments on activities. An Editor also changes the schedule. Restricted means only the people listed, and your team where the whole team opens every project, can open it. With the link open to anyone, whoever has it can look without signing in, and signs in to comment or edit. Closing the link ends it for good; the next one is new.\n\nPeople outside your team see no costs and rates unless you turn that on, and an editor who does not see them cannot change resources, costs or baselines. Remove takes the project away at once, also from somebody who has it open.\n\nCopy Link copies the project's address. Paste it into Open Shared Project, or open it in a browser. What others share with you is under Open Project, Display: Shared with me.
 «Поделиться» (в правом конце строки меню или Файл > Поделиться проектом) выбирает, кто может открыть проект, открытый у вас на сервере; каждый выбор сохраняется сразу. Проект принадлежит тому, кто его создал; делиться им могут он и администраторы, а также редакторы, если включено «Редакторы могут делиться этим проектом».\n\n«Наблюдатель» видит график и все изменения по мере их внесения. «Комментатор» также комментирует работы. «Редактор» также изменяет график. «Ограниченный доступ» означает, что открыть проект могут только перечисленные люди и ваша команда, если вся команда открывает все проекты. Со ссылкой, открытой для всех, любой, у кого она есть, может смотреть без входа, а для комментирования и правки входит. Закрытие ссылки прекращает её действие навсегда; следующая будет новой.\n\nЛюди вне вашей команды не видят стоимость и ставки, пока вы это не включите, а редактор, который их не видит, не может менять ресурсы, стоимость и базовые планы. «Удалить» сразу отзывает проект, в том числе у того, у кого он открыт.\n\n«Копировать ссылку» копирует адрес проекта. Вставьте его в «Открыть общий проект» или откройте в браузере. То, чем с вами поделились другие, находится в «Открыть проект», «Показ: доступные мне».
 
+Progress by phone
+Прогресс по телефону
+
+File > Progress by Phone asks somebody on the site how the work is going. It needs a project on a SAM server.\n\nChoose New, write who it is for and which activities to ask about, and choose Make Link. The link is copied; paste it into a message. Whoever opens it on a phone needs no app and no account. They see the names and dates of those activities, grouped as in the WBS, and nothing else of the project: no costs, no resources, no other activities. They tap Started or Finished, change the day if it was not today, say how many working days are left, add a note, and send. Without a signal the taps stay on the phone until they can be sent.\n\nAn answer changes nothing by itself. Progress (1) appears at the right end of the menu bar, and Look Over shows each value beside what the project has, as Import Progress Sheet does: what changes, what is unchanged and what needs you. When an actual date is after the data date, SAM offers to move the data date first. While people work in the project together, Apply saves the changes; otherwise it sends them to Review Changes. Notes go into each activity's Notebook.\n\nThe same link can be used again until it ends after 14 days. It no longer asks about what is done. Stop Link ends it at once. Activities whose progress comes from resource assignments or from other activities are not asked about.
+Файл > Прогресс по телефону спрашивает человека на площадке, как идёт работа. Нужен проект на сервере SAM.\n\nНажмите «Создать», напишите, для кого это и о каких работах спросить, и нажмите «Создать ссылку». Ссылка копируется; вставьте её в сообщение. Тому, кто откроет её на телефоне, не нужны ни приложение, ни учётная запись. Он видит названия и даты этих работ, сгруппированные как в ИСР, и больше ничего из проекта: ни затрат, ни ресурсов, ни других работ. Он нажимает «Начато» или «Закончено», меняет день, если это было не сегодня, указывает, сколько рабочих дней осталось, добавляет заметку и отправляет. Без связи ответы остаются в телефоне, пока их нельзя будет отправить.\n\nСам по себе ответ ничего не меняет. В правом конце строки меню появляется «Прогресс (1)», а «Просмотреть» показывает каждое значение рядом с тем, что есть в проекте, как «Импортировать ведомость прогресса»: что изменится, что останется без изменений и что требует вашего внимания. Если фактическая дата позже даты данных, SAM предлагает сначала переместить дату данных. Пока люди работают в проекте вместе, «Применить» сохраняет изменения; иначе отправляет их в «Просмотр изменений». Заметки попадают в «Блокнот» каждой работы.\n\nОдной и той же ссылкой можно пользоваться снова, пока она не истечёт через 14 дней. О выполненном она больше не спрашивает. «Отключить ссылку» прекращает её действие сразу. О работах, прогресс которых берётся из назначений ресурсов или из других работ, не спрашивают.
+
+Exercises for a class
+Упражнения для группы
+
+On a SAM server where people open only their own projects, an administrator is the teacher and everybody else with an editor place is the class. Exercises are in Open Project, and at the right end of the menu bar beside History.\n\nThe teacher chooses New, gives the exercise a name and picks the project the class starts from. The answer is a project the teacher finished; the class never sees it. Stop Handing In closes an exercise, and Remove takes it off the list. Either way the class keeps its projects.\n\nEach student chooses Start, which makes a copy of their own and opens it, works on it as on any project, and presses Hand In. The version saved at that moment counts. Working on and handing in again is possible while the exercise is open.\n\nResults lists the class: who handed in and when, when their project finishes, and what is different from the answer. An activity is matched by its name, or by its ID when the names differ, so it does not matter in what order somebody typed them. Compared are activities, relationships and lags, durations, constraints, calendars, activity types, resource assignments, progress, WBS places, names, and the project's start, data date and must finish date. Pick a student to see each difference. Open Copy opens their project. Export to Excel writes the class and every difference to a workbook.
+На сервере SAM, где каждый открывает только свои проекты, администратор — это преподаватель, а все остальные с местом редактора — группа. Упражнения находятся в окне «Открыть проект» и у правого края строки меню рядом с кнопкой «История».\n\nПреподаватель нажимает «Создать», даёт упражнению название и выбирает проект, с которого начинает группа. Решение — это проект, доделанный преподавателем; группа его не видит. «Прекратить приём» закрывает упражнение, а «Удалить» убирает его из списка. В обоих случаях проекты остаются у группы.\n\nКаждый учащийся нажимает «Начать» — создаётся и открывается его копия, — работает над ней как над любым проектом и нажимает «Сдать». Засчитывается версия, сохранённая в этот момент. Пока упражнение открыто, можно продолжать работу и сдавать снова.\n\nВ окне «Результаты» перечислена группа: кто и когда сдал, когда заканчивается его проект и что отличается от решения. Работы сопоставляются по названию, а если названия различаются — по ID, поэтому порядок ввода не важен. Сравниваются работы, связи и задержки, длительности, ограничения, календари, типы работ, назначения ресурсов, прогресс, места в ИСР, названия, а также начало проекта, дата данных и дата «Должен завершиться к». Выберите учащегося, чтобы увидеть каждое отличие. «Открыть копию» открывает его проект. «Экспорт в Excel» записывает группу и все отличия в книгу.
+
 History of a shared project
 История общего проекта
 
@@ -12468,6 +12717,9 @@ Children aligned {} {}
 Chart box template: {}
 Шаблон блока диаграммы: {}
 
+{} copy
+{} — копия
+
 This server is older than your SAM. It lists the versions, and says what changed in them once it is updated.
 Этот сервер старее вашего SAM. Он показывает список версий, а что в них изменилось, покажет после обновления.
 
@@ -12528,9 +12780,6 @@ Version {} is back, saved as version {}. Schedule to get its dates.
 History: {}
 История: {}
 
-Saving…
-Сохранение…
-
 This is the project as it is now.
 Это проект в текущем состоянии.
 
@@ -12551,9 +12800,6 @@ When
 
 Who
 Кто
-
-What
-Что
 
 Reading what changed…
 Чтение изменений…
@@ -13323,11 +13569,14 @@ The commit receipt did not confirm the schedule. Refresh before retrying.
 Shared project committed. The next action failed: {}
 Общий проект зафиксирован. Следующее действие не выполнено: {}
 
-Scheduled. The new dates show for everybody.
-График рассчитан. Новые даты видны всем.
-
 Shared project committed.
 Общий проект зафиксирован.
+
+Scheduled. The finish moved from {} to {}. The new dates show for everybody.
+График рассчитан. Окончание сместилось с {} на {}. Новые даты видны всем.
+
+Scheduled. The new dates show for everybody.
+График рассчитан. Новые даты видны всем.
 
 Refresh to check the current shared version.
 Обновите, чтобы проверить текущую общую версию.
@@ -14099,6 +14348,9 @@ Find: {}
 
 {} of {} activities
 {} из {} работ
+
+{} highlighted
+Подсвечено: {}
 
 Clear Find
 Очистить поиск
@@ -15513,9 +15765,6 @@ Open a project: the progress line belongs to its Activities layout.
 Open a project to export its Activities table.
 Откройте проект, чтобы экспортировать его таблицу работ.
 
-Export to Excel
-Экспорт в Excel
-
 Exported {} rows to {}
 Экспортировано строк: {} в {}
 
@@ -15698,9 +15947,6 @@ ID EPS {} уже существует.
 
 New Project
 Новый проект
-
-Created {}.
-Создан проект {}.
 
 Created {}. Could not refresh the project list: {}
 Создан проект {}. Не удалось обновить список проектов: {}
@@ -16020,6 +16266,9 @@ No projects listed yet.
 Nobody has shared a project with you on this server yet.
 На этом сервере с вами пока никто не поделился проектом.
 
+You have no projects here yet. Choose Exercises to start one.
+У вас здесь пока нет проектов. Выберите «Упражнения», чтобы начать.
+
 No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Shared Project...
 Для этой учётной записи нет открытых общих проектов. Доступ даёт администратор в Администрирование > Доступ к проекту..., или создайте проект командой «Новый общий проект...»
 
@@ -16031,6 +16280,9 @@ Select two or more projects to open together.
 
 &New Project...
 &Новый проект...
+
+E&xercises...
+&Упражнения...
 
 Check &Lock
 Проверить &блокировку
@@ -17580,14 +17832,14 @@ A page is too short for one row at this scale; lower the scale or the margins.
 The margins, header and footer leave less than one inch of paper to print on.
 Поля и колонтитулы оставляют для печати меньше одного дюйма бумаги.
 
+Page [page_number] of [total_pages]
+Страница [page_number] из [total_pages]
+
 Checked
 Проверил
 
 Approved
 Утвердил
-
-Page [page_number] of [total_pages]
-Страница [page_number] из [total_pages]
 
 Picture
 Рисунок
@@ -18051,6 +18303,99 @@ Costs and units are not calculated. Actual Duration is entered on the source rul
 Actual dates and units stay as entered. No historical distribution is inferred.
 Фактические даты и объёмы остаются как введены. Историческое распределение не выводится.
 
+Sent to
+Кому отправлено
+
+Asked
+Запрошено
+
+1 activity, {}
+1 работа, {}
+
+{} activities, {}
+Работ: {}, {}
+
+Looked over
+Просмотрено
+
+No answer yet
+Ответа пока нет
+
+Ended without an answer
+Срок истёк без ответа
+
+The link for {} is copied. Paste it into a message to them.
+Ссылка для получателя {} скопирована. Вставьте её в сообщение ему.
+
+Progress by Phone
+Прогресс по телефону
+
+Nobody was asked yet. Choose New, send the link, and the answers come back here.
+Пока никого не спрашивали. Нажмите «Создать», отправьте ссылку, и ответы вернутся сюда.
+
+Reading the questions…
+Чтение вопросов…
+
+The questions could not be read.
+Не удалось прочитать вопросы.
+
+&Look Over...
+&Просмотреть...
+
+There is no answer yet.
+Ответа пока нет.
+
+What the answers would change. Nothing changes before you accept it
+Что изменят ответы. Ничего не меняется, пока вы это не примете
+
+&Copy Link
+&Копировать ссылку
+
+This link no longer works.
+Эта ссылка больше не работает.
+
+&Stop Link
+&Отключить ссылку
+
+Nobody can open it any more. What was answered stays
+Её больше никто не откроет. Данные ответы сохранятся
+
+Ask for Progress
+Запрос прогресса
+
+Who is it for?
+Для кого это?
+
+Marco, site superintendent
+Марко, начальник участка
+
+Unfinished work starting by {}
+Незавершённые работы с началом до {}
+
+All unfinished work
+Вся незавершённая работа
+
+The activities chosen in Activities ({})
+Работы, выбранные в окне «Работы» ({})
+
+They open the link on their phone, without an app or an account, and tap Started or Finished. They see the names and dates of these activities and nothing else. The link works for 14 days, and nothing changes until you have looked it over.
+Они открывают ссылку на своём телефоне, без приложения и учётной записи, и нажимают «Начато» или «Закончено». Они видят названия и даты этих работ и больше ничего. Ссылка действует 14 дней, и ничего не меняется, пока вы это не просмотрите.
+
+&Make Link
+Создать &ссылку
+
+Write who it is for.
+Напишите, для кого это.
+
+This server is older than your SAM. Progress by phone works once it is updated.
+Этот сервер старше вашего SAM. Прогресс по телефону заработает после его обновления.
+
+Progress ({})
+Прогресс ({})
+
+Somebody on the site sent progress. Look it over
+Кто-то с площадки прислал прогресс. Просмотрите его
+
 Import Progress Sheet
 Импорт ведомости прогресса
 
@@ -18075,9 +18420,6 @@ Actual Start, Actual Finish, Remaining Duration
 A notes column
 Столбец заметок
 
-&Save
-&Сохранить
-
 Choose at least one kind of cell to fill, and the file.
 Выберите хотя бы один вид заполняемых ячеек и файл.
 
@@ -18090,6 +18432,9 @@ Bring in the filled-in Excel sheet with Browse..., then Read Sheet. SAM shows wh
 Bring the sheet in with Browse... first.
 Сначала загрузите ведомость кнопкой «Обзор...».
 
+Progress from {}
+Прогресс от: {}
+
 Belongs to
 Принадлежит
 
@@ -18099,8 +18444,8 @@ This project
 Not this project
 Не этому проекту
 
-Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
-Сначала переместите дату данных на {}: прогресс ведомости отнесён к ней. Это попадёт в тот же «Просмотр изменений»; затем рассчитайте график (F9).
+Move the data date to {} first, because the progress runs to it. Then schedule (F9).
+Сначала переместите дату данных на {}, так как прогресс отнесён к этой дате. Затем рассчитайте график (F9).
 
 {} values change
 Изменяется значений: {}
@@ -18114,11 +18459,23 @@ Move the data date to {} first: the sheet's progress runs to it. It goes into th
 Resource assignments follow their activities
 Назначения ресурсов следуют за своими работами
 
+Notes from the phone
+Заметки с телефона
+
+Notes from the sheet
+Заметки из ведомости
+
 &Apply...
 &Применить...
 
+Nothing in the answers changes this project.
+Ничто в ответах не меняет этот проект.
+
 Nothing in the sheet changes this project.
 Ничто в ведомости не меняет этот проект.
+
+The answers are in Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
+Ответы находятся в «Просмотре изменений». Пока вы не подтвердите там, ничего не меняется; затем рассчитайте график (F9).
 
 The sheet's changes are in Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
 Изменения из ведомости — в окне «Просмотр изменений». Пока вы там не подтвердите, ничего не меняется; затем рассчитайте график проекта (F9).
@@ -18129,17 +18486,26 @@ Show &Every Row
 Show What &Needs You
 Показать требующее &внимания
 
+Nothing in the answers needs you.
+Ничто в ответах не требует вашего внимания.
+
 Nothing in the sheet needs you.
 Ничто в ведомости не требует вашего внимания.
 
-In SAM
-В SAM
+From the site
+С площадки
 
 From the sheet
 Из ведомости
 
+In SAM
+В SAM
+
 {} {} ({}, row {}): {}
 {} {} ({}, строка {}): {}
+
+It changes
+Изменится
 
 Scheduling Rule Checks
 Проверки правил расчёта графика
@@ -19395,9 +19761,6 @@ Delete the saved report "{}"?
 Yes, delete it
 Да, удалить
 
-Keep it
-Оставить
-
 CSV path
 Путь CSV
 
@@ -19914,6 +20277,9 @@ Confirm applies these values to the open project. Commit then saves them.
 Confirm applies these values to the open project in this browser.
 «Подтвердить» применяет эти значения к открытому проекту в этом браузере.
 
+Show every value that changes ({})
+Показать все изменяющиеся значения ({})
+
 Calculated dates are cleared by this change. Run Schedule (F9) to refresh them.
 Это изменение очищает расчётные даты. Рассчитайте график (F9), чтобы обновить их.
 
@@ -19928,6 +20294,51 @@ Commit Conversion
 
 The conversion committed.
 Преобразование зафиксировано.
+
+The project finishes on {}.
+Проект завершается {}.
+
+The project still finishes on {}.
+Проект по-прежнему завершается {}.
+
+The project finishes on {}, 1 day later than before ({}).
+Проект завершается {}, на 1 день позже, чем раньше ({}).
+
+The project finishes on {}, 1 day earlier than before ({}).
+Проект завершается {}, на 1 день раньше, чем прежде ({}).
+
+The project finishes on {}, {} days later than before ({}).
+Проект завершается {}, на {} дн. позже, чем раньше ({}).
+
+The project finishes on {}, {} days earlier than before ({}).
+Проект завершается {}, на {} дн. раньше, чем прежде ({}).
+
+That is after its Must Finish By date, {}.
+Это позже даты «Должен завершиться к»: {}.
+
+No activity finishes on another day.
+Ни у одной работы день окончания не меняется.
+
+Finish later: {}. Finish earlier: {}.
+Окончание позже: {}. Окончание раньше: {}.
+
+Became critical: {}. No longer critical: {}.
+Стали критическими: {}. Больше не критические: {}.
+
+Finish before
+Окончание до
+
+Finish now
+Оконч. сейчас
+
+Float before
+Резерв был
+
+Float now
+Резерв сейчас
+
+The {} largest of {} are listed.
+В списке крупнейшие изменения: {} из {}.
 
 Step ID
 ID шага
@@ -20502,9 +20913,6 @@ Schedule Comparison: Results
 &Compare
 &Сравнить
 
-&Results
-&Результаты
-
 The last comparison
 Последнее сравнение
 
@@ -20585,9 +20993,6 @@ When cleared, the report is grouped by data type
 
 Output File
 Выходной файл
-
-Save Report...
-Сохранить отчёт...
 
 Project finish: schedule both projects to compare their finish dates.
 Окончание проекта: рассчитайте графики обоих проектов, чтобы сравнить даты окончания.
@@ -20744,9 +21149,6 @@ How to fix
 
 Activity name
 Название работы
-
-Finish before
-Окончание до
 
 Moved by
 Сместило
@@ -21110,9 +21512,6 @@ Close this window and open it again to try once more.
 
 &Done
 &Готово
-
-&Copy Link
-&Копировать ссылку
 
 Sees the schedule and everybody's changes as they are made
 Видит график и все изменения по мере их внесения
@@ -21768,6 +22167,15 @@ Duration % Complete
 Estimate Time to Complete (h)
 Оценка времени до завершения (ч)
 
+{} unknown
+Неизвестно: {}
+
+{} material records
+Записей материалов: {}
+
+{} assignments
+Назначений: {}
+
 Labor planned
 Трудозатраты план
 
@@ -21780,14 +22188,32 @@ Nonlabor planned
 Nonlabor remaining
 Нетрудовые остаток
 
-WBS {}{}
-ИСР {}{}
+Late Start
+Позднее начало
+
+Late Finish
+Позднее окончание
+
+BL Project Start
+БП проекта: начало
+
+BL Project Finish
+БП проекта: окончание
 
 Custom fields unavailable: {}
 Пользовательские поля недоступны: {}
 
 {} ({}): set on {} activities
 {} ({}): задано для работ: {}
+
+sum {}
+сумма {}
+
+earliest {}
+самая ранняя дата {}
+
+latest {}
+самая поздняя дата {}
 
 Financial period, calendar {}
 Финансовый период, календарь {}
@@ -21833,9 +22259,6 @@ period
 
 Late and baseline dates
 Поздние даты и даты базового плана
-
-WBS {}: {}
-ИСР {}: {}
 
 Custom fields
 Пользовательские поля
@@ -23835,11 +24258,14 @@ Publish
 Website published: {} files in {}
 Сайт опубликован: файлов {} в {}
 
-Create a new project…
-Создать новый проект…
-
 Open an existing project…
 Открыть существующий проект…
+
+Open {}
+Открыть {}
+
+Create a new project…
+Создать новый проект…
 
 This workspace has no saved projects yet. Create one first.
 В этом рабочем пространстве пока нет сохранённых проектов. Сначала создайте проект.
@@ -23873,6 +24299,9 @@ A window analysis compares a project's schedule updates one period at a time: ho
 
 Window Analysis...
 Оконный анализ...
+
+Export...
+Экспорт...
 
 Note...
 Примечание...
@@ -23975,9 +24404,6 @@ Behind
 
 Early
 Раньше
-
-Not started
-Не начата
 
 Not in the later update
 Нет в более поздней актуализации
@@ -24747,6 +25173,9 @@ Hour up
 Hour down
 Час назад
 
+{} calendar
+Календарь: {}
+
 Calendar for {}
 Календарь для {}
 
@@ -24836,6 +25265,9 @@ This view is read-only.
 
 {} with a value
 {} со значением
+
+{} total
+Всего: {}
 
 Expand group
 Развернуть группу
@@ -24974,6 +25406,9 @@ Import Progress Sheet...
 
 Export Progress Sheet...
 Экспортировать ведомость прогресса...
+
+Progress by Phone...
+Прогресс по телефону...
 
 Send Project...
 Отправить проект...
@@ -26745,9 +27180,6 @@ BL Project Early Start
 BL Project Expense Cost
 БП проекта: прочие затраты
 
-BL Project Finish
-БП проекта: окончание
-
 BL Project Free Float
 БП проекта: свободный резерв
 
@@ -26780,9 +27212,6 @@ BL Project Not Started Activities
 
 BL Project Remaining Duration
 БП проекта: оставшаяся длительность
-
-BL Project Start
-БП проекта: начало
 
 BL Project Total Cost
 БП проекта: общая стоимость
@@ -28695,9 +29124,6 @@ Activity {} is not in project {}
 Select a not started or in progress activity to show its critical paths.
 Выберите неначатую или выполняемую работу, чтобы показать её критические пути.
 
-The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
-Самый длинный путь недоступен: в этом проекте критические работы определяются по полному резерву. Задайте для параметра расчёта графика critical_method значение longest_path, рассчитайте график снова, затем посмотрите самый длинный путь.
-
 The longest path needs a Schedule first: schedule the project, then read the longest path.
 Для самого длинного пути сначала нужен расчёт графика: рассчитайте проект, затем посмотрите самый длинный путь.
 
@@ -29144,6 +29570,9 @@ Dated
 
 Flat
 Единые
+
+{} rates
+Ставок: {}
 
 Dated Max Units/Time
 Датированный макс. объём в ед. времени
@@ -29603,6 +30032,69 @@ The template catalog exceeds 1,000 entries or 4 MiB.
 
 Template revisions exhausted.
 Ревизии шаблонов исчерпаны.
+
+1 relationship
+1 связь
+
+1 duration
+1 длительность
+
+1 constraint
+1 ограничение
+
+1 calendar
+1 календарь
+
+1 activity type
+1 тип работы
+
+1 resource assignment
+1 назначение ресурсов
+
+1 progress update
+1 обновление прогресса
+
+1 name
+1 название
+
+1 project date
+1 дата проекта
+
+{} durations
+длительности: {}
+
+{} constraints
+ограничения: {}
+
+{} calendars
+календари: {}
+
+{} activity types
+типы работ: {}
+
+{} resource assignments
+Назначений ресурсов: {}
+
+{} progress updates
+обновления прогресса: {}
+
+{} WBS places
+места в ИСР: {}
+
+{} names
+названия: {}
+
+{} project dates
+даты проекта: {}
+
+nothing
+ничего
+
+Physical % Complete
+Физический % выполнения
+
+Missing
+Отсутствует
 
 Unknown Category ID to replace
 Неизвестный ID категории для замены
@@ -30543,12 +31035,6 @@ Resources leveled during scheduling across {} projects ({} shared resources): {}
 Activity Leveling Priority
 Приоритет выравнивания работы
 
-Late Start
-Позднее начало
-
-Late Finish
-Позднее окончание
-
 Resource Dependent Schedule uses driving assignments, their resource calendars and their remaining units. Bounded whole-hour FS placement is identified as SAM compatibility in the Schedule results.
 Расчёт графика для зависящих от ресурсов работ использует определяющие назначения, календари их ресурсов и оставшийся объём. Ограниченное размещение FS в целых часах отмечается в результатах расчёта как режим совместимости SAM.
 
@@ -31050,6 +31536,9 @@ Choose an existing activity for every {} row, or remove the row.
 {} is listed twice as a {}.
 {} указана дважды как {}.
 
+{} hours
+{} ч
+
 Confirm the displayed Planned Start before reviewing the project.
 Подтвердите показанное плановое начало перед проверкой проекта.
 
@@ -31169,6 +31658,12 @@ An OBS import can only add new elements.
 
 The OBS import changed since Preview. Nothing was saved.
 Импорт OBS изменился после просмотра. Ничего не сохранено.
+
+In progress
+Выполняется
+
+WBS summary
+Сводка ИСР
 
 Run date {} is not YYYY-MM-DD: {}
 Дата запуска {} не в формате YYYY-MM-DD: {}
@@ -31548,9 +32043,6 @@ The project's data date is not a date.
 Unfinished work starting by {} (the next three weeks)
 Незавершённая работа с началом до {} (следующие три недели)
 
-All unfinished work
-Вся незавершённая работа
-
 The activities chosen in Activities
 Работы, выбранные в разделе «Работы»
 
@@ -31571,6 +32063,12 @@ Fill the shaded cells (dates as dd-mmm-yy, remaining duration in working days). 
 
 {} on {} saved to {}.
 {} на {} сохранено в {}.
+
+1 sheet
+1 лист
+
+{} sheets
+Листов: {}
 
 Name the file with .xlsx at the end. Nothing was exported.
 Задайте имя файла с .xlsx на конце. Ничего не экспортировано.
@@ -31593,9 +32091,6 @@ It is after the data date ({}); the data date has to move to cover it.
 A milestone has one date: its Actual Start and Actual Finish must be the same day.
 У вехи одна дата: её фактическое начало и фактическое окончание должны быть в один день.
 
-The Actual Start on the sheet {}, so this finish cannot be taken yet: see the Actual Start row for what to do.
-Фактическое начало на листе {}, поэтому это окончание пока принять нельзя: что делать, см. в строке фактического начала.
-
 It has an Actual Finish but no Actual Start: fill the Actual Start too.
 Есть фактическое окончание, но нет фактического начала: заполните и фактическое начало.
 
@@ -31613,9 +32108,6 @@ Remaining is longer than SAM allows (87,840 hours).
 
 A milestone has no remaining duration.
 У вехи нет оставшейся длительности.
-
-The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
-Фактическое начало на листе {}, поэтому этот остаток пока принять нельзя: что делать, см. в строке фактического начала.
 
 It has Remaining but no Actual Start: fill the Actual Start too.
 Есть остаток, но нет фактического начала: заполните и фактическое начало.
@@ -31683,14 +32175,14 @@ The sheet was made when the data date was {}; this project's data date is {}. Ev
 The project has been saved since the sheet was made (revision {}, now {}). Values are compared with the project as it is now.
 Проект сохранялся после создания листа (ревизия {}, теперь {}). Значения сравниваются с проектом в его нынешнем виде.
 
-The Notebook holds records SAM cannot edit ({}), so the sheet's notes are not read.
-В блокноте есть записи, которые SAM не может изменять ({}), поэтому примечания с листа не читаются.
-
 Sheet "{}" is not one SAM wrote, so it was not read.
 Лист «{}» записан не SAM, поэтому он не прочитан.
 
 Sheet "{}" cannot be read: {}
 Лист «{}» нельзя прочитать: {}
+
+The Notebook holds records SAM cannot edit ({}), so the sheet's notes are not read.
+В блокноте есть записи, которые SAM не может изменять ({}), поэтому примечания с листа не читаются.
 
 {} is not a data date. Give it as YYYY-MM-DD or YYYY-MM-DD HH:MM.
 {} не является датой данных. Укажите её в формате YYYY-MM-DD или YYYY-MM-DD HH:MM.
@@ -31698,8 +32190,8 @@ Sheet "{}" cannot be read: {}
 The new data date {} is before the project's data date {}; a sheet can only move it later.
 Новая дата данных {} раньше даты данных проекта {}; лист может только передвинуть её позже.
 
-Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
-Прочитано относительно новой даты данных {}. «Применить» сначала переносит туда дату данных проекта в том же «Просмотре изменений».
+Compared with the new data date {}. Apply moves the project's data date there first.
+Сравнено с новой датой данных {}. «Применить» сначала переместит туда дату данных проекта.
 
 Listed twice: the first one ({}, row {}) is read; this one is not.
 Указано дважды: читается первая ({}, строка {}); эта не читается.
@@ -31710,14 +32202,8 @@ Not in this project; not read. Add it in Activities if it belongs.
 Changes, but out of sequence: {}. Kept as reported; Schedule Health lists it for review.{}
 Изменения, но с нарушением последовательности: {}. Сохраняется как сообщено; «Оценка качества графика» покажет это для проверки.{}
 
-Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
-Примечания с листа попадают в блокнот каждой работы. «Применить» отправляет все изменения в «Просмотр изменений»; ничего не меняется, пока вы там не подтвердите. Затем рассчитайте график (F9).
-
-1 resource assignment
-1 назначение ресурсов
-
-{} resource assignments
-Назначений ресурсов: {}
+Notes go into each activity's Notebook. Nothing changes until you choose Apply. Then schedule (F9).
+Заметки попадают в «Блокнот» каждой работы. Ничего не меняется, пока вы не выберете «Применить». Затем рассчитайте график (F9).
 
 {} {} the activity's actual start, {}, and actual finish, {}.
 {} {} фактическое начало работы, {}, и фактическое окончание, {}.
@@ -31730,6 +32216,30 @@ Notes from the sheet go into each activity's Notebook. Apply sends every change 
 
 {} {} actual dates removed.
 {} {} фактические даты: удалены.
+
+The Actual Start needs you first: see its row.
+Сначала фактическое начало требует вашего внимания: см. его строку.
+
+{} answered on a phone, at data date {}.
+{}: ответ с телефона при дате данных {}.
+
+{} answered on a phone. It was asked for at data date {}, and the project is at {} now.
+{}: ответ с телефона. Запрос был сделан при дате данных {}, а сейчас дата данных проекта {}.
+
+The project has been saved since this was asked for. The answers are compared with the project as it is now.
+Проект был сохранён после отправки этого запроса. Ответы сравниваются с проектом в его нынешнем виде.
+
+There is nothing to ask about: no unfinished activity whose progress can be given on a phone.
+Спрашивать не о чем: нет незавершённых работ, прогресс которых можно сообщить по телефону.
+
+That is {} activities, too many for a phone. Choose at most {}.
+Работ: {}. Это слишком много для телефона. Выберите не более {}.
+
+These answers do not belong to this list.
+Эти ответы не относятся к этому списку.
+
+A note is at most {} letters long.
+Длина заметки — не более {} знаков.
 
 Business Rules
 Бизнес-правила
@@ -33303,9 +33813,6 @@ Upgrade complete
 Critical Method
 Метод критичности
 
-Physical % Complete
-Физический % выполнения
-
 Double quote ( " )
 Двойная кавычка ( " )
 
@@ -34079,9 +34586,6 @@ Total float of {} working days or less, least float first ({})
 
 No other activity has so little float.
 Ни у одной другой работы нет такого малого резерва.
-
-In progress
-Выполняется
 
 The period ends ({}) before it starts ({}). Swap the two dates.
 Период заканчивается ({}) раньше, чем начинается ({}). Поменяйте даты местами.
@@ -34928,6 +35432,9 @@ Save current state before summarizing
 
 A fresh summary cannot be computed now: {}
 Свежую сводку сейчас вычислить нельзя: {}
+
+{} changed
+{}: изменено
 
 Unknown summarization period {}; the supported periods are "totals", "week", "month", "quarter", "year" and "financial_period". Nothing was written
 Неизвестный период сведения {}; поддерживаются «totals», «week», «month», «quarter», «year» и «financial_period». Ничего не записано
@@ -39348,9 +39855,6 @@ Actual work
 Critical remaining work
 Критическая оставшаяся работа
 
-WBS summary
-Сводка ИСР
-
 Early dates
 Ранние даты
 
@@ -40556,6 +41060,9 @@ Default Price / Unit must be zero or more, with at most four decimal places
 
 WBS notebook {}: the key names a WBS element as wbs:<code>
 Блокнот ИСР {}: ключ называет элемент ИСР как wbs:<code>
+
+WBS {}: {}
+ИСР {}: {}
 
 Default Rate Type must be from 1 to 5.
 Тип ставки по умолчанию должен быть от 1 до 5.
@@ -44844,6 +45351,84 @@ Project {} is now at revision {}. Reopen the group before scheduling again.
 Exchange template catalog revision mismatch.
 Несовпадение ревизии каталога шаблонов обмена.
 
+Give the exercise a name of at most {} letters.
+Дайте упражнению название не длиннее {} знаков.
+
+The answer is a project of its own. The class starts from the other one.
+Решение — это отдельный проект. Группа начинает с другого.
+
+Everybody here can open every project, so the class would see the answer and each other's work. Turn that off first: it is a switch on your company's Team page.
+Здесь все могут открывать все проекты, поэтому группа увидит решение и работы друг друга. Сначала отключите это: переключатель находится на странице команды вашей компании.
+
+Choose a project to start from that you can open.
+Выберите начальный проект, который вы можете открыть.
+
+Choose an answer that you can open.
+Выберите решение, которое вы можете открыть.
+
+{} also holds data of {}, which the class cannot open. Start from a copy of it without that.
+{} также содержит данные из {}, который группа не может открыть. Начните с копии без этих данных.
+
+{} is changed. Copies that were made before stay as they are.
+{} изменено. Ранее сделанные копии остаются как есть.
+
+A server holds at most {} exercises. Remove one first.
+Сервер вмещает не больше {} упражнений. Сначала удалите одно.
+
+{} is there for the class now.
+{} теперь доступно группе.
+
+{} can open the answer.
+{} может открыть решение.
+
+{} people of the class can open the answer.
+Людей в группе, которые могут открыть решение: {}.
+
+This exercise is no longer there.
+Этого упражнения больше нет.
+
+This is the copy you started.
+Это копия, которую вы начали.
+
+You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
+У вас здесь место наблюдателя, а упражнение выполняется редактированием. Попросите у преподавателя место редактора.
+
+No Project ID is free for this copy.
+Для этой копии нет свободного ID проекта.
+
+{} is yours to work on. Press Hand In when you are done.
+{} готово к работе. Когда закончите, нажмите «Сдать».
+
+This project is not an exercise of yours.
+Этот проект не является вашим упражнением.
+
+{} is closed. Ask {} to open it again.
+{0} закрыто. Попросите {1} открыть его снова.
+
+You handed this in already, and nothing has changed since.
+Вы уже сдали это, и с тех пор ничего не изменилось.
+
+Handed in again. {} sees this version now.
+Сдано повторно. {} теперь видит эту версию.
+
+Handed in. {} can see it now.
+Сдано. {} теперь может это видеть.
+
+It has no dates: press F9 to schedule it, then hand it in again.
+Нет дат: нажмите F9, чтобы рассчитать график, и сдайте снова.
+
+The project {} starts from was deleted. Choose Change and give it another one.
+Начальный проект для {} удалён. Нажмите «Изменить» и укажите другой.
+
+{} is open again.
+{} снова открыто.
+
+{} is closed. Nobody can start it or hand it in.
+{} закрыто. Начать или сдать его нельзя.
+
+{} is removed. The copies stay with the class as ordinary projects.
+{} удалено. Копии остаются у группы как обычные проекты.
+
 Injected fault.
 Внедрённый сбой.
 
@@ -45432,6 +46017,9 @@ SAM local test listener on http://{}
 Could not listen for Ctrl+C: {error}
 Не удалось ожидать Ctrl+C: {error}
 
+This time zone is not known.
+Этот часовой пояс неизвестен.
+
 The project has no issue {}.
 В проекте нет проблемы {}.
 
@@ -45470,6 +46058,9 @@ There is no such SAM account.
 
 The kind is project or account.
 Вид — project или account.
+
+Saved by
+Кем сохранено
 
 SAM could not generate secure random bytes.
 SAM не смог создать криптостойкие случайные байты.
@@ -45584,6 +46175,30 @@ An edit Preview had no profile.
 
 A profile that was to be deleted changed while it was being deleted.
 Профиль, подлежавший удалению, изменился во время удаления.
+
+This question is no longer there.
+Этого вопроса здесь больше нет.
+
+Write who it is for, in at most {} letters.
+Напишите, для кого это; не более {} знаков.
+
+This project has {} links that work already. Stop the old ones first.
+Уже работающих ссылок у этого проекта: {}. Сначала отключите старые.
+
+The link for {} is ready. Send it to them; it works for {} days.
+Ссылка для получателя {} готова. Отправьте её ему; срок действия в днях: {}.
+
+The link for {} no longer works.
+Ссылка для получателя {} больше не работает.
+
+The answers of {} are looked over.
+Ответы от: {} просмотрены.
+
+There is no answer to this question yet.
+На этот вопрос пока нет ответа.
+
+Tap Started or Finished first.
+Сначала нажмите «Начато» или «Закончено».
 
 Apply Actuals can change the scheduling data date
 «Применить фактические данные» может изменить дату данных расчёта графика
@@ -47492,6 +48107,9 @@ The file holds no date to count {} of those lags from, so a share of the working
 
 {} on a summary task could not be moved to the tasks inside it and left out: the links into {}. Add the logic by hand.
 {} на суммарной задаче, которую не удалось перенести на задачи внутри неё, и пропущена: связи с {}. Добавьте логику вручную.
+
+1 link
+1 связь
 
 {} no usable date and left out: {}.
 {} нет пригодной даты, и оно пропущено: {}.
@@ -50514,6 +51132,9 @@ The new Project ID did not report success ({}). Open the workspace again and che
 The {} record is too large.
 Запись {} слишком велика.
 
+1 WBS place
+1 место в ИСР
+
 1 date or duration
 1 дата или длительность
 
@@ -50526,14 +51147,26 @@ Compared with: {}, data date {}\n
 Data date: {}\n
 Дата данных: {}\n
 
+Delete Relationship...
+Удалить связь...
+
 Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
 Все сохранённые версии этого проекта на сервере, сначала новые. Это окно только показывает их и не меняет проект.
 
 Held by
 Чем удерживается
 
+Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
+Сначала переместите дату данных на {}: прогресс ведомости отнесён к ней. Это попадёт в тот же «Просмотр изменений»; затем рассчитайте график (F9).
+
 No {}
 Нет: {}
+
+Not imported: {} ({})
+Не импортировано: {} ({})
+
+Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
+Примечания с листа попадают в блокнот каждой работы. «Применить» отправляет все изменения в «Просмотр изменений»; ничего не меняется, пока вы там не подтвердите. Затем рассчитайте график (F9).
 
 Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
 «Открыть проект» перечисляет проекты рабочего пространства; выберите портфель, чтобы увидеть только его проекты. «Открыть несколько проектов» открывает несколько вместе, чтобы их связи и ресурсы были видны сразу.
@@ -50547,6 +51180,9 @@ Planned by
 Project: {} {}\n
 Проект: {} {}\n
 
+Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
+Прочитано относительно новой даты данных {}. «Применить» сначала переносит туда дату данных проекта в том же «Просмотре изменений».
+
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\nПробная версия в браузере
 
@@ -50559,11 +51195,11 @@ SAM Scheduler остановлен из-за ошибки. Перезагруз�
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 В прошлый раз SAM неожиданно остановился. Отчёт о сбое сохранён в {}. Никуда ничего не отправлялось.
 
+Save Report...
+Сохранить отчёт...
+
 Saved (UTC)
 Сохранено (UTC)
-
-Saved by
-Кем сохранено
 
 Schedule Health: {}\n
 Оценка качества графика: {}\n
@@ -50574,14 +51210,26 @@ Showing the newest {} versions.
 Submission Pack {}\n
 Пакет подачи {}\n
 
+The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
+Фактическое начало на листе {}, поэтому этот остаток пока принять нельзя: что делать, см. в строке фактического начала.
+
+The Actual Start on the sheet {}, so this finish cannot be taken yet: see the Actual Start row for what to do.
+Фактическое начало на листе {}, поэтому это окончание пока принять нельзя: что делать, см. в строке фактического начала.
+
 The XER file for project {} is attached.\n\n
 Файл XER проекта {} приложен.\n\n
+
+The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
+Самый длинный путь недоступен: в этом проекте критические работы определяются по полному резерву. Задайте для параметра расчёта графика critical_method значение longest_path, рассчитайте график снова, затем посмотрите самый длинный путь.
 
 The request stopped before the server answered. Close this window and open it again.
 Запрос прерван до ответа сервера. Закройте это окно и откройте его снова.
 
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 В этой версии: оставшаяся стоимость ресурсов по датам в «Объёме и ценах ресурсов» и «Стоимости ресурсов работ»; отдельное выравнивание ресурсов с просмотром, принятием, экспортом и восстановлением; проекты, ИСР, работы, связи FS/SS/FF/SF с задержкой в рабочем времени со знаком, недельные рабочие смены и явные замены на даты, даты и резерв, история ревизий, локальные резервные копии, обмен проектами SAM и CSV, импорт XER с сохранением исходного файла и экспорт XER.
+
+WBS {}{}
+ИСР {}{}
 
 {} It is {} now.
 {} Сейчас {}.
@@ -50606,120 +51254,3 @@ This version: dated remaining resource costs in Resources Units & Prices and Act
 
 {} started, {} finished, {} moved on{}
 Начато: {}, завершено: {}, продвинуто: {}{}
-
-The project finishes on {}.
-Проект завершается {}.
-
-The project still finishes on {}.
-Проект по-прежнему завершается {}.
-
-The project finishes on {}, 1 day later than before ({}).
-Проект завершается {}, на 1 день позже, чем раньше ({}).
-
-The project finishes on {}, 1 day earlier than before ({}).
-Проект завершается {}, на 1 день раньше, чем прежде ({}).
-
-The project finishes on {}, {} days later than before ({}).
-Проект завершается {}, на {} дн. позже, чем раньше ({}).
-
-The project finishes on {}, {} days earlier than before ({}).
-Проект завершается {}, на {} дн. раньше, чем прежде ({}).
-
-That is after its Must Finish By date, {}.
-Это позже даты «Должен завершиться к»: {}.
-
-No activity finishes on another day.
-Ни у одной работы день окончания не меняется.
-
-Finish later: {}. Finish earlier: {}.
-Окончание позже: {}. Окончание раньше: {}.
-
-Became critical: {}. No longer critical: {}.
-Стали критическими: {}. Больше не критические: {}.
-
-Show every value that changes ({})
-Показать все изменяющиеся значения ({})
-
-Finish now
-Оконч. сейчас
-
-Float before
-Резерв был
-
-Float now
-Резерв сейчас
-
-The {} largest of {} are listed.
-В списке крупнейшие изменения: {} из {}.
-
-Scheduled. The finish moved from {} to {}. The new dates show for everybody.
-График рассчитан. Окончание сместилось с {} на {}. Новые даты видны всем.
-
-1 relationship
-1 связь
-
-1 duration
-1 длительность
-
-1 constraint
-1 ограничение
-
-1 calendar
-1 календарь
-
-1 WBS place
-1 место в ИСР
-
-1 name
-1 название
-
-{} loops
-Циклов: {}
-
-{} rates
-Ставок: {}
-
-1 sheet
-1 лист
-
-{} sheets
-Листов: {}
-
-{} highlighted
-Подсвечено: {}
-
-{} hours
-{} ч
-
-{} bytes
-Байт: {}
-
-{} copy
-{} — копия
-
-{} calendar
-Календарь: {}
-
-{} baseline
-{} (базовый план)
-
-{} current
-{} (текущее)
-
-{} delta
-{} (отклонение)
-
-{} total
-Всего: {}
-
-{} unknown
-Неизвестно: {}
-
-{} toolbar
-Панель инструментов «{}»
-
-{} changed
-{}: изменено
-
-1 link
-1 связь

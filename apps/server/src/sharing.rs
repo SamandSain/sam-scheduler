@@ -76,7 +76,7 @@ const GUEST_ROUTES: &[&str] = &[
     "me/preferences", "me/preferences/preview", "me/preferences/commit", "me/personal-info",
 ];
 /// Parts of a project that belong to the team that holds it: its people, other projects made from it, and working copies.
-const TEAM_ONLY: &[&str] = &["copy", "reflection-project", "rename", "delete", "offline", "lock-", "issue-notify", "activity-owner", "record-merge"];
+const TEAM_ONLY: &[&str] = &["copy", "reflection-project", "rename", "delete", "offline", "lock-", "issue-notify", "activity-owner", "record-merge", "progress-links", "owner-link", "calendar-from"];
 /// What somebody who only followed a link may send. They read the rest with GET, and nothing here saves anything.
 const LINK_POSTS: &[&str] = &["check-schedule", "role-limits", "project-detail", "reports-run"];
 
@@ -90,7 +90,7 @@ pub(crate) fn admit(guest: Guest, need: Need, pattern: &str, method: &Method) ->
             match (guest, part) {
                 (_, Some(part)) if TEAM_ONLY.iter().any(|only| part.starts_with(only)) => false,
                 (Guest::Person, _) => true,
-                (Guest::Link, Some(part)) => if reads { !part.starts_with("discussion") && !part.starts_with("revisions") } else { LINK_POSTS.contains(&part) },
+                (Guest::Link, Some(part)) => if reads { !["discussion", "revisions", "trend"].iter().any(|theirs| part.starts_with(theirs)) } else { LINK_POSTS.contains(&part) },
                 (Guest::Link, None) => false,
             }
         }
@@ -153,6 +153,13 @@ async fn give(tx: &Transaction<'_>, project: &str, account: &str, role: Role, by
          ON CONFLICT (project_id, account_id) DO UPDATE SET role = excluded.role, by_link = excluded.by_link, shared_by = excluded.shared_by,
              since = statement_timestamp()", &[&project, &account, &role.id(), &by_link, &by]).await?;
     Ok(())
+}
+
+/// Shares a project with somebody on the team as its editor, without the Share window: a teacher has what the class works on.
+pub(crate) async fn give_editor(tx: &Transaction<'_>, project: &str, account: &str, by: &str) -> Result<(), Failure> {
+    tx.execute("INSERT INTO sam_project_sharing (project_id) VALUES ($1) ON CONFLICT (project_id) DO NOTHING", &[&project]).await?;
+    give(tx, project, account, Role::Editor, false, by).await?;
+    settle(tx, Some(project), None).await
 }
 
 /// Takes the project away from an account again. A person on the team keeps what the whole team has.

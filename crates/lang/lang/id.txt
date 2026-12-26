@@ -381,6 +381,9 @@ predecessor dan successor
 &Change
 &Ubah
 
+{}: not summarized: {}
+{}: tidak diringkas: {}
+
 &Schedule
 &Jadwalkan
 
@@ -2799,6 +2802,9 @@ Penomoran otomatis tidak tersedia: {}. Masukkan ID Aktivitas secara manual atau 
 Reset All Toolbars
 Atur Ulang Semua Toolbar
 
+{} toolbar
+Toolbar {}
+
 ID or name
 ID atau nama
 
@@ -2819,6 +2825,15 @@ Buka satu proyek saja untuk membagikannya.
 
 Only a project on your SAM server can be shared. File > Export sends a copy of this one.
 Hanya proyek di server SAM Anda yang dapat dibagikan. File > Ekspor mengirim salinan proyek ini.
+
+You can look at this project and not change it.
+Anda dapat melihat proyek ini dan tidak mengubahnya.
+
+Open one project by itself to ask for its progress.
+Buka satu proyek saja untuk meminta progresnya.
+
+Progress by phone needs a project on a SAM server, so the site can reach it. Export Progress Sheet makes an Excel sheet to send instead.
+Progres lewat ponsel memerlukan proyek di server SAM, agar lapangan dapat menjangkaunya. Ekspor Lembar Progres membuat lembar Excel untuk dikirim sebagai gantinya.
 
 Zoom To Best Fit works on the Activity Network.
 Perbesar Paling Pas berfungsi pada Jaringan Aktivitas.
@@ -4464,6 +4479,15 @@ ID Aktivitas
 Presence
 Keberadaan
 
+{} baseline
+{} baseline
+
+{} current
+{} saat ini
+
+{} delta
+Selisih {}
+
 Baseline Comparison: {}
 Perbandingan Baseline: {}
 
@@ -5259,9 +5283,6 @@ Administrator mengakhiri akses eksklusif atau check-out orang lain
 Circular Relationships: {}
 Hubungan Melingkar: {}
 
-Delete Relationship...
-Hapus Hubungan...
-
 No relationships go round in a loop, so the project can be scheduled (F9).
 Tidak ada hubungan yang berputar dalam loop, jadi proyek dapat dijadwalkan (F9).
 
@@ -5285,6 +5306,9 @@ Hapus hubungan terpilih. Urungkan mengembalikannya.
 
 Copied. Paste it into an email or a sheet.
 Disalin. Tempel ke email atau lembar kerja.
+
+{} loops
+{} loop
 
 {} can't be scheduled: its relationships make {}. In a loop each activity waits for the next, so none of them can start. Change or delete one relationship in each loop.
 {} tidak dapat dijadwalkan: hubungannya membentuk {}. Dalam loop setiap aktivitas menunggu aktivitas berikutnya, sehingga tidak ada yang bisa mulai. Ubah atau hapus satu hubungan di setiap loop.
@@ -5333,9 +5357,6 @@ Alasan yang berwarna merah: {}
 
 Could not start the request: {}
 Permintaan tidak dapat dimulai: {}
-
-Copy to This &Computer...
-Salin ke Komputer &Ini...
 
 Link copied. It opens for the people who have this project.
 Tautan disalin. Terbuka bagi orang yang memiliki proyek ini.
@@ -5414,6 +5435,9 @@ Buka beberapa proyek sekaligus, agar tautan dan sumber dayanya tampil bersamaan
 
 Choose who can open this project, and what they can do
 Pilih siapa yang dapat membuka proyek ini, dan apa yang dapat mereka lakukan
+
+Copy to This &Computer...
+Salin ke Komputer &Ini...
 
 Puts a copy of this project on this computer
 Menaruh salinan proyek ini di komputer ini
@@ -8304,9 +8328,6 @@ Masukkan hari kerja sebagai angka dari 0 sampai 1000.
 Trace Driving Path: {}
 Telusuri Jalur Driving: {}
 
-Export...
-Ekspor...
-
 Choose an activity, then Trace.
 Pilih aktivitas, lalu Telusuri.
 
@@ -9399,14 +9420,14 @@ Proyek dengan ID itu sudah ada. Impor tidak menimpa proyek yang sudah ada.
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {} ({}): {} aktivitas, {} hubungan, {} kalender, {} tugas ringkasan sebagai WBS
 
+{} bytes
+{} byte
+
 {} resources, {} assignments, {} rate rows and {} recurring exceptions
 {} sumber daya, {} penugasan, {} baris tarif, dan {} pengecualian berulang
 
 {} resources and {} assignments; notes kept: {} activity notebook notes, {} resource notes
 {} sumber daya dan {} penugasan; catatan yang disimpan: {} catatan notebook aktivitas, {} catatan sumber daya
-
-Not imported: {} ({})
-Tidak diimpor: {} ({})
 
 The schedule can be calculated.
 Jadwal dapat dihitung.
@@ -9447,6 +9468,9 @@ Proyek SAM, tabel jadwal, dan file sumber...
 This project is shared: the file is written from its saved version, not from edits you have not committed.
 Proyek ini dibagikan: file ditulis dari versi tersimpannya, bukan dari edit yang belum Anda commit.
 
+Fields of the file that SAM does not use: {}
+Bidang file yang tidak dipakai SAM: {}
+
 {} - Data Date {}
 {} - Data Date {}
 
@@ -9470,6 +9494,9 @@ Ubah file atau pengaturan
 
 Import Project
 Impor Proyek
+
+Created {}.
+{} dibuat.
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF hanya menyertakan jadwal saat ini. Baseline Anda tetap di SAM.
@@ -9566,6 +9593,219 @@ Pratinjau Hapus
 
 Preview Copy Across Scopes
 Pratinjau Salin Antarcakupan
+
+Exercise
+Latihan
+
+Put up by
+Diberikan oleh
+
+Yours
+Milik Anda
+
+Handed in
+Dikumpulkan
+
+Student
+Siswa
+
+Different
+Perbedaan
+
+What
+Apa
+
+Answer
+Jawaban
+
+No answer
+Tidak ada jawaban
+
+Not started
+Belum dimulai
+
+Handed in {}
+Dikumpulkan {}
+
+not started
+belum dimulai
+
+working on it
+sedang dikerjakan
+
+Saving…
+Menyimpan…
+
+Exercises
+Latihan
+
+Reading the exercises…
+Membaca latihan…
+
+The exercises could not be read.
+Latihan tidak dapat dibaca.
+
+Nothing for the class yet. Choose New to put up an exercise.
+Belum ada apa pun untuk kelas. Pilih Baru untuk memberikan latihan.
+
+Your teacher has not put up an exercise yet.
+Pengajar Anda belum memberikan latihan.
+
+Handing in stopped
+Pengumpulan ditutup
+
+Remove {}? What the class handed in stays as their own projects.
+Hapus {}? Yang sudah dikumpulkan kelas tetap ada sebagai proyek mereka sendiri.
+
+Keep it
+Pertahankan
+
+Change Exercise
+Ubah Latihan
+
+New Exercise
+Latihan Baru
+
+The class starts from
+Kelas mulai dari
+
+Reading your projects…
+Membaca proyek Anda…
+
+Your answer
+Jawaban Anda
+
+Everybody gets a copy of the first project. The answer is a project you finished yourself; the class never sees it, and SAM compares what they hand in with it.
+Semua orang mendapat salinan proyek pertama. Jawaban adalah proyek yang Anda selesaikan sendiri; kelas tidak pernah melihatnya, dan SAM membandingkan hasil kumpulan mereka dengannya.
+
+Give the exercise a name.
+Beri nama latihan.
+
+Choose the project the class starts from.
+Pilih proyek awal untuk kelas.
+
+&Save
+&Simpan
+
+What was handed in could not be read.
+Hasil yang dikumpulkan tidak dapat dibaca.
+
+Reading what was handed in…
+Membaca hasil yang dikumpulkan…
+
+Nobody is in this class yet. Invite them on your company's Team page.
+Belum ada siapa pun di kelas ini. Undang mereka di halaman Tim perusahaan Anda.
+
+&Open Copy
+&Buka Salinan
+
+Pick somebody who has started.
+Pilih orang yang sudah mulai.
+
+Opens what this person works on, to look at it or to write a comment
+Membuka pekerjaan orang ini, untuk dilihat atau diberi komentar
+
+&Export to Excel
+&Ekspor ke Excel
+
+There is nothing to export yet.
+Belum ada yang dapat diekspor.
+
+&Refresh
+&Segarkan
+
+Export to Excel
+Ekspor ke Excel
+
+Has worked on it since. What was handed in counts.
+Sudah mengerjakannya lagi sejak itu. Yang dikumpulkan yang dihitung.
+
+The answer finishes {}.
+Jawaban selesai {}.
+
+Has not started.
+Belum mulai.
+
+Is working on it. What is handed in shows here.
+Sedang mengerjakannya. Yang dikumpulkan akan tampil di sini.
+
+This exercise has no answer to compare with. Choose Change to give it one.
+Latihan ini tidak punya jawaban pembanding. Pilih Ubah untuk menambahkannya.
+
+Comparing with the answer…
+Membandingkan dengan jawaban…
+
+The same as the answer.
+Sama dengan jawaban.
+
+It is open already.
+Sudah terbuka.
+
+&Start
+&Mulai
+
+Pick an exercise.
+Pilih latihan.
+
+This exercise is closed.
+Latihan ini ditutup.
+
+Makes your own copy and opens it
+Membuat salinan Anda sendiri dan membukanya
+
+Start it first.
+Mulai dulu.
+
+Save your changes first.
+Simpan perubahan Anda dulu.
+
+You handed this in, and nothing has changed since.
+Anda sudah mengumpulkan ini, dan belum ada yang berubah sejak itu.
+
+&Hand In
+&Kumpulkan
+
+Your teacher sees it as it is saved now. You can hand it in again later
+Pengajar Anda melihatnya seperti tersimpan sekarang. Anda dapat mengumpulkannya lagi nanti
+
+&Results
+&Hasil
+
+Who handed in, and what is different from your answer
+Siapa yang sudah mengumpulkan, dan apa yang berbeda dari jawaban Anda
+
+&New...
+&Baru...
+
+Chan&ge...
+U&bah...
+
+S&top Handing In
+&Hentikan Pengumpulan
+
+Nobody can start it or hand it in any more
+Tidak ada lagi yang dapat memulai atau mengumpulkannya
+
+&Open Again
+Buka &Lagi
+
+The class can start it and hand it in again
+Kelas dapat memulainya dan mengumpulkannya lagi
+
+Re&move...
+Ha&pus...
+
+Class
+Kelas
+
+Hand In
+Kumpulkan
+
+Your teacher sees this project as it is saved now. You can hand it in again later
+Pengajar Anda melihat proyek ini seperti tersimpan sekarang. Anda dapat mengumpulkannya lagi nanti
+
+The exercises of your class
+Latihan untuk kelas Anda
 
 Unknown category: {}
 Kategori tidak dikenal: {}
@@ -10106,9 +10346,6 @@ H&ighlight activities in current layout which match criteria
 
 Ap&ply
 Te&rapkan
-
-&New...
-&Baru...
 
 Pick a Global, User Defined or layout filter. The Default filters stay.
 Pilih filter Global, Buatan Pengguna, atau layout. Filter Default tetap.
@@ -11901,6 +12138,18 @@ Membagikan proyek
 Share (at the right end of the menu bar, or File > Share Project) chooses who can open the project you have open on your server, and each choice is saved at once. The project belongs to whoever made it; that person and administrators can share it, and editors too when Editors can share this project is on.\n\nA Viewer sees the schedule and everybody's changes as they are made. A Commenter also comments on activities. An Editor also changes the schedule. Restricted means only the people listed, and your team where the whole team opens every project, can open it. With the link open to anyone, whoever has it can look without signing in, and signs in to comment or edit. Closing the link ends it for good; the next one is new.\n\nPeople outside your team see no costs and rates unless you turn that on, and an editor who does not see them cannot change resources, costs or baselines. Remove takes the project away at once, also from somebody who has it open.\n\nCopy Link copies the project's address. Paste it into Open Shared Project, or open it in a browser. What others share with you is under Open Project, Display: Shared with me.
 Bagikan (di ujung kanan bilah menu, atau File > Bagikan Proyek) memilih siapa yang dapat membuka proyek yang sedang Anda buka di server Anda, dan setiap pilihan langsung disimpan. Proyek milik orang yang membuatnya; orang itu dan administrator dapat membagikannya, dan editor juga bila Editor dapat membagikan proyek ini diaktifkan.\n\nPeninjau melihat jadwal dan perubahan semua orang saat dibuat. Pemberi komentar juga mengomentari aktivitas. Editor juga mengubah jadwal. Terbatas berarti hanya orang yang dicantumkan, serta tim Anda bila seluruh tim membuka setiap proyek, yang dapat membukanya. Bila tautan dibuka untuk siapa saja, siapa pun yang memilikinya dapat melihat tanpa masuk, dan masuk untuk berkomentar atau mengedit. Menutup tautan mengakhirinya untuk selamanya; tautan berikutnya baru.\n\nOrang di luar tim Anda tidak melihat biaya dan tarif kecuali Anda mengaktifkannya, dan editor yang tidak melihatnya tidak dapat mengubah sumber daya, biaya, atau baseline. Hapus langsung mencabut proyek, juga dari orang yang sedang membukanya.\n\nSalin Tautan menyalin alamat proyek. Tempel ke Buka Proyek Bersama, atau buka di browser. Yang dibagikan orang lain kepada Anda ada di Buka Proyek, Tampilan: Dibagikan kepada saya.
 
+Progress by phone
+Progres lewat ponsel
+
+File > Progress by Phone asks somebody on the site how the work is going. It needs a project on a SAM server.\n\nChoose New, write who it is for and which activities to ask about, and choose Make Link. The link is copied; paste it into a message. Whoever opens it on a phone needs no app and no account. They see the names and dates of those activities, grouped as in the WBS, and nothing else of the project: no costs, no resources, no other activities. They tap Started or Finished, change the day if it was not today, say how many working days are left, add a note, and send. Without a signal the taps stay on the phone until they can be sent.\n\nAn answer changes nothing by itself. Progress (1) appears at the right end of the menu bar, and Look Over shows each value beside what the project has, as Import Progress Sheet does: what changes, what is unchanged and what needs you. When an actual date is after the data date, SAM offers to move the data date first. While people work in the project together, Apply saves the changes; otherwise it sends them to Review Changes. Notes go into each activity's Notebook.\n\nThe same link can be used again until it ends after 14 days. It no longer asks about what is done. Stop Link ends it at once. Activities whose progress comes from resource assignments or from other activities are not asked about.
+File > Progres lewat Ponsel menanyakan kepada seseorang di lapangan bagaimana pekerjaan berjalan. Perlu proyek di server SAM.\n\nPilih Baru, tulis untuk siapa dan aktivitas mana yang ditanyakan, lalu pilih Buat Tautan. Tautan disalin; tempelkan ke dalam pesan. Siapa pun yang membukanya di ponsel tidak memerlukan aplikasi maupun akun. Mereka melihat nama dan tanggal aktivitas tersebut, dikelompokkan seperti di WBS, dan tidak ada hal lain dari proyek: tidak ada biaya, tidak ada sumber daya, tidak ada aktivitas lain. Mereka mengetuk Sudah Mulai atau Sudah Selesai, mengganti harinya jika bukan hari ini, menyebut berapa hari kerja yang tersisa, menambah catatan, lalu mengirim. Tanpa sinyal, jawaban tetap di ponsel sampai dapat dikirim.\n\nJawaban tidak mengubah apa pun dengan sendirinya. Progres (1) muncul di ujung kanan bilah menu, dan Periksa menampilkan tiap nilai di samping nilai yang ada di proyek, seperti Impor Lembar Progres: apa yang berubah, apa yang tidak berubah, dan apa yang memerlukan Anda. Jika tanggal aktual melewati data date, SAM menawarkan untuk menggeser data date dahulu. Selama beberapa orang bekerja bersama di proyek, Terapkan menyimpan perubahan; jika tidak, Terapkan mengirimnya ke Tinjau Perubahan. Catatan masuk ke Notebook tiap aktivitas.\n\nTautan yang sama dapat dipakai lagi sampai berakhir setelah 14 hari. Yang sudah selesai tidak ditanyakan lagi. Hentikan Tautan mengakhirinya seketika. Aktivitas yang progresnya berasal dari penugasan sumber daya atau dari aktivitas lain tidak ditanyakan.
+
+Exercises for a class
+Latihan untuk kelas
+
+On a SAM server where people open only their own projects, an administrator is the teacher and everybody else with an editor place is the class. Exercises are in Open Project, and at the right end of the menu bar beside History.\n\nThe teacher chooses New, gives the exercise a name and picks the project the class starts from. The answer is a project the teacher finished; the class never sees it. Stop Handing In closes an exercise, and Remove takes it off the list. Either way the class keeps its projects.\n\nEach student chooses Start, which makes a copy of their own and opens it, works on it as on any project, and presses Hand In. The version saved at that moment counts. Working on and handing in again is possible while the exercise is open.\n\nResults lists the class: who handed in and when, when their project finishes, and what is different from the answer. An activity is matched by its name, or by its ID when the names differ, so it does not matter in what order somebody typed them. Compared are activities, relationships and lags, durations, constraints, calendars, activity types, resource assignments, progress, WBS places, names, and the project's start, data date and must finish date. Pick a student to see each difference. Open Copy opens their project. Export to Excel writes the class and every difference to a workbook.
+Di server SAM yang setiap orangnya hanya membuka proyek sendiri, administrator adalah pengajar dan semua orang lain yang memiliki tempat editor adalah kelas. Latihan ada di Buka Proyek, dan di ujung kanan bilah menu di samping Riwayat.\n\nPengajar memilih Baru, memberi nama latihan dan memilih proyek awal untuk kelas. Jawaban adalah proyek yang diselesaikan pengajar; kelas tidak pernah melihatnya. Hentikan Pengumpulan menutup latihan, dan Hapus mengeluarkannya dari daftar. Dalam kedua kasus kelas tetap memiliki proyeknya.\n\nSetiap siswa memilih Mulai, yang membuat salinan miliknya dan membukanya, mengerjakannya seperti proyek lain, lalu menekan Kumpulkan. Versi yang tersimpan saat itu yang dihitung. Selama latihan masih terbuka, siswa dapat terus mengerjakan dan mengumpulkan lagi.\n\nHasil menampilkan kelas: siapa yang sudah mengumpulkan dan kapan, kapan proyeknya selesai, dan apa yang berbeda dari jawaban. Aktivitas dicocokkan berdasarkan namanya, atau berdasarkan ID jika namanya berbeda, sehingga urutan pengetikan tidak berpengaruh. Yang dibandingkan adalah aktivitas, hubungan dan lag, durasi, constraint, kalender, tipe aktivitas, penugasan sumber daya, progres, posisi WBS, nama, serta tanggal mulai proyek, data date, dan tanggal Harus Selesai Pada. Pilih siswa untuk melihat setiap perbedaan. Buka Salinan membuka proyeknya. Ekspor ke Excel menulis kelas dan semua perbedaan ke buku kerja.
+
 History of a shared project
 Riwayat proyek bersama
 
@@ -12468,6 +12717,9 @@ Turunan diratakan {} {}
 Chart box template: {}
 Templat kotak bagan: {}
 
+{} copy
+Salinan {}
+
 This server is older than your SAM. It lists the versions, and says what changed in them once it is updated.
 Server ini lebih lama daripada SAM Anda. Server menampilkan daftar versinya, dan akan menyebutkan apa yang berubah di dalamnya setelah diperbarui.
 
@@ -12528,9 +12780,6 @@ Versi {} sudah kembali, disimpan sebagai versi {}. Jadwalkan untuk mendapatkan t
 History: {}
 Riwayat: {}
 
-Saving…
-Menyimpan…
-
 This is the project as it is now.
 Ini adalah proyek dalam keadaan sekarang.
 
@@ -12551,9 +12800,6 @@ Kapan
 
 Who
 Siapa
-
-What
-Apa
 
 Reading what changed…
 Membaca apa yang berubah…
@@ -13323,11 +13569,14 @@ Tanda terima commit tidak mengonfirmasi jadwal. Segarkan sebelum mencoba ulang.
 Shared project committed. The next action failed: {}
 Proyek bersama di-commit. Tindakan berikutnya gagal: {}
 
-Scheduled. The new dates show for everybody.
-Terjadwal. Tanggal baru terlihat oleh semua orang.
-
 Shared project committed.
 Proyek bersama di-commit.
+
+Scheduled. The finish moved from {} to {}. The new dates show for everybody.
+Terjadwal. Tanggal selesai bergeser dari {} ke {}. Tanggal baru tampil bagi semua orang.
+
+Scheduled. The new dates show for everybody.
+Terjadwal. Tanggal baru terlihat oleh semua orang.
 
 Refresh to check the current shared version.
 Segarkan untuk memeriksa versi bersama saat ini.
@@ -14099,6 +14348,9 @@ Cari: {}
 
 {} of {} activities
 {} dari {} aktivitas
+
+{} highlighted
+{} disorot
 
 Clear Find
 Kosongkan Cari
@@ -15513,9 +15765,6 @@ Buka proyek: garis progres milik layout Aktivitasnya.
 Open a project to export its Activities table.
 Buka proyek untuk mengekspor tabel Aktivitasnya.
 
-Export to Excel
-Ekspor ke Excel
-
 Exported {} rows to {}
 {} baris diekspor ke {}
 
@@ -15698,9 +15947,6 @@ ID EPS {} sudah ada.
 
 New Project
 Proyek Baru
-
-Created {}.
-{} dibuat.
 
 Created {}. Could not refresh the project list: {}
 {} dibuat. Daftar proyek tidak dapat disegarkan: {}
@@ -16020,6 +16266,9 @@ Belum ada proyek yang dicantumkan.
 Nobody has shared a project with you on this server yet.
 Belum ada yang membagikan proyek kepada Anda di server ini.
 
+You have no projects here yet. Choose Exercises to start one.
+Anda belum punya proyek di sini. Pilih Latihan untuk memulai.
+
 No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Shared Project...
 Tidak ada proyek bersama yang terbuka untuk akun ini. Administrator memberi akses di Admin > Akses Proyek..., atau buat lewat Proyek Bersama Baru...
 
@@ -16031,6 +16280,9 @@ Pilih dua proyek atau lebih untuk dibuka bersama.
 
 &New Project...
 Proyek &Baru...
+
+E&xercises...
+&Latihan...
 
 Check &Lock
 Periksa &Kunci
@@ -17580,14 +17832,14 @@ Halaman terlalu pendek untuk satu baris pada skala ini; perkecil skala atau marg
 The margins, header and footer leave less than one inch of paper to print on.
 Margin, header, dan footer menyisakan kurang dari satu inci kertas untuk dicetak.
 
+Page [page_number] of [total_pages]
+Halaman [page_number] dari [total_pages]
+
 Checked
 Diperiksa
 
 Approved
 Disetujui
-
-Page [page_number] of [total_pages]
-Halaman [page_number] dari [total_pages]
 
 Picture
 Gambar
@@ -18051,6 +18303,99 @@ Biaya dan unit tidak dihitung. Durasi Aktual diisi hanya pada aturan sumber; tid
 Actual dates and units stay as entered. No historical distribution is inferred.
 Tanggal dan unit aktual tetap seperti dimasukkan. Tidak ada distribusi historis yang disimpulkan.
 
+Sent to
+Dikirim ke
+
+Asked
+Ditanyakan
+
+1 activity, {}
+1 aktivitas, {}
+
+{} activities, {}
+{} aktivitas, {}
+
+Looked over
+Sudah diperiksa
+
+No answer yet
+Belum ada jawaban
+
+Ended without an answer
+Berakhir tanpa jawaban
+
+The link for {} is copied. Paste it into a message to them.
+Tautan untuk {} sudah disalin. Tempelkan ke pesan untuknya.
+
+Progress by Phone
+Progres lewat Ponsel
+
+Nobody was asked yet. Choose New, send the link, and the answers come back here.
+Belum ada yang ditanya. Pilih Baru, kirim tautannya, dan jawabannya akan masuk ke sini.
+
+Reading the questions…
+Membaca pertanyaan…
+
+The questions could not be read.
+Pertanyaan tidak dapat dibaca.
+
+&Look Over...
+&Periksa...
+
+There is no answer yet.
+Belum ada jawaban.
+
+What the answers would change. Nothing changes before you accept it
+Apa yang akan diubah oleh jawaban. Tidak ada yang berubah sebelum Anda menerimanya
+
+&Copy Link
+&Salin Tautan
+
+This link no longer works.
+Tautan ini tidak berfungsi lagi.
+
+&Stop Link
+&Hentikan Tautan
+
+Nobody can open it any more. What was answered stays
+Tidak ada yang dapat membukanya lagi. Jawaban yang sudah masuk tetap ada
+
+Ask for Progress
+Minta Progres
+
+Who is it for?
+Untuk siapa?
+
+Marco, site superintendent
+Marco, pengawas lapangan
+
+Unfinished work starting by {}
+Pekerjaan belum selesai yang mulai paling lambat {}
+
+All unfinished work
+Semua pekerjaan belum selesai
+
+The activities chosen in Activities ({})
+Aktivitas yang dipilih di Aktivitas ({})
+
+They open the link on their phone, without an app or an account, and tap Started or Finished. They see the names and dates of these activities and nothing else. The link works for 14 days, and nothing changes until you have looked it over.
+Mereka membuka tautan di ponsel, tanpa aplikasi atau akun, lalu mengetuk Sudah Mulai atau Sudah Selesai. Mereka melihat nama dan tanggal aktivitas ini dan tidak ada yang lain. Tautan berlaku 14 hari, dan tidak ada yang berubah sampai Anda memeriksanya.
+
+&Make Link
+&Buat Tautan
+
+Write who it is for.
+Tulis untuk siapa.
+
+This server is older than your SAM. Progress by phone works once it is updated.
+Server ini lebih lama daripada SAM Anda. Progres lewat ponsel berfungsi setelah server diperbarui.
+
+Progress ({})
+Progres ({})
+
+Somebody on the site sent progress. Look it over
+Seseorang di lapangan mengirim progres. Silakan periksa
+
 Import Progress Sheet
 Impor Lembar Progres
 
@@ -18075,9 +18420,6 @@ Mulai Aktual, Selesai Aktual, Sisa Durasi
 A notes column
 Kolom catatan
 
-&Save
-&Simpan
-
 Choose at least one kind of cell to fill, and the file.
 Pilih sedikitnya satu jenis sel yang akan diisi, dan filenya.
 
@@ -18090,6 +18432,9 @@ Masukkan lembar Excel yang sudah diisi dengan Telusuri..., lalu Baca Lembar. SAM
 Bring the sheet in with Browse... first.
 Masukkan dahulu lembar dengan Telusuri...
 
+Progress from {}
+Progres dari {}
+
 Belongs to
 Milik
 
@@ -18099,8 +18444,8 @@ Proyek ini
 Not this project
 Bukan proyek ini
 
-Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
-Geser dahulu data date ke {}: progres lembar berjalan sampai tanggal itu. Masuk ke Tinjau Perubahan yang sama; lalu jadwalkan (F9).
+Move the data date to {} first, because the progress runs to it. Then schedule (F9).
+Geser dahulu data date ke {}, karena progres berjalan sampai tanggal itu. Lalu jadwalkan (F9).
 
 {} values change
 {} nilai berubah
@@ -18114,11 +18459,23 @@ Geser dahulu data date ke {}: progres lembar berjalan sampai tanggal itu. Masuk 
 Resource assignments follow their activities
 Penugasan sumber daya mengikuti aktivitasnya
 
+Notes from the phone
+Catatan dari ponsel
+
+Notes from the sheet
+Catatan dari lembar
+
 &Apply...
 &Terapkan...
 
+Nothing in the answers changes this project.
+Tidak ada jawaban yang mengubah proyek ini.
+
 Nothing in the sheet changes this project.
 Tidak ada di lembar yang mengubah proyek ini.
+
+The answers are in Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
+Jawaban ada di Tinjau Perubahan. Tidak ada yang berubah sampai Anda mengonfirmasi di sana; lalu jadwalkan proyek (F9).
 
 The sheet's changes are in Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
 Perubahan lembar ada di Tinjau Perubahan. Tidak ada yang berubah sampai Anda mengonfirmasi di sana; lalu jadwalkan proyek (F9).
@@ -18129,17 +18486,26 @@ Tampilkan &Setiap Baris
 Show What &Needs You
 Tampilkan yang &Memerlukan Anda
 
+Nothing in the answers needs you.
+Tidak ada di jawaban yang memerlukan Anda.
+
 Nothing in the sheet needs you.
 Tidak ada di lembar yang memerlukan Anda.
 
-In SAM
-Di SAM
+From the site
+Dari lapangan
 
 From the sheet
 Dari lembar
 
+In SAM
+Di SAM
+
 {} {} ({}, row {}): {}
 {} {} ({}, baris {}): {}
+
+It changes
+Berubah
 
 Scheduling Rule Checks
 Pemeriksaan Aturan Penjadwalan
@@ -19395,9 +19761,6 @@ Hapus laporan tersimpan "{}"?
 Yes, delete it
 Ya, hapus
 
-Keep it
-Pertahankan
-
 CSV path
 Jalur CSV
 
@@ -19914,6 +20277,9 @@ Konfirmasi menerapkan nilai ini ke proyek terbuka. Commit lalu menyimpannya.
 Confirm applies these values to the open project in this browser.
 Konfirmasi menerapkan nilai ini ke proyek terbuka di browser ini.
 
+Show every value that changes ({})
+Tampilkan semua nilai yang berubah ({})
+
 Calculated dates are cleared by this change. Run Schedule (F9) to refresh them.
 Tanggal terhitung dikosongkan oleh perubahan ini. Jalankan Jadwalkan (F9) untuk menyegarkannya.
 
@@ -19928,6 +20294,51 @@ Commit Konversi
 
 The conversion committed.
 Konversi sudah di-commit.
+
+The project finishes on {}.
+Proyek selesai pada {}.
+
+The project still finishes on {}.
+Proyek tetap selesai pada {}.
+
+The project finishes on {}, 1 day later than before ({}).
+Proyek selesai pada {}, 1 hari lebih lambat dari sebelumnya ({}).
+
+The project finishes on {}, 1 day earlier than before ({}).
+Proyek selesai pada {}, 1 hari lebih awal dari sebelumnya ({}).
+
+The project finishes on {}, {} days later than before ({}).
+Proyek selesai pada {}, {} hari lebih lambat dari sebelumnya ({}).
+
+The project finishes on {}, {} days earlier than before ({}).
+Proyek selesai pada {}, {} hari lebih awal dari sebelumnya ({}).
+
+That is after its Must Finish By date, {}.
+Itu setelah tanggal Harus Selesai Pada, {}.
+
+No activity finishes on another day.
+Tidak ada aktivitas yang selesai pada hari lain.
+
+Finish later: {}. Finish earlier: {}.
+Selesai lebih lambat: {}. Selesai lebih awal: {}.
+
+Became critical: {}. No longer critical: {}.
+Menjadi kritis: {}. Tidak lagi kritis: {}.
+
+Finish before
+Selesai sebelum
+
+Finish now
+Selesai kini
+
+Float before
+Float dulu
+
+Float now
+Float kini
+
+The {} largest of {} are listed.
+Ditampilkan {} perubahan terbesar dari {}.
 
 Step ID
 ID Langkah
@@ -20502,9 +20913,6 @@ Perbandingan Jadwal: Hasil
 &Compare
 &Bandingkan
 
-&Results
-&Hasil
-
 The last comparison
 Perbandingan terakhir
 
@@ -20585,9 +20993,6 @@ Jika tidak dicentang, laporan dikelompokkan menurut tipe data
 
 Output File
 File Keluaran
-
-Save Report...
-Simpan Laporan...
 
 Project finish: schedule both projects to compare their finish dates.
 Selesai proyek: jadwalkan kedua proyek untuk membandingkan tanggal selesainya.
@@ -20744,9 +21149,6 @@ Cara memperbaiki
 
 Activity name
 Nama aktivitas
-
-Finish before
-Selesai sebelum
 
 Moved by
 Digeser sebesar
@@ -21110,9 +21512,6 @@ Tutup jendela ini dan buka lagi untuk mencoba sekali lagi.
 
 &Done
 &Selesai
-
-&Copy Link
-&Salin Tautan
 
 Sees the schedule and everybody's changes as they are made
 Melihat jadwal dan perubahan semua orang saat dibuat
@@ -21768,6 +22167,15 @@ Duration % Complete
 Estimate Time to Complete (h)
 Estimasi Waktu untuk Selesai (h)
 
+{} unknown
+{} tidak dikenal
+
+{} material records
+{} catatan material
+
+{} assignments
+{} penugasan
+
 Labor planned
 Tenaga kerja rencana
 
@@ -21780,14 +22188,32 @@ Non-tenaga kerja rencana
 Nonlabor remaining
 Sisa non-tenaga kerja
 
-WBS {}{}
-WBS {}{}
+Late Start
+Late Start
+
+Late Finish
+Late Finish
+
+BL Project Start
+Mulai Proyek BL
+
+BL Project Finish
+Selesai Proyek BL
 
 Custom fields unavailable: {}
 Field kustom tidak tersedia: {}
 
 {} ({}): set on {} activities
 {} ({}): diatur pada {} aktivitas
+
+sum {}
+jumlah {}
+
+earliest {}
+paling awal {}
+
+latest {}
+paling akhir {}
 
 Financial period, calendar {}
 Periode keuangan, kalender {}
@@ -21833,9 +22259,6 @@ periode
 
 Late and baseline dates
 Tanggal late dan baseline
-
-WBS {}: {}
-WBS {}: {}
 
 Custom fields
 Field kustom
@@ -23835,11 +24258,14 @@ Terbitkan
 Website published: {} files in {}
 Situs web diterbitkan: {} file di {}
 
-Create a new project…
-Buat proyek baru…
-
 Open an existing project…
 Buka proyek yang ada…
+
+Open {}
+Buka {}
+
+Create a new project…
+Buat proyek baru…
 
 This workspace has no saved projects yet. Create one first.
 Ruang kerja ini belum memiliki proyek tersimpan. Buat satu terlebih dahulu.
@@ -23873,6 +24299,9 @@ Window analysis membandingkan pembaruan jadwal sebuah proyek satu periode sekali
 
 Window Analysis...
 Window Analysis...
+
+Export...
+Ekspor...
 
 Note...
 Catatan...
@@ -23975,9 +24404,6 @@ Terlambat
 
 Early
 Lebih awal
-
-Not started
-Belum dimulai
 
 Not in the later update
 Tidak ada di pembaruan berikutnya
@@ -24747,6 +25173,9 @@ Tambah jam
 Hour down
 Kurangi jam
 
+{} calendar
+Kalender {}
+
 Calendar for {}
 Kalender untuk {}
 
@@ -24836,6 +25265,9 @@ Tampilan ini hanya baca.
 
 {} with a value
 {} yang memiliki nilai
+
+{} total
+Total {}
 
 Expand group
 Bentangkan grup
@@ -24974,6 +25406,9 @@ Impor Lembar Progres...
 
 Export Progress Sheet...
 Ekspor Lembar Progres...
+
+Progress by Phone...
+Progres lewat Ponsel...
 
 Send Project...
 Kirim Proyek...
@@ -26745,9 +27180,6 @@ Early Start Proyek BL
 BL Project Expense Cost
 Biaya Pengeluaran Proyek BL
 
-BL Project Finish
-Selesai Proyek BL
-
 BL Project Free Float
 Free Float Proyek BL
 
@@ -26780,9 +27212,6 @@ Aktivitas Belum Dimulai Proyek BL
 
 BL Project Remaining Duration
 Sisa Durasi Proyek BL
-
-BL Project Start
-Mulai Proyek BL
 
 BL Project Total Cost
 Total Biaya Proyek BL
@@ -28695,9 +29124,6 @@ Aktivitas {} tidak ada di proyek {}
 Select a not started or in progress activity to show its critical paths.
 Pilih aktivitas yang belum dimulai atau sedang berjalan untuk menampilkan jalur kritisnya.
 
-The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
-Jalur terpanjang tidak tersedia: proyek ini menentukan aktivitas kritis menurut total float. Atur opsi jadwal critical_method ke longest_path dan jadwalkan lagi, lalu baca jalur terpanjang.
-
 The longest path needs a Schedule first: schedule the project, then read the longest path.
 Jalur terpanjang memerlukan Jadwalkan terlebih dahulu: jadwalkan proyek, lalu baca jalur terpanjang.
 
@@ -29144,6 +29570,9 @@ Bertanggal
 
 Flat
 Tetap
+
+{} rates
+{} tarif
 
 Dated Max Units/Time
 Unit/Waktu Maks bertanggal
@@ -29603,6 +30032,69 @@ Katalog templat melebihi 1.000 entri atau 4 MiB.
 
 Template revisions exhausted.
 Revisi templat sudah habis.
+
+1 relationship
+1 hubungan
+
+1 duration
+1 durasi
+
+1 constraint
+1 constraint
+
+1 calendar
+1 kalender
+
+1 activity type
+1 tipe aktivitas
+
+1 resource assignment
+1 penugasan sumber daya
+
+1 progress update
+1 pembaruan progres
+
+1 name
+1 nama
+
+1 project date
+1 tanggal proyek
+
+{} durations
+{} durasi
+
+{} constraints
+{} constraint
+
+{} calendars
+{} kalender
+
+{} activity types
+{} tipe aktivitas
+
+{} resource assignments
+{} penugasan sumber daya
+
+{} progress updates
+{} pembaruan progres
+
+{} WBS places
+{} posisi WBS
+
+{} names
+{} nama
+
+{} project dates
+{} tanggal proyek
+
+nothing
+tidak ada
+
+Physical % Complete
+% Selesai Fisik
+
+Missing
+Tidak ada
 
 Unknown Category ID to replace
 ID Kategori yang akan diganti tidak dikenal
@@ -30543,12 +31035,6 @@ Sumber daya di-leveling saat penjadwalan di {} proyek ({} sumber daya bersama): 
 Activity Leveling Priority
 Prioritas Leveling Aktivitas
 
-Late Start
-Late Start
-
-Late Finish
-Late Finish
-
 Resource Dependent Schedule uses driving assignments, their resource calendars and their remaining units. Bounded whole-hour FS placement is identified as SAM compatibility in the Schedule results.
 Jadwalkan Resource Dependent memakai penugasan driving, kalender sumber dayanya, dan sisa unitnya. Penempatan FS jam penuh yang dibatasi ditandai sebagai kompatibilitas SAM pada hasil Jadwalkan.
 
@@ -31050,6 +31536,9 @@ Pilih aktivitas yang ada untuk setiap baris {}, atau hapus barisnya.
 {} is listed twice as a {}.
 {} tercantum dua kali sebagai {}.
 
+{} hours
+{} jam
+
 Confirm the displayed Planned Start before reviewing the project.
 Konfirmasi Mulai Rencana yang ditampilkan sebelum meninjau proyek.
 
@@ -31169,6 +31658,12 @@ Impor OBS hanya dapat menambahkan elemen baru.
 
 The OBS import changed since Preview. Nothing was saved.
 Impor OBS berubah sejak Pratinjau. Tidak ada yang disimpan.
+
+In progress
+Berjalan
+
+WBS summary
+Ringkasan WBS
 
 Run date {} is not YYYY-MM-DD: {}
 Tanggal jalan {} bukan YYYY-MM-DD: {}
@@ -31548,9 +32043,6 @@ Data date proyek bukan tanggal.
 Unfinished work starting by {} (the next three weeks)
 Pekerjaan belum selesai yang dimulai paling lambat {} (tiga minggu ke depan)
 
-All unfinished work
-Semua pekerjaan belum selesai
-
 The activities chosen in Activities
 Aktivitas yang dipilih di Aktivitas
 
@@ -31571,6 +32063,12 @@ Isi sel berarsir (tanggal sebagai dd-mmm-yy, sisa durasi dalam hari kerja). Biar
 
 {} on {} saved to {}.
 {} pada {} disimpan ke {}.
+
+1 sheet
+1 lembar
+
+{} sheets
+{} lembar
 
 Name the file with .xlsx at the end. Nothing was exported.
 Beri nama file dengan akhiran .xlsx. Tidak ada yang diekspor.
@@ -31593,9 +32091,6 @@ Tanggal ini setelah data date ({}); data date harus dipindahkan untuk mencakupny
 A milestone has one date: its Actual Start and Actual Finish must be the same day.
 Milestone memiliki satu tanggal: Mulai Aktual dan Selesai Aktualnya harus pada hari yang sama.
 
-The Actual Start on the sheet {}, so this finish cannot be taken yet: see the Actual Start row for what to do.
-Mulai Aktual di lembar {}, sehingga selesai ini belum dapat diambil: lihat baris Mulai Aktual untuk apa yang harus dilakukan.
-
 It has an Actual Finish but no Actual Start: fill the Actual Start too.
 Memiliki Selesai Aktual tetapi tanpa Mulai Aktual: isi juga Mulai Aktual.
 
@@ -31613,9 +32108,6 @@ Sisa lebih panjang daripada yang diizinkan SAM (87.840 jam).
 
 A milestone has no remaining duration.
 Milestone tidak memiliki sisa durasi.
-
-The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
-Mulai Aktual di lembar {}, sehingga Sisa ini belum dapat diambil: lihat baris Mulai Aktual untuk apa yang harus dilakukan.
 
 It has Remaining but no Actual Start: fill the Actual Start too.
 Memiliki Sisa tetapi tanpa Mulai Aktual: isi juga Mulai Aktual.
@@ -31683,14 +32175,14 @@ Lembar dibuat saat data date {}; data date proyek ini {}. Setiap baris tetap dib
 The project has been saved since the sheet was made (revision {}, now {}). Values are compared with the project as it is now.
 Proyek telah disimpan sejak lembar dibuat (revisi {}, sekarang {}). Nilai dibandingkan dengan proyek seperti sekarang.
 
-The Notebook holds records SAM cannot edit ({}), so the sheet's notes are not read.
-Notebook memuat record yang tidak dapat diedit SAM ({}), sehingga catatan lembar tidak dibaca.
-
 Sheet "{}" is not one SAM wrote, so it was not read.
 Lembar "{}" bukan lembar yang ditulis SAM, sehingga tidak dibaca.
 
 Sheet "{}" cannot be read: {}
 Lembar "{}" tidak dapat dibaca: {}
+
+The Notebook holds records SAM cannot edit ({}), so the sheet's notes are not read.
+Notebook memuat record yang tidak dapat diedit SAM ({}), sehingga catatan lembar tidak dibaca.
 
 {} is not a data date. Give it as YYYY-MM-DD or YYYY-MM-DD HH:MM.
 {} bukan data date. Berikan sebagai YYYY-MM-DD atau YYYY-MM-DD HH:MM.
@@ -31698,8 +32190,8 @@ Lembar "{}" tidak dapat dibaca: {}
 The new data date {} is before the project's data date {}; a sheet can only move it later.
 Data date baru {} sebelum data date proyek {}; lembar hanya dapat memajukannya.
 
-Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
-Dibaca terhadap data date baru {}. Terapkan memindahkan data date proyek ke sana terlebih dahulu, dalam Tinjau Perubahan yang sama.
+Compared with the new data date {}. Apply moves the project's data date there first.
+Dibandingkan dengan data date baru {}. Terapkan menggeser data date proyek ke sana dahulu.
 
 Listed twice: the first one ({}, row {}) is read; this one is not.
 Tercantum dua kali: yang pertama ({}, baris {}) dibaca; yang ini tidak.
@@ -31710,14 +32202,8 @@ Tidak ada di proyek ini; tidak dibaca. Tambahkan di Aktivitas jika memang termas
 Changes, but out of sequence: {}. Kept as reported; Schedule Health lists it for review.{}
 Perubahan, tetapi di luar urutan: {}. Disimpan seperti dilaporkan; Kesehatan Jadwal mencantumkannya untuk ditinjau.{}
 
-Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
-Catatan dari lembar masuk ke Notebook tiap aktivitas. Terapkan mengirim setiap perubahan ke Tinjau Perubahan; tidak ada yang berubah sampai Anda mengonfirmasi di sana. Lalu Jadwalkan (F9).
-
-1 resource assignment
-1 penugasan sumber daya
-
-{} resource assignments
-{} penugasan sumber daya
+Notes go into each activity's Notebook. Nothing changes until you choose Apply. Then schedule (F9).
+Catatan masuk ke Notebook tiap aktivitas. Tidak ada yang berubah sampai Anda memilih Terapkan. Lalu jadwalkan (F9).
 
 {} {} the activity's actual start, {}, and actual finish, {}.
 {} {} mulai aktual aktivitas, {}, dan selesai aktual, {}.
@@ -31730,6 +32216,30 @@ Catatan dari lembar masuk ke Notebook tiap aktivitas. Terapkan mengirim setiap p
 
 {} {} actual dates removed.
 {} {} tanggal aktual dihapus.
+
+The Actual Start needs you first: see its row.
+Mulai Aktual memerlukan Anda dahulu: lihat barisnya.
+
+{} answered on a phone, at data date {}.
+{} menjawab lewat ponsel, pada data date {}.
+
+{} answered on a phone. It was asked for at data date {}, and the project is at {} now.
+{} menjawab lewat ponsel. Pertanyaan diajukan pada data date {}, dan proyek sekarang berada di {}.
+
+The project has been saved since this was asked for. The answers are compared with the project as it is now.
+Proyek telah disimpan sejak pertanyaan ini diajukan. Jawaban dibandingkan dengan proyek dalam keadaan sekarang.
+
+There is nothing to ask about: no unfinished activity whose progress can be given on a phone.
+Tidak ada yang dapat ditanyakan: tidak ada aktivitas belum selesai yang progresnya dapat diisi lewat ponsel.
+
+That is {} activities, too many for a phone. Choose at most {}.
+Itu {} aktivitas, terlalu banyak untuk ponsel. Pilih paling banyak {}.
+
+These answers do not belong to this list.
+Jawaban ini bukan milik daftar ini.
+
+A note is at most {} letters long.
+Catatan paling panjang {} huruf.
 
 Business Rules
 Aturan Bisnis
@@ -33303,9 +33813,6 @@ Peningkatan selesai
 Critical Method
 Metode Kritis
 
-Physical % Complete
-% Selesai Fisik
-
 Double quote ( " )
 Tanda kutip ganda ( " )
 
@@ -34079,9 +34586,6 @@ Total float {} hari kerja atau kurang, float terkecil dulu ({})
 
 No other activity has so little float.
 Tidak ada aktivitas lain dengan float sekecil itu.
-
-In progress
-Berjalan
 
 The period ends ({}) before it starts ({}). Swap the two dates.
 Periode berakhir ({}) sebelum dimulai ({}). Tukar kedua tanggalnya.
@@ -34928,6 +35432,9 @@ Simpan status saat ini sebelum meringkas
 
 A fresh summary cannot be computed now: {}
 Ringkasan baru tidak dapat dihitung sekarang: {}
+
+{} changed
+{} berubah
 
 Unknown summarization period {}; the supported periods are "totals", "week", "month", "quarter", "year" and "financial_period". Nothing was written
 Periode peringkasan tidak dikenal {}; periode yang didukung adalah "totals", "week", "month", "quarter", "year", dan "financial_period". Tidak ada yang ditulis
@@ -39348,9 +39855,6 @@ Pekerjaan aktual
 Critical remaining work
 Sisa pekerjaan kritis
 
-WBS summary
-Ringkasan WBS
-
 Early dates
 Tanggal early
 
@@ -40556,6 +41060,9 @@ Harga / Unit Default harus nol atau lebih, dengan paling banyak empat tempat des
 
 WBS notebook {}: the key names a WBS element as wbs:<code>
 Notebook WBS {}: kunci menyebut elemen WBS sebagai wbs:<code>
+
+WBS {}: {}
+WBS {}: {}
 
 Default Rate Type must be from 1 to 5.
 Tipe Tarif Default harus dari 1 sampai 5.
@@ -44844,6 +45351,84 @@ Proyek {} sekarang pada revisi {}. Buka lagi grup sebelum menjadwalkan kembali.
 Exchange template catalog revision mismatch.
 Revisi katalog templat pertukaran tidak cocok.
 
+Give the exercise a name of at most {} letters.
+Beri latihan nama paling banyak {} huruf.
+
+The answer is a project of its own. The class starts from the other one.
+Jawaban adalah proyek tersendiri. Kelas mulai dari proyek yang lain.
+
+Everybody here can open every project, so the class would see the answer and each other's work. Turn that off first: it is a switch on your company's Team page.
+Di sini semua orang dapat membuka semua proyek, sehingga kelas akan melihat jawaban dan pekerjaan satu sama lain. Matikan itu dulu: sakelarnya ada di halaman Tim perusahaan Anda.
+
+Choose a project to start from that you can open.
+Pilih proyek awal yang dapat Anda buka.
+
+Choose an answer that you can open.
+Pilih jawaban yang dapat Anda buka.
+
+{} also holds data of {}, which the class cannot open. Start from a copy of it without that.
+{} juga menyimpan data dari {}, yang tidak dapat dibuka kelas. Mulailah dari salinannya tanpa data itu.
+
+{} is changed. Copies that were made before stay as they are.
+{} sudah diubah. Salinan yang dibuat sebelumnya tetap seperti semula.
+
+A server holds at most {} exercises. Remove one first.
+Satu server memuat paling banyak {} latihan. Hapus satu dulu.
+
+{} is there for the class now.
+{} sekarang tersedia untuk kelas.
+
+{} can open the answer.
+{} dapat membuka jawaban.
+
+{} people of the class can open the answer.
+{} orang di kelas dapat membuka jawaban.
+
+This exercise is no longer there.
+Latihan ini sudah tidak ada.
+
+This is the copy you started.
+Ini salinan yang Anda mulai.
+
+You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
+Anda memiliki tempat peninjau di sini, dan latihan dikerjakan dengan mengedit. Mintalah tempat editor kepada pengajar Anda.
+
+No Project ID is free for this copy.
+Tidak ada ID Proyek yang kosong untuk salinan ini.
+
+{} is yours to work on. Press Hand In when you are done.
+{} siap Anda kerjakan. Tekan Kumpulkan setelah selesai.
+
+This project is not an exercise of yours.
+Proyek ini bukan latihan Anda.
+
+{} is closed. Ask {} to open it again.
+{0} ditutup. Mintalah {1} untuk membukanya lagi.
+
+You handed this in already, and nothing has changed since.
+Anda sudah mengumpulkan ini, dan belum ada yang berubah sejak itu.
+
+Handed in again. {} sees this version now.
+Dikumpulkan lagi. {} sekarang melihat versi ini.
+
+Handed in. {} can see it now.
+Sudah dikumpulkan. {} dapat melihatnya sekarang.
+
+It has no dates: press F9 to schedule it, then hand it in again.
+Belum ada tanggalnya: tekan F9 untuk menjadwalkan, lalu kumpulkan lagi.
+
+The project {} starts from was deleted. Choose Change and give it another one.
+Proyek awal untuk {} sudah dihapus. Pilih Ubah dan tentukan yang lain.
+
+{} is open again.
+{} dibuka lagi.
+
+{} is closed. Nobody can start it or hand it in.
+{} ditutup. Tidak ada yang dapat memulai atau mengumpulkannya.
+
+{} is removed. The copies stay with the class as ordinary projects.
+{} dihapus. Salinannya tetap pada kelas sebagai proyek biasa.
+
 Injected fault.
 Kesalahan yang disuntikkan.
 
@@ -45432,6 +46017,9 @@ Listener tes lokal SAM di http://{}
 Could not listen for Ctrl+C: {error}
 Tidak dapat mendengarkan Ctrl+C: {error}
 
+This time zone is not known.
+Zona waktu ini tidak dikenal.
+
 The project has no issue {}.
 Proyek tidak memiliki isu {}.
 
@@ -45470,6 +46058,9 @@ Tidak ada akun SAM seperti itu.
 
 The kind is project or account.
 Jenisnya project atau account.
+
+Saved by
+Disimpan oleh
 
 SAM could not generate secure random bytes.
 SAM tidak dapat membuat byte acak yang aman.
@@ -45584,6 +46175,30 @@ Pratinjau pengeditan tidak memiliki profil.
 
 A profile that was to be deleted changed while it was being deleted.
 Profil yang akan dihapus berubah saat sedang dihapus.
+
+This question is no longer there.
+Pertanyaan ini sudah tidak ada.
+
+Write who it is for, in at most {} letters.
+Tulis untuk siapa, paling banyak {} huruf.
+
+This project has {} links that work already. Stop the old ones first.
+Proyek ini sudah memiliki {} tautan yang berfungsi. Hentikan dahulu yang lama.
+
+The link for {} is ready. Send it to them; it works for {} days.
+Tautan untuk {} sudah siap. Kirimkan kepadanya; berlaku {} hari.
+
+The link for {} no longer works.
+Tautan untuk {} sudah tidak berfungsi.
+
+The answers of {} are looked over.
+Jawaban dari {} sudah diperiksa.
+
+There is no answer to this question yet.
+Pertanyaan ini belum dijawab.
+
+Tap Started or Finished first.
+Ketuk Sudah Mulai atau Sudah Selesai dahulu.
 
 Apply Actuals can change the scheduling data date
 Terapkan Aktual dapat mengubah data date penjadwalan
@@ -47492,6 +48107,9 @@ File tidak berisi tanggal awal untuk menghitung {} dari lag tersebut, jadi dipak
 
 {} on a summary task could not be moved to the tasks inside it and left out: the links into {}. Add the logic by hand.
 {} pada tugas ringkasan tidak dapat dipindahkan ke tugas di dalamnya dan tidak disertakan: hubungan menuju {}. Tambahkan logikanya secara manual.
+
+1 link
+1 hubungan
 
 {} no usable date and left out: {}.
 {} tanggal yang dapat dipakai dan tidak disertakan: {}.
@@ -50514,6 +51132,9 @@ ID Proyek baru tidak melaporkan berhasil ({}). Buka ruang kerja lagi dan periksa
 The {} record is too large.
 Rekaman {} terlalu besar.
 
+1 WBS place
+1 posisi WBS
+
 1 date or duration
 1 tanggal atau durasi
 
@@ -50526,14 +51147,26 @@ Dibandingkan dengan: {}, data date {}\n
 Data date: {}\n
 Data date: {}\n
 
+Delete Relationship...
+Hapus Hubungan...
+
 Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
 Setiap versi tersimpan proyek ini di server, terbaru lebih dulu. Jendela ini hanya menampilkannya: tidak mengubah proyek.
 
 Held by
 Ditahan oleh
 
+Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
+Geser dahulu data date ke {}: progres lembar berjalan sampai tanggal itu. Masuk ke Tinjau Perubahan yang sama; lalu jadwalkan (F9).
+
 No {}
 Tidak ada {}
+
+Not imported: {} ({})
+Tidak diimpor: {} ({})
+
+Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
+Catatan dari lembar masuk ke Notebook tiap aktivitas. Terapkan mengirim setiap perubahan ke Tinjau Perubahan; tidak ada yang berubah sampai Anda mengonfirmasi di sana. Lalu Jadwalkan (F9).
 
 Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
 Buka Proyek mencantumkan proyek di ruang kerja; pilih portofolio untuk menampilkan proyeknya saja. Buka Beberapa Proyek membuka beberapa sekaligus agar tautan dan sumber dayanya terlihat bersamaan.
@@ -50547,6 +51180,9 @@ Direncanakan paling lambat
 Project: {} {}\n
 Proyek: {} {}\n
 
+Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
+Dibaca terhadap data date baru {}. Terapkan memindahkan data date proyek ke sana terlebih dahulu, dalam Tinjau Perubahan yang sama.
+
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\nVersi coba di browser
 
@@ -50559,11 +51195,11 @@ SAM Scheduler berhenti karena kesalahan. Muat ulang halaman untuk membukanya lag
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 SAM terhenti tak terduga terakhir kali. Laporan crash disimpan di {}. Tidak ada yang dikirim ke mana pun.
 
+Save Report...
+Simpan Laporan...
+
 Saved (UTC)
 Disimpan (UTC)
-
-Saved by
-Disimpan oleh
 
 Schedule Health: {}\n
 Kesehatan Jadwal: {}\n
@@ -50574,14 +51210,26 @@ Menampilkan {} versi terbaru.
 Submission Pack {}\n
 Paket Pengajuan {}\n
 
+The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
+Mulai Aktual di lembar {}, sehingga Sisa ini belum dapat diambil: lihat baris Mulai Aktual untuk apa yang harus dilakukan.
+
+The Actual Start on the sheet {}, so this finish cannot be taken yet: see the Actual Start row for what to do.
+Mulai Aktual di lembar {}, sehingga selesai ini belum dapat diambil: lihat baris Mulai Aktual untuk apa yang harus dilakukan.
+
 The XER file for project {} is attached.\n\n
 File XER untuk proyek {} terlampir.\n\n
+
+The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
+Jalur terpanjang tidak tersedia: proyek ini menentukan aktivitas kritis menurut total float. Atur opsi jadwal critical_method ke longest_path dan jadwalkan lagi, lalu baca jalur terpanjang.
 
 The request stopped before the server answered. Close this window and open it again.
 Permintaan terhenti sebelum server menjawab. Tutup jendela ini dan buka lagi.
 
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 Versi ini: sisa biaya sumber daya bertanggal di Unit & Harga Sumber Daya dan Biaya Sumber Daya Aktivitas; pratinjau/terima/ekspor/pemulihan Level Sumber Daya terpisah, proyek, WBS, aktivitas, hubungan FS/SS/FF/SF dengan lag waktu kerja bertanda, shift kerja mingguan dan override bertanggal eksplisit, tanggal dan float, riwayat revisi, cadangan lokal, pertukaran proyek SAM/CSV, impor XER dengan file asli dipertahankan, dan ekspor XER.
+
+WBS {}{}
+WBS {}{}
 
 {} It is {} now.
 {} Sekarang {}.
@@ -50606,120 +51254,3 @@ Versi ini: sisa biaya sumber daya bertanggal di Unit & Harga Sumber Daya dan Bia
 
 {} started, {} finished, {} moved on{}
 {} dimulai, {} selesai, {} berlanjut{}
-
-The project finishes on {}.
-Proyek selesai pada {}.
-
-The project still finishes on {}.
-Proyek tetap selesai pada {}.
-
-The project finishes on {}, 1 day later than before ({}).
-Proyek selesai pada {}, 1 hari lebih lambat dari sebelumnya ({}).
-
-The project finishes on {}, 1 day earlier than before ({}).
-Proyek selesai pada {}, 1 hari lebih awal dari sebelumnya ({}).
-
-The project finishes on {}, {} days later than before ({}).
-Proyek selesai pada {}, {} hari lebih lambat dari sebelumnya ({}).
-
-The project finishes on {}, {} days earlier than before ({}).
-Proyek selesai pada {}, {} hari lebih awal dari sebelumnya ({}).
-
-That is after its Must Finish By date, {}.
-Itu setelah tanggal Harus Selesai Pada, {}.
-
-No activity finishes on another day.
-Tidak ada aktivitas yang selesai pada hari lain.
-
-Finish later: {}. Finish earlier: {}.
-Selesai lebih lambat: {}. Selesai lebih awal: {}.
-
-Became critical: {}. No longer critical: {}.
-Menjadi kritis: {}. Tidak lagi kritis: {}.
-
-Show every value that changes ({})
-Tampilkan semua nilai yang berubah ({})
-
-Finish now
-Selesai kini
-
-Float before
-Float dulu
-
-Float now
-Float kini
-
-The {} largest of {} are listed.
-Ditampilkan {} perubahan terbesar dari {}.
-
-Scheduled. The finish moved from {} to {}. The new dates show for everybody.
-Terjadwal. Tanggal selesai bergeser dari {} ke {}. Tanggal baru tampil bagi semua orang.
-
-1 relationship
-1 hubungan
-
-1 duration
-1 durasi
-
-1 constraint
-1 constraint
-
-1 calendar
-1 kalender
-
-1 WBS place
-1 posisi WBS
-
-1 name
-1 nama
-
-{} loops
-{} loop
-
-{} rates
-{} tarif
-
-1 sheet
-1 lembar
-
-{} sheets
-{} lembar
-
-{} highlighted
-{} disorot
-
-{} hours
-{} jam
-
-{} bytes
-{} byte
-
-{} copy
-Salinan {}
-
-{} calendar
-Kalender {}
-
-{} baseline
-{} baseline
-
-{} current
-{} saat ini
-
-{} delta
-Selisih {}
-
-{} total
-Total {}
-
-{} unknown
-{} tidak dikenal
-
-{} toolbar
-Toolbar {}
-
-{} changed
-{} berubah
-
-1 link
-1 hubungan

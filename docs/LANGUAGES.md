@@ -7,7 +7,6 @@ SAM Scheduler speaks English and these languages: Chinese (Simplified), Dutch, F
 - **Files stay the same.** XER, XML and the other files SAM reads and writes do not depend on the language.
 - **Dates** show the month name in your language. You can type dates with your own month names or the English ones.
 - **Not translated yet:** some messages about reading files, and the command line. Data files (CSV, JSON, XER) stay in English, because other programs read them.
-- **In the browser** Chinese, Japanese and Korean are not offered yet: the page has no font for them.
 - **Not possible yet:** languages written from right to left, such as Arabic and Hebrew.
 
 ## Correct a translation

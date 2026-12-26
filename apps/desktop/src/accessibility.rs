@@ -68,6 +68,9 @@ pub fn start_language(ctx: Option<&egui::Context>) {
 
 /// SAM speaks `code` from the next frame on. In the browser its words come from the server first: a page holds one language, not all.
 fn speak(_ctx: Option<&egui::Context>, code: &'static str) {
+    // The browser draws Han characters as the page's language writes them, and reads the page aloud in it.
+    #[cfg(target_arch = "wasm32")]
+    if let Some(page) = web_sys::window().and_then(|w| w.document()).and_then(|d| d.document_element()) { let _ = page.set_attribute("lang", code); }
     #[cfg(target_arch = "wasm32")]
     if code != crate::lang::ENGLISH.code && !crate::lang::knows(code) {
         thread_local! { static ASKED: std::cell::RefCell<Vec<&'static str>> = const { std::cell::RefCell::new(Vec::new()) }; }

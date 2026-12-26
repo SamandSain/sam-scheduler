@@ -145,7 +145,8 @@ pub fn ui_faces() -> UiFaces {
 
 /// Finds this machine's font for a character SAM's own faces lack (Chinese, Japanese, Korean, Thai, Hindi...) the first time one is
 /// drawn, so nobody loads a script's font who never meets the script. Han characters differ between the languages that use them,
-/// so their font follows the language SAM speaks. The browser has no font folders and finds none.
+/// so their font follows the language SAM speaks. In the browser eframe draws such letters with the computer's own fonts; only the
+/// font a PDF needs is fetched (`browser`).
 #[derive(Default)]
 pub struct ScriptFonts {
     /// The files given so far: a font without the wanted character is not given twice.
@@ -154,6 +155,8 @@ pub struct ScriptFonts {
 
 impl egui::epaint::text::FontProvider for ScriptFonts {
     fn font_for(&self, request: &egui::FallbackRequest<'_>) -> Option<egui::FontInsert> {
+        #[cfg(target_arch = "wasm32")]
+        browser::met(request.cluster.chars().next()?);
         let family = format!("{:?}", request.family);
         for &(file, index) in script_files(request.cluster.chars().next()?, crate::lang::spoken()) {
             if !self.given.lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert((family.clone(), file)) { continue; }
@@ -167,8 +170,45 @@ impl egui::epaint::text::FontProvider for ScriptFonts {
 
 /// This machine's font for Chinese, Japanese and Korean, for the PDF writer: the file's bytes and the face in it.
 pub fn script_font_file() -> Option<(Vec<u8>, u32)> {
+    #[cfg(target_arch = "wasm32")]
+    return browser::take(script_files('\u{4E00}', crate::lang::spoken())[0].0).map(|bytes| (bytes, 0));
+    #[cfg(not(target_arch = "wasm32"))]
     script_files('\u{4E00}', crate::lang::spoken()).iter().find_map(|&(file, face)| Some((read_font_file(file)?, face)))
 }
+
+/// The open fonts beside the page (tools/web-fonts.sh), for PDFs: a browser draws Chinese, Japanese and Korean itself but gives nobody
+/// the shapes of the letters. Each is fetched once, when a letter of its script is first drawn.
+#[cfg(target_arch = "wasm32")]
+pub mod browser {
+    use std::{collections::BTreeMap, sync::{Mutex, OnceLock, PoisonError}};
+
+    static BRING: OnceLock<fn(&'static str)> = OnceLock::new();
+    /// None: asked for, not here yet, or taken by the PDF writer.
+    static FILES: Mutex<BTreeMap<&'static str, Option<Vec<u8>>>> = Mutex::new(BTreeMap::new());
+
+    /// How a file of `fonts/` is fetched; `arrived` gets it.
+    pub fn bring_with(bring: fn(&'static str)) { let _ = BRING.set(bring); }
+    pub fn arrived(file: &'static str, bytes: Vec<u8>) { FILES.lock().unwrap_or_else(PoisonError::into_inner).insert(file, Some(bytes)); }
+
+    /// A letter SAM's own faces lack was drawn. The names of the languages in View > Language fetch nothing.
+    pub(super) fn met(c: char) {
+        if crate::lang::LANGUAGES.iter().any(|l| l.name.contains(c)) { return; }
+        let (Some(&(file, _)), Some(bring)) = (super::script_files(c, crate::lang::spoken()).first(), BRING.get()) else { return };
+        if FILES.lock().unwrap_or_else(PoisonError::into_inner).contains_key(file) { return; }
+        FILES.lock().unwrap_or_else(PoisonError::into_inner).insert(file, None);
+        bring(file);
+    }
+
+    /// The font of `file` when it is here, or else another one that is.
+    pub(super) fn take(file: &str) -> Option<Vec<u8>> {
+        let mut files = FILES.lock().unwrap_or_else(PoisonError::into_inner);
+        files.get_mut(file).and_then(Option::take).or_else(|| files.values_mut().find_map(Option::take))
+    }
+}
+
+/// What tools/web-fonts.sh puts into `fonts/` beside the page: Chinese, Japanese, Korean. The start of the file's checksum is in its name,
+/// so a browser keeps it.
+const BESIDE_THE_PAGE: [Cand; 3] = [("NotoSansSC-faa6c9df.otf", 0), ("NotoSansJP-dff723ba.otf", 0), ("NotoSansKR-69975a0a.otf", 0)];
 
 /// The files that may hold `c`, the likeliest first.
 fn script_files(c: char, language: &str) -> &'static [Cand] {
@@ -188,6 +228,14 @@ fn script_files(c: char, language: &str) -> &'static [Cand] {
         (script, _) => script,
     };
     let traditional = language == "zh-TW";
+    if cfg!(target_arch = "wasm32") {
+        return match script {
+            Script::Hangul => &[BESIDE_THE_PAGE[2]],
+            Script::Kana => &[BESIDE_THE_PAGE[1]],
+            Script::Han => &[BESIDE_THE_PAGE[0]],
+            Script::Thai | Script::Indic | Script::Other => &[],
+        };
+    }
     if cfg!(target_os = "windows") {
         match script {
             Script::Hangul => &[("malgun.ttf", 0), ("gulim.ttc", 0), ("msyh.ttc", 0)],
@@ -297,6 +345,15 @@ fn pending_id() -> egui::Id {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_browsers_fonts_are_the_ones_its_package_holds() {
+        let script = include_str!("../../../tools/web-fonts.sh");
+        for (file, _) in super::BESIDE_THE_PAGE {
+            let start = file.split(['-', '.']).nth(1).unwrap();
+            assert!(script.lines().any(|line| line.starts_with(&format!("bring {file} ")) && line.rsplit(' ').next().unwrap().starts_with(start)), "{file}");
+        }
+    }
 
     #[test]
     fn reference_default_face_is_microsoft_sans_serif_and_sams_own_face_needs_no_file() {

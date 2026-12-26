@@ -187,6 +187,12 @@ pub fn with_server<T>(address: &str, mut call: impl FnMut(&Client) -> Result<T, 
     call(&Client::from_saved_session(address)?).map_err(|error| error.plain().to_owned())
 }
 
+/// Whether `address` is the server of a company this person opens projects of with SAM Cloud.
+pub fn knows(address: &str) -> bool {
+    known().is_some_and(|places| places.companies.iter().any(|company| company.closed.is_none() && company.address == address)
+        || places.shared.iter().any(|shared| sam_domain::sharing::read_address(&shared.address).is_some_and(|(origin, _)| origin == address)))
+}
+
 /// The projects this person can open on a company's server.
 pub fn catalog(address: &str) -> Result<ProjectCatalog, String> { with_server(address, Client::project_catalog) }
 

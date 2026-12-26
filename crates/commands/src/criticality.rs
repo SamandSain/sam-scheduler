@@ -43,16 +43,35 @@ pub struct LongestReport {
     pub calculation_sha256: String,
     pub engine_source_sha256: String,
     pub profile: String,
+    /// Said when the project finds critical activities by total float: the path was worked out for this report alone.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub note: Option<&'static str>,
     pub rows: Vec<LongestRow>,
 }
 
+const WORKED_OUT: &str = "This project finds critical activities by total float. Its longest path was worked out for this report from the same schedule; nothing in the project was changed.";
+
 pub fn longest_path_report(session: &Session) -> Result<LongestReport> {
+    if session.document().settings.critical_method=="longest_path" { return read_longest(session,None); }
+    let calc=session.state().calculation.as_ref().ok_or(NOT_SCHEDULED)?;
+    if !current(session.document(),calc)? { return Err(NOT_SCHEDULED.into()); }
+    // The same schedule with the other setting, beside the project.
+    let mut state=session.state().clone();
+    state.document.settings.critical_method="longest_path".into();
+    state.calculation=None;
+    let mut beside=Session::from_persisted_state(state,session.revision())?;
+    beside.schedule()?;
+    let mut report=read_longest(&beside,Some(WORKED_OUT))?;
+    report.state_sha256=sam_domain::sha256(&json(session.state())?);
+    Ok(report)
+}
+
+const NOT_SCHEDULED: &str = "The longest path needs a Schedule first: schedule the project, then read the longest path.";
+
+fn read_longest(session: &Session, note: Option<&'static str>) -> Result<LongestReport> {
     let doc=session.document();
     // Membership is traced with multiple float paths on as well (B04); the paths are ranked separately.
-    if doc.settings.critical_method!="longest_path" {
-        return Err("The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.".into());
-    }
-    let calc=session.state().calculation.as_ref().ok_or("The longest path needs a Schedule first: schedule the project, then read the longest path.")?;
+    let calc=session.state().calculation.as_ref().ok_or(NOT_SCHEDULED)?;
     if !current(doc,calc)? || verify_saved_calculation(doc,calc)?!=Some(true) {
         return Err("Longest Path report requires a current replay-verified calculation; run Schedule first".into());
     }
@@ -69,7 +88,7 @@ pub fn longest_path_report(session: &Session) -> Result<LongestReport> {
     rows.sort_by(|a,b|a.key.cmp(&b.key));
     Ok(LongestReport{kind:"sam_longest_path_report_v1",revision:session.revision(),
         state_sha256:sam_domain::sha256(&json(session.state())?),calculation_sha256:sam_domain::sha256(&json(calc)?),
-        engine_source_sha256:calc.engine_source_sha256.clone(),profile:calc.profile.clone(),rows})
+        engine_source_sha256:calc.engine_source_sha256.clone(),profile:calc.profile.clone(),note,rows})
 }
 
 pub fn report(session: &Session) -> Result<Report> {

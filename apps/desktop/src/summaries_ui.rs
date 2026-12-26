@@ -106,9 +106,9 @@ pub fn money_text(amounts: &Value) -> String {
     let mut parts: Vec<String> = items(&amounts["known_by_currency"]).map(|k| crate::rate_display::money(&txt(&k["currency"]), &txt(&k["amount"]))).collect();
     let unknown = amounts["unknown_items"].as_u64().unwrap_or(0);
     if unknown > 0 {
-        parts.push(format!("{unknown} unknown"));
+        parts.push(trs(format!("{unknown} unknown")));
     }
-    if parts.is_empty() { "none".into() } else { parts.join("; ") }
+    if parts.is_empty() { tr("none").into() } else { parts.join("; ") }
 }
 
 /// Material quantities as planned/actual/remaining per base unit (and resource when given).
@@ -150,7 +150,7 @@ fn resource_cells(row: &Value) -> Vec<String> {
         "nonlabor" => ("-".to_owned(), hours),
         _ => ("-".to_owned(), "-".to_owned()),
     };
-    let assignments = row["assignments"].as_u64().map_or_else(|| "-".to_owned(), |n| format!("{n} {}", if kind.eq_ignore_ascii_case("material") { "material records" } else { "assignments" }));
+    let assignments = row["assignments"].as_u64().map_or_else(|| "-".to_owned(), |n| trs(if kind.eq_ignore_ascii_case("material") { format!("{n} material records") } else { format!("{n} assignments") }));
     let mut cells = vec![assignments, "-".into(), "-".into(), "-".into(), "-".into(), labor, nonlabor, money_text(&row["costs"]["at_completion"])];
     if kind.eq_ignore_ascii_case("material") {
         cells[4] = materials_text(&row["materials"]);
@@ -212,17 +212,17 @@ pub fn spread_rows(buckets: &Value, spreads: &Value) -> Vec<Vec<String>> {
 /// per row that has any of them (CONTROLS-011). Summaries stored before these values existed show none.
 pub fn date_lines(values: &Value) -> Vec<String> {
     let line = |label: String, row: &Value| -> Option<String> {
-        let parts: Vec<String> = [("late_start", "late start"), ("late_finish", "late finish"), ("baseline_start", "baseline start"), ("baseline_finish", "baseline finish")]
+        let parts: Vec<String> = [("late_start", "Late Start"), ("late_finish", "Late Finish"), ("baseline_start", "BL Project Start"), ("baseline_finish", "BL Project Finish")]
 .iter()
 .filter(|(key, _)| !row[*key].is_null())
-.map(|(key, words)| format!("{words} {}", txt(&row[*key])))
+.map(|(key, words)| format!("{} {}", tr(words), txt(&row[*key])))
 .collect();
         (!parts.is_empty()).then(|| format!("{label}: {}", parts.join(", ")))
     };
-    let mut out: Vec<String> = line("Project".into(), &values["project"]).into_iter().collect();
+    let mut out: Vec<String> = line(tr("Project").into(), &values["project"]).into_iter().collect();
     for w in items(&values["wbs"]) {
-        let level = w["level"].as_u64().map_or_else(String::new, |n| format!(" (level {n})"));
-        out.extend(line(format!("WBS {}{level}", txt(&w["wbs_id"])), &w["values"]));
+        let level = w["level"].as_u64().map_or_else(String::new, |n| format!(" ({})", trs(format!("Level {n}"))));
+        out.extend(line(format!("{}{level}", trs(format!("WBS {}", txt(&w["wbs_id"])))), &w["values"]));
     }
     out
 }
@@ -231,15 +231,14 @@ pub fn date_lines(values: &Value) -> Vec<String> {
 /// are unavailable. Empty when the project defines no fields.
 pub fn custom_lines(row: &Value) -> Vec<String> {
     if let Some(reason) = row["custom_fields_unavailable"].as_str() {
-        return vec![format!("Custom fields unavailable: {reason}")];
+        return vec![trs(format!("Custom fields unavailable: {reason}"))];
     }
     items(&row["custom_fields"])
 .map(|f| {
-            let mut line = format!("{} ({}): set on {} activities", txt(&f["name"]), txt(&f["data_type"]), txt(&f["set_count"]));
-            for (key, label) in [("sum", "sum"), ("earliest", "earliest"), ("latest", "latest")] {
-                if !f[key].is_null() {
-                    line.push_str(&format!(", {label} {}", txt(&f[key])));
-                }
+            let mut line = trs(format!("{} ({}): set on {} activities", txt(&f["name"]), word(txt(&f["data_type"])), txt(&f["set_count"])));
+            let more = [("sum", trs(format!("sum {}", txt(&f["sum"])))), ("earliest", trs(format!("earliest {}", txt(&f["earliest"])))), ("latest", trs(format!("latest {}", txt(&f["latest"]))))];
+            for (_, said) in more.into_iter().filter(|(key, _)| !f[*key].is_null()) {
+                line.push_str(&format!(", {said}"));
             }
             line
         })
@@ -395,7 +394,7 @@ fn show_values(ui: &mut egui::Ui, id: &str, values: &Value, spread: &mut usize) 
 .iter()
 .take(MAX_ROWS_SHOWN)
 .map(|r| {
-            let mut cells = vec![format!("{} {} {}", r.kind, r.id, r.name).trim_end().to_owned()];
+            let mut cells = vec![format!("{} {} {}", tr(r.kind), r.id, r.name).trim_end().to_owned()];
             cells.extend(r.cells.iter().cloned());
             cells
         })
@@ -419,17 +418,17 @@ fn show_values(ui: &mut egui::Ui, id: &str, values: &Value, spread: &mut usize) 
     if !dates.is_empty() {
         crate::theme::strong(ui, tr("Late and baseline dates"));
         for line in dates.iter().take(MAX_ROWS_SHOWN) {
-            ui.label(told(line));
+            ui.label(line);
         }
     }
     let mut fields = custom_lines(&values["project"]);
     for w in items(&values["wbs"]) {
-        fields.extend(custom_lines(&w["values"]).into_iter().map(|l| format!("WBS {}: {l}", txt(&w["wbs_id"]))));
+        fields.extend(custom_lines(&w["values"]).into_iter().map(|l| format!("{}: {l}", trs(format!("WBS {}", txt(&w["wbs_id"]))))));
     }
     if !fields.is_empty() {
         crate::theme::strong(ui, tr("Custom fields"));
         for line in fields.iter().take(MAX_ROWS_SHOWN) {
-            ui.label(told(line));
+            ui.label(line);
         }
     }
 }
@@ -465,7 +464,7 @@ impl App {
         ui.horizontal(|ui| {
             if crate::dialogs::column_button_for(ui, crate::dialogs::column_text_width(ui, "Summarize"), |ui: &mut eframe::egui::Ui| ui.add_enabled(!self.lan.active() && self.store.is_some(), crate::kit::cmd("Summarize"))).clicked() {
                 outcome = Some(self.summarize_all_projects(d.choice).map(|lines| {
-                    let done = lines.iter().filter(|l| l.contains("summarized")).count();
+                    let done = lines.iter().filter(|l| l.contains(": summarized, revision ")).count();
                     d.results = lines;
                     format!("{done} project(s) summarized and committed.")
                 }));
@@ -828,8 +827,8 @@ assert_eq!(rows[2].cells[5], "10 / 0 / 10");
         v["wbs"][0]["level"] = json!(1);
         v["wbs"][0]["values"]["late_start"] = json!("2026-01-09 08:00");
         assert_eq!(date_lines(&v), [
-            "Project: late start 2026-01-07 08:00, late finish 2026-03-04 16:00, baseline finish 2026-02-27 16:00",
-            "WBS W1 (level 1): late start 2026-01-09 08:00",
+            "Project: Late Start 2026-01-07 08:00, Late Finish 2026-03-04 16:00, BL Project Finish 2026-02-27 16:00",
+            "WBS W1 (Level 1): Late Start 2026-01-09 08:00",
         ]);
     }
 

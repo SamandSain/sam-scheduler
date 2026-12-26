@@ -39,7 +39,7 @@ struct CatalogInput {
 }
 
 /// Raised when `Listing` changes, so that what was kept before is worked out again.
-const LISTING_FORMAT: i32 = 1;
+pub(crate) const LISTING_FORMAT: i32 = 1;
 
 /// What the list says about one version of a project, kept in sam_project_listing: a version never changes, and reading a whole
 /// project for five words would make the list slower with every big project a company has.

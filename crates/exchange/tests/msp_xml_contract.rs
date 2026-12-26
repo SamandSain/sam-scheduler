@@ -240,7 +240,8 @@ fn a_task_takes_its_crews_shift_and_work_under_way_resumes_where_the_file_says()
 fn a_split_task_is_named() {
     // Dig's 40 hours over two weeks.
     let p = read("", &GOOD_TASKS.replace("<Name>Dig</Name>", "<Name>Dig</Name><Start>2026-11-02T08:00:00</Start><Finish>2026-11-13T17:00:00</Finish>"));
-    noted(&p, "1 task is split in the file");
+    noted(&p, "Tasks split in the file, where work stops and starts again: 1.");
+    noted(&p, "so these finish earlier: 2 Dig.");
 }
 
 #[test]

@@ -12,6 +12,9 @@ macro_rules! fault_point { ($point:expr) => { Ok::<(), crate::error::Failure>(()
 mod accounts;
 mod seats;
 mod sharing;
+mod exercises;
+mod week;
+mod progress_links;
 mod live;
 mod team_access;
 mod client_address;
@@ -44,6 +47,14 @@ mod offline;
 mod ldap;
 /// Sign-in with a Sam&Sain Cloud account, OFF by default.
 mod cloud_sign_in;
+mod company_home;
+mod night;
+mod organization;
+mod outside;
+mod pool;
+mod right_now;
+mod standards;
+mod updates;
 /// Record-level merging of concurrent shared edits.
 mod record_merge;
 mod profiles;

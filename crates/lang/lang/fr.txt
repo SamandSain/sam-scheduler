@@ -381,6 +381,9 @@ prédécesseur et successeur
 &Change
 &Modifier
 
+{}: not summarized: {}
+{} : non synthétisé : {}
+
 &Schedule
 &Planifier
 
@@ -2799,6 +2802,9 @@ Numérotation automatique indisponible : {}. Saisissez un ID d'activité à la 
 Reset All Toolbars
 Réinitialiser toutes les barres d'outils
 
+{} toolbar
+Barre d'outils {}
+
 ID or name
 ID ou nom
 
@@ -2819,6 +2825,15 @@ Ouvrez un seul projet pour le partager.
 
 Only a project on your SAM server can be shared. File > Export sends a copy of this one.
 Seul un projet de votre serveur SAM peut être partagé. Fichier > Exporter envoie une copie de celui-ci.
+
+You can look at this project and not change it.
+Vous pouvez consulter ce projet, mais pas le modifier.
+
+Open one project by itself to ask for its progress.
+Ouvrez un seul projet pour demander son avancement.
+
+Progress by phone needs a project on a SAM server, so the site can reach it. Export Progress Sheet makes an Excel sheet to send instead.
+L'avancement par téléphone exige un projet sur un serveur SAM, pour que le chantier puisse y accéder. Exporter la feuille d'avancement crée à la place une feuille Excel à envoyer.
 
 Zoom To Best Fit works on the Activity Network.
 Zoom ajusté fonctionne sur le réseau d'activités.
@@ -4464,6 +4479,15 @@ ID d'activité
 Presence
 Présence
 
+{} baseline
+{} (référence)
+
+{} current
+{} (actuel)
+
+{} delta
+{} (écart)
+
 Baseline Comparison: {}
 Comparaison des références : {}
 
@@ -5259,9 +5283,6 @@ Un administrateur met fin à l'accès exclusif ou à l'extraction d'une autre pe
 Circular Relationships: {}
 Relations circulaires : {}
 
-Delete Relationship...
-Supprimer la relation...
-
 No relationships go round in a loop, so the project can be scheduled (F9).
 Aucune relation ne forme de boucle : le projet peut être planifié (F9).
 
@@ -5285,6 +5306,9 @@ Supprimer la relation choisie. Annuler la rétablit.
 
 Copied. Paste it into an email or a sheet.
 Copié. Collez dans un e-mail ou une feuille de calcul.
+
+{} loops
+Boucles : {}
 
 {} can't be scheduled: its relationships make {}. In a loop each activity waits for the next, so none of them can start. Change or delete one relationship in each loop.
 Impossible de planifier {} : ses relations forment {}. Dans une boucle, chaque activité attend la suivante : aucune ne peut donc commencer. Modifiez ou supprimez une relation dans chaque boucle.
@@ -5333,9 +5357,6 @@ Pourquoi celle en rouge : {}
 
 Could not start the request: {}
 Impossible de lancer la demande : {}
-
-Copy to This &Computer...
-Copier sur cet &ordinateur...
 
 Link copied. It opens for the people who have this project.
 Lien copié. Il s'ouvre pour les personnes qui ont ce projet.
@@ -5414,6 +5435,9 @@ Ouvrir plusieurs projets ensemble, pour voir d'emblée leurs liens et leurs ress
 
 Choose who can open this project, and what they can do
 Choisissez qui peut ouvrir ce projet et ce qu'il peut faire
+
+Copy to This &Computer...
+Copier sur cet &ordinateur...
 
 Puts a copy of this project on this computer
 Place une copie de ce projet sur cet ordinateur
@@ -8304,9 +8328,6 @@ Saisissez les jours travaillés sous forme d'un nombre de 0 à 1000.
 Trace Driving Path: {}
 Tracer le chemin déterminant : {}
 
-Export...
-Exporter...
-
 Choose an activity, then Trace.
 Choisissez une activité, puis Tracer.
 
@@ -9399,14 +9420,14 @@ Un projet avec cet ID existe déjà. L'importation n'écrase pas les projets exi
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {} ({}) : {} activités, {} relations, {} calendriers, {} tâches récapitulatives en WBS
 
+{} bytes
+{} octets
+
 {} resources, {} assignments, {} rate rows and {} recurring exceptions
 {} ressources, {} affectations, {} lignes de taux et {} exceptions récurrentes
 
 {} resources and {} assignments; notes kept: {} activity notebook notes, {} resource notes
 {} ressources et {} affectations ; notes conservées : {} notes de bloc-notes d'activité, {} notes de ressource
-
-Not imported: {} ({})
-Non importé : {} ({})
 
 The schedule can be calculated.
 Le planning peut être calculé.
@@ -9447,6 +9468,9 @@ Projet SAM, tableau du planning et fichiers source...
 This project is shared: the file is written from its saved version, not from edits you have not committed.
 Ce projet est partagé : le fichier est écrit à partir de sa version enregistrée, et non des modifications que vous n'avez pas validées.
 
+Fields of the file that SAM does not use: {}
+Champs du fichier que SAM n’utilise pas : {}
+
 {} - Data Date {}
 {} - date d'état {}
 
@@ -9470,6 +9494,9 @@ Changez le fichier ou les paramètres
 
 Import Project
 Importer le projet
+
+Created {}.
+{} créé.
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF ne contient que le planning actuel. Vos références restent dans SAM.
@@ -9566,6 +9593,219 @@ Aperçu de la suppression
 
 Preview Copy Across Scopes
 Aperçu de la copie entre portées
+
+Exercise
+Exercice
+
+Put up by
+Proposé par
+
+Yours
+Le vôtre
+
+Handed in
+Rendu
+
+Student
+Élève
+
+Different
+Différences
+
+What
+Quoi
+
+Answer
+Corrigé
+
+No answer
+Aucun corrigé
+
+Not started
+Non commencée
+
+Handed in {}
+Rendu {}
+
+not started
+non commencé
+
+working on it
+en cours
+
+Saving…
+Enregistrement…
+
+Exercises
+Exercices
+
+Reading the exercises…
+Lecture des exercices…
+
+The exercises could not be read.
+Les exercices n'ont pas pu être lus.
+
+Nothing for the class yet. Choose New to put up an exercise.
+Rien pour la classe pour l'instant. Choisissez Nouveau pour proposer un exercice.
+
+Your teacher has not put up an exercise yet.
+Votre formateur n'a pas encore proposé d'exercice.
+
+Handing in stopped
+Remise terminée
+
+Remove {}? What the class handed in stays as their own projects.
+Retirer {} ? Ce que la classe a rendu reste dans les projets de chacun.
+
+Keep it
+Le conserver
+
+Change Exercise
+Modifier l'exercice
+
+New Exercise
+Nouvel exercice
+
+The class starts from
+La classe part de
+
+Reading your projects…
+Lecture de vos projets…
+
+Your answer
+Votre corrigé
+
+Everybody gets a copy of the first project. The answer is a project you finished yourself; the class never sees it, and SAM compares what they hand in with it.
+Chacun reçoit une copie du premier projet. Le corrigé est un projet que vous avez terminé vous-même ; la classe ne le voit jamais, et SAM y compare ce qu'elle rend.
+
+Give the exercise a name.
+Donnez un nom à l'exercice.
+
+Choose the project the class starts from.
+Choisissez le projet de départ de la classe.
+
+&Save
+&Enregistrer
+
+What was handed in could not be read.
+Les travaux rendus n'ont pas pu être lus.
+
+Reading what was handed in…
+Lecture des travaux rendus…
+
+Nobody is in this class yet. Invite them on your company's Team page.
+Il n'y a encore personne dans cette classe. Invitez-les sur la page Équipe de votre entreprise.
+
+&Open Copy
+&Ouvrir la copie
+
+Pick somebody who has started.
+Choisissez quelqu'un qui a commencé.
+
+Opens what this person works on, to look at it or to write a comment
+Ouvre le travail de cette personne, pour le consulter ou le commenter
+
+&Export to Excel
+&Exporter vers Excel
+
+There is nothing to export yet.
+Il n'y a encore rien à exporter.
+
+&Refresh
+A&ctualiser
+
+Export to Excel
+Exporter vers Excel
+
+Has worked on it since. What was handed in counts.
+A retravaillé depuis. C'est la version rendue qui compte.
+
+The answer finishes {}.
+Le corrigé se termine {}.
+
+Has not started.
+N'a pas commencé.
+
+Is working on it. What is handed in shows here.
+Travaille dessus. Ce qui sera rendu s'affichera ici.
+
+This exercise has no answer to compare with. Choose Change to give it one.
+Cet exercice n'a pas de corrigé à comparer. Choisissez Modifier pour lui en donner un.
+
+Comparing with the answer…
+Comparaison avec le corrigé…
+
+The same as the answer.
+Identique au corrigé.
+
+It is open already.
+Il est déjà ouvert.
+
+&Start
+&Commencer
+
+Pick an exercise.
+Choisissez un exercice.
+
+This exercise is closed.
+Cet exercice est fermé.
+
+Makes your own copy and opens it
+Crée votre propre copie et l'ouvre
+
+Start it first.
+Commencez-le d'abord.
+
+Save your changes first.
+Enregistrez d'abord vos modifications.
+
+You handed this in, and nothing has changed since.
+Vous avez rendu ceci, et rien n'a changé depuis.
+
+&Hand In
+&Rendre
+
+Your teacher sees it as it is saved now. You can hand it in again later
+Votre formateur le voit tel qu'il est enregistré maintenant. Vous pourrez le rendre à nouveau plus tard
+
+&Results
+&Résultats
+
+Who handed in, and what is different from your answer
+Qui a rendu, et ce qui diffère de votre corrigé
+
+&New...
+&Nouveau...
+
+Chan&ge...
+Mo&difier...
+
+S&top Handing In
+&Arrêter les remises
+
+Nobody can start it or hand it in any more
+Plus personne ne peut le commencer ni le rendre
+
+&Open Again
+Ro&uvrir
+
+The class can start it and hand it in again
+La classe peut le commencer et le rendre à nouveau
+
+Re&move...
+Re&tirer...
+
+Class
+Classe
+
+Hand In
+Rendre
+
+Your teacher sees this project as it is saved now. You can hand it in again later
+Votre formateur voit ce projet tel qu'il est enregistré maintenant. Vous pourrez le rendre à nouveau plus tard
+
+The exercises of your class
+Les exercices de votre classe
 
 Unknown category: {}
 Catégorie inconnue : {}
@@ -10106,9 +10346,6 @@ H&ighlight activities in current layout which match criteria
 
 Ap&ply
 App&liquer
-
-&New...
-&Nouveau...
 
 Pick a Global, User Defined or layout filter. The Default filters stay.
 Choisissez un filtre global, personnalisé ou de présentation. Les filtres par défaut restent.
@@ -11901,6 +12138,18 @@ Partage d'un projet
 Share (at the right end of the menu bar, or File > Share Project) chooses who can open the project you have open on your server, and each choice is saved at once. The project belongs to whoever made it; that person and administrators can share it, and editors too when Editors can share this project is on.\n\nA Viewer sees the schedule and everybody's changes as they are made. A Commenter also comments on activities. An Editor also changes the schedule. Restricted means only the people listed, and your team where the whole team opens every project, can open it. With the link open to anyone, whoever has it can look without signing in, and signs in to comment or edit. Closing the link ends it for good; the next one is new.\n\nPeople outside your team see no costs and rates unless you turn that on, and an editor who does not see them cannot change resources, costs or baselines. Remove takes the project away at once, also from somebody who has it open.\n\nCopy Link copies the project's address. Paste it into Open Shared Project, or open it in a browser. What others share with you is under Open Project, Display: Shared with me.
 Partager (à l'extrémité droite de la barre de menus, ou Fichier > Partager le projet) choisit qui peut ouvrir le projet ouvert sur votre serveur, et chaque choix est enregistré immédiatement. Le projet appartient à la personne qui l'a créé ; elle et les administrateurs peuvent le partager, de même que les éditeurs quand Les éditeurs peuvent partager ce projet est activé.\n\nUn lecteur voit le planning et les modifications de tous à mesure qu'elles sont faites. Un commentateur commente aussi les activités. Un éditeur modifie aussi le planning. Restreint signifie que seules les personnes listées, et votre équipe quand toute l'équipe ouvre tous les projets, peuvent l'ouvrir. Avec le lien ouvert à tous, quiconque l'a peut consulter sans se connecter, et se connecte pour commenter ou modifier. Fermer le lien y met fin pour de bon ; le suivant sera nouveau.\n\nLes personnes extérieures à votre équipe ne voient ni coûts ni taux sauf si vous l'activez, et un éditeur qui ne les voit pas ne peut modifier ni les ressources, ni les coûts, ni les références. Retirer enlève aussitôt le projet, même à quelqu'un qui l'a ouvert.\n\nCopier le lien copie l'adresse du projet. Collez-la dans Ouvrir un projet partagé ou ouvrez-la dans un navigateur. Ce que d'autres partagent avec vous se trouve sous Ouvrir un projet, Affichage : partagés avec moi.
 
+Progress by phone
+Avancement par téléphone
+
+File > Progress by Phone asks somebody on the site how the work is going. It needs a project on a SAM server.\n\nChoose New, write who it is for and which activities to ask about, and choose Make Link. The link is copied; paste it into a message. Whoever opens it on a phone needs no app and no account. They see the names and dates of those activities, grouped as in the WBS, and nothing else of the project: no costs, no resources, no other activities. They tap Started or Finished, change the day if it was not today, say how many working days are left, add a note, and send. Without a signal the taps stay on the phone until they can be sent.\n\nAn answer changes nothing by itself. Progress (1) appears at the right end of the menu bar, and Look Over shows each value beside what the project has, as Import Progress Sheet does: what changes, what is unchanged and what needs you. When an actual date is after the data date, SAM offers to move the data date first. While people work in the project together, Apply saves the changes; otherwise it sends them to Review Changes. Notes go into each activity's Notebook.\n\nThe same link can be used again until it ends after 14 days. It no longer asks about what is done. Stop Link ends it at once. Activities whose progress comes from resource assignments or from other activities are not asked about.
+Fichier > Avancement par téléphone demande à une personne sur le chantier où en sont les travaux. Il faut un projet sur un serveur SAM.\n\nChoisissez Nouveau, indiquez le destinataire et les activités concernées, puis choisissez Créer le lien. Le lien est copié ; collez-le dans un message. La personne qui l'ouvre sur un téléphone n'a besoin ni d'application ni de compte. Elle voit les noms et les dates de ces activités, regroupées comme dans la WBS, et rien d'autre du projet : ni coûts, ni ressources, ni autres activités. Elle touche Commencé ou Terminé, change le jour si ce n'était pas aujourd'hui, indique le nombre de jours ouvrés restants, ajoute une note et envoie. Sans réseau, les saisies restent sur le téléphone jusqu'à ce qu'elles puissent être envoyées.\n\nUne réponse ne change rien à elle seule. Avancement (1) apparaît à l'extrémité droite de la barre de menus, et Examiner montre chaque valeur à côté de celle du projet, comme Importer la feuille d'avancement : ce qui change, ce qui reste inchangé et ce qui demande votre action. Quand une date réelle est postérieure à la date d'état, SAM propose de déplacer d'abord la date d'état. Pendant que plusieurs personnes travaillent ensemble dans le projet, Appliquer enregistre les modifications ; sinon, il les envoie dans Vérifier les modifications. Les notes vont dans le bloc-notes de chaque activité.\n\nLe même lien peut être réutilisé jusqu'à son expiration au bout de 14 jours. Il ne pose plus de question sur ce qui est terminé. Désactiver le lien y met fin immédiatement. Les activités dont l'avancement vient des affectations de ressources ou d'autres activités ne sont pas demandées.
+
+Exercises for a class
+Exercices pour une classe
+
+On a SAM server where people open only their own projects, an administrator is the teacher and everybody else with an editor place is the class. Exercises are in Open Project, and at the right end of the menu bar beside History.\n\nThe teacher chooses New, gives the exercise a name and picks the project the class starts from. The answer is a project the teacher finished; the class never sees it. Stop Handing In closes an exercise, and Remove takes it off the list. Either way the class keeps its projects.\n\nEach student chooses Start, which makes a copy of their own and opens it, works on it as on any project, and presses Hand In. The version saved at that moment counts. Working on and handing in again is possible while the exercise is open.\n\nResults lists the class: who handed in and when, when their project finishes, and what is different from the answer. An activity is matched by its name, or by its ID when the names differ, so it does not matter in what order somebody typed them. Compared are activities, relationships and lags, durations, constraints, calendars, activity types, resource assignments, progress, WBS places, names, and the project's start, data date and must finish date. Pick a student to see each difference. Open Copy opens their project. Export to Excel writes the class and every difference to a workbook.
+Sur un serveur SAM où chacun n'ouvre que ses propres projets, un administrateur est le formateur et tous les autres qui ont une place d'éditeur forment la classe. Les exercices se trouvent dans Ouvrir le projet et à l'extrémité droite de la barre de menus, à côté d'Historique.\n\nLe formateur choisit Nouveau, donne un nom à l'exercice et choisit le projet de départ de la classe. Le corrigé est un projet terminé par le formateur ; la classe ne le voit jamais. Arrêter les remises ferme un exercice et Retirer l'enlève de la liste. Dans les deux cas, la classe garde ses projets.\n\nChaque élève choisit Commencer, ce qui crée sa propre copie et l'ouvre, y travaille comme sur tout projet, puis clique sur Rendre. C'est la version enregistrée à ce moment-là qui compte. Tant que l'exercice est ouvert, on peut continuer à travailler et rendre à nouveau.\n\nRésultats affiche la classe : qui a rendu et quand, quand son projet se termine et ce qui diffère du corrigé. Une activité est appariée par son nom, ou par son ID quand les noms diffèrent : l'ordre de saisie n'a donc pas d'importance. Sont comparés les activités, les relations et les décalages, les durées, les contraintes, les calendriers, les types d'activité, les affectations de ressources, l'avancement, les emplacements WBS, les noms, ainsi que le début du projet, la date d'état et la date Doit finir le. Choisissez un élève pour voir chaque différence. Ouvrir la copie ouvre son projet. Exporter vers Excel écrit la classe et toutes les différences dans un classeur.
+
 History of a shared project
 Historique d'un projet partagé
 
@@ -12468,6 +12717,9 @@ Enfants alignés {} {}
 Chart box template: {}
 Modèle de boîte : {}
 
+{} copy
+{} - copie
+
 This server is older than your SAM. It lists the versions, and says what changed in them once it is updated.
 Ce serveur est plus ancien que votre SAM. Il liste les versions, et indiquera ce qui a changé dans chacune une fois mis à jour.
 
@@ -12528,9 +12780,6 @@ La version {} est revenue, enregistrée comme version {}. Planifiez pour obtenir
 History: {}
 Historique : {}
 
-Saving…
-Enregistrement…
-
 This is the project as it is now.
 Voici le projet tel qu'il est maintenant.
 
@@ -12551,9 +12800,6 @@ Quand
 
 Who
 Qui
-
-What
-Quoi
 
 Reading what changed…
 Lecture des modifications…
@@ -13323,11 +13569,14 @@ L'accusé de validation n'a pas confirmé le planning. Actualisez avant de rées
 Shared project committed. The next action failed: {}
 Projet partagé validé. L'action suivante a échoué : {}
 
-Scheduled. The new dates show for everybody.
-Planifié. Les nouvelles dates sont affichées pour tout le monde.
-
 Shared project committed.
 Projet partagé validé.
+
+Scheduled. The finish moved from {} to {}. The new dates show for everybody.
+Planifié. La fin est passée du {} au {}. Les nouvelles dates s'affichent pour tout le monde.
+
+Scheduled. The new dates show for everybody.
+Planifié. Les nouvelles dates sont affichées pour tout le monde.
 
 Refresh to check the current shared version.
 Actualisez pour vérifier la version partagée actuelle.
@@ -14099,6 +14348,9 @@ Rechercher : {}
 
 {} of {} activities
 {} activités sur {}
+
+{} highlighted
+En évidence : {}
 
 Clear Find
 Effacer la recherche
@@ -15513,9 +15765,6 @@ Ouvrez un projet : la ligne d'avancement appartient à sa présentation Activit
 Open a project to export its Activities table.
 Ouvrez un projet pour exporter son tableau Activités.
 
-Export to Excel
-Exporter vers Excel
-
 Exported {} rows to {}
 {} lignes exportées vers {}
 
@@ -15698,9 +15947,6 @@ L'ID EPS {} existe déjà.
 
 New Project
 Nouveau projet
-
-Created {}.
-{} créé.
 
 Created {}. Could not refresh the project list: {}
 {} créé. Impossible d'actualiser la liste des projets : {}
@@ -16020,6 +16266,9 @@ Aucun projet affiché pour le moment.
 Nobody has shared a project with you on this server yet.
 Personne n'a encore partagé de projet avec vous sur ce serveur.
 
+You have no projects here yet. Choose Exercises to start one.
+Vous n'avez pas encore de projet ici. Choisissez Exercices pour en commencer un.
+
 No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Shared Project...
 Aucun projet partagé n'est ouvert à ce compte. Un administrateur donne l'accès dans Admin > Accès au projet..., ou créez-en un avec Nouveau projet partagé...
 
@@ -16031,6 +16280,9 @@ Actualiser la &liste
 
 &New Project...
 &Nouveau projet...
+
+E&xercises...
+E&xercices...
 
 Check &Lock
 Vérifier le &verrou
@@ -17580,14 +17832,14 @@ Une page est trop courte pour une ligne à cette échelle ; réduisez l'échell
 The margins, header and footer leave less than one inch of paper to print on.
 Les marges, l'en-tête et le pied de page laissent moins d'un pouce de papier pour imprimer.
 
+Page [page_number] of [total_pages]
+Page [page_number] sur [total_pages]
+
 Checked
 Contrôlé
 
 Approved
 Approuvé
-
-Page [page_number] of [total_pages]
-Page [page_number] sur [total_pages]
 
 Picture
 Image
@@ -18051,6 +18303,99 @@ Les coûts et les unités ne sont pas calculés. La durée réelle ne se saisit 
 Actual dates and units stay as entered. No historical distribution is inferred.
 Les dates et unités réelles restent telles que saisies. Aucune répartition historique n'est déduite.
 
+Sent to
+Envoyé à
+
+Asked
+Demandé le
+
+1 activity, {}
+1 activité, {}
+
+{} activities, {}
+{} activités, {}
+
+Looked over
+Examiné
+
+No answer yet
+Pas encore de réponse
+
+Ended without an answer
+Expiré sans réponse
+
+The link for {} is copied. Paste it into a message to them.
+Le lien pour {} est copié. Collez-le dans un message à cette personne.
+
+Progress by Phone
+Avancement par téléphone
+
+Nobody was asked yet. Choose New, send the link, and the answers come back here.
+Aucune demande pour le moment. Choisissez Nouveau, envoyez le lien, et les réponses reviennent ici.
+
+Reading the questions…
+Lecture des questions…
+
+The questions could not be read.
+Les questions n'ont pas pu être lues.
+
+&Look Over...
+&Examiner...
+
+There is no answer yet.
+Il n'y a pas encore de réponse.
+
+What the answers would change. Nothing changes before you accept it
+Ce que les réponses modifieraient. Rien ne change avant votre accord
+
+&Copy Link
+&Copier le lien
+
+This link no longer works.
+Ce lien ne fonctionne plus.
+
+&Stop Link
+&Désactiver le lien
+
+Nobody can open it any more. What was answered stays
+Plus personne ne peut l'ouvrir. Les réponses déjà données sont conservées
+
+Ask for Progress
+Demander l'avancement
+
+Who is it for?
+À qui s'adresse la demande ?
+
+Marco, site superintendent
+Marco, chef de chantier
+
+Unfinished work starting by {}
+Travaux non terminés commençant au plus tard le {}
+
+All unfinished work
+Tous les travaux inachevés
+
+The activities chosen in Activities ({})
+Les activités choisies dans Activités ({})
+
+They open the link on their phone, without an app or an account, and tap Started or Finished. They see the names and dates of these activities and nothing else. The link works for 14 days, and nothing changes until you have looked it over.
+La personne ouvre le lien sur son téléphone, sans application ni compte, et touche Commencé ou Terminé. Elle voit les noms et les dates de ces activités et rien d'autre. Le lien fonctionne pendant 14 jours, et rien ne change avant que vous l'ayez examiné.
+
+&Make Link
+&Créer le lien
+
+Write who it is for.
+Indiquez à qui s'adresse la demande.
+
+This server is older than your SAM. Progress by phone works once it is updated.
+Ce serveur est plus ancien que votre SAM. L'avancement par téléphone fonctionnera après sa mise à jour.
+
+Progress ({})
+Avancement ({})
+
+Somebody on the site sent progress. Look it over
+Quelqu'un sur le chantier a envoyé l'avancement. Examinez-le
+
 Import Progress Sheet
 Importer la feuille d'avancement
 
@@ -18075,9 +18420,6 @@ Début réel, fin réelle, durée restante
 A notes column
 Une colonne de notes
 
-&Save
-&Enregistrer
-
 Choose at least one kind of cell to fill, and the file.
 Choisissez au moins un type de cellule à remplir, et le fichier.
 
@@ -18090,6 +18432,9 @@ Chargez la feuille Excel remplie avec Parcourir..., puis Lire la feuille. SAM mo
 Bring the sheet in with Browse... first.
 Chargez d'abord la feuille avec Parcourir....
 
+Progress from {}
+Avancement de {}
+
 Belongs to
 Appartient à
 
@@ -18099,8 +18444,8 @@ Ce projet
 Not this project
 Pas à ce projet
 
-Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
-Déplacez d'abord la date d'état au {} : l'avancement de la feuille va jusque-là. Ce changement passe par la même vérification ; planifiez ensuite (F9).
+Move the data date to {} first, because the progress runs to it. Then schedule (F9).
+Déplacez d'abord la date d'état au {}, car l'avancement va jusque-là. Planifiez ensuite (F9).
 
 {} values change
 {} valeurs modifiées
@@ -18114,11 +18459,23 @@ Déplacez d'abord la date d'état au {} : l'avancement de la feuille va jusque-
 Resource assignments follow their activities
 Les affectations de ressources suivent leurs activités
 
+Notes from the phone
+Notes du téléphone
+
+Notes from the sheet
+Notes de la feuille
+
 &Apply...
 &Appliquer...
 
+Nothing in the answers changes this project.
+Rien dans les réponses ne modifie ce projet.
+
 Nothing in the sheet changes this project.
 Rien dans la feuille ne change ce projet.
+
+The answers are in Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
+Les réponses sont dans Vérifier les modifications. Rien ne change avant votre confirmation à cet endroit ; planifiez ensuite le projet (F9).
 
 The sheet's changes are in Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
 Les changements de la feuille sont dans Vérifier les modifications. Rien ne change avant votre confirmation ; planifiez ensuite le projet (F9).
@@ -18129,17 +18486,26 @@ Afficher &toutes les lignes
 Show What &Needs You
 Afficher ce qui &demande votre action
 
+Nothing in the answers needs you.
+Rien dans les réponses ne demande votre action.
+
 Nothing in the sheet needs you.
 Rien dans la feuille ne demande votre action.
 
-In SAM
-Dans SAM
+From the site
+Du chantier
 
 From the sheet
 Depuis la feuille
 
+In SAM
+Dans SAM
+
 {} {} ({}, row {}): {}
 {} {} ({}, ligne {}) : {}
+
+It changes
+Change
 
 Scheduling Rule Checks
 Contrôles des règles de planification
@@ -19395,9 +19761,6 @@ Supprimer le rapport enregistré « {} » ?
 Yes, delete it
 Oui, le supprimer
 
-Keep it
-Le conserver
-
 CSV path
 Chemin du CSV
 
@@ -19914,6 +20277,9 @@ Confirmer applique ces valeurs au projet ouvert. Valider les enregistre ensuite.
 Confirm applies these values to the open project in this browser.
 Confirmer applique ces valeurs au projet ouvert dans ce navigateur.
 
+Show every value that changes ({})
+Afficher toutes les valeurs qui changent ({})
+
 Calculated dates are cleared by this change. Run Schedule (F9) to refresh them.
 Cette modification efface les dates calculées. Lancez Planifier (F9) pour les actualiser.
 
@@ -19928,6 +20294,51 @@ Valider la conversion
 
 The conversion committed.
 La conversion est validée.
+
+The project finishes on {}.
+Le projet se termine le {}.
+
+The project still finishes on {}.
+Le projet se termine toujours le {}.
+
+The project finishes on {}, 1 day later than before ({}).
+Le projet se termine le {}, 1 jour plus tard qu'avant ({}).
+
+The project finishes on {}, 1 day earlier than before ({}).
+Le projet se termine le {}, 1 jour plus tôt qu'avant ({}).
+
+The project finishes on {}, {} days later than before ({}).
+Le projet se termine le {}, {} jours plus tard qu'avant ({}).
+
+The project finishes on {}, {} days earlier than before ({}).
+Le projet se termine le {}, {} jours plus tôt qu'avant ({}).
+
+That is after its Must Finish By date, {}.
+C'est après sa date « Doit finir le », {}.
+
+No activity finishes on another day.
+Aucune activité ne change de date de fin.
+
+Finish later: {}. Finish earlier: {}.
+Fin plus tardive : {}. Fin plus tôt : {}.
+
+Became critical: {}. No longer critical: {}.
+Devenues critiques : {}. Plus critiques : {}.
+
+Finish before
+Fin avant
+
+Finish now
+Fin actuelle
+
+Float before
+Marge avant
+
+Float now
+Marge actuelle
+
+The {} largest of {} are listed.
+Les {} plus grands écarts sur {} sont affichés.
 
 Step ID
 ID de l'étape
@@ -20502,9 +20913,6 @@ Comparaison de plannings : résultats
 &Compare
 &Comparer
 
-&Results
-&Résultats
-
 The last comparison
 La dernière comparaison
 
@@ -20585,9 +20993,6 @@ Décoché, le rapport est regroupé par type de données
 
 Output File
 Fichier de sortie
-
-Save Report...
-Enregistrer le rapport...
 
 Project finish: schedule both projects to compare their finish dates.
 Fin du projet : planifiez les deux projets pour comparer leurs dates de fin.
@@ -20744,9 +21149,6 @@ Comment corriger
 
 Activity name
 Nom de l'activité
-
-Finish before
-Fin avant
 
 Moved by
 Déplacée de
@@ -21110,9 +21512,6 @@ Fermez cette fenêtre et ouvrez-la de nouveau pour réessayer.
 
 &Done
 &Terminé
-
-&Copy Link
-&Copier le lien
 
 Sees the schedule and everybody's changes as they are made
 Voit le planning et les modifications de tous à mesure qu'elles sont faites
@@ -21768,6 +22167,15 @@ Duration % Complete
 Estimate Time to Complete (h)
 Estimation du temps restant à faire (h)
 
+{} unknown
+Inconnus : {}
+
+{} material records
+Enregistrements de matériau : {}
+
+{} assignments
+Affectations : {}
+
 Labor planned
 Main-d'œuvre prévue
 
@@ -21780,14 +22188,32 @@ Hors main-d'œuvre prévue
 Nonlabor remaining
 Hors main-d'œuvre restante
 
-WBS {}{}
-WBS {}{}
+Late Start
+Début au plus tard
+
+Late Finish
+Fin au plus tard
+
+BL Project Start
+Début réf. projet
+
+BL Project Finish
+Fin réf. projet
 
 Custom fields unavailable: {}
 Champs personnalisés indisponibles : {}
 
 {} ({}): set on {} activities
 {} ({}) : défini sur {} activités
+
+sum {}
+somme {}
+
+earliest {}
+au plus tôt {}
+
+latest {}
+au plus tard {}
 
 Financial period, calendar {}
 Période financière, calendrier {}
@@ -21833,9 +22259,6 @@ période
 
 Late and baseline dates
 Dates au plus tard et de référence
-
-WBS {}: {}
-WBS {} : {}
 
 Custom fields
 Champs personnalisés
@@ -23835,11 +24258,14 @@ Publier
 Website published: {} files in {}
 Site Web publié : {} fichiers dans {}
 
-Create a new project…
-Créer un nouveau projet…
-
 Open an existing project…
 Ouvrir un projet existant…
+
+Open {}
+Ouvrir {}
+
+Create a new project…
+Créer un nouveau projet…
 
 This workspace has no saved projects yet. Create one first.
 Cet espace de travail n'a pas encore de projets enregistrés. Créez-en un d'abord.
@@ -23873,6 +24299,9 @@ Une analyse par fenêtres compare les mises à jour du planning d'un projet, une
 
 Window Analysis...
 Analyse par fenêtres...
+
+Export...
+Exporter...
 
 Note...
 Note...
@@ -23975,9 +24404,6 @@ En retard
 
 Early
 En avance
-
-Not started
-Non commencée
 
 Not in the later update
 Absente de la mise à jour suivante
@@ -24747,6 +25173,9 @@ Heure suivante
 Hour down
 Heure précédente
 
+{} calendar
+Calendrier : {}
+
 Calendar for {}
 Calendrier pour {}
 
@@ -24836,6 +25265,9 @@ Cette vue est en lecture seule.
 
 {} with a value
 {} avec une valeur
+
+{} total
+Total : {}
 
 Expand group
 Développer le groupe
@@ -24974,6 +25406,9 @@ Importer la feuille d'avancement...
 
 Export Progress Sheet...
 Exporter la feuille d'avancement...
+
+Progress by Phone...
+Avancement par téléphone...
 
 Send Project...
 Envoyer le projet...
@@ -26745,9 +27180,6 @@ Début au plus tôt réf. projet
 BL Project Expense Cost
 Coût des dépenses réf. projet
 
-BL Project Finish
-Fin réf. projet
-
 BL Project Free Float
 Marge libre réf. projet
 
@@ -26780,9 +27212,6 @@ Activités non commencées réf. projet
 
 BL Project Remaining Duration
 Durée restante réf. projet
-
-BL Project Start
-Début réf. projet
 
 BL Project Total Cost
 Coût total réf. projet
@@ -28695,9 +29124,6 @@ L'activité {} n'est pas dans le projet {}
 Select a not started or in progress activity to show its critical paths.
 Sélectionnez une activité non commencée ou en cours pour afficher ses chemins critiques.
 
-The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
-Le chemin le plus long n'est pas disponible : ce projet détermine les activités critiques par la marge totale. Réglez l'option de planification critical_method sur longest_path, planifiez de nouveau, puis lisez le chemin le plus long.
-
 The longest path needs a Schedule first: schedule the project, then read the longest path.
 Le chemin le plus long exige d'abord une planification : planifiez le projet, puis lisez le chemin le plus long.
 
@@ -29144,6 +29570,9 @@ Daté
 
 Flat
 Fixe
+
+{} rates
+Taux : {}
 
 Dated Max Units/Time
 Unités/temps max. datées
@@ -29603,6 +30032,69 @@ Le catalogue de modèles dépasse 1 000 entrées ou 4 Mio.
 
 Template revisions exhausted.
 Les révisions de modèle sont épuisées.
+
+1 relationship
+1 relation
+
+1 duration
+1 durée
+
+1 constraint
+1 contrainte
+
+1 calendar
+1 calendrier
+
+1 activity type
+1 type d'activité
+
+1 resource assignment
+1 affectation de ressource
+
+1 progress update
+1 mise à jour d'avancement
+
+1 name
+1 nom
+
+1 project date
+1 date de projet
+
+{} durations
+durées : {}
+
+{} constraints
+contraintes : {}
+
+{} calendars
+calendriers : {}
+
+{} activity types
+types d'activité : {}
+
+{} resource assignments
+{} affectations de ressources
+
+{} progress updates
+mises à jour d'avancement : {}
+
+{} WBS places
+emplacements WBS : {}
+
+{} names
+noms : {}
+
+{} project dates
+dates de projet : {}
+
+nothing
+rien
+
+Physical % Complete
+% d'avancement physique
+
+Missing
+Manquante
 
 Unknown Category ID to replace
 ID de catégorie à remplacer inconnu
@@ -30543,12 +31035,6 @@ Ressources nivelées pendant la planification sur {} projets ({} ressources part
 Activity Leveling Priority
 Priorité de nivellement des activités
 
-Late Start
-Début au plus tard
-
-Late Finish
-Fin au plus tard
-
 Resource Dependent Schedule uses driving assignments, their resource calendars and their remaining units. Bounded whole-hour FS placement is identified as SAM compatibility in the Schedule results.
 La planification dépendante des ressources utilise les affectations déterminantes, les calendriers de leurs ressources et leurs unités restantes. Le placement FS borné en heures entières est signalé comme compatibilité SAM dans les résultats de planification.
 
@@ -31050,6 +31536,9 @@ Choisissez une activité existante pour chaque ligne {}, ou retirez la ligne.
 {} is listed twice as a {}.
 {} figure deux fois comme {}.
 
+{} hours
+{} h
+
 Confirm the displayed Planned Start before reviewing the project.
 Confirmez le début planifié affiché avant de vérifier le projet.
 
@@ -31169,6 +31658,12 @@ Un import OBS ne peut qu'ajouter de nouveaux éléments.
 
 The OBS import changed since Preview. Nothing was saved.
 L'import OBS a changé depuis l'aperçu. Rien n'a été enregistré.
+
+In progress
+En cours
+
+WBS summary
+Synthèse WBS
 
 Run date {} is not YYYY-MM-DD: {}
 La date d'exécution {} n'est pas au format AAAA-MM-JJ : {}
@@ -31548,9 +32043,6 @@ La date d'état du projet n'est pas une date.
 Unfinished work starting by {} (the next three weeks)
 Travaux inachevés commençant au plus tard le {} (les trois prochaines semaines)
 
-All unfinished work
-Tous les travaux inachevés
-
 The activities chosen in Activities
 Les activités choisies dans Activités
 
@@ -31571,6 +32063,12 @@ Remplissez les cellules grisées (dates au format jj-mmm-aa, durée restante en 
 
 {} on {} saved to {}.
 {} sur {} enregistrées dans {}.
+
+1 sheet
+1 feuille
+
+{} sheets
+{} feuilles
 
 Name the file with .xlsx at the end. Nothing was exported.
 Nommez le fichier avec .xlsx à la fin. Rien n'a été exporté.
@@ -31593,9 +32091,6 @@ Elle est postérieure à la date d'état ({}) ; la date d'état doit avancer po
 A milestone has one date: its Actual Start and Actual Finish must be the same day.
 Un jalon n'a qu'une date : son début réel et sa fin réelle doivent être le même jour.
 
-The Actual Start on the sheet {}, so this finish cannot be taken yet: see the Actual Start row for what to do.
-Le début réel sur la feuille {}, cette fin ne peut donc pas encore être prise : voyez la ligne Début réel pour savoir quoi faire.
-
 It has an Actual Finish but no Actual Start: fill the Actual Start too.
 Elle a une fin réelle mais aucun début réel : remplissez aussi le début réel.
 
@@ -31614,9 +32109,6 @@ Le restant dépasse ce que SAM autorise (87 840 heures).
 A milestone has no remaining duration.
 Un jalon n'a pas de durée restante.
 
-The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
-Le début réel sur la feuille {}, ce restant ne peut donc pas encore être pris : voyez la ligne Début réel pour savoir quoi faire.
-
 It has Remaining but no Actual Start: fill the Actual Start too.
 Elle a un restant mais aucun début réel : remplissez aussi le début réel.
 
@@ -31630,7 +32122,7 @@ SAM cannot take this as written: {}.
 SAM ne peut pas prendre cela tel quel : {}.
 
 Remaining becomes 0
-Le restant passe à 0
+Restant passe à 0
 
 Status becomes Completed
 Le statut passe à Terminée
@@ -31648,7 +32140,7 @@ Ce n'est pas un nombre : écrivez le % d'avancement comme un nombre de 0 à 100
 Le % d'avancement doit être compris entre 0 et 100.
 
 Changes; kept as Physical % Complete (this activity's % Complete is measured by {})
-Changements ; conservé comme % d'avancement physique (le % d'avancement de cette activité est mesuré par {})
+Changements ; conservé comme % d'avancement physique (le % d'avancement de cette activité est mesuré par {})
 
 The file {} cannot be read as a progress sheet: {}
 Impossible de lire le fichier {} comme feuille d'avancement : {}
@@ -31683,14 +32175,14 @@ La feuille a été établie quand la date d'état était {} ; la date d'état d
 The project has been saved since the sheet was made (revision {}, now {}). Values are compared with the project as it is now.
 Le projet a été enregistré depuis l'établissement de la feuille (révision {}, maintenant {}). Les valeurs sont comparées avec le projet tel qu'il est maintenant.
 
-The Notebook holds records SAM cannot edit ({}), so the sheet's notes are not read.
-Le bloc-notes contient des enregistrements que SAM ne peut pas modifier ({}) : les notes de la feuille ne sont donc pas lues.
-
 Sheet "{}" is not one SAM wrote, so it was not read.
 La feuille « {} » n'a pas été écrite par SAM : elle n'a donc pas été lue.
 
 Sheet "{}" cannot be read: {}
 Impossible de lire la feuille « {} » : {}
+
+The Notebook holds records SAM cannot edit ({}), so the sheet's notes are not read.
+Le bloc-notes contient des enregistrements que SAM ne peut pas modifier ({}) : les notes de la feuille ne sont donc pas lues.
 
 {} is not a data date. Give it as YYYY-MM-DD or YYYY-MM-DD HH:MM.
 {} n'est pas une date d'état. Indiquez-la au format AAAA-MM-JJ ou AAAA-MM-JJ HH:MM.
@@ -31698,8 +32190,8 @@ Impossible de lire la feuille « {} » : {}
 The new data date {} is before the project's data date {}; a sheet can only move it later.
 La nouvelle date d'état {} est antérieure à la date d'état du projet {} ; une feuille ne peut que la faire avancer.
 
-Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
-Lue par rapport à la nouvelle date d'état {}. Appliquer y déplace d'abord la date d'état du projet, dans la même vérification des modifications.
+Compared with the new data date {}. Apply moves the project's data date there first.
+Comparé à la nouvelle date d'état {}. Appliquer y déplace d'abord la date d'état du projet.
 
 Listed twice: the first one ({}, row {}) is read; this one is not.
 Listée deux fois : la première ({}, ligne {}) est lue ; celle-ci ne l'est pas.
@@ -31710,14 +32202,8 @@ Absente de ce projet ; non lue. Ajoutez-la dans Activités si elle y a sa place
 Changes, but out of sequence: {}. Kept as reported; Schedule Health lists it for review.{}
 Changements, mais hors séquence : {}. Conservés tels que signalés ; la santé du planning les liste pour vérification.{}
 
-Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
-Les notes de la feuille vont dans le bloc-notes de chaque activité. Appliquer envoie tous les changements dans Vérifier les modifications ; rien ne change avant votre confirmation. Planifiez ensuite (F9).
-
-1 resource assignment
-1 affectation de ressource
-
-{} resource assignments
-{} affectations de ressources
+Notes go into each activity's Notebook. Nothing changes until you choose Apply. Then schedule (F9).
+Les notes vont dans le bloc-notes de chaque activité. Rien ne change avant que vous choisissiez Appliquer. Planifiez ensuite (F9).
 
 {} {} the activity's actual start, {}, and actual finish, {}.
 {} {} le début réel de l'activité, {}, et sa fin réelle, {}.
@@ -31730,6 +32216,30 @@ Les notes de la feuille vont dans le bloc-notes de chaque activité. Appliquer e
 
 {} {} actual dates removed.
 {} {} : dates réelles retirées.
+
+The Actual Start needs you first: see its row.
+Le début réel demande d'abord votre action : voyez sa ligne.
+
+{} answered on a phone, at data date {}.
+{} a répondu sur un téléphone, à la date d'état {}.
+
+{} answered on a phone. It was asked for at data date {}, and the project is at {} now.
+{} a répondu sur un téléphone. La demande a été faite à la date d'état {}, et le projet est maintenant au {}.
+
+The project has been saved since this was asked for. The answers are compared with the project as it is now.
+Le projet a été enregistré depuis cette demande. Les réponses sont comparées au projet tel qu'il est maintenant.
+
+There is nothing to ask about: no unfinished activity whose progress can be given on a phone.
+Il n'y a rien à demander : aucune activité non terminée dont l'avancement peut être donné sur un téléphone.
+
+That is {} activities, too many for a phone. Choose at most {}.
+Cela fait {} activités, trop pour un téléphone. Choisissez-en au plus {}.
+
+These answers do not belong to this list.
+Ces réponses n'appartiennent pas à cette liste.
+
+A note is at most {} letters long.
+Une note compte au plus {} caractères.
 
 Business Rules
 Règles métier
@@ -33303,9 +33813,6 @@ Mise à niveau terminée
 Critical Method
 Méthode de criticité
 
-Physical % Complete
-% d'avancement physique
-
 Double quote ( " )
 Guillemet double ( " )
 
@@ -34079,9 +34586,6 @@ Marge totale de {} jours ouvrés ou moins, la plus faible d'abord ({})
 
 No other activity has so little float.
 Aucune autre activité n'a aussi peu de marge.
-
-In progress
-En cours
 
 The period ends ({}) before it starts ({}). Swap the two dates.
 La période se termine ({}) avant de commencer ({}). Inversez les deux dates.
@@ -34928,6 +35432,9 @@ Enregistrez l'état actuel avant de synthétiser
 
 A fresh summary cannot be computed now: {}
 Impossible de calculer une synthèse à jour maintenant : {}
+
+{} changed
+{} : modifié
 
 Unknown summarization period {}; the supported periods are "totals", "week", "month", "quarter", "year" and "financial_period". Nothing was written
 Période de synthèse inconnue {} ; les périodes prises en charge sont "totals", "week", "month", "quarter", "year" et "financial_period". Rien n'a été écrit
@@ -39348,9 +39855,6 @@ Travail réel
 Critical remaining work
 Travail restant critique
 
-WBS summary
-Synthèse WBS
-
 Early dates
 Dates au plus tôt
 
@@ -40556,6 +41060,9 @@ Le prix unitaire par défaut doit être positif ou nul, avec au plus quatre déc
 
 WBS notebook {}: the key names a WBS element as wbs:<code>
 Bloc-notes WBS {} : la clé désigne un élément WBS sous la forme wbs:<code>
+
+WBS {}: {}
+WBS {} : {}
 
 Default Rate Type must be from 1 to 5.
 Le type de taux par défaut doit être de 1 à 5.
@@ -44844,6 +45351,84 @@ Le projet {} est maintenant à la révision {}. Rouvrez le groupe avant de plani
 Exchange template catalog revision mismatch.
 La révision du catalogue de modèles d'échange ne correspond pas.
 
+Give the exercise a name of at most {} letters.
+Donnez à l'exercice un nom de {} lettres au maximum.
+
+The answer is a project of its own. The class starts from the other one.
+Le corrigé est un projet à part. La classe part de l'autre.
+
+Everybody here can open every project, so the class would see the answer and each other's work. Turn that off first: it is a switch on your company's Team page.
+Ici, tout le monde peut ouvrir tous les projets : la classe verrait le corrigé et le travail des autres. Désactivez d'abord cela : c'est un interrupteur sur la page Équipe de votre entreprise.
+
+Choose a project to start from that you can open.
+Choisissez un projet de départ que vous pouvez ouvrir.
+
+Choose an answer that you can open.
+Choisissez un corrigé que vous pouvez ouvrir.
+
+{} also holds data of {}, which the class cannot open. Start from a copy of it without that.
+{} contient aussi des données de {}, que la classe ne peut pas ouvrir. Partez d'une copie sans ces données.
+
+{} is changed. Copies that were made before stay as they are.
+{} est modifié. Les copies faites auparavant restent telles quelles.
+
+A server holds at most {} exercises. Remove one first.
+Un serveur contient au maximum {} exercices. Retirez-en un d'abord.
+
+{} is there for the class now.
+{} est maintenant proposé à la classe.
+
+{} can open the answer.
+{} peut ouvrir le corrigé.
+
+{} people of the class can open the answer.
+Personnes de la classe pouvant ouvrir le corrigé : {}.
+
+This exercise is no longer there.
+Cet exercice n'existe plus.
+
+This is the copy you started.
+Voici la copie que vous avez commencée.
+
+You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
+Vous avez ici une place de lecteur, et un exercice se fait en modifiant. Demandez à votre formateur une place d'éditeur.
+
+No Project ID is free for this copy.
+Aucun ID de projet n'est libre pour cette copie.
+
+{} is yours to work on. Press Hand In when you are done.
+{} est à vous. Cliquez sur Rendre quand vous avez terminé.
+
+This project is not an exercise of yours.
+Ce projet n'est pas un de vos exercices.
+
+{} is closed. Ask {} to open it again.
+{0} est fermé. Demandez à {1} de le rouvrir.
+
+You handed this in already, and nothing has changed since.
+Vous l'avez déjà rendu, et rien n'a changé depuis.
+
+Handed in again. {} sees this version now.
+Rendu à nouveau. {} voit maintenant cette version.
+
+Handed in. {} can see it now.
+Rendu. {} peut le voir maintenant.
+
+It has no dates: press F9 to schedule it, then hand it in again.
+Il n'a pas de dates : appuyez sur F9 pour le planifier, puis rendez-le à nouveau.
+
+The project {} starts from was deleted. Choose Change and give it another one.
+Le projet de départ de {} a été supprimé. Choisissez Modifier et donnez-en un autre.
+
+{} is open again.
+{} est de nouveau ouvert.
+
+{} is closed. Nobody can start it or hand it in.
+{} est fermé. Personne ne peut le commencer ni le rendre.
+
+{} is removed. The copies stay with the class as ordinary projects.
+{} est retiré. Les copies restent à la classe comme des projets ordinaires.
+
 Injected fault.
 Erreur injectée.
 
@@ -45432,6 +46017,9 @@ SAM local test listener on http://{}
 Could not listen for Ctrl+C: {error}
 Impossible d'écouter Ctrl+C : {error}
 
+This time zone is not known.
+Ce fuseau horaire est inconnu.
+
 The project has no issue {}.
 Le projet n'a aucun problème {}.
 
@@ -45470,6 +46058,9 @@ Ce compte SAM n'existe pas.
 
 The kind is project or account.
 La nature est projet ou compte.
+
+Saved by
+Enregistré par
 
 SAM could not generate secure random bytes.
 SAM n'a pas pu générer d'octets aléatoires sécurisés.
@@ -45584,6 +46175,30 @@ Un aperçu de modification n'avait aucun profil.
 
 A profile that was to be deleted changed while it was being deleted.
 Un profil à supprimer a changé pendant sa suppression.
+
+This question is no longer there.
+Cette question n'existe plus.
+
+Write who it is for, in at most {} letters.
+Indiquez à qui s'adresse la demande, en {} caractères au plus.
+
+This project has {} links that work already. Stop the old ones first.
+Ce projet a déjà {} liens actifs. Désactivez d'abord les anciens.
+
+The link for {} is ready. Send it to them; it works for {} days.
+Le lien pour {} est prêt. Envoyez-le à cette personne ; il fonctionne pendant {} jours.
+
+The link for {} no longer works.
+Le lien pour {} ne fonctionne plus.
+
+The answers of {} are looked over.
+Les réponses de {} sont examinées.
+
+There is no answer to this question yet.
+Il n'y a pas encore de réponse à cette question.
+
+Tap Started or Finished first.
+Touchez d'abord Commencé ou Terminé.
 
 Apply Actuals can change the scheduling data date
 Appliquer le réel peut changer la date d'état de planification
@@ -47492,6 +48107,9 @@ Le fichier ne contient aucune date à partir de laquelle compter {} de ces déca
 
 {} on a summary task could not be moved to the tasks inside it and left out: the links into {}. Add the logic by hand.
 {} sur une tâche récapitulative : report impossible sur les tâches qu'elle contient, liaisons laissées de côté : les liaisons vers {}. Ajoutez la logique à la main.
+
+1 link
+1 relation
 
 {} no usable date and left out: {}.
 {} une date absente ou inutilisable, donc non reprise : {}.
@@ -50514,6 +51132,9 @@ Le nouvel ID de projet n'a pas signalé de réussite ({}). Rouvrez l'espace de t
 The {} record is too large.
 L'enregistrement {} est trop volumineux.
 
+1 WBS place
+1 emplacement WBS
+
 1 date or duration
 1 date ou durée
 
@@ -50535,6 +51156,9 @@ Coupé : {} {}. Cliquez sur l'élément WBS sous lequel les placer, puis choisis
 Data date: {}\n
 Date d'état : {}\n
 
+Delete Relationship...
+Supprimer la relation...
+
 Dissolved {} activit{}. Undo is available.
 {} activit{} dissoute(s). Annuler est disponible.
 
@@ -50547,8 +51171,17 @@ Détenu par
 Hiding
 Masquage
 
+Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
+Déplacez d'abord la date d'état au {} : l'avancement de la feuille va jusque-là. Ce changement passe par la même vérification ; planifiez ensuite (F9).
+
 No {}
 Aucun {}
+
+Not imported: {} ({})
+Non importé : {} ({})
+
+Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
+Les notes de la feuille vont dans le bloc-notes de chaque activité. Appliquer envoie tous les changements dans Vérifier les modifications ; rien ne change avant votre confirmation. Planifiez ensuite (F9).
 
 Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
 Ouvrir un projet liste les projets de l'espace de travail ; choisissez un portefeuille pour n'afficher que ses projets. Ouvrir plusieurs projets en ouvre plusieurs ensemble pour voir d'emblée leurs liens et leurs ressources.
@@ -50568,6 +51201,9 @@ Printed {} page{} to {}.
 Project: {} {}\n
 Projet : {} {}\n
 
+Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
+Lue par rapport à la nouvelle date d'état {}. Appliquer y déplace d'abord la date d'état du projet, dans la même vérification des modifications.
+
 Report written to {} ({} page{}).
 Rapport écrit dans {} ({} page{}).
 
@@ -50586,11 +51222,11 @@ Connexion SAM
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 SAM s'est arrêté de façon inattendue la dernière fois. Un rapport d'incident a été enregistré dans {}. Rien n'a été envoyé nulle part.
 
+Save Report...
+Enregistrer le rapport...
+
 Saved (UTC)
 Enregistré (UTC)
-
-Saved by
-Enregistré par
 
 Schedule Health: {}\n
 Santé du planning : {}\n
@@ -50616,11 +51252,20 @@ Déconnecté de SAM.
 Submission Pack {}\n
 Dossier de soumission {}\n
 
+The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
+Le début réel sur la feuille {}, ce restant ne peut donc pas encore être pris : voyez la ligne Début réel pour savoir quoi faire.
+
+The Actual Start on the sheet {}, so this finish cannot be taken yet: see the Actual Start row for what to do.
+Le début réel sur la feuille {}, cette fin ne peut donc pas encore être prise : voyez la ligne Début réel pour savoir quoi faire.
+
 The SAM sign-in request stopped.
 La demande de connexion SAM s'est arrêtée.
 
 The XER file for project {} is attached.\n\n
 Le fichier XER du projet {} est joint.\n\n
+
+The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
+Le chemin le plus long n'est pas disponible : ce projet détermine les activités critiques par la marge totale. Réglez l'option de planification critical_method sur longest_path, planifiez de nouveau, puis lisez le chemin le plus long.
 
 The project root cannot be {}; select a WBS node below it
 La racine du projet ne peut pas être {} ; sélectionnez un nœud WBS en dessous
@@ -50636,6 +51281,9 @@ Cette version : coûts restants datés des ressources dans Unités et prix des 
 
 Value {} of code type {} assigned to {} activit{}. Commit saves it; Undo and Redo are available.
 Valeur {} du type de code {} affectée à {} activit{}. Valider l'enregistre ; Annuler et Rétablir sont disponibles.
+
+WBS {}{}
+WBS {}{}
 
 {} It is {} now.
 {} Elle est maintenant le {}.
@@ -50663,120 +51311,3 @@ Valeur {} du type de code {} affectée à {} activit{}. Valider l'enregistre ; A
 
 {} started, {} finished, {} moved on{}
 {} commencées, {} terminées, {} avancées{}
-
-The project finishes on {}.
-Le projet se termine le {}.
-
-The project still finishes on {}.
-Le projet se termine toujours le {}.
-
-The project finishes on {}, 1 day later than before ({}).
-Le projet se termine le {}, 1 jour plus tard qu'avant ({}).
-
-The project finishes on {}, 1 day earlier than before ({}).
-Le projet se termine le {}, 1 jour plus tôt qu'avant ({}).
-
-The project finishes on {}, {} days later than before ({}).
-Le projet se termine le {}, {} jours plus tard qu'avant ({}).
-
-The project finishes on {}, {} days earlier than before ({}).
-Le projet se termine le {}, {} jours plus tôt qu'avant ({}).
-
-That is after its Must Finish By date, {}.
-C'est après sa date « Doit finir le », {}.
-
-No activity finishes on another day.
-Aucune activité ne change de date de fin.
-
-Finish later: {}. Finish earlier: {}.
-Fin plus tardive : {}. Fin plus tôt : {}.
-
-Became critical: {}. No longer critical: {}.
-Devenues critiques : {}. Plus critiques : {}.
-
-Show every value that changes ({})
-Afficher toutes les valeurs qui changent ({})
-
-Finish now
-Fin actuelle
-
-Float before
-Marge avant
-
-Float now
-Marge actuelle
-
-The {} largest of {} are listed.
-Les {} plus grands écarts sur {} sont affichés.
-
-Scheduled. The finish moved from {} to {}. The new dates show for everybody.
-Planifié. La fin est passée du {} au {}. Les nouvelles dates s'affichent pour tout le monde.
-
-1 relationship
-1 relation
-
-1 duration
-1 durée
-
-1 constraint
-1 contrainte
-
-1 calendar
-1 calendrier
-
-1 WBS place
-1 emplacement WBS
-
-1 name
-1 nom
-
-{} loops
-Boucles : {}
-
-{} rates
-Taux : {}
-
-1 sheet
-1 feuille
-
-{} sheets
-{} feuilles
-
-{} highlighted
-En évidence : {}
-
-{} hours
-{} h
-
-{} bytes
-{} octets
-
-{} copy
-{} - copie
-
-{} calendar
-Calendrier : {}
-
-{} baseline
-{} (référence)
-
-{} current
-{} (actuel)
-
-{} delta
-{} (écart)
-
-{} total
-Total : {}
-
-{} unknown
-Inconnus : {}
-
-{} toolbar
-Barre d'outils {}
-
-{} changed
-{} : modifié
-
-1 link
-1 relation

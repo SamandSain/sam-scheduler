@@ -189,7 +189,13 @@ pub mod schedule_reports;
 /// Schedule Comparison (INTERFACE-023): original against revised project or baseline.
 pub mod schedule_comparison;
 pub mod schedule_moves;
+pub mod standards;
+pub mod outside;
+pub mod pool;
+pub mod project_facts;
 pub mod version_changes;
+pub mod exercises;
+pub mod week;
 pub mod version_restore;
 pub mod time_impact;
 pub mod schedule_health;

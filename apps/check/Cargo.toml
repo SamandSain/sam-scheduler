@@ -15,7 +15,7 @@ sam-commands = { path = "../../crates/commands", default-features = false }
 sam-domain.workspace = true
 sam-exchange.workspace = true
 # A web page has fonts for every script, unlike SAM's own window in a browser.
-sam-lang = { workspace = true, features = ["every-script"] }
+sam-lang = { workspace = true }
 serde_json.workspace = true
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]

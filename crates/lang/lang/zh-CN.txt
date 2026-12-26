@@ -381,6 +381,9 @@ predecessor and successor
 &Change
 更改
 
+{}: not summarized: {}
+{}：未汇总：{}
+
 &Schedule
 进度计算
 
@@ -2799,6 +2802,9 @@ Auto-numbering unavailable: {}. Enter an Activity ID manually or edit the projec
 Reset All Toolbars
 重置所有工具栏
 
+{} toolbar
+{}工具栏
+
 ID or name
 代码或名称
 
@@ -2819,6 +2825,15 @@ Open one project by itself to share it.
 
 Only a project on your SAM server can be shared. File > Export sends a copy of this one.
 只有 SAM 服务器上的项目可以共享。“文件 > 导出”可发送此项目的副本。
+
+You can look at this project and not change it.
+您可以查看此项目，但不能更改。
+
+Open one project by itself to ask for its progress.
+请单独打开一个项目，以征集其进展。
+
+Progress by phone needs a project on a SAM server, so the site can reach it. Export Progress Sheet makes an Excel sheet to send instead.
+手机报进展需要 SAM 服务器上的项目，现场才能访问。“导出进展填报表”可生成 Excel 表格代为发送。
 
 Zoom To Best Fit works on the Activity Network.
 “缩放至最佳匹配”用于网络图。
@@ -4464,6 +4479,15 @@ Activity ID
 Presence
 存在情况
 
+{} baseline
+基线{}
+
+{} current
+当前{}
+
+{} delta
+{}差值
+
 Baseline Comparison: {}
 基线对比：{}
 
@@ -5259,9 +5283,6 @@ An administrator ends someone else's exclusive access or check-out
 Circular Relationships: {}
 循环逻辑关系：{}
 
-Delete Relationship...
-删除逻辑关系...
-
 No relationships go round in a loop, so the project can be scheduled (F9).
 没有形成回路的逻辑关系，因此项目可以进行进度计算 (F9)。
 
@@ -5285,6 +5306,9 @@ Delete the picked relationship. Undo brings it back.
 
 Copied. Paste it into an email or a sheet.
 已复制。可粘贴到电子邮件或表格中。
+
+{} loops
+{} 个回路
 
 {} can't be scheduled: its relationships make {}. In a loop each activity waits for the next, so none of them can start. Change or delete one relationship in each loop.
 {} 无法进行进度计算：其逻辑关系形成了 {}。回路中每个作业都在等待下一个，因此全部无法开始。请在每个回路中更改或删除一条逻辑关系。
@@ -5333,9 +5357,6 @@ Why the one in red: {}
 
 Could not start the request: {}
 无法启动请求：{}
-
-Copy to This &Computer...
-复制到本计算机...
 
 Link copied. It opens for the people who have this project.
 链接已复制。拥有此项目的人员可打开它。
@@ -5414,6 +5435,9 @@ Open several projects together, so their links and resources show at once
 
 Choose who can open this project, and what they can do
 选择谁可以打开此项目以及他们能做什么
+
+Copy to This &Computer...
+复制到本计算机...
 
 Puts a copy of this project on this computer
 将此项目的副本放到本计算机上
@@ -8304,9 +8328,6 @@ Enter the working days as a number from 0 to 1000.
 Trace Driving Path: {}
 跟踪驱动路径：{}
 
-Export...
-导出...
-
 Choose an activity, then Trace.
 请选择作业，然后“跟踪”。
 
@@ -9399,14 +9420,14 @@ A project with that ID already exists. Import does not overwrite existing projec
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {}（{}）：{} 个作业，{} 条逻辑关系，{} 个日历，{} 个摘要任务作为 WBS
 
+{} bytes
+{} 字节
+
 {} resources, {} assignments, {} rate rows and {} recurring exceptions
 {} 个资源，{} 个分配，{} 行费率和 {} 个重复例外
 
 {} resources and {} assignments; notes kept: {} activity notebook notes, {} resource notes
 {} 个资源和 {} 个分配；保留的备注：{} 条作业记事本备注、{} 条资源备注
-
-Not imported: {} ({})
-未导入：{}（{}）
 
 The schedule can be calculated.
 进度计划可以计算。
@@ -9447,6 +9468,9 @@ SAM 项目、进度计划表和源文件...
 This project is shared: the file is written from its saved version, not from edits you have not committed.
 此项目为共享项目：文件按其已保存版本写出，不含您尚未提交的编辑。
 
+Fields of the file that SAM does not use: {}
+SAM 不使用的文件字段：{}
+
 {} - Data Date {}
 {} - 数据日期 {}
 
@@ -9470,6 +9494,9 @@ Change the file or settings
 
 Import Project
 导入项目
+
+Created {}.
+已创建 {}。
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF 仅包含当前进度计划。您的基线保留在 SAM 中。
@@ -9566,6 +9593,219 @@ Preview Delete
 
 Preview Copy Across Scopes
 预览跨范围复制
+
+Exercise
+练习
+
+Put up by
+布置人
+
+Yours
+我的状态
+
+Handed in
+提交时间
+
+Student
+学员
+
+Different
+差异
+
+What
+内容
+
+Answer
+答案
+
+No answer
+没有答案
+
+Not started
+未开始
+
+Handed in {}
+提交于 {}
+
+not started
+未开始
+
+working on it
+进行中
+
+Saving…
+正在保存…
+
+Exercises
+练习
+
+Reading the exercises…
+正在读取练习…
+
+The exercises could not be read.
+无法读取练习。
+
+Nothing for the class yet. Choose New to put up an exercise.
+班级还没有任何内容。选择“新建”布置练习。
+
+Your teacher has not put up an exercise yet.
+您的老师还没有布置练习。
+
+Handing in stopped
+已停止提交
+
+Remove {}? What the class handed in stays as their own projects.
+要移除 {} 吗？班级已提交的内容仍作为各自的项目保留。
+
+Keep it
+保留
+
+Change Exercise
+更改练习
+
+New Exercise
+新建练习
+
+The class starts from
+班级的起始项目
+
+Reading your projects…
+正在读取您的项目…
+
+Your answer
+您的答案
+
+Everybody gets a copy of the first project. The answer is a project you finished yourself; the class never sees it, and SAM compares what they hand in with it.
+每个人都会得到第一个项目的副本。答案是您自己完成的项目；班级永远看不到它，SAM 会将提交内容与它进行比较。
+
+Give the exercise a name.
+请为练习命名。
+
+Choose the project the class starts from.
+请选择班级的起始项目。
+
+&Save
+保存
+
+What was handed in could not be read.
+无法读取提交内容。
+
+Reading what was handed in…
+正在读取提交内容…
+
+Nobody is in this class yet. Invite them on your company's Team page.
+这个班级还没有人。请在贵公司的团队页面上邀请他们。
+
+&Open Copy
+打开副本
+
+Pick somebody who has started.
+请选择已经开始的人。
+
+Opens what this person works on, to look at it or to write a comment
+打开此人正在做的内容，以便查看或写评论
+
+&Export to Excel
+导出到 Excel
+
+There is nothing to export yet.
+还没有可导出的内容。
+
+&Refresh
+刷新
+
+Export to Excel
+导出到 Excel
+
+Has worked on it since. What was handed in counts.
+之后又做过修改。以提交的内容为准。
+
+The answer finishes {}.
+答案的完成日期为 {}。
+
+Has not started.
+尚未开始。
+
+Is working on it. What is handed in shows here.
+正在做。提交的内容会显示在这里。
+
+This exercise has no answer to compare with. Choose Change to give it one.
+此练习没有可比较的答案。请选择“更改”为其指定答案。
+
+Comparing with the answer…
+正在与答案比较…
+
+The same as the answer.
+与答案相同。
+
+It is open already.
+它已经打开。
+
+&Start
+开始
+
+Pick an exercise.
+请选择练习。
+
+This exercise is closed.
+此练习已关闭。
+
+Makes your own copy and opens it
+生成您自己的副本并打开
+
+Start it first.
+请先开始。
+
+Save your changes first.
+请先保存更改。
+
+You handed this in, and nothing has changed since.
+您已提交，之后没有任何更改。
+
+&Hand In
+提交
+
+Your teacher sees it as it is saved now. You can hand it in again later
+老师看到的是当前保存的版本。之后您可以再次提交
+
+&Results
+结果
+
+Who handed in, and what is different from your answer
+谁提交了，以及与您的答案有何不同
+
+&New...
+新建...
+
+Chan&ge...
+更改...
+
+S&top Handing In
+停止提交
+
+Nobody can start it or hand it in any more
+任何人都不能再开始或提交
+
+&Open Again
+重新开放
+
+The class can start it and hand it in again
+班级可以开始并再次提交
+
+Re&move...
+移除...
+
+Class
+班级
+
+Hand In
+提交
+
+Your teacher sees this project as it is saved now. You can hand it in again later
+老师看到的是此项目当前保存的版本。之后您可以再次提交
+
+The exercises of your class
+您班级的练习
 
 Unknown category: {}
 未知类别：{}
@@ -10106,9 +10346,6 @@ H&ighlight activities in current layout which match criteria
 
 Ap&ply
 应用
-
-&New...
-新建...
 
 Pick a Global, User Defined or layout filter. The Default filters stay.
 请选取全局、用户定义或布局过滤器。默认过滤器保留。
@@ -11901,6 +12138,18 @@ Sharing a project
 Share (at the right end of the menu bar, or File > Share Project) chooses who can open the project you have open on your server, and each choice is saved at once. The project belongs to whoever made it; that person and administrators can share it, and editors too when Editors can share this project is on.\n\nA Viewer sees the schedule and everybody's changes as they are made. A Commenter also comments on activities. An Editor also changes the schedule. Restricted means only the people listed, and your team where the whole team opens every project, can open it. With the link open to anyone, whoever has it can look without signing in, and signs in to comment or edit. Closing the link ends it for good; the next one is new.\n\nPeople outside your team see no costs and rates unless you turn that on, and an editor who does not see them cannot change resources, costs or baselines. Remove takes the project away at once, also from somebody who has it open.\n\nCopy Link copies the project's address. Paste it into Open Shared Project, or open it in a browser. What others share with you is under Open Project, Display: Shared with me.
 “共享”（菜单栏右端，或“文件 > 共享项目”）选择谁可以打开您在服务器上打开的项目，每项选择即时保存。项目归创建者所有；创建者和管理员可以共享它，启用“编辑者可共享此项目”时编辑者也可以。\n\n查看者可实时查看进度计划和所有人的更改。评论者还可对作业评论。编辑者还可更改进度计划。“受限”表示只有列出的人员（以及在整个团队打开每个项目时的您的团队）可以打开。若链接对任何人开放，持有者无需登录即可查看，登录后可评论或编辑。关闭链接即永久失效；下一个链接是新的。\n\n团队以外的人员看不到费用和费率，除非您启用；看不到费用的编辑者无法更改资源、费用或基线。“移除”会立即收回项目，对已打开它的人也一样。\n\n“复制链接”复制项目地址。可粘贴到“打开共享项目”，或在浏览器中打开。他人与您共享的内容在“打开项目”的“显示：与我共享”下。
 
+Progress by phone
+手机报进展
+
+File > Progress by Phone asks somebody on the site how the work is going. It needs a project on a SAM server.\n\nChoose New, write who it is for and which activities to ask about, and choose Make Link. The link is copied; paste it into a message. Whoever opens it on a phone needs no app and no account. They see the names and dates of those activities, grouped as in the WBS, and nothing else of the project: no costs, no resources, no other activities. They tap Started or Finished, change the day if it was not today, say how many working days are left, add a note, and send. Without a signal the taps stay on the phone until they can be sent.\n\nAn answer changes nothing by itself. Progress (1) appears at the right end of the menu bar, and Look Over shows each value beside what the project has, as Import Progress Sheet does: what changes, what is unchanged and what needs you. When an actual date is after the data date, SAM offers to move the data date first. While people work in the project together, Apply saves the changes; otherwise it sends them to Review Changes. Notes go into each activity's Notebook.\n\nThe same link can be used again until it ends after 14 days. It no longer asks about what is done. Stop Link ends it at once. Activities whose progress comes from resource assignments or from other activities are not asked about.
+“文件 > 手机报进展”向现场人员询问工作进行得如何。需要 SAM 服务器上的项目。\n\n选择“新建”，写明发给谁以及询问哪些作业，然后选择“生成链接”。链接会被复制，请粘贴到消息中。在手机上打开链接的人无需应用，也无需账户。他们只能看到这些作业的名称和日期（按 WBS 分组），看不到项目的其他内容：没有费用，没有资源，没有其他作业。他们点按“已开始”或“已完成”，如果不是今天就改日期，填写还需几个工作日，添加备注，然后发送。没有信号时，填写内容保留在手机上，直到可以发送。\n\n答复本身不会更改任何内容。“进展 (1)”出现在菜单栏右端，“查阅”将每个值与项目中的现有值并列显示，方式同“导入进展填报表”：哪些会更改、哪些未更改、哪些需要您处理。当实际日期晚于数据日期时，SAM 会提议先移动数据日期。多人协同处理项目时，“应用”直接保存更改；否则将更改发送到“审阅更改”。备注写入各作业的记事本。\n\n同一链接可反复使用，直到 14 天后失效。已完成的内容不再询问。“停用链接”可立即使其失效。进展来自资源分配或其他作业的作业不会被询问。
+
+Exercises for a class
+班级练习
+
+On a SAM server where people open only their own projects, an administrator is the teacher and everybody else with an editor place is the class. Exercises are in Open Project, and at the right end of the menu bar beside History.\n\nThe teacher chooses New, gives the exercise a name and picks the project the class starts from. The answer is a project the teacher finished; the class never sees it. Stop Handing In closes an exercise, and Remove takes it off the list. Either way the class keeps its projects.\n\nEach student chooses Start, which makes a copy of their own and opens it, works on it as on any project, and presses Hand In. The version saved at that moment counts. Working on and handing in again is possible while the exercise is open.\n\nResults lists the class: who handed in and when, when their project finishes, and what is different from the answer. An activity is matched by its name, or by its ID when the names differ, so it does not matter in what order somebody typed them. Compared are activities, relationships and lags, durations, constraints, calendars, activity types, resource assignments, progress, WBS places, names, and the project's start, data date and must finish date. Pick a student to see each difference. Open Copy opens their project. Export to Excel writes the class and every difference to a workbook.
+在每个人只能打开自己项目的 SAM 服务器上，管理员是老师，其他拥有编辑者席位的人组成班级。练习位于“打开项目”中，以及菜单栏右端“历史”旁边。\n\n老师选择“新建”，为练习命名并选择班级的起始项目。答案是老师完成的项目；班级永远看不到它。“停止提交”关闭练习，“移除”将其从列表中去掉。两种情况下班级都保留自己的项目。\n\n每位学员选择“开始”，生成并打开自己的副本，像处理任何项目一样进行编辑，然后按“提交”。以该时刻保存的版本为准。练习开放期间可以继续修改并再次提交。\n\n“结果”列出班级：谁在何时提交、其项目何时完成、与答案有何不同。作业按名称匹配，名称不同时按代码匹配，因此输入顺序无关紧要。比较内容包括作业、逻辑关系和延时、工期、限制条件、日历、作业类型、资源分配、进展、WBS 位置、名称，以及项目的开始日期、数据日期和必须完成时间。选择一位学员可查看每一处差异。“打开副本”打开其项目。“导出到 Excel”将班级和所有差异写入工作簿。
+
 History of a shared project
 共享项目的历史记录
 
@@ -12468,6 +12717,9 @@ Children aligned {} {}
 Chart box template: {}
 框图模板：{}
 
+{} copy
+{} 副本
+
 This server is older than your SAM. It lists the versions, and says what changed in them once it is updated.
 此服务器比您的 SAM 旧。它会列出版本，更新后才会说明各版本中更改了什么。
 
@@ -12528,9 +12780,6 @@ Version {} is back, saved as version {}. Schedule to get its dates.
 History: {}
 历史记录：{}
 
-Saving…
-正在保存…
-
 This is the project as it is now.
 这是项目当前的状态。
 
@@ -12551,9 +12800,6 @@ When
 
 Who
 更改人
-
-What
-内容
 
 Reading what changed…
 正在读取更改内容…
@@ -13323,11 +13569,14 @@ The commit receipt did not confirm the schedule. Refresh before retrying.
 Shared project committed. The next action failed: {}
 共享项目已提交。下一操作失败：{}
 
-Scheduled. The new dates show for everybody.
-已进度计算。新日期对所有人显示。
-
 Shared project committed.
 共享项目已提交。
+
+Scheduled. The finish moved from {} to {}. The new dates show for everybody.
+进度计算完成。完成日期从 {} 移到 {}。所有人都会看到新日期。
+
+Scheduled. The new dates show for everybody.
+已进度计算。新日期对所有人显示。
 
 Refresh to check the current shared version.
 请刷新以检查当前共享版本。
@@ -14099,6 +14348,9 @@ Find: {}
 
 {} of {} activities
 {} / {} 个作业
+
+{} highlighted
+已高亮 {} 项
 
 Clear Find
 清除查找
@@ -15513,9 +15765,6 @@ Open a project: the progress line belongs to its Activities layout.
 Open a project to export its Activities table.
 请打开项目以导出其作业表。
 
-Export to Excel
-导出到 Excel
-
 Exported {} rows to {}
 已导出 {} 行到 {}
 
@@ -15698,9 +15947,6 @@ EPS 代码 {} 已存在。
 
 New Project
 新建项目
-
-Created {}.
-已创建 {}。
 
 Created {}. Could not refresh the project list: {}
 已创建 {}。无法刷新项目列表：{}
@@ -16020,6 +16266,9 @@ No projects listed yet.
 Nobody has shared a project with you on this server yet.
 此服务器上还没有人与您共享项目。
 
+You have no projects here yet. Choose Exercises to start one.
+您在这里还没有项目。请选择“练习”开始。
+
 No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Shared Project...
 此账户没有可打开的共享项目。管理员在“管理 > 项目访问...”中授权，或用“新建共享项目...”创建。
 
@@ -16031,6 +16280,9 @@ Select two or more projects to open together.
 
 &New Project...
 新建项目...
+
+E&xercises...
+练习...
 
 Check &Lock
 检查锁定
@@ -17580,14 +17832,14 @@ A page is too short for one row at this scale; lower the scale or the margins.
 The margins, header and footer leave less than one inch of paper to print on.
 页边距、页眉和页脚留给打印的纸张不足一英寸。
 
+Page [page_number] of [total_pages]
+第 [page_number] 页，共 [total_pages] 页
+
 Checked
 已校核
 
 Approved
 已批准
-
-Page [page_number] of [total_pages]
-第 [page_number] 页，共 [total_pages] 页
 
 Picture
 图片
@@ -18051,6 +18303,99 @@ Costs and units are not calculated. Actual Duration is entered on the source rul
 Actual dates and units stay as entered. No historical distribution is inferred.
 实际日期和数量保持录入值。不推断历史分布。
 
+Sent to
+发送给
+
+Asked
+询问时间
+
+1 activity, {}
+1 个作业，{}
+
+{} activities, {}
+{} 个作业，{}
+
+Looked over
+已查阅
+
+No answer yet
+尚未答复
+
+Ended without an answer
+已失效，无答复
+
+The link for {} is copied. Paste it into a message to them.
+给 {} 的链接已复制。请粘贴到发给对方的消息中。
+
+Progress by Phone
+手机报进展
+
+Nobody was asked yet. Choose New, send the link, and the answers come back here.
+尚未询问任何人。选择“新建”并发送链接，答复会返回到这里。
+
+Reading the questions…
+正在读取问题…
+
+The questions could not be read.
+无法读取问题。
+
+&Look Over...
+查阅...
+
+There is no answer yet.
+尚无答复。
+
+What the answers would change. Nothing changes before you accept it
+答复将带来的更改。在您接受之前不会有任何更改
+
+&Copy Link
+复制链接
+
+This link no longer works.
+此链接已失效。
+
+&Stop Link
+停用链接
+
+Nobody can open it any more. What was answered stays
+任何人都无法再打开它。已答复的内容会保留
+
+Ask for Progress
+征集进展
+
+Who is it for?
+发给谁？
+
+Marco, site superintendent
+Marco，现场主管
+
+Unfinished work starting by {}
+{} 之前开始的未完成工作
+
+All unfinished work
+所有未完成工作
+
+The activities chosen in Activities ({})
+在“作业”中选定的作业（{}）
+
+They open the link on their phone, without an app or an account, and tap Started or Finished. They see the names and dates of these activities and nothing else. The link works for 14 days, and nothing changes until you have looked it over.
+对方在手机上打开链接，无需应用或账户，点按“已开始”或“已完成”。对方只能看到这些作业的名称和日期。链接有效期为 14 天，在您查阅之前不会有任何更改。
+
+&Make Link
+生成链接
+
+Write who it is for.
+请写明发给谁。
+
+This server is older than your SAM. Progress by phone works once it is updated.
+此服务器版本低于您的 SAM。服务器更新后即可使用手机报进展。
+
+Progress ({})
+进展 ({})
+
+Somebody on the site sent progress. Look it over
+现场有人发送了进展。请查阅
+
 Import Progress Sheet
 导入进展填报表
 
@@ -18075,9 +18420,6 @@ Actual Start, Actual Finish, Remaining Duration
 A notes column
 备注栏
 
-&Save
-保存
-
 Choose at least one kind of cell to fill, and the file.
 请至少选择一种要填写的单元格以及文件。
 
@@ -18090,6 +18432,9 @@ Bring in the filled-in Excel sheet with Browse..., then Read Sheet. SAM shows wh
 Bring the sheet in with Browse... first.
 请先用“浏览...”引入该表。
 
+Progress from {}
+来自 {} 的进展
+
 Belongs to
 所属项目
 
@@ -18099,8 +18444,8 @@ This project
 Not this project
 非本项目
 
-Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
-请先将数据日期移至 {}：表中的进展截至该日。它进入同一“审阅更改”；然后进度计算 (F9)。
+Move the data date to {} first, because the progress runs to it. Then schedule (F9).
+请先将数据日期移至 {}，因为进展截至该日。然后进度计算 (F9)。
 
 {} values change
 {} 个值更改
@@ -18114,11 +18459,23 @@ Move the data date to {} first: the sheet's progress runs to it. It goes into th
 Resource assignments follow their activities
 资源分配随其作业
 
+Notes from the phone
+来自手机的备注
+
+Notes from the sheet
+来自表格的备注
+
 &Apply...
 应用...
 
+Nothing in the answers changes this project.
+答复中没有任何内容会更改此项目。
+
 Nothing in the sheet changes this project.
 表中没有任何内容更改本项目。
+
+The answers are in Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
+答复在“审阅更改”中。在那里确认前不做任何更改；然后对项目进行进度计算 (F9)。
 
 The sheet's changes are in Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
 表中的更改在“审阅更改”中。在那里确认前不做任何更改；然后对项目进行进度计算 (F9)。
@@ -18129,17 +18486,26 @@ Show &Every Row
 Show What &Needs You
 显示需要您处理的项
 
+Nothing in the answers needs you.
+答复中没有需要您处理的内容。
+
 Nothing in the sheet needs you.
 表中没有需要您处理的内容。
 
-In SAM
-SAM 中
+From the site
+现场填报
 
 From the sheet
 表中
 
+In SAM
+SAM 中
+
 {} {} ({}, row {}): {}
 {} {}（{}，第 {} 行）：{}
+
+It changes
+将更改
 
 Scheduling Rule Checks
 进度计算规则检查
@@ -19395,9 +19761,6 @@ Delete the saved report "{}"?
 Yes, delete it
 是，删除
 
-Keep it
-保留
-
 CSV path
 CSV 路径
 
@@ -19914,6 +20277,9 @@ Confirm applies these values to the open project. Commit then saves them.
 Confirm applies these values to the open project in this browser.
 “确认”将这些值应用到此浏览器中打开的项目。
 
+Show every value that changes ({})
+显示所有发生变化的值（{}）
+
 Calculated dates are cleared by this change. Run Schedule (F9) to refresh them.
 此更改会清除计算日期。请运行进度计算 (F9) 刷新。
 
@@ -19928,6 +20294,51 @@ Commit Conversion
 
 The conversion committed.
 转换已提交。
+
+The project finishes on {}.
+项目于 {} 完成。
+
+The project still finishes on {}.
+项目仍于 {} 完成。
+
+The project finishes on {}, 1 day later than before ({}).
+项目于 {} 完成，比之前晚 1 天（{}）。
+
+The project finishes on {}, 1 day earlier than before ({}).
+项目于 {} 完成，比之前早 1 天（{}）。
+
+The project finishes on {}, {} days later than before ({}).
+项目于 {} 完成，比之前晚 {} 天（{}）。
+
+The project finishes on {}, {} days earlier than before ({}).
+项目于 {} 完成，比之前早 {} 天（{}）。
+
+That is after its Must Finish By date, {}.
+这晚于必须完成时间 {}。
+
+No activity finishes on another day.
+没有作业的完成日期发生变化。
+
+Finish later: {}. Finish earlier: {}.
+完成推迟：{}。完成提前：{}。
+
+Became critical: {}. No longer critical: {}.
+变为关键：{}。不再关键：{}。
+
+Finish before
+之前的完成时间
+
+Finish now
+现完成
+
+Float before
+原浮时
+
+Float now
+现浮时
+
+The {} largest of {} are listed.
+列出了 {1} 项变化中最大的 {0} 项。
 
 Step ID
 步骤代码
@@ -20502,9 +20913,6 @@ Schedule Comparison: Results
 &Compare
 对比
 
-&Results
-结果
-
 The last comparison
 上次对比
 
@@ -20585,9 +20993,6 @@ When cleared, the report is grouped by data type
 
 Output File
 输出文件
-
-Save Report...
-保存报告...
 
 Project finish: schedule both projects to compare their finish dates.
 项目完成：对两个项目进行进度计算以对比其完成日期。
@@ -20744,9 +21149,6 @@ How to fix
 
 Activity name
 作业名称
-
-Finish before
-之前的完成时间
 
 Moved by
 移动量
@@ -21110,9 +21512,6 @@ Close this window and open it again to try once more.
 
 &Done
 完成
-
-&Copy Link
-复制链接
 
 Sees the schedule and everybody's changes as they are made
 实时查看进度计划和所有人的更改
@@ -21768,6 +22167,15 @@ Duration % Complete
 Estimate Time to Complete (h)
 估计完工尚需时间 (h)
 
+{} unknown
+{} 项未知
+
+{} material records
+{} 条材料记录
+
+{} assignments
+{} 条分配
+
 Labor planned
 人工计划
 
@@ -21780,14 +22188,32 @@ Nonlabor planned
 Nonlabor remaining
 非人工尚需
 
-WBS {}{}
-WBS {}{}
+Late Start
+最晚开始
+
+Late Finish
+最晚完成
+
+BL Project Start
+项目基线开始
+
+BL Project Finish
+项目基线完成
 
 Custom fields unavailable: {}
 自定义字段不可用：{}
 
 {} ({}): set on {} activities
 {}（{}）：已在 {} 个作业上设置
+
+sum {}
+合计 {}
+
+earliest {}
+最早 {}
+
+latest {}
+最晚 {}
 
 Financial period, calendar {}
 财务期间，日历 {}
@@ -21833,9 +22259,6 @@ period
 
 Late and baseline dates
 最晚和基线日期
-
-WBS {}: {}
-WBS {}：{}
 
 Custom fields
 自定义字段
@@ -23835,11 +24258,14 @@ Publish
 Website published: {} files in {}
 网站已发布：{} 个文件，位于 {}
 
-Create a new project…
-创建新项目…
-
 Open an existing project…
 打开现有项目…
+
+Open {}
+打开 {}
+
+Create a new project…
+创建新项目…
 
 This workspace has no saved projects yet. Create one first.
 此工作区尚无已保存项目。请先创建一个。
@@ -23873,6 +24299,9 @@ A window analysis compares a project's schedule updates one period at a time: ho
 
 Window Analysis...
 窗口分析...
+
+Export...
+导出...
 
 Note...
 备注...
@@ -23975,9 +24404,6 @@ Behind
 
 Early
 提前
-
-Not started
-未开始
 
 Not in the later update
 后续更新中不存在
@@ -24747,6 +25173,9 @@ Hour up
 Hour down
 减少小时
 
+{} calendar
+{}日历
+
 Calendar for {}
 {} 的日历
 
@@ -24836,6 +25265,9 @@ This view is read-only.
 
 {} with a value
 {} 有值
+
+{} total
+合计 {}
 
 Expand group
 展开分组
@@ -24974,6 +25406,9 @@ Import Progress Sheet...
 
 Export Progress Sheet...
 导出进展填报表...
+
+Progress by Phone...
+手机报进展...
 
 Send Project...
 发送项目...
@@ -26745,9 +27180,6 @@ BL Project Early Start
 BL Project Expense Cost
 项目基线其他费用
 
-BL Project Finish
-项目基线完成
-
 BL Project Free Float
 项目基线自由浮时
 
@@ -26780,9 +27212,6 @@ BL Project Not Started Activities
 
 BL Project Remaining Duration
 项目基线尚需工期
-
-BL Project Start
-项目基线开始
 
 BL Project Total Cost
 项目基线总费用
@@ -28695,9 +29124,6 @@ Activity {} is not in project {}
 Select a not started or in progress activity to show its critical paths.
 请选择未开始或进行中的作业以显示其关键路径。
 
-The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
-最长路径不可用：本项目按总浮时确定关键作业。请将进度计算选项 critical_method 设为 longest_path 并重新进行进度计算，然后查看最长路径。
-
 The longest path needs a Schedule first: schedule the project, then read the longest path.
 查看最长路径前需要先进行进度计算：请对项目进行进度计算，然后查看最长路径。
 
@@ -29144,6 +29570,9 @@ Dated
 
 Flat
 固定
+
+{} rates
+{} 个费率
 
 Dated Max Units/Time
 分时段最大单位时间用量
@@ -29603,6 +30032,69 @@ The template catalog exceeds 1,000 entries or 4 MiB.
 
 Template revisions exhausted.
 模板版本号已用尽。
+
+1 relationship
+1 条逻辑关系
+
+1 duration
+1 项工期
+
+1 constraint
+1 项限制条件
+
+1 calendar
+1 项日历
+
+1 activity type
+1 项作业类型
+
+1 resource assignment
+1 个资源分配
+
+1 progress update
+1 项进展更新
+
+1 name
+1 项名称
+
+1 project date
+1 项项目日期
+
+{} durations
+{} 项工期
+
+{} constraints
+{} 项限制条件
+
+{} calendars
+{} 项日历
+
+{} activity types
+{} 项作业类型
+
+{} resource assignments
+{} 个资源分配
+
+{} progress updates
+{} 项进展更新
+
+{} WBS places
+{} 项 WBS 位置
+
+{} names
+{} 项名称
+
+{} project dates
+{} 项项目日期
+
+nothing
+无
+
+Physical % Complete
+实际完成百分比
+
+Missing
+缺少
 
 Unknown Category ID to replace
 要替换的类别代码未知
@@ -30543,12 +31035,6 @@ Resources leveled during scheduling across {} projects ({} shared resources): {}
 Activity Leveling Priority
 作业平衡优先级
 
-Late Start
-最晚开始
-
-Late Finish
-最晚完成
-
 Resource Dependent Schedule uses driving assignments, their resource calendars and their remaining units. Bounded whole-hour FS placement is identified as SAM compatibility in the Schedule results.
 依赖资源的进度计算使用驱动分配、其资源日历及尚需数量。有界的整小时 FS 排定在进度计算结果中标识为 SAM 兼容。
 
@@ -31050,6 +31536,9 @@ Choose an existing activity for every {} row, or remove the row.
 {} is listed twice as a {}.
 {} 作为{}被列出了两次。
 
+{} hours
+{} 小时
+
 Confirm the displayed Planned Start before reviewing the project.
 审阅项目前请确认显示的计划开始日期。
 
@@ -31169,6 +31658,12 @@ OBS 导入只能添加新元素。
 
 The OBS import changed since Preview. Nothing was saved.
 自预览以来 OBS 导入已更改。未保存任何内容。
+
+In progress
+进行中
+
+WBS summary
+WBS 汇总
 
 Run date {} is not YYYY-MM-DD: {}
 运行日期 {} 不是 YYYY-MM-DD 格式：{}
@@ -31548,9 +32043,6 @@ The project's data date is not a date.
 Unfinished work starting by {} (the next three weeks)
 {} 之前应开始的未完成工作（未来三周）
 
-All unfinished work
-所有未完成工作
-
 The activities chosen in Activities
 在“作业”中选定的作业
 
@@ -31571,6 +32063,12 @@ Fill the shaded cells (dates as dd-mmm-yy, remaining duration in working days). 
 
 {} on {} saved to {}.
 {1} 上的 {0} 已保存到 {2}。
+
+1 sheet
+1 个工作表
+
+{} sheets
+{} 个工作表
 
 Name the file with .xlsx at the end. Nothing was exported.
 文件名请以 .xlsx 结尾。未导出任何内容。
@@ -31593,9 +32091,6 @@ It is after the data date ({}); the data date has to move to cover it.
 A milestone has one date: its Actual Start and Actual Finish must be the same day.
 里程碑只有一个日期：其实际开始和实际完成必须是同一天。
 
-The Actual Start on the sheet {}, so this finish cannot be taken yet: see the Actual Start row for what to do.
-表中的实际开始{}，因此暂时无法采纳此完成日期：请查看“实际开始”行了解处理方法。
-
 It has an Actual Finish but no Actual Start: fill the Actual Start too.
 有实际完成但没有实际开始：请同时填写实际开始。
 
@@ -31613,9 +32108,6 @@ Remaining is longer than SAM allows (87,840 hours).
 
 A milestone has no remaining duration.
 里程碑没有尚需工期。
-
-The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
-表中的实际开始{}，因此暂时无法采纳此尚需值：请查看“实际开始”行了解处理方法。
 
 It has Remaining but no Actual Start: fill the Actual Start too.
 有尚需值但没有实际开始：请同时填写实际开始。
@@ -31683,14 +32175,14 @@ The sheet was made when the data date was {}; this project's data date is {}. Ev
 The project has been saved since the sheet was made (revision {}, now {}). Values are compared with the project as it is now.
 表生成后项目已保存过（版本 {}，现为 {}）。各值与项目当前状态比较。
 
-The Notebook holds records SAM cannot edit ({}), so the sheet's notes are not read.
-记事本中有 SAM 无法编辑的记录（{}），因此不读取表中的备注。
-
 Sheet "{}" is not one SAM wrote, so it was not read.
 工作表 "{}" 不是 SAM 写入的，因此未读取。
 
 Sheet "{}" cannot be read: {}
 无法读取工作表 "{}"：{}
+
+The Notebook holds records SAM cannot edit ({}), so the sheet's notes are not read.
+记事本中有 SAM 无法编辑的记录（{}），因此不读取表中的备注。
 
 {} is not a data date. Give it as YYYY-MM-DD or YYYY-MM-DD HH:MM.
 {} 不是数据日期。请按 YYYY-MM-DD 或 YYYY-MM-DD HH:MM 给出。
@@ -31698,8 +32190,8 @@ Sheet "{}" cannot be read: {}
 The new data date {} is before the project's data date {}; a sheet can only move it later.
 新数据日期 {} 早于项目的数据日期 {}；表只能将其后移。
 
-Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
-按新数据日期 {} 读取。“应用”会先在同一“审阅更改”中将项目数据日期移到该日期。
+Compared with the new data date {}. Apply moves the project's data date there first.
+已与新数据日期 {} 对比。“应用”会先将项目的数据日期移到该日。
 
 Listed twice: the first one ({}, row {}) is read; this one is not.
 列出了两次：读取第一个（{}，第 {} 行）；本行不读取。
@@ -31710,14 +32202,8 @@ Not in this project; not read. Add it in Activities if it belongs.
 Changes, but out of sequence: {}. Kept as reported; Schedule Health lists it for review.{}
 更改，但顺序颠倒：{}。按所报内容保留；进度计划健康度会将其列出以供审阅。{}
 
-Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
-表中的备注写入各作业的记事本。“应用”将所有更改送到“审阅更改”；在那里确认前不会做任何更改。然后进行进度计算（F9）。
-
-1 resource assignment
-1 个资源分配
-
-{} resource assignments
-{} 个资源分配
+Notes go into each activity's Notebook. Nothing changes until you choose Apply. Then schedule (F9).
+备注写入各作业的记事本。选择“应用”之前不会有任何更改。然后进度计算 (F9)。
 
 {} {} the activity's actual start, {}, and actual finish, {}.
 {} {}作业的实际开始 {} 和实际完成 {}。
@@ -31730,6 +32216,30 @@ Notes from the sheet go into each activity's Notebook. Apply sends every change 
 
 {} {} actual dates removed.
 {} {}实际日期已移除。
+
+The Actual Start needs you first: see its row.
+“实际开始”需要您先处理：请查看其所在行。
+
+{} answered on a phone, at data date {}.
+{} 在手机上作了答复，数据日期为 {}。
+
+{} answered on a phone. It was asked for at data date {}, and the project is at {} now.
+{} 在手机上作了答复。询问时的数据日期为 {}，项目当前为 {}。
+
+The project has been saved since this was asked for. The answers are compared with the project as it is now.
+发出询问后项目已保存过。答复将与项目当前状态对比。
+
+There is nothing to ask about: no unfinished activity whose progress can be given on a phone.
+没有可询问的内容：没有可在手机上填报进展的未完成作业。
+
+That is {} activities, too many for a phone. Choose at most {}.
+共 {} 个作业，对手机来说太多。最多选择 {} 个。
+
+These answers do not belong to this list.
+这些答复不属于此清单。
+
+A note is at most {} letters long.
+备注最多 {} 个字符。
 
 Business Rules
 业务规则
@@ -33303,9 +33813,6 @@ Upgrade complete
 Critical Method
 关键判定方法
 
-Physical % Complete
-实际完成百分比
-
 Double quote ( " )
 双引号 ( " )
 
@@ -34079,9 +34586,6 @@ Total float of {} working days or less, least float first ({})
 
 No other activity has so little float.
 没有其他作业的浮时如此之少。
-
-In progress
-进行中
 
 The period ends ({}) before it starts ({}). Swap the two dates.
 期间结束（{}）早于开始（{}）。请交换两个日期。
@@ -34928,6 +35432,9 @@ Save current state before summarizing
 
 A fresh summary cannot be computed now: {}
 现在无法计算新的汇总：{}
+
+{} changed
+{}已更改
 
 Unknown summarization period {}; the supported periods are "totals", "week", "month", "quarter", "year" and "financial_period". Nothing was written
 未知汇总周期 {}；支持的周期为 "totals"、"week"、"month"、"quarter"、"year" 和 "financial_period"。未写入任何内容
@@ -39348,9 +39855,6 @@ Actual work
 Critical remaining work
 关键尚需工作
 
-WBS summary
-WBS 汇总
-
 Early dates
 最早日期
 
@@ -40556,6 +41060,9 @@ Default Price / Unit must be zero or more, with at most four decimal places
 
 WBS notebook {}: the key names a WBS element as wbs:<code>
 WBS 记事本 {}：键以 wbs:<code> 的形式指定 WBS 元素
+
+WBS {}: {}
+WBS {}：{}
 
 Default Rate Type must be from 1 to 5.
 默认费率类型必须为 1 到 5。
@@ -44844,6 +45351,84 @@ Project {} is now at revision {}. Reopen the group before scheduling again.
 Exchange template catalog revision mismatch.
 交换模板目录版本不匹配。
 
+Give the exercise a name of at most {} letters.
+练习名称最多 {} 个字符。
+
+The answer is a project of its own. The class starts from the other one.
+答案是单独的项目。班级从另一个项目开始。
+
+Everybody here can open every project, so the class would see the answer and each other's work. Turn that off first: it is a switch on your company's Team page.
+这里每个人都能打开所有项目，班级会看到答案和彼此的作业。请先关闭它：开关在贵公司的团队页面上。
+
+Choose a project to start from that you can open.
+请选择您能打开的起始项目。
+
+Choose an answer that you can open.
+请选择您能打开的答案。
+
+{} also holds data of {}, which the class cannot open. Start from a copy of it without that.
+{} 还包含班级无法打开的 {} 的数据。请从不含这些数据的副本开始。
+
+{} is changed. Copies that were made before stay as they are.
+{} 已更改。之前生成的副本保持不变。
+
+A server holds at most {} exercises. Remove one first.
+一台服务器最多保存 {} 个练习。请先移除一个。
+
+{} is there for the class now.
+{} 现在已向班级开放。
+
+{} can open the answer.
+{} 可以打开答案。
+
+{} people of the class can open the answer.
+班级中有 {} 人可以打开答案。
+
+This exercise is no longer there.
+此练习已不存在。
+
+This is the copy you started.
+这是您已开始的副本。
+
+You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
+您在这里是查看者席位，而完成练习需要编辑。请向老师申请编辑者席位。
+
+No Project ID is free for this copy.
+没有可用于此副本的项目代码。
+
+{} is yours to work on. Press Hand In when you are done.
+现在可以在 {} 上操作了。完成后请按“提交”。
+
+This project is not an exercise of yours.
+此项目不是您的练习。
+
+{} is closed. Ask {} to open it again.
+{0} 已关闭。请让 {1} 重新开放。
+
+You handed this in already, and nothing has changed since.
+您已经提交过，之后没有任何更改。
+
+Handed in again. {} sees this version now.
+已再次提交。{} 现在看到的是此版本。
+
+Handed in. {} can see it now.
+已提交。{} 现在可以看到了。
+
+It has no dates: press F9 to schedule it, then hand it in again.
+没有日期：请按 F9 进行进度计算，然后再次提交。
+
+The project {} starts from was deleted. Choose Change and give it another one.
+{} 的起始项目已被删除。请选择“更改”并指定另一个。
+
+{} is open again.
+{} 已重新开放。
+
+{} is closed. Nobody can start it or hand it in.
+{} 已关闭。任何人都不能开始或提交。
+
+{} is removed. The copies stay with the class as ordinary projects.
+{} 已移除。副本作为普通项目保留给班级。
+
 Injected fault.
 注入的故障。
 
@@ -45432,6 +46017,9 @@ SAM 本地测试监听器位于 http://{}
 Could not listen for Ctrl+C: {error}
 无法监听 Ctrl+C：{error}
 
+This time zone is not known.
+无法识别此时区。
+
 The project has no issue {}.
 项目没有问题 {}。
 
@@ -45470,6 +46058,9 @@ There is no such SAM account.
 
 The kind is project or account.
 种类为 project 或 account。
+
+Saved by
+保存人
 
 SAM could not generate secure random bytes.
 SAM 无法生成安全随机字节。
@@ -45584,6 +46175,30 @@ An edit Preview had no profile.
 
 A profile that was to be deleted changed while it was being deleted.
 要删除的配置文件在删除期间已更改。
+
+This question is no longer there.
+此问题已不存在。
+
+Write who it is for, in at most {} letters.
+请写明发给谁，最多 {} 个字符。
+
+This project has {} links that work already. Stop the old ones first.
+此项目已有 {} 个有效链接。请先停用旧链接。
+
+The link for {} is ready. Send it to them; it works for {} days.
+给 {} 的链接已就绪。请发给对方；有效期 {} 天。
+
+The link for {} no longer works.
+给 {} 的链接已失效。
+
+The answers of {} are looked over.
+{} 的答复已查阅。
+
+There is no answer to this question yet.
+此问题尚无答复。
+
+Tap Started or Finished first.
+请先点按“已开始”或“已完成”。
 
 Apply Actuals can change the scheduling data date
 “应用实际值”可能更改进度计划数据日期
@@ -47492,6 +48107,9 @@ The file holds no date to count {} of those lags from, so a share of the working
 
 {} on a summary task could not be moved to the tasks inside it and left out: the links into {}. Add the logic by hand.
 摘要任务上的{}无法移到其内部的任务，已略去：指向 {} 的链接。请手动添加逻辑关系。
+
+1 link
+1 条逻辑关系
 
 {} no usable date and left out: {}.
 {}没有可用的日期，已略去：{}。
@@ -50514,6 +51132,9 @@ The new Project ID did not report success ({}). Open the workspace again and che
 The {} record is too large.
 {}记录过大。
 
+1 WBS place
+1 项 WBS 位置
+
 1 date or duration
 1 个日期或工期
 
@@ -50526,14 +51147,26 @@ Compared with: {}, data date {}\n
 Data date: {}\n
 数据日期：{}\n
 
+Delete Relationship...
+删除逻辑关系...
+
 Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
 此项目在服务器上的每个保存版本，最新的在前。本窗口仅显示它们：不更改项目。
 
 Held by
 限制来源
 
+Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
+请先将数据日期移至 {}：表中的进展截至该日。它进入同一“审阅更改”；然后进度计算 (F9)。
+
 No {}
 无{}
+
+Not imported: {} ({})
+未导入：{}（{}）
+
+Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
+表中的备注写入各作业的记事本。“应用”将所有更改送到“审阅更改”；在那里确认前不会做任何更改。然后进行进度计算（F9）。
 
 Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
 “打开项目”列出工作区中的项目；选择项目组合可只列出其项目。“打开多个项目”一次打开若干项目，使它们的链接和资源同时显示。
@@ -50547,6 +51180,9 @@ Planned by
 Project: {} {}\n
 项目：{} {}\n
 
+Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
+按新数据日期 {} 读取。“应用”会先在同一“审阅更改”中将项目数据日期移到该日期。
+
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\n浏览器试用版
 
@@ -50559,11 +51195,11 @@ SAM Scheduler 因错误停止。请重新加载页面以再次打开。您保存
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 SAM 上次意外停止。崩溃报告已保存到 {}。未向任何地方发送任何内容。
 
+Save Report...
+保存报告...
+
 Saved (UTC)
 保存时间 (UTC)
-
-Saved by
-保存人
 
 Schedule Health: {}\n
 进度计划健康度：{}\n
@@ -50574,14 +51210,26 @@ Showing the newest {} versions.
 Submission Pack {}\n
 报审资料包 {}\n
 
+The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
+表中的实际开始{}，因此暂时无法采纳此尚需值：请查看“实际开始”行了解处理方法。
+
+The Actual Start on the sheet {}, so this finish cannot be taken yet: see the Actual Start row for what to do.
+表中的实际开始{}，因此暂时无法采纳此完成日期：请查看“实际开始”行了解处理方法。
+
 The XER file for project {} is attached.\n\n
 随附项目 {} 的 XER 文件。\n\n
+
+The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
+最长路径不可用：本项目按总浮时确定关键作业。请将进度计算选项 critical_method 设为 longest_path 并重新进行进度计算，然后查看最长路径。
 
 The request stopped before the server answered. Close this window and open it again.
 请求在服务器应答前已停止。请关闭此窗口后重新打开。
 
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 此版本：“资源数量和价格”及“作业资源费用”中的分时段尚需资源费用；独立的资源平衡预览/接受/导出/恢复、项目、WBS、作业、带正负号工作时间延时的 FS/SS/FF/SF 逻辑关系、每周工作班次和显式按日期覆盖、日期和浮时、版本历史、本地备份、SAM 项目/CSV 交换、保留原文件的 XER 导入以及 XER 导出。
+
+WBS {}{}
+WBS {}{}
 
 {} It is {} now.
 {}现在为 {}。
@@ -50606,120 +51254,3 @@ This version: dated remaining resource costs in Resources Units & Prices and Act
 
 {} started, {} finished, {} moved on{}
 {} 项开始，{} 项完成，{} 项有进展{}
-
-The project finishes on {}.
-项目于 {} 完成。
-
-The project still finishes on {}.
-项目仍于 {} 完成。
-
-The project finishes on {}, 1 day later than before ({}).
-项目于 {} 完成，比之前晚 1 天（{}）。
-
-The project finishes on {}, 1 day earlier than before ({}).
-项目于 {} 完成，比之前早 1 天（{}）。
-
-The project finishes on {}, {} days later than before ({}).
-项目于 {} 完成，比之前晚 {} 天（{}）。
-
-The project finishes on {}, {} days earlier than before ({}).
-项目于 {} 完成，比之前早 {} 天（{}）。
-
-That is after its Must Finish By date, {}.
-这晚于必须完成时间 {}。
-
-No activity finishes on another day.
-没有作业的完成日期发生变化。
-
-Finish later: {}. Finish earlier: {}.
-完成推迟：{}。完成提前：{}。
-
-Became critical: {}. No longer critical: {}.
-变为关键：{}。不再关键：{}。
-
-Show every value that changes ({})
-显示所有发生变化的值（{}）
-
-Finish now
-现完成
-
-Float before
-原浮时
-
-Float now
-现浮时
-
-The {} largest of {} are listed.
-列出了 {1} 项变化中最大的 {0} 项。
-
-Scheduled. The finish moved from {} to {}. The new dates show for everybody.
-进度计算完成。完成日期从 {} 移到 {}。所有人都会看到新日期。
-
-1 relationship
-1 条逻辑关系
-
-1 duration
-1 项工期
-
-1 constraint
-1 项限制条件
-
-1 calendar
-1 项日历
-
-1 WBS place
-1 项 WBS 位置
-
-1 name
-1 项名称
-
-{} loops
-{} 个回路
-
-{} rates
-{} 个费率
-
-1 sheet
-1 个工作表
-
-{} sheets
-{} 个工作表
-
-{} highlighted
-已高亮 {} 项
-
-{} hours
-{} 小时
-
-{} bytes
-{} 字节
-
-{} copy
-{} 副本
-
-{} calendar
-{}日历
-
-{} baseline
-基线{}
-
-{} current
-当前{}
-
-{} delta
-{}差值
-
-{} total
-合计 {}
-
-{} unknown
-{} 项未知
-
-{} toolbar
-{}工具栏
-
-{} changed
-{}已更改
-
-1 link
-1 条逻辑关系

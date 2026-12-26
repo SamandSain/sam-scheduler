@@ -10,7 +10,7 @@ pub mod look_ahead;
 pub mod milestones;
 pub mod open_ends;
 pub mod progress;
-mod read;
+pub(crate) mod read;
 pub mod variance;
 
 use crate::Result;

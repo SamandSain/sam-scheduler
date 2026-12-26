@@ -22,6 +22,10 @@ async fn stage(
     if tx.query_opt("SELECT 1 FROM sam_projects WHERE project_id = $1", &[&request.id]).await?.is_some() {
         return Err(Failure::Invalid("Project ID already exists. Choose a different ID.".into()));
     }
+    // A new project is in the group of whoever makes it, when that is one group (organization.rs).
+    let mut request = request.clone();
+    if request.manager.is_none() { request.manager = crate::organization::own_group(tx, &actor.id).await?; }
+    let request = &request;
     let state = sam_commands::new_project::state(request).map_err(Failure::Invalid)?;
     let preview = new_project::preview(
         request, &state, &eps, &obs::load_directory(tx).await?, &admin_preferences::load(tx, false).await?,
@@ -60,16 +64,22 @@ impl Store {
             &[&id, &actor.id],
 ).await?;
         crate::agents::attribute(&tx, actor, id, 1).await?;
-        tx.execute(
-            "INSERT INTO sam_project_memberships (project_id, account_id, profile) VALUES ($1, $2, 'Editor')",
-            &[&id, &actor.id],
-).await?;
         if let Some(placement) = &request.placement {
             if let Some(namespace) = &placement.namespace {
                 eps::place_new_project(&tx, namespace, &placement.node, id).await?;
             }
         }
         crate::global_security::sync(&tx, Some((id, &state))).await?;
+        // Theirs, whatever the team opens. In a group they work in they have it from there, and leave it behind with the group.
+        let from_group = state.document.project_record.as_ref().and_then(|r| r.responsible_managers.get("project"));
+        let theirs = crate::organization::own_group(&tx, &actor.id).await?;
+        if theirs.is_none() || theirs.as_ref() != from_group {
+            tx.execute(
+                "INSERT INTO sam_project_memberships (project_id, account_id, profile) VALUES ($1, $2, 'Editor')
+                 ON CONFLICT (project_id, account_id) DO UPDATE SET profile = excluded.profile, granted_by_obs = NULL",
+                &[&id, &actor.id],
+).await?;
+        }
         tx.commit().await?;
         Ok(Receipt { project: request.id.clone(), revision: 1 })
     }

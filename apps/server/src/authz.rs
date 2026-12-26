@@ -85,7 +85,7 @@ pub(crate) fn route_need(pattern: &str) -> Option<Need> {
             "/check-schedule" | "/export-base" | "/performance-fields" | "/role-limits" | "/project-detail"
             // The 0.4 features' records (r25): reading needs View (and full visibility, which the store requires).
             | "/shared-records" | "/shared-record" => project(View),
-            "" | "/lock" | "/revisions" | "/revisions/{revision}" | "/lock-exclusive" | "/lock-check-out" | "/lock-check-out-preview" | "/lock-release" | "/offline" | "/offline-start" | "/offline-cancel"
+            "" | "/lock" | "/trend" | "/revisions" | "/revisions/{revision}" | "/lock-exclusive" | "/lock-check-out" | "/lock-check-out-preview" | "/lock-release" | "/offline" | "/offline-start" | "/offline-cancel"
             | "/layouts" | "/layouts-preview" | "/layouts-own" | "/calendar-conversion" | "/calendar-used-by"
             | "/reports" | "/reports-run"
             | "/discussion" | "/discussion-read" | "/discussion-summary"
@@ -114,6 +114,11 @@ pub(crate) fn route_need(pattern: &str) -> Option<Need> {
             "/resource-network-preview" | "/resource-network" | "/resource-availability-preview" | "/resource-availability"
             | "/resource-distribution-preview" | "/resource-distribution" => project(EditResources),
             "/schedule-preview" | "/schedule" => project(Schedule),
+            // Progress by phone: who may change the schedule asks for progress and takes it.
+            "/progress-links" | "/progress-links/{link}" => project(EditActivities),
+            "/owner-link" => project(EditActivities),
+            // Another project's calendar in the place of this one's, as a change of the calendar itself.
+            "/calendar-from" => project(EditActivities),
             // Check-in saves a whole project state, so it is a write route (save_in needs a write privilege); the handler
             // then requires every privilege and full visibility, because a copy may hold any kind of change.
             "/lock-check-in" | "/lock-check-in-preview" => project(EditActivities),
@@ -140,11 +145,16 @@ pub(crate) fn route_need(pattern: &str) -> Option<Need> {
         "/api/v1/project-checker" => Some(Need::Authenticated),
         "/api/v1/new-project" | "/api/v1/new-project-preview" | "/api/v1/new-project-file"
         | "/api/v1/planner-profiles" | "/api/v1/planner-profiles-preview" => Some(Need::Authenticated),
-        "/api/v1/projects" | "/api/v1/eps" | "/api/v1/currencies" | "/api/v1/layout-scopes" | "/api/v1/layout-scopes/plf"
+        // The company's home lists what the person may open; the handler reads the same catalog.
+        "/api/v1/home" | "/api/v1/now" | "/api/v1/pool" | "/api/v1/standards" | "/api/v1/table-link" | "/api/v1/updates" | "/api/v1/organization" | "/api/v1/projects" | "/api/v1/eps" | "/api/v1/currencies" | "/api/v1/layout-scopes" | "/api/v1/layout-scopes/plf"
         | "/api/v1/preferences" | "/api/v1/enterprise-codes" | "/api/v1/company-calendar-used-by" => Some(Need::Authenticated),
         "/api/v1/session/login" | "/api/v1/session/ldap-login" | "/api/v1/session/cloud-login" | "/api/v1/session/link" | "/api/v1/session/methods" => Some(Need::PasswordLogin),
         "/api/v1/links/open" => Some(Need::Authenticated),
-        "/api/v1/admin/shares" => Some(Need::Administrator),
+        // Exercises of a class: everybody reads what is there for them, starts and hands in; the handler asks for an
+        // administrator to put one up, and what the class handed in is for administrators.
+        "/api/v1/exercises" => Some(Need::Authenticated),
+        "/api/v1/admin/exercises/{id}" => Some(Need::Administrator),
+        "/api/v1/admin/shares" | "/api/v1/admin/week" | "/api/v1/admin/night" | "/api/v1/admin/update-news" => Some(Need::Administrator),
         "/api/v1/session/logout" | "/api/v1/me/password" | "/api/v1/me/password-preview" => Some(Need::Authenticated),
         // Portfolios (STRUCTURE-002): each account reads and changes its own; the handler decides ownership.
         "/api/v1/portfolios" | "/api/v1/cpp-templates" => Some(Need::Authenticated),

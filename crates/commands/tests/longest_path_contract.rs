@@ -236,3 +236,21 @@ fn exact_result_state_limit_and_plus_one_are_refused_before_approval(){
         else {let before=serde_json::to_vec(s.state()).unwrap();assert!(s.schedule().unwrap_err().contains("Schedule result exceeds"));assert_eq!(serde_json::to_vec(s.state()).unwrap(),before);}
     }
 }
+
+/// A project that finds critical activities by total float still has a longest path to read. It is worked out beside the project.
+#[test]
+fn the_longest_path_is_read_without_changing_how_the_project_is_calculated() {
+    let mut wanted = fixture(false);
+    wanted.schedule().unwrap();
+    let mut document = fixture(false).document().clone();
+    document.settings.critical_method = "total_float".into();
+    let mut s = Session::new(document).unwrap();
+    assert!(criticality::longest_path_report(&s).unwrap_err().contains("needs a Schedule first"));
+    s.schedule().unwrap();
+    let before = serde_json::to_string(s.state()).unwrap();
+    let report = criticality::longest_path_report(&s).unwrap();
+    assert!(report.note.unwrap().contains("nothing in the project was changed"));
+    assert_eq!(members(&s), members(&wanted));
+    assert_eq!(serde_json::to_string(s.state()).unwrap(), before);
+    assert!(criticality::longest_path_report(&wanted).unwrap().note.is_none());
+}

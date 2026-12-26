@@ -23,7 +23,7 @@ fn xe(e: rust_xlsxwriter::XlsxError) -> String {
 }
 
 /// The activities a choice covers, as indexes into the project's activities (project order).
-fn select(state: &ProjectState, choice: &ActivityChoice) -> Result<Vec<usize>> {
+pub(super) fn select(state: &ProjectState, choice: &ActivityChoice) -> Result<Vec<usize>> {
     let doc = &state.document;
     let unfinished = |a: &sam_domain::schedule::Activity| a.status != "completed" && !derived_type(&a.activity_type);
     match choice {

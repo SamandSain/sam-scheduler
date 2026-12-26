@@ -2,6 +2,19 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.1]
+
+- **Progress by phone.** Ask somebody on the site how the work is going with a link: File > Progress by Phone. It opens on any phone, with no app and no account, in 14 languages. They tap Started or Finished, set the day, say how many working days are left and add a note. The schedule stays as it is until you have looked the answers over. For projects on a SAM server ([details](docs/PROGRESS-BY-PHONE.md)).
+- **Exercises for a class.** A teacher gives out a project, every student works in a copy of their own and hands it in. Results shows who handed in, when their project finishes and what differs from the answer, and goes to Excel. For SAM servers where people open only their own projects ([details](docs/CLASS-EXERCISES.md)).
+- **Your company on Sam&Sain Cloud.** The company's page now shows every project with its finish, how that moved and which checks newly fail; who is in which project; updates to approve; the hours each person and machine is needed; calendars that differ between projects; and the organization. An owner can follow a project on a page that needs no account, and Excel can read tables that stay up to date.
+- **The longest path of any project,** on the command line and for AI apps, also when the project finds its critical activities by total float. Before, you had to change that setting and schedule again.
+- **A window analysis and a time impact analysis name their files without the folders,** so a report you send says nothing about your computer.
+- **Chinese, Japanese and Korean in the browser.** SAM offers them there too, on a shared server and in the try-out, and shows names in these languages whatever language SAM speaks. Reports saved as PDF have the letters as well.
+- **MSPDI XML, MPX and SDEF files on a shared server.** Import there takes them, in the browser too. Before, only the desktop app opened them, into a workspace on the computer.
+- **Excel files on a shared server.** SAM refused to send a workbook to the server, and a shared Excel template too. Both work now, on the desktop and in the browser, and no project has to be open first.
+- **Carry on where you left off.** The Welcome window offers the project you had open last, by its name, also one on a server.
+- **A printed schedule speaks one language.** The legend, the page number and the filter line of a print are in SAM's language too. Names you gave to bars stay as they are.
+
 ## [0.5.0]
 
 - **Paste a table from Excel.** Copy rows in Excel, press Ctrl+V in the Activities window, and they are activities: names, durations and what comes before what, scheduled at once. SAM works out what each column holds and shows it first; row numbers, 3SS+2d and headings in 14 languages are understood. One Undo takes them all back. Activities copied in SAM go to Excel the same way.

@@ -257,7 +257,7 @@ pub(crate) fn register(builder: &mut Builder) {
             if !report.refusals.is_empty() {
                 return Err(AgentError::invalid(report.refusal_message()));
             }
-            show(Ok::<_, String>(report))
+            show(sam_commands::window_analysis::export::without_folders(&report))
         }),
     });
     builder.read(Read {

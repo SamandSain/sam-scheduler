@@ -27,6 +27,7 @@ DATES = 'January February March April May June July August September October Nov
 # The small words that SAM's sentences put beside a number or a name (lang.rs, sentence).
 WORDS = 'activity|activities|relationship|relationships|item|items|check|checks|rule|rules|day|days|hour|hours|minute|minutes|week|weeks|month|months|later|earlier|ascending|descending|start|finish|on|off|yes|no|none|active|inactive|activated|deactivated|can edit|can look at|can look at and comment on|edit|comment on|takes|take|has its|have their|its|their|date was|dates were|does|do|file|files|portrait|landscape|plus|minus|times|divided by|or|and|editor|viewer|checked out|opened exclusively|held exclusively|open exclusively|a shared record|a record|the shared project|the workspace|predecessor|successor|project|projects|resource|resources|row|rows|change|changes|the highest shift period|the highest dated|critical|not critical|unknown|to|working days|calendar days|predecessor and successor'.split('|')
 WORDS += '''&Change
+{}: not summarized: {}
 &Schedule
 No.
 Pred.

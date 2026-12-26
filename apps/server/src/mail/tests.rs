@@ -275,7 +275,7 @@ async fn a_backup_from_before_encryption_restores_and_its_password_is_encrypted(
     for table in [
         "sam_ldap_settings", "sam_ldap_accounts", "sam_timesheet_approvals",
         "sam_shared_records", "sam_shared_record_log", "sam_account_seats",
-        "sam_guests", "sam_project_sharing", "sam_project_shares",
+        "sam_guests", "sam_project_sharing", "sam_project_shares", "sam_exercises", "sam_exercise_copies", "sam_progress_links", "sam_updates", "sam_owner_links", "sam_table_links",
     ] {
         std::fs::remove_file(path.join(format!("{table}.jsonl"))).unwrap();
         manifest["tables"].as_array_mut().unwrap().retain(|entry| entry["table"] != table);

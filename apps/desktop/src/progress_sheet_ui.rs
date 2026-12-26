@@ -171,6 +171,8 @@ pub(crate) struct ProgressImport {
     /// The browser's first step: the upload box's text, until the sheet is read (always None on the desktop, which asks
     /// for the file before the window opens).
     choosing: Option<String>,
+    /// The answers of a phone in place of a sheet, with the number of the question (progress_links_ui.rs).
+    phone: Option<(i64, sam_commands::progress_sheet::phone::Sent)>,
     pub(crate) next: Option<Dialog>,
 }
 
@@ -181,21 +183,27 @@ impl std::fmt::Debug for ProgressImport {
 }
 
 impl ProgressImport {
-    pub(crate) fn read(app: &App, path: PathBuf) -> Self {
-        let first = engine::preview(app, &path, None);
+    pub(crate) fn read(app: &App, path: PathBuf) -> Self { Self::of(app, path, None) }
+
+    /// What somebody on the site answered, looked over as a sheet is.
+    pub(crate) fn from_phone(app: &App, link: i64, sent: sam_commands::progress_sheet::phone::Sent) -> Self { Self::of(app, PathBuf::new(), Some((link, sent))) }
+
+    fn of(app: &App, path: PathBuf, phone: Option<(i64, sam_commands::progress_sheet::phone::Sent)>) -> Self {
+        let read = |date: Option<&str>| match &phone { Some((_, sent)) => engine::answers(app, sent, date), None => engine::preview(app, &path, date) };
+        let first = read(None);
         let move_to = first.as_ref().ok().and_then(|p| p.suggested_data_date.clone());
         // With a suggested data date the preview is read again at it, so those rows show as the changes they will be.
         let preview = match &move_to {
-            Some(date) => engine::preview(app, &path, Some(date)),
+            Some(date) => read(Some(date)),
             None => first,
         };
-        Self { path, preview, only_needs_you: false, move_data_date: move_to.is_some(), move_to, choosing: None, next: None }
+        Self { path, preview, only_needs_you: false, move_data_date: move_to.is_some(), move_to, choosing: None, phone, next: None }
     }
 
     /// The browser's window before a sheet is chosen: the upload box and Read Sheet.
     #[cfg(target_arch = "wasm32")]
     fn choosing() -> Self {
-        Self { path: PathBuf::new(), preview: Err(String::new()), only_needs_you: false, move_to: None, move_data_date: false, choosing: Some(String::new()), next: None }
+        Self { path: PathBuf::new(), preview: Err(String::new()), only_needs_you: false, move_to: None, move_data_date: false, choosing: Some(String::new()), phone: None, next: None }
     }
 
     /// The window while the sheet is still to be chosen (the browser): the box to bring it in with, and Read Sheet, which
@@ -241,19 +249,26 @@ impl ProgressImport {
         self.preview.as_ref()
     }
 
-    pub(crate) fn show(&mut self, app: &mut App, ui: &mut egui::Ui, _ctx: &egui::Context) -> (bool, Option<Result<String, String>>) {
+    pub(crate) fn show(&mut self, app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context) -> (bool, Option<Result<String, String>>) {
         if self.choosing.is_some() {
             return self.show_choosing(app, ui);
         }
         let mut close = false;
         let mut outcome = None;
-        theme::heading(ui, "Import Progress Sheet");
+        let phone = self.phone.is_some();
+        // While people work in the project together a change is saved at once: this window is the review then.
+        let at_once = app.saves_at_once();
+        match &self.phone {
+            Some((_, sent)) => theme::heading(ui, &trs(format!("Progress from {}", sent.from))),
+            None => theme::heading(ui, "Import Progress Sheet"),
+        };
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = kit::COLUMN_GAP;
             ui.vertical(|ui| {
                 ui.set_width(kit::beside_commands(ui, 880.));
                 ui.spacing_mut().item_spacing.y = SP_XS + 2.;
-                crate::layout::form_grid("xp-import").show(ui, |ui| {
+                if phone { if let Ok(p) = &self.preview { ui.label(egui::RichText::new(told(&p.belongs.text)).color(theme::SECONDARY)); } }
+                else { crate::layout::form_grid("xp-import").show(ui, |ui| {
                     kit::label_cell(ui, "File");
                     ui.label(self.path.display().to_string());
                     ui.end_row();
@@ -269,14 +284,13 @@ impl ProgressImport {
                         });
                         ui.end_row();
                     }
-                });
+                }); }
                 if let Some(date) = self.move_to.clone() {
-                    let words = format!(
-                        "Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).",
-                        crate::rate_display::date(&date)
-);
+                    let day = crate::rate_display::date(&date);
+                    let words = format!("Move the data date to {day} first, because the progress runs to it. Then schedule (F9).");
                     if ui.checkbox(&mut self.move_data_date, told(words)).changed() {
-                        self.preview = engine::preview(app, &self.path, self.move_data_date.then_some(date.as_str()));
+                        let to = self.move_data_date.then_some(date.as_str());
+                        self.preview = match &self.phone { Some((_, sent)) => engine::answers(app, sent, to), None => engine::preview(app, &self.path, to) };
                     }
                 }
                 match &self.preview {
@@ -302,13 +316,21 @@ impl ProgressImport {
                                 theme::chip(ui, &crate::lang::trs(format!("{} need you", p.counts.need_you)), theme::Chip::Red);
                             }
                         });
-                        rows(ui, p, self.only_needs_you);
+                        rows(ui, p, self.only_needs_you, phone);
                         // r25-resprog: what the resource assignments take from their activity's new progress (actual start, finish,
                         // nothing remaining), one plain line per activity, so nothing is filled in silently.
                         if !p.assignment_dates.is_empty() {
                             kit::option_group(ui, "Resource assignments follow their activities", |ui| {
                                 for note in &p.assignment_dates {
                                     ui.add(egui::Label::new(told(&note.text)).wrap());
+                                }
+                            });
+                        }
+                        // What the site wrote, in its own words: it is often why the dates are what they are.
+                        if !p.activity_notes.is_empty() {
+                            kit::option_group(ui, if phone { "Notes from the phone" } else { "Notes from the sheet" }, |ui| {
+                                for note in &p.activity_notes {
+                                    ui.add(egui::Label::new(egui::RichText::new(format!("{} {}: {}", note.activity, note.name, note.text)).color(theme::INK)).wrap());
                                 }
                             });
                         }
@@ -319,11 +341,12 @@ impl ProgressImport {
             let ready = self.preview.as_ref().is_ok_and(|p| p.refused.is_none() && !p.edits.is_empty());
             let needs = self.preview.as_ref().is_ok_and(|p| p.counts.need_you > 0);
             kit::command_column(ui, |col| {
-                if col.button(Btn::new("&Apply...").default().enabled(ready).why("Nothing in the sheet changes this project.")) {
+                if col.button(Btn::new(if at_once { "&Apply" } else { "&Apply..." }).default().enabled(ready).why(if phone { "Nothing in the answers changes this project." } else { "Nothing in the sheet changes this project." })) {
                     if let Ok(p) = &self.preview {
                         match engine::apply(app, p) {
                             Ok(()) => {
-                                outcome = Some(Ok("The sheet's changes are in Review Changes. Nothing changes until you confirm there; then schedule the project (F9).".into()));
+                                if let Some((link, _)) = &self.phone { app.progress_answers_taken(ctx, *link); }
+                                outcome = Some(Ok(if at_once { "Saving\u{2026}" } else if phone { "The answers are in Review Changes. Nothing changes until you confirm there; then schedule the project (F9)." } else { "The sheet's changes are in Review Changes. Nothing changes until you confirm there; then schedule the project (F9)." }.into()));
                                 close = true;
                             }
                             Err(e) => outcome = Some(Err(e)),
@@ -331,14 +354,14 @@ impl ProgressImport {
                     }
                 }
                 let caption = if self.only_needs_you { "Show &Every Row" } else { "Show What &Needs You" };
-                if col.button(Btn::new(caption).enabled(needs || self.only_needs_you).why("Nothing in the sheet needs you.")) {
+                if col.button(Btn::new(caption).enabled(needs || self.only_needs_you).why(if phone { "Nothing in the answers needs you." } else { "Nothing in the sheet needs you." })) {
                     self.only_needs_you = !self.only_needs_you;
                 }
                 col.gap();
                 if col.button(Btn::new("Close")) {
                     close = true;
                 }
-                crate::dialog_help::column_help(col, "dlg-progress-sheet");
+                crate::dialog_help::column_help(col, if phone { "dlg-progress-phone" } else { "dlg-progress-sheet" });
             });
         });
         (close, outcome)
@@ -346,11 +369,14 @@ impl ProgressImport {
 }
 
 /// The list of values: Activity, Name, Field, In SAM, From the sheet, Result (the result wraps, in its colour).
-fn rows(ui: &mut egui::Ui, p: &ImportPreview, only_needs_you: bool) {
+fn rows(ui: &mut egui::Ui, p: &ImportPreview, only_needs_you: bool, phone: bool) {
     // r28 walk B2: the Name column takes what the names need (up to 280 points) from the Result column, which wraps; the
     // list keeps its width.
     let name_w = Col::fit(ui, "Name", p.rows.iter().map(|r| r.name.as_str())).width.clamp(170., 280.);
-    let cols = [Col::new("Activity", 80.), Col::new("Name", name_w), Col::new("Field", 110.), Col::new("In SAM", 80.), Col::new("From the sheet", 104.), Col::new("Result", 334. - (name_w - 170.))];
+    // The heading of the answers is longer in other languages; what it takes comes off the results too.
+    let from = if phone { "From the site" } else { "From the sheet" };
+    let from_w = Col::fit(ui, from, p.rows.iter().map(|r| r.from_sheet.as_str())).width.clamp(104., 150.);
+    let cols = [Col::new("Activity", 80.), Col::new("Name", name_w), Col::new("Field", 110.), Col::new("In SAM", 80.), Col::new(from, from_w), Col::new("Result", 334. - (name_w - 170.) - (from_w - 104.))];
     egui::Frame::new().stroke(egui::Stroke::new(1., theme::BORDER)).fill(theme::CANVAS).show(ui, |ui| {
         ui.spacing_mut().item_spacing.y = 0.;
         kit::heading_band(ui, &cols);
@@ -358,6 +384,7 @@ fn rows(ui: &mut egui::Ui, p: &ImportPreview, only_needs_you: bool) {
             ui.set_width(kit::cols_width(&cols));
             let shown: Vec<_> = if only_needs_you { p.needs_you().collect() } else { p.rows.iter().collect() };
             for r in shown {
+                let (field, result) = (crate::lang::word(r.field.as_str()), result_words(&r.result));
                 let colour = match (&r.kind, r.out_of_sequence) {
                     (_, true) | (ResultKind::NeedsYou | ResultKind::NotRead, _) => theme::LATE_TEXT,
                     (ResultKind::Changes, _) => theme::GAIN_TEXT,
@@ -368,14 +395,23 @@ fn rows(ui: &mut egui::Ui, p: &ImportPreview, only_needs_you: bool) {
                 let response = wrapped_row(
                     ui,
                     &cols,
-                    &[(&r.activity, theme::INK), (&r.name, theme::INK), (&r.field, theme::INK), (&r.in_sam, theme::INK), (&r.from_sheet, theme::INK)],
-                    &r.result,
+                    &[(&r.activity, theme::INK), (&r.name, theme::INK), (&field, theme::INK), (&r.in_sam, theme::INK), (&r.from_sheet, theme::INK)],
+                    &result,
                     colour,
 );
-                response.on_hover_text(trs(format!("{} {} ({}, row {}): {}", r.activity, r.name, r.sheet, r.sheet_row, r.result)));
+                response.on_hover_text(if phone { format!("{} {}: {result}", r.activity, r.name) } else { trs(format!("{} {} ({}, row {}): {}", r.activity, r.name, r.sheet, r.sheet_row, result)) });
             }
         });
     });
+}
+
+/// The result in the language SAM speaks: a sentence, or short parts one after the other ("Changes; Status becomes Completed").
+fn result_words(result: &str) -> String {
+    let whole = told(result);
+    if whole != result && result != "Changes" { return whole.into_owned(); }
+    // "Changes" here is what the value does; elsewhere in SAM it is a heading, and other languages have two words for them.
+    let own = |part: &str| if part == "Changes" && crate::lang::spoken() != "en" { tr("It changes").to_owned() } else { told(part).into_owned() };
+    result.split("; ").map(own).collect::<Vec<_>>().join("; ")
 }
 
 /// One row of the list whose last column wraps: the other cells on the first line, the last as many lines as it needs,
@@ -444,6 +480,11 @@ mod engine {
             let bytes = crate::files::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
             sam_commands::progress_sheet::preview_bytes_at(session, &bytes, &path.display().to_string(), new_data_date)
         }
+    }
+
+    pub(super) fn answers(app: &App, sent: &sam_commands::progress_sheet::phone::Sent, new_data_date: Option<&str>) -> Result<ImportPreview, String> {
+        let session = session(app)?;
+        sam_commands::progress_sheet::phone::preview(session.state(), session.revision(), sent, new_data_date)
     }
 
     /// Apply...: every change as the ordinary activity edits, gathered into one Review Changes.

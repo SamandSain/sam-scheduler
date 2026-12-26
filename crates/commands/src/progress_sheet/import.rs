@@ -375,11 +375,7 @@ fn evaluate(ctx: &Ctx<'_>, f: &Filled, a: &Activity) -> Outcome {
     let (mut start_row, mut finish_row) = (None, None);
     // An Actual Start that was filled but not taken (it needs you: after the data date, or not a date) is why the finish
     // or the remaining cannot be read yet; saying "no Actual Start" there was wrong (r38).
-    let start_not_taken = match &f.actual_start {
-        Cell::Empty => None,
-        Cell::Bad(_) => Some("cannot be read as a date"),
-        Cell::Value(_) => Some("is not taken yet"),
-    };
+    let start_needs_you = !matches!(f.actual_start, Cell::Empty);
 
     // Actual Start
     match &f.actual_start {
@@ -419,10 +415,7 @@ fn evaluate(ctx: &Ctx<'_>, f: &Filled, a: &Activity) -> Outcome {
             } else if milestone && matches!(t_as, Some(s) if s != *d) {
                 add!("Actual Finish", in_sam, sheet, ResultKind::NeedsYou, "A milestone has one date: its Actual Start and Actual Finish must be the same day.".into());
             } else if !milestone && t_as.is_none() {
-                let why = match start_not_taken {
-                    Some(how) => format!("The Actual Start on the sheet {how}, so this finish cannot be taken yet: see the Actual Start row for what to do."),
-                    None => "It has an Actual Finish but no Actual Start: fill the Actual Start too.".into(),
-                };
+                let why = if start_needs_you { START_FIRST } else { "It has an Actual Finish but no Actual Start: fill the Actual Start too." }.into();
                 add!("Actual Finish", in_sam, sheet, ResultKind::NeedsYou, why);
             } else if !milestone && matches!(t_as, Some(s) if *d < s) {
                 add!("Actual Finish", in_sam, sheet, ResultKind::NeedsYou, format!("The finish is before the start ({}).", date_text(t_as.unwrap_or(*d))));
@@ -455,10 +448,7 @@ fn evaluate(ctx: &Ctx<'_>, f: &Filled, a: &Activity) -> Outcome {
             } else if milestone {
                 add!("Remaining", in_sam, sheet, ResultKind::NeedsYou, "A milestone has no remaining duration.".into());
             } else if t_as.is_none() && !started_now {
-                let why = match start_not_taken {
-                    Some(how) => format!("The Actual Start on the sheet {how}, so this Remaining cannot be taken yet: see the Actual Start row for what to do."),
-                    None => "It has Remaining but no Actual Start: fill the Actual Start too.".into(),
-                };
+                let why = if start_needs_you { START_FIRST } else { "It has Remaining but no Actual Start: fill the Actual Start too." }.into();
                 add!("Remaining", in_sam, sheet, ResultKind::NeedsYou, why);
             } else if t_af.is_some() && *days > 0.0 && t_af != cur_af && started_now && ((*days * day as f64) - cur_rem as f64).abs() < 0.005 * day as f64 {
                 // End test pass (4 Dec 2026, the month on the public airport sample): the crew wrote the finish and left the
@@ -676,16 +666,6 @@ pub fn preview_at(state: &ProjectState, revision: i64, bytes: &[u8], file: &str,
         }
     }
 
-    let day = day_minutes(doc)?;
-    let compat = crate::uses_compat_rules(doc);
-    let existing_notes = match sam_domain::activity_notebook::edit_document(doc) {
-        Ok(rows) => Some(rows),
-        Err(why) => {
-            notes.push(PreviewNote { kind: NoteKind::NeedsYou, text: format!("The Notebook holds records SAM cannot edit ({why}), so the sheet's notes are not read.") });
-            None
-        }
-    };
-
     // Read every sheet.
     let mut filled: Vec<Filled> = Vec::new();
     for name in &names {
@@ -699,6 +679,26 @@ pub fn preview_at(state: &ProjectState, revision: i64, bytes: &[u8], file: &str,
         let range = book.worksheet_range(name).map_err(|e| format!("Sheet \"{name}\" cannot be read: {e}"))?;
         filled.extend(read_rows(&range, name, &print));
     }
+    let progress_to = get("progress_to").as_deref().and_then(iso_date);
+    compare(state, revision, file, belongs, notes, filled, progress_to, new_data_date)
+}
+
+/// What the filled rows would do to the project, wherever they were filled: in a workbook, or on a phone (phone.rs).
+#[allow(clippy::too_many_arguments)]
+fn compare(
+    state: &ProjectState, _revision: i64, file: &str, belongs: Belongs, mut notes: Vec<PreviewNote>, filled: Vec<Filled>, progress_to: Option<NaiveDate>, new_data_date: Option<&str>,
+) -> Result<ImportPreview> {
+    let doc = &state.document;
+    let dd_now = parse_stamp(&doc.input.project.data_date).ok_or("The project's data date is not a date.")?;
+    let day = day_minutes(doc)?;
+    let compat = crate::uses_compat_rules(doc);
+    let existing_notes = match sam_domain::activity_notebook::edit_document(doc) {
+        Ok(rows) => Some(rows),
+        Err(why) => {
+            notes.push(PreviewNote { kind: NoteKind::NeedsYou, text: format!("The Notebook holds records SAM cannot edit ({why}), so the sheet's notes are not read.") });
+            None
+        }
+    };
 
     let by_id: BTreeMap<&str, &Activity> = doc.input.activities.iter().map(|a| (a.id.as_str(), a)).collect();
 
@@ -715,7 +715,6 @@ pub fn preview_at(state: &ProjectState, revision: i64, bytes: &[u8], file: &str,
         parse_stamp(&format!("{} {time}", date.format("%Y-%m-%d"))).unwrap_or_else(|| date.and_hms_opt(0, 0, 0).expect("midnight"))
     };
     let suggested = latest.filter(|l| *l > dd_now.date()).map(|l| {
-        let progress_to = get("progress_to").as_deref().and_then(iso_date);
         let target = match progress_to {
             Some(p) if p >= l => p,
             _ => l + chrono::Duration::days(1),
@@ -736,7 +735,7 @@ pub fn preview_at(state: &ProjectState, revision: i64, bytes: &[u8], file: &str,
     };
     let moved = (effective != dd_now).then(|| stamp_text(effective));
     if let Some(at) = &moved {
-        notes.push(PreviewNote { kind: NoteKind::Info, text: format!("Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.", date_text(parse_stamp(at).map_or(dd_now.date(), |d| d.date()))) });
+        notes.push(PreviewNote { kind: NoteKind::Info, text: format!("Compared with the new data date {}. Apply moves the project's data date there first.", date_text(parse_stamp(at).map_or(dd_now.date(), |d| d.date()))) });
     }
     let ctx = Ctx { state, day, data_date: effective, data_date_text: stamp_text(effective), compat, notes: existing_notes };
     let mut seen: BTreeMap<String, (String, u32)> = BTreeMap::new();
@@ -876,7 +875,7 @@ pub fn preview_at(state: &ProjectState, revision: i64, bytes: &[u8], file: &str,
         activity_notes,
         assignment_dates,
         edits,
-        footer: "Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).".into(),
+        footer: "Notes go into each activity's Notebook. Nothing changes until you choose Apply. Then schedule (F9).".into(),
     })
 }
 
@@ -1031,4 +1030,46 @@ pub fn preview_file(state: &ProjectState, revision: i64, path: &std::path::Path)
 pub fn preview_file_at(state: &ProjectState, revision: i64, path: &std::path::Path, new_data_date: Option<&str>) -> Result<ImportPreview> {
     let bytes = std::fs::read(path).map_err(|e| sam_domain::file_messages::cannot_open(path, &e))?;
     preview_at(state, revision, &bytes, &path.display().to_string(), new_data_date)
+}
+
+/// The finish or the remaining duration cannot be judged before the start is right, and its row says what is wrong with it.
+const START_FIRST: &str = "The Actual Start needs you first: see its row.";
+
+/// Answers given on a phone (phone.rs), as filled rows: the row number is the answer's place in what was sent.
+pub(super) fn preview_answers(state: &ProjectState, revision: i64, sent: &super::phone::Sent, new_data_date: Option<&str>) -> Result<ImportPreview> {
+    let doc = &state.document;
+    let mut belongs = empty_belongs(state, revision);
+    (belongs.sheet_project_id, belongs.sheet_project_name) = (doc.input.project.id.clone(), doc.name.clone());
+    (belongs.sheet_data_date, belongs.sheet_revision) = (sent.data_date.clone(), Some(sent.revision));
+    (belongs.this_project, belongs.fingerprint_found, belongs.revision_matches) = (true, true, sent.revision == revision);
+    let now = parse_stamp(&doc.input.project.data_date).ok_or("The project's data date is not a date.")?;
+    let then = parse_stamp(&sent.data_date);
+    belongs.data_date_matches = then == Some(now);
+    let mut notes = Vec::new();
+    if belongs.data_date_matches {
+        belongs.text = format!("{} answered on a phone, at data date {}.", sent.from, date_text(now.date()));
+    } else {
+        let asked = then.map_or_else(|| sent.data_date.clone(), |d| date_text(d.date()));
+        belongs.text = format!("{} answered on a phone. It was asked for at data date {asked}, and the project is at {} now.", sent.from, date_text(now.date()));
+    }
+    if !belongs.revision_matches { notes.push(PreviewNote { kind: NoteKind::Info, text: "The project has been saved since this was asked for. The answers are compared with the project as it is now.".into() }); }
+    let date = |text: &Option<String>| text.as_deref().map_or(Cell::Empty, |t| iso_date(t).map_or_else(|| Cell::Bad(t.to_owned()), Cell::Value));
+    let names: BTreeMap<&str, &str> = sent.tasks.iter().map(|t| (t.activity.as_str(), t.name.as_str())).collect();
+    let filled = sent.answers.iter().enumerate().map(|(n, a)| Filled {
+        sheet: sent.from.clone(),
+        row: n as u32 + 1,
+        activity: a.activity.clone(),
+        sheet_name: names.get(a.activity.as_str()).map(|name| (*name).to_owned()).unwrap_or_default(),
+        actual_start: date(&a.started),
+        actual_finish: date(&a.finished),
+        remaining: a.left.filter(|_| a.finished.is_none()).map_or(Cell::Empty, Cell::Value),
+        percent: Cell::Empty,
+        note: a.note.as_deref().map(str::trim).filter(|note| !note.is_empty()).map(str::to_owned),
+    }).filter(Filled::any).collect();
+    compare(state, revision, &sent.from, belongs, notes, filled, None, new_data_date)
+}
+
+/// Whether SAM takes an activity's progress from a sheet or a phone at all: not when it comes from others, or from assignments.
+pub(super) fn takes_progress(a: &Activity) -> bool {
+    !derived_type(&a.activity_type) && (a.resources.is_empty() || matches!(a.activity_type.as_str(), "resource_dependent" | "task_dependent"))
 }

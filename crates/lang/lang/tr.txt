@@ -381,6 +381,9 @@ predecessor and successor
 &Change
 D&eğiştir
 
+{}: not summarized: {}
+{}: özetlenmedi: {}
+
 &Schedule
 &Programla
 
@@ -2799,6 +2802,9 @@ Otomatik numaralandırma kullanılamıyor: {}. Aktivite ID'sini elle girin veya 
 Reset All Toolbars
 Tüm Araç Çubuklarını Sıfırla
 
+{} toolbar
+{} araç çubuğu
+
 ID or name
 ID veya ad
 
@@ -2819,6 +2825,15 @@ Paylaşmak için tek bir projeyi tek başına açın.
 
 Only a project on your SAM server can be shared. File > Export sends a copy of this one.
 Yalnızca SAM sunucunuzdaki bir proje paylaşılabilir. Dosya > Dışa Aktar bunun bir kopyasını gönderir.
+
+You can look at this project and not change it.
+Bu projeyi görüntüleyebilirsiniz, ancak değiştiremezsiniz.
+
+Open one project by itself to ask for its progress.
+İlerlemesini sormak için tek bir projeyi kendi başına açın.
+
+Progress by phone needs a project on a SAM server, so the site can reach it. Export Progress Sheet makes an Excel sheet to send instead.
+Telefonla ilerleme için sahanın erişebileceği bir SAM sunucusundaki bir proje gerekir. İlerleme Sayfasını Dışa Aktar ise bunun yerine gönderilecek bir Excel sayfası oluşturur.
 
 Zoom To Best Fit works on the Activity Network.
 En Uygun Yakınlaştırma, Aktivite Ağı'nda çalışır.
@@ -4464,6 +4479,15 @@ Aktivite ID
 Presence
 Varlık
 
+{} baseline
+{} (temel plan)
+
+{} current
+{} (geçerli)
+
+{} delta
+{} (fark)
+
 Baseline Comparison: {}
 Temel Plan Karşılaştırması: {}
 
@@ -5259,9 +5283,6 @@ Yönetici, başkasının özel erişimini veya teslim almasını sonlandırır
 Circular Relationships: {}
 Döngüsel İlişkiler: {}
 
-Delete Relationship...
-İlişkiyi Sil...
-
 No relationships go round in a loop, so the project can be scheduled (F9).
 Döngü oluşturan ilişki yok; proje programlanabilir (F9).
 
@@ -5285,6 +5306,9 @@ Listeyi &Kopyala
 
 Copied. Paste it into an email or a sheet.
 Kopyalandı. Bir e-postaya veya tabloya yapıştırın.
+
+{} loops
+{} döngü
 
 {} can't be scheduled: its relationships make {}. In a loop each activity waits for the next, so none of them can start. Change or delete one relationship in each loop.
 {} programlanamıyor: ilişkileri {} oluşturuyor. Döngüde her aktivite bir sonrakini beklediği için hiçbiri başlayamaz. Her döngüde bir ilişkiyi değiştirin veya silin.
@@ -5333,9 +5357,6 @@ Kırmızı olanın nedeni: {}
 
 Could not start the request: {}
 İstek başlatılamadı: {}
-
-Copy to This &Computer...
-Bu &Bilgisayara Kopyala...
 
 Link copied. It opens for the people who have this project.
 Bağlantı kopyalandı. Bu projeye sahip kişiler için açılır.
@@ -5414,6 +5435,9 @@ Bağlantıları ve kaynakları aynı anda görünsün diye birkaç projeyi birli
 
 Choose who can open this project, and what they can do
 Bu projeyi kimin açabileceğini ve ne yapabileceğini seçin
+
+Copy to This &Computer...
+Bu &Bilgisayara Kopyala...
 
 Puts a copy of this project on this computer
 Bu projenin bir kopyasını bu bilgisayara koyar
@@ -8304,9 +8328,6 @@ Enter the working days as a number from 0 to 1000.
 Trace Driving Path: {}
 Belirleyici Yolu İzle: {}
 
-Export...
-Dışa Aktar...
-
 Choose an activity, then Trace.
 Bir aktivite seçin, ardından İzle.
 
@@ -9399,14 +9420,14 @@ Bu ID'ye sahip bir proje zaten var. İçe aktarma mevcut projelerin üzerine yaz
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {} ({}): {} aktivite, {} ilişki, {} takvim, WBS olarak {} özet görev
 
+{} bytes
+{} bayt
+
 {} resources, {} assignments, {} rate rows and {} recurring exceptions
 {} kaynak, {} atama, {} birim fiyat satırı ve {} yinelenen istisna
 
 {} resources and {} assignments; notes kept: {} activity notebook notes, {} resource notes
 {} kaynak ve {} atama; korunan notlar: {} aktivite not defteri notu, {} kaynak notu
-
-Not imported: {} ({})
-İçe aktarılmadı: {} ({})
 
 The schedule can be calculated.
 Program hesaplanabilir.
@@ -9447,6 +9468,9 @@ SAM projesi, program tablosu ve kaynak dosyalar...
 This project is shared: the file is written from its saved version, not from edits you have not committed.
 Bu proje paylaşılıyor: dosya, işlemediğiniz düzenlemelerden değil, kayıtlı sürümünden yazılır.
 
+Fields of the file that SAM does not use: {}
+Dosyanın SAM tarafından kullanılmayan alanları: {}
+
 {} - Data Date {}
 {} - Veri Tarihi {}
 
@@ -9470,6 +9494,9 @@ Dosyayı veya ayarları değiştirin
 
 Import Project
 Projeyi İçe Aktar
+
+Created {}.
+{} oluşturuldu.
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF yalnızca mevcut programı içerir. Temel planlarınız SAM'de kalır.
@@ -9566,6 +9593,219 @@ Silmeyi Önizle
 
 Preview Copy Across Scopes
 Kapsamlar Arası Kopyalamayı Önizle
+
+Exercise
+Alıştırma
+
+Put up by
+Veren
+
+Yours
+Sizinki
+
+Handed in
+Teslim
+
+Student
+Öğrenci
+
+Different
+Farklar
+
+What
+Ne
+
+Answer
+Çözüm
+
+No answer
+Çözüm yok
+
+Not started
+Başlamadı
+
+Handed in {}
+Teslim edildi: {}
+
+not started
+başlamadı
+
+working on it
+üzerinde çalışıyor
+
+Saving…
+Kaydediliyor…
+
+Exercises
+Alıştırmalar
+
+Reading the exercises…
+Alıştırmalar okunuyor…
+
+The exercises could not be read.
+Alıştırmalar okunamadı.
+
+Nothing for the class yet. Choose New to put up an exercise.
+Sınıf için henüz bir şey yok. Alıştırma vermek için Yeni'yi seçin.
+
+Your teacher has not put up an exercise yet.
+Öğretmeniniz henüz alıştırma vermedi.
+
+Handing in stopped
+Teslim kapandı
+
+Remove {}? What the class handed in stays as their own projects.
+{} kaldırılsın mı? Sınıfın teslim ettikleri kendi projeleri olarak kalır.
+
+Keep it
+Tut
+
+Change Exercise
+Alıştırmayı Değiştir
+
+New Exercise
+Yeni Alıştırma
+
+The class starts from
+Sınıfın başladığı proje
+
+Reading your projects…
+Projeleriniz okunuyor…
+
+Your answer
+Çözümünüz
+
+Everybody gets a copy of the first project. The answer is a project you finished yourself; the class never sees it, and SAM compares what they hand in with it.
+Herkes ilk projenin bir kopyasını alır. Çözüm, sizin bitirdiğiniz bir projedir; sınıf onu hiç görmez ve SAM teslim edilenleri onunla karşılaştırır.
+
+Give the exercise a name.
+Alıştırmaya bir ad verin.
+
+Choose the project the class starts from.
+Sınıfın başlayacağı projeyi seçin.
+
+&Save
+&Kaydet
+
+What was handed in could not be read.
+Teslim edilenler okunamadı.
+
+Reading what was handed in…
+Teslim edilenler okunuyor…
+
+Nobody is in this class yet. Invite them on your company's Team page.
+Bu sınıfta henüz kimse yok. Onları şirketinizin Ekip sayfasından davet edin.
+
+&Open Copy
+&Kopyayı Aç
+
+Pick somebody who has started.
+Başlamış birini seçin.
+
+Opens what this person works on, to look at it or to write a comment
+Bu kişinin üzerinde çalıştığını, bakmak veya yorum yazmak için açar
+
+&Export to Excel
+&Excel'e Aktar
+
+There is nothing to export yet.
+Henüz aktarılacak bir şey yok.
+
+&Refresh
+Ye&nile
+
+Export to Excel
+Excel'e Aktar
+
+Has worked on it since. What was handed in counts.
+O zamandan beri üzerinde çalıştı. Teslim edilen geçerlidir.
+
+The answer finishes {}.
+Çözümün bitişi: {}.
+
+Has not started.
+Başlamadı.
+
+Is working on it. What is handed in shows here.
+Üzerinde çalışıyor. Teslim edilen burada görünür.
+
+This exercise has no answer to compare with. Choose Change to give it one.
+Bu alıştırmanın karşılaştırılacak çözümü yok. Çözüm vermek için Değiştir'i seçin.
+
+Comparing with the answer…
+Çözümle karşılaştırılıyor…
+
+The same as the answer.
+Çözümle aynı.
+
+It is open already.
+Zaten açık.
+
+&Start
+&Başla
+
+Pick an exercise.
+Bir alıştırma seçin.
+
+This exercise is closed.
+Bu alıştırma kapalı.
+
+Makes your own copy and opens it
+Kendi kopyanızı oluşturup açar
+
+Start it first.
+Önce başlayın.
+
+Save your changes first.
+Önce değişikliklerinizi kaydedin.
+
+You handed this in, and nothing has changed since.
+Bunu teslim ettiniz ve o zamandan beri hiçbir şey değişmedi.
+
+&Hand In
+&Teslim Et
+
+Your teacher sees it as it is saved now. You can hand it in again later
+Öğretmeniniz onu şu an kaydedildiği haliyle görür. Daha sonra tekrar teslim edebilirsiniz
+
+&Results
+&Sonuçlar
+
+Who handed in, and what is different from your answer
+Kimin teslim ettiği ve çözümünüzden neyin farklı olduğu
+
+&New...
+&Yeni...
+
+Chan&ge...
+&Değiştir...
+
+S&top Handing In
+Teslimi Du&rdur
+
+Nobody can start it or hand it in any more
+Artık kimse başlayamaz veya teslim edemez
+
+&Open Again
+Yeniden &Aç
+
+The class can start it and hand it in again
+Sınıf başlayabilir ve yeniden teslim edebilir
+
+Re&move...
+Ka&ldır...
+
+Class
+Sınıf
+
+Hand In
+Teslim Et
+
+Your teacher sees this project as it is saved now. You can hand it in again later
+Öğretmeniniz bu projeyi şu an kaydedildiği haliyle görür. Daha sonra tekrar teslim edebilirsiniz
+
+The exercises of your class
+Sınıfınızın alıştırmaları
 
 Unknown category: {}
 Bilinmeyen kategori: {}
@@ -10106,9 +10346,6 @@ Geçerli yerleşimde ölçüte uyan aktiviteleri &vurgula
 
 Ap&ply
 U&ygula
-
-&New...
-&Yeni...
 
 Pick a Global, User Defined or layout filter. The Default filters stay.
 Bir Genel, Kullanıcı Tanımlı veya yerleşim filtresi seçin. Varsayılan filtreler kalır.
@@ -11901,6 +12138,18 @@ Proje paylaşma
 Share (at the right end of the menu bar, or File > Share Project) chooses who can open the project you have open on your server, and each choice is saved at once. The project belongs to whoever made it; that person and administrators can share it, and editors too when Editors can share this project is on.\n\nA Viewer sees the schedule and everybody's changes as they are made. A Commenter also comments on activities. An Editor also changes the schedule. Restricted means only the people listed, and your team where the whole team opens every project, can open it. With the link open to anyone, whoever has it can look without signing in, and signs in to comment or edit. Closing the link ends it for good; the next one is new.\n\nPeople outside your team see no costs and rates unless you turn that on, and an editor who does not see them cannot change resources, costs or baselines. Remove takes the project away at once, also from somebody who has it open.\n\nCopy Link copies the project's address. Paste it into Open Shared Project, or open it in a browser. What others share with you is under Open Project, Display: Shared with me.
 Paylaş (menü çubuğunun sağ ucunda veya Dosya > Projeyi Paylaş) sunucunuzda açık olan projeyi kimin açabileceğini belirler ve her seçim hemen kaydedilir. Proje onu oluşturana aittir; o kişi ve yöneticiler, Düzenleyiciler bu projeyi paylaşabilir açıkken düzenleyiciler de paylaşabilir.\n\nGörüntüleyici programı ve herkesin değişikliklerini yapıldıkça görür. Yorumcu ayrıca aktivitelere yorum yapar. Düzenleyici ayrıca programı değiştirir. Kısıtlı, yalnızca listelenen kişilerin ve tüm ekibin her projeyi açtığı yerlerde ekibinizin açabileceği anlamına gelir. Bağlantı herkese açıkken bağlantıya sahip olan oturum açmadan bakabilir, yorum veya düzenleme için oturum açar. Bağlantıyı kapatmak onu kalıcı olarak sonlandırır; sonraki yenidir.\n\nEkibinizin dışındakiler siz açmadıkça maliyet ve birim fiyatları görmez; bunları görmeyen bir düzenleyici kaynak, maliyet veya temel planları değiştiremez. Kaldır, projeyi açık tutan kişiden bile hemen alır.\n\nBağlantıyı Kopyala projenin adresini kopyalar. Paylaşılan Proje Aç'a yapıştırın veya tarayıcıda açın. Başkalarının sizinle paylaştıkları Proje Aç altında, Gösterilen: Benimle paylaşılanlar'dadır.
 
+Progress by phone
+Telefonla ilerleme
+
+File > Progress by Phone asks somebody on the site how the work is going. It needs a project on a SAM server.\n\nChoose New, write who it is for and which activities to ask about, and choose Make Link. The link is copied; paste it into a message. Whoever opens it on a phone needs no app and no account. They see the names and dates of those activities, grouped as in the WBS, and nothing else of the project: no costs, no resources, no other activities. They tap Started or Finished, change the day if it was not today, say how many working days are left, add a note, and send. Without a signal the taps stay on the phone until they can be sent.\n\nAn answer changes nothing by itself. Progress (1) appears at the right end of the menu bar, and Look Over shows each value beside what the project has, as Import Progress Sheet does: what changes, what is unchanged and what needs you. When an actual date is after the data date, SAM offers to move the data date first. While people work in the project together, Apply saves the changes; otherwise it sends them to Review Changes. Notes go into each activity's Notebook.\n\nThe same link can be used again until it ends after 14 days. It no longer asks about what is done. Stop Link ends it at once. Activities whose progress comes from resource assignments or from other activities are not asked about.
+Dosya > Telefonla İlerleme, sahadaki birine işin nasıl gittiğini sorar. Bunun için bir SAM sunucusunda bir proje gerekir.\n\nYeni'yi seçin, kimin için olduğunu ve hangi aktivitelerin sorulacağını yazın, ardından Bağlantı Oluştur'u seçin. Bağlantı kopyalanır; bir mesaja yapıştırın. Bağlantıyı telefonda açan kişinin uygulamaya ve hesaba ihtiyacı yoktur. Yalnızca o aktivitelerin adlarını ve tarihlerini WBS'deki gibi gruplanmış olarak görür; projeden başka hiçbir şey görmez: maliyet yok, kaynak yok, diğer aktiviteler yok. Başladı veya Bitti'ye dokunur, bugün değilse günü değiştirir, kaç iş günü kaldığını belirtir, not ekler ve gönderir. Çekim yoksa dokunuşlar gönderilebilene kadar telefonda kalır.\n\nBir yanıt kendi başına hiçbir şeyi değiştirmez. Menü çubuğunun sağ ucunda İlerleme (1) görünür ve İncele, İlerleme Sayfasını İçe Aktar gibi her değeri projedeki değerin yanında gösterir: neyin değiştiği, neyin değişmediği ve neyin size ihtiyaç duyduğu. Bir fiili tarih veri tarihinden sonraysa SAM önce veri tarihini taşımayı önerir. Kişiler projede birlikte çalışırken Uygula değişiklikleri kaydeder; aksi halde Değişiklikleri İncele'ye gönderir. Notlar her aktivitenin Not Defteri'ne eklenir.\n\nAynı bağlantı, 14 gün sonra sona erene kadar yeniden kullanılabilir. Bitmiş olanları artık sormaz. Bağlantıyı Durdur onu hemen sonlandırır. İlerlemesi kaynak atamalarından veya başka aktivitelerden gelen aktiviteler sorulmaz.
+
+Exercises for a class
+Sınıf için alıştırmalar
+
+On a SAM server where people open only their own projects, an administrator is the teacher and everybody else with an editor place is the class. Exercises are in Open Project, and at the right end of the menu bar beside History.\n\nThe teacher chooses New, gives the exercise a name and picks the project the class starts from. The answer is a project the teacher finished; the class never sees it. Stop Handing In closes an exercise, and Remove takes it off the list. Either way the class keeps its projects.\n\nEach student chooses Start, which makes a copy of their own and opens it, works on it as on any project, and presses Hand In. The version saved at that moment counts. Working on and handing in again is possible while the exercise is open.\n\nResults lists the class: who handed in and when, when their project finishes, and what is different from the answer. An activity is matched by its name, or by its ID when the names differ, so it does not matter in what order somebody typed them. Compared are activities, relationships and lags, durations, constraints, calendars, activity types, resource assignments, progress, WBS places, names, and the project's start, data date and must finish date. Pick a student to see each difference. Open Copy opens their project. Export to Excel writes the class and every difference to a workbook.
+Herkesin yalnızca kendi projelerini açtığı bir SAM sunucusunda yönetici öğretmendir, düzenleyici lisansı olan diğer herkes de sınıftır. Alıştırmalar Proje Aç'ta ve menü çubuğunun sağ ucunda Geçmiş'in yanındadır.\n\nÖğretmen Yeni'yi seçer, alıştırmaya bir ad verir ve sınıfın başlayacağı projeyi seçer. Çözüm, öğretmenin bitirdiği bir projedir; sınıf onu hiç görmez. Teslimi Durdur alıştırmayı kapatır, Kaldır ise onu listeden çıkarır. Her iki durumda da sınıfın projeleri kalır.\n\nHer öğrenci Başla'yı seçer; kendi kopyası oluşturulup açılır, üzerinde herhangi bir projede olduğu gibi çalışır ve Teslim Et'e basar. O anda kaydedilen sürüm geçerlidir. Alıştırma açık olduğu sürece çalışmaya devam edip yeniden teslim edebilir.\n\nSonuçlar sınıfı listeler: kimin ne zaman teslim ettiği, projesinin ne zaman bittiği ve çözümden neyin farklı olduğu. Aktiviteler adlarıyla, adlar farklıysa ID'leriyle eşleştirilir; bu yüzden hangi sırayla yazıldıkları önemli değildir. Aktiviteler, ilişkiler ve gecikmeler, süreler, kısıtlar, takvimler, aktivite tipleri, kaynak atamaları, ilerleme, WBS yerleri, adlar ile projenin başlangıcı, veri tarihi ve En Geç Bitmesi Gereken tarihi karşılaştırılır. Her farkı görmek için bir öğrenci seçin. Kopyayı Aç onun projesini açar. Excel'e Aktar sınıfı ve tüm farkları bir çalışma kitabına yazar.
+
 History of a shared project
 Paylaşılan bir projenin geçmişi
 
@@ -12468,6 +12717,9 @@ Alt öğeler hizalandı {} {}
 Chart box template: {}
 Grafik kutusu şablonu: {}
 
+{} copy
+{} kopyası
+
 This server is older than your SAM. It lists the versions, and says what changed in them once it is updated.
 Bu sunucu SAM programınızdan eski. Sürümleri listeler; güncellendiğinde içlerinde nelerin değiştiğini de gösterir.
 
@@ -12528,9 +12780,6 @@ Version {} is back, saved as version {}. Schedule to get its dates.
 History: {}
 Geçmiş: {}
 
-Saving…
-Kaydediliyor…
-
 This is the project as it is now.
 Bu, projenin şu anki hâli.
 
@@ -12551,9 +12800,6 @@ Ne Zaman
 
 Who
 Kim
-
-What
-Ne
 
 Reading what changed…
 Değişiklikler okunuyor…
@@ -13323,11 +13569,14 @@ The commit receipt did not confirm the schedule. Refresh before retrying.
 Shared project committed. The next action failed: {}
 Paylaşılan proje işlendi. Sonraki işlem başarısız: {}
 
-Scheduled. The new dates show for everybody.
-Programlandı. Yeni tarihler herkese görünür.
-
 Shared project committed.
 Paylaşılan proje işlendi.
+
+Scheduled. The finish moved from {} to {}. The new dates show for everybody.
+Programlandı. Bitiş {} tarihinden {} tarihine kaydı. Yeni tarihler herkese görünür.
+
+Scheduled. The new dates show for everybody.
+Programlandı. Yeni tarihler herkese görünür.
 
 Refresh to check the current shared version.
 Geçerli paylaşılan sürümü kontrol etmek için yenileyin.
@@ -14099,6 +14348,9 @@ Bul: {}
 
 {} of {} activities
 {} / {} aktivite
+
+{} highlighted
+{} vurgulu
 
 Clear Find
 Bulmayı Temizle
@@ -15513,9 +15765,6 @@ Bir proje açın: ilerleme çizgisi onun Aktiviteler yerleşimine aittir.
 Open a project to export its Activities table.
 Aktiviteler tablosunu dışa aktarmak için bir proje açın.
 
-Export to Excel
-Excel'e Aktar
-
 Exported {} rows to {}
 {} satır {} konumuna aktarıldı
 
@@ -15698,9 +15947,6 @@ EPS ID {} already exists.
 
 New Project
 Yeni Proje
-
-Created {}.
-{} oluşturuldu.
 
 Created {}. Could not refresh the project list: {}
 {} oluşturuldu. Proje listesi yenilenemedi: {}
@@ -16020,6 +16266,9 @@ Henüz listelenen proje yok.
 Nobody has shared a project with you on this server yet.
 Bu sunucuda henüz kimse sizinle proje paylaşmadı.
 
+You have no projects here yet. Choose Exercises to start one.
+Burada henüz projeniz yok. Başlamak için Alıştırmalar'ı seçin.
+
 No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Shared Project...
 Bu hesaba açık paylaşılan proje yok. Yönetici, Yönetici > Proje Erişimi...'nden erişim verir veya Yeni Paylaşılan Proje... ile bir tane oluşturun.
 
@@ -16031,6 +16280,9 @@ Listeyi &Yenile
 
 &New Project...
 Ye&ni Proje...
+
+E&xercises...
+A&lıştırmalar...
 
 Check &Lock
 &Kilidi Kontrol Et
@@ -17580,14 +17832,14 @@ Bu ölçekte bir satır için sayfa çok kısa; ölçeği veya kenar boşluklar�
 The margins, header and footer leave less than one inch of paper to print on.
 Kenar boşlukları, üst ve alt bilgi yazdırmak için bir inçten az kâğıt bırakıyor.
 
+Page [page_number] of [total_pages]
+Sayfa [page_number] / [total_pages]
+
 Checked
 Kontrol eden
 
 Approved
 Onaylayan
-
-Page [page_number] of [total_pages]
-Sayfa [page_number] / [total_pages]
 
 Picture
 Resim
@@ -18051,6 +18303,99 @@ Maliyet ve birimler hesaplanmaz. Fiili Süre yalnızca kaynak kurallarıyla giri
 Actual dates and units stay as entered. No historical distribution is inferred.
 Fiili tarihler ve birimler girildiği gibi kalır. Geçmiş dağılımı çıkarılmaz.
 
+Sent to
+Gönderildiği kişi
+
+Asked
+Soruldu
+
+1 activity, {}
+1 aktivite, {}
+
+{} activities, {}
+{} aktivite, {}
+
+Looked over
+İncelendi
+
+No answer yet
+Henüz yanıt yok
+
+Ended without an answer
+Yanıtsız sona erdi
+
+The link for {} is copied. Paste it into a message to them.
+{} için bağlantı kopyalandı. Ona gönderilecek bir mesaja yapıştırın.
+
+Progress by Phone
+Telefonla İlerleme
+
+Nobody was asked yet. Choose New, send the link, and the answers come back here.
+Henüz kimseye sorulmadı. Yeni'yi seçin, bağlantıyı gönderin; yanıtlar buraya gelir.
+
+Reading the questions…
+Sorular okunuyor…
+
+The questions could not be read.
+Sorular okunamadı.
+
+&Look Over...
+&İncele...
+
+There is no answer yet.
+Henüz yanıt yok.
+
+What the answers would change. Nothing changes before you accept it
+Yanıtların neyi değiştireceği. Siz kabul etmeden hiçbir şey değişmez
+
+&Copy Link
+Bağlantıyı &Kopyala
+
+This link no longer works.
+Bu bağlantı artık çalışmıyor.
+
+&Stop Link
+&Bağlantıyı Durdur
+
+Nobody can open it any more. What was answered stays
+Artık kimse açamaz. Verilen yanıtlar kalır
+
+Ask for Progress
+İlerleme Sor
+
+Who is it for?
+Kimin için?
+
+Marco, site superintendent
+Marco, şantiye şefi
+
+Unfinished work starting by {}
+{} tarihine kadar başlayacak bitmemiş işler
+
+All unfinished work
+Tüm tamamlanmamış işler
+
+The activities chosen in Activities ({})
+Aktiviteler'de seçilen aktiviteler ({})
+
+They open the link on their phone, without an app or an account, and tap Started or Finished. They see the names and dates of these activities and nothing else. The link works for 14 days, and nothing changes until you have looked it over.
+Bağlantıyı telefonlarında, uygulama veya hesap olmadan açar ve Başladı ya da Bitti'ye dokunurlar. Yalnızca bu aktivitelerin adlarını ve tarihlerini görürler, başka hiçbir şey görmezler. Bağlantı 14 gün çalışır ve siz incelemeden hiçbir şey değişmez.
+
+&Make Link
+Bağlantı &Oluştur
+
+Write who it is for.
+Kimin için olduğunu yazın.
+
+This server is older than your SAM. Progress by phone works once it is updated.
+Bu sunucu SAM sürümünüzden eski. Telefonla ilerleme, sunucu güncellendiğinde çalışır.
+
+Progress ({})
+İlerleme ({})
+
+Somebody on the site sent progress. Look it over
+Sahadan biri ilerleme gönderdi. İnceleyin
+
 Import Progress Sheet
 İlerleme Sayfasını İçe Aktar
 
@@ -18075,9 +18420,6 @@ Fiili Başlangıç, Fiili Bitiş, Kalan Süre
 A notes column
 Not sütunu
 
-&Save
-&Kaydet
-
 Choose at least one kind of cell to fill, and the file.
 Doldurulacak en az bir hücre türü ve dosyayı seçin.
 
@@ -18090,6 +18432,9 @@ Sayfayı &Oku
 Bring the sheet in with Browse... first.
 Önce sayfayı Gözat... ile alın.
 
+Progress from {}
+{} tarafından gönderilen ilerleme
+
 Belongs to
 Ait olduğu
 
@@ -18099,8 +18444,8 @@ Bu proje
 Not this project
 Bu proje değil
 
-Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
-Önce veri tarihini {} tarihine taşıyın: sayfanın ilerlemesi o tarihe kadardır. Aynı Değişiklikleri İncele'ye gider; sonra programlayın (F9).
+Move the data date to {} first, because the progress runs to it. Then schedule (F9).
+İlerleme o tarihe kadar olduğu için önce veri tarihini {} tarihine taşıyın. Ardından programlayın (F9).
 
 {} values change
 {} değer değişiyor
@@ -18114,11 +18459,23 @@ Move the data date to {} first: the sheet's progress runs to it. It goes into th
 Resource assignments follow their activities
 Kaynak atamaları aktivitelerini izler
 
+Notes from the phone
+Telefondan gelen notlar
+
+Notes from the sheet
+Sayfadan gelen notlar
+
 &Apply...
 &Uygula...
 
+Nothing in the answers changes this project.
+Yanıtlardaki hiçbir şey bu projeyi değiştirmiyor.
+
 Nothing in the sheet changes this project.
 Sayfadaki hiçbir şey bu projeyi değiştirmiyor.
+
+The answers are in Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
+Yanıtlar Değişiklikleri İncele'de. Orada onaylayana kadar hiçbir şey değişmez; ardından projeyi programlayın (F9).
 
 The sheet's changes are in Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
 Sayfanın değişiklikleri Değişiklikleri İncele'de. Orada onaylayana kadar hiçbir şey değişmez; sonra projeyi programlayın (F9).
@@ -18129,17 +18486,26 @@ Show &Every Row
 Show What &Needs You
 &Size İhtiyaç Duyanları Göster
 
+Nothing in the answers needs you.
+Yanıtlarda size ihtiyaç duyan bir şey yok.
+
 Nothing in the sheet needs you.
 Sayfada size ihtiyaç duyan bir şey yok.
 
-In SAM
-SAM'de
+From the site
+Sahadan
 
 From the sheet
 Sayfadan
 
+In SAM
+SAM'de
+
 {} {} ({}, row {}): {}
 {} {} ({}, {}. satır): {}
+
+It changes
+Değişir
 
 Scheduling Rule Checks
 Programlama Kuralı Kontrolleri
@@ -19395,9 +19761,6 @@ Kayıtlı "{}" raporu silinsin mi?
 Yes, delete it
 Evet, sil
 
-Keep it
-Tut
-
 CSV path
 CSV yolu
 
@@ -19914,6 +20277,9 @@ Onayla bu değerleri açık projeye uygular. Ardından İşle kaydeder.
 Confirm applies these values to the open project in this browser.
 Onayla bu değerleri bu tarayıcıdaki açık projeye uygular.
 
+Show every value that changes ({})
+Değişen tüm değerleri göster ({})
+
 Calculated dates are cleared by this change. Run Schedule (F9) to refresh them.
 Bu değişiklik hesaplanan tarihleri temizler. Yenilemek için Programla'yı (F9) çalıştırın.
 
@@ -19928,6 +20294,51 @@ Dönüştürmeyi İşle
 
 The conversion committed.
 Dönüştürme işlendi.
+
+The project finishes on {}.
+Proje {} tarihinde bitiyor.
+
+The project still finishes on {}.
+Proje yine {} tarihinde bitiyor.
+
+The project finishes on {}, 1 day later than before ({}).
+Proje {} tarihinde, öncekinden ({}) 1 gün geç bitiyor.
+
+The project finishes on {}, 1 day earlier than before ({}).
+Proje {} tarihinde, öncekinden ({}) 1 gün erken bitiyor.
+
+The project finishes on {}, {} days later than before ({}).
+Proje {0} tarihinde, öncekinden ({2}) {1} gün geç bitiyor.
+
+The project finishes on {}, {} days earlier than before ({}).
+Proje {0} tarihinde, öncekinden ({2}) {1} gün erken bitiyor.
+
+That is after its Must Finish By date, {}.
+Bu, En Geç Bitmesi Gereken tarihinden ({}) sonradır.
+
+No activity finishes on another day.
+Hiçbir aktivitenin bitiş günü değişmiyor.
+
+Finish later: {}. Finish earlier: {}.
+Daha geç biten: {}. Daha erken biten: {}.
+
+Became critical: {}. No longer critical: {}.
+Kritik olan: {}. Artık kritik olmayan: {}.
+
+Finish before
+Önceki bitiş
+
+Finish now
+Yeni bitiş
+
+Float before
+Önceki bolluk
+
+Float now
+Yeni bolluk
+
+The {} largest of {} are listed.
+{1} değişiklikten en büyük {0} tanesi listeleniyor.
 
 Step ID
 Adım ID
@@ -20502,9 +20913,6 @@ Program Karşılaştırması: Sonuçlar
 &Compare
 &Karşılaştır
 
-&Results
-&Sonuçlar
-
 The last comparison
 Son karşılaştırma
 
@@ -20585,9 +20993,6 @@ When cleared, the report is grouped by data type
 
 Output File
 Çıktı Dosyası
-
-Save Report...
-Raporu Kaydet...
 
 Project finish: schedule both projects to compare their finish dates.
 Proje bitişi: bitiş tarihlerini karşılaştırmak için iki projeyi de programlayın.
@@ -20744,9 +21149,6 @@ Nasıl düzeltilir
 
 Activity name
 Aktivite adı
-
-Finish before
-Önceki bitiş
 
 Moved by
 Kayma miktarı
@@ -21110,9 +21512,6 @@ Yeniden denemek için bu pencereyi kapatıp açın.
 
 &Done
 &Bitti
-
-&Copy Link
-Bağlantıyı &Kopyala
 
 Sees the schedule and everybody's changes as they are made
 Programı ve herkesin değişikliklerini yapıldıkça görür
@@ -21768,6 +22167,15 @@ Süre % Tamamlanma
 Estimate Time to Complete (h)
 Tamamlanma İçin Tahmini Süre (sa)
 
+{} unknown
+{} bilinmeyen
+
+{} material records
+{} malzeme kaydı
+
+{} assignments
+{} atama
+
 Labor planned
 Planlanan işçilik
 
@@ -21780,14 +22188,32 @@ Planlanan işçilik dışı
 Nonlabor remaining
 Kalan işçilik dışı
 
-WBS {}{}
-WBS {}{}
+Late Start
+Geç Başlangıç
+
+Late Finish
+Geç Bitiş
+
+BL Project Start
+BL Proje Başlangıcı
+
+BL Project Finish
+BL Proje Bitişi
 
 Custom fields unavailable: {}
 Özel alanlar kullanılamıyor: {}
 
 {} ({}): set on {} activities
 {} ({}): {} aktivitede ayarlandı
+
+sum {}
+toplam {}
+
+earliest {}
+en erken {}
+
+latest {}
+en geç {}
 
 Financial period, calendar {}
 Mali dönem, takvim {}
@@ -21833,9 +22259,6 @@ dönem
 
 Late and baseline dates
 Geç ve temel plan tarihleri
-
-WBS {}: {}
-WBS {}: {}
 
 Custom fields
 Özel alanlar
@@ -23835,11 +24258,14 @@ Yayımla
 Website published: {} files in {}
 Web sitesi yayımlandı: {1} içinde {0} dosya
 
-Create a new project…
-Yeni proje oluştur…
-
 Open an existing project…
 Mevcut bir proje aç…
+
+Open {}
+Aç: {}
+
+Create a new project…
+Yeni proje oluştur…
 
 This workspace has no saved projects yet. Create one first.
 Bu çalışma alanında henüz kayıtlı proje yok. Önce bir tane oluşturun.
@@ -23873,6 +24299,9 @@ Pencere analizi bir projenin program güncellemelerini dönem dönem karşılaş
 
 Window Analysis...
 Pencere Analizi...
+
+Export...
+Dışa Aktar...
 
 Note...
 Not...
@@ -23975,9 +24404,6 @@ Geride
 
 Early
 Erken
-
-Not started
-Başlamadı
 
 Not in the later update
 Sonraki güncellemede yok
@@ -24747,6 +25173,9 @@ Saat yukarı
 Hour down
 Saat aşağı
 
+{} calendar
+{} takvimi
+
 Calendar for {}
 {} için takvim
 
@@ -24836,6 +25265,9 @@ Bu görünüm salt okunurdur.
 
 {} with a value
 {} değeri olan
+
+{} total
+Toplam: {}
 
 Expand group
 Grubu genişlet
@@ -24974,6 +25406,9 @@ Import Progress Sheet...
 
 Export Progress Sheet...
 İlerleme Sayfasını Dışa Aktar...
+
+Progress by Phone...
+Telefonla İlerleme...
 
 Send Project...
 Projeyi Gönder...
@@ -26745,9 +27180,6 @@ BL Proje Erken Başlangıcı
 BL Project Expense Cost
 BL Proje Gider Maliyeti
 
-BL Project Finish
-BL Proje Bitişi
-
 BL Project Free Float
 BL Proje Serbest Bolluğu
 
@@ -26780,9 +27212,6 @@ BL Proje Başlamamış Aktiviteler
 
 BL Project Remaining Duration
 BL Proje Kalan Süresi
-
-BL Project Start
-BL Proje Başlangıcı
 
 BL Project Total Cost
 BL Proje Toplam Maliyeti
@@ -28695,9 +29124,6 @@ Activity {} is not in project {}
 Select a not started or in progress activity to show its critical paths.
 Kritik yollarını göstermek için başlamamış veya devam eden bir aktivite seçin.
 
-The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
-En uzun yol kullanılamıyor: bu proje kritik aktiviteleri toplam bolluğa göre bulur. critical_method programlama seçeneğini longest_path olarak ayarlayıp yeniden programlayın, ardından en uzun yolu okuyun.
-
 The longest path needs a Schedule first: schedule the project, then read the longest path.
 En uzun yol önce bir Programlama gerektirir: projeyi programlayın, ardından en uzun yolu okuyun.
 
@@ -29144,6 +29570,9 @@ Tarihli
 
 Flat
 Sabit
+
+{} rates
+{} birim fiyat
 
 Dated Max Units/Time
 Tarihli En Fazla Birim/Zaman
@@ -29603,6 +30032,69 @@ The template catalog exceeds 1,000 entries or 4 MiB.
 
 Template revisions exhausted.
 Şablon revizyonları tükendi.
+
+1 relationship
+1 ilişki
+
+1 duration
+1 süre
+
+1 constraint
+1 kısıt
+
+1 calendar
+1 takvim
+
+1 activity type
+1 aktivite tipi
+
+1 resource assignment
+1 kaynak ataması
+
+1 progress update
+1 ilerleme güncellemesi
+
+1 name
+1 ad
+
+1 project date
+1 proje tarihi
+
+{} durations
+{} süre
+
+{} constraints
+{} kısıt
+
+{} calendars
+{} takvim
+
+{} activity types
+{} aktivite tipi
+
+{} resource assignments
+{} kaynak ataması
+
+{} progress updates
+{} ilerleme güncellemesi
+
+{} WBS places
+{} WBS yeri
+
+{} names
+{} ad
+
+{} project dates
+{} proje tarihi
+
+nothing
+hiçbir şey
+
+Physical % Complete
+Fiziksel % Tamamlanma
+
+Missing
+Eksik
 
 Unknown Category ID to replace
 Değiştirilecek Kategori ID bilinmiyor
@@ -30543,12 +31035,6 @@ Resources leveled during scheduling across {} projects ({} shared resources): {}
 Activity Leveling Priority
 Aktivite Dengeleme Önceliği
 
-Late Start
-Geç Başlangıç
-
-Late Finish
-Geç Bitiş
-
 Resource Dependent Schedule uses driving assignments, their resource calendars and their remaining units. Bounded whole-hour FS placement is identified as SAM compatibility in the Schedule results.
 Kaynağa Bağlı Programlama, belirleyici atamaları, onların kaynak takvimlerini ve kalan birimlerini kullanır. Sınırlı tam saatlik FS yerleşimi, Programlama sonuçlarında SAM uyumluluğu olarak belirtilir.
 
@@ -31050,6 +31536,9 @@ Her {} satırı için mevcut bir aktivite seçin veya satırı kaldırın.
 {} is listed twice as a {}.
 {} bir {} olarak iki kez listelenmiş.
 
+{} hours
+{} saat
+
 Confirm the displayed Planned Start before reviewing the project.
 Projeyi incelemeden önce gösterilen Planlanan Başlangıcı onaylayın.
 
@@ -31169,6 +31658,12 @@ OBS içe aktarma yalnızca yeni öğe ekleyebilir.
 
 The OBS import changed since Preview. Nothing was saved.
 OBS içe aktarma Önizlemeden sonra değişti. Hiçbir şey kaydedilmedi.
+
+In progress
+Devam ediyor
+
+WBS summary
+WBS özeti
 
 Run date {} is not YYYY-MM-DD: {}
 {} çalıştırma tarihi YYYY-MM-DD değil: {}
@@ -31548,9 +32043,6 @@ Projenin veri tarihi bir tarih değil.
 Unfinished work starting by {} (the next three weeks)
 {} tarihine kadar başlayan tamamlanmamış işler (sonraki üç hafta)
 
-All unfinished work
-Tüm tamamlanmamış işler
-
 The activities chosen in Activities
 Aktiviteler'de seçilen aktiviteler
 
@@ -31571,6 +32063,12 @@ Gölgeli hücreleri doldurun (tarihler dd-mmm-yy biçiminde, kalan süre iş gü
 
 {} on {} saved to {}.
 {} {} tarihinde {} konumuna kaydedildi.
+
+1 sheet
+1 sayfa
+
+{} sheets
+{} sayfa
 
 Name the file with .xlsx at the end. Nothing was exported.
 Dosyayı sonu .xlsx olacak şekilde adlandırın. Hiçbir şey dışa aktarılmadı.
@@ -31593,9 +32091,6 @@ Veri tarihinden ({}) sonra; kapsaması için veri tarihinin ilerlemesi gerekir.
 A milestone has one date: its Actual Start and Actual Finish must be the same day.
 Kilometre taşının tek tarihi vardır: Fiili Başlangıç ve Fiili Bitiş aynı gün olmalıdır.
 
-The Actual Start on the sheet {}, so this finish cannot be taken yet: see the Actual Start row for what to do.
-Sayfadaki Fiili Başlangıç {}, bu yüzden bu bitiş henüz alınamıyor: ne yapılacağı için Fiili Başlangıç satırına bakın.
-
 It has an Actual Finish but no Actual Start: fill the Actual Start too.
 Fiili Bitişi var ancak Fiili Başlangıcı yok: Fiili Başlangıcı da doldurun.
 
@@ -31613,9 +32108,6 @@ Kalan, SAM'in izin verdiğinden uzun (87.840 saat).
 
 A milestone has no remaining duration.
 Kilometre taşının kalan süresi yoktur.
-
-The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
-Sayfadaki Fiili Başlangıç {}, bu yüzden bu Kalan henüz alınamıyor: ne yapılacağı için Fiili Başlangıç satırına bakın.
 
 It has Remaining but no Actual Start: fill the Actual Start too.
 Kalan var ancak Fiili Başlangıç yok: Fiili Başlangıcı da doldurun.
@@ -31683,14 +32175,14 @@ Sayfa veri tarihi {} iken oluşturulmuş; bu projenin veri tarihi {}. Her satır
 The project has been saved since the sheet was made (revision {}, now {}). Values are compared with the project as it is now.
 Sayfa oluşturulduktan sonra proje kaydedildi (revizyon {}, şimdi {}). Değerler projenin şu anki haliyle karşılaştırılır.
 
-The Notebook holds records SAM cannot edit ({}), so the sheet's notes are not read.
-Not Defteri SAM'in düzenleyemediği kayıtlar tutuyor ({}), bu yüzden sayfanın notları okunmuyor.
-
 Sheet "{}" is not one SAM wrote, so it was not read.
 "{}" sayfasını SAM yazmadı, bu yüzden okunmadı.
 
 Sheet "{}" cannot be read: {}
 "{}" sayfası okunamıyor: {}
+
+The Notebook holds records SAM cannot edit ({}), so the sheet's notes are not read.
+Not Defteri SAM'in düzenleyemediği kayıtlar tutuyor ({}), bu yüzden sayfanın notları okunmuyor.
 
 {} is not a data date. Give it as YYYY-MM-DD or YYYY-MM-DD HH:MM.
 {} bir veri tarihi değil. YYYY-MM-DD veya YYYY-MM-DD HH:MM olarak verin.
@@ -31698,8 +32190,8 @@ Sheet "{}" cannot be read: {}
 The new data date {} is before the project's data date {}; a sheet can only move it later.
 Yeni veri tarihi {}, projenin veri tarihi {} değerinden önce; bir sayfa onu yalnızca ileri taşıyabilir.
 
-Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
-Yeni veri tarihi {} ile okundu. Uygula, aynı Değişiklikleri İncele içinde önce projenin veri tarihini oraya taşır.
+Compared with the new data date {}. Apply moves the project's data date there first.
+Yeni veri tarihi {} ile karşılaştırıldı. Uygula önce projenin veri tarihini oraya taşır.
 
 Listed twice: the first one ({}, row {}) is read; this one is not.
 İki kez listelenmiş: ilki ({}, satır {}) okunur; bu okunmaz.
@@ -31710,14 +32202,8 @@ Bu projede değil; okunmadı. Ait ise Aktiviteler'de ekleyin.
 Changes, but out of sequence: {}. Kept as reported; Schedule Health lists it for review.{}
 Değişiyor, ancak sıra dışı: {}. Bildirildiği gibi tutulur; Program Sağlığı incelenmesi için listeler.{}
 
-Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
-Sayfadaki notlar her aktivitenin Not Defteri'ne gider. Uygula her değişikliği Değişiklikleri İncele'ye gönderir; orada onaylamadan hiçbir şey değişmez. Sonra Programlayın (F9).
-
-1 resource assignment
-1 kaynak ataması
-
-{} resource assignments
-{} kaynak ataması
+Notes go into each activity's Notebook. Nothing changes until you choose Apply. Then schedule (F9).
+Notlar her aktivitenin Not Defteri'ne eklenir. Uygula'yı seçene kadar hiçbir şey değişmez. Ardından programlayın (F9).
 
 {} {} the activity's actual start, {}, and actual finish, {}.
 {} {} aktivitenin fiili başlangıcını, {}, ve fiili bitişini, {}.
@@ -31730,6 +32216,30 @@ Sayfadaki notlar her aktivitenin Not Defteri'ne gider. Uygula her değişikliği
 
 {} {} actual dates removed.
 {} {} fiili tarihler kaldırıldı.
+
+The Actual Start needs you first: see its row.
+Önce Fiili Başlangıç size ihtiyaç duyuyor: kendi satırına bakın.
+
+{} answered on a phone, at data date {}.
+{} telefondan yanıtladı; veri tarihi {}.
+
+{} answered on a phone. It was asked for at data date {}, and the project is at {} now.
+{} telefondan yanıtladı. Yanıt {} veri tarihinde istendi, proje ise şimdi {} tarihinde.
+
+The project has been saved since this was asked for. The answers are compared with the project as it is now.
+Bu istek gönderildikten sonra proje kaydedildi. Yanıtlar projenin şimdiki haliyle karşılaştırılır.
+
+There is nothing to ask about: no unfinished activity whose progress can be given on a phone.
+Sorulacak bir şey yok: ilerlemesi telefondan bildirilebilecek bitmemiş aktivite yok.
+
+That is {} activities, too many for a phone. Choose at most {}.
+Bu {} aktivite eder, bir telefon için çok fazla. En çok {} tane seçin.
+
+These answers do not belong to this list.
+Bu yanıtlar bu listeye ait değil.
+
+A note is at most {} letters long.
+Bir not en çok {} harf olabilir.
 
 Business Rules
 İş Kuralları
@@ -33303,9 +33813,6 @@ Yenileme tamamlandı
 Critical Method
 Kritik Yöntemi
 
-Physical % Complete
-Fiziksel % Tamamlanma
-
 Double quote ( " )
 Çift tırnak ( " )
 
@@ -34079,9 +34586,6 @@ Total float of {} working days or less, least float first ({})
 
 No other activity has so little float.
 Başka hiçbir aktivitenin bu kadar az bolluğu yok.
-
-In progress
-Devam ediyor
 
 The period ends ({}) before it starts ({}). Swap the two dates.
 Dönem ({}) başlamadan önce ({}) bitiyor. İki tarihi yer değiştirin.
@@ -34928,6 +35432,9 @@ Save current state before summarizing
 
 A fresh summary cannot be computed now: {}
 Şu an yeni bir özet hesaplanamıyor: {}
+
+{} changed
+{} değişti
 
 Unknown summarization period {}; the supported periods are "totals", "week", "month", "quarter", "year" and "financial_period". Nothing was written
 Bilinmeyen özetleme dönemi {}; desteklenen dönemler "totals", "week", "month", "quarter", "year" ve "financial_period". Hiçbir şey yazılmadı
@@ -39348,9 +39855,6 @@ Fiili iş
 Critical remaining work
 Kritik kalan iş
 
-WBS summary
-WBS özeti
-
 Early dates
 Erken tarihler
 
@@ -40556,6 +41060,9 @@ Varsayılan Fiyat / Birim sıfır veya daha büyük, en fazla dört ondalıklı 
 
 WBS notebook {}: the key names a WBS element as wbs:<code>
 {} WBS not defteri: anahtar bir WBS öğesini wbs:<code> olarak belirtir
+
+WBS {}: {}
+WBS {}: {}
 
 Default Rate Type must be from 1 to 5.
 Varsayılan Birim Fiyat Tipi 1 ile 5 arasında olmalıdır.
@@ -44844,6 +45351,84 @@ Project {} is now at revision {}. Reopen the group before scheduling again.
 Exchange template catalog revision mismatch.
 Değişim şablonu kataloğu revizyonu eşleşmiyor.
 
+Give the exercise a name of at most {} letters.
+Alıştırmaya en çok {} harfli bir ad verin.
+
+The answer is a project of its own. The class starts from the other one.
+Çözüm ayrı bir projedir. Sınıf diğerinden başlar.
+
+Everybody here can open every project, so the class would see the answer and each other's work. Turn that off first: it is a switch on your company's Team page.
+Burada herkes her projeyi açabiliyor, bu yüzden sınıf çözümü ve birbirinin çalışmasını görür. Önce bunu kapatın: şirketinizin Ekip sayfasındaki bir anahtardır.
+
+Choose a project to start from that you can open.
+Açabildiğiniz bir başlangıç projesi seçin.
+
+Choose an answer that you can open.
+Açabildiğiniz bir çözüm seçin.
+
+{} also holds data of {}, which the class cannot open. Start from a copy of it without that.
+{0}, sınıfın açamadığı {1} verilerini de içeriyor. Bu veriler olmayan bir kopyasından başlayın.
+
+{} is changed. Copies that were made before stay as they are.
+{} değiştirildi. Daha önce yapılan kopyalar olduğu gibi kalır.
+
+A server holds at most {} exercises. Remove one first.
+Bir sunucu en çok {} alıştırma tutar. Önce birini kaldırın.
+
+{} is there for the class now.
+{} artık sınıfa açık.
+
+{} can open the answer.
+{} çözümü açabilir.
+
+{} people of the class can open the answer.
+Sınıftan {} kişi çözümü açabilir.
+
+This exercise is no longer there.
+Bu alıştırma artık yok.
+
+This is the copy you started.
+Bu, başladığınız kopyadır.
+
+You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
+Burada görüntüleyici lisansınız var; alıştırma ise düzenleyerek yapılır. Öğretmeninizden düzenleyici lisansı isteyin.
+
+No Project ID is free for this copy.
+Bu kopya için boş Proje ID yok.
+
+{} is yours to work on. Press Hand In when you are done.
+{} üzerinde çalışabilirsiniz. Bitince Teslim Et'e basın.
+
+This project is not an exercise of yours.
+Bu proje sizin bir alıştırmanız değil.
+
+{} is closed. Ask {} to open it again.
+{0} kapalı. {1} kişisinden yeniden açmasını isteyin.
+
+You handed this in already, and nothing has changed since.
+Bunu zaten teslim ettiniz ve o zamandan beri hiçbir şey değişmedi.
+
+Handed in again. {} sees this version now.
+Yeniden teslim edildi. {} artık bu sürümü görüyor.
+
+Handed in. {} can see it now.
+Teslim edildi. {} artık görebilir.
+
+It has no dates: press F9 to schedule it, then hand it in again.
+Tarihleri yok: programlamak için F9'a basın, sonra yeniden teslim edin.
+
+The project {} starts from was deleted. Choose Change and give it another one.
+{} alıştırmasının başlangıç projesi silindi. Değiştir'i seçip başka bir proje verin.
+
+{} is open again.
+{} yeniden açık.
+
+{} is closed. Nobody can start it or hand it in.
+{} kapalı. Kimse başlayamaz veya teslim edemez.
+
+{} is removed. The copies stay with the class as ordinary projects.
+{} kaldırıldı. Kopyalar sıradan projeler olarak sınıfta kalır.
+
 Injected fault.
 Enjekte edilen hata.
 
@@ -45432,6 +46017,9 @@ SAM yerel test dinleyicisi http://{} üzerinde
 Could not listen for Ctrl+C: {error}
 Ctrl+C dinlenemedi: {error}
 
+This time zone is not known.
+Bu saat dilimi bilinmiyor.
+
 The project has no issue {}.
 Projede {} sorunu yok.
 
@@ -45470,6 +46058,9 @@ Böyle bir SAM hesabı yok.
 
 The kind is project or account.
 Tür project veya account'tur.
+
+Saved by
+Kaydeden
 
 SAM could not generate secure random bytes.
 SAM güvenli rastgele bayt üretemedi.
@@ -45584,6 +46175,30 @@ Düzenleme Önizlemesinde profil yoktu.
 
 A profile that was to be deleted changed while it was being deleted.
 Silinecek bir profil silinirken değişti.
+
+This question is no longer there.
+Bu soru artık burada değil.
+
+Write who it is for, in at most {} letters.
+Kimin için olduğunu en çok {} harfle yazın.
+
+This project has {} links that work already. Stop the old ones first.
+Bu projenin çalışan {} bağlantısı zaten var. Önce eskilerini durdurun.
+
+The link for {} is ready. Send it to them; it works for {} days.
+{} için bağlantı hazır. Ona gönderin; {} gün çalışır.
+
+The link for {} no longer works.
+{} için bağlantı artık çalışmıyor.
+
+The answers of {} are looked over.
+{} yanıtları incelendi.
+
+There is no answer to this question yet.
+Bu soruya henüz yanıt yok.
+
+Tap Started or Finished first.
+Önce Başladı veya Bitti'ye dokunun.
 
 Apply Actuals can change the scheduling data date
 Fiili Değerleri Uygula programlama veri tarihini değiştirebilir
@@ -47492,6 +48107,9 @@ Dosyada bu gecikmelerin {} tanesini sayacak bir tarih yok, bu yüzden çalışma
 
 {} on a summary task could not be moved to the tasks inside it and left out: the links into {}. Add the logic by hand.
 Özet görevdeki {} içindeki görevlere taşınamadı ve dışarıda bırakıldı: şunlara giden bağlantılar {}. Mantığı elle ekleyin.
+
+1 link
+1 ilişki
 
 {} no usable date and left out: {}.
 {} kullanılabilir bir tarih yoktu ve dışarıda bırakıldı: {}.
@@ -50514,6 +51132,9 @@ Yeni Proje ID'si başarı bildirmedi ({}). Yeniden denemeden önce çalışma al
 The {} record is too large.
 {} kaydı çok büyük.
 
+1 WBS place
+1 WBS yeri
+
 1 date or duration
 1 tarih veya süre
 
@@ -50529,14 +51150,26 @@ SAM oturum açma isteği başlatılamadı.
 Data date: {}\n
 Veri tarihi: {}\n
 
+Delete Relationship...
+İlişkiyi Sil...
+
 Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
 Bu projenin sunucudaki tüm kayıtlı sürümleri, en yeniden başlayarak. Bu pencere yalnızca gösterir: projeyi değiştirmez.
 
 Held by
 Tutan
 
+Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
+Önce veri tarihini {} tarihine taşıyın: sayfanın ilerlemesi o tarihe kadardır. Aynı Değişiklikleri İncele'ye gider; sonra programlayın (F9).
+
 No {}
 {} yok
+
+Not imported: {} ({})
+İçe aktarılmadı: {} ({})
+
+Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
+Sayfadaki notlar her aktivitenin Not Defteri'ne gider. Uygula her değişikliği Değişiklikleri İncele'ye gönderir; orada onaylamadan hiçbir şey değişmez. Sonra Programlayın (F9).
 
 Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
 Proje Aç çalışma alanının projelerini listeler; yalnızca bir portföyün projelerini listelemek için onu seçin. Birden Fazla Proje Aç, bağlantıları ve kaynakları birlikte görünsün diye birkaç projeyi birlikte açar.
@@ -50553,6 +51186,9 @@ Planlayan
 Project: {} {}\n
 Proje: {} {}\n
 
+Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
+Yeni veri tarihi {} ile okundu. Uygula, aynı Değişiklikleri İncele içinde önce projenin veri tarihini oraya taşır.
+
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\nTarayıcıda deneme
 
@@ -50568,11 +51204,11 @@ SAM Oturum Açma
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 SAM son seferde beklenmedik biçimde durdu. Çökme raporu {} konumuna kaydedildi. Hiçbir yere bir şey gönderilmedi.
 
+Save Report...
+Raporu Kaydet...
+
 Saved (UTC)
 Kayıt zamanı (UTC)
-
-Saved by
-Kaydeden
 
 Schedule Health: {}\n
 Program Sağlığı: {}\n
@@ -50589,17 +51225,29 @@ SAM oturumu kapatıldı.
 Submission Pack {}\n
 Sunum Paketi {}\n
 
+The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
+Sayfadaki Fiili Başlangıç {}, bu yüzden bu Kalan henüz alınamıyor: ne yapılacağı için Fiili Başlangıç satırına bakın.
+
+The Actual Start on the sheet {}, so this finish cannot be taken yet: see the Actual Start row for what to do.
+Sayfadaki Fiili Başlangıç {}, bu yüzden bu bitiş henüz alınamıyor: ne yapılacağı için Fiili Başlangıç satırına bakın.
+
 The SAM sign-in request stopped.
 SAM oturum açma isteği durdu.
 
 The XER file for project {} is attached.\n\n
 {} projesinin XER dosyası ektedir.\n\n
 
+The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
+En uzun yol kullanılamıyor: bu proje kritik aktiviteleri toplam bolluğa göre bulur. critical_method programlama seçeneğini longest_path olarak ayarlayıp yeniden programlayın, ardından en uzun yolu okuyun.
+
 The request stopped before the server answered. Close this window and open it again.
 Sunucu yanıt vermeden istek durdu. Bu pencereyi kapatıp yeniden açın.
 
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 Bu sürüm: Kaynak Birimleri ve Fiyatları ile Aktivite Kaynak Maliyetleri'nde tarihli kalan kaynak maliyetleri; ayrı Kaynak Dengeleme önizleme/kabul/dışa aktarma/kurtarma, projeler, WBS, aktiviteler, işaretli çalışma süresi gecikmeli FS/SS/FF/SF ilişkileri, haftalık çalışma vardiyaları ve açık tarihli geçersiz kılmalar, tarihler ve bolluk, revizyon geçmişi, yerel yedekler, SAM proje/CSV alışverişi, asıl dosyanın saklandığı XER içe aktarma ve XER dışa aktarma.
+
+WBS {}{}
+WBS {}{}
 
 {} It is {} now.
 {} Şimdi {}.
@@ -50624,120 +51272,3 @@ Bu sürüm: Kaynak Birimleri ve Fiyatları ile Aktivite Kaynak Maliyetleri'nde t
 
 {} started, {} finished, {} moved on{}
 {} başladı, {} bitti, {} ilerledi{}
-
-The project finishes on {}.
-Proje {} tarihinde bitiyor.
-
-The project still finishes on {}.
-Proje yine {} tarihinde bitiyor.
-
-The project finishes on {}, 1 day later than before ({}).
-Proje {} tarihinde, öncekinden ({}) 1 gün geç bitiyor.
-
-The project finishes on {}, 1 day earlier than before ({}).
-Proje {} tarihinde, öncekinden ({}) 1 gün erken bitiyor.
-
-The project finishes on {}, {} days later than before ({}).
-Proje {0} tarihinde, öncekinden ({2}) {1} gün geç bitiyor.
-
-The project finishes on {}, {} days earlier than before ({}).
-Proje {0} tarihinde, öncekinden ({2}) {1} gün erken bitiyor.
-
-That is after its Must Finish By date, {}.
-Bu, En Geç Bitmesi Gereken tarihinden ({}) sonradır.
-
-No activity finishes on another day.
-Hiçbir aktivitenin bitiş günü değişmiyor.
-
-Finish later: {}. Finish earlier: {}.
-Daha geç biten: {}. Daha erken biten: {}.
-
-Became critical: {}. No longer critical: {}.
-Kritik olan: {}. Artık kritik olmayan: {}.
-
-Show every value that changes ({})
-Değişen tüm değerleri göster ({})
-
-Finish now
-Yeni bitiş
-
-Float before
-Önceki bolluk
-
-Float now
-Yeni bolluk
-
-The {} largest of {} are listed.
-{1} değişiklikten en büyük {0} tanesi listeleniyor.
-
-Scheduled. The finish moved from {} to {}. The new dates show for everybody.
-Programlandı. Bitiş {} tarihinden {} tarihine kaydı. Yeni tarihler herkese görünür.
-
-1 relationship
-1 ilişki
-
-1 duration
-1 süre
-
-1 constraint
-1 kısıt
-
-1 calendar
-1 takvim
-
-1 WBS place
-1 WBS yeri
-
-1 name
-1 ad
-
-{} loops
-{} döngü
-
-{} rates
-{} birim fiyat
-
-1 sheet
-1 sayfa
-
-{} sheets
-{} sayfa
-
-{} highlighted
-{} vurgulu
-
-{} hours
-{} saat
-
-{} bytes
-{} bayt
-
-{} copy
-{} kopyası
-
-{} calendar
-{} takvimi
-
-{} baseline
-{} (temel plan)
-
-{} current
-{} (geçerli)
-
-{} delta
-{} (fark)
-
-{} total
-Toplam: {}
-
-{} unknown
-{} bilinmeyen
-
-{} toolbar
-{} araç çubuğu
-
-{} changed
-{} değişti
-
-1 link
-1 ilişki

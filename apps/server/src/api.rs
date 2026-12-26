@@ -153,7 +153,9 @@ impl FromRequestParts<Store> for Account {
 
 pub(crate) fn router(store: Store) -> Router {
     let api = application_api(store.clone());
-    api.clone().merge(crate::agents::router(store.clone(), api)).merge(crate::live::router(store))
+    let site = crate::cloud_sign_in::config().ok().flatten().map(|config| config.site);
+    api.clone().merge(crate::agents::router(store.clone(), api)).merge(crate::progress_links::router(store.clone())).merge(crate::outside::router(store.clone())).merge(crate::live::router(store))
+.layer(axum::middleware::from_fn(move |request, next| crate::company_home::from_the_site(site.clone(), request, next)))
 }
 
 fn application_api(store: Store) -> Router {
@@ -181,7 +183,24 @@ fn application_api(store: Store) -> Router {
 .route("/api/v1/session/link", post(link_login))
 .route("/api/v1/links/open", post(link_open))
 .route("/api/v1/admin/shares", get(admin_shares))
+.route("/api/v1/admin/week", get(admin_week))
+.route("/api/v1/admin/night", get(admin_night))
+.route("/api/v1/home", get(company_home))
+.route("/api/v1/now", get(right_now))
+.route("/api/v1/pool", get(pool_of_everything))
+.route("/api/v1/standards", get(standards_read))
+.route("/api/v1/projects/{id}/calendar-from", post(calendar_from))
+.route("/api/v1/table-link", get(table_link_read).post(table_link_change))
+.route("/api/v1/projects/{id}/owner-link", get(owner_link_read).post(owner_link_change))
+.route("/api/v1/updates", get(updates_read).post(updates_change))
+.route("/api/v1/admin/update-news", get(admin_update_news))
+.route("/api/v1/organization", get(organization_read).post(organization_change))
+.route("/api/v1/projects/{id}/trend", get(project_trend))
 .route("/api/v1/projects/{id}/sharing", get(sharing_read).post(sharing_change))
+.route("/api/v1/projects/{id}/progress-links", get(progress_links_read).post(progress_links_change))
+.route("/api/v1/projects/{id}/progress-links/{link}", get(progress_link_answers))
+.route("/api/v1/exercises", get(exercises_read).post(exercises_change))
+.route("/api/v1/admin/exercises/{id}", get(exercise_results))
 .route("/api/v1/admin/ldap", get(ldap_read).post(ldap_commit))
 .route("/api/v1/admin/ldap-preview", post(ldap_preview))
 .route("/api/v1/session/logout", post(password_logout))
@@ -1655,7 +1674,7 @@ async fn save_activity_network(
     Ok(project_response(saved))
 }
 
-async fn stage_calendars_request(
+pub(crate) async fn stage_calendars_request(
     store: &Store, account: &Account, id: &str, request: calendars::Request,
 ) -> Result<(SchedulePreview, bool), Failure> {
     let current = store.load(id, account, ProjectAccess::Write).await?.project;
@@ -2316,6 +2335,118 @@ async fn sharing_read(State(store): State<Store>, account: Account, Path(id): Pa
 async fn sharing_change(State(store): State<Store>, account: Account, Path(id): Path<String>, body: Bytes) -> Result<Response, Failure> {
     let change: sam_domain::sharing::Change = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
     Ok(project_response(store.change_sharing(&account, &id, &change).await?))
+}
+
+async fn progress_links_read(State(store): State<Store>, account: Account, Path(id): Path<String>) -> Result<Response, Failure> {
+    Ok(project_response(store.progress_links(&account, &id).await?))
+}
+
+async fn progress_links_change(State(store): State<Store>, account: Account, Path(id): Path<String>, body: Bytes) -> Result<Response, Failure> {
+    let change: sam_commands::lan::ProgressLinkChange = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
+    Ok(project_response(store.change_progress_links(&account, &id, change).await?))
+}
+
+async fn progress_link_answers(State(store): State<Store>, account: Account, Path((id, link)): Path<(String, i64)>) -> Result<Response, Failure> {
+    Ok(project_response(store.progress_link_answers(&account, &id, link).await?))
+}
+
+/// The day the week ends at, and the company's time zone.
+#[derive(serde::Deserialize)]
+struct WeekQuery { today: chrono::NaiveDate, zone: String }
+
+async fn admin_week(State(store): State<Store>, account: Account, Query(query): Query<WeekQuery>) -> Result<Response, Failure> {
+    Ok(project_response(store.week(&account, query.today, &query.zone).await?))
+}
+
+#[derive(serde::Deserialize)]
+struct NightQuery { today: chrono::NaiveDate, zone: String, days: Option<i32> }
+
+async fn admin_night(State(store): State<Store>, account: Account, Query(query): Query<NightQuery>) -> Result<Response, Failure> {
+    Ok(project_response(store.night(&account, query.today, &query.zone, query.days.unwrap_or(1)).await?))
+}
+
+async fn company_home(State(store): State<Store>, account: Account) -> Result<Response, Failure> {
+    Ok(project_response(store.company_home(&account).await?))
+}
+
+#[derive(serde::Deserialize)]
+struct Zone { zone: String }
+
+async fn right_now(State(store): State<Store>, account: Account, Query(Zone { zone }): Query<Zone>) -> Result<Response, Failure> {
+    Ok(project_response(store.right_now(&account, &zone).await?))
+}
+
+#[derive(serde::Deserialize)]
+struct PoolQuery { today: chrono::NaiveDate }
+
+async fn pool_of_everything(State(store): State<Store>, account: Account, Query(PoolQuery { today }): Query<PoolQuery>) -> Result<Response, Failure> {
+    Ok(project_response(store.pool_of_everything(&account, today).await?))
+}
+
+async fn standards_read(State(store): State<Store>, account: Account) -> Result<Response, Failure> {
+    Ok(project_response(store.standards(&account).await?))
+}
+
+async fn calendar_from(State(store): State<Store>, account: Account, Path(id): Path<String>, body: Bytes) -> Result<Response, Failure> {
+    let wanted: crate::standards::Use = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
+    Ok(project_response(store.use_calendar(&account, &id, wanted).await?))
+}
+
+async fn owner_link_read(State(store): State<Store>, account: Account, Path(id): Path<String>) -> Result<Response, Failure> {
+    Ok(project_response(store.owner_link(&account, &id).await?))
+}
+
+async fn owner_link_change(State(store): State<Store>, account: Account, Path(id): Path<String>, body: Bytes) -> Result<Response, Failure> {
+    let change: crate::outside::OwnerChange = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
+    Ok(project_response(store.change_owner_link(&account, &id, &change).await?))
+}
+
+async fn table_link_read(State(store): State<Store>, account: Account) -> Result<Response, Failure> {
+    Ok(project_response(store.table_link(&account, None).await?))
+}
+
+async fn table_link_change(State(store): State<Store>, account: Account, body: Bytes) -> Result<Response, Failure> {
+    let change: crate::outside::TableChange = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
+    Ok(project_response(store.table_link(&account, Some(&change)).await?))
+}
+
+async fn updates_read(State(store): State<Store>, account: Account) -> Result<Response, Failure> {
+    Ok(project_response(store.updates(&account).await?))
+}
+
+async fn updates_change(State(store): State<Store>, account: Account, body: Bytes) -> Result<Response, Failure> {
+    let change: crate::updates::Change = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
+    Ok(project_response(store.change_updates(&account, &change).await?))
+}
+
+async fn admin_update_news(State(store): State<Store>, account: Account) -> Result<Response, Failure> {
+    Ok(project_response(store.update_news(&account).await?))
+}
+
+async fn organization_read(State(store): State<Store>, account: Account) -> Result<Response, Failure> {
+    Ok(project_response(store.organization(&account).await?))
+}
+
+async fn organization_change(State(store): State<Store>, account: Account, body: Bytes) -> Result<Response, Failure> {
+    let change: crate::organization::Change = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
+    Ok(project_response(store.change_organization(&account, &change).await?))
+}
+
+async fn project_trend(State(store): State<Store>, account: Account, Path(id): Path<String>) -> Result<Response, Failure> {
+    Ok(project_response(store.project_trend(&account, &id).await?))
+}
+
+async fn exercises_read(State(store): State<Store>, account: Account) -> Result<Response, Failure> {
+    Ok(project_response(store.read_exercises(&account).await?))
+}
+
+async fn exercises_change(State(store): State<Store>, account: Account, body: Bytes) -> Result<Response, Failure> {
+    let change: sam_commands::exercises::Change = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
+    Ok(project_response(store.change_exercises(&account, &change).await?))
+}
+
+async fn exercise_results(State(store): State<Store>, account: Account, Path(id): Path<i64>) -> Result<Response, Failure> {
+    Ok(project_response(store.exercise_results(&account, id).await?))
 }
 
 async fn admin_shares(State(store): State<Store>, account: Account) -> Result<Response, Failure> {

@@ -99,7 +99,7 @@ impl Store {
     }
 }
 
-async fn save_obs(tx: &Transaction<'_>, actor: &Account, after: &Directory) -> Result<(), Failure> {
+pub(crate) async fn save_obs(tx: &Transaction<'_>, actor: &Account, after: &Directory) -> Result<(), Failure> {
     write_directory(tx, actor, after).await?;
     // Moving or removing elements changes which projects a user's OBS assignment reaches.
     crate::global_security::sync(tx, None).await

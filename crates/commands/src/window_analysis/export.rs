@@ -11,7 +11,27 @@ use std::path::Path;
 
 /// The report as JSON: the same data the command line and the agent operation return.
 pub fn to_json(report: &Report) -> Result<Vec<u8>> {
-    serde_json::to_vec_pretty(report).map_err(|e| e.to_string())
+    serde_json::to_vec_pretty(&without_folders(report)?).map_err(|e| e.to_string())
+}
+
+/// The name of a file without its folders: a report goes to other people, and where a file lies on somebody's computer is not theirs.
+fn file_name(path: &str) -> String { path.rsplit(['/', '\\']).next().filter(|name| !name.is_empty()).unwrap_or(path).to_owned() }
+
+/// A report (a window analysis or a time impact analysis) as it leaves SAM, in a file or as an answer: files by name, without their folders.
+pub fn without_folders(report: &impl serde::Serialize) -> Result<serde_json::Value> {
+    fn names_only(value: &mut serde_json::Value) {
+        match value {
+            serde_json::Value::Object(map) => {
+                if map.get("kind").and_then(|k| k.as_str()) == Some("file") && let Some(serde_json::Value::String(path)) = map.get_mut("path") { *path = file_name(path); }
+                map.values_mut().for_each(names_only);
+            }
+            serde_json::Value::Array(items) => items.iter_mut().for_each(names_only),
+            _ => {}
+        }
+    }
+    let mut value = serde_json::to_value(report).map_err(|e| e.to_string())?;
+    names_only(&mut value);
+    Ok(value)
 }
 
 /// Write the report to a new file; the format follows the extension (.json,.html,.xlsx). Never overwrites.
@@ -103,7 +123,7 @@ fn unit_word(unit: Unit) -> &'static str {
 }
 fn source_text(s: &Source) -> String {
     match s {
-        Source::File { path } => path.clone(),
+        Source::File { path } => file_name(path),
         Source::Revision { project_id, revision } => match revision {
             Some(revision) => trs(format!("Workspace project {project_id}, revision {revision}")),
             None => trs(format!("Workspace project {project_id}, as it is now")),
@@ -425,4 +445,14 @@ pub fn html(report: &Report, path: &Path) -> Result<()> {
 /// Write the report as a workbook, one sheet per section, to a new file.
 pub fn xlsx(report: &Report, path: &Path) -> Result<()> {
     crate::write_new(path, &to_xlsx(report)?)
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_report_names_the_file_and_not_where_it_lies() {
+        for (path, name) in [("C:\\Users\\Ann\\Claims\\June.xer", "June.xer"), ("/home/ann/June.xer", "June.xer"), ("June.xer", "June.xer"), ("D:\\", "D:\\")] { assert_eq!(super::file_name(path), name); }
+        let source = serde_json::json!({"updates": [{"source": {"kind": "file", "path": "C:\\Users\\Ann\\June.xer"}}], "path": [1]});
+        assert_eq!(super::without_folders(&source).unwrap(), serde_json::json!({"updates": [{"source": {"kind": "file", "path": "June.xer"}}], "path": [1]}));
+    }
 }

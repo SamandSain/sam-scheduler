@@ -168,7 +168,7 @@ pub(crate) fn import_tabs(ui: &mut egui::Ui, current: ImportTab, path: &str, sha
         if ui.selectable_label(current == ImportTab::Xml, tr("XML (.xml, .zip)")).clicked() && current != ImportTab::Xml {
             next = Some(Dialog::ImportXml { path: path.to_owned(), context: default_context() });
         }
-        for format in IMPORT_FORMATS.into_iter().filter(|format| (!shared || matches!(format, Format::Xlsx | Format::WbsXlsx)) && *format != Format::Mpx) {
+        for format in IMPORT_FORMATS.into_iter().filter(|format| *format != Format::Mpx) {
             // The standard behaviour offers one Microsoft Project choice and its XML or MPX type in a drop-down on the page.
             let on = current == ImportTab::Other(format) || (format == Format::MspXml && current == ImportTab::Other(Format::Mpx));
             if ui.selectable_label(on, told(format.tab_label())).clicked() && !on {
@@ -383,6 +383,38 @@ fn commit_wbs(
     Ok(format!("Committed {} WBS row changes.", review.changes.len()))
 }
 
+/// Puts a project read from a file on the server, as Copy to Cloud does. An ID the server has already is no reason to stop: the copy
+/// gets the next free one, as in a workspace. The browser sends it as a job and answers `BUSY` until the server has.
+fn put_on_server(origin: &str, document: &ProjectDocument) -> Result<sam_commands::lan::BroughtIn, String> {
+    let client = sam_lan_client::Client::from_env(origin)?;
+    let start = || {
+        let (client, document) = (client.clone(), document.clone());
+        crate::jobs::job!(move {
+            let id = document.input.project.id.clone();
+            let file = sam_commands::Session::new(document)?.export_project_bytes()?;
+            let (mut taken, mut name) = (std::collections::BTreeSet::new(), None::<String>);
+            loop {
+                match crate::jobs::wait!(client.bring_in(file.clone(), name.as_deref())) {
+                    Ok(there) => return Ok::<_, String>(there),
+                    Err(error) if error.status == Some(409) && taken.len() < 50 => {
+                        taken.insert(name.as_deref().unwrap_or(&id).to_lowercase());
+                        name = Some(sam_commands::xer_import_actions::free_copy_id(&taken, &id)?);
+                    }
+                    Err(error) => return Err(error.plain().to_owned()),
+                }
+            }
+        })
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    { start()() }
+    #[cfg(target_arch = "wasm32")]
+    { crate::dialogs::browser_call::call(TO_SERVER, start) }
+}
+
+const NOT_IMPORTED: &str = "Not imported:";
+/// The browser's job that puts a project on the server.
+const TO_SERVER: &str = "project-file-import";
+
 impl Page {
     pub(crate) fn path(&self) -> &str { &self.path }
 
@@ -533,8 +565,8 @@ impl Page {
         }
         wizards::check_path(Direction::Import, path)?;
         let stored = || -> Result<std::collections::BTreeSet<String>, String> {
-            // The browser try-out holds no stored projects: what comes in replaces the open project.
-            if crate::app::in_tryout() {
+            // The browser try-out holds no stored projects: what comes in replaces the open project. A server says itself which IDs it has.
+            if crate::app::in_tryout() || app.import_server().is_some() {
                 return Ok(Default::default());
             }
             Ok(app.store.as_ref().ok_or("No workspace")?.list()?.into_iter().map(|p| p.id).collect())
@@ -573,7 +605,7 @@ impl Page {
                     lines.push(format!("{} resources and {} assignments; notes kept: {} activity notebook notes, {} resource notes",
                         r.resources, r.assignments, r.activity_notes, r.resource_notes));
                 }
-                lines.extend(r.not_imported.iter().map(|(what, n)| format!("Not imported: {what} ({n})")));
+                lines.extend(r.not_imported.iter().map(|(what, n)| format!("{NOT_IMPORTED} {what} ({n})")));
                 if r.calculation_blockers.is_empty() {
                     lines.push("The schedule can be calculated.".into());
                 } else {
@@ -672,7 +704,7 @@ impl Page {
                     out.replacement = Some(next);
                 }
             });
-        } else if let Some(next) = import_tabs(ui, ImportTab::Other(self.format), &self.path, app.lan.active()) {
+        } else if let Some(next) = import_tabs(ui, ImportTab::Other(self.format), &self.path, app.import_server().is_some()) {
             out.replacement = Some(next);
         }
         // The standard Microsoft Project type drop-down.
@@ -706,9 +738,14 @@ impl Page {
         if let Some(preview) = &self.preview {
             let mut change = false;
             match preview {
-                Preview::Single { lines, .. } => lines.iter().for_each(|l| {
-                    ui.label(l);
-                }),
+                Preview::Single { lines, .. } => {
+                    // What SAM has no place for is a long list of the file's own names: one line, which opens.
+                    let (left_out, said): (Vec<&String>, Vec<&String>) = lines.iter().partition(|line| line.starts_with(NOT_IMPORTED));
+                    for line in said { ui.label(told(line)); }
+                    if !left_out.is_empty() {
+                        ui.collapsing(trs(format!("Fields of the file that SAM does not use: {}", left_out.len())), |ui| for line in left_out { ui.label(line[NOT_IMPORTED.len()..].trim()); });
+                    }
+                }
                 Preview::Xlsx { projects, lines, .. } => {
                     lines.iter().for_each(|l| {
                         ui.label(l);
@@ -733,9 +770,21 @@ impl Page {
             }
             let (ok, cancel) = crate::dialogs::footer(ui, "Import Project");
             out.close = cancel;
-            if ok || crate::dialogs::browser_call::working(ui.ctx(), "wbs-commit") {
+            crate::dialogs::browser_call::show_working(ui);
+            if ok || ["wbs-commit", TO_SERVER].iter().any(|job| crate::dialogs::browser_call::working(ui.ctx(), job)) {
                 match preview {
-                    Preview::Single { document, .. } => out.action = Some(Action::ImportDocument(document.clone())),
+                    Preview::Single { document, .. } => match app.import_server() {
+                        Some(origin) => match put_on_server(&origin, document) {
+                            Ok(there) => {
+                                let id = &document.input.project.id;
+                                out.result = Some(Ok(if *id == there.project_id { format!("Created {id}.") } else { format!("{id} is already on the server, so this copy is added as a new project {}.", there.project_id) }));
+                                out.action = Some(Action::OpenShared { origin, id: there.project_id });
+                            }
+                            Err(error) if crate::dialogs::browser_call::is_busy(&error) => {}
+                            Err(error) => out.result = Some(Err(error)),
+                        },
+                        None => out.action = Some(Action::ImportDocument(document.clone())),
+                    },
                     Preview::Xlsx { request, approval, .. } => out.action = Some(Action::CommitLocalWorkbook(Box::new(request.clone()), approval.clone())),
                     Preview::Wbs { request, review, origin } => {
                         out.result = Some(commit_wbs(app, request, review, origin.as_deref(), ui.ctx()))
@@ -760,7 +809,7 @@ impl Page {
         if ok || replaying(ui.ctx()) {
             if exporting {
                 out.result = Some(self.export(app)).filter(|r| !matches!(r, Err(e) if crate::dialogs::browser_call::is_busy(e)));
-            } else if self.format == Format::Xlsx && app.lan.active() {
+            } else if self.format == Format::Xlsx && app.import_server().is_some() {
                 let result = (|| {
                     let path = self.path.trim();
                     wizards::check_path(Direction::Import, path)?;
@@ -793,7 +842,7 @@ impl Page {
         let spec = self.template.trim();
         if spec.is_empty() { return Ok(None); }
         if spec.starts_with("shared:") || spec.starts_with("personal:") {
-            let (origin, _) = app.lan.target();
+            let origin = app.import_server().unwrap_or_else(|| app.lan.target().0);
             if origin.is_empty() { return Err("Choose a template file; catalog templates are not available.".into()); }
             #[cfg(not(target_arch = "wasm32"))]
             return ui_blocking!([sam_commands::exchange_templates::ExcelTemplate] sam_lan_client::Client::from_env(&origin)?.excel_template(spec)).map(Some);
@@ -861,16 +910,14 @@ impl Page {
                         template_field(ui, "Template (file or builtin:NAME)", &mut self.template);
                     }
                 }
-                (Format::Xlsx, false) => {
-                    template_field(ui, "Template (optional)", &mut self.template);
-                    if app.lan.active() {
-                        ui.checkbox(&mut self.replace_shared, tr("Review replacements for matching shared projects"));
-                        ui.end_row();
-                    }
-                }
+                (Format::Xlsx, false) => template_field(ui, "Template (optional)", &mut self.template),
                 _ => {}
             }
         });
+        // Under the fields, not among them: its words would push every field to the right.
+        if !exporting && self.format == Format::Xlsx && app.import_server().is_some() {
+            ui.checkbox(&mut self.replace_shared, tr("Review replacements for matching shared projects"));
+        }
         if !exporting && self.format != Format::WbsXlsx {
             ui.add_space(crate::layout::SP_SM);
             crate::theme::strong(ui, tr("Local calculation choices"));

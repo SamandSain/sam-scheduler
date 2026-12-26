@@ -9,10 +9,7 @@ fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     let out = PathBuf::from(env::var_os("OUT_DIR").expect("cargo sets OUT_DIR"));
     let browser = env::var("CARGO_CFG_TARGET_ARCH").is_ok_and(|arch| arch == "wasm32");
-    let every_script = env::var_os("CARGO_FEATURE_EVERY_SCRIPT").is_some();
     let mut files: Vec<PathBuf> = fs::read_dir("lang").expect("the lang folder").flatten().map(|entry| entry.path()).filter(|path| path.extension().is_some_and(|e| e == "txt")).collect();
-    // A browser gives SAM no font for these scripts, and SAM brings none yet: their letters would be empty boxes.
-    if browser && !every_script { files.retain(|path| !["zh-CN", "zh-TW", "ja", "ko"].iter().any(|code| path.file_stem().is_some_and(|stem| stem == *code))); }
     files.sort();
     let mut languages: Vec<(String, String)> = files
 .iter()

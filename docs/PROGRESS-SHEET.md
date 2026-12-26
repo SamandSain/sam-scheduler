@@ -1,6 +1,6 @@
 # Progress sheet
 
-File > Export Progress Sheet... and File > Import Progress Sheet... take the field's progress through an Excel workbook.
+File > Export Progress Sheet... and File > Import Progress Sheet... take the field's progress through an Excel workbook. For a project on a SAM server the site can also answer on a phone: [Progress by phone](PROGRESS-BY-PHONE.md).
 
 Code: `crates/commands/src/progress_sheet/`. Command line: `sam-scheduler progress-sheet export | preview | apply`. Agent operations: `progress_sheet.export`, `progress_sheet.preview`, and apply through the agent's Preview / Commit. Desktop: `apps/desktop/src/progress_sheet_ui.rs`.
 

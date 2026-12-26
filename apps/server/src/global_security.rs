@@ -60,17 +60,23 @@ pub(crate) async fn allows(tx: &Transaction<'_>, account: &Account, lock: bool) 
 }
 
 /// The responsible manager each project names (its `project` key), from the head revisions.
-async fn managers(tx: &Transaction<'_>) -> Result<BTreeMap<String, String>, Failure> {
+pub(crate) async fn managers(tx: &Transaction<'_>) -> Result<BTreeMap<String, String>, Failure> {
     let rows = tx
 .query(
-            "SELECT p.project_id, r.state_payload FROM sam_projects p
-             JOIN sam_project_revisions r ON (r.project_id, r.revision) = (p.project_id, p.head_revision)",
-            &[],
+            // What the list of projects keeps about a version (store/catalog.rs) says it; otherwise the project itself is read.
+            "SELECT p.project_id, CASE WHEN kept.project_id IS NULL THEN r.state_payload END, kept.line->>'manager' FROM sam_projects p
+             JOIN sam_project_revisions r ON (r.project_id, r.revision) = (p.project_id, p.head_revision)
+             LEFT JOIN sam_project_listing kept ON (kept.project_id, kept.revision, kept.format) = (p.project_id, p.head_revision, $1)",
+            &[&crate::store::LISTING_FORMAT],
 )
 .await?;
     let mut out = BTreeMap::new();
     for row in rows {
-        let state: Value = serde_json::from_slice(row.get::<_, &[u8]>(1))?;
+        let Some(payload) = row.get::<_, Option<&[u8]>>(1) else {
+            if let Some(m) = row.get::<_, Option<String>>(2) { out.insert(row.get::<_, String>(0), m); }
+            continue;
+        };
+        let state: Value = serde_json::from_slice(payload)?;
         if let Some(m) = state.pointer("/document/project_record/responsible_managers/project").and_then(Value::as_str) {
             out.insert(row.get::<_, String>(0), m.to_owned());
         }
@@ -157,6 +163,7 @@ impl Store {
         let directory = crate::obs::load_directory(&tx).await?;
         let obs: BTreeSet<String> = directory.nodes.keys().cloned().collect();
         let after = before.apply(change, &accounts, &profiles, &obs).map_err(Failure::Invalid)?;
+        for place in &change.add_user_obs { crate::seats::require_profile_fits(&tx, &place.account, &place.profile).await?; }
         let affected_projects = if before.user_obs != after.user_obs { Some(managers(&tx).await?) } else { None };
         let preview_sha256 = sam_domain::sha256(&serde_json::to_vec(&(
             "global-security", &actor.id, change, &after, directory.revision, &affected_projects,

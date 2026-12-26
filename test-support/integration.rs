@@ -317,6 +317,15 @@ impl Bench {
     pub fn head(&self) -> i64 {
         self.read().load(&self.id).unwrap_or_else(|e| panic!("load {}: {e}", self.id)).revision
     }
+    /// A copy of the workspace to try something on. A backup comes without SAM's journal mode, which the first opening for writing
+    /// gives a file: done here, so that `fingerprint` shows only what was tried.
+    fn copy_of_it(&self, what: &str, name: &str) -> PathBuf {
+        let db = self.fresh_path(name, "db");
+        self.read().backup(&db).unwrap_or_else(|e| panic!("{what}: back up the workspace: {e}"));
+        drop(Workspace::open(&db).unwrap_or_else(|e| panic!("{what}: open the copy: {e}")));
+        db
+    }
+
     pub fn fingerprint(&self) -> String {
         fingerprint(&self.db)
     }
@@ -506,8 +515,7 @@ impl Bench {
     /// - another actor takes the project's exclusive lock after the Preview: Commit refuses, the file is unchanged.
     pub fn safety(&self, what: &str, preview: impl Fn(&Session, &Workspace) -> Result<ReviewPreview, String>) {
         for case in ["preview-commit-reopen", "edited-after-preview", "stale-revision", "lost-permission"] {
-            let db = self.fresh_path(&format!("safety-{case}"), "db");
-            self.read().backup(&db).unwrap_or_else(|e| panic!("{what}: back up the workspace: {e}"));
+            let db = self.copy_of_it(what, &format!("safety-{case}"));
             let start = fingerprint(&db);
             let head = Workspace::open_read_only(&db).unwrap().load(&self.id).unwrap().revision;
             let (mut session, first) = {
@@ -595,8 +603,7 @@ impl Bench {
     /// The write-safety cases of one directly applied change, each on its own verified backup of this workspace.
     fn direct_safety(&self, what: &str, command: Command) {
         for case in ["edit-commit-reopen", "stale-revision", "lost-permission"] {
-            let db = self.fresh_path(&format!("direct-safety-{case}"), "db");
-            self.read().backup(&db).unwrap_or_else(|e| panic!("{what}: back up the workspace: {e}"));
+            let db = self.copy_of_it(what, &format!("direct-safety-{case}"));
             let start = fingerprint(&db);
             let head = Workspace::open_read_only(&db).unwrap().load(&self.id).unwrap().revision;
             let mut session = Session::open(&Workspace::open_read_only(&db).unwrap(), &self.id).unwrap_or_else(|e| panic!("{what}: open: {e}"));
@@ -647,8 +654,7 @@ impl Bench {
         lock: bool,
 ) {
         let copy = |case: &str| {
-            let db = self.fresh_path(&format!("approval-{case}"), "db");
-            self.read().backup(&db).unwrap_or_else(|e| panic!("{what}: back up the workspace: {e}"));
+            let db = self.copy_of_it(what, &format!("approval-{case}"));
             db
         };
         // Preview writes nothing and is repeatable; Commit saves.

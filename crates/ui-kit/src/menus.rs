@@ -25,7 +25,7 @@ pub const OUTSIDE_UI: bool = false;
 
 /// The commands of SAM's own shared server that this release offers (while [`SHARED_SERVER_UI`] is `true`).
 pub const fn server_only(cmd: Cmd) -> bool {
-    matches!(cmd, Cmd::OpenShared | Cmd::Share | Cmd::ManageAccounts | Cmd::ProjectAccess)
+    matches!(cmd, Cmd::OpenShared | Cmd::Share | Cmd::ProgressLinks | Cmd::ManageAccounts | Cmd::ProjectAccess)
 }
 
 /// The shared server's commands kept for a later round ([`LATER_SERVER_UI`]).
@@ -256,6 +256,8 @@ pub enum Cmd {
     ExportProgressSheet,
     /// File > Import Progress Sheet... (0.4, progress update): the filled workbook, every change through Review Changes.
     ImportProgressSheet,
+    /// File > Progress by Phone...: a link for the site, on a project of a SAM server.
+    ProgressLinks,
     /// Enterprise > Project Portfolios... (STRUCTURE-002).
     ProjectPortfolios,
     /// File > Select Project Portfolio....
@@ -729,6 +731,7 @@ pub const FILE: &[Entry] = &[
     // wizard asks for an open project on the Project path.
     item("Export...", Cmd::Export, When::OpenOrProjects),
     item("Export Progress Sheet...", Cmd::ExportProgressSheet, When::Open),
+    item("Progress by Phone...", Cmd::ProgressLinks, When::Open),
     item("Send Project...", Cmd::SendProject, When::Open),
     item("Import Codes from XER...", Cmd::ImportCodesXer, When::Open),
     item("Import Codes from XML...", Cmd::ImportCodesXml, When::Open),

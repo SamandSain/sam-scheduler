@@ -108,7 +108,7 @@ pub fn check(request: &Request, workspace: Option<&Path>) -> Result<Vec<String>>
     Ok(refusals(request, &loaded.document))
 }
 
-fn hours_per_day(doc: &ProjectDocument, calendar: Option<&str>) -> Option<i64> {
+pub(crate) fn minutes_per_day(doc: &ProjectDocument, calendar: Option<&str>) -> Option<i64> {
     let cal = match calendar {
         Some(id) => measure::find_calendar(doc, id)?,
         None => &doc.input.calendar,
@@ -192,7 +192,7 @@ fn refusals(request: &Request, doc: &ProjectDocument) -> Vec<String> {
             out.push(format!("{id} has a duration of {} working days. Give it more than 0.", a.duration_days));
         }
         if let Some(c) = a.calendar.as_deref()
-            && hours_per_day(doc, Some(c)).is_none()
+            && minutes_per_day(doc, Some(c)).is_none()
         {
             out.push(format!("{id} uses the calendar {c}, which the update does not have. Its calendars are: {}. Give the ID, the number or the name of one of them.", measure::calendar_choices(doc)));
         }
@@ -240,7 +240,7 @@ fn refusals(request: &Request, doc: &ProjectDocument) -> Vec<String> {
         }
     }
     if let Some(c) = request.calendar.as_deref()
-        && hours_per_day(doc, Some(c)).is_none()
+        && minutes_per_day(doc, Some(c)).is_none()
     {
         out.push(format!("The calendar {c} is not in the update, so working days cannot be counted on it. Its calendars are: {}. Give the ID, the number or the name of one of them.", measure::calendar_choices(doc)));
     }
@@ -336,7 +336,7 @@ fn with_fragment(doc: &ProjectDocument, request: &Request) -> Result<(Session, V
     let default_calendar = doc.input.calendar.id.clone();
     for a in &request.fragment.activities {
         let calendar = calendar_id_of(doc, a.calendar.as_deref());
-        let per_day = hours_per_day(doc, Some(&calendar)).ok_or_else(|| format!("{} uses the calendar {calendar}, which the update does not have.", a.id))?;
+        let per_day = minutes_per_day(doc, Some(&calendar)).ok_or_else(|| format!("{} uses the calendar {calendar}, which the update does not have.", a.id))?;
         let minutes = (a.duration_days * per_day as f64).round() as u32;
         session.execute(Command::UpsertActivityPrecise {
             previous_id: None,
@@ -358,7 +358,7 @@ fn with_fragment(doc: &ProjectDocument, request: &Request) -> Result<(Session, V
         }
         // A lag is counted in the working days of the successor's calendar.
         let calendar = session.document().input.activities.iter().find(|a| a.id == t.successor).map(|a| a.calendar.clone());
-        let per_day = hours_per_day(doc, calendar.as_deref()).unwrap_or(8 * 60);
+        let per_day = minutes_per_day(doc, calendar.as_deref()).unwrap_or(8 * 60);
         session.execute(Command::AddRelationshipPrecise {
             predecessor: t.predecessor.clone(),
             successor: t.successor.clone(),
@@ -399,7 +399,7 @@ fn row_lists(request: &Request, doc: &ProjectDocument, measure: &Measure) -> (Ve
 .iter()
 .map(|a| {
             let calendar = calendar_id_of(doc, a.calendar.as_deref());
-            let per_day = hours_per_day(doc, Some(&calendar)).unwrap_or(8 * 60);
+            let per_day = minutes_per_day(doc, Some(&calendar)).unwrap_or(8 * 60);
             // Shown in days of the activity's own calendar.
             let minutes = (a.duration_days * per_day as f64).round() as i64;
             ActivityRow { id: a.id.clone(), name: a.name.clone(), duration: Span { minutes, days: a.duration_days }, calendar }

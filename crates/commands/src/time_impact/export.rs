@@ -10,7 +10,7 @@ use std::path::Path;
 
 /// The report as JSON: the same data the command line and the agent operation return.
 pub fn to_json(report: &Report) -> Result<Vec<u8>> {
-    serde_json::to_vec_pretty(report).map_err(|e| e.to_string())
+    serde_json::to_vec_pretty(&crate::window_analysis::export::without_folders(report)?).map_err(|e| e.to_string())
 }
 
 /// Write the report to a new file; the format follows the extension (.json,.html,.xlsx,.pdf). Never overwrites.

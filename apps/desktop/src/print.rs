@@ -818,7 +818,9 @@ pub fn legend(gantt: &GanttSettings) -> Vec<(String, [u8; 3], bool)> {
 .map(|k| {
             let bar = gantt.resolved(k);
             let color = crate::compat_pickers::parse_hex(&bar.color).unwrap_or(INK);
-            (bar.name, color, bar.shape != BarShape::Bar)
+            // A bar's own name prints in the language SAM speaks; a name a person gave it stays.
+            let own = k.compat_name() == Some(bar.name.as_str()) || k.label() == bar.name;
+            (if own { told(bar.name).into_owned() } else { bar.name }, color, bar.shape != BarShape::Bar)
         })
 .collect()
 }
@@ -835,10 +837,12 @@ pub struct Fields<'a> {
     pub page: usize,
     pub pages: usize,
 }
+const PAGE_LINE: &str = "Page [page_number] of [total_pages]";
 /// A Text/Logo line with the standard fields filled in; a field SAM does not know prints nothing.
 pub fn fill_fields(text: &str, f: &Fields) -> String {
     let mut out = String::new();
-    let mut rest = text;
+    // The standard page number line speaks SAM's language, as `expand` has it; a line a person wrote stays.
+    let mut rest = if text == PAGE_LINE { tr(text) } else { text };
     while let Some(open) = rest.find('[') {
         out.push_str(&rest[..open]);
         let after = &rest[open + 1..];
@@ -1876,7 +1880,7 @@ fn job_of<'a>(report: &'a ActivityReport, rows: &'a Rows, collapsed: &'a BTreeSe
         project_id: &report.project_id,
         layout_name,
         // The standard [filter_list] reads "TASK filter: All Activities" with no filter chosen.
-        filter: format!("TASK filter: {}", report.layout.applied_filter_name().filter(|n| !n.is_empty()).unwrap_or("All Activities")),
+        filter: trs(format!("TASK filter: {}", report.layout.applied_filter_name().filter(|n| !n.is_empty()).unwrap_or(tr("All Activities")))),
         time,
     }
 }
@@ -2557,6 +2561,18 @@ pub(crate) mod tests {
         let f = Fields { project: "Tower", project_id: "T-1", layout: "Classic", filter: "All Activities", data_date: "2026-01-05 08:00", date: "23-Nov-26", time: "09:05 PM", page: 2, pages: 7 };
         assert_eq!(fill_fields("[project_name] / [layout_name] / Page [page_number] of [total_pages] [date] [time] [unknown]", &f), "Tower / Classic / Page 2 of 7 23-Nov-26 09:05 PM ");
         assert_eq!(fill_fields("[filter_list]", &f), "All Activities");
+        // The standard page line and the bars' own names print in the language SAM speaks; what a person wrote stays.
+        crate::lang::speak("de");
+        let (page, own) = (fill_fields(PAGE_LINE, &f), fill_fields("Page [page_number]", &f));
+        let mut gantt = sam_domain::layouts::GanttSettings::default();
+        let bars = legend(&gantt);
+        gantt.bars.entry(sam_domain::layouts::BarKind::Actual).or_default().name = Some("My done work".into());
+        let named = legend(&gantt);
+        crate::lang::speak("en");
+        assert!(page.contains('2') && page.contains('7') && !page.starts_with("Page"), "{page}");
+        assert_eq!(own, "Page 2");
+        assert!(bars.iter().all(|b| !["Actual Work", "Remaining Work", "Critical Remaining Work"].contains(&b.0.as_str())), "{bars:?}");
+        assert!(named.iter().any(|b| b.0 == "My done work"));
     }
 
     /// A picture prints from a JPEG (passed through as DCT data) or an 8-bit grey or RGB PNG; others are not read.

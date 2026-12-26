@@ -3,12 +3,14 @@
 //! dialogs and writes nothing itself. From help (Welcome dialog box), to be confirmed by the
 //! interface inventory. SAM's own labels.
 //!
-//! Not built: The standard Open Last, which needs a record of the last project used; SAM keeps none yet.
-use crate::lang::tr;
+//! The project opened last comes first, by its name: one of this workspace, or one on a server (recent_projects.rs keeps both
+//! between sessions).
+use crate::lang::{tr, trs};
 use eframe::egui;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Choice {
+    Last,
     New,
     Open,
     OpenShared,
@@ -21,14 +23,18 @@ pub(crate) fn wanted(project_open: bool, other_window: bool, preference: Option<
     !project_open && !other_window && preference.unwrap_or(true)
 }
 
-pub(crate) fn show(ui: &mut egui::Ui, has_projects: bool) -> Option<Choice> {
+pub(crate) fn show(ui: &mut egui::Ui, has_projects: bool, last: Option<&str>) -> Option<Choice> {
     crate::theme::heading(ui, "Welcome to SAM Scheduler");
     crate::kit::rule(ui);
     let mut choice = None;
-    // The three ways in are one width, stacked; Close and Help stand in the dialog's button column (r13-uiwalk: the choices
+    // The ways in are one width, stacked; Close and Help stand in the dialog's button column (r13-uiwalk: the choices
     // were three different widths and Help stood alone far to the right).
     let size = egui::vec2(280., 30.);
     ui.add_space(crate::layout::SP_XS);
+    if let Some(name) = last {
+        let icon = crate::icons::atom(crate::kit::icon_for("Open an existing project…").unwrap_or(crate::icons::IconId::LayoutOpen), 16.);
+        if ui.add_sized(size, egui::Button::new((icon, trs(format!("Open {name}")))).truncate()).on_hover_text(name).clicked() { choice = Some(Choice::Last); }
+    }
     if ui.add_sized(size, crate::kit::cmd("Create a new project…")).clicked() {
         choice = Some(Choice::New);
     }

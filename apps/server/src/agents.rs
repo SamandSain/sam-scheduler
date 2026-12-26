@@ -31,12 +31,15 @@ use std::{
 };
 use tokio_postgres::Transaction;
 
+/// Requests of the last minute by address, for what asks for no sign-in.
+pub(crate) type Limits = Arc<Mutex<HashMap<Option<IpAddr>, (Instant, u32)>>>;
+
 #[derive(Clone)]
 struct Service {
     store: Store,
     api: Router,
     previews: Arc<Mutex<HashMap<String, (Instant, sam_agent::PreviewCache)>>>,
-    limits: Arc<Mutex<HashMap<Option<IpAddr>, (Instant, u32)>>>,
+    limits: Limits,
 }
 
 pub(crate) fn router(store: Store, api: Router) -> Router {
@@ -95,8 +98,8 @@ fn origin(headers: &HeaderMap) -> Result<String, Failure> {
     Ok(value)
 }
 
-fn within_limit(service: &Service, ip: Option<IpAddr>) -> bool {
-    let Ok(mut limits) = service.limits.lock() else {
+pub(crate) fn within_limit(limits: &Limits, ip: Option<IpAddr>, most: u32) -> bool {
+    let Ok(mut limits) = limits.lock() else {
         return false;
     };
     limits.retain(|_, (time, _)| time.elapsed() < Duration::from_secs(60));
@@ -105,7 +108,7 @@ fn within_limit(service: &Service, ip: Option<IpAddr>) -> bool {
     }
     let (_, count) = limits.entry(ip).or_insert_with(|| (Instant::now(), 0));
     *count = count.saturating_add(1);
-    *count <= 60
+    *count <= most
 }
 
 async fn protect(
@@ -141,7 +144,7 @@ async fn protect(
             }
             Err(e) => e.into_response(),
         }
-    } else if !within_limit(&service, ip) {
+    } else if !within_limit(&service.limits, ip, 60) {
         StatusCode::TOO_MANY_REQUESTS.into_response()
     } else {
         next.run(request).await

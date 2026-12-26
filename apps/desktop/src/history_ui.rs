@@ -23,10 +23,10 @@ const OLDER: &str = "This server is older than your SAM. It lists the versions, 
 const LOOK: usize = 30;
 const STOPPED: &str = "The request stopped before the server answered. Try again.";
 
-type Answer<T> = Receiver<Result<T, String>>;
+pub(crate) type Answer<T> = Receiver<Result<T, String>>;
 
 /// The answer of a call once it is there. A call that ended without one says so.
-fn heard<T>(slot: &mut Option<Answer<T>>) -> Option<Result<T, String>> {
+pub(crate) fn heard<T>(slot: &mut Option<Answer<T>>) -> Option<Result<T, String>> {
     let answer = match slot.as_ref()?.try_recv() {
         Ok(answer) => answer,
         Err(TryRecvError::Empty) => return None,
@@ -90,7 +90,6 @@ fn day_name(day: chrono::NaiveDate, today: chrono::NaiveDate) -> String {
 }
 
 /// A server's UTC time as people say it: "today at 2:31 PM".
-#[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn when_text(utc: &str) -> String { local(utc).map_or_else(String::new, |at| said_at(at)) }
 
 fn said_at(at: chrono::NaiveDateTime) -> String {
@@ -117,7 +116,7 @@ pub(crate) fn in_short(line: &HistoryLine, changes: Option<&Result<Option<Versio
 }
 
 /// A value as this person reads dates: a date alone, or at the end ("Start On or After 2027-01-05 08:00").
-fn value(text: &str) -> String {
+pub(crate) fn value(text: &str) -> String {
     let is_date = |t: &str| t.len() >= 10 && chrono::NaiveDate::parse_from_str(&t[..10], "%Y-%m-%d").is_ok();
     if text.is_ascii() {
         for length in [16, 10] {

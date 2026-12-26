@@ -252,6 +252,30 @@ impl Store {
         Ok(CopyReceipt { project: id.to_owned(), revision: 1, source: request.source.clone(), source_revision: staged.preview.source_revision })
     }
 
+    /// A whole copy of `source` for `account`, who need not be able to open it: the caller has decided that they get one
+    /// (exercises.rs) and holds BATCH_LOCK.
+    pub(crate) async fn copy_for(tx: &Transaction<'_>, account: &Account, source: &str, new_id: &str, new_name: &str) -> Result<(), Failure> {
+        let row = tx.query_opt(
+            "SELECT p.head_revision, r.state_payload FROM sam_projects p JOIN sam_project_revisions r ON (r.project_id, r.revision) = (p.project_id, p.head_revision)
+             WHERE p.project_id = $1 AND p.converted_into IS NULL FOR SHARE OF p", &[&source]).await?.ok_or(Failure::NotFound)?;
+        let revision: i64 = row.get(0);
+        let state: ProjectState = serde_json::from_slice(&super::xer_sources::materialize(tx, row.get(1)).await?)?;
+        let (id, name) = (new_id.to_owned(), new_name.to_owned());
+        let copy = tokio::task::spawn_blocking(move || sam_commands::exercises::own_copy(&state, &id, &name))
+.await.map_err(Failure::internal)?.map_err(Failure::Invalid)?;
+        admit(&copy)?;
+        if !insert_initial_project(tx, new_id, &serde_json::to_vec(&copy)?).await? { return Err(Failure::ProjectIdTaken(new_id.into())); }
+        tx.execute("UPDATE sam_project_revisions SET editor_account_id = $2 WHERE project_id = $1 AND revision = 1", &[&new_id, &account.id]).await?;
+        tx.execute("INSERT INTO sam_project_memberships (project_id, account_id, profile) VALUES ($1, $2, 'Editor')", &[&new_id, &account.id]).await?;
+        crate::team_access::project(tx, Some(new_id)).await?;
+        crate::global_security::sync(tx, Some((new_id, &copy))).await?;
+        let placed = eps::place_copied_project(tx, source, new_id).await?.is_some();
+        tx.execute(
+            "INSERT INTO sam_project_copy_log (action, project_id, source_project_id, project_name, account_id, revision, detail) VALUES ('copy', $1, $2, $3, $4, 1, $5)",
+            &[&new_id, &source, &new_name, &account.id, &json!({"source_revision": revision, "placed": placed, "exercise": true})]).await?;
+        Ok(())
+    }
+
     /// What a delete would remove and every reason it is refused; deletes nothing. Server administrators only.
     pub(crate) async fn preview_project_delete(&self, account: &Account, request: &DeleteRequest) -> Result<DeletePreview, Failure> {
         let mut client = self.pool.get().await?;

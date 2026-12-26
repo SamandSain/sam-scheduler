@@ -598,6 +598,7 @@ fn command_icon(cmd: Cmd, caption: &str, list: &[Entry]) -> Option<IconId> {
         Cmd::SubmissionPack => I::Send,
         Cmd::ExportProgressSheet => I::Export,
         Cmd::ImportProgressSheet => I::Import,
+        Cmd::ProgressLinks => I::Send,
         Cmd::JobServices => I::Jobs,
         // Batch Reports is a Reports window family command (no icon of its own captured): the Reports icon.
         Cmd::Reports | Cmd::ReportsView | Cmd::BatchReports => I::Reports,

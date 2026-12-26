@@ -47,13 +47,13 @@ impl Client {
     }
 
     pub async fn preview_exchange_template(&self, request: &Request) -> Result<Preview, RequestError> {
-        self.admin_post("/api/v1/exchange-templates-preview", request).await
+        self.server_post("/api/v1/exchange-templates-preview", request).await
     }
 
     pub async fn commit_exchange_template(
         &self,
         approval: &PreviewCommit<Request>,
 ) -> Result<Preview, RequestError> {
-        self.admin_post("/api/v1/exchange-templates", approval).await
+        self.server_post("/api/v1/exchange-templates", approval).await
     }
 }

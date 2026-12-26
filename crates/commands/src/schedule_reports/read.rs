@@ -19,7 +19,7 @@ const FILE_FLAG: &str = "driving_path_flag";
 
 /// One activity as the reports read it.
 #[derive(Clone, Debug)]
-pub(super) struct Act {
+pub(crate) struct Act {
     pub id: String,
     pub name: String,
     pub wbs: String,
@@ -53,7 +53,7 @@ impl Act {
 }
 
 /// One calculated update (the project, or its baseline).
-pub(super) struct View {
+pub(crate) struct View {
     pub acts: Vec<Act>,
     pub finish: Option<String>,
 }
@@ -69,7 +69,7 @@ fn text(v: &str) -> Option<String> {
     (!v.is_empty()).then(|| v.to_owned())
 }
 
-pub(super) fn view_of(doc: &ProjectDocument, calc: &CalculatedSchedule) -> View {
+pub(crate) fn view_of(doc: &ProjectDocument, calc: &CalculatedSchedule) -> View {
     let results: BTreeMap<&str, &BTreeMap<String, String>> = calc.activities.iter().map(|r| (r.key.activity.as_str(), &r.values)).collect();
     let membership = |key: &str| {
         let flags: Vec<Option<bool>> = doc

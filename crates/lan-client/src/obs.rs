@@ -59,7 +59,9 @@ impl Client {
 )));
             }
         }
-        self.admin_post(path, &body).await.map_err(|mut error| {
+        // A workbook is anybody's to send; XER and XML go to the administration's addresses.
+        let sent = if path.starts_with("/api/v1/admin/") { self.admin_post(path, &body).await } else { self.server_post(path, &body).await };
+        sent.map_err(|mut error| {
             // A lost commit reply cannot tell us whether the write succeeded.
             if path.ends_with("-preview") || matches!(error.status, Some(400..=499)) {
                 error.message = sam_domain::file_messages::nothing_saved(error.message);

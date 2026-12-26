@@ -56,6 +56,8 @@ mod display_menu;
 mod categories_ui;
 mod live_ui;
 mod share_ui;
+mod exercises_ui;
+mod progress_links_ui;
 mod history_ui;
 #[cfg(not(target_arch = "wasm32"))]
 mod cloud_places_ui;
@@ -429,6 +431,10 @@ fn main() {
                 eframe::WebOptions::default(),
                 Box::new(|cc| {
                     theme::install(&cc.egui_ctx);
+                    sam_commands::report_page::find_script_font_with(font_faces::script_font_file);
+                    font_faces::browser::bring_with(|file| wasm_bindgen_futures::spawn_local(async move {
+                        if let Ok(bytes) = browser_storage::fetch_bytes(&format!("fonts/{file}")).await { font_faces::browser::arrived(file, bytes); }
+                    }));
                     accessibility::start_language(Some(&cc.egui_ctx));
                     let mut app = app::App::new(std::path::PathBuf::new());
                     // The browser has no local workspace: SAM starts at the sign-in to the page's own SAM server,

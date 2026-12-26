@@ -26,6 +26,16 @@ When an AI app starts OAuth sign-in with an HTTPS address as its client ID, the 
 
 SAM connects directly to a public IPv4 address for that host. It blocks private, loopback and link-local addresses and follows no redirects. The request has a five-second timeout. SAM waits up to eight seconds including the address lookup and rejects documents larger than 32 KiB.
 
+## Links that open without an account
+
+On a SAM server, people who may edit a project can make links that need no account. Whoever has a link sees what it shows, and none of them shows costs or resources.
+
+- **Progress by phone** shows the project's name and, for the activities it asks about, their names, WBS and dates. The server keeps the name you wrote for the person, and their answers and notes. The link ends after 14 days, or with Stop Link.
+- **The owner's page** shows the project's name, its dates, its milestones and how far the work is. It works until somebody stops it.
+- **Tables for Excel** list the activities, milestones, dates, progress, float and checks of the projects their maker may open, and who last saved each one. They work until their maker stops them.
+
+The two pages load nothing from any other address and set no cookies.
+
 ## Check it yourself
 
 - The code that makes network connections is in `crates/lan-client` (the shared server, the sign-in and SAM Cloud), `crates/storage` (SQL Server reading) and `apps/server`.

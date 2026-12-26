@@ -12,6 +12,7 @@ mod types;
 pub mod apply;
 pub mod export;
 pub mod import;
+pub mod phone;
 pub use types::*;
 
 use crate::{Command, Session};

@@ -3,7 +3,7 @@
 # Usage: build-mac-cloud.sh VERSION [FOLDER]; FOLDER holds src/ and target/ (default ~/sam-build). Output: FOLDER/out-cloud/
 set -e
 . ~/.cargo/env
-VER=${1:-0.5.0}; B=${2:-~/sam-build}; SRC=$B/src; OUT=$B/out-cloud; export CARGO_TARGET_DIR=$B/target
+VER=${1:-0.5.1}; B=${2:-~/sam-build}; SRC=$B/src; OUT=$B/out-cloud; export CARGO_TARGET_DIR=$B/target
 cd "$SRC"; nice -n 19 cargo build -j 4 --release --locked -p sam-cloud
 rm -rf "$OUT"; mkdir -p "$OUT"; cd "$OUT"
 APP="SAM Cloud.app"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"

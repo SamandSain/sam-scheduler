@@ -381,6 +381,9 @@ voorganger en opvolger
 &Change
 &Wijzigen
 
+{}: not summarized: {}
+{}: niet samengevat: {}
+
 &Schedule
 &Doorrekenen
 
@@ -2799,6 +2802,9 @@ Automatisch nummeren niet beschikbaar: {}. Voer handmatig een activiteit-ID in o
 Reset All Toolbars
 Alle werkbalken herstellen
 
+{} toolbar
+Werkbalk {}
+
 ID or name
 ID of naam
 
@@ -2819,6 +2825,15 @@ Open één project afzonderlijk om het te delen.
 
 Only a project on your SAM server can be shared. File > Export sends a copy of this one.
 Alleen een project op uw SAM-server kan worden gedeeld. Bestand > Exporteren verstuurt een kopie van dit project.
+
+You can look at this project and not change it.
+U kunt dit project bekijken, maar niet wijzigen.
+
+Open one project by itself to ask for its progress.
+Open één project afzonderlijk om de voortgang ervan op te vragen.
+
+Progress by phone needs a project on a SAM server, so the site can reach it. Export Progress Sheet makes an Excel sheet to send instead.
+Voor voortgang per telefoon moet het project op een SAM-server staan, zodat de bouwplaats erbij kan. Voortgangsblad exporteren maakt in plaats daarvan een Excel-blad om te versturen.
 
 Zoom To Best Fit works on the Activity Network.
 Zoom passend werkt op het activiteitennetwerk.
@@ -4464,6 +4479,15 @@ Activiteit-ID
 Presence
 Aanwezigheid
 
+{} baseline
+{} (basisplanning)
+
+{} current
+{} (huidig)
+
+{} delta
+{} (verschil)
+
 Baseline Comparison: {}
 Basisplanningen vergelijken: {}
 
@@ -5259,9 +5283,6 @@ Een beheerder beëindigt de exclusieve toegang of check-out van iemand anders
 Circular Relationships: {}
 Kringrelaties: {}
 
-Delete Relationship...
-Relatie verwijderen...
-
 No relationships go round in a loop, so the project can be scheduled (F9).
 Geen relaties vormen een lus, dus het project kan worden doorgerekend (F9).
 
@@ -5285,6 +5306,9 @@ Lijst &kopiëren
 
 Copied. Paste it into an email or a sheet.
 Gekopieerd. Plak de lijst in een e-mail of een werkblad.
+
+{} loops
+Lussen: {}
 
 {} can't be scheduled: its relationships make {}. In a loop each activity waits for the next, so none of them can start. Change or delete one relationship in each loop.
 {} kan niet worden doorgerekend: de relaties vormen {}. In een lus wacht elke activiteit op de volgende, dus geen ervan kan starten. Wijzig of verwijder in elke lus één relatie.
@@ -5333,9 +5357,6 @@ Waarom de rood gemarkeerde: {}
 
 Could not start the request: {}
 Kan het verzoek niet starten: {}
-
-Copy to This &Computer...
-Naar deze &computer kopiëren...
 
 Link copied. It opens for the people who have this project.
 Link gekopieerd. De link opent voor de personen die dit project hebben.
@@ -5414,6 +5435,9 @@ Meerdere projecten samen openen, zodat hun koppelingen en resources tegelijk zic
 
 Choose who can open this project, and what they can do
 Kies wie dit project kan openen en wat ze kunnen doen
+
+Copy to This &Computer...
+Naar deze &computer kopiëren...
 
 Puts a copy of this project on this computer
 Zet een kopie van dit project op deze computer
@@ -8304,9 +8328,6 @@ Voer de werkdagen in als een getal van 0 tot 1000.
 Trace Driving Path: {}
 Sturend pad traceren: {}
 
-Export...
-Exporteren...
-
 Choose an activity, then Trace.
 Kies een activiteit en klik dan op Traceren.
 
@@ -9399,14 +9420,14 @@ Er bestaat al een project met dat ID. Import overschrijft geen bestaande project
 {} ({}): {} activities, {} relationships, {} calendars, {} summary tasks as WBS
 {} ({}): {} activiteiten, {} relaties, {} kalenders, {} verzameltaken als WBS
 
+{} bytes
+{} bytes
+
 {} resources, {} assignments, {} rate rows and {} recurring exceptions
 {} resources, {} toewijzingen, {} tariefrijen en {} terugkerende uitzonderingen
 
 {} resources and {} assignments; notes kept: {} activity notebook notes, {} resource notes
 {} resources en {} toewijzingen; behouden notities: {} notities van activiteiten, {} notities van resources
-
-Not imported: {} ({})
-Niet geïmporteerd: {} ({})
 
 The schedule can be calculated.
 De planning kan worden berekend.
@@ -9447,6 +9468,9 @@ SAM-project, planningstabel en bronbestanden...
 This project is shared: the file is written from its saved version, not from edits you have not committed.
 Dit project is gedeeld: het bestand wordt geschreven uit de opgeslagen versie, niet uit niet-vastgelegde bewerkingen.
 
+Fields of the file that SAM does not use: {}
+Velden van het bestand die SAM niet gebruikt: {}
+
 {} - Data Date {}
 {} - Peildatum {}
 
@@ -9470,6 +9494,9 @@ Bestand of instellingen wijzigen
 
 Import Project
 Project importeren
+
+Created {}.
+{} gemaakt.
 
 SDEF includes the current schedule only. Your baselines stay in SAM.
 SDEF bevat alleen de huidige planning. Uw basisplanningen blijven in SAM.
@@ -9566,6 +9593,219 @@ Voorbeeld van verwijderen
 
 Preview Copy Across Scopes
 Voorbeeld van kopiëren tussen bereiken
+
+Exercise
+Oefening
+
+Put up by
+Opgegeven door
+
+Yours
+Uw status
+
+Handed in
+Ingeleverd
+
+Student
+Cursist
+
+Different
+Verschillen
+
+What
+Wat
+
+Answer
+Uitwerking
+
+No answer
+Geen uitwerking
+
+Not started
+Niet gestart
+
+Handed in {}
+Ingeleverd {}
+
+not started
+niet gestart
+
+working on it
+bezig
+
+Saving…
+Opslaan…
+
+Exercises
+Oefeningen
+
+Reading the exercises…
+Oefeningen lezen…
+
+The exercises could not be read.
+De oefeningen konden niet worden gelezen.
+
+Nothing for the class yet. Choose New to put up an exercise.
+Nog niets voor de klas. Kies Nieuw om een oefening op te geven.
+
+Your teacher has not put up an exercise yet.
+Uw docent heeft nog geen oefening opgegeven.
+
+Handing in stopped
+Inleveren gestopt
+
+Remove {}? What the class handed in stays as their own projects.
+{} verwijderen? Wat de klas heeft ingeleverd blijft bestaan als eigen projecten.
+
+Keep it
+Behouden
+
+Change Exercise
+Oefening wijzigen
+
+New Exercise
+Nieuwe oefening
+
+The class starts from
+De klas begint met
+
+Reading your projects…
+Uw projecten lezen…
+
+Your answer
+Uw uitwerking
+
+Everybody gets a copy of the first project. The answer is a project you finished yourself; the class never sees it, and SAM compares what they hand in with it.
+Iedereen krijgt een kopie van het eerste project. De uitwerking is een project dat u zelf hebt afgemaakt; de klas ziet die nooit, en SAM vergelijkt het ingeleverde werk ermee.
+
+Give the exercise a name.
+Geef de oefening een naam.
+
+Choose the project the class starts from.
+Kies het project waarmee de klas begint.
+
+&Save
+Op&slaan
+
+What was handed in could not be read.
+Het ingeleverde werk kon niet worden gelezen.
+
+Reading what was handed in…
+Ingeleverd werk lezen…
+
+Nobody is in this class yet. Invite them on your company's Team page.
+Er zit nog niemand in deze klas. Nodig ze uit op de pagina Team van uw bedrijf.
+
+&Open Copy
+&Kopie openen
+
+Pick somebody who has started.
+Kies iemand die is begonnen.
+
+Opens what this person works on, to look at it or to write a comment
+Opent waar deze persoon aan werkt, om te bekijken of commentaar te schrijven
+
+&Export to Excel
+&Exporteren naar Excel
+
+There is nothing to export yet.
+Er is nog niets om te exporteren.
+
+&Refresh
+&Vernieuwen
+
+Export to Excel
+Exporteren naar Excel
+
+Has worked on it since. What was handed in counts.
+Heeft er sindsdien aan gewerkt. Wat is ingeleverd telt.
+
+The answer finishes {}.
+De uitwerking eindigt {}.
+
+Has not started.
+Is niet begonnen.
+
+Is working on it. What is handed in shows here.
+Is eraan bezig. Wat wordt ingeleverd verschijnt hier.
+
+This exercise has no answer to compare with. Choose Change to give it one.
+Deze oefening heeft geen uitwerking om mee te vergelijken. Kies Wijzigen om er een te geven.
+
+Comparing with the answer…
+Vergelijken met de uitwerking…
+
+The same as the answer.
+Gelijk aan de uitwerking.
+
+It is open already.
+Het is al geopend.
+
+&Start
+&Starten
+
+Pick an exercise.
+Kies een oefening.
+
+This exercise is closed.
+Deze oefening is gesloten.
+
+Makes your own copy and opens it
+Maakt uw eigen kopie en opent die
+
+Start it first.
+Start de oefening eerst.
+
+Save your changes first.
+Sla eerst uw wijzigingen op.
+
+You handed this in, and nothing has changed since.
+U hebt dit ingeleverd en sindsdien is er niets gewijzigd.
+
+&Hand In
+&Inleveren
+
+Your teacher sees it as it is saved now. You can hand it in again later
+Uw docent ziet het zoals het nu is opgeslagen. U kunt later opnieuw inleveren
+
+&Results
+&Resultaten
+
+Who handed in, and what is different from your answer
+Wie heeft ingeleverd en wat verschilt van uw uitwerking
+
+&New...
+&Nieuw...
+
+Chan&ge...
+Wij&zigen...
+
+S&top Handing In
+Inleveren s&toppen
+
+Nobody can start it or hand it in any more
+Niemand kan meer starten of inleveren
+
+&Open Again
+&Heropenen
+
+The class can start it and hand it in again
+De klas kan starten en opnieuw inleveren
+
+Re&move...
+Ver&wijderen...
+
+Class
+Klas
+
+Hand In
+Inleveren
+
+Your teacher sees this project as it is saved now. You can hand it in again later
+Uw docent ziet dit project zoals het nu is opgeslagen. U kunt later opnieuw inleveren
+
+The exercises of your class
+De oefeningen van uw klas
 
 Unknown category: {}
 Onbekende categorie: {}
@@ -10106,9 +10346,6 @@ Activiteiten in huidige lay-out die voldoen &markeren
 
 Ap&ply
 Toe&passen
-
-&New...
-&Nieuw...
 
 Pick a Global, User Defined or layout filter. The Default filters stay.
 Kies een globaal, gebruikers- of lay-outfilter. De standaardfilters blijven.
@@ -11901,6 +12138,18 @@ Een project delen
 Share (at the right end of the menu bar, or File > Share Project) chooses who can open the project you have open on your server, and each choice is saved at once. The project belongs to whoever made it; that person and administrators can share it, and editors too when Editors can share this project is on.\n\nA Viewer sees the schedule and everybody's changes as they are made. A Commenter also comments on activities. An Editor also changes the schedule. Restricted means only the people listed, and your team where the whole team opens every project, can open it. With the link open to anyone, whoever has it can look without signing in, and signs in to comment or edit. Closing the link ends it for good; the next one is new.\n\nPeople outside your team see no costs and rates unless you turn that on, and an editor who does not see them cannot change resources, costs or baselines. Remove takes the project away at once, also from somebody who has it open.\n\nCopy Link copies the project's address. Paste it into Open Shared Project, or open it in a browser. What others share with you is under Open Project, Display: Shared with me.
 Delen (rechts op de menubalk, of Bestand > Project delen) bepaalt wie het geopende project op uw server kan openen, en elke keuze wordt direct opgeslagen. Het project is van degene die het heeft gemaakt; die persoon en beheerders kunnen het delen, en bewerkers ook als Bewerkers kunnen dit project delen aan staat.\n\nEen Lezer ziet de planning en ieders wijzigingen terwijl ze worden gemaakt. Een Commentator plaatst ook opmerkingen bij activiteiten. Een Bewerker wijzigt ook de planning. Beperkt betekent dat alleen de vermelde personen, en uw team waar het hele team elk project opent, het kunnen openen. Als de link voor iedereen open staat, kan wie de link heeft zonder aanmelden kijken, en moet zich aanmelden om opmerkingen te plaatsen of te bewerken. Als u de link sluit, is deze definitief ongeldig; de volgende is nieuw.\n\nPersonen buiten uw team zien geen kosten en tarieven tenzij u dat inschakelt, en een bewerker die ze niet ziet, kan geen resources, kosten of basisplanningen wijzigen. Verwijderen neemt het project direct weg, ook bij iemand die het open heeft.\n\nLink kopiëren kopieert het adres van het project. Plak het in Gedeeld project openen of open het in een browser. Wat anderen met u delen, vindt u onder Project openen, Weergave: met mij gedeeld.
 
+Progress by phone
+Voortgang per telefoon
+
+File > Progress by Phone asks somebody on the site how the work is going. It needs a project on a SAM server.\n\nChoose New, write who it is for and which activities to ask about, and choose Make Link. The link is copied; paste it into a message. Whoever opens it on a phone needs no app and no account. They see the names and dates of those activities, grouped as in the WBS, and nothing else of the project: no costs, no resources, no other activities. They tap Started or Finished, change the day if it was not today, say how many working days are left, add a note, and send. Without a signal the taps stay on the phone until they can be sent.\n\nAn answer changes nothing by itself. Progress (1) appears at the right end of the menu bar, and Look Over shows each value beside what the project has, as Import Progress Sheet does: what changes, what is unchanged and what needs you. When an actual date is after the data date, SAM offers to move the data date first. While people work in the project together, Apply saves the changes; otherwise it sends them to Review Changes. Notes go into each activity's Notebook.\n\nThe same link can be used again until it ends after 14 days. It no longer asks about what is done. Stop Link ends it at once. Activities whose progress comes from resource assignments or from other activities are not asked about.
+Bestand > Voortgang per telefoon vraagt iemand op de bouwplaats hoe het werk vordert. Het project moet daarvoor op een SAM-server staan.\n\nKies Nieuw, schrijf voor wie het is en naar welke activiteiten moet worden gevraagd, en kies Link maken. De link wordt gekopieerd; plak hem in een bericht. Wie hem op een telefoon opent, heeft geen app en geen account nodig. Men ziet de namen en datums van die activiteiten, gegroepeerd zoals in de WBS, en verder niets van het project: geen kosten, geen resources, geen andere activiteiten. Men tikt op Gestart of Gereed, wijzigt de dag als het niet vandaag was, geeft aan hoeveel werkdagen er nog resteren, voegt een notitie toe en verstuurt. Zonder bereik blijft alles op de telefoon tot het kan worden verzonden.\n\nEen antwoord wijzigt uit zichzelf niets. Voortgang (1) verschijnt rechts in de menubalk, en Nakijken toont elke waarde naast wat het project heeft, net als Voortgangsblad importeren: wat verandert, wat ongewijzigd blijft en wat uw aandacht vraagt. Ligt een werkelijke datum na de peildatum, dan biedt SAM aan eerst de peildatum te verzetten. Terwijl mensen samen in het project werken, slaat Toepassen de wijzigingen op; anders stuurt het ze naar Wijzigingen controleren. Notities komen in het notitieblok van elke activiteit.\n\nDezelfde link kan opnieuw worden gebruikt tot hij na 14 dagen eindigt. Naar wat gereed is, wordt niet meer gevraagd. Link stoppen beëindigt hem direct. Activiteiten waarvan de voortgang uit resourcetoewijzingen of uit andere activiteiten komt, worden niet gevraagd.
+
+Exercises for a class
+Oefeningen voor een klas
+
+On a SAM server where people open only their own projects, an administrator is the teacher and everybody else with an editor place is the class. Exercises are in Open Project, and at the right end of the menu bar beside History.\n\nThe teacher chooses New, gives the exercise a name and picks the project the class starts from. The answer is a project the teacher finished; the class never sees it. Stop Handing In closes an exercise, and Remove takes it off the list. Either way the class keeps its projects.\n\nEach student chooses Start, which makes a copy of their own and opens it, works on it as on any project, and presses Hand In. The version saved at that moment counts. Working on and handing in again is possible while the exercise is open.\n\nResults lists the class: who handed in and when, when their project finishes, and what is different from the answer. An activity is matched by its name, or by its ID when the names differ, so it does not matter in what order somebody typed them. Compared are activities, relationships and lags, durations, constraints, calendars, activity types, resource assignments, progress, WBS places, names, and the project's start, data date and must finish date. Pick a student to see each difference. Open Copy opens their project. Export to Excel writes the class and every difference to a workbook.
+Op een SAM-server waar iedereen alleen de eigen projecten opent, is een beheerder de docent en is iedereen met een bewerkersplaats de klas. Oefeningen staan in Project openen en aan de rechterkant van de menubalk naast Geschiedenis.\n\nDe docent kiest Nieuw, geeft de oefening een naam en kiest het project waarmee de klas begint. De uitwerking is een project dat de docent heeft afgemaakt; de klas ziet die nooit. Inleveren stoppen sluit een oefening en Verwijderen haalt haar van de lijst. In beide gevallen houdt de klas haar projecten.\n\nElke cursist kiest Starten, waarmee een eigen kopie wordt gemaakt en geopend, werkt eraan zoals aan elk project en klikt op Inleveren. De versie die op dat moment is opgeslagen telt. Zolang de oefening open is, kunt u doorwerken en opnieuw inleveren.\n\nResultaten toont de klas: wie wanneer heeft ingeleverd, wanneer diens project eindigt en wat verschilt van de uitwerking. Een activiteit wordt gekoppeld op naam, of op ID als de namen verschillen, dus de volgorde van invoeren maakt niet uit. Vergeleken worden activiteiten, relaties en wachttijden, duren, beperkingen, kalenders, activiteitstypen, resourcetoewijzingen, voortgang, WBS-plaatsen, namen en de start, peildatum en datum Moet gereed zijn op van het project. Kies een cursist om elk verschil te zien. Kopie openen opent diens project. Exporteren naar Excel schrijft de klas en alle verschillen naar een werkmap.
+
 History of a shared project
 Geschiedenis van een gedeeld project
 
@@ -12468,6 +12717,9 @@ Onderliggende items uitgelijnd {} {}
 Chart box template: {}
 Sjabloon voor diagramvak: {}
 
+{} copy
+{} - kopie
+
 This server is older than your SAM. It lists the versions, and says what changed in them once it is updated.
 Deze server is ouder dan uw SAM. Hij toont de versies en meldt wat erin is gewijzigd zodra hij is bijgewerkt.
 
@@ -12528,9 +12780,6 @@ Versie {} is terug, opgeslagen als versie {}. Reken door om de datums ervan te k
 History: {}
 Geschiedenis: {}
 
-Saving…
-Opslaan…
-
 This is the project as it is now.
 Dit is het project zoals het nu is.
 
@@ -12551,9 +12800,6 @@ Wanneer
 
 Who
 Wie
-
-What
-Wat
 
 Reading what changed…
 Wijzigingen worden gelezen…
@@ -13323,11 +13569,14 @@ Het ontvangstbewijs van het vastleggen bevestigde de planning niet. Vernieuw voo
 Shared project committed. The next action failed: {}
 Gedeeld project vastgelegd. De volgende actie is mislukt: {}
 
-Scheduled. The new dates show for everybody.
-Doorgerekend. De nieuwe datums zijn voor iedereen zichtbaar.
-
 Shared project committed.
 Gedeeld project vastgelegd.
+
+Scheduled. The finish moved from {} to {}. The new dates show for everybody.
+Doorgerekend. Het einde is verschoven van {} naar {}. De nieuwe datums zijn voor iedereen zichtbaar.
+
+Scheduled. The new dates show for everybody.
+Doorgerekend. De nieuwe datums zijn voor iedereen zichtbaar.
 
 Refresh to check the current shared version.
 Vernieuw om de huidige gedeelde versie te controleren.
@@ -14099,6 +14348,9 @@ Zoeken: {}
 
 {} of {} activities
 {} van {} activiteiten
+
+{} highlighted
+Gemarkeerd: {}
 
 Clear Find
 Zoekopdracht wissen
@@ -15513,9 +15765,6 @@ Open een project: de voortgangslijn hoort bij de lay-out van Activiteiten.
 Open a project to export its Activities table.
 Open een project om de activiteitentabel te exporteren.
 
-Export to Excel
-Exporteren naar Excel
-
 Exported {} rows to {}
 {} rijen geëxporteerd naar {}
 
@@ -15698,9 +15947,6 @@ EPS-ID {} bestaat al.
 
 New Project
 Nieuw project
-
-Created {}.
-{} gemaakt.
 
 Created {}. Could not refresh the project list: {}
 {} gemaakt. Kan de projectlijst niet vernieuwen: {}
@@ -16020,6 +16266,9 @@ Nog geen projecten getoond.
 Nobody has shared a project with you on this server yet.
 Nog niemand heeft op deze server een project met u gedeeld.
 
+You have no projects here yet. Choose Exercises to start one.
+U hebt hier nog geen projecten. Kies Oefeningen om er een te beginnen.
+
 No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Shared Project...
 Voor dit account staan geen gedeelde projecten open. Een beheerder geeft toegang in Beheer > Projecttoegang..., of maak er een met Nieuw gedeeld project...
 
@@ -16031,6 +16280,9 @@ Lijst ve&rnieuwen
 
 &New Project...
 &Nieuw project...
+
+E&xercises...
+&Oefeningen...
 
 Check &Lock
 &Vergrendeling controleren
@@ -17580,14 +17832,14 @@ Een pagina is bij deze schaal te kort voor één rij; verlaag de schaal of de ma
 The margins, header and footer leave less than one inch of paper to print on.
 De marges, koptekst en voettekst laten minder dan een inch papier over om op af te drukken.
 
+Page [page_number] of [total_pages]
+Pagina [page_number] van [total_pages]
+
 Checked
 Gecontroleerd
 
 Approved
 Goedgekeurd
-
-Page [page_number] of [total_pages]
-Pagina [page_number] van [total_pages]
 
 Picture
 Afbeelding
@@ -18051,6 +18303,99 @@ Kosten en eenheden worden niet berekend. Werkelijke duur wordt alleen volgens de
 Actual dates and units stay as entered. No historical distribution is inferred.
 Werkelijke datums en eenheden blijven zoals ingevoerd. Er wordt geen historische verdeling afgeleid.
 
+Sent to
+Verzonden aan
+
+Asked
+Gevraagd
+
+1 activity, {}
+1 activiteit, {}
+
+{} activities, {}
+{} activiteiten, {}
+
+Looked over
+Nagekeken
+
+No answer yet
+Nog geen antwoord
+
+Ended without an answer
+Beëindigd zonder antwoord
+
+The link for {} is copied. Paste it into a message to them.
+De link voor {} is gekopieerd. Plak hem in een bericht aan die persoon.
+
+Progress by Phone
+Voortgang per telefoon
+
+Nobody was asked yet. Choose New, send the link, and the answers come back here.
+Er is nog niemand gevraagd. Kies Nieuw, verstuur de link en de antwoorden komen hier terug.
+
+Reading the questions…
+Vragen worden gelezen…
+
+The questions could not be read.
+De vragen konden niet worden gelezen.
+
+&Look Over...
+&Nakijken...
+
+There is no answer yet.
+Er is nog geen antwoord.
+
+What the answers would change. Nothing changes before you accept it
+Wat de antwoorden zouden wijzigen. Er verandert niets voordat u het accepteert
+
+&Copy Link
+Link &kopiëren
+
+This link no longer works.
+Deze link werkt niet meer.
+
+&Stop Link
+Link &stoppen
+
+Nobody can open it any more. What was answered stays
+Niemand kan hem meer openen. Wat beantwoord is, blijft bewaard
+
+Ask for Progress
+Voortgang opvragen
+
+Who is it for?
+Voor wie is het?
+
+Marco, site superintendent
+Marco, uitvoerder
+
+Unfinished work starting by {}
+Onvoltooid werk dat uiterlijk {} start
+
+All unfinished work
+Al het onvoltooide werk
+
+The activities chosen in Activities ({})
+De in Activiteiten geselecteerde activiteiten ({})
+
+They open the link on their phone, without an app or an account, and tap Started or Finished. They see the names and dates of these activities and nothing else. The link works for 14 days, and nothing changes until you have looked it over.
+De ontvanger opent de link op de telefoon, zonder app of account, en tikt op Gestart of Gereed. Te zien zijn de namen en datums van deze activiteiten en verder niets. De link werkt 14 dagen en er verandert niets tot u het hebt nagekeken.
+
+&Make Link
+&Link maken
+
+Write who it is for.
+Schrijf voor wie het is.
+
+This server is older than your SAM. Progress by phone works once it is updated.
+Deze server is ouder dan uw SAM. Voortgang per telefoon werkt zodra hij is bijgewerkt.
+
+Progress ({})
+Voortgang ({})
+
+Somebody on the site sent progress. Look it over
+Iemand op de bouwplaats heeft voortgang verzonden. Kijk deze na
+
 Import Progress Sheet
 Voortgangsblad importeren
 
@@ -18075,9 +18420,6 @@ Werkelijke start, werkelijk einde, resterende duur
 A notes column
 Een kolom voor notities
 
-&Save
-Op&slaan
-
 Choose at least one kind of cell to fill, and the file.
 Kies ten minste één soort in te vullen cellen en het bestand.
 
@@ -18090,6 +18432,9 @@ Blad &lezen
 Bring the sheet in with Browse... first.
 Haal eerst het blad binnen met Bladeren...
 
+Progress from {}
+Voortgang van {}
+
 Belongs to
 Hoort bij
 
@@ -18099,8 +18444,8 @@ Dit project
 Not this project
 Niet dit project
 
-Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
-Zet eerst de peildatum op {}: de voortgang van het blad loopt tot die datum. Dit komt in dezelfde Wijzigingen controleren; reken daarna door (F9).
+Move the data date to {} first, because the progress runs to it. Then schedule (F9).
+Zet eerst de peildatum op {}, want de voortgang loopt tot die datum. Reken daarna door (F9).
 
 {} values change
 {} waarden wijzigen
@@ -18114,11 +18459,23 @@ Zet eerst de peildatum op {}: de voortgang van het blad loopt tot die datum. Dit
 Resource assignments follow their activities
 Resourcetoewijzingen volgen hun activiteiten
 
+Notes from the phone
+Notities van de telefoon
+
+Notes from the sheet
+Notities uit het blad
+
 &Apply...
 &Toepassen...
 
+Nothing in the answers changes this project.
+Niets in de antwoorden wijzigt dit project.
+
 Nothing in the sheet changes this project.
 Niets in het blad wijzigt dit project.
+
+The answers are in Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
+De antwoorden staan in Wijzigingen controleren. Er verandert niets tot u daar bevestigt; reken daarna het project door (F9).
 
 The sheet's changes are in Review Changes. Nothing changes until you confirm there; then schedule the project (F9).
 De wijzigingen van het blad staan in Wijzigingen controleren. Er verandert niets tot u daar bevestigt; reken daarna het project door (F9).
@@ -18129,17 +18486,26 @@ Elke &rij tonen
 Show What &Needs You
 Tonen wat uw &aandacht vraagt
 
+Nothing in the answers needs you.
+Niets in de antwoorden vraagt uw aandacht.
+
 Nothing in the sheet needs you.
 Niets in het blad vraagt uw aandacht.
 
-In SAM
-In SAM
+From the site
+Van de bouwplaats
 
 From the sheet
 Uit het blad
 
+In SAM
+In SAM
+
 {} {} ({}, row {}): {}
 {} {} ({}, rij {}): {}
+
+It changes
+Wijzigt
 
 Scheduling Rule Checks
 Controles van planningsregels
@@ -19395,9 +19761,6 @@ Het opgeslagen rapport "{}" verwijderen?
 Yes, delete it
 Ja, verwijderen
 
-Keep it
-Behouden
-
 CSV path
 CSV-pad
 
@@ -19914,6 +20277,9 @@ Bevestigen past deze waarden op het geopende project toe. Vastleggen slaat ze da
 Confirm applies these values to the open project in this browser.
 Bevestigen past deze waarden op het geopende project in deze browser toe.
 
+Show every value that changes ({})
+Alle waarden tonen die veranderen ({})
+
 Calculated dates are cleared by this change. Run Schedule (F9) to refresh them.
 Door deze wijziging worden de berekende datums gewist. Voer Doorrekenen (F9) uit om ze te vernieuwen.
 
@@ -19928,6 +20294,51 @@ Omzetting vastleggen
 
 The conversion committed.
 De omzetting is vastgelegd.
+
+The project finishes on {}.
+Het project eindigt op {}.
+
+The project still finishes on {}.
+Het project eindigt nog steeds op {}.
+
+The project finishes on {}, 1 day later than before ({}).
+Het project eindigt op {}, 1 dag later dan eerst ({}).
+
+The project finishes on {}, 1 day earlier than before ({}).
+Het project eindigt op {}, 1 dag eerder dan eerst ({}).
+
+The project finishes on {}, {} days later than before ({}).
+Het project eindigt op {}, {} dagen later dan eerst ({}).
+
+The project finishes on {}, {} days earlier than before ({}).
+Het project eindigt op {}, {} dagen eerder dan eerst ({}).
+
+That is after its Must Finish By date, {}.
+Dat is na de datum Moet gereed zijn op, {}.
+
+No activity finishes on another day.
+Geen enkele activiteit eindigt op een andere dag.
+
+Finish later: {}. Finish earlier: {}.
+Later klaar: {}. Eerder klaar: {}.
+
+Became critical: {}. No longer critical: {}.
+Kritiek geworden: {}. Niet meer kritiek: {}.
+
+Finish before
+Einde vóór
+
+Finish now
+Einde nu
+
+Float before
+Speling eerst
+
+Float now
+Speling nu
+
+The {} largest of {} are listed.
+De {} grootste wijzigingen van {} staan in de lijst.
 
 Step ID
 Stap-ID
@@ -20502,9 +20913,6 @@ Planningsvergelijking: resultaten
 &Compare
 &Vergelijken
 
-&Results
-&Resultaten
-
 The last comparison
 De laatste vergelijking
 
@@ -20585,9 +20993,6 @@ Uitgevinkt wordt het rapport op gegevenstype gegroepeerd
 
 Output File
 Uitvoerbestand
-
-Save Report...
-Rapport opslaan...
 
 Project finish: schedule both projects to compare their finish dates.
 Projecteinde: reken beide projecten door om hun einddatums te vergelijken.
@@ -20744,9 +21149,6 @@ Hoe te herstellen
 
 Activity name
 Activiteitsnaam
-
-Finish before
-Einde vóór
 
 Moved by
 Verschoven met
@@ -21110,9 +21512,6 @@ Sluit dit venster en open het opnieuw om het nog eens te proberen.
 
 &Done
 &Gereed
-
-&Copy Link
-Link &kopiëren
 
 Sees the schedule and everybody's changes as they are made
 Ziet de planning en ieders wijzigingen terwijl ze worden gemaakt
@@ -21768,6 +22167,15 @@ Duur % gereed
 Estimate Time to Complete (h)
 Geraamde tijd tot voltooiing (u)
 
+{} unknown
+Onbekend: {}
+
+{} material records
+{} materiaalrecords
+
+{} assignments
+{} toewijzingen
+
 Labor planned
 Arbeid gepland
 
@@ -21780,14 +22188,32 @@ Materieel gepland
 Nonlabor remaining
 Materieel resterend
 
-WBS {}{}
-WBS {}{}
+Late Start
+Late start
+
+Late Finish
+Laat einde
+
+BL Project Start
+Start BL-project
+
+BL Project Finish
+Einde BL-project
 
 Custom fields unavailable: {}
 Aangepaste velden niet beschikbaar: {}
 
 {} ({}): set on {} activities
 {} ({}): ingesteld op {} activiteiten
+
+sum {}
+som {}
+
+earliest {}
+vroegste {}
+
+latest {}
+laatste {}
 
 Financial period, calendar {}
 Financiële periode, kalender {}
@@ -21833,9 +22259,6 @@ periode
 
 Late and baseline dates
 Late datums en datums van basisplanning
-
-WBS {}: {}
-WBS {}: {}
 
 Custom fields
 Aangepaste velden
@@ -23835,11 +24258,14 @@ Publiceren
 Website published: {} files in {}
 Website gepubliceerd: {} bestanden in {}
 
-Create a new project…
-Een nieuw project maken…
-
 Open an existing project…
 Een bestaand project openen…
+
+Open {}
+{} openen
+
+Create a new project…
+Een nieuw project maken…
 
 This workspace has no saved projects yet. Create one first.
 Deze werkruimte heeft nog geen opgeslagen projecten. Maak er eerst een.
@@ -23873,6 +24299,9 @@ Een window-analyse vergelijkt de planningsupdates van een project periode voor p
 
 Window Analysis...
 Window-analyse...
+
+Export...
+Exporteren...
 
 Note...
 Notitie...
@@ -23975,9 +24404,6 @@ Achter
 
 Early
 Vroeg
-
-Not started
-Niet gestart
 
 Not in the later update
 Niet in de latere update
@@ -24747,6 +25173,9 @@ Uur omhoog
 Hour down
 Uur omlaag
 
+{} calendar
+Kalender: {}
+
 Calendar for {}
 Kalender voor {}
 
@@ -24836,6 +25265,9 @@ Deze weergave is alleen-lezen.
 
 {} with a value
 {} met een waarde
+
+{} total
+Totaal: {}
 
 Expand group
 Groep uitvouwen
@@ -24974,6 +25406,9 @@ Voortgangsblad importeren...
 
 Export Progress Sheet...
 Voortgangsblad exporteren...
+
+Progress by Phone...
+Voortgang per telefoon...
 
 Send Project...
 Project verzenden...
@@ -26745,9 +27180,6 @@ Vroege start BL-project
 BL Project Expense Cost
 Onkosten BL-project
 
-BL Project Finish
-Einde BL-project
-
 BL Project Free Float
 Vrije speling BL-project
 
@@ -26780,9 +27212,6 @@ Niet-gestarte activiteiten BL-project
 
 BL Project Remaining Duration
 Resterende duur BL-project
-
-BL Project Start
-Start BL-project
 
 BL Project Total Cost
 Totale kosten BL-project
@@ -28695,9 +29124,6 @@ Activiteit {} hoort niet bij project {}
 Select a not started or in progress activity to show its critical paths.
 Selecteer een niet-gestarte of lopende activiteit om haar kritieke paden te tonen.
 
-The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
-Het langste pad is niet beschikbaar: dit project bepaalt kritieke activiteiten op totale speling. Zet de doorrekenoptie critical_method op longest_path, reken opnieuw door en lees dan het langste pad.
-
 The longest path needs a Schedule first: schedule the project, then read the longest path.
 Het langste pad vereist eerst een doorrekening: reken het project door en lees dan het langste pad.
 
@@ -29144,6 +29570,9 @@ Gedateerd
 
 Flat
 Vast
+
+{} rates
+Tarieven: {}
 
 Dated Max Units/Time
 Gedateerde max. eenheden/tijd
@@ -29603,6 +30032,69 @@ De sjablooncatalogus is groter dan 1.000 vermeldingen of 4 MiB.
 
 Template revisions exhausted.
 Sjabloonrevisies zijn op.
+
+1 relationship
+1 relatie
+
+1 duration
+1 duur
+
+1 constraint
+1 beperking
+
+1 calendar
+1 kalender
+
+1 activity type
+1 activiteitstype
+
+1 resource assignment
+1 resourcetoewijzing
+
+1 progress update
+1 voortgangsupdate
+
+1 name
+1 naam
+
+1 project date
+1 projectdatum
+
+{} durations
+duren: {}
+
+{} constraints
+beperkingen: {}
+
+{} calendars
+kalenders: {}
+
+{} activity types
+activiteitstypen: {}
+
+{} resource assignments
+{} resourcetoewijzingen
+
+{} progress updates
+voortgangsupdates: {}
+
+{} WBS places
+WBS-plaatsen: {}
+
+{} names
+namen: {}
+
+{} project dates
+projectdata: {}
+
+nothing
+niets
+
+Physical % Complete
+Fysiek % gereed
+
+Missing
+Ontbreekt
 
 Unknown Category ID to replace
 Onbekend categorie-ID om te vervangen
@@ -30543,12 +31035,6 @@ Resources genivelleerd tijdens het doorrekenen over {} projecten ({} gedeelde re
 Activity Leveling Priority
 Activity Leveling Priority
 
-Late Start
-Late start
-
-Late Finish
-Laat einde
-
 Resource Dependent Schedule uses driving assignments, their resource calendars and their remaining units. Bounded whole-hour FS placement is identified as SAM compatibility in the Schedule results.
 Resourceafhankelijk doorrekenen gebruikt sturende toewijzingen, hun resourcekalenders en hun resterende eenheden. Begrensde FS-plaatsing op hele uren is in de doorrekenresultaten aangemerkt als SAM-compatibiliteit.
 
@@ -31050,6 +31536,9 @@ Kies voor elke regel van {} een bestaande activiteit, of verwijder de regel.
 {} is listed twice as a {}.
 {} staat twee keer als {} vermeld.
 
+{} hours
+{} uur
+
 Confirm the displayed Planned Start before reviewing the project.
 Bevestig de getoonde geplande start voordat u het project controleert.
 
@@ -31169,6 +31658,12 @@ Een OBS-import kan alleen nieuwe elementen toevoegen.
 
 The OBS import changed since Preview. Nothing was saved.
 De OBS-import is sinds het voorbeeld gewijzigd. Er is niets opgeslagen.
+
+In progress
+In uitvoering
+
+WBS summary
+WBS-verzameling
 
 Run date {} is not YYYY-MM-DD: {}
 Uitvoeringsdatum {} is niet JJJJ-MM-DD: {}
@@ -31548,9 +32043,6 @@ De peildatum van het project is geen datum.
 Unfinished work starting by {} (the next three weeks)
 Onvoltooid werk dat uiterlijk {} start (de komende drie weken)
 
-All unfinished work
-Al het onvoltooide werk
-
 The activities chosen in Activities
 De in Activiteiten gekozen activiteiten
 
@@ -31571,6 +32063,12 @@ Vul de gearceerde cellen in (datums als dd-mmm-jj, resterende duur in werkdagen)
 
 {} on {} saved to {}.
 {} op {} opgeslagen in {}.
+
+1 sheet
+1 blad
+
+{} sheets
+{} bladen
 
 Name the file with .xlsx at the end. Nothing was exported.
 Geef het bestand een naam die op .xlsx eindigt. Er is niets geëxporteerd.
@@ -31593,9 +32091,6 @@ De datum ligt na de peildatum ({}); de peildatum moet worden verschoven om deze 
 A milestone has one date: its Actual Start and Actual Finish must be the same day.
 Een mijlpaal heeft één datum: werkelijke start en werkelijk einde moeten op dezelfde dag vallen.
 
-The Actual Start on the sheet {}, so this finish cannot be taken yet: see the Actual Start row for what to do.
-De werkelijke start op het blad {}, dus dit einde kan nog niet worden overgenomen: zie de regel van de werkelijke start voor wat u moet doen.
-
 It has an Actual Finish but no Actual Start: fill the Actual Start too.
 Er is een werkelijk einde maar geen werkelijke start: vul ook de werkelijke start in.
 
@@ -31613,9 +32108,6 @@ Resterend is langer dan SAM toestaat (87.840 uur).
 
 A milestone has no remaining duration.
 Een mijlpaal heeft geen resterende duur.
-
-The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
-De werkelijke start op het blad {}, dus deze resterende waarde kan nog niet worden overgenomen: zie de regel van de werkelijke start voor wat u moet doen.
 
 It has Remaining but no Actual Start: fill the Actual Start too.
 Er is een resterende waarde maar geen werkelijke start: vul ook de werkelijke start in.
@@ -31648,7 +32140,7 @@ Geen getal: schrijf % gereed als een getal van 0 tot 100.
 % gereed moet tussen 0 en 100 liggen.
 
 Changes; kept as Physical % Complete (this activity's % Complete is measured by {})
-Wijzigingen; bewaard als fysiek % gereed (het % gereed van deze activiteit wordt gemeten met {})
+Wijzigt; bewaard als Fysiek % gereed (% gereed van deze activiteit wordt gemeten op {})
 
 The file {} cannot be read as a progress sheet: {}
 Het bestand {} kan niet als voortgangsblad worden gelezen: {}
@@ -31683,14 +32175,14 @@ Het blad is gemaakt toen de peildatum {} was; de peildatum van dit project is {}
 The project has been saved since the sheet was made (revision {}, now {}). Values are compared with the project as it is now.
 Het project is opgeslagen sinds het blad is gemaakt (revisie {}, nu {}). Waarden worden vergeleken met het project zoals het nu is.
 
-The Notebook holds records SAM cannot edit ({}), so the sheet's notes are not read.
-Het Notitieblok bevat records die SAM niet kan bewerken ({}), dus de notities van het blad worden niet gelezen.
-
 Sheet "{}" is not one SAM wrote, so it was not read.
 Blad "{}" is niet door SAM geschreven en is daarom niet gelezen.
 
 Sheet "{}" cannot be read: {}
 Blad "{}" kan niet worden gelezen: {}
+
+The Notebook holds records SAM cannot edit ({}), so the sheet's notes are not read.
+Het Notitieblok bevat records die SAM niet kan bewerken ({}), dus de notities van het blad worden niet gelezen.
 
 {} is not a data date. Give it as YYYY-MM-DD or YYYY-MM-DD HH:MM.
 {} is geen peildatum. Geef deze op als JJJJ-MM-DD of JJJJ-MM-DD UU:MM.
@@ -31698,8 +32190,8 @@ Blad "{}" kan niet worden gelezen: {}
 The new data date {} is before the project's data date {}; a sheet can only move it later.
 De nieuwe peildatum {} ligt vóór de peildatum {} van het project; een blad kan deze alleen later zetten.
 
-Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
-Gelezen tegen de nieuwe peildatum {}. Toepassen zet de peildatum van het project eerst daarheen, in dezelfde Wijzigingen controleren.
+Compared with the new data date {}. Apply moves the project's data date there first.
+Vergeleken met de nieuwe peildatum {}. Toepassen verzet eerst de peildatum van het project daarheen.
 
 Listed twice: the first one ({}, row {}) is read; this one is not.
 Twee keer vermeld: de eerste ({}, regel {}) wordt gelezen; deze niet.
@@ -31710,14 +32202,8 @@ Niet in dit project; niet gelezen. Voeg deze toe in Activiteiten als ze erbij ho
 Changes, but out of sequence: {}. Kept as reported; Schedule Health lists it for review.{}
 Wijzigingen, maar buiten de volgorde: {}. Bewaard zoals gemeld; Planningskwaliteit toont dit ter controle.{}
 
-Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
-Notities uit het blad gaan naar het Notitieblok van elke activiteit. Toepassen stuurt elke wijziging naar Wijzigingen controleren; er verandert niets tot u daar bevestigt. Daarna Doorrekenen (F9).
-
-1 resource assignment
-1 resourcetoewijzing
-
-{} resource assignments
-{} resourcetoewijzingen
+Notes go into each activity's Notebook. Nothing changes until you choose Apply. Then schedule (F9).
+Notities komen in het notitieblok van elke activiteit. Er verandert niets tot u Toepassen kiest. Reken daarna door (F9).
 
 {} {} the activity's actual start, {}, and actual finish, {}.
 {} {} de werkelijke start, {}, en het werkelijke einde, {}, van de activiteit.
@@ -31730,6 +32216,30 @@ Notities uit het blad gaan naar het Notitieblok van elke activiteit. Toepassen s
 
 {} {} actual dates removed.
 {} {} werkelijke datums verwijderd.
+
+The Actual Start needs you first: see its row.
+De werkelijke start vraagt eerst uw aandacht: zie de rij ervan.
+
+{} answered on a phone, at data date {}.
+{} heeft op een telefoon geantwoord, op peildatum {}.
+
+{} answered on a phone. It was asked for at data date {}, and the project is at {} now.
+{} heeft op een telefoon geantwoord. De vraag was op peildatum {}, en het project staat nu op {}.
+
+The project has been saved since this was asked for. The answers are compared with the project as it is now.
+Het project is opgeslagen sinds dit is gevraagd. De antwoorden worden vergeleken met het project zoals het nu is.
+
+There is nothing to ask about: no unfinished activity whose progress can be given on a phone.
+Er is niets om naar te vragen: geen onvoltooide activiteit waarvan de voortgang per telefoon kan worden doorgegeven.
+
+That is {} activities, too many for a phone. Choose at most {}.
+Dat zijn {} activiteiten, te veel voor een telefoon. Kies er hoogstens {}.
+
+These answers do not belong to this list.
+Deze antwoorden horen niet bij deze lijst.
+
+A note is at most {} letters long.
+Een notitie is hoogstens {} tekens lang.
 
 Business Rules
 Bedrijfsregels
@@ -33303,9 +33813,6 @@ Uitbreiding gereed
 Critical Method
 Kritieke methode
 
-Physical % Complete
-Fysiek % gereed
-
 Double quote ( " )
 Dubbele aanhalingstekens ( " )
 
@@ -34079,9 +34586,6 @@ Totale speling van {} werkdagen of minder, kleinste speling eerst ({})
 
 No other activity has so little float.
 Geen andere activiteit heeft zo weinig speling.
-
-In progress
-In uitvoering
 
 The period ends ({}) before it starts ({}). Swap the two dates.
 De periode eindigt ({}) voordat ze begint ({}). Wissel de twee datums om.
@@ -34928,6 +35432,9 @@ Sla de huidige toestand op voordat u samenvat
 
 A fresh summary cannot be computed now: {}
 Nu kan geen nieuwe samenvatting worden berekend: {}
+
+{} changed
+{}: gewijzigd
 
 Unknown summarization period {}; the supported periods are "totals", "week", "month", "quarter", "year" and "financial_period". Nothing was written
 Onbekende samenvattingsperiode {}; de ondersteunde perioden zijn "totals", "week", "month", "quarter", "year" en "financial_period". Er is niets geschreven
@@ -39348,9 +39855,6 @@ Werkelijk werk
 Critical remaining work
 Kritiek resterend werk
 
-WBS summary
-WBS-verzameling
-
 Early dates
 Vroege datums
 
@@ -40556,6 +41060,9 @@ Standaardprijs per eenheid moet nul of meer zijn, met hoogstens vier decimalen
 
 WBS notebook {}: the key names a WBS element as wbs:<code>
 WBS-notitieblok {}: de sleutel noemt een WBS-element als wbs:<code>
+
+WBS {}: {}
+WBS {}: {}
 
 Default Rate Type must be from 1 to 5.
 Standaardtarieftype moet van 1 tot 5 zijn.
@@ -44844,6 +45351,84 @@ Project {} is nu op revisie {}. Open de groep opnieuw voordat u weer doorrekent.
 Exchange template catalog revision mismatch.
 Revisie van de uitwisselingssjabloonencatalogus komt niet overeen.
 
+Give the exercise a name of at most {} letters.
+Geef de oefening een naam van hoogstens {} letters.
+
+The answer is a project of its own. The class starts from the other one.
+De uitwerking is een apart project. De klas begint met het andere.
+
+Everybody here can open every project, so the class would see the answer and each other's work. Turn that off first: it is a switch on your company's Team page.
+Iedereen kan hier elk project openen, dus de klas zou de uitwerking en elkaars werk zien. Zet dat eerst uit: het is een schakelaar op de pagina Team van uw bedrijf.
+
+Choose a project to start from that you can open.
+Kies een beginproject dat u kunt openen.
+
+Choose an answer that you can open.
+Kies een uitwerking die u kunt openen.
+
+{} also holds data of {}, which the class cannot open. Start from a copy of it without that.
+{} bevat ook gegevens van {}, dat de klas niet kan openen. Begin met een kopie zonder die gegevens.
+
+{} is changed. Copies that were made before stay as they are.
+{} is gewijzigd. Eerder gemaakte kopieën blijven zoals ze zijn.
+
+A server holds at most {} exercises. Remove one first.
+Een server bevat hoogstens {} oefeningen. Verwijder er eerst een.
+
+{} is there for the class now.
+{} staat nu klaar voor de klas.
+
+{} can open the answer.
+{} kan de uitwerking openen.
+
+{} people of the class can open the answer.
+Aantal mensen in de klas dat de uitwerking kan openen: {}.
+
+This exercise is no longer there.
+Deze oefening bestaat niet meer.
+
+This is the copy you started.
+Dit is de kopie die u hebt gestart.
+
+You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
+U hebt hier een lezersplaats, en een oefening maakt u door te bewerken. Vraag uw docent om een bewerkersplaats.
+
+No Project ID is free for this copy.
+Er is geen Project-ID vrij voor deze kopie.
+
+{} is yours to work on. Press Hand In when you are done.
+U kunt nu aan {} werken. Klik op Inleveren als u klaar bent.
+
+This project is not an exercise of yours.
+Dit project is geen oefening van u.
+
+{} is closed. Ask {} to open it again.
+{0} is gesloten. Vraag {1} om de oefening te heropenen.
+
+You handed this in already, and nothing has changed since.
+U hebt dit al ingeleverd en sindsdien is er niets gewijzigd.
+
+Handed in again. {} sees this version now.
+Opnieuw ingeleverd. {} ziet nu deze versie.
+
+Handed in. {} can see it now.
+Ingeleverd. {} kan het nu zien.
+
+It has no dates: press F9 to schedule it, then hand it in again.
+Er zijn geen datums: druk op F9 om door te rekenen en lever opnieuw in.
+
+The project {} starts from was deleted. Choose Change and give it another one.
+Het beginproject van {} is verwijderd. Kies Wijzigen en geef een ander project op.
+
+{} is open again.
+{} is weer open.
+
+{} is closed. Nobody can start it or hand it in.
+{} is gesloten. Niemand kan starten of inleveren.
+
+{} is removed. The copies stay with the class as ordinary projects.
+{} is verwijderd. De kopieën blijven bij de klas als gewone projecten.
+
 Injected fault.
 Geïnjecteerde fout.
 
@@ -45432,6 +46017,9 @@ Lokale testlistener van SAM op http://{}
 Could not listen for Ctrl+C: {error}
 Kan niet naar Ctrl+C luisteren: {error}
 
+This time zone is not known.
+Deze tijdzone is niet bekend.
+
 The project has no issue {}.
 Het project heeft geen knelpunt {}.
 
@@ -45470,6 +46058,9 @@ Zo'n SAM-account bestaat niet.
 
 The kind is project or account.
 De soort is project of account.
+
+Saved by
+Opgeslagen door
 
 SAM could not generate secure random bytes.
 SAM kon geen veilige willekeurige bytes genereren.
@@ -45584,6 +46175,30 @@ Een bewerkvoorbeeld had geen profiel.
 
 A profile that was to be deleted changed while it was being deleted.
 Een te verwijderen profiel is gewijzigd terwijl het werd verwijderd.
+
+This question is no longer there.
+Deze vraag bestaat niet meer.
+
+Write who it is for, in at most {} letters.
+Schrijf voor wie het is, in hoogstens {} tekens.
+
+This project has {} links that work already. Stop the old ones first.
+Dit project heeft al {} werkende links. Stop eerst de oude.
+
+The link for {} is ready. Send it to them; it works for {} days.
+De link voor {} is klaar. Stuur hem toe; hij werkt {} dagen.
+
+The link for {} no longer works.
+De link voor {} werkt niet meer.
+
+The answers of {} are looked over.
+De antwoorden van {} zijn nagekeken.
+
+There is no answer to this question yet.
+Op deze vraag is nog geen antwoord.
+
+Tap Started or Finished first.
+Tik eerst op Gestart of Gereed.
 
 Apply Actuals can change the scheduling data date
 Werkelijke waarden toepassen kan de peildatum van het doorrekenen wijzigen
@@ -47492,6 +48107,9 @@ Het bestand bevat geen datum om {} van die wachttijden vanaf te tellen, dus is e
 
 {} on a summary task could not be moved to the tasks inside it and left out: the links into {}. Add the logic by hand.
 {} op een verzameltaak, niet te verplaatsen naar de taken eronder en weggelaten: de koppelingen naar {}. Voeg de logica handmatig toe.
+
+1 link
+1 relatie
 
 {} no usable date and left out: {}.
 {} geen bruikbare datum; weggelaten: {}.
@@ -50514,6 +51132,9 @@ De nieuwe project-ID heeft geen succes gemeld ({}). Open de werkruimte opnieuw e
 The {} record is too large.
 Het {}-record is te groot.
 
+1 WBS place
+1 WBS-plaats
+
 1 date or duration
 1 datum of duur
 
@@ -50526,14 +51147,26 @@ Vergeleken met: {}, peildatum {}\n
 Data date: {}\n
 Peildatum: {}\n
 
+Delete Relationship...
+Relatie verwijderen...
+
 Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
 Elke opgeslagen versie van dit project op de server, nieuwste eerst. Dit venster toont ze alleen: het wijzigt het project niet.
 
 Held by
 Vastgehouden door
 
+Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
+Zet eerst de peildatum op {}: de voortgang van het blad loopt tot die datum. Dit komt in dezelfde Wijzigingen controleren; reken daarna door (F9).
+
 No {}
 Geen {}
+
+Not imported: {} ({})
+Niet geïmporteerd: {} ({})
+
+Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
+Notities uit het blad gaan naar het Notitieblok van elke activiteit. Toepassen stuurt elke wijziging naar Wijzigingen controleren; er verandert niets tot u daar bevestigt. Daarna Doorrekenen (F9).
 
 Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
 Project openen toont de projecten van de werkruimte; kies een portfolio om alleen de projecten daarvan te tonen. Meerdere projecten openen opent er meerdere samen, zodat hun koppelingen en resources tegelijk zichtbaar zijn.
@@ -50547,6 +51180,9 @@ Gepland vóór
 Project: {} {}\n
 Project: {} {}\n
 
+Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
+Gelezen tegen de nieuwe peildatum {}. Toepassen zet de peildatum van het project eerst daarheen, in dezelfde Wijzigingen controleren.
+
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\nProefversie in de browser
 
@@ -50559,11 +51195,11 @@ SAM Scheduler is door een fout gestopt. Laad de pagina opnieuw om het weer te op
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 SAM is de vorige keer onverwacht gestopt. Een crashrapport is opgeslagen in {}. Er is niets verzonden.
 
+Save Report...
+Rapport opslaan...
+
 Saved (UTC)
 Opgeslagen (UTC)
-
-Saved by
-Opgeslagen door
 
 Schedule Health: {}\n
 Planningskwaliteit: {}\n
@@ -50574,14 +51210,26 @@ De nieuwste {} versies worden getoond.
 Submission Pack {}\n
 Indieningspakket {}\n
 
+The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
+De werkelijke start op het blad {}, dus deze resterende waarde kan nog niet worden overgenomen: zie de regel van de werkelijke start voor wat u moet doen.
+
+The Actual Start on the sheet {}, so this finish cannot be taken yet: see the Actual Start row for what to do.
+De werkelijke start op het blad {}, dus dit einde kan nog niet worden overgenomen: zie de regel van de werkelijke start voor wat u moet doen.
+
 The XER file for project {} is attached.\n\n
 Het XER-bestand van project {} is bijgevoegd.\n\n
+
+The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
+Het langste pad is niet beschikbaar: dit project bepaalt kritieke activiteiten op totale speling. Zet de doorrekenoptie critical_method op longest_path, reken opnieuw door en lees dan het langste pad.
 
 The request stopped before the server answered. Close this window and open it again.
 Het verzoek is gestopt voordat de server antwoordde. Sluit dit venster en open het opnieuw.
 
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 Deze versie: gedateerde resterende resourcekosten in Eenheden en prijzen van resources en Activiteiten Resources Kosten; apart voorbeeld, accepteren, exporteren en herstellen voor Resources nivelleren, projecten, WBS, activiteiten, FS/SS/FF/SF-relaties met wachttijd in werktijd met plus- of minteken, wekelijkse werkploegendiensten en expliciete afwijkingen per datum, datums en speling, revisiegeschiedenis, lokale back-ups, SAM-project- en CSV-uitwisseling, XER-import met behoud van het oorspronkelijke bestand en XER-export.
+
+WBS {}{}
+WBS {}{}
 
 {} It is {} now.
 {} Het is nu {}.
@@ -50606,120 +51254,3 @@ Deze versie: gedateerde resterende resourcekosten in Eenheden en prijzen van res
 
 {} started, {} finished, {} moved on{}
 {} gestart, {} gereed, {} verder gevorderd{}
-
-The project finishes on {}.
-Het project eindigt op {}.
-
-The project still finishes on {}.
-Het project eindigt nog steeds op {}.
-
-The project finishes on {}, 1 day later than before ({}).
-Het project eindigt op {}, 1 dag later dan eerst ({}).
-
-The project finishes on {}, 1 day earlier than before ({}).
-Het project eindigt op {}, 1 dag eerder dan eerst ({}).
-
-The project finishes on {}, {} days later than before ({}).
-Het project eindigt op {}, {} dagen later dan eerst ({}).
-
-The project finishes on {}, {} days earlier than before ({}).
-Het project eindigt op {}, {} dagen eerder dan eerst ({}).
-
-That is after its Must Finish By date, {}.
-Dat is na de datum Moet gereed zijn op, {}.
-
-No activity finishes on another day.
-Geen enkele activiteit eindigt op een andere dag.
-
-Finish later: {}. Finish earlier: {}.
-Later klaar: {}. Eerder klaar: {}.
-
-Became critical: {}. No longer critical: {}.
-Kritiek geworden: {}. Niet meer kritiek: {}.
-
-Show every value that changes ({})
-Alle waarden tonen die veranderen ({})
-
-Finish now
-Einde nu
-
-Float before
-Speling eerst
-
-Float now
-Speling nu
-
-The {} largest of {} are listed.
-De {} grootste wijzigingen van {} staan in de lijst.
-
-Scheduled. The finish moved from {} to {}. The new dates show for everybody.
-Doorgerekend. Het einde is verschoven van {} naar {}. De nieuwe datums zijn voor iedereen zichtbaar.
-
-1 relationship
-1 relatie
-
-1 duration
-1 duur
-
-1 constraint
-1 beperking
-
-1 calendar
-1 kalender
-
-1 WBS place
-1 WBS-plaats
-
-1 name
-1 naam
-
-{} loops
-Lussen: {}
-
-{} rates
-Tarieven: {}
-
-1 sheet
-1 blad
-
-{} sheets
-{} bladen
-
-{} highlighted
-Gemarkeerd: {}
-
-{} hours
-{} uur
-
-{} bytes
-{} bytes
-
-{} copy
-{} - kopie
-
-{} calendar
-Kalender: {}
-
-{} baseline
-{} (basisplanning)
-
-{} current
-{} (huidig)
-
-{} delta
-{} (verschil)
-
-{} total
-Totaal: {}
-
-{} unknown
-Onbekend: {}
-
-{} toolbar
-Werkbalk {}
-
-{} changed
-{}: gewijzigd
-
-1 link
-1 relatie

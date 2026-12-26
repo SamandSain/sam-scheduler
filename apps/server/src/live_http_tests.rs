@@ -69,6 +69,14 @@ async fn two_people_see_each_other_a_save_and_the_end_of_access() {
     assert_eq!(status, StatusCode::OK, "{preview}");
     let (status, saved) = post(&app, "/api/v1/projects/L1/schedule", &token, json!({"request": request, "preview_sha256": preview["preview_sha256"]})).await;
     assert_eq!(status, StatusCode::OK, "{saved}");
+
+    // The company's home says the same of every project at once (right_now.rs): who is where, and what was saved today.
+    let (status, now) = call(&app, Method::GET, "/api/v1/now?zone=America/Toronto", Some(&vera), None).await;
+    assert_eq!(status, StatusCode::OK, "{now}");
+    assert_eq!(now["people"].as_array().unwrap().iter().find(|p| p["name"] == "operator").unwrap(), &json!({"project": "L1", "name": "operator", "edit": true, "page": "activities", "activity": "A1000"}));
+    assert_eq!((now["today"][0]["name"].as_str(), now["today"][0]["from"].as_i64(), now["today"][0]["to"].as_i64()), (Some("operator"), Some(revision), Some(revision + 1)), "{now}");
+    assert_eq!(call(&app, Method::GET, "/api/v1/now?zone=Nowhere", Some(&vera), None).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+
     for sees in [&mut boss_sees, &mut vera_sees] {
         let Some(Event::Changed(change)) = sees.next().await else { panic!() };
         assert_eq!(change.revision, revision + 1);

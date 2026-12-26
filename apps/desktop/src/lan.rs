@@ -1117,6 +1117,13 @@ impl App {
                 self.lan.group = None;
                 // The account's own display choices apply from the first screen (User Preferences > Close changes nothing).
                 if let Some((settings, periods)) = &remote.display { crate::rate_display::set_display(settings, periods); }
+                // The Welcome window offers it the next time; one opened with a link and no sign-in is nobody's own.
+                #[cfg(not(target_arch = "wasm32"))]
+                if self.visited.is_none() {
+                    let name = session.as_ref().map(|s| s.document().name.trim().to_owned()).filter(|name| !name.is_empty()).unwrap_or_else(|| remote.id.clone());
+                    self.last_shared = Some(crate::recent_projects::LastShared { origin: remote.origin.clone(), id: remote.id.clone(), name });
+                    crate::recent_projects::opened(self.last_shared.as_ref());
+                }
                 self.lan.remote = Some(remote);
                 self.show_shared_project(session, false);
                 Ok(match self.recover_shared_draft() {

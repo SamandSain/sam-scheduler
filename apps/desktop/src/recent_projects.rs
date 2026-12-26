@@ -13,13 +13,18 @@ use std::path::{Path, PathBuf};
 /// Most workspaces the file remembers (the least recently used go first).
 const MAX_WORKSPACES: usize = 32;
 
-/// The settings file's contents: {"workspaces": {path: [IDs]}, "order": [paths]}.
+/// A project on a server, when it was the last one opened: the Welcome window offers it (welcome_ui.rs).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct LastShared { pub(crate) origin: String, pub(crate) id: String, pub(crate) name: String }
+
+/// The settings file's contents: {"workspaces": {path: [IDs]}, "order": [paths], "shared": the last project, when it was on a server}.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct Book {
     /// Workspace file path -> its recent project IDs, newest first.
     workspaces: BTreeMap<String, Vec<String>>,
     /// Workspace paths, most recently written last (which to forget beyond MAX_WORKSPACES).
     order: Vec<String>,
+    shared: Option<LastShared>,
 }
 impl Book {
     fn from_value(v: &Value) -> Self {
@@ -31,10 +36,13 @@ impl Book {
 .and_then(Value::as_object)
 .map(|m| m.iter().map(|(k, ids)| (k.clone(), strings(ids))).collect())
 .unwrap_or_default();
-        Self { workspaces, order: v.get("order").map(strings).unwrap_or_default() }
+        Self { workspaces, order: v.get("order").map(strings).unwrap_or_default(), shared: v.get("shared").and_then(|s| {
+            let text = |key: &str| s.get(key).and_then(Value::as_str).filter(|text| !text.is_empty()).map(str::to_owned);
+            Some(LastShared { origin: text("origin")?, id: text("id")?, name: text("name")? })
+        }) }
     }
     fn to_value(&self) -> Value {
-        json!({ "workspaces": self.workspaces, "order": self.order })
+        json!({ "workspaces": self.workspaces, "order": self.order, "shared": self.shared.as_ref().map(|s| json!({ "origin": s.origin, "id": s.id, "name": s.name })) })
     }
 }
 
@@ -144,12 +152,31 @@ pub(crate) fn save(workspace: &Path, list: &[String]) {
 #[cfg(not(target_arch = "wasm32"))]
 fn save_to_file(workspace: &Path, list: &[String]) {
     let Some(file) = settings_file() else { return };
-    let book = with_list(read_book(&file), workspace, list);
+    write_book(&file, &with_list(read_book(&file), workspace, list));
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn write_book(file: &Path, book: &Book) {
     if let Some(dir) = file.parent() {
         let _ = std::fs::create_dir_all(dir);
     }
     if let Ok(text) = serde_json::to_string_pretty(&book.to_value()) {
         let _ = std::fs::write(file, text);
+    }
+}
+
+/// The project on a server that was opened last; None when a project of this computer was opened after it.
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn last_shared() -> Option<LastShared> { read_book(&settings_file()?).shared }
+
+/// Notes which one was opened last: this one on a server, or one of this computer (None).
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn opened(shared: Option<&LastShared>) {
+    let Some(file) = settings_file() else { return };
+    let mut book = read_book(&file);
+    if book.shared.as_ref() != shared {
+        book.shared = shared.cloned();
+        write_book(&file, &book);
     }
 }
 
@@ -176,6 +203,14 @@ mod tests {
         let book = with_list(book, b, &[]);
         assert!(list_in(&book, b).is_empty() && !book.order.contains(&key(b)));
         assert_eq!(Book::from_value(&book.to_value()), book);
+    }
+
+    #[test]
+    fn the_last_project_may_be_on_a_server() {
+        let shared = Some(LastShared { origin: "https://harbour.example".into(), id: "HS".into(), name: "Harbour Street".into() });
+        let book = with_list(Book { shared: shared.clone(), ..Book::default() }, Path::new("D:/w/a.db"), &["P".into()]);
+        assert_eq!(Book::from_value(&book.to_value()).shared, shared, "a list written again keeps it");
+        assert_eq!(Book::from_value(&json!({"workspaces": {}, "order": []})).shared, None, "a file of an earlier SAM");
     }
 
     #[test]

@@ -366,6 +366,8 @@ impl App {
             ui.spacing_mut().item_spacing.x = 4.;
             self.share_button(ui);
             self.history_button(ui);
+            self.exercises_button(ui);
+            self.progress_links_button(ui);
             if self.live.others().next().is_none() { return; }
             ui.add_space(4.);
             if let Some(me) = self.live.people.iter().find(|person| person.id == self.live.me) { circle(ui, &initials(&me.name), colour(me), false, "You"); }

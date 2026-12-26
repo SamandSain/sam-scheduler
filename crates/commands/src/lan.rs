@@ -523,6 +523,48 @@ pub fn preview_identity<'a>(
 
 /// Projects exposed by a saved state, with the required original packet hashes
 /// for peers whose raw content is included.
+/// One question to the site (progress_sheet::phone), as the planner's window lists it. Times are UTC, "YYYY-MM-DD HH:MM".
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ProgressLink {
+    pub id: i64,
+    /// Whom it was sent to, as the planner named them.
+    pub person: String,
+    pub asked: String,
+    pub ends: String,
+    pub activities: usize,
+    /// The secret of its address; none when it was stopped or has ended.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub token: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub answered: Option<String>,
+    /// How many of the activities have an answer.
+    #[serde(default)]
+    pub answers: usize,
+    /// A planner has looked the answers over; new answers come after that.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub taken: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum ProgressLinkChange {
+    Ask { person: String, activities: crate::progress_sheet::ActivityChoice },
+    /// The link no longer works. What was answered stays.
+    Stop { id: i64 },
+    /// The answers were looked over; they are no longer waiting.
+    Taken { id: i64 },
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ProgressLinks {
+    pub links: Vec<ProgressLink>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub message: Option<String>,
+    /// The one just made.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub made: Option<i64>,
+}
+
 pub fn project_read_scope(state: &ProjectState) -> Result<BTreeMap<String, BTreeSet<String>>, String> {
     let owner = &state.document.input.project.id;
     let mut projects = BTreeMap::new();

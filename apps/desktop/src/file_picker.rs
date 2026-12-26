@@ -128,7 +128,8 @@ mod browser {
                 ctx.request_repaint();
                 return;
             }
-            say(key, format!("Reading {name}\u{2026}"));
+            // Only a file that takes a moment: the words make the window wider, and a small file is there at once.
+            if file.size() > 4e6 { say(key, format!("Reading {name}\u{2026}")); }
             ctx.request_repaint();
             let ctx = ctx.clone();
             wasm_bindgen_futures::spawn_local(async move {

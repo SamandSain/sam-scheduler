@@ -27,7 +27,8 @@ const KEYED: &[&str] = &[
     "sam_project_revisions", "sam_migration_projects", "sam_project_memberships", "sam_layouts", "sam_reports",
     "sam_shared_records", "sam_project_locks", "sam_offline_projects", "sam_offline_sessions", "sam_offline_history",
     "sam_issue_notifications", "sam_checkout_generations", "sam_activity_posts", "sam_activity_read_state",
-    "sam_activity_owners", "sam_project_sharing", "sam_project_shares",
+    "sam_activity_owners", "sam_project_sharing", "sam_project_shares", "sam_exercise_copies",
+    "sam_progress_links", "sam_updates", "sam_owner_links",
 ];
 /// Rows that point at the revisions or at the migration mapping: moved out before their parents change key, then back.
 const CHILDREN: &[(&str, &str)] = &[
@@ -153,6 +154,9 @@ async fn rekey(tx: &Transaction<'_>, actor: Option<&str>, old: &str, new: &str) 
     // so the records read back under the new ID. The audit log keeps the ID each entry was written under.
     tx.execute("UPDATE sam_shared_records SET body = jsonb_set(body, '{project}', to_jsonb($1::text)) WHERE project_id = $1 AND kind = 'health-marks' AND body ? 'project'", &[&new]).await?;
     tx.execute("UPDATE sam_shared_records SET body = jsonb_set(body, '{project_id}', to_jsonb($1::text)) WHERE project_id = $1 AND kind = 'submission' AND body ? 'project_id'", &[&new]).await?;
+    for column in ["start_project", "answer_project"] {
+        tx.execute(&format!("UPDATE sam_exercises SET {column} = $2 WHERE {column} = $1"), &[&old, &new]).await?;
+    }
     for (temp, table) in CHILDREN {
         tx.execute(&format!("UPDATE {temp} SET project_id = $1"), &[&new]).await?;
         tx.execute(&format!("INSERT INTO {table} SELECT * FROM {temp}"), &[]).await?;

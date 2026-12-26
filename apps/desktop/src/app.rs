@@ -315,6 +315,10 @@ pub struct App {
     pub(crate) live: crate::live_ui::Live,
     /// What the Changes tab of the Activity Details has read of the open shared project (history_ui.rs).
     pub(crate) activity_changes: Option<Box<crate::history_ui::History>>,
+    /// The exercises of a class, on a server that has some (exercises_ui.rs).
+    pub(crate) exercises: crate::exercises_ui::Known,
+    /// The questions sent to the site from the open project (progress_links_ui.rs).
+    pub(crate) progress_links: crate::progress_links_ui::Known,
     /// A project's link that is being opened, and the one this window visits without a sign-in (share_ui.rs).
     pub(crate) following_link: Option<crate::share_ui::Following>,
     pub(crate) visited: Option<String>,
@@ -401,6 +405,8 @@ pub struct App {
     pub hidden_detail_tabs: BTreeSet<String>,
     /// U2: File > Recent Projects, most recently opened first (this window's session, at most four).
     pub recent_projects: Vec<String>,
+    /// The project opened last, when it is on a server.
+    pub(crate) last_shared: Option<crate::recent_projects::LastShared>,
     /// File > Sign Out (the browser): the running call that ends the session on the company's server.
     #[cfg(target_arch = "wasm32")]
     pub(crate) sign_out_job: Option<std::sync::mpsc::Receiver<Result<String, String>>>,
@@ -507,6 +513,8 @@ impl App {
             problem: Default::default(),
             live: Default::default(),
             activity_changes: None,
+            exercises: Default::default(),
+            progress_links: Default::default(),
             layout_preview: None,
             projects_chart_preview: None,
             quick_find: String::new(),
@@ -565,6 +573,7 @@ impl App {
             projects_flat: false,
             hidden_detail_tabs: crate::menu_commands::compat_hidden_detail_tabs(),
             recent_projects: Vec::new(),
+            last_shared: None,
             #[cfg(target_arch = "wasm32")]
             sign_out_job: None,
             following_link: None,
@@ -617,6 +626,8 @@ impl App {
             if let Some(store) = app.store.as_ref() { crate::rate_display::refresh_from(store); }
             // File > Recent Projects as the user left it in this workspace.
             app.recent_projects = crate::recent_projects::load(&path);
+            #[cfg(not(target_arch = "wasm32"))]
+            { app.last_shared = crate::recent_projects::last_shared(); }
             app.refresh_projects()
         })();
         if let Err(e) = result {
@@ -702,13 +713,13 @@ impl App {
             // it and its import sends one Preview through the activity route (4 Dec 2026).
             | Dialog::ScheduleHealth(_) | Dialog::HealthMark(_) | Dialog::HealthExport(_) | Dialog::ScheduleReports(_) | Dialog::ReportPreview(_)
             | Dialog::SubmissionPack(_) | Dialog::PackBuilt(_) | Dialog::TimeImpact(_) | Dialog::TimeImpactResult(_) | Dialog::ProgressExport(_)
-            | Dialog::ProgressImport(_) | Dialog::PasteRows(_)
+            | Dialog::ProgressImport(_) | Dialog::PasteRows(_) | Dialog::ProgressLinks(_)
             // A shared project's own file exports (XER, XML, CSV,.sam.json) read only the open project, written from its saved
             // version (browser walkthrough 2, W5; desktop and browser alike).
             | Dialog::File { action: FileAction::ExportSam | FileAction::ExportCsv | FileAction::ExportXer | FileAction::ExportXml, .. }
             // The shared server's own windows (design\0.4\SHARED-SERVER.md, end test pass): signing in and changing one's
             // own password belong to a shared project above all.
-            | Dialog::SignIn(_) | Dialog::ChangePassword(_) | Dialog::Share(_) | Dialog::ProjectHistory(_)
+            | Dialog::SignIn(_) | Dialog::ChangePassword(_) | Dialog::Share(_) | Dialog::ProjectHistory(_) | Dialog::Exercises(_)
 ) && !(matches!(&dialog, Dialog::ActivityFields { .. })
             && self.can_view_retained_activity_fields()) {
             self.report(Err("This dialog is unavailable for a shared project.".into()));
@@ -1697,6 +1708,8 @@ impl App {
                 self.show_local_session(session);
                 crate::menu_commands::remember_recent(&mut self.recent_projects, &id);
                 crate::recent_projects::save(&self.workspace_path, &self.recent_projects);
+                #[cfg(not(target_arch = "wasm32"))]
+                { self.last_shared = None; crate::recent_projects::opened(None); }
                 self.refresh_projects()?;
                 let notes: Vec<String> = [adopted, recovered].into_iter().flatten().collect();
                 self.message = if notes.is_empty() { format!("Opened {id}") } else { format!("Opened {id}. {}", notes.join(" ")) };
@@ -2586,6 +2599,7 @@ impl App {
             }
             Cmd::SignOut => return "You are not signed in.".into(),
             Cmd::Share => return if self.lan.group_active() { "Open one project by itself to share it.".into() } else { "Only a project on your SAM server can be shared. File > Export sends a copy of this one.".into() },
+            Cmd::ProgressLinks => return if self.lan.active() && !self.lan.can_edit() { "You can look at this project and not change it.".into() } else if self.lan.group_active() { "Open one project by itself to ask for its progress.".into() } else { "Progress by phone needs a project on a SAM server, so the site can reach it. Export Progress Sheet makes an Excel sheet to send instead.".into() },
             Cmd::ZoomFit if !self.network_view => return "Zoom To Best Fit works on the Activity Network.".into(),
             _ => {}
         }
@@ -2680,6 +2694,7 @@ impl App {
         }
         if matches!(cmd, Cmd::HelpContents | Cmd::WhatsNew | Cmd::OnlineHelp | Cmd::ReportProblem | Cmd::TextSizeUp | Cmd::TextSizeDown | Cmd::TextSizeStandard | Cmd::HighContrast | Cmd::Language(_)) { return true; }
         if cmd == Cmd::Share { return self.can_share_project(); }
+        if cmd == Cmd::ProgressLinks { return self.can_ask_for_progress(); }
         if !self.lan.active() { return true; }
         // A module the account's profile hides is unavailable (ADM-PRIVILEGES-2); the server enforces regardless.
         if !crate::privilege_ui::allows(self.lan.access(), cmd) { return false; }
@@ -2922,6 +2937,7 @@ impl App {
 #[cfg(not(target_arch = "wasm32"))]
             Cmd::StatusUpdates => self.open_dialog(Dialog::StatusUpdates(Box::new(crate::status_review_ui::StatusUpdates::new(&self.workspace_path)))),
             Cmd::Share => self.open_share_window(),
+            Cmd::ProgressLinks => self.open_progress_links(),
             Cmd::Timesheets => {
                 let origin = self.server_origin();
                 self.open_dialog(Dialog::Timesheets(Box::new(crate::timesheets_ui::Timesheets::new(origin))));
@@ -4969,7 +4985,7 @@ mod menu_source {
         // Shared Project…"); it was 19 until A1 part 2 (5ea84be6) added "Import Codes from XML..." beside the XER one
         //. U2 part 1 added the standard Page Setup, Print Preview, Select Project Portfolio and Recent
         // Projects; Print Setup is still missing (U3). The window and the printed list must still agree (below).
-        assert_eq!(printed.len(), 29); // Undo Last Import (r23-import) made it 25; Print Setup made it 25; 0.4's Import and Export Progress Sheet made it 27; "Open Shared Project…" is back with SAM's shared server (4 Dec, menus::SHARED_SERVER_UI) and makes it 28; "Share Project..." makes it 29.
+        assert_eq!(printed.len(), 30); // "Progress by Phone..." (25 Dec 2026) makes it 30. Undo Last Import (r23-import) made it 25; Print Setup made it 25; 0.4's Import and Export Progress Sheet made it 27; "Open Shared Project…" is back with SAM's shared server (4 Dec, menus::SHARED_SERVER_UI) and makes it 28; "Share Project..." makes it 29.
         assert!(printed.iter().any(|label| label == "Open Shared Project…"));
         assert!(printed.iter().any(|label| label == "Import Codes from XML..."));
         assert_eq!(drawn, printed, "the window's File menu must be the list dump_menus prints");

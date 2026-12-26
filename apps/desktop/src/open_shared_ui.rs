@@ -20,6 +20,7 @@ enum Pressed {
     Refresh,
     New,
     CheckLock,
+    Exercises,
 }
 
 /// The browser cannot block the window on a server call, so the calls this window makes run as jobs. The window's own
@@ -161,6 +162,9 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
     // Read the edited address and the session together, even on the frame the server changes.
     let server_typed = !origin.trim().is_empty();
     let signed = crate::sign_in_ui::catalog_status(ui, origin, picker.loaded());
+    // A class finds its exercises here, before it has a project to open.
+    if signed && picker.loaded() && !open_here { app.learn_exercises(ctx, origin.trim(), ""); }
+    let exercises = signed && app.has_exercises();
     let controls = crate::sign_in_ui::Controls::new(signed, server_typed, busy, open_here);
     ui.add_space(SP_XS);
     let cols = picker.columns(ui);
@@ -178,10 +182,12 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
     } else if !picker.loaded() {
         Some("No projects listed yet.")
     } else if picker.project_count() == 0 {
-        Some(if picker.shared_with_me { "Nobody has shared a project with you on this server yet." } else { "No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Shared Project..." })
+        Some(if picker.shared_with_me { "Nobody has shared a project with you on this server yet." } else if exercises { "You have no projects here yet. Choose Exercises to start one." } else { "No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Shared Project..." })
     } else {
         None
     };
+    // Somebody new in a class: the exercises are what there is to open.
+    let to_exercises = exercises && picker.project_count() == 0;
     let selected = picker.selected_ids();
     let can_open = !busy && !origin.trim().is_empty() && (if *together { selected.len() >= 2 } else { selected.len() == 1 });
     let one = selected.len() == 1 && !*together;
@@ -196,7 +202,7 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
         |col| {
             let mut pressed = None;
             let open = Btn::new("&Open").enabled(can_open).why(if *together { "Select two or more projects to open together." } else { "Select a project." });
-            if col.button(if signed { open.default() } else { open }) {
+            if col.button(if signed && !to_exercises { open.default() } else { open }) {
                 pressed = Some(Pressed::Open);
             }
             // The browser has nothing to go back to until a project is open.
@@ -219,6 +225,10 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
             }
             if col.button(Btn::new("&New Project...").enabled(server_typed && !busy).why("Type the server's address.")) {
                 pressed = Some(Pressed::New);
+            }
+            let to_do = Btn::new("E&xercises...");
+            if exercises && col.button((if to_exercises { to_do.default() } else { to_do }).enabled(!busy).why("Wait for the server's answer.").hint("The exercises of your class")) {
+                pressed = Some(Pressed::Exercises);
             }
             col.gap();
             if col.button(Btn::new("Check &Lock").enabled(one && !busy).why("Select one project.").hint("Whether the project is opened exclusively or checked out, and by whom")) {
@@ -266,6 +276,10 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
         }
         Some(Pressed::New) => {
             shown.replacement = Some(Dialog::NewProject { wizard: Box::new(crate::new_project_ui::Wizard::for_server(origin.trim().into(), ctx)) });
+            shown.close = true;
+        }
+        Some(Pressed::Exercises) => {
+            shown.replacement = Some(Dialog::Exercises(Box::new(app.exercises_window(origin.trim().into()))));
             shown.close = true;
         }
         #[cfg(not(target_arch = "wasm32"))]

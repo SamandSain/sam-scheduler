@@ -10,7 +10,7 @@ use eframe::egui;
 /// Every topic a dialog may show; each is in `crate::help::TOPICS` (checked by a test, its only reader).
 #[cfg(test)]
 pub(crate) const TOPIC_IDS: &[&str] = &[
-    "dlg-dictionaries", "dlg-calendars", "dlg-admin", "dlg-preferences", "dlg-layouts", "dlg-exchange", "dlg-open", "dlg-share", "dlg-history",
+    "dlg-dictionaries", "dlg-calendars", "dlg-admin", "dlg-preferences", "dlg-layouts", "dlg-exchange", "dlg-open", "dlg-share", "dlg-history", "dlg-exercises", "dlg-progress-phone",
     "dlg-schedule", "review", "dlg-activity", "dlg-relationship", "dlg-new-project", "dlg-general",
     "dlg-print", "dlg-page-setup", "dlg-print-preview", "dlg-import", "dlg-export", "dlg-export-source", "dlg-import-part",
     "dlg-new-workspace", "dlg-open-workspace", "dlg-backup", "dlg-activity-report", "dlg-source-report", "dlg-mail",
@@ -170,6 +170,8 @@ fn base_topic_for(dialog: &Dialog) -> Option<&'static str> {
         Dialog::GlobalChangeFile { .. } | Dialog::GlobalNames { .. } => "dlg-global-change",
         Dialog::OpenProject | Dialog::SelectPortfolio(_) | Dialog::OpenTogether { .. } | Dialog::OpenShared { .. } | Dialog::SignIn(_) | Dialog::LdapSignIn { .. } => "dlg-open",
         Dialog::Share(_) => "dlg-share",
+        Dialog::Exercises(_) => "dlg-exercises",
+        Dialog::ProgressLinks(_) => "dlg-progress-phone",
         Dialog::ProjectHistory(_) => "dlg-history",
         #[cfg(not(target_arch = "wasm32"))]
         Dialog::OpenPlaces(_) => "dlg-open",
