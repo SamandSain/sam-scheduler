@@ -98,6 +98,9 @@ impl Hub {
 
     pub(crate) fn busy(&self) -> bool { !self.inner().rooms.is_empty() }
 
+    /// Whether more than one connection has the project open now.
+    pub(crate) fn shared(&self, project: &str) -> bool { self.inner().rooms.get(project).is_some_and(|room| room.people.len() > 1) }
+
     /// Who has the project open now, each name once, for the list of projects.
     pub(crate) fn names(&self, project: &str) -> Vec<String> {
         let inner = self.inner();
@@ -268,6 +271,7 @@ impl Store {
 pub(crate) async fn watch(store: Store) {
     for turn in 1u64.. {
         tokio::time::sleep(TICK).await;
+        store.answers.tidy(&store.live);
         if !store.live.busy() { continue; }
         let looked = if turn.is_multiple_of(3) { store.live_access().await } else { Ok(()) };
         if let Err(error) = looked.and(store.live_changes().await) { crate::logging::line(&format!("Live projects: {error}")); }
@@ -276,6 +280,7 @@ pub(crate) async fn watch(store: Store) {
 
 /// After a request that wrote something: the open projects hear about it at once.
 pub(crate) async fn tell_changes(State(store): State<Store>, request: Request, next: Next) -> Response {
+    store.answers.asked();
     let reads = matches!(*request.method(), Method::GET | Method::HEAD);
     let response = next.run(request).await;
     if !reads && response.status().is_success() && store.live.busy() {

@@ -567,8 +567,20 @@ by {} {} on {}
 {} drives nothing after it
 {} は後続を何もドライビングしていません
 
-the standard defaults
-標準の初期設定
+the published 14-point standard
+公開されている14項目の標準
+
+{}% or less
+{}%以下
+
+none allowed
+1件も不可
+
+{}% or more
+{}%以上
+
+the schedule carries no resources or costs
+このスケジュールにはリソースもコストもありません
 
 Project {} ({})
 プロジェクト {}({})
@@ -9330,8 +9342,8 @@ Writes an IPMDAR Contract Performance Dataset 1.0 from the saved earned-value in
 Writes the saved schedule and the project baseline as a UN/CEFACT CostScheduleReportDocument XML file. Export only. The creation time is the time of the export (UTC). Nothing is written if the project has not been scheduled, the schedule is out of date, or the project has nothing the report can describe (for example no activities).
 保存されたスケジュールとプロジェクトベースラインを、UN/CEFACT CostScheduleReportDocumentのXMLファイルとして書き出します。エクスポート専用です。作成日時はエクスポート時点(UTC)です。プロジェクトがスケジュール計算されていない場合、スケジュールが古い場合、レポートに記述できる内容がない場合(例: アクティビティがない)は、何も書き出しません。
 
-Writes one project as SDEF (Standard Data Exchange Format), flat, without resources. Nothing is written if the project has resources or assignments, links to other projects, Level of Effort or WBS Summary activities, a constraint other than Start On or After and Finish On or Before (or more than one), Start to Finish links, a duration over 999 days, an activity ID over ten characters, text outside printable ASCII, dates outside 1950 to 2049, or accepted leveling. Baselines stay in SAM.
-1つのプロジェクトを、リソースなしのフラットなSDEF(Standard Data Exchange Format)として書き出します。プロジェクトにリソースや割り当て、他のプロジェクトへのリンク、レベルオブエフォートやWBSサマリーのアクティビティ、「開始日以降」と「終了日以前」以外の制約(または複数の制約)、開始-終了リンク、999日を超える所要期間、10文字を超えるアクティビティID、印字可能ASCII以外の文字、1950～2049年の範囲外の日付、確定した平準化がある場合は、何も書き出しません。ベースラインはSAMに残ります。
+Writes the scheduled project as SDEF (Standard Data Exchange Format), as U.S. federal construction contracts ask for it: activities, calendars, links, progress, costs, early and late dates, float and its standard activity codes (WRKP, RESP, AREA, MODF, BIDI, PHAS, CATW, FOW). Nothing is written if the project is not scheduled, or has links to other projects, Start to Finish links, a duration over 999 days, an activity ID over ten characters, text outside printable ASCII, dates outside 1950 to 2049, or accepted leveling. Baselines stay in SAM.
+スケジュール済みのプロジェクトを、米国連邦政府の建設契約が求めるSDEF(Standard Data Exchange Format)として書き出します。内容はアクティビティ、カレンダー、リンク、進捗、コスト、最早日と最遅日、フロート、標準のアクティビティコード(WRKP, RESP, AREA, MODF, BIDI, PHAS, CATW, FOW)です。スケジュールされていない場合、または他のプロジェクトへのリンク、開始-終了リンク、999日を超える所要期間、10文字を超えるアクティビティID、印字可能ASCII以外の文字、1950～2049年の範囲外の日付、確定した平準化がある場合は、何も書き出しません。ベースラインはSAMに残ります。
 
 Previews an SDEF file as one new project without resources. Commit Changes (F10) saves it. Anything that cannot be taken is rejected with the reason, and the preview rejects exactly what the import rejects.
 SDEFファイルを、リソースのない新しいプロジェクト1件としてプレビューします。「変更をコミット」(F10)で保存します。取り込めないものは理由を示して拒否し、プレビューはインポートとまったく同じものを拒否します。
@@ -9393,8 +9405,26 @@ IPMDAR契約パフォーマンスデータセット(ワークパッケージ {} 
 Exported UN/CEFACT XML ({} bytes): {}.{}
 UN/CEFACT XML({} バイト)をエクスポートしました: {}。{}
 
+Activity cost {}, cost to date {}.
+アクティビティのコスト {}、現在までのコスト {}。
+
 Exported SDEF ({} activities, {} relationships, {} calendars, {} bytes): {}.{} {} values rounded to whole days, {} names shortened. {}
 SDEF(アクティビティ {} 件、リレーションシップ {} 件、カレンダー {} 件、{} バイト)をエクスポートしました: {}。{} {} 件の値を整数日に丸め、{} 件の名称を短縮しました。{}
+
+The project has no activity codes {}, so those columns are blank.
+このプロジェクトにはアクティビティコード {} がないため、その列は空白です。
+
+Start On and Finish On constraints written as start no earlier than and finish no later than, the nearest SDEF has: {}.
+「開始日」「終了日」の指定制約を、SDEFで最も近い「開始日以降」「終了日以前」として書き出した件数: {}。
+
+WBS Summary activities ({})
+WBSサマリーのアクティビティ ({})
+
+SDEF has no place for these, so they are not in the file: {}.
+SDEFに入れる場所がないため、ファイルに含まれていないもの: {}。
+
+SAM's SDEF files have not been tried in a government system yet, so check the first one there.
+SAMのSDEFファイルは政府機関のシステムでまだ試されていません。最初のファイルはそこで確認してください。
 
 Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
 Microsoft Project {}(アクティビティ {} 件、サマリータスク {} 件、リレーションシップ {} 件、カレンダー {} 件、引き継がないメモ {} 件、{} バイト)をエクスポートしました: {}。{}
@@ -12468,8 +12498,8 @@ Window Analysis compares a project's schedule updates one period at a time. Each
 Schedule Health
 スケジュール健全性
 
-Schedule Health runs the 14 standard schedule checks on the open project as it is now and writes nothing. Each row shows what was counted, the result, the target and Pass or Fail; a check that needs something the project lacks, such as a baseline, is not counted and says why. Checks 1 to 11 and 14 use Check Schedule's results and the thresholds and targets in Check Schedule Parameters, so the two always agree. The critical path test adds 600 working days to the first unfinished activity on the longest path in a copy of the project and checks the finish moves by all of it; when it does not, it names the activity where the path breaks and why. The critical path length index is the path's length plus its float to the finish target, divided by its length. Fix first lists the failing checks by what each failure does to the dates. Review items are not counted, but a reviewer will ask about them. Mark Deliberate records why an item that fails is right on purpose, such as a contract date; it is still counted, and every report shows your reason. Export saves the result as HTML, Excel, PDF or JSON.
-「スケジュール健全性」は、現在の開いているプロジェクトに14の標準スケジュールチェックを実行し、何も書き込みません。各行には、数えた対象、結果、目標、合格か不合格かが表示されます。ベースラインなど、プロジェクトにないものが必要なチェックは数えず、理由を示します。チェック1～11と14は「スケジュールチェック」の結果と、スケジュールチェックパラメーターのしきい値と目標値を使うため、両者は常に一致します。クリティカルパステストは、プロジェクトのコピーで最長パス上の最初の未完了アクティビティに600稼働日を加え、終了日がその分すべて動くことを確認します。動かない場合は、パスが途切れるアクティビティと理由を示します。クリティカルパス長指数は、パスの長さに終了目標までのフロートを加え、長さで割った値です。「先に修正」は、不合格のチェックを日付への影響順に一覧にします。確認項目は数えませんが、レビュー担当者が質問します。「意図的として記録」は、契約日のように不合格の項目が正しい理由を記録します。引き続き数え、すべてのレポートに理由が表示されます。「エクスポート」は結果をHTML、Excel、PDF、JSONで保存します。
+Schedule Health runs the 14 standard schedule checks on the open project as it is now and writes nothing. Each row shows what was counted, the result, the target and Pass or Fail; a check that needs something the project lacks, such as a baseline, is not counted and says why. The targets are the published 14-point standard's, unless you changed them in Check Schedule Parameters. The critical path test adds 600 working days to the first unfinished activity on the longest path in a copy of the project and checks the finish moves by all of it; when it does not, it names the activity where the path breaks and why. The critical path length index is the path's length plus its float to the finish target, divided by its length. Fix first lists the failing checks by what each failure does to the dates. Review items are not counted, but a reviewer will ask about them. Mark Deliberate records why an item that fails is right on purpose, such as a contract date; it is still counted, and every report shows your reason. Export saves the result as HTML, Excel, PDF or JSON.
+「スケジュール健全性」は、現在の開いているプロジェクトに14の標準スケジュールチェックを実行し、何も書き込みません。各行には、数えた対象、結果、目標、合格か不合格かが表示されます。ベースラインなど、プロジェクトにないものが必要なチェックは数えず、理由を示します。目標値は、スケジュールチェックパラメーターで変更していない限り、公開されている14項目の標準の値です。クリティカルパステストは、プロジェクトのコピーで最長パス上の最初の未完了アクティビティに600稼働日を加え、終了日がその分すべて動くことを確認します。動かない場合は、パスが途切れるアクティビティと理由を示します。クリティカルパス長指数は、パスの長さに終了目標までのフロートを加え、長さで割った値です。「先に修正」は、不合格のチェックを日付への影響順に一覧にします。確認項目は数えませんが、レビュー担当者が質問します。「意図的として記録」は、契約日のように不合格の項目が正しい理由を記録します。引き続き数え、すべてのレポートに理由が表示されます。「エクスポート」は結果をHTML、Excel、PDF、JSONで保存します。
 
 Schedule Reports
 スケジュールレポート
@@ -34158,8 +34188,8 @@ Dates on the wrong side of the data date
 Duration but no resource or expense
 所要期間があるがリソースも経費もないもの
 
-Finishing later than the baseline finish
-ベースライン終了より遅い終了
+Due by the data date, finishing later than the baseline
+データ日付までに期日が到来し、ベースラインより遅い終了
 
 Finished / due by the data date
 データ日付までの完了数/期日到来数
@@ -34284,11 +34314,11 @@ Change a link to finish to start wherever the work really follows. Keep start-to
 Hard constraints
 強い制約
 
-A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
-強い制約(必須開始、必須終了、開始指定日、終了指定日)は、ロジックを無視してアクティビティを日付に固定するため、その前の遅れが後の日付に現れなくなります。
+A hard constraint holds an activity to a date, or forbids it to go past one, whatever its logic says. Mandatory Start and Finish, Start On, Finish On, and either of these with On or Before all count.
+強い制約は、ロジックに関係なくアクティビティを日付に固定するか、その日付を過ぎることを禁じます。必須開始、必須終了、開始指定日、終了指定日、開始日以前、終了日以前がすべて対象です。
 
-Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
-それぞれをロジックに置き換えてください。日付が契約上の日付の場合は、「終了日以前」(または「開始日以降」)の制約を使って遅れが負のフロートで表れるようにするか、理由を付けて意図的と印を付けてください。
+Replace each with logic. Set the contract's finish as the project's Must Finish By, and use Start On or After for a date the work has to wait for. When a contract date must stay on an activity, mark it deliberate with the reason.
+それぞれをロジックに置き換えてください。契約上の終了日はプロジェクトの「必達終了日」に設定し、作業が待つ必要のある日付には「開始日以降」を使ってください。契約上の日付をアクティビティに残す必要がある場合は、理由を付けて意図的と印を付けてください。
 
 High float
 高フロート
@@ -34769,6 +34799,9 @@ SDEF: {}。ファイルはインポートされていません。
 
 Accepted leveling is separate from CPM and cannot be written into SDEF. Nothing was written.
 承認済みの平準化はCPMとは別のもので、SDEFには書き込めません。何も書き込まれていません。
+
+Schedule the project first (F9): an SDEF file holds its calculated dates and float. Nothing was written.
+先にプロジェクトをスケジュールしてください(F9)。SDEFファイルには計算された日付とフロートが入ります。何も書き出されていません。
 
 Type one email address like name@example.com, or leave it empty and choose the recipient in your mail program.
 name@example.com のようにメールアドレスを1つ入力するか、空欄にしてメールソフトで受信者を選んでください。
@@ -51138,6 +51171,9 @@ WBS の位置 1 件
 1 date or duration
 1件の日付または所要期間
 
+A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
+強い制約(必須開始、必須終了、開始指定日、終了指定日)は、ロジックを無視してアクティビティを日付に固定するため、その前の遅れが後の日付に現れなくなります。
+
 Compared with: nothing (the first submission)\n
 比較対象: なし(最初の提出)\n
 
@@ -51152,6 +51188,9 @@ Delete Relationship...
 
 Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
 サーバー上のこのプロジェクトのすべての保存バージョンを新しい順に表示します。このウィンドウは表示のみで、プロジェクトは変更しません。
+
+Finishing later than the baseline finish
+ベースライン終了より遅い終了
 
 Held by
 保持の根拠
@@ -51183,6 +51222,9 @@ Project: {} {}\n
 Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
 新しいデータ日付 {} を基準に読み込みました。「適用」すると、同じ「変更の確認」の中で、先にプロジェクトのデータ日付をそこに移します。
 
+Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
+それぞれをロジックに置き換えてください。日付が契約上の日付の場合は、「終了日以前」(または「開始日以降」)の制約を使って遅れが負のフロートで表れるようにするか、理由を付けて意図的と印を付けてください。
+
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\nブラウザー体験版
 
@@ -51200,6 +51242,9 @@ Save Report...
 
 Saved (UTC)
 保存日時 (UTC)
+
+Schedule Health runs the 14 standard schedule checks on the open project as it is now and writes nothing. Each row shows what was counted, the result, the target and Pass or Fail; a check that needs something the project lacks, such as a baseline, is not counted and says why. Checks 1 to 11 and 14 use Check Schedule's results and the thresholds and targets in Check Schedule Parameters, so the two always agree. The critical path test adds 600 working days to the first unfinished activity on the longest path in a copy of the project and checks the finish moves by all of it; when it does not, it names the activity where the path breaks and why. The critical path length index is the path's length plus its float to the finish target, divided by its length. Fix first lists the failing checks by what each failure does to the dates. Review items are not counted, but a reviewer will ask about them. Mark Deliberate records why an item that fails is right on purpose, such as a contract date; it is still counted, and every report shows your reason. Export saves the result as HTML, Excel, PDF or JSON.
+「スケジュール健全性」は、現在の開いているプロジェクトに14の標準スケジュールチェックを実行し、何も書き込みません。各行には、数えた対象、結果、目標、合格か不合格かが表示されます。ベースラインなど、プロジェクトにないものが必要なチェックは数えず、理由を示します。チェック1～11と14は「スケジュールチェック」の結果と、スケジュールチェックパラメーターのしきい値と目標値を使うため、両者は常に一致します。クリティカルパステストは、プロジェクトのコピーで最長パス上の最初の未完了アクティビティに600稼働日を加え、終了日がその分すべて動くことを確認します。動かない場合は、パスが途切れるアクティビティと理由を示します。クリティカルパス長指数は、パスの長さに終了目標までのフロートを加え、長さで割った値です。「先に修正」は、不合格のチェックを日付への影響順に一覧にします。確認項目は数えませんが、レビュー担当者が質問します。「意図的として記録」は、契約日のように不合格の項目が正しい理由を記録します。引き続き数え、すべてのレポートに理由が表示されます。「エクスポート」は結果をHTML、Excel、PDF、JSONで保存します。
 
 Schedule Health: {}\n
 スケジュール健全性: {}\n
@@ -51230,6 +51275,18 @@ This version: dated remaining resource costs in Resources Units & Prices and Act
 
 WBS {}{}
 WBS {}{}
+
+calendar days with hours of their own ({})
+独自の稼働時間を持つカレンダー日 ({})
+
+constraints ({})
+制約 ({})
+
+expected finish, suspend, resume and external dates ({})
+見込終了、中断、再開、外部の日付 ({})
+
+expenses ({})
+経費 ({})
 
 {} It is {} now.
 {} 現在は {} です。

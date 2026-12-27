@@ -567,8 +567,20 @@ by {} {} on {}
 {} drives nothing after it
 {} 뒤에는 주도하는 것이 없습니다
 
-the standard defaults
-표준 기본값
+the published 14-point standard
+공표된 14개 항목 표준
+
+{}% or less
+{}% 이하
+
+none allowed
+하나도 없어야 함
+
+{}% or more
+{}% 이상
+
+the schedule carries no resources or costs
+이 공정표에는 자원이나 비용이 없습니다
 
 Project {} ({})
 프로젝트 {}({})
@@ -9330,8 +9342,8 @@ Writes an IPMDAR Contract Performance Dataset 1.0 from the saved earned-value in
 Writes the saved schedule and the project baseline as a UN/CEFACT CostScheduleReportDocument XML file. Export only. The creation time is the time of the export (UTC). Nothing is written if the project has not been scheduled, the schedule is out of date, or the project has nothing the report can describe (for example no activities).
 저장된 공정표와 프로젝트 기준공정을 UN/CEFACT CostScheduleReportDocument XML 파일로 씁니다. 내보내기 전용입니다. 생성 시각은 내보내기 시각(UTC)입니다. 프로젝트의 일정을 계산하지 않았거나, 공정표가 오래되었거나, 보고서에 담을 내용이 없으면(예: 액티비티 없음) 아무것도 쓰지 않습니다.
 
-Writes one project as SDEF (Standard Data Exchange Format), flat, without resources. Nothing is written if the project has resources or assignments, links to other projects, Level of Effort or WBS Summary activities, a constraint other than Start On or After and Finish On or Before (or more than one), Start to Finish links, a duration over 999 days, an activity ID over ten characters, text outside printable ASCII, dates outside 1950 to 2049, or accepted leveling. Baselines stay in SAM.
-프로젝트 하나를 자원 없이 단층 SDEF(Standard Data Exchange Format)로 씁니다. 프로젝트에 자원이나 배정, 다른 프로젝트와의 연결, LOE 또는 WBS 요약 액티비티, Start On or After와 Finish On or Before 이외의 제약(또는 둘 이상), 시작-종료 연결, 999일 초과 기간, 10자 초과 액티비티 ID, 출력 가능한 ASCII 이외의 문자, 1950~2049년 밖의 날짜, 확정한 평준화가 있으면 아무것도 쓰지 않습니다. 기준공정은 SAM에 남습니다.
+Writes the scheduled project as SDEF (Standard Data Exchange Format), as U.S. federal construction contracts ask for it: activities, calendars, links, progress, costs, early and late dates, float and its standard activity codes (WRKP, RESP, AREA, MODF, BIDI, PHAS, CATW, FOW). Nothing is written if the project is not scheduled, or has links to other projects, Start to Finish links, a duration over 999 days, an activity ID over ten characters, text outside printable ASCII, dates outside 1950 to 2049, or accepted leveling. Baselines stay in SAM.
+일정을 계산한 프로젝트를 미국 연방 정부 건설 계약이 요구하는 SDEF(Standard Data Exchange Format)로 씁니다. 액티비티, 달력, 연결, 진도, 비용, 빠른 날짜와 늦은 날짜, 여유, 표준 액티비티 코드(WRKP, RESP, AREA, MODF, BIDI, PHAS, CATW, FOW)가 들어갑니다. 일정을 계산하지 않았거나 다른 프로젝트와의 연결, 시작-종료 연결, 999일 초과 기간, 10자 초과 액티비티 ID, 출력 가능한 ASCII 이외의 문자, 1950~2049년 밖의 날짜, 확정한 평준화가 있으면 아무것도 쓰지 않습니다. 기준공정은 SAM에 남습니다.
 
 Previews an SDEF file as one new project without resources. Commit Changes (F10) saves it. Anything that cannot be taken is rejected with the reason, and the preview rejects exactly what the import rejects.
 SDEF 파일을 자원 없는 새 프로젝트 하나로 미리 봅니다. 변경 사항 반영(F10)으로 저장합니다. 가져올 수 없는 항목은 사유와 함께 거부되며, 미리 보기는 가져오기가 거부하는 것과 똑같이 거부합니다.
@@ -9393,8 +9405,26 @@ IPMDAR Contract Performance Dataset을 내보냈습니다(작업 패키지 {}개
 Exported UN/CEFACT XML ({} bytes): {}.{}
 UN/CEFACT XML을 내보냈습니다({}바이트): {}.{}
 
+Activity cost {}, cost to date {}.
+액티비티 비용 {}, 현재까지 비용 {}.
+
 Exported SDEF ({} activities, {} relationships, {} calendars, {} bytes): {}.{} {} values rounded to whole days, {} names shortened. {}
 SDEF를 내보냈습니다(액티비티 {}개, 연관관계 {}개, 달력 {}개, {}바이트): {}.{} 값 {}개를 일 단위로 반올림하고 이름 {}개를 줄였습니다. {}
+
+The project has no activity codes {}, so those columns are blank.
+프로젝트에 액티비티 코드 {}이(가) 없어 해당 열은 비어 있습니다.
+
+Start On and Finish On constraints written as start no earlier than and finish no later than, the nearest SDEF has: {}.
+Start On과 Finish On 제약을 SDEF에서 가장 가까운 시작 이후, 종료 이전 제약으로 쓴 개수: {}.
+
+WBS Summary activities ({})
+WBS 요약 액티비티 ({})
+
+SDEF has no place for these, so they are not in the file: {}.
+SDEF에 넣을 자리가 없어 파일에 없는 항목: {}.
+
+SAM's SDEF files have not been tried in a government system yet, so check the first one there.
+SAM의 SDEF 파일은 아직 정부 시스템에서 시험하지 않았습니다. 첫 파일은 그곳에서 확인하십시오.
 
 Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
 Microsoft Project {}을(를) 내보냈습니다(액티비티 {}개, 요약 작업 {}개, 연관관계 {}개, 달력 {}개, 옮기지 않은 메모 {}개, {}바이트): {}. {}
@@ -12468,8 +12498,8 @@ Window Analysis compares a project's schedule updates one period at a time. Each
 Schedule Health
 공정표 건전성
 
-Schedule Health runs the 14 standard schedule checks on the open project as it is now and writes nothing. Each row shows what was counted, the result, the target and Pass or Fail; a check that needs something the project lacks, such as a baseline, is not counted and says why. Checks 1 to 11 and 14 use Check Schedule's results and the thresholds and targets in Check Schedule Parameters, so the two always agree. The critical path test adds 600 working days to the first unfinished activity on the longest path in a copy of the project and checks the finish moves by all of it; when it does not, it names the activity where the path breaks and why. The critical path length index is the path's length plus its float to the finish target, divided by its length. Fix first lists the failing checks by what each failure does to the dates. Review items are not counted, but a reviewer will ask about them. Mark Deliberate records why an item that fails is right on purpose, such as a contract date; it is still counted, and every report shows your reason. Export saves the result as HTML, Excel, PDF or JSON.
-공정표 건전성은 열린 프로젝트의 현재 상태에 14가지 표준 공정표 점검을 실행하며 아무것도 쓰지 않습니다. 각 행에는 계산 대상, 결과, 목표, 합격 또는 불합격이 표시되며, 기준공정처럼 프로젝트에 없는 항목이 필요한 점검은 계산하지 않고 이유를 알립니다. 점검 1~11과 14는 공정표 점검의 결과와 공정표 점검 매개변수의 임계값 및 목표를 사용하므로 두 결과는 항상 일치합니다. 주공정선 테스트는 프로젝트 사본에서 최장 경로의 첫 미완료 액티비티에 작업일 600일을 더하고 종료일이 그만큼 이동하는지 확인합니다. 이동하지 않으면 경로가 끊기는 액티비티와 이유를 표시합니다. 주공정선 길이 지수는 경로 길이에 종료 목표까지의 여유를 더한 값을 길이로 나눈 것입니다. 우선 수정은 각 불합격이 날짜에 미치는 영향 순으로 불합격 점검을 나열합니다. 검토 항목은 계산에 포함하지 않지만 검토자가 질문할 수 있습니다. 의도적 표시는 계약 날짜처럼 불합격 항목이 의도적으로 맞는 이유를 기록합니다. 계산에는 계속 포함되며 모든 보고서에 사유가 표시됩니다. 내보내기는 결과를 HTML, Excel, PDF 또는 JSON으로 저장합니다.
+Schedule Health runs the 14 standard schedule checks on the open project as it is now and writes nothing. Each row shows what was counted, the result, the target and Pass or Fail; a check that needs something the project lacks, such as a baseline, is not counted and says why. The targets are the published 14-point standard's, unless you changed them in Check Schedule Parameters. The critical path test adds 600 working days to the first unfinished activity on the longest path in a copy of the project and checks the finish moves by all of it; when it does not, it names the activity where the path breaks and why. The critical path length index is the path's length plus its float to the finish target, divided by its length. Fix first lists the failing checks by what each failure does to the dates. Review items are not counted, but a reviewer will ask about them. Mark Deliberate records why an item that fails is right on purpose, such as a contract date; it is still counted, and every report shows your reason. Export saves the result as HTML, Excel, PDF or JSON.
+공정표 건전성은 열린 프로젝트의 현재 상태에 14가지 표준 공정표 점검을 실행하며 아무것도 쓰지 않습니다. 각 행에는 계산 대상, 결과, 목표, 합격 또는 불합격이 표시되며, 기준공정처럼 프로젝트에 없는 항목이 필요한 점검은 계산하지 않고 이유를 알립니다. 목표는 공정표 점검 매개변수에서 변경하지 않은 한 공개된 14개 항목 표준의 값입니다. 주공정선 테스트는 프로젝트 사본에서 최장 경로의 첫 미완료 액티비티에 작업일 600일을 더하고 종료일이 그만큼 이동하는지 확인합니다. 이동하지 않으면 경로가 끊기는 액티비티와 이유를 표시합니다. 주공정선 길이 지수는 경로 길이에 종료 목표까지의 여유를 더한 값을 길이로 나눈 것입니다. 우선 수정은 각 불합격이 날짜에 미치는 영향 순으로 불합격 점검을 나열합니다. 검토 항목은 계산에 포함하지 않지만 검토자가 질문할 수 있습니다. 의도적 표시는 계약 날짜처럼 불합격 항목이 의도적으로 맞는 이유를 기록합니다. 계산에는 계속 포함되며 모든 보고서에 사유가 표시됩니다. 내보내기는 결과를 HTML, Excel, PDF 또는 JSON으로 저장합니다.
 
 Schedule Reports
 공정표 보고서
@@ -34158,8 +34188,8 @@ Dates on the wrong side of the data date
 Duration but no resource or expense
 기간은 있지만 자원 또는 경비 없음
 
-Finishing later than the baseline finish
-기준공정 종료일보다 늦게 종료
+Due by the data date, finishing later than the baseline
+데이터 기준일까지 완료 예정이며 기준공정보다 늦게 종료
 
 Finished / due by the data date
 데이터 기준일까지 완료 / 완료 예정
@@ -34284,11 +34314,11 @@ Change a link to finish to start wherever the work really follows. Keep start-to
 Hard constraints
 강제 제약조건
 
-A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
-강제 제약조건(강제 시작, 강제 종료, 지정일 착수, 지정일 종료)은 로직을 무시하고 액티비티를 날짜에 고정하므로, 그 앞의 지연이 이후 날짜에 나타나지 않습니다.
+A hard constraint holds an activity to a date, or forbids it to go past one, whatever its logic says. Mandatory Start and Finish, Start On, Finish On, and either of these with On or Before all count.
+강제 제약조건은 로직과 관계없이 액티비티를 날짜에 고정하거나 그 날짜를 넘지 못하게 합니다. 강제 시작, 강제 종료, 지정일 착수, 지정일 종료, 지정일 이전 착수, 지정일 이전 종료가 모두 포함됩니다.
 
-Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
-각 항목을 로직으로 바꾸십시오. 날짜가 계약 날짜이면 지정일 이전 종료(또는 지정일 이후 착수) 제약조건을 사용하여 지연이 음수 여유로 표시되게 하거나, 사유와 함께 의도적으로 표시하십시오.
+Replace each with logic. Set the contract's finish as the project's Must Finish By, and use Start On or After for a date the work has to wait for. When a contract date must stay on an activity, mark it deliberate with the reason.
+각 항목을 로직으로 바꾸십시오. 계약 종료일은 프로젝트의 완료 기한으로 설정하고, 작업이 기다려야 하는 날짜에는 지정일 이후 착수를 사용하십시오. 계약 날짜를 액티비티에 남겨야 하면 사유와 함께 의도적으로 표시하십시오.
 
 High float
 높은 여유
@@ -34769,6 +34799,9 @@ SDEF: {}. 파일을 가져오지 않았습니다.
 
 Accepted leveling is separate from CPM and cannot be written into SDEF. Nothing was written.
 확정한 평준화는 CPM과 별개이며 SDEF에 기록할 수 없습니다. 기록된 내용이 없습니다.
+
+Schedule the project first (F9): an SDEF file holds its calculated dates and float. Nothing was written.
+먼저 프로젝트의 일정을 계산하십시오(F9). SDEF 파일에는 계산된 날짜와 여유가 들어갑니다. 아무것도 쓰지 않았습니다.
 
 Type one email address like name@example.com, or leave it empty and choose the recipient in your mail program.
 name@example.com과 같은 이메일 주소 하나를 입력하거나, 비워 두고 메일 프로그램에서 받는 사람을 선택하십시오.
@@ -51138,6 +51171,9 @@ WBS 위치 1개
 1 date or duration
 날짜 또는 기간 1개
 
+A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
+강제 제약조건(강제 시작, 강제 종료, 지정일 착수, 지정일 종료)은 로직을 무시하고 액티비티를 날짜에 고정하므로, 그 앞의 지연이 이후 날짜에 나타나지 않습니다.
+
 Compared with: nothing (the first submission)\n
 비교 대상: 없음(첫 제출)\n
 
@@ -51152,6 +51188,9 @@ Delete Relationship...
 
 Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
 서버에 저장된 이 프로젝트의 모든 버전(최신순)입니다. 이 창은 표시만 하며 프로젝트를 변경하지 않습니다.
+
+Finishing later than the baseline finish
+기준공정 종료일보다 늦게 종료
 
 Held by
 보유자
@@ -51183,6 +51222,9 @@ Project: {} {}\n
 Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
 새 데이터 기준일 {}을(를) 기준으로 읽었습니다. 적용하면 같은 변경 검토에서 먼저 프로젝트의 데이터 기준일을 그 날짜로 옮깁니다.
 
+Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
+각 항목을 로직으로 바꾸십시오. 날짜가 계약 날짜이면 지정일 이전 종료(또는 지정일 이후 착수) 제약조건을 사용하여 지연이 음수 여유로 표시되게 하거나, 사유와 함께 의도적으로 표시하십시오.
+
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\n브라우저 체험판
 
@@ -51200,6 +51242,9 @@ Save Report...
 
 Saved (UTC)
 저장 시각(UTC)
+
+Schedule Health runs the 14 standard schedule checks on the open project as it is now and writes nothing. Each row shows what was counted, the result, the target and Pass or Fail; a check that needs something the project lacks, such as a baseline, is not counted and says why. Checks 1 to 11 and 14 use Check Schedule's results and the thresholds and targets in Check Schedule Parameters, so the two always agree. The critical path test adds 600 working days to the first unfinished activity on the longest path in a copy of the project and checks the finish moves by all of it; when it does not, it names the activity where the path breaks and why. The critical path length index is the path's length plus its float to the finish target, divided by its length. Fix first lists the failing checks by what each failure does to the dates. Review items are not counted, but a reviewer will ask about them. Mark Deliberate records why an item that fails is right on purpose, such as a contract date; it is still counted, and every report shows your reason. Export saves the result as HTML, Excel, PDF or JSON.
+공정표 건전성은 열린 프로젝트의 현재 상태에 14가지 표준 공정표 점검을 실행하며 아무것도 쓰지 않습니다. 각 행에는 계산 대상, 결과, 목표, 합격 또는 불합격이 표시되며, 기준공정처럼 프로젝트에 없는 항목이 필요한 점검은 계산하지 않고 이유를 알립니다. 점검 1~11과 14는 공정표 점검의 결과와 공정표 점검 매개변수의 임계값 및 목표를 사용하므로 두 결과는 항상 일치합니다. 주공정선 테스트는 프로젝트 사본에서 최장 경로의 첫 미완료 액티비티에 작업일 600일을 더하고 종료일이 그만큼 이동하는지 확인합니다. 이동하지 않으면 경로가 끊기는 액티비티와 이유를 표시합니다. 주공정선 길이 지수는 경로 길이에 종료 목표까지의 여유를 더한 값을 길이로 나눈 것입니다. 우선 수정은 각 불합격이 날짜에 미치는 영향 순으로 불합격 점검을 나열합니다. 검토 항목은 계산에 포함하지 않지만 검토자가 질문할 수 있습니다. 의도적 표시는 계약 날짜처럼 불합격 항목이 의도적으로 맞는 이유를 기록합니다. 계산에는 계속 포함되며 모든 보고서에 사유가 표시됩니다. 내보내기는 결과를 HTML, Excel, PDF 또는 JSON으로 저장합니다.
 
 Schedule Health: {}\n
 공정표 건전성: {}\n
@@ -51230,6 +51275,18 @@ This version: dated remaining resource costs in Resources Units & Prices and Act
 
 WBS {}{}
 WBS {}{}
+
+calendar days with hours of their own ({})
+별도 근무시간이 있는 달력 날짜 ({})
+
+constraints ({})
+제약조건 ({})
+
+expected finish, suspend, resume and external dates ({})
+예상 종료, 중단, 재개, 외부 날짜 ({})
+
+expenses ({})
+경비 ({})
 
 {} It is {} now.
 {} 현재는 {}입니다.

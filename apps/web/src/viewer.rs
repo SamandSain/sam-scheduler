@@ -53,7 +53,7 @@ impl Viewer {
             return Err("The server returned a different project or version than expected.".into());
         }
         let name = opened.state.document.name.clone();
-        let session = Session::from_persisted_state(opened.state, opened.revision)?;
+        let session = Session::from_server(opened.state, opened.revision)?;
         let source_rows = gantt::from_state(session.state());
         let mut choices = vec![Choice { caption: "Project layout".into(), layout: None }];
         for (name, layout) in &session.state().activity_layouts.saved {

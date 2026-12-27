@@ -35,7 +35,7 @@
 #SAM_BACKUP_KEEP=14
 
 # A second folder, on another disk or share, that each finished backup is copied to and checked.
-#SAM_BACKUP_COPY_DIR=\backup-server\sam-copy
+#SAM_BACKUP_COPY_DIR=\\backup-server\sam-copy
 
 # The time zone the scheduled jobs use, an IANA name. Without it the database's time zone is used.
 #SAM_JOB_TIME_ZONE=America/Toronto

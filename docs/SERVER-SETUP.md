@@ -71,9 +71,9 @@ Reload PostgreSQL. Make sure PostgreSQL is not reachable beyond this computer: i
 
 Unpack the server zip into `C:\Program Files\SAM Scheduler Server`:
 
-    Expand-Archive -Path .\SAM-Scheduler-Server-0.5.1-windows.zip -DestinationPath "C:\Program Files\SAM Scheduler Server"
+    Expand-Archive -Path .\SAM-Scheduler-Server-0.5.2-windows.zip -DestinationPath "C:\Program Files\SAM Scheduler Server"
 
-The folder holds `sam-server.exe` and `vcruntime140.dll` (keep the two side by side), `server.conf.example`, this guide (`SERVER-SETUP.md`), the Linux unit file `sam-server.service`, `MANIFEST.json` (the list of the files and their checksums), `LICENSE` and `THIRD-PARTY-NOTICES.md`. Check the file first: compare the SHA-256 of the zip (`Get-FileHash .\SAM-Scheduler-Server-0.5.1-windows.zip`) with the line for it in `SHA256SUMS.txt` from the same download. Once Sam&Sain's code signing is set up, `sam-server.exe` carries a signature too (right-click, Properties, Digital Signatures) and you check that before you run it; until then the program shows as not signed (`Get-AuthenticodeSignature` says NotSigned) and that is expected.
+The folder holds `sam-server.exe` and `vcruntime140.dll` (keep the two side by side), `server.conf.example`, this guide (`SERVER-SETUP.md`), the Linux unit file `sam-server.service`, `MANIFEST.json` (the list of the files and their checksums), `LICENSE` and `THIRD-PARTY-NOTICES.md`. Check the file first: compare the SHA-256 of the zip (`Get-FileHash .\SAM-Scheduler-Server-0.5.2-windows.zip`) with the line for it in `SHA256SUMS.txt` from the same download. Once Sam&Sain's code signing is set up, `sam-server.exe` carries a signature too (right-click, Properties, Digital Signatures) and you check that before you run it; until then the program shows as not signed (`Get-AuthenticodeSignature` says NotSigned) and that is expected.
 
 The folder is not on the command path, so every `sam-server` command in this guide is run from inside it: in the administrator prompt `cd "C:\Program Files\SAM Scheduler Server"` and type `.\sam-server.exe` where the guide says `sam-server` (or add the folder to the system `PATH`).
 
@@ -144,7 +144,7 @@ For a trial only: `sam-server new-certificate "C:\ProgramData\SAM Scheduler Serv
 
 The program locks the files it makes down itself, from the moment they are created. The private key that `new-certificate` writes and the secret key file that `setup` (or `new-secret-key`) writes have a protected access list with nothing inherited from the folder: SYSTEM and Administrators full control, the account that ran the command full control, and the service account `NT AUTHORITY\LOCAL SERVICE` read. Users, Everyone and Authenticated Users have no entry. On Linux and macOS they are created with mode 0600 (owner only). The certificate file is public and stays readable.
 
-To see it: `icacls "C:\ProgramData\SAM Scheduler Server\secret.key"` on Windows, or `ls -l /etc/sam-server/secret.key` on Linux. No line should name `BUILTIN\Users`, `Everyone` or `NT AUTHORITY\Authenticated Users`, and none should end in `(I)` (inherited).
+To see it: `icacls "C:\ProgramData\SAM Scheduler Server\secret.key"` on Windows, or `sudo ls -l /etc/sam-server/keys` on Linux. No line should name `BUILTIN\Users`, `Everyone` or `NT AUTHORITY\Authenticated Users`, and none should end in `(I)` (inherited).
 
 If IT runs the service under another account, give that account read access to the key and secret key files: `icacls FILE /grant "DOMAIN\ACCOUNT:R"`. On Linux, make the files belong to the service's account (`sudo chown sam-server FILE`), or keep them 0600 and run the commands as that account.
 
@@ -185,12 +185,51 @@ A healthy server answers 200 with `{"status":"ok","version":"..."}`. The answer 
 
 ## 3A. Install on Linux
 
-1. Install PostgreSQL 14 or newer and do section 3.1 with the same SQL. In `pg_hba.conf` use the same `host` line.
-2. Copy `sam-server` to `/usr/local/bin/`, make it executable, and make an account for it: `sudo useradd --system --home /var/lib/sam-server --shell /usr/sbin/nologin sam-server`.
-3. Make `/etc/sam-server/server.conf` from `server.conf.example` (Linux paths, for example `SAM_BACKUP_DIR=/var/lib/sam-server/backups`), owned by root and readable by the `sam-server` group only: `sudo chown root:sam-server /etc/sam-server/server.conf && sudo chmod 640 /etc/sam-server/server.conf`. The key and secret key files that the program makes are created mode 0600 for the account that makes them; run setup and new-certificate as `sam-server` (step 4) so the service owns them, or `chown` them to it.
-4. Run setup as the service account so the files it makes belong to it: `sudo -u sam-server sam-server setup first-admin --password-file /root/password.txt` (make the file readable by that account, and delete it afterwards).
-5. Install the unit: `sudo cp sam-server.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now sam-server`. The unit runs the server as `sam-server`, restarts it after a failure, and allows it to write only its own folders. The log is in the journal (`journalctl -u sam-server`); add `SAM_LOG_DIR` to the settings if you also want one file a day.
-6. Open the port in the firewall (for example `sudo ufw allow from 10.0.0.0/24 to any port 8443 proto tcp`) and check `/health` as in 3.8.
+The Linux package is `sam-server-<version>-linux-x86_64.tar.zst`. When the release page has it, take it from there and check its SHA-256 against `SHA256SUMS.txt` (`sha256sum FILE`). When the page has the server for Windows only, make the package from the source code of the same release: on a 64-bit (x86_64) Linux computer with the Rust toolchain, `tar` and `zstd`, unpack the source code and run `tools/package-server-linux.sh`, which writes it to `dist/`. To have the browser app in it too, see section 4.4 first. A package you make runs on the Linux version you make it on and newer ones; the first lines of the script say how to make one for older versions too.
+
+1. Install PostgreSQL 14 or newer and do section 3.1 with the same SQL. In `pg_hba.conf` use the same `host` line; many Linux packages have one already that allows every login from this computer with a password.
+2. Unpack the package and go into its folder. Put the program in place and make the account the server runs as:
+
+        tar --zstd -xf sam-server-<version>-linux-x86_64.tar.zst && cd sam-server-<version>-linux-x86_64
+        sudo install -m 755 sam-server /usr/local/bin/sam-server
+        sudo useradd --system --home /var/lib/sam-server --shell /usr/sbin/nologin sam-server
+
+3. Make the folder for the settings, in it a folder that belongs to the server's account, for the certificate and the keys, and the server's own folder for the backups. Then copy the settings file into place:
+
+        sudo install -d -o root -g sam-server -m 750 /etc/sam-server
+        sudo install -d -o sam-server -g sam-server -m 700 /etc/sam-server/keys
+        sudo install -d -o sam-server -g sam-server -m 750 /var/lib/sam-server
+        sudo install -o root -g sam-server -m 640 server.conf.example /etc/sam-server/server.conf
+
+   Edit `/etc/sam-server/server.conf`. A minimal file for a first install (section 3.3 says what each line does):
+
+        SAM_DATABASE_URL=postgres://sam_server:PASSWORD@127.0.0.1:5432/sam
+        SAM_LISTEN=0.0.0.0:8443
+        SAM_TLS_CERT_PEM=/etc/sam-server/keys/server-cert.pem
+        SAM_TLS_KEY_PEM=/etc/sam-server/keys/server-key.pem
+        SAM_SECRET_KEY_FILE=/etc/sam-server/keys/secret.key
+        SAM_BACKUP_DIR=/var/lib/sam-server/backups
+        SAM_BACKUP_AT=02:00
+        SAM_BACKUP_KEEP=14
+        SAM_JOB_TIME_ZONE=America/Toronto
+
+4. Run the first setup as the server's account, so the files it makes belong to it. It asks for the password of the first administrator, at least 15 characters (the typing is shown on screen):
+
+        sudo -u sam-server sam-server setup first-admin
+
+5. The certificate (section 3.5 says which one you need). Put your certificate and its key in place for the server's account:
+
+        sudo install -o sam-server -g sam-server -m 600 YOUR-CERTIFICATE.pem /etc/sam-server/keys/server-cert.pem
+        sudo install -o sam-server -g sam-server -m 600 YOUR-KEY.pem /etc/sam-server/keys/server-key.pem
+
+   For a trial only, SAM makes one itself: `sudo -u sam-server sam-server new-certificate /etc/sam-server/keys/server-cert.pem /etc/sam-server/keys/server-key.pem sam.company.example 10.0.0.5`. Then check everything: `sudo -u sam-server sam-server check-settings`. It should end with a line that starts "The settings are consistent."
+6. Install the unit and start it:
+
+        sudo cp sam-server.service /etc/systemd/system/
+        sudo systemctl daemon-reload && sudo systemctl enable --now sam-server
+
+   The unit runs the server as `sam-server`, starts it with the computer and again after a failure, and allows it to write only its own folders. The log is in the journal (`journalctl -u sam-server`); add `SAM_LOG_DIR=/var/log/sam-server` to the settings if you also want one file a day.
+7. Open the port in the firewall (for example `sudo ufw allow from 10.0.0.0/24 to any port 8443 proto tcp`) and check `/health` as in 3.8. On the server itself, with the certificate from step 5: `sudo curl --cacert /etc/sam-server/keys/server-cert.pem https://sam.company.example:8443/health`.
 
 ## 4. Accounts and project access
 
@@ -243,15 +282,15 @@ The server uses the client's address in its log (failed sign-ins) and to limit s
 
 ### 4.4 The browser app (optional)
 
-SAM can also run in a browser, from the server's own address. The browser app is a folder of static files (an `index.html`, a `.wasm` file, `.js` and `.css` files) that comes with each SAM release. To serve it:
+SAM can also run in a browser, from the server's own address. The browser app is a folder of static files (an `index.html`, a `.wasm` file, `.js` and `.css` files). A Linux package from the release page has it in its `web/` folder. Otherwise make it from the source code of the same release as your server, on a Linux computer (see "To make the packages" below). The same files work on a Windows server too. To serve it:
 
-1. Put the release's browser files in a folder on the server computer, for example `/opt/sam-web` or `C:\ProgramData\SAM Scheduler Server\web`.
+1. Unpack `sam-web-<version>.tar.zst` and put everything in its `sam-web-<version>` folder, with the folders inside it, in a folder on the server computer, for example `/opt/sam-web` or `C:\ProgramData\SAM Scheduler Server\web`.
 2. Set `SAM_WEB_DIR` to that folder (in the settings file or the environment) and restart the server. `sam-server check-settings` says so when the folder does not exist or has no `index.html`.
 3. People open the server's address in a browser, for example `https://sam.company.example:8443/`. The server answers `/` with `index.html` and every other file at `/web/<file name>`; the API under `/api` is the same as before.
 
-The Linux server package (`sam-server-<version>-linux-x86_64.tar.zst`) holds the browser app too, in its `web/` folder, when it was made together with the browser package. Copy `web/` to `/usr/local/share/sam-server/web` and add the unit add-on `sam-server-web.conf` from the package, which sets `SAM_WEB_DIR` to that folder; its first lines say how. A package without a `web/` folder serves the API only.
+The Linux server package (`sam-server-<version>-linux-x86_64.tar.zst`, section 3A) holds the browser app too, in its `web/` folder, when it was made together with the browser package. Copy `web/` to `/usr/local/share/sam-server/web` and add the unit add-on `sam-server-web.conf` from the package, which sets `SAM_WEB_DIR` to that folder; its first lines say how. A package without a `web/` folder serves the API only.
 
-To make the packages on a Linux computer, run `tools/package-web.sh` (it checks for the wasm32 target of `rustup`, `trunk` and `wasm-bindgen-cli` at the version `Cargo.lock` names, prints the install command for any that is missing, builds the browser app and writes `dist/sam-web-<version>.tar.zst` and its `.sha256` file). Then run `tools/package-server-linux.sh`: when it finds that package in the same output folder it adds it to the server package as `web/`; `--no-web` leaves it out.
+To make the packages on a Linux computer, unpack the release's source code and run `tools/package-web.sh` (it checks for the wasm32 target of `rustup`, `trunk` and `wasm-bindgen-cli` at the version `Cargo.lock` names, prints the install command for any that is missing, builds the browser app and writes `dist/sam-web-<version>.tar.zst` and its `.sha256` file). Then run `tools/package-server-linux.sh`: when it finds that package in the same output folder it adds it to the server package as `web/`; `--no-web` leaves it out. The Linux computer needs the internet while it builds, for the Rust packages and for the open fonts that PDFs in Chinese, Japanese and Korean use.
 
 Details: files are sent with their right types (`application/wasm` for `.wasm`, `text/javascript` for `.js`, `text/css` for `.css`). A file whose name carries a content hash (for example `sam_web-3fa9c01b.wasm`) is cached by the browser for a year; `index.html` and every other file is sent with `no-cache`, so a new release shows at the next visit. The page and the API share one address, so the server adds no cross-origin (CORS) permission, and sign-in uses the same accounts and seats as the desktop. Without `SAM_WEB_DIR` the server serves the API only, as before. If a proxy runs in front (section 4.3), it passes `/` and `/web/` on like every other path.
 
@@ -320,7 +359,7 @@ When the server starts or upgrades a database, it repairs older Project IDs that
 1. Tell the schedulers to save and close their shared projects.
 2. Make a backup (run the `nightly-backup` job once) and `verify-backup` it.
 3. Stop the service: `sc.exe stop SAMSchedulerServer` (Linux: `sudo systemctl stop sam-server`).
-4. Replace `sam-server.exe` with the new version (check its SHA-256 against `SHA256SUMS.txt` on the release page).
+4. Replace `sam-server.exe` with the new version (check its SHA-256 against `SHA256SUMS.txt` on the release page). On Linux, replace `sam-server` with the one from the new release's Linux package (3A). If you serve the browser app, replace its files with those of the same version (4.4).
 5. Run `sam-server migrate`. It brings the database tables to the new version in one transaction; if it fails, nothing changes. The server refuses to start while the tables and the program disagree, and an older program refuses a database a newer one has already upgraded.
 6. Start the service and check `/health` (it reports the new version).
 7. Then install the same version of the desktop on the schedulers' computers. Upgrade the server first: a newer desktop may send what an older server cannot read (for example, a file imported onto the server).

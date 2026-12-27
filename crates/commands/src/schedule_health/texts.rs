@@ -33,8 +33,8 @@ pub const WORDS: [CheckWords; 14] = [
     },
     CheckWords {
         number: 5, id: "hard_constraints", name: "Hard constraints",
-        means: "A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.",
-        how_to_fix: "Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.",
+        means: "A hard constraint holds an activity to a date, or forbids it to go past one, whatever its logic says. Mandatory Start and Finish, Start On, Finish On, and either of these with On or Before all count.",
+        how_to_fix: "Replace each with logic. Set the contract's finish as the project's Must Finish By, and use Start On or After for a date the work has to wait for. When a contract date must stay on an activity, mark it deliberate with the reason.",
     },
     CheckWords {
         number: 6, id: "large_float", name: "High float",
@@ -89,6 +89,8 @@ pub fn name(number: u32) -> &'static str {
 }
 
 pub const NEEDS_BASELINE: &str = "needs a baseline";
+/// A schedule nobody loaded with resources or costs is not failed for it (`standard`).
+pub const NOT_LOADED: &str = "the schedule carries no resources or costs";
 pub const NOT_SCHEDULED: &str = "the project has not been scheduled since it last changed";
 
 /// The "needs a baseline" meaning of check 11 and 14 (the screens' words for check 11).

@@ -567,8 +567,20 @@ by {} {} on {}
 {} drives nothing after it
 {} 不驱动其后的任何作业
 
-the standard defaults
-标准默认值
+the published 14-point standard
+已发布的 14 项标准
+
+{}% or less
+不超过 {}%
+
+none allowed
+不允许有
+
+{}% or more
+不低于 {}%
+
+the schedule carries no resources or costs
+该进度计划没有资源或费用
 
 Project {} ({})
 项目 {}（{}）
@@ -9330,8 +9342,8 @@ Writes an IPMDAR Contract Performance Dataset 1.0 from the saved earned-value in
 Writes the saved schedule and the project baseline as a UN/CEFACT CostScheduleReportDocument XML file. Export only. The creation time is the time of the export (UTC). Nothing is written if the project has not been scheduled, the schedule is out of date, or the project has nothing the report can describe (for example no activities).
 将已保存的进度计划和项目基线写为 UN/CEFACT CostScheduleReportDocument XML 文件。仅导出。创建时间为导出时间 (UTC)。如果项目尚未进度计算、进度计划过期，或项目没有报告可描述的内容（例如没有作业），则不写入任何内容。
 
-Writes one project as SDEF (Standard Data Exchange Format), flat, without resources. Nothing is written if the project has resources or assignments, links to other projects, Level of Effort or WBS Summary activities, a constraint other than Start On or After and Finish On or Before (or more than one), Start to Finish links, a duration over 999 days, an activity ID over ten characters, text outside printable ASCII, dates outside 1950 to 2049, or accepted leveling. Baselines stay in SAM.
-将一个项目写为 SDEF（标准数据交换格式），单层，不含资源。如果项目有资源或分配、与其他项目的链接、配合作业或 WBS 汇总作业、“开始不早于”和“完成不晚于”以外的限制条件（或多于一个）、开始-完成链接、超过 999 天的工期、超过十个字符的作业代码、可打印 ASCII 之外的文本、1950 至 2049 之外的日期，或已接受的资源平衡，则不写入任何内容。基线保留在 SAM 中。
+Writes the scheduled project as SDEF (Standard Data Exchange Format), as U.S. federal construction contracts ask for it: activities, calendars, links, progress, costs, early and late dates, float and its standard activity codes (WRKP, RESP, AREA, MODF, BIDI, PHAS, CATW, FOW). Nothing is written if the project is not scheduled, or has links to other projects, Start to Finish links, a duration over 999 days, an activity ID over ten characters, text outside printable ASCII, dates outside 1950 to 2049, or accepted leveling. Baselines stay in SAM.
+将已计算进度的项目写为 SDEF（标准数据交换格式），符合美国联邦建筑合同的要求：作业、日历、链接、进展、费用、最早和最晚日期、浮时以及标准作业分类码（WRKP, RESP, AREA, MODF, BIDI, PHAS, CATW, FOW）。如果项目未计算进度，或有与其他项目的链接、开始-完成链接、超过 999 天的工期、超过十个字符的作业代码、可打印 ASCII 之外的文本、1950 至 2049 之外的日期，或已接受的资源平衡，则不写入任何内容。基线保留在 SAM 中。
 
 Previews an SDEF file as one new project without resources. Commit Changes (F10) saves it. Anything that cannot be taken is rejected with the reason, and the preview rejects exactly what the import rejects.
 将 SDEF 文件预览为一个不含资源的新项目。“提交更改”(F10) 保存。任何无法接收的内容都会连同原因一起拒绝，且预览拒绝的内容与导入拒绝的完全一致。
@@ -9393,8 +9405,26 @@ Exported the IPMDAR Contract Performance Dataset ({} work packages, {}, {} bytes
 Exported UN/CEFACT XML ({} bytes): {}.{}
 已导出 UN/CEFACT XML（{} 字节）：{}。{}
 
+Activity cost {}, cost to date {}.
+作业费用 {}，截至目前费用 {}。
+
 Exported SDEF ({} activities, {} relationships, {} calendars, {} bytes): {}.{} {} values rounded to whole days, {} names shortened. {}
 已导出 SDEF（{} 个作业，{} 条逻辑关系，{} 个日历，{} 字节）：{}。{} {} 个值取整为整天，{} 个名称被缩短。{}
+
+The project has no activity codes {}, so those columns are blank.
+项目没有作业分类码 {}，因此这些列为空。
+
+Start On and Finish On constraints written as start no earlier than and finish no later than, the nearest SDEF has: {}.
+“开始于”和“完成于”限制条件按 SDEF 中最接近的“开始不早于”和“完成不晚于”写出的数量：{}。
+
+WBS Summary activities ({})
+WBS 汇总作业 ({})
+
+SDEF has no place for these, so they are not in the file: {}.
+SDEF 没有位置存放以下内容，因此文件中没有：{}。
+
+SAM's SDEF files have not been tried in a government system yet, so check the first one there.
+SAM 的 SDEF 文件尚未在政府系统中试用，请先在那里检查第一个文件。
 
 Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
 已导出 Microsoft Project {}（{} 个作业，{} 个摘要任务，{} 条逻辑关系，{} 个日历，{} 条备注未携带，{} 字节）：{}。{}
@@ -12468,8 +12498,8 @@ Window Analysis compares a project's schedule updates one period at a time. Each
 Schedule Health
 进度计划健康度
 
-Schedule Health runs the 14 standard schedule checks on the open project as it is now and writes nothing. Each row shows what was counted, the result, the target and Pass or Fail; a check that needs something the project lacks, such as a baseline, is not counted and says why. Checks 1 to 11 and 14 use Check Schedule's results and the thresholds and targets in Check Schedule Parameters, so the two always agree. The critical path test adds 600 working days to the first unfinished activity on the longest path in a copy of the project and checks the finish moves by all of it; when it does not, it names the activity where the path breaks and why. The critical path length index is the path's length plus its float to the finish target, divided by its length. Fix first lists the failing checks by what each failure does to the dates. Review items are not counted, but a reviewer will ask about them. Mark Deliberate records why an item that fails is right on purpose, such as a contract date; it is still counted, and every report shows your reason. Export saves the result as HTML, Excel, PDF or JSON.
-“进度计划健康度”对打开项目的当前状态运行 14 项标准进度计划检查，不写入任何内容。每行显示统计内容、结果、目标以及通过或未通过；需要项目中缺少内容（例如基线）的检查不计入并说明原因。检查 1 至 11 及 14 使用“检查进度计划”的结果及“检查进度计划参数”中的临界值和目标，因此两者始终一致。关键路径测试在项目副本中向最长路径上第一个未完成作业增加 600 个工作日，并检查完成时间是否相应全部移动；若未移动，则指出路径在哪个作业处断开及原因。关键路径长度指数为路径长度加其到完成目标的浮时，再除以路径长度。“优先修复”按各项失败对日期的影响列出未通过的检查。审阅项不计入，但审阅人员会询问。“标记为有意”记录某未通过项为何是有意为之（例如合同日期）；它仍计入，每份报表都显示您的理由。“导出”将结果保存为 HTML、Excel、PDF 或 JSON。
+Schedule Health runs the 14 standard schedule checks on the open project as it is now and writes nothing. Each row shows what was counted, the result, the target and Pass or Fail; a check that needs something the project lacks, such as a baseline, is not counted and says why. The targets are the published 14-point standard's, unless you changed them in Check Schedule Parameters. The critical path test adds 600 working days to the first unfinished activity on the longest path in a copy of the project and checks the finish moves by all of it; when it does not, it names the activity where the path breaks and why. The critical path length index is the path's length plus its float to the finish target, divided by its length. Fix first lists the failing checks by what each failure does to the dates. Review items are not counted, but a reviewer will ask about them. Mark Deliberate records why an item that fails is right on purpose, such as a contract date; it is still counted, and every report shows your reason. Export saves the result as HTML, Excel, PDF or JSON.
+“进度计划健康度”对打开项目的当前状态运行 14 项标准进度计划检查，不写入任何内容。每行显示统计内容、结果、目标以及通过或未通过；需要项目中缺少内容（例如基线）的检查不计入并说明原因。除非您在“检查进度计划参数”中更改过，目标值均为已公布的 14 项标准的数值。关键路径测试在项目副本中向最长路径上第一个未完成作业增加 600 个工作日，并检查完成时间是否相应全部移动；若未移动，则指出路径在哪个作业处断开及原因。关键路径长度指数为路径长度加其到完成目标的浮时，再除以路径长度。“优先修复”按各项失败对日期的影响列出未通过的检查。审阅项不计入，但审阅人员会询问。“标记为有意”记录某未通过项为何是有意为之（例如合同日期）；它仍计入，每份报表都显示您的理由。“导出”将结果保存为 HTML、Excel、PDF 或 JSON。
 
 Schedule Reports
 进度计划报表
@@ -34158,8 +34188,8 @@ Dates on the wrong side of the data date
 Duration but no resource or expense
 有工期但无资源或其他费用
 
-Finishing later than the baseline finish
-完成晚于基线完成日期
+Due by the data date, finishing later than the baseline
+数据日期前应完成，且完成晚于基线
 
 Finished / due by the data date
 截至数据日期已完成 / 应完成
@@ -34284,11 +34314,11 @@ Change a link to finish to start wherever the work really follows. Keep start-to
 Hard constraints
 硬限制
 
-A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
-硬限制（强制开始、强制完成、开始于、完成于）将作业固定在某个日期并忽略其逻辑关系，因此之前的延误不再反映在之后的日期中。
+A hard constraint holds an activity to a date, or forbids it to go past one, whatever its logic says. Mandatory Start and Finish, Start On, Finish On, and either of these with On or Before all count.
+硬限制无论逻辑关系如何，都把作业固定在某个日期，或禁止其晚于该日期。强制开始、强制完成、开始于、完成于、开始不晚于和完成不晚于都计算在内。
 
-Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
-请用逻辑关系替换每个硬限制。当日期为合同日期时，使用“完成不晚于”限制条件（或“开始不早于”），使延迟显示为负浮时，或附理由标记为有意。
+Replace each with logic. Set the contract's finish as the project's Must Finish By, and use Start On or After for a date the work has to wait for. When a contract date must stay on an activity, mark it deliberate with the reason.
+请用逻辑关系替换每个硬限制。将合同完成日期设为项目的“必须完成时间”，对于工作必须等待的日期使用“开始不早于”。当合同日期必须保留在作业上时，请附理由标记为有意。
 
 High float
 大浮时
@@ -34769,6 +34799,9 @@ SDEF：{}。文件未导入。
 
 Accepted leveling is separate from CPM and cannot be written into SDEF. Nothing was written.
 已接受的平衡独立于 CPM，无法写入 SDEF。未写入任何内容。
+
+Schedule the project first (F9): an SDEF file holds its calculated dates and float. Nothing was written.
+请先对项目进行进度计算（F9）：SDEF 文件包含计算出的日期和浮时。未写入任何内容。
 
 Type one email address like name@example.com, or leave it empty and choose the recipient in your mail program.
 请输入一个电子邮件地址（如 name@example.com），或留空并在您的邮件程序中选择收件人。
@@ -51138,6 +51171,9 @@ The {} record is too large.
 1 date or duration
 1 个日期或工期
 
+A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
+硬限制（强制开始、强制完成、开始于、完成于）将作业固定在某个日期并忽略其逻辑关系，因此之前的延误不再反映在之后的日期中。
+
 Compared with: nothing (the first submission)\n
 对比对象：无（首次报审）\n
 
@@ -51152,6 +51188,9 @@ Delete Relationship...
 
 Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
 此项目在服务器上的每个保存版本，最新的在前。本窗口仅显示它们：不更改项目。
+
+Finishing later than the baseline finish
+完成晚于基线完成日期
 
 Held by
 限制来源
@@ -51183,6 +51222,9 @@ Project: {} {}\n
 Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
 按新数据日期 {} 读取。“应用”会先在同一“审阅更改”中将项目数据日期移到该日期。
 
+Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
+请用逻辑关系替换每个硬限制。当日期为合同日期时，使用“完成不晚于”限制条件（或“开始不早于”），使延迟显示为负浮时，或附理由标记为有意。
+
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\n浏览器试用版
 
@@ -51200,6 +51242,9 @@ Save Report...
 
 Saved (UTC)
 保存时间 (UTC)
+
+Schedule Health runs the 14 standard schedule checks on the open project as it is now and writes nothing. Each row shows what was counted, the result, the target and Pass or Fail; a check that needs something the project lacks, such as a baseline, is not counted and says why. Checks 1 to 11 and 14 use Check Schedule's results and the thresholds and targets in Check Schedule Parameters, so the two always agree. The critical path test adds 600 working days to the first unfinished activity on the longest path in a copy of the project and checks the finish moves by all of it; when it does not, it names the activity where the path breaks and why. The critical path length index is the path's length plus its float to the finish target, divided by its length. Fix first lists the failing checks by what each failure does to the dates. Review items are not counted, but a reviewer will ask about them. Mark Deliberate records why an item that fails is right on purpose, such as a contract date; it is still counted, and every report shows your reason. Export saves the result as HTML, Excel, PDF or JSON.
+“进度计划健康度”对打开项目的当前状态运行 14 项标准进度计划检查，不写入任何内容。每行显示统计内容、结果、目标以及通过或未通过；需要项目中缺少内容（例如基线）的检查不计入并说明原因。检查 1 至 11 及 14 使用“检查进度计划”的结果及“检查进度计划参数”中的临界值和目标，因此两者始终一致。关键路径测试在项目副本中向最长路径上第一个未完成作业增加 600 个工作日，并检查完成时间是否相应全部移动；若未移动，则指出路径在哪个作业处断开及原因。关键路径长度指数为路径长度加其到完成目标的浮时，再除以路径长度。“优先修复”按各项失败对日期的影响列出未通过的检查。审阅项不计入，但审阅人员会询问。“标记为有意”记录某未通过项为何是有意为之（例如合同日期）；它仍计入，每份报表都显示您的理由。“导出”将结果保存为 HTML、Excel、PDF 或 JSON。
 
 Schedule Health: {}\n
 进度计划健康度：{}\n
@@ -51230,6 +51275,18 @@ This version: dated remaining resource costs in Resources Units & Prices and Act
 
 WBS {}{}
 WBS {}{}
+
+calendar days with hours of their own ({})
+有单独工作时间的日历日 ({})
+
+constraints ({})
+限制条件 ({})
+
+expected finish, suspend, resume and external dates ({})
+预计完成、暂停、复工和外部日期 ({})
+
+expenses ({})
+其他费用 ({})
 
 {} It is {} now.
 {}现在为 {}。

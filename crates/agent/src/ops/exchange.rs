@@ -426,7 +426,7 @@ export_op!(EXPORT_MSP, "export.msp", Format::Msp,
 export_op!(EXPORT_MPX, "export.mpx", Format::Mpx,
     "Export the project as a new MPX file (or only its resources), reviewed.", stage_mpx, write_mpx);
 export_op!(EXPORT_SDEF, "export.sdef", Format::Sdef,
-    "Export the project as a new SDEF file (Standard Data Exchange Format; no resources), reviewed.", stage_sdef, write_sdef);
+    "Export the scheduled project as a new SDEF file (Standard Data Exchange Format, for U.S. federal construction contracts), with activity costs, early and late dates, float and its standard activity codes, reviewed.", stage_sdef, write_sdef);
 export_op!(EXPORT_XLSX, "export.xlsx", Format::Xlsx,
     "Export the project as a new XLSX workbook (SAM's own layout: XER tables, subjects, or a built-in template), reviewed.", stage_xlsx, write_xlsx);
 export_op!(EXPORT_IPMDAR_SPD, "export.ipmdar_spd", Format::IpmdarSpd,

@@ -54,6 +54,21 @@ pub(crate) fn apply(builder: egui::ViewportBuilder) -> egui::ViewportBuilder {
     builder.with_inner_size([saved.width, saved.height]).with_maximized(saved.maximized)
 }
 
+/// Opens a window in the middle of the main screen and no bigger than the room there. Windows' own place steps down from
+/// the window before it, so on a 1920 x 1080 screen the bottom of SAM could lie below the edge. eframe has centred the
+/// window when this runs (`NativeOptions::centered`), so its place and size give the screen's size; without a place (no
+/// screen found) nothing changes.
+pub(crate) fn on_screen(builder: egui::ViewportBuilder) -> egui::ViewportBuilder {
+    /// The window's own frame and title bar with the taskbar (or the Mac's menu bar and a little of its Dock), in points.
+    const AROUND: egui::Vec2 = egui::vec2(16., 88.);
+    let (Some(place), Some(size)) = (builder.position, builder.inner_size) else { return builder };
+    let screen = place.to_vec2() * 2. + size;
+    let least = builder.min_inner_size.unwrap_or_default();
+    let size = size.min(screen - AROUND).max(least);
+    let place = ((screen - AROUND - size) / 2.).max(egui::Vec2::ZERO);
+    builder.with_inner_size(size).with_position(place.to_pos2())
+}
+
 struct Watch {
     /// The ordinary (not maximised) size and place last seen.
     normal: Option<Saved>,
@@ -83,4 +98,27 @@ pub(crate) fn observe(ctx: &egui::Context) {
     store(&now);
     watch.written = Some(now);
     watch.last_write = Instant::now();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// What eframe hands over: the window in the middle of the screen, partly outside when it is bigger.
+    fn opened(screen: [f32; 2], size: [f32; 2]) -> ([f32; 2], [f32; 2]) {
+        let place = (egui::Vec2::from(screen) - egui::Vec2::from(size)) / 2.;
+        let b = on_screen(egui::ViewportBuilder::default().with_inner_size(size).with_min_inner_size(MIN).with_position(place.to_pos2()));
+        (b.position.unwrap().into(), b.inner_size.unwrap().into())
+    }
+
+    #[test]
+    fn the_window_opens_inside_the_screen() {
+        assert_eq!(opened([1920., 1080.], [1440., 900.]), ([232., 46.], [1440., 900.]));
+        // A laptop beside a bigger monitor: the title bar stays on the screen and the window gets smaller.
+        assert_eq!(opened([1366., 768.], [1440., 900.]), ([0., 0.], [1350., 680.]));
+        // Never below the smallest window SAM works in; its title bar still shows.
+        assert_eq!(opened([1093., 614.], [1440., 900.]), ([0., 0.], [1077., 640.]));
+        // No screen found: left to the system.
+        assert_eq!(on_screen(egui::ViewportBuilder::default().with_inner_size([1440., 900.])).position, None);
+    }
 }

@@ -1,8 +1,9 @@
 //! Schedule Health: the 14 standard schedule-quality checks on the open project, with the activities behind each failure,
 //! how to fix it, review items a reviewer will ask about, and the planner's deliberate marks. Read only: the project is
-//! never changed (the critical path test runs on a copy held in memory and drops it). Checks 1 to 11 and 14 are Check
-//! Schedule's own rows with the project's saved Check Schedule settings, so the two windows never disagree; checks 12
-//! (critical path test) and 13 (critical path length index) are new. Plan: design\0.4\PLAN.md, section 1.
+//! never changed (the critical path test runs on a copy held in memory and drops it). Checks 1 to 11 and 14 start from Check
+//! Schedule's rows and thresholds and are judged by the published standard (`standard`), or by the planner's own targets where
+//! those were changed in Check Schedule Parameters; checks 12 (critical path test) and 13 (critical path length index) are new.
+//! Plan: design\0.4\PLAN.md, section 1.
 //!
 //! The same `Report` is what the desktop shows, `export` writes, `sam-scheduler health` prints and the agent operation
 //! `schedule_health.run` returns.
@@ -13,6 +14,7 @@ pub mod marks;
 mod review;
 pub mod report;
 pub mod said;
+mod standard;
 mod texts;
 
 use crate::Result;
@@ -30,7 +32,8 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use texts::{days, days_d};
 
-/// What is asked: the Check Schedule settings to use; left out, the project's saved ones (or the standard defaults).
+/// What is asked: the Check Schedule settings to use; left out, the project's saved ones. A target left at Check Schedule's default
+/// means the published standard's limit (`standard`).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Request {
@@ -80,7 +83,7 @@ pub fn run_with(session: &crate::Session, settings: &Settings, records: Option<&
     run_state(state, Some(settings), &marks)
 }
 
-/// The core: `settings` None means the project's own saved ones, else the standard defaults.
+/// The core: `settings` None means the project's own saved ones, else none: the published standard.
 pub fn run_state(state: &ProjectState, settings: Option<&Settings>, marks: &[Mark]) -> Result<Report> {
     crate::on_command_stack(|| build(state, settings, marks))
 }
@@ -264,11 +267,11 @@ const NEEDS_RESULTS: [usize; 5] = [7, 8, 10, 12, 13];
 fn build(state: &ProjectState, saved: Option<&Settings>, marks: &[Mark]) -> Result<Report> {
     let doc = &state.document;
     let ctx = Ctx::new(state);
-    let (mut settings, source) = match saved.or(state.check_schedule.as_ref()) {
-        Some(s) => (s.clone(), "Check Schedule Parameters"),
-        None => (Settings::default(), "The standard defaults"),
-    };
+    let defaults = Settings::default();
+    let mut settings = saved.or(state.check_schedule.as_ref()).cloned().unwrap_or_else(Settings::default);
     settings.normalize_bei()?;
+    let own = settings.targets != defaults.targets || settings.large_float != defaults.large_float || settings.large_duration != defaults.large_duration;
+    let source = if own { "Check Schedule Parameters" } else { "the published 14-point standard" };
     // All 14 standard checks run whatever Check Schedule has switched on or off for its own report.
     let mut asked = settings.clone();
     asked.enabled = [true; 14];
@@ -299,7 +302,8 @@ fn build(state: &ProjectState, saved: Option<&Settings>, marks: &[Mark]) -> Resu
                 let id = SHARED.iter().find(|(n, _)| *n == number).map_or("", |(_, id)| *id);
                 let row = rows.iter().find(|r| r.id == id);
                 let ends_kept = if number == 1 { row.map(|r| without_project_ends(&ctx, r)) } else { None };
-                shared_check(&ctx, number, ends_kept.as_ref().or(row), &settings, &baseline, unscheduled)
+                let counted = ends_kept.as_ref().or(row).map(|r| standard::row(&ctx, number, r, &baseline));
+                shared_check(&ctx, number, counted.as_ref(), &settings, &defaults, &baseline, unscheduled)
             }
         };
         checks.push(check);
@@ -375,7 +379,7 @@ fn build(state: &ProjectState, saved: Option<&Settings>, marks: &[Mark]) -> Resu
                 "the project's dates as it holds them (it has not been scheduled since it last changed)".into()
             },
         },
-        settings: settings_used(&ctx, &settings, source),
+        settings: settings_used(&ctx, &settings, &defaults, source),
         summary,
         fix_first,
         checks,
@@ -427,7 +431,7 @@ fn deliberate_line(items: &[DeliberateItem]) -> String {
     text
 }
 
-fn settings_used(ctx: &Ctx, settings: &Settings, source: &str) -> SettingsUsed {
+fn settings_used(ctx: &Ctx, settings: &Settings, defaults: &Settings, source: &str) -> SettingsUsed {
     let calendar = &ctx.doc.input.calendar;
     let in_days = |text: &str| crate::parse_check_duration(text, calendar).map(|m| round2(m as f64 / ctx.day as f64)).unwrap_or(0.0);
     let mut targets = Vec::new();
@@ -436,8 +440,8 @@ fn settings_used(ctx: &Ctx, settings: &Settings, source: &str) -> SettingsUsed {
             12 => (String::new(), format!("all {TEST_DAYS}")),
             13 => (format!("{INDEX_TARGET}"), format!("{INDEX_TARGET:.2} or more")),
             _ => {
-                let index = settings_index(number);
-                (settings.targets[index].clone(), target_text(index, &settings.targets[index]))
+                let target = standard::target(number, settings, defaults);
+                (target.number, target.text)
             }
         };
         targets.push(TargetUsed { number, name: texts::name(number).to_owned(), saved, text });
@@ -504,7 +508,7 @@ fn settings_index(number: u32) -> usize {
     }
 }
 
-/// The target as the table prints it. Check Schedule passes a check when the share is strictly under (or, for
+/// The planner's own target as the table prints it. Check Schedule passes a check when the share is strictly under (or, for
 /// relationship types, strictly over) its target, and the words say exactly that.
 fn target_text(index: usize, target: &str) -> String {
     let target = target.trim();
@@ -514,7 +518,7 @@ fn target_text(index: usize, target: &str) -> String {
     match index {
         13 => format!("{target} or more"),
         4 => format!("over {target}%"),
-        _ if target.parse::<f64>().is_ok_and(|v| v == 0.0) => "none".into(),
+        _ if target.parse::<f64>().is_ok_and(|v| v == 0.0) => "none allowed".into(),
         _ => format!("under {target}%"),
     }
 }
@@ -545,7 +549,7 @@ fn what_counted(ctx: &Ctx, number: u32, settings: &Settings) -> String {
         8 => format!("Remaining duration over {} working days", threshold(&settings.large_duration)),
         9 => "Dates on the wrong side of the data date".into(),
         10 => "Duration but no resource or expense".into(),
-        11 => "Finishing later than the baseline finish".into(),
+        11 => "Due by the data date, finishing later than the baseline".into(),
         _ => "Finished / due by the data date".into(),
     }
 }
@@ -554,10 +558,10 @@ fn unit_of(number: u32) -> &'static str {
     if matches!(number, 2..=4) { "relationships" } else { "activities" }
 }
 
-fn shared_check(ctx: &Ctx, number: u32, row: Option<&crate::CheckRow>, settings: &Settings, baseline: &Baseline, unscheduled: bool) -> Check {
+fn shared_check(ctx: &Ctx, number: u32, row: Option<&crate::CheckRow>, settings: &Settings, defaults: &Settings, baseline: &Baseline, unscheduled: bool) -> Check {
     let words = &texts::WORDS[number as usize - 1];
-    let index = settings_index(number);
-    let target = target_text(index, &settings.targets[index]);
+    let limit = standard::target(number, settings, defaults);
+    let target = limit.text.clone();
     let mut reason: Option<String> = None;
     let mut state = State::NotCounted;
     let (mut counted, mut total) = (None, None);
@@ -573,7 +577,7 @@ fn shared_check(ctx: &Ctx, number: u32, row: Option<&crate::CheckRow>, settings:
                 // missed activity: a silent pass. PLAN 0.4: missed activities need a baseline, so not counted (end-of-build
                 // walkthrough finding, 2 Dec 2026).
                 reason = Some(texts::NEEDS_BASELINE.into());
-            } else if let Some(passes) = row.passes {
+            } else if let Some(passes) = standard::passes(number, row.count, row.total, &limit) {
                 state = if passes { State::Pass } else { State::Fail };
                 counted = Some(row.count as u64);
                 total = Some(row.total as u64);
@@ -759,9 +763,7 @@ fn items(ctx: &Ctx, number: u32, row: &crate::CheckRow, baseline: &Baseline) -> 
                         (text.to_owned(), None)
                     }
                     5 => {
-                        use sam_engine::PrimaryKind::*;
-                        let hard = |k| matches!(k, MandatoryStart | MandatoryFinish | StartOn | FinishOn);
-                        (constraint_text(a, hard).map(|(_, t)| t).unwrap_or_default(), None)
+                        (standard::hard_text(a).unwrap_or_default(), None)
                     }
                     6 | 7 => match ctx.value(id, "total_float_hr_cnt").and_then(|v| parse_minutes(v).ok()) {
                         Some(m) => {

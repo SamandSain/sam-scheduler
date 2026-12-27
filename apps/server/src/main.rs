@@ -1,6 +1,6 @@
-// system's heap needs less memory for many small servers on one computer, with the two settings in the service files
-// (measured 24 Dec 2026: 20 servers of 1,000 activities 1.1 GB against 1.4 GB, and 2.0 GB without the settings).
-#[cfg(not(target_os = "linux"))]
+// Memory comes from mimalloc and not from the system. Several people's changes are worked out at the same time, and the system's
+// heap on Linux lets them wait for each other unless every thread gets a heap of its own, which takes far more memory
+// (measured 26 Dec 2026, five people in schedules of 3,000 activities on two processors: a change in 6.2 s, and 0.6 s with this).
 #[global_allocator]
 static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 #[cfg(feature = "fault-injection")]
@@ -16,6 +16,7 @@ mod exercises;
 mod week;
 mod progress_links;
 mod live;
+mod open_answers;
 mod team_access;
 mod client_address;
 mod passwords;

@@ -1072,6 +1072,13 @@ pub fn xer_form_of_source(source: &sam_domain::workspace::XerSource) -> Result<O
     if format == Format::Sdef.name() {
         return Ok(None);
     }
+    projection_without_private_tables(source).map(Some)
+}
+/// The same for a project of any of these formats, SDEF's too: what SAM's own SDEF export reads costs and codes from.
+pub fn xer_form_of_any_source(source: &sam_domain::workspace::XerSource) -> Result<Option<sam_domain::workspace::XerSource>> {
+    if origin(source)?.is_none() { Ok(None) } else { projection_without_private_tables(source).map(Some) }
+}
+fn projection_without_private_tables(source: &sam_domain::workspace::XerSource) -> Result<sam_domain::workspace::XerSource> {
     let text = std::str::from_utf8(&source.bytes).map_err(|_| "The retained projection is not UTF-8".to_owned())?;
     let mut kept: Vec<&str> = Vec::new();
     let mut skipping = false;
@@ -1088,7 +1095,7 @@ pub fn xer_form_of_source(source: &sam_domain::workspace::XerSource) -> Result<O
         }
     }
     let bytes = (kept.join("\r\n") + "\r\n").into_bytes();
-    Ok(Some(sam_domain::workspace::XerSource { encoding: source.encoding.clone(), sha256: sha256(&bytes), bytes }))
+    Ok(sam_domain::workspace::XerSource { encoding: source.encoding.clone(), sha256: sha256(&bytes), bytes })
 }
 /// A Microsoft Project-origin project holds a typed projection, not an XER it never had: every XER export refuses it.
 pub fn refuse_xer_export(source: &sam_domain::workspace::XerSource) -> Result<()> {

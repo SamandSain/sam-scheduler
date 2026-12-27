@@ -10,7 +10,7 @@ SAM Scheduler exchanges project schedules through files. XER is a widely used te
 | XML (project interchange) | yes | yes | Project record, options, WBS, activities, relationships, calendars, resources and assignments. |
 | Microsoft Project XML | yes | yes | A file SAM writes comes back with the same Activity IDs, Project ID, relationships, calendars, assignments, constraints and activity types (SAM keeps them in two text extended attributes, "Activity ID" and "SAM Types"). A file from another program is read from Microsoft Project's own fields. |
 | MPX | yes | yes | A file SAM writes comes back with its Activity IDs, Project ID, calendars and types. MPX has no field for an activity's calendar, Activity ID or types, so SAM keeps them in Text1, Text2 and Text3 of its own MPX files and reads them back only from a file whose header names SAM Scheduler. Microsoft Project shows them as plain text and runs every activity on the project calendar. Use Microsoft Project XML to keep them in Microsoft Project. |
-| SDEF | yes | yes | One project, no resources. Activity IDs of ten characters or fewer; names and descriptions are cut to 30 characters, and the export report counts how many. |
+| SDEF | yes | yes | One project, with costs, early and late dates, float and its standard activity codes. Resources have no place in it; the export counts them. Activity IDs of ten characters or fewer; names and descriptions are cut to 30 characters, and the export report counts how many. |
 | XLSX | yes | yes | Tabular import and export. |
 
 

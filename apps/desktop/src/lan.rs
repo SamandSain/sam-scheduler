@@ -243,7 +243,7 @@ fn session_for(id: &str, project: &ProjectRevision, sees_everything: bool) -> Re
     if project.revision < 1 || project.state.document.input.project.id != id {
         return Err("The server returned a different project or version than expected.".into());
     }
-    if sees_everything { Session::from_persisted_state(project.state.clone(), project.revision) }
+    if sees_everything { Session::from_server(project.state.clone(), project.revision) }
     else { Session::from_server_view(project.state.clone(), project.revision) }
 }
 

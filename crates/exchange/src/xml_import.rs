@@ -1875,6 +1875,16 @@ pub fn as_msp_xer_origin(doc: &ProjectDocument) -> Result<Option<ProjectDocument
     rebuilt_from_form(doc, form, true).map(Some)
 }
 
+/// The project of its XER form, wherever it was read from (XML, Microsoft Project, SDEF), for SAM's own SDEF export. None for a
+/// project that has an XER of its own, or was made here.
+pub fn as_any_xer_origin(doc: &ProjectDocument) -> Result<Option<ProjectDocument>> {
+    let Some(source) = doc.source_xer.as_ref() else { return Ok(None) };
+    match crate::msp_xml::xer_form_of_any_source(source)? {
+        Some(form) => rebuilt_from_form(doc, form, true).map(Some),
+        None => as_xer_origin(doc, true),
+    }
+}
+
 fn rebuilt_from_form(doc: &ProjectDocument, form: sam_domain::workspace::XerSource, keep_wbs_details: bool) -> Result<ProjectDocument> {
     let encoding = TextEncoding::parse(&form.encoding)?;
     let reread = project_import::preview(form.bytes.clone(), encoding, ImportContext::from_settings(&doc.settings))

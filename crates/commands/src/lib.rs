@@ -2509,6 +2509,13 @@ impl Session {
     pub fn from_persisted_state(state: ProjectState, revision: i64) -> Result<Self> {
         Self::from_persisted_state_with(state, revision, false).map(|(session, _)| session)
     }
+    /// A project as a server answered it. The server compares saved dates with a fresh calculation whenever it reads a project,
+    /// and its other answers hold what it just calculated, so an app does not work the whole schedule out again for each answer:
+    /// in a live project one comes with every save of everybody. Dates of another version of the calculation are treated as
+    /// `from_persisted_state` treats them.
+    pub fn from_server(state: ProjectState, revision: i64) -> Result<Self> {
+        Self::from_persisted_state_checked(state, revision, false, false).map(|(session, _)| session)
+    }
     /// A project as the server gave it to somebody who does not see everything in it (reader_view.rs). Its dates were calculated
     /// from what is hidden too, so they are the server's word and are not worked out again here.
     pub fn from_server_view(state: ProjectState, revision: i64) -> Result<Self> {
@@ -2690,6 +2697,10 @@ impl Session {
     }
     pub fn state(&self) -> &ProjectState {
         &self.state
+    }
+    /// The state itself, for a caller that is done with the session (a copy of a large project takes a while).
+    pub fn into_state(self) -> ProjectState {
+        self.state
     }
     pub fn scheduled_finish(&self) -> Option<&str> {
         let calc = self.state.displayed_calculation()?;
@@ -3308,10 +3319,9 @@ impl Session {
         // one the first Schedule kept would stay at the old length, the XER export would write it beside the new Planned
         // Duration and an import would read the date span as the duration (integration CONTROLS-006). Any command that changes
         // such an activity's duration (General edit, Global Change, assignment-driven) drops it; the next Schedule keeps the new one.
+        let durations: std::collections::HashMap<&str, _> = self.state.document.input.activities.iter().map(|o| (o.id.as_str(), &o.duration_hours)).collect();
         for a in &next.document.input.activities {
-            if a.status == "not_started"
-                && self.state.document.input.activities.iter().any(|o| o.id == a.id && o.duration_hours != a.duration_hours)
-            {
+            if a.status == "not_started" && durations.get(a.id.as_str()).is_some_and(|before| **before != a.duration_hours) {
                 next.activity_planned_finishes.remove(&a.id);
                 next.document.activity_planned_finishes.remove(&a.id);
             }
@@ -4191,6 +4201,15 @@ fn already_checked(digest: &str) -> bool {
     CHECKED.lock().unwrap_or_else(std::sync::PoisonError::into_inner).iter().any(|one| one == digest)
 }
 
+/// The bytes of a project as it is saved right after this program calculated it: whoever changes it next does not have the
+/// same dates worked out a second time only to compare them. A leveling is still checked, so a project with one is not kept here.
+pub fn remember_calculated(state: &ProjectState, saved: &[u8]) {
+    if state.calculation.is_some() && state.accepted_leveling.is_none() && state.prior_options_schedule_v1.is_none() {
+        let digest = sha256(saved);
+        if !already_checked(&digest) { remember_checked(digest); }
+    }
+}
+
 fn remember_checked(digest: String) {
     let mut checked = CHECKED.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     if checked.len() >= MOST_CHECKED { checked.pop_front(); }
@@ -4323,13 +4342,20 @@ fn report_retained_source(doc: &ProjectDocument) -> Result<sam_exchange::project
     {
         return Err("Attached source schedule failed its size/checksum check".into());
     }
-    Ok(sam_exchange::project_import::preview_source_cached(
-        &source.bytes,
-        sam_exchange::TextEncoding::parse(&source.encoding)?,
-        &sam_exchange::project_import::ImportContext::from_settings(&doc.settings),
-)?
-.report
-.clone())
+    let context = sam_exchange::project_import::ImportContext::from_settings(&doc.settings);
+    let read = || -> Result<sam_exchange::project_import::ImportReport> {
+        let encoding = sam_exchange::TextEncoding::parse(&source.encoding)?;
+        Ok(sam_exchange::project_import::preview_source_cached(&source.bytes, encoding, &context)?.report.clone())
+    };
+    // Kept beside the projection, which is large: every change of an imported project asks for the report alone. A project read
+    // against a database's own records (`current_global_data`) is not kept, as there.
+    static REPORTS: sam_domain::recent::Recent<std::sync::Arc<sam_exchange::project_import::ImportReport>> = sam_domain::recent::Recent::new();
+    if sam_exchange::project_import::current_global_data().is_some() { return read(); }
+    let (project, key) = (doc.input.project.id.as_str(), format!("{}|{}|{context:?}", source.sha256, source.encoding));
+    if let Some(report) = REPORTS.get(project, &key) { return Ok((*report).clone()); }
+    let report = read()?;
+    REPORTS.put(project, key, source.bytes.len(), std::sync::Arc::new(report.clone()));
+    Ok(report)
 }
 pub(crate) fn require_source_support(doc: &ProjectDocument) -> Result<()> {
     if !doc.interproject_relationships.is_empty() {
@@ -4702,4 +4728,26 @@ pub use compat_constraints::ConstraintInput;
 /// The project's recognized activity expenses, refusing an unrecognized record (reflections, REFLECT-4).
 pub(crate) fn expenses_rows(doc: &sam_domain::workspace::ProjectDocument) -> Result<Vec<sam_domain::expenses::ActivityExpense>> {
     sam_domain::expenses::recognized_rows(doc).map_err(|e| format!("Reflections need recognized expense records: {e}"))
+}
+
+#[cfg(test)]
+mod remembered_calculation_tests {
+    use super::*;
+
+    #[test]
+    fn dates_just_calculated_are_not_worked_out_again_and_changed_ones_are_still_found_out() {
+        let mut session = Session::new(new_document("REMEMBERED", "Remembered", "2027-01-04 08:00").unwrap()).unwrap();
+        let command = serde_json::json!({"command": "upsert_activity", "previous_id": null, "id": "A1000", "name": "Dig", "wbs": "ROOT", "duration_hours": 8});
+        session.execute(serde_json::from_value(command).unwrap()).unwrap();
+        session.schedule().unwrap();
+        let saved = json(session.state()).unwrap();
+        assert!(!already_checked(&sha256(&saved)));
+        remember_calculated(session.state(), &saved);
+        let read: ProjectState = serde_json::from_slice(&saved).unwrap();
+        assert!(already_checked(&sha256(&json(&read).unwrap())), "read back, it is the same text");
+        assert_eq!(json(Session::from_persisted_state(read.clone(), 1).unwrap().state()).unwrap(), saved);
+        let mut wrong = read;
+        wrong.calculation.as_mut().unwrap().activities[0].values.insert("early_start_date".into(), "2027-02-01 08:00".into());
+        assert!(Session::from_persisted_state(wrong, 1).is_err_and(|why| why.contains("do not match")));
+    }
 }

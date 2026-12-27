@@ -90,6 +90,10 @@ by {} {} on {}
 {} drives {} activities, as far as {}
 {} drives nothing after it
 the standard defaults
+{}% or less
+none allowed
+{}% or more
+the schedule carries no resources or costs
 Project {} ({})
 Baseline {} of {} (revision {})
 Submission {} of {} (data date {})

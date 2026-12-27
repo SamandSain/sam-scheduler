@@ -62,6 +62,8 @@ fn run(path: &Path, renderer: Renderer, software: bool, started: &Cell<bool>, co
 .with_min_inner_size([960., 640.])
 .with_icon(Arc::new(window_icon())),
 ),
+        centered: true,
+        window_builder: Some(Box::new(crate::window_memory::on_screen)),
         renderer,
         // eframe reuses the event loop for the second attempt.
         run_and_return: true,
@@ -117,6 +119,8 @@ pub(crate) fn launch_small(
 .with_inner_size(size)
 .with_min_inner_size([520., 420.])
 .with_icon(Arc::new(window_icon())),
+            centered: true,
+            window_builder: Some(Box::new(crate::window_memory::on_screen)),
             renderer,
             run_and_return: true,
 ..Default::default()

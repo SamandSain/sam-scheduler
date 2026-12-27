@@ -6,7 +6,7 @@ use sam_exchange::{msp_xml, project_import::ImportContext};
 use sam_storage::Workspace;
 use std::path::Path;
 
-pub const HELP: &str = "  sam-scheduler workspace preview-sdef FILE CONTEXT.json\n  sam-scheduler workspace import-sdef DB FILE CONTEXT.json [APPROVAL_CODE]\n  sam-scheduler workspace export-sdef DB ID NEW_SDEF\n  sam-scheduler lan export-sdef ORIGIN PROJECT_ID NEW_SDEF\nSDEF (Standard Data Exchange Format), one current schedule without resources. Baselines stay in SAM. Unsupported schedule data stops the export. Outputs create-only. See the project documentation.";
+pub const HELP: &str = "  sam-scheduler workspace preview-sdef FILE CONTEXT.json\n  sam-scheduler workspace import-sdef DB FILE CONTEXT.json [APPROVAL_CODE]\n  sam-scheduler workspace export-sdef DB ID NEW_SDEF\n  sam-scheduler lan export-sdef ORIGIN PROJECT_ID NEW_SDEF\nSDEF (Standard Data Exchange Format), one current schedule with its costs, early and late dates, float and its standard activity codes (schedule the project first; an import takes no resources). Baselines stay in SAM. Unsupported schedule data stops the export; what SDEF has no place for is counted in the report. Outputs create-only. See the project documentation.";
 
 fn checked(file: &str, context: &str) -> Result<(msp_xml::MspPreview, Session), String> {
     let context: ImportContext = sam_compare::read_json(Path::new(context))?;

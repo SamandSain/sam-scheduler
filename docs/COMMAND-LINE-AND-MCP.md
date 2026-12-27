@@ -226,7 +226,7 @@ The agent operations are `time_impact.run` (area reports, local workspace, read 
 
 ## SDEF export
 
-Use `workspace export-sdef DB ID NEW_SDEF` or `lan export-sdef SERVER_ORIGIN PROJECT_ID NEW_SDEF` to write the current schedule to a new file. Baselines stay in SAM. The result counts them in `baselines_left_out`. Accepted leveling and unsupported schedule data still stop the export.
+Use `workspace export-sdef DB ID NEW_SDEF` or `lan export-sdef SERVER_ORIGIN PROJECT_ID NEW_SDEF` to write the current schedule to a new file: schedule the project first, because the file holds its early and late dates and its float, beside the costs and the standard's activity codes. The result names the codes the project lacks and counts what SDEF has no place for. Baselines stay in SAM. The result counts them in `baselines_left_out`. Accepted leveling and unsupported schedule data still stop the export.
 
 ## Excel progress sheet
 
@@ -270,7 +270,7 @@ Window features such as print setup, columns, filters and the Visualizer have no
 
 Schedule Health runs the 14 standard schedule checks on a project: what passes, what fails, which activities or relationships cause each failure, how to fix it, the critical path test, the critical path length index, review items (dangling ends, start-to-finish links, level of effort with a side open, out-of-sequence progress) and the planner's deliberate marks. It reads the project and changes nothing in it. The command line, the agent and the desktop's Export give the same JSON.
 
-* `sam-scheduler health (--workspace DB | --server ORIGIN) --project ID [--settings SETTINGS.json] [--out NEW_FILE] [--no-items] [--no-fix] [--no-review]` prints the report as JSON, or writes a new .json, .html, .xlsx or .pdf file (never overwrites). `--settings` is a Check Schedule settings file; left out, the project's saved Check Schedule settings are used, so checks 1 to 11 and 14 equal Check Schedule's rows.
+* `sam-scheduler health (--workspace DB | --server ORIGIN) --project ID [--settings SETTINGS.json] [--out NEW_FILE] [--no-items] [--no-fix] [--no-review]` prints the report as JSON, or writes a new .json, .html, .xlsx or .pdf file (never overwrites). `--settings` is a Check Schedule settings file; left out, the project's saved Check Schedule settings are used. A target left at Check Schedule's default means the limit of the published 14-point standard (docs/SCHEDULE-HEALTH.md).
 * `sam-scheduler health marks --workspace DB --project ID` lists the deliberate marks and whether each marked item still fails.
 * `sam-scheduler health mark --workspace DB --project ID --check N (--activity ID | --predecessor ID --successor ID --type FS) --reason TEXT` marks an item that the check lists as failing; the reason is required. `health unmark` with the same item (no reason) takes it back. Both show what would change and an approval code first and save nothing; repeat the command with `--approve CODE` to save exactly that. Marks are kept inside the workspace file, never in the project; a marked item is still counted and every output shows it as deliberate with the reason.
 * Agent: `schedule_health.run` and `schedule_health.marks` are reads (local or shared). `schedule_health.mark` and `schedule_health.unmark` are reviewed (Preview, then Commit) with the file effect: they write only the marks, which are kept inside the workspace file.

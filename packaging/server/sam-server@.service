@@ -17,8 +17,9 @@ Type=simple
 User=sam-%i
 Group=sam-%i
 EnvironmentFile=/etc/samcloud/tenants/%i.env
-# Hands memory back after a large project was calculated (glibc keeps it otherwise). Measured 24 Dec 2026: half the memory, same speed.
-Environment=MALLOC_ARENA_MAX=1 MALLOC_TRIM_THRESHOLD_=131072 MALLOC_MMAP_THRESHOLD_=131072
+# Hands memory back as soon as it is free, and takes it in small pieces. Measured 26 Dec 2026: a team of five 140 MB and a single
+# planner 36 MB, against 370 and 100 without these.
+Environment=MIMALLOC_PURGE_DELAY=0 MIMALLOC_ALLOW_THP=0
 ExecStart=/usr/local/bin/sam-server serve
 Restart=on-failure
 RestartSec=60

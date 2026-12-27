@@ -1258,7 +1258,13 @@ impl App {
             let known = crate::theme::fit_known(ui.ctx(), salt);
             // Where the buttons beside the body are all in sight, Close or Cancel is among them and nothing is added.
             let beside = egui::Id::new(salt).with("ways-beside");
-            let cross = (known.x > room.x + 1. || known.y > room.y + 1.) && !ui.ctx().data(|d| d.get_temp::<bool>(beside)).unwrap_or(false);
+            // The cross goes when the body fits with it: a list in the body may be shorter in the smaller room, so a body that was
+            // too tall seemed to fit, lost the cross, was too tall again, and flickered (Schedule Health, 26 Dec 2026).
+            let crossed = egui::Id::new(salt).with("cross");
+            let had = ui.ctx().data(|d| d.get_temp::<bool>(crossed)).unwrap_or(false);
+            let fits = known.x <= room.x + 1. && known.y <= if had { room.y - CROSS } else { room.y } + 1.;
+            let cross = !fits && !ui.ctx().data(|d| d.get_temp::<bool>(beside)).unwrap_or(false);
+            ui.ctx().data_mut(|d| d.insert_temp(crossed, cross));
             let room = egui::vec2(body_w, if cross { room.y - CROSS } else { room.y });
             ui.set_max_width(room.x + standard_column(ui));
             if cross { ui.allocate_space(egui::vec2(0., CROSS - ui.spacing().item_spacing.y)); }

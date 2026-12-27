@@ -21,13 +21,25 @@ impl Session {
         Ok(report)
     }
 
-    /// The SDEF file as bytes, with its report; refuses what SDEF cannot carry. Nothing is written.
+    /// The SDEF file as bytes, with its report; refuses what SDEF cannot carry. Nothing is written. Its dates and float are those of
+    /// the current Schedule, its costs and codes those of the project's XER form, which the Microsoft Project export reads too.
     pub fn export_sdef_bytes(&self) -> Result<(Vec<u8>, sdef::SdefExportReport)> {
         let state = self.state();
         if state.accepted_leveling.is_some() {
             return Err("Accepted leveling is separate from CPM and cannot be written into SDEF. Nothing was written.".into());
         }
-        let mut export = sdef::export(self.document())?;
+        let doc = self.document();
+        let calculation = match &state.calculation {
+            Some(calc) if crate::current(doc, calc)? => calc,
+            _ => return Err("Schedule the project first (F9): an SDEF file holds its calculated dates and float. Nothing was written.".into()),
+        };
+        let now = crate::uncefact_exchange::now_stamp()?;
+        let (date, currency) = (now.get(..10).unwrap_or(&now), self.project_currency());
+        let xer = match sam_exchange::xml_import::as_any_xer_origin(doc)? {
+            Some(form) => self.xer_export_bytes_of(&form, date, &currency)?,
+            None => self.xer_export_bytes(date, &currency)?,
+        };
+        let mut export = sdef::export(doc, Some(calculation), Some(&xer))?;
         export.report.baselines_left_out = state.baselines.len();
         Ok((export.bytes, export.report))
     }

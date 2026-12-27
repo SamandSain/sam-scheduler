@@ -317,23 +317,17 @@ pub fn schedule_projection(doc: &sam_domain::workspace::ProjectDocument) -> Resu
     if sam_exchange::msp_xml::is_xml_origin(doc) {
         return Ok(ScheduleProjection { input: doc.input.clone(), directory: doc.resource_directory.clone(), extra: BTreeMap::new(), skipped: Vec::new() });
     }
-    // The typing is kept for the last document it was made from: a Schedule Preview, its Commit and the
+    // The typing is kept for the projects worked on last: a Schedule Preview, its Commit and the
     // check of a saved calculation each ask again for the same project, and re-reading the retained XER each time
     // cost seconds on a large project. The key covers everything the typing reads, so a cached answer is the one a
     // fresh typing gives; the join to the current activities below runs every time.
-    static TYPED: std::sync::Mutex<Option<(String, std::sync::Arc<Result<Typed>>)>> = std::sync::Mutex::new(None);
-    let key = typing_key(doc)?;
-    let cached = TYPED.lock().ok().and_then(|slot| slot.as_ref().filter(|(k, _)| *k == key).map(|(_, typed)| typed.clone()));
-    let typed = match cached {
-        Some(typed) => typed,
-        None => {
-            let typed = std::sync::Arc::new(type_assignments(doc, None, false));
-            if let Ok(mut slot) = TYPED.lock() {
-                *slot = Some((key, typed.clone()));
-            }
-            typed
-        }
-    };
+    static TYPED: sam_domain::recent::Recent<std::sync::Arc<Result<Typed>>> = sam_domain::recent::Recent::new();
+    let (project, key) = (doc.input.project.id.as_str(), typing_key(doc)?);
+    let typed = TYPED.get(project, &key).unwrap_or_else(|| {
+        let typed = std::sync::Arc::new(type_assignments(doc, None, false));
+        TYPED.put(project, key, doc.source_xer.as_ref().map_or(0, |source| source.bytes.len()), typed.clone());
+        typed
+    });
     let typed: &Typed = match &*typed {
         Ok(typed) => typed,
         Err(error) => return Err(error.clone()),
@@ -2688,20 +2682,16 @@ pub struct FileView {
     pub patches: Vec<crate::adopt::Patch>,
 }
 
-/// The file's resources for display, kept for the last project it was read for (reading parses the retained file).
+/// The file's resources for display, kept for the projects worked on last (reading parses the retained file).
 /// None when the project is not an imported project, already holds its own typed records, or the file types none.
 pub fn file_view(doc: &sam_domain::workspace::ProjectDocument) -> Option<std::sync::Arc<FileView>> {
-    static VIEW: std::sync::Mutex<Option<(String, Option<std::sync::Arc<FileView>>)>> = std::sync::Mutex::new(None);
+    static VIEW: sam_domain::recent::Recent<Option<std::sync::Arc<FileView>>> = sam_domain::recent::Recent::new();
     if !doc.has_compat_source() || sam_exchange::msp_xml::is_xml_origin(doc) || typed_in_place(doc) {
         return None;
     }
     let source = doc.source_xer.as_ref()?;
-    let key = format!("{}|{}|{:?}", source.sha256, doc.input.project.id, doc.settings);
-    if let Some((held, view)) = VIEW.lock().ok()?.as_ref() {
-        if *held == key {
-            return view.clone();
-        }
-    }
+    let (project, key) = (doc.input.project.id.as_str(), format!("{}|{:?}", source.sha256, doc.settings));
+    if let Some(view) = VIEW.get(project, &key) { return view; }
     // The resources and the notes and fields are typed apart: a file whose assignments cannot be typed still shows its notes.
     let typed = type_assignments(doc, None, true).ok();
     let patches = crate::adopt::patches(doc);
@@ -2710,7 +2700,7 @@ pub fn file_view(doc: &sam_domain::workspace::ProjectDocument) -> Option<std::sy
         let empty = directory.is_empty() && details.is_empty() && patches.is_empty();
         (!empty).then(|| std::sync::Arc::new(FileView { directory, details, assignments, patches }))
     };
-    *VIEW.lock().ok()? = Some((key, view.clone()));
+    VIEW.put(project, key, source.bytes.len(), view.clone());
     view
 }
 

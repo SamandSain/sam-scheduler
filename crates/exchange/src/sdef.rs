@@ -15,10 +15,12 @@
 //! non-XER file (`msp_xml::Format::Sdef`). The writer produces a new file from a typed project
 //! and refuses, writing nothing, whatever SDEF cannot carry.
 use crate::msp_xml::{Calendar, Link, Project, Task};
+use crate::xlsx_compat::{Rows, number_of};
+use crate::{TextEncoding, XerDocument};
 use chrono::{Datelike, NaiveDate};
-use sam_domain::{sha256, workspace::ProjectDocument};
+use sam_domain::{sha256, work_time::SignedHours, workspace::{CalculatedSchedule, ProjectDocument}};
 use serde::Serialize;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 type Result<T> = std::result::Result<T, String>;
 
@@ -329,6 +331,7 @@ pub(crate) fn read(bytes: &[u8]) -> Result<Project> {
 
 // ---- writing ----
 
+/// What an SDEF file was written from and what it could not hold. Every number of something left out is told to the person.
 #[derive(Debug, Serialize)]
 pub struct SdefExportReport {
     pub profile: &'static str,
@@ -338,12 +341,30 @@ pub struct SdefExportReport {
     pub relationships: usize,
     pub calendars: usize,
     pub holidays: usize,
+    /// One for every activity.
     pub progress_records: usize,
+    /// The activities' costs together, as written: what the contract's items have to add up to.
+    pub activity_cost: String,
+    pub cost_to_date: String,
+    pub stored_material: String,
+    /// The activity codes of the standard's structure that the project does not have; their columns are blank.
+    pub codes_missing: Vec<&'static str>,
     /// Calendar code written for each SAM calendar, in file order.
     pub calendar_codes: Vec<(String, String)>,
-    /// Durations and lags that were not a whole number of the calendar's days and were rounded to the nearest day.
+    /// Durations, lags and floats that were not a whole number of the calendar's days and were rounded to the nearest day.
     pub rounded_values: usize,
     pub names_shortened: usize,
+    /// Start On and Mandatory Start as ES, Finish On and Mandatory Finish as LF: the nearest SDEF has.
+    pub constraints_simplified: usize,
+    /// Constraints with no SDEF code, and second constraints.
+    pub constraints_left_out: usize,
+    /// Expected finish, suspend, resume and external dates. The calculated dates already follow them.
+    pub dates_left_out: usize,
+    /// Expenses: SDEF's costs are those of the resource assignments.
+    pub expenses_left_out: usize,
+    pub summaries_left_out: usize,
+    /// Calendar days with working hours of their own: SDEF lists whole holidays only.
+    pub calendar_days_left_out: usize,
     /// Saved snapshots are separate from the current schedule.
     pub baselines_left_out: usize,
     pub note: &'static str,
@@ -358,8 +379,12 @@ impl std::fmt::Debug for SdefExport {
     }
 }
 
-pub const PROFILE: &str = "sdef-write-v1";
-const NOTE: &str = "Written from SAM's own reading of the SDEF layout; not run through any SDEF consumer. Dates are written to the day, durations and lags in whole days of each calendar, and costs, calculated dates, float and the activity code fields are left blank.";
+pub const PROFILE: &str = "sdef-write-v2";
+const NOTE: &str = "Dates are written to the day, durations, lags and float in whole days of each calendar. Not yet tried in a government system: check the first file there before you rely on it.";
+
+/// The activity codes the standard prescribes (guide specification UFGS 01 32 01.00 10, "Standard Activity Coding Dictionary"),
+/// with the width of each column. The feature of work is the code's description, the others are the code's value.
+const CODE_COLUMNS: [(&str, usize); 8] = [("WRKP", 3), ("RESP", 4), ("AREA", 4), ("MODF", 6), ("BIDI", 6), ("PHAS", 2), ("CATW", 1), ("FOW", 30)];
 
 fn ascii(text: &str, what: &str) -> Result<()> {
     if text.chars().all(|c| (' '..='~').contains(&c)) {
@@ -391,39 +416,131 @@ fn days(minutes: i64, per_day: i64, rounded: &mut usize) -> i64 {
     (2 * minutes + per_day).div_euclid(2 * per_day)
 }
 
-/// Write the project as a new SDEF file. Refuses, writing nothing, what SDEF cannot carry.
-pub fn export(doc: &ProjectDocument) -> Result<SdefExport> {
+/// An amount with two decimals, at the right of its twelve columns.
+fn money(amount: f64, what: &str) -> Result<String> {
+    // Never "-0.00".
+    let text = format!("{:.2}", if amount.abs() < 0.005 { 0.0 } else { amount });
+    if text.len() > 12 { Err(format!("{what} {text} is longer than SDEF's twelve columns. Nothing was written.")) } else { Ok(rset(&text, 12)) }
+}
+/// A calculated finish to the day: midnight is the end of the day before.
+fn finish_day(text: &str, what: &str) -> Result<String> {
+    let text = text.trim();
+    let midnight = text.get(11..16) == Some("00:00");
+    match text.get(..10).and_then(|d| NaiveDate::parse_from_str(d, "%Y-%m-%d").ok()).and_then(|d| if midnight { d.pred_opt() } else { None }) {
+        Some(before) => day(&before.format("%Y-%m-%d").to_string(), what),
+        None => day(text, what),
+    }
+}
+
+/// What the project's XER form says about each activity (by its ID) that SDEF has a column for.
+#[derive(Default)]
+struct Money {
+    cost: f64,
+    to_date: f64,
+    stored: f64,
+}
+#[derive(Default)]
+struct Extras {
+    money: HashMap<String, Money>,
+    codes: HashMap<(String, &'static str), String>,
+    has: BTreeSet<&'static str>,
+    contractor: String,
+    contract: String,
+    expenses: usize,
+}
+fn extras(xer: &[u8], project: &str) -> Result<Extras> {
+    let doc = match XerDocument::parse(xer.to_vec(), TextEncoding::Utf8) {
+        Ok(d) => d,
+        Err(_) => XerDocument::parse(xer.to_vec(), TextEncoding::Windows1252)?,
+    };
+    let mut out = Extras::default();
+    let projects = Rows::of(&doc, "PROJECT").each();
+    let proj = projects.iter().find(|p| p.get("proj_short_name") == project).or(projects.first()).map_or("", |p| p.get("proj_id"));
+    let id_of: HashMap<&str, &str> = Rows::of(&doc, "TASK").each().into_iter().filter(|t| t.get("proj_id") == proj).map(|t| (t.get("task_id"), t.get("task_code"))).collect();
+    // Budgeted cost, and actual cost, of the activity's assignments: what the reference's converter writes.
+    for a in Rows::of(&doc, "TASKRSRC").each() {
+        if let Some(id) = id_of.get(a.get("task_id")) {
+            let m = out.money.entry((*id).to_owned()).or_default();
+            m.cost += number_of(a.get("target_cost"));
+            m.to_date += number_of(a.get("act_reg_cost")) + number_of(a.get("act_ot_cost"));
+        }
+    }
+    out.expenses = Rows::of(&doc, "PROJCOST").each().iter().filter(|c| id_of.contains_key(c.get("task_id"))).count();
+    let named = |text: &str, name: &str| text.trim().eq_ignore_ascii_case(name);
+    let types: HashMap<&str, &'static str> = Rows::of(&doc, "ACTVTYPE").each().into_iter()
+.filter_map(|t| CODE_COLUMNS.iter().find(|(n, _)| named(t.get("actv_code_type"), n)).map(|(n, _)| (t.get("actv_code_type_id"), *n))).collect();
+    let values: HashMap<&str, (&str, &str)> = Rows::of(&doc, "ACTVCODE").each().into_iter().map(|v| (v.get("actv_code_id"), (v.get("short_name"), v.get("actv_code_name")))).collect();
+    out.has = types.values().copied().collect();
+    for t in Rows::of(&doc, "TASKACTV").each() {
+        let (Some(id), Some(name), Some((value, description))) = (id_of.get(t.get("task_id")), types.get(t.get("actv_code_type_id")), values.get(t.get("actv_code_id"))) else { continue };
+        let text = if *name == "FOW" && !description.trim().is_empty() { description } else { value };
+        out.codes.insert(((*id).to_owned(), name), text.trim().to_owned());
+    }
+    // The three user fields the reference's converter reads: stored material on an activity, the contract and the contractor.
+    let fields: HashMap<&str, &str> = Rows::of(&doc, "UDFTYPE").each().into_iter()
+.filter_map(|u| {
+            let is = |name: &str| named(u.get("udf_type_label"), name) || named(u.get("udf_type_name"), name);
+            let kind = match u.get("table_name") {
+                "TASK" if is("STMA") => "stored",
+                "PROJECT" if is("Contract Number") => "contract",
+                "PROJECT" if is("Contractor Name") => "contractor",
+                _ => return None,
+            };
+            Some((u.get("udf_type_id"), kind))
+        })
+.collect();
+    for v in Rows::of(&doc, "UDFVALUE").each() {
+        match fields.get(v.get("udf_type_id")).copied() {
+            Some("stored") => {
+                if let Some(id) = id_of.get(v.get("fk_id")) {
+                    out.money.entry((*id).to_owned()).or_default().stored += number_of(v.get("udf_number"));
+                }
+            }
+            Some("contract") if v.get("fk_id") == proj => out.contract = v.get("udf_text").trim().to_owned(),
+            Some("contractor") if v.get("fk_id") == proj => out.contractor = v.get("udf_text").trim().to_owned(),
+            _ => {}
+        }
+    }
+    Ok(out)
+}
+
+/// Write the project as a new SDEF file. Refuses, writing nothing, what SDEF cannot carry. `calculation` is the project's current
+/// Schedule (without it the calculated dates and float stay blank) and `xer` its XER form (without it: no costs and no codes).
+pub fn export(doc: &ProjectDocument, calculation: Option<&CalculatedSchedule>, xer: Option<&[u8]>) -> Result<SdefExport> {
     let input = &doc.input;
     if !doc.interproject_relationships.is_empty() {
         return Err("Relationships to other projects cannot be written into SDEF. Nothing was written.".into());
     }
-    if !doc.resource_directory.is_empty() || !doc.resource_details.is_empty() {
-        return Err("Resources cannot be written into SDEF (it carries one cost and quantity total per activity, which SAM does not write). Nothing was written.".into());
-    }
-    let calendars: Vec<_> = input.calendars().collect();
-    if calendars.len() > CODES.len() {
-        return Err(format!("SDEF holds at most {} calendars; this project has {}. Nothing was written.", CODES.len(), calendars.len()));
-    }
     if input.activities.len() > 10_000 {
         return Err("SDEF holds at most 10,000 activities. Nothing was written.".into());
     }
-    // The primary calendar comes first so a reader's first-calendar default is the project's.
-    let mut ordered: Vec<&sam_domain::schedule::Calendar> = vec![&input.calendar];
-    ordered.extend(calendars.iter().copied().filter(|c| c.id != input.calendar.id));
+    let extra = xer.map(|x| extras(x, &input.project.id)).transpose()?.unwrap_or_default();
+    let results: HashMap<&str, &BTreeMap<String, String>> =
+        calculation.iter().flat_map(|c| &c.activities).filter(|r| r.key.project == input.project.id).map(|r| (r.key.activity.as_str(), &r.values)).collect();
+    // The primary calendar comes first so a reader's first-calendar default is the project's; then those the activities use.
+    let used: BTreeSet<&str> = input.activities.iter().map(|a| a.calendar.as_str()).collect();
+    let resolved = input.resolved_calendars().map_err(|e| format!("{}. Nothing was written.", e.trim_end_matches('.')))?;
+    let mut ordered: Vec<&sam_domain::schedule::Calendar> = resolved.iter().filter(|c| c.id == input.calendar.id).collect();
+    ordered.extend(resolved.iter().filter(|c| c.id != input.calendar.id && used.contains(c.id.as_str())));
+    if ordered.len() > CODES.len() {
+        return Err(format!("SDEF holds at most {} calendars; this project has {}. Nothing was written.", CODES.len(), ordered.len()));
+    }
     let code_of: BTreeMap<&str, char> = ordered.iter().zip(CODES.chars()).map(|(c, k)| (c.id.as_str(), k)).collect();
     let per_day_of: BTreeMap<&str, i64> = ordered.iter().map(|c| (c.id.as_str(), i64::from(c.hours_per_day.minutes()))).collect();
     if per_day_of.values().any(|m| *m <= 0) {
         return Err("A calendar has no hours per day to count SDEF days in. Nothing was written.".into());
     }
     let (mut rounded, mut shortened) = (0usize, 0usize);
+    let (mut simplified, mut constraints_left_out, mut dates_left_out, mut summaries, mut odd_days) = (0usize, 0usize, 0usize, 0usize, 0usize);
+    let (mut cost, mut to_date, mut stored) = (0f64, 0f64, 0f64);
     let mut out = String::new();
     out.push_str(&line("VOLM", " 1"));
     let name = doc.name.clone();
     ascii(&name, "The project name")?;
     ascii(&input.project.id, "The project ID")?;
-    if name.chars().count() > 48 {
-        shortened += 1;
-    }
+    ascii(&extra.contractor, "The contractor name")?;
+    ascii(&extra.contract, "The contract number")?;
+    shortened += [(name.as_str(), 48), (extra.contractor.as_str(), 36), (extra.contract.as_str(), 6)].iter().filter(|(t, w)| t.chars().count() > *w).count();
     let end = match &input.project.must_finish_by {
         Some(d) => day(d, "the project's finish constraint")?,
         None => String::new(),
@@ -433,19 +550,17 @@ pub fn export(doc: &ProjectDocument) -> Result<SdefExport> {
         day(&input.project.data_date, "the data date")?,
         lset(&input.project.id, 4),
         lset(&name, 48),
-        lset("", 36),
+        lset(&extra.contractor, 36),
         "P",
-        lset("", 6),
+        lset(&extra.contract, 6),
         lset(&day(&input.project.planned_start, "the planned start")?, 7),
         lset(&end, 7)
 );
     out.push_str(&line("PROJ", &body));
     let mut holidays = 0;
+    let mut closed = String::new();
     for c in &ordered {
         let code = code_of[c.id.as_str()];
-        if c.base_calendar_id.is_some() {
-            return Err(format!("Calendar {}: a calendar inheriting from a global calendar cannot be written into SDEF. Nothing was written.", c.id));
-        }
         ascii(&c.id, "A calendar ID")?;
         let flags: String = (1..=7u32)
 .map(|d| {
@@ -460,7 +575,8 @@ pub fn export(doc: &ProjectDocument) -> Result<SdefExport> {
         for v in &c.exceptions {
             let o = sam_domain::schedule::DatedCalendarOverride::read(v).map_err(|_| format!("Calendar {}: an exception SAM cannot read. Nothing was written.", c.id))?;
             if !o.work_intervals.is_empty() {
-                return Err(format!("Calendar {}: the exception on {} changes the working hours, which SDEF cannot carry (it lists whole holidays only). Nothing was written.", c.id, o.date));
+                odd_days += 1;
+                continue;
             }
             let date = o.date.get(..10).and_then(|d| NaiveDate::parse_from_str(d, "%Y-%m-%d").ok()).ok_or_else(|| format!("Calendar {}: the exception date {:?} is not YYYY-MM-DD. Nothing was written.", c.id, o.date))?;
             sorted.push(date);
@@ -470,15 +586,22 @@ pub fn export(doc: &ProjectDocument) -> Result<SdefExport> {
         for chunk in sorted.chunks(15) {
             let dates: Vec<String> = chunk.iter().map(|d| day(&d.format("%Y-%m-%d").to_string(), "a holiday")).collect::<Result<_>>()?;
             holidays += dates.len();
-            out.push_str(&line("HOLI", &format!("{code} {}", dates.join(" "))));
+            closed.push_str(&line("HOLI", &format!("{code} {}", dates.join(" "))));
         }
     }
+    // The records stand in the order the standard gives: every calendar, then every holiday.
+    out.push_str(&closed);
     // Activities in the project's order; an ID is at most ten characters and is never shortened.
     let mut ids = BTreeSet::new();
-    let mut progress = vec![];
-    let act: BTreeMap<&str, &sam_domain::schedule::Activity> = input.activities.iter().map(|a| (a.id.as_str(), a)).collect();
+    let mut progress = String::new();
+    let act: BTreeMap<&str, &sam_domain::schedule::Activity> = input.activities.iter().filter(|a| a.activity_type != "wbs_summary").map(|a| (a.id.as_str(), a)).collect();
     for a in &input.activities {
         let refuse = |why: &str| format!("Activity {}: {why} cannot be written into SDEF. Nothing was written.", a.id);
+        // SDEF is flat: a WBS Summary activity has nothing to sum there.
+        if a.activity_type == "wbs_summary" {
+            summaries += 1;
+            continue;
+        }
         ascii(&a.id, "An activity ID")?;
         if a.id.is_empty() || a.id.chars().count() > 10 {
             return Err(refuse("an activity ID longer than ten characters (SDEF's limit; SAM does not shorten IDs)"));
@@ -486,75 +609,114 @@ pub fn export(doc: &ProjectDocument) -> Result<SdefExport> {
         if !ids.insert(a.id.as_str()) {
             return Err(refuse("a repeated activity ID"));
         }
-        if !a.resources.is_empty() {
-            return Err(refuse("resource assignments"));
-        }
-        if a.expected_finish.is_some() || a.suspend_date.is_some() || a.resume_date.is_some() || a.external_early_start.is_some() || a.external_late_finish.is_some() {
-            return Err(refuse("an expected finish, resume date or external date"));
-        }
-        let milestone = match a.activity_type.as_str() {
-            "task_dependent" => false,
-            "start_milestone" | "finish_milestone" => true,
+        dates_left_out += [&a.expected_finish, &a.suspend_date, &a.resume_date, &a.external_early_start, &a.external_late_finish].iter().filter(|d| d.is_some()).count();
+        let (milestone, hammock) = match a.activity_type.as_str() {
+            "task_dependent" | "resource_dependent" => (false, false),
+            "start_milestone" | "finish_milestone" => (true, false),
+            "level_of_effort" => (false, true),
             other => return Err(refuse(&format!("the activity type {other:?}"))),
         };
         let per_day = *per_day_of.get(a.calendar.as_str()).ok_or_else(|| refuse(&format!("the unknown calendar {}", a.calendar)))?;
-        let duration = if milestone { 0 } else { days(i64::from(a.duration_hours.minutes()), per_day, &mut rounded) };
-        if duration > 999 {
-            return Err(refuse(&format!("a duration of {duration} days (SDEF holds at most 999)")));
+        let result = results.get(a.id.as_str()).copied();
+        if calculation.is_some() && result.is_none() {
+            return Err(refuse("an activity Schedule gave no dates"));
+        }
+        let given = |key: &str| result.and_then(|r| r.get(key)).map(|v| v.trim()).filter(|v| !v.is_empty());
+        let minutes = |key: &str| given(key).map(|v| SignedHours::parse(v).map(|h| i64::from(h.minutes()))).transpose();
+        let own = i64::from(a.duration_hours.minutes());
+        let completed = a.status == "completed";
+        let left = if completed { 0 } else { minutes("remain_drtn_hr_cnt")?.unwrap_or_else(|| a.remaining_duration_hours.map_or(own, |h| i64::from(h.minutes()))) };
+        // A Level of Effort activity is as long as Schedule found it.
+        let duration = if milestone { 0 } else { days(if hammock { own.max(left) } else { own }, per_day, &mut rounded) };
+        let remaining = if milestone { 0 } else { days(left, per_day, &mut rounded) };
+        for d in [duration, remaining] {
+            if d > 999 {
+                return Err(refuse(&format!("a duration of {d} days (SDEF holds at most 999)")));
+            }
         }
         let description = doc.activity_names.get(&a.id).cloned().unwrap_or_else(|| a.id.clone());
         ascii(&description, "An activity name")?;
         if description.chars().count() > 30 {
             shortened += 1;
         }
-        if a.constraints.len() > 1 {
-            return Err(refuse("more than one constraint"));
-        }
-        let (cdate, ctype) = match a.constraints.first() {
-            None => (String::new(), ""),
-            Some(c) => {
-                let kind = c.get("kind").and_then(|k| k.as_str()).unwrap_or_default();
-                let when = c.get("date").and_then(|d| d.as_str()).ok_or_else(|| refuse("a dated constraint without its date"))?;
-                let ctype = match kind {
-                    "sam_start_on_or_after_v1" => "ES",
-                    "sam_finish_on_or_before_v1" => "LF",
-                    other => return Err(refuse(&format!("the constraint {other:?} (SDEF holds only ES, start no earlier than, and LF, finish no later than)"))),
-                };
-                (day(when, "a constraint date")?, ctype)
+        let (mut cdate, mut ctype) = (String::new(), "");
+        for c in &a.constraints {
+            let kind = c.get("kind").and_then(|k| k.as_str()).unwrap_or_default();
+            let (code, exact) = match kind {
+                "sam_start_on_or_after_v1" => ("ES", true),
+                "sam_start_on_v1" | "sam_mandatory_start_v1" => ("ES", false),
+                "sam_finish_on_or_before_v1" => ("LF", true),
+                "sam_finish_on_v1" | "sam_mandatory_finish_v1" => ("LF", false),
+                _ => ("", true),
+            };
+            if code.is_empty() || !ctype.is_empty() {
+                constraints_left_out += 1;
+                continue;
             }
-        };
+            let when = c.get("date").and_then(|d| d.as_str()).ok_or_else(|| refuse("a dated constraint without its date"))?;
+            (cdate, ctype) = (day(when, "a constraint date")?, code);
+            simplified += usize::from(!exact);
+        }
+        let mut columns = vec![];
+        for (name, width) in CODE_COLUMNS {
+            let value = extra.codes.get(&(a.id.clone(), name)).map_or("", String::as_str);
+            ascii(value, "An activity code")?;
+            if value.chars().count() > width {
+                if name != "FOW" {
+                    return Err(refuse(&format!("the {name} code {value:?} (SDEF holds at most {width} characters)")));
+                }
+                shortened += 1;
+            }
+            columns.push(lset(value, width));
+        }
         let body = format!(
-            "{} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
+            "{} {} {} {} {} {} {} {}",
             lset(&a.id, 10),
             lset(&description, 30),
             rset(&duration.to_string(), 3),
             lset(&cdate, 7),
             lset(ctype, 2),
             code_of[a.calendar.as_str()],
-            " ",
-            lset("", 3),
-            lset("", 4),
-            lset("", 4),
-            lset("", 6),
-            lset("", 6),
-            lset("", 2),
-            " ",
-            lset("", 30)
+            if hammock { "Y" } else { " " },
+            columns.join(" ")
 );
         out.push_str(&line("ACTV", &body));
-        match a.status.as_str() {
-            "not_started" => {}
-            "in_progress" | "completed" => {
-                let start = a.actual_start.as_deref().ok_or_else(|| refuse("a started activity without an actual start"))?;
-                let remaining = if a.status == "completed" { 0 } else { days(a.remaining_duration_hours.map_or(i64::from(a.duration_hours.minutes()), |h| i64::from(h.minutes())), per_day, &mut rounded) };
-                let finish = match &a.actual_finish {
-                    Some(f) => day(f, "an actual finish")?,
-                    None => String::new(),
-                };
-                progress.push(format!("{} {} {} {}", lset(&a.id, 10), lset(&day(start, "an actual start")?, 7), lset(&finish, 7), rset(&remaining.to_string(), 3)));
-            }
+        let (started, finished) = match a.status.as_str() {
+            "not_started" => (String::new(), String::new()),
+            "in_progress" | "completed" => (
+                day(a.actual_start.as_deref().ok_or_else(|| refuse("a started activity without an actual start"))?, "an actual start")?,
+                a.actual_finish.as_deref().map(|f| day(f, "an actual finish")).transpose()?.unwrap_or_default(),
+),
             other => return Err(refuse(&format!("the status {other:?}"))),
-        }
+        };
+        // As the reference's converter writes them: a started activity has no early and late start any more, a completed one no
+        // calculated dates and no float.
+        let shown = |key: &str, wanted: bool, finish: bool| match given(key).filter(|_| wanted) {
+            Some(text) if finish => finish_day(text, "a calculated date"),
+            Some(text) => day(text, "a calculated date"),
+            None => Ok(String::new()),
+        };
+        let waiting = a.status == "not_started";
+        let (es, ef, ls, lf) = (shown("early_start_date", waiting, false)?, shown("early_end_date", !completed, true)?, shown("late_start_date", waiting, false)?, shown("late_end_date", !completed, true)?);
+        let (sign, float) = match minutes("total_float_hr_cnt")?.filter(|_| !completed) {
+            // Three columns: more than 999 days of float is 999.
+            Some(m) => { let d = days(m, per_day, &mut rounded); (if d < 0 { "-" } else { "+" }, d.abs().min(999).to_string()) }
+            None => (" ", String::new()),
+        };
+        let none = Money::default();
+        let m = extra.money.get(&a.id).unwrap_or(&none);
+        // Cost to date holds the material that is stored and not yet built in, as in the reference's converter.
+        let spent = m.to_date + m.stored;
+        let what = format!("The cost of activity {},", a.id);
+        progress.push_str(&line("PROG", &format!(
+            "{} {} {} {} {} {} {} {} {} {} {} {sign} {}",
+            lset(&a.id, 10), lset(&started, 7), lset(&finished, 7), rset(&remaining.to_string(), 3),
+            money(m.cost, &what)?, money(spent, &what)?, money(m.stored, &what)?,
+            lset(&es, 7), lset(&ef, 7), lset(&ls, 7), lset(&lf, 7), rset(&float, 3)
+)));
+        // The sums are those of the amounts as written, to the cent.
+        let cents = |x: f64| (x * 100.0).round() / 100.0;
+        (cost, to_date, stored) = (cost + cents(m.cost), to_date + cents(spent), stored + cents(m.stored));
     }
     let mut relationships = 0;
     for r in &input.relationships {
@@ -575,25 +737,31 @@ pub fn export(doc: &ProjectDocument) -> Result<SdefExport> {
         relationships += 1;
         out.push_str(&line("PRED", &format!("{} {} {kind} {}", lset(&r.successor, 10), lset(&r.predecessor, 10), rset(&lag.to_string(), 4))));
     }
-    let progress_records = progress.len();
-    for p in progress {
-        // Costs, quantities, calculated dates and float are left blank (SAM writes no calculated results).
-        out.push_str(&line("PROG", &p));
-    }
+    out.push_str(&progress);
     out.push_str(&line("END", ""));
     let bytes = out.into_bytes();
     let report = SdefExportReport {
         profile: PROFILE,
         sha256: sha256(&bytes),
         bytes: bytes.len(),
-        activities: input.activities.len(),
+        activities: ids.len(),
         relationships,
         calendars: ordered.len(),
         holidays,
-        progress_records,
+        progress_records: ids.len(),
+        activity_cost: format!("{cost:.2}"),
+        cost_to_date: format!("{to_date:.2}"),
+        stored_material: format!("{stored:.2}"),
+        codes_missing: CODE_COLUMNS.iter().map(|(n, _)| *n).filter(|n| !extra.has.contains(n)).collect(),
         calendar_codes: ordered.iter().map(|c| (code_of[c.id.as_str()].to_string(), c.id.clone())).collect(),
         rounded_values: rounded,
         names_shortened: shortened,
+        constraints_simplified: simplified,
+        constraints_left_out,
+        dates_left_out,
+        expenses_left_out: extra.expenses,
+        summaries_left_out: summaries,
+        calendar_days_left_out: odd_days,
         baselines_left_out: 0,
         note: NOTE,
     };

@@ -12,6 +12,10 @@
 # When OUTPUT-FOLDER already holds sam-web-<version>.tar.zst (made by tools/package-web.sh) and its .sha256 file, the package
 # also holds the browser app as web/ and a unit add-on, sam-server-web.conf, that sets SAM_WEB_DIR. --no-web leaves them out.
 # Without that web package the server package is exactly as it was before.
+#
+# The program asks for the glibc of the computer that builds it, or a newer one. To make it start on older Linux systems too,
+# install cargo-zigbuild and zig (pip install cargo-zigbuild) and name the oldest glibc: SAM_LINUX_GLIBC=2.28 tools/package-server-linux.sh
+# 2.28 is right for Debian 10, Ubuntu 20.04, Red Hat Enterprise Linux 8 and everything newer.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -66,8 +70,17 @@ if [ "$with_web" -eq 1 ] && [ -e "$web_package" ]; then
 fi
 
 echo "Building sam-server $version (release)..."
-(cd "$root" && cargo build --release --locked -p sam-server)
-binary="$root/target/release/sam-server"
+target="${CARGO_TARGET_DIR:-$root/target}"
+glibc="${SAM_LINUX_GLIBC:-}"
+if [ -n "$glibc" ]; then
+    printf '%s' "$glibc" | grep -Eq '^2\.[0-9]+$' || { echo "SAM_LINUX_GLIBC must be a glibc version such as 2.28 (got '$glibc')." >&2; exit 1; }
+    command -v cargo-zigbuild >/dev/null 2>&1 || { echo "Missing tool: cargo-zigbuild (pip install cargo-zigbuild)" >&2; exit 1; }
+    (cd "$root" && cargo zigbuild --release --locked -p sam-server --target "x86_64-unknown-linux-gnu.$glibc")
+    binary="$target/x86_64-unknown-linux-gnu/release/sam-server"
+else
+    (cd "$root" && cargo build --release --locked -p sam-server)
+    binary="$target/release/sam-server"
+fi
 [ -x "$binary" ] || { echo "The build did not make $binary." >&2; exit 1; }
 
 mkdir -p "$out"

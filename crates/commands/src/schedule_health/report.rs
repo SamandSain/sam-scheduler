@@ -73,7 +73,7 @@ pub struct SettingsUsed {
     pub large_float_days: f64,
     pub large_duration: String,
     pub large_duration_days: f64,
-    /// "Check Schedule Parameters" when the project had its own saved ones, "The standard defaults" when not.
+    /// "Check Schedule Parameters" when the project had its own saved ones, "the published 14-point standard" when not.
     pub source: String,
     pub targets: Vec<TargetUsed>,
     /// 600.

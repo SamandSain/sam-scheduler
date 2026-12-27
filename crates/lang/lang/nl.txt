@@ -567,8 +567,20 @@ door {} {} op {}
 {} drives nothing after it
 {} stuurt niets erna
 
-the standard defaults
-de standaardinstellingen
+the published 14-point standard
+de gepubliceerde 14-puntenstandaard
+
+{}% or less
+{}% of minder
+
+none allowed
+geen toegestaan
+
+{}% or more
+{}% of meer
+
+the schedule carries no resources or costs
+de planning bevat geen resources of kosten
 
 Project {} ({})
 Project {} ({})
@@ -9330,8 +9342,8 @@ Schrijft een IPMDAR Contract Performance Dataset 1.0 uit de opgeslagen Earned Va
 Writes the saved schedule and the project baseline as a UN/CEFACT CostScheduleReportDocument XML file. Export only. The creation time is the time of the export (UTC). Nothing is written if the project has not been scheduled, the schedule is out of date, or the project has nothing the report can describe (for example no activities).
 Schrijft de opgeslagen planning en de basisplanning van het project als UN/CEFACT CostScheduleReportDocument-XML-bestand. Alleen export. De aanmaaktijd is het tijdstip van de export (UTC). Er wordt niets geschreven als het project niet is doorgerekend, de planning verouderd is of het project niets bevat dat het rapport kan beschrijven (bijvoorbeeld geen activiteiten).
 
-Writes one project as SDEF (Standard Data Exchange Format), flat, without resources. Nothing is written if the project has resources or assignments, links to other projects, Level of Effort or WBS Summary activities, a constraint other than Start On or After and Finish On or Before (or more than one), Start to Finish links, a duration over 999 days, an activity ID over ten characters, text outside printable ASCII, dates outside 1950 to 2049, or accepted leveling. Baselines stay in SAM.
-Schrijft één project als SDEF (Standard Data Exchange Format), plat, zonder resources. Er wordt niets geschreven als het project resources of toewijzingen heeft, koppelingen met andere projecten, activiteiten Level of Effort of WBS-verzameling, een andere beperking dan Start op of na en Einde op of vóór (of meer dan één), start-einde-relaties, een duur van meer dan 999 dagen, een activiteit-ID van meer dan tien tekens, tekst buiten afdrukbaar ASCII, datums buiten 1950 tot 2049 of een geaccepteerde nivellering. Basisplanningen blijven in SAM.
+Writes the scheduled project as SDEF (Standard Data Exchange Format), as U.S. federal construction contracts ask for it: activities, calendars, links, progress, costs, early and late dates, float and its standard activity codes (WRKP, RESP, AREA, MODF, BIDI, PHAS, CATW, FOW). Nothing is written if the project is not scheduled, or has links to other projects, Start to Finish links, a duration over 999 days, an activity ID over ten characters, text outside printable ASCII, dates outside 1950 to 2049, or accepted leveling. Baselines stay in SAM.
+Schrijft het berekende project als SDEF (Standard Data Exchange Format), zoals Amerikaanse federale bouwcontracten erom vragen: activiteiten, kalenders, relaties, voortgang, kosten, vroegste en laatste datums, speling en de standaard activiteitscodes (WRKP, RESP, AREA, MODF, BIDI, PHAS, CATW, FOW). Er wordt niets geschreven als het project niet berekend is, of koppelingen met andere projecten heeft, start-einde-relaties, een duur van meer dan 999 dagen, een activiteit-ID van meer dan tien tekens, tekst buiten afdrukbaar ASCII, datums buiten 1950 tot 2049 of een geaccepteerde nivellering. Basisplanningen blijven in SAM.
 
 Previews an SDEF file as one new project without resources. Commit Changes (F10) saves it. Anything that cannot be taken is rejected with the reason, and the preview rejects exactly what the import rejects.
 Toont een voorbeeld van een SDEF-bestand als één nieuw project zonder resources. Wijzigingen vastleggen (F10) slaat het op. Alles wat niet kan worden overgenomen, wordt met de reden geweigerd, en het voorbeeld weigert precies wat de import weigert.
@@ -9393,8 +9405,26 @@ IPMDAR Contract Performance Dataset geëxporteerd ({} werkpakketten, {}, {} byte
 Exported UN/CEFACT XML ({} bytes): {}.{}
 UN/CEFACT XML geëxporteerd ({} bytes): {}.{}
 
+Activity cost {}, cost to date {}.
+Kosten van de activiteiten {}, kosten tot nu toe {}.
+
 Exported SDEF ({} activities, {} relationships, {} calendars, {} bytes): {}.{} {} values rounded to whole days, {} names shortened. {}
 SDEF geëxporteerd ({} activiteiten, {} relaties, {} kalenders, {} bytes): {}.{} {} waarden op hele dagen afgerond, {} namen ingekort. {}
+
+The project has no activity codes {}, so those columns are blank.
+Het project heeft geen activiteitscodes {}, dus die kolommen zijn leeg.
+
+Start On and Finish On constraints written as start no earlier than and finish no later than, the nearest SDEF has: {}.
+Beperkingen Start op en Einde op geschreven als start niet eerder dan en einde niet later dan, het dichtste dat SDEF heeft: {}.
+
+WBS Summary activities ({})
+WBS-verzamelactiviteiten ({})
+
+SDEF has no place for these, so they are not in the file: {}.
+SDEF heeft hier geen plaats voor, dus het staat niet in het bestand: {}.
+
+SAM's SDEF files have not been tried in a government system yet, so check the first one there.
+De SDEF-bestanden van SAM zijn nog niet geprobeerd in een overheidssysteem; controleer het eerste daar.
 
 Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
 Microsoft Project {} geëxporteerd ({} activiteiten, {} verzameltaken, {} relaties, {} kalenders, {} notities niet overgenomen, {} bytes): {}. {}
@@ -12468,8 +12498,8 @@ Window-analyse vergelijkt de planningsupdates van een project periode voor perio
 Schedule Health
 Planningskwaliteit
 
-Schedule Health runs the 14 standard schedule checks on the open project as it is now and writes nothing. Each row shows what was counted, the result, the target and Pass or Fail; a check that needs something the project lacks, such as a baseline, is not counted and says why. Checks 1 to 11 and 14 use Check Schedule's results and the thresholds and targets in Check Schedule Parameters, so the two always agree. The critical path test adds 600 working days to the first unfinished activity on the longest path in a copy of the project and checks the finish moves by all of it; when it does not, it names the activity where the path breaks and why. The critical path length index is the path's length plus its float to the finish target, divided by its length. Fix first lists the failing checks by what each failure does to the dates. Review items are not counted, but a reviewer will ask about them. Mark Deliberate records why an item that fails is right on purpose, such as a contract date; it is still counted, and every report shows your reason. Export saves the result as HTML, Excel, PDF or JSON.
-Planningskwaliteit voert de 14 standaard planningscontroles uit op het geopende project zoals het nu is en schrijft niets weg. Elke rij toont wat is geteld, het resultaat, de streefwaarde en Voldoet of Voldoet niet; een controle die iets nodig heeft dat het project mist, zoals een basisplanning, wordt niet meegeteld en zegt waarom. Controles 1 tot en met 11 en 14 gebruiken de resultaten van Planning controleren en de drempelwaarden en streefwaarden uit de parameters van Planning controleren, zodat beide altijd overeenkomen. De test van het kritieke pad voegt in een kopie van het project 600 werkdagen toe aan de eerste onvoltooide activiteit op het langste pad en controleert of het einde daar volledig mee verschuift; zo niet, dan noemt het de activiteit waar het pad breekt en waarom. De lengte-index van het kritieke pad is de lengte van het pad plus de speling tot het einddoel, gedeeld door de lengte. Eerst herstellen toont de niet-voldane controles op volgorde van wat elke fout met de datums doet. Beoordelingspunten worden niet meegeteld, maar een beoordelaar zal ernaar vragen. Als bewust markeren legt vast waarom een item dat niet voldoet bewust zo is, zoals een contractdatum; het wordt nog steeds geteld en elk rapport toont uw reden. Exporteren slaat het resultaat op als HTML, Excel, PDF of JSON.
+Schedule Health runs the 14 standard schedule checks on the open project as it is now and writes nothing. Each row shows what was counted, the result, the target and Pass or Fail; a check that needs something the project lacks, such as a baseline, is not counted and says why. The targets are the published 14-point standard's, unless you changed them in Check Schedule Parameters. The critical path test adds 600 working days to the first unfinished activity on the longest path in a copy of the project and checks the finish moves by all of it; when it does not, it names the activity where the path breaks and why. The critical path length index is the path's length plus its float to the finish target, divided by its length. Fix first lists the failing checks by what each failure does to the dates. Review items are not counted, but a reviewer will ask about them. Mark Deliberate records why an item that fails is right on purpose, such as a contract date; it is still counted, and every report shows your reason. Export saves the result as HTML, Excel, PDF or JSON.
+Planningskwaliteit voert de 14 standaard planningscontroles uit op het geopende project zoals het nu is en schrijft niets weg. Elke rij toont wat is geteld, het resultaat, de streefwaarde en Voldoet of Voldoet niet; een controle die iets nodig heeft dat het project mist, zoals een basisplanning, wordt niet meegeteld en zegt waarom. De streefwaarden zijn die van de gepubliceerde 14-puntenstandaard, tenzij u ze in de parameters van Planning controleren hebt gewijzigd. De test van het kritieke pad voegt in een kopie van het project 600 werkdagen toe aan de eerste onvoltooide activiteit op het langste pad en controleert of het einde daar volledig mee verschuift; zo niet, dan noemt het de activiteit waar het pad breekt en waarom. De lengte-index van het kritieke pad is de lengte van het pad plus de speling tot het einddoel, gedeeld door de lengte. Eerst herstellen toont de niet-voldane controles op volgorde van wat elke fout met de datums doet. Beoordelingspunten worden niet meegeteld, maar een beoordelaar zal ernaar vragen. Als bewust markeren legt vast waarom een item dat niet voldoet bewust zo is, zoals een contractdatum; het wordt nog steeds geteld en elk rapport toont uw reden. Exporteren slaat het resultaat op als HTML, Excel, PDF of JSON.
 
 Schedule Reports
 Planningsrapporten
@@ -34158,8 +34188,8 @@ Datums aan de verkeerde kant van de peildatum
 Duration but no resource or expense
 Duur maar geen resource of onkosten
 
-Finishing later than the baseline finish
-Later gereed dan het einde in de basisplanning
+Due by the data date, finishing later than the baseline
+Gepland gereed op de peildatum, later gereed dan de basisplanning
 
 Finished / due by the data date
 Gereed / gepland gereed op de peildatum
@@ -34284,11 +34314,11 @@ Wijzig een relatie in einde-start waar het werk werkelijk volgt. Behoud start-st
 Hard constraints
 Harde beperkingen
 
-A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
-Een harde beperking (Verplichte start, Verplicht einde, Start op, Einde op) zet een activiteit op een datum vast en negeert de logica ervan, zodat een vertraging ervoor niet meer in de datums erna zichtbaar is.
+A hard constraint holds an activity to a date, or forbids it to go past one, whatever its logic says. Mandatory Start and Finish, Start On, Finish On, and either of these with On or Before all count.
+Een harde beperking houdt een activiteit op een datum, of verbiedt haar die te passeren, wat de logica ook zegt. Verplichte start, Verplicht einde, Start op, Einde op, Start op of vóór en Einde op of vóór tellen allemaal mee.
 
-Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
-Vervang elke door logica. Als de datum een contractdatum is, gebruik dan een beperking Einde op of vóór (of Start op of na), zodat te laat zijn als negatieve speling verschijnt, of markeer deze als bewust, met de reden.
+Replace each with logic. Set the contract's finish as the project's Must Finish By, and use Start On or After for a date the work has to wait for. When a contract date must stay on an activity, mark it deliberate with the reason.
+Vervang elke door logica. Zet de contractuele einddatum als Moet gereed zijn op bij het project en gebruik Start op of na voor een datum waarop het werk moet wachten. Moet een contractdatum op een activiteit blijven staan, markeer deze dan als bewust, met de reden.
 
 High float
 Hoge speling
@@ -34769,6 +34799,9 @@ SDEF: {}. Het bestand is niet geïmporteerd.
 
 Accepted leveling is separate from CPM and cannot be written into SDEF. Nothing was written.
 Een geaccepteerde nivellering staat los van CPM en kan niet in SDEF worden geschreven. Er is niets geschreven.
+
+Schedule the project first (F9): an SDEF file holds its calculated dates and float. Nothing was written.
+Bereken eerst de planning (F9): een SDEF-bestand bevat de berekende datums en de speling. Er is niets geschreven.
 
 Type one email address like name@example.com, or leave it empty and choose the recipient in your mail program.
 Typ één e-mailadres zoals naam@example.com, of laat het leeg en kies de ontvanger in uw e-mailprogramma.
@@ -51138,6 +51171,9 @@ Het {}-record is te groot.
 1 date or duration
 1 datum of duur
 
+A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
+Een harde beperking (Verplichte start, Verplicht einde, Start op, Einde op) zet een activiteit op een datum vast en negeert de logica ervan, zodat een vertraging ervoor niet meer in de datums erna zichtbaar is.
+
 Compared with: nothing (the first submission)\n
 Vergeleken met: niets (de eerste indiening)\n
 
@@ -51152,6 +51188,9 @@ Relatie verwijderen...
 
 Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
 Elke opgeslagen versie van dit project op de server, nieuwste eerst. Dit venster toont ze alleen: het wijzigt het project niet.
+
+Finishing later than the baseline finish
+Later gereed dan het einde in de basisplanning
 
 Held by
 Vastgehouden door
@@ -51183,6 +51222,9 @@ Project: {} {}\n
 Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
 Gelezen tegen de nieuwe peildatum {}. Toepassen zet de peildatum van het project eerst daarheen, in dezelfde Wijzigingen controleren.
 
+Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
+Vervang elke door logica. Als de datum een contractdatum is, gebruik dan een beperking Einde op of vóór (of Start op of na), zodat te laat zijn als negatieve speling verschijnt, of markeer deze als bewust, met de reden.
+
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\nProefversie in de browser
 
@@ -51200,6 +51242,9 @@ Rapport opslaan...
 
 Saved (UTC)
 Opgeslagen (UTC)
+
+Schedule Health runs the 14 standard schedule checks on the open project as it is now and writes nothing. Each row shows what was counted, the result, the target and Pass or Fail; a check that needs something the project lacks, such as a baseline, is not counted and says why. Checks 1 to 11 and 14 use Check Schedule's results and the thresholds and targets in Check Schedule Parameters, so the two always agree. The critical path test adds 600 working days to the first unfinished activity on the longest path in a copy of the project and checks the finish moves by all of it; when it does not, it names the activity where the path breaks and why. The critical path length index is the path's length plus its float to the finish target, divided by its length. Fix first lists the failing checks by what each failure does to the dates. Review items are not counted, but a reviewer will ask about them. Mark Deliberate records why an item that fails is right on purpose, such as a contract date; it is still counted, and every report shows your reason. Export saves the result as HTML, Excel, PDF or JSON.
+Planningskwaliteit voert de 14 standaard planningscontroles uit op het geopende project zoals het nu is en schrijft niets weg. Elke rij toont wat is geteld, het resultaat, de streefwaarde en Voldoet of Voldoet niet; een controle die iets nodig heeft dat het project mist, zoals een basisplanning, wordt niet meegeteld en zegt waarom. Controles 1 tot en met 11 en 14 gebruiken de resultaten van Planning controleren en de drempelwaarden en streefwaarden uit de parameters van Planning controleren, zodat beide altijd overeenkomen. De test van het kritieke pad voegt in een kopie van het project 600 werkdagen toe aan de eerste onvoltooide activiteit op het langste pad en controleert of het einde daar volledig mee verschuift; zo niet, dan noemt het de activiteit waar het pad breekt en waarom. De lengte-index van het kritieke pad is de lengte van het pad plus de speling tot het einddoel, gedeeld door de lengte. Eerst herstellen toont de niet-voldane controles op volgorde van wat elke fout met de datums doet. Beoordelingspunten worden niet meegeteld, maar een beoordelaar zal ernaar vragen. Als bewust markeren legt vast waarom een item dat niet voldoet bewust zo is, zoals een contractdatum; het wordt nog steeds geteld en elk rapport toont uw reden. Exporteren slaat het resultaat op als HTML, Excel, PDF of JSON.
 
 Schedule Health: {}\n
 Planningskwaliteit: {}\n
@@ -51230,6 +51275,18 @@ Deze versie: gedateerde resterende resourcekosten in Eenheden en prijzen van res
 
 WBS {}{}
 WBS {}{}
+
+calendar days with hours of their own ({})
+kalenderdagen met eigen werktijden ({})
+
+constraints ({})
+beperkingen ({})
+
+expected finish, suspend, resume and external dates ({})
+datums voor verwacht einde, onderbreken, hervatten en externe datums ({})
+
+expenses ({})
+onkosten ({})
 
 {} It is {} now.
 {} Het is nu {}.

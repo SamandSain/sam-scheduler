@@ -50,6 +50,8 @@ fn the_twelve_shared_checks_equal_check_schedules_rows() {
             // Without a baseline, 11 (like 14) is not counted whatever Check Schedule's row says (it compares the project
             // with itself there); the reason says a baseline is needed.
             State::NotCounted if number == 11 => assert!(c.not_counted_reason.as_deref().is_some_and(|r| r.contains("baseline")), "check 11 needs a baseline"),
+            // Nobody loaded this schedule with resources: The standard does not fail it for that (Check Schedule does).
+            State::NotCounted if number == 10 => assert_eq!(c.not_counted_reason.as_deref(), Some("the schedule carries no resources or costs")),
             State::NotCounted => assert!(row.passes.is_none() || row.total == 0, "check {number}"),
             _ => {
                 assert_eq!(c.counted, Some(row.count as u64), "check {number} counted");
@@ -219,8 +221,8 @@ fn the_exports_carry_the_report() {
     let _ = std::fs::remove_file(&path);
 }
 
-/// Run 8 fix F-E: on a progressed project, Schedule Health's checks 2 to 10 are Check Schedule's own rows, counts and
-/// results; check 1 Logic is Check Schedule's minus the project's one finish milestone with no successor (SCHEDULE-HEALTH.md).
+/// Run 8 fix F-E: on a progressed project, Schedule Health's checks 2 to 9 have Check Schedule's own counts and here its
+/// results (10: nobody loaded this schedule, SCHEDULE-HEALTH.md); check 1 Logic is Check Schedule's minus the project's one finish milestone with no successor (SCHEDULE-HEALTH.md).
 #[test]
 fn a_progressed_project_gives_the_same_counts_in_health_and_check_schedule() {
     let mut s = Session::new(new_document("SHP", "Progressed", "2027-01-05 08:00").unwrap()).unwrap();
@@ -257,11 +259,68 @@ fn a_progressed_project_gives_the_same_counts_in_health_and_check_schedule() {
     assert_eq!((logic.count, logic.total), (1, 2), "Check Schedule counts the finish milestone");
     assert_eq!(logic.failing_activities.iter().map(String::as_str).collect::<Vec<_>>(), vec!["M9"]);
     assert_eq!((check(&report, 1).counted, check(&report, 1).total), (Some(0), Some(2)), "Health leaves out the project's finish");
-    for (number, id) in [(2, "negative_lags"), (3, "lags"), (4, "relationship_types"), (5, "hard_constraints"), (6, "large_float"), (7, "negative_float"), (8, "large_durations"), (9, "invalid_progress"), (10, "resource_cost")] {
+    for (number, id) in [(2, "negative_lags"), (3, "lags"), (4, "relationship_types"), (5, "hard_constraints"), (6, "large_float"), (7, "negative_float"), (8, "large_durations"), (9, "invalid_progress")] {
         let row = rows.iter().find(|r| r.id == id).unwrap();
         let c = check(&report, number);
         assert_eq!(c.counted, Some(row.count as u64), "check {number} counted");
         assert_eq!(c.total, Some(row.total as u64), "check {number} total");
         assert_eq!(c.state == State::Pass, row.passes == Some(true), "check {number} result");
     }
+}
+
+/// `n` activities of five days in one finish to start chain, scheduled.
+fn chain(n: usize) -> Session {
+    let mut s = Session::new(new_document("ST", "Standard", "2027-01-04 08:00").unwrap()).unwrap();
+    for i in 0..n {
+        s.execute(Command::UpsertActivity { previous_id: None, id: format!("C{i:03}"), name: format!("Work {i}"), wbs: "ROOT".into(), duration_hours: 40 }).unwrap();
+    }
+    for i in 1..n {
+        s.execute(Command::AddRelationship { predecessor: format!("C{:03}", i - 1), successor: format!("C{i:03}"), relationship_type: "FS".into(), lag_hours: 0 }).unwrap();
+    }
+    s.schedule().unwrap();
+    s
+}
+
+/// The limits of the published 14-point standard (DCMA-EA PAM 200.1, July 2012, section 4): "should not exceed 5%" passes at
+/// exactly 5%, leads, negative float and invalid dates have to be none, and a "no later than" date is a hard constraint.
+#[test]
+fn targets_left_alone_are_the_published_standards() {
+    let mut s = chain(20);
+    let report = schedule_health::run_state(s.state(), None, &[]).unwrap();
+    let said: Vec<&str> = report.checks.iter().map(|c| c.target_text.as_str()).collect();
+    assert_eq!(said, ["5% or less", "none allowed", "5% or less", "90% or more", "5% or less", "5% or less", "none allowed", "5% or less", "none allowed", "none allowed", "5% or less", "all 600", "0.95 or more", "0.95 or more"]);
+    assert!(report.settings.source.eq_ignore_ascii_case("the published 14-point standard"), "{}", report.settings.source);
+    // One of 20 held by Finish On or Before is 5%: it is counted, and it passes. Two are 10% and fail.
+    s.execute(Command::FinishOnOrBefore { id: "C005".into(), date: Some("2027-06-01 17:00".into()) }).unwrap();
+    s.schedule().unwrap();
+    let report = schedule_health::run_state(s.state(), None, &[]).unwrap();
+    let hard = check(&report, 5);
+    assert_eq!((hard.counted, hard.total, hard.state), (Some(1), Some(20), State::Pass));
+    assert!(hard.activities[0].value.starts_with("Finish On or Before"), "{}", hard.activities[0].value);
+    s.execute(Command::FinishOnOrBefore { id: "C006".into(), date: Some("2027-06-01 17:00".into()) }).unwrap();
+    s.schedule().unwrap();
+    assert_eq!(check(&schedule_health::run_state(s.state(), None, &[]).unwrap(), 5).state, State::Fail);
+    // One lead in a chain of 200 is 0.5%: Check Schedule's "under 1%" passes it, the standard does not.
+    let mut long = chain(201);
+    long.execute(Command::AddRelationship { predecessor: "C000".into(), successor: "C002".into(), relationship_type: "FS".into(), lag_hours: -8 }).unwrap();
+    long.schedule().unwrap();
+    let leads = schedule_health::run_state(long.state(), None, &[]).unwrap();
+    assert_eq!((check(&leads, 2).counted, check(&leads, 2).total, check(&leads, 2).state), (Some(1), Some(201), State::Fail));
+}
+
+/// A target the planner changed in Check Schedule Parameters is the one used, in Check Schedule's words; the others stay the standard's.
+#[test]
+fn a_target_the_planner_changed_is_kept() {
+    let mut s = chain(20);
+    s.execute(Command::FinishOnOrBefore { id: "C005".into(), date: Some("2027-06-01 17:00".into()) }).unwrap();
+    s.schedule().unwrap();
+    let mut settings = sam_domain::check_schedule::Settings::default();
+    settings.targets[5] = "3".into();
+    settings.targets[2] = "0".into();
+    let report = schedule_health::run_state(s.state(), Some(&settings), &[]).unwrap();
+    assert_eq!((check(&report, 5).target_text.as_str(), check(&report, 5).state), ("under 3%", State::Fail));
+    // None allowed and none there passes.
+    assert_eq!((check(&report, 3).target_text.as_str(), check(&report, 3).state), ("none allowed", State::Pass));
+    assert_eq!(check(&report, 6).target_text, "5% or less");
+    assert_eq!(report.settings.source, "Check Schedule Parameters");
 }

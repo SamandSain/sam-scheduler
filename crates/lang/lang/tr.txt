@@ -567,8 +567,20 @@ by {} {} on {}
 {} drives nothing after it
 {} kendisinden sonra hiçbir şeyi belirlemiyor
 
-the standard defaults
-standart varsayılanlar
+the published 14-point standard
+yayımlanmış 14 maddelik standart
+
+{}% or less
+en fazla %{}
+
+none allowed
+hiç olmamalı
+
+{}% or more
+en az %{}
+
+the schedule carries no resources or costs
+iş programında kaynak veya maliyet yok
 
 Project {} ({})
 Proje {} ({})
@@ -9330,8 +9342,8 @@ Kayıtlı kazanılmış değer girdilerinden, temel planın planlanan değerinde
 Writes the saved schedule and the project baseline as a UN/CEFACT CostScheduleReportDocument XML file. Export only. The creation time is the time of the export (UTC). Nothing is written if the project has not been scheduled, the schedule is out of date, or the project has nothing the report can describe (for example no activities).
 Kayıtlı programı ve proje temel planını UN/CEFACT CostScheduleReportDocument XML dosyası olarak yazar. Yalnızca dışa aktarım. Oluşturma zamanı dışa aktarım zamanıdır (UTC). Proje programlanmamışsa, program güncel değilse veya projede raporun tanımlayabileceği bir şey yoksa (örneğin aktivite yoksa) hiçbir şey yazılmaz.
 
-Writes one project as SDEF (Standard Data Exchange Format), flat, without resources. Nothing is written if the project has resources or assignments, links to other projects, Level of Effort or WBS Summary activities, a constraint other than Start On or After and Finish On or Before (or more than one), Start to Finish links, a duration over 999 days, an activity ID over ten characters, text outside printable ASCII, dates outside 1950 to 2049, or accepted leveling. Baselines stay in SAM.
-Tek bir projeyi kaynaksız, düz SDEF (Standard Data Exchange Format) olarak yazar. Projede kaynak veya atama, başka projelere bağlantı, Efor Düzeyi veya WBS Özet aktiviteleri, Şu Tarihte veya Sonra Başla ve Şu Tarihte veya Önce Bitir dışında (veya birden fazla) kısıt, Başlangıç-Bitiş bağlantısı, 999 günü aşan süre, on karakterden uzun aktivite ID, yazdırılabilir ASCII dışı metin, 1950-2049 dışı tarih veya kabul edilmiş dengeleme varsa hiçbir şey yazılmaz. Temel planlar SAM'de kalır.
+Writes the scheduled project as SDEF (Standard Data Exchange Format), as U.S. federal construction contracts ask for it: activities, calendars, links, progress, costs, early and late dates, float and its standard activity codes (WRKP, RESP, AREA, MODF, BIDI, PHAS, CATW, FOW). Nothing is written if the project is not scheduled, or has links to other projects, Start to Finish links, a duration over 999 days, an activity ID over ten characters, text outside printable ASCII, dates outside 1950 to 2049, or accepted leveling. Baselines stay in SAM.
+Hesaplanmış projeyi, ABD federal inşaat sözleşmelerinin istediği gibi SDEF (Standard Data Exchange Format) olarak yazar: aktiviteler, takvimler, bağlantılar, ilerleme, maliyetler, erken ve geç tarihler, bolluk ve standart aktivite kodları (WRKP, RESP, AREA, MODF, BIDI, PHAS, CATW, FOW). Proje hesaplanmamışsa veya başka projelere bağlantı, Başlangıç-Bitiş bağlantısı, 999 günü aşan süre, on karakterden uzun aktivite ID, yazdırılabilir ASCII dışı metin, 1950-2049 dışı tarih veya kabul edilmiş dengeleme varsa hiçbir şey yazılmaz. Temel planlar SAM'de kalır.
 
 Previews an SDEF file as one new project without resources. Commit Changes (F10) saves it. Anything that cannot be taken is rejected with the reason, and the preview rejects exactly what the import rejects.
 Bir SDEF dosyasını kaynaksız tek yeni proje olarak önizler. Değişiklikleri İşle (F10) kaydeder. Alınamayan her şey nedeniyle reddedilir ve önizleme tam olarak içe aktarmanın reddettiklerini reddeder.
@@ -9393,8 +9405,26 @@ IPMDAR Sözleşme Performans Veri Kümesi dışa aktarıldı ({} iş paketi, {},
 Exported UN/CEFACT XML ({} bytes): {}.{}
 UN/CEFACT XML dışa aktarıldı ({} bayt): {}.{}
 
+Activity cost {}, cost to date {}.
+Aktivite maliyeti {}, bugüne kadarki maliyet {}.
+
 Exported SDEF ({} activities, {} relationships, {} calendars, {} bytes): {}.{} {} values rounded to whole days, {} names shortened. {}
 SDEF dışa aktarıldı ({} aktivite, {} ilişki, {} takvim, {} bayt): {}.{} {} değer tam güne yuvarlandı, {} ad kısaltıldı. {}
+
+The project has no activity codes {}, so those columns are blank.
+Projede {} aktivite kodları yok, bu yüzden o sütunlar boş.
+
+Start On and Finish On constraints written as start no earlier than and finish no later than, the nearest SDEF has: {}.
+Şu Tarihte Başla ve Şu Tarihte Bitir kısıtları, SDEF'teki en yakın karşılıkla, daha erken başlamaz ve daha geç bitmez olarak yazıldı: {}.
+
+WBS Summary activities ({})
+WBS Özet aktiviteleri ({})
+
+SDEF has no place for these, so they are not in the file: {}.
+SDEF'te bunlar için yer yok, bu yüzden dosyada değiller: {}.
+
+SAM's SDEF files have not been tried in a government system yet, so check the first one there.
+SAM'in SDEF dosyaları henüz bir devlet sisteminde denenmedi; ilkini orada kontrol edin.
 
 Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
 Microsoft Project {} dışa aktarıldı ({} aktivite, {} özet görev, {} ilişki, {} takvim, {} not taşınmadı, {} bayt): {}. {}
@@ -12468,8 +12498,8 @@ Pencere Analizi bir projenin program güncellemelerini dönem dönem karşılaş
 Schedule Health
 Program Sağlığı
 
-Schedule Health runs the 14 standard schedule checks on the open project as it is now and writes nothing. Each row shows what was counted, the result, the target and Pass or Fail; a check that needs something the project lacks, such as a baseline, is not counted and says why. Checks 1 to 11 and 14 use Check Schedule's results and the thresholds and targets in Check Schedule Parameters, so the two always agree. The critical path test adds 600 working days to the first unfinished activity on the longest path in a copy of the project and checks the finish moves by all of it; when it does not, it names the activity where the path breaks and why. The critical path length index is the path's length plus its float to the finish target, divided by its length. Fix first lists the failing checks by what each failure does to the dates. Review items are not counted, but a reviewer will ask about them. Mark Deliberate records why an item that fails is right on purpose, such as a contract date; it is still counted, and every report shows your reason. Export saves the result as HTML, Excel, PDF or JSON.
-Program Sağlığı açık projede o anki haliyle 14 standart program kontrolünü çalıştırır ve hiçbir şey yazmaz. Her satır neyin sayıldığını, sonucu, hedefi ve Geçti ya da Kaldı'yı gösterir; temel plan gibi projede bulunmayan bir şey gerektiren kontrol sayılmaz ve nedenini belirtir. 1-11 ve 14. kontroller Programı Kontrol Et'in sonuçlarını ve Program Kontrolü Parametreleri'ndeki eşik ve hedefleri kullanır, bu yüzden ikisi her zaman uyuşur. Kritik yol testi, projenin bir kopyasında en uzun yoldaki ilk bitmemiş aktiviteye 600 çalışma günü ekler ve bitişin tamamı kadar kaydığını kontrol eder; kaymazsa yolun koptuğu aktiviteyi ve nedenini belirtir. Kritik yol uzunluk indeksi, yolun uzunluğu artı bitiş hedefine olan bolluğunun uzunluğa bölümüdür. Önce Düzeltin, başarısız kontrolleri her birinin tarihlere etkisine göre listeler. İnceleme maddeleri sayılmaz ancak bir inceleyici onları soracaktır. Kasıtlı İşaretle, sözleşme tarihi gibi, başarısız bir öğenin neden bilerek doğru olduğunu kaydeder; yine sayılır ve her rapor gerekçenizi gösterir. Dışa Aktar sonucu HTML, Excel, PDF veya JSON olarak kaydeder.
+Schedule Health runs the 14 standard schedule checks on the open project as it is now and writes nothing. Each row shows what was counted, the result, the target and Pass or Fail; a check that needs something the project lacks, such as a baseline, is not counted and says why. The targets are the published 14-point standard's, unless you changed them in Check Schedule Parameters. The critical path test adds 600 working days to the first unfinished activity on the longest path in a copy of the project and checks the finish moves by all of it; when it does not, it names the activity where the path breaks and why. The critical path length index is the path's length plus its float to the finish target, divided by its length. Fix first lists the failing checks by what each failure does to the dates. Review items are not counted, but a reviewer will ask about them. Mark Deliberate records why an item that fails is right on purpose, such as a contract date; it is still counted, and every report shows your reason. Export saves the result as HTML, Excel, PDF or JSON.
+Program Sağlığı açık projede o anki haliyle 14 standart program kontrolünü çalıştırır ve hiçbir şey yazmaz. Her satır neyin sayıldığını, sonucu, hedefi ve Geçti ya da Kaldı'yı gösterir; temel plan gibi projede bulunmayan bir şey gerektiren kontrol sayılmaz ve nedenini belirtir. Hedefler, siz değiştirmediyseniz yayımlanmış 14 maddelik standardın hedefleridir. Kritik yol testi, projenin bir kopyasında en uzun yoldaki ilk bitmemiş aktiviteye 600 çalışma günü ekler ve bitişin tamamı kadar kaydığını kontrol eder; kaymazsa yolun koptuğu aktiviteyi ve nedenini belirtir. Kritik yol uzunluk indeksi, yolun uzunluğu artı bitiş hedefine olan bolluğunun uzunluğa bölümüdür. Önce Düzeltin, başarısız kontrolleri her birinin tarihlere etkisine göre listeler. İnceleme maddeleri sayılmaz ancak bir inceleyici onları soracaktır. Kasıtlı İşaretle, sözleşme tarihi gibi, başarısız bir öğenin neden bilerek doğru olduğunu kaydeder; yine sayılır ve her rapor gerekçenizi gösterir. Dışa Aktar sonucu HTML, Excel, PDF veya JSON olarak kaydeder.
 
 Schedule Reports
 Program Raporları
@@ -34158,8 +34188,8 @@ Veri tarihinin yanlış tarafındaki tarihler
 Duration but no resource or expense
 Süresi var ancak kaynağı veya gideri yok
 
-Finishing later than the baseline finish
-Temel plan bitişinden daha geç bitiyor
+Due by the data date, finishing later than the baseline
+Veri tarihine kadar bitmesi gereken, temel plandan geç biten
 
 Finished / due by the data date
 Veri tarihine kadar biten / bitmesi gereken
@@ -34284,11 +34314,11 @@ Change a link to finish to start wherever the work really follows. Keep start-to
 Hard constraints
 Katı kısıtlar
 
-A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
-Katı kısıt (Zorunlu Başlangıç, Zorunlu Bitiş, Şu Tarihte Başla, Şu Tarihte Bitir) bir aktiviteyi bir tarihe sabitler ve mantığını yok sayar; böylece ondan önceki gecikme sonraki tarihlerde görünmez olur.
+A hard constraint holds an activity to a date, or forbids it to go past one, whatever its logic says. Mandatory Start and Finish, Start On, Finish On, and either of these with On or Before all count.
+Katı kısıt, mantığı ne derse desin bir aktiviteyi bir tarihte tutar ya da o tarihi geçmesini yasaklar. Zorunlu Başlangıç, Zorunlu Bitiş, Şu Tarihte Başla, Şu Tarihte Bitir, Şu Tarihte veya Önce Başla ve Şu Tarihte veya Önce Bitir sayılır.
 
-Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
-Her birini mantıkla değiştirin. Tarih bir sözleşme tarihiyse, gecikme negatif bolluk olarak görünsün diye Şu Tarihte veya Önce Bitir (veya Şu Tarihte veya Sonra Başla) kısıtı kullanın ya da gerekçesiyle bilinçli olarak işaretleyin.
+Replace each with logic. Set the contract's finish as the project's Must Finish By, and use Start On or After for a date the work has to wait for. When a contract date must stay on an activity, mark it deliberate with the reason.
+Her birini mantıkla değiştirin. Sözleşme bitişini projenin En Geç Bitmesi Gereken tarihi olarak girin; işin beklemesi gereken bir tarih için Şu Tarihte veya Sonra Başla kullanın. Sözleşme tarihi aktivitede kalmak zorundaysa gerekçesiyle bilinçli olarak işaretleyin.
 
 High float
 Yüksek bolluk
@@ -34769,6 +34799,9 @@ SDEF: {}. Dosya içe aktarılmadı.
 
 Accepted leveling is separate from CPM and cannot be written into SDEF. Nothing was written.
 Kabul edilmiş dengeleme CPM'den ayrıdır ve SDEF'e yazılamaz. Hiçbir şey yazılmadı.
+
+Schedule the project first (F9): an SDEF file holds its calculated dates and float. Nothing was written.
+Önce projeyi hesaplayın (F9): SDEF dosyası hesaplanan tarihleri ve bolluğu içerir. Hiçbir şey yazılmadı.
 
 Type one email address like name@example.com, or leave it empty and choose the recipient in your mail program.
 name@example.com gibi bir e-posta adresi yazın veya boş bırakıp alıcıyı posta programınızda seçin.
@@ -51138,6 +51171,9 @@ The {} record is too large.
 1 date or duration
 1 tarih veya süre
 
+A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
+Katı kısıt (Zorunlu Başlangıç, Zorunlu Bitiş, Şu Tarihte Başla, Şu Tarihte Bitir) bir aktiviteyi bir tarihe sabitler ve mantığını yok sayar; böylece ondan önceki gecikme sonraki tarihlerde görünmez olur.
+
 Compared with: nothing (the first submission)\n
 Karşılaştırılan: hiçbiri (ilk sunum)\n
 
@@ -51155,6 +51191,9 @@ Delete Relationship...
 
 Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
 Bu projenin sunucudaki tüm kayıtlı sürümleri, en yeniden başlayarak. Bu pencere yalnızca gösterir: projeyi değiştirmez.
+
+Finishing later than the baseline finish
+Temel plan bitişinden daha geç bitiyor
 
 Held by
 Tutan
@@ -51189,6 +51228,9 @@ Proje: {} {}\n
 Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
 Yeni veri tarihi {} ile okundu. Uygula, aynı Değişiklikleri İncele içinde önce projenin veri tarihini oraya taşır.
 
+Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
+Her birini mantıkla değiştirin. Tarih bir sözleşme tarihiyse, gecikme negatif bolluk olarak görünsün diye Şu Tarihte veya Önce Bitir (veya Şu Tarihte veya Sonra Başla) kısıtı kullanın ya da gerekçesiyle bilinçli olarak işaretleyin.
+
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\nTarayıcıda deneme
 
@@ -51209,6 +51251,9 @@ Raporu Kaydet...
 
 Saved (UTC)
 Kayıt zamanı (UTC)
+
+Schedule Health runs the 14 standard schedule checks on the open project as it is now and writes nothing. Each row shows what was counted, the result, the target and Pass or Fail; a check that needs something the project lacks, such as a baseline, is not counted and says why. Checks 1 to 11 and 14 use Check Schedule's results and the thresholds and targets in Check Schedule Parameters, so the two always agree. The critical path test adds 600 working days to the first unfinished activity on the longest path in a copy of the project and checks the finish moves by all of it; when it does not, it names the activity where the path breaks and why. The critical path length index is the path's length plus its float to the finish target, divided by its length. Fix first lists the failing checks by what each failure does to the dates. Review items are not counted, but a reviewer will ask about them. Mark Deliberate records why an item that fails is right on purpose, such as a contract date; it is still counted, and every report shows your reason. Export saves the result as HTML, Excel, PDF or JSON.
+Program Sağlığı açık projede o anki haliyle 14 standart program kontrolünü çalıştırır ve hiçbir şey yazmaz. Her satır neyin sayıldığını, sonucu, hedefi ve Geçti ya da Kaldı'yı gösterir; temel plan gibi projede bulunmayan bir şey gerektiren kontrol sayılmaz ve nedenini belirtir. 1-11 ve 14. kontroller Programı Kontrol Et'in sonuçlarını ve Program Kontrolü Parametreleri'ndeki eşik ve hedefleri kullanır, bu yüzden ikisi her zaman uyuşur. Kritik yol testi, projenin bir kopyasında en uzun yoldaki ilk bitmemiş aktiviteye 600 çalışma günü ekler ve bitişin tamamı kadar kaydığını kontrol eder; kaymazsa yolun koptuğu aktiviteyi ve nedenini belirtir. Kritik yol uzunluk indeksi, yolun uzunluğu artı bitiş hedefine olan bolluğunun uzunluğa bölümüdür. Önce Düzeltin, başarısız kontrolleri her birinin tarihlere etkisine göre listeler. İnceleme maddeleri sayılmaz ancak bir inceleyici onları soracaktır. Kasıtlı İşaretle, sözleşme tarihi gibi, başarısız bir öğenin neden bilerek doğru olduğunu kaydeder; yine sayılır ve her rapor gerekçenizi gösterir. Dışa Aktar sonucu HTML, Excel, PDF veya JSON olarak kaydeder.
 
 Schedule Health: {}\n
 Program Sağlığı: {}\n
@@ -51248,6 +51293,18 @@ Bu sürüm: Kaynak Birimleri ve Fiyatları ile Aktivite Kaynak Maliyetleri'nde t
 
 WBS {}{}
 WBS {}{}
+
+calendar days with hours of their own ({})
+kendi çalışma saatleri olan takvim günleri ({})
+
+constraints ({})
+kısıtlar ({})
+
+expected finish, suspend, resume and external dates ({})
+beklenen bitiş, askıya alma, devam ve dış tarihler ({})
+
+expenses ({})
+giderler ({})
 
 {} It is {} now.
 {} Şimdi {}.

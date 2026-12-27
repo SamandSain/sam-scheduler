@@ -127,7 +127,7 @@ fn refuses_what_sam_cannot_keep() {
 #[test]
 fn export_writes_the_fixed_columns() {
     let p = import(good()).unwrap();
-    let out = sdef::export(&p.document).expect("export");
+    let out = sdef::export(&p.document, None, None).expect("export");
     let text = String::from_utf8(out.bytes.clone()).unwrap();
     assert!(text.is_ascii());
     assert!(text.lines().all(|l| l.len() == sdef::LINE), "every line is 132 characters");
@@ -148,14 +148,17 @@ fn export_writes_the_fixed_columns() {
     assert_eq!(&find("HOLI", "A")[7..14], "26NOV26");
     let progress = find("PROG", "A100");
     assert_eq!((&progress[16..23], &progress[32..35]), ("02NOV26", "  3"));
-    assert_eq!((out.report.activities, out.report.relationships, out.report.holidays, out.report.progress_records), (3, 2, 1, 1));
+    assert_eq!((out.report.activities, out.report.relationships, out.report.holidays, out.report.progress_records), (3, 2, 1, 3), "one progress record for every activity");
+    let waiting = find("PROG", "A200");
+    assert_eq!((&waiting[16..31], &waiting[32..35], &waiting[36..48]), ("               ", "  3", "        0.00"));
+    assert_eq!(out.report.codes_missing.len(), 8);
     assert_eq!(out.report.rounded_values, 0);
 }
 
 #[test]
 fn export_reads_back_as_the_same_project() {
     let p = import(good()).unwrap();
-    let out = sdef::export(&p.document).unwrap();
+    let out = sdef::export(&p.document, None, None).unwrap();
     let again = import(out.bytes.clone()).expect("read back");
     let key = |x: &sam_domain::schedule::ProjectSnapshot| {
         let mut v: Vec<_> = x.activities.iter().map(|a| (a.id.clone(), a.activity_type.clone(), a.duration_hours.minutes(), a.status.clone(), a.actual_start.clone(), a.constraints.clone())).collect();
@@ -171,7 +174,7 @@ fn export_reads_back_as_the_same_project() {
     assert_eq!(rel(&p.document.input), rel(&again.document.input));
     assert_eq!(p.document.input.calendar.exceptions.len(), again.document.input.calendar.exceptions.len());
     assert_eq!(p.document.activity_names, again.document.activity_names);
-    assert_eq!(out.bytes, sdef::export(&p.document).unwrap().bytes, "writing twice gives the same bytes");
+    assert_eq!(out.bytes, sdef::export(&p.document, None, None).unwrap().bytes, "writing twice gives the same bytes");
 }
 
 #[test]
@@ -180,19 +183,31 @@ fn export_refuses_what_sdef_cannot_carry() {
     let refuse = |edit: &dyn Fn(&mut sam_domain::workspace::ProjectDocument), word: &str| {
         let mut doc = base.clone();
         edit(&mut doc);
-        let err = sdef::export(&doc).expect_err(word);
+        let err = sdef::export(&doc, None, None).expect_err(word);
         assert!(err.contains(word), "{err}");
         assert!(err.contains("Nothing was written"), "{err}");
     };
     refuse(&|d| d.input.activities[0].id = "ABCDEFGHIJK".into(), "ten characters");
-    refuse(&|d| d.input.activities[0].constraints = vec![serde_json::json!({"kind": "sam_mandatory_start_v1", "date": "2026-11-02 08:00"})], "ES, start no earlier");
-    refuse(&|d| d.input.activities[0].activity_type = "level_of_effort".into(), "level_of_effort");
-    refuse(&|d| d.input.activities[0].resources = vec![serde_json::json!({"resource": "r"})], "resource");
     refuse(&|d| d.input.relationships[0].relationship_type = "SF".into(), "SF");
     refuse(&|d| d.input.activities[0].duration_hours = sam_domain::work_time::Hours::from_minutes(1000 * 480), "999");
     refuse(&|d| { d.activity_names.insert("A100".into(), "D\u{e9}g".into()); }, "ASCII");
-    refuse(
-        &|d| d.input.calendar.exceptions = vec![serde_json::json!({"kind": "sam_dated_override_v1", "date": "2026-12-24", "work_intervals": [["08:00", "12:00"]]})],
-        "working hours",
-);
+}
+
+#[test]
+fn what_sdef_has_no_place_for_is_counted_and_never_stated_wrongly() {
+    let mut doc = import(good()).unwrap().document;
+    let at = |kind: &str| serde_json::json!({"kind": kind, "date": "2026-11-02 08:00"});
+    doc.input.activities[0].constraints = vec![at("sam_start_on_v1"), at("sam_finish_on_or_before_v1")];
+    doc.input.activities[1].constraints = vec![at("sam_start_on_or_before_v1")];
+    doc.input.activities[2].activity_type = "level_of_effort".into();
+    doc.input.calendar.exceptions = vec![serde_json::json!({"kind": "sam_dated_override_v1", "date": "2026-12-24", "work_intervals": [["08:00", "12:00"]]})];
+    let out = sdef::export(&doc, None, None).expect("export");
+    let text = String::from_utf8(out.bytes).unwrap();
+    let find = |key: &str| text.lines().find(|l| l.starts_with("ACTV") && l[5..].starts_with(key)).unwrap().to_owned();
+    assert_eq!((&find("A100")[51..58], &find("A100")[59..61]), ("02NOV26", "ES"), "Start On is start no earlier than");
+    assert_eq!(&find("A200")[51..61], "          ", "no code says start no later than");
+    assert_eq!(&find("A300")[64..65], "Y", "Level of Effort is a hammock");
+    assert!(!text.contains("HOLI"), "a shorter day is no holiday");
+    let r = out.report;
+    assert_eq!((r.constraints_simplified, r.constraints_left_out, r.calendar_days_left_out), (1, 2, 1));
 }

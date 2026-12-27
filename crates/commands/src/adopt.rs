@@ -68,9 +68,9 @@ pub fn adopted(doc: &ProjectDocument) -> bool {
 
 /// The patches of the families the file holds, while the document holds none of its own (adoption types every family at
 /// once, so a project that holds records of one family has been adopted; a family emptied since is not typed again). The
-/// reading of the file is kept for the last file read, as it is asked for by every command of an imported project.
+/// reading of the file is kept for the projects worked on last, as it is asked for by every command of an imported project.
 pub fn patches(doc: &ProjectDocument) -> Vec<Patch> {
-    static LAST: std::sync::Mutex<Option<(String, Vec<Patch>)>> = std::sync::Mutex::new(None);
+    static READ: sam_domain::recent::Recent<Vec<Patch>> = sam_domain::recent::Recent::new();
     if !eligible(doc) || adopted(doc) || FAMILIES.iter().any(|f| (f.held)(doc)) {
         return Vec::new();
     }
@@ -79,19 +79,13 @@ pub fn patches(doc: &ProjectDocument) -> Vec<Patch> {
         doc.input.activities.iter().map(|a| a.id.as_str()).collect::<Vec<_>>(), &doc.activity_source_codes,
         doc.input.wbs.iter().map(|w| w.id.as_str()).collect::<Vec<_>>(), &doc.wbs_source_codes, &doc.source_project_ids,
 );
-    let key = format!("{}|{}|{}", source.sha256, doc.input.project.id, serde_json::to_vec(&shape).map(|b| sam_domain::sha256(&b)).unwrap_or_default());
-    if let Ok(last) = LAST.lock() {
-        if let Some((held, patches)) = last.as_ref() {
-            if *held == key {
-                return patches.clone();
-            }
-        }
-    }
-    let patches: Vec<Patch> = FAMILIES.iter().filter_map(|f| (f.type_from_file)(doc)).collect();
-    if let Ok(mut last) = LAST.lock() {
-        *last = Some((key, patches.clone()));
-    }
-    patches
+    let project = doc.input.project.id.as_str();
+    let key = format!("{}|{}", source.sha256, serde_json::to_vec(&shape).map(|b| sam_domain::sha256(&b)).unwrap_or_default());
+    READ.get(project, &key).unwrap_or_else(|| {
+        let patches: Vec<Patch> = FAMILIES.iter().filter_map(|f| (f.type_from_file)(doc)).collect();
+        READ.put(project, key, source.bytes.len(), patches.clone());
+        patches
+    })
 }
 
 /// Types every family the file holds into the document. Returns whether anything was typed.

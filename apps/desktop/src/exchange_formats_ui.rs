@@ -121,7 +121,7 @@ impl Format {
             (Self::IpmdarSpd, _) => "Writes the saved schedule and the project baseline as an IPMDAR Schedule Performance Dataset 1.0 ZIP. Export only. Nothing is written if the project has not been scheduled, the schedule is out of date (schedule it first), a calendar has 24-hour lags, or the data does not fit the format.",
             (Self::IpmdarCpd, _) => "Writes an IPMDAR Contract Performance Dataset 1.0 from the saved earned-value inputs, the baseline's planned value and the budget-rate estimate at completion. Export only. Nothing is written if the project has no saved or up-to-date performance inputs, no completed activity, or figures in more than one currency. An activity with unknown figures is left out and named in the result.",
             (Self::Uncefact, _) => "Writes the saved schedule and the project baseline as a UN/CEFACT CostScheduleReportDocument XML file. Export only. The creation time is the time of the export (UTC). Nothing is written if the project has not been scheduled, the schedule is out of date, or the project has nothing the report can describe (for example no activities).",
-            (Self::Sdef, Direction::Export) => "Writes one project as SDEF (Standard Data Exchange Format), flat, without resources. Nothing is written if the project has resources or assignments, links to other projects, Level of Effort or WBS Summary activities, a constraint other than Start On or After and Finish On or Before (or more than one), Start to Finish links, a duration over 999 days, an activity ID over ten characters, text outside printable ASCII, dates outside 1950 to 2049, or accepted leveling. Baselines stay in SAM.",
+            (Self::Sdef, Direction::Export) => "Writes the scheduled project as SDEF (Standard Data Exchange Format), as U.S. federal construction contracts ask for it: activities, calendars, links, progress, costs, early and late dates, float and its standard activity codes (WRKP, RESP, AREA, MODF, BIDI, PHAS, CATW, FOW). Nothing is written if the project is not scheduled, or has links to other projects, Start to Finish links, a duration over 999 days, an activity ID over ten characters, text outside printable ASCII, dates outside 1950 to 2049, or accepted leveling. Baselines stay in SAM.",
             (Self::Sdef, Direction::Import) => "Previews an SDEF file as one new project without resources. Commit Changes (F10) saves it. Anything that cannot be taken is rejected with the reason, and the preview rejects exactly what the import rejects.",
             (Self::Xlsx, Direction::Export) => "Writes the project as an Excel workbook: one worksheet per subject, or only a template's worksheets and columns. Nothing is written in the cases where an XER export would not write (baselines kept only in this workspace, accepted leveling, an out-of-date schedule, a project that came from SDEF or Microsoft Project). A SAM project also needs the export date and the currency code.",
             (Self::MspXml, Direction::Export) => "Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.",
@@ -519,10 +519,29 @@ impl Page {
             Format::Sdef => {
                 let report = write_out(target, |t| session.export_sdef(t), || session.export_sdef_bytes())?;
                 let snapshots = if report.baselines_left_out == 0 { "" } else { " Baselines stayed in SAM." };
-                format!(
+                let money = format!("Activity cost {}, cost to date {}.", report.activity_cost, report.cost_to_date);
+                let mut said = vec![trs(format!(
                     "Exported SDEF ({} activities, {} relationships, {} calendars, {} bytes): {path}.{snapshots} {} values rounded to whole days, {} names shortened. {}",
-                    report.activities, report.relationships, report.calendars, report.bytes, report.rounded_values, report.names_shortened, report.note
-)
+                    report.activities, report.relationships, report.calendars, report.bytes, report.rounded_values, report.names_shortened, money
+))];
+                if !report.codes_missing.is_empty() {
+                    said.push(trs(format!("The project has no activity codes {}, so those columns are blank.", report.codes_missing.join(", "))));
+                }
+                if report.constraints_simplified > 0 {
+                    said.push(trs(format!("Start On and Finish On constraints written as start no earlier than and finish no later than, the nearest SDEF has: {}.", report.constraints_simplified)));
+                }
+                let left_out: Vec<String> = [
+                    (report.expenses_left_out, format!("expenses ({})", report.expenses_left_out)),
+                    (report.summaries_left_out, format!("WBS Summary activities ({})", report.summaries_left_out)),
+                    (report.constraints_left_out, format!("constraints ({})", report.constraints_left_out)),
+                    (report.dates_left_out, format!("expected finish, suspend, resume and external dates ({})", report.dates_left_out)),
+                    (report.calendar_days_left_out, format!("calendar days with hours of their own ({})", report.calendar_days_left_out)),
+                ].into_iter().filter(|(n, _)| *n > 0).map(|(_, text)| trs(text)).collect();
+                if !left_out.is_empty() {
+                    said.push(trs(format!("SDEF has no place for these, so they are not in the file: {}.", left_out.join(", "))));
+                }
+                said.push(tr("SAM's SDEF files have not been tried in a government system yet, so check the first one there.").to_owned());
+                said.join(" ")
             }
             Format::MspXml => {
                 let report = write_out(target, |t| session.export_msp_version(t, self.msp_version), || session.export_msp_version_bytes(self.msp_version))?;

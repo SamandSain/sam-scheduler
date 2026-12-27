@@ -2,6 +2,16 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.2]
+
+- **Teams no longer wait for each other.** With several people at work on one SAM server, every change waited for everybody else's. Five people in schedules of 3,000 activities, all changing something at once with a full recalculation: about 8 seconds a change before, less than half a second now. The server also needs less memory. Upgrade the server to get this.
+- **Live projects run smoother.** When somebody saved, SAM worked out the whole schedule again on everybody's computer to check the server's dates. It takes them as they are now, in the browser too.
+- **Several projects open at once.** Each change is faster when you have more than one imported project open.
+- **Schedule Health follows the published 14-point standard.** Its limits are now the standard's own: none allowed for leads, negative float, invalid dates and missing resources, 5% or less for hard constraints and high float. Start On or Before and Finish On or Before count as hard constraints. Missed activities are those that were due by the data date. Your project may pass more or fewer checks than before. Targets you set yourself stay ([details](docs/SCHEDULE-HEALTH.md)).
+- **SDEF files are complete enough for U.S. federal construction contracts.** They carry costs, early and late dates, float and the standard activity codes. Projects with resources, level of effort activities and Start On constraints go out too. We could not try such a file in a government system yet; SAM says so after each export.
+- **Windows fit the screen.** SAM opens in the middle of the screen and never larger than the room there. A large window whose content just fitted flickered; it stands still now.
+- **SAM's shared server for Linux, ready to run.** The download page has it now, with SAM for the browser in it: people on Linux can use SAM from your own server. It starts on 64-bit Linux systems from about 2019 on, such as Ubuntu 20.04, Debian 12 and Rocky Linux 8. The [server guide](docs/SERVER-SETUP.md) works step by step there now; followed to the letter, the old one stopped at the first setup.
+
 ## [0.5.1]
 
 - **Progress by phone.** Ask somebody on the site how the work is going with a link: File > Progress by Phone. It opens on any phone, with no app and no account, in 14 languages. They tap Started or Finished, set the day, say how many working days are left and add a note. The schedule stays as it is until you have looked the answers over. For projects on a SAM server ([details](docs/PROGRESS-BY-PHONE.md)).

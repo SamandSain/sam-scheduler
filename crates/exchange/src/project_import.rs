@@ -728,27 +728,19 @@ impl ImportReport {
 /// reading and projecting a large XER again for each cost seconds. The key is the file's own SHA-256 with the
 /// encoding and the four settings the projection reads, so a cached answer is the one a fresh projection gives.
 pub fn preview_source_cached(bytes: &[u8], encoding: TextEncoding, context: &ImportContext) -> Result<std::sync::Arc<Preview>> {
-    type Key = (String, bool, [bool; 4]);
     // An import into a database that holds the file's calendars, resources or roles projects against them: no sharing.
     if global_data::current().is_some() {
         return preview_source(bytes.to_vec(), encoding, context.clone()).map(std::sync::Arc::new);
     }
-    static LAST: std::sync::Mutex<Option<(Key, std::sync::Arc<Preview>)>> = std::sync::Mutex::new(None);
-    let key: Key = (
+    static LAST: sam_domain::recent::Recent<std::sync::Arc<Preview>> = sam_domain::recent::Recent::one();
+    let key = format!("{:?}", (
         sam_domain::sha256(bytes),
         matches!(encoding, TextEncoding::Utf8),
         [context.automatic_scheduling, context.level_during_scheduling, context.recalculate_assignment_costs, context.admin_use_assigned_calendar_conversions],
-);
-    if let Ok(slot) = LAST.lock()
-        && let Some((held, preview)) = slot.as_ref()
-        && *held == key
-    {
-        return Ok(preview.clone());
-    }
+));
+    if let Some(preview) = LAST.get("", &key) { return Ok(preview); }
     let preview = std::sync::Arc::new(preview_source(bytes.to_vec(), encoding, context.clone())?);
-    if let Ok(mut slot) = LAST.lock() {
-        *slot = Some((key, preview.clone()));
-    }
+    LAST.put("", key, bytes.len(), preview.clone());
     Ok(preview)
 }
 

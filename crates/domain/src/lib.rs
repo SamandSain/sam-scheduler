@@ -287,6 +287,7 @@ pub mod thresholds;
 pub mod summaries;
 pub mod tracking_layout;
 
+pub mod recent;
 pub mod reflections;
 
 pub mod privileges;

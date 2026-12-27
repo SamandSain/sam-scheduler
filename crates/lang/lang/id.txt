@@ -567,8 +567,20 @@ oleh {} {} pada {}
 {} drives nothing after it
 {} tidak menentukan apa pun setelahnya
 
-the standard defaults
-default standar
+the published 14-point standard
+standar 14 poin yang dipublikasikan
+
+{}% or less
+{}% atau kurang
+
+none allowed
+tidak boleh ada
+
+{}% or more
+{}% atau lebih
+
+the schedule carries no resources or costs
+jadwal ini tidak memuat sumber daya atau biaya
 
 Project {} ({})
 Proyek {} ({})
@@ -9330,8 +9342,8 @@ Menulis IPMDAR Contract Performance Dataset 1.0 dari input earned value tersimpa
 Writes the saved schedule and the project baseline as a UN/CEFACT CostScheduleReportDocument XML file. Export only. The creation time is the time of the export (UTC). Nothing is written if the project has not been scheduled, the schedule is out of date, or the project has nothing the report can describe (for example no activities).
 Menulis jadwal tersimpan dan baseline proyek sebagai file XML CostScheduleReportDocument UN/CEFACT. Hanya ekspor. Waktu pembuatan adalah waktu ekspor (UTC). Tidak ada yang ditulis jika proyek belum dijadwalkan, jadwal usang, atau proyek tidak memiliki apa pun yang dapat dijelaskan laporan (misalnya tanpa aktivitas).
 
-Writes one project as SDEF (Standard Data Exchange Format), flat, without resources. Nothing is written if the project has resources or assignments, links to other projects, Level of Effort or WBS Summary activities, a constraint other than Start On or After and Finish On or Before (or more than one), Start to Finish links, a duration over 999 days, an activity ID over ten characters, text outside printable ASCII, dates outside 1950 to 2049, or accepted leveling. Baselines stay in SAM.
-Menulis satu proyek sebagai SDEF (Standard Data Exchange Format), datar, tanpa sumber daya. Tidak ada yang ditulis jika proyek memiliki sumber daya atau penugasan, tautan ke proyek lain, aktivitas Level of Effort atau Ringkasan WBS, constraint selain Start On or After dan Finish On or Before (atau lebih dari satu), tautan Start to Finish, durasi di atas 999 hari, ID aktivitas lebih dari sepuluh karakter, teks di luar ASCII yang dapat dicetak, tanggal di luar 1950 sampai 2049, atau leveling yang diterima. Baseline tetap di SAM.
+Writes the scheduled project as SDEF (Standard Data Exchange Format), as U.S. federal construction contracts ask for it: activities, calendars, links, progress, costs, early and late dates, float and its standard activity codes (WRKP, RESP, AREA, MODF, BIDI, PHAS, CATW, FOW). Nothing is written if the project is not scheduled, or has links to other projects, Start to Finish links, a duration over 999 days, an activity ID over ten characters, text outside printable ASCII, dates outside 1950 to 2049, or accepted leveling. Baselines stay in SAM.
+Menulis proyek yang sudah dijadwalkan sebagai SDEF (Standard Data Exchange Format), seperti yang diminta kontrak konstruksi federal AS: aktivitas, kalender, tautan, progres, biaya, tanggal awal dan akhir, float, dan kode aktivitas standarnya (WRKP, RESP, AREA, MODF, BIDI, PHAS, CATW, FOW). Tidak ada yang ditulis jika proyek belum dijadwalkan, atau memiliki tautan ke proyek lain, tautan Start to Finish, durasi di atas 999 hari, ID aktivitas lebih dari sepuluh karakter, teks di luar ASCII yang dapat dicetak, tanggal di luar 1950 sampai 2049, atau leveling yang diterima. Baseline tetap di SAM.
 
 Previews an SDEF file as one new project without resources. Commit Changes (F10) saves it. Anything that cannot be taken is rejected with the reason, and the preview rejects exactly what the import rejects.
 Menampilkan pratinjau file SDEF sebagai satu proyek baru tanpa sumber daya. Commit Perubahan (F10) menyimpannya. Apa pun yang tidak dapat diambil ditolak beserta alasannya, dan pratinjau menolak persis apa yang ditolak impor.
@@ -9393,8 +9405,26 @@ IPMDAR Contract Performance Dataset diekspor ({} paket kerja, {}, {} byte): {}.{
 Exported UN/CEFACT XML ({} bytes): {}.{}
 UN/CEFACT XML diekspor ({} byte): {}.{}
 
+Activity cost {}, cost to date {}.
+Biaya aktivitas {}, biaya hingga saat ini {}.
+
 Exported SDEF ({} activities, {} relationships, {} calendars, {} bytes): {}.{} {} values rounded to whole days, {} names shortened. {}
 SDEF diekspor ({} aktivitas, {} hubungan, {} kalender, {} byte): {}.{} {} nilai dibulatkan ke hari penuh, {} nama dipendekkan. {}
+
+The project has no activity codes {}, so those columns are blank.
+Proyek ini tidak memiliki kode aktivitas {}, jadi kolom itu kosong.
+
+Start On and Finish On constraints written as start no earlier than and finish no later than, the nearest SDEF has: {}.
+Constraint Start On dan Finish On ditulis sebagai mulai tidak lebih awal dari dan selesai tidak lebih lambat dari, yang terdekat di SDEF: {}.
+
+WBS Summary activities ({})
+aktivitas Ringkasan WBS ({})
+
+SDEF has no place for these, so they are not in the file: {}.
+SDEF tidak punya tempat untuk ini, jadi tidak ada di dalam file: {}.
+
+SAM's SDEF files have not been tried in a government system yet, so check the first one there.
+File SDEF dari SAM belum pernah dicoba di sistem pemerintah, jadi periksa file pertama di sana.
 
 Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
 Microsoft Project {} diekspor ({} aktivitas, {} tugas ringkasan, {} hubungan, {} kalender, {} catatan tidak dibawa, {} byte): {}. {}
@@ -12468,8 +12498,8 @@ Window Analysis membandingkan pembaruan jadwal sebuah proyek satu periode sekali
 Schedule Health
 Kesehatan Jadwal
 
-Schedule Health runs the 14 standard schedule checks on the open project as it is now and writes nothing. Each row shows what was counted, the result, the target and Pass or Fail; a check that needs something the project lacks, such as a baseline, is not counted and says why. Checks 1 to 11 and 14 use Check Schedule's results and the thresholds and targets in Check Schedule Parameters, so the two always agree. The critical path test adds 600 working days to the first unfinished activity on the longest path in a copy of the project and checks the finish moves by all of it; when it does not, it names the activity where the path breaks and why. The critical path length index is the path's length plus its float to the finish target, divided by its length. Fix first lists the failing checks by what each failure does to the dates. Review items are not counted, but a reviewer will ask about them. Mark Deliberate records why an item that fails is right on purpose, such as a contract date; it is still counted, and every report shows your reason. Export saves the result as HTML, Excel, PDF or JSON.
-Kesehatan Jadwal menjalankan 14 pemeriksaan jadwal standar pada proyek terbuka dalam keadaan sekarang dan tidak menulis apa pun. Setiap baris menampilkan apa yang dihitung, hasilnya, targetnya, dan Lulus atau Gagal; pemeriksaan yang memerlukan sesuatu yang tidak dimiliki proyek, seperti baseline, tidak dihitung dan menjelaskan alasannya. Pemeriksaan 1 sampai 11 dan 14 memakai hasil Periksa Jadwal serta ambang batas dan target di Parameter Periksa Jadwal, sehingga keduanya selalu sama. Uji jalur kritis menambahkan 600 hari kerja ke aktivitas belum selesai pertama pada jalur terpanjang dalam salinan proyek dan memeriksa apakah tanggal selesai bergeser sebanyak itu seluruhnya; jika tidak, disebutkan aktivitas tempat jalur terputus dan alasannya. Critical path length index adalah panjang jalur ditambah float-nya terhadap target selesai, dibagi panjangnya. Perbaiki dahulu mencantumkan pemeriksaan yang gagal menurut akibat setiap kegagalan terhadap tanggal. Item tinjauan tidak dihitung, tetapi peninjau akan menanyakannya. Tandai Disengaja mencatat mengapa item yang gagal memang benar, seperti tanggal kontrak; item itu tetap dihitung, dan setiap laporan menampilkan alasan Anda. Ekspor menyimpan hasil sebagai HTML, Excel, PDF, atau JSON.
+Schedule Health runs the 14 standard schedule checks on the open project as it is now and writes nothing. Each row shows what was counted, the result, the target and Pass or Fail; a check that needs something the project lacks, such as a baseline, is not counted and says why. The targets are the published 14-point standard's, unless you changed them in Check Schedule Parameters. The critical path test adds 600 working days to the first unfinished activity on the longest path in a copy of the project and checks the finish moves by all of it; when it does not, it names the activity where the path breaks and why. The critical path length index is the path's length plus its float to the finish target, divided by its length. Fix first lists the failing checks by what each failure does to the dates. Review items are not counted, but a reviewer will ask about them. Mark Deliberate records why an item that fails is right on purpose, such as a contract date; it is still counted, and every report shows your reason. Export saves the result as HTML, Excel, PDF or JSON.
+Kesehatan Jadwal menjalankan 14 pemeriksaan jadwal standar pada proyek terbuka dalam keadaan sekarang dan tidak menulis apa pun. Setiap baris menampilkan apa yang dihitung, hasilnya, targetnya, dan Lulus atau Gagal; pemeriksaan yang memerlukan sesuatu yang tidak dimiliki proyek, seperti baseline, tidak dihitung dan menjelaskan alasannya. Targetnya adalah target standar 14 poin yang diterbitkan, kecuali Anda mengubahnya di Parameter Periksa Jadwal. Uji jalur kritis menambahkan 600 hari kerja ke aktivitas belum selesai pertama pada jalur terpanjang dalam salinan proyek dan memeriksa apakah tanggal selesai bergeser sebanyak itu seluruhnya; jika tidak, disebutkan aktivitas tempat jalur terputus dan alasannya. Critical path length index adalah panjang jalur ditambah float-nya terhadap target selesai, dibagi panjangnya. Perbaiki dahulu mencantumkan pemeriksaan yang gagal menurut akibat setiap kegagalan terhadap tanggal. Item tinjauan tidak dihitung, tetapi peninjau akan menanyakannya. Tandai Disengaja mencatat mengapa item yang gagal memang benar, seperti tanggal kontrak; item itu tetap dihitung, dan setiap laporan menampilkan alasan Anda. Ekspor menyimpan hasil sebagai HTML, Excel, PDF, atau JSON.
 
 Schedule Reports
 Laporan Jadwal
@@ -34158,8 +34188,8 @@ Tanggal di sisi data date yang salah
 Duration but no resource or expense
 Durasi tetapi tanpa sumber daya atau pengeluaran
 
-Finishing later than the baseline finish
-Selesai lebih lambat dari selesai baseline
+Due by the data date, finishing later than the baseline
+Jatuh tempo pada data date, selesai lebih lambat dari baseline
 
 Finished / due by the data date
 Selesai / jatuh tempo pada data date
@@ -34284,11 +34314,11 @@ Ubah tautan menjadi finish to start di mana pun pekerjaannya memang berurutan. P
 Hard constraints
 Constraint keras
 
-A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
-Constraint keras (Mandatory Start, Mandatory Finish, Mulai Pada, Selesai Pada) mematok aktivitas pada tanggal dan mengabaikan logikanya, sehingga keterlambatan sebelumnya tidak lagi tampak pada tanggal sesudahnya.
+A hard constraint holds an activity to a date, or forbids it to go past one, whatever its logic says. Mandatory Start and Finish, Start On, Finish On, and either of these with On or Before all count.
+Constraint keras menahan aktivitas pada suatu tanggal, atau melarangnya melewati tanggal itu, apa pun logikanya. Mandatory Start dan Mandatory Finish, Start On, Finish On, Start On or Before, dan Finish On or Before semuanya dihitung.
 
-Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
-Ganti masing-masing dengan logika. Jika tanggalnya tanggal kontrak, gunakan constraint Finish On or Before (atau Start On or After) agar keterlambatan tampil sebagai float negatif, atau tandai disengaja beserta alasannya.
+Replace each with logic. Set the contract's finish as the project's Must Finish By, and use Start On or After for a date the work has to wait for. When a contract date must stay on an activity, mark it deliberate with the reason.
+Ganti masing-masing dengan logika. Isikan tanggal selesai kontrak sebagai Harus Selesai Pada di proyek, dan gunakan Start On or After untuk tanggal yang harus ditunggu pekerjaan. Jika tanggal kontrak harus tetap ada pada aktivitas, tandai disengaja beserta alasannya.
 
 High float
 Float tinggi
@@ -34769,6 +34799,9 @@ SDEF: {}. File tidak diimpor.
 
 Accepted leveling is separate from CPM and cannot be written into SDEF. Nothing was written.
 Leveling yang diterima terpisah dari CPM dan tidak dapat ditulis ke SDEF. Tidak ada yang ditulis.
+
+Schedule the project first (F9): an SDEF file holds its calculated dates and float. Nothing was written.
+Jadwalkan proyek terlebih dahulu (F9): file SDEF memuat tanggal hitungan dan float-nya. Tidak ada yang ditulis.
 
 Type one email address like name@example.com, or leave it empty and choose the recipient in your mail program.
 Ketik satu alamat email seperti name@example.com, atau biarkan kosong dan pilih penerima di program email Anda.
@@ -51138,6 +51171,9 @@ Rekaman {} terlalu besar.
 1 date or duration
 1 tanggal atau durasi
 
+A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
+Constraint keras (Mandatory Start, Mandatory Finish, Mulai Pada, Selesai Pada) mematok aktivitas pada tanggal dan mengabaikan logikanya, sehingga keterlambatan sebelumnya tidak lagi tampak pada tanggal sesudahnya.
+
 Compared with: nothing (the first submission)\n
 Dibandingkan dengan: tidak ada (pengajuan pertama)\n
 
@@ -51152,6 +51188,9 @@ Hapus Hubungan...
 
 Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
 Setiap versi tersimpan proyek ini di server, terbaru lebih dulu. Jendela ini hanya menampilkannya: tidak mengubah proyek.
+
+Finishing later than the baseline finish
+Selesai lebih lambat dari selesai baseline
 
 Held by
 Ditahan oleh
@@ -51183,6 +51222,9 @@ Proyek: {} {}\n
 Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
 Dibaca terhadap data date baru {}. Terapkan memindahkan data date proyek ke sana terlebih dahulu, dalam Tinjau Perubahan yang sama.
 
+Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
+Ganti masing-masing dengan logika. Jika tanggalnya tanggal kontrak, gunakan constraint Finish On or Before (atau Start On or After) agar keterlambatan tampil sebagai float negatif, atau tandai disengaja beserta alasannya.
+
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\nVersi coba di browser
 
@@ -51200,6 +51242,9 @@ Simpan Laporan...
 
 Saved (UTC)
 Disimpan (UTC)
+
+Schedule Health runs the 14 standard schedule checks on the open project as it is now and writes nothing. Each row shows what was counted, the result, the target and Pass or Fail; a check that needs something the project lacks, such as a baseline, is not counted and says why. Checks 1 to 11 and 14 use Check Schedule's results and the thresholds and targets in Check Schedule Parameters, so the two always agree. The critical path test adds 600 working days to the first unfinished activity on the longest path in a copy of the project and checks the finish moves by all of it; when it does not, it names the activity where the path breaks and why. The critical path length index is the path's length plus its float to the finish target, divided by its length. Fix first lists the failing checks by what each failure does to the dates. Review items are not counted, but a reviewer will ask about them. Mark Deliberate records why an item that fails is right on purpose, such as a contract date; it is still counted, and every report shows your reason. Export saves the result as HTML, Excel, PDF or JSON.
+Kesehatan Jadwal menjalankan 14 pemeriksaan jadwal standar pada proyek terbuka dalam keadaan sekarang dan tidak menulis apa pun. Setiap baris menampilkan apa yang dihitung, hasilnya, targetnya, dan Lulus atau Gagal; pemeriksaan yang memerlukan sesuatu yang tidak dimiliki proyek, seperti baseline, tidak dihitung dan menjelaskan alasannya. Pemeriksaan 1 sampai 11 dan 14 memakai hasil Periksa Jadwal serta ambang batas dan target di Parameter Periksa Jadwal, sehingga keduanya selalu sama. Uji jalur kritis menambahkan 600 hari kerja ke aktivitas belum selesai pertama pada jalur terpanjang dalam salinan proyek dan memeriksa apakah tanggal selesai bergeser sebanyak itu seluruhnya; jika tidak, disebutkan aktivitas tempat jalur terputus dan alasannya. Critical path length index adalah panjang jalur ditambah float-nya terhadap target selesai, dibagi panjangnya. Perbaiki dahulu mencantumkan pemeriksaan yang gagal menurut akibat setiap kegagalan terhadap tanggal. Item tinjauan tidak dihitung, tetapi peninjau akan menanyakannya. Tandai Disengaja mencatat mengapa item yang gagal memang benar, seperti tanggal kontrak; item itu tetap dihitung, dan setiap laporan menampilkan alasan Anda. Ekspor menyimpan hasil sebagai HTML, Excel, PDF, atau JSON.
 
 Schedule Health: {}\n
 Kesehatan Jadwal: {}\n
@@ -51230,6 +51275,18 @@ Versi ini: sisa biaya sumber daya bertanggal di Unit & Harga Sumber Daya dan Bia
 
 WBS {}{}
 WBS {}{}
+
+calendar days with hours of their own ({})
+hari kalender dengan jam kerja sendiri ({})
+
+constraints ({})
+constraint ({})
+
+expected finish, suspend, resume and external dates ({})
+tanggal perkiraan selesai, penangguhan, lanjutan, dan eksternal ({})
+
+expenses ({})
+pengeluaran ({})
 
 {} It is {} now.
 {} Sekarang {}.

@@ -185,6 +185,8 @@ pub(crate) struct Store {
     secret_key: Option<std::sync::Arc<crate::sealing::SecretKey>>,
     /// Who has which project open now (live.rs).
     pub(crate) live: std::sync::Arc<crate::live::Hub>,
+    /// What the people in a live project are answered when they open it (open_answers.rs).
+    pub(crate) answers: std::sync::Arc<crate::open_answers::Answers>,
 }
 
 #[derive(Clone)]
@@ -250,7 +252,7 @@ impl Account {
         }
     }
 
-    fn privilege_for(&self, access: ProjectAccess) -> Result<Privilege, Failure> {
+    pub(crate) fn privilege_for(&self, access: ProjectAccess) -> Result<Privilege, Failure> {
         if access == ProjectAccess::Write { self.write_privilege() } else { Ok(Privilege::View) }
     }
 }
@@ -267,6 +269,10 @@ pub(crate) struct LoadedProject {
     /// The account's profile on the project, as read in the same transaction.
     pub(crate) held: Held,
     pub(crate) full_access: bool,
+    /// Nothing in it comes from another project, so being allowed to read it depends on this project alone.
+    pub(crate) alone: bool,
+    /// When this version was saved.
+    pub(crate) saved_at: std::time::SystemTime,
 }
 
 pub(crate) fn token_digest(token: &str) -> Option<[u8; 32]> {
@@ -313,7 +319,7 @@ impl Store {
 .wait_timeout(Some(Duration::from_secs(5)))
 .build()
 .map_err(Failure::internal)?;
-        Ok(Self { pool, passwords: Default::default(), secret_key: None, live: Default::default() })
+        Ok(Self { pool, passwords: Default::default(), secret_key: None, live: Default::default(), answers: Default::default() })
     }
 
     /// The same store holding `key` for sealing and opening stored secrets.
@@ -552,7 +558,7 @@ impl Store {
         }
         let row = tx
 .query_opt(
-                "SELECT p.head_revision, r.state_payload
+                "SELECT p.head_revision, r.state_payload, r.saved_at
              FROM sam_project_memberships m
              JOIN sam_active_credentials a ON a.account_id = m.account_id
              JOIN sam_projects p ON p.project_id = m.project_id
@@ -563,16 +569,15 @@ impl Store {
 )
 .await?
 .ok_or(Failure::NotFound)?;
-        let payload = xer_sources::materialize(tx, row.get(1)).await?;
-        let state: ProjectState = serde_json::from_slice(&payload)?;
+        let state = xer_sources::read_state(tx, row.get(1)).await?;
         if state.document.input.project.id != project_id {
             return Err(Failure::Invariant(
                 "Stored project identity does not match its revision.",
 ));
         }
-        let full_access = match require_read_scope(tx, account, &state, false).await {
-            Ok(()) => true,
-            Err(Failure::NotFound) if access == ProjectAccess::VisibleRead => false,
+        let (full_access, alone) = match require_read_scope(tx, account, &state, false).await {
+            Ok(alone) => (true, alone),
+            Err(Failure::NotFound) if access == ProjectAccess::VisibleRead => (false, false),
             Err(error) => return Err(error),
         };
         Ok(LoadedProject {
@@ -582,6 +587,8 @@ impl Store {
             },
             held,
             full_access,
+            alone,
+            saved_at: row.get(2),
         })
     }
 
@@ -659,6 +666,24 @@ impl Store {
         changed: bool,
         pins: &[(&sam_domain::planner_profiles::SpecificationPin, &sam_domain::global_change::Rule)],
 ) -> Result<ProjectRevision, Failure> {
+        let ProjectRevision { revision, state } = project;
+        let (revision, _) = self.save_text(id, account, revision, &state, changed, pins, None).await?;
+        Ok(ProjectRevision { revision, state })
+    }
+
+    /// `save_with_specifications`; `text` is `state` as it is stored, when the caller made it already. The revision, and when it
+    /// was saved if it is a new one.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) async fn save_text(
+        &self,
+        id: &str,
+        account: &Account,
+        expected: i64,
+        state: &ProjectState,
+        changed: bool,
+        pins: &[(&sam_domain::planner_profiles::SpecificationPin, &sam_domain::global_change::Rule)],
+        text: Option<&[u8]>,
+) -> Result<(i64, Option<std::time::SystemTime>), Failure> {
         let mut client = self.pool.get().await?;
         let tx = client.transaction().await?;
         if !pins.is_empty() {
@@ -671,21 +696,24 @@ impl Store {
         if changed {
             let lengths = crate::admin_preferences::load(&tx, false).await?.settings.id_lengths;
             // The saved version is read, which takes a while for a big project, only to excuse an ID that does not fit.
-            if !lengths.fit(&project.state.document) && let Some(row) = tx.query_opt(
+            if !lengths.fit(&state.document) && let Some(row) = tx.query_opt(
                 "SELECT r.state_payload FROM sam_project_revisions r
                  JOIN sam_projects p ON (p.project_id, p.head_revision) = (r.project_id, r.revision)
                  WHERE p.project_id = $1",
                 &[&id],
 ).await? {
                 let saved: serde_json::Value = serde_json::from_slice(&row.get::<_, Vec<u8>>(0))?;
-                lengths.check_new_ids_saved(&saved["document"], &project.state.document).map_err(Failure::Invalid)?;
+                lengths.check_new_ids_saved(&saved["document"], &state.document).map_err(Failure::Invalid)?;
             }
         }
-        let revision = Self::save_in(&tx, id, account, project.revision, project.state, changed).await?;
+        let revision = Self::save_text_in(&tx, id, account, expected, state, changed, text).await?;
+        let saved_at = if changed {
+            Some(tx.query_one("SELECT saved_at FROM sam_project_revisions WHERE project_id = $1 AND revision = $2", &[&id, &revision]).await?.get(0))
+        } else { None };
         fault_point!("pg:before-commit")?;
         tx.commit().await?;
         fault_point!("pg:after-commit")?;
-        Ok(revision)
+        Ok((revision, saved_at))
     }
 
     pub(crate) async fn calendar_source_in(
@@ -756,6 +784,20 @@ impl Store {
         state: ProjectState,
         changed: bool,
 ) -> Result<ProjectRevision, Failure> {
+        let revision = Self::save_text_in(tx, project_id, account, expected, &state, changed, None).await?;
+        Ok(ProjectRevision { revision, state })
+    }
+
+    /// `save_in`; `text` is `state` as it is stored, from whoever made it already.
+    async fn save_text_in(
+        tx: &tokio_postgres::Transaction<'_>,
+        project_id: &str,
+        account: &Account,
+        expected: i64,
+        state: &ProjectState,
+        changed: bool,
+        text: Option<&[u8]>,
+) -> Result<i64, Failure> {
         if state.document.input.project.id != project_id {
             return Err(Failure::Invariant(
                 "Edited project identity does not match its revision.",
@@ -770,7 +812,7 @@ impl Store {
         held.require_all(&account.also)?;
         held.require_extras(account)?;
         crate::checkout::require_unlocked(tx, project_id, account).await?;
-        require_read_scope(tx, account, &state, true).await?;
+        require_read_scope(tx, account, state, true).await?;
         if !state.document.interproject_relationships.is_empty() {
             let peers = state.document.interproject_relationships.iter()
 .flat_map(|link| [&link.predecessor.project, &link.successor.project])
@@ -793,12 +835,16 @@ impl Store {
             if current != expected {
                 return Err(Failure::Conflict(current));
             }
-            return Ok(ProjectRevision { revision: current, state });
+            return Ok(current);
         }
         let next = expected
 .checked_add(1)
 .ok_or(Failure::Invariant("Project revisions exhausted."))?;
-        let bytes = serde_json::to_vec(&state)?;
+        let made;
+        let bytes = match text {
+            Some(text) => text,
+            None => { made = serde_json::to_vec(state)?; &made }
+        };
         let changed = tx
 .execute(
                 "UPDATE sam_projects SET head_revision = $3
@@ -816,15 +862,12 @@ impl Store {
             return Err(Failure::Conflict(row.get(0)));
         }
         fault_point!("pg:after-head-update")?;
-        xer_sources::insert_revision(tx, project_id, next, &bytes, &state, Some(&account.id)).await?;
+        xer_sources::insert_revision(tx, project_id, next, bytes, state, Some(&account.id)).await?;
         crate::agents::attribute(tx, account, project_id, next).await?;
         fault_point!("pg:after-history-insert")?;
         // A changed responsible manager moves the OBS-derived grants with it (ADMINISTRATION-002).
-        crate::global_security::sync(tx, Some((project_id, &state))).await?;
-        Ok(ProjectRevision {
-            revision: next,
-            state,
-        })
+        crate::global_security::sync(tx, Some((project_id, state))).await?;
+        Ok(next)
     }
 
     pub(crate) async fn seed(&self, state: ProjectState) -> Result<String, Failure> {
@@ -955,15 +998,16 @@ async fn insert_initial_project(
     Ok(true)
 }
 
+/// Whether the account may read every project this one holds something of; `true` when it holds nothing of another one.
 async fn require_read_scope(
     tx: &tokio_postgres::Transaction<'_>,
     account: &Account,
     state: &ProjectState,
     lock_memberships: bool,
-) -> Result<(), Failure> {
+) -> Result<bool, Failure> {
     let scope = project_read_scope(state).map_err(|_| Failure::NotFound)?;
     if scope.is_empty() {
-        return Ok(());
+        return Ok(true);
     }
     let ids: Vec<_> = scope.keys().collect();
     let converted_sources: Vec<_> = state.baselines.values().filter_map(|b| b.converted_from.as_deref()).collect();
@@ -986,7 +1030,7 @@ async fn require_read_scope(
     if rows.len() != ids.len() || rows.iter().any(|row| !origins_match(row, &scope[row.get::<_, &str>(0)])) {
         return Err(Failure::NotFound);
     }
-    Ok(())
+    Ok(false)
 }
 
 fn origins_match(row: &tokio_postgres::Row, required: &BTreeSet<String>) -> bool {

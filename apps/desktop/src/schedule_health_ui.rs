@@ -377,7 +377,7 @@ impl ScheduleHealth {
                     egui::Frame::new().stroke(egui::Stroke::new(1., theme::BORDER)).fill(theme::CANVAS).show(ui, |ui| {
                         ui.spacing_mut().item_spacing.y = 0.;
                         kit::heading_band(ui, &cols);
-                        egui::ScrollArea::vertical().id_salt(("health-items", self.selected)).max_height(rows * kit::ROW_H).show(ui, |ui| {
+                        egui::ScrollArea::vertical().id_salt(("health-items", self.selected)).max_height(rows * kit::ROW_H).min_scrolled_height(rows * kit::ROW_H).show(ui, |ui| {
                             for (i, item) in detail.items.iter().enumerate() {
                                 let tinted: Vec<(&str, egui::Color32)> = item.cells.iter().map(|(t, tone)| (t.as_str(), tone.colour())).collect();
                                 let response = kit::list_row_tinted(ui, &cols, self.item == Some(i), None, &tinted);

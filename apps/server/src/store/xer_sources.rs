@@ -9,6 +9,25 @@ use std::{borrow::Cow, collections::BTreeMap};
 use tokio_postgres::{GenericClient, Transaction};
 
 pub(crate) async fn materialize<'a>(db: &impl GenericClient, payload: &'a [u8]) -> Result<Cow<'a, [u8]>, Failure> {
+    let whole = whole(db, payload).await?;
+    check_shared_locations(std::str::from_utf8(&whole).map_err(Failure::internal)?)?;
+    Ok(whole)
+}
+
+/// A stored revision as the project it holds. A large one takes a while to read, so that is done away from the threads that
+/// answer everybody else, and only once.
+pub(crate) async fn read_state(db: &impl GenericClient, payload: &[u8]) -> Result<ProjectState, Failure> {
+    let whole = whole(db, payload).await?.into_owned();
+    tokio::task::spawn_blocking(move || {
+        let state: ProjectState = serde_json::from_slice(&whole)?;
+        if names_a_source(std::str::from_utf8(&whole).map_err(Failure::internal)?) {
+            sam_commands::require_shared_activity_state(&state).map_err(Failure::Invalid)?;
+        }
+        Ok(state)
+    }).await.map_err(Failure::internal)?
+}
+
+async fn whole<'a>(db: &impl GenericClient, payload: &'a [u8]) -> Result<Cow<'a, [u8]>, Failure> {
     if payload.len() > MAX_PROJECT_JSON_BYTES {
         return Err(Failure::Invariant("Stored project exceeds its byte limit."));
     }
@@ -22,22 +41,20 @@ pub(crate) async fn materialize<'a>(db: &impl GenericClient, payload: &'a [u8]) 
             entry.insert(row.get::<_, Vec<u8>>(0));
         }
     }
-    if sources.is_empty() {
-        check_shared_locations(text)?;
-        return Ok(Cow::Borrowed(payload));
-    }
+    if sources.is_empty() { return Ok(Cow::Borrowed(payload)); }
     let restored = slots.materialize(|digest| {
         sources.get(digest).map(Vec::as_slice).ok_or_else(|| "A project revision references a missing XER attachment.".into())
     }).map_err(Failure::Invalid)?;
     if restored.len() > MAX_PROJECT_JSON_BYTES {
         return Err(Failure::Invariant("Stored project exceeds its byte limit."));
     }
-    check_shared_locations(&restored)?;
     Ok(Cow::Owned(restored.into_bytes()))
 }
 
+fn names_a_source(payload: &str) -> bool { payload.contains("private_location") || payload.contains("source_xer") }
+
 fn check_shared_locations(payload: &str) -> Result<(), Failure> {
-    if payload.contains("private_location") || payload.contains("source_xer") {
+    if names_a_source(payload) {
         let state: ProjectState = serde_json::from_str(payload)?;
         sam_commands::require_shared_activity_state(&state).map_err(Failure::Invalid)?;
     }

@@ -1,6 +1,7 @@
 use crate::{
     codes, command_privileges,
     error::Failure,
+    open_answers::Answer,
     store::{Account, LoadedProject, ProjectAccess, Store, token_digest},
 };
 use axum::{
@@ -15,7 +16,7 @@ use axum::{
 use sam_commands::{
     Session,
     lan::{BaselineEditRequest, BaselineRestoreRequest},
-    lan::{EditScheduleRequest, GroupLevelingReview, GroupProject, OpenGroupRequest, PreviewCommit, PROJECT_VIEW_MEDIA_TYPE, PROJECT_VIEW_V2_MEDIA_TYPE, ProjectRead, ProjectRevision, SchedulePreview, ScheduleRequest, preview_identity, project_view, schedule_project},
+    lan::{EditScheduleRequest, GroupLevelingReview, GroupProject, OpenGroupRequest, PreviewCommit, PROJECT_VIEW_MEDIA_TYPE, PROJECT_VIEW_V2_MEDIA_TYPE, ProjectRevision, SchedulePreview, ScheduleRequest, ScopedProjectRevision, preview_identity, project_view, schedule_project},
     leveling_group, project_group, wbs, calendars, activity_network, resource_network, cost_network, finance_network, structure_codes, activity_code_definitions, activity_udf_definitions,
     controls_network, global_change, project_record, risk_network, thresholds, top_down_network,
     summaries,
@@ -638,7 +639,9 @@ async fn project_detail(
 
 /// What an open answers: the established full or scoped read, or (N32) a full read with large text deferred.
 enum OpenRead {
-    Read(ProjectRead),
+    /// The project as it is sent: its revision and its state.
+    Full(Bytes),
+    Scoped(Box<ScopedProjectRevision>),
     Deferred(Box<sam_commands::project_payload::DeferredRevision>),
 }
 
@@ -665,43 +668,66 @@ async fn open_project(
 .flat_map(|value| value.split(',')).map(str::trim)
 .any(|media| media.eq_ignore_ascii_case(PROJECT_DEFERRED_MEDIA_TYPE));
     let access = if view_media_type.is_some() { ProjectAccess::VisibleRead } else { ProjectAccess::FullRead };
-    let LoadedProject { project, held, full_access } = store.load(&id, &account, access).await?;
-    let match_mode = store.baseline_match_mode(&account).await?;
-    let defer = defer_offered && full_access && store.read_user_preferences(&account).await
+    let wants_deferred = defer_offered && store.read_user_preferences(&account).await
 .ok()
 .and_then(|saved| serde_json::from_value::<sam_domain::user_preferences::Preferences>(saved).ok())
 .is_some_and(|saved| saved.settings.application.defer_large_text);
+    // People who have the project open together get one answer, made once (open_answers.rs).
+    let mut turn = if wants_deferred { None } else { store.answers.turn(&store.live, &id).await };
+    if let Some(kept) = turn.as_ref().and_then(|turn| turn.answer())
+        && let Some(held) = store.still_current(&id, &account, access, kept).await?
+    {
+        let body = kept.body.clone();
+        drop(turn);
+        return Ok(opened(json_response(body), &held, store.baseline_match_mode(&account).await?));
+    }
+    let LoadedProject { project, held, full_access, alone, saved_at } = store.load(&id, &account, access).await?;
+    let match_mode = store.baseline_match_mode(&account).await?;
+    let defer = wants_deferred && full_access;
     let ProjectRevision { revision, state } = project;
     let read = tokio::task::spawn_blocking(move || {
         let session = Session::from_persisted_state(state, revision)
 .map_err(|error| Failure::internal(std::io::Error::other(error)))?;
-        Ok::<_, Failure>(if full_access {
+        let full = |state| Ok::<_, Failure>(OpenRead::Full(serde_json::to_vec(&ProjectRevision { revision, state })?.into()));
+        Ok::<_, Failure>(if full_access && !defer {
+            full(session.into_state())?
+        } else if full_access {
             let mut state = session.state().clone();
-            let large_text = defer.then(|| sam_commands::project_payload::defer(&mut state.document, revision));
-            match large_text {
-                Some(large_text) if !large_text.objects.is_empty() => OpenRead::Deferred(Box::new(
-                    sam_commands::project_payload::DeferredRevision { revision, state, large_text })),
-                _ => OpenRead::Read(ProjectRead::Full(Box::new(ProjectRevision { revision, state: session.state().clone() }))),
+            let large_text = sam_commands::project_payload::defer(&mut state.document, revision);
+            if large_text.objects.is_empty() {
+                full(session.into_state())?
+            } else {
+                OpenRead::Deferred(Box::new(sam_commands::project_payload::DeferredRevision { revision, state, large_text }))
             }
         } else {
-            OpenRead::Read(ProjectRead::Scoped(project_view(&session, view_media_type == Some(PROJECT_VIEW_V2_MEDIA_TYPE))))
+            OpenRead::Scoped(Box::new(project_view(&session, view_media_type == Some(PROJECT_VIEW_V2_MEDIA_TYPE))))
         })
     })
 .await
 .map_err(Failure::internal)??;
     let deferred = matches!(read, OpenRead::Deferred(_));
     let mut response = match read {
-        OpenRead::Read(read) => project_response(read),
+        OpenRead::Full(body) => {
+            if let Some(turn) = turn.as_mut().filter(|_| alone) { store.answers.keep(turn, Answer { revision, saved_at, body: body.clone() }); }
+            json_response(body)
+        }
+        OpenRead::Scoped(read) => project_response(*read),
         OpenRead::Deferred(read) => project_response(*read),
     };
-    if match_mode == sam_domain::baselines::MatchMode::Guid {
-        response.headers_mut().insert("sam-baseline-match", HeaderValue::from_static("guid"));
-    }
+    drop(turn);
     if !full_access && let Some(media) = view_media_type {
         response.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static(media));
     }
     if deferred {
         response.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static(PROJECT_DEFERRED_MEDIA_TYPE));
+    }
+    Ok(opened(response, &held, match_mode))
+}
+
+/// What an opened project says beside its data: the person's role and access on it.
+fn opened(mut response: Response, held: &crate::authz::Held, match_mode: sam_domain::baselines::MatchMode) -> Response {
+    if match_mode == sam_domain::baselines::MatchMode::Guid {
+        response.headers_mut().insert("sam-baseline-match", HeaderValue::from_static("guid"));
     }
     response.headers_mut().insert(header::VARY, HeaderValue::from_static("Accept"));
     response.headers_mut().insert(
@@ -719,7 +745,7 @@ async fn open_project(
     if let Ok(roots) = HeaderValue::from_str(&held.roots_header()) {
         response.headers_mut().insert(sam_commands::privilege_templates::ROOTS_HEADER, roots);
     }
-    Ok(response)
+    response
 }
 
 async fn edit_baselines(
@@ -1625,10 +1651,11 @@ async fn stage_activity_network_request(
             codes::secure_reason(codes::secure_snapshot(&before), after)
         } else { None };
         let (needs, resources) = command_privileges::activity_network_result(&before, after);
-        let project = ProjectRevision { revision: session.revision(), state: session.state().clone() };
+        let project = ProjectRevision { revision: session.revision(), state: session.into_state() };
         Ok::<_, Failure>((SchedulePreview { project, preview_sha256 }, changed, because, needs, resources))
     }).await.map_err(Failure::internal)??;
-    let additional_checks = !needs.is_empty() || !resources.is_empty() || because.is_some();
+    // A save at once checks all of this again where it saves, in the same transaction.
+    let additional_checks = purpose != Staging::Now && (!needs.is_empty() || !resources.is_empty() || because.is_some());
     let account = codes::with_secure(&account.requiring(&needs).touching(resources), because);
     if additional_checks {
         let checked = store.load(id, &account, ProjectAccess::Write).await?.project;
@@ -1652,12 +1679,53 @@ async fn preview_activity_network(
 async fn save_activity_network_now(
     State(store): State<Store>, account: Account, Path(id): Path<String>, body: Bytes,
 ) -> Result<Response, Failure> {
-    let request = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
+    let request: activity_network::Request = sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
     let account = account.requiring(&command_privileges::activity_network(&request))
 .touching(sam_commands::privilege_checks::touched_resources(&request.changes));
+    let schedule = Calculates::of(&request);
     let (staged, changed, account) = stage_activity_network_request(&store, &account, &id, request, Staging::Now).await?;
-    let project = staged.project;
-    Ok(project_response(store.save_checked(&id, &account, project.revision, project.state, changed).await?))
+    save_and_answer(&store, &id, &account, staged.project, changed, schedule).await
+}
+
+/// Whether a request leaves dates its own Schedule just calculated.
+#[derive(Clone, Copy)]
+struct Calculates { always: bool, when_automatic: bool }
+impl Calculates {
+    fn of(request: &activity_network::Request) -> Self {
+        Self { always: request.schedule, when_automatic: request.changes.iter().any(activity_network::affects_dates) }
+    }
+}
+
+/// Saves `project` and answers it as saved. The project is written out once, for the database and for the answer, away from
+/// the threads that answer everybody else.
+async fn save_and_answer(
+    store: &Store, id: &str, account: &Account, project: ProjectRevision, changed: bool, schedule: Calculates,
+) -> Result<Response, Failure> {
+    let expected = project.revision;
+    // The number `save_text` gives a changed project.
+    let head = format!("{{\"revision\":{},\"state\":", if changed { expected.saturating_add(1) } else { expected });
+    let start = head.len();
+    let (state, answer) = tokio::task::spawn_blocking(move || {
+        let mut answer = head.into_bytes();
+        serde_json::to_writer(&mut answer, &project.state)?;
+        answer.push(b'}');
+        Ok::<_, serde_json::Error>((project.state, Bytes::from(answer)))
+    }).await.map_err(Failure::internal)??;
+    let text = answer.slice(start..answer.len() - 1);
+    let (revision, saved_at) = store.save_text(id, account, expected, &state, changed, &[], Some(&text)).await?;
+    if let Some(saved_at) = saved_at {
+        let calculated = schedule.always || (schedule.when_automatic && state.document.settings.automatic_scheduling);
+        // Opening the project answers exactly this when it holds nothing that is checked again on opening: no leveling, no
+        // dates but those calculated a moment ago, and nothing of another project.
+        let opens_as_saved = tokio::task::spawn_blocking(move || {
+            // The next change starts from these dates.
+            if calculated { sam_commands::remember_calculated(&state, &text); }
+            (calculated || state.calculation.is_none()) && state.accepted_leveling.is_none() && state.prior_options_schedule_v1.is_none()
+                && sam_commands::lan::project_read_scope(&state).is_ok_and(|scope| scope.is_empty())
+        }).await.map_err(Failure::internal)?;
+        if opens_as_saved { store.answers.saved(&store.live, id, Answer { revision, saved_at, body: answer.clone() }); }
+    }
+    Ok(json_response(answer))
 }
 
 async fn save_activity_network(
@@ -1667,11 +1735,10 @@ async fn save_activity_network(
         sam_domain::strict_json::parse(&body).map_err(Failure::Invalid)?;
     let account = account.requiring(&command_privileges::activity_network(&request))
 .touching(sam_commands::privilege_checks::touched_resources(&request.changes));
+    let schedule = Calculates::of(&request);
     let (preview, changed, account) = stage_activity_network_request(&store, &account, &id, request, Staging::Commit).await?;
     check_preview(&preview_sha256, &preview.preview_sha256)?;
-    let project = preview.project;
-    let saved = store.save_checked(&id, &account, project.revision, project.state, changed).await?;
-    Ok(project_response(saved))
+    save_and_answer(&store, &id, &account, preview.project, changed, schedule).await
 }
 
 pub(crate) async fn stage_calendars_request(
@@ -2955,6 +3022,13 @@ async fn admin_company_calendars_commit(State(store): State<Store>, account: Acc
     let reviewed = serde_json::to_vec(&commit.request).map_err(Failure::internal)?;
     Ok(project_response(store.commit_company_calendar(Some(&account), &reviewed, &commit.approval).await?))
 }
+/// An answer that is JSON already.
+fn json_response(body: Bytes) -> Response {
+    let mut response = ([(header::CONTENT_TYPE, HeaderValue::from_static("application/json"))], body).into_response();
+    no_store(response.headers_mut());
+    response
+}
+
 fn project_response(revision: impl Serialize) -> Response {
     let mut response = Json(revision).into_response();
     no_store(response.headers_mut());

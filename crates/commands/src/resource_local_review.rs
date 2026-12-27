@@ -55,14 +55,13 @@ pub fn require_review(before:&ProjectDocument,after:&ProjectDocument)->Result<()
 
 /// A report-bound resource edit cannot approve a state the stores cannot save.
 pub(crate) fn require_payload(before:&sam_domain::workspace::ProjectState,after:&sam_domain::workspace::ProjectState)->Result<(),String>{
-    if inputs(&before.document)!=inputs(&after.document)
-        || crate::activity_choices::pair_changed(&before.document, &after.document) {
-        // The stores' limit since X2: project data of 64 MiB, retained XER bytes counted separately (as the
-        use sam_domain::workspace::{MAX_PROJECT_DATA_BYTES, MAX_PROJECT_DATA_MIB};
-        let bytes=serde_json::to_vec(after).map_err(|e|e.to_string())?.len();
-        if bytes.saturating_sub(after.document.xer_payload_allowance())>MAX_PROJECT_DATA_BYTES {
-            return Err(format!("Resource edit would make the saved state {bytes} bytes, over the {MAX_PROJECT_DATA_MIB} MiB project data storage limit. Nothing was written"));
-        }
+    // The stores' limit since X2: project data of 64 MiB, retained XER bytes counted separately (as the
+    use sam_domain::workspace::{MAX_PROJECT_DATA_BYTES, MAX_PROJECT_DATA_MIB};
+    // Measured first: whether the edit touched resources at all takes far longer to tell, and only matters over the limit.
+    let bytes=sam_domain::json_len(after).map_err(|e|e.to_string())?;
+    if bytes.saturating_sub(after.document.xer_payload_allowance())>MAX_PROJECT_DATA_BYTES
+        && (inputs(&before.document)!=inputs(&after.document) || crate::activity_choices::pair_changed(&before.document, &after.document)) {
+        return Err(format!("Resource edit would make the saved state {bytes} bytes, over the {MAX_PROJECT_DATA_MIB} MiB project data storage limit. Nothing was written"));
     }
     Ok(())
 }

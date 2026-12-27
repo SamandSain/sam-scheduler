@@ -20,7 +20,7 @@ Counts are values, not activities: one wrong activity moves the values of everyt
 ## Limits of the file formats
 
 - **Microsoft Project XML and MPX** have no field for several things a schedule holds. SAM keeps its own Activity ID, the activity and duration types and the activity's own calendar in text fields of the files it writes, and reads them back from its own files only. Microsoft Project shows those fields as plain text and does not apply them: in Microsoft Project every activity of an MPX file runs on the project calendar. Use Microsoft Project XML, not MPX, to keep calendars and types when the file is opened in Microsoft Project. A file from another program is read from its own fields as before, so its Activity IDs are Microsoft Project's task numbers.
-- **SDEF** carries one project with no resources, activity IDs of at most ten characters (longer ones are refused), plain letters only, and names of at most 30 characters: a longer activity name or description is shortened, and the export report counts how many.
+- **SDEF** carries one project with its costs, early and late dates, float and its standard activity codes. It has no place for resources, which the export counts, and activity IDs of at most ten characters (longer ones are refused), plain letters only, and names of at most 30 characters: a longer activity name or description is shortened, and the export report counts how many.
 - **Resource types, resource IDs and WBS codes** in a Microsoft Project file are written as work resources named by their name, and the project's schedule options (retained logic, float type) take SAM's defaults in that projection.
 
 ## Not in this release

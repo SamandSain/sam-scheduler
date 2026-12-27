@@ -471,3 +471,67 @@ async fn a_change_saved_at_once_is_checked_like_a_reviewed_one() {
     assert!(state.calculation.unwrap().activities.iter().any(|a| a.key.activity == "P2" && a.values.contains_key("early_start_date")));
     lab.finish().await;
 }
+
+/// People who have a project open together are answered from one copy of it (open_answers.rs). It is always what a server that
+/// keeps nothing answers, for each of them, and only as long as they may open the project.
+#[tokio::test]
+async fn an_open_project_is_read_once_for_everybody_in_it() {
+    let Some(lab) = Lab::new().await else { return };
+    let store = lab.store();
+    store.migrate().await.unwrap();
+    let app = crate::api::router(store.clone());
+    // The same database, and nobody ever has a project open here: every answer is read from the database.
+    let plain = crate::api::router(lab.store());
+    let boss = "c4".repeat(32);
+    bootstrap(&store, "operator", &boss, true).await;
+    harbour(&store).await;
+    store.set_profile("H1", "operator", "Editor").await.unwrap();
+    let vera = member(&app, &boss, "vera", "viewer").await;
+    store.set_profile("H1", "vera", "Viewer").await.unwrap();
+    let kept = || async { store.answers.turn(&store.live, "H1").await.and_then(|turn| turn.answer().map(|answer| answer.revision)) };
+    let project = "/api/v1/projects/H1";
+    let everybody_sees_the_same = |step: &'static str| { let (app, plain, tokens) = (app.clone(), plain.clone(), [boss.clone(), vera.clone()]); async move {
+        for token in tokens {
+            let first = call(&app, Method::GET, project, Some(&token), None).await;
+            assert_eq!(first.0, StatusCode::OK, "{step}: {}", first.1);
+            for again in [&plain, &app] { assert_eq!(call(again, Method::GET, project, Some(&token), None).await, first, "{step}"); }
+        }
+    } };
+    let open = |token: String| { let app = app.clone(); async move {
+        app.oneshot(Request::get("/api/v1/projects/H1/live").header("authorization", format!("Bearer {token}")).body(Body::empty()).unwrap()).await.unwrap()
+    } };
+    let alone = open(boss.clone()).await;
+    everybody_sees_the_same("one person").await;
+    assert!(store.answers.turn(&store.live, "H1").await.is_none(), "nothing is kept for one person");
+    let second = open(vera.clone()).await;
+    assert_eq!(kept().await, None);
+    everybody_sees_the_same("two people").await;
+    assert_eq!(kept().await, Some(1));
+    let request = |revision: i64, name: &str, hours: i64, schedule: bool| json!({"expected_revision": revision, "schedule": schedule, "changes": [
+        {"command": "upsert_activity_precise", "previous_id": "A1000", "id": "A1000", "name": name, "wbs": "ROOT", "duration_hours": hours, "activity_type": null}]});
+    // Each kind of save leaves its own answer: with new dates, without dates, and a new name that keeps none.
+    for (revision, name, hours, schedule) in [(1, "Dig", 16, true), (2, "Dig", 24, false), (3, "Dig in", 24, true), (4, "Dig out", 24, false)] {
+        let (status, saved) = post(&app, "/api/v1/projects/H1/activity-network-now", &boss, request(revision, name, hours, schedule)).await;
+        assert_eq!((status, saved["revision"].as_i64()), (StatusCode::OK, Some(revision + 1)), "{saved}");
+        assert_eq!(saved["state"]["calculation"].is_object(), schedule || revision == 4, "{saved}");
+        everybody_sees_the_same("after a save").await;
+        assert_eq!(kept().await, Some(revision + 1));
+    }
+    // Saved by another way in, so this server has not seen it: the old answer is not given again.
+    let (status, saved) = post(&plain, "/api/v1/projects/H1/activity-network-now", &boss, request(5, "Dig on", 8, true)).await;
+    assert_eq!(status, StatusCode::OK, "{saved}");
+    assert_eq!(kept().await, Some(5));
+    everybody_sees_the_same("saved elsewhere").await;
+    assert_eq!(kept().await, Some(6));
+    // Another project under the same ID and with as many versions is another project.
+    store.pool().get().await.unwrap().execute("UPDATE sam_project_revisions SET saved_at = saved_at + interval '1 microsecond', state_payload = convert_to(replace(convert_from(state_payload, 'UTF8'), 'Dig on', 'Fill in'), 'UTF8') WHERE revision = 6", &[]).await.unwrap();
+    assert!(call(&app, Method::GET, project, Some(&boss), None).await.1.to_string().contains("Fill in"));
+    everybody_sees_the_same("another project").await;
+    // Whoever loses the project does not get the kept answer either.
+    store.pool().get().await.unwrap().execute("DELETE FROM sam_project_memberships WHERE account_id = 'vera'", &[]).await.unwrap();
+    assert_eq!(call(&app, Method::GET, project, Some(&vera), None).await.0, StatusCode::NOT_FOUND);
+    assert_eq!(call(&app, Method::GET, project, None, None).await.0, StatusCode::UNAUTHORIZED);
+    drop((alone, second));
+    assert!(store.answers.turn(&store.live, "H1").await.is_none(), "and it is gone when they leave");
+    lab.finish().await;
+}

@@ -667,19 +667,11 @@ impl XerDocument {
     /// project each read the same retained XER; the key is the file's own SHA-256, its encoding and the database it is
     /// read into (whose base currency decides `xer_currency_import`), so the shared reading is the one a fresh read gives.
     pub fn parse_as_compat_loads_shared(raw: &[u8], encoding: TextEncoding) -> Result<std::sync::Arc<(Self, Vec<String>)>, String> {
-        type Key = (String, bool, Option<String>);
-        static LAST: std::sync::Mutex<Option<(Key, std::sync::Arc<(XerDocument, Vec<String>)>)>> = std::sync::Mutex::new(None);
-        let key: Key = (sam_domain::sha256(raw), matches!(encoding, TextEncoding::Utf8), xer_currency_import::target_signature(raw));
-        if let Ok(slot) = LAST.lock()
-            && let Some((held, parsed)) = slot.as_ref()
-            && *held == key
-        {
-            return Ok(parsed.clone());
-        }
+        static LAST: sam_domain::recent::Recent<std::sync::Arc<(XerDocument, Vec<String>)>> = sam_domain::recent::Recent::one();
+        let key = format!("{:?}", (sam_domain::sha256(raw), matches!(encoding, TextEncoding::Utf8), xer_currency_import::target_signature(raw)));
+        if let Some(parsed) = LAST.get("", &key) { return Ok(parsed); }
         let parsed = std::sync::Arc::new(Self::read(raw.to_vec(), encoding, true)?);
-        if let Ok(mut slot) = LAST.lock() {
-            *slot = Some((key, parsed.clone()));
-        }
+        LAST.put("", key, raw.len(), parsed.clone());
         Ok(parsed)
     }
     fn read(

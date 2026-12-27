@@ -626,6 +626,19 @@ pub fn project_read_scope(state: &ProjectState) -> Result<BTreeMap<String, BTree
     Ok(current)
 }
 
+/// The Project IDs a retained file names, once its checksum was compared. A server asks at every read and every save, and the
+/// file does not change.
+fn projects_in_file(source: &sam_domain::workspace::XerSource) -> Result<std::sync::Arc<Vec<String>>, String> {
+    static IDS: sam_domain::recent::Recent<std::sync::Arc<Vec<String>>> = sam_domain::recent::Recent::new();
+    if let Some(ids) = IDS.get(&source.sha256, &source.encoding) { return Ok(ids); }
+    let (xer, _) = XerDocument::parse_as_compat_loads(source.bytes.clone(), TextEncoding::parse(&source.encoding)?)?;
+    let table = xer.table("PROJECT")?;
+    let code = table.field("proj_short_name")?;
+    let ids = std::sync::Arc::new(table.rows.iter().map(|row| row[code].clone()).collect::<Vec<_>>());
+    IDS.put(&source.sha256, source.encoding.clone(), 0, ids.clone());
+    Ok(ids)
+}
+
 fn extend_read_scope(
     projects: &mut BTreeMap<String, BTreeSet<String>>,
     document: &ProjectDocument,
@@ -635,13 +648,9 @@ fn extend_read_scope(
         if sam_domain::sha256(&source.bytes) != source.sha256 {
             return Err("Retained shared XER checksum mismatch".into());
         }
-        let encoding = TextEncoding::parse(&source.encoding)?;
-        let (xer, _) = XerDocument::parse_as_compat_loads(source.bytes.clone(), encoding)?;
-        let table = xer.table("PROJECT")?;
-        let code = table.field("proj_short_name")?;
-        for row in &table.rows {
+        for code in projects_in_file(source)?.iter() {
             // The file's Project ID, read as the project's SAM ID when that changed since import.
-            let project = document.sam_project_id(&row[code]);
+            let project = document.sam_project_id(code);
             if project != document.input.project.id {
                 projects.entry(project.to_owned()).or_default().insert(source.sha256.clone());
             }

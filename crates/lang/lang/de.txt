@@ -567,8 +567,20 @@ von {} {} am {}
 {} drives nothing after it
 {} treibt nichts danach
 
-the standard defaults
-die Standardvorgaben
+the published 14-point standard
+dem veröffentlichten 14-Punkte-Standard
+
+{}% or less
+höchstens {} %
+
+none allowed
+keine erlaubt
+
+{}% or more
+mindestens {} %
+
+the schedule carries no resources or costs
+der Terminplan enthält keine Ressourcen oder Kosten
 
 Project {} ({})
 Projekt {} ({})
@@ -9330,8 +9342,8 @@ Schreibt ein IPMDAR Contract Performance Dataset 1.0 aus den gespeicherten Earne
 Writes the saved schedule and the project baseline as a UN/CEFACT CostScheduleReportDocument XML file. Export only. The creation time is the time of the export (UTC). Nothing is written if the project has not been scheduled, the schedule is out of date, or the project has nothing the report can describe (for example no activities).
 Schreibt den gespeicherten Terminplan und den Projekt-Basisplan als XML-Datei vom Typ UN/CEFACT CostScheduleReportDocument. Nur Export. Als Erstellungszeit gilt der Zeitpunkt des Exports (UTC). Nichts wird geschrieben, wenn das Projekt nicht terminiert wurde, der Terminplan veraltet ist oder das Projekt nichts enthält, was der Bericht beschreiben kann (zum Beispiel keine Vorgänge).
 
-Writes one project as SDEF (Standard Data Exchange Format), flat, without resources. Nothing is written if the project has resources or assignments, links to other projects, Level of Effort or WBS Summary activities, a constraint other than Start On or After and Finish On or Before (or more than one), Start to Finish links, a duration over 999 days, an activity ID over ten characters, text outside printable ASCII, dates outside 1950 to 2049, or accepted leveling. Baselines stay in SAM.
-Schreibt ein Projekt als SDEF (Standard Data Exchange Format), flach, ohne Ressourcen. Nichts wird geschrieben, wenn das Projekt Ressourcen oder Zuordnungen, Verknüpfungen zu anderen Projekten, Begleitvorgänge oder PSP-Sammelvorgänge, eine andere Einschränkung als „Anfang am oder nach“ und „Ende am oder vor“ (oder mehr als eine), Anfang-Ende-Verknüpfungen, eine Dauer über 999 Tage, eine Vorgangs-ID mit mehr als zehn Zeichen, Text außerhalb des druckbaren ASCII, Daten außerhalb von 1950 bis 2049 oder einen übernommenen Abgleich enthält. Basispläne bleiben in SAM.
+Writes the scheduled project as SDEF (Standard Data Exchange Format), as U.S. federal construction contracts ask for it: activities, calendars, links, progress, costs, early and late dates, float and its standard activity codes (WRKP, RESP, AREA, MODF, BIDI, PHAS, CATW, FOW). Nothing is written if the project is not scheduled, or has links to other projects, Start to Finish links, a duration over 999 days, an activity ID over ten characters, text outside printable ASCII, dates outside 1950 to 2049, or accepted leveling. Baselines stay in SAM.
+Schreibt das berechnete Projekt als SDEF (Standard Data Exchange Format), wie es Bauverträge der US-Bundesregierung verlangen: Vorgänge, Kalender, Verknüpfungen, Fortschritt, Kosten, früheste und späteste Termine, Puffer und die dafür üblichen Vorgangscodes (WRKP, RESP, AREA, MODF, BIDI, PHAS, CATW, FOW). Nichts wird geschrieben, wenn das Projekt nicht berechnet ist oder Verknüpfungen zu anderen Projekten, Anfang-Ende-Verknüpfungen, eine Dauer über 999 Tage, eine Vorgangs-ID mit mehr als zehn Zeichen, Text außerhalb des druckbaren ASCII, Daten außerhalb von 1950 bis 2049 oder einen übernommenen Abgleich enthält. Basispläne bleiben in SAM.
 
 Previews an SDEF file as one new project without resources. Commit Changes (F10) saves it. Anything that cannot be taken is rejected with the reason, and the preview rejects exactly what the import rejects.
 Zeigt eine SDEF-Datei als ein neues Projekt ohne Ressourcen in der Vorschau. „Änderungen festschreiben“ (F10) speichert es. Alles, was nicht übernommen werden kann, wird mit Grund abgelehnt, und die Vorschau lehnt genau das ab, was der Import ablehnt.
@@ -9393,8 +9405,26 @@ IPMDAR Contract Performance Dataset exportiert ({} Arbeitspakete, {}, {} Bytes):
 Exported UN/CEFACT XML ({} bytes): {}.{}
 UN/CEFACT XML exportiert ({} Bytes): {}.{}
 
+Activity cost {}, cost to date {}.
+Vorgangskosten {}, Kosten bis heute {}.
+
 Exported SDEF ({} activities, {} relationships, {} calendars, {} bytes): {}.{} {} values rounded to whole days, {} names shortened. {}
 SDEF exportiert ({} Vorgänge, {} Anordnungsbeziehungen, {} Kalender, {} Bytes): {}.{} {} Werte auf ganze Tage gerundet, {} Namen gekürzt. {}
+
+The project has no activity codes {}, so those columns are blank.
+Das Projekt hat keine Vorgangscodes {}, deshalb sind diese Spalten leer.
+
+Start On and Finish On constraints written as start no earlier than and finish no later than, the nearest SDEF has: {}.
+Einschränkungen „Anfang am“ und „Ende am“, geschrieben als Anfang nicht früher als und Ende nicht später als, das Nächste, was SDEF kennt: {}.
+
+WBS Summary activities ({})
+PSP-Sammelvorgänge ({})
+
+SDEF has no place for these, so they are not in the file: {}.
+Dafür hat SDEF keinen Platz, deshalb steht es nicht in der Datei: {}.
+
+SAM's SDEF files have not been tried in a government system yet, so check the first one there.
+SAMs SDEF-Dateien wurden noch in keinem Behördensystem ausprobiert. Prüfen Sie die erste dort.
 
 Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
 Microsoft Project {} exportiert ({} Vorgänge, {} Sammelaufgaben, {} Anordnungsbeziehungen, {} Kalender, {} Notizen nicht übertragen, {} Bytes): {}. {}
@@ -12468,8 +12498,8 @@ Die Zeitfensteranalyse vergleicht die Terminplanfortschreibungen eines Projekts 
 Schedule Health
 Terminplanqualität
 
-Schedule Health runs the 14 standard schedule checks on the open project as it is now and writes nothing. Each row shows what was counted, the result, the target and Pass or Fail; a check that needs something the project lacks, such as a baseline, is not counted and says why. Checks 1 to 11 and 14 use Check Schedule's results and the thresholds and targets in Check Schedule Parameters, so the two always agree. The critical path test adds 600 working days to the first unfinished activity on the longest path in a copy of the project and checks the finish moves by all of it; when it does not, it names the activity where the path breaks and why. The critical path length index is the path's length plus its float to the finish target, divided by its length. Fix first lists the failing checks by what each failure does to the dates. Review items are not counted, but a reviewer will ask about them. Mark Deliberate records why an item that fails is right on purpose, such as a contract date; it is still counted, and every report shows your reason. Export saves the result as HTML, Excel, PDF or JSON.
-Die Terminplanqualität führt die 14 Standard-Terminplanprüfungen am geöffneten Projekt im aktuellen Stand aus und schreibt nichts. Jede Zeile zeigt, was gezählt wurde, das Ergebnis, das Ziel und „Bestanden“ oder „Nicht bestanden“; eine Prüfung, die etwas braucht, was dem Projekt fehlt, etwa einen Basisplan, wird nicht gezählt und begründet dies. Die Prüfungen 1 bis 11 und 14 verwenden die Ergebnisse von „Terminplan prüfen“ und die Schwellenwerte und Ziele aus den Parametern der Terminplanprüfung, sodass beide immer übereinstimmen. Der Test des kritischen Wegs fügt dem ersten unfertigen Vorgang auf dem längsten Weg in einer Kopie des Projekts 600 Arbeitstage hinzu und prüft, ob sich das Ende um den gesamten Betrag verschiebt; wenn nicht, nennt er den Vorgang, an dem der Weg abreißt, und warum. Der Index der Länge des kritischen Wegs (CPLI) ist die Weglänge plus Puffer zum Endziel, geteilt durch die Weglänge. „Zuerst beheben“ führt die nicht bestandenen Prüfungen nach ihrer Wirkung auf die Termine auf. Prüfpunkte werden nicht gezählt, aber ein Prüfer wird danach fragen. „Als beabsichtigt markieren“ hält fest, warum ein nicht bestandener Punkt absichtlich richtig ist, etwa ein Vertragstermin; er wird weiterhin gezählt, und jeder Bericht zeigt Ihre Begründung. „Exportieren“ speichert das Ergebnis als HTML, Excel, PDF oder JSON.
+Schedule Health runs the 14 standard schedule checks on the open project as it is now and writes nothing. Each row shows what was counted, the result, the target and Pass or Fail; a check that needs something the project lacks, such as a baseline, is not counted and says why. The targets are the published 14-point standard's, unless you changed them in Check Schedule Parameters. The critical path test adds 600 working days to the first unfinished activity on the longest path in a copy of the project and checks the finish moves by all of it; when it does not, it names the activity where the path breaks and why. The critical path length index is the path's length plus its float to the finish target, divided by its length. Fix first lists the failing checks by what each failure does to the dates. Review items are not counted, but a reviewer will ask about them. Mark Deliberate records why an item that fails is right on purpose, such as a contract date; it is still counted, and every report shows your reason. Export saves the result as HTML, Excel, PDF or JSON.
+Die Terminplanqualität führt die 14 Standard-Terminplanprüfungen am geöffneten Projekt im aktuellen Stand aus und schreibt nichts. Jede Zeile zeigt, was gezählt wurde, das Ergebnis, das Ziel und „Bestanden“ oder „Nicht bestanden“; eine Prüfung, die etwas braucht, was dem Projekt fehlt, etwa einen Basisplan, wird nicht gezählt und begründet dies. Die Ziele sind die des veröffentlichten 14-Punkte-Standards, sofern Sie sie nicht in den Parametern der Terminplanprüfung geändert haben. Der Test des kritischen Wegs fügt dem ersten unfertigen Vorgang auf dem längsten Weg in einer Kopie des Projekts 600 Arbeitstage hinzu und prüft, ob sich das Ende um den gesamten Betrag verschiebt; wenn nicht, nennt er den Vorgang, an dem der Weg abreißt, und warum. Der Index der Länge des kritischen Wegs (CPLI) ist die Weglänge plus Puffer zum Endziel, geteilt durch die Weglänge. „Zuerst beheben“ führt die nicht bestandenen Prüfungen nach ihrer Wirkung auf die Termine auf. Prüfpunkte werden nicht gezählt, aber ein Prüfer wird danach fragen. „Als beabsichtigt markieren“ hält fest, warum ein nicht bestandener Punkt absichtlich richtig ist, etwa ein Vertragstermin; er wird weiterhin gezählt, und jeder Bericht zeigt Ihre Begründung. „Exportieren“ speichert das Ergebnis als HTML, Excel, PDF oder JSON.
 
 Schedule Reports
 Terminplanberichte
@@ -34158,8 +34188,8 @@ Termine auf der falschen Seite des Stichtags
 Duration but no resource or expense
 Dauer, aber keine Ressource oder sonstige Kosten
 
-Finishing later than the baseline finish
-Endet später als im Basisplan
+Due by the data date, finishing later than the baseline
+Bis zum Stichtag fällig, endet später als im Basisplan
 
 Finished / due by the data date
 Beendet / fällig bis zum Stichtag
@@ -34284,11 +34314,11 @@ Change a link to finish to start wherever the work really follows. Keep start-to
 Hard constraints
 Harte Einschränkungen
 
-A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
-Eine harte Einschränkung (Zwingender Anfang, Zwingendes Ende, Anfang am, Ende am) heftet einen Vorgang an ein Datum und ignoriert seine Logik, sodass ein Verzug davor in den Terminen danach nicht mehr erscheint.
+A hard constraint holds an activity to a date, or forbids it to go past one, whatever its logic says. Mandatory Start and Finish, Start On, Finish On, and either of these with On or Before all count.
+Eine harte Einschränkung hält einen Vorgang an einem Datum fest oder verbietet ihm, darüber hinauszugehen, was immer seine Logik sagt. Zwingender Anfang und Zwingendes Ende, Anfang am, Ende am sowie Anfang am oder vor und Ende am oder vor zählen alle.
 
-Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
-Ersetzen Sie jede durch Logik. Ist das Datum ein Vertragstermin, verwenden Sie „Ende am oder vor“ (oder „Anfang am oder nach“), damit Verspätung als negativer Puffer erscheint, oder markieren Sie sie mit Begründung als beabsichtigt.
+Replace each with logic. Set the contract's finish as the project's Must Finish By, and use Start On or After for a date the work has to wait for. When a contract date must stay on an activity, mark it deliberate with the reason.
+Ersetzen Sie jede durch Logik. Tragen Sie das Vertragsende als „Muss enden bis“ des Projekts ein und verwenden Sie „Anfang am oder nach“ für ein Datum, auf das die Arbeit warten muss. Muss ein Vertragstermin an einem Vorgang bleiben, markieren Sie ihn mit Begründung als beabsichtigt.
 
 High float
 Hoher Puffer
@@ -34769,6 +34799,9 @@ SDEF: {}. Die Datei wurde nicht importiert.
 
 Accepted leveling is separate from CPM and cannot be written into SDEF. Nothing was written.
 Ein übernommener Abgleich ist vom CPM getrennt und kann nicht in SDEF geschrieben werden. Es wurde nichts geschrieben.
+
+Schedule the project first (F9): an SDEF file holds its calculated dates and float. Nothing was written.
+Berechnen Sie zuerst den Terminplan (F9): Eine SDEF-Datei enthält die berechneten Termine und den Puffer. Es wurde nichts geschrieben.
 
 Type one email address like name@example.com, or leave it empty and choose the recipient in your mail program.
 Geben Sie eine E-Mail-Adresse wie name@example.com ein oder lassen Sie das Feld leer und wählen Sie den Empfänger in Ihrem E-Mail-Programm.
@@ -51138,6 +51171,9 @@ Der {}-Datensatz ist zu groß.
 1 date or duration
 1 Datum oder Dauer
 
+A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
+Eine harte Einschränkung (Zwingender Anfang, Zwingendes Ende, Anfang am, Ende am) heftet einen Vorgang an ein Datum und ignoriert seine Logik, sodass ein Verzug davor in den Terminen danach nicht mehr erscheint.
+
 Compared with: nothing (the first submission)\n
 Verglichen mit: nichts (die erste Einreichung)\n
 
@@ -51155,6 +51191,9 @@ Beziehung löschen...
 
 Every saved version of this project on the server, newest first. This window only shows them: it does not change the project.
 Alle gespeicherten Versionen dieses Projekts auf dem Server, die neueste zuerst. Dieses Fenster zeigt sie nur an: Es ändert das Projekt nicht.
+
+Finishing later than the baseline finish
+Endet später als im Basisplan
 
 Held by
 Gehalten von
@@ -51189,6 +51228,9 @@ Projekt: {} {}\n
 Read against the new data date {}. Apply moves the project's data date there first, in the same Review Changes.
 Gegen den neuen Stichtag {} gelesen. „Anwenden“ verschiebt zuerst den Stichtag des Projekts dorthin, unter denselben „Änderungen prüfen“.
 
+Replace each with logic. When the date is a contract date, use a Finish On or Before constraint (or Start On or After) so lateness shows as negative float, or mark it deliberate with the reason.
+Ersetzen Sie jede durch Logik. Ist das Datum ein Vertragstermin, verwenden Sie „Ende am oder vor“ (oder „Anfang am oder nach“), damit Verspätung als negativer Puffer erscheint, oder markieren Sie sie mit Begründung als beabsichtigt.
+
 SAM Scheduler 0.1.0\nBrowser try-out
 SAM Scheduler 0.1.0\nTestversion im Browser
 
@@ -51209,6 +51251,9 @@ Bericht speichern...
 
 Saved (UTC)
 Gespeichert (UTC)
+
+Schedule Health runs the 14 standard schedule checks on the open project as it is now and writes nothing. Each row shows what was counted, the result, the target and Pass or Fail; a check that needs something the project lacks, such as a baseline, is not counted and says why. Checks 1 to 11 and 14 use Check Schedule's results and the thresholds and targets in Check Schedule Parameters, so the two always agree. The critical path test adds 600 working days to the first unfinished activity on the longest path in a copy of the project and checks the finish moves by all of it; when it does not, it names the activity where the path breaks and why. The critical path length index is the path's length plus its float to the finish target, divided by its length. Fix first lists the failing checks by what each failure does to the dates. Review items are not counted, but a reviewer will ask about them. Mark Deliberate records why an item that fails is right on purpose, such as a contract date; it is still counted, and every report shows your reason. Export saves the result as HTML, Excel, PDF or JSON.
+Die Terminplanqualität führt die 14 Standard-Terminplanprüfungen am geöffneten Projekt im aktuellen Stand aus und schreibt nichts. Jede Zeile zeigt, was gezählt wurde, das Ergebnis, das Ziel und „Bestanden“ oder „Nicht bestanden“; eine Prüfung, die etwas braucht, was dem Projekt fehlt, etwa einen Basisplan, wird nicht gezählt und begründet dies. Die Prüfungen 1 bis 11 und 14 verwenden die Ergebnisse von „Terminplan prüfen“ und die Schwellenwerte und Ziele aus den Parametern der Terminplanprüfung, sodass beide immer übereinstimmen. Der Test des kritischen Wegs fügt dem ersten unfertigen Vorgang auf dem längsten Weg in einer Kopie des Projekts 600 Arbeitstage hinzu und prüft, ob sich das Ende um den gesamten Betrag verschiebt; wenn nicht, nennt er den Vorgang, an dem der Weg abreißt, und warum. Der Index der Länge des kritischen Wegs (CPLI) ist die Weglänge plus Puffer zum Endziel, geteilt durch die Weglänge. „Zuerst beheben“ führt die nicht bestandenen Prüfungen nach ihrer Wirkung auf die Termine auf. Prüfpunkte werden nicht gezählt, aber ein Prüfer wird danach fragen. „Als beabsichtigt markieren“ hält fest, warum ein nicht bestandener Punkt absichtlich richtig ist, etwa ein Vertragstermin; er wird weiterhin gezählt, und jeder Bericht zeigt Ihre Begründung. „Exportieren“ speichert das Ergebnis als HTML, Excel, PDF oder JSON.
 
 Schedule Health: {}\n
 Terminplanqualität: {}\n
@@ -51248,6 +51293,18 @@ Diese Version: datierte verbleibende Ressourcenkosten unter „Ressourceneinheit
 
 WBS {}{}
 PSP {}{}
+
+calendar days with hours of their own ({})
+Kalendertage mit eigenen Arbeitszeiten ({})
+
+constraints ({})
+Einschränkungen ({})
+
+expected finish, suspend, resume and external dates ({})
+erwartetes Ende, Unterbrechungs-, Wiederaufnahme- und externe Termine ({})
+
+expenses ({})
+sonstige Kosten ({})
 
 {} It is {} now.
 {} Jetzt ist es {}.
