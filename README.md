@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="SAM Scheduler. XER in. XER out. Open source." width="100%">
+  <img src="docs/assets/banner.png" alt="SAM Scheduler. The free, open-source XER editor and scheduler." width="100%">
 </p>
 
 <p align="center">
@@ -17,7 +17,8 @@
 </p>
 
 <p align="center">
-  <b><a href="https://cloud.samandsain.com/try/">Try it in your browser</a></b>
+  <b><a href="https://cloud.samandsain.com/">Get SAM Cloud</a></b>
+  &nbsp;·&nbsp; <b><a href="https://cloud.samandsain.com/try/">Try it in your browser</a></b>
   &nbsp;·&nbsp; <b><a href="https://github.com/SamandSain/sam-scheduler/releases/latest">Download for Windows</a></b>
   &nbsp;·&nbsp; <b><a href="https://github.com/SamandSain/sam-scheduler/releases/latest">Download for macOS</a></b>
   &nbsp;·&nbsp; <a href="#build-from-source">Build from source</a>
@@ -28,9 +29,9 @@
 
 # SAM Scheduler
 
-**A free, open-source project scheduler. It reads XER and XML schedules, calculates them, and writes them back out.**
+**SAM Scheduler is a free, open-source XER editor and construction scheduler.** Open an XER or XML schedule, see its Gantt chart and critical path, change it, calculate it and save it as an XER again. To only look at a file, use it as an XER viewer: nothing in the file changes.
 
-SAM Scheduler is a critical-path scheduler for planners. It runs on your own machine with a local database and needs no account. It is written in Rust, runs natively on Windows and on Apple Silicon Macs, and is released under GPL-3.0. Built by [Sam&Sain Software](https://samandsain.com/software).
+It is a critical-path scheduler for planners. It runs on your own machine with a local database and needs no account. It is written in Rust, runs natively on Windows and on Apple Silicon Macs, and is released under GPL-3.0. Built by [Sam&Sain Software](https://samandsain.com/software).
 
 <p align="center">
   <img src="docs/assets/screenshot-gantt.png" alt="SAM Scheduler: activities and Gantt chart for a footbridge project, with logic lines and the data date line" width="92%">
@@ -42,6 +43,14 @@ SAM Scheduler is a critical-path scheduler for planners. It runs on your own mac
 Install SAM (below), then open the two example updates in [examples](examples): a made-up community centre, one month apart. **File > Import** the 1 March update, then **Tools > Window Analysis** with both updates. SAM shows that the finish moved 10 working days, from 21 June to 5 July 2027, and that the steel shop drawings review drove it.
 
 Nothing to install yet? [Try SAM in your browser](https://cloud.samandsain.com/try/): the same community centre sample opens there, ready to schedule.
+
+## SAM Cloud
+
+Your schedules on any computer, backed up every night and kept in Canada, alone or with your whole team in one schedule. You get a SAM server of your own, and we look after it.
+
+**[Get SAM Cloud](https://cloud.samandsain.com/)** · [Plans and prices](https://cloud.samandsain.com/plans)
+
+The app in this repository stays free and open source, and you can run the same server yourself.
 
 ## Why SAM
 
