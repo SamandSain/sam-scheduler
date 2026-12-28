@@ -1,7 +1,7 @@
-//! The Excel workbook of one or more [`Page`]s: one sheet per page, the table as text (bars become their dates in words,
-//! the figures and meta lines come first).
-use super::{Cell, Page, Row};
-use sam_exchange::xlsx_table::{SheetData, workbook_sheets};
+//! The Excel workbook of one or more [`Page`]s: one sheet per page, the figures and meta lines first, then the table as text;
+//! a bar column becomes one narrow column a day, with the bars coloured as in print.
+use super::{Bar, Cell, Column, Page, Row};
+use sam_exchange::xlsx_table::{DayBar, Drawn, SheetData, workbook_drawn};
 
 fn sheet_name(title: &str, used: &[String]) -> String {
     let mut base: String = title.chars().filter(|c| !"[]:*?/\\".contains(*c)).take(28).collect();
@@ -39,14 +39,30 @@ fn cell_text(cell: &Cell) -> String {
     }
 }
 
+/// A bar of row `row`: its done share in whole days.
+fn day_bar(row: usize, bar: &Bar) -> DayBar {
+    DayBar {
+        row,
+        first_day: bar.first_day,
+        days: bar.days,
+        done_days: (bar.days as f32 * bar.done.clamp(0.0, 1.0)).round() as usize,
+        critical: bar.critical,
+        baseline: bar.baseline.map(|span| (span.first_day, span.days)),
+    }
+}
+
 /// The workbook bytes, one sheet per page.
 pub fn xlsx(pages: &[Page]) -> Result<Vec<u8>, String> {
-    let mut sheets: Vec<SheetData> = vec![];
+    let mut sheets: Vec<(SheetData, Drawn)> = vec![];
     let mut used: Vec<String> = vec![];
     for page in pages {
         let name = sheet_name(&page.title, &used);
         used.push(name.clone());
-        let headers: Vec<String> = page.table.columns.iter().map(|c| c.title.clone()).collect();
+        // The bar column, which is the last one, has a label for each day.
+        let days = page.table.columns.last().filter(|c| !c.ticks.is_empty()).map(|c| (page.table.columns.len() - 1, c.ticks.len()));
+        let titles = |c: &Column| if c.ticks.is_empty() { vec![c.title.clone()] } else { c.ticks.clone() };
+        let headers: Vec<String> = page.table.columns.iter().flat_map(titles).collect();
+        let mut bars: Vec<DayBar> = vec![];
         let mut rows: Vec<Vec<String>> = vec![];
         rows.push(vec![page.project_line.clone()]);
         for line in &page.meta {
@@ -63,18 +79,27 @@ pub fn xlsx(pages: &[Page]) -> Result<Vec<u8>, String> {
             rows.push(vec![note.clone()]);
         }
         rows.push(vec![]);
+        // The table's titles sit above its rows.
+        let title_row = rows.len();
+        rows.push(headers);
         for row in &page.table.rows {
             match row {
                 Row::Band { label } => rows.push(vec![label.clone()]),
-                Row::Cells { cells } => rows.push(cells.iter().map(cell_text).collect()),
+                Row::Cells { cells } => {
+                    let mut texts: Vec<String> = cells.iter().map(cell_text).collect();
+                    if let (Some(_), Some(Cell::Bar(bar))) = (days, cells.last()) {
+                        texts.pop();
+                        bars.push(day_bar(rows.len(), bar));
+                    }
+                    rows.push(texts);
+                }
             }
         }
         rows.push(vec![]);
-        rows.push(vec![page.footer.clone(), sam_lang::trs(format!("Printed {}", page.printed))]);
-        // The table header sits above its rows: put it after the title lines by making it the first table row.
-        let header_at = rows.iter().position(|r| r.is_empty()).map_or(0, |i| i + 1);
-        rows.insert(header_at, headers);
-        sheets.push(SheetData { name, headers: vec![page.title.clone()], rows });
+        // Each on a line of its own, where it runs on over the empty cells and widens no column.
+        rows.push(vec![page.footer.clone()]);
+        rows.push(vec![sam_lang::trs(format!("Printed {}", page.printed))]);
+        sheets.push((SheetData { name, headers: vec![page.title.clone()], rows }, Drawn { title_row: Some(title_row), day_columns: days, bars }));
     }
-    workbook_sheets(&sheets)
+    workbook_drawn(&sheets)
 }

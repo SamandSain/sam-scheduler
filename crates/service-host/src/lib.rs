@@ -26,5 +26,8 @@ mod other {
 #[cfg(not(windows))]
 pub use other::{install, run, status, uninstall};
 
+mod hidden;
+pub use hidden::read_hidden;
+
 mod private_file;
 pub use private_file::{create_new_private, readable_by_others};

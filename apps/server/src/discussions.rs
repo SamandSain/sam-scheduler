@@ -112,7 +112,10 @@ impl Store {
                 &[&project, &request.activity_id, &actor.id, &request.body],
 )
 .await?;
+        let name = tx.query_opt("SELECT display_name FROM sam_account_info WHERE account_id = $1", &[&actor.id]).await?
+.and_then(|row| row.get::<_, Option<String>>(0)).filter(|name| !name.trim().is_empty()).unwrap_or_else(|| actor.id.clone());
         tx.commit().await?;
+        self.live.talked(project, &request.activity_id, &actor.id, Some(name));
         Ok(post_of(&row))
     }
 
@@ -202,6 +205,7 @@ impl Store {
             }
         }
         tx.commit().await?;
+        self.live.talked(project, &request.activity_id, &actor.id, None);
         Ok(json!({"activity_id": request.activity_id, "owner": request.owner}))
     }
 }

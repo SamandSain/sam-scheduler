@@ -567,9 +567,6 @@ door {} {} op {}
 {} drives nothing after it
 {} stuurt niets erna
 
-the published 14-point standard
-de gepubliceerde 14-puntenstandaard
-
 {}% or less
 {}% of minder
 
@@ -8100,9 +8097,6 @@ Sorteren
 Reading the discussion…
 Discussie wordt gelezen…
 
-{} comment(s) · {} unread when opened
-{} opmerking(en) · {} ongelezen bij openen
-
 No comments yet.
 Nog geen opmerkingen.
 
@@ -15561,6 +15555,9 @@ Iemand
 {} changed the project.
 {} heeft het project gewijzigd.
 
+{} commented on {}.
+{} heeft een opmerking bij {} geplaatst.
+
 You
 U
 
@@ -16299,8 +16296,8 @@ Nog niemand heeft op deze server een project met u gedeeld.
 You have no projects here yet. Choose Exercises to start one.
 U hebt hier nog geen projecten. Kies Oefeningen om er een te beginnen.
 
-No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Shared Project...
-Voor dit account staan geen gedeelde projecten open. Een beheerder geeft toegang in Beheer > Projecttoegang..., of maak er een met Nieuw gedeeld project...
+No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Project...
+Voor dit account staan geen gedeelde projecten open. Een beheerder geeft toegang in Beheer > Projecttoegang..., of maak er een met Nieuw project...
 
 Select two or more projects to open together.
 Selecteer twee of meer projecten om samen te openen.
@@ -23313,11 +23310,11 @@ Wat deze browser voor SAM had bewaard, kon niet worden gelezen.
 What this browser kept for SAM was made by another version.
 Wat deze browser voor SAM had bewaard, is door een andere versie gemaakt.
 
-Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
-Uw eigen project is geopend. SAM bewaart het tijdens uw werk in deze browser. Installeer SAM gratis of neem een abonnement om het elders te bewaren.
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
+Uw eigen project is geopend. SAM bewaart het in deze browser terwijl u werkt. Met Opslaan krijgt u het als XER-bestand.
 
-In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
-In de browserproefversie wordt uw werk tijdens het werken in deze browser bewaard. Installeer SAM gratis of neem een abonnement om het als bestand op te slaan.
+Your work is kept in this browser as you go. Save it to SAM Cloud or as an XER file to keep it anywhere else.
+Uw werk wordt gaandeweg in deze browser bewaard. Sla het op in SAM Cloud of als XER-bestand om het ook ergens anders te hebben.
 
 Opening a shared project
 Een gedeeld project openen
@@ -23339,6 +23336,21 @@ Urenstaten gebruiken
 
 Connecting an AI agent
 Een AI-agent verbinden
+
+Publishing a project website
+Een projectwebsite publiceren
+
+Undoing an import
+Een import ongedaan maken
+
+Importing the organization chart
+Het organigram importeren
+
+Copying and deleting projects
+Projecten kopiëren en verwijderen
+
+Using reflection projects
+Reflectieprojecten gebruiken
 
 Review Status, then F10 commits the results.
 Controleer Status en leg de resultaten dan met F10 vast.
@@ -23445,21 +23457,6 @@ Vastleggen behoudt
 Managing projects and backups
 Projecten en back-ups beheren
 
-Undoing an import
-Een import ongedaan maken
-
-Importing the organization chart
-Het organigram importeren
-
-Publishing a project website
-Een projectwebsite publiceren
-
-Copying and deleting projects
-Projecten kopiëren en verwijderen
-
-Using reflection projects
-Reflectieprojecten gebruiken
-
 Using the administration settings
 De beheerinstellingen gebruiken
 
@@ -23487,6 +23484,9 @@ Niets te vernieuwen: het project staat in deze browser.
 Close this browser tab to leave SAM. Your work is kept in this browser.
 Sluit dit browsertabblad om SAM te verlaten. Uw werk wordt in deze browser bewaard.
 
+{} could not be opened: {}
+{} kon niet worden geopend: {}
+
 Created {}. It is kept in this browser as you work.
 {} gemaakt. Het wordt tijdens uw werk in deze browser bewaard.
 
@@ -23504,9 +23504,6 @@ Het wordt tijdens uw werk in deze browser bewaard.
 
 The sample holds no project.
 Het voorbeeld bevat geen project.
-
-{} could not be opened: {}
-{} kon niet worden geopend: {}
 
 {} is open and scheduled. Everything here works on your own copy, kept in this browser.
 {} is geopend en doorgerekend. Alles hier werkt op uw eigen kopie, die in deze browser wordt bewaard.
@@ -23559,56 +23556,80 @@ Kies nogmaals Bestand > Opnieuw beginnen om alles te wissen wat deze browser voo
 Clearing what this browser kept…
 Wat deze browser had bewaard, wordt gewist…
 
-Make it yours
-Maak het van u
+Save your project
+Uw project opslaan
 
-Keep this project on your computer, or share it with your team.
-Bewaar dit project op uw computer of deel het met uw team.
+Only this browser keeps it now.
+Het staat nu alleen in deze browser.
+
+Save to SAM Cloud
+Opslaan in SAM Cloud
+
+Open it on any computer, backed up every night, alone or with your team. From {} a month.
+Open het op elke computer, elke nacht een back-up, alleen of met uw team. Vanaf {} per maand.
+
+Save as an XER file
+Opslaan als XER-bestand
+
+Opens in SAM and in other scheduling programs.
+Opent in SAM en in andere planningsprogramma's.
 
 Install for free
 Gratis installeren
 
-Windows and Mac. Your project comes along.
-Windows en Mac. Uw project gaat mee.
-
-Subscribe
-Abonneren
-
-Your whole team on one schedule.
-Uw hele team op één planning.
-
-Keep working in the browser
-In de browser blijven werken
-
-Save your project
-Uw project opslaan
-
-Take it with you. It stays in this browser too.
-Neem het mee. Het blijft ook in deze browser.
-
 Windows and Mac. Your project downloads with it.
 Windows en Mac. Uw project wordt mee gedownload.
-
-Bring it into your team's own server.
-Breng het naar de eigen server van uw team.
 
 Not now
 Niet nu
 
+Open {}?
+{} openen?
+
+It takes the place of your project. This browser keeps one at a time.
+Het komt in de plaats van uw project. Deze browser bewaart er één tegelijk.
+
+Save mine, then open it
+Het mijne opslaan en dan openen
+
+Yours downloads as an XER file.
+Het uwe wordt gedownload als XER-bestand.
+
+Open it
+Openen
+
+Your project is removed from this browser.
+Uw project wordt uit deze browser verwijderd.
+
+Keep my project open
+Mijn project open houden
+
 Connect an AI agent
 Een AI-agent verbinden
 
-Connecting an AI agent comes with the free app or your team's cloud.
-Een AI-agent verbinden hoort bij de gratis app of de cloud van uw team.
+Work on your schedule with Claude, ChatGPT or Cursor.
+Werk aan uw planning met Claude, ChatGPT of Cursor.
+
+Get SAM Cloud
+SAM Cloud nemen
+
+Sign in from your AI app, with nothing to set up. From {} a month.
+Meld u aan vanuit uw AI-app, zonder iets in te stellen. Vanaf {} per maand.
 
 Use an agent on your computer.
 Gebruik een agent op uw computer.
 
-See plans
-Abonnementen bekijken
+{} comes with the full SAM
+{} hoort bij de volledige SAM
 
-Connect an app to your team's cloud.
-Verbind een app met de cloud van uw team.
+Have it in SAM Cloud, or free on your own computer.
+In SAM Cloud, of gratis op uw eigen computer.
+
+Your projects on any computer, backed up every night. From {} a month.
+Uw projecten op elke computer, elke nacht een back-up. Vanaf {} per maand.
+
+Windows and Mac. You make your own backups.
+Windows en Mac. U maakt zelf back-ups.
 
 {} comes with the app
 {} wordt met de app meegeleverd
@@ -23619,23 +23640,35 @@ Installeer SAM om deze functie op uw computer te gebruiken.
 Windows and Mac, free.
 Windows en Mac, gratis.
 
-{} comes with a subscription
-{} hoort bij een abonnement
+{} comes with SAM Cloud
+{} hoort bij SAM Cloud
 
-A subscription gives your team one shared place for its schedules, lists and settings.
-Met een abonnement krijgt uw team één gedeelde plek voor zijn planningen, lijsten en instellingen.
+One place for your schedules, your team and your settings.
+Eén plek voor uw planningen, uw team en uw instellingen.
 
-From CA$19 a month.
-Vanaf CA$19 per maand.
+For one person or a whole team. From {} a month.
+Voor één persoon of een heel team. Vanaf {} per maand.
 
 My project
 Mijn project
 
-Try-out · your work is kept in this browser
-Proefversie · uw werk wordt in deze browser bewaard
+Open your own file
+Uw eigen bestand openen
+
+Only this browser keeps your project.
+Uw project staat alleen in deze browser.
+
+This is a sample schedule. Your own file stays on your computer.
+Dit is een voorbeeldplanning. Uw eigen bestand blijft op uw computer.
+
+{} was downloaded.
+{} is gedownload.
 
 Your project could not be downloaded: {}
 Uw project kon niet worden gedownload: {}
+
+Your project could not go along: {}
+Uw project kon niet mee: {}
 
 User fields for projects, WBS, resources, resource assignments, activity steps, step templates, issues, project risks, activity expenses, work products and documents. Types: Text, Indicator, Integer, Number, Cost, Start date and Finish date. Values are kept exactly as typed. At most 64 fields per area and 1000 values per project. Formulas and indicator conditions are not available. Enterprise fields come from the workspace list; the project keeps its own copy of each field it uses.
 Gebruikersvelden voor projecten, WBS, resources, resourcetoewijzingen, activiteitsstappen, stapsjablonen, knelpunten, projectrisico's, onkosten van activiteiten, werkproducten en documenten. Typen: Tekst, Indicator, Geheel getal, Getal, Kosten, Startdatum en Einddatum. Waarden worden precies zoals getypt bewaard. Ten hoogste 64 velden per gebied en 1000 waarden per project. Formules en indicatorvoorwaarden zijn niet beschikbaar. Velden van de organisatie komen uit de lijst van de werkruimte; het project bewaart een eigen kopie van elk veld dat het gebruikt.
@@ -24302,6 +24335,9 @@ Deze werkruimte heeft nog geen opgeslagen projecten. Maak er eerst een.
 
 Open a shared project…
 Een gedeeld project openen…
+
+Your schedules on any computer, backed up every night, alone or with your team.
+Uw planningen op elke computer, elke nacht een back-up, alleen of met uw team.
 
 Turn this window off in Edit > User Preferences > Application.
 Schakel dit venster uit in Bewerken > Gebruikersvoorkeuren > Toepassing.
@@ -26343,8 +26379,14 @@ Ander bestand controleren
 Open SAM in Your Browser
 SAM openen in uw browser
 
-Want to fix it? SAM Scheduler is free. Import this file there.
-Wilt u het herstellen? SAM Scheduler is gratis. Importeer daar dit bestand.
+Open This Schedule in SAM
+Deze planning in SAM openen
+
+SAM Cloud shows you when a check starts to fail
+SAM Cloud laat zien wanneer een controle begint te falen
+
+Every project on one page: when it finishes, how that moved, and which checks newly fail. Open your schedules on any computer, backed up every night.
+Alle projecten op één pagina: wanneer ze klaar zijn, hoe dat verschoof en welke controles nieuw falen. Open uw planningen op elke computer, met elke nacht een back-up.
 
 This file could not be checked
 Dit bestand kon niet worden gecontroleerd
@@ -49485,6 +49527,9 @@ Kan het archief niet voltooien: {}
 SAM XLSX
 SAM XLSX
 
+Control characters, which no workbook can hold, were left out. Cells: {}, the first one {}.
+Besturingstekens, die geen enkele werkmap kan bevatten, zijn weggelaten. Cellen: {}, de eerste is {}.
+
 XLSX: {}
 XLSX: {}
 
@@ -49515,8 +49560,8 @@ Tabel {} heeft een veldnaam die leeg is of stuurtekens bevat
 Table {} cell {}: more values than fields
 Tabel {} cel {}: meer waarden dan velden
 
-Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
-Tabel {} cel {}: een stuurteken of meer dan {} tekens past niet in een werkbladcel
+Table {} cell {}: more than {} characters cannot be held in a worksheet cell
+Tabel {}, cel {}: meer dan {} tekens passen niet in een cel van een werkblad
 
 SAM's subjects layout (one worksheet per subject, display titles in row 1, the _SAM sheet maps worksheets to XER tables); modelled on the columns of other Excel exports but not their layout, and no compatibility claim is made.
 De onderwerpindeling van SAM (één werkblad per onderwerp, weergavetitels in rij 1, het blad _SAM koppelt werkbladen aan XER-tabellen); gemodelleerd naar de kolommen van andere Excel-exports maar niet hun indeling, en er wordt geen compatibiliteit beweerd.
@@ -51174,11 +51219,23 @@ Het {}-record is te groot.
 A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
 Een harde beperking (Verplichte start, Verplicht einde, Start op, Einde op) zet een activiteit op een datum vast en negeert de logica ervan, zodat een vertraging ervoor niet meer in de datums erna zichtbaar is.
 
+A subscription gives your team one shared place for its schedules, lists and settings.
+Met een abonnement krijgt uw team één gedeelde plek voor zijn planningen, lijsten en instellingen.
+
+Bring it into your team's own server.
+Breng het naar de eigen server van uw team.
+
 Compared with: nothing (the first submission)\n
 Vergeleken met: niets (de eerste indiening)\n
 
 Compared with: {}, data date {}\n
 Vergeleken met: {}, peildatum {}\n
+
+Connect an app to your team's cloud.
+Verbind een app met de cloud van uw team.
+
+Connecting an AI agent comes with the free app or your team's cloud.
+Een AI-agent verbinden hoort bij de gratis app of de cloud van uw team.
 
 Data date: {}\n
 Peildatum: {}\n
@@ -51192,8 +51249,23 @@ Elke opgeslagen versie van dit project op de server, nieuwste eerst. Dit venster
 Finishing later than the baseline finish
 Later gereed dan het einde in de basisplanning
 
+From CA$19 a month.
+Vanaf CA$19 per maand.
+
 Held by
 Vastgehouden door
+
+In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
+In de browserproefversie wordt uw werk tijdens het werken in deze browser bewaard. Installeer SAM gratis of neem een abonnement om het als bestand op te slaan.
+
+Keep this project on your computer, or share it with your team.
+Bewaar dit project op uw computer of deel het met uw team.
+
+Keep working in the browser
+In de browser blijven werken
+
+Make it yours
+Maak het van u
 
 Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
 Zet eerst de peildatum op {}: de voortgang van het blad loopt tot die datum. Dit komt in dezelfde Wijzigingen controleren; reken daarna door (F9).
@@ -51249,11 +51321,26 @@ Planningskwaliteit voert de 14 standaard planningscontroles uit op het geopende 
 Schedule Health: {}\n
 Planningskwaliteit: {}\n
 
+See SAM Cloud
+SAM Cloud bekijken
+
+See plans
+Abonnementen bekijken
+
 Showing the newest {} versions.
 De nieuwste {} versies worden getoond.
 
 Submission Pack {}\n
 Indieningspakket {}\n
+
+Subscribe
+Abonneren
+
+Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
+Tabel {} cel {}: een stuurteken of meer dan {} tekens past niet in een werkbladcel
+
+Take it with you. It stays in this browser too.
+Neem het mee. Het blijft ook in deze browser.
 
 The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
 De werkelijke start op het blad {}, dus deze resterende waarde kan nog niet worden overgenomen: zie de regel van de werkelijke start voor wat u moet doen.
@@ -51273,8 +51360,26 @@ Het verzoek is gestopt voordat de server antwoordde. Sluit dit venster en open h
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 Deze versie: gedateerde resterende resourcekosten in Eenheden en prijzen van resources en Activiteiten Resources Kosten; apart voorbeeld, accepteren, exporteren en herstellen voor Resources nivelleren, projecten, WBS, activiteiten, FS/SS/FF/SF-relaties met wachttijd in werktijd met plus- of minteken, wekelijkse werkploegendiensten en expliciete afwijkingen per datum, datums en speling, revisiegeschiedenis, lokale back-ups, SAM-project- en CSV-uitwisseling, XER-import met behoud van het oorspronkelijke bestand en XER-export.
 
+Try-out · your work is kept in this browser
+Proefversie · uw werk wordt in deze browser bewaard
+
 WBS {}{}
 WBS {}{}
+
+Want to fix it? SAM Scheduler is free. Import this file there.
+Wilt u het herstellen? SAM Scheduler is gratis. Importeer daar dit bestand.
+
+Windows and Mac. Your project comes along.
+Windows en Mac. Uw project gaat mee.
+
+Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
+Uw eigen project is geopend. SAM bewaart het tijdens uw werk in deze browser. Installeer SAM gratis of neem een abonnement om het elders te bewaren.
+
+Your whole team on one schedule.
+Uw hele team op één planning.
+
+Your work is kept in this browser as you go. Save as an XER file to keep it anywhere else.
+Uw werk wordt doorlopend in deze browser bewaard. Sla het op als XER-bestand om het ergens anders te bewaren.
 
 calendar days with hours of their own ({})
 kalenderdagen met eigen werktijden ({})
@@ -51288,6 +51393,9 @@ datums voor verwacht einde, onderbreken, hervatten en externe datums ({})
 expenses ({})
 onkosten ({})
 
+the published 14-point standard
+de gepubliceerde 14-puntenstandaard
+
 {} It is {} now.
 {} Het is nu {}.
 
@@ -51299,6 +51407,9 @@ onkosten ({})
 
 {} It is {} now: the finish moved {} {} later.
 {} Het is nu {}: het einde is {} {} later geworden.
+
+{} comes with a subscription
+{} hoort bij een abonnement
 
 {} dates and durations
 {} datums en duren

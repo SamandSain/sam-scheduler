@@ -1141,6 +1141,8 @@ pub fn list_row_tinted(ui: &mut egui::Ui, cols: &[Col], selected: bool, icon: Op
 /// What a list panel reported: the Display bar (to hang its menu on) and what the rows returned.
 pub struct Panel<R> {
     pub display: Option<egui::Response>,
+    /// Where the rows stand on the screen, for what an empty list offers instead of them.
+    pub room: egui::Rect,
     pub inner: R,
 }
 
@@ -1187,7 +1189,7 @@ pub fn list_panel<R>(
                     }
                     rows(ui)
                 });
-                Panel { display, inner: inner.inner }
+                Panel { display, room: inner.inner_rect, inner: inner.inner }
             })
 .inner
         })

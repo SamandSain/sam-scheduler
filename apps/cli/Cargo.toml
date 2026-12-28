@@ -22,6 +22,9 @@ mimalloc.workspace = true
 # stack, because SAM's commands and the shared-server client are blocking.
 rmcp.workspace = true
 tokio = { version = "1", default-features = false, features = ["rt", "io-util", "io-std"] }
+# A password typed at a Linux or Mac terminal without showing it (Windows has its own way in lan_passwords.rs).
+[target.'cfg(not(windows))'.dependencies]
+sam-service-host = { path = "../../crates/service-host" }
 [lints]
 workspace = true
 

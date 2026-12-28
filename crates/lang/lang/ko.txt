@@ -567,9 +567,6 @@ by {} {} on {}
 {} drives nothing after it
 {} 뒤에는 주도하는 것이 없습니다
 
-the published 14-point standard
-공표된 14개 항목 표준
-
 {}% or less
 {}% 이하
 
@@ -8100,9 +8097,6 @@ Sort
 Reading the discussion…
 토론을 읽는 중…
 
-{} comment(s) · {} unread when opened
-댓글 {}개 · 열었을 때 읽지 않음 {}개
-
 No comments yet.
 아직 댓글이 없습니다.
 
@@ -15561,6 +15555,9 @@ Somebody
 {} changed the project.
 {}이(가) 프로젝트를 변경했습니다.
 
+{} commented on {}.
+{}이(가) {}에 댓글을 남겼습니다.
+
 You
 나
 
@@ -16299,8 +16296,8 @@ Nobody has shared a project with you on this server yet.
 You have no projects here yet. Choose Exercises to start one.
 아직 여기에 프로젝트가 없습니다. 과제를 선택해 시작하세요.
 
-No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Shared Project...
-이 계정에 열려 있는 공유 프로젝트가 없습니다. 관리자가 관리 > 프로젝트 액세스...에서 권한을 부여하거나, 새 공유 프로젝트...로 만드십시오.
+No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Project...
+이 계정에 열려 있는 공유 프로젝트가 없습니다. 관리자가 관리 > 프로젝트 액세스...에서 권한을 부여하거나, 새 프로젝트...로 만드십시오.
 
 Select two or more projects to open together.
 함께 열 프로젝트를 두 개 이상 선택하십시오.
@@ -23313,11 +23310,11 @@ What this browser kept for SAM could not be read.
 What this browser kept for SAM was made by another version.
 이 브라우저가 SAM용으로 보관한 내용은 다른 버전에서 만든 것입니다.
 
-Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
-내 프로젝트가 열려 있습니다. 작업하는 동안 SAM이 이 브라우저에 보관합니다. 다른 곳에 보관하려면 무료 SAM을 설치하거나 구독하십시오.
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
+내 프로젝트가 열려 있습니다. 작업하는 동안 SAM이 이 브라우저에 보관합니다. 저장을 누르면 XER 파일로 받습니다.
 
-In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
-브라우저 체험판에서는 작업이 진행되는 대로 이 브라우저에 보관됩니다. 파일로 저장하려면 무료 SAM을 설치하거나 구독하십시오.
+Your work is kept in this browser as you go. Save it to SAM Cloud or as an XER file to keep it anywhere else.
+작업 내용은 진행하는 대로 이 브라우저에 보관됩니다. 다른 곳에도 보관하려면 SAM Cloud 또는 XER 파일로 저장하세요.
 
 Opening a shared project
 공유 프로젝트 열기
@@ -23339,6 +23336,21 @@ Using timesheets
 
 Connecting an AI agent
 AI 에이전트 연결
+
+Publishing a project website
+프로젝트 웹사이트 게시
+
+Undoing an import
+가져오기 실행 취소
+
+Importing the organization chart
+조직도 가져오기
+
+Copying and deleting projects
+프로젝트 복사 및 삭제
+
+Using reflection projects
+리플렉션 프로젝트 사용
 
 Review Status, then F10 commits the results.
 상태를 검토한 다음 F10으로 결과를 반영합니다.
@@ -23445,21 +23457,6 @@ Commit keeps
 Managing projects and backups
 프로젝트 및 백업 관리
 
-Undoing an import
-가져오기 실행 취소
-
-Importing the organization chart
-조직도 가져오기
-
-Publishing a project website
-프로젝트 웹사이트 게시
-
-Copying and deleting projects
-프로젝트 복사 및 삭제
-
-Using reflection projects
-리플렉션 프로젝트 사용
-
 Using the administration settings
 관리 설정 사용
 
@@ -23487,6 +23484,9 @@ Nothing to refresh: the project is held in this browser.
 Close this browser tab to leave SAM. Your work is kept in this browser.
 SAM을 종료하려면 이 브라우저 탭을 닫으십시오. 작업은 이 브라우저에 보관됩니다.
 
+{} could not be opened: {}
+{}을(를) 열 수 없습니다: {}
+
 Created {}. It is kept in this browser as you work.
 {}을(를) 만들었습니다. 작업하는 동안 이 브라우저에 보관됩니다.
 
@@ -23504,9 +23504,6 @@ It is kept in this browser as you work.
 
 The sample holds no project.
 샘플에 프로젝트가 없습니다.
-
-{} could not be opened: {}
-{}을(를) 열 수 없습니다: {}
 
 {} is open and scheduled. Everything here works on your own copy, kept in this browser.
 {}을(를) 열고 일정을 계산했습니다. 여기의 모든 작업은 이 브라우저에 보관되는 내 사본에서 이루어집니다.
@@ -23559,56 +23556,80 @@ Choose File > Start over again to clear everything this browser keeps for SAM. N
 Clearing what this browser kept…
 이 브라우저가 보관한 내용을 지우는 중…
 
-Make it yours
-나만의 프로젝트로 만들기
+Save your project
+프로젝트 저장
 
-Keep this project on your computer, or share it with your team.
-이 프로젝트를 컴퓨터에 보관하거나 팀과 공유하십시오.
+Only this browser keeps it now.
+지금은 이 브라우저에만 보관되어 있습니다.
+
+Save to SAM Cloud
+SAM Cloud에 저장
+
+Open it on any computer, backed up every night, alone or with your team. From {} a month.
+어느 컴퓨터에서나 열고, 매일 밤 백업되며, 혼자서도 팀과도 쓸 수 있습니다. 월 {}부터.
+
+Save as an XER file
+XER 파일로 저장
+
+Opens in SAM and in other scheduling programs.
+SAM과 다른 공정 관리 프로그램에서 열립니다.
 
 Install for free
 무료 설치
 
-Windows and Mac. Your project comes along.
-Windows 및 Mac. 프로젝트도 함께 옮겨집니다.
-
-Subscribe
-구독
-
-Your whole team on one schedule.
-팀 전체가 하나의 공정표를 사용합니다.
-
-Keep working in the browser
-브라우저에서 계속 작업
-
-Save your project
-프로젝트 저장
-
-Take it with you. It stays in this browser too.
-가져가십시오. 이 브라우저에도 남습니다.
-
 Windows and Mac. Your project downloads with it.
 Windows 및 Mac. 프로젝트가 함께 다운로드됩니다.
-
-Bring it into your team's own server.
-팀 자체 서버로 가져가십시오.
 
 Not now
 나중에
 
+Open {}?
+{}을(를) 여시겠습니까?
+
+It takes the place of your project. This browser keeps one at a time.
+현재 프로젝트를 대신합니다. 이 브라우저는 한 번에 하나만 보관합니다.
+
+Save mine, then open it
+내 프로젝트를 저장한 뒤 열기
+
+Yours downloads as an XER file.
+내 프로젝트는 XER 파일로 다운로드됩니다.
+
+Open it
+열기
+
+Your project is removed from this browser.
+내 프로젝트가 이 브라우저에서 제거됩니다.
+
+Keep my project open
+내 프로젝트를 열어 두기
+
 Connect an AI agent
 AI 에이전트 연결
 
-Connecting an AI agent comes with the free app or your team's cloud.
-AI 에이전트 연결은 무료 앱이나 팀 클라우드에서 제공됩니다.
+Work on your schedule with Claude, ChatGPT or Cursor.
+Claude, ChatGPT 또는 Cursor와 함께 일정을 작업하세요.
+
+Get SAM Cloud
+SAM Cloud 시작하기
+
+Sign in from your AI app, with nothing to set up. From {} a month.
+AI 앱에서 로그인하면 되고 설정할 것이 없습니다. 월 {}부터.
 
 Use an agent on your computer.
 컴퓨터의 에이전트를 사용하십시오.
 
-See plans
-요금제 보기
+{} comes with the full SAM
+{}: 전체 SAM에서 제공
 
-Connect an app to your team's cloud.
-팀 클라우드에 앱을 연결하십시오.
+Have it in SAM Cloud, or free on your own computer.
+SAM Cloud에서, 또는 내 컴퓨터에서 무료로 사용하세요.
+
+Your projects on any computer, backed up every night. From {} a month.
+어느 컴퓨터에서나 프로젝트를 열고, 매일 밤 백업됩니다. 월 {}부터.
+
+Windows and Mac. You make your own backups.
+Windows와 Mac. 백업은 직접 합니다.
 
 {} comes with the app
 {}은(는) 앱에서 제공됩니다
@@ -23619,23 +23640,35 @@ Install SAM to use this feature on your computer.
 Windows and Mac, free.
 Windows 및 Mac, 무료.
 
-{} comes with a subscription
-{}은(는) 구독에서 제공됩니다
+{} comes with SAM Cloud
+{}: SAM Cloud에서 제공
 
-A subscription gives your team one shared place for its schedules, lists and settings.
-구독하면 팀이 공정표, 목록, 설정을 함께 쓰는 하나의 공간을 사용합니다.
+One place for your schedules, your team and your settings.
+일정, 팀, 설정을 한곳에.
 
-From CA$19 a month.
-월 CA$19부터.
+For one person or a whole team. From {} a month.
+한 사람도, 팀 전체도. 월 {}부터.
 
 My project
 내 프로젝트
 
-Try-out · your work is kept in this browser
-체험판 · 작업은 이 브라우저에 보관됩니다
+Open your own file
+내 파일 열기
+
+Only this browser keeps your project.
+프로젝트가 이 브라우저에만 보관되어 있습니다.
+
+This is a sample schedule. Your own file stays on your computer.
+샘플 일정입니다. 내 파일은 내 컴퓨터에 그대로 있습니다.
+
+{} was downloaded.
+{} 파일을 다운로드했습니다.
 
 Your project could not be downloaded: {}
 프로젝트를 다운로드할 수 없습니다: {}
+
+Your project could not go along: {}
+프로젝트를 함께 가져갈 수 없습니다: {}
 
 User fields for projects, WBS, resources, resource assignments, activity steps, step templates, issues, project risks, activity expenses, work products and documents. Types: Text, Indicator, Integer, Number, Cost, Start date and Finish date. Values are kept exactly as typed. At most 64 fields per area and 1000 values per project. Formulas and indicator conditions are not available. Enterprise fields come from the workspace list; the project keeps its own copy of each field it uses.
 프로젝트, WBS, 자원, 자원 배정, 액티비티 단계, 단계 템플릿, 이슈, 프로젝트 리스크, 액티비티 경비, 작업 산출물 및 문서의 사용자 필드입니다. 유형: 텍스트, 지표, 정수, 숫자, 비용, 시작일, 종료일. 값은 입력한 그대로 보관합니다. 영역당 최대 64개 필드, 프로젝트당 1000개 값입니다. 수식과 지표 조건은 사용할 수 없습니다. 전사 필드는 작업공간 목록에서 오며, 프로젝트는 사용하는 각 필드의 사본을 보관합니다.
@@ -24302,6 +24335,9 @@ This workspace has no saved projects yet. Create one first.
 
 Open a shared project…
 공유 프로젝트 열기…
+
+Your schedules on any computer, backed up every night, alone or with your team.
+어느 컴퓨터에서나 일정을 열고, 매일 밤 백업되며, 혼자서도 팀과도 쓸 수 있습니다.
 
 Turn this window off in Edit > User Preferences > Application.
 이 창은 편집 > 사용자 환경 설정 > 애플리케이션에서 끌 수 있습니다.
@@ -26343,8 +26379,14 @@ Check Another File
 Open SAM in Your Browser
 브라우저에서 SAM 열기
 
-Want to fix it? SAM Scheduler is free. Import this file there.
-고치고 싶으신가요? SAM Scheduler는 무료입니다. 거기에서 이 파일을 가져오세요.
+Open This Schedule in SAM
+SAM에서 이 일정 열기
+
+SAM Cloud shows you when a check starts to fail
+검사가 실패하기 시작하면 SAM Cloud가 보여 줍니다
+
+Every project on one page: when it finishes, how that moved, and which checks newly fail. Open your schedules on any computer, backed up every night.
+모든 프로젝트를 한 페이지에: 언제 끝나는지, 얼마나 움직였는지, 어떤 검사가 새로 실패하는지 볼 수 있습니다. 일정은 어느 컴퓨터에서나 열 수 있고 매일 밤 백업됩니다.
 
 This file could not be checked
 이 파일은 점검할 수 없었습니다
@@ -49485,6 +49527,9 @@ Cannot finish the archive: {}
 SAM XLSX
 SAM XLSX
 
+Control characters, which no workbook can hold, were left out. Cells: {}, the first one {}.
+통합 문서에 넣을 수 없는 제어 문자는 뺐습니다. 셀: {}개, 첫 번째는 {}입니다.
+
 XLSX: {}
 XLSX: {}
 
@@ -49515,8 +49560,8 @@ Table {} has an empty or control-character field name
 Table {} cell {}: more values than fields
 테이블 {} 셀 {}: 필드보다 값이 많습니다
 
-Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
-테이블 {} 셀 {}: 제어 문자 또는 {}자를 넘는 내용은 워크시트 셀에 담을 수 없습니다
+Table {} cell {}: more than {} characters cannot be held in a worksheet cell
+테이블 {} 셀 {}: 워크시트 셀에는 {}자를 넘게 넣을 수 없습니다
 
 SAM's subjects layout (one worksheet per subject, display titles in row 1, the _SAM sheet maps worksheets to XER tables); modelled on the columns of other Excel exports but not their layout, and no compatibility claim is made.
 SAM의 주제 레이아웃(주제당 워크시트 하나, 1행에 표시 제목, _SAM 시트가 워크시트를 XER 테이블에 대응)입니다. 다른 Excel 내보내기의 열을 본떴으나 레이아웃은 아니며 호환성을 보장하지 않습니다.
@@ -51174,11 +51219,23 @@ WBS 위치 1개
 A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
 강제 제약조건(강제 시작, 강제 종료, 지정일 착수, 지정일 종료)은 로직을 무시하고 액티비티를 날짜에 고정하므로, 그 앞의 지연이 이후 날짜에 나타나지 않습니다.
 
+A subscription gives your team one shared place for its schedules, lists and settings.
+구독하면 팀이 공정표, 목록, 설정을 함께 쓰는 하나의 공간을 사용합니다.
+
+Bring it into your team's own server.
+팀 자체 서버로 가져가십시오.
+
 Compared with: nothing (the first submission)\n
 비교 대상: 없음(첫 제출)\n
 
 Compared with: {}, data date {}\n
 비교 대상: {}, 데이터 기준일 {}\n
+
+Connect an app to your team's cloud.
+팀 클라우드에 앱을 연결하십시오.
+
+Connecting an AI agent comes with the free app or your team's cloud.
+AI 에이전트 연결은 무료 앱이나 팀 클라우드에서 제공됩니다.
 
 Data date: {}\n
 데이터 기준일: {}\n
@@ -51192,8 +51249,23 @@ Every saved version of this project on the server, newest first. This window onl
 Finishing later than the baseline finish
 기준공정 종료일보다 늦게 종료
 
+From CA$19 a month.
+월 CA$19부터.
+
 Held by
 보유자
+
+In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
+브라우저 체험판에서는 작업이 진행되는 대로 이 브라우저에 보관됩니다. 파일로 저장하려면 무료 SAM을 설치하거나 구독하십시오.
+
+Keep this project on your computer, or share it with your team.
+이 프로젝트를 컴퓨터에 보관하거나 팀과 공유하십시오.
+
+Keep working in the browser
+브라우저에서 계속 작업
+
+Make it yours
+나만의 프로젝트로 만들기
 
 Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
 먼저 데이터 기준일을 {}(으)로 옮기십시오. 시트의 진도가 그 날짜까지입니다. 같은 변경 검토에 들어가며, 그 후 일정을 계산하십시오(F9).
@@ -51249,11 +51321,26 @@ Schedule Health runs the 14 standard schedule checks on the open project as it i
 Schedule Health: {}\n
 공정표 건전성: {}\n
 
+See SAM Cloud
+SAM Cloud 보기
+
+See plans
+요금제 보기
+
 Showing the newest {} versions.
 최신 버전 {}개를 표시합니다.
 
 Submission Pack {}\n
 제출 패키지 {}\n
+
+Subscribe
+구독
+
+Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
+테이블 {} 셀 {}: 제어 문자 또는 {}자를 넘는 내용은 워크시트 셀에 담을 수 없습니다
+
+Take it with you. It stays in this browser too.
+가져가십시오. 이 브라우저에도 남습니다.
 
 The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
 시트의 실제 시작이 {}이므로 아직 이 잔여를 받을 수 없습니다. 조치 방법은 실제 시작 행을 참조하십시오.
@@ -51273,8 +51360,26 @@ The request stopped before the server answered. Close this window and open it ag
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 이 버전: 자원 투입량 및 단가와 액티비티 자원 비용의 기간별 잔여 자원 비용, 별도의 자원 평준화 미리 보기/확정/내보내기/복구, 프로젝트, WBS, 액티비티, 부호 있는 작업 시간 래그를 가진 FS/SS/FF/SF 연관관계, 주간 근무 교대조와 명시적 날짜별 재정의, 날짜와 여유, 리비전 이력, 로컬 백업, SAM 프로젝트/CSV 교환, 원본 파일을 보관하는 XER 가져오기, XER 내보내기.
 
+Try-out · your work is kept in this browser
+체험판 · 작업은 이 브라우저에 보관됩니다
+
 WBS {}{}
 WBS {}{}
+
+Want to fix it? SAM Scheduler is free. Import this file there.
+고치고 싶으신가요? SAM Scheduler는 무료입니다. 거기에서 이 파일을 가져오세요.
+
+Windows and Mac. Your project comes along.
+Windows 및 Mac. 프로젝트도 함께 옮겨집니다.
+
+Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
+내 프로젝트가 열려 있습니다. 작업하는 동안 SAM이 이 브라우저에 보관합니다. 다른 곳에 보관하려면 무료 SAM을 설치하거나 구독하십시오.
+
+Your whole team on one schedule.
+팀 전체가 하나의 공정표를 사용합니다.
+
+Your work is kept in this browser as you go. Save as an XER file to keep it anywhere else.
+작업 내용은 이 브라우저에 계속 보관됩니다. 다른 곳에 두려면 XER 파일로 저장하세요.
 
 calendar days with hours of their own ({})
 별도 근무시간이 있는 달력 날짜 ({})
@@ -51288,6 +51393,9 @@ expected finish, suspend, resume and external dates ({})
 expenses ({})
 경비 ({})
 
+the published 14-point standard
+공표된 14개 항목 표준
+
 {} It is {} now.
 {} 현재는 {}입니다.
 
@@ -51299,6 +51407,9 @@ expenses ({})
 
 {} It is {} now: the finish moved {} {} later.
 {} 현재는 {}이며 종료일이 {} {} 늦어졌습니다.
+
+{} comes with a subscription
+{}은(는) 구독에서 제공됩니다
 
 {} dates and durations
 날짜 및 기간 {}개

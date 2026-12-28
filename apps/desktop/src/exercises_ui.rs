@@ -484,6 +484,9 @@ impl App {
         if let Some(Ok(exercises)) = heard(&mut self.exercises.answer) { self.exercises.exercises = Some(exercises); }
     }
 
+    /// Exercises to open, not only the right to give some out: the administrator of a new server has none yet.
+    pub(crate) fn exercises_to_open(&self) -> bool { self.exercises.exercises.as_ref().is_some_and(|e| !e.exercises.is_empty()) }
+
     pub(crate) fn has_exercises(&self) -> bool { self.exercises.exercises.as_ref().is_some_and(|e| e.teacher || !e.exercises.is_empty()) }
 
     pub(crate) fn exercises_window(&self, origin: String) -> Window {

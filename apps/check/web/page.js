@@ -12,11 +12,13 @@ function begin() {
 }
 const ask = (what, more = {}, hand = []) => new Promise((ok, no) => { waiting.set(++count, { ok, no }); worker.postMessage({ n: count, ask: what, ...more }, hand); });
 const say = (text) => words[text] ?? text;
+const title = document.title;
 
 function speak({ words: said, language }) {
   words = said; document.documentElement.lang = language; at('language').value = language;
   for (const node of document.querySelectorAll('[data-t]')) node.textContent = say(node.dataset.t);
-  document.title = `${say('Check your schedule')} | Sam&Sain`;
+  // English keeps the page's own title, the one search engines show.
+  document.title = language === 'en' ? title : `${say('Check your schedule')} | Sam&Sain`;
 }
 
 async function check(bytes, project) {
@@ -36,7 +38,7 @@ function results() {
   at('name').textContent = last.name || last.id; at('line').textContent = last.line; at('activities').textContent = last.activities; at('data-date').textContent = last.data_date; at('finish').textContent = last.finish ?? '-';
   at('unscheduled').hidden = !last.unscheduled; at('unscheduled').textContent = last.unscheduled ?? ''; at('footer').textContent = last.footer;
   const by = new Map(last.checks.map((one) => [one.number, one])); const first = last.first.slice(0, 3).map((n) => by.get(n));
-  at('first-title').textContent = say(first.length ? 'Fix these first' : 'Nothing fails');
+  at('first-title').textContent = say(first.length ? 'Fix these first' : 'Nothing fails'); at('fix').textContent = say(goes() ? 'Open This Schedule in SAM' : 'Open SAM in Your Browser'); at('cloud').textContent = say(goes() ? 'Save to SAM Cloud' : 'Get SAM Cloud');
   at('first').replaceChildren(...first.map((one) => { const card = make('article'); const found = make('p'); found.append(make('span', [one.found, one.result].filter(Boolean).join(' · '), 'bad'), ` (${one.target})`); card.append(make('h3', one.name), found, make('p', one.fix)); return card; }));
   at('checks').replaceChildren(...last.checks.map((one) => {
     const row = make('tr'), name = make('td'); name.append(make('b', `${one.number}. ${one.name}`), make('small', one.why ?? one.what));
@@ -54,6 +56,23 @@ function results() {
 async function take(given, name) { if (!given) return; file = { bytes: given, name }; await check(given); }
 const pick = async (chosen) => chosen && take(await chosen.arrayBuffer(), chosen.name);
 
+// The checked file goes along to SAM or to SAM Cloud's pages, which have this same address: it waits in this browser and is sent nowhere.
+// SAM's own notes are there too (apps/desktop/src/tryout.rs, LEFT_FOR_SAM and LEFT_FOR_THE_CLOUD).
+const leave = (key, value) => new Promise((ok) => {
+  try {
+    const db = indexedDB.open('sam-tryout', 1); db.onupgradeneeded = () => db.result.createObjectStore('kv'); db.onerror = () => ok(false);
+    db.onsuccess = () => { const put = db.result.transaction('kv', 'readwrite'); put.objectStore('kv').put(value, key); put.oncomplete = () => { db.result.close(); ok(true); }; put.onabort = () => ok(false); };
+  } catch { ok(false); }
+});
+// SAM opens an XER file with one project by itself; anything else is brought in there with File > Import.
+const goes = () => !!last?.checks && !file.project && /\.xer$/i.test(file.name);
+async function go(event, key) {
+  if (!goes() || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault(); const to = event.currentTarget.href;
+  const left = await leave(key, { file: file.name, id: last.id, name: last.name || last.id, activities: Number.parseInt(last.activities, 10) || 0, at: new Date().toISOString(), bytes: new Uint8Array(file.bytes) });
+  location.href = left && key === 'bring' ? `${to}#with-schedule` : to;
+}
+
 const report = async (format) => new Blob([await ask('report', { format })], { type: format === 'html' ? 'text/html' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 async function save(format) {
   const link = make('a'); link.href = URL.createObjectURL(await report(format)); link.download = `${(last.id || 'schedule').replace(/[^\w.-]+/g, '-')} schedule check.${format}`; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
@@ -70,6 +89,7 @@ const started = ask('start', { locale: navigator.languages?.[0] ?? navigator.lan
 at('language').onchange = async ({ target }) => { speak(await ask('speak', { code: target.value })); if (last?.checks && !at('results').hidden) check(file.bytes, file.project); };
 at('file').onchange = ({ target }) => { pick(target.files[0]); target.value = ''; };
 at('example').onclick = async () => take(await (await fetch(new URL('./example.xer', import.meta.url))).arrayBuffer(), 'example.xer');
+at('fix').onclick = (e) => go(e, 'open'); at('cloud').onclick = (e) => go(e, 'bring');
 at('print').onclick = print; at('save').onclick = () => save('html'); at('excel').onclick = () => save('xlsx');
 for (const button of document.querySelectorAll('[data-again]')) button.onclick = () => { show('give'); at('file').focus(); };
 // A file may be dropped anywhere on the page, also over the results of the one before.

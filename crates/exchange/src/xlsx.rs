@@ -113,6 +113,60 @@ pub(crate) fn bad_text(value: &str) -> bool {
     value.chars().any(|c| c.is_control() && !matches!(c, '\n' | '\r' | '\t' | '\u{7f}'))
 }
 
+/// The text as a worksheet cell can hold it: without the control characters no workbook can store.
+pub(crate) fn worksheet_text(value: &str) -> std::borrow::Cow<'_, str> {
+    if bad_text(value) { value.chars().filter(|c| !bad_text(c.encode_utf8(&mut [0; 4]))).collect::<String>().into() } else { value.into() }
+}
+
+/// The cells that lost control characters on the way into a workbook, for the export's report.
+#[derive(Debug, Default)]
+pub(crate) struct LeftOut {
+    cells: usize,
+    first: Option<String>,
+}
+impl LeftOut {
+    /// The text the cell gets; counts it when something was left out.
+    pub(crate) fn text<'a>(&mut self, table: &str, at: &str, value: &'a str) -> std::borrow::Cow<'a, str> {
+        if bad_text(value) {
+            self.cells += 1;
+            self.first.get_or_insert_with(|| format!("{table} {at}"));
+        }
+        worksheet_text(value)
+    }
+    pub(crate) fn note(&self) -> Option<String> {
+        self.first.as_ref().map(|first| format!("Control characters, which no workbook can hold, were left out. Cells: {}, the first one {first}.", self.cells))
+    }
+}
+
+/// How wide a sheet's columns must be to read what they hold, between 8 and 60 letters.
+#[derive(Default)]
+pub(crate) struct Widths(Vec<usize>);
+impl Widths {
+    const MOST: usize = 60;
+    /// The letters' room: a Chinese, Japanese or Korean one takes two.
+    fn of(text: &str) -> usize {
+        text.lines().map(|line| line.chars().map(|c| if matches!(c as u32, 0x1100..=0x115F | 0x2E80..=0xA4CF | 0xAC00..=0xD7A3 | 0xF900..=0xFAFF | 0xFE30..=0xFE6F | 0xFF00..=0xFF60) { 2 } else { 1 }).sum()).max().unwrap_or(0)
+    }
+    pub(crate) fn too_long(text: &str) -> bool {
+        Self::of(text) > Self::MOST
+    }
+    /// A row with one text only is a title or a note: it runs on over the empty cells beside it.
+    pub(crate) fn row<T: AsRef<str>>(&mut self, cells: &[T]) {
+        if cells.iter().filter(|c| !c.as_ref().is_empty()).count() < 2 {
+            return;
+        }
+        if self.0.len() < cells.len() {
+            self.0.resize(cells.len(), 0);
+        }
+        for (width, cell) in self.0.iter_mut().zip(cells) {
+            *width = (*width).max(Self::of(cell.as_ref()).min(Self::MOST));
+        }
+    }
+    pub(crate) fn columns(&self) -> impl Iterator<Item = (usize, f64)> + '_ {
+        self.0.iter().enumerate().map(|(column, width)| (column, (*width).max(6) as f64 + 2.0))
+    }
+}
+
 fn column_letters(mut column: usize) -> String {
     let mut letters = Vec::new();
     loop {
@@ -133,18 +187,22 @@ pub(crate) fn xlsx_error(e: impl std::fmt::Display) -> String {
     format!("XLSX: {e}")
 }
 
+/// A workbook's bytes, its sheets, its number, text and blank cells, and what was left out.
+pub(crate) type Written = (Vec<u8>, Vec<SheetReport>, [usize; 3], LeftOut);
+
 /// Write the header and tables as a workbook (tables layout), for the tests.
 #[cfg(test)]
-fn tables_to_xlsx(header: &[String], tables: &[Table]) -> Result<(Vec<u8>, Vec<SheetReport>, [usize; 3])> {
+fn tables_to_xlsx(header: &[String], tables: &[Table]) -> Result<Written> {
     tables_to_xlsx_layout(header, tables, false)
 }
 
 /// The same, in the tables layout (`subjects` false) or the subjects layout (true; see `xlsx_subjects`).
-pub(crate) fn tables_to_xlsx_layout(header: &[String], tables: &[Table], subjects: bool) -> Result<(Vec<u8>, Vec<SheetReport>, [usize; 3])> {
+pub(crate) fn tables_to_xlsx_layout(header: &[String], tables: &[Table], subjects: bool) -> Result<Written> {
     if tables.len() + 1 > MAX_SHEETS {
         return Err(format!("The XER has {} tables; a SAM workbook holds at most {}", tables.len(), MAX_SHEETS - 1));
     }
     let mut counts = [0usize; 3]; // number, text, blank
+    let mut left_out = LeftOut::default();
     let mut workbook = Workbook::new();
     // A fixed creation time, so the same XER always gives the same workbook bytes.
     let created = ExcelDateTime::from_ymd(2000, 1, 1).map_err(xlsx_error)?;
@@ -203,7 +261,13 @@ pub(crate) fn tables_to_xlsx_layout(header: &[String], tables: &[Table], subject
             let shown = layout.as_ref().map_or(field.as_str(), |l| l.titles[c].as_str());
             sheet.write_string(0, c as u16, shown).map_err(xlsx_error)?;
         }
+        let mut widths = Widths::default();
+        match layout {
+            Some(layout) => widths.row(&layout.titles),
+            None => widths.row(&table.fields),
+        }
         for (r, row) in table.rows.iter().enumerate() {
+            widths.row(row);
             for (c, value) in row.iter().enumerate() {
                 let at = address(r + 1, c);
                 if c >= table.fields.len() && !value.is_empty() {
@@ -213,13 +277,11 @@ pub(crate) fn tables_to_xlsx_layout(header: &[String], tables: &[Table], subject
                     counts[2] += 1;
                     continue;
                 }
-                if bad_text(value) || value.chars().count() > MAX_CELL_CHARS {
-                    return Err(format!(
-                        "Table {} cell {at}: a control character or more than {MAX_CELL_CHARS} characters cannot be held in a worksheet cell",
-                        table.name
-));
+                let value = left_out.text(&table.name, &at, value);
+                if value.chars().count() > MAX_CELL_CHARS {
+                    return Err(format!("Table {} cell {at}: more than {MAX_CELL_CHARS} characters cannot be held in a worksheet cell", table.name));
                 }
-                if let Some(number) = exact_number(value) {
+                if let Some(number) = exact_number(&value) {
                     sheet.write_number(r as u32 + 1, c as u16, number).map_err(xlsx_error)?;
                     counts[0] += 1;
                 } else {
@@ -229,10 +291,13 @@ pub(crate) fn tables_to_xlsx_layout(header: &[String], tables: &[Table], subject
                 }
             }
         }
+        for (column, width) in widths.columns() {
+            sheet.set_column_width(column as u16, width).map_err(xlsx_error)?;
+        }
         sheets.push(SheetReport { name: sheet_name.to_owned(), columns: table.fields.len(), rows: table.rows.len() });
     }
     let bytes = workbook.save_to_buffer().map_err(xlsx_error)?;
-    Ok((bytes, sheets, counts))
+    Ok((bytes, sheets, counts, left_out))
 }
 
 /// XER bytes (UTF-8 or Windows-1252, as the XER exporters write them) to a workbook.
@@ -254,7 +319,7 @@ fn export_layout(xer: &[u8], subjects: bool) -> Result<XlsxExport> {
     };
     // The release stamp is checked against the same table every import uses.
     crate::project_import::known_version(&document.header[1])?;
-    let (bytes, sheets, counts) = tables_to_xlsx_layout(&document.header, &document.tables, subjects)?;
+    let (bytes, sheets, counts, left_out) = tables_to_xlsx_layout(&document.header, &document.tables, subjects)?;
     let mut notes = vec![if subjects {
         "SAM's subjects layout (one worksheet per subject, display titles in row 1, the _SAM sheet maps worksheets to XER tables); modelled on the columns of other Excel exports but not their layout, and no compatibility claim is made.".to_owned()
     } else {
@@ -263,6 +328,7 @@ fn export_layout(xer: &[u8], subjects: bool) -> Result<XlsxExport> {
     if encoding == "windows1252" {
         notes.push("The XER was Windows-1252; the workbook holds Unicode text, and importing it back gives a UTF-8 XER.".into());
     }
+    notes.extend(left_out.note());
     let report = XlsxExportReport {
         profile: if subjects { PROFILE_SUBJECTS } else { PROFILE },
         source_sha256: sam_domain::sha256(xer),
@@ -551,7 +617,10 @@ mod tests {
     fn export_refuses_control_characters_and_oversize_cells() {
         let table = |value: &str| Table { name: "TASK".into(), fields: vec!["task_id".into()], rows: vec![vec![value.to_owned()]] };
         let header: Vec<String> = vec!["ERMHDR".into(), "22.12".into()];
-        assert!(tables_to_xlsx(&header, &[table("a\u{1}b")]).unwrap_err().contains("control character"));
+        // A control character is left out and said; the rest of the text is there.
+        let (bytes, _, _, left_out) = tables_to_xlsx(&header, &[table("a\u{1}b")]).unwrap();
+        assert_eq!(left_out.note().unwrap(), "Control characters, which no workbook can hold, were left out. Cells: 1, the first one TASK A2.");
+        assert!(to_xer(&bytes).unwrap().xer.windows(2).any(|w| w == b"ab"));
         // r19-cli: calendar data holds line breaks and the delete character; both are ordinary text in a cell.
         assert!(tables_to_xlsx(&header, &[table("a\u{7f}b\r\nc\td")]).is_ok());
         assert!(tables_to_xlsx(&header, &[table(&"x".repeat(MAX_CELL_CHARS + 1))]).is_err());
@@ -590,7 +659,7 @@ mod tests {
 .map(|t| Table { name: t.name.clone(), fields: t.fields.clone(), rows: t.rows.clone() })
 .collect();
             edit(&mut tables);
-            let (bytes, _, _) = tables_to_xlsx_layout(&document.header, &tables, true)?;
+            let (bytes, ..) = tables_to_xlsx_layout(&document.header, &tables, true)?;
             Ok(bytes)
         };
         // A table whose field holds a name the title table does not know is shown by that name and imports.

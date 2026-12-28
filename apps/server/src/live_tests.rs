@@ -2,7 +2,7 @@
 use super::*;
 
 fn arrival(account: &str, full: bool) -> Arrival {
-    Arrival { account: account.into(), name: account.into(), profile: "Editor".into(), access: "view".into(), can_edit: true, full, guest: false, link: false, digest: [account.len() as u8; 32], revision: 4 }
+    Arrival { account: account.into(), name: account.into(), profile: "Editor".into(), access: "view".into(), can_edit: true, full, guest: false, comments: true, link: false, digest: [account.len() as u8; 32], revision: 4 }
 }
 
 fn heard(lines: &mut mpsc::Receiver<Arc<str>>) -> Vec<Event> {
@@ -28,7 +28,13 @@ fn everybody_hears_who_comes_and_goes_and_each_has_a_colour() {
     hub.leave("P", ann);
     assert_eq!(names(&heard(&mut to_ben)[0]), [("benno".into(), 1)]);
     let (_, mut to_dee) = hub.enter("P", arrival("dee-dee", true)).unwrap();
-    assert_eq!(names(&heard(&mut to_dee)[0]), [("benno".into(), 1), ("dee-dee".into(), 0)], "the free colour is used again");
+    assert_eq!(names(&heard(&mut to_dee)[0]), [("benno".into(), 1), ("dee-dee".into(), 2)], "ann may come back, so a colour nobody had");
+    // Ann comes back in the same colour. So does Ben, whose old connection the server has not given up yet.
+    let (_, mut to_ann) = hub.enter("P", arrival("ann", true)).unwrap();
+    assert_eq!(names(&heard(&mut to_ann)[0]).last(), Some(&("ann".into(), 0)));
+    let (again, mut to_ben) = hub.enter("P", arrival("benno", true)).unwrap();
+    assert_eq!(names(&heard(&mut to_ben)[0]).last(), Some(&("benno".into(), 1)));
+    hub.leave("P", again);
     hub.leave("P", ben);
     assert!(hub.busy());
 }
@@ -69,6 +75,21 @@ fn a_save_is_told_once_and_a_connection_that_cannot_keep_up_is_ended() {
     // Ben's app stops reading while ann goes on.
     for n in 0..=BEHIND as u32 { hub.moved("P", &[3; 32], Move { id: ann, place: Place { activity: Some(format!("A{n}")), ..Default::default() } }); }
     assert_eq!(hub.seats().len(), 1);
+}
+
+#[test]
+fn a_comment_is_told_to_those_who_may_read_them_and_not_as_news_to_who_wrote_it() {
+    let hub = Hub::default();
+    let (_, mut to_ann) = hub.enter("P", arrival("ann", true)).unwrap();
+    let (_, mut to_ben) = hub.enter("P", arrival("benno", true)).unwrap();
+    let (_, mut to_guest) = hub.enter("P", Arrival { guest: true, comments: false, ..arrival("guest", false) }).unwrap();
+    for lines in [&mut to_ann, &mut to_ben, &mut to_guest] { heard(lines); }
+    hub.talked("P", "A2020", "ann", Some("Ann Lee".into()));
+    hub.talked("Q", "A2020", "ann", Some("Ann Lee".into()));
+    let talk = Talk { activity: "A2020".into(), name: Some("Ann Lee".into()), you: false };
+    assert_eq!(heard(&mut to_ben), [Event::Talked(talk.clone())]);
+    assert_eq!(heard(&mut to_ann), [Event::Talked(Talk { you: true, ..talk })]);
+    assert_eq!(heard(&mut to_guest), []);
 }
 
 #[test]

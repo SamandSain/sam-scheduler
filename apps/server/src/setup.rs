@@ -122,8 +122,9 @@ pub(crate) fn parse_setup_arguments(args: &[&str]) -> Result<SetupArguments, Str
     Ok(SetupArguments { administrator, password_file })
 }
 
-/// The password from the file (without its final line break) or, with no file, from one line of standard input.
-pub(crate) fn read_password(file: Option<&Path>) -> Result<String, String> {
+/// The password of `account` from the file (without its final line break) or, with no file, typed at the terminal without showing
+/// it, or from one line of standard input when that is not a terminal.
+pub(crate) fn read_password(file: Option<&Path>, account: &str) -> Result<String, String> {
     let text = match file {
         // The shared reader accepts UTF-8 and UTF-16 with a byte-order mark (Windows PowerShell writes both).
         Some(file) => {
@@ -132,16 +133,33 @@ pub(crate) fn read_password(file: Option<&Path>) -> Result<String, String> {
         }
         None => {
             let input = std::io::stdin();
-            if input.is_terminal() {
-                println!("Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.");
-            }
+            if input.is_terminal() { return typed_password(account, sam_service_host::read_hidden); }
             let mut line = String::new();
             input.lock().read_line(&mut line).map_err(|error| format!("The password could not be read from standard input: {error}"))?;
             line
         }
     };
+    accepted(&text)
+}
+
+/// Asks for a new password at the terminal: twice, because nothing is shown, and again when the two differ or it is too short.
+fn typed_password(account: &str, mut ask: impl FnMut(&str) -> std::io::Result<String>) -> Result<String, String> {
+    let mut ask = |prompt: &str| ask(prompt).map_err(|error| format!("The password could not be read from the terminal: {error}"));
+    let mut wrong = String::new();
+    for _ in 0..3 {
+        if !wrong.is_empty() { eprintln!("{wrong}"); }
+        match accepted(&ask(&format!("New password for {account}, at least 15 characters (nothing is shown as you type): "))?) {
+            Err(why) => wrong = why,
+            Ok(password) if ask("The same password once more: ")? == password => return Ok(password),
+            Ok(_) => wrong = "The two passwords are not the same.".into(),
+        }
+    }
+    Err(wrong)
+}
+
+fn accepted(text: &str) -> Result<String, String> {
     // A leading byte-order mark (Windows PowerShell 5.1 writes one with -Encoding UTF8) is not part of the password.
-    let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     let password = text.strip_suffix('\n').unwrap_or(text);
     let password = password.strip_suffix('\r').unwrap_or(password);
     if password.is_empty() { return Err("The password is empty.".into()); }
@@ -247,7 +265,7 @@ pub(crate) async fn set_password(name: &str, file: Option<&Path>) -> Result<(), 
             }
         }
     };
-    let hash = store.passwords.prepare(read_password(file).map_err(Failure::Invalid)?).await?;
+    let hash = store.passwords.prepare(read_password(file, &id).map_err(Failure::Invalid)?).await?;
     let mut client = store.pool().get().await?;
     let tx = client.transaction().await?;
     tx.query_one("SELECT pg_advisory_xact_lock($1)", &[&crate::accounts::ACCOUNT_LOCK]).await?;
@@ -267,7 +285,7 @@ pub(crate) async fn setup(arguments: SetupArguments) -> Result<(), Failure> {
     // What can be refused without a database is refused first.
     // A file that cannot be used is refused only when a password is needed: on a server that already has an administrator
     // setup reads no password, so it says it is already set up.
-    let password = arguments.password_file.as_deref().map(|file| read_password(Some(file)));
+    let password = arguments.password_file.as_deref().map(|file| read_password(Some(file), &arguments.administrator));
     println!("SAM server setup");
     match settings::file_used() {
         Some(file) => println!("  Settings file: {}", file.display()),
@@ -294,7 +312,7 @@ pub(crate) async fn setup(arguments: SetupArguments) -> Result<(), Failure> {
     match administrator_exists(&store).await? {
         Some(existing) => println!("  First administrator: already set up ({existing}). Nothing was changed; no password was read."),
         None => {
-            let password = match password { Some(password) => password.map_err(Failure::Invalid)?, None => read_password(None).map_err(Failure::Invalid)? };
+            let password = match password { Some(password) => password.map_err(Failure::Invalid)?, None => read_password(None, &arguments.administrator).map_err(Failure::Invalid)? };
             if create_first_administrator(&store, &arguments.administrator, password).await? {
                 println!("  First administrator: made the account {} with the password you gave. Sign in with it from the desktop (File > Open Shared Project...).", arguments.administrator);
             } else {
@@ -514,7 +532,7 @@ pub(crate) fn new_certificate(certificate: &Path, key: &Path, hosts: &[&str]) ->
 
 #[cfg(test)]
 mod password_file_tests {
-    use super::read_password;
+    use super::{read_password, typed_password};
 
     /// A password file saved with a UTF-8 byte-order mark (Windows PowerShell 5.1 -Encoding UTF8), with Windows line ends, a
     /// plain line end or none, gives the password as typed.
@@ -523,7 +541,7 @@ mod password_file_tests {
         let file = std::env::temp_dir().join(format!("sam-server-password-bom-{}.txt", std::process::id()));
         for (bytes, label) in [(&b"\xff\xfeB\0o\0m\0A\0d\0m\0i\0n\0P\0a\0s\0s\0w\0o\0r\0d\0-\0R\03\0-\0l\0o\0n\0g\0\r\0\n\0"[..], "UTF-16 with BOM and CRLF"), (&b"\xef\xbb\xbfBomAdminPassword-R3-long\r\n"[..], "BOM and CRLF"), (b"\xef\xbb\xbfBomAdminPassword-R3-long", "BOM, no line end"), (b"BomAdminPassword-R3-long\n", "no BOM")] {
             std::fs::write(&file, bytes).unwrap();
-            assert_eq!(read_password(Some(&file)).unwrap(), "BomAdminPassword-R3-long", "{label}");
+            assert_eq!(read_password(Some(&file), "admin").unwrap(), "BomAdminPassword-R3-long", "{label}");
         }
         std::fs::remove_file(&file).unwrap();
     }
@@ -534,14 +552,30 @@ mod password_file_tests {
         let dir = std::env::temp_dir().join(format!("sam-server-password-rules-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let missing = dir.join("missing.txt");
-        assert!(read_password(Some(&missing)).unwrap_err().contains("could not be read"));
+        assert!(read_password(Some(&missing), "admin").unwrap_err().contains("could not be read"));
         let short = dir.join("short.txt");
         std::fs::write(&short, b"too short\n").unwrap();
-        assert!(read_password(Some(&short)).unwrap_err().contains("at least 15 characters"));
+        assert!(read_password(Some(&short), "admin").unwrap_err().contains("at least 15 characters"));
         let empty = dir.join("empty.txt");
         std::fs::write(&empty, b"\n").unwrap();
-        assert!(read_password(Some(&empty)).unwrap_err().contains("password is empty"));
+        assert!(read_password(Some(&empty), "admin").unwrap_err().contains("password is empty"));
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_typed_password_is_asked_for_twice_and_a_slip_is_asked_again() {
+        let answers = |typed: &[&str]| {
+            let (mut typed, mut asked) = (typed.iter().map(ToString::to_string).collect::<std::collections::VecDeque<_>>(), Vec::new());
+            let got = typed_password("maria", |prompt| { asked.push(prompt.to_owned()); Ok(typed.pop_front().expect("no more questions than answers")) });
+            (got, asked)
+        };
+        let good = "a password of one's own";
+        let (got, asked) = answers(&[good, good]);
+        assert_eq!((got.as_deref(), asked.len()), (Ok(good), 2));
+        assert!(asked[0].contains("maria"), "{asked:?}");
+        assert_eq!(answers(&["too short", good, "a passwort of one's own", good, good]).0.as_deref(), Ok(good));
+        assert!(answers(&[good, "", good, "b", good, "c"]).0.unwrap_err().contains("not the same"), "three tries");
+        assert!(answers(&["", "", ""]).0.unwrap_err().contains("empty"));
     }
 }
 

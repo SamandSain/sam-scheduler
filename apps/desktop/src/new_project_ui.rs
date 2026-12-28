@@ -270,7 +270,7 @@ impl Wizard {
                                 }
                                 #[cfg(target_arch = "wasm32")]
                                 Target::Tryout => {
-                                    let result = crate::tryout::new_project(app, &self.request).map(|()| format!("Created {}.", receipt.project));
+                                    let result = crate::tryout::new_project(app, &self.request).map(|made| if made { format!("Created {}.", receipt.project) } else { String::new() });
                                     (true, Some(result), None)
                                 }
                                 Target::Local(_) => {

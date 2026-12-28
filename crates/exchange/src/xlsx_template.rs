@@ -7,7 +7,7 @@
 //! import. A template is SAM's own idea: it is not a template file, and no parity is claimed.
 use crate::xlsx::{
     META_SHEET, META_TITLE, MAX_CELL_CHARS, MAX_COLUMNS, MAX_DATA_ROWS, MAX_SHEETS, PROFILE_TEMPLATE, SheetReport, XlsxExport, XlsxExportReport,
-    XlsxImport, XlsxImportReport, address, bad_text, cell_text, check_archive, exact_number, xlsx_error,
+    LeftOut, Widths, XlsxImport, XlsxImportReport, address, bad_text, cell_text, check_archive, exact_number, xlsx_error,
 };
 use crate::{Table, TextEncoding, XerDocument};
 use calamine::{Data, Reader, Xlsx, open_workbook_from_rs};
@@ -236,6 +236,7 @@ pub fn export(xer: &[u8], template: &Template) -> Result<XlsxExport> {
         meta.write_string(4 + i as u32, 2, &table.name).map_err(xlsx_error)?;
     }
     let mut sheets = Vec::new();
+    let mut left_out = LeftOut::default();
     for (sheet, table) in used {
         if table.rows.len() > MAX_DATA_ROWS {
             return Err(format!("Table {} has more than {MAX_DATA_ROWS} records", table.name));
@@ -250,7 +251,10 @@ pub fn export(xer: &[u8], template: &Template) -> Result<XlsxExport> {
             }
             ws.write_string(0, c as u16, column.shown(&table.name)).map_err(xlsx_error)?;
         }
+        let mut widths = Widths::default();
+        widths.row(&sheet.columns.iter().map(|c| c.shown(&table.name)).collect::<Vec<_>>());
         for (r, row) in table.rows.iter().enumerate() {
+            widths.row(&positions.iter().map(|pos| pos.and_then(|p| row.get(p)).map_or("", String::as_str)).collect::<Vec<_>>());
             for (c, pos) in positions.iter().enumerate() {
                 let value = pos.and_then(|p| row.get(p)).map_or("", String::as_str);
                 if value.is_empty() {
@@ -258,10 +262,11 @@ pub fn export(xer: &[u8], template: &Template) -> Result<XlsxExport> {
                     continue;
                 }
                 let at = address(r + 1, c);
-                if bad_text(value) || value.chars().count() > MAX_CELL_CHARS {
-                    return Err(format!("Table {} cell {at}: a control character or more than {MAX_CELL_CHARS} characters cannot be held in a worksheet cell", table.name));
+                let value = left_out.text(&table.name, &at, value);
+                if value.chars().count() > MAX_CELL_CHARS {
+                    return Err(format!("Table {} cell {at}: more than {MAX_CELL_CHARS} characters cannot be held in a worksheet cell", table.name));
                 }
-                if let Some(number) = exact_number(value) {
+                if let Some(number) = exact_number(&value) {
                     ws.write_number(r as u32 + 1, c as u16, number).map_err(xlsx_error)?;
                     counts[0] += 1;
                 } else {
@@ -270,8 +275,12 @@ pub fn export(xer: &[u8], template: &Template) -> Result<XlsxExport> {
                 }
             }
         }
+        for (column, width) in widths.columns() {
+            ws.set_column_width(column as u16, width).map_err(xlsx_error)?;
+        }
         sheets.push(SheetReport { name: sheet.sheet_name().to_owned(), columns: sheet.columns.len(), rows: table.rows.len() });
     }
+    notes.extend(left_out.note());
     let bytes = workbook.save_to_buffer().map_err(xlsx_error)?;
     let report = XlsxExportReport {
         profile: PROFILE_TEMPLATE,

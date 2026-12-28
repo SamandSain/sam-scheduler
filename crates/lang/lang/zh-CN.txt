@@ -567,9 +567,6 @@ by {} {} on {}
 {} drives nothing after it
 {} 不驱动其后的任何作业
 
-the published 14-point standard
-已发布的 14 项标准
-
 {}% or less
 不超过 {}%
 
@@ -8100,9 +8097,6 @@ Sort
 Reading the discussion…
 正在读取讨论…
 
-{} comment(s) · {} unread when opened
-{} 条评论 · 打开时 {} 条未读
-
 No comments yet.
 尚无评论。
 
@@ -15561,6 +15555,9 @@ Somebody
 {} changed the project.
 {} 更改了项目。
 
+{} commented on {}.
+{} 评论了 {}。
+
 You
 您
 
@@ -16299,8 +16296,8 @@ Nobody has shared a project with you on this server yet.
 You have no projects here yet. Choose Exercises to start one.
 您在这里还没有项目。请选择“练习”开始。
 
-No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Shared Project...
-此账户没有可打开的共享项目。管理员在“管理 > 项目访问...”中授权，或用“新建共享项目...”创建。
+No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Project...
+此账户没有可打开的共享项目。管理员在“管理 > 项目访问...”中授权，或用“新建项目...”创建。
 
 Select two or more projects to open together.
 请选择两个或更多要一起打开的项目。
@@ -23313,11 +23310,11 @@ What this browser kept for SAM could not be read.
 What this browser kept for SAM was made by another version.
 此浏览器为 SAM 保留的内容由另一版本生成。
 
-Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
-打开的是您自己的项目。您工作期间 SAM 将其保存在此浏览器中。若要保存到其他地方，请免费安装 SAM 或订阅。
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
+您自己的项目已打开。您工作时，SAM 会将其保存在此浏览器中。点击保存即可得到 XER 文件。
 
-In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
-在浏览器试用版中，您的工作随时保存在此浏览器中。若要另存为文件，请免费安装 SAM 或订阅。
+Your work is kept in this browser as you go. Save it to SAM Cloud or as an XER file to keep it anywhere else.
+您的工作会随时保存在此浏览器中。要在其他地方保留，请保存到 SAM Cloud 或存为 XER 文件。
 
 Opening a shared project
 打开共享项目
@@ -23339,6 +23336,21 @@ Using timesheets
 
 Connecting an AI agent
 连接 AI 代理
+
+Publishing a project website
+发布项目网站
+
+Undoing an import
+撤消导入
+
+Importing the organization chart
+导入组织结构图
+
+Copying and deleting projects
+复制和删除项目
+
+Using reflection projects
+使用映像项目
 
 Review Status, then F10 commits the results.
 请审阅“状态”，然后按 F10 提交结果。
@@ -23445,21 +23457,6 @@ Commit keeps
 Managing projects and backups
 管理项目和备份
 
-Undoing an import
-撤消导入
-
-Importing the organization chart
-导入组织结构图
-
-Publishing a project website
-发布项目网站
-
-Copying and deleting projects
-复制和删除项目
-
-Using reflection projects
-使用映像项目
-
 Using the administration settings
 使用管理设置
 
@@ -23487,6 +23484,9 @@ Nothing to refresh: the project is held in this browser.
 Close this browser tab to leave SAM. Your work is kept in this browser.
 关闭此浏览器选项卡即可离开 SAM。您的工作保存在此浏览器中。
 
+{} could not be opened: {}
+无法打开 {}：{}
+
 Created {}. It is kept in this browser as you work.
 已创建 {}。您工作期间它保存在此浏览器中。
 
@@ -23504,9 +23504,6 @@ It is kept in this browser as you work.
 
 The sample holds no project.
 示例中没有项目。
-
-{} could not be opened: {}
-无法打开 {}：{}
 
 {} is open and scheduled. Everything here works on your own copy, kept in this browser.
 {} 已打开并完成进度计算。此处所有操作都在您自己的副本上进行，保存在此浏览器中。
@@ -23559,56 +23556,80 @@ Choose File > Start over again to clear everything this browser keeps for SAM. N
 Clearing what this browser kept…
 正在清除此浏览器保留的内容…
 
-Make it yours
-让它成为您的项目
+Save your project
+保存您的项目
 
-Keep this project on your computer, or share it with your team.
-将此项目保存在您的计算机上，或与团队共享。
+Only this browser keeps it now.
+目前只保存在此浏览器中。
+
+Save to SAM Cloud
+保存到 SAM Cloud
+
+Open it on any computer, backed up every night, alone or with your team. From {} a month.
+可在任何电脑上打开，每晚备份，个人或团队均可使用。每月 {} 起。
+
+Save as an XER file
+另存为 XER 文件
+
+Opens in SAM and in other scheduling programs.
+可在 SAM 和其他进度计划软件中打开。
 
 Install for free
 免费安装
 
-Windows and Mac. Your project comes along.
-支持 Windows 和 Mac。您的项目一同带走。
-
-Subscribe
-订阅
-
-Your whole team on one schedule.
-整个团队使用同一进度计划。
-
-Keep working in the browser
-继续在浏览器中工作
-
-Save your project
-保存您的项目
-
-Take it with you. It stays in this browser too.
-随身带走。它也保留在此浏览器中。
-
 Windows and Mac. Your project downloads with it.
 支持 Windows 和 Mac。您的项目随之下载。
-
-Bring it into your team's own server.
-将其带入您团队自己的服务器。
 
 Not now
 暂不
 
+Open {}?
+打开 {}？
+
+It takes the place of your project. This browser keeps one at a time.
+它将取代您的项目。此浏览器一次只保存一个项目。
+
+Save mine, then open it
+先保存我的，再打开
+
+Yours downloads as an XER file.
+您的项目将下载为 XER 文件。
+
+Open it
+打开
+
+Your project is removed from this browser.
+您的项目将从此浏览器中移除。
+
+Keep my project open
+保持我的项目打开
+
 Connect an AI agent
 连接 AI 代理
 
-Connecting an AI agent comes with the free app or your team's cloud.
-连接 AI 代理功能随免费应用或您团队的云端提供。
+Work on your schedule with Claude, ChatGPT or Cursor.
+与 Claude、ChatGPT 或 Cursor 一起编制您的进度计划。
+
+Get SAM Cloud
+获取 SAM Cloud
+
+Sign in from your AI app, with nothing to set up. From {} a month.
+从您的 AI 应用登录即可，无需任何设置。每月 {} 起。
 
 Use an agent on your computer.
 使用您计算机上的代理。
 
-See plans
-查看订阅计划
+{} comes with the full SAM
+{}属于完整版 SAM 的功能
 
-Connect an app to your team's cloud.
-将应用连接到您团队的云端。
+Have it in SAM Cloud, or free on your own computer.
+可在 SAM Cloud 中使用，或在您自己的电脑上免费使用。
+
+Your projects on any computer, backed up every night. From {} a month.
+在任何电脑上打开您的项目，每晚备份。每月 {} 起。
+
+Windows and Mac. You make your own backups.
+Windows 和 Mac。备份由您自己完成。
 
 {} comes with the app
 {} 随应用提供
@@ -23619,23 +23640,35 @@ Install SAM to use this feature on your computer.
 Windows and Mac, free.
 支持 Windows 和 Mac，免费。
 
-{} comes with a subscription
-{} 随订阅提供
+{} comes with SAM Cloud
+{}属于 SAM Cloud 的功能
 
-A subscription gives your team one shared place for its schedules, lists and settings.
-订阅可为您的团队提供一个共享位置，存放进度计划、列表和设置。
+One place for your schedules, your team and your settings.
+进度计划、团队和设置集中在一处。
 
-From CA$19 a month.
-每月 CA$19 起。
+For one person or a whole team. From {} a month.
+适合个人或整个团队。每月 {} 起。
 
 My project
 我的项目
 
-Try-out · your work is kept in this browser
-试用版 · 您的工作保存在此浏览器中
+Open your own file
+打开您自己的文件
+
+Only this browser keeps your project.
+您的项目只保存在此浏览器中。
+
+This is a sample schedule. Your own file stays on your computer.
+这是示例进度计划。您自己的文件会留在您的电脑上。
+
+{} was downloaded.
+{} 已下载。
 
 Your project could not be downloaded: {}
 无法下载您的项目：{}
+
+Your project could not go along: {}
+无法带上您的项目：{}
 
 User fields for projects, WBS, resources, resource assignments, activity steps, step templates, issues, project risks, activity expenses, work products and documents. Types: Text, Indicator, Integer, Number, Cost, Start date and Finish date. Values are kept exactly as typed. At most 64 fields per area and 1000 values per project. Formulas and indicator conditions are not available. Enterprise fields come from the workspace list; the project keeps its own copy of each field it uses.
 用于项目、WBS、资源、资源分配、作业步骤、步骤模板、问题、项目风险、作业其他费用、工作产品和文档的用户字段。类型：文本、指示符、整数、数值、费用、开始日期和完成日期。值按键入内容原样保存。每个区域最多 64 个字段，每个项目最多 1000 个值。不支持公式和指示符条件。企业字段来自工作区列表；项目对其使用的每个字段保留自己的副本。
@@ -24302,6 +24335,9 @@ This workspace has no saved projects yet. Create one first.
 
 Open a shared project…
 打开共享项目…
+
+Your schedules on any computer, backed up every night, alone or with your team.
+可在任何电脑上打开您的进度计划，每晚备份，个人或团队均可使用。
 
 Turn this window off in Edit > User Preferences > Application.
 可在“编辑 > 用户首选项 > 应用程序”中关闭此窗口。
@@ -26343,8 +26379,14 @@ Check Another File
 Open SAM in Your Browser
 在浏览器中打开 SAM
 
-Want to fix it? SAM Scheduler is free. Import this file there.
-想修复吗？SAM Scheduler 免费使用，在那里导入此文件即可。
+Open This Schedule in SAM
+在 SAM 中打开此进度计划
+
+SAM Cloud shows you when a check starts to fail
+检查一旦开始不通过，SAM Cloud 就会显示
+
+Every project on one page: when it finishes, how that moved, and which checks newly fail. Open your schedules on any computer, backed up every night.
+所有项目都在一个页面上：何时完成、变动了多少，以及哪些检查新近不通过。可在任何电脑上打开您的进度计划，每晚备份。
 
 This file could not be checked
 无法检查此文件
@@ -49485,6 +49527,9 @@ Cannot finish the archive: {}
 SAM XLSX
 SAM XLSX
 
+Control characters, which no workbook can hold, were left out. Cells: {}, the first one {}.
+已略去任何工作簿都无法容纳的控制字符。单元格数：{}，第一个是 {}。
+
 XLSX: {}
 XLSX：{}
 
@@ -49515,8 +49560,8 @@ Table {} has an empty or control-character field name
 Table {} cell {}: more values than fields
 表 {} 单元格 {}：值的数量多于字段
 
-Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
-表 {} 单元格 {}：控制字符或超过 {} 个字符的内容无法放入工作表单元格
+Table {} cell {}: more than {} characters cannot be held in a worksheet cell
+表 {} 单元格 {}：工作表单元格无法容纳超过 {} 个字符
 
 SAM's subjects layout (one worksheet per subject, display titles in row 1, the _SAM sheet maps worksheets to XER tables); modelled on the columns of other Excel exports but not their layout, and no compatibility claim is made.
 SAM 的主题布局（每个主题一个工作表，第 1 行为显示名称，_SAM 工作表将工作表映射到 XER 表）；参照其他 Excel 导出的列建模，但不是其布局，不声明兼容性。
@@ -51174,11 +51219,23 @@ The {} record is too large.
 A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
 硬限制（强制开始、强制完成、开始于、完成于）将作业固定在某个日期并忽略其逻辑关系，因此之前的延误不再反映在之后的日期中。
 
+A subscription gives your team one shared place for its schedules, lists and settings.
+订阅可为您的团队提供一个共享位置，存放进度计划、列表和设置。
+
+Bring it into your team's own server.
+将其带入您团队自己的服务器。
+
 Compared with: nothing (the first submission)\n
 对比对象：无（首次报审）\n
 
 Compared with: {}, data date {}\n
 对比对象：{}，数据日期 {}\n
+
+Connect an app to your team's cloud.
+将应用连接到您团队的云端。
+
+Connecting an AI agent comes with the free app or your team's cloud.
+连接 AI 代理功能随免费应用或您团队的云端提供。
 
 Data date: {}\n
 数据日期：{}\n
@@ -51192,8 +51249,23 @@ Every saved version of this project on the server, newest first. This window onl
 Finishing later than the baseline finish
 完成晚于基线完成日期
 
+From CA$19 a month.
+每月 CA$19 起。
+
 Held by
 限制来源
+
+In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
+在浏览器试用版中，您的工作随时保存在此浏览器中。若要另存为文件，请免费安装 SAM 或订阅。
+
+Keep this project on your computer, or share it with your team.
+将此项目保存在您的计算机上，或与团队共享。
+
+Keep working in the browser
+继续在浏览器中工作
+
+Make it yours
+让它成为您的项目
 
 Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
 请先将数据日期移至 {}：表中的进展截至该日。它进入同一“审阅更改”；然后进度计算 (F9)。
@@ -51249,11 +51321,26 @@ Schedule Health runs the 14 standard schedule checks on the open project as it i
 Schedule Health: {}\n
 进度计划健康度：{}\n
 
+See SAM Cloud
+了解 SAM Cloud
+
+See plans
+查看订阅计划
+
 Showing the newest {} versions.
 显示最新的 {} 个版本。
 
 Submission Pack {}\n
 报审资料包 {}\n
+
+Subscribe
+订阅
+
+Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
+表 {} 单元格 {}：控制字符或超过 {} 个字符的内容无法放入工作表单元格
+
+Take it with you. It stays in this browser too.
+随身带走。它也保留在此浏览器中。
 
 The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
 表中的实际开始{}，因此暂时无法采纳此尚需值：请查看“实际开始”行了解处理方法。
@@ -51273,8 +51360,26 @@ The request stopped before the server answered. Close this window and open it ag
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 此版本：“资源数量和价格”及“作业资源费用”中的分时段尚需资源费用；独立的资源平衡预览/接受/导出/恢复、项目、WBS、作业、带正负号工作时间延时的 FS/SS/FF/SF 逻辑关系、每周工作班次和显式按日期覆盖、日期和浮时、版本历史、本地备份、SAM 项目/CSV 交换、保留原文件的 XER 导入以及 XER 导出。
 
+Try-out · your work is kept in this browser
+试用版 · 您的工作保存在此浏览器中
+
 WBS {}{}
 WBS {}{}
+
+Want to fix it? SAM Scheduler is free. Import this file there.
+想修复吗？SAM Scheduler 免费使用，在那里导入此文件即可。
+
+Windows and Mac. Your project comes along.
+支持 Windows 和 Mac。您的项目一同带走。
+
+Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
+打开的是您自己的项目。您工作期间 SAM 将其保存在此浏览器中。若要保存到其他地方，请免费安装 SAM 或订阅。
+
+Your whole team on one schedule.
+整个团队使用同一进度计划。
+
+Your work is kept in this browser as you go. Save as an XER file to keep it anywhere else.
+您的工作会随时保存在此浏览器中。要保存到其他地方，请另存为 XER 文件。
 
 calendar days with hours of their own ({})
 有单独工作时间的日历日 ({})
@@ -51288,6 +51393,9 @@ expected finish, suspend, resume and external dates ({})
 expenses ({})
 其他费用 ({})
 
+the published 14-point standard
+已发布的 14 项标准
+
 {} It is {} now.
 {}现在为 {}。
 
@@ -51299,6 +51407,9 @@ expenses ({})
 
 {} It is {} now: the finish moved {} {} later.
 {}现在为 {}：完成日期推迟了 {} {}。
+
+{} comes with a subscription
+{} 随订阅提供
 
 {} dates and durations
 {} 个日期和工期

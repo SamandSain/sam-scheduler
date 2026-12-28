@@ -15,7 +15,7 @@ const PAGE: &[&str] = &[
     "Check your schedule", "Drop an XER or XML file and see the 14 standard checks, what to fix first, and a report to print.", "Drop your file here", "Choose a File", "XER, or XML from a planning program",
     "It stays on your computer. Nothing is uploaded.", "How do I know?", "The check runs inside this page, and your browser lets the page load nothing but the check itself. It works with the network unplugged. The code is open.",
     "Reading the check...", "Checking...", "Check", "Found", "Target", "Result", "Fix these first", "Nothing fails", "Print the Report", "Save the Report", "Save as Excel", "Check Another File", "Open SAM in Your Browser",
-    "Want to fix it? SAM Scheduler is free. Import this file there.", "This file could not be checked", "Which project?", "This file holds several projects. Choose the one to check.", "Language", "More are in the report.", "How to fix it",
+    "Open This Schedule in SAM", "SAM Cloud shows you when a check starts to fail", "Every project on one page: when it finishes, how that moved, and which checks newly fail. Open your schedules on any computer, backed up every night.", "Save to SAM Cloud", "Get SAM Cloud", "This file could not be checked", "Which project?", "This file holds several projects. Choose the one to check.", "Language", "More are in the report.", "How to fix it",
     "Try the example", "Data date", "Finish", "Activities",
 ];
 

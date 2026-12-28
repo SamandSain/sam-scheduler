@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 /// The most people in one project at a time.
 pub const MAX_PEOPLE: usize = 100;
-/// Each person gets the first colour nobody else in the project has; after that colours repeat.
+/// Each person gets the first colour nobody else in the project has and keeps it when they come back; after that colours repeat.
 pub const COLOURS: u8 = 8;
 const MAX_TEXT: usize = 200;
 /// The longest answer a person's app may send about its place, in bytes.
@@ -70,6 +70,17 @@ pub struct Change {
     pub app: Option<String>,
 }
 
+/// A new comment on an activity, or a new owner of it: the app reads what it shows of them again.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Talk {
+    pub activity: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// The reader did this, here or in another open copy.
+    #[serde(default)]
+    pub you: bool,
+}
+
 /// One line from the server. An app skips a kind it does not know, so a newer server can add one.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -80,6 +91,8 @@ pub enum Event {
     Here { you: u64, revision: i64, people: Vec<Person>, #[serde(default)] access: String },
     Moved { id: u64, place: Place },
     Changed(Change),
+    /// Only for those who may read the comments.
+    Talked(Talk),
     /// The project is gone or this account may no longer open it.
     Ended { reason: String },
 }

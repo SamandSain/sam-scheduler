@@ -11,6 +11,7 @@ pub mod gantt;
 pub mod gantt_bars;
 pub mod gantt_drag;
 pub mod gantt_link;
+mod glide;
 pub mod grid_role;
 pub mod guests;
 pub mod icons;

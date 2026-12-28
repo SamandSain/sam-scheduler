@@ -37,7 +37,11 @@ async fn two_people_see_each_other_a_save_and_the_end_of_access() {
     store.migrate().await.unwrap();
     let app = crate::api::router(store.clone());
     let token = "a7".repeat(32);
-    seat_admin(&store, &token, "L1").await;
+    bootstrap(&store, "operator", &token, true).await;
+    let mut project = sam_commands::Session::new(sam_commands::new_document("L1", "Live", "2027-01-04 08:00").unwrap()).unwrap();
+    project.allow_direct_family_editing();
+    project.execute(serde_json::from_value(json!({"command": "upsert_activity", "previous_id": null, "id": "A1000", "name": "Steel", "wbs": "ROOT", "duration_hours": 8})).unwrap()).unwrap();
+    store.seed(project.state().clone()).await.unwrap();
     // An administrator opens no project by that alone: this one gets the Editor role like anybody else.
     let (_, accounts) = call(&app, Method::GET, ACCOUNTS, Some(&token), None).await;
     let revision = accounts.as_array().unwrap().iter().find(|a| a["account_id"] == "operator").unwrap()["revision"].as_i64().unwrap();
@@ -93,6 +97,15 @@ async fn two_people_see_each_other_a_save_and_the_end_of_access() {
     let (status, _) = post(&app, undo, &token, json!({"revision": revision})).await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "the first version is nobody's change");
     for sees in [&mut boss_sees, &mut vera_sees] { assert!(matches!(sees.next().await, Some(Event::Changed(change)) if change.revision == revision + 2)); }
+
+    // A comment and a new owner are told at once too; who wrote it knows already.
+    let (status, posted) = post(&app, "/api/v1/projects/L1/discussion", &token, json!({"activity_id": "A1000", "body": "The steel is late."})).await;
+    assert_eq!(status, StatusCode::OK, "{posted}");
+    assert!(matches!(vera_sees.next().await, Some(Event::Talked(talk)) if talk.activity == "A1000" && talk.name.as_deref() == Some("operator") && !talk.you));
+    assert!(matches!(boss_sees.next().await, Some(Event::Talked(talk)) if talk.you));
+    let (status, owned) = post(&app, "/api/v1/projects/L1/activity-owner", &token, json!({"activity_id": "A1000", "owner": "operator", "expected_owner": null})).await;
+    assert_eq!(status, StatusCode::OK, "{owned}");
+    for sees in [&mut vera_sees, &mut boss_sees] { assert!(matches!(sees.next().await, Some(Event::Talked(talk)) if talk.name.is_none())); }
 
     // The role is taken away while the project is open.
     change(&app, &token, role("remove-grant", "vera", 2, "L1", None)).await;

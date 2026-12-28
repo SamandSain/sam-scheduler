@@ -567,9 +567,6 @@ by {} {} on {}
 {} drives nothing after it
 {} kendisinden sonra hiçbir şeyi belirlemiyor
 
-the published 14-point standard
-yayımlanmış 14 maddelik standart
-
 {}% or less
 en fazla %{}
 
@@ -8100,9 +8097,6 @@ Sırala
 Reading the discussion…
 Tartışma okunuyor…
 
-{} comment(s) · {} unread when opened
-{} yorum · açıldığında {} okunmamış
-
 No comments yet.
 Henüz yorum yok.
 
@@ -15561,6 +15555,9 @@ Biri
 {} changed the project.
 {} projeyi değiştirdi.
 
+{} commented on {}.
+{}, {} için yorum yazdı.
+
 You
 Siz
 
@@ -16299,8 +16296,8 @@ Bu sunucuda henüz kimse sizinle proje paylaşmadı.
 You have no projects here yet. Choose Exercises to start one.
 Burada henüz projeniz yok. Başlamak için Alıştırmalar'ı seçin.
 
-No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Shared Project...
-Bu hesaba açık paylaşılan proje yok. Yönetici, Yönetici > Proje Erişimi...'nden erişim verir veya Yeni Paylaşılan Proje... ile bir tane oluşturun.
+No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Project...
+Bu hesaba açık paylaşılan proje yok. Yönetici, Yönetici > Proje Erişimi...'nden erişim verir veya Yeni Proje... ile bir tane oluşturun.
 
 Select two or more projects to open together.
 Birlikte açmak için iki veya daha fazla proje seçin.
@@ -23313,11 +23310,11 @@ Bu tarayıcının SAM için tuttukları okunamadı.
 What this browser kept for SAM was made by another version.
 Bu tarayıcının SAM için tuttukları başka bir sürümle oluşturulmuş.
 
-Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
-Kendi projeniz açık. SAM siz çalıştıkça onu bu tarayıcıda tutar. Başka bir yerde tutmak için SAM'i ücretsiz kurun veya abone olun.
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
+Kendi projeniz açık. SAM siz çalışırken onu bu tarayıcıda saklar. Kaydet, projeyi size XER dosyası olarak verir.
 
-In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
-Tarayıcı denemesinde çalışmanız ilerledikçe bu tarayıcıda tutulur. Dosya olarak kaydetmek için SAM'i ücretsiz kurun veya abone olun.
+Your work is kept in this browser as you go. Save it to SAM Cloud or as an XER file to keep it anywhere else.
+Çalışmanız ilerledikçe bu tarayıcıda saklanır. Başka bir yerde de saklamak için SAM Cloud'a veya XER dosyası olarak kaydedin.
 
 Opening a shared project
 Paylaşılan proje açma
@@ -23339,6 +23336,21 @@ Zaman çizelgelerini kullanma
 
 Connecting an AI agent
 Yapay zeka ajanı bağlama
+
+Publishing a project website
+Proje web sitesi yayımlama
+
+Undoing an import
+İçe aktarmayı geri alma
+
+Importing the organization chart
+Organizasyon şemasını içe aktarma
+
+Copying and deleting projects
+Proje kopyalama ve silme
+
+Using reflection projects
+Yansıma projelerini kullanma
 
 Review Status, then F10 commits the results.
 Durum'u inceleyin, sonra F10 sonuçları işler.
@@ -23445,21 +23457,6 @@ Commit keeps
 Managing projects and backups
 Projeleri ve yedekleri yönetme
 
-Undoing an import
-İçe aktarmayı geri alma
-
-Importing the organization chart
-Organizasyon şemasını içe aktarma
-
-Publishing a project website
-Proje web sitesi yayımlama
-
-Copying and deleting projects
-Proje kopyalama ve silme
-
-Using reflection projects
-Yansıma projelerini kullanma
-
 Using the administration settings
 Yönetim ayarlarını kullanma
 
@@ -23487,6 +23484,9 @@ Yenilenecek bir şey yok: proje bu tarayıcıda tutuluyor.
 Close this browser tab to leave SAM. Your work is kept in this browser.
 SAM'den çıkmak için bu tarayıcı sekmesini kapatın. Çalışmanız bu tarayıcıda tutulur.
 
+{} could not be opened: {}
+{} açılamadı: {}
+
 Created {}. It is kept in this browser as you work.
 {} oluşturuldu. Siz çalıştıkça bu tarayıcıda tutulur.
 
@@ -23504,9 +23504,6 @@ Siz çalıştıkça bu tarayıcıda tutulur.
 
 The sample holds no project.
 Örnekte proje yok.
-
-{} could not be opened: {}
-{} açılamadı: {}
 
 {} is open and scheduled. Everything here works on your own copy, kept in this browser.
 {} açık ve programlandı. Buradaki her şey bu tarayıcıda tutulan kendi kopyanız üzerinde çalışır.
@@ -23559,56 +23556,80 @@ Bu tarayıcının SAM için tuttuğu her şeyi temizlemek için Dosya > Baştan 
 Clearing what this browser kept…
 Bu tarayıcının tuttukları temizleniyor…
 
-Make it yours
-Kendinize uyarlayın
+Save your project
+Projenizi kaydedin
 
-Keep this project on your computer, or share it with your team.
-Bu projeyi bilgisayarınızda tutun veya ekibinizle paylaşın.
+Only this browser keeps it now.
+Şu anda yalnızca bu tarayıcıda saklanıyor.
+
+Save to SAM Cloud
+SAM Cloud'a kaydet
+
+Open it on any computer, backed up every night, alone or with your team. From {} a month.
+Her bilgisayarda açın, her gece yedeklensin, tek başınıza veya ekibinizle. Ayda {} ve üzeri.
+
+Save as an XER file
+XER dosyası olarak kaydet
+
+Opens in SAM and in other scheduling programs.
+SAM'de ve diğer planlama programlarında açılır.
 
 Install for free
 Ücretsiz kur
 
-Windows and Mac. Your project comes along.
-Windows ve Mac. Projeniz de sizinle gelir.
-
-Subscribe
-Abone ol
-
-Your whole team on one schedule.
-Tüm ekibiniz tek programda.
-
-Keep working in the browser
-Tarayıcıda çalışmaya devam et
-
-Save your project
-Projenizi kaydedin
-
-Take it with you. It stays in this browser too.
-Yanınıza alın. Bu tarayıcıda da kalır.
-
 Windows and Mac. Your project downloads with it.
 Windows ve Mac. Projeniz onunla birlikte indirilir.
-
-Bring it into your team's own server.
-Ekibinizin kendi sunucusuna taşıyın.
 
 Not now
 Şimdi değil
 
+Open {}?
+{} açılsın mı?
+
+It takes the place of your project. This browser keeps one at a time.
+Projenizin yerini alır. Bu tarayıcı aynı anda yalnızca birini saklar.
+
+Save mine, then open it
+Önce benimkini kaydet, sonra aç
+
+Yours downloads as an XER file.
+Sizinki XER dosyası olarak indirilir.
+
+Open it
+Aç
+
+Your project is removed from this browser.
+Projeniz bu tarayıcıdan kaldırılır.
+
+Keep my project open
+Projem açık kalsın
+
 Connect an AI agent
 Yapay zeka ajanı bağla
 
-Connecting an AI agent comes with the free app or your team's cloud.
-Yapay zeka ajanı bağlama ücretsiz uygulamayla veya ekibinizin bulutuyla gelir.
+Work on your schedule with Claude, ChatGPT or Cursor.
+İş programınızda Claude, ChatGPT veya Cursor ile çalışın.
+
+Get SAM Cloud
+SAM Cloud'u edinin
+
+Sign in from your AI app, with nothing to set up. From {} a month.
+Yapay zekâ uygulamanızdan oturum açın, kurulum gerekmez. Ayda {} ve üzeri.
 
 Use an agent on your computer.
 Bilgisayarınızda bir ajan kullanın.
 
-See plans
-Planları gör
+{} comes with the full SAM
+{} tam SAM ile gelir
 
-Connect an app to your team's cloud.
-Ekibinizin bulutuna bir uygulama bağlayın.
+Have it in SAM Cloud, or free on your own computer.
+SAM Cloud'da veya kendi bilgisayarınızda ücretsiz kullanın.
+
+Your projects on any computer, backed up every night. From {} a month.
+Projeleriniz her bilgisayarda, her gece yedeklenir. Ayda {} ve üzeri.
+
+Windows and Mac. You make your own backups.
+Windows ve Mac. Yedeklerinizi kendiniz alırsınız.
 
 {} comes with the app
 {} uygulamayla birlikte gelir
@@ -23619,23 +23640,35 @@ Bu özelliği bilgisayarınızda kullanmak için SAM'i kurun.
 Windows and Mac, free.
 Windows ve Mac, ücretsiz.
 
-{} comes with a subscription
-{} abonelikle gelir
+{} comes with SAM Cloud
+{} SAM Cloud ile gelir
 
-A subscription gives your team one shared place for its schedules, lists and settings.
-Abonelik, ekibinize programları, listeleri ve ayarları için tek bir paylaşılan yer verir.
+One place for your schedules, your team and your settings.
+İş programlarınız, ekibiniz ve ayarlarınız için tek yer.
 
-From CA$19 a month.
-Aylık 19 CA$'dan başlayan fiyatlarla.
+For one person or a whole team. From {} a month.
+Bir kişi veya bütün bir ekip için. Ayda {} ve üzeri.
 
 My project
 Projem
 
-Try-out · your work is kept in this browser
-Deneme · çalışmanız bu tarayıcıda tutulur
+Open your own file
+Kendi dosyanızı açın
+
+Only this browser keeps your project.
+Projeniz yalnızca bu tarayıcıda saklanıyor.
+
+This is a sample schedule. Your own file stays on your computer.
+Bu örnek bir iş programıdır. Kendi dosyanız bilgisayarınızda kalır.
+
+{} was downloaded.
+{} indirildi.
 
 Your project could not be downloaded: {}
 Projeniz indirilemedi: {}
+
+Your project could not go along: {}
+Projeniz birlikte götürülemedi: {}
 
 User fields for projects, WBS, resources, resource assignments, activity steps, step templates, issues, project risks, activity expenses, work products and documents. Types: Text, Indicator, Integer, Number, Cost, Start date and Finish date. Values are kept exactly as typed. At most 64 fields per area and 1000 values per project. Formulas and indicator conditions are not available. Enterprise fields come from the workspace list; the project keeps its own copy of each field it uses.
 Projeler, WBS, kaynaklar, kaynak atamaları, aktivite adımları, adım şablonları, sorunlar, proje riskleri, aktivite giderleri, iş ürünleri ve belgeler için kullanıcı alanları. Tipler: Metin, Gösterge, Tam Sayı, Sayı, Maliyet, Başlangıç tarihi ve Bitiş tarihi. Değerler yazıldığı gibi aynen tutulur. Alan başına en fazla 64 alan, proje başına 1000 değer. Formüller ve gösterge koşulları yoktur. Kurumsal alanlar çalışma alanı listesinden gelir; proje kullandığı her alanın kendi kopyasını tutar.
@@ -24302,6 +24335,9 @@ Bu çalışma alanında henüz kayıtlı proje yok. Önce bir tane oluşturun.
 
 Open a shared project…
 Paylaşılan proje aç…
+
+Your schedules on any computer, backed up every night, alone or with your team.
+İş programlarınız her bilgisayarda, her gece yedeklenir, tek başınıza veya ekibinizle.
 
 Turn this window off in Edit > User Preferences > Application.
 Bu pencereyi Düzen > Kullanıcı Tercihleri > Uygulama'dan kapatın.
@@ -26343,8 +26379,14 @@ Başka Dosya Kontrol Et
 Open SAM in Your Browser
 SAM'i Tarayıcınızda Açın
 
-Want to fix it? SAM Scheduler is free. Import this file there.
-Düzeltmek ister misiniz? SAM Scheduler ücretsizdir. Bu dosyayı orada içe aktarın.
+Open This Schedule in SAM
+Bu iş programını SAM'de aç
+
+SAM Cloud shows you when a check starts to fail
+SAM Cloud bir kontrolün ne zaman başarısız olmaya başladığını gösterir
+
+Every project on one page: when it finishes, how that moved, and which checks newly fail. Open your schedules on any computer, backed up every night.
+Tüm projeler tek sayfada: ne zaman bittikleri, bunun ne kadar kaydığı ve hangi kontrollerin yeni başarısız olduğu. İş programlarınızı her bilgisayarda açın, her gece yedeklensin.
 
 This file could not be checked
 Bu dosya kontrol edilemedi
@@ -49485,6 +49527,9 @@ Arşiv tamamlanamıyor: {}
 SAM XLSX
 SAM XLSX
 
+Control characters, which no workbook can hold, were left out. Cells: {}, the first one {}.
+Hiçbir çalışma kitabının tutamadığı denetim karakterleri çıkarıldı. Hücre sayısı: {}, ilki {}.
+
 XLSX: {}
 XLSX: {}
 
@@ -49515,8 +49560,8 @@ Table {} has an empty or control-character field name
 Table {} cell {}: more values than fields
 {} tablosu {} hücresi: alan sayısından fazla değer
 
-Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
-{} tablosu {} hücresi: denetim karakteri veya {} karakterden fazlası bir çalışma sayfası hücresinde tutulamaz
+Table {} cell {}: more than {} characters cannot be held in a worksheet cell
+Tablo {}, hücre {}: bir çalışma sayfası hücresi {} karakterden fazlasını tutamaz
 
 SAM's subjects layout (one worksheet per subject, display titles in row 1, the _SAM sheet maps worksheets to XER tables); modelled on the columns of other Excel exports but not their layout, and no compatibility claim is made.
 SAM'in konu yerleşimi (her konu için bir çalışma sayfası, 1. satırda görünen başlıklar, _SAM sayfası çalışma sayfalarını XER tablolarına eşler); diğer Excel dışa aktarımlarının sütunlarına dayanır ama yerleşimlerine değil ve uyumluluk iddiası yoktur.
@@ -51174,11 +51219,23 @@ The {} record is too large.
 A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
 Katı kısıt (Zorunlu Başlangıç, Zorunlu Bitiş, Şu Tarihte Başla, Şu Tarihte Bitir) bir aktiviteyi bir tarihe sabitler ve mantığını yok sayar; böylece ondan önceki gecikme sonraki tarihlerde görünmez olur.
 
+A subscription gives your team one shared place for its schedules, lists and settings.
+Abonelik, ekibinize programları, listeleri ve ayarları için tek bir paylaşılan yer verir.
+
+Bring it into your team's own server.
+Ekibinizin kendi sunucusuna taşıyın.
+
 Compared with: nothing (the first submission)\n
 Karşılaştırılan: hiçbiri (ilk sunum)\n
 
 Compared with: {}, data date {}\n
 Karşılaştırılan: {}, veri tarihi {}\n
+
+Connect an app to your team's cloud.
+Ekibinizin bulutuna bir uygulama bağlayın.
+
+Connecting an AI agent comes with the free app or your team's cloud.
+Yapay zeka ajanı bağlama ücretsiz uygulamayla veya ekibinizin bulutuyla gelir.
 
 Could not start the SAM sign-in request.
 SAM oturum açma isteği başlatılamadı.
@@ -51195,8 +51252,23 @@ Bu projenin sunucudaki tüm kayıtlı sürümleri, en yeniden başlayarak. Bu pe
 Finishing later than the baseline finish
 Temel plan bitişinden daha geç bitiyor
 
+From CA$19 a month.
+Aylık 19 CA$'dan başlayan fiyatlarla.
+
 Held by
 Tutan
+
+In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
+Tarayıcı denemesinde çalışmanız ilerledikçe bu tarayıcıda tutulur. Dosya olarak kaydetmek için SAM'i ücretsiz kurun veya abone olun.
+
+Keep this project on your computer, or share it with your team.
+Bu projeyi bilgisayarınızda tutun veya ekibinizle paylaşın.
+
+Keep working in the browser
+Tarayıcıda çalışmaya devam et
+
+Make it yours
+Kendinize uyarlayın
 
 Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
 Önce veri tarihini {} tarihine taşıyın: sayfanın ilerlemesi o tarihe kadardır. Aynı Değişiklikleri İncele'ye gider; sonra programlayın (F9).
@@ -51258,6 +51330,12 @@ Program Sağlığı açık projede o anki haliyle 14 standart program kontrolün
 Schedule Health: {}\n
 Program Sağlığı: {}\n
 
+See SAM Cloud
+SAM Cloud'u görün
+
+See plans
+Planları gör
+
 Showing the newest {} versions.
 En yeni {} sürüm gösteriliyor.
 
@@ -51269,6 +51347,15 @@ SAM oturumu kapatıldı.
 
 Submission Pack {}\n
 Sunum Paketi {}\n
+
+Subscribe
+Abone ol
+
+Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
+{} tablosu {} hücresi: denetim karakteri veya {} karakterden fazlası bir çalışma sayfası hücresinde tutulamaz
+
+Take it with you. It stays in this browser too.
+Yanınıza alın. Bu tarayıcıda da kalır.
 
 The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
 Sayfadaki Fiili Başlangıç {}, bu yüzden bu Kalan henüz alınamıyor: ne yapılacağı için Fiili Başlangıç satırına bakın.
@@ -51291,8 +51378,26 @@ Sunucu yanıt vermeden istek durdu. Bu pencereyi kapatıp yeniden açın.
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 Bu sürüm: Kaynak Birimleri ve Fiyatları ile Aktivite Kaynak Maliyetleri'nde tarihli kalan kaynak maliyetleri; ayrı Kaynak Dengeleme önizleme/kabul/dışa aktarma/kurtarma, projeler, WBS, aktiviteler, işaretli çalışma süresi gecikmeli FS/SS/FF/SF ilişkileri, haftalık çalışma vardiyaları ve açık tarihli geçersiz kılmalar, tarihler ve bolluk, revizyon geçmişi, yerel yedekler, SAM proje/CSV alışverişi, asıl dosyanın saklandığı XER içe aktarma ve XER dışa aktarma.
 
+Try-out · your work is kept in this browser
+Deneme · çalışmanız bu tarayıcıda tutulur
+
 WBS {}{}
 WBS {}{}
+
+Want to fix it? SAM Scheduler is free. Import this file there.
+Düzeltmek ister misiniz? SAM Scheduler ücretsizdir. Bu dosyayı orada içe aktarın.
+
+Windows and Mac. Your project comes along.
+Windows ve Mac. Projeniz de sizinle gelir.
+
+Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
+Kendi projeniz açık. SAM siz çalıştıkça onu bu tarayıcıda tutar. Başka bir yerde tutmak için SAM'i ücretsiz kurun veya abone olun.
+
+Your whole team on one schedule.
+Tüm ekibiniz tek programda.
+
+Your work is kept in this browser as you go. Save as an XER file to keep it anywhere else.
+Çalışmanız siz ilerledikçe bu tarayıcıda saklanır. Başka bir yerde saklamak için XER dosyası olarak kaydedin.
 
 calendar days with hours of their own ({})
 kendi çalışma saatleri olan takvim günleri ({})
@@ -51306,6 +51411,9 @@ beklenen bitiş, askıya alma, devam ve dış tarihler ({})
 expenses ({})
 giderler ({})
 
+the published 14-point standard
+yayımlanmış 14 maddelik standart
+
 {} It is {} now.
 {} Şimdi {}.
 
@@ -51317,6 +51425,9 @@ giderler ({})
 
 {} It is {} now: the finish moved {} {} later.
 {} Şimdi {}: bitiş {} {} ileri kaydı.
+
+{} comes with a subscription
+{} abonelikle gelir
 
 {} dates and durations
 {} tarih ve süre

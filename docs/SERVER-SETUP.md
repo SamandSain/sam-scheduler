@@ -2,21 +2,139 @@
 
 This guide is for the person who installs, secures, backs up and upgrades the SAM Scheduler shared server at a company. It uses plain words and only names the platforms the server runs on (Windows, Linux, PostgreSQL). Every command is written so you can copy it.
 
-Short version of a first install on Windows: install PostgreSQL, create the database and its login, unpack the server, write the settings file, run `sam-server setup`, add a certificate, open the firewall port, install the service. The sections below give each step.
+- **On Linux:** the quick start below has a server running in about ten minutes, with SAM in the browser. Section 3A explains the same steps one by one.
+- **On Windows:** section 3. In short: install PostgreSQL, create the database and its login, unpack the server, write the settings file, run `sam-server setup`, add a certificate, open the firewall port, install the service.
+- **Rather not run a server?** [SAM Cloud](https://cloud.samandsain.com/) is this same server, run and backed up for you.
 
-## Connect an AI app to your cloud or shared server
+## Quick start on Debian or Ubuntu
 
-1. Sign in to SAM in your browser or open a shared project in the desktop app. Choose **Tools > Connect an AI Agent** and copy the address. It is your server address followed by `/mcp`, for example `https://team.example/mcp`.
-2. In Claude or ChatGPT, add a connector. In Cursor, VS Code or Codex, add an HTTP MCP server. Paste the address, sign in and check the app, return address and account before you allow access.
-3. Keep **Read only** for questions and previews. To allow saves, clear it and set the AI app to ask before every save. The app must show the preview first. SAM checks the changes and revision again. Only projects listed under **Admin Preferences > Options > Agents** allow the automatic save tool.
+For a computer or virtual machine of its own with Debian 12 or 13, or Ubuntu 24.04 (64-bit, Intel or AMD), 2 GB of memory and 5 GB of free disk. Run the commands as your own user, one block after the other, in the same terminal. There is no Docker image.
 
-The agent sees the same saved projects as you, within your permissions. Refresh an open project to see a new revision. The agent cannot manage accounts, read files on the server or switch to another server.
+1. PostgreSQL and the tools:
 
-For a script or an app that accepts a header, make a named personal token in the same window. Choose its access and an expiry of 1 to 365 days, copy it once and keep it private. Use `Authorization: Bearer <token>` in the app’s protected header settings. Never paste a token into a chat or command. The window shows the prefix, last use and expiry. Choose **Revoke** to disconnect. After a password reset, connect again. Administrators can also select a person in **SAM Accounts** and open **Connected apps**.
+```bash
+sudo apt-get update && sudo apt-get install -y postgresql curl zstd openssl
+```
 
-If an app uses an HTTPS address as its OAuth client ID, SAM needs outbound HTTPS on port 443 to that host to check the app name and return address. It reads a public document of up to 32 KiB, connects directly to a public IPv4 address and follows no redirects. If sign-in fails, check that the address serves the document directly and that the server can reach it.
+2. Download SAM's server, check it and unpack it. The check must say `OK`:
 
-After upgrading, run the server migration. Keep the original host name when forwarding HTTPS to SAM. Forward the paths `/mcp`, `/.well-known/`, `/oauth/` and `/api/v1/`. Keep authorization headers and request bodies out of logs. A full restore keeps the app name on each saved revision. Backups made before app names were recorded still verify and restore with that field empty. Users must reconnect their apps and make new tokens after a restore.
+```bash
+cd ~ && P=sam-server-0.5.3-linux-x86_64
+curl -fLO https://github.com/SamandSain/sam-scheduler/releases/download/v0.5.3/$P.tar.zst
+curl -fLO https://github.com/SamandSain/sam-scheduler/releases/download/v0.5.3/SHA256SUMS.txt
+sha256sum -c --ignore-missing SHA256SUMS.txt && tar --zstd -xf $P.tar.zst && cd $P
+```
+
+3. The database, with a long random password that only SAM's settings file will hold:
+
+```bash
+DB_PASSWORD=$(openssl rand -hex 24)
+sudo -u postgres psql -v ON_ERROR_STOP=1 <<SQL
+CREATE ROLE sam_server LOGIN PASSWORD '$DB_PASSWORD' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+CREATE DATABASE sam OWNER sam_server ENCODING 'UTF8' TEMPLATE template0;
+REVOKE ALL ON DATABASE sam FROM PUBLIC;
+\c sam
+REVOKE ALL ON SCHEMA public FROM PUBLIC;
+GRANT ALL ON SCHEMA public TO sam_server;
+SQL
+```
+
+4. The program, the browser app, an account of its own for the server, and its folders:
+
+```bash
+sudo install -m 755 sam-server /usr/local/bin/sam-server
+sudo mkdir -p /usr/local/share/sam-server && sudo cp -r web /usr/local/share/sam-server/web
+sudo useradd --system --home /var/lib/sam-server --shell /usr/sbin/nologin sam-server
+sudo install -d -o root -g sam-server -m 750 /etc/sam-server
+sudo install -d -o sam-server -g sam-server -m 700 /etc/sam-server/keys
+sudo install -d -o sam-server -g sam-server -m 750 /var/lib/sam-server
+```
+
+5. The settings. Put your own time zone in the last line:
+
+```bash
+sudo install -o root -g sam-server -m 640 /dev/null /etc/sam-server/server.conf
+sudo tee /etc/sam-server/server.conf > /dev/null <<CONF
+SAM_DATABASE_URL=postgres://sam_server:$DB_PASSWORD@127.0.0.1:5432/sam
+SAM_LISTEN=0.0.0.0:8443
+SAM_TLS_CERT_PEM=/etc/sam-server/keys/server-cert.pem
+SAM_TLS_KEY_PEM=/etc/sam-server/keys/server-key.pem
+SAM_SECRET_KEY_FILE=/etc/sam-server/keys/secret.key
+SAM_WEB_DIR=/usr/local/share/sam-server/web
+SAM_BACKUP_DIR=/var/lib/sam-server/backups
+SAM_BACKUP_AT=02:00
+SAM_BACKUP_KEEP=14
+SAM_JOB_TIME_ZONE=America/Toronto
+CONF
+```
+
+6. A certificate that SAM makes itself, good for a trial, for this computer's name and address:
+
+```bash
+IP=$(hostname -I | cut -d' ' -f1)
+sudo -u sam-server sam-server new-certificate /etc/sam-server/keys/server-cert.pem /etc/sam-server/keys/server-key.pem $(hostname) $IP 127.0.0.1
+```
+
+7. The database tables and the first administrator, here named `admin`. It asks for a password of at least 15 characters, twice, and shows nothing while you type:
+
+```bash
+sudo -u sam-server sam-server setup admin
+```
+
+8. Start it, now and with the computer:
+
+```bash
+sudo cp sam-server.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now sam-server
+sleep 3; curl --cacert /dev/stdin https://127.0.0.1:8443/health <<< "$(sudo cat /etc/sam-server/keys/server-cert.pem)"
+echo; echo "Open https://$IP:8443"
+```
+
+An answer with `"status":"ok"` in it means that SAM runs. If there is none, `sudo journalctl -u sam-server -n 50` says why.
+
+Then, in the browser of any computer in the same network:
+
+1. Open the address from the last line. The browser warns, because nobody but your own server has signed the certificate: choose Advanced and go on. Section 3.5 has the way without a warning.
+2. Sign in as `admin`.
+3. **File > Import** brings in a schedule from an XER or XML file. There are two in the [examples](../examples).
+4. **Admin > SAM Accounts...** makes accounts for others and gives them projects. If everybody may open every project, add the line `SAM_TEAM_ACCESS=on` to the settings and restart the server.
+
+A firewall on the computer has to let port 8443 in, for example `sudo ufw allow from 192.168.0.0/16 to any port 8443 proto tcp`. Do not open it to the whole internet with the trial certificate: put a web server with a real certificate in front (section 4.3).
+
+**Backup, restore, upgrade and removal on Linux.** Every `sam-server` command runs as the server's own account, because only that account may read the settings:
+
+```bash
+sudo -u sam-server sam-server backup-now
+```
+
+writes a backup now, checks it and prints its folder; the nightly one comes by itself. To check any backup again, and to see that it really comes back, restore the newest one into a second, empty database:
+
+```bash
+B=$(sudo -u sam-server sh -c 'ls -d /var/lib/sam-server/backups/backup-* | tail -1')
+sudo -u sam-server sam-server verify-backup "$B"
+sudo -u postgres createdb -O sam_server -E UTF8 -T template0 sam_restore_test
+URL=$(sudo grep '^SAM_DATABASE_URL=' /etc/sam-server/server.conf | cut -d= -f2-)
+sudo -u sam-server env SAM_DATABASE_URL="${URL%/sam}/sam_restore_test" sam-server restore-backup "$B"
+sudo -u postgres dropdb sam_restore_test
+```
+
+To upgrade, make a backup, download and unpack the new version as in step 2, and in its folder:
+
+```bash
+sudo systemctl stop sam-server
+sudo install -m 755 sam-server /usr/local/bin/sam-server
+sudo rm -rf /usr/local/share/sam-server/web && sudo cp -r web /usr/local/share/sam-server/web
+sudo -u sam-server sam-server migrate && sudo systemctl start sam-server
+```
+
+To remove everything, **all projects and backups included**:
+
+```bash
+sudo systemctl disable --now sam-server && sudo rm /etc/systemd/system/sam-server.service && sudo systemctl daemon-reload
+sudo -u postgres psql -c 'DROP DATABASE sam' -c 'DROP ROLE sam_server'
+sudo rm -rf /usr/local/bin/sam-server /usr/local/share/sam-server /etc/sam-server /var/lib/sam-server /var/log/sam-server
+sudo userdel sam-server
+```
 
 ## 1. What the server is and what it stores
 
@@ -52,7 +170,7 @@ Install PostgreSQL with its Windows installer. During the install it asks for a 
 Open `psql` as the administrator and run this, with a long random password of your own in place of the placeholder. The login can sign in, but it cannot create databases or roles and it is not a superuser; it owns only the SAM database.
 
     CREATE ROLE sam_server LOGIN PASSWORD 'PUT-A-LONG-RANDOM-PASSWORD-HERE' NOSUPERUSER NOCREATEDB NOCREATEROLE;
-    CREATE DATABASE sam OWNER sam_server ENCODING 'UTF8';
+    CREATE DATABASE sam OWNER sam_server ENCODING 'UTF8' TEMPLATE template0;
     REVOKE ALL ON DATABASE sam FROM PUBLIC;
 
 Then open the new database and make sure only the SAM login can create things in it:
@@ -71,9 +189,9 @@ Reload PostgreSQL. Make sure PostgreSQL is not reachable beyond this computer: i
 
 Unpack the server zip into `C:\Program Files\SAM Scheduler Server`:
 
-    Expand-Archive -Path .\SAM-Scheduler-Server-0.5.2-windows.zip -DestinationPath "C:\Program Files\SAM Scheduler Server"
+    Expand-Archive -Path .\SAM-Scheduler-Server-0.5.3-windows.zip -DestinationPath "C:\Program Files\SAM Scheduler Server"
 
-The folder holds `sam-server.exe` and `vcruntime140.dll` (keep the two side by side), `server.conf.example`, this guide (`SERVER-SETUP.md`), the Linux unit file `sam-server.service`, `MANIFEST.json` (the list of the files and their checksums), `LICENSE` and `THIRD-PARTY-NOTICES.md`. Check the file first: compare the SHA-256 of the zip (`Get-FileHash .\SAM-Scheduler-Server-0.5.2-windows.zip`) with the line for it in `SHA256SUMS.txt` from the same download. Once Sam&Sain's code signing is set up, `sam-server.exe` carries a signature too (right-click, Properties, Digital Signatures) and you check that before you run it; until then the program shows as not signed (`Get-AuthenticodeSignature` says NotSigned) and that is expected.
+The folder holds `sam-server.exe` and `vcruntime140.dll` (keep the two side by side), `server.conf.example`, this guide (`SERVER-SETUP.md`), the Linux unit file `sam-server.service`, `MANIFEST.json` (the list of the files and their checksums), `LICENSE` and `THIRD-PARTY-NOTICES.md`. Check the file first: compare the SHA-256 of the zip (`Get-FileHash .\SAM-Scheduler-Server-0.5.3-windows.zip`) with the line for it in `SHA256SUMS.txt` from the same download. Once Sam&Sain's code signing is set up, `sam-server.exe` carries a signature too (right-click, Properties, Digital Signatures) and you check that before you run it; until then the program shows as not signed (`Get-AuthenticodeSignature` says NotSigned) and that is expected.
 
 The folder is not on the command path, so every `sam-server` command in this guide is run from inside it: in the administrator prompt `cd "C:\Program Files\SAM Scheduler Server"` and type `.\sam-server.exe` where the guide says `sam-server` (or add the folder to the system `PATH`).
 
@@ -128,7 +246,7 @@ Do not run `sam-server check-settings` yet: it checks that the certificate, the 
 
 `setup` is for a first install and is safe to run again. It checks that the database can be reached (if not, it says which host, database and login it tried and what to check), brings the database tables up to date, makes the secret key file if the settings name one that does not exist, makes the first administrator account with the password, schedules the nightly backup if SAM_BACKUP_AT is set, and ends by listing what is ready and what is still to do. If an administrator already exists it says so and changes nothing, and it reads no password.
 
-The password is never taken from the command line, where other people on the computer could read it. Put it in a file (one line; delete the file afterwards), or leave `--password-file` out and type it when asked (the typing is shown on screen), or pipe it in. A password is at least 15 characters.
+The password is never taken from the command line, where other people on the computer could read it. Put it in a file (one line; delete the file afterwards), or leave `--password-file` out and type it when asked (twice, because nothing is shown while you type), or pipe it in. A password is at least 15 characters.
 
 Keep a copy of the secret key file somewhere safe and out of the backup folders: without it the stored E-Mail password cannot be opened and each account must enter it again.
 
@@ -185,7 +303,9 @@ A healthy server answers 200 with `{"status":"ok","version":"..."}`. The answer 
 
 ## 3A. Install on Linux
 
-The Linux package is `sam-server-<version>-linux-x86_64.tar.zst`. When the release page has it, take it from there and check its SHA-256 against `SHA256SUMS.txt` (`sha256sum FILE`). When the page has the server for Windows only, make the package from the source code of the same release: on a 64-bit (x86_64) Linux computer with the Rust toolchain, `tar` and `zstd`, unpack the source code and run `tools/package-server-linux.sh`, which writes it to `dist/`. To have the browser app in it too, see section 4.4 first. A package you make runs on the Linux version you make it on and newer ones; the first lines of the script say how to make one for older versions too.
+The quick start at the top has these steps as commands to copy. This section says more about each.
+
+The Linux package is `sam-server-<version>-linux-x86_64.tar.zst`. Take it from the release page and check its SHA-256 against `SHA256SUMS.txt` (`sha256sum FILE`). For another kind of computer, or to build it yourself, make the package from the source code of the same release: on a 64-bit (x86_64) Linux computer with the Rust toolchain, `tar` and `zstd`, unpack the source code and run `tools/package-server-linux.sh`, which writes it to `dist/`. To have the browser app in it too, see section 4.4 first. A package you make runs on the Linux version you make it on and newer ones; the first lines of the script say how to make one for older versions too.
 
 1. Install PostgreSQL 14 or newer and do section 3.1 with the same SQL. In `pg_hba.conf` use the same `host` line; many Linux packages have one already that allows every login from this computer with a password.
 2. Unpack the package and go into its folder. Put the program in place and make the account the server runs as:
@@ -213,7 +333,7 @@ The Linux package is `sam-server-<version>-linux-x86_64.tar.zst`. When the relea
         SAM_BACKUP_KEEP=14
         SAM_JOB_TIME_ZONE=America/Toronto
 
-4. Run the first setup as the server's account, so the files it makes belong to it. It asks for the password of the first administrator, at least 15 characters (the typing is shown on screen):
+4. Run the first setup as the server's account, so the files it makes belong to it. It asks for the password of the first administrator, at least 15 characters, twice (nothing is shown while you type):
 
         sudo -u sam-server sam-server setup first-admin
 
@@ -242,7 +362,9 @@ Accounts live on the server; the desktops sign in to them. The first administrat
 
 ### 4.1 Putting a project on the server, from an empty server
 
-The server starts empty: only the first administrator exists and no project. These steps put one project on it and let a second person open it. They use the command-line program `sam-scheduler` (installed beside the desktop app, on the administrator's computer), not `sam-server`. Every JSON file these steps write (`context.json`, `REQUEST.json`, `REVIEW.json`) and the password file may be saved by any editor or by Windows PowerShell (`>`, `Set-Content -Encoding UTF8`, `Out-File`): SAM reads plain UTF-8, UTF-8 with a byte-order mark and UTF-16 with a byte-order mark alike.
+The server starts empty: only the first administrator exists and no project. The easy way is in SAM itself, in the browser or on the desktop: sign in as the administrator, choose **File > Import** for the project and **Admin > SAM Accounts...** for the second person.
+
+The steps below do the same from the command line, for scripts. They use the command-line program `sam-scheduler` (installed beside the desktop app, on the administrator's computer), not `sam-server`. Every JSON file these steps write (`context.json`, `REQUEST.json`, `REVIEW.json`) and the password file may be saved by any editor or by Windows PowerShell (`>`, `Set-Content -Encoding UTF8`, `Out-File`): SAM reads plain UTF-8, UTF-8 with a byte-order mark and UTF-16 with a byte-order mark alike.
 
 1. Sign in as the administrator. Either set the environment variable `SAM_LAN_TOKEN` to a token (SAM Accounts > New Token), or type the password into a file (one line; delete it afterwards) and run `sam-scheduler lan sign-in https://sam.company.example:8443 ADMIN-NAME --password-file C:\path\to\password.txt`. `--password-stdin` takes the line from standard input instead. The password is never typed on the command line.
 2. Write `context.json`, the four local calculation choices: `{"automatic_scheduling": false, "level_during_scheduling": false, "recalculate_assignment_costs": false, "admin_use_assigned_calendar_conversions": true}`.
@@ -274,6 +396,12 @@ Accounts that existed before seats were added are editors. The server-machine co
 To let a web server on the same computer do the HTTPS (for example to use certificates that renew themselves), run SAM Scheduler Server on a loopback address and put the web server in front of it.
 
 1. Set `SAM_LISTEN=127.0.0.1:8080` (or another port). A listener on a loopback address needs no certificate and speaks plain HTTP, which only programs on this computer can reach. Do not open that port in the firewall.
+   With [Caddy](https://caddyserver.com/), which gets and renews the certificate by itself, this is the whole configuration:
+
+        sam.company.example {
+            reverse_proxy 127.0.0.1:8080
+        }
+
 2. Configure the web server to pass every request on to that address and to add the client's address in the `X-Forwarded-For` header. Most web servers do this by default; check that yours replaces the header rather than keeping what the client sent.
 3. Set `SAM_TRUSTED_PROXY=loopback`. The server then reads the client's address from the right-most entry of `X-Forwarded-For`, but only for connections that come from this computer. A connection from any other address is taken as it is and the header is ignored, so nobody can invent an address. Without this setting the header is always ignored.
 4. The desktops connect to the web server's `https://` address. The database must still be on this same computer.
@@ -305,6 +433,20 @@ A server that Sam&Sain Cloud runs for a company lets its people sign in with the
 | `SAM_CLOUD_SIGNIN_SITE` | The cloud site's address. The default is `https://cloud.samandsain.com`. |
 
 A server you run yourself needs none of these. `GET /api/v1/session/methods` says which sign-ins a server offers.
+
+### Connect an AI app to your cloud or shared server
+
+1. Sign in to SAM in your browser or open a shared project in the desktop app. Choose **Tools > Connect an AI Agent** and copy the address. It is your server address followed by `/mcp`, for example `https://team.example/mcp`.
+2. In Claude or ChatGPT, add a connector. In Cursor, VS Code or Codex, add an HTTP MCP server. Paste the address, sign in and check the app, return address and account before you allow access.
+3. Keep **Read only** for questions and previews. To allow saves, clear it and set the AI app to ask before every save. The app must show the preview first. SAM checks the changes and revision again. Only projects listed under **Admin Preferences > Options > Agents** allow the automatic save tool.
+
+The agent sees the same saved projects as you, within your permissions. Refresh an open project to see a new revision. The agent cannot manage accounts, read files on the server or switch to another server.
+
+For a script or an app that accepts a header, make a named personal token in the same window. Choose its access and an expiry of 1 to 365 days, copy it once and keep it private. Use `Authorization: Bearer <token>` in the app’s protected header settings. Never paste a token into a chat or command. The window shows the prefix, last use and expiry. Choose **Revoke** to disconnect. After a password reset, connect again. Administrators can also select a person in **SAM Accounts** and open **Connected apps**.
+
+If an app uses an HTTPS address as its OAuth client ID, SAM needs outbound HTTPS on port 443 to that host to check the app name and return address. It reads a public document of up to 32 KiB, connects directly to a public IPv4 address and follows no redirects. If sign-in fails, check that the address serves the document directly and that the server can reach it.
+
+After upgrading, run the server migration. Keep the original host name when forwarding HTTPS to SAM. Forward the paths `/mcp`, `/.well-known/`, `/oauth/` and `/api/v1/`. Keep authorization headers and request bodies out of logs. A full restore keeps the app name on each saved revision. Backups made before app names were recorded still verify and restore with that field empty. Users must reconnect their apps and make new tokens after a restore.
 
 ## 5. Monitoring
 

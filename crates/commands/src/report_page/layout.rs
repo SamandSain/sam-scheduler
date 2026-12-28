@@ -1,6 +1,7 @@
 //! Laying a [`Page`] out on paper: page breaks, the repeating table header, bars and the footer.
 use super::text::{fit_text, text_width};
 use super::{Align, Bar, Cell, Mark, Page, PageMarks, Paper, Rgb, Row, TextAlign, Tone};
+use sam_exchange::xlsx_table::{BAR_BASE, BAR_BLUE, BAR_DONE, BAR_RED};
 
 const MARGIN: f32 = 36.0;
 const FONT: f32 = 8.0;
@@ -17,10 +18,6 @@ const BAND: Rgb = [223, 234, 242];
 const HEAD: Rgb = [238, 243, 247];
 const RED: Rgb = [168, 57, 47];
 const GREEN: Rgb = [46, 110, 79];
-const BAR_BLUE: Rgb = [47, 134, 198];
-const BAR_RED: Rgb = [192, 57, 43];
-const BAR_DONE: Rgb = [27, 58, 79];
-const BAR_BASE: Rgb = [154, 167, 177];
 const BOX: Rgb = [201, 214, 223];
 
 fn row_height(_row: &Row) -> f32 {

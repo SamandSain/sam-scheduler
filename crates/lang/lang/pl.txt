@@ -567,9 +567,6 @@ przez {} {}, {}
 {} drives nothing after it
 {} nie steruje niczym dalej
 
-the published 14-point standard
-opublikowany standard 14 punktów
-
 {}% or less
 najwyżej {}%
 
@@ -8100,9 +8097,6 @@ Sortuj
 Reading the discussion…
 Odczytywanie dyskusji…
 
-{} comment(s) · {} unread when opened
-Komentarze: {} · nieprzeczytane przy otwarciu: {}
-
 No comments yet.
 Nie ma jeszcze komentarzy.
 
@@ -15561,6 +15555,9 @@ Ktoś
 {} changed the project.
 {} zmienił(a) projekt.
 
+{} commented on {}.
+{} skomentował(a) {}.
+
 You
 Ty
 
@@ -16299,8 +16296,8 @@ Nikt jeszcze nie udostępnił Ci projektu na tym serwerze.
 You have no projects here yet. Choose Exercises to start one.
 Nie masz tu jeszcze projektów. Wybierz Ćwiczenia, aby zacząć jedno.
 
-No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Shared Project...
-Dla tego konta nie ma otwartych projektów udostępnionych. Administrator nadaje dostęp w Administracja > Dostęp do projektu... albo utwórz projekt poleceniem Nowy projekt udostępniony...
+No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Project...
+Dla tego konta nie ma otwartych projektów udostępnionych. Administrator nadaje dostęp w Administracja > Dostęp do projektu... albo utwórz projekt poleceniem Nowy projekt...
 
 Select two or more projects to open together.
 Wybierz co najmniej dwa projekty, aby otworzyć je razem.
@@ -23313,11 +23310,11 @@ Nie można odczytać tego, co ta przeglądarka przechowywała dla SAM.
 What this browser kept for SAM was made by another version.
 To, co ta przeglądarka przechowywała dla SAM, utworzyła inna wersja.
 
-Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
-Otwarty jest Twój własny projekt. SAM przechowuje go w tej przeglądarce w trakcie pracy. Aby zachować go gdzie indziej, zainstaluj SAM za darmo lub wykup subskrypcję.
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
+Twój własny projekt jest otwarty. SAM przechowuje go w tej przeglądarce podczas pracy. Polecenie Zapisz daje go jako plik XER.
 
-In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
-W wersji próbnej w przeglądarce praca jest na bieżąco przechowywana w tej przeglądarce. Aby zapisać ją jako plik, zainstaluj SAM za darmo lub wykup subskrypcję.
+Your work is kept in this browser as you go. Save it to SAM Cloud or as an XER file to keep it anywhere else.
+Twoja praca jest na bieżąco przechowywana w tej przeglądarce. Zapisz ją w SAM Cloud lub jako plik XER, aby mieć ją także gdzie indziej.
 
 Opening a shared project
 Otwieranie projektu udostępnionego
@@ -23339,6 +23336,21 @@ Korzystanie z kart czasu pracy
 
 Connecting an AI agent
 Podłączanie agenta AI
+
+Publishing a project website
+Publikowanie witryny projektu
+
+Undoing an import
+Cofanie importu
+
+Importing the organization chart
+Importowanie schematu organizacyjnego
+
+Copying and deleting projects
+Kopiowanie i usuwanie projektów
+
+Using reflection projects
+Korzystanie z kopii roboczych projektów
 
 Review Status, then F10 commits the results.
 Przejrzyj Stan, a następnie F10 zatwierdza wyniki.
@@ -23445,21 +23457,6 @@ Zatwierdź zachowuje
 Managing projects and backups
 Zarządzanie projektami i kopiami zapasowymi
 
-Undoing an import
-Cofanie importu
-
-Importing the organization chart
-Importowanie schematu organizacyjnego
-
-Publishing a project website
-Publikowanie witryny projektu
-
-Copying and deleting projects
-Kopiowanie i usuwanie projektów
-
-Using reflection projects
-Korzystanie z kopii roboczych projektów
-
 Using the administration settings
 Korzystanie z ustawień administracyjnych
 
@@ -23487,6 +23484,9 @@ Nie ma czego odświeżać: projekt jest przechowywany w tej przeglądarce.
 Close this browser tab to leave SAM. Your work is kept in this browser.
 Aby opuścić SAM, zamknij tę kartę przeglądarki. Praca jest przechowywana w tej przeglądarce.
 
+{} could not be opened: {}
+Nie można otworzyć {}: {}
+
 Created {}. It is kept in this browser as you work.
 Utworzono {}. Jest przechowywany w tej przeglądarce w trakcie pracy.
 
@@ -23504,9 +23504,6 @@ Jest przechowywany w tej przeglądarce w trakcie pracy.
 
 The sample holds no project.
 Przykład nie zawiera projektu.
-
-{} could not be opened: {}
-Nie można otworzyć {}: {}
 
 {} is open and scheduled. Everything here works on your own copy, kept in this browser.
 {} jest otwarty i przeliczony. Wszystko tutaj działa na Twojej własnej kopii przechowywanej w tej przeglądarce.
@@ -23559,56 +23556,80 @@ Wybierz ponownie Plik > Zacznij od nowa, aby wyczyścić wszystko, co ta przegl�
 Clearing what this browser kept…
 Czyszczenie tego, co przechowywała ta przeglądarka…
 
-Make it yours
-Zrób to po swojemu
+Save your project
+Zapisz swój projekt
 
-Keep this project on your computer, or share it with your team.
-Zachowaj ten projekt na swoim komputerze lub udostępnij go zespołowi.
+Only this browser keeps it now.
+Na razie jest tylko w tej przeglądarce.
+
+Save to SAM Cloud
+Zapisz w SAM Cloud
+
+Open it on any computer, backed up every night, alone or with your team. From {} a month.
+Otwieraj na dowolnym komputerze, z kopią zapasową co noc, w pojedynkę lub z zespołem. Od {} miesięcznie.
+
+Save as an XER file
+Zapisz jako plik XER
+
+Opens in SAM and in other scheduling programs.
+Otwiera się w SAM i w innych programach do harmonogramów.
 
 Install for free
 Zainstaluj za darmo
 
-Windows and Mac. Your project comes along.
-Windows i Mac. Projekt przenosi się razem z Tobą.
-
-Subscribe
-Subskrybuj
-
-Your whole team on one schedule.
-Cały zespół w jednym harmonogramie.
-
-Keep working in the browser
-Pracuj dalej w przeglądarce
-
-Save your project
-Zapisz swój projekt
-
-Take it with you. It stays in this browser too.
-Zabierz go ze sobą. Zostaje też w tej przeglądarce.
-
 Windows and Mac. Your project downloads with it.
 Windows i Mac. Projekt pobiera się razem z programem.
-
-Bring it into your team's own server.
-Przenieś go na własny serwer zespołu.
 
 Not now
 Nie teraz
 
+Open {}?
+Otworzyć {}?
+
+It takes the place of your project. This browser keeps one at a time.
+Zajmie miejsce Twojego projektu. Ta przeglądarka przechowuje jeden naraz.
+
+Save mine, then open it
+Zapisz mój, potem otwórz
+
+Yours downloads as an XER file.
+Twój zostanie pobrany jako plik XER.
+
+Open it
+Otwórz
+
+Your project is removed from this browser.
+Twój projekt zostanie usunięty z tej przeglądarki.
+
+Keep my project open
+Zostaw mój projekt otwarty
+
 Connect an AI agent
 Podłącz agenta AI
 
-Connecting an AI agent comes with the free app or your team's cloud.
-Podłączanie agenta AI jest dostępne w darmowej aplikacji lub w chmurze zespołu.
+Work on your schedule with Claude, ChatGPT or Cursor.
+Pracuj nad harmonogramem z Claude, ChatGPT lub Cursor.
+
+Get SAM Cloud
+Wybierz SAM Cloud
+
+Sign in from your AI app, with nothing to set up. From {} a month.
+Zaloguj się ze swojej aplikacji AI, bez żadnej konfiguracji. Od {} miesięcznie.
 
 Use an agent on your computer.
 Użyj agenta na swoim komputerze.
 
-See plans
-Zobacz plany
+{} comes with the full SAM
+{}: dostępne w pełnym SAM
 
-Connect an app to your team's cloud.
-Podłącz aplikację do chmury zespołu.
+Have it in SAM Cloud, or free on your own computer.
+W SAM Cloud albo za darmo na własnym komputerze.
+
+Your projects on any computer, backed up every night. From {} a month.
+Twoje projekty na dowolnym komputerze, z kopią zapasową co noc. Od {} miesięcznie.
+
+Windows and Mac. You make your own backups.
+Windows i Mac. Kopie zapasowe robisz samodzielnie.
 
 {} comes with the app
 {} jest dostępne w aplikacji
@@ -23619,23 +23640,35 @@ Zainstaluj SAM, aby korzystać z tej funkcji na swoim komputerze.
 Windows and Mac, free.
 Windows i Mac, za darmo.
 
-{} comes with a subscription
-{} jest dostępne w subskrypcji
+{} comes with SAM Cloud
+{}: dostępne w SAM Cloud
 
-A subscription gives your team one shared place for its schedules, lists and settings.
-Subskrypcja daje zespołowi jedno wspólne miejsce na harmonogramy, listy i ustawienia.
+One place for your schedules, your team and your settings.
+Jedno miejsce na harmonogramy, zespół i ustawienia.
 
-From CA$19 a month.
-Od 19 CA$ miesięcznie.
+For one person or a whole team. From {} a month.
+Dla jednej osoby lub całego zespołu. Od {} miesięcznie.
 
 My project
 Mój projekt
 
-Try-out · your work is kept in this browser
-Wersja próbna · praca jest przechowywana w tej przeglądarce
+Open your own file
+Otwórz własny plik
+
+Only this browser keeps your project.
+Twój projekt jest tylko w tej przeglądarce.
+
+This is a sample schedule. Your own file stays on your computer.
+To przykładowy harmonogram. Twój własny plik zostaje na Twoim komputerze.
+
+{} was downloaded.
+Pobrano {}.
 
 Your project could not be downloaded: {}
 Nie można pobrać projektu: {}
+
+Your project could not go along: {}
+Nie udało się zabrać projektu: {}
 
 User fields for projects, WBS, resources, resource assignments, activity steps, step templates, issues, project risks, activity expenses, work products and documents. Types: Text, Indicator, Integer, Number, Cost, Start date and Finish date. Values are kept exactly as typed. At most 64 fields per area and 1000 values per project. Formulas and indicator conditions are not available. Enterprise fields come from the workspace list; the project keeps its own copy of each field it uses.
 Pola niestandardowe dla projektów, WBS, zasobów, przydziałów zasobów, kroków zadań, szablonów kroków, problemów, ryzyk projektu, wydatków zadań, produktów prac i dokumentów. Typy: tekst, wskaźnik, liczba całkowita, liczba, koszt, data rozpoczęcia i data zakończenia. Wartości są zachowywane dokładnie tak, jak je wpisano. Najwyżej 64 pola na obszar i 1000 wartości na projekt. Formuły i warunki wskaźników są niedostępne. Pola firmy pochodzą z listy obszaru roboczego; projekt przechowuje własną kopię każdego używanego pola.
@@ -24302,6 +24335,9 @@ W tym obszarze roboczym nie ma jeszcze zapisanych projektów. Najpierw utwórz p
 
 Open a shared project…
 Otwórz projekt udostępniony…
+
+Your schedules on any computer, backed up every night, alone or with your team.
+Twoje harmonogramy na dowolnym komputerze, z kopią zapasową co noc, w pojedynkę lub z zespołem.
 
 Turn this window off in Edit > User Preferences > Application.
 To okno wyłącza się w Edycja > Preferencje użytkownika > Aplikacja.
@@ -26343,8 +26379,14 @@ Sprawdź inny plik
 Open SAM in Your Browser
 Otwórz SAM w przeglądarce
 
-Want to fix it? SAM Scheduler is free. Import this file there.
-Chcesz to poprawić? SAM Scheduler jest bezpłatny. Zaimportuj tam ten plik.
+Open This Schedule in SAM
+Otwórz ten harmonogram w SAM
+
+SAM Cloud shows you when a check starts to fail
+SAM Cloud pokazuje, kiedy kontrola zaczyna wypadać źle
+
+Every project on one page: when it finishes, how that moved, and which checks newly fail. Open your schedules on any computer, backed up every night.
+Wszystkie projekty na jednej stronie: kiedy się kończą, jak to się przesunęło i które kontrole od niedawna wypadają źle. Otwieraj harmonogramy na dowolnym komputerze, z kopią zapasową co noc.
 
 This file could not be checked
 Nie udało się sprawdzić tego pliku
@@ -49485,6 +49527,9 @@ Nie można zakończyć archiwum: {}
 SAM XLSX
 SAM XLSX
 
+Control characters, which no workbook can hold, were left out. Cells: {}, the first one {}.
+Znaki sterujące, których nie może zawierać żaden skoroszyt, zostały pominięte. Komórki: {}, pierwsza to {}.
+
 XLSX: {}
 XLSX: {}
 
@@ -49515,8 +49560,8 @@ Tabela {} ma pustą nazwę pola lub nazwę ze znakiem sterującym
 Table {} cell {}: more values than fields
 Tabela {}, komórka {}: więcej wartości niż pól
 
-Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
-Tabela {}, komórka {}: znaku sterującego lub więcej niż {} znaków nie można przechować w komórce arkusza
+Table {} cell {}: more than {} characters cannot be held in a worksheet cell
+Tabela {}, komórka {}: komórka arkusza nie pomieści więcej niż {} znaków
 
 SAM's subjects layout (one worksheet per subject, display titles in row 1, the _SAM sheet maps worksheets to XER tables); modelled on the columns of other Excel exports but not their layout, and no compatibility claim is made.
 Układ tematyczny SAM (jeden arkusz na temat, tytuły wyświetlane w wierszu 1, arkusz _SAM mapuje arkusze na tabele XER); wzorowany na kolumnach innych eksportów Excel, ale nie na ich układzie, i nie deklaruje się zgodności.
@@ -51174,11 +51219,23 @@ Rekord {} jest za duży.
 A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
 Ograniczenie twarde (Obowiązkowe rozpoczęcie, Obowiązkowe zakończenie, Rozpoczęcie w dniu, Zakończenie w dniu) przypina zadanie do daty i ignoruje jego logikę, więc opóźnienie przed nim przestaje być widoczne w późniejszych datach.
 
+A subscription gives your team one shared place for its schedules, lists and settings.
+Subskrypcja daje zespołowi jedno wspólne miejsce na harmonogramy, listy i ustawienia.
+
+Bring it into your team's own server.
+Przenieś go na własny serwer zespołu.
+
 Compared with: nothing (the first submission)\n
 Porównano z: niczym (pierwsze przedłożenie)\n
 
 Compared with: {}, data date {}\n
 Porównano z: {}, data stanu {}\n
+
+Connect an app to your team's cloud.
+Podłącz aplikację do chmury zespołu.
+
+Connecting an AI agent comes with the free app or your team's cloud.
+Podłączanie agenta AI jest dostępne w darmowej aplikacji lub w chmurze zespołu.
 
 Data date: {}\n
 Data stanu: {}\n
@@ -51192,8 +51249,23 @@ Wszystkie zapisane wersje tego projektu na serwerze, od najnowszej. To okno tylk
 Finishing later than the baseline finish
 Kończące się później niż zakończenie planu bazowego
 
+From CA$19 a month.
+Od 19 CA$ miesięcznie.
+
 Held by
 Trzymane przez
+
+In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
+W wersji próbnej w przeglądarce praca jest na bieżąco przechowywana w tej przeglądarce. Aby zapisać ją jako plik, zainstaluj SAM za darmo lub wykup subskrypcję.
+
+Keep this project on your computer, or share it with your team.
+Zachowaj ten projekt na swoim komputerze lub udostępnij go zespołowi.
+
+Keep working in the browser
+Pracuj dalej w przeglądarce
+
+Make it yours
+Zrób to po swojemu
 
 Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
 Najpierw przesuń datę stanu na {}: postęp w arkuszu sięga do tej daty. Trafia to do tego samego okna Przejrzyj zmiany; następnie przelicz harmonogram (F9).
@@ -51249,11 +51321,26 @@ Kondycja harmonogramu przeprowadza 14 standardowych kontroli harmonogramu na otw
 Schedule Health: {}\n
 Kondycja harmonogramu: {}\n
 
+See SAM Cloud
+Zobacz SAM Cloud
+
+See plans
+Zobacz plany
+
 Showing the newest {} versions.
 Wyświetlane najnowsze wersje: {}.
 
 Submission Pack {}\n
 Pakiet przedłożenia {}\n
+
+Subscribe
+Subskrybuj
+
+Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
+Tabela {}, komórka {}: znaku sterującego lub więcej niż {} znaków nie można przechować w komórce arkusza
+
+Take it with you. It stays in this browser too.
+Zabierz go ze sobą. Zostaje też w tej przeglądarce.
 
 The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
 Rzeczywiste rozpoczęcie w arkuszu {}, więc tej wartości Pozostało nie można jeszcze przyjąć: co zrobić, opisuje wiersz rzeczywistego rozpoczęcia.
@@ -51273,8 +51360,26 @@ The request stopped before the server answered. Close this window and open it ag
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 Ta wersja: datowane pozostałe koszty zasobów w Jednostki i ceny zasobów oraz Zadania Zasoby Koszty; osobne podgląd, akceptacja, eksport i odzyskiwanie bilansowania zasobów, projekty, WBS, zadania, zależności FS/SS/FF/SF ze zwłoką w czasie roboczym ze znakiem, tygodniowe zmiany robocze i jawne wyjątki w datach, daty i zapas, historia rewizji, lokalne kopie zapasowe, wymiana Projekt SAM/CSV, import XER z zachowaniem pierwotnego pliku i eksport XER.
 
+Try-out · your work is kept in this browser
+Wersja próbna · praca jest przechowywana w tej przeglądarce
+
 WBS {}{}
 WBS {}{}
+
+Want to fix it? SAM Scheduler is free. Import this file there.
+Chcesz to poprawić? SAM Scheduler jest bezpłatny. Zaimportuj tam ten plik.
+
+Windows and Mac. Your project comes along.
+Windows i Mac. Projekt przenosi się razem z Tobą.
+
+Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
+Otwarty jest Twój własny projekt. SAM przechowuje go w tej przeglądarce w trakcie pracy. Aby zachować go gdzie indziej, zainstaluj SAM za darmo lub wykup subskrypcję.
+
+Your whole team on one schedule.
+Cały zespół w jednym harmonogramie.
+
+Your work is kept in this browser as you go. Save as an XER file to keep it anywhere else.
+Twoja praca jest na bieżąco przechowywana w tej przeglądarce. Zapisz ją jako plik XER, aby mieć ją gdzie indziej.
 
 calendar days with hours of their own ({})
 dni kalendarza z własnymi godzinami pracy ({})
@@ -51288,6 +51393,9 @@ daty oczekiwanego zakończenia, wstrzymania, wznowienia i zewnętrzne ({})
 expenses ({})
 wydatki ({})
 
+the published 14-point standard
+opublikowany standard 14 punktów
+
 {} It is {} now.
 {} Teraz to {}.
 
@@ -51299,6 +51407,9 @@ wydatki ({})
 
 {} It is {} now: the finish moved {} {} later.
 {} Teraz to {}: zakończenie przesunęło się o {} {} później.
+
+{} comes with a subscription
+{} jest dostępne w subskrypcji
 
 {} dates and durations
 daty i czasy trwania ({})

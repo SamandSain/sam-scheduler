@@ -567,9 +567,6 @@ oleh {} {} pada {}
 {} drives nothing after it
 {} tidak menentukan apa pun setelahnya
 
-the published 14-point standard
-standar 14 poin yang dipublikasikan
-
 {}% or less
 {}% atau kurang
 
@@ -8100,9 +8097,6 @@ Urutkan
 Reading the discussion…
 Membaca diskusi…
 
-{} comment(s) · {} unread when opened
-{} komentar · {} belum dibaca saat dibuka
-
 No comments yet.
 Belum ada komentar.
 
@@ -15561,6 +15555,9 @@ Seseorang
 {} changed the project.
 {} mengubah proyek.
 
+{} commented on {}.
+{} mengomentari {}.
+
 You
 Anda
 
@@ -16299,8 +16296,8 @@ Belum ada yang membagikan proyek kepada Anda di server ini.
 You have no projects here yet. Choose Exercises to start one.
 Anda belum punya proyek di sini. Pilih Latihan untuk memulai.
 
-No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Shared Project...
-Tidak ada proyek bersama yang terbuka untuk akun ini. Administrator memberi akses di Admin > Akses Proyek..., atau buat lewat Proyek Bersama Baru...
+No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Project...
+Tidak ada proyek bersama yang terbuka untuk akun ini. Administrator memberi akses di Admin > Akses Proyek..., atau buat lewat Proyek Baru...
 
 Select two or more projects to open together.
 Pilih dua proyek atau lebih untuk dibuka bersama.
@@ -23313,11 +23310,11 @@ Yang disimpan browser ini untuk SAM tidak dapat dibaca.
 What this browser kept for SAM was made by another version.
 Yang disimpan browser ini untuk SAM dibuat oleh versi lain.
 
-Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
-Proyek Anda sendiri terbuka. SAM menyimpannya di browser ini selama Anda bekerja. Untuk menyimpannya di tempat lain, pasang SAM gratis atau berlangganan.
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
+Proyek Anda sendiri terbuka. SAM menyimpannya di browser ini selama Anda bekerja. Simpan memberikannya kepada Anda sebagai file XER.
 
-In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
-Pada uji coba di browser, pekerjaan Anda disimpan di browser ini selama berjalan. Untuk menyimpannya sebagai file, pasang SAM gratis atau berlangganan.
+Your work is kept in this browser as you go. Save it to SAM Cloud or as an XER file to keep it anywhere else.
+Pekerjaan Anda disimpan di browser ini selagi Anda bekerja. Simpan ke SAM Cloud atau sebagai file XER untuk menyimpannya di tempat lain.
 
 Opening a shared project
 Membuka proyek bersama
@@ -23339,6 +23336,21 @@ Menggunakan timesheet
 
 Connecting an AI agent
 Menghubungkan agen AI
+
+Publishing a project website
+Menerbitkan situs web proyek
+
+Undoing an import
+Mengurungkan impor
+
+Importing the organization chart
+Mengimpor bagan organisasi
+
+Copying and deleting projects
+Menyalin dan menghapus proyek
+
+Using reflection projects
+Menggunakan proyek refleksi
 
 Review Status, then F10 commits the results.
 Tinjau Status, lalu F10 melakukan commit hasilnya.
@@ -23445,21 +23457,6 @@ Commit mempertahankan
 Managing projects and backups
 Mengelola proyek dan cadangan
 
-Undoing an import
-Mengurungkan impor
-
-Importing the organization chart
-Mengimpor bagan organisasi
-
-Publishing a project website
-Menerbitkan situs web proyek
-
-Copying and deleting projects
-Menyalin dan menghapus proyek
-
-Using reflection projects
-Menggunakan proyek refleksi
-
 Using the administration settings
 Menggunakan pengaturan administrasi
 
@@ -23487,6 +23484,9 @@ Tidak ada yang disegarkan: proyek dipegang di browser ini.
 Close this browser tab to leave SAM. Your work is kept in this browser.
 Tutup tab browser ini untuk keluar dari SAM. Pekerjaan Anda disimpan di browser ini.
 
+{} could not be opened: {}
+{} tidak dapat dibuka: {}
+
 Created {}. It is kept in this browser as you work.
 {} dibuat. Disimpan di browser ini selama Anda bekerja.
 
@@ -23504,9 +23504,6 @@ Disimpan di browser ini selama Anda bekerja.
 
 The sample holds no project.
 Contoh tidak memuat proyek.
-
-{} could not be opened: {}
-{} tidak dapat dibuka: {}
 
 {} is open and scheduled. Everything here works on your own copy, kept in this browser.
 {} terbuka dan terjadwal. Semua di sini bekerja pada salinan Anda sendiri, disimpan di browser ini.
@@ -23559,56 +23556,80 @@ Pilih File > Mulai dari awal lagi untuk menghapus semua yang disimpan browser in
 Clearing what this browser kept…
 Menghapus yang disimpan browser ini…
 
-Make it yours
-Jadikan milik Anda
+Save your project
+Simpan proyek Anda
 
-Keep this project on your computer, or share it with your team.
-Simpan proyek ini di komputer Anda, atau bagikan dengan tim Anda.
+Only this browser keeps it now.
+Saat ini hanya browser ini yang menyimpannya.
+
+Save to SAM Cloud
+Simpan ke SAM Cloud
+
+Open it on any computer, backed up every night, alone or with your team. From {} a month.
+Buka di komputer mana pun, dicadangkan setiap malam, sendiri atau bersama tim Anda. Mulai {} per bulan.
+
+Save as an XER file
+Simpan sebagai file XER
+
+Opens in SAM and in other scheduling programs.
+Terbuka di SAM dan di program penjadwalan lain.
 
 Install for free
 Pasang gratis
 
-Windows and Mac. Your project comes along.
-Windows dan Mac. Proyek Anda ikut.
-
-Subscribe
-Berlangganan
-
-Your whole team on one schedule.
-Seluruh tim Anda pada satu jadwal.
-
-Keep working in the browser
-Lanjutkan bekerja di browser
-
-Save your project
-Simpan proyek Anda
-
-Take it with you. It stays in this browser too.
-Bawa pergi. Proyek juga tetap ada di browser ini.
-
 Windows and Mac. Your project downloads with it.
 Windows dan Mac. Proyek Anda terunduh bersamanya.
-
-Bring it into your team's own server.
-Masukkan ke server milik tim Anda sendiri.
 
 Not now
 Nanti saja
 
+Open {}?
+Buka {}?
+
+It takes the place of your project. This browser keeps one at a time.
+Proyek ini menggantikan proyek Anda. Browser ini menyimpan satu proyek dalam satu waktu.
+
+Save mine, then open it
+Simpan milik saya, lalu buka
+
+Yours downloads as an XER file.
+Milik Anda diunduh sebagai file XER.
+
+Open it
+Buka
+
+Your project is removed from this browser.
+Proyek Anda dihapus dari browser ini.
+
+Keep my project open
+Biarkan proyek saya terbuka
+
 Connect an AI agent
 Hubungkan agen AI
 
-Connecting an AI agent comes with the free app or your team's cloud.
-Menghubungkan agen AI tersedia dengan aplikasi gratis atau cloud tim Anda.
+Work on your schedule with Claude, ChatGPT or Cursor.
+Kerjakan jadwal Anda dengan Claude, ChatGPT, atau Cursor.
+
+Get SAM Cloud
+Dapatkan SAM Cloud
+
+Sign in from your AI app, with nothing to set up. From {} a month.
+Masuk dari aplikasi AI Anda, tanpa perlu menyiapkan apa pun. Mulai {} per bulan.
 
 Use an agent on your computer.
 Gunakan agen di komputer Anda.
 
-See plans
-Lihat paket
+{} comes with the full SAM
+{} tersedia di SAM lengkap
 
-Connect an app to your team's cloud.
-Hubungkan aplikasi ke cloud tim Anda.
+Have it in SAM Cloud, or free on your own computer.
+Gunakan di SAM Cloud, atau gratis di komputer Anda sendiri.
+
+Your projects on any computer, backed up every night. From {} a month.
+Proyek Anda di komputer mana pun, dicadangkan setiap malam. Mulai {} per bulan.
+
+Windows and Mac. You make your own backups.
+Windows dan Mac. Anda membuat cadangan sendiri.
 
 {} comes with the app
 {} disertakan dalam aplikasi
@@ -23619,23 +23640,35 @@ Pasang SAM untuk memakai fitur ini di komputer Anda.
 Windows and Mac, free.
 Windows dan Mac, gratis.
 
-{} comes with a subscription
-{} disertakan dalam langganan
+{} comes with SAM Cloud
+{} tersedia di SAM Cloud
 
-A subscription gives your team one shared place for its schedules, lists and settings.
-Langganan memberi tim Anda satu tempat bersama untuk jadwal, daftar, dan pengaturannya.
+One place for your schedules, your team and your settings.
+Satu tempat untuk jadwal, tim, dan pengaturan Anda.
 
-From CA$19 a month.
-Mulai CA$19 per bulan.
+For one person or a whole team. From {} a month.
+Untuk satu orang atau seluruh tim. Mulai {} per bulan.
 
 My project
 Proyek saya
 
-Try-out · your work is kept in this browser
-Uji coba · pekerjaan Anda disimpan di browser ini
+Open your own file
+Buka file Anda sendiri
+
+Only this browser keeps your project.
+Hanya browser ini yang menyimpan proyek Anda.
+
+This is a sample schedule. Your own file stays on your computer.
+Ini jadwal contoh. File Anda sendiri tetap di komputer Anda.
+
+{} was downloaded.
+{} telah diunduh.
 
 Your project could not be downloaded: {}
 Proyek Anda tidak dapat diunduh: {}
+
+Your project could not go along: {}
+Proyek Anda tidak dapat ikut dibawa: {}
 
 User fields for projects, WBS, resources, resource assignments, activity steps, step templates, issues, project risks, activity expenses, work products and documents. Types: Text, Indicator, Integer, Number, Cost, Start date and Finish date. Values are kept exactly as typed. At most 64 fields per area and 1000 values per project. Formulas and indicator conditions are not available. Enterprise fields come from the workspace list; the project keeps its own copy of each field it uses.
 Field pengguna untuk proyek, WBS, sumber daya, penugasan sumber daya, langkah aktivitas, templat langkah, isu, risiko proyek, pengeluaran aktivitas, produk kerja, dan dokumen. Tipe: Teks, Indikator, Bilangan Bulat, Angka, Biaya, Tanggal mulai, dan Tanggal selesai. Nilai disimpan persis seperti diketik. Paling banyak 64 field per area dan 1000 nilai per proyek. Formula dan kondisi indikator tidak tersedia. Field enterprise berasal dari daftar ruang kerja; proyek menyimpan salinan sendiri dari setiap field yang dipakainya.
@@ -24302,6 +24335,9 @@ Ruang kerja ini belum memiliki proyek tersimpan. Buat satu terlebih dahulu.
 
 Open a shared project…
 Buka proyek bersama…
+
+Your schedules on any computer, backed up every night, alone or with your team.
+Jadwal Anda di komputer mana pun, dicadangkan setiap malam, sendiri atau bersama tim Anda.
 
 Turn this window off in Edit > User Preferences > Application.
 Nonaktifkan jendela ini di Edit > Preferensi Pengguna > Aplikasi.
@@ -26343,8 +26379,14 @@ Periksa File Lain
 Open SAM in Your Browser
 Buka SAM di Browser Anda
 
-Want to fix it? SAM Scheduler is free. Import this file there.
-Ingin memperbaikinya? SAM Scheduler gratis. Impor saja file ini di sana.
+Open This Schedule in SAM
+Buka Jadwal Ini di SAM
+
+SAM Cloud shows you when a check starts to fail
+SAM Cloud menunjukkan saat sebuah pemeriksaan mulai gagal
+
+Every project on one page: when it finishes, how that moved, and which checks newly fail. Open your schedules on any computer, backed up every night.
+Semua proyek di satu halaman: kapan selesai, seberapa jauh bergeser, dan pemeriksaan mana yang baru gagal. Buka jadwal Anda di komputer mana pun, dicadangkan setiap malam.
 
 This file could not be checked
 File ini tidak dapat diperiksa
@@ -49485,6 +49527,9 @@ Tidak dapat menyelesaikan arsip: {}
 SAM XLSX
 SAM XLSX
 
+Control characters, which no workbook can hold, were left out. Cells: {}, the first one {}.
+Karakter kontrol, yang tidak dapat dimuat buku kerja mana pun, dihilangkan. Sel: {}, yang pertama {}.
+
 XLSX: {}
 XLSX: {}
 
@@ -49515,8 +49560,8 @@ Tabel {} memiliki nama field kosong atau berisi karakter kontrol
 Table {} cell {}: more values than fields
 Sel {} tabel {}: nilai lebih banyak daripada field
 
-Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
-Sel {} tabel {}: karakter kontrol atau lebih dari {} karakter tidak dapat dimuat dalam sel worksheet
+Table {} cell {}: more than {} characters cannot be held in a worksheet cell
+Tabel {} sel {}: sel lembar kerja tidak dapat memuat lebih dari {} karakter
 
 SAM's subjects layout (one worksheet per subject, display titles in row 1, the _SAM sheet maps worksheets to XER tables); modelled on the columns of other Excel exports but not their layout, and no compatibility claim is made.
 Tata letak subjek SAM (satu worksheet per subjek, judul tampilan di baris 1, sheet _SAM memetakan worksheet ke tabel XER); meniru kolom ekspor Excel lain tetapi bukan tata letaknya, dan tidak ada klaim kompatibilitas.
@@ -51174,11 +51219,23 @@ Rekaman {} terlalu besar.
 A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
 Constraint keras (Mandatory Start, Mandatory Finish, Mulai Pada, Selesai Pada) mematok aktivitas pada tanggal dan mengabaikan logikanya, sehingga keterlambatan sebelumnya tidak lagi tampak pada tanggal sesudahnya.
 
+A subscription gives your team one shared place for its schedules, lists and settings.
+Langganan memberi tim Anda satu tempat bersama untuk jadwal, daftar, dan pengaturannya.
+
+Bring it into your team's own server.
+Masukkan ke server milik tim Anda sendiri.
+
 Compared with: nothing (the first submission)\n
 Dibandingkan dengan: tidak ada (pengajuan pertama)\n
 
 Compared with: {}, data date {}\n
 Dibandingkan dengan: {}, data date {}\n
+
+Connect an app to your team's cloud.
+Hubungkan aplikasi ke cloud tim Anda.
+
+Connecting an AI agent comes with the free app or your team's cloud.
+Menghubungkan agen AI tersedia dengan aplikasi gratis atau cloud tim Anda.
 
 Data date: {}\n
 Data date: {}\n
@@ -51192,8 +51249,23 @@ Setiap versi tersimpan proyek ini di server, terbaru lebih dulu. Jendela ini han
 Finishing later than the baseline finish
 Selesai lebih lambat dari selesai baseline
 
+From CA$19 a month.
+Mulai CA$19 per bulan.
+
 Held by
 Ditahan oleh
+
+In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
+Pada uji coba di browser, pekerjaan Anda disimpan di browser ini selama berjalan. Untuk menyimpannya sebagai file, pasang SAM gratis atau berlangganan.
+
+Keep this project on your computer, or share it with your team.
+Simpan proyek ini di komputer Anda, atau bagikan dengan tim Anda.
+
+Keep working in the browser
+Lanjutkan bekerja di browser
+
+Make it yours
+Jadikan milik Anda
 
 Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
 Geser dahulu data date ke {}: progres lembar berjalan sampai tanggal itu. Masuk ke Tinjau Perubahan yang sama; lalu jadwalkan (F9).
@@ -51249,11 +51321,26 @@ Kesehatan Jadwal menjalankan 14 pemeriksaan jadwal standar pada proyek terbuka d
 Schedule Health: {}\n
 Kesehatan Jadwal: {}\n
 
+See SAM Cloud
+Lihat SAM Cloud
+
+See plans
+Lihat paket
+
 Showing the newest {} versions.
 Menampilkan {} versi terbaru.
 
 Submission Pack {}\n
 Paket Pengajuan {}\n
+
+Subscribe
+Berlangganan
+
+Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
+Sel {} tabel {}: karakter kontrol atau lebih dari {} karakter tidak dapat dimuat dalam sel worksheet
+
+Take it with you. It stays in this browser too.
+Bawa pergi. Proyek juga tetap ada di browser ini.
 
 The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
 Mulai Aktual di lembar {}, sehingga Sisa ini belum dapat diambil: lihat baris Mulai Aktual untuk apa yang harus dilakukan.
@@ -51273,8 +51360,26 @@ Permintaan terhenti sebelum server menjawab. Tutup jendela ini dan buka lagi.
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 Versi ini: sisa biaya sumber daya bertanggal di Unit & Harga Sumber Daya dan Biaya Sumber Daya Aktivitas; pratinjau/terima/ekspor/pemulihan Level Sumber Daya terpisah, proyek, WBS, aktivitas, hubungan FS/SS/FF/SF dengan lag waktu kerja bertanda, shift kerja mingguan dan override bertanggal eksplisit, tanggal dan float, riwayat revisi, cadangan lokal, pertukaran proyek SAM/CSV, impor XER dengan file asli dipertahankan, dan ekspor XER.
 
+Try-out · your work is kept in this browser
+Uji coba · pekerjaan Anda disimpan di browser ini
+
 WBS {}{}
 WBS {}{}
+
+Want to fix it? SAM Scheduler is free. Import this file there.
+Ingin memperbaikinya? SAM Scheduler gratis. Impor saja file ini di sana.
+
+Windows and Mac. Your project comes along.
+Windows dan Mac. Proyek Anda ikut.
+
+Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
+Proyek Anda sendiri terbuka. SAM menyimpannya di browser ini selama Anda bekerja. Untuk menyimpannya di tempat lain, pasang SAM gratis atau berlangganan.
+
+Your whole team on one schedule.
+Seluruh tim Anda pada satu jadwal.
+
+Your work is kept in this browser as you go. Save as an XER file to keep it anywhere else.
+Pekerjaan Anda disimpan di browser ini sambil berjalan. Simpan sebagai file XER untuk menyimpannya di tempat lain.
 
 calendar days with hours of their own ({})
 hari kalender dengan jam kerja sendiri ({})
@@ -51288,6 +51393,9 @@ tanggal perkiraan selesai, penangguhan, lanjutan, dan eksternal ({})
 expenses ({})
 pengeluaran ({})
 
+the published 14-point standard
+standar 14 poin yang dipublikasikan
+
 {} It is {} now.
 {} Sekarang {}.
 
@@ -51299,6 +51407,9 @@ pengeluaran ({})
 
 {} It is {} now: the finish moved {} {} later.
 {} Sekarang {}: selesai bergeser {} {} lebih lambat.
+
+{} comes with a subscription
+{} disertakan dalam langganan
 
 {} dates and durations
 {} tanggal dan durasi

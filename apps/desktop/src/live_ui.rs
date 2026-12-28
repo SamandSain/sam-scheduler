@@ -8,7 +8,7 @@
 use crate::lang::{told, trs};
 use crate::{app::{App, View}, guests::{self, Guest}, jobs::{job, spawn, wait}};
 use eframe::egui::{self, Color32};
-use sam_domain::{layouts::ActivityColumn, live::{Change, Event, Move, Person, Place}};
+use sam_domain::{layouts::ActivityColumn, live::{Change, Event, Move, Person, Place, Talk}};
 use sam_lan_client::{OpenedVisibleProject, RequestError};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
@@ -46,6 +46,10 @@ pub(crate) struct Live {
     /// What the server says this person may do and see here.
     access: String,
     news: Option<Change>,
+    /// New comments and owners the server told of, for discussions_ui.rs.
+    talk: Vec<Talk>,
+    /// The connection was away for a while, and what people wrote meanwhile was not told.
+    missed_talk: bool,
     reading: Option<Receiver<Result<OpenedVisibleProject, RequestError>>>,
     ready: Option<OpenedVisibleProject>,
     read_again_at: f64,
@@ -157,7 +161,7 @@ impl Live {
         match event {
             Event::Here { you, revision, people, access } => {
                 self.access = access;
-                if self.me != you { self.told = Place::default(); }
+                if self.me != you { self.told = Place::default(); self.missed_talk = self.me != 0; }
                 (self.me, self.people, self.tries) = (you, people, 0);
                 self.newest = self.newest.max(revision);
             }
@@ -168,6 +172,7 @@ impl Live {
                 self.newest = self.newest.max(change.revision);
                 self.news = Some(change);
             }
+            Event::Talked(talk) => self.talk.push(talk),
             Event::Ended { reason } => {
                 self.off = true;
                 self.people.clear();
@@ -195,6 +200,7 @@ impl App {
         }
         let now = ctx.input(|i| i.time);
         self.hear_live(now);
+        self.hear_talk(ctx);
         if self.live.lines.is_none() && !self.live.off {
             if now >= self.live.connect_at {
                 let (tx, rx) = channel();
@@ -252,6 +258,16 @@ impl App {
         if self.live.lines.is_some() && now - self.live.heard_at > SILENCE {
             self.live.lines = None;
             self.live.connect_at = now;
+        }
+    }
+
+    /// New comments show at once: in the Discussion tab, in the Unread Comments cells and as a line in the status bar.
+    fn hear_talk(&mut self, ctx: &egui::Context) {
+        let (talk, missed) = (std::mem::take(&mut self.live.talk), std::mem::take(&mut self.live.missed_talk));
+        if missed { crate::discussions_ui::read_again(ctx, None); }
+        for Talk { activity, name, you } in talk {
+            crate::discussions_ui::read_again(ctx, Some(&activity));
+            if let Some(name) = name.filter(|_| !you) { self.report(Ok(format!("{name} commented on {activity}."))); }
         }
     }
 

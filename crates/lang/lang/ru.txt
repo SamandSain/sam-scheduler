@@ -567,9 +567,6 @@ by {} {} on {}
 {} drives nothing after it
 {} ничего после себя не определяет
 
-the published 14-point standard
-опубликованного стандарта из 14 пунктов
-
 {}% or less
 не более {}%
 
@@ -8100,9 +8097,6 @@ Sort
 Reading the discussion…
 Чтение обсуждения…
 
-{} comment(s) · {} unread when opened
-Комментариев: {} · непрочитанных при открытии: {}
-
 No comments yet.
 Комментариев пока нет.
 
@@ -15561,6 +15555,9 @@ Somebody
 {} changed the project.
 {} изменил проект.
 
+{} commented on {}.
+{} оставил комментарий к {}.
+
 You
 Вы
 
@@ -16299,8 +16296,8 @@ Nobody has shared a project with you on this server yet.
 You have no projects here yet. Choose Exercises to start one.
 У вас здесь пока нет проектов. Выберите «Упражнения», чтобы начать.
 
-No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Shared Project...
-Для этой учётной записи нет открытых общих проектов. Доступ даёт администратор в Администрирование > Доступ к проекту..., или создайте проект командой «Новый общий проект...»
+No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Project...
+Для этой учётной записи нет открытых общих проектов. Доступ даёт администратор в Администрирование > Доступ к проекту..., или создайте проект командой «Новый проект...»
 
 Select two or more projects to open together.
 Выберите два проекта или более для совместного открытия.
@@ -23313,11 +23310,11 @@ What this browser kept for SAM could not be read.
 What this browser kept for SAM was made by another version.
 То, что этот браузер сохранил для SAM, создано другой версией.
 
-Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
-Открыт ваш собственный проект. SAM хранит его в этом браузере, пока вы работаете. Чтобы хранить его где-то ещё, установите SAM бесплатно или оформите подписку.
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
+Ваш собственный проект открыт. SAM хранит его в этом браузере, пока вы работаете. Команда «Сохранить» отдаёт его в виде файла XER.
 
-In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
-В пробной версии в браузере ваша работа сохраняется в этом браузере по ходу. Чтобы сохранить её в файл, установите SAM бесплатно или оформите подписку.
+Your work is kept in this browser as you go. Save it to SAM Cloud or as an XER file to keep it anywhere else.
+Ваша работа сохраняется в этом браузере по ходу дела. Сохраните её в SAM Cloud или как файл XER, чтобы иметь её и в другом месте.
 
 Opening a shared project
 Открытие общего проекта
@@ -23339,6 +23336,21 @@ Using timesheets
 
 Connecting an AI agent
 Подключение ИИ-агента
+
+Publishing a project website
+Публикация веб-сайта проекта
+
+Undoing an import
+Отмена импорта
+
+Importing the organization chart
+Импорт организационной структуры
+
+Copying and deleting projects
+Копирование и удаление проектов
+
+Using reflection projects
+Использование отражений проектов
 
 Review Status, then F10 commits the results.
 Проверьте «Состояние», затем F10 зафиксирует результаты.
@@ -23445,21 +23457,6 @@ Commit keeps
 Managing projects and backups
 Управление проектами и резервными копиями
 
-Undoing an import
-Отмена импорта
-
-Importing the organization chart
-Импорт организационной структуры
-
-Publishing a project website
-Публикация веб-сайта проекта
-
-Copying and deleting projects
-Копирование и удаление проектов
-
-Using reflection projects
-Использование отражений проектов
-
 Using the administration settings
 Использование настроек администрирования
 
@@ -23487,6 +23484,9 @@ Nothing to refresh: the project is held in this browser.
 Close this browser tab to leave SAM. Your work is kept in this browser.
 Чтобы выйти из SAM, закройте эту вкладку браузера. Ваша работа хранится в этом браузере.
 
+{} could not be opened: {}
+Не удалось открыть {}: {}
+
 Created {}. It is kept in this browser as you work.
 Создан проект {}. Во время работы он хранится в этом браузере.
 
@@ -23504,9 +23504,6 @@ It is kept in this browser as you work.
 
 The sample holds no project.
 В примере нет проекта.
-
-{} could not be opened: {}
-Не удалось открыть {}: {}
 
 {} is open and scheduled. Everything here works on your own copy, kept in this browser.
 {} открыт и рассчитан. Здесь всё работает с вашей собственной копией, хранящейся в этом браузере.
@@ -23559,56 +23556,80 @@ Choose File > Start over again to clear everything this browser keeps for SAM. N
 Clearing what this browser kept…
 Очистка сохранённого в браузере…
 
-Make it yours
-Сделайте его своим
+Save your project
+Сохраните свой проект
 
-Keep this project on your computer, or share it with your team.
-Сохраните этот проект на своём компьютере или поделитесь им с командой.
+Only this browser keeps it now.
+Пока он хранится только в этом браузере.
+
+Save to SAM Cloud
+Сохранить в SAM Cloud
+
+Open it on any computer, backed up every night, alone or with your team. From {} a month.
+Открывайте на любом компьютере, с резервной копией каждую ночь, в одиночку или с командой. От {} в месяц.
+
+Save as an XER file
+Сохранить в файл XER
+
+Opens in SAM and in other scheduling programs.
+Открывается в SAM и в других программах планирования.
 
 Install for free
 Установить бесплатно
 
-Windows and Mac. Your project comes along.
-Windows и Mac. Ваш проект переедет вместе с вами.
-
-Subscribe
-Оформить подписку
-
-Your whole team on one schedule.
-Вся ваша команда на одном графике.
-
-Keep working in the browser
-Продолжить работу в браузере
-
-Save your project
-Сохраните свой проект
-
-Take it with you. It stays in this browser too.
-Возьмите его с собой. В этом браузере он тоже останется.
-
 Windows and Mac. Your project downloads with it.
 Windows и Mac. Ваш проект скачается вместе с программой.
-
-Bring it into your team's own server.
-Перенесите его на собственный сервер вашей команды.
 
 Not now
 Не сейчас
 
+Open {}?
+Открыть {}?
+
+It takes the place of your project. This browser keeps one at a time.
+Он займёт место вашего проекта. Этот браузер хранит только один.
+
+Save mine, then open it
+Сохранить мой и открыть
+
+Yours downloads as an XER file.
+Ваш проект загрузится в виде файла XER.
+
+Open it
+Открыть
+
+Your project is removed from this browser.
+Ваш проект будет удалён из этого браузера.
+
+Keep my project open
+Оставить мой проект открытым
+
 Connect an AI agent
 Подключить ИИ-агента
 
-Connecting an AI agent comes with the free app or your team's cloud.
-Подключение ИИ-агента есть в бесплатном приложении или в облаке вашей команды.
+Work on your schedule with Claude, ChatGPT or Cursor.
+Работайте над графиком вместе с Claude, ChatGPT или Cursor.
+
+Get SAM Cloud
+Подключить SAM Cloud
+
+Sign in from your AI app, with nothing to set up. From {} a month.
+Войдите из своего ИИ-приложения, ничего не настраивая. От {} в месяц.
 
 Use an agent on your computer.
 Используйте агента на своём компьютере.
 
-See plans
-Посмотреть тарифы
+{} comes with the full SAM
+{}: доступно в полной версии SAM
 
-Connect an app to your team's cloud.
-Подключите приложение к облаку вашей команды.
+Have it in SAM Cloud, or free on your own computer.
+В SAM Cloud или бесплатно на вашем компьютере.
+
+Your projects on any computer, backed up every night. From {} a month.
+Ваши проекты на любом компьютере, с резервной копией каждую ночь. От {} в месяц.
+
+Windows and Mac. You make your own backups.
+Windows и Mac. Резервные копии вы делаете сами.
 
 {} comes with the app
 {} входит в приложение
@@ -23619,23 +23640,35 @@ Install SAM to use this feature on your computer.
 Windows and Mac, free.
 Windows и Mac, бесплатно.
 
-{} comes with a subscription
-{} входит в подписку
+{} comes with SAM Cloud
+{}: доступно в SAM Cloud
 
-A subscription gives your team one shared place for its schedules, lists and settings.
-Подписка даёт вашей команде одно общее место для графиков, списков и настроек.
+One place for your schedules, your team and your settings.
+Одно место для ваших графиков, команды и настроек.
 
-From CA$19 a month.
-От CA$19 в месяц.
+For one person or a whole team. From {} a month.
+Для одного человека или всей команды. От {} в месяц.
 
 My project
 Мой проект
 
-Try-out · your work is kept in this browser
-Пробная версия · ваша работа хранится в этом браузере
+Open your own file
+Открыть свой файл
+
+Only this browser keeps your project.
+Ваш проект хранится только в этом браузере.
+
+This is a sample schedule. Your own file stays on your computer.
+Это пример графика. Ваш собственный файл остаётся на вашем компьютере.
+
+{} was downloaded.
+{}: файл загружен.
 
 Your project could not be downloaded: {}
 Не удалось скачать ваш проект: {}
+
+Your project could not go along: {}
+Не удалось взять проект с собой: {}
 
 User fields for projects, WBS, resources, resource assignments, activity steps, step templates, issues, project risks, activity expenses, work products and documents. Types: Text, Indicator, Integer, Number, Cost, Start date and Finish date. Values are kept exactly as typed. At most 64 fields per area and 1000 values per project. Formulas and indicator conditions are not available. Enterprise fields come from the workspace list; the project keeps its own copy of each field it uses.
 Пользовательские поля для проектов, ИСР, ресурсов, назначений ресурсов, шагов работ, шаблонов шагов, проблем, рисков проекта, прочих затрат работ, результатов работ и документов. Типы: «Текст», «Индикатор», «Целое», «Число», «Стоимость», «Дата начала» и «Дата окончания». Значения хранятся в точности как введены. Не более 64 полей на область и 1000 значений на проект. Формулы и условия индикаторов недоступны. Поля предприятия берутся из списка рабочего пространства; проект хранит собственную копию каждого используемого поля.
@@ -24302,6 +24335,9 @@ This workspace has no saved projects yet. Create one first.
 
 Open a shared project…
 Открыть общий проект…
+
+Your schedules on any computer, backed up every night, alone or with your team.
+Ваши графики на любом компьютере, с резервной копией каждую ночь, в одиночку или с командой.
 
 Turn this window off in Edit > User Preferences > Application.
 Это окно отключается в Правка > Настройки пользователя > Приложение.
@@ -26343,8 +26379,14 @@ Check Another File
 Open SAM in Your Browser
 Открыть SAM в браузере
 
-Want to fix it? SAM Scheduler is free. Import this file there.
-Хотите исправить? SAM Scheduler бесплатен. Импортируйте туда этот файл.
+Open This Schedule in SAM
+Открыть этот график в SAM
+
+SAM Cloud shows you when a check starts to fail
+SAM Cloud показывает, когда проверка перестаёт проходить
+
+Every project on one page: when it finishes, how that moved, and which checks newly fail. Open your schedules on any computer, backed up every night.
+Все проекты на одной странице: когда они заканчиваются, как это сдвинулось и какие проверки недавно перестали проходить. Открывайте графики на любом компьютере, с резервной копией каждую ночь.
 
 This file could not be checked
 Не удалось проверить этот файл
@@ -49485,6 +49527,9 @@ Cannot finish the archive: {}
 SAM XLSX
 SAM XLSX
 
+Control characters, which no workbook can hold, were left out. Cells: {}, the first one {}.
+Управляющие символы, которые не может содержать ни одна книга, пропущены. Ячеек: {}, первая — {}.
+
 XLSX: {}
 XLSX: {}
 
@@ -49515,8 +49560,8 @@ Table {} has an empty or control-character field name
 Table {} cell {}: more values than fields
 Таблица {}, ячейка {}: значений больше, чем полей
 
-Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
-Таблица {}, ячейка {}: управляющий символ или более {} символов в ячейку листа не поместить
+Table {} cell {}: more than {} characters cannot be held in a worksheet cell
+Таблица {}, ячейка {}: в ячейке листа не помещается больше {} символов
 
 SAM's subjects layout (one worksheet per subject, display titles in row 1, the _SAM sheet maps worksheets to XER tables); modelled on the columns of other Excel exports but not their layout, and no compatibility claim is made.
 Макет SAM по темам (по листу на тему, отображаемые заголовки в строке 1, лист _SAM сопоставляет листы с таблицами XER); построен по образцу столбцов других экспортов в Excel, но не их макета, и совместимость не заявляется.
@@ -51174,11 +51219,23 @@ The {} record is too large.
 A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
 Жёсткое ограничение («Обязательное начало», «Обязательное окончание», «Начало в дату», «Окончание в дату») закрепляет работу на дате и игнорирует её логику, поэтому задержка до неё перестаёт быть видна в датах после неё.
 
+A subscription gives your team one shared place for its schedules, lists and settings.
+Подписка даёт вашей команде одно общее место для графиков, списков и настроек.
+
+Bring it into your team's own server.
+Перенесите его на собственный сервер вашей команды.
+
 Compared with: nothing (the first submission)\n
 Сравнивается с: ничем (первая подача)\n
 
 Compared with: {}, data date {}\n
 Сравнивается с: {}, дата данных {}\n
+
+Connect an app to your team's cloud.
+Подключите приложение к облаку вашей команды.
+
+Connecting an AI agent comes with the free app or your team's cloud.
+Подключение ИИ-агента есть в бесплатном приложении или в облаке вашей команды.
 
 Data date: {}\n
 Дата данных: {}\n
@@ -51192,8 +51249,23 @@ Every saved version of this project on the server, newest first. This window onl
 Finishing later than the baseline finish
 Окончание позже окончания базового плана
 
+From CA$19 a month.
+От CA$19 в месяц.
+
 Held by
 Чем удерживается
+
+In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
+В пробной версии в браузере ваша работа сохраняется в этом браузере по ходу. Чтобы сохранить её в файл, установите SAM бесплатно или оформите подписку.
+
+Keep this project on your computer, or share it with your team.
+Сохраните этот проект на своём компьютере или поделитесь им с командой.
+
+Keep working in the browser
+Продолжить работу в браузере
+
+Make it yours
+Сделайте его своим
 
 Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
 Сначала переместите дату данных на {}: прогресс ведомости отнесён к ней. Это попадёт в тот же «Просмотр изменений»; затем рассчитайте график (F9).
@@ -51249,11 +51321,26 @@ Schedule Health runs the 14 standard schedule checks on the open project as it i
 Schedule Health: {}\n
 Оценка качества графика: {}\n
 
+See SAM Cloud
+Посмотреть SAM Cloud
+
+See plans
+Посмотреть тарифы
+
 Showing the newest {} versions.
 Показаны новейшие версии: {}.
 
 Submission Pack {}\n
 Пакет подачи {}\n
+
+Subscribe
+Оформить подписку
+
+Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
+Таблица {}, ячейка {}: управляющий символ или более {} символов в ячейку листа не поместить
+
+Take it with you. It stays in this browser too.
+Возьмите его с собой. В этом браузере он тоже останется.
 
 The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
 Фактическое начало на листе {}, поэтому этот остаток пока принять нельзя: что делать, см. в строке фактического начала.
@@ -51273,8 +51360,26 @@ The request stopped before the server answered. Close this window and open it ag
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 В этой версии: оставшаяся стоимость ресурсов по датам в «Объёме и ценах ресурсов» и «Стоимости ресурсов работ»; отдельное выравнивание ресурсов с просмотром, принятием, экспортом и восстановлением; проекты, ИСР, работы, связи FS/SS/FF/SF с задержкой в рабочем времени со знаком, недельные рабочие смены и явные замены на даты, даты и резерв, история ревизий, локальные резервные копии, обмен проектами SAM и CSV, импорт XER с сохранением исходного файла и экспорт XER.
 
+Try-out · your work is kept in this browser
+Пробная версия · ваша работа хранится в этом браузере
+
 WBS {}{}
 ИСР {}{}
+
+Want to fix it? SAM Scheduler is free. Import this file there.
+Хотите исправить? SAM Scheduler бесплатен. Импортируйте туда этот файл.
+
+Windows and Mac. Your project comes along.
+Windows и Mac. Ваш проект переедет вместе с вами.
+
+Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
+Открыт ваш собственный проект. SAM хранит его в этом браузере, пока вы работаете. Чтобы хранить его где-то ещё, установите SAM бесплатно или оформите подписку.
+
+Your whole team on one schedule.
+Вся ваша команда на одном графике.
+
+Your work is kept in this browser as you go. Save as an XER file to keep it anywhere else.
+Ваша работа постоянно сохраняется в этом браузере. Сохраните её в файл XER, чтобы хранить в другом месте.
 
 calendar days with hours of their own ({})
 дни календаря со своими часами работы ({})
@@ -51288,6 +51393,9 @@ expected finish, suspend, resume and external dates ({})
 expenses ({})
 прочие затраты ({})
 
+the published 14-point standard
+опубликованного стандарта из 14 пунктов
+
 {} It is {} now.
 {} Сейчас {}.
 
@@ -51299,6 +51407,9 @@ expenses ({})
 
 {} It is {} now: the finish moved {} {} later.
 {} Сейчас {}: окончание сдвинулось на {} {} позже.
+
+{} comes with a subscription
+{} входит в подписку
 
 {} dates and durations
 Даты и длительности: {}

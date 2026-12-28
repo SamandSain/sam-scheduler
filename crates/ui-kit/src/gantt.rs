@@ -1949,7 +1949,20 @@ pub fn show_layout(
                         {
                             let chart = Rect::from_min_max(Pos2::new(rect.left() + chart_at, rect.top()), rect.right_bottom());
                             let bars = ui.painter().with_clip_rect(ui.clip_rect().intersect(chart));
-                            let shapes = crate::gantt_bars::plan_row(row, rows, &gantt, &xdate);
+                            let mut shapes = crate::gantt_bars::plan_row(row, rows, &gantt, &xdate);
+                            // A bar whose dates changed goes to its new place (glide.rs), in minutes of the time scale, so that zooming moves
+                            // it at once.
+                            if let Some(from) = first.filter(|_| activities && chart_px > 0.) {
+                                let (from, left, minute) = (from.and_utc().timestamp() as f64 / 60., f64::from(chart_at + 12.), f64::from(chart_px) / (f64::from(days) * 1440.));
+                                for (n, shape) in shapes.iter_mut().enumerate() {
+                                    let mut go = |x: &mut f32, end: u8| {
+                                        let at = crate::glide::glide(ui.ctx(), egui::Id::unique(("bar-way", &row.id, n, end)), from + (f64::from(*x) - left) / minute);
+                                        *x = (left + (at - from) * minute) as f32;
+                                    };
+                                    go(&mut shape.x0, 0);
+                                    go(&mut shape.x1, 1);
+                                }
+                            }
                             if let Some((l, r)) = gantt.spotlight.as_ref().and_then(|b| crate::gantt_bars::band_span(b, &rows.data_date, &xdate)) {
                                 bars.rect_filled(
                                     Rect::from_min_max(Pos2::new(rect.left() + l, rect.top()), Pos2::new(rect.left() + r, rect.bottom())),
@@ -2246,7 +2259,10 @@ pub fn show_layout(
                             let (Some(day), Some(i)) = (guest.day, range.clone().find(|i| items.at(*i).id == guest.activity)) else { continue };
                             let Some(noon) = day.and_hms_opt(12, 0, 0) else { continue };
                             let x = left + crate::gantt_bars::x_of(chart_first, days, chart_at, chart_end, noon);
-                            if x >= from { crate::guests::pointer(&painter, guest, Pos2::new(x, top + (i as f32 + 0.5) * row_h)); }
+                            // It goes there as the hand does, not from day to day.
+                            let way = |axis: u8, to: f32| crate::glide::glide(ui.ctx(), egui::Id::unique(("guest-way", &guest.name, axis)), f64::from(to)) as f32;
+                            let (x, down) = (from + way(0, x - from), way(1, (i as f32 + 0.5) * row_h));
+                            if x >= from { crate::guests::pointer(&painter, guest, Pos2::new(x, top + down)); }
                         }
                     }
                     // The progress line: down the

@@ -1616,6 +1616,12 @@ impl App {
         let kept_here = crate::tryout::active();
         #[cfg(not(target_arch = "wasm32"))]
         let kept_here = false;
+        #[cfg(target_arch = "wasm32")]
+        if kept_here && let Action::ImportDocument(document) = &action
+            && crate::tryout::ask_before_replacing(self, || crate::tryout::Waiting::Document(document.clone()))
+        {
+            return;
+        }
         if self.dirty() && !focus_open && !kept_here {
             self.pending = Some(action);
             self.open_dialog(Dialog::Unsaved);
@@ -3871,7 +3877,8 @@ impl App {
         });
         let shared = self.lan.active();
         let history = self.can_see_history();
-        let available = |body| if body == crate::menus::Body::Discussion { shared && !project } else if body == crate::menus::Body::Changes { history && !project } else { !shared || body == crate::menus::Body::General
+        let comments = crate::discussions_ui::readable(self, ui.ctx());
+        let available = |body| if body == crate::menus::Body::Discussion { comments && !project } else if body == crate::menus::Body::Changes { history && !project } else { !shared || body == crate::menus::Body::General
             || (project && body == crate::menus::Body::Dates) || body == crate::menus::Body::Documents
             || (!project && body == crate::menus::Body::Risks)
             || (!project && matches!(body, crate::menus::Body::Notebook | crate::menus::Body::Steps | crate::menus::Body::Feedback

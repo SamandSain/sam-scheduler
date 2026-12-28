@@ -1,17 +1,21 @@
 //! "way too plain you need more nicer buttons and gui... really makes them want to click not just an after thought") and
 //! main one on the blue gradient, under a navy header with SAM's mark.
 //!
-//! - The strip under the menu bar: "Try-out · your work is kept in this browser", Install for free, Subscribe.
-//! - Make it yours: the first time the person opens their own file or makes a new project.
-//! - Save your project: when they press Save (Commit, F10).
-//! - "<what> comes with the app" offers the free installation.
-//! - "<what> comes with a subscription": something only a subscription has (shared projects, sharing, sign-in).
+//! our main goal"): it stands first and largest wherever the cloud has what the person wants, says what it brings and what it costs, and
+//! the person's own schedule comes along (`tryout::leave_for_the_cloud`). The free ways stand under it, in plain sight.
+//!
+//! - The strip under the menu bar: over a sample "Open your own file" comes first, over the person's own project "Save to SAM Cloud".
+//! - Save your project: when they press Save (Commit, F10): SAM Cloud, the XER file in one press, or the app.
+//! - Open another project?: before one takes the place of their own, which only this browser keeps.
+//! - "<what> comes with SAM Cloud", "... with the full SAM" (the cloud or the app) and "... with the app" (only there).
 //!
 //! Install for free opens SAM's GitHub page and,
-//! once the person has their own project, downloads it as an XER the installed SAM opens. Subscribe and See plans open
-//! the plans page. Nothing here blocks the work: every pop-up closes.
+//! once the person has their own project, downloads it as an XER the installed SAM opens. The cloud's button opens
+//! the plans page. Nothing here blocks the work: every pop-up closes, and none comes by itself.
 pub(crate) const INSTALL_URL: &str = "https://github.com/SamandSain/sam-scheduler";
 pub(crate) const PLANS_URL: &str = "https://cloud.samandsain.com/plans";
+/// At the end of that address: a schedule comes along (portal: components/Brought.tsx waits for it).
+pub(crate) const WITH_SCHEDULE: &str = "#with-schedule";
 
 
 /// The words of each pop-up, kept apart from the drawing so they read as one list (and the tests read them).
@@ -19,57 +23,84 @@ pub(crate) const PLANS_URL: &str = "https://cloud.samandsain.com/plans";
 pub(crate) struct Words {
     pub title: String,
     pub lead: &'static str,
-    pub actions: Vec<(Action, &'static str, &'static str)>,
+    pub actions: Vec<(Action, &'static str, String)>,
     pub dismiss: &'static str,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Action {
+    /// Downloads the open project as an XER file.
+    SaveFile,
+    /// The same, then opens what waits; and opening it without.
+    SaveAndOpen,
+    Open,
     Install,
-    Subscribe,
-    Plans,
+    /// Opens the plans page; the person's own project comes along.
+    Cloud,
 }
 
-/// The words for a pop-up: `OwnProject`, `Save`, or a locked feature named by `what` ("Opening a shared project").
+/// What SAM Cloud costs one person, in the money the plans page shows them first (portal: config/plans.ts, lib/timezones.ts).
+pub(crate) fn from_price(in_canada: bool) -> &'static str {
+    if in_canada { "CA$19" } else { "US$15" }
+}
+
+/// Canada by the browser's clock or language, as the cloud site decides it (portal: lib/timezones.ts, currencyFor).
+pub(crate) fn in_canada(zone: &str, languages: &[String]) -> bool {
+    const CANADA: &str = "St_Johns Halifax Glace_Bay Moncton Goose_Bay Blanc-Sablon Montreal Toronto Nipigon Thunder_Bay Iqaluit Pangnirtung Atikokan Coral_Harbour Winnipeg Rainy_River Resolute Rankin_Inlet Regina Swift_Current Edmonton Cambridge_Bay Yellowknife Inuvik Creston Dawson_Creek Fort_Nelson Whitehorse Dawson Vancouver";
+    zone.starts_with("Canada/") || zone.strip_prefix("America/").is_some_and(|city| CANADA.split(' ').any(|z| z == city)) || languages.iter().any(|l| l.to_ascii_uppercase().ends_with("-CA"))
+}
+
+/// The words for a pop-up: `Save`, `Replace`, or a locked feature named by `what` ("Opening a shared project").
 pub(crate) fn words(kind: Kind<'_>) -> Words {
+    let price = from_price(here());
     match kind {
-        Kind::OwnProject => Words {
-            title: "Make it yours".into(),
-            lead: "Keep this project on your computer, or share it with your team.",
-            actions: vec![
-                (Action::Install, "Install for free", "Windows and Mac. Your project comes along."),
-                (Action::Subscribe, "Subscribe", "Your whole team on one schedule."),
-            ],
-            dismiss: "Keep working in the browser",
-        },
         Kind::Save => Words {
             title: "Save your project".into(),
-            lead: "Take it with you. It stays in this browser too.",
+            lead: "Only this browser keeps it now.",
             actions: vec![
-                (Action::Install, "Install for free", "Windows and Mac. Your project downloads with it."),
-                (Action::Subscribe, "Subscribe", "Bring it into your team's own server."),
+                (Action::Cloud, "Save to SAM Cloud", format!("Open it on any computer, backed up every night, alone or with your team. From {price} a month.")),
+                (Action::SaveFile, "Save as an XER file", "Opens in SAM and in other scheduling programs.".into()),
+                (Action::Install, "Install for free", "Windows and Mac. Your project downloads with it.".into()),
             ],
             dismiss: "Not now",
         },
-        Kind::App(what) if what == crate::tryout::AGENT => Words {
-            title: "Connect an AI agent".into(),
-            lead: "Connecting an AI agent comes with the free app or your team's cloud.",
+        Kind::Replace(name) => Words {
+            title: format!("Open {name}?"),
+            lead: "It takes the place of your project. This browser keeps one at a time.",
             actions: vec![
-                (Action::Install, "Install for free", "Use an agent on your computer."),
-                (Action::Plans, "See plans", "Connect an app to your team's cloud."),
+                (Action::SaveAndOpen, "Save mine, then open it", "Yours downloads as an XER file.".into()),
+                (Action::Open, "Open it", "Your project is removed from this browser.".into()),
+            ],
+            dismiss: "Keep my project open",
+        },
+        Kind::Full(what) if what == crate::tryout::AGENT => Words {
+            title: "Connect an AI agent".into(),
+            lead: "Work on your schedule with Claude, ChatGPT or Cursor.",
+            actions: vec![
+                (Action::Cloud, "Get SAM Cloud", format!("Sign in from your AI app, with nothing to set up. From {price} a month.")),
+                (Action::Install, "Install for free", "Use an agent on your computer.".into()),
+            ],
+            dismiss: "Close",
+        },
+        Kind::Full(what) => Words {
+            title: format!("{what} comes with the full SAM"),
+            lead: "Have it in SAM Cloud, or free on your own computer.",
+            actions: vec![
+                (Action::Cloud, "Get SAM Cloud", format!("Your projects on any computer, backed up every night. From {price} a month.")),
+                (Action::Install, "Install for free", "Windows and Mac. You make your own backups.".into()),
             ],
             dismiss: "Close",
         },
         Kind::App(what) => Words {
             title: format!("{what} comes with the app"),
             lead: "Install SAM to use this feature on your computer.",
-            actions: vec![(Action::Install, "Install for free", "Windows and Mac, free.")],
+            actions: vec![(Action::Install, "Install for free", "Windows and Mac, free.".into())],
             dismiss: "Close",
         },
-        Kind::Locked(what) => Words {
-            title: format!("{what} comes with a subscription"),
-            lead: "A subscription gives your team one shared place for its schedules, lists and settings.",
-            actions: vec![(Action::Plans, "See plans", "From CA$19 a month.")],
+        Kind::Cloud(what) => Words {
+            title: format!("{what} comes with SAM Cloud"),
+            lead: "One place for your schedules, your team and your settings.",
+            actions: vec![(Action::Cloud, "Get SAM Cloud", format!("For one person or a whole team. From {price} a month."))],
             dismiss: "Close",
         },
     }
@@ -77,10 +108,20 @@ pub(crate) fn words(kind: Kind<'_>) -> Words {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Kind<'a> {
-    OwnProject,
     Save,
-    Locked(&'a str),
+    Replace(&'a str),
+    /// Something only SAM Cloud has, something the cloud and the app both have, and something only the app has.
+    Cloud(&'a str),
+    Full(&'a str),
     App(&'a str),
+}
+
+/// Whether this person is shown Canadian dollars first.
+fn here() -> bool {
+    #[cfg(target_arch = "wasm32")]
+    return web::in_canada_here();
+    #[cfg(not(target_arch = "wasm32"))]
+    true
 }
 
 /// A file name for the person's project: its ID with anything a file name cannot hold made a dash.
@@ -102,7 +143,7 @@ pub(crate) use web::{show, strip};
 mod web {
     use super::*;
     use crate::app::App;
-    use eframe::egui::{self, Align2, Color32, CornerRadius, FontId, Pos2, Rect, Sense, Stroke, Vec2, epaint::Mesh};
+    use eframe::egui::{self, Color32, CornerRadius, FontId, Pos2, Rect, Sense, Stroke, Vec2, epaint::Mesh};
     use std::path::PathBuf;
 
     const NAVY: Color32 = Color32::from_rgb(0x0f, 0x27, 0x42);
@@ -173,8 +214,8 @@ mod web {
         painter.add(shadow.as_shape(rect, CornerRadius::same(radius)));
     }
 
-    /// The small drawn icons on the action tiles: a download into a tray (install), two people (subscribe), a price tag
-    /// (plans). Drawn with lines so they need no font.
+    /// The small drawn icons on the action tiles: a download into a tray (install), a sheet (a file), a cloud. Drawn with lines so
+    /// they need no font.
     fn paint_icon(painter: &egui::Painter, rect: Rect, action: Action, colour: Color32) {
         let c = rect.center();
         let s = rect.width() / 2.;
@@ -188,34 +229,40 @@ mod web {
                 painter.line_segment([c + Vec2::new(-s * 0.75, s * 0.75), c + Vec2::new(s * 0.75, s * 0.75)], line);
                 painter.line_segment([c + Vec2::new(s * 0.75, s * 0.75), c + Vec2::new(s * 0.75, s * 0.35)], line);
             }
-            Action::Subscribe => {
-                // Two people: a head and the curve of the shoulders each, the second one behind and to the right.
-                let person = |x: f32, y: f32, size: f32| {
-                    painter.circle_stroke(c + Vec2::new(x, y - size * 0.62), size * 0.36, line);
-                    let shoulders: Vec<Pos2> = (0..=12)
-.map(|i| {
-                            let a = std::f32::consts::PI * (1. + i as f32 / 12.);
-                            c + Vec2::new(x + a.cos() * size * 0.62, y + size * 0.62 + a.sin() * size * 0.55)
-                        })
-.collect();
-                    painter.add(egui::Shape::line(shoulders, line));
-                };
-                person(s * 0.36, -s * 0.12, s * 0.62);
-                person(-s * 0.22, s * 0.05, s * 0.78);
+            Action::SaveFile | Action::SaveAndOpen | Action::Open => {
+                // A sheet with a folded corner and two lines on it.
+                let (l, r, t, b, fold) = (-s * 0.55, s * 0.55, -s * 0.75, s * 0.75, s * 0.4);
+                let sheet = [(l, t), (r - fold, t), (r, t + fold), (r, b), (l, b), (l, t)].map(|(x, y)| c + Vec2::new(x, y));
+                painter.add(egui::Shape::line(sheet.to_vec(), line));
+                painter.line_segment([c + Vec2::new(l * 0.5, s * 0.05), c + Vec2::new(r * 0.5, s * 0.05)], line);
+                painter.line_segment([c + Vec2::new(l * 0.5, s * 0.4), c + Vec2::new(r * 0.5, s * 0.4)], line);
             }
-            Action::Plans => {
-                let tag = Rect::from_min_max(c + Vec2::new(-s * 0.7, -s * 0.55), c + Vec2::new(s * 0.7, s * 0.55));
-                painter.rect_stroke(tag, CornerRadius::same(4), line, egui::StrokeKind::Middle);
-                painter.circle_filled(c + Vec2::new(-s * 0.38, 0.), s * 0.12, colour);
-                painter.line_segment([c + Vec2::new(-s * 0.08, -s * 0.18), c + Vec2::new(s * 0.45, -s * 0.18)], line);
-                painter.line_segment([c + Vec2::new(-s * 0.08, s * 0.18), c + Vec2::new(s * 0.3, s * 0.18)], line);
+            Action::Cloud => {
+                // Three arcs over a flat foot.
+                let mut outline: Vec<Pos2> = Vec::new();
+                for (x, y, r, from, to) in [(-0.46_f32, 0.2_f32, 0.36_f32, 90_f32, 250_f32), (-0.02, -0.16, 0.5, 197., 330.), (0.5, 0.22, 0.34, 285., 450.)] {
+                    for step in 0..=10 {
+                        let angle = (from + (to - from) * step as f32 / 10.).to_radians();
+                        outline.push(c + Vec2::new(x + angle.cos() * r, y + angle.sin() * r) * s);
+                    }
+                }
+                painter.add(egui::Shape::closed_line(outline, line));
             }
         }
     }
 
-    /// One action button: icon tile, a bold caption and a second line. The main one sits on the blue gradient.
+    /// One action button: icon tile, a bold caption and a second line. The main one sits on the blue gradient and is as high as what
+    /// it says; the cloud's says the most.
     fn action_button(ui: &mut egui::Ui, main: bool, action: Action, caption: &str, line: &str) -> egui::Response {
-        let (rect, response) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 62.), Sense::click());
+        let cloud = action == Action::Cloud;
+        let (caption_size, line_size, side) = if cloud { (18., 13.5, 44.) } else { (16., 12.5, 38.) };
+        let text = if main { Color32::WHITE } else { INK };
+        // Another language may need a further line: the words stay inside the button, in its middle.
+        let room = ui.available_width() - 18. - side - 14. - 14.;
+        let caption = ui.painter().layout(crate::lang::tr(caption).to_owned(), crate::theme::semibold(caption_size), text, room);
+        let line = ui.painter().layout(crate::lang::trs(line.to_owned()), FontId::proportional(line_size), text.gamma_multiply(0.9), room);
+        let words = caption.size().y + 3. + line.size().y;
+        let (rect, response) = ui.allocate_exact_size(Vec2::new(ui.available_width(), (words + 24.).max(62.)), Sense::click());
         let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
         let painter = ui.painter();
         let hovered = response.hovered();
@@ -230,32 +277,33 @@ mod web {
             painter.rect_filled(rect, CornerRadius::same(10), if hovered { Color32::from_rgb(0xf4, 0xf9, 0xfd) } else { Color32::WHITE });
             painter.rect_stroke(rect, CornerRadius::same(10), Stroke::new(1.5, if hovered { MAIN_BORDER } else { SECOND_BORDER }), egui::StrokeKind::Inside);
         }
-        let tile = Rect::from_center_size(Pos2::new(rect.left() + 18. + 19., rect.center().y), Vec2::splat(38.));
+        let tile = Rect::from_center_size(Pos2::new(rect.left() + 18. + side / 2., rect.center().y), Vec2::splat(side));
         painter.rect_filled(tile, CornerRadius::same(9), if main { Color32::from_rgba_unmultiplied(255, 255, 255, 40) } else { SECOND_TILE });
         paint_icon(painter, tile.shrink(9.), action, if main { Color32::WHITE } else { SECOND_ICON });
-        let text = if main { Color32::WHITE } else { INK };
         let x = tile.right() + 14.;
-        painter.text(Pos2::new(x, rect.center().y - 2.), Align2::LEFT_BOTTOM, crate::lang::tr(caption), crate::theme::semibold(16.), text);
-        painter.text(Pos2::new(x, rect.center().y + 2.), Align2::LEFT_TOP, crate::lang::tr(line), FontId::proportional(12.5), text.gamma_multiply(0.85));
+        let top = rect.center().y - words / 2.;
+        let below = top + caption.size().y + 3.;
+        painter.galley(Pos2::new(x, top), caption, text);
+        painter.galley(Pos2::new(x, below), line, text);
         response
     }
 
-    /// A small strip button: Install for free (the blue gradient) or Subscribe (a light outline on the navy).
-    fn mini_button(ui: &mut egui::Ui, main: bool, caption: &str) -> egui::Response {
+    /// A small strip button: the main one on the blue gradient with its icon, the others a light outline on the navy.
+    fn mini_button(ui: &mut egui::Ui, main: Option<Action>, caption: &str) -> egui::Response {
         let font = crate::theme::semibold(13.);
         let galley = ui.painter().layout_no_wrap(crate::lang::tr(caption).to_owned(), font, Color32::WHITE);
-        let icon = if main { 16. } else { 0. };
-        let size = Vec2::new(galley.size().x + 26. + icon, 26.);
+        let icon = if main.is_some() { 20. } else { 0. };
+        let size = Vec2::new(galley.size().x + 26. + icon, 28.);
         let (rect, response) = ui.allocate_exact_size(size, Sense::click());
         let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
         let painter = ui.painter();
         let hovered = response.hovered();
-        if main {
+        if let Some(action) = main {
             shadow(painter, rect, 7, 2, 6, Color32::from_black_alpha(70));
             let top = if hovered { lerp(MINI_TOP, Color32::WHITE, 0.12) } else { MINI_TOP };
             gradient(painter, rect, [7.; 4], top, MINI_BOTTOM, false);
             painter.rect_stroke(rect, CornerRadius::same(7), Stroke::new(1., MINI_BORDER), egui::StrokeKind::Inside);
-            paint_icon(painter, Rect::from_center_size(Pos2::new(rect.left() + 18., rect.center().y), Vec2::splat(13.)), Action::Install, Color32::WHITE);
+            paint_icon(painter, Rect::from_center_size(Pos2::new(rect.left() + 20., rect.center().y), Vec2::splat(15.)), action, Color32::WHITE);
         } else {
             painter.rect_filled(rect, CornerRadius::same(7), Color32::from_white_alpha(if hovered { 36 } else { 20 }));
             painter.rect_stroke(rect, CornerRadius::same(7), Stroke::new(1., Color32::from_white_alpha(115)), egui::StrokeKind::Inside);
@@ -266,24 +314,37 @@ mod web {
 
     // ------------------------------------------------------------------------------------------------ the strip and pop-ups
 
-    /// The strip under the menu bar, in the try-out only.
+    /// The strip under the menu bar, in the try-out only: the next step for whoever is here. Over a sample that is their own file; over
+    /// their own project it is a place that keeps it.
     pub(crate) fn strip(ui: &mut egui::Ui, app: &mut App, ctx: &egui::Context) {
-        egui::Panel::top("tryout-strip").exact_size(34.).frame(egui::Frame::NONE).show(ui, |ui| {
+        egui::Panel::top("tryout-strip").exact_size(40.).frame(egui::Frame::NONE).show(ui, |ui| {
             let rect = ui.max_rect();
             gradient(ui.painter(), rect, [0.; 4], NAVY, NAVY_STRIP_END, true);
-            ui.add_space(4.);
+            let own = crate::tryout::own_project_open();
             ui.horizontal_centered(|ui| {
                 ui.add_space(12.);
-                ui.label(egui::RichText::new(tr("Try-out · your work is kept in this browser")).color(STRIP_TEXT).font(crate::theme::semibold(13.)));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.add_space(10.);
-                    if mini_button(ui, false, "Subscribe").clicked() {
-                        act(app, ctx, Action::Subscribe);
-                    }
-                    ui.add_space(6.);
-                    if mini_button(ui, true, "Install for free").clicked() {
+                    ui.spacing_mut().item_spacing.x = 8.;
+                    ui.add_space(4.);
+                    if rect.width() > 760. && mini_button(ui, None, "Install for free").clicked() {
                         act(app, ctx, Action::Install);
                     }
+                    if own {
+                        if mini_button(ui, Some(Action::Cloud), "Save to SAM Cloud").clicked() {
+                            act(app, ctx, Action::Cloud);
+                        }
+                    } else {
+                        if mini_button(ui, None, "Get SAM Cloud").clicked() {
+                            act(app, ctx, Action::Cloud);
+                        }
+                        if mini_button(ui, Some(Action::Open), "Open your own file").clicked() {
+                            app.run(crate::menus::Cmd::Import, ctx);
+                        }
+                    }
+                    let words = tr(if own { "Only this browser keeps your project." } else { "This is a sample schedule. Your own file stays on your computer." });
+                    ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                        ui.add(egui::Label::new(egui::RichText::new(words).color(STRIP_TEXT).font(crate::theme::semibold(13.))).truncate());
+                    });
                 });
             });
         });
@@ -293,9 +354,9 @@ mod web {
     pub(crate) fn show(app: &mut App, ctx: &egui::Context) {
         let Some(popup) = crate::tryout::popup() else { return };
         let words = match &popup {
-            crate::tryout::Popup::OwnProject => words(Kind::OwnProject),
             crate::tryout::Popup::Save => words(Kind::Save),
             crate::tryout::Popup::Locked(what) => words(crate::tryout::locked_kind(what)),
+            crate::tryout::Popup::Replace(name) => words(Kind::Replace(name)),
         };
         let mut chosen: Option<Action> = None;
         let mut dismissed = false;
@@ -309,8 +370,8 @@ mod web {
             ui.set_width(WIDTH);
             ui.spacing_mut().item_spacing = Vec2::new(0., 0.);
             // The navy header with SAM's mark, the title and the lead line.
-            let title_galley = ui.painter().layout(words.title.clone(), crate::theme::semibold(19.), Color32::WHITE, WIDTH - 110.);
-            let lead_galley = ui.painter().layout(words.lead.to_owned(), FontId::proportional(13.5), LEAD, WIDTH - 110.);
+            let title_galley = ui.painter().layout(crate::lang::trs(words.title.clone()), crate::theme::semibold(19.), Color32::WHITE, WIDTH - 110.);
+            let lead_galley = ui.painter().layout(told(words.lead).into_owned(), FontId::proportional(13.5), LEAD, WIDTH - 110.);
             let height = (title_galley.size().y + lead_galley.size().y + 44.).max(86.);
             let (header, _) = ui.allocate_exact_size(Vec2::new(WIDTH, height), Sense::hover());
             let painter = ui.painter();
@@ -347,13 +408,44 @@ mod web {
             act(app, ctx, action);
         } else if dismissed || modal.should_close() {
             crate::tryout::dismiss_popup();
+            crate::tryout::replace(app, ctx, false);
         }
     }
 
-    /// What an action does: Install downloads the person's own project (once they have one) and opens the GitHub page;
-    /// Subscribe and See plans open the plans page.
+    /// Whether this person is shown Canadian dollars first, by the browser's clock and languages.
+    pub(super) fn in_canada_here() -> bool {
+        use wasm_bindgen::{JsCast, JsValue};
+        use web_sys::js_sys::{Array, Function, Object, Reflect};
+        let get = |of: &JsValue, name: &str| Reflect::get(of, &JsValue::from_str(name)).unwrap_or(JsValue::UNDEFINED);
+        let page: JsValue = web_sys::js_sys::global().into();
+        let zone = get(&get(&page, "Intl"), "DateTimeFormat").dyn_into::<Function>().ok()
+.and_then(|format| Reflect::construct(&format, &Array::new()).ok())
+.and_then(|format| get(&format, "resolvedOptions").dyn_into::<Function>().ok().and_then(|options| options.call0(&format).ok()))
+.and_then(|options: JsValue| get(&Object::from(options).into(), "timeZone").as_string())
+.unwrap_or_default();
+        let languages: Vec<String> = get(&get(&page, "navigator"), "languages").dyn_into::<Array>()
+.map(|list| list.iter().filter_map(|l| l.as_string()).collect()).unwrap_or_default();
+        in_canada(&zone, &languages)
+    }
+
+    /// What an action does: Install downloads the person's own project (once they have one) and opens the GitHub page; the cloud's
+    /// button leaves it in this browser for the plans page and opens that page.
     fn act(app: &mut App, ctx: &egui::Context, action: Action) {
         match action {
+            Action::SaveFile | Action::SaveAndOpen => match download_project(app) {
+                Ok(name) => {
+                    app.report(Ok(format!("{name} was downloaded.")));
+                    if action == Action::SaveAndOpen {
+                        crate::tryout::replace(app, ctx, true);
+                    }
+                }
+                // What waits stays closed: the person's own project is not saved.
+                Err(error) => {
+                    crate::tryout::replace(app, ctx, false);
+                    app.report(Err(format!("Your project could not be downloaded: {error}")));
+                }
+            },
+            Action::Open => crate::tryout::replace(app, ctx, true),
             Action::Install => {
                 if crate::tryout::own_started() {
                     match download_project(app) {
@@ -363,17 +455,39 @@ mod web {
                 }
                 ctx.open_url(egui::OpenUrl::new_tab(INSTALL_URL));
             }
-            Action::Subscribe | Action::Plans => ctx.open_url(egui::OpenUrl::new_tab(PLANS_URL)),
+            Action::Cloud => {
+                let mut address = PLANS_URL.to_owned();
+                if crate::tryout::own_project_open() {
+                    match project_xer(app) {
+                        Ok((file, bytes)) => {
+                            if let Some(session) = &app.session {
+                                let project = session.document();
+                                let name = if project.name.trim().is_empty() { &project.input.project.id } else { &project.name };
+                                crate::tryout::leave_for_the_cloud(&file, &project.input.project.id, name, project.input.activities.len(), &bytes);
+                                address.push_str(WITH_SCHEDULE);
+                            }
+                        }
+                        Err(error) => app.report(Err(format!("Your project could not go along: {error}"))),
+                    }
+                }
+                ctx.open_url(egui::OpenUrl::new_tab(address));
+            }
         }
     }
 
-    /// The open project as an XER file the installed SAM opens (its inputs; Schedule calculates it again there).
     fn download_project(app: &mut App) -> Result<String, String> {
+        let (name, bytes) = project_xer(app)?;
+        crate::files::write_new(&PathBuf::from(&name), &bytes)?;
+        Ok(name)
+    }
+
+    /// The open project as an XER file and its name: with its dates when they are calculated, else its inputs alone.
+    fn project_xer(app: &mut App) -> Result<(String, Vec<u8>), String> {
         let session = app.session.as_ref().ok_or("No project is open.")?;
         let name = project_file_name(&session.document().input.project.id);
         let path = PathBuf::from(&name);
         let version = session.default_xer_version();
-        let mode = sam_commands::xer_export::Mode::Inputs;
+        use sam_commands::xer_export::Mode;
         // A project made with File > New has no source file: its export needs a date and a currency, as the Export
         // window fills them (today's date and the base currency). An imported project takes both from its file.
         let (date, currency) = if session.document().source_xer.is_none() {
@@ -381,10 +495,12 @@ mod web {
         } else {
             (String::new(), String::new())
         };
-        let preview = session.preview_xer_export_version(&path, &date, &currency, None, mode, version)?;
+        let (mode, preview) = match session.preview_xer_export_version(&path, &date, &currency, None, Mode::Calculated, version) {
+            Ok(preview) => (Mode::Calculated, preview),
+            Err(_) => (Mode::Inputs, session.preview_xer_export_version(&path, &date, &currency, None, Mode::Inputs, version)?),
+        };
         let (_, bytes) = session.commit_xer_export_version_bytes(&path, &date, &currency, None, mode, version, &preview.approval_sha256)?;
-        crate::files::write_new(&path, &bytes)?;
-        Ok(name)
+        Ok((name, bytes))
     }
 
 }
@@ -395,23 +511,27 @@ mod tests {
 
     #[test]
     fn pop_ups_offer_the_action_that_opens_each_feature() {
-        let own = words(Kind::OwnProject);
-        assert_eq!(own.title, "Make it yours");
-        assert_eq!(own.actions.iter().map(|(_, c, _)| *c).collect::<Vec<_>>(), ["Install for free", "Subscribe"]);
-        assert_eq!(own.dismiss, "Keep working in the browser");
         let save = words(Kind::Save);
-        assert_eq!(save.title, "Save your project");
-        assert_eq!(save.dismiss, "Not now");
-        let locked = words(Kind::Locked("Opening a shared project"));
-        assert_eq!(locked.title, "Opening a shared project comes with a subscription");
-        assert_eq!(locked.actions[0].0, Action::Plans);
-        let agent = words(crate::tryout::locked_kind(crate::tryout::AGENT));
-        assert_eq!(agent.title, "Connect an AI agent");
-        assert_eq!(agent.lead, "Connecting an AI agent comes with the free app or your team's cloud.");
-        assert_eq!(agent.actions, vec![
-            (Action::Install, "Install for free", "Use an agent on your computer."),
-            (Action::Plans, "See plans", "Connect an app to your team's cloud."),
-        ]);
+        assert_eq!((save.title.as_str(), save.dismiss), ("Save your project", "Not now"));
+        assert_eq!(save.actions.iter().map(|(a, ..)| *a).collect::<Vec<_>>(), [Action::Cloud, Action::SaveFile, Action::Install]);
+        // Another project never takes the place of the person's own without a word.
+        let other = words(Kind::Replace("Tower"));
+        assert_eq!((other.title.as_str(), other.actions[0].0, other.dismiss), ("Open Tower?", Action::SaveAndOpen, "Keep my project open"));
+        assert_eq!(words(Kind::Cloud("Opening a shared project")).title, "Opening a shared project comes with SAM Cloud");
+        assert_eq!(words(crate::tryout::locked_kind(crate::tryout::AGENT)).title, "Connect an AI agent");
+        // Whatever offers the cloud offers it first and says what it costs.
+        for kind in [Kind::Save, Kind::Cloud("X"), Kind::Full("X"), Kind::Full(crate::tryout::AGENT)] {
+            let first = &words(kind).actions[0];
+            assert!(first.0 == Action::Cloud && first.2.ends_with(&format!("From {} a month.", from_price(here()))), "{kind:?}");
+        }
+    }
+
+    #[test]
+    fn the_price_is_in_the_money_of_the_place() {
+        let said = |l: &[&str]| l.iter().map(|l| (*l).to_owned()).collect::<Vec<_>>();
+        assert!(in_canada("America/Vancouver", &[]) && in_canada("Canada/Atlantic", &[]) && in_canada("Europe/Paris", &said(&["fr-CA", "en"])));
+        assert!(!in_canada("America/Chicago", &said(&["en-US"])) && !in_canada("", &[]) && !in_canada("Vancouver", &[]));
+        assert_eq!((from_price(true), from_price(false)), ("CA$19", "US$15"));
     }
 
     #[test]

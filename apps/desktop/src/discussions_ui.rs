@@ -14,7 +14,7 @@ use sam_domain::{
 };
 use crate::jobs::wait;
 use sam_lan_client::{
-    Client,
+    Client, RequestError,
     discussion::{DiscussionSummary, DiscussionView, OwnerReceipt, ReadPosition},
 };
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -49,6 +49,8 @@ struct Inner {
     summary: DiscussionSummary,
     summary_busy: bool,
     summary_stale: bool,
+    /// Somebody outside the team who may not write comments does not read them either: the server said so.
+    refused: bool,
     filter: usize,
     sort: usize,
     loaded: Option<Loaded>,
@@ -72,7 +74,7 @@ enum Job {
 }
 
 enum Outcome {
-    Summary(Result<DiscussionSummary, String>),
+    Summary(Result<DiscussionSummary, RequestError>),
     Detail(Key, Result<DiscussionView, String>),
     Posted(Result<Post, String>),
     Marked(Result<ReadPosition, String>),
@@ -95,7 +97,9 @@ impl Hub {
             let (Some(client), Some(project)) = (inner.client.clone(), inner.project.clone()) else { return };
             match &job {
                 Job::Summary => inner.summary_busy = true,
-                Job::Detail(_) | Job::Post(_) | Job::Owner(_) => inner.busy = true,
+                // What changes while this is read is read once more.
+                Job::Detail(_) => (inner.busy, inner.reload) = (true, false),
+                Job::Post(_) | Job::Owner(_) => inner.busy = true,
                 Job::Mark(_) => {}
             }
             (client, project, inner.epoch)
@@ -104,7 +108,7 @@ impl Hub {
         // The repaint after the job is the job layer's own (it was `ctx.request_repaint` at the end of the thread).
         let _ = crate::jobs::spawn("sam-discussions", ctx, crate::jobs::job!(move {
             let outcome = match job {
-                Job::Summary => Outcome::Summary(wait!(client.discussion_summary(&project)).map_err(|e| e.to_string())),
+                Job::Summary => Outcome::Summary(wait!(client.discussion_summary(&project))),
                 Job::Detail(key) => {
                     let result = wait!(client
 .read_discussion(&project, &key.activity, FILTERS[key.filter].0, SORTS[key.sort].0))
@@ -137,15 +141,15 @@ impl Inner {
         match outcome {
             Outcome::Summary(Ok(summary)) => {
                 self.summary = summary;
-                self.summary_busy = false;
+                (self.summary_busy, self.refused) = (false, false);
             }
             Outcome::Summary(Err(error)) => {
                 self.summary_busy = false;
+                self.refused = error.status == Some(403);
                 self.notice(true, format!("The Owner and Unread Comments cells could not be read: {error}"));
             }
             Outcome::Detail(key, Ok(view)) => {
                 self.busy = false;
-                self.reload = false;
                 self.failed = None;
                 if self.loaded.as_ref().map(|l| &l.key.activity) != Some(&key.activity) {
                     self.owner_draft = view.owner.clone().unwrap_or_default();
@@ -158,7 +162,6 @@ impl Inner {
             }
             Outcome::Detail(key, Err(error)) => {
                 self.busy = false;
-                self.reload = false;
                 self.failed = Some((key, error));
             }
             Outcome::Posted(Ok(post)) => {
@@ -201,6 +204,18 @@ impl Inner {
             }
         }
     }
+}
+
+/// Whether the open shared project has comments for this person, so that a tab for them is worth its place.
+pub(crate) fn readable(app: &App, ctx: &egui::Context) -> bool { app.lan.discussion_target().is_some() && !app.visiting() && !Hub::of(ctx).lock().refused }
+
+/// Somebody commented on this activity or changed its owner, or on any while this app was not told: it is read again.
+pub(crate) fn read_again(ctx: &egui::Context, activity: Option<&str>) {
+    let hub = Hub::of(ctx);
+    let mut inner = hub.lock();
+    inner.summary_stale = true;
+    if activity.is_none_or(|activity| inner.loaded.as_ref().is_some_and(|loaded| loaded.key.activity == activity)) { inner.reload = true; }
+    if activity.is_none_or(|activity| inner.failed.as_ref().is_some_and(|(key, _)| key.activity == activity)) { inner.failed = None; }
 }
 
 /// Runs every frame: follows the open shared project and keeps the two column values (owner and unread count) current.
@@ -309,50 +324,9 @@ fn draw(inner: &mut Inner, ui: &mut egui::Ui, activity: &str, editor: bool) -> V
         actions.push(Action::Summary);
     }
 
-    crate::theme::strong(ui, trs(format!("Discussion · {activity}")));
-    ui.small(tr("Comments and the owner are kept on the shared SAM server. A comment cannot be edited or deleted once posted."));
-    if let Some((error, text)) = &inner.notice {
-        if *error {
-            ui.colored_label(crate::theme::CRITICAL, told(text));
-        } else {
-            ui.small(told(text));
-        }
-    }
-    if let Some((_, error)) = inner.failed.as_ref().filter(|(failed, _)| *failed == key) {
-        ui.colored_label(crate::theme::CRITICAL, trs(format!("The discussion could not be read: {error}")));
-    }
-    let view = inner.loaded.as_ref().filter(|l| l.key.activity == activity);
-    let owner = view.and_then(|l| l.view.owner.clone());
-
-    ui.horizontal(|ui| {
-        crate::theme::strong(ui, tr("Owner"));
-        ui.label(owner.as_deref().unwrap_or(if view.is_some() { "No owner" } else { "…" }));
-    });
-    if editor {
-        let mut request = None;
-        ui.horizontal(|ui| {
-            ui.add(egui::TextEdit::singleline(&mut inner.owner_draft).hint_text(tr("Account ID")).desired_width(crate::layout::W_MEDIUM));
-            let wanted = inner.owner_draft.trim().to_owned();
-            let can_assign = !inner.busy && view.is_some() && !wanted.is_empty() && owner.as_deref() != Some(wanted.as_str());
-            if ui.add_enabled(can_assign, crate::kit::cmd("Assign owner")).clicked() {
-                request = Some(OwnerRequest { activity_id: activity.to_owned(), owner: Some(wanted), expected_owner: owner.clone() });
-            }
-            if ui.add_enabled(!inner.busy && owner.is_some(), crate::kit::cmd("Clear owner")).clicked() {
-                request = Some(OwnerRequest { activity_id: activity.to_owned(), owner: None, expected_owner: owner.clone() });
-            }
-        });
-        if let Some(request) = request {
-            match request.clean() {
-                Ok(request) => actions.push(Action::Owner(request)),
-                Err(error) => inner.notice(true, error),
-            }
-        }
-    } else {
-        ui.small(tr("Only an Editor account assigns or changes an owner."));
-    }
-    crate::kit::rule(ui);
-
     ui.horizontal_wrapped(|ui| {
+        crate::theme::strong(ui, trs(format!("Discussion · {activity}")));
+        ui.add_space(crate::layout::SP_SM);
         ui.label(tr("Show"));
         for (i, (_, label)) in FILTERS.iter().enumerate() {
             if ui.add(egui::Button::selectable(inner.filter == i, told(*label))).clicked() {
@@ -371,6 +345,16 @@ fn draw(inner: &mut Inner, ui: &mut egui::Ui, activity: &str, editor: bool) -> V
             inner.summary_stale = true;
         }
     });
+    if let Some((error, text)) = &inner.notice {
+        if *error {
+            ui.colored_label(crate::theme::CRITICAL, told(text));
+        } else {
+            ui.small(told(text));
+        }
+    }
+    if let Some((_, error)) = inner.failed.as_ref().filter(|(failed, _)| *failed == key) {
+        ui.colored_label(crate::theme::CRITICAL, trs(format!("The discussion could not be read: {error}")));
+    }
 
     match inner.loaded.as_ref().filter(|l| l.key.activity == activity) {
         None => {
@@ -379,8 +363,24 @@ fn draw(inner: &mut Inner, ui: &mut egui::Ui, activity: &str, editor: bool) -> V
             }
         }
         Some(loaded) => {
+            if loaded.view.can_post {
+                let post = NewPost { activity_id: activity.to_owned(), body: inner.draft.clone() }.clean();
+                ui.horizontal(|ui| {
+                    let rows = inner.draft.lines().count().clamp(1, 4);
+                    let wide = (ui.available_width() - 180.).clamp(120., 640.);
+                    ui.add(egui::TextEdit::multiline(&mut inner.draft).hint_text(tr("Write a comment")).desired_rows(rows).desired_width(wide));
+                    if ui.add_enabled(!inner.busy && post.is_ok(), crate::kit::cmd("Post comment")).clicked() {
+                        if let Ok(post) = &post {
+                            actions.push(Action::Post(post.clone()));
+                        }
+                    }
+                    let chars = inner.draft.chars().count();
+                    if chars > 0 { ui.small(format!("{chars}/{}", discussions::MAX_BODY_CHARS)); }
+                });
+            } else {
+                ui.small(tr("Your profile does not include posting comments (post_comments)."));
+            }
             let me = inner.me.as_deref();
-            ui.small(trs(format!("{} comment(s) · {} unread when opened", loaded.view.total, loaded.view.unread)));
             if loaded.view.posts.is_empty() {
                 ui.label(if loaded.view.total == 0 { tr("No comments yet.") } else { tr("No comments match this filter.") });
             }
@@ -397,28 +397,36 @@ fn draw(inner: &mut Inner, ui: &mut egui::Ui, activity: &str, editor: bool) -> V
                     crate::kit::rule(ui);
                 }
             });
-            if loaded.view.can_post {
-                ui.add(
-                    egui::TextEdit::multiline(&mut inner.draft)
-.hint_text(tr("Write a comment"))
-.desired_rows(3)
-.desired_width(f32::INFINITY),
-);
-                let chars = inner.draft.chars().count();
-                let post = NewPost { activity_id: activity.to_owned(), body: inner.draft.clone() }.clean();
-                ui.horizontal(|ui| {
-                    if ui.add_enabled(!inner.busy && post.is_ok(), crate::kit::cmd("Post comment")).clicked() {
-                        if let Ok(post) = &post {
-                            actions.push(Action::Post(post.clone()));
-                        }
-                    }
-                    ui.small(format!("{chars}/{}", discussions::MAX_BODY_CHARS));
-                });
-            } else {
-                ui.small(tr("Your profile does not include posting comments (post_comments)."));
-            }
         }
     }
+
+    ui.add_space(crate::layout::SP_SM);
+    let view = inner.loaded.as_ref().filter(|l| l.key.activity == activity);
+    let owner = view.and_then(|l| l.view.owner.clone());
+    let read = view.is_some();
+    let mut request = None;
+    ui.horizontal_wrapped(|ui| {
+        crate::theme::strong(ui, tr("Owner"));
+        ui.label(owner.as_deref().unwrap_or(if read { tr("No owner") } else { "…" }));
+        if !editor { return; }
+        ui.add(egui::TextEdit::singleline(&mut inner.owner_draft).hint_text(tr("Account ID")).desired_width(crate::layout::W_MEDIUM));
+        let wanted = inner.owner_draft.trim().to_owned();
+        let can_assign = !inner.busy && read && !wanted.is_empty() && owner.as_deref() != Some(wanted.as_str());
+        if ui.add_enabled(can_assign, crate::kit::cmd("Assign owner")).clicked() {
+            request = Some(OwnerRequest { activity_id: activity.to_owned(), owner: Some(wanted), expected_owner: owner.clone() });
+        }
+        if ui.add_enabled(!inner.busy && owner.is_some(), crate::kit::cmd("Clear owner")).clicked() {
+            request = Some(OwnerRequest { activity_id: activity.to_owned(), owner: None, expected_owner: owner.clone() });
+        }
+    });
+    if !editor { ui.small(tr("Only an Editor account assigns or changes an owner.")); }
+    if let Some(request) = request {
+        match request.clean() {
+            Ok(request) => actions.push(Action::Owner(request)),
+            Err(error) => inner.notice(true, error),
+        }
+    }
+    ui.small(tr("Comments and the owner are kept on the shared SAM server. A comment cannot be edited or deleted once posted."));
     actions
 }
 
@@ -495,6 +503,24 @@ mod tests {
         assert!(inner.reload && inner.summary_stale && !inner.busy);
         inner.apply(Outcome::Owner(Ok(OwnerReceipt { activity_id: "A1000".into(), owner: None })));
         assert_eq!(inner.notice, Some((false, "Owner of A1000 cleared.".to_owned())));
+    }
+
+    #[test]
+    fn a_comment_of_somebody_else_reads_only_what_it_changed_again() {
+        let ctx = egui::Context::default();
+        let hub = Hub::of(&ctx);
+        hub.lock().apply(Outcome::Detail(key("A1000"), Ok(view("A1000", None, 2, 2, 0))));
+        read_again(&ctx, Some("A1010"));
+        assert!(!hub.lock().reload && hub.lock().summary_stale, "another activity: the Unread Comments cells only");
+        read_again(&ctx, Some("A1000"));
+        assert!(hub.lock().reload);
+        // One more arrives while the first is being read: the answer on its way may not have it.
+        hub.lock().apply(Outcome::Detail(key("A1000"), Ok(view("A1000", None, 2, 3, 1))));
+        assert!(hub.lock().reload);
+        hub.lock().reload = false;
+        hub.lock().apply(Outcome::Detail(key("A1000"), Err("no connection".into())));
+        read_again(&ctx, None);
+        assert!(hub.lock().reload && hub.lock().failed.is_none(), "back after a lost connection: everything");
     }
 
     #[test]

@@ -182,12 +182,12 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
     } else if !picker.loaded() {
         Some("No projects listed yet.")
     } else if picker.project_count() == 0 {
-        Some(if picker.shared_with_me { "Nobody has shared a project with you on this server yet." } else if exercises { "You have no projects here yet. Choose Exercises to start one." } else { "No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Shared Project..." })
+        Some(if picker.shared_with_me { "Nobody has shared a project with you on this server yet." } else if app.exercises_to_open() { "You have no projects here yet. Choose Exercises to start one." } else { "No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Project..." })
     } else {
         None
     };
     // Somebody new in a class: the exercises are what there is to open.
-    let to_exercises = exercises && picker.project_count() == 0;
+    let to_exercises = exercises && app.exercises_to_open() && picker.project_count() == 0;
     let selected = picker.selected_ids();
     let can_open = !busy && !origin.trim().is_empty() && (if *together { selected.len() >= 2 } else { selected.len() == 1 });
     let one = selected.len() == 1 && !*together;
@@ -238,6 +238,12 @@ pub(crate) fn show(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, origin
             pressed
         },
 );
+    // Whoever has no server to type gets one here instead of a dead end: in the empty list, so nothing moves once an address is typed.
+    if !server_typed && crate::welcome_ui::offers_the_cloud(ui) {
+        let middle = panel.room.center();
+        let room = egui::Rect::from_min_max(egui::pos2(middle.x - 140., middle.y - 40.), egui::pos2(middle.x + 140., panel.room.bottom()));
+        crate::welcome_ui::cloud_offer(&mut ui.new_child(egui::UiBuilder::new().max_rect(room)), egui::vec2(280., 30.));
+    }
     let mut open_now: Option<Vec<String>> = panel.inner.filter(|_| !busy).map(|project| vec![project]);
     match pressed {
         Some(Pressed::Open) => open_now = Some(selected.clone()),

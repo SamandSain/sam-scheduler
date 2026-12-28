@@ -18,7 +18,7 @@ use axum::{
     response::{IntoResponse, Response},
     routing::get,
 };
-use sam_domain::live::{COLOURS, Change, Event, MAX_PEOPLE, MAX_PLACE_BYTES, Move, Person, Place};
+use sam_domain::live::{COLOURS, Change, Event, MAX_PEOPLE, MAX_PLACE_BYTES, Move, Person, Place, Talk};
 use std::{collections::{BTreeMap, BTreeSet, HashMap}, convert::Infallible, sync::{Arc, Mutex, MutexGuard}, time::Duration};
 use tokio::sync::mpsc;
 
@@ -38,6 +38,8 @@ struct Seat {
     full: bool,
     /// Not on the team, so they see people's names and not the names of their accounts.
     guest: bool,
+    /// May read what people write to each other about the activities.
+    comments: bool,
     out: mpsc::Sender<Arc<str>>,
 }
 
@@ -45,6 +47,8 @@ struct Seat {
 struct Room {
     revision: i64,
     people: BTreeMap<u64, Seat>,
+    /// The colour each account had last in here, while anybody is here: who loses the connection for a moment comes back in it.
+    colours: BTreeMap<String, u8>,
 }
 
 #[derive(Default)]
@@ -66,6 +70,7 @@ struct Arrival {
     can_edit: bool,
     full: bool,
     guest: bool,
+    comments: bool,
     /// Whoever opened the project's link: they share one account and one name.
     link: bool,
     digest: [u8; 32],
@@ -128,8 +133,15 @@ impl Hub {
         let id = inner.last_id;
         let room = inner.rooms.entry(project.to_owned()).or_default();
         room.revision = room.revision.max(who.revision);
-        let taken: BTreeSet<u8> = room.people.values().map(|seat| seat.person.colour).collect();
-        let colour = (0..COLOURS).find(|c| !taken.contains(c)).unwrap_or((id % u64::from(COLOURS)) as u8);
+        // Whoever opened the link has no account to know them by again.
+        let known = |seat: &Seat| !who.link && seat.person.account == who.account;
+        let taken: BTreeSet<u8> = room.people.values().filter(|seat| !known(seat)).map(|seat| seat.person.colour).collect();
+        let free = |c: &u8| !taken.contains(c);
+        let colour = room.colours.get(&who.account).copied().filter(|c| !who.link && free(c))
+            // Not the colour of somebody who may come back, as long as there is another.
+.or_else(|| (0..COLOURS).find(|c| free(c) && !room.colours.values().any(|had| had == c)))
+.or_else(|| (0..COLOURS).find(free)).unwrap_or((id % u64::from(COLOURS)) as u8);
+        if !who.link { room.colours.insert(who.account.clone(), colour); }
         let (out, lines) = mpsc::channel(BEHIND);
         // Several people who opened the link are "Guest", "Guest 2" and so on. One person's two windows keep one name.
         let (mut name, mut n) = (who.name.clone(), 1);
@@ -138,7 +150,7 @@ impl Hub {
             name = format!("{} {n}", who.name);
         }
         let person = Person { id, account: who.account, name, colour, can_edit: who.can_edit, place: Place::default() };
-        room.people.insert(id, Seat { person, digest: who.digest, profile: who.profile, access: who.access, full: who.full, guest: who.guest, out });
+        room.people.insert(id, Seat { person, digest: who.digest, profile: who.profile, access: who.access, full: who.full, guest: who.guest, comments: who.comments, out });
         room.tell_who_is_here();
         Ok((id, lines))
     }
@@ -173,6 +185,16 @@ impl Hub {
             let outside = Change { account: None, ..change.clone() };
             room.tell(&Event::Changed(change), |_, seat| !seat.guest);
             room.tell(&Event::Changed(outside), |_, seat| seat.guest);
+        }
+    }
+
+    /// A comment by `account`, or a new owner when there is no `name`, for everybody here who may read them.
+    pub(crate) fn talked(&self, project: &str, activity: &str, account: &str, name: Option<String>) {
+        let mut inner = self.inner();
+        let Some(room) = inner.rooms.get_mut(project) else { return };
+        for you in [true, false] {
+            let talk = Talk { activity: activity.to_owned(), name: name.clone(), you };
+            room.tell(&Event::Talked(talk), |_, seat| seat.comments && (seat.person.account == account) == you);
         }
     }
 
@@ -259,9 +281,11 @@ impl Store {
             &[&project, &account.id]).await?;
         tx.commit().await?;
         let name = row.get::<_, Option<String>>(1).filter(|name| !name.trim().is_empty()).unwrap_or_else(|| account.id.clone());
+        // The same rule as discussions.rs: the team reads the comments, and a guest who may write them.
+        let comments = account.guest.is_none() || held.require_item(sam_domain::privileges::AccessItem::PostComments, "").is_ok();
         Ok(Arrival {
             account: account.id.clone(), name, can_edit: held.has(Privilege::EditActivities), full: held.visibility().is_full(),
-            guest: account.guest.is_some(), link: account.guest == Some(crate::sharing::Guest::Link),
+            guest: account.guest.is_some(), comments, link: account.guest == Some(crate::sharing::Guest::Link),
             access: held.access_header(), profile: held.profile, digest: account.token_digest, revision: row.get(0),
         })
     }

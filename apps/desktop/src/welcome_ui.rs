@@ -17,6 +17,32 @@ pub(crate) enum Choice {
     Close,
 }
 
+/// SAM Cloud's page. Whoever has SAM for free meets the cloud here. SAM itself
+/// asks nothing of it: the person's browser opens the page, and only when the button is pressed.
+pub(crate) const CLOUD_URL: &str = "https://cloud.samandsain.com/";
+
+/// Not on a computer that SAM Cloud has connected already: its projects are then in Open Project. Looked up once for the window.
+pub(crate) fn offers_the_cloud(ui: &egui::Ui) -> bool {
+    #[cfg(all(not(test), not(target_arch = "wasm32")))]
+    let connected = || sam_lan_client::cloud_app::known().is_some();
+    #[cfg(any(test, target_arch = "wasm32"))]
+    let connected = || cfg!(target_arch = "wasm32");
+    !ui.data_mut(|data| *data.get_temp_mut_or_insert_with(egui::Id::new("welcome-cloud"), connected))
+}
+
+/// What SAM Cloud is, in one sentence, and the button to its page: here and in Open Shared Project (open_shared_ui.rs).
+pub(crate) fn cloud_offer(ui: &mut egui::Ui, size: egui::Vec2) {
+    ui.allocate_ui_with_layout(egui::vec2(size.x, 0.), egui::Layout::top_down(egui::Align::Min), |ui| {
+        ui.set_width(size.x);
+        ui.label(tr("Your schedules on any computer, backed up every night, alone or with your team."));
+    });
+    ui.add_space(crate::layout::SP_XS);
+    let caption = egui::RichText::new(tr("Get SAM Cloud")).font(crate::theme::semibold(crate::theme::BODY)).color(crate::theme::CANVAS);
+    if ui.add_sized(size, egui::Button::new(caption).fill(crate::theme::BLUE)).on_hover_text(CLOUD_URL).clicked() {
+        ui.ctx().open_url(egui::OpenUrl::new_tab(CLOUD_URL));
+    }
+}
+
 /// Whether the Welcome window opens at startup: no project open, no other window, and the preference on. A
 /// preference that cannot be read counts as the default (on).
 pub(crate) fn wanted(project_open: bool, other_window: bool, preference: Option<bool>) -> bool {
@@ -45,6 +71,11 @@ pub(crate) fn show(ui: &mut egui::Ui, has_projects: bool, last: Option<&str>) ->
     // Shared-server windows are hidden in the first release (menus::SHARED_SERVER_UI).
     if crate::menus::shown(crate::menus::Cmd::OpenShared) && ui.add_sized(size, crate::kit::cmd("Open a shared project…")).clicked() {
         choice = Some(Choice::OpenShared);
+    }
+    if offers_the_cloud(ui) {
+        ui.add_space(crate::layout::SP_SM);
+        crate::kit::rule(ui);
+        cloud_offer(ui, size);
     }
     ui.add_space(crate::layout::SP_XS);
     ui.small(tr("Turn this window off in Edit > User Preferences > Application."));

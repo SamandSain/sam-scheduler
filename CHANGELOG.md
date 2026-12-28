@@ -2,6 +2,16 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.3]
+
+- **Excel files you can read right away.** Columns are as wide as what they hold, and the bars of a look-ahead are coloured day columns. A stray control character in a name no longer stops an export: SAM leaves it out and tells you where the first one was.
+- **You see what moved.** A bar whose dates changed glides to its new place, whether you changed it or somebody else in a live project. Other people's pointers glide too.
+- **Comments show at once.** When somebody comments on an activity in a live project, everybody on the team sees it right away, and the message line says who wrote it and where. The Discussion tab is now there from the start in a shared project; before, you had to turn it on. Upgrade the server to get this.
+- **Everybody keeps their colour.** Somebody who loses the connection for a moment comes back to a live project in the same colour.
+- **The server's setup no longer shows your password.** `sam-server setup` and `sam-server set-password` show nothing while you type and ask twice. The command line now asks for passwords on Mac and Linux too, where it used to refuse.
+- **SAM's own server, step by step.** The [server guide](docs/SERVER-SETUP.md) starts with a short way for Debian and Ubuntu now, followed word for word on clean systems. On a new server, the empty list of projects tells you how to start your first one.
+- **SAM Cloud is easier to find.** If you don't use it yet, the Welcome window and Open Shared Project have a button that opens its web page. SAM itself still connects to nothing on its own.
+
 ## [0.5.2]
 
 - **Teams no longer wait for each other.** With several people at work on one SAM server, every change waited for everybody else's. Five people in schedules of 3,000 activities, all changing something at once with a full recalculation: about 8 seconds a change before, less than half a second now. The server also needs less memory. Upgrade the server to get this.

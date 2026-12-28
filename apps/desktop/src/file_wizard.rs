@@ -419,9 +419,43 @@ impl Wizard {
     }
 }
 
+#[cfg(target_arch = "wasm32")]
+thread_local! {
+    /// A file dropped on the page whose bytes are read, by its virtual path, until the next frame opens File > Import.
+    static DROPPED: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+}
+
 impl App {
     /// A.xer,.xml or.zip file dropped on the window opens File > Import with that file chosen (r23-import, C12).
     /// Anything else dropped is left alone; nothing is read or changed until the person finishes the wizard.
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) fn accept_dropped_files(&mut self, ctx: &egui::Context) {
+        // A page is given the file, not its place: its bytes are read first. The try-out opens an XER at once; anything else opens
+        // File > Import with the file chosen, as on the desktop.
+        if let Some(path) = DROPPED.with(|d| d.borrow_mut().take())
+            && let Some(wizard) = Wizard::for_dropped(&self.workspace_path, std::path::Path::new(&path))
+        {
+            self.open_dialog(Dialog::FileWizard(Box::new(wizard)));
+        }
+        let Some(file) = ctx.input(|i| i.raw.dropped_files.iter().find(|f| Wizard::for_dropped(std::path::Path::new(""), f.path()).is_some()).cloned()) else { return };
+        if self.lan.active() || self.dialog.is_some() {
+            return;
+        }
+        let ctx = ctx.clone();
+        wasm_bindgen_futures::spawn_local(async move {
+            let name = file.path().display().to_string();
+            if let Ok(bytes) = file.bytes_async().await {
+                if crate::tryout::active() && crate::tryout::opens_at_once(&name) {
+                    crate::tryout::bring(name, bytes);
+                } else {
+                    let path = crate::files::keep_upload(&name, bytes);
+                    DROPPED.with(|d| *d.borrow_mut() = Some(path));
+                }
+                ctx.request_repaint();
+            }
+        });
+    }
+    #[cfg(not(target_arch = "wasm32"))]
     pub(crate) fn accept_dropped_files(&mut self, ctx: &egui::Context) {
         let dropped: Vec<std::path::PathBuf> = ctx.input(|i| i.raw.dropped_files.iter().map(|f| f.path().to_path_buf()).filter(|p| !p.as_os_str().is_empty()).collect());
         if dropped.is_empty() || self.lan.active() || self.dialog.is_some() {

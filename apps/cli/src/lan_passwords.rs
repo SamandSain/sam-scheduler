@@ -191,8 +191,10 @@ while ($true) {
 
 #[cfg(not(windows))]
 pub(crate) fn read_password(prompt: &str) -> Result<String, String> {
+    use std::io::{IsTerminal, stdin};
     if let Some(scripted) = scripted_password(prompt) { return scripted; }
-    Err(format!("Interactive SAM password entry requires Windows. {SCRIPTED}"))
+    if !stdin().is_terminal() { return Err(SCRIPTED.into()); }
+    sam_service_host::read_hidden(&format!("{prompt} (input hidden, Ctrl+C cancels): ")).map_err(|error| format!("Could not read the password from the terminal: {error}"))
 }
 
 #[cfg(test)]

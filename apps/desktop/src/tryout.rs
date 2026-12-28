@@ -85,6 +85,12 @@ pub(crate) struct Kept {
     pub projects: Vec<KeptProject>,
 }
 
+/// What waits in the same store, left by one of the site's own pages for another: the file of a schedule that was checked at /check/,
+/// which SAM opens here, and the person's project on its way to SAM Cloud, which the plans page names and their new company's Home
+/// brings in (samandsain-cloud, portal/src/lib/brought.ts reads it: the two must agree). It stays in this browser until then.
+pub(crate) const LEFT_FOR_SAM: &str = "open";
+pub(crate) const LEFT_FOR_THE_CLOUD: &str = "bring";
+
 /// The record as text for IndexedDB.
 pub(crate) fn encode_record(kept: &Kept) -> String {
     let projects: Vec<serde_json::Value> = kept
@@ -134,8 +140,16 @@ pub(crate) fn save_due(changed_at: f64, now: f64) -> bool {
 
 // ---------------------------------------------------------------- the words
 
-pub(crate) const OWN_PROJECT_LINE: &str = "Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.";
-pub(crate) const SAVE_LINE: &str = "In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.";
+pub(crate) const OWN_PROJECT_LINE: &str = "Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.";
+pub(crate) const SAVE_LINE: &str = "Your work is kept in this browser as you go. Save it to SAM Cloud or as an XER file to keep it anywhere else.";
+
+/// The one page that may hand a file over: the free viewer on the company's website (its button "Edit this file in SAM").
+pub(crate) const VIEWER: &str = "https://samandsain.com";
+
+/// The endings of the schedule files the try-out opens at once, when one is dropped on the page or handed over.
+pub(crate) fn opens_at_once(name: &str) -> bool {
+    name.rsplit_once('.').is_some_and(|(_, ending)| ["xer", "zip"].iter().any(|e| ending.eq_ignore_ascii_case(e)))
+}
 
 pub(crate) const SHARED_PROJECT: &str = "Opening a shared project";
 pub(crate) const ACCOUNTS: &str = "Using SAM accounts";
@@ -144,14 +158,21 @@ pub(crate) const OFFLINE: &str = "Working offline";
 pub(crate) const DATABASE: &str = "Connecting to a database";
 pub(crate) const TIMESHEETS: &str = "Using timesheets";
 pub(crate) const AGENT: &str = "Connecting an AI agent";
+pub(crate) const WEBSITE: &str = "Publishing a project website";
+pub(crate) const UNDO_IMPORT: &str = "Undoing an import";
+pub(crate) const IMPORT_OBS: &str = "Importing the organization chart";
+pub(crate) const COPY_DELETE: &str = "Copying and deleting projects";
+pub(crate) const REFLECTIONS: &str = "Using reflection projects";
 
 /// Only the shared services need a subscription. Unlisted features and file
 /// operations use the free app, including messages from the browser store.
 pub(crate) fn locked_kind(what: &str) -> crate::tryout_popups::Kind<'_> {
     use crate::tryout_popups::Kind;
     match what {
-        SHARED_PROJECT | ACCOUNTS | ACCESS | OFFLINE | DATABASE | TIMESHEETS => Kind::Locked(what),
-        _ => Kind::App(what),
+        SHARED_PROJECT | ACCOUNTS | ACCESS | OFFLINE | TIMESHEETS => Kind::Cloud(what),
+        // What SAM in the browser cannot do for a company either (command_reasons::browser_reason): the cloud is not promised for it.
+        DATABASE | WEBSITE | UNDO_IMPORT | IMPORT_OBS | COPY_DELETE | REFLECTIONS => Kind::App(what),
+        _ => Kind::Full(what),
     }
 }
 
@@ -233,14 +254,14 @@ pub(crate) fn locked_command(cmd: crate::menus::Cmd) -> Option<&'static str> {
         Cmd::ManageAccounts => ACCOUNTS,
         Cmd::ProjectAccess => ACCESS,
         Cmd::NewWorkspace | Cmd::OpenWorkspace | Cmd::BackupWorkspace | Cmd::WorkspaceAdmin => "Managing projects and backups",
-        Cmd::UndoLastImport => "Undoing an import",
-        Cmd::ImportObsXer | Cmd::ImportObsXml => "Importing the organization chart",
-        Cmd::Website => "Publishing a project website",
+        Cmd::UndoLastImport => UNDO_IMPORT,
+        Cmd::ImportObsXer | Cmd::ImportObsXml => IMPORT_OBS,
+        Cmd::Website => WEBSITE,
         Cmd::OpenCompatDatabase | Cmd::DatabaseConnectionSettings | Cmd::EppmConnections | Cmd::StatusUpdates => DATABASE,
         Cmd::WorkOffline => OFFLINE,
         Cmd::ConnectAiAgent => AGENT,
-        Cmd::ProjectCopyDelete => "Copying and deleting projects",
-        Cmd::Reflections => "Using reflection projects",
+        Cmd::ProjectCopyDelete => COPY_DELETE,
+        Cmd::Reflections => REFLECTIONS,
         Cmd::AdminPreferences | Cmd::AdminCategories | Cmd::MailSettings | Cmd::GlobalSecurity | Cmd::JobServices | Cmd::ExchangeTemplates => "Using the administration settings",
         Cmd::UserPreferences => "Setting user preferences",
         Cmd::Currencies | Cmd::UnitsOfMeasure | Cmd::FundingDictionary | Cmd::FinancialPeriodCalendars | Cmd::CompanyCalendars => "Using the company's shared lists",
@@ -272,17 +293,26 @@ mod web {
     /// app shows the matching one-line notice.
     #[derive(Clone, Debug, PartialEq, Eq)]
     pub(crate) enum Popup {
-        /// The person opened their own file or made a new project (the first time).
-        OwnProject,
         /// The person pressed Commit / Save (F10).
         Save,
         /// Something the try-out locks; the text names what was tried ("Opening a shared project"), for the pop-up's title.
         Locked(String),
+        /// Another project is about to take the place of the person's own (its name): what opens waits in `State::waiting`.
+        Replace(String),
+    }
+
+    /// A project that waits for the person's word, because their own is open: this browser keeps one at a time.
+    pub(crate) enum Waiting {
+        Document(Box<sam_domain::workspace::ProjectDocument>),
+        Sample(usize, Vec<u8>),
+        New(Box<sam_domain::new_project::Request>),
     }
 
     /// What the start read: the kept record (or why it could not be read) and each sample's bytes.
     struct Started {
         kept: Result<Option<String>, String>,
+        /// A file the check page left for SAM.
+        left: Option<(String, Vec<u8>)>,
         samples: Vec<Result<Vec<u8>, String>>,
     }
 
@@ -293,6 +323,13 @@ mod web {
         /// The person has opened their own file or made their own project (kept in the record).
         own_started: bool,
         popup: Option<Popup>,
+        waiting: Option<Waiting>,
+        /// The person said yes: what opens now asks no more.
+        replacing: bool,
+        /// The open project is one of the samples, which nobody has to keep.
+        sample_open: bool,
+        /// A file dropped on the page or handed over by the viewer, until the start is done.
+        brought: Option<(String, Vec<u8>)>,
         line: Option<String>,
         /// The open project and change stamp the analyses were last given (Window Analysis and Time Impact read it).
         held: Option<(String, u64)>,
@@ -356,18 +393,48 @@ mod web {
         });
     }
 
-    /// The person opened their own file or made a new project: the first time only.
+    /// The person opened their own file or made a new project: the first time only. Nothing stands in front of their schedule then:
+    /// the strip under the menu offers to keep it (tryout_popups.rs).
     pub(crate) fn own_project_started() {
-        let first = STATE.with(|state| {
+        STATE.with(|state| {
             let mut state = state.borrow_mut();
-            let first = !state.own_started;
-            state.own_started = true;
-            state.force_save = state.force_save || first;
-            first
+            if !state.own_started {
+                state.own_started = true;
+                state.force_save = true;
+                state.line = Some(OWN_PROJECT_LINE.to_owned());
+            }
         });
-        if first {
-            raise(Popup::OwnProject, OWN_PROJECT_LINE.to_owned());
-        }
+    }
+
+    /// Whether the open project is the person's own, and not a sample.
+    pub(crate) fn own_project_open() -> bool {
+        STATE.with(|state| {
+            let state = state.borrow();
+            state.own_started && !state.sample_open
+        })
+    }
+
+    /// Leaves the person's project in this browser for the cloud site's pages, as `LEFT_FOR_THE_CLOUD` says. Nothing is sent.
+    pub(crate) fn leave_for_the_cloud(file: &str, id: &str, name: &str, activities: usize, bytes: &[u8]) {
+        let left = web_sys::js_sys::Object::new();
+        let set = |key: &str, value: &JsValue| { let _ = web_sys::js_sys::Reflect::set(&left, &JsValue::from_str(key), value); };
+        set("file", &JsValue::from_str(file));
+        set("id", &JsValue::from_str(id));
+        set("name", &JsValue::from_str(name));
+        set("activities", &JsValue::from_f64(activities as f64));
+        set("at", &web_sys::js_sys::Date::new_0().to_iso_string());
+        set("bytes", &web_sys::js_sys::Uint8Array::from(bytes));
+        // When this browser keeps nothing, the plans page opens all the same and names no schedule.
+        spawn_local(async move { let _ = db_put_value(LEFT_FOR_THE_CLOUD, &left).await; });
+    }
+
+    /// The file the check page left, taken once.
+    async fn take_left() -> Option<(String, Vec<u8>)> {
+        let left = db_get_value(LEFT_FOR_SAM).await.ok().filter(|v| v.is_object())?;
+        let _ = db_delete(LEFT_FOR_SAM).await;
+        let field = |name: &str| web_sys::js_sys::Reflect::get(&left, &JsValue::from_str(name)).ok();
+        let name = field("file")?.as_string().filter(|n| opens_at_once(n))?;
+        Some((name, web_sys::js_sys::Uint8Array::new(&field("bytes")?).to_vec()))
     }
 
     /// The person pressed Commit / Save (F10) in the try-out.
@@ -381,6 +448,45 @@ mod web {
         let line = locked_line(what);
         raise(Popup::Locked(what.to_owned()), line.clone());
         line
+    }
+
+    /// Whether opening `waiting` must wait for the person's word: it takes the place of their own project, which is kept nowhere
+    /// but in this browser. The pop-up asks (tryout_popups.rs), and `replace` goes on.
+    pub(crate) fn ask_before_replacing(app: &App, waiting: impl FnOnce() -> Waiting) -> bool {
+        let ask = app.session.is_some() && STATE.with(|state| {
+            let state = state.borrow();
+            !state.replacing && state.own_started && !state.sample_open
+        });
+        if ask {
+            let waiting = waiting();
+            let name = match &waiting {
+                Waiting::Document(document) => if document.name.trim().is_empty() { document.input.project.id.clone() } else { document.name.clone() },
+                Waiting::Sample(index, _) => SAMPLES[*index].name.to_owned(),
+                Waiting::New(request) => request.name.clone(),
+            };
+            STATE.with(|state| {
+                let mut state = state.borrow_mut();
+                state.waiting = Some(waiting);
+                state.popup = Some(Popup::Replace(name));
+            });
+        }
+        ask
+    }
+
+    /// The person's word on `Popup::Replace`: open what waits, or (false) keep the project that is open.
+    pub(crate) fn replace(app: &mut App, ctx: &egui::Context, yes: bool) {
+        let Some(waiting) = STATE.with(|state| state.borrow_mut().waiting.take()).filter(|_| yes) else { return };
+        STATE.with(|state| state.borrow_mut().replacing = true);
+        match waiting {
+            Waiting::Document(document) => app.request(Action::ImportDocument(document), ctx),
+            Waiting::Sample(index, bytes) => open_sample_bytes(app, ctx, index, bytes),
+            Waiting::New(request) => {
+                if let Err(error) = new_project(app, &request) {
+                    app.report(Err(error));
+                }
+            }
+        }
+        STATE.with(|state| state.borrow_mut().replacing = false);
     }
 
     /// Whether the person has opened their own file or made their own project (the Install button then downloads it).
@@ -485,21 +591,84 @@ mod web {
 
     /// Called at the end of an import (App::stage_import): a project the person brought is their own; a sample is not.
     pub(crate) fn imported(_app: &mut App) {
-        if !OPENING_SAMPLE.with(Cell::get) {
+        let sample = OPENING_SAMPLE.with(Cell::get);
+        STATE.with(|state| state.borrow_mut().sample_open = sample);
+        if !sample {
             own_project_started();
         }
     }
 
+    // ------------------------------------------------------------ files that come by themselves
+
+    /// Keeps a file dropped on the page or handed over by the viewer; `tick` opens it once SAM has started.
+    pub(crate) fn bring(name: String, bytes: Vec<u8>) {
+        STATE.with(|state| state.borrow_mut().brought = Some((name, bytes)));
+    }
+
+    fn open_brought(app: &mut App, ctx: &egui::Context, name: &str, bytes: Vec<u8>) {
+        let opened = documents_from_xer(bytes).and_then(|documents| {
+            let mut documents = documents.into_iter();
+            match (documents.next(), documents.next()) {
+                (Some(document), None) => Ok(document),
+                (Some(_), Some(_)) => Err(locked("Importing a file of several projects at once")),
+                (None, _) => Err("The file holds no project. Nothing was imported.".into()),
+            }
+        });
+        match opened {
+            Ok(document) => app.request(Action::ImportDocument(Box::new(document)), ctx),
+            Err(error) => app.report(Err(format!("{name} could not be opened: {error}"))),
+        }
+    }
+
+    /// The viewer on samandsain.com opens this page beside itself and hands over the file it shows, from one browser tab to the
+    /// other, so the file never leaves the computer. This page says it is ready; the viewer answers with
+    /// `{sam: "open", name, bytes}` (bytes an ArrayBuffer). One file is taken, and nothing from any other address.
+    fn listen_to_the_viewer(ctx: &egui::Context) {
+        let Some(window) = web_sys::window() else { return };
+        let Some(opener) = window.opener().ok().filter(|o| !o.is_null() && !o.is_undefined()) else { return };
+        let (ctx, mut one) = (ctx.clone(), false);
+        let taken = Closure::<dyn FnMut(web_sys::MessageEvent)>::new(move |event: web_sys::MessageEvent| {
+            let field = |name: &str| web_sys::js_sys::Reflect::get(&event.data(), &JsValue::from_str(name)).ok();
+            if one || event.origin() != VIEWER || field("sam").and_then(|v| v.as_string()).as_deref() != Some("open") {
+                return;
+            }
+            let name = field("name").and_then(|v| v.as_string()).filter(|n| opens_at_once(n));
+            let bytes = field("bytes").and_then(|v| v.dyn_into::<web_sys::js_sys::ArrayBuffer>().ok());
+            if let (Some(name), Some(bytes)) = (name, bytes)
+                && bytes.byte_length() as usize <= crate::files::MAX_UPLOAD_BYTES
+            {
+                one = true;
+                bring(name, web_sys::js_sys::Uint8Array::new(&bytes).to_vec());
+                ctx.request_repaint();
+            }
+        });
+        let _ = window.add_event_listener_with_callback("message", taken.as_ref().unchecked_ref());
+        taken.forget();
+        // The browser gives this to the opener only while it still shows a page of that address.
+        let ready = web_sys::js_sys::Object::new();
+        let _ = web_sys::js_sys::Reflect::set(&ready, &JsValue::from_str("sam"), &JsValue::from_str("ready"));
+        if let Ok(post) = web_sys::js_sys::Reflect::get(&opener, &JsValue::from_str("postMessage"))
+            && let Ok(post) = post.dyn_into::<web_sys::js_sys::Function>()
+        {
+            let _ = post.call2(&opener, &ready, &JsValue::from_str(VIEWER));
+        }
+    }
+
     /// File > New in the try-out, after the wizard's review: the new project opens in memory.
-    pub(crate) fn new_project(app: &mut App, request: &sam_domain::new_project::Request) -> Result<(), String> {
+    /// False: it waits for the person's word (`ask_before_replacing`).
+    pub(crate) fn new_project(app: &mut App, request: &sam_domain::new_project::Request) -> Result<bool, String> {
+        if ask_before_replacing(app, || Waiting::New(Box::new(request.clone()))) {
+            return Ok(false);
+        }
         let state = sam_commands::new_project::state(request)?;
         let session = Session::new(state.document)?;
         app.open_projects = Default::default();
         app.show_local_session(session);
         app.message = format!("Created {}. It is kept in this browser as you work.", request.id);
         app.failure = false;
+        STATE.with(|state| state.borrow_mut().sample_open = false);
         own_project_started();
-        Ok(())
+        Ok(true)
     }
 
     /// The wizard's review lines for a new project (nothing is saved by it).
@@ -517,6 +686,9 @@ mod web {
 
     /// Opens a sample from its bytes and schedules it.
     fn open_sample_bytes(app: &mut App, ctx: &egui::Context, index: usize, bytes: Vec<u8>) {
+        if ask_before_replacing(app, || Waiting::Sample(index, bytes.clone())) {
+            return;
+        }
         let name = SAMPLES[index].name;
         let document = match documents_from_xer(bytes).and_then(|docs| docs.into_iter().next().ok_or_else(|| "The sample holds no project.".to_owned())) {
             Ok(document) => document,
@@ -625,22 +797,30 @@ mod web {
     }
 
     async fn db_get(key: &str) -> Result<Option<String>, String> {
+        Ok(db_get_value(key).await?.as_string())
+    }
+
+    async fn db_get_value(key: &str) -> Result<JsValue, String> {
         let db = open_db().await?;
         let transaction = db.transaction_with_str(STORE).map_err(|_| NO_STORE.to_owned())?;
         let store = transaction.object_store(STORE).map_err(|_| NO_STORE.to_owned())?;
         let request = store.get(&JsValue::from_str(key)).map_err(|_| NO_STORE.to_owned())?;
         let value = request_result(&request).await;
         db.close();
-        Ok(value?.as_string())
+        value
     }
 
     async fn db_put(key: &str, value: &str) -> Result<(), String> {
+        db_put_value(key, &JsValue::from_str(value)).await
+    }
+
+    async fn db_put_value(key: &str, value: &JsValue) -> Result<(), String> {
         let db = open_db().await?;
         let transaction = db
 .transaction_with_str_and_mode(STORE, web_sys::IdbTransactionMode::Readwrite)
 .map_err(|_| NO_STORE.to_owned())?;
         let store = transaction.object_store(STORE).map_err(|_| NO_STORE.to_owned())?;
-        store.put_with_key(&JsValue::from_str(value), &JsValue::from_str(key)).map_err(|_| NO_STORE.to_owned())?;
+        store.put_with_key(value, &JsValue::from_str(key)).map_err(|_| NO_STORE.to_owned())?;
         let done = transaction_done(&transaction).await;
         db.close();
         done
@@ -671,11 +851,12 @@ mod web {
                 Ok(text) => Ok(text),
                 Err(error) => Err(error),
             };
+            let left = take_left().await;
             let mut samples = Vec::new();
             for sample in &SAMPLES {
                 samples.push(fetch_bytes(&sample_address(sample)).await);
             }
-            Started { kept, samples }
+            Started { kept, left, samples }
         };
         match crate::jobs::spawn("tryout-start", ctx, job) {
             Ok(receiver) => STATE.with(|state| state.borrow_mut().loading = Some(receiver)),
@@ -737,6 +918,10 @@ mod web {
             state.ready = storage_ok;
             state.seen = seen;
         });
+        if let Some((name, bytes)) = started.left {
+            bring(name, bytes);
+        }
+        listen_to_the_viewer(ctx);
     }
 
     // ------------------------------------------------------------ keeping work
@@ -846,6 +1031,14 @@ mod web {
                 app.report(Err("The sample could not be fetched.".into()));
             }
             Some((_, Err(TryRecvError::Empty))) | None => {}
+        }
+        let brought = STATE.with(|state| {
+            let mut state = state.borrow_mut();
+            // One question at a time: a file that comes while SAM asks something waits.
+            if state.loading.is_none() && state.popup.is_none() { state.brought.take() } else { None }
+        });
+        if let Some((name, bytes)) = brought {
+            open_brought(app, ctx, &name, bytes);
         }
         if let Some(line) = STATE.with(|state| state.borrow_mut().line.take()) {
             app.message = line;
@@ -1024,6 +1217,17 @@ mod tests {
     }
 
     #[test]
+    fn a_file_that_comes_by_itself_opens_when_it_is_an_xer() {
+        for name in ["Tower.xer", "TOWER.XER", "a.b.zip"] {
+            assert!(opens_at_once(name), "{name}");
+        }
+        for name in ["Tower.xml", "xer", "Tower", "Tower.xer.exe", ""] {
+            assert!(!opens_at_once(name), "{name}");
+        }
+        assert_eq!(VIEWER, "https://samandsain.com");
+    }
+
+    #[test]
     fn the_kept_record_reads_back_exactly() {
         let record = kept();
         assert_eq!(decode_record(&encode_record(&record)), Ok(record));
@@ -1106,25 +1310,22 @@ mod tests {
     }
 
     #[test]
-    fn shared_features_offer_plans_and_agents_also_offer_the_free_app() {
+    fn the_cloud_comes_first_wherever_it_has_the_feature_and_is_not_promised_where_it_has_not() {
         use crate::menus::Cmd;
         use crate::tryout_popups::{Action, words};
-        for cmd in [Cmd::OpenShared, Cmd::ManageAccounts, Cmd::ProjectAccess, Cmd::WorkOffline,
-                    Cmd::DatabaseConnectionSettings, Cmd::Timesheets] {
-            let what = locked_command(cmd).unwrap();
-            assert!(locked_line(what).ends_with("comes with a subscription."));
-            assert_eq!(words(locked_kind(what)).actions[0].0, Action::Plans);
+        let offers = |cmd| words(locked_kind(locked_command(cmd).unwrap())).actions.iter().map(|a| a.0).collect::<Vec<_>>();
+        for cmd in [Cmd::OpenShared, Cmd::ManageAccounts, Cmd::ProjectAccess, Cmd::WorkOffline, Cmd::Timesheets] {
+            assert!(locked_line(locked_command(cmd).unwrap()).ends_with("comes with SAM Cloud."));
+            assert_eq!(offers(cmd), [Action::Cloud]);
         }
-        let agent = locked_command(Cmd::ConnectAiAgent).unwrap();
-        assert_eq!(locked_line(agent), "Connect an AI agent.");
-        assert_eq!(words(locked_kind(agent)).actions.iter().map(|a| a.0).collect::<Vec<_>>(),
-                   [Action::Install, Action::Plans]);
-        for cmd in [Cmd::BackupWorkspace, Cmd::Currencies, Cmd::UserPreferences,
-                    Cmd::Reflections, Cmd::Website, Cmd::RevisionHistory] {
-            let what = locked_command(cmd).unwrap();
-            assert!(locked_line(what).ends_with("comes with the app."));
-            assert_eq!(words(locked_kind(what)).actions[0].0, Action::Install);
+        for cmd in [Cmd::BackupWorkspace, Cmd::Currencies, Cmd::UserPreferences, Cmd::RevisionHistory, Cmd::ConnectAiAgent] {
+            assert_eq!(offers(cmd), [Action::Cloud, Action::Install]);
         }
-        assert_eq!(locked_line("Using this feature"), "Using this feature comes with the app.");
+        for cmd in [Cmd::Website, Cmd::DatabaseConnectionSettings, Cmd::UndoLastImport, Cmd::ImportObsXer, Cmd::Reflections, Cmd::ProjectCopyDelete] {
+            assert!(locked_line(locked_command(cmd).unwrap()).ends_with("comes with the app."));
+            assert_eq!(offers(cmd), [Action::Install]);
+        }
+        assert_eq!(locked_line(AGENT), "Connect an AI agent.");
+        assert_eq!(locked_line("Using this feature"), "Using this feature comes with the full SAM.");
     }
 }

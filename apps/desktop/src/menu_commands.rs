@@ -90,14 +90,21 @@ pub(crate) fn compat_hidden_detail_tabs() -> BTreeSet<String> {
     ["User Defined Fields", "Discussion"].iter().map(|caption| detail_key(Pane::Activities, caption)).collect()
 }
 
+/// Discussion is where the people of a shared project write to each other, so there it stands in the open until this person hides it.
+/// In a project of one's own it has nothing to show and waits in the list as above. Hidden there and hidden here are two choices.
+fn tab_key(pane: Pane, caption: &str, shared: bool) -> String {
+    let key = detail_key(pane, caption);
+    if shared && caption == "Discussion" { key + "/shared" } else { key }
+}
+
 /// Replaces `pane`'s entries in `hidden` with the tabs `shown` leaves out (in menus.rs order); refuses to hide all.
-pub(crate) fn set_shown_tabs(hidden: &mut BTreeSet<String>, pane: Pane, shown: &[bool]) -> Result<(), String> {
+pub(crate) fn set_shown_tabs(hidden: &mut BTreeSet<String>, pane: Pane, shown: &[bool], shared: bool) -> Result<(), String> {
     let tabs = menus::detail_tabs(pane);
     if shown.len() != tabs.len() || !shown.iter().any(|s| *s) {
         return Err("Keep at least one tab shown.".into());
     }
     for (tab, on) in tabs.iter().zip(shown) {
-        let key = detail_key(pane, tab.caption);
+        let key = tab_key(pane, tab.caption, shared);
         if *on {
             hidden.remove(&key);
         } else {
@@ -194,7 +201,7 @@ impl App {
                 let pane = pane_of(self.view);
                 let shown = menus::detail_tabs(pane)
 .iter()
-.map(|t| !self.hidden_detail_tabs.contains(&detail_key(pane, t.caption)))
+.map(|t| self.detail_tab_shown(pane, t.caption))
 .collect();
                 self.open_dialog(Dialog::CustomizeDetails { pane, shown });
             }
@@ -562,7 +569,8 @@ impl App {
         }
         let (ok, cancel) = crate::dialogs::footer_enabled(ui, "OK", any);
         if ok {
-            if let Err(e) = set_shown_tabs(&mut self.hidden_detail_tabs, pane, shown) {
+            let shared = self.lan.active();
+            if let Err(e) = set_shown_tabs(&mut self.hidden_detail_tabs, pane, shown, shared) {
                 self.report(Err(e));
                 return false;
             }
@@ -576,7 +584,7 @@ impl App {
 
     /// Whether Customize Details leaves this tab shown.
     pub(crate) fn detail_tab_shown(&self, pane: Pane, caption: &str) -> bool {
-        !self.hidden_detail_tabs.contains(&detail_key(pane, caption))
+        !self.hidden_detail_tabs.contains(&tab_key(pane, caption, self.lan.active()))
     }
 
     /// Toolbar buttons as items of a menu; the one that was pressed.
@@ -709,13 +717,24 @@ mod tests {
         let n = menus::detail_tabs(Pane::Projects).len();
         let mut shown = vec![true; n];
         shown[1] = false;
-        set_shown_tabs(&mut hidden, Pane::Projects, &shown).unwrap();
+        set_shown_tabs(&mut hidden, Pane::Projects, &shown, false).unwrap();
         assert_eq!(hidden.len(), 1);
         assert!(hidden.contains(&detail_key(Pane::Projects, menus::detail_tabs(Pane::Projects)[1].caption)));
-        assert!(set_shown_tabs(&mut hidden, Pane::Projects, &vec![false; n]).is_err());
+        assert!(set_shown_tabs(&mut hidden, Pane::Projects, &vec![false; n], false).is_err());
         assert_eq!(hidden.len(), 1, "a refused choice changes nothing");
-        set_shown_tabs(&mut hidden, Pane::Projects, &vec![true; n]).unwrap();
+        set_shown_tabs(&mut hidden, Pane::Projects, &vec![true; n], false).unwrap();
         assert!(hidden.is_empty());
+    }
+
+    #[test]
+    fn a_shared_project_shows_its_discussion_until_somebody_hides_it() {
+        let mut hidden = compat_hidden_detail_tabs();
+        assert!(hidden.contains(&tab_key(Pane::Activities, "Discussion", false)));
+        assert!(!hidden.contains(&tab_key(Pane::Activities, "Discussion", true)));
+        assert!(hidden.contains(&tab_key(Pane::Activities, "User Defined Fields", true)));
+        let shown: Vec<bool> = menus::detail_tabs(Pane::Activities).iter().map(|tab| tab.caption != "Discussion").collect();
+        set_shown_tabs(&mut hidden, Pane::Activities, &shown, true).unwrap();
+        assert!(hidden.contains(&tab_key(Pane::Activities, "Discussion", true)));
     }
 
     #[test]

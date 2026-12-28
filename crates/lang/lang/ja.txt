@@ -567,9 +567,6 @@ by {} {} on {}
 {} drives nothing after it
 {} は後続を何もドライビングしていません
 
-the published 14-point standard
-公開されている14項目の標準
-
 {}% or less
 {}%以下
 
@@ -8100,9 +8097,6 @@ Sort
 Reading the discussion…
 ディスカッションを読み込んでいます…
 
-{} comment(s) · {} unread when opened
-コメント {} 件 · 開いた時点の未読 {} 件
-
 No comments yet.
 コメントはまだありません。
 
@@ -15561,6 +15555,9 @@ Somebody
 {} changed the project.
 {} がプロジェクトを変更しました。
 
+{} commented on {}.
+{} が {} にコメントしました。
+
 You
 あなた
 
@@ -16299,8 +16296,8 @@ Nobody has shared a project with you on this server yet.
 You have no projects here yet. Choose Exercises to start one.
 ここにはまだプロジェクトがありません。「演習」を選んで始めてください。
 
-No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Shared Project...
-このアカウントに公開されている共有プロジェクトはありません。管理者が 管理 > プロジェクトアクセス... でアクセスを付与するか、「新規共有プロジェクト...」で作成してください。
+No shared projects are open to this account. An administrator gives access in Admin > Project Access..., or create one with New Project...
+このアカウントに公開されている共有プロジェクトはありません。管理者が 管理 > プロジェクトアクセス... でアクセスを付与するか、「新規プロジェクト...」で作成してください。
 
 Select two or more projects to open together.
 まとめて開くプロジェクトを2つ以上選択してください。
@@ -23313,11 +23310,11 @@ What this browser kept for SAM could not be read.
 What this browser kept for SAM was made by another version.
 このブラウザーがSAM用に保持していたものは、別のバージョンで作成されたものです。
 
-Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
-ご自身のプロジェクトが開いています。作業中はSAMがこのブラウザーに保持します。他の場所に保持するには、無料のSAMをインストールするか、サブスクリプションに申し込んでください。
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
+ご自分のプロジェクトを開いています。作業中はSAMがこのブラウザーに保存します。「保存」でXERファイルとして受け取れます。
 
-In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
-ブラウザー体験版では、作業は進めるごとにこのブラウザーに保持されます。ファイルとして保存するには、無料のSAMをインストールするか、サブスクリプションに申し込んでください。
+Your work is kept in this browser as you go. Save it to SAM Cloud or as an XER file to keep it anywhere else.
+作業内容はこのブラウザーに随時保存されます。別の場所にも残すには、SAM Cloud または XER ファイルに保存してください。
 
 Opening a shared project
 共有プロジェクトを開く
@@ -23339,6 +23336,21 @@ Using timesheets
 
 Connecting an AI agent
 AIエージェントの接続
+
+Publishing a project website
+プロジェクトWebサイトの発行
+
+Undoing an import
+インポートの取り消し
+
+Importing the organization chart
+組織図のインポート
+
+Copying and deleting projects
+プロジェクトのコピーと削除
+
+Using reflection projects
+リフレクションプロジェクトの利用
 
 Review Status, then F10 commits the results.
 「ステータス」を確認してから、F10で結果をコミットします。
@@ -23445,21 +23457,6 @@ Commit keeps
 Managing projects and backups
 プロジェクトとバックアップの管理
 
-Undoing an import
-インポートの取り消し
-
-Importing the organization chart
-組織図のインポート
-
-Publishing a project website
-プロジェクトWebサイトの発行
-
-Copying and deleting projects
-プロジェクトのコピーと削除
-
-Using reflection projects
-リフレクションプロジェクトの利用
-
 Using the administration settings
 管理設定の利用
 
@@ -23487,6 +23484,9 @@ Nothing to refresh: the project is held in this browser.
 Close this browser tab to leave SAM. Your work is kept in this browser.
 SAMを終了するには、このブラウザーのタブを閉じてください。作業はこのブラウザーに保持されます。
 
+{} could not be opened: {}
+{} を開けませんでした: {}
+
 Created {}. It is kept in this browser as you work.
 {} を作成しました。作業中はこのブラウザーに保持されます。
 
@@ -23504,9 +23504,6 @@ It is kept in this browser as you work.
 
 The sample holds no project.
 サンプルにはプロジェクトがありません。
-
-{} could not be opened: {}
-{} を開けませんでした: {}
 
 {} is open and scheduled. Everything here works on your own copy, kept in this browser.
 {} を開いてスケジュール計算しました。ここでの操作はすべて、このブラウザーに保持される自分のコピーに対して行われます。
@@ -23559,56 +23556,80 @@ Choose File > Start over again to clear everything this browser keeps for SAM. N
 Clearing what this browser kept…
 このブラウザーが保持していたものを消去しています…
 
-Make it yours
-自分のものにする
+Save your project
+プロジェクトを保存
 
-Keep this project on your computer, or share it with your team.
-このプロジェクトをコンピューターに保持するか、チームと共有してください。
+Only this browser keeps it now.
+現在はこのブラウザーにのみ保存されています。
+
+Save to SAM Cloud
+SAM Cloud に保存
+
+Open it on any computer, backed up every night, alone or with your team. From {} a month.
+どのコンピューターでも開けて、毎晩バックアップ。一人でもチームでも使えます。月額 {} から。
+
+Save as an XER file
+XERファイルとして保存
+
+Opens in SAM and in other scheduling programs.
+SAMでも、ほかの工程管理ソフトでも開けます。
 
 Install for free
 無料でインストール
 
-Windows and Mac. Your project comes along.
-WindowsとMac。プロジェクトも引き継がれます。
-
-Subscribe
-サブスクリプションに申し込む
-
-Your whole team on one schedule.
-チーム全員が1つのスケジュールで。
-
-Keep working in the browser
-ブラウザーで作業を続ける
-
-Save your project
-プロジェクトを保存
-
-Take it with you. It stays in this browser too.
-持ち出せます。このブラウザーにも残ります。
-
 Windows and Mac. Your project downloads with it.
 WindowsとMac。プロジェクトも一緒にダウンロードされます。
-
-Bring it into your team's own server.
-チーム独自のサーバーに取り込みます。
 
 Not now
 今はしない
 
+Open {}?
+{}を開きますか?
+
+It takes the place of your project. This browser keeps one at a time.
+現在のプロジェクトと入れ替わります。このブラウザーに保存できるのは一度に1つです。
+
+Save mine, then open it
+自分のを保存してから開く
+
+Yours downloads as an XER file.
+現在のプロジェクトはXERファイルとしてダウンロードされます。
+
+Open it
+開く
+
+Your project is removed from this browser.
+現在のプロジェクトはこのブラウザーから削除されます。
+
+Keep my project open
+自分のプロジェクトを開いたままにする
+
 Connect an AI agent
 AIエージェントを接続
 
-Connecting an AI agent comes with the free app or your team's cloud.
-AIエージェントの接続は、無料アプリかチームのクラウドで使えます。
+Work on your schedule with Claude, ChatGPT or Cursor.
+Claude、ChatGPT、Cursor と一緒に工程表を作業できます。
+
+Get SAM Cloud
+SAM Cloud を始める
+
+Sign in from your AI app, with nothing to set up. From {} a month.
+AI アプリからサインインするだけで、設定は不要です。月額 {} から。
 
 Use an agent on your computer.
 コンピューター上のエージェントを使います。
 
-See plans
-プランを見る
+{} comes with the full SAM
+{}はフル版の SAM で使えます
 
-Connect an app to your team's cloud.
-アプリをチームのクラウドに接続します。
+Have it in SAM Cloud, or free on your own computer.
+SAM Cloud で、またはご自分のコンピューターで無料で使えます。
+
+Your projects on any computer, backed up every night. From {} a month.
+どのコンピューターでもプロジェクトを開けて、毎晩バックアップ。月額 {} から。
+
+Windows and Mac. You make your own backups.
+Windows と Mac。バックアップはご自分で行います。
 
 {} comes with the app
 {} はアプリに付属しています
@@ -23619,23 +23640,35 @@ Install SAM to use this feature on your computer.
 Windows and Mac, free.
 WindowsとMac、無料です。
 
-{} comes with a subscription
-{} はサブスクリプションに含まれます
+{} comes with SAM Cloud
+{}は SAM Cloud で使えます
 
-A subscription gives your team one shared place for its schedules, lists and settings.
-サブスクリプションでは、チームのスケジュール、一覧、設定をまとめる1つの共有の場所が使えます。
+One place for your schedules, your team and your settings.
+工程表、チーム、設定をひとつの場所に。
 
-From CA$19 a month.
-月額CA$19から。
+For one person or a whole team. From {} a month.
+お一人でもチーム全体でも。月額 {} から。
 
 My project
 マイプロジェクト
 
-Try-out · your work is kept in this browser
-体験版 · 作業はこのブラウザーに保持されます
+Open your own file
+自分のファイルを開く
+
+Only this browser keeps your project.
+プロジェクトはこのブラウザーにのみ保存されています。
+
+This is a sample schedule. Your own file stays on your computer.
+これはサンプルの工程表です。ご自分のファイルはコンピューターから出ません。
+
+{} was downloaded.
+{}をダウンロードしました。
 
 Your project could not be downloaded: {}
 プロジェクトをダウンロードできませんでした: {}
+
+Your project could not go along: {}
+プロジェクトを引き継げませんでした: {}
 
 User fields for projects, WBS, resources, resource assignments, activity steps, step templates, issues, project risks, activity expenses, work products and documents. Types: Text, Indicator, Integer, Number, Cost, Start date and Finish date. Values are kept exactly as typed. At most 64 fields per area and 1000 values per project. Formulas and indicator conditions are not available. Enterprise fields come from the workspace list; the project keeps its own copy of each field it uses.
 プロジェクト、WBS、リソース、リソース割り当て、アクティビティステップ、ステップテンプレート、課題、プロジェクトリスク、アクティビティ経費、作業成果物と文書のユーザーフィールドです。型: テキスト、インジケーター、整数、数値、コスト、開始日、終了日。値は入力したとおりに保持します。各領域で最大64フィールド、プロジェクトごとに最大1000値です。数式とインジケーター条件は利用できません。エンタープライズのフィールドはワークスペースの一覧から取得し、プロジェクトは使用する各フィールドのコピーを保持します。
@@ -24302,6 +24335,9 @@ This workspace has no saved projects yet. Create one first.
 
 Open a shared project…
 共有プロジェクトを開く…
+
+Your schedules on any computer, backed up every night, alone or with your team.
+工程表をどのコンピューターでも開けて、毎晩バックアップ。一人でもチームでも使えます。
 
 Turn this window off in Edit > User Preferences > Application.
 このウィンドウは、編集 > ユーザー環境設定 > アプリケーション でオフにできます。
@@ -26343,8 +26379,14 @@ Check Another File
 Open SAM in Your Browser
 ブラウザーで SAM を開く
 
-Want to fix it? SAM Scheduler is free. Import this file there.
-直したいですか？ SAM Scheduler は無料です。このファイルをインポートしてください。
+Open This Schedule in SAM
+この工程表を SAM で開く
+
+SAM Cloud shows you when a check starts to fail
+チェックが不合格になり始めたら SAM Cloud でわかります
+
+Every project on one page: when it finishes, how that moved, and which checks newly fail. Open your schedules on any computer, backed up every night.
+すべてのプロジェクトを1ページに表示します。終了日、その変動、新たに不合格になったチェックがわかります。工程表はどのコンピューターでも開けて、毎晩バックアップされます。
 
 This file could not be checked
 このファイルはチェックできませんでした
@@ -49485,6 +49527,9 @@ Cannot finish the archive: {}
 SAM XLSX
 SAM XLSX
 
+Control characters, which no workbook can hold, were left out. Cells: {}, the first one {}.
+ブックに入れられない制御文字は省きました。セル数: {}、最初は{}。
+
 XLSX: {}
 XLSX: {}
 
@@ -49515,8 +49560,8 @@ Table {} has an empty or control-character field name
 Table {} cell {}: more values than fields
 テーブル {} のセル {}: フィールドより値が多くあります
 
-Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
-テーブル {} のセル {}: 制御文字、または {} 文字を超える内容はワークシートのセルに保持できません
+Table {} cell {}: more than {} characters cannot be held in a worksheet cell
+テーブル{} セル{}: ワークシートのセルには{}文字を超えて入りません
 
 SAM's subjects layout (one worksheet per subject, display titles in row 1, the _SAM sheet maps worksheets to XER tables); modelled on the columns of other Excel exports but not their layout, and no compatibility claim is made.
 SAMの対象別レイアウト(対象ごとに1ワークシート、1行目に表示タイトル、_SAMシートがワークシートとXERテーブルを対応付けます)です。ほかのExcelエクスポートの列を手本にしていますが、そのレイアウトではなく、互換性は保証しません。
@@ -51174,11 +51219,23 @@ WBS の位置 1 件
 A hard constraint (Mandatory Start, Mandatory Finish, Start On, Finish On) pins an activity to a date and ignores its logic, so a delay before it stops showing in the dates after it.
 強い制約(必須開始、必須終了、開始指定日、終了指定日)は、ロジックを無視してアクティビティを日付に固定するため、その前の遅れが後の日付に現れなくなります。
 
+A subscription gives your team one shared place for its schedules, lists and settings.
+サブスクリプションでは、チームのスケジュール、一覧、設定をまとめる1つの共有の場所が使えます。
+
+Bring it into your team's own server.
+チーム独自のサーバーに取り込みます。
+
 Compared with: nothing (the first submission)\n
 比較対象: なし(最初の提出)\n
 
 Compared with: {}, data date {}\n
 比較対象: {}、データ日付 {}\n
+
+Connect an app to your team's cloud.
+アプリをチームのクラウドに接続します。
+
+Connecting an AI agent comes with the free app or your team's cloud.
+AIエージェントの接続は、無料アプリかチームのクラウドで使えます。
 
 Data date: {}\n
 データ日付: {}\n
@@ -51192,8 +51249,23 @@ Every saved version of this project on the server, newest first. This window onl
 Finishing later than the baseline finish
 ベースライン終了より遅い終了
 
+From CA$19 a month.
+月額CA$19から。
+
 Held by
 保持の根拠
+
+In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
+ブラウザー体験版では、作業は進めるごとにこのブラウザーに保持されます。ファイルとして保存するには、無料のSAMをインストールするか、サブスクリプションに申し込んでください。
+
+Keep this project on your computer, or share it with your team.
+このプロジェクトをコンピューターに保持するか、チームと共有してください。
+
+Keep working in the browser
+ブラウザーで作業を続ける
+
+Make it yours
+自分のものにする
 
 Move the data date to {} first: the sheet's progress runs to it. It goes into the same Review Changes; then schedule (F9).
 先にデータ日付を {} に移動してください。シートの進捗はその日までです。同じ「変更の確認」に入ります。その後、スケジュール計算(F9)してください。
@@ -51249,11 +51321,26 @@ Schedule Health runs the 14 standard schedule checks on the open project as it i
 Schedule Health: {}\n
 スケジュール健全性: {}\n
 
+See SAM Cloud
+SAM Cloud を見る
+
+See plans
+プランを見る
+
 Showing the newest {} versions.
 最新の {} バージョンを表示しています。
 
 Submission Pack {}\n
 提出パック {}\n
+
+Subscribe
+サブスクリプションに申し込む
+
+Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
+テーブル {} のセル {}: 制御文字、または {} 文字を超える内容はワークシートのセルに保持できません
+
+Take it with you. It stays in this browser too.
+持ち出せます。このブラウザーにも残ります。
 
 The Actual Start on the sheet {}, so this Remaining cannot be taken yet: see the Actual Start row for what to do.
 シートの実績開始に問題があり({})、この残りはまだ取り込めません。対処は実績開始の行を確認してください。
@@ -51273,8 +51360,26 @@ The request stopped before the server answered. Close this window and open it ag
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 このバージョン: 「リソースの数量と単価」と「アクティビティ」「リソース」「コスト」の日付別残リソースコスト、独立したリソース平準化のプレビュー/承認/エクスポート/復元、プロジェクト、WBS、アクティビティ、符号付き稼働時間ラグを持つFS/SS/FF/SFリレーションシップ、週の稼働シフトと明示的な日付指定の上書き、日付とフロート、リビジョン履歴、ローカルバックアップ、SAMプロジェクト/CSVのやり取り、元ファイルを保持するXERインポート、XERエクスポート。
 
+Try-out · your work is kept in this browser
+体験版 · 作業はこのブラウザーに保持されます
+
 WBS {}{}
 WBS {}{}
+
+Want to fix it? SAM Scheduler is free. Import this file there.
+直したいですか？ SAM Scheduler は無料です。このファイルをインポートしてください。
+
+Windows and Mac. Your project comes along.
+WindowsとMac。プロジェクトも引き継がれます。
+
+Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
+ご自身のプロジェクトが開いています。作業中はSAMがこのブラウザーに保持します。他の場所に保持するには、無料のSAMをインストールするか、サブスクリプションに申し込んでください。
+
+Your whole team on one schedule.
+チーム全員が1つのスケジュールで。
+
+Your work is kept in this browser as you go. Save as an XER file to keep it anywhere else.
+作業内容は随時このブラウザーに保存されます。別の場所に残すには、XERファイルとして保存してください。
 
 calendar days with hours of their own ({})
 独自の稼働時間を持つカレンダー日 ({})
@@ -51288,6 +51393,9 @@ expected finish, suspend, resume and external dates ({})
 expenses ({})
 経費 ({})
 
+the published 14-point standard
+公開されている14項目の標準
+
 {} It is {} now.
 {} 現在は {} です。
 
@@ -51299,6 +51407,9 @@ expenses ({})
 
 {} It is {} now: the finish moved {} {} later.
 {} 現在は {} です。終了は {}{}遅くなりました。
+
+{} comes with a subscription
+{} はサブスクリプションに含まれます
 
 {} dates and durations
 {} 件の日付と所要期間
