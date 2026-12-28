@@ -29,7 +29,7 @@
 
 # SAM Scheduler
 
-**SAM Scheduler is a free, open-source XER editor and construction scheduler.** Open an XER or XML schedule, see its Gantt chart and critical path, change it, calculate it and save it as an XER again. To only look at a file, use it as an XER viewer: nothing in the file changes.
+**SAM Scheduler is free, open-source CPM (critical path method) scheduling software for construction, and an XER editor.** Open an XER or XML schedule, see its Gantt chart and critical path, change it, calculate it and save it as an XER again. To only look at a file, use it as an XER viewer: nothing in the file changes.
 
 It is a critical-path scheduler for planners. It runs on your own machine with a local database and needs no account. It is written in Rust, runs natively on Windows and on Apple Silicon Macs, and is released under GPL-3.0. Built by [Sam&Sain Software](https://samandsain.com/software).
 
@@ -37,6 +37,24 @@ It is a critical-path scheduler for planners. It runs on your own machine with a
   <img src="docs/assets/screenshot-gantt.png" alt="SAM Scheduler: activities and Gantt chart for a footbridge project, with logic lines and the data date line" width="92%">
 </p>
 <p align="center"><sub>Activities and Gantt chart, Riverside Footbridge sample project.</sub></p>
+
+## Questions planners ask
+
+### Is there free CPM scheduling software for construction?
+
+Yes. SAM Scheduler is free, open-source CPM (critical path method) scheduling software for construction. It works out the critical path, total float and free float, and it handles calendars, baselines, progress, resources and costs. It runs on Windows, on Mac and in the browser.
+
+### What free software can open, edit and save XER files?
+
+SAM Scheduler can. It opens an XER file, lets you change activities, dates and links, calculates the schedule again and saves it as an XER file. Your original file stays as it was.
+
+### Is there a free XER editor for Mac?
+
+Yes. SAM Scheduler has an app for Macs with an Apple chip. It edits XER files, recalculates the critical path and saves XER files again, offline and with no account. On any other Mac it works in the browser.
+
+### Can AI check or change a construction schedule?
+
+Yes. SAM Scheduler has a built-in MCP server, so an AI app can read the schedule, check it and propose changes. Nothing is saved until a person approves it.
 
 ## Try it
 
