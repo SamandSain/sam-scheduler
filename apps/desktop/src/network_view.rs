@@ -38,6 +38,8 @@ pub struct Extras<'a> {
     pub remaining: &'a BTreeMap<String, String>,
     pub driving: &'a std::collections::BTreeSet<(String, String)>,
     pub driving_known: bool,
+    /// The window is a phone's (phone.rs).
+    pub phone: bool,
 }
 
 /// The column of each activity: 0 with no predecessor, else one past its furthest predecessor.
@@ -248,6 +250,49 @@ pub fn fit_scale(size: Vec2, area: Vec2) -> f32 {
     (area.x / size.x).min(area.y / size.y).clamp(MIN_SCALE, 1.)
 }
 
+/// How large the network is drawn. It opens zoomed out to fit its pane; the magnifiers, Ctrl and the wheel, two fingers and the row under the
+/// chart make it larger or smaller, and dragging moves it.
+#[derive(Clone, Debug, Default)]
+pub struct Zoom {
+    /// None: as large as fits.
+    scale: Option<f32>,
+    /// What the last frame drew: its scale, and how far it was scrolled.
+    shown: f32,
+    offset: Vec2,
+    /// A place in the pane that keeps what it shows while the scale changes; none: the chosen box, else the middle.
+    hold: Option<Vec2>,
+}
+
+/// The largest scale: a box is about 500 points wide.
+const LARGEST: f32 = 4.;
+
+impl Zoom {
+    /// One press of a magnifier.
+    pub fn step(&mut self, larger: bool) {
+        self.by(if larger { 1.25 } else { 0.8 }, None);
+    }
+    pub fn fit(&mut self) {
+        self.scale = None;
+    }
+    fn by(&mut self, factor: f32, hold: Option<Vec2>) {
+        let now = if self.shown > 0. { self.shown } else { 1. };
+        self.scale = Some((now * factor).clamp(MIN_SCALE, LARGEST));
+        self.hold = hold;
+    }
+    /// The scale the last frame drew.
+    #[cfg(test)]
+    pub(crate) fn shown(&self) -> f32 {
+        self.shown
+    }
+    /// How far the chart has to be scrolled so that what stands at `keep` in the pane still stands there at the scale `to`.
+    fn scrolled(&self, keep: Vec2, to: f32) -> Vec2 {
+        ((self.offset + keep) * (to / self.shown.max(0.01)) - keep).max(Vec2::ZERO)
+    }
+}
+
+/// The row under the chart.
+const ZOOM_ROW: f32 = 32.;
+
 fn fit(text: &str, width: f32) -> String {
     let limit = ((width / 6.5) as usize).max(4);
     if text.chars().count() <= limit {
@@ -303,6 +348,7 @@ pub fn show(
     spans: &BTreeMap<String, [i64; 4]>,
     band_look: &[(Option<[u8; 3]>, Option<[u8; 3]>)],
     extras: Extras<'_>,
+    zoom: &mut Zoom,
 ) -> Option<String> {
     let plan = plan(rows, links, settings, spans, extras.remaining);
     let cells = crate::chart_boxes::place_template(&crate::chart_boxes::COMPAT_BOX_TEMPLATE);
@@ -311,17 +357,39 @@ pub fn show(
         return None;
     }
     let full = ui.available_rect_before_wrap();
-    let pane_w = if plan.bands.is_empty() { 0. } else { (full.width() * 0.25).clamp(150., 260.) };
+    // A phone has no room for the WBS beside the chart; the bands name it there.
+    let pane_w = if plan.bands.is_empty() || extras.phone { 0. } else { (full.width() * 0.25).clamp(150., 260.) };
     if pane_w > 0. {
         let pane = Rect::from_min_size(full.min, Vec2::new(pane_w, full.height()));
         ui.scope_builder(egui::UiBuilder::new().max_rect(pane), |ui| wbs_pane(ui, &plan.bands));
     }
-    let area = Rect::from_min_max(Pos2::new(full.min.x + if pane_w > 0. { pane_w + 4. } else { 0. }, full.min.y), full.max);
+    let area = Rect::from_min_max(Pos2::new(full.min.x + if pane_w > 0. { pane_w + 4. } else { 0. }, full.min.y), full.max - Vec2::new(0., ZOOM_ROW));
+    let row = Rect::from_min_max(Pos2::new(area.min.x, area.max.y + 4.), full.max);
+    ui.scope_builder(egui::UiBuilder::new().max_rect(row).layout(egui::Layout::left_to_right(egui::Align::Center)), |ui| {
+        if ui.add_enabled(zoom.shown > MIN_SCALE, crate::kit::cmd("Zoom out").small()).clicked() { zoom.step(false); }
+        ui.label(format!("{:.0}%", zoom.shown * 100.));
+        if ui.add_enabled(zoom.shown < LARGEST, crate::kit::cmd("Zoom in").small()).clicked() { zoom.step(true); }
+        if ui.add_enabled(zoom.scale.is_some(), crate::kit::cmd("Show All").small()).clicked() { zoom.fit(); }
+    });
+    // Ctrl and the wheel, or two fingers: what is under the pointer stays there.
+    if let Some(at) = ui.input(|i| i.pointer.hover_pos()).filter(|p| area.contains(*p) && ui.rect_contains_pointer(area)) {
+        let factor = ui.input(|i| i.zoom_delta());
+        if factor.is_finite() && factor > 0. && (factor - 1.).abs() > f32::EPSILON { zoom.by(factor, Some(at - area.min)); }
+    }
     let by_id: BTreeMap<&str, &Placed> = plan.placed.iter().map(|p| (p.id.as_str(), p)).collect();
     let mut clicked = None;
     ui.scope_builder(egui::UiBuilder::new().max_rect(area), |ui| {
-        let s = fit_scale(plan.size, area.size());
-        egui::ScrollArea::both().id_salt("network-chart").auto_shrink([false, false]).show(ui, |ui| {
+        // On a phone the whole network would be too small to read: it opens at its beginning, large enough, and Show All shows it whole.
+        if extras.phone && zoom.shown == 0. { zoom.scale = Some(fit_scale(plan.size, area.size()).max(0.9)); }
+        let s = zoom.scale.unwrap_or_else(|| fit_scale(plan.size, area.size()));
+        let mut chart = egui::ScrollArea::both().id_salt("network-chart").auto_shrink([false, false])
+.scroll_source(egui::scroll_area::ScrollSource { drag: egui::scroll_area::DragScroll::Always, ..Default::default() });
+        if zoom.shown > 0. && (s - zoom.shown).abs() > 1e-4 {
+            let chosen = by_id.get(selected).map(|p| p.rect.center().to_vec2() * zoom.shown - zoom.offset).filter(|at| Rect::from_min_size(Pos2::ZERO, area.size()).contains(at.to_pos2()));
+            let keep = zoom.hold.take().or(chosen).unwrap_or(area.size() / 2.);
+            chart = chart.scroll_offset(zoom.scrolled(keep, s));
+        }
+        let drawn = chart.show(ui, |ui| {
             let (response, painter) = ui.allocate_painter((plan.size * s).max(ui.available_size()), Sense::hover());
             let o = response.rect.min;
             let at = |p: Pos2| o + p.to_vec2() * s;
@@ -333,7 +401,9 @@ pub fn show(
                 painter.rect_filled(head, 0., back);
                 painter.rect_filled(Rect::from_min_max(Pos2::new(r.min.x, head.max.y), Pos2::new(r.min.x + BAND_INSET * s * 0.75, r.max.y)), 0., back);
                 painter.rect_stroke(r, 0., Stroke::new(1., back), egui::StrokeKind::Inside);
-                painter.with_clip_rect(head).text(head.left_center() + Vec2::new(4. * s, 0.), Align2::LEFT_CENTER, &b.title, crate::theme::font((11. * s).max(5.)), ink);
+                // The band's name stays in sight when its beginning is scrolled away.
+                let name = Pos2::new(head.left().max(area.left()) + 4. * s, head.center().y);
+                painter.with_clip_rect(head).text(name, Align2::LEFT_CENTER, &b.title, crate::theme::font((11. * s).max(5.)), ink);
             }
             if show_lines {
                 for (pred, succ, label) in links {
@@ -380,6 +450,7 @@ pub fn show(
                 }
             }
         });
+        (zoom.shown, zoom.offset) = (s, drawn.state.offset());
     });
     clicked
 }
@@ -409,6 +480,21 @@ mod tests {
     }
     fn link(a: &str, b: &str) -> Link {
         (a.into(), b.into(), "FS".into())
+    }
+
+    #[test]
+    fn zooming_keeps_what_is_looked_at_and_stays_within_its_limits() {
+        let mut z = Zoom { shown: 0.5, offset: Vec2::new(100., 40.), ..Zoom::default() };
+        // A point 200 right and 60 down in the pane shows (300, 100) of the half-size chart, which is (600, 200) of it at full size.
+        let keep = Vec2::new(200., 60.);
+        assert_eq!(z.scrolled(keep, 1.), Vec2::new(400., 140.));
+        assert_eq!(z.scrolled(keep, 0.25), Vec2::ZERO, "it never scrolls past the corner");
+        for _ in 0..40 { z.step(true); z.shown = z.scale.unwrap(); }
+        assert_eq!(z.shown, LARGEST);
+        for _ in 0..40 { z.step(false); z.shown = z.scale.unwrap(); }
+        assert_eq!(z.shown, MIN_SCALE);
+        z.fit();
+        assert!(z.scale.is_none());
     }
 
     #[test]

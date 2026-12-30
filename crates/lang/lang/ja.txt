@@ -17742,6 +17742,9 @@ Durations Format
 Show Duration label
 所要期間ラベルを表示
 
+This project's durations are shown in hours, because most of its activities are shorter than a day. Any other choice here replaces that.
+このプロジェクトの所要期間は、ほとんどのアクティビティが1日より短いため、時間単位で表示されています。ここで別の形式を選ぶと、そちらが使われます。
+
 Units/Time Format
 数量/時間の形式
 
@@ -21671,6 +21674,9 @@ Export date (YYYY-MM-DD)
 
 Currency (three capital letters)
 通貨(大文字3文字)
+
+Say in the email how to look at the file without SAM
+SAM なしでファイルを見る方法をメールに書く
 
 Create Email
 メールを作成
@@ -35096,6 +35102,9 @@ name@example.com のようにメールアドレスを1つ入力するか、空�
 
 The XER file for project {} is attached.
 プロジェクト {} の XER ファイルを添付しました。
+
+To look at it without SAM, save the file and choose it on this page. It opens in your browser and stays on your computer.
+SAM なしで見るには、ファイルを保存してからこのページで選択してください。ブラウザーで開き、お使いのコンピューターから外に出ることはありません。
 
 X-Unsent: 1\n
 X-Unsent: 1\n
@@ -52166,3 +52175,18 @@ the published 14-point standard
 
 {} was downloaded.
 {}をダウンロードしました。
+
+The Submission Pack holds SAM's own reports.
+提出パックには SAM 標準のレポートが入ります。
+
+Made for {}
+{} 専用版
+
+Run asks where to save the .{} file.
+実行すると、.{} ファイルの保存先を選べます。
+
+Handed in. The page you came from has your schedule.
+提出しました。元のページにスケジュールが届いています。
+
+The page you came from is closed. Open the exercise there again.
+元のページが閉じています。そのページで演習をもう一度開いてください。

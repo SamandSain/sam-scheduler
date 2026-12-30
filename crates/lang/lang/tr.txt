@@ -17742,6 +17742,9 @@ Süre Biçimi
 Show Duration label
 Süre etiketini göster
 
+This project's durations are shown in hours, because most of its activities are shorter than a day. Any other choice here replaces that.
+Bu projedeki süreler saat olarak gösteriliyor, çünkü aktivitelerin çoğu bir günden kısa. Burada yapılan başka bir seçim bunun yerine geçer.
+
 Units/Time Format
 Birim/Zaman Biçimi
 
@@ -21671,6 +21674,9 @@ Dışa aktarım tarihi (YYYY-MM-DD)
 
 Currency (three capital letters)
 Para birimi (üç büyük harf)
+
+Say in the email how to look at the file without SAM
+E-postada dosyanın SAM olmadan nasıl görüleceğini belirt
 
 Create Email
 E-posta Oluştur
@@ -35095,7 +35101,10 @@ Type one email address like name@example.com, or leave it empty and choose the r
 name@example.com gibi bir e-posta adresi yazın veya boş bırakıp alıcıyı posta programınızda seçin.
 
 The XER file for project {} is attached.
-{} projesinin XER dosyası ekte.
+{} projesinin XER dosyası ektedir.
+
+To look at it without SAM, save the file and choose it on this page. It opens in your browser and stays on your computer.
+SAM olmadan görmek için dosyayı kaydedin ve bu sayfada seçin. Tarayıcınızda açılır ve bilgisayarınızda kalır.
 
 X-Unsent: 1\n
 X-Unsent: 1\n
@@ -52184,3 +52193,18 @@ yayımlanmış 14 maddelik standart
 
 {} was downloaded.
 {} indirildi.
+
+The Submission Pack holds SAM's own reports.
+Sunum Paketi, SAM'in kendi raporlarını içerir.
+
+Made for {}
+{} için hazırlandı
+
+Run asks where to save the .{} file.
+Çalıştır, .{} dosyasının nereye kaydedileceğini sorar.
+
+Handed in. The page you came from has your schedule.
+Teslim edildi. Geldiğiniz sayfa iş programınızı aldı.
+
+The page you came from is closed. Open the exercise there again.
+Geldiğiniz sayfa kapalı. Alıştırmayı orada yeniden açın.

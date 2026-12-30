@@ -78,10 +78,12 @@ pub(crate) fn take_clipboard(ctx: &egui::Context) -> Option<(ClipboardKey, Optio
 }
 /// Where a toolbar button is drawn: the top strip, the left dock (window tiles) or the right dock (icon column).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum ToolPlace {
+pub(crate) enum ToolPlace {
     Top,
     Left,
     Right,
+    /// The one row of a phone (phone.rs): larger, for a finger.
+    Phone,
 }
 /// A left-dock window tile: the icon over its caption (two lines when it needs them), the open window white with a
 /// Sam blue marker.
@@ -346,6 +348,9 @@ pub struct App {
     /// In the browser: a laptop's page is low under the browser's own bars, so a low window gives the schedule its room first
     /// (one row of toolbars, and the details' tabs alone until an activity is chosen).
     pub(crate) saves_height: bool,
+    /// The window is a phone's, and whether the details stand under its schedule (phone.rs).
+    pub(crate) phone: bool,
+    pub(crate) phone_details: bool,
     /// The details showed only their tabs in the last frame.
     details_waited: bool,
     pub step_draft: crate::steps_ui::StepDraft,
@@ -426,6 +431,8 @@ pub struct App {
     pub relationship_lines: bool,
     /// The Activities pane shows the Activity Network instead of the table and chart.
     pub network_view: bool,
+    /// How large the network is drawn (network_view.rs).
+    pub(crate) network_zoom: crate::network_view::Zoom,
     /// Hierarchy chart views of Projects, WBS and Resources (INTERFACE-032).
     pub charts: crate::chart_boxes::ChartState,
     /// The Activities pane shows the Visualizer (swimlanes) instead of the table and chart.
@@ -538,6 +545,8 @@ impl App {
             focus_find: false,
             find_scroll_to: None,
             saves_height: crate::menus::browser(),
+            phone: false,
+            phone_details: false,
             details_waited: false,
             step_draft: Default::default(),
             notebook_draft: Default::default(),
@@ -597,6 +606,7 @@ impl App {
             display: crate::accessibility::load(&path),
             relationship_lines: false,
             network_view: false,
+            network_zoom: Default::default(),
             charts: Default::default(),
             visualizer_view: false,
             chart_visible: true,
@@ -2455,7 +2465,7 @@ impl App {
     }
     /// One toolbar button, drawn with its icon (icons.rs). A view button stays marked while its view shows. The
     /// accessible name stays the standard caption as before (`t.label`).
-    fn tool(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, t: &Tool, place: ToolPlace) {
+    pub(crate) fn tool(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, t: &Tool, place: ToolPlace) {
         if t.cmd == Cmd::Find {
             self.find_field(ui, t);
             return;
@@ -2479,6 +2489,7 @@ impl App {
         let selected = match t.cmd {
             Cmd::Go(pane, _) => Some(self.view == view_of(pane) && self.command_available(t.cmd) && self.enabled(t.when)),
             Cmd::NetworkView => Some(self.network_view),
+            Cmd::ShowGantt | Cmd::ToggleDetails if self.phone => Some(if t.cmd == Cmd::ShowGantt { !self.network_view } else { self.phone_details }),
             Cmd::HierarchyChart => Some(self.chart_kind().is_some_and(|k| self.charts.is_on(k))),
             Cmd::ChartArrange(_) | Cmd::ChartAlign(_) | Cmd::ChartTemplate(_) => self.chart_checked(t.cmd),
             Cmd::VisualizerView => Some(self.visualizer_view),
@@ -2504,8 +2515,8 @@ impl App {
 .stroke(egui::Stroke::new(1., crate::theme::COPPER_EDGE))
 .min_size(egui::vec2(28., 28.))
             } else {
-                let width = if place == ToolPlace::Right { 32. } else { 28. };
-                let button = egui::Button::new(icon_atom(20.)).min_size(egui::vec2(width, 28.));
+                let (width, height, icon) = match place { ToolPlace::Right => (32., 28., 20.), ToolPlace::Phone => (42., 40., 24.), _ => (28., 28., 20.) };
+                let button = egui::Button::new(icon_atom(icon)).min_size(egui::vec2(width, height));
                 if on {
                     button.fill(crate::theme::BLUE_SELECT).stroke(egui::Stroke::new(1., crate::theme::BLUE_SELECT_EDGE))
                 } else {
@@ -3152,8 +3163,10 @@ impl App {
                 self.open_dialog(Dialog::Find { draft: Box::new(draft) });
             }
             Cmd::Find => { self.toolbar_visible[11] = true; self.focus_find = true; },
-            Cmd::ActivityDetails | Cmd::ShowDetails => { self.details_visible = true; self.bottom_trace = false; self.featviews.bottom = None; }
-            Cmd::ShowTraceLogic => { self.details_visible = true; self.bottom_trace = true; self.featviews.bottom = None; }
+            Cmd::ToggleDetails if self.phone => { self.phone_details = !self.phone_details; self.featviews.bottom = None; }
+            Cmd::HideDetails if self.phone => { self.phone_details = false; self.featviews.bottom = None; }
+            Cmd::ActivityDetails | Cmd::ShowDetails => { self.phone_details = true; self.details_visible = true; self.bottom_trace = false; self.featviews.bottom = None; }
+            Cmd::ShowTraceLogic => { self.phone_details = true; self.details_visible = true; self.bottom_trace = true; self.featviews.bottom = None; }
             Cmd::HideDetails => { self.details_visible = false; self.featviews.bottom = None; }
             Cmd::ToggleStatusBar => {
                 self.status_visible = !self.status_visible;
@@ -3175,9 +3188,11 @@ impl App {
             Cmd::AdditionalActivities => self.toggle_additional_activities(),
             Cmd::ShowTop(pane) => self.show_top_pane_choice(pane),
             Cmd::ShowBottom(pane) => self.show_bottom_pane_choice(pane),
+            // The magnifiers act on what is in front: the network when it is shown, else the timescale.
+            Cmd::ZoomIn | Cmd::ZoomOut if self.network_view && self.view == View::Activities => self.network_zoom.step(cmd == Cmd::ZoomIn),
             Cmd::ZoomIn => { self.zoom = (self.zoom / 2.).max(0.125); }
             Cmd::ZoomOut => { self.zoom = (self.zoom * 2.).min(16.); }
-            Cmd::ZoomFit => { self.zoom = 1.; }
+            Cmd::ZoomFit => { self.zoom = 1.; self.network_zoom.fit(); }
             Cmd::RelationshipLines => {
                 // The button is the open layout's own setting (DependStyles show_depend): flip what the layout
                 // shows now and keep it in the layout, so Save keeps it.
@@ -4062,6 +4077,11 @@ fn summarized_span(s: &Session) -> Option<(String, String)> {
 }
 
 impl eframe::App for App {
+    #[cfg(target_arch = "wasm32")]
+    fn raw_input_hook(&mut self, _ctx: &egui::Context, raw: &mut egui::RawInput) {
+        crate::phone::expect_finger(raw);
+    }
+
     /// SAM closes here also where the system ends the program itself (Quit on a Mac): the log says it closed.
     #[cfg(not(target_arch = "wasm32"))]
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
@@ -4147,22 +4167,33 @@ impl eframe::App for App {
             crate::browser_storage::set_unsaved(self.dirty());
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title));
         }
-        // The Sam blue menu band, then the toolbars on a white strip (DESIGN-MEMORY.md "Look").
-        egui::Panel::top("menu")
-.frame(egui::Frame::NONE.fill(crate::theme::BLUE).inner_margin(egui::Margin::symmetric(6, 3)))
-.show(ui, |ui| { let _p = crate::probe::span("app: menus"); self.menus(ui, &ctx) });
-        // The browser try-out's strip under the menu band, and its pop-ups (tryout_popups.rs).
+        // bar instead of the options bar"); its pop-ups come with it (tryout_popups.rs).
         #[cfg(target_arch = "wasm32")]
         if crate::tryout::active() {
             crate::tryout_popups::strip(ui, self, &ctx);
             crate::tryout_popups::show(self, &ctx);
         }
-        egui::Panel::top("toolbars")
+        // The Sam blue menu band, then the toolbars on a white strip (DESIGN-MEMORY.md "Look").
+        egui::Panel::top("menu")
+.frame(egui::Frame::NONE.fill(crate::theme::BLUE).inner_margin(egui::Margin::symmetric(6, 3)))
+.show(ui, |ui| { let _p = crate::probe::span("app: menus"); self.menus(ui, &ctx) });
+        // A phone has one row for a finger in the place of the toolbars, the side bars and the status chips (phone.rs).
+        let screen = ctx.content_rect().size();
+        self.phone = self.saves_height && crate::phone::small(screen);
+        crate::gantt::set_finger(&ctx, self.phone);
+        let (phone, sideways) = (self.phone, self.phone && screen.y < 440.);
+        if phone {
+            egui::Panel::top("phone-row").exact_size(crate::phone::ROW)
+.frame(egui::Frame::NONE.fill(crate::theme::CANVAS).inner_margin(egui::Margin::symmetric(4, 2)))
+.show(ui, |ui| self.phone_row(ui, &ctx));
+        } else {
+            egui::Panel::top("toolbars")
 .frame(egui::Frame::NONE.fill(crate::theme::CANVAS).inner_margin(egui::Margin::symmetric(6, 3)))
 .show(ui, |ui| { let _p = crate::probe::span("app: toolbars"); self.top_toolbars(ui, &ctx) });
+        }
         self.outside_saves_strip(ui, &ctx);
         self.problem_strip(ui);
-        if self.status_visible { egui::Panel::bottom("status").show(ui, |ui| {
+        if self.status_visible && (!sideways || self.failure) { egui::Panel::bottom("status").show(ui, |ui| {
             let status_line = |ui: &mut egui::Ui, text: &str, color| {
                 ui.add(egui::Label::new(egui::RichText::new(status_summary(&crate::lang::answer(text))).color(color)).truncate())
 .on_hover_text(told(text));
@@ -4173,6 +4204,7 @@ impl eframe::App for App {
                 }
             }
             status_line(ui, &self.message, if self.failure { CRITICAL } else { INK });
+            if phone { return; }
             ui.horizontal(|ui| {
                 match self.lan.description() {
                     Some(text) => {
@@ -4214,16 +4246,16 @@ impl eframe::App for App {
         if self.lan.looking_at().is_some() {
             egui::Panel::top("older-version").show(ui, |ui| self.looking_line(ui));
         }
-        egui::Panel::left("directory")
+        if !phone { egui::Panel::left("directory")
 .exact_size(96.)
 .resizable(false)
 .frame(egui::Frame::NONE.fill(crate::theme::PANEL).inner_margin(egui::Margin::symmetric(5, 2)))
-.show(ui, |ui| { let _p = crate::probe::span("app: side toolbars"); self.side_toolbars(ui, &ctx, Dock::Left) });
-        egui::Panel::right("edit toolbar")
+.show(ui, |ui| { let _p = crate::probe::span("app: side toolbars"); self.side_toolbars(ui, &ctx, Dock::Left) }); }
+        if !phone { egui::Panel::right("edit toolbar")
 .exact_size(44.)
 .resizable(false)
 .frame(egui::Frame::NONE.fill(crate::theme::PANEL).inner_margin(egui::Margin::symmetric(4, 2)))
-.show(ui, |ui| self.side_toolbars(ui, &ctx, Dock::Right));
+.show(ui, |ui| self.side_toolbars(ui, &ctx, Dock::Right)); }
         // window gives its Details about 45% of the work area, so its Status tab shows whole; SAM's 30%, at most 330
         // points, cut the tabs to their first line at the standard window size). Users can drag the splitter; the body scrolls.
         // A short window gives the table more of its height: at the smallest window the details took nearly half and left the
@@ -4243,16 +4275,16 @@ impl eframe::App for App {
         // A low browser window (saves_height): with no activity chosen the pane would say only that, so its tabs show alone and the
         // schedule has the room. The chosen row stays in sight when the pane opens under it.
         let waits = self.saves_height && room < 520. && self.view == View::Activities && self.session.is_some()
-            && self.selected.is_empty() && !self.bottom_trace && !self.bottom_pane_chosen();
+            && self.selected.is_empty() && !self.bottom_trace && !self.bottom_pane_chosen() && !phone;
         if std::mem::replace(&mut self.details_waited, waits) && !waits && !self.selected.is_empty() {
             let table = self.main_cell_table();
             self.cells.get_mut(table).scroll_to = Some(self.selected.clone());
         }
         let bottom = !self.view.docked() || self.view == View::Assignments || self.view.record_view() || self.view == View::WindowAnalysis;
-        let details = self.details_visible || self.view == View::Thresholds;
+        let details = if phone { self.phone_details } else { self.details_visible || self.view == View::Thresholds };
         // Window Analysis keeps a height of its own: it opens at the share above (its tabs are what a planner reads), not at
         // the strip the Projects view with no project left the shared pane at (the walk's pictures showed only its heading).
-        let pane = if self.view == View::WindowAnalysis { "details-window-analysis" } else { "details" };
+        let pane = if phone { "details-phone" } else if self.view == View::WindowAnalysis { "details-window-analysis" } else { "details" };
         if waits && details && self.lan.project_view().is_none() {
             egui::Panel::bottom("details-tabs-alone").exact_size(38.).resizable(false).show(ui, |ui| {
                 // What stands under the tabs is cut off, or it would push the tabs and the status bar out of their places.
@@ -4275,9 +4307,12 @@ impl eframe::App for App {
         egui::CentralPanel::default().show(ui, |ui| {
             let _central = crate::probe::span("app: central panel (whole)");
             if self.lan.show_project_view(ui) { return; }
-            ui.horizontal(|ui| {
-                ui.colored_label(BLUE, RichText::new(told(self.view.caption())).family(crate::theme::semibold_family()));
-                crate::kit::rule(ui);
+            if !sideways { ui.horizontal(|ui| {
+                // A phone's row names the window already.
+                if !phone {
+                    ui.colored_label(BLUE, RichText::new(told(self.view.caption())).family(crate::theme::semibold_family()));
+                    crate::kit::rule(ui);
+                }
                 if self.open_projects.other.is_empty() {
                     ui.label(&project);
                 } else {
@@ -4291,7 +4326,7 @@ impl eframe::App for App {
                     });
                     ui.label(&project);
                 }
-            });
+            }); }
             if self
 .session
 .as_ref()
@@ -4315,7 +4350,7 @@ impl eframe::App for App {
             }
             self.frame_strip(ui, &ctx);
             self.view_choice_strip(ui, &ctx);
-            if self.view != View::Resources && !self.view.docked() {
+            if !phone && self.view != View::Resources && !self.view.docked() {
                 ui.horizontal(|ui| {
                     for &(label, pane) in crate::menus::WINDOW_TABS {
                         if crate::theme::tab(ui, self.view == view_of(pane), label).clicked() {
@@ -4324,7 +4359,7 @@ impl eframe::App for App {
                     }
                 });
             }
-            if !self.view.docked() { crate::layout::button_strip(ui, |ui| {
+            if !phone && !self.view.docked() { crate::layout::button_strip(ui, |ui| {
                 if self.view == View::Projects
                     && ui.add_enabled(!self.lan.busy(), crate::kit::cmd("Manage Shared EPS…").min_size(egui::vec2(crate::layout::STRIP_BUTTON, 0.))).clicked()
                 {
@@ -4386,7 +4421,7 @@ impl eframe::App for App {
                     });
                 }
             }); }
-            crate::kit::rule(ui);
+            if !phone { crate::kit::rule(ui); }
             if !matches!(self.view, View::Projects | View::Tracking | View::Reports | View::WindowAnalysis) && self.session.is_none() {
                 ui.vertical_centered(|ui| {
                     ui.add_space(70.);
@@ -4521,8 +4556,8 @@ impl eframe::App for App {
                     let by_wbs: Vec<Row> = self.rows.items.iter().filter(|r| r.group || shown.contains(r.id.as_str())).cloned().collect();
                     // The standard network always draws its relationships: the Relationship Lines switch is the Gantt chart's
                     //.
-                    let extras = crate::network_view::Extras { remaining: &self.rows.remaining, driving: &self.rows.driving, driving_known: self.rows.driving_known };
-                    if let Some(id) = crate::network_view::show(ui, &by_wbs, &links, &settings, selected, true, &rows.calendar_spans, &band_look, extras) {
+                    let extras = crate::network_view::Extras { remaining: &self.rows.remaining, driving: &self.rows.driving, driving_known: self.rows.driving_known, phone };
+                    if let Some(id) = crate::network_view::show(ui, &by_wbs, &links, &settings, selected, true, &rows.calendar_spans, &band_look, extras, &mut self.network_zoom) {
                         self.select_activity(id.clone());
                         self.selected_activities = std::iter::once(id.clone()).collect();
                         self.selection_anchor = id;

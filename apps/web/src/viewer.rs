@@ -54,6 +54,7 @@ impl Viewer {
         }
         let name = opened.state.document.name.clone();
         let session = Session::from_server(opened.state, opened.revision)?;
+        sam_ui_kit::rate_display::open_project(&session.document().input);
         let source_rows = gantt::from_state(session.state());
         let mut choices = vec![Choice { caption: "Project layout".into(), layout: None }];
         for (name, layout) in &session.state().activity_layouts.saved {

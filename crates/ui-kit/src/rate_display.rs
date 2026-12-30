@@ -85,7 +85,7 @@ mod display {
     use sam_domain::{
         admin_preferences::{TimePeriods, Weekday},
         schedule::Calendar,
-        user_preferences::{Calculations, Currency, DateCalendar, Dates, FinancialPeriods, Settings, TimeUnits, UnitScale, format_duration},
+        user_preferences::{Calculations, Currency, DateCalendar, Dates, FinancialPeriods, OWN_DURATIONS, Settings, TimeUnit, TimeUnits, UnitScale, format_duration},
     };
 
     /// The loaded choices; nothing loaded is SAM's defaults.
@@ -105,11 +105,14 @@ mod display {
         currency: Option<Currency>,
         /// The currency dictionary's base currency and each currency's symbol (Admin > Currencies), by ID.
         symbols: Option<(String, Vec<(String, String)>)>,
+        /// The open project is planned in hours (`in_hours`).
+        in_hours: bool,
     }
     const NOTHING_LOADED: Prefs = Prefs {
         current: None, periods: None, dates: None, week_start: None, retain_lag: false, calculations: None,
         // The standard default before any preferences are read: Add opens the New Activity wizard.
         new_activity_wizard: true, units: None, application: None, analysis: None, role_profile: None, currency: None, symbols: None,
+        in_hours: false,
     };
 
     /// The application has one signed-in user and one workspace at a time, so one set of choices serves the process.
@@ -262,6 +265,38 @@ mod display {
         minutes_with_calendar(minutes, None)
     }
 
+    /// SAM's own Durations Format, days without decimals, would show most of a project planned in hours as "0" and "1".
+    /// While that project is open and nobody chose another format, its durations read "8h" and "4.5h".
+    pub fn set_in_hours(on: bool) { write(|p| p.in_hours = on); }
+
+    pub fn planned_in_hours() -> bool { read(|p| p.in_hours) }
+
+    pub fn shows_hours() -> bool {
+        read(|p| p.in_hours && p.current.as_ref().is_none_or(|(_, units, _)| *units == OWN_DURATIONS))
+    }
+
+    /// Hours with no more decimals than this duration needs; without minutes, whole ones.
+    fn in_hours(minutes: i64) -> TimeUnits {
+        let decimal_places = if minutes % 60 == 0 { 0 } else if minutes % 6 == 0 { 1 } else { 2 };
+        TimeUnits { unit: TimeUnit::Hour, decimal_places, show_label: true, sub_unit: false }
+    }
+
+    /// The units `reading` gave, fitted to one duration.
+    pub fn fitted(units: TimeUnits, minutes: i64) -> TimeUnits {
+        if shows_hours() { in_hours(minutes) } else { units }
+    }
+
+    /// Whether most of these durations (minutes, with the calendar of each) are shorter than the day SAM shows them in.
+    pub fn mostly_under_a_day(durations: impl Iterator<Item = (i64, [i64; 4])>) -> bool {
+        let day = read(|p| p.current.as_ref().filter(|(_, _, assigned)| !assigned).and_then(|(scale, _, _)| scale.day_minutes()));
+        let (mut under, mut all) = (0usize, 0usize);
+        for (minutes, span) in durations.filter(|(minutes, _)| *minutes > 0) {
+            all += 1;
+            under += usize::from(minutes < day.unwrap_or(span[0]));
+        }
+        under * 2 > all
+    }
+
     /// The scale and units a typed duration is read with: the loaded preferences, else the standard defaults (Duration
     /// Format Day, 8 h/day), so a field typed before preferences load still reads "5d" as five 8-hour days.
     pub fn reading(calendar: Option<&Calendar>) -> (UnitScale, TimeUnits) {
@@ -270,6 +305,7 @@ mod display {
             let periods: TimePeriods = sam_domain::admin_preferences::Settings::default().time_periods;
             (UnitScale::from_admin(&periods), Settings::default().durations().clone(), false)
         });
+        let units = fitted(units, 0);
         match calendar.filter(|_| assigned) {
             Some(calendar) => (
                 scale.with_calendar(
@@ -290,6 +326,8 @@ mod display {
     pub fn minutes_with_span(minutes: i64, span: Option<[i64; 4]>) -> Option<String> {
         read(|p| {
             let (scale, units, assigned) = p.current.as_ref()?;
+            let hours = (p.in_hours && *units == OWN_DURATIONS).then(|| in_hours(minutes));
+            let units = hours.as_ref().unwrap_or(units);
             if let Some([day, week, month, year]) = span.filter(|_| *assigned) {
                 return format_duration(minutes, &scale.with_calendar(day, week, month, year), units).ok();
             }
@@ -386,6 +424,24 @@ pub fn use_new_activity_wizard() -> bool {
 /// Load the user's saved preferences (and the administrative time-period factors) into the shared display source.
 pub fn set_display(settings: &sam_domain::user_preferences::Settings, time_periods: &sam_domain::admin_preferences::TimePeriods) {
     display::set(settings, time_periods);
+}
+
+/// Once for every project that is opened: whether it is planned in hours (its activities' original durations against
+/// the day of their calendars).
+pub fn open_project(input: &sam_domain::schedule::ProjectSnapshot) {
+    let spans: std::collections::BTreeMap<&str, [i64; 4]> = input.calendars().map(|c| (c.id.as_str(), calendar_span(c))).collect();
+    let on = display::mostly_under_a_day(input.activities.iter().filter_map(|a| Some((i64::from(a.duration_hours.minutes()), *spans.get(a.calendar.as_str())?))));
+    display::set_in_hours(on);
+}
+
+/// Most activities of the open project are shorter than a day, whatever format its durations are shown in.
+pub fn planned_in_hours() -> bool {
+    display::planned_in_hours()
+}
+
+/// Durations are in hours because of the project, not because the user chose so (User Preferences says it).
+pub fn shows_hours_for_this_project() -> bool {
+    display::shows_hours()
 }
 
 /// A saved Admin Preferences > Time Periods change reaches every duration and unit shown, with the user's own Time
@@ -672,6 +728,11 @@ pub fn lag(lag: sam_domain::work_time::SignedHours) -> String {
     display::minutes(i64::from(lag.minutes())).unwrap_or_else(|| format!("{lag}h"))
 }
 
+/// The units [`duration_reading`] gave, with the decimals this duration needs in a project shown in hours.
+pub fn units_fitted(units: sam_domain::user_preferences::TimeUnits, minutes: i64) -> sam_domain::user_preferences::TimeUnits {
+    display::fitted(units, minutes)
+}
+
 /// The scale and units a typed duration is read with (the loaded preferences, else SAM's defaults).
 pub fn duration_reading(calendar: Option<&sam_domain::schedule::Calendar>) -> (sam_domain::user_preferences::UnitScale, sam_domain::user_preferences::TimeUnits) {
     display::reading(calendar)
@@ -680,7 +741,8 @@ pub fn duration_reading(calendar: Option<&sam_domain::schedule::Calendar>) -> (s
 /// A duration in the user's unit as a field shows it for editing, with the unit label so it reads back exactly
 /// (the activity's calendar sizes a day when Admin Preferences say so).
 pub fn duration_for_edit(minutes: i64, calendar: Option<&sam_domain::schedule::Calendar>) -> String {
-    let (scale, mut units) = display::reading(calendar);
+    let (scale, units) = display::reading(calendar);
+    let mut units = display::fitted(units, minutes);
     units.show_label = true;
     sam_domain::user_preferences::format_duration(minutes, &scale, &units)
 .unwrap_or_else(|_| format!("{}h", sam_domain::work_time::format_minutes(minutes)))
@@ -857,5 +919,40 @@ mod display_tests {
         settings.financial_periods.from = "2026-02-01".into();
         set_display(&settings, &Admin::default().time_periods);
         assert_eq!(financial_periods().from, "2026-02-01");
+    }
+
+    /// A project planned in hours showed "0" and "1" days; it reads in hours until somebody chooses a format.
+    #[test]
+    fn a_project_planned_in_hours_is_shown_in_hours() {
+        use sam_domain::user_preferences::TimeUnits;
+        let project = |hours: &[u32]| {
+            let mut session = sam_commands::Session::new(sam_commands::new_document("SHUT", "Shutdown", "2026-11-02 08:00").unwrap()).unwrap();
+            for (i, duration_hours) in hours.iter().enumerate() {
+                session.execute(sam_commands::Command::UpsertActivity { previous_id: None, id: format!("A{i}"), name: "A".into(), wbs: "ROOT".into(), duration_hours: (*duration_hours).max(1) }).unwrap();
+            }
+            let mut input = session.document().input.clone();
+            for (activity, hours) in input.activities.iter_mut().zip(hours) { activity.duration_hours = Hours::from_whole(*hours); }
+            input
+        };
+        let mut settings = Settings::default();
+        let periods = Admin::default().time_periods;
+        set_display(&settings, &periods);
+        open_project(&project(&[4, 6, 16]));
+        assert!(shows_hours_for_this_project());
+        assert_eq!(duration(Hours::from_whole(4)), "4h");
+        assert_eq!(duration_minutes(270), "4.5h");
+        assert_eq!(duration_for_edit(270, None), "4.5h");
+        assert_eq!(parse_duration("6", None), Ok(360), "a number alone is hours, as shown");
+        assert_eq!(parse_duration("2d", None), Ok(960));
+        // One more project, planned in days: nothing changes there, milestones do not count.
+        open_project(&project(&[8, 40, 4, 0, 0]));
+        assert!(!shows_hours_for_this_project());
+        assert_eq!(duration(Hours::from_whole(40)), "5");
+        // Whoever chose a format keeps it.
+        open_project(&project(&[4, 6, 16]));
+        settings.duration_format = Some(TimeUnits { unit: TimeUnit::Day, decimal_places: 2, show_label: true, sub_unit: false });
+        set_display(&settings, &periods);
+        assert_eq!(duration(Hours::from_whole(4)), "0.50d");
+        assert!(!shows_hours_for_this_project());
     }
 }

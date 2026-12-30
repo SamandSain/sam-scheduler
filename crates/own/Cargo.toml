@@ -1,0 +1,13 @@
+[package]
+name = "sam-own"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "What a company's own version of SAM adds: its reports and files. Empty in SAM itself."
+[dependencies]
+# No default features: the browser build has no local workspace, and a piece needs none.
+sam-commands = { path = "../commands", default-features = false }
+sam-domain.workspace = true
+[lints]
+workspace = true

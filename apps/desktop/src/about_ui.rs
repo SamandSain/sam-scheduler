@@ -84,6 +84,8 @@ pub(crate) fn show(ui: &mut egui::Ui, workspace: &str) -> (bool, bool) {
             ui.vertical(|ui| {
                 ui.add(egui::Label::new(egui::RichText::new(told(PRODUCT)).font(crate::theme::semibold(crate::theme::TITLE)).color(crate::theme::INK)));
                 ui.label(trs(format!("Version {VERSION}")));
+                // A company's own version (crates/own) says whose it is.
+                if !sam_own::OWN.company.is_empty() { ui.label(trs(format!("Made for {}", sam_own::OWN.company))); }
                 ui.add_space(crate::layout::SP_XS);
                 ui.label(tr("Plan, schedule and track projects."));
                 ui.label(tr("Licence: GPL-3.0-only"));

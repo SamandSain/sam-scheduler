@@ -8,6 +8,11 @@ param(
     # WixToolset.Util.wixext 6.0.2 (util:CloseApplication: refuse while SAM runs). The default is the copy checked
     # against nuget.org's catalog hash (verification.json beside it), so existing callers need no new argument.
     [string]$UtilExtension = (Join-Path $PSScriptRoot '../.local/wix/wix-util-6.0.2/wixext6/WixToolset.Util.wixext.dll'),
+    # A company's own version (crates/own): its name, its own upgrade code (made once with New-Guid and kept, or the next version does not
+    # take the place of this one) and its full version, for example 0.5.7-maple.1. -Version stays the three numbers of the SAM it is made from.
+    [ValidatePattern('^[^"<>&\[\]{}\\]{2,60}$')][string]$Company,
+    [guid]$CompanyCode = [guid]::Empty,
+    [ValidatePattern('^\d+\.\d+\.\d+-[a-z0-9]+\.\d+$')][string]$CompanyVersion,
     # Signing settings kept outside the repository (see tools\sign-windows.ps1). With no file the build is unsigned and says so.
     [string]$SigningConfig
 )
@@ -36,6 +41,12 @@ $files = [ordered]@{
     Runtime1 = Join-Path (Split-Path -Parent $Runtime) 'vcruntime140_1.dll'
 }
 $defines = @('-d', "Version=$Version", '-d', "RepoRoot=$repo", '-d', ('ArtDir=' + (Join-Path $repo 'packaging\wix\art')))
+if ($Company -or $CompanyVersion -or $CompanyCode -ne [guid]::Empty) {
+    if (!$Company -or !$CompanyVersion -or $CompanyCode -eq [guid]::Empty) { throw 'A company''s own version needs all three: -Company, -CompanyCode and -CompanyVersion.' }
+    if ($CompanyCode -eq [guid]'C53332C3-DFC7-43AE-96CE-BD86C72A1460') { throw 'This is the upgrade code of the general SAM Scheduler. Make one for the company with New-Guid.' }
+    if (!$CompanyVersion.StartsWith("$Version-")) { throw "-CompanyVersion must begin with $Version-." }
+    $defines += @('-d', "Company=$Company", '-d', "CompanyCode=$($CompanyCode.ToString().ToUpperInvariant())", '-d', "CompanyVersion=$CompanyVersion")
+}
 foreach ($name in $files.Keys) {
     $inputFile = Get-Item -LiteralPath $files[$name]
     if ($inputFile.PSIsContainer -or !$inputFile.Length) {

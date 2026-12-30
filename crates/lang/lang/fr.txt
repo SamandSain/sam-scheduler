@@ -17742,6 +17742,9 @@ Format des durées
 Show Duration label
 Afficher le libellé de durée
 
+This project's durations are shown in hours, because most of its activities are shorter than a day. Any other choice here replaces that.
+Les durées de ce projet s'affichent en heures, car la plupart de ses activités durent moins d'un jour. Tout autre choix ici remplace cet affichage.
+
 Units/Time Format
 Format unités/temps
 
@@ -21671,6 +21674,9 @@ Date d'export (AAAA-MM-JJ)
 
 Currency (three capital letters)
 Devise (trois lettres majuscules)
+
+Say in the email how to look at the file without SAM
+Dire dans l'e-mail comment consulter le fichier sans SAM
 
 Create Email
 Créer l'e-mail
@@ -35096,6 +35102,9 @@ Saisissez une seule adresse e-mail comme nom@exemple.com, ou laissez vide et cho
 
 The XER file for project {} is attached.
 Le fichier XER du projet {} est joint.
+
+To look at it without SAM, save the file and choose it on this page. It opens in your browser and stays on your computer.
+Pour le consulter sans SAM, enregistrez le fichier et choisissez-le sur cette page. Il s'ouvre dans votre navigateur et reste sur votre ordinateur.
 
 X-Unsent: 1\n
 X-Unsent: 1\n
@@ -52223,3 +52232,18 @@ la norme publiée en 14 points
 
 {} was downloaded.
 {} a été téléchargé.
+
+The Submission Pack holds SAM's own reports.
+Le dossier de soumission contient les rapports propres à SAM.
+
+Made for {}
+Réalisé pour {}
+
+Run asks where to save the .{} file.
+Exécuter demande où enregistrer le fichier .{}.
+
+Handed in. The page you came from has your schedule.
+Remis. La page d’où vous venez a votre planning.
+
+The page you came from is closed. Open the exercise there again.
+La page d’où vous venez est fermée. Ouvrez-y de nouveau l’exercice.

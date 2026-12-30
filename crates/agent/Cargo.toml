@@ -14,6 +14,7 @@ sam-domain.workspace = true
 sam-exchange.workspace = true
 sam-storage.workspace = true
 sam-commands.workspace = true
+sam-own.workspace = true
 sam-lan-client.workspace = true
 serde.workspace = true
 serde_json.workspace = true

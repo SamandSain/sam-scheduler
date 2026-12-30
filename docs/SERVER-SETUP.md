@@ -3,12 +3,13 @@
 This guide is for the person who installs, secures, backs up and upgrades the SAM Scheduler shared server at a company. It uses plain words and only names the platforms the server runs on (Windows, Linux, PostgreSQL). Every command is written so you can copy it.
 
 - **On Linux:** the quick start below has a server running in about ten minutes, with SAM in the browser. Section 3A explains the same steps one by one.
+- **With Docker:** two containers, SAM and its database, started with one command: "With Docker" below.
 - **On Windows:** section 3. In short: install PostgreSQL, create the database and its login, unpack the server, write the settings file, run `sam-server setup`, add a certificate, open the firewall port, install the service.
 - **Rather not run a server?** [SAM Cloud](https://cloud.samandsain.com/) is this same server, run and backed up for you.
 
 ## Quick start on Debian or Ubuntu
 
-For a computer or virtual machine of its own with Debian 12 or 13, or Ubuntu 24.04 (64-bit, Intel or AMD), 2 GB of memory and 5 GB of free disk. Run the commands as your own user, one block after the other, in the same terminal. There is no Docker image.
+For a computer or virtual machine of its own with Debian 12 or 13, or Ubuntu 24.04 (64-bit, Intel or AMD), 2 GB of memory and 5 GB of free disk. Run the commands as your own user, one block after the other, in the same terminal. If you run Docker already, "With Docker" below is shorter.
 
 1. PostgreSQL and the tools:
 
@@ -19,9 +20,9 @@ sudo apt-get update && sudo apt-get install -y postgresql curl zstd openssl
 2. Download SAM's server, check it and unpack it. The check must say `OK`:
 
 ```bash
-cd ~ && P=sam-server-0.5.6-linux-x86_64
-curl -fLO https://github.com/SamandSain/sam-scheduler/releases/download/v0.5.6/$P.tar.zst
-curl -fLO https://github.com/SamandSain/sam-scheduler/releases/download/v0.5.6/SHA256SUMS.txt
+cd ~ && P=sam-server-0.5.7-linux-x86_64
+curl -fLO https://github.com/SamandSain/sam-scheduler/releases/download/v0.5.7/$P.tar.zst
+curl -fLO https://github.com/SamandSain/sam-scheduler/releases/download/v0.5.7/SHA256SUMS.txt
 sha256sum -c --ignore-missing SHA256SUMS.txt && tar --zstd -xf $P.tar.zst && cd $P
 ```
 
@@ -136,6 +137,42 @@ sudo rm -rf /usr/local/bin/sam-server /usr/local/share/sam-server /etc/sam-serve
 sudo userdel sam-server
 ```
 
+## With Docker
+
+For a computer with an Intel or AMD processor and Docker with Compose. [packaging/docker](../packaging/docker) holds everything: SAM's server, the browser app and a PostgreSQL that only SAM can reach.
+
+```bash
+git clone --depth 1 https://github.com/SamandSain/sam-scheduler && cd sam-scheduler/packaging/docker
+echo "CERT_NAMES=$(hostname) $(hostname -I | cut -d' ' -f1)" > .env
+docker compose up -d
+docker compose exec sam cat /data/first-sign-in.txt
+```
+
+The first start takes a minute. The last line shows the name and the password for the first sign-in; sign in at `https://` this computer's name `:8443`, choose a password of your own, and delete the file:
+
+```bash
+docker compose exec sam rm /data/first-sign-in.txt
+```
+
+- **Settings** are lines in the file `.env` beside `compose.yaml`: `PORT`, `CERT_NAMES` (the names and addresses people type), `TZ` (for example `America/Toronto`), and before the first start `ADMIN_NAME`, `ADMIN_PASSWORD` and `DB_PASSWORD`. Every `SAM_` setting of section 3.3 can stand under `environment:` of `sam` in `compose.yaml`.
+- **A certificate of your own:** put its two files into the volume and start again.
+
+  ```bash
+  docker compose cp server-cert.pem sam:/data/keys/ && docker compose cp server-key.pem sam:/data/keys/
+  docker compose exec sam chown 1000:1000 /data/keys/server-cert.pem /data/keys/server-key.pem && docker compose restart sam
+  ```
+
+- **Backups** are made every night at 02:00 into the volume, the newest 14 are kept. One right now, and all of them copied out of Docker:
+
+  ```bash
+  docker compose exec sam sam-server backup-now
+  docker compose cp sam:/data/backups ./sam-backups
+  ```
+
+  Keep a copy of `/data/keys/secret.key` too, somewhere else: it opens the stored email passwords.
+- **Upgrade:** make a backup, then `git pull && docker compose build --pull && docker compose up -d`. SAM brings its tables up to the new version when it starts.
+- **Remove everything, all projects and backups included:** `docker compose down --volumes`.
+
 ## 1. What the server is and what it stores
 
 The SAM Scheduler server lets several schedulers work on the same projects. Each scheduler uses the SAM Scheduler desktop program on their own computer; the desktop talks to this server over HTTPS. The server is one program, `sam-server`, with its own PostgreSQL database. It is separate from every other system at the company, and it never connects to another scheduling database.
@@ -189,9 +226,9 @@ Reload PostgreSQL. Make sure PostgreSQL is not reachable beyond this computer: i
 
 Unpack the server zip into `C:\Program Files\SAM Scheduler Server`:
 
-    Expand-Archive -Path .\SAM-Scheduler-Server-0.5.6-windows.zip -DestinationPath "C:\Program Files\SAM Scheduler Server"
+    Expand-Archive -Path .\SAM-Scheduler-Server-0.5.7-windows.zip -DestinationPath "C:\Program Files\SAM Scheduler Server"
 
-The folder holds `sam-server.exe` and `vcruntime140.dll` (keep the two side by side), `server.conf.example`, this guide (`SERVER-SETUP.md`), the Linux unit file `sam-server.service`, `MANIFEST.json` (the list of the files and their checksums), `LICENSE` and `THIRD-PARTY-NOTICES.md`. Check the file first: compare the SHA-256 of the zip (`Get-FileHash .\SAM-Scheduler-Server-0.5.6-windows.zip`) with the line for it in `SHA256SUMS.txt` from the same download. Once Sam&Sain's code signing is set up, `sam-server.exe` carries a signature too (right-click, Properties, Digital Signatures) and you check that before you run it; until then the program shows as not signed (`Get-AuthenticodeSignature` says NotSigned) and that is expected.
+The folder holds `sam-server.exe` and `vcruntime140.dll` (keep the two side by side), `server.conf.example`, this guide (`SERVER-SETUP.md`), the Linux unit file `sam-server.service`, `MANIFEST.json` (the list of the files and their checksums), `LICENSE` and `THIRD-PARTY-NOTICES.md`. Check the file first: compare the SHA-256 of the zip (`Get-FileHash .\SAM-Scheduler-Server-0.5.7-windows.zip`) with the line for it in `SHA256SUMS.txt` from the same download. Once Sam&Sain's code signing is set up, `sam-server.exe` carries a signature too (right-click, Properties, Digital Signatures) and you check that before you run it; until then the program shows as not signed (`Get-AuthenticodeSignature` says NotSigned) and that is expected.
 
 The folder is not on the command path, so every `sam-server` command in this guide is run from inside it: in the administrator prompt `cd "C:\Program Files\SAM Scheduler Server"` and type `.\sam-server.exe` where the guide says `sam-server` (or add the folder to the system `PATH`).
 

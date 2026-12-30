@@ -146,7 +146,7 @@ impl DurationEdit {
     /// say so).
     pub fn new(minutes: i64, calendar: Option<&Calendar>) -> Self {
         let (scale, units) = crate::rate_display::duration_reading(calendar);
-        Self::with(minutes, &scale, &units, false)
+        Self::with(minutes, &scale, &crate::rate_display::units_fitted(units, minutes), false)
     }
     pub fn hours(hours: Hours, calendar: Option<&Calendar>) -> Self {
         Self::new(i64::from(hours.minutes()), calendar)

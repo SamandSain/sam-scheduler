@@ -14,13 +14,14 @@ pub(crate) struct SendProject {
     folder: String,
     export_date: String,
     currency: String,
+    how_to_open: bool,
     status: Option<String>,
 }
 
 impl SendProject {
     pub(crate) fn new(app: &App) -> Self {
         let folder = app.workspace_path.parent().unwrap_or(std::path::Path::new(".")).display().to_string();
-        Self { to: String::new(), folder, export_date: String::new(), currency: String::new(), status: None }
+        Self { to: String::new(), folder, export_date: String::new(), currency: String::new(), how_to_open: true, status: None }
     }
 
     /// Build the draft, save it and hand it to the mail program. Err keeps the window open; a saved draft stays on disk.
@@ -32,7 +33,7 @@ impl SendProject {
         let native = session.document().source_xer.is_none();
         let (date, currency) = (self.export_date.trim(), self.currency.trim());
         let (date, currency) = if native { (Some(date).filter(|d| !d.is_empty()), Some(currency).filter(|c| !c.is_empty())) } else { (None, None) };
-        let draft = send_project::build(session, &self.to, date, currency)?;
+        let draft = send_project::build(session, &self.to, date, currency, self.how_to_open)?;
         let id = session.document().input.project.id.clone();
         let path = send_project::write_draft(&PathBuf::from(self.folder.trim()), &id, &draft)?;
         if cfg!(test) {
@@ -67,6 +68,7 @@ impl SendProject {
             let label = ui.label(tr("Currency (three capital letters)"));
             ui.add(egui::TextEdit::singleline(&mut self.currency)).labelled_by(label.id);
         }
+        ui.checkbox(&mut self.how_to_open, tr("Say in the email how to look at the file without SAM"));
         if let Some(status) = &self.status { ui.label(told(status.as_str())); }
         let mut close = false;
         ui.horizontal(|ui| {

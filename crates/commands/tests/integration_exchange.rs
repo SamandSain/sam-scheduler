@@ -1750,7 +1750,7 @@ fn integration_exchange_016() {
     let session = bench.open();
     assert!(sam_commands::send_project::check_recipient("not an address").is_err());
     sam_commands::send_project::check_recipient("planner@example.com").unwrap();
-    let draft = sam_commands::send_project::build(&session, "planner@example.com", Some(EXPORT_DATE), Some(CURRENCY)).unwrap();
+    let draft = sam_commands::send_project::build(&session, "planner@example.com", Some(EXPORT_DATE), Some(CURRENCY), true).unwrap();
     assert!(draft.attachment_name.ends_with(".xer"), "{}", draft.attachment_name);
     assert!(String::from_utf8_lossy(&draft.eml).contains("planner@example.com"));
     assert!(!draft.subject.is_empty());

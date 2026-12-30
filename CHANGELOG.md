@@ -2,6 +2,21 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.7]
+
+- **Projects planned in hours open in hours.** A shutdown whose jobs take 4 or 12 hours showed durations of "0" and "1" day, and a chart in weeks. It opens with "4h" and "12h" now, and the chart fills its width in days. Choose another format in Edit > User Preferences and it stays.
+- **A large class works at full speed.** With 300 people working at once, each in a schedule of their own, half of the changes took more than 9 seconds. Now it is half a second, on the same computer. Upgrade the server to get this.
+- **The Activity Network can be made larger.** It was always squeezed into its pane, and the magnifiers did nothing to it. Now they do, and so do Ctrl with the mouse wheel, two fingers on a touchpad and the buttons under the chart. Drag it to move around.
+- **SAM on a phone.** In a phone's browser the bars took the screen and left a corner for the schedule. Now the schedule has the screen, with one row of buttons large enough for a finger, and everything else is in the menus. Swiping scrolls and never moves work.
+- **The server in Docker.** An image to build and a compose file with its own database ([details](docs/SERVER-SETUP.md)).
+- **The server waits for its database.** When a computer started both together, SAM could give up before PostgreSQL was ready. It waits up to a minute now.
+- **Send Project says how to open the file without SAM.** The email has a line for people who don't have SAM, in your language. A box leaves it out.
+- **Your own reports in your own build.** A company can add its reports, and files for its other programs, in one folder of the source. They stand in Tools > Schedule Reports under SAM's own ([how to write one](docs/OWN-REPORTS.md)). On Windows such a build has its own installer, and the general SAM does not replace it.
+- **The preview of a report shows the page whole.** It had two thick scroll bars for the last few points of the page, and in the boxes at the top the small line touched the edge.
+- **Hand In, in the browser version.** A course page that opens an exercise in SAM gets the finished schedule back with one press.
+- **The filter's name stands above the table** when it belongs to the layout. It said "All Activities".
+- **No "Nothing was saved" after saving.** Commands given their approval code, such as `lan import-file`, saved and then said so in the answer's text.
+
 ## [0.5.6]
 
 - **.mpp files look the way you know them.** An .mpp opens with the columns, blue bars, links and resource names of the program it was made with, on the screen and in print. View > Layout > Open changes between that look and SAM's own at any time, for any project.

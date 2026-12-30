@@ -186,12 +186,13 @@ fn lay_out_one(page: &Page, paper: Paper, offset: usize, total: usize) -> Vec<Pa
                     let fw = (text_width(&f.value, 15.0, true) + 14.5).max(170.0).min(share);
                     d.rect(fx, y, fw, 40.0, BOX);
                     d.rect(fx + 0.5, y + 0.5, fw - 1.0, 39.0, [255, 255, 255]);
-                    d.text(fx + 7.0, y + 12.0, 7.5, false, GREY, TextAlign::Left, &fit_text(&f.label, 7.5, false, fw - 14.0));
+                    d.text(fx + 7.0, y + 10.5, 7.5, false, GREY, TextAlign::Left, &fit_text(&f.label, 7.5, false, fw - 14.0));
                     let (color, _) = tone_color(f.tone);
                     let size = figure_size(&f.value, fw - 14.0);
-                    d.text(fx + 7.0, y + 29.0, size, true, color, TextAlign::Left, &fit_text(&f.value, size, true, fw - 14.0));
+                    d.text(fx + 7.0, y + 25.5, size, true, color, TextAlign::Left, &fit_text(&f.value, size, true, fw - 14.0));
                     if let Some(note) = &f.note {
-                        d.text(fx + 7.0, y + 38.0, 6.5, false, GREY, TextAlign::Left, &fit_text(note, 6.5, false, fw - 14.0));
+                        // Its letters stay clear of the box's edge, the ones that hang below the line as well.
+                        d.text(fx + 7.0, y + 35.0, 6.5, false, GREY, TextAlign::Left, &fit_text(note, 6.5, false, fw - 14.0));
                     }
                     fx += fw + 8.0;
                 }

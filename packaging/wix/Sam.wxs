@@ -10,9 +10,34 @@
     Cancel), and a silent run fails with a plain message in its log. WixToolset.Util.wixext (CloseApplication) is
     needed to build: tools\build-msi.ps1 -UtilExtension.
   -->
-  <Package Name="SAM Scheduler" Language="1033" Version="$(var.Version)" Manufacturer="Sam&amp;Sain"
-           UpgradeCode="C53332C3-DFC7-43AE-96CE-BD86C72A1460" Scope="perMachine" InstallerVersion="500">
-    <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="A newer version of SAM Scheduler is already installed." />
+  <!--
+    A company's own version (crates/own; tools\build-msi.ps1 -Company NAME -CompanyCode GUID -CompanyVersion 0.5.7-maple.1) is a product of
+    its own: its name, its upgrade code, the same folder. It takes the place of a plain SAM. A plain SAM finds the mark it leaves in the
+    registry and stops, because it would take away what was added for that company.
+  -->
+  <?define PlainCode = "C53332C3-DFC7-43AE-96CE-BD86C72A1460" ?>
+  <?ifdef Company ?>
+  <?define Title = "SAM Scheduler for $(var.Company)" ?>
+  <?define Code = "$(var.CompanyCode)" ?>
+  <?define SameVersion = "yes" ?>
+  <?else?>
+  <?define Title = "SAM Scheduler" ?>
+  <?define Code = "$(var.PlainCode)" ?>
+  <?define SameVersion = "no" ?>
+  <?endif?>
+  <Package Name="$(var.Title)" Language="1033" Version="$(var.Version)" Manufacturer="Sam&amp;Sain"
+           UpgradeCode="$(var.Code)" Scope="perMachine" InstallerVersion="500">
+    <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="$(var.SameVersion)" DowngradeErrorMessage="A newer version of $(var.Title) is already installed." />
+    <?ifdef Company ?>
+    <Upgrade Id="$(var.PlainCode)">
+      <UpgradeVersion Minimum="0.0.0" IncludeMinimum="yes" OnlyDetect="no" Property="PLAINSAMFOUND" />
+    </Upgrade>
+    <?else?>
+    <Property Id="COMPANYSAMFOUND">
+      <RegistrySearch Id="CompanySam" Root="HKLM" Key="Software\Sam CAD\SAM Scheduler" Name="CompanyVersion" Type="raw" Bitness="always64" />
+    </Property>
+    <Launch Condition="Installed OR NOT COMPANYSAMFOUND" Message="This computer has [COMPANYSAMFOUND]. The general SAM Scheduler would remove what was added for your company, so nothing was changed. Ask whoever looks after SAM in your company for its next version, or remove that version first." />
+    <?endif?>
     <MediaTemplate EmbedCab="yes" />
     <Property Id="ARPCOMMENTS" Value="SAM Scheduler by Sam&amp;Sain. Uninstall keeps your databases and their Database Configuration aliases." />
     <Icon Id="SamScheduler.ico" SourceFile="$(var.RepoRoot)\packaging\windows\sam-scheduler.ico" />
@@ -88,6 +113,14 @@
       </Component>
     </DirectoryRef>
 
+    <?ifdef Company ?>
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="CompanyMark" Guid="4C7E0E0B-6B0B-4B7E-9C55-0C9B1B0E6D31" Bitness="always64">
+        <RegistryValue Root="HKLM" Key="Software\Sam CAD\SAM Scheduler" Name="CompanyVersion" Type="string" Value="$(var.Title) ($(var.CompanyVersion))" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+    <?endif?>
+
     <DirectoryRef Id="DRIVERSFOLDER">
       <Component Id="DriverSqlite" Bitness="always64">
         <File Id="DriverSqliteFile" Source="$(var.RepoRoot)\packaging\wix\drivers\sqlite.driver" KeyPath="yes" />
@@ -130,6 +163,9 @@
         <ComponentRef Id="License" />
         <ComponentRef Id="CompatibilityReport" />
         <ComponentRef Id="ZipGuide" />
+        <?ifdef Company ?>
+        <ComponentRef Id="CompanyMark" />
+        <?endif?>
         <ComponentRef Id="StartMenuApp" />
         <ComponentRef Id="StartMenuTools" />
       </Feature>

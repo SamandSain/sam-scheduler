@@ -17742,6 +17742,9 @@ Durations Format
 Show Duration label
 显示工期标签
 
+This project's durations are shown in hours, because most of its activities are shorter than a day. Any other choice here replaces that.
+此项目的大多数作业不足一天，因此工期以小时显示。在此选择其他格式即可替换。
+
 Units/Time Format
 单位时间用量格式
 
@@ -21671,6 +21674,9 @@ Export date (YYYY-MM-DD)
 
 Currency (three capital letters)
 货币（三个大写字母）
+
+Say in the email how to look at the file without SAM
+在邮件中说明如何在没有 SAM 的情况下查看文件
 
 Create Email
 创建电子邮件
@@ -35095,7 +35101,10 @@ Type one email address like name@example.com, or leave it empty and choose the r
 请输入一个电子邮件地址（如 name@example.com），或留空并在您的邮件程序中选择收件人。
 
 The XER file for project {} is attached.
-项目 {} 的 XER 文件见附件。
+项目 {} 的 XER 文件已附上。
+
+To look at it without SAM, save the file and choose it on this page. It opens in your browser and stays on your computer.
+如果没有 SAM，请先保存文件，然后在此页面选择它。文件会在您的浏览器中打开，并且不会离开您的计算机。
 
 X-Unsent: 1\n
 X-Unsent: 1\n
@@ -52166,3 +52175,18 @@ the published 14-point standard
 
 {} was downloaded.
 {} 已下载。
+
+The Submission Pack holds SAM's own reports.
+报审资料包包含 SAM 自带的报告。
+
+Made for {}
+为 {} 定制
+
+Run asks where to save the .{} file.
+点击“运行”后选择 .{} 文件的保存位置。
+
+Handed in. The page you came from has your schedule.
+已提交。您来自的页面已收到您的进度计划。
+
+The page you came from is closed. Open the exercise there again.
+您来自的页面已关闭。请在该页面重新打开练习。

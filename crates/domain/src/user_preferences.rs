@@ -670,7 +670,7 @@ impl Default for Settings {
             // "126.00". New users and workspaces with no saved record read this; a saved record
             // keeps what it stored (a record without `duration_format` still follows `time_units`).
             time_units: TimeUnits { unit: TimeUnit::Hour, decimal_places: 0, show_label: false, sub_unit: false },
-            duration_format: Some(TimeUnits { unit: TimeUnit::Day, decimal_places: 0, show_label: false, sub_unit: false }),
+            duration_format: Some(OWN_DURATIONS),
             units_per_time: UnitsPerTime::default(),
             dates: Dates {
                 // The standard factory date look, dd-Mon-yy with Do not show time (4-digit year off; time off): The 25.12 release
@@ -697,6 +697,9 @@ impl Default for Settings {
 impl Default for Preferences {
     fn default() -> Self { Preferences { revision: 0, settings: Settings::default() } }
 }
+
+/// How SAM shows durations until a person chooses another format.
+pub const OWN_DURATIONS: TimeUnits = TimeUnits { unit: TimeUnit::Day, decimal_places: 0, show_label: false, sub_unit: false };
 
 pub const SEPARATORS: [&str; 4] = ["-", "/", ".", " "];
 
@@ -898,6 +901,9 @@ impl UnitScale {
                 t.weeks_abbreviation.clone(), t.months_abbreviation.clone(), t.years_abbreviation.clone(),
             ],
         }
+    }
+    pub fn day_minutes(&self) -> Option<i64> {
+        self.minutes.get(TimeUnit::Day.index()).copied()
     }
     /// The factors of one calendar (minutes in a day, week, month and year) with the administrative labels.
     pub fn with_calendar(&self, day: i64, week: i64, month: i64, year: i64) -> Self {

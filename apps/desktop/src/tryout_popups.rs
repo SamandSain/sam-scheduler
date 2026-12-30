@@ -4,7 +4,7 @@
 //! our main goal"): it stands first and largest wherever the cloud has what the person wants, says what it brings and what it costs, and
 //! the person's own schedule comes along (`tryout::leave_for_the_cloud`). The free ways stand under it, in plain sight.
 //!
-//! - The strip under the menu bar: over a sample "Open your own file" comes first, over the person's own project "Save to SAM Cloud".
+//! - The strip at the very top, over the menu bar: over a sample "Open your own file" comes first, over the person's own project "Save to SAM Cloud".
 //! - Save your project: when they press Save (Commit, F10), and in place of every download (an export, a PDF, a report): SAM Cloud, or
 //!   the app, which their project comes along with. Opening, changing and calculating stay free, as often as somebody likes; what leaves
 //!   the browser leaves it with one of the two.
@@ -317,7 +317,7 @@ mod web {
 
     // ------------------------------------------------------------------------------------------------ the strip and pop-ups
 
-    /// The strip under the menu bar, in the try-out only: the next step for whoever is here. Over a sample that is their own file; over
+    /// The strip at the very top, over the menu bar, in the try-out only: the next step for whoever is here. Over a sample that is their own file; over
     /// their own project it is a place that keeps it.
     pub(crate) fn strip(ui: &mut egui::Ui, app: &mut App, ctx: &egui::Context) {
         egui::Panel::top("tryout-strip").exact_size(40.).frame(egui::Frame::NONE).show(ui, |ui| {
@@ -336,6 +336,11 @@ mod web {
                         if mini_button(ui, Some(Action::Cloud), "Save to SAM Cloud").clicked() {
                             act(app, ctx, Action::Cloud);
                         }
+                        // The practice job of "Scheduling Basics": its page takes the schedule back as an XER.
+                        if crate::tryout::hands_in() && mini_button(ui, Some(Action::Open), "Hand In").clicked() {
+                            let handed = project_xer(app).and_then(|(name, bytes)| crate::tryout::hand_in(&name, &bytes));
+                            app.report(handed);
+                        }
                     } else {
                         if mini_button(ui, None, "Get SAM Cloud").clicked() {
                             act(app, ctx, Action::Cloud);
@@ -345,9 +350,10 @@ mod web {
                         }
                     }
                     let words = tr(if own { "Only this browser keeps your project." } else { "This is a sample schedule. Your own file stays on your computer." });
-                    ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                    // On a phone the buttons take the width: half a sentence says nothing.
+                    if ui.available_width() > 200. { ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                         ui.add(egui::Label::new(egui::RichText::new(words).color(STRIP_TEXT).font(crate::theme::semibold(13.))).truncate());
-                    });
+                    }); }
                 });
             });
         });
@@ -375,14 +381,16 @@ mod web {
             spread: 0,
             color: Color32::from_black_alpha(115),
         });
+        // A phone is narrower than the card.
+        let width = WIDTH.min(ctx.content_rect().width() - 20.);
         let modal = egui::Modal::new(egui::Id::new("sam-tryout-popup")).frame(card).show(ctx, |ui| {
-            ui.set_width(WIDTH);
+            ui.set_width(width);
             ui.spacing_mut().item_spacing = Vec2::new(0., 0.);
             // The navy header with SAM's mark, the title and the lead line.
-            let title_galley = ui.painter().layout(crate::lang::trs(words.title.clone()), crate::theme::semibold(19.), Color32::WHITE, WIDTH - 110.);
-            let lead_galley = ui.painter().layout(told(words.lead).into_owned(), FontId::proportional(13.5), LEAD, WIDTH - 110.);
+            let title_galley = ui.painter().layout(crate::lang::trs(words.title.clone()), crate::theme::semibold(19.), Color32::WHITE, width - 110.);
+            let lead_galley = ui.painter().layout(told(words.lead).into_owned(), FontId::proportional(13.5), LEAD, width - 110.);
             let height = (title_galley.size().y + lead_galley.size().y + 44.).max(86.);
-            let (header, _) = ui.allocate_exact_size(Vec2::new(WIDTH, height), Sense::hover());
+            let (header, _) = ui.allocate_exact_size(Vec2::new(width, height), Sense::hover());
             let painter = ui.painter();
             gradient(painter, header, [14., 14., 0., 0.], NAVY, NAVY_HEADER_END, true);
             let mark = Rect::from_min_size(Pos2::new(header.left() + 22., header.center().y - 24.), Vec2::splat(48.));

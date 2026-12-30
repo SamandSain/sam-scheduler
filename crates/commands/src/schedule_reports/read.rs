@@ -122,14 +122,14 @@ pub(crate) fn view_of(doc: &ProjectDocument, calc: &CalculatedSchedule) -> View 
 }
 
 /// The baseline a report measures against.
-pub(super) struct Base {
+pub(crate) struct Base {
     pub used: BaselineUsed,
     pub view: View,
     pub document: ProjectDocument,
     pub calculation: CalculatedSchedule,
 }
 
-pub(super) struct Ctx<'a> {
+pub(crate) struct Ctx<'a> {
     pub doc: &'a ProjectDocument,
     pub calendar: &'a Calendar,
     pub per_day: i64,

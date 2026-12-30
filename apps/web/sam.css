@@ -3,6 +3,9 @@ html, body {
   padding: 0;
   width: 100%;
   height: 100%;
+  /* On a phone the page is as high as what the browser's own bars leave, and it does not bounce or reload when a finger pulls it. */
+  height: 100dvh;
+  overscroll-behavior: none;
   overflow: hidden;
   background: #ffffff;
   color: #223746;
@@ -14,6 +17,7 @@ html, body {
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: none;
 }
 
 #sam_loading,

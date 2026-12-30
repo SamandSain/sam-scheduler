@@ -2704,7 +2704,7 @@ Added {} OBS element(s).
 {} OBS-element(en) toegevoegd.
 
 {} threshold(s) from {} ready to review.{}
-{} drempelwaarde(n) uit {} klaar om te controleren.{}
+{} drempel(n) uit {} klaar om te controleren.{}
 
 Save or discard the notebook entry you are editing before changing activities.
 Sla de notitie die u bewerkt op of verwerp deze voordat u activiteiten wijzigt.
@@ -2734,7 +2734,7 @@ Save or discard the risk you are editing before changing projects or closing.
 Sla het risico dat u bewerkt op of verwerp het voordat u van project wisselt of sluit.
 
 Save or discard the threshold you are editing before changing projects or closing.
-Sla de drempelwaarde die u bewerkt op of verwerp deze voordat u van project wisselt of sluit.
+Sla de drempel die u bewerkt op of verwerp deze voordat u van project wisselt of sluit.
 
 Add or clear the typed Issue History note before changing projects or closing.
 Voeg de getypte notitie voor de knelpunthistorie toe of wis deze voordat u van project wisselt of sluit.
@@ -2998,7 +2998,7 @@ Issues
 Knelpunten
 
 Thresholds
-Drempelwaarden
+Drempels
 
 Tracking
 Voortgangsbewaking
@@ -5113,7 +5113,7 @@ Target
 Streefwaarde
 
 {} threshold
-Drempelwaarde {}
+Drempel {}
 
 {} target
 Streefwaarde {}
@@ -5128,7 +5128,7 @@ Review the settings for {}. Commit keeps them with the project if it has not cha
 Controleer de instellingen voor {}. Vastleggen bewaart ze bij het project als dat sinds Opslaan niet is gewijzigd.
 
 Select checks and set their targets and thresholds. Check Schedule runs the report. Enter a filename to create a report file. Preview and commit the settings to save them for this project.
-Selecteer controles en stel hun streefwaarden en drempelwaarden in. Planning controleren voert het rapport uit. Voer een bestandsnaam in om een rapportbestand te maken. Bekijk het voorbeeld van de instellingen en leg ze vast om ze voor dit project op te slaan.
+Selecteer controles en stel hun streefwaarden en drempels in. Planning controleren voert het rapport uit. Voer een bestandsnaam in om een rapportbestand te maken. Bekijk het voorbeeld van de instellingen en leg ze vast om ze voor dit project op te slaan.
 
 Project changed; reopen Check Schedule
 Project gewijzigd; open Planning controleren opnieuw
@@ -7651,7 +7651,7 @@ Import Codes from XML
 Codes uit XML importeren
 
 Import Thresholds from XER
-Drempelwaarden uit XER importeren
+Drempels uit XER importeren
 
 Import OBS from XER
 OBS uit XER importeren
@@ -8110,7 +8110,7 @@ Project Issues
 Projectknelpunten
 
 Project Thresholds
-Drempelwaarden van het project
+Drempels van het project
 
 Display: All Risks
 Weergave: alle risico's
@@ -8119,7 +8119,7 @@ Display: All Issues
 Weergave: alle knelpunten
 
 Display: All Thresholds
-Weergave: alle drempelwaarden
+Weergave: alle drempels
 
 Cell
 Cel
@@ -8134,7 +8134,7 @@ Delete the selected issue?
 Het geselecteerde knelpunt verwijderen?
 
 Delete the selected threshold? The issues it generated are deleted with it.
-De geselecteerde drempelwaarde verwijderen? De daardoor gegenereerde knelpunten worden mee verwijderd.
+De geselecteerde drempel verwijderen? De daardoor gegenereerde knelpunten worden mee verwijderd.
 
 Activity Resource Assignments
 Resourcetoewijzingen van activiteiten
@@ -12316,7 +12316,7 @@ Importing codes, resources or roles
 Codes, resources of rollen importeren
 
 This reads one kind of record from a file and adds it to the open project: its codes, thresholds, organization breakdown, resources or roles. SAM lists what is new, what changes and what stays the same, and nothing is changed until you confirm. Choose the file, then press the button at the foot of the window.
-Hiermee leest u één soort records uit een bestand en voegt u die toe aan het geopende project: de codes, drempelwaarden, organisatiestructuur, resources of rollen. SAM toont wat nieuw is, wat verandert en wat gelijk blijft, en er wordt niets gewijzigd tot u bevestigt. Kies het bestand en klik dan op de knop onder aan het venster.
+Hiermee leest u één soort records uit een bestand en voegt u die toe aan het geopende project: de codes, drempels, organisatiestructuur, resources of rollen. SAM toont wat nieuw is, wat verandert en wat gelijk blijft, en er wordt niets gewijzigd tot u bevestigt. Kies het bestand en klik dan op de knop onder aan het venster.
 
 A workspace is one file that holds your projects. New Workspace creates a new, empty one at the path you choose and switches to it. An existing file is never replaced.
 Een werkruimte is één bestand dat uw projecten bevat. Nieuwe werkruimte maakt een nieuwe, lege werkruimte op het door u gekozen pad en schakelt ernaar over. Een bestaand bestand wordt nooit vervangen.
@@ -13159,10 +13159,10 @@ Add the typed note or clear it before closing Issue History.
 Voeg de getypte notitie toe of wis deze voordat u de knelpunthistorie sluit.
 
 Monitor Thresholds
-Drempelwaarden bewaken
+Drempels bewaken
 
 Each threshold's own monitoring window
-Het eigen bewakingsvenster van elke drempelwaarde
+Het eigen bewakingsvenster van elke drempel
 
 One new window for this check
 Eén nieuw venster voor deze controle
@@ -13183,7 +13183,7 @@ No project is open.
 Er is geen project geopend.
 
 The project has no thresholds. Add them under Project > Thresholds.
-Het project heeft geen drempelwaarden. Voeg ze toe onder Project > Drempelwaarden.
+Het project heeft geen drempels. Voeg ze toe onder Project > Drempels.
 
 Monitor
 Bewaken
@@ -13192,10 +13192,10 @@ Undo Latest Check or Removal
 Laatste controle of verwijdering ongedaan maken
 
 Close Monitor Thresholds
-Drempelwaarden bewaken sluiten
+Drempels bewaken sluiten
 
 Enter a From or To date for the new window, or choose each threshold's own window.
-Voer een datum Van of Tot in voor het nieuwe venster, of kies het eigen venster van elke drempelwaarde.
+Voer een datum Van of Tot in voor het nieuwe venster, of kies het eigen venster van elke drempel.
 
 Threshold check sent for review.
 Drempelcontrole ter controle verzonden.
@@ -13312,7 +13312,7 @@ Resolution Date
 Oplossingsdatum
 
 Threshold Parameter
-Parameter van drempelwaarde
+Parameter van drempel
 
 Lower Threshold
 Ondergrens
@@ -14266,7 +14266,7 @@ Review the preview in the Summarize dialog. Nothing changes until you Commit it.
 Controleer het voorbeeld in het dialoogvenster Samenvatten. Er verandert niets tot u het vastlegt.
 
 Commit (F10) or discard the pending shared edit before changing thresholds.
-Leg de openstaande gedeelde bewerking vast (F10) of verwerp deze voordat u drempelwaarden wijzigt.
+Leg de openstaande gedeelde bewerking vast (F10) of verwerp deze voordat u drempels wijzigt.
 
 Commit (F10) or discard the pending shared edit before a top-down estimate.
 Leg de openstaande gedeelde bewerking vast (F10) of verwerp deze vóór een top-downraming.
@@ -14434,7 +14434,7 @@ Check Schedule: showing all activities again.
 Planning controleren: alle activiteiten worden weer getoond.
 
 Check Schedule Thresholds
-Drempelwaarden van Planning controleren
+Drempels van Planning controleren
 
 A check flags an activity or relationship above the limit set here. Limits are in hours; the same working day that the Duration column uses applies.
 Een controle markeert een activiteit of relatie boven de hier ingestelde grens. Grenzen zijn in uren; dezelfde werkdag als in de kolom Duur geldt.
@@ -17742,6 +17742,9 @@ Duurindeling
 Show Duration label
 Duuraanduiding tonen
 
+This project's durations are shown in hours, because most of its activities are shorter than a day. Any other choice here replaces that.
+De duren van dit project worden in uren getoond, omdat de meeste activiteiten korter dan een dag zijn. Elke andere keuze hier vervangt dat.
+
 Units/Time Format
 Indeling eenheden/tijd
 
@@ -18793,7 +18796,7 @@ Issue {}  {}
 Knelpunt {}  {}
 
 Threshold {}  {}
-Drempelwaarde {}  {}
+Drempel {}  {}
 
 Task Dependent
 Taakafhankelijk
@@ -18979,7 +18982,7 @@ A new activity takes these types, duration and calendar; a new expense takes the
 Een nieuwe activiteit krijgt deze typen, duur en kalender; nieuwe onkosten krijgen de kostenrekening. De tabbladen Resources en Berekeningen bevatten de schakelaars voor resources en de standaardprijs per eenheid.
 
 The OBS element responsible for the project, each WBS element, issue and threshold. An issue a threshold generates takes the threshold's manager. Edit the OBS in Enterprise > OBS.
-Het OBS-element dat verantwoordelijk is voor het project, elk WBS-element, knelpunt en drempelwaarde. Een knelpunt dat door een drempelwaarde wordt gegenereerd, krijgt de manager van de drempelwaarde. Bewerk de OBS in Organisatie > OBS.
+Het OBS-element dat verantwoordelijk is voor het project, elk WBS-element, knelpunt en drempel. Een knelpunt dat door een drempel wordt gegenereerd, krijgt de manager van de drempel. Bewerk de OBS in Organisatie > OBS.
 
 Project ID {}: Confirm in Review Changes.
 Project-ID {}: bevestig in Wijzigingen controleren.
@@ -19099,13 +19102,13 @@ Total Float less than or equal to
 Totale speling kleiner dan of gelijk aan
 
 Total Float less than or equal to threshold
-Totale speling kleiner dan of gelijk aan drempelwaarde
+Totale speling kleiner dan of gelijk aan drempel
 
 The Total Float threshold is kept in whole hours.
-De drempelwaarde voor totale speling wordt in hele uren bewaard.
+De drempel voor totale speling wordt in hele uren bewaard.
 
 The Total Float threshold is out of range.
-De drempelwaarde voor totale speling valt buiten het bereik.
+De drempel voor totale speling valt buiten het bereik.
 
 Longest Path
 Langste pad
@@ -21322,13 +21325,13 @@ Review items and items marked deliberate, with your reasons
 Beoordelingspunten en als bewust gemarkeerde items, met uw redenen
 
 Always included: the 14 results, the project, its data date, the thresholds and targets, and the SAM version.
-Altijd opgenomen: de 14 resultaten, het project, de peildatum, de drempelwaarden en streefwaarden en de SAM-versie.
+Altijd opgenomen: de 14 resultaten, het project, de peildatum, de drempels en streefwaarden en de SAM-versie.
 
 No longer failing, still marked: {} ({}). Remove Mark takes it back.
 Voldoet weer, nog gemarkeerd: {} ({}). Markering verwijderen draait dit terug.
 
 Data date {} · {} activities, {} relationships · calculated by SAM now · thresholds and targets from {}
-Peildatum {} · {} activiteiten, {} relaties · nu door SAM berekend · drempelwaarden en streefwaarden uit {}
+Peildatum {} · {} activiteiten, {} relaties · nu door SAM berekend · drempels en streefwaarden uit {}
 
 How to fix
 Hoe te herstellen
@@ -21367,7 +21370,7 @@ The last Schedule did not calculate Longest Path; nothing is marked critical by 
 De laatste doorrekening heeft het langste pad niet berekend; er is daardoor niets als kritiek gemarkeerd.
 
 Total Float threshold
-Drempelwaarde totale speling
+Drempel totale speling
 
 A not completed activity with an Expected Finish takes its remaining duration from the work time between its early start and that date (none once the date has passed). A Not Started As Late As Possible activity keeps its original duration.
 Een niet-voltooide activiteit met een verwacht einde krijgt haar resterende duur uit de werktijd tussen haar vroege start en die datum (geen als de datum voorbij is). Een niet-gestarte activiteit Zo laat mogelijk behoudt haar oorspronkelijke duur.
@@ -21671,6 +21674,9 @@ Exportdatum (JJJJ-MM-DD)
 
 Currency (three capital letters)
 Valuta (drie hoofdletters)
+
+Say in the email how to look at the file without SAM
+In de e-mail zeggen hoe je het bestand zonder SAM bekijkt
 
 Create Email
 E-mail maken
@@ -22765,25 +22771,25 @@ Table font and row saved for this window.
 Lettertype en rij van de tabel voor dit venster opgeslagen.
 
 The threshold changed since editing began. Discard and select it again.
-De drempelwaarde is gewijzigd sinds het bewerken is begonnen. Verwerp en selecteer deze opnieuw.
+De drempel is gewijzigd sinds het bewerken is begonnen. Verwerp en selecteer deze opnieuw.
 
 An existing threshold ID cannot be changed.
-Een bestaand drempelwaarde-ID kan niet worden gewijzigd.
+Een bestaand drempel-ID kan niet worden gewijzigd.
 
 The threshold changed since removal was requested. Select it again.
-De drempelwaarde is gewijzigd sinds het verwijderen is aangevraagd. Selecteer deze opnieuw.
+De drempel is gewijzigd sinds het verwijderen is aangevraagd. Selecteer deze opnieuw.
 
 Threshold change sent for review.
-Wijziging van drempelwaarde ter controle verzonden.
+Wijziging van drempel ter controle verzonden.
 
 Threshold changed. Commit to save.
-Drempelwaarde gewijzigd. Leg vast om op te slaan.
+Drempel gewijzigd. Leg vast om op te slaan.
 
 Threshold removal sent for review.
-Verwijdering van drempelwaarde ter controle verzonden.
+Verwijdering van drempel ter controle verzonden.
 
 Threshold removal ready to review.
-Verwijdering van drempelwaarde klaar om te controleren.
+Verwijdering van drempel klaar om te controleren.
 
 WBS to Monitor
 Te bewaken WBS
@@ -22795,7 +22801,7 @@ Open Tracking layout
 Lay-out voortgangsbewaking openen
 
 Open the Tracking layout {} this threshold names
-De door deze drempelwaarde genoemde lay-out voortgangsbewaking {} openen
+De door deze drempel genoemde lay-out voortgangsbewaking {} openen
 
 Issue Priority
 Prioriteit van knelpunt
@@ -22813,7 +22819,7 @@ Responsible User
 Verantwoordelijke gebruiker
 
 Threshold Issues
-Knelpunten van drempelwaarde
+Knelpunten van drempel
 
 Resolution Date of {} (blank)
 Oplossingsdatum van {} (leeg)
@@ -25642,7 +25648,7 @@ Import Codes from XML...
 Codes uit XML importeren...
 
 Import Thresholds from XER...
-Drempelwaarden uit XER importeren...
+Drempels uit XER importeren...
 
 Import OBS from XER...
 OBS uit XER importeren...
@@ -25972,7 +25978,7 @@ Work Products and Documents...
 Werkproducten en documenten...
 
 Thresholds...
-Drempelwaarden...
+Drempels...
 
 Risks...
 Risico's...
@@ -26089,7 +26095,7 @@ Issue Navigator...
 Knelpuntnavigator...
 
 Monitor Thresholds...
-Drempelwaarden bewaken...
+Drempels bewaken...
 
 Circular Relationships...
 Kringrelaties...
@@ -27886,7 +27892,7 @@ Cost Account IDs
 Kostenrekening-ID's
 
 Cost Impact Threshold
-Drempelwaarde voor kostenimpact
+Drempel voor kostenimpact
 
 Default Units/Time
 Standaard eenheden/tijd
@@ -28639,7 +28645,7 @@ Issue Code
 Knelpuntcode
 
 Probability Threshold
-Drempelwaarde voor waarschijnlijkheid
+Drempel voor waarschijnlijkheid
 
 Project Risk Exposure
 Risicoblootstelling van project
@@ -28654,7 +28660,7 @@ Risk Scoring Matrix
 Matrix voor risicoscore
 
 Schedule Impact Threshold
-Drempelwaarde voor planningsimpact
+Drempel voor planningsimpact
 
 Score (Text) (Post-mitigated Response Plans)
 Score (tekst) (responsplannen na maatregelen)
@@ -28666,7 +28672,7 @@ Tolerance Threshold
 Tolerantiedrempel
 
 User Impact Threshold
-Drempelwaarde voor impact op gebruikers
+Drempel voor impact op gebruikers
 
 Risk and issue fields use SAM records. Native PRORISK/RISKTYPE codes, project risk totals and named threshold/response definitions require qualified inputs (X6/D5).
 Risico- en knelpuntvelden gebruiken SAM-records. Eigen PRORISK/RISKTYPE-codes, totale projectrisico's en benoemde drempel- en responsdefinities vereisen gekwalificeerde invoer (X6/D5).
@@ -29416,7 +29422,7 @@ Criticality report calculation contains an unknown activity
 De berekening van het kritikaliteitsrapport bevat een onbekende activiteit
 
 Read-only ordinary CPM Total Float <= configured whole-hour threshold, compared in exact minutes. Missing float is unavailable, not zero. Uses the saved Start/Finish/Smallest float policy; no new float calculation, Longest Path, multiple-path rank, driving-path flag, accepted leveling or native UI equivalence.
-Alleen-lezen gewone CPM: totale speling <= ingestelde drempelwaarde in hele uren, vergeleken in exacte minuten. Ontbrekende speling is niet beschikbaar, niet nul. Gebruikt het opgeslagen spelingbeleid Start/Einde/Kleinste; geen nieuwe spelingberekening, langste pad, rangorde van meerdere paden, markering van sturend pad, geaccepteerde nivellering of gelijkwaardigheid met de eigen gebruikersinterface.
+Alleen-lezen gewone CPM: totale speling <= ingestelde drempel in hele uren, vergeleken in exacte minuten. Ontbrekende speling is niet beschikbaar, niet nul. Gebruikt het opgeslagen spelingbeleid Start/Einde/Kleinste; geen nieuwe spelingberekening, langste pad, rangorde van meerdere paden, markering van sturend pad, geaccepteerde nivellering of gelijkwaardigheid met de eigen gebruikersinterface.
 
 The currency dictionary changed since this Preview. Review the change again. Nothing was saved.
 Het valutawoordenboek is sinds dit voorbeeld gewijzigd. Controleer de wijziging opnieuw. Er is niets opgeslagen.
@@ -31540,7 +31546,7 @@ Unlink Activities requires Preview and Commit.
 Activiteiten ontkoppelen vereist Voorbeeld en Vastleggen.
 
 Threshold {} names Tracking layout {}, which is not a saved Tracking layout
-Drempelwaarde {} noemt de lay-out voortgangsbewaking {}, die geen opgeslagen lay-out voor voortgangsbewaking is
+Drempel {} noemt de lay-out voortgangsbewaking {}, die geen opgeslagen lay-out voor voortgangsbewaking is
 
 Clear assignment distributions before activity or WBS renames; the distribution report pins document metadata
 Wis verdelingen van toewijzingen vóór het hernoemen van activiteiten of WBS; het verdelingsrapport zet documentmetagegevens vast
@@ -32161,7 +32167,7 @@ Frozen calculation source, profile or input pins differ; historical bytes remain
 De bevroren berekeningsbron, het profiel of de invoer verschillen; historische bytes blijven ongewijzigd. Leg na Doorrekenen voor deze build uitdrukkelijk een nieuwe basisplanning vast
 
 Thresholds and targets from {}
-Drempelwaarden en doelen uit {}
+Drempels en doelen uit {}
 
 How to fix: {}
 Zo lost u het op: {}
@@ -34324,7 +34330,7 @@ calculated by {} {} on {}
 berekend door {} {} op {}
 
 thresholds and targets from {}
-drempelwaarden en doelen uit {}
+drempels en doelen uit {}
 
 Review items, not counted in the 14
 Controlepunten, niet meegeteld in de 14
@@ -34354,7 +34360,7 @@ Path length {} days ({}); float to the target {} days ({}); index {} = {}.
 Padlengte {} dagen ({}); speling tot het doel {} dagen ({}); index {} = {}.
 
 Thresholds and targets used
-Gebruikte drempelwaarden en doelen
+Gebruikte drempels en doelen
 
 High float over {} working days ({}).
 Hoge speling boven {} werkdagen ({}).
@@ -34375,7 +34381,7 @@ Calculated
 Berekend
 
 Thresholds and targets from
-Drempelwaarden en doelen uit
+Drempels en doelen uit
 
 High float over
 Hoge speling boven
@@ -35096,6 +35102,9 @@ Typ één e-mailadres zoals naam@example.com, of laat het leeg en kies de ontvan
 
 The XER file for project {} is attached.
 Het XER-bestand van project {} is bijgevoegd.
+
+To look at it without SAM, save the file and choose it on this page. It opens in your browser and stays on your computer.
+Wilt u het bekijken zonder SAM? Sla het bestand op en kies het op deze pagina. Het opent in uw browser en blijft op uw computer.
 
 X-Unsent: 1\n
 X-Unsent: 1\n
@@ -35860,22 +35869,22 @@ With this summary the project would be {} bytes, over the 16 MiB ({}-byte) stora
 Met deze samenvatting zou het project {} bytes zijn, boven de opslaglimiet van 16 MiB ({} bytes). Er is niets geschreven
 
 Enter at least one threshold change; use thresholds-report for a read-only view
-Voer ten minste één wijziging van een drempelwaarde in; gebruik thresholds-report voor een alleen-lezenweergave
+Voer ten minste één wijziging van een drempel in; gebruik thresholds-report voor een alleen-lezenweergave
 
 Save current state before threshold editing
-Sla de huidige toestand op voordat u drempelwaarden bewerkt
+Sla de huidige toestand op voordat u drempels bewerkt
 
 Choose a new threshold ID or explicitly replace an existing threshold
-Kies een nieuw drempelwaarde-ID of vervang uitdrukkelijk een bestaande drempelwaarde
+Kies een nieuw drempel-ID of vervang uitdrukkelijk een bestaande drempel
 
 Replace a threshold using its exact ID
-Vervang een drempelwaarde met het exacte ID ervan
+Vervang een drempel met het exacte ID ervan
 
 Unknown threshold
-Onbekende drempelwaarde
+Onbekende drempel
 
 Threshold issue provenance does not match the project issues; nothing removed
-De herkomst van het knelpunt van de drempelwaarde komt niet overeen met de knelpunten van het project; er is niets verwijderd
+De herkomst van het knelpunt van de drempel komt niet overeen met de knelpunten van het project; er is niets verwijderd
 
 No threshold check or removal to undo
 Geen drempelcontrole of verwijdering om ongedaan te maken
@@ -35890,31 +35899,31 @@ Activity {}, named by threshold removal {} of {}, was deleted; undo refused and 
 Activiteit {}, genoemd door drempelverwijdering {} van {}, is verwijderd; ongedaan maken geweigerd en er is niets gewijzigd
 
 Threshold {} exists again; undo refused and nothing changed
-Drempelwaarde {} bestaat weer; ongedaan maken geweigerd en er is niets gewijzigd
+Drempel {} bestaat weer; ongedaan maken geweigerd en er is niets gewijzigd
 
 Issue {} exists again; undo refused and nothing changed
 Knelpunt {} bestaat weer; ongedaan maken geweigerd en er is niets gewijzigd
 
 Cost, schedule-cost and index thresholds read the saved performance inputs of a saved revision; run the check as its own request after saving, with the performance inputs staged against the current project
-Drempelwaarden voor kosten, planningskosten en indexen lezen de opgeslagen prestatie-invoer van een opgeslagen revisie; voer de controle als apart verzoek uit na het opslaan, met de prestatie-invoer klaargezet tegen het huidige project
+Drempels voor kosten, planningskosten en indexen lezen de opgeslagen prestatie-invoer van een opgeslagen revisie; voer de controle als apart verzoek uit na het opslaan, met de prestatie-invoer klaargezet tegen het huidige project
 
 Cost, schedule-cost and index thresholds need current saved performance inputs and the baseline they name: {}
-Drempelwaarden voor kosten, planningskosten en indexen vereisen actuele opgeslagen prestatie-invoer en de basisplanning die deze noemt: {}
+Drempels voor kosten, planningskosten en indexen vereisen actuele opgeslagen prestatie-invoer en de basisplanning die deze noemt: {}
 
 Add or enable a threshold before checking
-Voeg een drempelwaarde toe of schakel er een in voordat u controleert
+Voeg een drempel toe of schakel er een in voordat u controleert
 
 Thresholds read the saved calculation; Schedule and save before checking
-Drempelwaarden lezen de opgeslagen berekening; reken door en sla op voordat u controleert
+Drempels lezen de opgeslagen berekening; reken door en sla op voordat u controleert
 
 Start and finish variance thresholds need an assigned primary baseline
-Drempelwaarden voor afwijking van start en einde vereisen een toegewezen primaire basisplanning
+Drempels voor afwijking van start en einde vereisen een toegewezen primaire basisplanning
 
 The current date is unavailable
 De huidige datum is niet beschikbaar
 
 Threshold {}: {}
-Drempelwaarde {}: {}
+Drempel {}: {}
 
 Threshold value out of range
 Drempelwaarde buiten bereik
@@ -35923,7 +35932,7 @@ WBS element {} (rolled up over its activities)
 WBS-element {} (samengeteld over de activiteiten ervan)
 
 Generated by threshold {} in check {} from saved revision {}, data date {}. {} when checked: {} {}; {}. {}.{}{}
-Gegenereerd door drempelwaarde {} bij controle {} uit opgeslagen revisie {}, peildatum {}. {} bij de controle: {} {}; {}. {}.{}{}
+Gegenereerd door drempel {} bij controle {} uit opgeslagen revisie {}, peildatum {}. {} bij de controle: {} {}; {}. {}.{}{}
 
 This check would generate more than {} issues; narrow the WBS, window or bounds. Nothing was generated
 Deze controle zou meer dan {} knelpunten genereren; beperk de WBS, het window of de grenzen. Er is niets gegenereerd
@@ -35965,22 +35974,22 @@ Variance at Completion (VAC)
 Afwijking bij voltooiing (VAC)
 
 The file holds no thresholds (no PROJTHRS table)
-Het bestand bevat geen drempelwaarden (geen tabel PROJTHRS)
+Het bestand bevat geen drempels (geen tabel PROJTHRS)
 
 Threshold {}: {}; left out
-Drempelwaarde {}: {}; weggelaten
+Drempel {}: {}; weggelaten
 
 Threshold {}: the file's priority {} imports as {}
-Drempelwaarde {}: de prioriteit {} van het bestand wordt als {} geïmporteerd
+Drempel {}: de prioriteit {} van het bestand wordt als {} geïmporteerd
 
 Threshold {}: its Responsible Manager (OBS element) is not imported; SAM's thresholds name a responsible user
-Drempelwaarde {}: de verantwoordelijke manager (OBS-element) wordt niet geïmporteerd; drempelwaarden in SAM noemen een verantwoordelijke gebruiker
+Drempel {}: de verantwoordelijke manager (OBS-element) wordt niet geïmporteerd; drempels in SAM noemen een verantwoordelijke gebruiker
 
 Threshold {}: its tracking layout is not in the file; choose one in SAM
-Drempelwaarde {}: de lay-out voortgangsbewaking staat niet in het bestand; kies er een in SAM
+Drempel {}: de lay-out voortgangsbewaking staat niet in het bestand; kies er een in SAM
 
 No threshold of the file can be imported: {}
-Geen drempelwaarde van het bestand kan worden geïmporteerd: {}
+Geen drempel van het bestand kan worden geïmporteerd: {}
 
 {} of {} {} added
 {} van {} {} toegevoegd
@@ -42499,13 +42508,13 @@ Threshold bounds are limited to {} hours either way
 Drempelgrenzen zijn beperkt tot {} uur naar beide kanten
 
 Threshold IDs require 1-40 ASCII letters, digits, dots, underscores or hyphens
-Drempelwaarde-ID's vereisen 1-40 ASCII-letters, cijfers, punten, onderstrepingstekens of koppeltekens
+Drempel-ID's vereisen 1-40 ASCII-letters, cijfers, punten, onderstrepingstekens of koppeltekens
 
 Threshold WBS must be a WBS ID
-De WBS van een drempelwaarde moet een WBS-ID zijn
+De WBS van een drempel moet een WBS-ID zijn
 
 Threshold owner must be a resource ID
-De eigenaar van een drempelwaarde moet een resource-ID zijn
+De eigenaar van een drempel moet een resource-ID zijn
 
 Responsible user
 Verantwoordelijke gebruiker
@@ -42514,10 +42523,10 @@ Verantwoordelijke gebruiker
 {} moet 1-100 tekens zijn, zonder stuurtekens of spaties eromheen
 
 A threshold needs a lower bound, an upper bound or both
-Een drempelwaarde heeft een ondergrens, een bovengrens of beide nodig
+Een drempel heeft een ondergrens, een bovengrens of beide nodig
 
 A threshold's lower bound must be below its upper bound
-De ondergrens van een drempelwaarde moet onder de bovengrens liggen
+De ondergrens van een drempel moet onder de bovengrens liggen
 
 Threshold bound out of range
 Drempelgrens buiten bereik
@@ -42529,7 +42538,7 @@ Unrecognized threshold record; original retained
 Niet-herkend drempelrecord; origineel behouden
 
 Malformed threshold; original retained
-Ongeldige drempelwaarde; origineel behouden
+Ongeldige drempel; origineel behouden
 
 Malformed threshold check record; original retained
 Ongeldig record van drempelcontrole; origineel behouden
@@ -42544,22 +42553,22 @@ Could not encode threshold record
 Kan het drempelrecord niet coderen
 
 Duplicate threshold ID (ignoring case)
-Dubbel drempelwaarde-ID (hoofdletters niet meegerekend)
+Dubbel drempel-ID (hoofdletters niet meegerekend)
 
 Threshold {} names unknown WBS {}
-Drempelwaarde {} noemt onbekende WBS {}
+Drempel {} noemt onbekende WBS {}
 
 Threshold {} owner must reference a saved project resource
-De eigenaar van drempelwaarde {} moet verwijzen naar een opgeslagen projectresource
+De eigenaar van drempel {} moet verwijzen naar een opgeslagen projectresource
 
 A project keeps at most {} thresholds
-Een project bewaart hoogstens {} drempelwaarden
+Een project bewaart hoogstens {} drempels
 
 Threshold issue provenance names missing issue {}
 De herkomst van het drempelknelpunt noemt ontbrekend knelpunt {}
 
 Threshold issue provenance names missing threshold {}
-De herkomst van het drempelknelpunt noemt ontbrekende drempelwaarde {}
+De herkomst van het drempelknelpunt noemt ontbrekende drempel {}
 
 Threshold issue provenance names missing WBS {}
 De herkomst van het drempelknelpunt noemt ontbrekende WBS {}
@@ -42568,7 +42577,7 @@ Threshold issue provenance names missing activity {}
 De herkomst van het drempelknelpunt noemt ontbrekende activiteit {}
 
 Threshold history records must be unique, ordered and at most {}
-Historierecords van drempelwaarden moeten uniek en geordend zijn en hoogstens {}
+Historierecords van drempels moeten uniek en geordend zijn en hoogstens {}
 
 Activities cannot be deleted or renamed while unrecognized threshold records exist; threshold data remains unchanged
 Activiteiten kunnen niet worden verwijderd of hernoemd zolang er niet-herkende drempelrecords zijn; de drempelgegevens blijven ongewijzigd
@@ -42583,10 +42592,10 @@ Activities cannot be deleted while unrecognized threshold records exist; thresho
 Activiteiten kunnen niet worden verwijderd zolang er niet-herkende drempelrecords zijn; de drempelgegevens blijven ongewijzigd
 
 Thresholds, threshold history and generated-issue provenance enter a project only through the reviewed thresholds workflow; this import, seed or baseline restore carries them, so nothing was written
-Drempelwaarden, drempelhistorie en de herkomst van gegenereerde knelpunten komen alleen via de gecontroleerde drempelwerkstroom in een project; deze import, invoer of het herstel van een basisplanning bevat ze, dus er is niets geschreven
+Drempels, drempelhistorie en de herkomst van gegenereerde knelpunten komen alleen via de gecontroleerde drempelwerkstroom in een project; deze import, invoer of het herstel van een basisplanning bevat ze, dus er is niets geschreven
 
 Recovery would change thresholds, threshold history or generated-issue provenance; use the reviewed thresholds workflow. Nothing was changed
-Herstel zou drempelwaarden, drempelhistorie of de herkomst van gegenereerde knelpunten wijzigen; gebruik de gecontroleerde drempelwerkstroom. Er is niets gewijzigd
+Herstel zou drempels, drempelhistorie of de herkomst van gegenereerde knelpunten wijzigen; gebruik de gecontroleerde drempelwerkstroom. Er is niets gewijzigd
 
 {} must be an unsigned decimal with at most {} decimals (no signs, spaces or exponents)
 {} moet een decimaal getal zonder teken zijn met hoogstens {} decimalen (geen tekens, spaties of exponenten)
@@ -48991,7 +49000,7 @@ Project issues are written as PROJISSU rows with Identified By and Date Identifi
 Projectknelpunten worden geschreven als PROJISSU-rijen met Identified By en Date Identified, zonder de SAM-knelpunt-ID, oplossingsdatum, geschiedenis of trackingindeling (die heeft XER niet); XER geeft ze eigen ID's.
 
 Thresholds are written as PROJTHRS rows (and the THRSPARM parameters they use); XER may not accept SAM's parameter IDs, status spellings, bound units or window text until captured (CAP-CTL-THRESH-XER).
-Drempelwaarden worden geschreven als PROJTHRS-rijen (en de THRSPARM-parameters die ze gebruiken); XER accepteert de parameter-ID's, statusspellingen, grenseenheden of venstertekst van SAM mogelijk niet totdat ze zijn vastgelegd (CAP-CTL-THRESH-XER).
+Drempels worden geschreven als PROJTHRS-rijen (en de THRSPARM-parameters die ze gebruiken); XER accepteert de parameter-ID's, statusspellingen, grenseenheden of venstertekst van SAM mogelijk niet totdat ze zijn vastgelegd (CAP-CTL-THRESH-XER).
 
 Financial periods are written as FINTMPL and FINDATES rows ({} periods) and stored period performance as TRSRCFIN rows ({} rows); XER may not accept SAM's template and period IDs or the period end time until captured (CAP-FIN). The displayed period range in User Preferences is a screen setting and is never written.
 Financiële perioden worden geschreven als FINTMPL- en FINDATES-rijen ({} perioden) en opgeslagen periodeprestaties als TRSRCFIN-rijen ({} rijen); XER accepteert de sjabloon- en periode-ID's van SAM of de eindtijd van de periode mogelijk niet totdat ze zijn vastgelegd (CAP-FIN). Het getoonde periodebereik in Gebruikersvoorkeuren is een scherminstelling en wordt nooit geschreven.
@@ -49003,7 +49012,7 @@ A name or ID in this project holds letters Windows-1252 cannot write, so the who
 Een naam of ID in dit project bevat letters die Windows-1252 niet kan schrijven, dus het hele bestand is als UTF-8 geschreven en als utf8 gemarkeerd (geen letter is ? geworden). SAM leest het terug met dezelfde ID's en namen; een programma dat alleen Windows-1252 leest, toont die letters verkeerd.
 
 The XER omits the threshold check and removal history, the exact generated-issue provenance, each threshold's responsible user and owner resource, and its Tracking layout; keep the workspace or SAM project (.schd) to retain them.
-De XER laat de controle- en verwijderingsgeschiedenis van drempelwaarden, de exacte herkomst van gegenereerde knelpunten, de verantwoordelijke gebruiker en eigenaarresource van elke drempelwaarde en de trackingindeling ervan weg; bewaar de werkruimte of SAM-project (.schd) om ze te behouden.
+De XER laat de controle- en verwijderingsgeschiedenis van drempels, de exacte herkomst van gegenereerde knelpunten, de verantwoordelijke gebruiker en eigenaarresource van elke drempel en de trackingindeling ervan weg; bewaar de werkruimte of SAM-project (.schd) om ze te behouden.
 
 Planned finish dates used by Check Schedule are not included in this input-only XER; keep the SAM project or workspace to retain them.
 Geplande einddatums die Planning controleren gebruikt, staan niet in deze XER met alleen invoer; bewaar het SAM-project of de werkruimte om ze te behouden.
@@ -49198,13 +49207,13 @@ Start Var
 Startafw.
 
 XER export cannot carry the thresholds: {}. Use SAM project (.schd) to keep them
-XER-export kan de drempelwaarden niet bevatten: {}. Gebruik SAM-project (.schd) om ze te behouden
+XER-export kan de drempels niet bevatten: {}. Gebruik SAM-project (.schd) om ze te behouden
 
 Threshold {}: its WBS {} is not in the project
-Drempelwaarde {}: de WBS {} ervan staat niet in het project
+Drempel {}: de WBS {} ervan staat niet in het project
 
 Issue {}: its threshold {} is missing
-Knelpunt {}: de drempelwaarde {} ervan ontbreekt
+Knelpunt {}: de drempel {} ervan ontbreekt
 
 XER export does not write the {} table yet, so it cannot carry their user-defined fields; export SAM project (.schd) to keep them
 XER-export schrijft de tabel {} nog niet, dus kan de gebruikersvelden ervan niet bevatten; exporteer SAM-project (.schd) om ze te behouden
@@ -50890,7 +50899,7 @@ ProjectThreshold {}
 ProjectThreshold {}
 
 {}: a baseline, template or other project's threshold; it stays in the original file only.
-{}: een drempelwaarde van een basisplanning, sjabloon of ander project; deze blijft alleen in het oorspronkelijke bestand.
+{}: een drempel van een basisplanning, sjabloon of ander project; deze blijft alleen in het oorspronkelijke bestand.
 
 {}: ThresholdParameterObjectId {} names no ThresholdParameter in the file; it stays in the original file only.
 {}: ThresholdParameterObjectId {} noemt geen ThresholdParameter in het bestand; het blijft alleen in het oorspronkelijke bestand.
@@ -51988,7 +51997,7 @@ Saved (UTC)
 Opgeslagen (UTC)
 
 Schedule Health runs the 14 standard schedule checks on the open project as it is now and writes nothing. Each row shows what was counted, the result, the target and Pass or Fail; a check that needs something the project lacks, such as a baseline, is not counted and says why. Checks 1 to 11 and 14 use Check Schedule's results and the thresholds and targets in Check Schedule Parameters, so the two always agree. The critical path test adds 600 working days to the first unfinished activity on the longest path in a copy of the project and checks the finish moves by all of it; when it does not, it names the activity where the path breaks and why. The critical path length index is the path's length plus its float to the finish target, divided by its length. Fix first lists the failing checks by what each failure does to the dates. Review items are not counted, but a reviewer will ask about them. Mark Deliberate records why an item that fails is right on purpose, such as a contract date; it is still counted, and every report shows your reason. Export saves the result as HTML, Excel, PDF or JSON.
-Planningskwaliteit voert de 14 standaard planningscontroles uit op het geopende project zoals het nu is en schrijft niets weg. Elke rij toont wat is geteld, het resultaat, de streefwaarde en Voldoet of Voldoet niet; een controle die iets nodig heeft dat het project mist, zoals een basisplanning, wordt niet meegeteld en zegt waarom. Controles 1 tot en met 11 en 14 gebruiken de resultaten van Planning controleren en de drempelwaarden en streefwaarden uit de parameters van Planning controleren, zodat beide altijd overeenkomen. De test van het kritieke pad voegt in een kopie van het project 600 werkdagen toe aan de eerste onvoltooide activiteit op het langste pad en controleert of het einde daar volledig mee verschuift; zo niet, dan noemt het de activiteit waar het pad breekt en waarom. De lengte-index van het kritieke pad is de lengte van het pad plus de speling tot het einddoel, gedeeld door de lengte. Eerst herstellen toont de niet-voldane controles op volgorde van wat elke fout met de datums doet. Beoordelingspunten worden niet meegeteld, maar een beoordelaar zal ernaar vragen. Als bewust markeren legt vast waarom een item dat niet voldoet bewust zo is, zoals een contractdatum; het wordt nog steeds geteld en elk rapport toont uw reden. Exporteren slaat het resultaat op als HTML, Excel, PDF of JSON.
+Planningskwaliteit voert de 14 standaard planningscontroles uit op het geopende project zoals het nu is en schrijft niets weg. Elke rij toont wat is geteld, het resultaat, de streefwaarde en Voldoet of Voldoet niet; een controle die iets nodig heeft dat het project mist, zoals een basisplanning, wordt niet meegeteld en zegt waarom. Controles 1 tot en met 11 en 14 gebruiken de resultaten van Planning controleren en de drempels en streefwaarden uit de parameters van Planning controleren, zodat beide altijd overeenkomen. De test van het kritieke pad voegt in een kopie van het project 600 werkdagen toe aan de eerste onvoltooide activiteit op het langste pad en controleert of het einde daar volledig mee verschuift; zo niet, dan noemt het de activiteit waar het pad breekt en waarom. De lengte-index van het kritieke pad is de lengte van het pad plus de speling tot het einddoel, gedeeld door de lengte. Eerst herstellen toont de niet-voldane controles op volgorde van wat elke fout met de datums doet. Beoordelingspunten worden niet meegeteld, maar een beoordelaar zal ernaar vragen. Als bewust markeren legt vast waarom een item dat niet voldoet bewust zo is, zoals een contractdatum; het wordt nog steeds geteld en elk rapport toont uw reden. Exporteren slaat het resultaat op als HTML, Excel, PDF of JSON.
 
 Schedule Health: {}\n
 Planningskwaliteit: {}\n
@@ -52166,3 +52175,18 @@ de gepubliceerde 14-puntenstandaard
 
 {} was downloaded.
 {} is gedownload.
+
+The Submission Pack holds SAM's own reports.
+Het indieningspakket bevat de eigen rapporten van SAM.
+
+Made for {}
+Gemaakt voor {}
+
+Run asks where to save the .{} file.
+Uitvoeren vraagt waar het .{}-bestand moet worden opgeslagen.
+
+Handed in. The page you came from has your schedule.
+Ingeleverd. De pagina waar u vandaan komt, heeft uw planning.
+
+The page you came from is closed. Open the exercise there again.
+De pagina waar u vandaan komt, is gesloten. Open de oefening daar opnieuw.

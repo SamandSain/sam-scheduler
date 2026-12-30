@@ -189,6 +189,8 @@ pub mod trace_logic;
 pub mod obs_import;
 mod xml_baseline_import;
 pub mod obs_xer;
+/// What a company adds to its own version of SAM: reports and files (the list is the crate sam-own).
+pub mod own;
 pub mod report_page;
 pub mod schedule_reports;
 /// Schedule Comparison (INTERFACE-023): original against revised project or baseline.

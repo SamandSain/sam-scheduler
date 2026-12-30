@@ -57,6 +57,7 @@ mod categories_ui;
 mod live_ui;
 mod share_ui;
 mod exercises_ui;
+mod phone;
 mod progress_links_ui;
 mod history_ui;
 #[cfg(not(target_arch = "wasm32"))]

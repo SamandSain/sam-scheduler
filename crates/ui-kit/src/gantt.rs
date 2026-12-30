@@ -53,6 +53,15 @@ fn read_only(ctx: &egui::Context) -> bool {
     ctx.data(|d| d.get_temp::<bool>(read_only_id())).unwrap_or(false)
 }
 
+/// On a phone a finger that slides over the chart scrolls it: a bar can be pressed, and not dragged to another day by accident.
+pub fn set_finger(ctx: &egui::Context, on: bool) {
+    ctx.data_mut(|d| d.insert_temp(read_only_id().with("finger"), on));
+}
+
+fn finger(ctx: &egui::Context) -> bool {
+    ctx.data(|d| d.get_temp::<bool>(read_only_id().with("finger"))).unwrap_or(false)
+}
+
 /// had the coarser tier in semibold and the finer one in grey).
 pub fn timescale_font(_major: bool) -> FontId {
     crate::theme::font(crate::theme::SMALL)
@@ -2177,7 +2186,9 @@ pub fn show_layout(
                                     bars.text(Pos2::new(rect.left() + x + 2., rect.center().y), Align2::LEFT_CENTER, &note.text, crate::theme::font(crate::theme::CHART), ink);
                                 }
                             }
-                            if activities && !row.group && first.is_some() && !read_only(ui.ctx()) {
+                            if activities && !row.group && first.is_some() && finger(ui.ctx()) {
+                                on_bar = crate::gantt_drag::target(rect, &shapes).map(|(bar, _)| ui.interact(bar, ui.id().with(("gantt-bar", row.id.as_str())), egui::Sense::click()));
+                            } else if activities && !row.group && first.is_some() && !read_only(ui.ctx()) {
                                 on_bar = crate::gantt_drag::interact(ui, rect, &row.id, &shapes, chart_px / days);
                                 // Link handles at the bar's ends, and this bar as a link's drop target (gantt_link.rs).
                                 if let Some((bar, _)) = crate::gantt_drag::target(rect, &shapes)

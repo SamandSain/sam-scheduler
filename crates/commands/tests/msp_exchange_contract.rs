@@ -99,7 +99,7 @@ fn a_project_from_microsoft_project_goes_out_as_an_xer_without_a_date_being_aske
     session.schedule().unwrap();
     let xer = out(&session, Mode::Calculated);
     assert!(xer.contains("2119-09-05") && xer.contains("%T\tTASKPRED"), "{xer}");
-    assert!(sam_commands::send_project::build(&session, "", None, None).unwrap().attachment_bytes > 1000);
+    assert!(sam_commands::send_project::build(&session, "", None, None, true).unwrap().attachment_bytes > 1000);
     // Every other way out takes it as well.
     for (way, out) in [
         ("XML", session.export_xml_bytes().map(|x| x.bytes.len())),

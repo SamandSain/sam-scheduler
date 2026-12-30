@@ -30,6 +30,18 @@ pub(crate) fn dated_cells(mut rows: Vec<Vec<String>>) -> Vec<Vec<String>> {
     rows
 }
 
+/// The pages as one file: PDF, web page or Excel workbook. What a report holds as data (JSON) is the report's own to write.
+pub fn written(pages: &[Page], output: crate::schedule_reports::Output, paper: Paper) -> Result<Vec<u8>, String> {
+    use crate::schedule_reports::Output;
+    let title = pages.first().map(|p| p.title.clone()).unwrap_or_default();
+    Ok(match output {
+        Output::Pdf => pdf(&lay_out(pages, paper), &title),
+        Output::Html => html_document(pages).into_bytes(),
+        Output::Excel => xlsx(pages)?,
+        Output::Json => return Err("These pages are not written as JSON.".into()),
+    })
+}
+
 /// The footer every SAM report carries on the left.
 pub const FOOTER: &str = "Calculated by SAM Scheduler from the project as saved; nothing was changed.";
 

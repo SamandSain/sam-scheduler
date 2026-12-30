@@ -4,12 +4,18 @@
 //! people on a server working in two projects, or one person with two projects open, had the whole file read again for each
 //! change. A project has at most one entry of a kind, its newest, and the project used last always has its place; older ones
 //! stay while the files they came from are small enough together.
-use std::sync::{Mutex, MutexGuard, PoisonError, atomic::{AtomicBool, Ordering}};
+use std::sync::{Mutex, MutexGuard, PoisonError, atomic::{AtomicBool, AtomicUsize, Ordering}};
 
-/// The most projects, and the most their files may measure together, that stay beside the one used last. What is kept of a file
-/// takes several times the file's own size.
-const PROJECTS: usize = 8;
+/// How much the files of the projects kept may measure together. What is kept of them takes about five times that. There was a
+/// limit of eight projects too: in a class of 300, each in a small schedule of their own, every change read a file again, and
+/// they waited nine seconds instead of half a second (measured 30 Dec 2026).
 const FILES: usize = 16 * 1024 * 1024;
+static ROOM: AtomicUsize = AtomicUsize::new(FILES);
+/// The least a project counts, so that very small ones have an end too.
+const SMALLEST: usize = 16 * 1024;
+
+/// More room than usual, for a server whose computer has it.
+pub fn room(files: usize) { ROOM.store(files.max(FILES), Ordering::Relaxed); }
 
 static ALL: Mutex<Vec<&'static dyn Forget>> = Mutex::new(Vec::new());
 
@@ -47,8 +53,8 @@ impl<V: Clone + Send + 'static> Recent<V> {
         let mut entries = self.entries();
         entries.retain(|entry| entry.project != project);
         entries.insert(0, Entry { project: project.to_owned(), key, file, value });
-        let mut files = 0;
-        let fits = entries.iter().take(if self.only_one { 1 } else { PROJECTS }).take_while(|entry| { files += entry.file; files <= FILES }).count();
+        let (mut files, room) = (0, ROOM.load(Ordering::Relaxed));
+        let fits = entries.iter().take(if self.only_one { 1 } else { usize::MAX }).take_while(|entry| { files += entry.file.max(SMALLEST); files <= room }).count();
         entries.truncate(fits.max(1));
     }
 }
@@ -82,7 +88,11 @@ mod tests {
         assert_eq!((KEPT.get("HUGE", "a"), KEPT.get("R", "a")), (Some(5), None), "the project used last is kept whatever its size");
         forget();
         assert_eq!((KEPT.get("HUGE", "a"), LARGE.get("R", "a")), (None, None));
-        for n in 0..=PROJECTS { KEPT.put(&n.to_string(), "a".into(), 1, 0); }
-        assert_eq!((KEPT.get("0", "a"), KEPT.get("1", "a")), (None, Some(0)), "and not more than this many");
+        let most = FILES / SMALLEST;
+        for n in 0..=most { KEPT.put(&n.to_string(), "a".into(), 1, 0); }
+        assert_eq!((KEPT.get("0", "a"), KEPT.get("1", "a")), (None, Some(0)), "very small ones count too");
+        room(2 * FILES);
+        for n in 0..=most { KEPT.put(&n.to_string(), "a".into(), 1, 0); }
+        assert_eq!((KEPT.get("0", "a"), KEPT.get("1", "a")), (Some(0), Some(0)), "a server with more room keeps them");
     }
 }

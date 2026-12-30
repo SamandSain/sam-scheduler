@@ -785,10 +785,51 @@ struct Prepared {
 
     /// Per axis. Bounds are from last frame.
     axis_physics: [AxisPhysics; 2],
+
+    /// SAM: what waits for the area around this one.
+    handed_before: HandedOn,
+}
+
+/// SAM: a table is an area that scrolls up and down inside one that scrolls sideways. The inner one catches the finger, so a swipe to
+/// the side moved nothing. What an area is dragged across, it hands on here, and the area around it takes it in its `end`.
+#[derive(Clone, Copy, Default)]
+struct HandedOn {
+    pass: u64,
+    delta: Vec2,
+    velocity: Vec2,
+}
+
+impl HandedOn {
+    fn id() -> Id {
+        Id::new("sam-scroll-handed-on")
+    }
+
+    /// What was handed on in this pass and not taken yet.
+    fn load(ctx: &Context) -> Self {
+        let pass = ctx.cumulative_pass_nr();
+        ctx.data(|d| d.get_temp::<Self>(Self::id()))
+            .filter(|handed| handed.pass == pass)
+            .unwrap_or(Self {
+                pass,
+                ..Self::default()
+            })
+    }
+
+    fn store(self, ctx: &Context) {
+        ctx.data_mut(|d| d.insert_temp(Self::id(), self));
+    }
 }
 
 impl ScrollArea {
     fn begin(self, ui: &mut Ui) -> Prepared {
+        // SAM: what is handed on inside this area is for this one; the rest waits for the area around it.
+        let mut handed_before = HandedOn::load(ui.ctx());
+        HandedOn {
+            pass: handed_before.pass,
+            ..HandedOn::default()
+        }
+        .store(ui.ctx());
+
         let Self {
             direction_enabled,
             auto_shrink,
@@ -971,6 +1012,19 @@ impl ScrollArea {
                     state.offset_target[d] = None;
                 }
             }
+            // SAM: only a swipe that goes more across than along, so that a chart stays still while a list is scrolled.
+            let way = ui.input(|input| {
+                let pointer = &input.pointer;
+                pointer
+                    .press_origin()
+                    .zip(pointer.latest_pos())
+                    .map_or(Vec2::ZERO, |(from, to)| to - from)
+            });
+            for d in 0..2 {
+                if !direction_enabled[d] && way[d].abs() > way[1 - d].abs() {
+                    handed_before.delta[d] += pointer_delta[d];
+                }
+            }
         } else {
             // Apply the cursor velocity to the scroll area when the user releases the drag.
             if background_drag_response
@@ -978,8 +1032,13 @@ impl ScrollArea {
                 .is_some_and(|response| response.drag_stopped())
             {
                 // Offset has an inverted coordinate system compared to the pointer:
-                state.vel =
-                    -(direction_enabled.to_vec2() * ui.input(|input| input.pointer.velocity()));
+                let velocity = ui.input(|input| input.pointer.velocity());
+                state.vel = -(direction_enabled.to_vec2() * velocity);
+                for d in 0..2 {
+                    if !direction_enabled[d] && velocity[d].abs() > velocity[1 - d].abs() {
+                        handed_before.velocity[d] += velocity[d]; // SAM
+                    }
+                }
             }
 
             // While the fingers are still on the trackpad,
@@ -1054,6 +1113,7 @@ impl ScrollArea {
             rubber_banding,
             has_scrolling_ancestor,
             axis_physics,
+            handed_before,
         }
     }
 
@@ -1184,7 +1244,24 @@ impl Prepared {
             mut rubber_banding,
             has_scrolling_ancestor,
             axis_physics,
+            mut handed_before,
         } = self;
+
+        // SAM: a swipe across an area inside this one moves this one.
+        let handed = HandedOn::load(ui.ctx());
+        for d in 0..2 {
+            if !direction_enabled[d] {
+                handed_before.delta[d] += handed.delta[d];
+                handed_before.velocity[d] += handed.velocity[d];
+            } else if handed.delta[d] != 0.0 || handed.velocity[d] != 0.0 {
+                state.offset[d] -= handed.delta[d];
+                state.vel[d] = -handed.velocity[d];
+                state.scroll_stuck_to_end[d] = false;
+                state.offset_target[d] = None;
+                ui.request_repaint();
+            }
+        }
+        handed_before.store(ui.ctx());
 
         let content_size = content_ui.min_size();
 

@@ -1,0 +1,43 @@
+# SAM Scheduler Server with its database. Start: docker compose up -d. Then open https://THIS-COMPUTER:8443.
+# docs/SERVER-SETUP.md, "With Docker", has the first sign-in, a certificate of your own, backups and upgrades.
+name: sam-scheduler
+services:
+  db:
+    image: postgres:17
+    # The database answers inside this pair of containers and nowhere else.
+    command: postgres -c listen_addresses=127.0.0.1
+    environment:
+      POSTGRES_USER: sam_server
+      POSTGRES_DB: sam
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-inside-only}
+    volumes:
+      - database:/var/lib/postgresql/data
+    # SAM shares this container's network, so its port is opened here.
+    ports:
+      - "${PORT:-8443}:8443"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "sam_server", "-d", "sam"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  sam:
+    build: .
+    network_mode: "service:db"
+    depends_on:
+      db:
+        condition: service_healthy
+        restart: true
+    environment:
+      SAM_DATABASE_URL: postgres://sam_server:${DB_PASSWORD:-inside-only}@127.0.0.1:5432/sam
+      # The names and addresses people type to reach this computer, for example "planning.example.com 192.168.1.20".
+      CERT_NAMES: ${CERT_NAMES:-}
+      ADMIN_NAME: ${ADMIN_NAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      - data:/data
+    restart: unless-stopped
+volumes:
+  database:
+  data:

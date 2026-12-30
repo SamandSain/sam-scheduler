@@ -122,6 +122,10 @@ impl App {
         if self.collapsed_activity_project != project {
             self.collapsed_activity_project = project.to_owned();
             self.collapsed_activity_groups.clear();
+            // Decided once, when the project comes onto the screen: an edit never changes the unit under a person's hands.
+            if let Some(session) = &self.session {
+                crate::rate_display::open_project(&session.document().input);
+            }
         }
         self.featviews.invalidate();
         let standing = self.standing_layout();
@@ -310,7 +314,9 @@ impl App {
         let _ = s;
         let name = self.standing_layout_name();
         let layout = self.visible_layout();
-        let filters: Vec<String> = layout.selection.keys.iter().map(|k| word(filter_caption(&layout, k)).into_owned()).collect();
+        let mut filters: Vec<String> = layout.selection.keys.iter().map(|k| word(filter_caption(&layout, k)).into_owned()).collect();
+        // The built-in layouts' own filter, and one from an older version, is named in the layout and not ticked in the window.
+        if filters.is_empty() { filters.extend(layout.applied_filter_name().filter(|name| !name.is_empty()).map(|name| word(name).into_owned())); }
         let filter = if filters.is_empty() { tr("All Activities").to_owned() } else { filters.join(", ") };
         let mut context = None;
         let groups = layout.grouping == G::Wbs || !layout.group_by.is_empty();

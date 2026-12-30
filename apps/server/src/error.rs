@@ -130,7 +130,10 @@ impl fmt::Display for Failure {
             // A lock refusal always says nothing was saved, whichever code path built the words.
             Self::ProjectLocked(message) if !message.contains("Nothing was") => write!(formatter, "{} Nothing was saved.", message.trim_end()),
             Self::SeatLimit(message) | Self::ViewerSeat(message) | Self::ProjectLocked(message) | Self::Invalid(message) | Self::LayoutDenied(message) | Self::LayoutStale { message, .. } => formatter.write_str(message),
-            Self::Internal(error) => write!(formatter, "{error}"),
+            Self::Internal(error) => match database_words(error.as_ref()) {
+                Some(words) => write!(formatter, "The database answered: {words}"),
+                None => write!(formatter, "{error}"),
+            },
             Self::Invariant(message) => formatter.write_str(message),
         }
     }
@@ -146,6 +149,34 @@ impl Failure {
 
     pub(crate) fn internal(error: impl Error + Send + Sync + 'static) -> Self {
         Self::Internal(Box::new(error))
+    }
+}
+
+/// An error and everything it came from.
+fn chain<'a>(error: &'a (dyn Error + 'static)) -> impl Iterator<Item = &'a (dyn Error + 'static)> {
+    std::iter::successors(Some(error), |&e| e.source())
+}
+
+/// PostgreSQL's own words: tokio_postgres prints only "db error" for them.
+fn database_words(error: &(dyn Error + 'static)) -> Option<String> {
+    chain(error).find_map(|e| e.downcast_ref::<tokio_postgres::error::DbError>()).map(|e| e.message().to_owned())
+}
+
+impl Failure {
+    /// The database is not there yet: nothing listens, or PostgreSQL is starting or stopping (it says
+    /// so, or closes the connection). A wrong password or a missing
+    /// database is not that.
+    pub(crate) fn database_not_up(&self) -> bool {
+        use tokio_postgres::error::{DbError, SqlState};
+        let Self::Internal(error) = self else { return false };
+        chain(error.as_ref()).any(|e| {
+            e.downcast_ref::<DbError>().is_some_and(|e| [&SqlState::CANNOT_CONNECT_NOW, &SqlState::ADMIN_SHUTDOWN, &SqlState::CRASH_SHUTDOWN].contains(&e.code()))
+                || e.downcast_ref::<std::io::Error>().is_some_and(|e| {
+                    use std::io::ErrorKind::*;
+                    matches!(e.kind(), ConnectionRefused | ConnectionReset | ConnectionAborted | BrokenPipe | UnexpectedEof | NotFound)
+                })
+                || e.downcast_ref::<tokio_postgres::Error>().is_some_and(tokio_postgres::Error::is_closed)
+        })
     }
 }
 

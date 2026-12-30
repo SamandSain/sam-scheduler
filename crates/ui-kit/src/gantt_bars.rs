@@ -58,6 +58,8 @@ pub fn chart_range(
     let last = finish.or(last).or(first);
     let base = match (start, finish, first.zip(last)) {
         (Some(_), Some(_), Some((a, b))) => ((b - a).num_minutes() as f32 / 1440.).max(1.),
+        // A shutdown of nine days in weeks is a column of slivers: planned in hours, it fills the chart, with room for the last name.
+        (_, _, Some((a, b))) if crate::rate_display::planned_in_hours() => ((b - a).num_minutes() as f32 / 1440. + 1.) * 1.2,
         (_, _, Some((a, b))) => (b - a).num_days().max(20) as f32 + 5.,
         _ => 28.,
     };
@@ -67,10 +69,17 @@ pub fn chart_range(
 /// Activities screen: 28, 04, 11,... about 28 pixels apart), about 4.9 SAM points a day at SAM's text size, and does
 /// month over the whole chart, with day ticks).
 pub const COMPAT_WEEK_POINTS_PER_DAY: f32 = 4.9;
+/// An automatic scale is weekly, except in a project planned in hours.
+fn weekly(scale: &Timescale) -> bool {
+    match scale.interval {
+        TimescaleInterval::Auto => !crate::rate_display::planned_in_hours(),
+        chosen => chosen == TimescaleInterval::Week,
+    }
+}
 /// The screen chart's span in days: the fitted span, or at least as many days as the standard weekly density fills `chart_px`
 /// with (times the zoom). A layout's own start or finish, or another interval, keeps the fitted span.
 pub fn compat_span(days: f32, scale: &Timescale, chart_px: f32, zoom: f32) -> f32 {
-    let weekly = matches!(scale.interval, TimescaleInterval::Auto | TimescaleInterval::Week);
+    let weekly = weekly(scale);
     if !weekly || scale.start.is_some() || scale.finish.is_some() || chart_px <= 0. {
         return days;
     }
@@ -79,7 +88,7 @@ pub fn compat_span(days: f32, scale: &Timescale, chart_px: f32, zoom: f32) -> f3
 /// The screen chart's first moment and span with the standard weekly density: the chart starts at the beginning of the week
 /// holding the first date (the 25.12 release's time scale opens on Sunday 28 March for a project starting Monday 29 March,
 pub fn compat_range(first: Option<NaiveDateTime>, days: f32, scale: &Timescale, chart_px: f32, zoom: f32) -> (Option<NaiveDateTime>, f32) {
-    let weekly = matches!(scale.interval, TimescaleInterval::Auto | TimescaleInterval::Week);
+    let weekly = weekly(scale);
     let (first, days) = match first {
         Some(f) if weekly && scale.start.is_none() && scale.finish.is_none() && chart_px > 0. => {
             let back = i64::from(days_into_week(f.date()));
@@ -1034,6 +1043,27 @@ pub fn fill_baselines(rows: &mut Rows, gantt: &GanttSettings, session: &sam_comm
 mod tests {
     use super::*;
     use sam_domain::layouts::TimescaleFormat;
+
+    /// A shutdown of nine days fills the chart in days; a project planned in days keeps the weekly scale.
+    #[test]
+    fn a_project_planned_in_hours_has_a_chart_in_days() {
+        let project = |hours| {
+            let mut session = sam_commands::Session::new(sam_commands::new_document("SHUT", "Shutdown", "2027-03-01 08:00").unwrap()).unwrap();
+            session.execute(sam_commands::Command::UpsertActivity { previous_id: None, id: "A".into(), name: "A".into(), wbs: "ROOT".into(), duration_hours: hours }).unwrap();
+            session.document().input.clone()
+        };
+        let scale = Timescale::default();
+        let (from, to, measure) = (at("2027-03-01 08:00"), at("2027-03-10 08:00"), |text: &str, _: bool| text.len() as f32 * 7.);
+        let shown = |hours| {
+            crate::rate_display::open_project(&project(hours));
+            let (first, days) = chart_range(Some(from), Some(to), &scale, 1., "2027-03-01 08:00");
+            let (first, days) = compat_range(first, days, &scale, 700., 1.);
+            (first.unwrap(), days, auto_unit(first.unwrap(), days, 700., &measure).0)
+        };
+        assert_eq!(shown(4), (from, 12., TimescaleInterval::Day));
+        let (first, days, unit) = shown(40);
+        assert!(first < from && days > 100. && unit == TimescaleInterval::Week, "{first} {days} {unit:?}");
+    }
     fn at(text: &str) -> NaiveDateTime {
         NaiveDateTime::parse_from_str(text, "%Y-%m-%d %H:%M").unwrap()
     }

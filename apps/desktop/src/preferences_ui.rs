@@ -393,6 +393,9 @@ fn time_units(ui: &mut egui::Ui, s: &mut Settings, scale: &UnitScale) {
     if &duration != s.durations() {
         s.duration_format = Some(duration);
     }
+    if s.durations() == &sam_domain::user_preferences::OWN_DURATIONS && crate::rate_display::shows_hours_for_this_project() {
+        ui.label(tr("This project's durations are shown in hours, because most of its activities are shorter than a day. Any other choice here replaces that."));
+    }
     ui.add_space(crate::layout::SP_SM);
     crate::layout::section(ui, "Units/Time Format", |ui| {
         ui.set_width(ui.available_width());

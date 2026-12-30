@@ -17742,6 +17742,9 @@ Dauerformat
 Show Duration label
 Dauerbezeichnung anzeigen
 
+This project's durations are shown in hours, because most of its activities are shorter than a day. Any other choice here replaces that.
+Die Dauern dieses Projekts werden in Stunden angezeigt, weil die meisten Vorgänge kürzer als ein Tag sind. Jede andere Auswahl hier ersetzt das.
+
 Units/Time Format
 Format für Einheiten/Zeit
 
@@ -21671,6 +21674,9 @@ Exportdatum (YYYY-MM-DD)
 
 Currency (three capital letters)
 Währung (drei Großbuchstaben)
+
+Say in the email how to look at the file without SAM
+In der E-Mail sagen, wie man die Datei ohne SAM ansieht
 
 Create Email
 E-Mail erstellen
@@ -35095,7 +35101,10 @@ Type one email address like name@example.com, or leave it empty and choose the r
 Geben Sie eine E-Mail-Adresse wie name@example.com ein oder lassen Sie das Feld leer und wählen Sie den Empfänger in Ihrem E-Mail-Programm.
 
 The XER file for project {} is attached.
-Die XER-Datei für Projekt {} ist angehängt.
+Die XER-Datei des Projekts {} ist angehängt.
+
+To look at it without SAM, save the file and choose it on this page. It opens in your browser and stays on your computer.
+Um sie ohne SAM anzusehen, speichern Sie die Datei und wählen Sie sie auf dieser Seite aus. Sie öffnet sich in Ihrem Browser und bleibt auf Ihrem Computer.
 
 X-Unsent: 1\n
 X-Unsent: 1\n
@@ -52184,3 +52193,18 @@ dem veröffentlichten 14-Punkte-Standard
 
 {} was downloaded.
 {} wurde heruntergeladen.
+
+The Submission Pack holds SAM's own reports.
+Das Einreichungspaket enthält SAMs eigene Berichte.
+
+Made for {}
+Erstellt für {}
+
+Run asks where to save the .{} file.
+Ausführen fragt, wo die .{}-Datei gespeichert werden soll.
+
+Handed in. The page you came from has your schedule.
+Abgegeben. Die Seite, von der Sie kommen, hat Ihren Terminplan.
+
+The page you came from is closed. Open the exercise there again.
+Die Seite, von der Sie kommen, ist geschlossen. Öffnen Sie die Übung dort noch einmal.

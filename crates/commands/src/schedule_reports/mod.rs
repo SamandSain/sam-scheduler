@@ -275,12 +275,6 @@ pub fn run_with(session: &crate::Session, options: &Options, workspace: Option<&
 
 /// The bytes of the chosen output: the PDF, the HTML page, the Excel workbook or the JSON.
 pub fn render(report: &Report, options: &Options) -> Result<Vec<u8>> {
-    let pages = pages(report, options);
-    let title = pages.first().map(|p| p.title.clone()).unwrap_or_default();
-    Ok(match options.output {
-        Output::Pdf => crate::report_page::pdf(&crate::report_page::lay_out(&pages, options.paper), &title),
-        Output::Html => crate::report_page::html_document(&pages).into_bytes(),
-        Output::Excel => crate::report_page::xlsx(&pages)?,
-        Output::Json => serde_json::to_vec_pretty(report).map_err(|e| e.to_string())?,
-    })
+    if options.output == Output::Json { return serde_json::to_vec_pretty(report).map_err(|e| e.to_string()); }
+    crate::report_page::written(&pages(report, options), options.output, options.paper)
 }

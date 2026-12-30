@@ -228,7 +228,12 @@ fn print_json(value: &impl serde::Serialize) -> Result<(), String> {
 /// under one of its older names (`preview_sha256`, `approval_sha256`, `fingerprint`) also carries it as `approval_code`,
 /// the name every guide uses. The older names stay for scripts. The text is changed in place (one added line before the
 /// older key), so the order and the form of everything else in the output are exactly what they were.
-fn add_approval_code(mut text: String) -> String {
+fn add_approval_code(text: String) -> String {
+    with_approval_code(text, |code| std::env::args().any(|word| word == code))
+}
+/// `given`: the run was given this very code, so what it prints is the saved change and not a Preview (30 Dec 2026: `lan import-file...
+/// CODE` and every other commit whose answer names its code said "Nothing was saved" after saving).
+fn with_approval_code(mut text: String, given: impl Fn(&str) -> bool) -> String {
     // A run that saved (`"saved": true`) is not a Preview: no code and no "Nothing was saved" line are added to it.
     if text.contains("\n  \"next\": \"Nothing changes") || text.contains("\n  \"approval_code\":") || text.contains("\n  \"saved\": true") {
         return text;
@@ -241,6 +246,9 @@ fn add_approval_code(mut text: String) -> String {
                 && direct_review::is_code(code)
                 && text[start + 64..].starts_with('"')
             {
+                if given(code) {
+                    return text;
+                }
                 let mut line = format!("\n  \"approval_code\": \"{code}\",");
                 // export-xer and preview-network printed neither); one with a refusal has nothing to approve.
                 if !text.contains("\n  \"refusal\": \"") {
@@ -913,6 +921,10 @@ mod round5_words_tests {
         assert!(shown.contains(&format!("\"approval_code\": \"{CODE}\"")) && shown.contains("\"saved\": false") && shown.contains("--approve"), "{shown}");
         let done = super::add_approval_code(format!("{{\n  \"saved\": true,\n  \"preview_sha256\": \"{CODE}\"\n}}"));
         assert_eq!(done.matches("\"saved\"").count(), 1, "{done}");
+        // The same answer from the run that was given the code: it has saved.
+        let answer = format!("{{\n  \"import\": \"X\",\n  \"preview_sha256\": \"{CODE}\"\n}}");
+        assert_eq!(super::with_approval_code(answer.clone(), |code| code == CODE), answer);
+        assert!(super::with_approval_code(answer, |_| false).contains("Nothing was saved"));
     }
     /// Round 6 (R-A): a saved run is not given a Preview's code and "Nothing was saved" line; a project-copy refusal and a pack
     /// folder that vanished say nothing was saved; a change saved before a failure is pointed to where it can be seen.

@@ -17742,6 +17742,9 @@ Durations Format
 Show Duration label
 Показывать подпись длительности
 
+This project's durations are shown in hours, because most of its activities are shorter than a day. Any other choice here replaces that.
+Длительности в этом проекте показаны в часах, потому что большинство работ короче одного дня. Любой другой выбор здесь это заменит.
+
 Units/Time Format
 Формат объёма в ед. времени
 
@@ -21671,6 +21674,9 @@ Export date (YYYY-MM-DD)
 
 Currency (three capital letters)
 Валюта (три заглавные буквы)
+
+Say in the email how to look at the file without SAM
+Написать в письме, как посмотреть файл без SAM
 
 Create Email
 Создать письмо
@@ -35096,6 +35102,9 @@ Type one email address like name@example.com, or leave it empty and choose the r
 
 The XER file for project {} is attached.
 Файл XER проекта {} приложен.
+
+To look at it without SAM, save the file and choose it on this page. It opens in your browser and stays on your computer.
+Чтобы посмотреть его без SAM, сохраните файл и выберите его на этой странице. Он откроется в браузере и останется на вашем компьютере.
 
 X-Unsent: 1\n
 X-Unsent: 1\n
@@ -52166,3 +52175,18 @@ the published 14-point standard
 
 {} was downloaded.
 {}: файл загружен.
+
+The Submission Pack holds SAM's own reports.
+Пакет подачи содержит собственные отчёты SAM.
+
+Made for {}
+Сделано для: {}
+
+Run asks where to save the .{} file.
+Кнопка «Запустить» спрашивает, куда сохранить файл .{}.
+
+Handed in. The page you came from has your schedule.
+Сдано. Ваш график получен страницей, с которой вы пришли.
+
+The page you came from is closed. Open the exercise there again.
+Страница, с которой вы пришли, закрыта. Откройте упражнение там ещё раз.

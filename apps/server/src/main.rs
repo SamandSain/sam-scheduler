@@ -366,6 +366,28 @@ impl Listen {
     }
 }
 
+/// This computer's memory in bytes, where the system says it in a file (Linux); 0 elsewhere, and the usual room is used.
+fn memory() -> usize {
+    let told = fs::read_to_string("/proc/meminfo").unwrap_or_default();
+    told.lines().find_map(|line| line.strip_prefix("MemTotal:")?.trim().strip_suffix("kB")?.trim().parse::<usize>().ok()).map_or(0, |kb| kb * 1024)
+}
+
+/// Checks the database's tables. After the computer started, or its updates did, SAM and PostgreSQL come up together: a database
+/// that is not there yet gets a minute before SAM gives up (30 Dec 2026: Ubuntu's updates restarted both, and SAM stayed down).
+async fn wait_for_database(store: &Store) -> Result<(), Failure> {
+    let mut waited = 0;
+    loop {
+        match store.check_schema().await {
+            Err(error) if error.database_not_up() && waited < 60 => {
+                if waited == 0 { logging::line("SAM server waits up to a minute for the database."); }
+                waited += 1;
+                tokio::time::sleep(Duration::from_secs(1)).await;
+            }
+            other => return other,
+        }
+    }
+}
+
 /// The `serve` command: checks the database, starts the job runner and serves until `shutdown` finishes. Used by the
 /// console (Ctrl+C) and by the Windows service (the stop request).
 pub(crate) async fn serve_command(shutdown: impl std::future::Future<Output = ()> + Send + 'static) -> Result<(), Failure> {
@@ -378,8 +400,9 @@ pub(crate) async fn serve_command(shutdown: impl std::future::Future<Output = ()
     let listen = Listen::from_settings()?;
     if let Some(problem) = setup::export_date_problem() { return Err(Failure::Invalid(problem)); }
     if let Some(problem) = setup::export_currency_problem() { return Err(Failure::Invalid(problem)); }
+    sam_domain::recent::room(memory() / 64);
     let store = configured_store()?;
-    store.check_schema().await?;
+    wait_for_database(&store).await?;
     store.repair_project_ids().await?;
     let job_zone = jobs::check_server_zone(&store).await?;
     logging::line(&format!("SAM server job time zone: {job_zone}"));

@@ -20,7 +20,34 @@ fn run(project: &Project, request: &Value) -> Result<Value, AgentError> {
     serde_json::to_value(&report).map_err(|e| AgentError::new(crate::error::Code::Internal, e.to_string()))
 }
 
+/// What a company added to its own version of SAM: the pages of its report, or the text of its file.
+fn run_own(project: &Project, request: &Value) -> Result<Value, AgentError> {
+    let refused = |text: String| AgentError::from_command(text);
+    let id = request.get("id").and_then(Value::as_str).unwrap_or_default();
+    let piece = sam_own::OWN.find(id).ok_or_else(|| refused(format!("\"{id}\" is not there. {} has: {}.", sam_own::OWN.company, sam_own::OWN.ids())))?;
+    let workspace = match &project.opened { Opened::Local { path, .. } => Some(path.as_path()), Opened::Shared { .. } => None };
+    let bytes = piece.bytes(&sam_commands::own::Given::new(project.session.state(), workspace, None), Output::Json, sam_commands::report_page::Paper::default()).map_err(AgentError::from_command)?;
+    if let sam_commands::own::Makes::File { extension, .. } = &piece.makes {
+        let text = String::from_utf8(bytes).map_err(|_| refused(format!("This .{extension} file is not text. Write it with: sam-scheduler schedule-report {id} --out FILE.{extension}")))?;
+        return Ok(json!({ "name": piece.name, "extension": extension, "text": text }));
+    }
+    let pages: Value = serde_json::from_slice(&bytes).map_err(|e| AgentError::new(crate::error::Code::Internal, e.to_string()))?;
+    Ok(json!({ "name": piece.name, "pages": pages }))
+}
+
 pub(crate) fn register(builder: &mut Builder) {
+    // Only in a version that has some.
+    if !sam_own::OWN.pieces.is_empty() {
+        builder.read(Read {
+            name: "own_report.run",
+            area: Area::Reports,
+            targets: Targets::Both,
+            summary: "A report or a file that this company added to its own version of SAM, made of the project as saved. The request schema lists them. Nothing is changed.",
+            schema: || object(json!({ "id": one_of(&sam_own::OWN.pieces.iter().map(|piece| piece.id).collect::<Vec<_>>(), "Which one.") }), &["id"]),
+            example: || json!({ "id": sam_own::OWN.pieces.first().map(|piece| piece.id) }),
+            run: ReadRun::Project(run_own),
+        });
+    }
     builder.read(Read {
         name: "schedule_report.run",
         area: Area::Reports,

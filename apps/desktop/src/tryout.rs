@@ -363,6 +363,8 @@ mod web {
         static OPENING_SAMPLE: Cell<bool> = const { Cell::new(false) };
         static LEAVING: Cell<bool> = const { Cell::new(false) };
         static STATE: RefCell<State> = RefCell::new(State::default());
+        /// The page that gave a file to work on and wants it back (the practice job of the course "Scheduling Basics"), for "Hand In".
+        static HANDS_TO: RefCell<Option<JsValue>> = const { RefCell::new(None) };
     }
 
     /// How long a red message may stay in the status line (seconds on the page's clock) before it is cleared.
@@ -692,7 +694,8 @@ mod web {
 
     /// The viewer on samandsain.com opens this page beside itself and hands over the file it shows, from one browser tab to the
     /// other, so the file never leaves the computer. This page says it is ready; the viewer answers with
-    /// `{sam: "open", name, bytes}` (bytes an ArrayBuffer). One file is taken, and nothing from any other address.
+    /// `{sam: "open", name, bytes}` (bytes an ArrayBuffer). One file is taken, and nothing from any other address. With `hand: true` it wants
+    /// the finished schedule back: `hand_in`.
     fn listen_to_the_viewer(ctx: &egui::Context) {
         let Some(window) = web_sys::window() else { return };
         let Some(opener) = window.opener().ok().filter(|o| !o.is_null() && !o.is_undefined()) else { return };
@@ -708,6 +711,9 @@ mod web {
                 && bytes.byte_length() as usize <= crate::files::MAX_UPLOAD_BYTES
             {
                 one = true;
+                if field("hand").and_then(|v| v.as_bool()) == Some(true) {
+                    HANDS_TO.with(|page| *page.borrow_mut() = web_sys::window().and_then(|w| w.opener().ok()).filter(|o| o.is_object()));
+                }
                 bring(name, web_sys::js_sys::Uint8Array::new(&bytes).to_vec());
                 ctx.request_repaint();
             }
@@ -722,6 +728,28 @@ mod web {
         {
             let _ = post.call2(&opener, &ready, &JsValue::from_str(VIEWER));
         }
+    }
+
+    /// Whether the page this file came from takes the finished schedule.
+    pub(crate) fn hands_in() -> bool {
+        HANDS_TO.with(|page| page.borrow().is_some())
+    }
+
+    /// Gives the schedule to the page it came from, from one browser tab to the other: `{sam: "handed", name, bytes}`. The browser delivers it
+    /// only while that tab still shows a page of samandsain.com.
+    pub(crate) fn hand_in(name: &str, bytes: &[u8]) -> Result<String, String> {
+        const GONE: &str = "The page you came from is closed. Open the exercise there again.";
+        let page = HANDS_TO.with(|page| page.borrow().clone()).ok_or(GONE)?;
+        let of = |key: &str| web_sys::js_sys::Reflect::get(&page, &JsValue::from_str(key)).ok();
+        if of("closed").and_then(|v| v.as_bool()) != Some(false) { return Err(GONE.into()); }
+        let post = of("postMessage").and_then(|v| v.dyn_into::<web_sys::js_sys::Function>().ok()).ok_or(GONE)?;
+        let handed = web_sys::js_sys::Object::new();
+        let set = |key: &str, value: &JsValue| { let _ = web_sys::js_sys::Reflect::set(&handed, &JsValue::from_str(key), value); };
+        set("sam", &JsValue::from_str("handed"));
+        set("name", &JsValue::from_str(name));
+        set("bytes", &web_sys::js_sys::Uint8Array::from(bytes).buffer());
+        post.call2(&page, &handed, &JsValue::from_str(VIEWER)).map_err(|_| GONE.to_owned())?;
+        Ok("Handed in. The page you came from has your schedule.".into())
     }
 
     /// File > New in the try-out, after the wizard's review: the new project opens in memory.

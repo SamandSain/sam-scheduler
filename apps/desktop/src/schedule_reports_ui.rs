@@ -8,6 +8,7 @@ use crate::kit::{self, Btn};
 use crate::layout::SP_SM;
 use crate::theme;
 use eframe::egui;
+use sam_commands::own::{Given, Makes, Own, Piece};
 use sam_commands::report_page::{Paper, PaperSize};
 use sam_commands::schedule_reports::{Options, Output, Period, ReportKind};
 use std::path::Path;
@@ -47,7 +48,9 @@ enum Out {
 /// Schedule Reports (SR-PICK).
 #[derive(Debug)]
 pub(crate) struct ScheduleReports {
+    /// The row of the list: SAM's six, then what a company added to its own version (crates/own).
     chosen: usize,
+    pub(crate) own: &'static Own,
     when: When,
     from: String,
     to: String,
@@ -76,6 +79,7 @@ impl ScheduleReports {
 .unwrap_or_default();
         Self {
             chosen: 0,
+            own: &sam_own::OWN,
             when: When::Three,
             from: String::new(),
             to: String::new(),
@@ -93,12 +97,22 @@ impl ScheduleReports {
         }
     }
 
-    fn kind(&self) -> ReportKind {
-        REPORTS[self.chosen].0
+    /// The company's own piece that is chosen.
+    fn piece(&self) -> Option<&'static Piece> {
+        self.own.pieces.get(self.chosen.checked_sub(REPORTS.len())?)
+    }
+
+    /// The report of SAM's own that is chosen.
+    fn kind(&self) -> Option<ReportKind> {
+        REPORTS.get(self.chosen).map(|report| report.0)
+    }
+
+    fn name(&self) -> &'static str {
+        self.piece().map_or_else(|| REPORTS.get(self.chosen).map_or("", |report| report.1), |piece| piece.name)
     }
 
     fn options(&self) -> Options {
-        let mut o = Options::new(self.kind());
+        let mut o = Options::new(self.kind().unwrap_or(ReportKind::Milestones));
         o.period = match self.when {
             When::Three => Some(Period::Next3Weeks),
             When::Six => Some(Period::Next6Weeks),
@@ -146,8 +160,8 @@ impl ScheduleReports {
                 if col.button(Btn::new("&Run").default()) {
                     self.status = Some(self.run(app));
                 }
-                if col.button(Btn::new("Add to Submission &Pack")) {
-                    let name = REPORTS[self.chosen].1;
+                if col.button(Btn::new("Add to Submission &Pack").enabled(self.piece().is_none()).why("The Submission Pack holds SAM's own reports.")) {
+                    let name = self.name();
                     self.status = Some(engine::add_to_pack(app, &self.options()).map(|_| format!("{name} goes into this project's next Submission Pack.")));
                 }
                 col.gap();
@@ -160,12 +174,13 @@ impl ScheduleReports {
         (close, None)
     }
 
-    /// The list of six: name in semibold, what it shows, the job in small capitals.
+    /// The list: name in semibold, what it shows, the job in small capitals; under SAM's six a company's own, with its name there.
     fn list(&mut self, ui: &mut egui::Ui) {
         egui::Frame::new().stroke(egui::Stroke::new(1., theme::BORDER)).fill(theme::CANVAS).show(ui, |ui| ui.vertical(|ui| {
             ui.set_width(300.);
             ui.spacing_mut().item_spacing.y = 0.;
-            for (i, (_, name, what, job)) in REPORTS.iter().enumerate() {
+            let own = self.own.pieces.iter().map(|piece| (piece.name, piece.about, self.own.company));
+            for (i, (name, what, job)) in REPORTS.iter().map(|(_, name, what, job)| (*name, *what, *job)).chain(own).enumerate() {
                 let selected = i == self.chosen;
                 let response = egui::Frame::new()
 .fill(if selected { theme::BLUE_SELECT } else { theme::CANVAS })
@@ -174,8 +189,8 @@ impl ScheduleReports {
                         ui.vertical(|ui| {
                             ui.set_width(280.);
                             ui.spacing_mut().item_spacing.y = 1.;
-                            theme::strong(ui, *name);
-                            ui.add(egui::Label::new(egui::RichText::new(told(*what)).color(theme::SECONDARY).size(12.)).wrap());
+                            theme::strong(ui, name);
+                            ui.add(egui::Label::new(egui::RichText::new(told(what)).color(theme::SECONDARY).size(12.)).wrap());
                             ui.label(egui::RichText::new(crate::lang::tr(job).to_uppercase()).color(theme::SECONDARY).size(11.));
                         });
                     })
@@ -183,13 +198,13 @@ impl ScheduleReports {
 .interact(egui::Sense::click());
                 let r = response.rect;
                 ui.painter().line_segment([r.left_bottom(), r.right_bottom()], egui::Stroke::new(1., theme::GRID_LINE));
-                response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, *name));
+                response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, name));
                 if response.clicked() {
                     self.chosen = i;
-                    if self.kind() == ReportKind::ProgressThisPeriod && matches!(self.when, When::Three | When::Six) {
+                    if self.kind() == Some(ReportKind::ProgressThisPeriod) && matches!(self.when, When::Three | When::Six) {
                         self.when = When::Since;
                     }
-                    if self.kind() != ReportKind::ProgressThisPeriod && self.when == When::Since {
+                    if self.kind() != Some(ReportKind::ProgressThisPeriod) && self.when == When::Since {
                         self.when = When::Three;
                     }
                 }
@@ -198,11 +213,19 @@ impl ScheduleReports {
     }
 
     fn options_ui(&mut self, ui: &mut egui::Ui) {
+        // A company's own piece has no period and nothing to show or hide; one that writes its own file has no pages either.
+        if let Some(piece) = self.piece() {
+            match &piece.makes {
+                Makes::Report(_) => self.output_ui(ui),
+                Makes::File { extension, .. } => { ui.label(trs(format!("Run asks where to save the .{extension} file."))); }
+            }
+            return;
+        }
         let kind = self.kind();
-        let period_matters = matches!(kind, ReportKind::LookAhead | ReportKind::ProgressThisPeriod);
+        let period_matters = matches!(kind, Some(ReportKind::LookAhead | ReportKind::ProgressThisPeriod));
         ui.add_enabled_ui(period_matters, |ui| {
             kit::option_group(ui, "Period", |ui| {
-                if kind == ReportKind::ProgressThisPeriod {
+                if kind == Some(ReportKind::ProgressThisPeriod) {
                     ui.radio_value(&mut self.when, When::Since, tr("Since the last submission"));
                 } else {
                     ui.horizontal(|ui| {
@@ -221,10 +244,10 @@ impl ScheduleReports {
         });
         kit::option_group(ui, "Show", |ui| {
             ui.checkbox(&mut self.group_by_wbs, tr("Group by WBS"));
-            ui.add_enabled_ui(kind == ReportKind::LookAhead, |ui| ui.checkbox(&mut self.bars, tr("Bars on a daily timescale")));
+            ui.add_enabled_ui(kind == Some(ReportKind::LookAhead), |ui| ui.checkbox(&mut self.bars, tr("Bars on a daily timescale")));
             ui.checkbox(&mut self.only_unfinished, tr("Only unfinished work"));
             ui.horizontal(|ui| {
-                ui.add_enabled_ui(self.baseline.is_some() && kind == ReportKind::LookAhead, |ui| ui.checkbox(&mut self.baseline_bars, tr("Baseline bars")));
+                ui.add_enabled_ui(self.baseline.is_some() && kind == Some(ReportKind::LookAhead), |ui| ui.checkbox(&mut self.baseline_bars, tr("Baseline bars")));
                 let note = match &self.baseline {
                     Some(b) => format!("(Project Baseline: {b})"),
                     None => "(the project has no baseline)".to_owned(),
@@ -232,6 +255,10 @@ impl ScheduleReports {
                 ui.label(egui::RichText::new(told(note)).color(theme::SECONDARY));
             });
         });
+        self.output_ui(ui);
+    }
+
+    fn output_ui(&mut self, ui: &mut egui::Ui) {
         kit::option_group(ui, "Output", |ui| {
             ui.radio_value(&mut self.out, Out::Preview, tr("Print Preview"));
             ui.radio_value(&mut self.out, Out::Pdf, tr("PDF"));
@@ -256,34 +283,39 @@ impl ScheduleReports {
     /// Run: Print Preview opens the pages; PDF, HTML and Excel ask where to save.
     fn run(&mut self, app: &mut App) -> Result<String, String> {
         let options = self.options();
-        let name = REPORTS[self.chosen].1;
-        let pages = engine::pages(app, &options)?;
+        let name = self.name();
+        if let Some(Piece { makes: Makes::File { extension, .. }, .. }) = self.piece() {
+            let bytes = engine::own(app, self.piece(), |piece, given| piece.bytes(given, options.output, self.paper))?;
+            return save(app, name, extension, || Ok(bytes));
+        }
+        let pages = match self.piece() {
+            Some(Piece { makes: Makes::Report(make), .. }) => engine::own(app, self.piece(), |_, given| make(given))?,
+            _ => engine::pages(app, &options)?,
+        };
         if self.out == Out::Preview {
             let laid = sam_commands::report_page::lay_out(&pages, self.paper);
             self.next = Some(Dialog::ReportPreview(Box::new(ReportPreview::new(name, laid, pages, self.paper))));
             // The picker comes back when the preview closes.
             return Ok(String::new());
         }
-        let (label, ext) = match self.out {
-            Out::Html => ("HTML page", "html"),
-            Out::Excel => ("Excel workbook", "xlsx"),
-            _ => ("PDF", "pdf"),
-        };
-        let folder = app.workspace_path.parent().map(Path::to_path_buf).unwrap_or_default();
-        let project = app.session.as_ref().map(|s| s.document().input.project.id.clone()).unwrap_or_default();
-        let suggested = folder.join(format!("{project} {name}.{ext}"));
-        let _ = label;
-        let Some(path) = crate::file_picker::pick(crate::file_picker::Kind::Save, &format!("Save {name}"), &suggested.display().to_string()).map(std::path::PathBuf::from) else {
-            return Err("Nothing saved.".into());
-        };
-        let bytes = match self.out {
-            Out::Html => sam_commands::report_page::html_document(&pages).into_bytes(),
-            Out::Excel => sam_commands::report_page::xlsx(&pages)?,
-            _ => sam_commands::report_page::pdf(&sam_commands::report_page::lay_out(&pages, self.paper), name),
-        };
-        crate::files::write_io(&path, &bytes).map_err(|e| format!("Could not write {}: {e}", path.display()))?;
-        Ok(format!("Wrote {}.", path.display()))
+        save(app, name, options.output.extension(), || match self.out {
+            Out::Html => Ok(sam_commands::report_page::html_document(&pages).into_bytes()),
+            Out::Excel => sam_commands::report_page::xlsx(&pages),
+            _ => Ok(sam_commands::report_page::pdf(&sam_commands::report_page::lay_out(&pages, self.paper), name)),
+        })
     }
+}
+
+/// Asks where, then writes the file.
+fn save(app: &App, name: &str, ext: &str, bytes: impl FnOnce() -> Result<Vec<u8>, String>) -> Result<String, String> {
+    let folder = app.workspace_path.parent().map(Path::to_path_buf).unwrap_or_default();
+    let project = app.session.as_ref().map(|s| s.document().input.project.id.clone()).unwrap_or_default();
+    let suggested = folder.join(format!("{project} {name}.{ext}"));
+    let Some(path) = crate::file_picker::pick(crate::file_picker::Kind::Save, &format!("Save {name}"), &suggested.display().to_string()).map(std::path::PathBuf::from) else {
+        return Err("Nothing saved.".into());
+    };
+    crate::files::write_io(&path, &bytes()?).map_err(|e| format!("Could not write {}: {e}", path.display()))?;
+    Ok(format!("Wrote {}.", path.display()))
 }
 
 /// "12-May-27" or "2027-05-12" -> "2027-05-12"; empty stays None (the report's own default).
@@ -338,10 +370,10 @@ impl ReportPreview {
                 ui.set_width(width);
                 if let Some(page) = self.laid.get(self.page) {
                     // Actual size reads like the printed page; Fit Width shows the whole width of it at once.
-                    let zoom = if self.actual { 4. / 3. } else { width / page.width };
-                    let view_h = (page.height * width / page.width).min(720.);
+                    let zoom = if self.actual { 4. / 3. } else { fit(page.width, page.height, width, ui.spacing().scroll.allocated_width()) };
+                    let view_h = (page.height * width / page.width).min(PREVIEW_H);
                     egui::ScrollArea::both().id_salt(("report-preview", self.page, self.actual)).max_width(width).max_height(view_h).show(ui, |ui| {
-                        let (rect, _) = ui.allocate_exact_size(egui::vec2(page.width * zoom, page.height * zoom), egui::Sense::hover());
+                        let (rect, _) = ui.allocate_exact_size(egui::vec2((page.width * zoom).floor(), (page.height * zoom).floor()), egui::Sense::hover());
                         paint(ui.painter(), rect, page, zoom);
                     });
                     ui.label(egui::RichText::new(trs(format!("Page {} of {} · {}", self.page + 1, self.laid.len(), self.paper.words()))).color(theme::SECONDARY));
@@ -388,11 +420,23 @@ impl ReportPreview {
     }
 }
 
+/// The most height the preview gives a page.
+const PREVIEW_H: f32 = 720.;
+
+/// The scale at which a page shows its whole width. One that is nearly as high as the preview is shown whole, a little smaller: for the last
+/// few points of an A3 page there was a bar at the right, which took so much of the width that a second one came at the bottom. A higher page
+/// scrolls down, and leaves the room for that bar.
+fn fit(page_w: f32, page_h: f32, width: f32, bar: f32) -> f32 {
+    let whole = (width / page_w).min(PREVIEW_H / page_h);
+    if whole * page_w >= width * 0.85 { whole } else { (width - bar) / page_w }
+}
+
 /// Draws one page's marks (points) into `rect` at `zoom` screen points per page point, on white with a thin edge.
 pub(crate) fn paint(painter: &egui::Painter, rect: egui::Rect, page: &sam_commands::report_page::PageMarks, zoom: f32) {
     use sam_commands::report_page::{Mark, TextAlign};
     painter.rect_filled(rect, 0., egui::Color32::WHITE);
-    painter.rect_stroke(rect, 0., egui::Stroke::new(1., theme::BORDER), egui::StrokeKind::Outside);
+    // Inside: outside the page only the right one of its four edges was in sight.
+    painter.rect_stroke(rect, 0., egui::Stroke::new(1., theme::BORDER), egui::StrokeKind::Inside);
     let at = |x: f32, y: f32| rect.min + egui::vec2(x * zoom, y * zoom);
     let rgb = |c: [u8; 3]| egui::Color32::from_rgb(c[0], c[1], c[2]);
     let mut clip: Vec<egui::Rect> = Vec::new();
@@ -449,9 +493,33 @@ mod engine {
         Ok(sam_commands::schedule_reports::pages(&report, options))
     }
 
+    /// What a company's own piece makes of the open project. It reads and cannot change it.
+    pub(super) fn own<T>(app: &App, piece: Option<&Piece>, make: impl FnOnce(&Piece, &Given) -> Result<T, String>) -> Result<T, String> {
+        let session = app.session.as_ref().ok_or("Open a project first.")?;
+        let records = app.record_store()?;
+        make(piece.ok_or("Choose a report first.")?, &Given::new(session.state(), Some(app.workspace_path.as_path()), Some(&records)))
+    }
+
     /// Add to Submission Pack: the report and its options go into the project's pack settings.
     pub(super) fn add_to_pack(app: &App, options: &Options) -> Result<(), String> {
         let project = app.session.as_ref().ok_or("Open a project first.")?.document().input.project.id.clone();
         sam_commands::submission_pack::settings::add_report_in(&app.record_store()?, &project, options)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::fit;
+
+    #[test]
+    fn a_page_in_the_preview_has_no_bar_it_does_not_need() {
+        for (w, h) in [(1190.55, 841.89), (1224., 792.), (841.89, 595.28), (792., 612.)] {
+            let zoom = fit(w, h, 1040., 10.);
+            assert!(w * zoom <= 1040. && h * zoom <= 720. && w * zoom >= 900., "a landscape page is there whole: {w} by {h}, {zoom}");
+        }
+        for (w, h) in [(841.89, 1190.55), (612., 792.)] {
+            let zoom = fit(w, h, 1040., 10.);
+            assert!((w * zoom - 1030.).abs() < 0.1, "a portrait page scrolls down, beside its bar: {w} by {h}, {zoom}");
+        }
     }
 }

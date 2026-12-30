@@ -17739,6 +17739,9 @@ Durations Format
 Show Duration label
 نمایش برچسب مدت
 
+This project's durations are shown in hours, because most of its activities are shorter than a day. Any other choice here replaces that.
+مدت‌های این پروژه به ساعت نشان داده می‌شوند، چون بیشتر فعالیت‌های آن کوتاه‌تر از یک روز هستند. هر انتخاب دیگری در اینجا جای آن را می‌گیرد.
+
 Units/Time Format
 قالب واحد در زمان
 
@@ -21668,6 +21671,9 @@ Export date (YYYY-MM-DD)
 
 Currency (three capital letters)
 ارز (سه حرف بزرگ)
+
+Say in the email how to look at the file without SAM
+در ایمیل بگو که فایل را چگونه می‌توان بدون SAM دید
 
 Create Email
 ساخت ایمیل
@@ -35089,7 +35095,10 @@ Type one email address like name@example.com, or leave it empty and choose the r
 یک نشانی ایمیل مانند name@example.com بنویسید، یا خالی بگذارید و گیرنده را در برنامه ایمیل خود انتخاب کنید.
 
 The XER file for project {} is attached.
-فایل XER پروژه {} پیوست شده است.
+فایل XER پروژه {} پیوست است.
+
+To look at it without SAM, save the file and choose it on this page. It opens in your browser and stays on your computer.
+برای دیدن آن بدون SAM، فایل را ذخیره کنید و در این صفحه انتخابش کنید. در مرورگر شما باز می‌شود و روی رایانه شما می‌ماند.
 
 X-Unsent: 1\n
 X-Unsent: 1\n
@@ -51881,3 +51890,18 @@ the published 14-point standard
 
 {} was downloaded.
 {} دانلود شد.
+
+The Submission Pack holds SAM's own reports.
+بسته ارائه گزارش‌های خود SAM را در بر دارد.
+
+Made for {}
+ساخته‌شده برای {}
+
+Run asks where to save the .{} file.
+اجرا می‌پرسد فایل .{} کجا ذخیره شود.
+
+Handed in. The page you came from has your schedule.
+تحویل شد. صفحه‌ای که از آن آمدید برنامه شما را دارد.
+
+The page you came from is closed. Open the exercise there again.
+صفحه‌ای که از آن آمدید بسته است. تمرین را دوباره در آن صفحه باز کنید.

@@ -10,8 +10,12 @@
 //! No project open means no draft (the menu line is disabled and the call refuses). The standard exact file name and
 //! subject text beyond the project name are not established.
 use crate::{Result, Session, write_new, xer_batch::{self, Route}};
+use sam_lang::{tr, trs};
 use serde::Serialize;
 use std::path::{Path, PathBuf};
+
+/// Where a person without SAM looks at a schedule: the file opens in the browser and is sent nowhere.
+pub const OPEN_IN_BROWSER: &str = "https://cloud.samandsain.com/try/";
 
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
 pub struct Draft {
@@ -63,8 +67,9 @@ pub fn check_recipient(to: &str) -> Result<()> {
     if ok { Ok(()) } else { Err("Type one email address like name@example.com, or leave it empty and choose the recipient in your mail program.".into()) }
 }
 
-/// The draft for the open project. `export_date` and `currency` are needed only by a project created in SAM.
-pub fn build(session: &Session, to: &str, export_date: Option<&str>, currency: Option<&str>) -> Result<Draft> {
+/// The draft for the open project. `export_date` and `currency` are needed only by a project created in SAM. With
+/// `how_to_open` the message also says how to look at the file without SAM.
+pub fn build(session: &Session, to: &str, export_date: Option<&str>, currency: Option<&str>, how_to_open: bool) -> Result<Draft> {
     check_recipient(to)?;
     let scratch = std::env::temp_dir().join(format!("sam-send-project-{}-{}.xer", std::process::id(), safe_name(&session.document().input.project.id)));
     let _ = std::fs::remove_file(&scratch);
@@ -72,16 +77,20 @@ pub fn build(session: &Session, to: &str, export_date: Option<&str>, currency: O
     let bytes = exported.and_then(|()| std::fs::read(&scratch).map_err(|e| e.to_string()));
     let _ = std::fs::remove_file(&scratch);
     let bytes = bytes?;
-    Ok(assemble(&session.document().name, &session.document().input.project.id, to.trim(), &bytes))
+    Ok(assemble(&session.document().name, &session.document().input.project.id, to.trim(), &bytes, how_to_open))
 }
 
 /// The message itself, from a project name, its ID and the XER bytes.
-pub fn assemble(project_name: &str, project_id: &str, to: &str, xer: &[u8]) -> Draft {
+pub fn assemble(project_name: &str, project_id: &str, to: &str, xer: &[u8], how_to_open: bool) -> Draft {
     let subject = if project_name.trim().is_empty() { project_id.to_owned() } else { project_name.to_owned() };
     let attachment_name = format!("{}.xer", safe_name(project_id));
     let sha = sam_domain::sha256(xer);
     let boundary = format!("sam-send-project-{}", &sha[..24]);
-    let body = format!("The XER file for project {} is attached.", header_text(project_id));
+    let id: String = project_id.chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
+    let mut body = trs(format!("The XER file for project {id} is attached."));
+    if how_to_open {
+        body.push_str(&format!("\r\n\r\n{}\r\n{OPEN_IN_BROWSER}", tr("To look at it without SAM, save the file and choose it on this page. It opens in your browser and stays on your computer.")));
+    }
     let eml = message(&subject, to, &body, &attachment_name, xer, &boundary);
     Draft { subject, attachment_name, attachment_bytes: xer.len(), attachment_sha256: sha, eml }
 }
@@ -94,8 +103,8 @@ pub fn message(subject: &str, to: &str, body: &str, attachment_name: &str, attac
     eml.push_str(&format!("Subject: {}\r\n", header_text(subject)));
     eml.push_str("MIME-Version: 1.0\r\n");
     eml.push_str(&format!("Content-Type: multipart/mixed; boundary=\"{boundary}\"\r\n\r\n"));
-    eml.push_str(&format!("--{boundary}\r\nContent-Type: text/plain; charset=\"utf-8\"\r\nContent-Transfer-Encoding: 7bit\r\n\r\n"));
-    eml.push_str(&format!("{body}\r\n\r\n"));
+    let (encoding, text) = if body.is_ascii() { ("7bit", format!("{body}\r\n")) } else { ("base64", wrapped(&base64(body.as_bytes()))) };
+    eml.push_str(&format!("--{boundary}\r\nContent-Type: text/plain; charset=\"utf-8\"\r\nContent-Transfer-Encoding: {encoding}\r\n\r\n{text}\r\n"));
     eml.push_str(&format!("--{boundary}\r\nContent-Type: application/octet-stream; name=\"{attachment_name}\"\r\n"));
     eml.push_str(&format!("Content-Disposition: attachment; filename=\"{attachment_name}\"\r\nContent-Transfer-Encoding: base64\r\n\r\n"));
     eml.push_str(&wrapped(&base64(attachment)));

@@ -142,7 +142,9 @@ fn the_shared_job_refuses_a_native_project_and_names_why() {
 #[test]
 fn the_draft_has_the_project_name_subject_and_the_exact_xer_bytes() {
     let xer: Vec<u8> = (0..=255u8).cycle().take(1000).collect();
-    let draft = send_project::assemble("Tower Fit-out", "TWR-1", "pm@example.com", &xer);
+    let draft = send_project::assemble("Tower Fit-out", "TWR-1", "pm@example.com", &xer, true);
+    assert!(String::from_utf8(draft.eml.clone()).unwrap().contains("The XER file for project TWR-1 is attached.\r\n\r\nTo look at it without SAM, save the file and choose it on this page. It opens in your browser and stays on your computer.\r\nhttps://cloud.samandsain.com/try/\r\n"));
+    assert!(!String::from_utf8(send_project::assemble("T", "TWR-1", "", &xer, false).eml).unwrap().contains("https://"));
     let text = String::from_utf8(draft.eml.clone()).unwrap();
     assert!(text.starts_with("X-Unsent: 1\r\nTo: pm@example.com\r\nSubject: Tower Fit-out\r\n"));
     assert_eq!(draft.attachment_name, "TWR-1.xer");
@@ -150,7 +152,7 @@ fn the_draft_has_the_project_name_subject_and_the_exact_xer_bytes() {
     assert_eq!(draft.attachment_sha256, sam_domain::sha256(&xer));
     let body = text.split("Content-Transfer-Encoding: base64\r\n\r\n").nth(1).unwrap().split("\r\n--").next().unwrap().replace("\r\n", "");
     assert_eq!(decode(&body), xer);
-    assert!(String::from_utf8(send_project::assemble("Tour é", "T", "", &xer).eml).unwrap().contains("Subject: =?UTF-8?B?"));
+    assert!(String::from_utf8(send_project::assemble("Tour é", "T", "", &xer, true).eml).unwrap().contains("Subject: =?UTF-8?B?"));
 }
 
 #[test]
@@ -159,7 +161,7 @@ fn recipients_are_checked_and_a_draft_is_never_overwritten() {
     assert!(send_project::check_recipient("a@b.co").is_ok());
     for bad in ["a", "a@b", "a b@c.com", "a@b.com,c@d.com", "@b.com", "a@.com"] { assert!(send_project::check_recipient(bad).is_err(), "{bad}"); }
     let d = dir();
-    let draft = send_project::assemble("N", "ID 1", "", b"x");
+    let draft = send_project::assemble("N", "ID 1", "", b"x", true);
     let path = send_project::write_draft(&d, "ID 1", &draft).unwrap();
     assert_eq!(path.file_name().unwrap(), "ID_1-draft.eml");
     assert!(send_project::write_draft(&d, "ID 1", &draft).is_err());
@@ -169,8 +171,8 @@ fn recipients_are_checked_and_a_draft_is_never_overwritten() {
 #[test]
 fn a_native_project_draft_needs_date_and_currency() {
     let s = native("NAT-3", "Native three");
-    assert!(send_project::build(&s, "", None, None).is_err());
-    let draft = send_project::build(&s, "", Some("2026-11-07"), Some("CAD")).unwrap();
+    assert!(send_project::build(&s, "", None, None, true).is_err());
+    let draft = send_project::build(&s, "", Some("2026-11-07"), Some("CAD"), true).unwrap();
     assert_eq!(draft.subject, "Native three");
     assert!(draft.attachment_bytes > 0);
 }
