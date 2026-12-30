@@ -67,6 +67,9 @@ pub struct Draft {
     pub file_replace: bool,
     pub local_review: Option<(sam_commands::LayoutChange, sam_commands::LayoutReview)>,
 }
+/// The name of SAM's own layout, the one an XER file opens in.
+pub(crate) const CLASSIC: &str = "Classic Schedule Layout";
+
 /// What the Activities window says when its layout applies the standard Longest Path filter or shows the Longest Path column
 /// and the last Schedule did not calculate the longest path.
 pub(crate) const LONGEST_PATH_NOT_CALCULATED: &str = "The last Schedule did not calculate the longest path, so the Longest Path filter and column show nothing. Choose Longest Path under Define critical activities as in Tools > Schedule > Options..., then Schedule.";
@@ -82,16 +85,31 @@ pub use sam_ui_kit::report_rows::empty_message;
 pub(crate) use sam_ui_kit::report_rows::filter_caption;
 impl App {
     pub fn visible_layout(&self) -> ActivityLayout {
-        self.layout_preview.clone().unwrap_or_else(|| {
-            self.session
-.as_ref()
-.map(|s| {
-                    // A project with no layout of its own shows the workspace's global layout.
-                    let own = &s.state().activity_layouts;
-                    if own.is_empty() { self.global_layout.clone().unwrap_or_default() } else { own.current() }
-                })
-.unwrap_or_default()
-        })
+        self.layout_preview.clone().or_else(|| self.standing_layout()).unwrap_or_else(|| self.session.as_ref().map(|s| s.state().activity_layouts.current()).unwrap_or_default())
+    }
+    /// The layout of a project nobody chose one for: the workspace's global layout, or the table of Microsoft Project for a
+    /// project from there. In a shared project the look this person chose stands before that. None: the project's own, or the classic one.
+    fn standing_layout(&self) -> Option<ActivityLayout> {
+        let session = self.session.as_ref()?;
+        if self.lan.active() {
+            return self.display.task_sheet.unwrap_or_else(|| self.from_microsoft_project()).then(sam_domain::task_sheet::layout);
+        }
+        if !session.state().activity_layouts.is_empty() { return None; }
+        self.global_layout.clone().or_else(|| self.from_microsoft_project().then(sam_domain::task_sheet::layout))
+    }
+    /// Whether the open project was read from a file of Microsoft Project; asked once for a file.
+    fn from_microsoft_project(&self) -> bool {
+        let Some((session, source)) = self.session.as_ref().and_then(|s| Some((s, s.document().source_xer.as_ref()?))) else { return false };
+        let mut known = self.project_origin.borrow_mut();
+        if let Some((file, from)) = known.as_ref() && *file == source.sha256 { return *from; }
+        let from = sam_commands::msp_exchange::came_from_project(session);
+        *known = Some((source.sha256.clone(), from));
+        from
+    }
+    /// The name of the layout shown when none is previewed.
+    pub(crate) fn standing_layout_name(&self) -> String {
+        let own = self.session.as_ref().filter(|_| !self.lan.active()).and_then(|s| s.state().activity_layouts.active.clone());
+        own.unwrap_or_else(|| if self.standing_layout().is_some_and(|l| l.table.task_list) { sam_domain::task_sheet::NAME.into() } else { CLASSIC.into() })
     }
     pub fn refresh_layout(&mut self) {
         if !self.global_layout_loaded {
@@ -106,11 +124,18 @@ impl App {
             self.collapsed_activity_groups.clear();
         }
         self.featviews.invalidate();
+        let standing = self.standing_layout();
         let probe = crate::probe::span("layout: activity report (commands)");
         self.layout_report = self
 .session
 .as_ref()
-.map(|s| s.activity_report_for_view(self.layout_preview.as_ref(), &self.quick_find));
+.map(|s| s.activity_report_for_view(self.layout_preview.as_ref().or(standing.as_ref()), &self.quick_find));
+        let name = self.standing_layout_name();
+        if let (None, Some(_), Some(Ok(report))) = (&self.layout_preview, &standing, &mut self.layout_report) {
+            // Shown because nobody chose another: no preview, and it prints under its name.
+            report.layout_preview = false;
+            report.layout_name = Some(name);
+        }
         drop(probe);
         let probe = crate::probe::span("layout: rows from report, baselines, sources, filters");
         self.activity_rows = match (&self.layout_report, &self.session) {
@@ -231,10 +256,11 @@ impl App {
         }
     }
     pub fn choose_layout(&mut self, name: Option<&str>) -> Result<(), String> {
-        self.session
-.as_mut()
-.ok_or("No open project")?
-.select_activity_layout(name)?;
+        // The classic layout of a project from Microsoft Project is chosen by its name: without one it would show the other again.
+        let classic = name.is_none() && self.session.as_ref().is_some_and(|s| s.state().activity_layouts.saved.is_empty()) && self.from_microsoft_project();
+        let session = self.session.as_mut().ok_or("No open project")?;
+        if classic { session.save_activity_layout(CLASSIC, ActivityLayout::default().migrated(), false)?; }
+        session.select_activity_layout(name.or(classic.then_some(CLASSIC)))?;
         self.layout_preview = None;
         self.refresh_layout();
         Ok(())
@@ -242,8 +268,25 @@ impl App {
     /// The bar of a shared project: layouts live on the server, so the project's own saved
     /// selection is not offered; a layout opened from the server shows as a preview.
     fn shared_layout_bar(&mut self, ui: &mut egui::Ui) -> Option<crate::menus::Cmd> {
-        ui.label(tr("Layout:"));
-        ui.label(if self.layout_preview.is_some() { tr("Opened from the server, not saved in the project") } else { tr("Built-in: Classic schedule") });
+        if self.layout_preview.is_some() {
+            ui.label(tr("Layout:"));
+            ui.label(tr("Opened from the server, not saved in the project"));
+        } else {
+            // The two looks of the table, each person's own choice.
+            let shown = self.standing_layout_name();
+            let bar = crate::kit::menu_bar(ui, &trs(format!("Layout: {}", word(&shown))), 300.);
+            let mut chosen = None;
+            egui::Popup::menu(&bar).show(|ui| {
+                for (name, sheet) in [(CLASSIC, false), (sam_domain::task_sheet::NAME, true)] {
+                    if ui.selectable_label(shown == name, word(name)).clicked() { chosen = Some(sheet); }
+                }
+            });
+            if let Some(sheet) = chosen {
+                self.display.task_sheet = Some(sheet);
+                if let Err(e) = crate::accessibility::save(&self.workspace_path, self.display) { self.report(Err(e)); }
+                self.refresh_layout();
+            }
+        }
         if ui.add(crate::kit::cmd("Layouts…")).clicked() {
             self.layout_dialog();
         }
@@ -264,7 +307,8 @@ impl App {
         let Some(s) = &self.session else {
             return None;
         };
-        let name = s.state().activity_layouts.active.clone().unwrap_or_else(|| "Classic Schedule Layout".into());
+        let _ = s;
+        let name = self.standing_layout_name();
         let layout = self.visible_layout();
         let filters: Vec<String> = layout.selection.keys.iter().map(|k| word(filter_caption(&layout, k)).into_owned()).collect();
         let filter = if filters.is_empty() { tr("All Activities").to_owned() } else { filters.join(", ") };
@@ -440,11 +484,11 @@ impl App {
                             }
                             let align = draft.layout.table.align_of(*column);
                             egui::ComboBox::from_id_salt(("layout-column-align", index))
-.selected_text(told(align.label()))
+.selected_text(told(crate::mirror::side(align.label())))
 .width(90.)
 .show_ui(ui, |ui| {
                                     for a in ColumnAlign::ALL {
-                                        if ui.selectable_label(a == align, told(a.label())).clicked() {
+                                        if ui.selectable_label(a == align, told(crate::mirror::side(a.label()))).clicked() {
                                             set_align = Some((*column, a));
                                         }
                                     }
@@ -1208,7 +1252,7 @@ fn visualizer_editor(ui: &mut egui::Ui, draft: &mut Draft) {
 .response
 .labelled_by(label.id);
         let label = ui.label(tr("Bar label"));
-        let names = BarLabel::ALL;
+        let names: Vec<_> = BarLabel::ALL.into_iter().filter(|(b, _)| *b != BarLabel::Resources).collect();
         let mut chosen = v.label();
         egui::ComboBox::from_id_salt("viz-label")
 .selected_text(names.iter().find(|(b, _)| *b == chosen).map_or("", |(_, t)| *t))
@@ -1836,10 +1880,10 @@ fn bar_labels_grid(ui: &mut egui::Ui, kind: sam_domain::layouts::BarKind, set: &
                 picked = i;
             }
             egui::ComboBox::from_id_salt(("gantt-label-side", kind as u8, i))
-.selected_text(told(e.side.label()))
+.selected_text(told(crate::mirror::beside(e.side.label())))
 .show_ui(ui, |ui| {
                     for (v, t) in LabelSide::ALL {
-                        ui.selectable_value(&mut e.side, v, told(t));
+                        ui.selectable_value(&mut e.side, v, told(crate::mirror::beside(t)));
                     }
                 })
 .response

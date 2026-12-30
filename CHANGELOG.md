@@ -2,6 +2,22 @@
 
 All notable changes to SAM Scheduler. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.6]
+
+- **.mpp files look the way you know them.** An .mpp opens with the columns, blue bars, links and resource names of the program it was made with, on the screen and in print. View > Layout > Open changes between that look and SAM's own at any time, for any project.
+- **Every report on the list runs.** 84 built-in reports now have their pages: schedules and float, logic, costs and earned value, resources by day, week and month, risks, issues, and who may open what on a shared server.
+- **Costs so far, as in your file.** After an XER import, the actual cost and the cost at completion of resources stayed empty, and with them the cost and earned value columns. They show now, also for projects you imported earlier. The files SAM exported had them all along. Earned value no longer waits until you type a percentage for every activity: it goes by the activity's percent complete, or by the technique you chose for its WBS element.
+- **Every assignment of your file shows.** After an XER import, SAM left out the resources on Level of Effort activities and on activities whose duration type is Fixed Units or Fixed Units/Time. They stand in Resource Assignments now, and their hours and costs count. The files SAM exported had them all along.
+- **Convert a whole folder.** `sam-scheduler convert FOLDER --to xer` turns .mpp, .mpx, .xml and .schd files into XER. `--to mpp` and `--to xml` go the other way. A log says what was left out and which dates differ from the file.
+- **Classes work in groups.** A class works on an exercise alone, in groups with one schedule each, or everybody in one. One person hands in for the group, and the teacher sees who changed what. Upgrade the server to get this.
+- **A server for one class.** The teacher also says who may send links, and whether students make projects of their own ([details](docs/CLASS-EXERCISES.md)).
+- **More people at once on a shared server.** The server uses all the cores of its computer. Upgrade the server to get this.
+- **Persian reads from the right everywhere.** This includes sentences that begin with a Latin word, the reports' pages, and the words for the two sides of a column or a bar.
+- **Trace Logic's page speaks your language.** So does the Projects chart. Both had English words in every language.
+- **The window keeps its size** when the text size isn't the standard one.
+- **The first print has the right time.** The first print after SAM started could carry another hour, and in the evening another day.
+- **Commands side by side.** When several `sam-scheduler` commands wrote into one folder at the same moment, one of them could lose its file and fail. That no longer happens.
+
 ## [0.5.5]
 
 - **.mpp files, both ways.** SAM opens .mpp files, from 1998 to today's: choose one in File > Import, or drop it on the window. It also saves them, in File > Export. SAM does both itself, on your own computer. When it opens a file, the report compares SAM's dates with the file's and names every task where they differ. The activities stand in the order of the file, with dates at once, and from then on the dates move by themselves after each change. A file with a password has to be saved without it first. Files planned backwards from the finish date open too, with their dates.

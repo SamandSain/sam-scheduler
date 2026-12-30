@@ -1,6 +1,6 @@
 //! Exercises of a class over the real routes and a database: who sees what, the copies, handing in, and the comparison.
 use super::*;
-use sam_commands::exercises::{Changed, Exercises, Results};
+use sam_commands::exercises::{Changed, Exercises, Groups, Results, Way, Work};
 
 const EXERCISES: &str = "/api/v1/exercises";
 
@@ -153,6 +153,119 @@ async fn a_class_works_on_copies_of_its_own_and_only_the_teacher_sees_them_all()
     crate::team_access::TEST_ON.scope(true, async {
         assert!(ask(&app, &boss, json!({"save": {"id": null, "name": "Exercise 5", "start": "BRIDGE", "answer": null}})).await.unwrap_err().1.contains("Everybody here can open every project"));
     }).await;
+    lab.finish().await;
+}
+
+/// A class of Sam&Sain Cloud: groups with one schedule each, handed in once; who did what; and who may send links.
+#[tokio::test]
+async fn a_class_works_in_groups_and_the_teacher_says_who_sends_links() {
+    let Some(lab) = Lab::new().await else { return };
+    let store = lab.store();
+    store.migrate().await.unwrap();
+    let app = crate::api::router(store.clone());
+    let boss = "c4".repeat(32);
+    seat_admin(&store, &boss, "BRIDGE").await;
+    let client = store.pool().get().await.unwrap();
+    client.batch_execute("SET session_replication_role = replica; DELETE FROM sam_project_memberships; DELETE FROM sam_project_revisions; DELETE FROM sam_projects; SET session_replication_role = origin").await.unwrap();
+    drop(client);
+    crate::class::TEST.scope(Some("Riverside College | Project Planning"), crate::sharing::TEST_OUTSIDE.scope(true, async {
+        for (id, linked) in [("BRIDGE", false), ("ANSWER", true)] { bridge(&store, id, linked).await; }
+        crate::team_access::apply(&store).await.unwrap();
+        let mut tokens = std::collections::BTreeMap::new();
+        for name in ["ana", "bilal", "chen", "dora"] { tokens.insert(name, member(&app, &boss, name, "editor").await); }
+        let (ana, bilal, chen, dora) = (tokens["ana"].clone(), tokens["bilal"].clone(), tokens["chen"].clone(), tokens["dora"].clone());
+        for name in ["Exercise 1", "Exercise 2"] { ask(&app, &boss, json!({"save": {"id": null, "name": name, "start": "BRIDGE", "answer": "ANSWER"}})).await.unwrap(); }
+
+        // What a class is, and what it does not have.
+        let class = listed(&app, &ana).await.0.class.unwrap();
+        assert_eq!((class.mark().as_str(), class.links, class.own_projects), ("Made in class at Riverside College: Project Planning", false, false));
+        for route in ["/api/v1/home", "/api/v1/pool", "/api/v1/standards", "/api/v1/updates", "/api/v1/organization", "/api/v1/table-link", "/api/v1/projects/BRIDGE/owner-link"] {
+            let (status, value) = call(&app, Method::GET, route, Some(&boss), None).await;
+            assert!(status == StatusCode::UNPROCESSABLE_ENTITY && value["message"].as_str().unwrap().contains("this is a class"), "{route}: {status} {value}");
+        }
+
+        // Only the teacher makes groups; a group needs that way of working.
+        assert_eq!(ask(&app, &ana, json!({"way": {"id": 1, "way": "groups"}})).await.unwrap_err().0, StatusCode::FORBIDDEN);
+        assert_eq!(call(&app, Method::GET, "/api/v1/admin/exercises/1/groups", Some(&ana), None).await.0, StatusCode::FORBIDDEN);
+        assert!(ask(&app, &boss, json!({"group": {"id": 1, "account": "ana", "group": 1}})).await.unwrap_err().1.contains("In groups first"));
+        assert!(ask(&app, &boss, json!({"way": {"id": 1, "way": "groups"}})).await.unwrap().message.contains("works alone"));
+        for (who, group) in [("ana", 1), ("bilal", 1), ("chen", 2)] { ask(&app, &boss, json!({"group": {"id": 1, "account": who, "group": group}})).await.unwrap(); }
+        let told = ask(&app, &boss, json!({"group": {"id": 1, "account": "bilal", "group": 1}})).await.unwrap();
+        assert_eq!(told.message, "ana, bilal work in one schedule and hand in together.");
+        let groups = told.groups.unwrap();
+        assert_eq!(groups.members.iter().map(|m| (m.name.as_str(), m.group)).collect::<Vec<_>>(), [("ana", Some(1)), ("bilal", Some(1)), ("chen", Some(2)), ("dora", None)]);
+        assert_eq!(listed(&app, &ana).await.0.exercises[1].with, ["bilal"]);
+
+        // One copy for the group, open to all of them at once, and to nobody else.
+        assert_eq!(ask(&app, &ana, json!({"start": {"id": 1}})).await.unwrap().project.as_deref(), Some("EX1-GROUP1"));
+        assert_eq!(listed(&app, &bilal).await.0.exercises[1].yours.as_ref().unwrap().project, "EX1-GROUP1", "he has it without pressing Start");
+        assert_eq!(ask(&app, &bilal, json!({"start": {"id": 1}})).await.unwrap().project.as_deref(), Some("EX1-GROUP1"));
+        assert_eq!(ask(&app, &dora, json!({"start": {"id": 1}})).await.unwrap().project.as_deref(), Some("EX1-DORA"), "in no group: alone");
+        for (token, sees) in [(&ana, true), (&bilal, true), (&boss, true), (&chen, false), (&dora, false)] { assert_eq!(revision(&app, token, "EX1-GROUP1").await.0 == StatusCode::OK, sees); }
+        assert!(ask(&app, &boss, json!({"way": {"id": 1, "way": "alone"}})).await.unwrap_err().1.contains("has started Exercise 1 already"));
+        let (_, copy) = call(&app, Method::GET, "/api/v1/projects/EX1-GROUP1", Some(&ana), None).await;
+        assert!(copy.to_string().contains("Made in class at Riverside College: Project Planning"), "the copy says where it was made");
+
+        // Both change it, and one hands in for both.
+        link(&app, &ana, "EX1-GROUP1", &[("A1000", "A1010")]).await;
+        link(&app, &bilal, "EX1-GROUP1", &[("A1010", "A1020")]).await;
+        assert!(ask(&app, &chen, json!({"hand_in": {"project": "EX1-GROUP1"}})).await.unwrap_err().1.contains("not an exercise of yours"));
+        assert!(ask(&app, &bilal, json!({"hand_in": {"project": "EX1-GROUP1"}})).await.unwrap().message.starts_with("Handed in for all of you."));
+        assert!(ask(&app, &ana, json!({"hand_in": {"project": "EX1-GROUP1"}})).await.unwrap_err().1.contains("handed in already"));
+        for _ in 0..2 {
+            let all = results(&app, &boss, 1).await;
+            let seen: Vec<_> = all.students.iter().map(|s| (s.name.as_str(), s.group, s.handed_in.is_some(), s.saves)).collect();
+            assert_eq!(seen, [("ana", Some(1), true, 1), ("bilal", Some(1), true, 1), ("chen", Some(2), false, 0), ("dora", None, false, 0)]);
+            for n in [0, 1] { assert_eq!(all.students[n].found.as_ref().unwrap().different.as_ref().unwrap().words(), "nothing"); }
+        }
+        let (status, value) = call(&app, Method::GET, "/api/v1/admin/exercises/1/work/EX1-GROUP1", Some(&boss), None).await;
+        assert_eq!(status, StatusCode::OK, "{value}");
+        let work: Work = serde_json::from_value(value).unwrap();
+        assert_eq!(work.did.iter().map(|d| (d.name.as_str(), d.saves, d.changes > 0)).collect::<Vec<_>>(), [("bilal", 1, true), ("ana", 1, true)], "the newest first, without the copy as it was made");
+        assert_eq!(call(&app, Method::GET, "/api/v1/admin/exercises/1/work/ANSWER", Some(&boss), None).await.0, StatusCode::UNPROCESSABLE_ENTITY, "only copies of the exercise");
+        assert_eq!(call(&app, Method::GET, "/api/v1/admin/exercises/1/work/EX1-GROUP1", Some(&ana), None).await.0, StatusCode::FORBIDDEN);
+
+        // Moved to the other group: out of the one schedule at once.
+        ask(&app, &boss, json!({"group": {"id": 1, "account": "bilal", "group": 2}})).await.unwrap();
+        assert_ne!(revision(&app, &bilal, "EX1-GROUP1").await.0, StatusCode::OK);
+        assert_eq!(ask(&app, &chen, json!({"start": {"id": 1}})).await.unwrap().project.as_deref(), Some("EX1-GROUP2"));
+        assert_eq!(revision(&app, &bilal, "EX1-GROUP2").await.0, StatusCode::OK);
+
+        // The whole class in one, and groups by chance.
+        ask(&app, &boss, json!({"way": {"id": 2, "way": "everybody"}})).await.unwrap();
+        for token in [&dora, &chen] { assert_eq!(ask(&app, token, json!({"start": {"id": 2}})).await.unwrap().project.as_deref(), Some("EX2-CLASS")); }
+        assert!(ask(&app, &chen, json!({"hand_in": {"project": "EX2-CLASS"}})).await.is_ok());
+        ask(&app, &boss, json!({"save": {"id": null, "name": "Exercise 3", "start": "BRIDGE", "answer": null}})).await.unwrap();
+        let mixed: Groups = ask(&app, &boss, json!({"mix": {"id": 3, "size": 2}})).await.unwrap().groups.unwrap();
+        assert!(mixed.way == Way::Groups && mixed.members.iter().all(|m| matches!(m.group, Some(1 | 2))));
+
+        // Links: nobody at first, then whom the teacher lets, and an end to them all when that is taken back.
+        let sharing = "/api/v1/projects/EX1-GROUP2/sharing";
+        let open_link = json!({"link": {"role": "viewer"}});
+        let (status, value) = post(&app, sharing, &chen, open_link.clone()).await;
+        assert!(status == StatusCode::UNPROCESSABLE_ENTITY && value["message"].as_str().unwrap().contains("Your teacher decides"), "{status} {value}");
+        assert_eq!(ask(&app, &chen, json!({"links": {"account": "chen", "on": true}})).await.unwrap_err().0, StatusCode::FORBIDDEN);
+        assert_eq!(ask(&app, &boss, json!({"links": {"account": "chen", "on": true}})).await.unwrap().message, "chen can send links now.");
+        let (status, value) = post(&app, sharing, &chen, open_link).await;
+        assert_eq!(status, StatusCode::OK, "{value}");
+        let token = value["sharing"]["token"].as_str().unwrap().to_owned();
+        assert_eq!(call(&app, Method::POST, "/api/v1/session/link", None, Some(json!({"token": token}))).await.0, StatusCode::OK);
+        // Not a way round the groups: another student only looks at it with the link, and nobody of the class is added by name.
+        let (status, opened) = post(&app, "/api/v1/links/open", &ana, json!({"token": token})).await;
+        assert!(status == StatusCode::OK && opened["role"] != "editor", "{opened}");
+        let (status, value) = post(&app, sharing, &chen, json!({"add": {"who": "dora", "role": "editor"}})).await;
+        assert!(status == StatusCode::UNPROCESSABLE_ENTITY && value["message"].as_str().unwrap().contains("who works together"), "{value}");
+        assert!(ask(&app, &boss, json!({"links": {"account": null, "on": false}})).await.unwrap().message.starts_with("Nobody in the class"));
+        assert_ne!(call(&app, Method::POST, "/api/v1/session/link", None, Some(json!({"token": token}))).await.0, StatusCode::OK, "the link has stopped");
+        assert_ne!(revision(&app, &ana, "EX1-GROUP2").await.0, StatusCode::OK, "whoever came by it no longer has the project");
+
+        // Projects of their own only when the teacher allows them.
+        assert!(!listed(&app, &ana).await.0.class.unwrap().own_projects);
+        assert!(ask(&app, &boss, json!({"own_projects": {"on": true}})).await.unwrap().exercises.class.unwrap().own_projects);
+    })).await;
+    // Anywhere else there is nothing of a class.
+    assert!(listed(&app, &boss).await.0.class.is_none());
+    assert!(ask(&app, &boss, json!({"links": {"account": null, "on": true}})).await.unwrap_err().1.contains("server of a class"));
     lab.finish().await;
 }
 

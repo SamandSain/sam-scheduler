@@ -286,6 +286,7 @@ pub mod global_change_expr;
 pub mod thresholds;
 
 pub mod summaries;
+pub mod task_sheet;
 pub mod tracking_layout;
 
 pub mod recent;

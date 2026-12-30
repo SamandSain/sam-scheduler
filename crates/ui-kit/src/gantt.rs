@@ -24,7 +24,7 @@ fn extra_cell_text_id() -> egui::Id {
 fn sams_words(column: sam_domain::layouts::ActivityColumn) -> bool {
     use sam_domain::layouts::ActivityColumn as C;
     matches!(column, C::Status | C::ActivityType | C::DurationType | C::HasExternalRelationships | C::BlProjectMatch | C::Bl1Match | C::Bl2Match | C::Bl3Match
-        | C::NewFeedback | C::LevelingPriority | C::AutoComputeActuals | C::LongestPath | C::Critical | C::PrimaryConstraint | C::SecondaryConstraint | C::ProjectStatus)
+        | C::NewFeedback | C::TaskMode | C::LevelingPriority | C::AutoComputeActuals | C::LongestPath | C::Critical | C::PrimaryConstraint | C::SecondaryConstraint | C::ProjectStatus)
 }
 
 /// The app hands the table its function for those columns once a frame; with none handed over the cells stay blank (the
@@ -185,6 +185,14 @@ pub struct Rows {
     pub view: ViewCache,
     pub items: Vec<Row>,
     pub links: Vec<(String, String)>,
+    /// Which ends each link joins, by its place in `links`; a link without an entry runs from finish to start.
+    pub link_ends: Vec<crate::task_sheet::Ends>,
+    /// For a layout with `task_list`: the number of each summary row, as the outline counts it (task_sheet::outline).
+    pub outline: BTreeMap<String, String>,
+    /// For bars with their resources beside them, and for `task_bars`: the names, the share done (0 to 1) and the deadlines by activity ID.
+    pub resources: BTreeMap<String, String>,
+    pub done: BTreeMap<String, f64>,
+    pub deadlines: BTreeMap<String, String>,
     /// Links that drive their successor (predecessor ID, successor ID), and whether the schedule
     /// says which links drive at all; when it does not, every line is drawn alike.
     pub driving: std::collections::BTreeSet<(String, String)>,
@@ -701,6 +709,7 @@ pub fn from_state(state: &ProjectState) -> Rows {
 .iter()
 .map(|r| (r.predecessor.clone(), r.successor.clone()))
 .collect();
+    out.link_ends = d.input.relationships.iter().map(|r| crate::task_sheet::Ends::of(&r.relationship_type)).collect();
     if let Some(calc) = state.display_calculation() {
         for a in &calc.activities {
             if let Some(v) = a.values.get(sam_engine::compat::driving_flag::DRIVING_PREDS_KEY) {
@@ -858,6 +867,7 @@ fn row_tint(
         if let Some(colour) = group.and_then(|g| g.band.as_deref()).and_then(parse) {
             return Some(colour);
         }
+        if report.layout.table.task_list { return None; }
         // No colour chosen: SAM's own colour of the level (or of the WBS depth), one per level as the reference colours its
         // levels.
         return Some(default_band(group.map_or(row.depth, |g| g.level)));
@@ -973,7 +983,7 @@ pub fn layout_rows(source: &Rows, report: &sam_commands::ActivityReport) -> Rows
         }
         for (path, template) in groups {
             let mut group = template.clone();
-            if activities.contains_key(template.id.as_str()) {
+            if !report.layout.table.task_list && activities.contains_key(template.id.as_str()) {
                 // r28 walk A1: the band names the element by its WBS path as a scheduler reads it, the project's ID first and
                 // the codes joined by dots ("MGCC.2 · Procurement"); the project's own node showed its internal ID ("ROOT / 2").
                 // Each element by its own part of its code: whole codes said every step twice ("S27-01.ROOT.1.ROOT.1.1").
@@ -1029,9 +1039,12 @@ pub fn layout_rows(source: &Rows, report: &sam_commands::ActivityReport) -> Rows
             total_float: FloatValue::NotAggregated,
         });
     }
+    let (items, outline) = if report.layout.table.task_list && report.group_rows.is_empty() { crate::task_sheet::outline(items) } else { (items, BTreeMap::new()) };
     Rows {
         items,
+        outline,
         links: source.links.clone(),
+        link_ends: source.link_ends.clone(),
         driving: source.driving.clone(),
         driving_known: source.driving_known,
         data_date: source.data_date.clone(),
@@ -1072,6 +1085,65 @@ fn span_of(rows: &[sam_commands::ActivityReportRow], by_id: &BTreeMap<&str, &Row
         found.iter().filter(|r| !r.finish.is_empty()).map(|r| r.finish.clone()).max().unwrap_or_default(),
 )
 }
+/// How far each level of the outline stands in, in points.
+const SHEET_INDENT: f32 = 14.;
+
+/// A cell of an activity in the table of Microsoft Project, or None where it reads as everywhere else. Every task has both its dates
+/// there, a milestone too, whose other date a report leaves out.
+pub fn sheet_cell(column: sam_domain::layouts::ActivityColumn, cell: &sam_commands::ReportCell, row: &Row, span: Option<[i64; 4]>) -> Option<String> {
+    use sam_domain::layouts::ActivityColumn as C;
+    let own = cell.value.as_deref().unwrap_or_default();
+    let value = match column {
+        C::Start if own.is_empty() => row.start.as_str(),
+        C::Finish if own.is_empty() => row.finish.as_str(),
+        _ => own,
+    };
+    crate::task_sheet::cell_text(column, value, span)
+}
+
+/// A cell of a summary there: its number, its name, and what its rows come to.
+pub fn sheet_band_cell(column: sam_domain::layouts::ActivityColumn, row: &Row, numbers: &BTreeMap<String, String>, total: Option<&str>) -> String {
+    use sam_domain::layouts::{ActivityColumn as C, ColumnKind};
+    match column {
+        C::Id => numbers.get(&row.id).cloned().unwrap_or_default(),
+        C::Name => row.name.clone(),
+        C::TaskMode => "Auto Scheduled".to_owned(),
+        _ => match (total, column.kind()) {
+            (Some(total), ColumnKind::Date | ColumnKind::Hours) => crate::task_sheet::cell_text(column, total, None).unwrap_or_default(),
+            (Some(total), _) => group_total_text(column, total, None),
+            (None, _) => String::new(),
+        },
+    }
+}
+
+/// The signs of a cell side by side in its middle, their words as its hint.
+fn paint_signs(ui: &mut egui::Ui, cell: Rect, column: sam_domain::layouts::ActivityColumn, words: &str, id: egui::Id) {
+    let signs = crate::task_sheet::signs(column, words);
+    if signs.is_empty() { return; }
+    let (size, gap) = (14f32.min(cell.height() - 4.), 2.);
+    let painter = ui.painter().with_clip_rect(ui.clip_rect().intersect(cell));
+    let whole = signs.len() as f32 * (size + gap) - gap;
+    let mut x = (cell.center().x - whole / 2.).max(cell.left() + 2.);
+    for sign in &signs {
+        let corner = Pos2::new(x, cell.center().y - size / 2.);
+        for (points, [r, g, b]) in sign {
+            painter.add(egui::Shape::convex_polygon(points.iter().map(|p| corner + Vec2::new(p[0], p[1]) * size).collect(), Color32::from_rgb(*r, *g, *b), Stroke::NONE));
+        }
+        x += size + gap;
+    }
+    let said = words.split(", ").map(|word| crate::lang::word(word).into_owned()).collect::<Vec<_>>().join(", ");
+    ui.interact(cell, id, egui::Sense::hover()).with_hint(said);
+}
+
+/// The blue "i" that heads the column of the signs.
+fn paint_information(painter: &egui::Painter, center: Pos2) {
+    let ([r, g, b], parts) = crate::task_sheet::information();
+    painter.circle_filled(center, 8., Color32::from_rgb(r, g, b));
+    for (points, [r, g, b]) in parts {
+        painter.add(egui::Shape::convex_polygon(points.iter().map(|p| center + Vec2::new(p[0] - 0.5, p[1] - 0.5) * 16.).collect(), Color32::from_rgb(r, g, b), Stroke::NONE));
+    }
+}
+
 /// Paints one planned bar shape of a row (`gantt_bars::plan_row`) in the row's rectangle: the bar, marker or Bar
 /// Style parts and its labels. Returns the x just after the drawn shape (where a notebook box goes). Shared by the
 /// Gantt chart and the planner table's chart column.
@@ -1188,6 +1260,10 @@ pub fn show_layout(
     use sam_commands::ReportCellBasis as B;
     use sam_domain::layouts::ActivityColumn as C;
     use crate::cell_edit::{Column as K, Table as T};
+    // The table and chart as Microsoft Project shows them (task_sheet.rs): the names of summaries stand in the Name column, in their
+    // outline, and every cell reads as there.
+    let sheet = report.is_some_and(|r| r.layout.table.task_list);
+    let name_col = report.filter(|_| sheet).and_then(|r| r.layout.columns.iter().position(|c| *c == C::Name)).unwrap_or(0);
     let mut custom_cols = vec![0.];
     if let Some(report) = report {
         for col in &report.layout.columns {
@@ -1201,7 +1277,7 @@ pub fn show_layout(
         // five-character ID under three bands was cut ("A30..."). It is never narrower than its deepest ID needs.
         if report.layout.columns.first() == Some(&C::Id) && custom_cols.len() > 1 {
             let (depth, chars) = rows.items.iter().filter(|r| !r.group).fold((0usize, 0usize), |(d, c), r| (d.max(r.depth.min(5)), c.max(r.id.chars().count())));
-            let needed = 6. + 12. * depth as f32 + 30. + chars as f32 * 7.5 + 10.;
+            let needed = if sheet { 12. + chars as f32 * 8. } else { 6. + 12. * depth as f32 + 30. + chars as f32 * 7.5 + 10. };
             if needed > custom_cols[1] {
                 let extra = needed - custom_cols[1];
                 for x in custom_cols.iter_mut().skip(1) {
@@ -1317,6 +1393,10 @@ pub fn show_layout(
     // chart where it always was.
     let avail = ui.available_width();
     let pane = if show_chart && report.is_some() { table.min((avail - CHART_MIN).max(160.)) } else { table };
+    // Microsoft Project parts its table from its chart after Finish; the columns behind it scroll. Where there is room for all of them
+    // and a wide chart too, all are shown.
+    let to_finish = report.filter(|_| sheet && show_chart && avail - table < avail * 0.45).and_then(|r| r.layout.columns.iter().position(|c| *c == C::Finish)).map(|at| cols[at + 1 + usize::from(line_numbers)]);
+    let pane = to_finish.map_or(pane, |x| x.min(pane));
     let pane_id = ui.make_persistent_id("schedule-table-pane-offset");
     // The offset the scroll area itself kept last frame (already within its range). Capping it at table - pane fought
     // the area's own range, which the rows' solid vertical scroll bar widens by its width: the area settled at 296
@@ -1357,6 +1437,9 @@ pub fn show_layout(
             // A layout's own column title (Edit Column) wins over the short screen labels.
             r.layout.columns.iter().map(|c| match (r.layout.table.titles.get(c), c) {
                 (Some(title), _) => title.as_str(),
+                // Its heading is the sign itself, drawn over it.
+                (None, C::Indicators) if sheet => "",
+                (None, C::TaskMode) if sheet => "Task\nMode",
                 (None, C::TotalFloatHours) => "Total Float",
                 (None, C::OriginalDurationHours) => "Original\nDuration",
                 (None, C::RemainingDurationHours) => "Remaining\nDuration",
@@ -1585,6 +1668,12 @@ pub fn show_layout(
                     ui.painter().with_clip_rect(clip.intersect(ui.clip_rect())).galley(Pos2::new(x + 3., top), galley, INK);
                 }
             }
+            if let Some(at) = report.filter(|_| sheet).and_then(|r| r.layout.columns.iter().position(|c| *c == C::Indicators)) {
+                let (l, r) = (header.left() + cols[at + usize::from(line_numbers)], header.left() + cols[at + 1 + usize::from(line_numbers)]);
+                let mut clip = ui.clip_rect();
+                if pane < table { clip = clip.intersect(Rect::everything_left_of(header.left() + chart_at)); }
+                paint_information(&ui.painter().with_clip_rect(clip), Pos2::new((l + r) / 2., header.center().y));
+            }
             crate::table::header_frozen(ui, header, cols, headers, frozen_cols, shift);
             if activities || projects || wbs {
                 let header_response = ui.interact(header, ui.scope_id().with("schedule-header-menu"), egui::Sense::click()).accessible_name(tr("Column headers"));
@@ -1652,10 +1741,17 @@ pub fn show_layout(
                         } else {
                             row.id == selected
                         };
+                        if sheet && !picked {
+                            // White rows without stripes or bands, the row numbers on the headings' grey.
+                            ui.painter().rect_filled(rect, 0., crate::theme::CANVAS);
+                            let number = usize::from(line_numbers);
+                            let id = Rect::from_min_max(Pos2::new(rect.left() + cols[number], rect.top()), Pos2::new(rect.left() + cols[number + 1], rect.bottom()));
+                            ui.painter().rect_filled(id, 0., crate::theme::HEAD);
+                        }
                         if let Some(back) = table_back.filter(|_| !picked) {
                             ui.painter().rect_filled(Rect::from_min_max(rect.left_top(), Pos2::new(rect.left() + chart_at, rect.bottom())), 0., back);
                         }
-                        if let Some(color) = tint {
+                        if let Some(color) = tint.filter(|_| !(sheet && picked)) {
                             ui.painter().rect_filled(rect, 0., color);
                             // The row's rule stays visible over a band's colour.
                             let y = rect.bottom() - 0.5;
@@ -1728,7 +1824,11 @@ pub fn show_layout(
 .iter()
 .enumerate()
 .map(|(i, column)| {
-                                        if i == 0 {
+                                        if sheet {
+                                            let totals = heading.map(|g| &g.totals).or_else(|| report.wbs_bands.get(&row.id).map(|b| &b.totals))
+.or_else(|| report.grand_totals.as_ref().filter(|_| row.id == GRAND_TOTAL_ID).map(|b| &b.totals));
+                                            sheet_band_cell(*column, row, &rows.outline, totals.and_then(|t| t.get(i).cloned().flatten()).as_deref())
+                                        } else if i == 0 {
                                             row.name.clone()
                                         } else if let Some(g) = heading {
                                             g.totals.get(i).cloned().flatten().map_or_else(String::new, |t| {
@@ -1761,6 +1861,7 @@ pub fn show_layout(
 .iter()
 .zip(&report.layout.columns)
 .map(|(cell, col)| match col {
+                                        _ if sheet && let Some(text) = sheet_cell(*col, cell, row, span) => text,
                                         C::Start | C::Finish => cell
 .value
 .as_ref()
@@ -1827,14 +1928,20 @@ pub fn show_layout(
                         }
                         let group_toggle = |ui: &mut egui::Ui, shift: f32| -> bool {
                             let collapsed = collapsed_groups.contains(&row.id);
-                            let button = egui::Rect::from_min_size(egui::pos2(rect.left() + shift + cols[usize::from(line_numbers)] + 3. + (row.depth.min(5) * 12) as f32, rect.top() + 3.), egui::vec2(18., row_h - 6.));
+                            let (step, most) = if sheet { (SHEET_INDENT, 12) } else { (12., 5) };
+                            let button = egui::Rect::from_min_size(egui::pos2(rect.left() + shift + cols[name_col + usize::from(line_numbers)] + 3. + row.depth.min(most) as f32 * step, rect.top() + 3.), egui::vec2(18., row_h - 6.));
                             ui.put(egui::Rect::from_center_size(button.center(), egui::vec2(16., 16.)), crate::theme::TreeToggle::new(collapsed))
 .with_hint(if collapsed { "Expand group" } else { "Collapse group" }).clicked()
                         };
                         let mut toggle_group = false;
-                        if activities && row.group && frozen == 0 {
+                        if activities && row.group && frozen <= name_col {
+                            // Of a sheet the arrow stands in the Name column, which ends where the chart begins.
+                            let clip = ui.clip_rect();
+                            if sheet && pane < table { ui.set_clip_rect(clip.intersect(Rect::everything_left_of(rect.left() + chart_at))); }
                             toggle_group = group_toggle(ui, 0.);
+                            ui.set_clip_rect(clip);
                         }
+                        let row_id = response.id;
                         let draw_cell = |ui: &mut egui::Ui, col: usize, shift: f32| {
                             // A date or float cell with no value (nothing scheduled for the row yet) shows a dash, not a blank.
                             let dash = "\u{2013}".to_string();
@@ -1843,15 +1950,24 @@ pub fn show_layout(
                             let is_float = report.map_or(col == FLOAT_COLUMN, |r| {
                                 r.layout.columns.get(col) == Some(&C::TotalFloatHours)
                             }) && !row.group;
-                            let mut indent = if col == 0 {
+                            let mut indent = if sheet {
+                                // A task stands under the words of its summary, beside the summary's arrow.
+                                if col == name_col { row.depth.min(12) as f32 * SHEET_INDENT + 18. } else { 0. }
+                            } else if col == 0 {
                                 (row.depth.min(5) * 12) as f32 + if activities && row.group { 20. } else { 0. }
                             } else {
                                 0.
                             };
+                            if let Some(column) = report.filter(|_| sheet).and_then(|r| r.layout.columns.get(col)).filter(|c| matches!(c, C::Indicators | C::TaskMode)) {
+                                let number = usize::from(line_numbers);
+                                let cell = Rect::from_min_max(Pos2::new(rect.left() + shift + cols[col + number], rect.top()), Pos2::new(rect.left() + shift + cols[col + 1 + number], rect.bottom()));
+                                paint_signs(ui, cell, *column, text, row_id.with(("sheet-sign", col)));
+                                return;
+                            }
                             // The row's type icon leads its first column (DESIGN-MEMORY.md "Look"): EPS and project
                             // in the Projects window; project, WBS, task, critical task and milestone in Activities.
                             // The Projects window's Show Icons (its saved look; on until one says otherwise as expected).
-                            if col == 0 && (activities || (projects && projects_look.as_ref().is_none_or(|t| t.show_icons))) {
+                            if col == 0 && !sheet && (activities || (projects && projects_look.as_ref().is_none_or(|t| t.show_icons))) {
                                 use crate::icons::IconId as I;
                                 let icon = if projects {
                                     Some(if row.group { I::RowEps } else { I::RowProject })
@@ -1933,13 +2049,13 @@ pub fn show_layout(
                             };
                             // Edit Column alignment (UI-04); group headings keep reading from the left.
                             let align = report
-.filter(|_| !row.group)
+.filter(|_| !row.group || sheet)
 .and_then(|r| r.layout.columns.get(col).map(|c| r.layout.table.align_of(*c)))
 .unwrap_or_default();
                             // A group heading or WBS band runs on over the empty cells to its right, as the standard band
                             // titles do.
                             let mut last = col + 1;
-                            if col == 0 && row.group {
+                            if col == 0 && row.group && !sheet {
                                 while last < texts.len() && texts[last].is_empty() {
                                     last += 1;
                                 }
@@ -1967,8 +2083,23 @@ pub fn show_layout(
                             draw_cell(ui, col, 0.);
                         }
                         ui.set_clip_rect(row_clip);
+                        if sheet {
+                            // Thin lines part the columns.
+                            let lines = ui.painter().with_clip_rect(row_clip.intersect(Rect::everything_left_of(rect.left() + chart_at)));
+                            for (k, x) in cols.iter().enumerate().skip(1) {
+                                let color = if k == 1 + usize::from(line_numbers) { BORDER } else { crate::gantt_bars::parse_color(sam_domain::task_sheet::GRID) };
+                                lines.line_segment([Pos2::new(rect.left() + x, rect.top()), Pos2::new(rect.left() + x, rect.bottom())], Stroke::new(1., color));
+                            }
+                            // And the rows, in the table alone.
+                            lines.line_segment([Pos2::new(rect.left(), rect.bottom() - 0.5), Pos2::new(rect.left() + cols[cols.len() - 1], rect.bottom() - 0.5)], Stroke::new(1., crate::gantt_bars::parse_color(sam_domain::task_sheet::GRID)));
+                        }
+                        if gantt.task_bars && let Some((a, start)) = first.filter(|_| show_chart).zip(index.first) {
+                            // A line where the project starts; Project draws none at the status date.
+                            let x = rect.left() + crate::gantt_bars::x_of(a, days, chart_at, chart_end, start);
+                            ui.painter().line_segment([Pos2::new(x, rect.top()), Pos2::new(x, rect.bottom())], Stroke::new(1., crate::gantt_bars::parse_color(sam_domain::task_sheet::START_LINE)));
+                        }
                         // The data date line is drawn under the bars and their labels, so no label is split by it. It is in Bar Chart Options' style, width and colour.
-                        if let Some(x) = xdate(&rows.data_date) {
+                        if let Some(x) = xdate(&rows.data_date).filter(|_| !gantt.task_bars) {
                             let o = &gantt.options;
                             let color = crate::compat_pickers::parse_hex(&o.data_date_color).map_or(COPPER, crate::compat_pickers::rgb);
                             crate::bar_chart_options::stroke_line(
@@ -2130,7 +2261,7 @@ pub fn show_layout(
                             for col in 0..frozen.min(texts.len()) {
                                 draw_cell(ui, col, shift);
                             }
-                            if activities && row.group {
+                            if activities && row.group && frozen > name_col {
                                 toggle_group = group_toggle(ui, shift);
                             }
                         }
@@ -2215,13 +2346,27 @@ pub fn show_layout(
                     // On a double-click the lines drawn this frame are kept, to find the one clicked (gantt_link.rs).
                     let double = activities && show_chart && ui.input(|i| i.pointer.button_double_clicked(egui::PointerButton::Primary));
                     let drawn = std::cell::RefCell::new(Vec::new());
-                    let draw_link = |pi: usize, si: usize, pred: &str, succ: &str| {
+                    let draw_link = |k: usize, pi: usize, si: usize, pred: &str, succ: &str| {
+                        let ends = rows.link_ends.get(k).copied().unwrap_or_default();
+                        let (from, to) = (index.dates[pi], index.dates[si]);
+                        let (from, to) = if gantt.task_bars { (if ends.from_finish { from.1 } else { from.0 }, if ends.to_start { to.0 } else { to.1 }) } else { (from.1, to.0) };
                         if let (Some(x1), Some(x2)) = (
-                            first.filter(|_| show_chart).zip(index.dates[pi].1).map(|(a, b)| crate::gantt_bars::x_of(a, days, chart_at, chart_end, b)),
-                            first.filter(|_| show_chart).zip(index.dates[si].0).map(|(a, b)| crate::gantt_bars::x_of(a, days, chart_at, chart_end, b)),
+                            first.filter(|_| show_chart).zip(from).map(|(a, b)| crate::gantt_bars::x_of(a, days, chart_at, chart_end, b)),
+                            first.filter(|_| show_chart).zip(to).map(|(a, b)| crate::gantt_bars::x_of(a, days, chart_at, chart_end, b)),
 ) {
                             let p = Pos2::new(left + x1, top + pi as f32 * row_h + row_h / 2.);
                             let s = Pos2::new(left + x2, top + si as f32 * row_h + row_h / 2.);
+                            if gantt.task_bars {
+                                // Onto a milestone at its middle, onto a bar just inside its start.
+                                let onto = if items.at(si).milestone { s.x - 3. } else { s.x };
+                                let link = crate::task_sheet::drop_link([p.x, p.y], [onto, s.y], ends, row_h, 6., 5.);
+                                let points: Vec<Pos2> = link.line.iter().map(|q| Pos2::new(q[0], q[1])).collect();
+                                let blue = crate::gantt_bars::parse_color(sam_domain::task_sheet::LINK);
+                                if double { drawn.borrow_mut().push((points.clone(), pred.to_owned(), succ.to_owned())); }
+                                painter.add(egui::Shape::line(points, Stroke::new(1., blue)));
+                                painter.add(egui::Shape::convex_polygon(link.head.iter().map(|q| Pos2::new(q[0], q[1])).collect(), blue, Stroke::NONE));
+                                return;
+                            }
                             let elbow = (p.x + 6.).min(s.x - 4.);
                             let points =
                                 vec![p, Pos2::new(elbow, p.y), Pos2::new(elbow, s.y), s];
@@ -2245,11 +2390,11 @@ pub fn show_layout(
                             for i in lines.drawn_for(&range) {
                                 let (pi, si, k) = lines.ends[i as usize];
                                 let (pred, succ) = &rows.links[k as usize];
-                                draw_link(pi as usize, si as usize, pred, succ);
+                                draw_link(k as usize, pi as usize, si as usize, pred, succ);
                             }
                         } else {
                             let row_of = |id: &str| index.row_of.get(id).or_else(|| hidden_band.get(id).and_then(|band| index.row_of.get(*band))).map(|&i| i as usize);
-                            for (pred, succ) in &rows.links {
+                            for (k, (pred, succ)) in rows.links.iter().enumerate() {
                                 if hidden_band.get(pred.as_str()).is_some_and(|b| hidden_band.get(succ.as_str()) == Some(b)) {
                                     continue;
                                 }
@@ -2257,7 +2402,7 @@ pub fn show_layout(
                                     if (pi < range.start && si < range.start) || (pi >= range.end && si >= range.end) {
                                         continue;
                                     }
-                                    draw_link(pi, si, pred, succ);
+                                    draw_link(k, pi, si, pred, succ);
                                 }
                             }
                         }

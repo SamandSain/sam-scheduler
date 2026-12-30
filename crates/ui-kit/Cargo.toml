@@ -18,6 +18,8 @@ sam-lang.workspace = true
 # The desktop keeps today's windowing features through the workspace entry.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 eframe.workspace = true
+# The local time (date_picker.rs); the browser asks its page.
+chrono = { workspace = true, features = ["clock"] }
 
 # The browser needs a renderer named (eframe refuses to build for the web without one); the web app adds the fonts.
 [target.'cfg(target_arch = "wasm32")'.dependencies]

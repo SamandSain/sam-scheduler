@@ -34,7 +34,12 @@ pub(crate) struct WorkspaceReport {
     pub builtin: String,
     /// The standard Report Scope of a built-in report; a project's own report is "Project".
     pub scope: String,
+    /// A built-in report on the people of a company's server and their rights.
+    pub people: bool,
 }
+
+/// The reports `sam_commands::compat_builtin_reports::lists_people` says yes to, without reading each one's layout with every frame.
+const PEOPLE: [&str; 4] = ["GS-01", "GS-02", "GS-03", "OB-01"];
 
 impl WorkspaceReport {
     /// The definitions of one project, in name order.
@@ -64,6 +69,7 @@ impl WorkspaceReport {
                 title: r.name.clone(),
                 name: r.name,
                 group: r.group.join(sam_domain::reports::GROUP_SEPARATOR),
+                people: PEOPLE.contains(&r.id.as_str()),
                 builtin: r.id,
                 scope: r.scope,
             })
@@ -349,7 +355,9 @@ impl App {
         if let (Some(id), Some(s)) = (open, self.session.as_ref()) {
             out.extend(WorkspaceReport::of(&id, s.report_definitions()));
         }
-        out.extend(WorkspaceReport::builtins());
+        // The reports on people and their rights need a company's server.
+        let company = self.lan.active() && !crate::menus::browser();
+        out.extend(WorkspaceReport::builtins().into_iter().filter(|r| company || !r.people));
         out
     }
 
@@ -361,7 +369,8 @@ impl App {
             return Err("Choose a file name for the report.".into());
         }
         // Run it, then write it through the one file writer: a new file on the desktop, a download in the browser.
-        let out = session.run_builtin_report(&run.id, crate::date_picker::local_today())?;
+        let company = if sam_commands::compat_builtin_reports::lists_people(&run.id) { Some(crate::global_security_ui::saved(self)?) } else { None };
+        let out = session.run_builtin_report_for(&run.id, crate::date_picker::local_today(), company.as_ref())?;
         crate::files::write_new_io(path, if run.html { &out.html } else { &out.text }).map_err(|e| format!("Cannot create {path}: {e}"))?;
         Ok(if out.records == 1 { format!("{} written to {path} (1 record).", out.name) } else { format!("{} written to {path} ({} records).", out.name, out.records) })
     }

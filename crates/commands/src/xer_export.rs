@@ -17,6 +17,9 @@ pub enum Mode {
     Inputs,
 }
 
+/// The day an export carries when nobody names another.
+pub fn today() -> String { chrono::Local::now().format("%Y-%m-%d").to_string() }
+
 #[derive(Debug, Serialize)]
 pub struct Preview {
     pub approval_sha256: String,

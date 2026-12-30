@@ -52,6 +52,7 @@ fn calendar() -> Option<Calendar> { CALENDAR.with(std::cell::Cell::get) }
 
 /// The dates SAM writes into sentences and reports ("02-Mar-26") read in this calendar from now on; None: as they are.
 pub fn show_days_in(other: Option<Calendar>) {
+    if other.is_some() { let _ = OWN_FROM.set(english); }
     #[cfg(not(any(test, feature = "test-state")))]
     { *CALENDAR.write().unwrap_or_else(PoisonError::into_inner) = other; }
     #[cfg(any(test, feature = "test-state"))]
@@ -62,22 +63,57 @@ pub fn show_days_in(other: Option<Calendar>) {
     }
 }
 
+#[cfg(not(any(test, feature = "test-state")))]
+static SIGNED: RwLock<Option<String>> = RwLock::new(None);
+#[cfg(any(test, feature = "test-state"))]
+thread_local! {
+    static SIGNED: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+}
+
+/// What stands at the foot of every page SAM prints or writes from now on, beside its own words: "Made in class at Riverside College: Project
+/// Planning". None: nothing, as everywhere but in a class.
+pub fn sign_with(words: Option<String>) {
+    #[cfg(not(any(test, feature = "test-state")))]
+    { *SIGNED.write().unwrap_or_else(PoisonError::into_inner) = words; }
+    #[cfg(any(test, feature = "test-state"))]
+    SIGNED.with(|now| *now.borrow_mut() = words);
+}
+
+pub fn signature() -> Option<String> {
+    #[cfg(not(any(test, feature = "test-state")))]
+    { SIGNED.read().unwrap_or_else(PoisonError::into_inner).clone() }
+    #[cfg(any(test, feature = "test-state"))]
+    SIGNED.with(|now| now.borrow().clone())
+}
+
+/// A finished HTML page with the signature at its foot.
+pub fn signed_html(page: String) -> String {
+    let Some(words) = signature() else { return page };
+    let line = format!("<p style=\"color:#5b6b78;font-size:11px\">{}</p></body>", words.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;"));
+    match page.rfind("</body>") { Some(at) => format!("{}{line}{}", &page[..at], &page[at + "</body>".len()..]), None => page }
+}
+
 /// Whether dates are shown in another calendar than the Gregorian one: the Persian one, the only other SAM has.
 pub fn persian_days() -> bool { calendar().is_some() }
 
 /// The English sentences as a language of their own, for English with another calendar: only so is it known which part of a sentence is
 /// a date of SAM's and which a name a person typed. Taken from the texts of a packed language; the browser has none packed.
 static OWN: OnceLock<Option<&'static Words>> = OnceLock::new();
+/// Where they come from; known once another calendar was chosen. A program that never chooses one (the server) then does not carry the
+/// thirteen languages in it, 8 MB, only because it writes sentences.
+static OWN_FROM: OnceLock<fn() -> Option<&'static Words>> = OnceLock::new();
+
+fn english() -> Option<&'static Words> {
+    let any = LANGUAGES.iter().find(|l| !l.packed.is_empty())?.text();
+    let own: String = any.replace("\r\n", "\n").split("\n\n").filter_map(|entry| entry.lines().find(|l| !l.starts_with("# name: ") && !l.is_empty())).map(|l| format!("{l}\n{l}\n\n")).collect();
+    Some(&*Box::leak(Box::new(Words::from_text("en", &own))))
+}
 
 /// The words sentences are looked up in: the language's, or the English ones when only the dates change.
 fn sayers() -> Option<&'static Words> {
     words().or_else(|| {
         calendar()?;
-        *OWN.get_or_init(|| {
-            let any = LANGUAGES.iter().find(|l| !l.packed.is_empty())?.text();
-            let own: String = any.replace("\r\n", "\n").split("\n\n").filter_map(|entry| entry.lines().find(|l| !l.starts_with("# name: ") && !l.is_empty())).map(|l| format!("{l}\n{l}\n\n")).collect();
-            Some(&*Box::leak(Box::new(Words::from_text("en", &own))))
-        })
+        *OWN.get_or_init(|| OWN_FROM.get().and_then(|from| from()))
     })
 }
 
@@ -151,6 +187,12 @@ impl Language {
 
 /// The code of the language SAM speaks.
 pub fn spoken() -> &'static str { words().map_or("en", |w| w.code) }
+
+/// The language spoken is read from right to left.
+pub fn from_the_right() -> bool { spoken() == "fa" }
+
+/// What the `<html...>` of a page SAM writes says about its language: `lang="de"`, and that it starts at the right in Persian.
+pub fn html_language() -> String { format!("lang=\"{}\"{}", spoken(), if from_the_right() { " dir=\"rtl\"" } else { "" }) }
 
 /// The language of this build for a computer set to `locale` ("fr-CA", "pt_BR.UTF-8"): the same region first, then the same
 /// language; English when there is none.

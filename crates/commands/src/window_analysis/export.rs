@@ -326,8 +326,8 @@ pub fn to_html(r: &Report) -> String {
     let title = trs(format!("Window Analysis: {}", if r.name.is_empty() { &r.project_name } else { &r.name }));
     let _ = write!(
         o,
-        "<!doctype html><html lang=\"{}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{}</title><style>body{{font-family:Segoe UI,Arial,sans-serif;margin:24px;color:#1b1b1b}}table{{border-collapse:collapse;margin:8px 0 18px;font-size:13px}}th,td{{border:1px solid #bbb;padding:3px 7px;text-align:left}}th{{background:#e8ecf1}}h1{{font-size:22px}}h2{{font-size:17px;margin-top:26px}}h3{{font-size:14px}}.note{{color:#444;font-size:13px}}</style></head><body><h1>{}</h1>",
-        sam_lang::spoken(),
+        "<!doctype html><html {}><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{}</title><style>body{{font-family:Segoe UI,Arial,sans-serif;margin:24px;color:#1b1b1b}}table{{border-collapse:collapse;margin:8px 0 18px;font-size:13px}}th,td{{border:1px solid #bbb;padding:3px 7px;text-align:start}}svg{{direction:ltr}}th{{background:#e8ecf1}}h1{{font-size:22px}}h2{{font-size:17px;margin-top:26px}}h3{{font-size:14px}}.note{{color:#444;font-size:13px}}</style></head><body><h1>{}</h1>",
+        sam_lang::html_language(),
         esc(&title),
         esc(&title)
 );
@@ -429,7 +429,7 @@ pub fn to_html(r: &Report) -> String {
         let _ = write!(o, "<li>{}</li>", esc(&told(n)));
     }
     o.push_str("</ul></body></html>");
-    o
+    sam_lang::signed_html(o)
 }
 
 /// Write the report as JSON to a new file.

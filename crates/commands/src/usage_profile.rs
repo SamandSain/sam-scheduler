@@ -6,8 +6,7 @@ pub fn role_limits(
     request: &sam_domain::usage_grid::Request,
     source: sam_domain::user_preferences::RoleLimitSource,
 ) -> Result<crate::usage_grid::role_limits::RoleLimits, String> {
-    let shown = crate::resource_copy::view_document(doc);
-    crate::usage_grid::role_limits::report(shown.as_ref(), request, source)
+    crate::resource_copy::calculate(doc, |doc| crate::usage_grid::role_limits::report(doc, request, source))
 }
 pub fn report(doc: &ProjectDocument, request: &ProfileRequest) -> Result<Profile, String> {
     report_with(doc, request, sam_domain::user_preferences::RoleLimitSource::default())
@@ -20,8 +19,9 @@ pub fn report_with(
     request: &ProfileRequest,
     source: sam_domain::user_preferences::RoleLimitSource,
 ) -> Result<Profile, String> {
-    let shown = crate::resource_copy::view_document(doc);
-    let doc = shown.as_ref();
+    crate::resource_copy::calculate(doc, |doc| report_on(doc, request, source))
+}
+fn report_on(doc: &ProjectDocument, request: &ProfileRequest, source: sam_domain::user_preferences::RoleLimitSource) -> Result<Profile, String> {
     crate::validate(doc)?;
     crate::require_capacity_edit(doc)?;
     if !sam_domain::resource_distribution::present(&doc.input) {

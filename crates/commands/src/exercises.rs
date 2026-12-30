@@ -12,6 +12,67 @@ pub const MOST_ROWS: usize = 200;
 /// Goes up when `compare` answers differently, so what a server kept of it is worked out again.
 pub const FORMAT: i32 = 1;
 
+/// How the class works on an exercise.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Way {
+    /// Everybody has a copy of their own.
+    #[default]
+    Alone,
+    /// The people of a group have one copy together; who is in no group works alone.
+    Groups,
+    /// The whole class has one copy together.
+    Everybody,
+}
+
+impl Way {
+    pub const ALL: [Way; 3] = [Way::Alone, Way::Groups, Way::Everybody];
+    pub fn label(self) -> &'static str { match self { Self::Alone => "Alone", Self::Groups => "In groups", Self::Everybody => "Everybody" } }
+    pub fn id(self) -> &'static str { match self { Self::Alone => "alone", Self::Groups => "groups", Self::Everybody => "everybody" } }
+    pub fn parse(id: &str) -> Option<Self> { Self::ALL.into_iter().find(|way| way.id() == id) }
+    fn is_alone(&self) -> bool { *self == Self::Alone }
+}
+
+/// The class this server is for, as the person who asks may see it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Class {
+    pub school: String,
+    /// Empty when it was not said.
+    pub course: String,
+    /// Whoever asks may share what they made: by link, by email, by phone.
+    pub links: bool,
+    /// The students may make projects of their own.
+    pub own_projects: bool,
+}
+
+impl Class {
+    /// What stands on every print and in every file that leaves the class.
+    pub fn mark(&self) -> String {
+        if self.course.is_empty() { trs(format!("Made in class at {}", self.school)) } else { trs(format!("Made in class at {}: {}", self.school, self.course)) }
+    }
+}
+
+/// The topic of the project's notebook that says where a project was made. It goes along in every file, whichever program opens it.
+pub const MARK_TOPIC: &str = "Made in class";
+
+/// Where a project was made, when that was in a class.
+pub fn mark_of(doc: &ProjectDocument) -> Option<String> {
+    let notes = &doc.project_record.as_ref()?.options.notebook;
+    notes.iter().find(|note| note.topic == MARK_TOPIC).map(|note| sam_domain::rich_text::to_plain(&note.html)).map(|text| text.split_whitespace().collect::<Vec<_>>().join(" ")).filter(|text| !text.is_empty())
+}
+
+/// Writes it into the project's notebook. A mark and no lock: whoever may change the project may take it out.
+pub fn put_mark(doc: &mut ProjectDocument, mark: &str) -> Result<()> {
+    let mut details = crate::project_record::Details::of(doc);
+    let html = sam_domain::rich_text::from_plain(mark);
+    let notes = &mut details.record.options.notebook;
+    match notes.iter_mut().find(|note| note.topic.eq_ignore_ascii_case(MARK_TOPIC)) {
+        Some(note) => note.html = html,
+        None => notes.push(sam_domain::project_options::NotebookTopic { topic: MARK_TOPIC.into(), html }),
+    }
+    crate::project_record::apply(doc, details)
+}
+
 /// An exercise as the person who asks may see it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Exercise {
@@ -21,6 +82,11 @@ pub struct Exercise {
     pub by: String,
     /// It can be started and handed in.
     pub open: bool,
+    #[serde(default, skip_serializing_if = "Way::is_alone")]
+    pub way: Way,
+    /// The others whoever asks works on it with, by name. Empty: alone, or with the whole class.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub with: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub yours: Option<Yours>,
     /// Only for teachers.
@@ -56,6 +122,58 @@ pub struct Exercises {
     /// Whoever asks can put exercises up and see what was handed in.
     pub teacher: bool,
     pub exercises: Vec<Exercise>,
+    /// None on a company's server.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub class: Option<Class>,
+}
+
+/// Somebody of the class, for the teacher who makes the groups.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Member {
+    pub account: String,
+    pub name: String,
+    /// The group in this exercise; none: alone.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group: Option<u32>,
+    /// May share by link, by email and by phone. For the whole class, not for one exercise.
+    #[serde(default)]
+    pub links: bool,
+    /// Has started this exercise, alone or with the group.
+    #[serde(default)]
+    pub started: bool,
+}
+
+/// Who works with whom on one exercise.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Groups {
+    pub exercise: i64,
+    pub way: Way,
+    /// Somebody has started, so the way stays.
+    pub begun: bool,
+    pub members: Vec<Member>,
+}
+
+/// One thing somebody did in a copy: the versions they saved one after the other, before somebody else saved.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Did {
+    pub account: String,
+    pub name: String,
+    /// UTC, of the last of these versions.
+    pub at: String,
+    /// How many versions.
+    pub saves: usize,
+    /// How many things they changed, and the first of them.
+    pub changes: usize,
+    pub rows: Vec<Row>,
+}
+
+/// Who did what in one copy, the newest first.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Work {
+    pub project: String,
+    pub did: Vec<Did>,
+    /// Not worked out yet: ask again.
+    pub waiting: usize,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -69,6 +187,29 @@ pub enum Change {
     Start { id: i64 },
     /// Hands in the project as it is saved now.
     HandIn { project: String },
+    /// How the class works on it. Only until somebody has started.
+    Way { id: i64, way: Way },
+    /// Puts somebody into a group of an exercise, or into none.
+    Group { id: i64, account: String, group: Option<u32> },
+    /// Groups of about this many, made by chance from everybody who has not started.
+    Mix { id: i64, size: u32 },
+    /// Whether a student may send links; everybody when no account is named.
+    Links { account: Option<String>, on: bool },
+    /// Whether the students may make projects of their own.
+    OwnProjects { on: bool },
+}
+
+/// The largest number of a group, and the most people `Mix` puts into one.
+pub const MOST_GROUPS: u32 = 500;
+pub const MOST_TOGETHER: u32 = 50;
+
+/// Shares `people` out into groups of about `size`, none with only one person where that can be helped: nine people in groups of four are a
+/// four and a five, not a group of one. `order` is the people by chance; the answer has a group number, from 1, for each.
+pub fn mixed(people: usize, size: u32) -> Vec<u32> {
+    let size = (size.clamp(2, MOST_TOGETHER)) as usize;
+    let mut groups = ((people + size / 2) / size).clamp(1, MOST_GROUPS as usize);
+    while groups > 1 && people / groups < 2 { groups -= 1; }
+    (0..people).map(|at| (at % groups) as u32 + 1).collect()
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -78,6 +219,9 @@ pub struct Changed {
     /// The project to open, after `Start`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub project: Option<String>,
+    /// Who works with whom now, after a change of it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub groups: Option<Groups>,
 }
 
 /// One person of the class, for the teacher.
@@ -96,6 +240,14 @@ pub struct Student {
     /// None while the server has not come to it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub found: Option<Found>,
+    /// The group whose copy it is; 0 for the whole class, none for somebody who works alone.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group: Option<u32>,
+    /// The versions this person saved in the copy, and when the last one was (UTC).
+    #[serde(default)]
+    pub saves: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -301,12 +453,13 @@ pub fn compare(answer: Option<&ProjectState>, handed: &ProjectState) -> Result<F
 }
 
 /// The project an exercise starts from, as somebody's own: the same project under another ID and name, so that nothing in it, not
-/// even the file it was imported from, belongs to a project its new owner cannot open.
-pub fn own_copy(start: &ProjectState, id: &str, name: &str) -> Result<ProjectState> {
+/// even the file it was imported from, belongs to a project its new owner cannot open. `mark` says where it was made, in a class.
+pub fn own_copy(start: &ProjectState, id: &str, name: &str, mark: Option<&str>) -> Result<ProjectState> {
     let (mut state, _) = crate::project_rename::rename_state(start, id)?;
     state.document.name = name.to_owned();
     let root = state.document.input.wbs.iter().find(|w| w.parent.is_none()).map(|w| w.id.clone());
     if let Some(root) = root { state.document.wbs_names.insert(root, name.to_owned()); }
+    if let Some(mark) = mark { put_mark(&mut state.document, mark)?; }
     // It must open as a saved project does, with this name.
     crate::Session::from_persisted_state(state.clone(), 1)?;
     Ok(state)

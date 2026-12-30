@@ -44,11 +44,18 @@ pub fn rows_for_report(source: &gantt::Rows, report: &sam_commands::ActivityRepo
     rows
 }
 
+/// Each activity's resources in words, with how much of each: "Crew[50%], Concrete[20 m3]".
+fn fill_resources(rows: &mut gantt::Rows, doc: &sam_domain::workspace::ProjectDocument) {
+    let shown = sam_commands::resource_copy::view_document(doc);
+    let resources = sam_commands::typed_resources::Resources::of(&shown);
+    rows.resources = shown.input.activities.iter().map(|a| (a.id.clone(), resources.written(a))).filter(|(_, text)| !text.is_empty()).collect();
+}
+
 /// What the chart reads from the project for the layout's settings: the progress line's baseline
 /// (Project or Primary), the notes of a bar's notebook topic, the Shift Calendar's periods and the Financial Period
 /// Calendar's periods. Each is read only when the layout uses it.
 pub fn fill_chart_sources(rows: &mut gantt::Rows, gantt: &sam_domain::layouts::GanttSettings, session: &sam_commands::Session) {
-    use sam_domain::layouts::{BarKind, LowerTier, ProgressBaseline, SightInterval};
+    use sam_domain::layouts::{BarKind, BarLabel, LowerTier, ProgressBaseline, SightInterval};
     let doc = session.document();
     let o = &gantt.options;
     if o.progress_line {
@@ -67,6 +74,17 @@ pub fn fill_chart_sources(rows: &mut gantt::Rows, gantt: &sam_domain::layouts::G
 .filter(|n| topics.contains(&n.topic))
 .map(|n| ((n.activity_id, n.topic), n.text))
 .collect();
+    }
+    // A bar with its resources beside it, as they stand in the Resources column of a project from Microsoft Project: "Crew[50%]".
+    if BarKind::ALL.into_iter().chain(BarKind::EXTRA).map(|k| gantt.resolved(k)).any(|b| b.label == BarLabel::Resources || b.extra_labels.iter().any(|l| l.field == BarLabel::Resources)) {
+        fill_resources(rows, doc);
+    }
+    if gantt.task_bars {
+        rows.done = doc.input.activities.iter().map(|a| (a.id.clone(), sam_commands::duration_done(a))).filter(|(_, done)| *done > 0.).collect();
+        // A deadline is a Finish On or Before with its date (exchange msp_xml).
+        rows.deadlines = doc.input.activities.iter().flat_map(|a| a.constraints.iter().filter_map(|c| {
+            (c.get("kind")?.as_str()? == "sam_finish_on_or_before_v1").then(|| Some((a.id.clone(), c.get("date")?.as_str()?.to_owned())))?
+        })).collect();
     }
     let scale = &gantt.timescale;
     let lower = scale.tiers.map(|t| t.lower());

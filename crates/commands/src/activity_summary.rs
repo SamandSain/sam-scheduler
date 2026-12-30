@@ -133,6 +133,7 @@ pub fn status_rows(s: &Session, activity_id: &str) -> Result<Vec<Row>> {
     let doc = &*crate::resource_copy::view_document(s.document());
     let prefix = format!("resource:{activity_id}:");
     let kind = |line: &crate::cost_network::CostLine| {
+        if line.source.starts_with("role-demand:") { return Some(ResourceType::Labor); }
         line.source.strip_prefix(&prefix).and_then(|id| doc.resource_directory.iter().find(|r| r.id == id)).map(|r| r.resource_type)
     };
     let costs = match crate::cost_network::report(s) {
@@ -218,7 +219,7 @@ pub fn activity_summary(s: &Session, activity_id: &str) -> Result<ActivitySummar
             let mine: Vec<&crate::cost_network::CostLine> = report.lines.iter().filter(|l| l.activity_id == activity_id).collect();
             let of = |prefix: &str| mine.iter().copied().filter(|l| l.source.starts_with(prefix)).collect::<Vec<_>>();
             vec![
-                cost_row("Resources", &of("resource:")),
+                cost_row("Resources", &mine.iter().copied().filter(|l| ["resource:", "role-demand:"].iter().any(|p| l.source.starts_with(p))).collect::<Vec<_>>()),
                 cost_row("Material", &of("material:")),
                 cost_row("Expenses", &of("expense:")),
                 cost_row("Total", &mine),

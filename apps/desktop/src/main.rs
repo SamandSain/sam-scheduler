@@ -308,6 +308,7 @@ mod company_codes_ui;
 mod schedule_options_ui;
 mod schedule_window;
 pub use sam_ui_kit::table;
+pub use sam_ui_kit::task_sheet;
 mod tracking_ui;
 mod wbs_ui;
 mod resource_clip;

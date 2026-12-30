@@ -109,6 +109,15 @@ An XER read with the wrong encoding is not garbled: a file that is valid UTF-8 a
 
 `sam-scheduler workspace backup plans.db plans-backup.db` writes a checked copy of the whole workspace (its projects and every saved analysis, mark, submission record and setting) to a new file. `sam-scheduler workspace backup-rotate plans.db FOLDER 2` writes a new backup into FOLDER and removes this workspace's older ones, keeping the newest two (FOLDER must already exist; it can be written with a relative or a full path). Each backup carries its workspace's ID in its name, so two workspaces named plans.db can share a folder and never remove each other's backups. Backups made by an older SAM Scheduler, which have no ID in the name, are left in place and the output says how many.
 
+## Convert many files at once
+
+To turn many files into another format at once, name the files or a folder. No workspace is needed, and the files you name are not changed:
+
+    sam-scheduler convert FOLDER --to xer --folder NEW_FOLDER --log log.json
+    sam-scheduler convert plan.xer --to mpp
+
+`convert` reads `.mpp`, `.mpx`, `.xml`, `.xer` and `.schd` files and writes `mpp`, `xml` or `xer`. SAM calculates each project first. The log says for each file what was left out and which activities have other dates than in the file. A file that is there already is never written over; one that cannot be converted is named, and the others go on.
+
 ## The agent call
 
     sam-scheduler call activities.list request.json --workspace plans.db

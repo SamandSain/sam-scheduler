@@ -1095,9 +1095,6 @@ Kod değeri ekle
 Delete
 Sil
 
-Display: Current Project's Values
-Gösterilen: Geçerli Projenin Değerleri
-
 Current Project's Values
 Geçerli Projenin Değerleri
 
@@ -2982,9 +2979,6 @@ Seçilen projelerin verileri başarıyla özetlendi.
 Summary stored. Commit (F10) saves it; Undo removes it.
 Özet saklandı. İşle (F10) kaydeder; Geri Al kaldırır.
 
-The online help location is not known yet. An administrator sets it in Admin Preferences under Options; it is picked up once those preferences have been opened. Local Help (F1) works now.
-Çevrimiçi yardımın konumu henüz bilinmiyor. Yönetici bunu Yönetici Tercihleri'nde Seçenekler altında ayarlar; bu tercihler bir kez açıldıktan sonra alınır. Yerel Yardım (F1) şimdi de çalışır.
-
 Projects
 Projeler
 
@@ -3264,35 +3258,17 @@ Code type {} sent for removal from {} activities; Review Changes shows the share
 Code type {} removed from the selected activities. Commit saves it; Undo and Redo are available.
 {} kod türü seçili aktivitelerden kaldırıldı. İşle ile kaydedilir; Geri Al ve Yinele kullanılabilir.
 
+Display: Current Project's Values
+Gösterilen: Geçerli Projenin Değerleri
+
 Display: All Values
 Gösterilen: Tüm Değerler
-
-Columns
-Sütunlar
-
-SAM's Assign windows list these two columns.
-SAM'in Atama pencereleri bu iki sütunu listeler.
-
-Table Font and Row...
-Tablo Yazı Tipi ve Satır...
-
-SAM's lists keep one font and row height.
-SAM'in listeleri tek bir yazı tipi ve satır yüksekliği kullanır.
 
 Filter By
 Filtreleme ölçütü
 
 All Values
 Tüm Değerler
-
-Group and Sort By
-Gruplama ve Sıralama ölçütü
-
-Default
-Varsayılan
-
-SAM lists the code types and their values in their standard order.
-SAM, kod türlerini ve değerlerini standart sırasıyla listeler.
 
 Expand All
 Tümünü Genişlet
@@ -3311,18 +3287,6 @@ Geçerli Projenin {}
 
 All {}
 Tüm {}
-
-SAM lists them by ID.
-SAM bunları ID'ye göre listeler.
-
-SAM lists them in one level: nothing to expand or collapse
-SAM bunları tek düzeyde listeler: genişletilecek veya daraltılacak bir şey yok
-
-Ctrl+Num +
-Ctrl+Num +
-
-Ctrl+Num -
-Ctrl+Num -
 
 There are no {} to show here. Choose another view from the Display menu.
 Burada gösterilecek {} yok. Görünüm menüsünden başka bir görünüm seçin.
@@ -4194,6 +4158,9 @@ Aktivite kullanıcı alanı değerleri
 Notebooks
 Not Defterleri
 
+Default
+Varsayılan
+
 Choose every activity option and data type
 Tüm aktivite seçeneklerini ve veri türlerini seç
 
@@ -4776,6 +4743,9 @@ Sonrakini Bul
 Print Preview
 Baskı Önizleme
 
+Table Font and Row...
+Tablo Yazı Tipi ve Satır...
+
 Close Find
 Bul'u Kapat
 
@@ -5016,20 +4986,8 @@ Yukarı kaydır
 Shift down
 Aşağı kaydır
 
-Shift Left
-Sola Kaydır
-
-SAM's risk categories are a flat list.
-SAM'in risk kategorileri düz bir listedir.
-
-Shift Right
-Sağa Kaydır
-
 New
 Yeni
-
-Notebook
-Not Defteri
 
 Notebook Topic
 Not Defteri Konusu
@@ -5523,33 +5481,6 @@ Aktivite Kodu Tanımları - {}
 No {} codes are defined. Click Modify to add a code type.
 Tanımlı {} kodu yok. Kod türü eklemek için Değiştir'i tıklayın.
 
-Not in SAM's version of this window: the list keeps its own columns, font and order
-Bu pencerenin SAM sürümünde yok: liste kendi sütunlarını, yazı tipini ve sırasını korur
-
-Chart View
-Grafik Görünümü
-
-Arrange Children
-Alt Öğeleri Düzenle
-
-Align Children
-Alt Öğeleri Hizala
-
-Columns...
-Sütunlar...
-
-Chart Box Template
-Grafik Kutusu Şablonu
-
-Chart Font and Colors...
-Grafik Yazı Tipi ve Renkleri...
-
-Filters...
-Filtreler...
-
-Zoom
-Yakınlaştır
-
 No code types yet
 Henüz kod türü yok
 
@@ -5672,6 +5603,9 @@ Hiçbir şey değişmedi.
 
 Applied to the Activities layout. Layouts... saves it under a name.
 Aktiviteler yerleşimine uygulandı. Yerleşimler... onu bir adla kaydeder.
+
+Columns
+Sütunlar
 
 Available Options
 Kullanılabilir Seçenekler
@@ -6620,9 +6554,6 @@ Eğri Adı
 
 No curves yet. Add makes one; Add standard curves brings in the usual ones.
 Henüz eğri yok. Ekle bir tane oluşturur; Standart eğrileri ekle olağan olanları getirir.
-
-Display: Resource Curves
-Gösterilen: Kaynak Eğrileri
 
 Choose a curve in the list first.
 Önce listeden bir eğri seçin.
@@ -8805,20 +8736,11 @@ Kurumsal kod sözlüğü kaydedildi (revizyon {}).
 {} change ready for review.
 {} değişiklik incelemeye hazır.
 
-{} (definition not available yet)
-{} (tanım henüz kullanılamıyor)
-
-Display: Projects
-Gösterilen: Projeler
-
-Display - Project Gantt/Profile
-Görünüm - Proje Gantt/Profili
+Project Gantt/Profile
+Proje Gantt/Profili
 
 Project Gantt
 Proje Gantt
-
-Display - Project Gantt/Profile : Profile
-Görünüm - Proje Gantt/Profili : Profil
 
 Layout Name
 Yerleşim Adı
@@ -8850,8 +8772,8 @@ Cannot create {}: {}
 {} written to {} ({} records).
 {} {} konumuna yazıldı ({} kayıt).
 
-Display: All Reports
-Gösterilen: Tüm Raporlar
+All Reports
+Tüm Raporlar
 
 Report Name
 Rapor Adı
@@ -8874,14 +8796,11 @@ Rapor...
 Select a report to see its details.
 Ayrıntılarını görmek için bir rapor seçin.
 
-Run this report on the open project
-Bu raporu açık projede çalıştır
-
-This report's definition is not available yet
-Bu raporun tanımı henüz kullanılamıyor
-
 Run Report...
 Raporu Çalıştır...
+
+Run this report on the open project
+Bu raporu açık projede çalıştır
 
 Report Group
 Rapor Grubu
@@ -9149,12 +9068,6 @@ EPPM isteği sonuç döndürmeden sona erdi
 
 Open a local workspace.
 Bir yerel çalışma alanı açın.
-
-Not offered in the EPS window, which is a table of the structure; add, cut, copy, paste and delete are on the rows and buttons.
-Yapının bir tablosu olan EPS penceresinde sunulmaz; ekle, kes, kopyala, yapıştır ve sil satırlarda ve düğmelerde bulunur.
-
-Fill Down
-Aşağı Doldur
 
 Ins
 Ins
@@ -9672,6 +9585,9 @@ Veren
 Yours
 Sizinki
 
+Together with
+Birlikte
+
 Handed in
 Teslim
 
@@ -9680,6 +9596,24 @@ Student
 
 Different
 Farklar
+
+In Group
+Grubu
+
+Can Send Links
+Bağlantı Gönderebilir
+
+Who
+Kim
+
+When
+Ne Zaman
+
+Saves
+Kayıt sayısı
+
+Changes
+Değişiklikler
 
 What
 Ne
@@ -9695,6 +9629,9 @@ Başlamadı
 
 Handed in {}
 Teslim edildi: {}
+
+The whole class
+Tüm sınıf
 
 not started
 başlamadı
@@ -9771,8 +9708,14 @@ Bu sınıfta henüz kimse yok. Onları şirketinizin Ekip sayfasından davet edi
 Pick somebody who has started.
 Başlamış birini seçin.
 
-Opens what this person works on, to look at it or to write a comment
-Bu kişinin üzerinde çalıştığını, bakmak veya yorum yazmak için açar
+Opens what this person works on. You can look, comment, and work in it together
+Bu kişinin üzerinde çalıştığını açar. Bakabilir, yorum yapabilir ve birlikte çalışabilirsiniz
+
+&Who Did What
+&Kim Ne Yaptı
+
+Each person's changes in this schedule, in the order they were saved
+Bu programda herkesin yaptığı değişiklikler, kaydedildikleri sırayla
 
 &Export to Excel
 &Excel'e Aktar
@@ -9783,8 +9726,77 @@ Henüz aktarılacak bir şey yok.
 &Refresh
 Ye&nile
 
+Group {}
+Grup {}
+
 Export to Excel
 Excel'e Aktar
+
+Who works together?
+Kim birlikte çalışıyor?
+
+Somebody has started it, so this stays.
+Biri zaten başladı, bu yüzden bu böyle kalır.
+
+The class could not be read.
+Sınıf okunamadı.
+
+Reading the class…
+Sınıf okunuyor…
+
+Everybody
+Herkes
+
+Alone
+Tek başına
+
+Group of {}
+{} kişisinin grubu
+
+{} can send links
+{} bağlantı gönderebilir
+
+&Mix
+&Karıştır
+
+Everybody has started already.
+Herkes zaten başladı.
+
+Makes the groups by chance, from everybody who has not started
+Henüz başlamamış herkesten rastgele gruplar oluşturur
+
+People
+Kişi
+
+Links for &None
+Bağlantı: Hiç &Kimse
+
+Links for &All
+Bağlantı: &Herkes
+
+Who may share their work by link, by email or by phone. This is for every exercise
+Kimin çalışmasını bağlantıyla, e-postayla veya telefonla paylaşabileceği. Tüm alıştırmalar için geçerlidir
+
+Students may make projects of their own, beside the exercises
+Öğrenciler alıştırmaların yanında kendi projelerini oluşturabilir
+
+Changes by
+Değişiklikleri yapan
+
+The changes could not be read.
+Değişiklikler okunamadı.
+
+Reading who did what…
+Kimin ne yaptığı okunuyor…
+
+Nothing is changed yet.
+Henüz bir değişiklik yok.
+
+nothing
+hiçbir şey
+
+{} and {} more
+{} ve {} tane daha
 
 Has worked on it since. What was handed in counts.
 O zamandan beri üzerinde çalıştı. Teslim edilen geçerlidir.
@@ -9819,6 +9831,12 @@ Bir alıştırma seçin.
 This exercise is closed.
 Bu alıştırma kapalı.
 
+Opens the schedule the whole class works in
+Tüm sınıfın çalıştığı programı açar
+
+Opens the schedule your group works in
+Grubunuzun çalıştığı programı açar
+
 Makes your own copy and opens it
 Kendi kopyanızı oluşturup açar
 
@@ -9843,6 +9861,12 @@ Your teacher sees it as it is saved now. You can hand it in again later
 Who handed in, and what is different from your answer
 Kimin teslim ettiği ve çözümünüzden neyin farklı olduğu
 
+&Groups...
+&Gruplar...
+
+Alone, in groups or all together, and who may send links
+Tek başına, gruplar halinde ya da hep birlikte ve kimin bağlantı gönderebileceği
+
 &New...
 &Yeni...
 
@@ -9866,6 +9890,9 @@ Ka&ldır...
 
 Class
 Sınıf
+
+Last saved
+Son kayıt
 
 Hand In
 Teslim Et
@@ -11466,9 +11493,6 @@ Dahil et
 Item
 Öğe
 
-Changes
-Değişiklikler
-
 Include {} {}
 {} {} dahil et
 
@@ -11601,11 +11625,11 @@ Kaynak Vardiyaları
 Activity Step Templates
 Aktivite Adımı Şablonları
 
-Display: Global Resource Shifts
-Gösterilen: Genel Kaynak Vardiyaları
+Global Resource Shifts
+Genel Kaynak Vardiyaları
 
-Display: Current Project's Roles
-Gösterilen: Geçerli Projenin Rolleri
+Current Project's Roles
+Geçerli Projenin Rolleri
 
 Points (21 percentages, comma separated)
 Noktalar (virgülle ayrılmış 21 yüzde)
@@ -11786,6 +11810,9 @@ Kendi kodlarını görmek için bir proje açın.
 
 Subject area
 Konu alanı
+
+Display: Current Project's Roles
+Gösterilen: Geçerli Projenin Rolleri
 
 Role Details
 Rol Ayrıntıları
@@ -12006,12 +12033,6 @@ Turn on Show Group Totals first.
 Show Su&mmaries Only
 Yalnızca Ö&zetleri Göster
 
-Shrink vertical grouping bands
-Dikey gruplama bantlarını daralt
-
-SAM draws its bands across the rows; it has no vertical grouping bands to shrink.
-SAM bantlarını satırlar boyunca çizer; daraltılacak dikey gruplama bandı yoktur.
-
 Group level {}
 Grup düzeyi {}
 
@@ -12156,8 +12177,8 @@ Dosya > İçe Aktar, içerdiklerinin ve SAM'in taşıyamadıklarının özetini 
 Online Help
 Çevrimiçi Yardım
 
-Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
-Yardım > Çevrimiçi Yardım, yöneticinizin Yönetim Tercihleri'nde Seçenekler altında tuttuğu yardım konumunu açar. O seçenek her zaman çevrimiçi yardımı başlat diyorsa F1 bu pencere yerine onu açar. Bu tercihler bu oturumda okunana kadar SAM konumu bilmez ve bu yerel yardımı kullanır.
+Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
+Yardım > Çevrimiçi Yardım, SAM'in web'deki kılavuzunu açar. Bir şirketin kendi yardım sayfaları olabilir: adresini Yönetici Tercihleri'nde Seçenekler altına yazın. Çevrimiçi Yardım o zaman bu sayfaları açar, bu seçenek belirtiyorsa F1 de açar.
 
 Enterprise lists (EPS, OBS, codes, roles, accounts, curves, shifts)
 Kurumsal listeler (EPS, OBS, kodlar, roller, hesaplar, eğriler, vardiyalar)
@@ -12218,6 +12239,12 @@ Sınıf için alıştırmalar
 
 On a SAM server where people open only their own projects, an administrator is the teacher and everybody else with an editor place is the class. Exercises are in Open Project, and at the right end of the menu bar beside History.\n\nThe teacher chooses New, gives the exercise a name and picks the project the class starts from. The answer is a project the teacher finished; the class never sees it. Stop Handing In closes an exercise, and Remove takes it off the list. Either way the class keeps its projects.\n\nEach student chooses Start, which makes a copy of their own and opens it, works on it as on any project, and presses Hand In. The version saved at that moment counts. Working on and handing in again is possible while the exercise is open.\n\nResults lists the class: who handed in and when, when their project finishes, and what is different from the answer. An activity is matched by its name, or by its ID when the names differ, so it does not matter in what order somebody typed them. Compared are activities, relationships and lags, durations, constraints, calendars, activity types, resource assignments, progress, WBS places, names, and the project's start, data date and must finish date. Pick a student to see each difference. Open Copy opens their project. Export to Excel writes the class and every difference to a workbook.
 Herkesin yalnızca kendi projelerini açtığı bir SAM sunucusunda yönetici öğretmendir, düzenleyici lisansı olan diğer herkes de sınıftır. Alıştırmalar Proje Aç'ta ve menü çubuğunun sağ ucunda Geçmiş'in yanındadır.\n\nÖğretmen Yeni'yi seçer, alıştırmaya bir ad verir ve sınıfın başlayacağı projeyi seçer. Çözüm, öğretmenin bitirdiği bir projedir; sınıf onu hiç görmez. Teslimi Durdur alıştırmayı kapatır, Kaldır ise onu listeden çıkarır. Her iki durumda da sınıfın projeleri kalır.\n\nHer öğrenci Başla'yı seçer; kendi kopyası oluşturulup açılır, üzerinde herhangi bir projede olduğu gibi çalışır ve Teslim Et'e basar. O anda kaydedilen sürüm geçerlidir. Alıştırma açık olduğu sürece çalışmaya devam edip yeniden teslim edebilir.\n\nSonuçlar sınıfı listeler: kimin ne zaman teslim ettiği, projesinin ne zaman bittiği ve çözümden neyin farklı olduğu. Aktiviteler adlarıyla, adlar farklıysa ID'leriyle eşleştirilir; bu yüzden hangi sırayla yazıldıkları önemli değildir. Aktiviteler, ilişkiler ve gecikmeler, süreler, kısıtlar, takvimler, aktivite tipleri, kaynak atamaları, ilerleme, WBS yerleri, adlar ile projenin başlangıcı, veri tarihi ve En Geç Bitmesi Gereken tarihi karşılaştırılır. Her farkı görmek için bir öğrenci seçin. Kopyayı Aç onun projesini açar. Excel'e Aktar sınıfı ve tüm farkları bir çalışma kitabına yazar.
+
+Groups in a class
+Bir sınıfta gruplar
+
+Groups, in the Exercises window, decides how the class works on the exercise you picked. Alone: everybody gets a copy of their own. In groups: each group has one copy, which all of its people open and change at the same time; whoever is in no group works alone. Everybody: the whole class works in one copy. Once somebody has started, this stays, but you can still move people to another group; they leave the old copy at once.\n\nMix makes the groups by chance from everybody who has not started; People says how many are in one. One person hands in for the whole group, and Results shows it for each of them.\n\nCan Send Links says who may share their work with somebody outside the class, by link, by email or by phone. At first nobody may, and it holds for every exercise. Taking it back stops the links that were sent. The box at the bottom lets the students make projects of their own.\n\nWho Did What, in Results, lists each person's changes in a copy, in the order they were saved. What is made in the class says so, with the school and the course, on every print and in every file.
+Alıştırmalar penceresindeki Gruplar, sınıfın seçtiğiniz alıştırmada nasıl çalışacağını belirler. Tek başına: herkes kendi kopyasını alır. Gruplar halinde: her grubun, tüm üyelerinin aynı anda açıp değiştirdiği tek bir kopyası olur; hiçbir grupta olmayan tek başına çalışır. Herkes: tüm sınıf tek bir kopyada çalışır. Biri başladıktan sonra bu böyle kalır, ancak kişileri yine de başka bir gruba geçirebilirsiniz; eski kopyadan hemen çıkarlar.\n\nKarıştır, henüz başlamamış herkesten rastgele gruplar oluşturur; Kişi, bir grupta kaç kişi olduğunu belirtir. Bir kişi tüm grup için teslim eder ve Sonuçlar bunu her biri için gösterir.\n\nBağlantı Gönderebilir, kimin çalışmasını sınıf dışından biriyle bağlantıyla, e-postayla veya telefonla paylaşabileceğini belirtir. Başlangıçta kimse paylaşamaz ve bu tüm alıştırmalar için geçerlidir. Geri alırsanız gönderilen bağlantılar çalışmaz olur. Alttaki kutu, öğrencilerin kendi projelerini oluşturmasına izin verir.\n\nSonuçlar altındaki Kim Ne Yaptı, bir kopyada herkesin değişikliklerini kaydedildikleri sırayla listeler. Sınıfta yapılanlar her çıktıda ve her dosyada okulu ve dersi belirtir.
 
 History of a shared project
 Paylaşılan bir projenin geçmişi
@@ -12756,6 +12783,9 @@ Grafikte gösterilecek WBS öğesi yok.
 No resources to show in the chart.
 Grafikte gösterilecek kaynak yok.
 
+Chart Box Template
+Grafik Kutusu Şablonu
+
 Reusable chart box for the {} window.
 {} penceresi için yeniden kullanılabilir grafik kutusu.
 
@@ -12872,15 +12902,6 @@ Bu Sürümü &Aç
 
 Opens it to look at, print or export. Nothing in it can be changed
 Bakmak, yazdırmak veya dışa aktarmak için açar. İçinde hiçbir şey değiştirilemez
-
-Everybody
-Herkes
-
-When
-Ne Zaman
-
-Who
-Kim
 
 Reading what changed…
 Değişiklikler okunuyor…
@@ -13319,12 +13340,6 @@ Bildir...
 
 Issue Notes
 Sorun Notları
-
-Type in the Issue Notes box; SAM saves the notes when you leave it
-Sorun Notları kutusuna yazın; SAM notları kutudan çıktığınızda kaydeder
-
-Printing a single note is not available in SAM; use Copy
-Tek bir notu yazdırma SAM'de yok; Kopyala'yı kullanın
 
 Tracking history
 İzleme geçmişi
@@ -14271,9 +14286,6 @@ Ekler
 Activity Network Options
 Aktivite Ağı Seçenekleri
 
-Classic Schedule Layout
-Klasik Program Yerleşimi
-
 Curtains shade a span of dates on the Gantt chart; text attachments place a note at a date on an activity's row. OK or Apply shows them; Layout > Save keeps them with the layout.
 Perdeler Gantt şemasında bir tarih aralığını gölgeler; metin ekleri bir aktivite satırında bir tarihe not koyar. Tamam veya Uygula gösterir; Yerleşim > Kaydet yerleşimle birlikte tutar.
 
@@ -14406,6 +14418,9 @@ Sarkan Başlangıç
 Dangling Finish
 Sarkan Bitiş
 
+Classic Schedule Layout
+Klasik Program Yerleşimi
+
 The last Schedule did not calculate the longest path, so the Longest Path filter and column show nothing. Choose Longest Path under Define critical activities as in Tools > Schedule > Options..., then Schedule.
 Son Programlama en uzun yolu hesaplamadı, bu yüzden En Uzun Yol filtresi ve sütunu bir şey göstermiyor. Araçlar > Programla > Seçenekler...'de Kritik aktiviteleri tanımlama ölçütü altında En Uzun Yol'u seçip programlayın.
 
@@ -14429,9 +14444,6 @@ Yerleşim:
 
 Opened from the server, not saved in the project
 Sunucudan açıldı, projede kayıtlı değil
-
-Built-in: Classic schedule
-Yerleşik: Klasik program
 
 Discard preview
 Önizlemeyi at
@@ -14666,6 +14678,9 @@ Aktivite tablosu {} konumuna aktarıldı.
 
 Activity report exported: {}
 Aktivite raporu dışa aktarıldı: {}
+
+Filters...
+Filtreler...
 
 Keep a page setup with this layout
 Sayfa ayarını bu yerleşimle tut
@@ -16119,9 +16134,6 @@ Okunamayan bir not bu aktivitede tutuluyor.
 Notebook Topic text
 Not Defteri Konusu metni
 
-Printing a single note is not available in SAM; use Copy.
-Tek bir notu yazdırma SAM'de yok; Kopyala'yı kullanın.
-
 Copied the note.
 Not kopyalandı.
 
@@ -16659,6 +16671,24 @@ Preview: {} rows would be written ({}). Nothing has been written yet.
 Enterprise database read ended before returning a result
 Kurumsal veritabanı okuması sonuç döndürmeden sona erdi
 
+Chart View
+Grafik Görünümü
+
+Arrange Children
+Alt Öğeleri Düzenle
+
+Align Children
+Alt Öğeleri Hizala
+
+Chart Font and Colors...
+Grafik Yazı Tipi ve Renkleri...
+
+Zoom
+Yakınlaştır
+
+This list has nothing to expand or collapse.
+Bu listede genişletilecek veya daraltılacak bir şey yok.
+
 Could not write {}: {}
 {} yazılamadı: {}
 
@@ -16853,15 +16883,6 @@ Uygulama
 
 Choose a link first
 Önce bir bağlantı seçin
-
-Choose an external application first; the project's name or identifier is typed in the box.
-Önce bir harici uygulama seçin; projenin adı veya tanımlayıcısı kutuya yazılır.
-
-External Project Name/Identifier Browse
-Harici Proje Adı/Tanımlayıcısı Gözat
-
-SAM has no list of the external application's projects: type the project's name or identifier in the box.
-SAM'de harici uygulamanın projelerinin listesi yok: projenin adını veya tanımlayıcısını kutuya yazın.
 
 Add a project to the workspace first.
 Önce çalışma alanına bir proje ekleyin.
@@ -17928,6 +17949,24 @@ Bu ölçekte bir satır için sayfa çok kısa; ölçeği veya kenar boşluklar�
 The margins, header and footer leave less than one inch of paper to print on.
 Kenar boşlukları, üst ve alt bilgi yazdırmak için bir inçten az kâğıt bırakıyor.
 
+Task
+Görev
+
+Milestone
+Kilometre taşı
+
+Summary
+Özet
+
+Project Summary
+Proje özeti
+
+Progress
+İlerleme
+
+Deadline
+Son Tarih
+
 Page [page_number] of [total_pages]
 Sayfa [page_number] / [total_pages]
 
@@ -18789,6 +18828,9 @@ Dengeleme Önceliği
 Default Duration (in whole hours)
 Varsayılan Süre (tam saat)
 
+Notebook
+Not Defteri
+
 Defaults
 Varsayılanlar
 
@@ -19328,9 +19370,6 @@ WBS Kilometre Taşları
 
 Select a WBS milestone first
 Önce bir WBS kilometre taşı seçin
-
-SAM keeps WBS milestones in the order they were added; their weights set the % complete
-SAM WBS kilometre taşlarını eklendikleri sırayla tutar; ağırlıkları tamamlanma %'sini belirler
 
 Select a funding row first
 Önce bir finansman satırı seçin
@@ -19988,9 +20027,6 @@ Hours 0 to 23, ascending. A period runs until the next one starts.
 
 Save shift
 Vardiyayı kaydet
-
-Global Resource Shifts
-Genel Kaynak Vardiyaları
 
 Shift {}
 Vardiya {}
@@ -20907,9 +20943,6 @@ Kendi düzeyinde üstünde rol yok.
 Move the role under the role above it
 Rolü üstündeki rolün altına taşı
 
-Current Project's Roles
-Geçerli Projenin Rolleri
-
 Role {} is already at the top level.
 {} rolü zaten en üst düzeyde.
 
@@ -21167,9 +21200,6 @@ Her değişiklik ({})
 
 Comparison chart (grey original, blue revised)
 Karşılaştırma grafiği (gri asıl, mavi revize)
-
-Milestone
-Kilometre taşı
 
 Revised
 Revize
@@ -21566,15 +21596,6 @@ Tüm Projeler kendi veri tarihini kullanır
 
 Apply selected data date to all open projects
 Seçili veri tarihini tüm açık projelere uygula
-
-Project Forecast Start Date
-Proje Tahmini Başlangıç Tarihi
-
-Set Data Date and Planned Start to Project Forecast Start during scheduling
-Programlama sırasında Veri Tarihi ve Planlanan Başlangıcı Proje Tahmini Başlangıcına ayarla
-
-The project has no Project Forecast Start Date.
-Projenin Proje Tahmini Başlangıç Tarihi yok.
 
 Log file
 Günlük dosyası
@@ -22034,12 +22055,6 @@ Durum Güncellemelerini Geçersiz Kıl
 
 Update {}, activity {}
 Güncelleme {}, aktivite {}
-
-Notify Team Member by Email
-Ekip Üyesine E-postayla Bildir
-
-SAM sends no email
-SAM e-posta göndermez
 
 No value changed, so there is nothing to override.
 Hiçbir değer değişmedi, bu yüzden geçersiz kılınacak bir şey yok.
@@ -22563,6 +22578,12 @@ Paylaşılan sunucu tarafından tutulur.
 Set by the Activity Critical Path view; not typed in.
 Aktivite Kritik Yolu görünümü belirler; yazılmaz.
 
+Signs of what the activity holds: finished, a constraint, a note.
+Aktivitenin içerdiklerinin işaretleri: tamamlandı, bir kısıt, bir not.
+
+A Mandatory Start or Finish holds an activity's dates whatever its links say. Set it in Activity Details, Status.
+Zorunlu Başlangıç veya Zorunlu Bitiş, bağlantıları ne derse desin aktivitenin tarihlerini sabit tutar. Aktivite Ayrıntıları, Durum altında ayarlanır.
+
 Resource feedback: read it in the Feedback tab.
 Kaynak geri bildirimi: Geri Bildirim sekmesinde okuyun.
 
@@ -22706,6 +22727,9 @@ Aşağı Doldur düzenlenebilir bir hücreden kopyalar: {}
 
 Filled down to {} row(s). Undo is available.
 {} satıra aşağı dolduruldu. Geri Al kullanılabilir.
+
+Fill Down
+Aşağı Doldur
 
 Confirm the first row's change, then Fill Down again for the other rows.
 İlk satırın değişikliğini onaylayın, sonra diğer satırlar için Aşağı Doldur'u yeniden kullanın.
@@ -23442,17 +23466,17 @@ Bu tarayıcının SAM için tuttukları okunamadı.
 What this browser kept for SAM was made by another version.
 Bu tarayıcının SAM için tuttukları başka bir sürümle oluşturulmuş.
 
-Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
-Kendi projeniz açık. SAM siz çalışırken onu bu tarayıcıda saklar. Kaydet, projeyi size XER dosyası olarak verir.
-
-Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
-Kendi projeniz açık. SAM siz çalışırken onu bu tarayıcıda saklar. Kaydet, projeyi size MPP dosyası olarak verir.
+Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
+Kendi projeniz açık. Siz çalışırken SAM onu bu tarayıcıda saklar. Kaydet, onu SAM Cloud'da veya bilgisayarınızda saklar.
 
 Your changes are gone when you leave this page.
 Bu sayfadan ayrıldığınızda değişiklikleriniz kaybolur.
 
-Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
-Çalışmanız ilerledikçe bu tarayıcıda saklanır. Başka bir yerde de saklamak için SAM Cloud'a veya dosya olarak kaydedin.
+Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
+Çalışmanız ilerledikçe bu tarayıcıda saklanır. Kaydet, onu SAM Cloud'da veya bilgisayarınızda da saklar.
+
+Your project stays in this browser until you save it.
+Projeniz siz kaydedene kadar bu tarayıcıda kalır.
 
 Opening a shared project
 Paylaşılan proje açma
@@ -23697,26 +23721,14 @@ Bu tarayıcının tuttukları temizleniyor…
 Save your project
 Projenizi kaydedin
 
-Only this browser keeps it now.
-Şu anda yalnızca bu tarayıcıda saklanıyor.
+It stays in this browser, and it comes along either way.
+Bu tarayıcıda kalır ve her iki durumda da sizinle gelir.
 
 Save to SAM Cloud
 SAM Cloud'a kaydet
 
 Open it on any computer, backed up every night, alone or with your team. From {} a month.
 Her bilgisayarda açın, her gece yedeklensin, tek başınıza veya ekibinizle. Ayda {} ve üzeri.
-
-Save as an MPP file
-MPP dosyası olarak kaydet
-
-Opens in Microsoft Project and in SAM.
-Microsoft Project'te ve SAM'de açılır.
-
-Save as an XER file
-XER dosyası olarak kaydet
-
-Opens in SAM and in other scheduling programs.
-SAM'de ve diğer planlama programlarında açılır.
 
 Install for free
 Ücretsiz kur
@@ -23733,14 +23745,11 @@ Open {}?
 It takes the place of your project. This browser keeps one at a time.
 Projenizin yerini alır. Bu tarayıcı aynı anda yalnızca birini saklar.
 
-Save mine, then open it
-Önce benimkini kaydet, sonra aç
+Yours goes along. From {} a month.
+Sizinki de gelir. Aylık {} fiyatından başlar.
 
-Yours downloads as an MPP file.
-Sizinki MPP dosyası olarak indirilir.
-
-Yours downloads as an XER file.
-Sizinki XER dosyası olarak indirilir.
+Your project downloads with it, and the other one opens.
+Projeniz onunla birlikte indirilir ve diğeri açılır.
 
 Open it
 Aç
@@ -23807,9 +23816,6 @@ Projeniz yalnızca bu tarayıcıda saklanıyor.
 
 This is a sample schedule. Your own file stays on your computer.
 Bu örnek bir iş programıdır. Kendi dosyanız bilgisayarınızda kalır.
-
-{} was downloaded.
-{} indirildi.
 
 Your project could not be downloaded: {}
 Projeniz indirilemedi: {}
@@ -24498,9 +24504,6 @@ Bu pencereyi Düzen > Kullanıcı Tercihleri > Uygulama'dan kapatın.
 SAM could not find the address of the server this page came from. Reload the page.
 SAM bu sayfanın geldiği sunucunun adresini bulamadı. Sayfayı yeniden yükleyin.
 
-Progress
-İlerleme
-
 Revisions
 Revizyonlar
 
@@ -24555,11 +24558,8 @@ Sondaki bitiş
 Driving activity
 Belirleyici aktivite
 
-Display: All Windows
-Gösterilen: Tüm Pencereler
-
-Summary
-Özet
+All Windows
+Tüm Pencereler
 
 The driving path stayed the same in every window.
 Belirleyici yol her pencerede aynı kaldı.
@@ -24825,8 +24825,8 @@ Bu çalışma alanında henüz pencere analizi yok. Yeni... bir projenin program
 There are no window analyses yet. New... compares a project's schedule updates one period at a time.
 Henüz pencere analizi yok. Yeni... bir projenin program güncellemelerini dönem dönem karşılaştırır.
 
-Display: All Analyses
-Gösterilen: Tüm Analizler
+All Analyses
+Tüm Analizler
 
 Choose an analysis in the list.
 Listeden bir analiz seçin.
@@ -25487,6 +25487,9 @@ Bu görünüm salt okunurdur.
 
 {} total
 Toplam: {}
+
+Auto Scheduled
+Otomatik Zamanlanan
 
 Expand group
 Grubu genişlet
@@ -26223,6 +26226,9 @@ Ardıllar...
 Step Templates...
 Adım Şablonları...
 
+Columns...
+Sütunlar...
+
 Group and Sort...
 Gruplama ve Sıralama...
 
@@ -26240,6 +26246,9 @@ Projeyi Özetle...
 
 Delete Project Summaries...
 Proje Özetlerini Sil...
+
+Group and Sort By
+Gruplama ve Sıralama ölçütü
 
 WBS Details
 WBS Ayrıntıları
@@ -26327,6 +26336,18 @@ Araç Çubuğu > Ana Menü
 
 Window tabs
 Pencere sekmeleri
+
+At the Beginning
+Başta
+
+At the End
+Sonda
+
+Before the Bar
+Çubuktan önce
+
+After the Bar
+Çubuktan sonra
 
 Finish Milestone
 Bitiş Kilometre Taşı
@@ -26432,6 +26453,12 @@ Bul'a uyan aktivite yok.
 
 No activities to show.
 Gösterilecek aktivite yok.
+
+1 day
+1 gün
+
+{} days
+{} gün
 
 Scroll tabs left
 Sekmeleri sola kaydır
@@ -28953,6 +28980,12 @@ Geçmiş proje temel planı başvurusu eksik
 Unknown baseline snapshot ID {}: this project has no baseline with that ID. workspace baselines DB PROJECT_ID lists them.
 Bilinmeyen temel plan anlık görüntü ID'si {}: bu projede o ID'li temel plan yok. workspace baselines DB PROJECT_ID bunları listeler.
 
+To {}
+Kime: {}
+
+This report lists the people of a company's server and their rights. Open a shared project first.
+Bu rapor bir şirketin sunucusundaki kişileri ve haklarını listeler. Önce paylaşılan bir proje açın.
+
 Source project revision or identity changed. Preview the copy again.
 Kaynak proje revizyonu veya kimliği değişti. Kopyalamayı yeniden önizleyin.
 
@@ -29694,9 +29727,6 @@ No relationship drives {}: {}
 {} is driven by {} through {}
 {}, {} tarafından {} üzerinden belirleniyor
 
-{} and {} more
-{} ve {} tane daha
-
 {}, and it {}
 {}, o da {}
 
@@ -30264,6 +30294,18 @@ The template catalog exceeds 1,000 entries or 4 MiB.
 Template revisions exhausted.
 Şablon revizyonları tükendi.
 
+In groups
+Gruplar halinde
+
+Made in class at {}
+Derste yapıldı: {}
+
+Made in class at {}: {}
+Derste yapıldı: {}, {}
+
+Made in class
+Derste yapıldı
+
 1 relationship
 1 ilişki
 
@@ -30317,9 +30359,6 @@ Template revisions exhausted.
 
 {} project dates
 {} proje tarihi
-
-nothing
-hiçbir şey
 
 Physical % Complete
 Fiziksel % Tamamlanma
@@ -31022,6 +31061,9 @@ Bul metni en fazla 256 bayt olmalı ve denetim karakteri içermemelidir
 
 Calculation is stale; reopen or schedule before reporting
 Hesaplama güncel değil; raporlamadan önce yeniden açın veya programlayın
+
+Manually Scheduled
+El ile Zamanlanan
 
 Local Activities layout; inputs, explicit actuals and ordinary independent CPM. Accepted leveling and baseline comparison are excluded. No layout or calculation parity claim.
 Yerel Aktiviteler yerleşimi; girdiler, açık fiili değerler ve olağan bağımsız CPM. Kabul edilmiş dengeleme ve temel plan karşılaştırması hariçtir. Yerleşim veya hesaplama eşdeğerliği iddiası yoktur.
@@ -32144,9 +32186,6 @@ Notice given {}
 
 Calculated by SAM on a copy; the update was never changed
 SAM tarafından bir kopya üzerinde hesaplandı; güncelleme hiç değiştirilmedi
-
-{} days
-{} gün
 
 of {} days added
 eklenen {} günden
@@ -36285,11 +36324,26 @@ Mantığı İzle her yönde 0 ile {} düzey gösterir
 Total Float <= {} h
 Toplam Bolluk <= {} sa
 
-Predecessors {}
-Öncüller {}
+Trace Logic: {}
+Mantığı İzle: {}
 
-Successors {}
-Ardıllar {}
+{} predecessor levels, {} successor levels
+{} öncül düzeyi, {} ardıl düzeyi
+
+Critical: {}
+Kritik: {}
+
+Results: {}
+Sonuçlar: {}
+
+Predecessors, level {}
+Öncüller, düzey {}
+
+Successors, level {}
+Ardıllar, düzey {}
+
+Lag (h)
+Gecikme (sa)
 
 Trace Logic for {} in {} ({} predecessor and {} successor levels; critical: {}; results {})\n
 {1} içinde {0} için Mantığı İzle ({2} öncül ve {3} ardıl düzeyi; kritik: {4}; sonuçlar {5})\n
@@ -39951,6 +40005,12 @@ Bütçelenen Toplam Maliyet
 Schedule % Complete
 Program Tamamlanma %
 
+Indicators
+Göstergeler
+
+Task Mode
+Görev Kipi
+
 Remaining Duration (h)
 Kalan Süre (sa)
 
@@ -40199,6 +40259,9 @@ Eklenen çubuk 4
 
 No label
 Etiket yok
+
+Start, Day and Month
+Başlangıç, Gün ve Ay
 
 Above
 Üstte
@@ -42359,6 +42422,12 @@ Saklı özetler bir projeye yalnızca incelenen özetleme iş akışıyla girer;
 
 Recovery would change the stored summary; use the reviewed summarization workflow. Nothing was changed
 Kurtarma saklı özeti değiştirirdi; incelenen özetleme iş akışını kullanın. Hiçbir şey değiştirilmedi
+
+Task Name
+Görev Adı
+
+Resource Names
+Kaynak Adları
 
 The file is saved as UTF-16 but is cut off in the middle of a character. Save it again as UTF-8.
 Dosya UTF-16 olarak kaydedilmiş ancak bir karakterin ortasında kesiliyor. UTF-8 olarak yeniden kaydedin.
@@ -45591,6 +45660,9 @@ Döndürülen projenin ID'si farklı.
 Schedule rules cannot change at offline check-in. Review the conversion on the shared project.
 Programlama kuralları çevrimdışı teslim etmede değiştirilemez. Dönüştürmeyi paylaşılan projede inceleyin.
 
+This is part of a company's plan, and this is a class.
+Bu, şirket planının bir parçasıdır; burası ise bir sınıf.
+
 SAM_TRUSTED_PROXY must be {} (or not set), not {}.
 SAM_TRUSTED_PROXY {} olmalıdır (veya ayarlanmamalı), {} değil.
 
@@ -45786,11 +45858,17 @@ Sınıftan {} kişi çözümü açabilir.
 This exercise is no longer there.
 Bu alıştırma artık yok.
 
+You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
+Burada görüntüleyici lisansınız var; alıştırma ise düzenleyerek yapılır. Öğretmeninizden düzenleyici lisansı isteyin.
+
 This is the copy you started.
 Bu, başladığınız kopyadır.
 
-You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
-Burada görüntüleyici lisansınız var; alıştırma ise düzenleyerek yapılır. Öğretmeninizden düzenleyici lisansı isteyin.
+This is the schedule the whole class works in.
+Bu, tüm sınıfın çalıştığı programdır.
+
+This is the schedule your group works in.
+Bu, grubunuzun çalıştığı programdır.
 
 No Project ID is free for this copy.
 Bu kopya için boş Proje ID yok.
@@ -45798,11 +45876,20 @@ Bu kopya için boş Proje ID yok.
 {} is yours to work on. Press Hand In when you are done.
 {} üzerinde çalışabilirsiniz. Bitince Teslim Et'e basın.
 
+{} is there for the whole class to work in, together.
+{} hazır: tüm sınıf içinde birlikte çalışır.
+
+{} is there for your group to work in, together. One of you presses Hand In when you are done.
+{} hazır: grubunuz içinde birlikte çalışır. Bitirdiğinizde biriniz Teslim Et düğmesine basar.
+
 This project is not an exercise of yours.
 Bu proje sizin bir alıştırmanız değil.
 
 {} is closed. Ask {} to open it again.
 {0} kapalı. {1} kişisinden yeniden açmasını isteyin.
+
+This is handed in already, and nothing has changed since.
+Bu zaten teslim edildi ve o zamandan beri hiçbir şey değişmedi.
 
 You handed this in already, and nothing has changed since.
 Bunu zaten teslim ettiniz ve o zamandan beri hiçbir şey değişmedi.
@@ -45810,11 +45897,74 @@ Bunu zaten teslim ettiniz ve o zamandan beri hiçbir şey değişmedi.
 Handed in again. {} sees this version now.
 Yeniden teslim edildi. {} artık bu sürümü görüyor.
 
+Handed in for all of you. {} can see it now.
+Tüm grup için teslim edildi. {} artık görebilir.
+
 Handed in. {} can see it now.
 Teslim edildi. {} artık görebilir.
 
 It has no dates: press F9 to schedule it, then hand it in again.
 Tarihleri yok: programlamak için F9'a basın, sonra yeniden teslim edin.
+
+Somebody has started {} already, so how the class works on it stays. Put it up as a new exercise to have it another way.
+Biri {} alıştırmasına zaten başladı, bu yüzden çalışma biçimi böyle kalır. Başka türlü olması için yeni bir alıştırma olarak verin.
+
+Everybody gets a copy of their own.
+Herkes kendi kopyasını alır.
+
+Each group works in one schedule together. Whoever is in no group works alone.
+Her grup tek bir programda birlikte çalışır. Hiçbir grupta olmayan tek başına çalışır.
+
+The whole class works in one schedule together.
+Tüm sınıf tek bir programda birlikte çalışır.
+
+Choose In groups first.
+Önce Gruplar halinde seçeneğini seçin.
+
+A group has a number from 1 to {}.
+Bir grubun numarası 1 ile {} arasındadır.
+
+That person is no longer in the class.
+Bu kişi artık sınıfta değil.
+
+{} works alone.
+{} tek başına çalışır.
+
+{} is the only one in group {} so far.
+{} şimdilik grup {} içindeki tek kişi.
+
+{} work in one schedule and hand in together.
+{} tek bir programda çalışır ve birlikte teslim eder.
+
+A group has 2 to {} people.
+Bir grupta 2 ile {} arasında kişi olur.
+
+Everybody has started already, so there is nobody left to mix.
+Herkes zaten başladı, karıştırılacak kimse kalmadı.
+
+An exercise has at most {} groups. Make them larger.
+Bir alıştırmada en fazla {} grup olur. Grupları büyütün.
+
+One group, by chance.
+Rastgele bir grup.
+
+{} groups, by chance.
+Rastgele {} grup.
+
+This is for the server of a class.
+Bu, bir sınıfın sunucusu içindir.
+
+{} can send links now.
+{} artık bağlantı gönderebilir.
+
+{} can no longer send links, and the ones sent have stopped.
+{} artık bağlantı gönderemez ve gönderilenler artık çalışmıyor.
+
+The whole class can send links now.
+Tüm sınıf artık bağlantı gönderebilir.
+
+Nobody in the class can send links, and the ones sent have stopped.
+Sınıfta kimse bağlantı gönderemez ve gönderilenler artık çalışmıyor.
 
 The project {} starts from was deleted. Choose Change and give it another one.
 {} alıştırmasının başlangıç projesi silindi. Değiştir'i seçip başka bir proje verin.
@@ -45827,6 +45977,12 @@ The project {} starts from was deleted. Choose Change and give it another one.
 
 {} is removed. The copies stay with the class as ordinary projects.
 {} kaldırıldı. Kopyalar sıradan projeler olarak sınıfta kalır.
+
+The students can make projects of their own now.
+Öğrenciler artık kendi projelerini oluşturabilir.
+
+The students work on the exercises you put up.
+Öğrenciler sizin verdiğiniz alıştırmalarda çalışır.
 
 Injected fault.
 Enjekte edilen hata.
@@ -46581,6 +46737,9 @@ Silinecek bir profil silinirken değişti.
 This question is no longer there.
 Bu soru artık burada değil.
 
+Your teacher decides who may send links. Ask for it if you need one.
+Kimin bağlantı gönderebileceğine öğretmeniniz karar verir. Gerekirse ondan isteyin.
+
 Write who it is for, in at most {} letters.
 Kimin için olduğunu en çok {} harfle yazın.
 
@@ -47003,6 +47162,9 @@ Kullanmak için SAM_TLS_CERT_PEM ve SAM_TLS_KEY_PEM'i bu iki dosyaya ayarlayın.
 
 Each desktop must trust the certificate: install {} in the computer's Trusted Root Certification Authorities store (Windows: certutil -addstore -f Root FILE, from an administrator prompt).
 Her masaüstü sertifikaya güvenmelidir: {} dosyasını bilgisayarın Güvenilen Kök Sertifika Yetkilileri deposuna yükleyin (Windows: yönetici komut isteminden certutil -addstore -f Root FILE).
+
+Your teacher decides who works together in this class. You can share with somebody outside it.
+Bu sınıfta kimin birlikte çalışacağına öğretmeniniz karar verir. Sınıf dışından biriyle paylaşabilirsiniz.
 
 SAM_SHARE_OUTSIDE must be on or off, not {}.
 SAM_SHARE_OUTSIDE on veya off olmalıdır, {} değil.
@@ -51585,6 +51747,12 @@ Abonelik, ekibinize programları, listeleri ve ayarları için tek bir paylaşı
 Bring it into your team's own server.
 Ekibinizin kendi sunucusuna taşıyın.
 
+Built-in: Classic schedule
+Yerleşik: Klasik program
+
+Choose an external application first; the project's name or identifier is typed in the box.
+Önce bir harici uygulama seçin; projenin adı veya tanımlayıcısı kutuya yazılır.
+
 Compared with: nothing (the first submission)\n
 Karşılaştırılan: hiçbiri (ilk sunum)\n
 
@@ -51603,11 +51771,41 @@ Kısıtlar: Aktivite Ayrıntıları > Durum'da ayarlayın.
 Could not start the SAM sign-in request.
 SAM oturum açma isteği başlatılamadı.
 
+Ctrl+Num +
+Ctrl+Num +
+
+Ctrl+Num -
+Ctrl+Num -
+
 Data date: {}\n
 Veri tarihi: {}\n
 
 Delete Relationship...
 İlişkiyi Sil...
+
+Display - Project Gantt/Profile
+Görünüm - Proje Gantt/Profili
+
+Display - Project Gantt/Profile : Profile
+Görünüm - Proje Gantt/Profili : Profil
+
+Display: All Analyses
+Gösterilen: Tüm Analizler
+
+Display: All Reports
+Gösterilen: Tüm Raporlar
+
+Display: All Windows
+Gösterilen: Tüm Pencereler
+
+Display: Global Resource Shifts
+Gösterilen: Genel Kaynak Vardiyaları
+
+Display: Projects
+Gösterilen: Projeler
+
+Display: Resource Curves
+Gösterilen: Kaynak Eğrileri
 
 Dissolve one activity at a time in a shared project. Nothing was changed.
 Paylaşılan projede aktiviteleri birer birer çözün. Hiçbir şey değiştirilmedi.
@@ -51617,6 +51815,9 @@ Bu projenin sunucudaki tüm kayıtlı sürümleri, en yeniden başlayarak. Bu pe
 
 Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
 Microsoft Project {} dışa aktarıldı ({} aktivite, {} özet görev, {} ilişki, {} takvim, {} not taşınmadı, {} bayt): {}. {}
+
+External Project Name/Identifier Browse
+Harici Proje Adı/Tanımlayıcısı Gözat
 
 Finishing later than the baseline finish
 Temel plan bitişinden daha geç bitiyor
@@ -51629,6 +51830,9 @@ Aylık 19 CA$'dan başlayan fiyatlarla.
 
 Held by
 Tutan
+
+Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
+Yardım > Çevrimiçi Yardım, yöneticinizin Yönetim Tercihleri'nde Seçenekler altında tuttuğu yardım konumunu açar. O seçenek her zaman çevrimiçi yardımı başlat diyorsa F1 bu pencere yerine onu açar. Bu tercihler bu oturumda okunana kadar SAM konumu bilmez ve bu yerel yardımı kullanır.
 
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 Tarayıcı denemesinde çalışmanız ilerledikçe bu tarayıcıda tutulur. Dosya olarak kaydetmek için SAM'i ücretsiz kurun veya abone olun.
@@ -51657,11 +51861,32 @@ No {}
 Not imported: {} ({})
 İçe aktarılmadı: {} ({})
 
+Not in SAM's version of this window: the list keeps its own columns, font and order
+Bu pencerenin SAM sürümünde yok: liste kendi sütunlarını, yazı tipini ve sırasını korur
+
+Not offered in the EPS window, which is a table of the structure; add, cut, copy, paste and delete are on the rows and buttons.
+Yapının bir tablosu olan EPS penceresinde sunulmaz; ekle, kes, kopyala, yapıştır ve sil satırlarda ve düğmelerde bulunur.
+
 Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
 Sayfadaki notlar her aktivitenin Not Defteri'ne gider. Uygula her değişikliği Değişiklikleri İncele'ye gönderir; orada onaylamadan hiçbir şey değişmez. Sonra Programlayın (F9).
 
+Notify Team Member by Email
+Ekip Üyesine E-postayla Bildir
+
+Only this browser keeps it now.
+Şu anda yalnızca bu tarayıcıda saklanıyor.
+
 Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
 Proje Aç çalışma alanının projelerini listeler; yalnızca bir portföyün projelerini listelemek için onu seçin. Birden Fazla Proje Aç, bağlantıları ve kaynakları birlikte görünsün diye birkaç projeyi birlikte açar.
+
+Opens in Microsoft Project and in SAM.
+Microsoft Project'te ve SAM'de açılır.
+
+Opens in SAM and in other scheduling programs.
+SAM'de ve diğer planlama programlarında açılır.
+
+Opens what this person works on, to look at it or to write a comment
+Bu kişinin üzerinde çalıştığını, bakmak veya yorum yazmak için açar
 
 Packed: {}\n
 Paketlenme: {}\n
@@ -51672,11 +51897,23 @@ Parola değişti. Yeni parolanızla oturum açın.
 Planned by
 Planlayan
 
+Predecessors {}
+Öncüller {}
+
 Previews a Microsoft Project .mpp file (Project 98 to today) as one new project with its resources, assignments, calendars and notes. SAM reads the file on this computer and calculates the dates itself. Commit Changes (F10) saves it. Nothing is imported if the file is locked with a password or damaged. SAM does not write .mpp files: export Microsoft Project XML, which Microsoft Project opens.
 Bir Microsoft Project .mpp dosyasını (Project 98'den bugüne) kaynakları, atamaları, takvimleri ve notlarıyla tek bir yeni proje olarak önizler. SAM dosyayı bu bilgisayarda okur ve tarihleri kendisi hesaplar. Değişiklikleri İşle (F10) onu kaydeder. Dosya parolayla kilitliyse ya da bozuksa hiçbir şey içe aktarılmaz. SAM .mpp dosyası yazmaz: Microsoft Project'in açtığı Microsoft Project XML'i dışa aktarın.
 
 Previews a new project with its resources, assignment rate choices and dated or recurring exceptions. Import Project loads the approved file and Commit Changes saves it. The preview rejects exactly what the import rejects, and nothing is imported: a project scheduled from its finish, a second project or a foreign element, a calendar based on another and alternate work weeks, inactive tasks, links to another project, elapsed-time and percent lags, repeated or empty activity IDs, seconds in dates or durations, an assignment on a summary task, or a resource assigned twice to one task.
 Kaynakları, atama birim hızı seçimleri ve tarihli veya yinelenen istisnalarıyla yeni bir projeyi önizler. Projeyi İçe Aktar onaylanan dosyayı yükler, Değişiklikleri İşle kaydeder. Önizleme tam olarak içe aktarmanın reddettiklerini reddeder ve hiçbir şey içe aktarılmaz: bitişinden programlanan proje, ikinci bir proje veya yabancı bir öğe, başkasına dayalı takvim ve alternatif çalışma haftaları, pasif görevler, başka projeye bağlantı, geçen süreli ve yüzdeli gecikmeler, yinelenen veya boş aktivite ID'leri, tarih veya sürelerde saniye, özet görevde atama veya bir göreve iki kez atanan kaynak.
+
+Printing a single note is not available in SAM; use Copy
+Tek bir notu yazdırma SAM'de yok; Kopyala'yı kullanın
+
+Printing a single note is not available in SAM; use Copy.
+Tek bir notu yazdırma SAM'de yok; Kopyala'yı kullanın.
+
+Project Forecast Start Date
+Proje Tahmini Başlangıç Tarihi
 
 Project: {} {}\n
 Proje: {} {}\n
@@ -51708,14 +51945,53 @@ SAM Oturum Açma
 SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead.
 SAM, Microsoft Project ikili (.mpp) biçimini yazmaz. Bunun yerine Microsoft Project XML dışa aktarın.
 
+SAM draws its bands across the rows; it has no vertical grouping bands to shrink.
+SAM bantlarını satırlar boyunca çizer; daraltılacak dikey gruplama bandı yoktur.
+
+SAM has no list of the external application's projects: type the project's name or identifier in the box.
+SAM'de harici uygulamanın projelerinin listesi yok: projenin adını veya tanımlayıcısını kutuya yazın.
+
+SAM keeps WBS milestones in the order they were added; their weights set the % complete
+SAM WBS kilometre taşlarını eklendikleri sırayla tutar; ağırlıkları tamamlanma %'sini belirler
+
+SAM lists the code types and their values in their standard order.
+SAM, kod türlerini ve değerlerini standart sırasıyla listeler.
+
+SAM lists them by ID.
+SAM bunları ID'ye göre listeler.
+
+SAM lists them in one level: nothing to expand or collapse
+SAM bunları tek düzeyde listeler: genişletilecek veya daraltılacak bir şey yok
+
 SAM project (.schd): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.
 SAM projesi (.schd): tüm projeyi tek dosyada tutar: tüm girdiler, temel planlar, yerleşimler, dengelenmiş sonuç ve programlanmış tarihler. Projeyi SAM kullanan birine vermek için kullanın. Temel plan, yerleşim veya dengelenmiş sonuç varsa iki tarafın da 0.4.8 veya sonraki sürüme ihtiyacı vardır.
+
+SAM sends no email
+SAM e-posta göndermez
 
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 SAM son seferde beklenmedik biçimde durdu. Çökme raporu {} konumuna kaydedildi. Hiçbir yere bir şey gönderilmedi.
 
+SAM's Assign windows list these two columns.
+SAM'in Atama pencereleri bu iki sütunu listeler.
+
+SAM's lists keep one font and row height.
+SAM'in listeleri tek bir yazı tipi ve satır yüksekliği kullanır.
+
+SAM's risk categories are a flat list.
+SAM'in risk kategorileri düz bir listedir.
+
 Save Report...
 Raporu Kaydet...
+
+Save as an MPP file
+MPP dosyası olarak kaydet
+
+Save as an XER file
+XER dosyası olarak kaydet
+
+Save mine, then open it
+Önce benimkini kaydet, sonra aç
 
 Saved (UTC)
 Kayıt zamanı (UTC)
@@ -51732,8 +52008,20 @@ SAM Cloud'u görün
 See plans
 Planları gör
 
+Set Data Date and Planned Start to Project Forecast Start during scheduling
+Programlama sırasında Veri Tarihi ve Planlanan Başlangıcı Proje Tahmini Başlangıcına ayarla
+
+Shift Left
+Sola Kaydır
+
+Shift Right
+Sağa Kaydır
+
 Showing the newest {} versions.
 En yeni {} sürüm gösteriliyor.
+
+Shrink vertical grouping bands
+Dikey gruplama bantlarını daralt
 
 Signed in to SAM as {}.
 SAM'de {} olarak oturum açıldı.
@@ -51752,6 +52040,9 @@ Sunum Paketi {}\n
 
 Subscribe
 Abone ol
+
+Successors {}
+Ardıllar {}
 
 Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
 {} tablosu {} hücresi: denetim karakteri veya {} karakterden fazlası bir çalışma sayfası hücresinde tutulamaz
@@ -51774,6 +52065,12 @@ The XER file for project {} is attached.\n\n
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 En uzun yol kullanılamıyor: bu proje kritik aktiviteleri toplam bolluğa göre bulur. critical_method programlama seçeneğini longest_path olarak ayarlayıp yeniden programlayın, ardından en uzun yolu okuyun.
 
+The online help location is not known yet. An administrator sets it in Admin Preferences under Options; it is picked up once those preferences have been opened. Local Help (F1) works now.
+Çevrimiçi yardımın konumu henüz bilinmiyor. Yönetici bunu Yönetici Tercihleri'nde Seçenekler altında ayarlar; bu tercihler bir kez açıldıktan sonra alınır. Yerel Yardım (F1) şimdi de çalışır.
+
+The project has no Project Forecast Start Date.
+Projenin Proje Tahmini Başlangıç Tarihi yok.
+
 The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
 Proje bitiş tarihinden geriye programlanmış; SAM bunu içe aktarmaz. Hiçbir şey içe aktarılmadı.
 
@@ -51783,11 +52080,17 @@ Proje bitiş tarihinden geriye programlanmış; SAM yalnızca ileriye programlan
 The request stopped before the server answered. Close this window and open it again.
 Sunucu yanıt vermeden istek durdu. Bu pencereyi kapatıp yeniden açın.
 
+This report's definition is not available yet
+Bu raporun tanımı henüz kullanılamıyor
+
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 Bu sürüm: Kaynak Birimleri ve Fiyatları ile Aktivite Kaynak Maliyetleri'nde tarihli kalan kaynak maliyetleri; ayrı Kaynak Dengeleme önizleme/kabul/dışa aktarma/kurtarma, projeler, WBS, aktiviteler, işaretli çalışma süresi gecikmeli FS/SS/FF/SF ilişkileri, haftalık çalışma vardiyaları ve açık tarihli geçersiz kılmalar, tarihler ve bolluk, revizyon geçmişi, yerel yedekler, SAM proje/CSV alışverişi, asıl dosyanın saklandığı XER içe aktarma ve XER dışa aktarma.
 
 Try-out · your work is kept in this browser
 Deneme · çalışmanız bu tarayıcıda tutulur
+
+Type in the Issue Notes box; SAM saves the notes when you leave it
+Sorun Notları kutusuna yazın; SAM notları kutudan çıktığınızda kaydeder
 
 Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
 İlk yöneticinin parolasını yazıp Enter'a basın. Yazarken ekranda görünecektir; bunu önlemek için bir dosyaya koyup --password-file kullanın.
@@ -51810,6 +52113,12 @@ SAM Tipleri olmadan Fixed Units, Sabit Birim/Zaman'a; Fixed Duration, Sabit Sür
 Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
 Kaynaklar, A-E fiyat tabloları, atamalar ve yinelenen takvim istisnalarıyla Microsoft Project XML yazar. Projede başka projelere bağlantı, genel takvimden devralan takvimler, kaynak dosyadan tutulan ek kaynak ayrıntıları, ikinci para birimi, Efor Düzeyi veya WBS Özet aktiviteleri, Zorunlu Başlangıç veya Zorunlu Bitiş ya da ikinci bir kısıt, beklenen bitiş, devam veya harici tarihler, atamada saatlik geçersiz kılma, yalnızca bu çalışma alanında tutulan temel planlar, kabul edilmiş dengeleme, tek kökü olmayan WBS veya tam gün sayısı olmayan bir ay varsa hiçbir şey yazılmaz.
 
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
+Kendi projeniz açık. SAM siz çalışırken onu bu tarayıcıda saklar. Kaydet, projeyi size MPP dosyası olarak verir.
+
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
+Kendi projeniz açık. SAM siz çalışırken onu bu tarayıcıda saklar. Kaydet, projeyi size XER dosyası olarak verir.
+
 Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
 Kendi projeniz açık. SAM siz çalıştıkça onu bu tarayıcıda tutar. Başka bir yerde tutmak için SAM'i ücretsiz kurun veya abone olun.
 
@@ -51818,6 +52127,15 @@ Tüm ekibiniz tek programda.
 
 Your work is kept in this browser as you go. Save as an XER file to keep it anywhere else.
 Çalışmanız siz ilerledikçe bu tarayıcıda saklanır. Başka bir yerde saklamak için XER dosyası olarak kaydedin.
+
+Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
+Çalışmanız ilerledikçe bu tarayıcıda saklanır. Başka bir yerde de saklamak için SAM Cloud'a veya dosya olarak kaydedin.
+
+Yours downloads as an MPP file.
+Sizinki MPP dosyası olarak indirilir.
+
+Yours downloads as an XER file.
+Sizinki XER dosyası olarak indirilir.
 
 calendar days with hours of their own ({})
 kendi çalışma saatleri olan takvim günleri ({})
@@ -51833,6 +52151,9 @@ giderler ({})
 
 the published 14-point standard
 yayımlanmış 14 maddelik standart
+
+{} (definition not available yet)
+{} (tanım henüz kullanılamıyor)
 
 {} It is {} now.
 {} Şimdi {}.
@@ -51861,41 +52182,5 @@ yayımlanmış 14 maddelik standart
 {} started, {} finished, {} moved on{}
 {} başladı, {} bitti, {} ilerledi{}
 
-It stays in this browser, and it comes along either way.
-Bu tarayıcıda kalır ve her iki durumda da sizinle gelir.
-
-Yours goes along. From {} a month.
-Sizinki de gelir. Aylık {} fiyatından başlar.
-
-Your project downloads with it, and the other one opens.
-Projeniz onunla birlikte indirilir ve diğeri açılır.
-
-Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
-Kendi projeniz açık. Siz çalışırken SAM onu bu tarayıcıda saklar. Kaydet, onu SAM Cloud'da veya bilgisayarınızda saklar.
-
-Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
-Çalışmanız ilerledikçe bu tarayıcıda saklanır. Kaydet, onu SAM Cloud'da veya bilgisayarınızda da saklar.
-
-Your project stays in this browser until you save it.
-Projeniz siz kaydedene kadar bu tarayıcıda kalır.
-
-This list has nothing to expand or collapse.
-Bu listede genişletilecek veya daraltılacak bir şey yok.
-
-All Analyses
-Tüm Analizler
-
-All Windows
-Tüm Pencereler
-
-All Reports
-Tüm Raporlar
-
-Project Gantt/Profile
-Proje Gantt/Profili
-
-Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
-Yardım > Çevrimiçi Yardım, SAM'in web'deki kılavuzunu açar. Bir şirketin kendi yardım sayfaları olabilir: adresini Yönetici Tercihleri'nde Seçenekler altına yazın. Çevrimiçi Yardım o zaman bu sayfaları açar, bu seçenek belirtiyorsa F1 de açar.
-
-Opens what this person works on. You can look, comment, and work in it together
-Bu kişinin üzerinde çalıştığını açar. Bakabilir, yorum yapabilir ve birlikte çalışabilirsiniz
+{} was downloaded.
+{} indirildi.

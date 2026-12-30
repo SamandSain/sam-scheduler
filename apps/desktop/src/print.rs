@@ -379,6 +379,8 @@ pub struct PrintColumn {
     pub ids: bool,
     /// Holds dates or numbers: a value too wide for the column prints smaller, for half a date is a wrong one.
     pub whole: bool,
+    /// Prints small pictures from its words (task_sheet::signs): Indicators and Task Mode.
+    pub signs: Option<ActivityColumn>,
 }
 /// One printed row of the activity table.
 #[derive(Clone, Debug, PartialEq)]
@@ -406,6 +408,8 @@ pub struct Table {
     pub lines: Vec<Line>,
     pub font: f32,
     pub row_h: f32,
+    /// The table of Microsoft Project (task_sheet.rs): the place of its Name column, where summaries stand in their outline.
+    pub sheet: Option<usize>,
 }
 impl Table {
     pub fn width(&self) -> f32 {
@@ -434,6 +438,8 @@ fn column_title(report: &ActivityReport, column: ActivityColumn) -> String {
     use ActivityColumn as C;
     let own = match (report.layout.table.titles.get(&column), column) {
         (Some(title), _) => return title.clone(),
+        // The sign itself, drawn over it.
+        (None, C::Indicators) if report.layout.table.task_list => return String::new(),
         (None, C::TotalFloatHours) => "Total Float",
         (None, C::OriginalDurationHours) => "Original Duration",
         (None, C::RemainingDurationHours) => "Remaining Duration",
@@ -486,14 +492,16 @@ pub fn band_cell(column: ActivityColumn, total: &str, rule: Option<GroupTotal>) 
 fn print_order(report: &ActivityReport, after: Option<ActivityColumn>) -> Vec<usize> {
     let (own, fields) = (report.layout.columns.len(), report.custom_column_labels.len());
     let at = after.and_then(|c| report.layout.columns.iter().position(|x| *x == c)).map_or(own, |i| i + 1);
-    (0..at).chain(own..own + fields).chain(at..own).collect()
+    // Microsoft Project prints its table as far as Finish, and the chart beside it: the links are its lines, the resources stand at the bars.
+    let last = report.layout.columns.iter().position(|c| *c == ActivityColumn::Finish).filter(|_| report.layout.table.task_list && report.layout.gantt.task_bars).map_or(own, |i| i + 1);
+    (0..at.min(last)).chain(own..own + fields).chain(at.min(last)..last).collect()
 }
 
 /// The printed columns, text size and row height of a layout (the standard widths and Table Font and Row, printed at 96 dots
 /// an inch), or the fallback table's.
 pub fn table_look(report: Option<&ActivityReport>, fields_after: Option<ActivityColumn>) -> (Vec<PrintColumn>, f32, f32) {
     let Some(report) = report else {
-        let columns = COLUMNS.iter().map(|(title, width)| PrintColumn { title: (*title).into(), width: *width, align: ColumnAlign::Left, ids: false, whole: false }).collect();
+        let columns = COLUMNS.iter().map(|(title, width)| PrintColumn { title: (*title).into(), width: *width, align: ColumnAlign::Left, ids: false, whole: false, signs: None }).collect();
         return (columns, TABLE_FONT, 18. * PX_PT);
     };
     let layout = &report.layout;
@@ -501,7 +509,7 @@ pub fn table_look(report: Option<&ActivityReport>, fields_after: Option<Activity
 .columns
 .iter()
         // SAM points back to pixels, printed at 96 dots an inch (compat_layout::COMPAT_WIDTH_SCALE).
-.map(|c| PrintColumn { title: column_title(report, *c), width: f32::from(layout.width_of(*c)) / sam_domain::compat_layout::COMPAT_WIDTH_SCALE * PX_PT, align: layout.table.align_of(*c), ids: matches!(c, ActivityColumn::Predecessors | ActivityColumn::Successors), whole: matches!(c.kind(), ColumnKind::Date | ColumnKind::Hours | ColumnKind::ExactHours) || matches!(c, ActivityColumn::DurationPercentComplete | ActivityColumn::SchedulePercentComplete | ActivityColumn::BudgetedTotalCost) })
+.map(|c| PrintColumn { title: column_title(report, *c), width: f32::from(layout.width_of(*c)) / sam_domain::compat_layout::COMPAT_WIDTH_SCALE * PX_PT, align: layout.table.align_of(*c), ids: matches!(c, ActivityColumn::Predecessors | ActivityColumn::Successors), whole: matches!(c.kind(), ColumnKind::Date | ColumnKind::Hours | ColumnKind::ExactHours) || matches!(c, ActivityColumn::DurationPercentComplete | ActivityColumn::SchedulePercentComplete | ActivityColumn::BudgetedTotalCost), signs: (layout.table.task_list && matches!(c, ActivityColumn::Indicators | ActivityColumn::TaskMode)).then_some(*c) })
 .collect();
     let look = &layout.table;
     // SAM keeps the standard text size times 4/3 and its row height times 28/18 (compat_layout's Table Font and Row).
@@ -513,7 +521,7 @@ pub fn table_look(report: Option<&ActivityReport>, fields_after: Option<Activity
         let title = layout.custom_columns.get(i).and_then(|f| label.strip_suffix(&format!(" ({})", f.id))).filter(|t| !t.is_empty()).unwrap_or(label);
         let values = report.rows.iter().filter_map(|r| r.custom_cells.get(i).and_then(|c| c.value.as_deref())).map(|v| text_width(v, font, false));
         let words = title.split(' ').map(|w| text_width(w, font, true));
-        PrintColumn { title: title.to_owned(), width: (values.chain(words).fold(0., f32::max) + 8.).min(most), align: ColumnAlign::Left, ids: false, whole: false }
+        PrintColumn { title: title.to_owned(), width: (values.chain(words).fold(0., f32::max) + 8.).min(most), align: ColumnAlign::Left, ids: false, whole: false, signs: None }
     }));
     let columns = print_order(report, fields_after).into_iter().map(|i| columns[i].clone()).collect();
     let row_h = (look.row_height_points() * 18. / f32::from(sam_domain::layouts::DEFAULT_ROW_HEIGHT) * PX_PT).max(font + 4.);
@@ -523,6 +531,11 @@ pub fn table_look(report: Option<&ActivityReport>, fields_after: Option<Activity
 /// The printed table of these rows: the layout's columns, each activity's values, and each band's title, colour and
 /// summary values (blank where a column has no summary). Without a layout report, SAM's fallback six columns.
 pub fn table(rows: &[&Row], report: Option<&ActivityReport>, spans: &BTreeMap<String, [i64; 4]>, fields_after: Option<ActivityColumn>) -> Table {
+    table_numbered(rows, report, spans, fields_after, &BTreeMap::new())
+}
+
+/// As `table`, with the number of each summary for the table of Microsoft Project (`Rows::outline`).
+fn table_numbered(rows: &[&Row], report: Option<&ActivityReport>, spans: &BTreeMap<String, [i64; 4]>, fields_after: Option<ActivityColumn>, numbers: &BTreeMap<String, String>) -> Table {
     let (columns, font, row_h) = table_look(report, fields_after);
     let Some(report) = report else {
         let lines = rows
@@ -541,10 +554,11 @@ pub fn table(rows: &[&Row], report: Option<&ActivityReport>, spans: &BTreeMap<St
                 Line { id: row.id.clone(), group: row.group, depth: row.depth, title: if row.group { row.name.clone() } else { String::new() }, cells, band: None, font: None, level: None }
             })
 .collect();
-        return Table { columns, lines, font, row_h };
+        return Table { columns, lines, font, row_h, sheet: None };
     };
     let layout = &report.layout;
-    let width = columns.len();
+    // Every cell of the layout is worked out; `order` takes those that are printed.
+    let width = report.layout.columns.len() + report.custom_column_labels.len();
     let order = print_order(report, fields_after);
     let by_id: BTreeMap<&str, &ActivityReportRow> = report.rows.iter().map(|r| (r.activity_id.as_str(), r)).collect();
     let headings: BTreeMap<String, &sam_commands::ReportGroupRow> = report.group_rows.iter().map(|g| (crate::gantt::group_row_id(g), g)).collect();
@@ -568,7 +582,14 @@ pub fn table(rows: &[&Row], report: Option<&ActivityReport>, spans: &BTreeMap<St
             let mut line = Line { id: row.id.clone(), group: row.group, depth: row.depth, title: String::new(), cells: vec![String::new(); width], band: None, font: None, level: None };
             if !row.group {
                 if let Some(r) = by_id.get(row.id.as_str()) {
-                    let mut cells: Vec<String> = r.cells.iter().zip(&layout.columns).map(|(cell, c)| activity_cell(*c, cell, spans.get(row.id.as_str()).copied())).collect();
+                    let span = spans.get(row.id.as_str()).copied();
+                    let own = |c: ActivityColumn, cell: &ReportCell| match (layout.table.task_list.then(|| crate::gantt::sheet_cell(c, cell, row, span)).flatten(), c) {
+                        // A space after each comma, so that a long list breaks between two links.
+                        (Some(text), ActivityColumn::Predecessors | ActivityColumn::Successors) => text.replace(',', ", "),
+                        (Some(text), _) => text,
+                        (None, _) => activity_cell(c, cell, span),
+                    };
+                    let mut cells: Vec<String> = r.cells.iter().zip(&layout.columns).map(|(cell, c)| own(*c, cell)).collect();
                     cells.extend(r.custom_cells.iter().map(|c| c.value.clone().unwrap_or_default()));
                     cells.resize(width, String::new());
                     line.cells = cells;
@@ -588,6 +609,15 @@ pub fn table(rows: &[&Row], report: Option<&ActivityReport>, spans: &BTreeMap<St
                 line.font = layout.band_fonts.get(row.depth).cloned();
                 line.level = wbs_level;
             }
+            if layout.table.task_list && row.group {
+                // A summary is a bold white row of the outline, its name in the Name column.
+                let totals = headings.get(&row.id).map(|g| &g.totals).or_else(|| report.wbs_bands.get(&row.id).map(|b| &b.totals));
+                for (i, c) in layout.columns.iter().enumerate() {
+                    line.cells[i] = crate::gantt::sheet_band_cell(*c, row, numbers, totals.and_then(|t| t.get(i).cloned().flatten()).as_deref());
+                }
+                if let Some(at) = layout.columns.iter().position(|c| *c == ActivityColumn::Name) { line.cells[at] = std::mem::take(&mut line.title); }
+                line.band = Some([255, 255, 255]);
+            }
             // The standard Levels colour is the band's colour.
             if let Some(back) = line.font.as_ref().and_then(|f| f.back.as_deref()).and_then(hex_rgb) {
                 line.band = Some(back);
@@ -596,7 +626,8 @@ pub fn table(rows: &[&Row], report: Option<&ActivityReport>, spans: &BTreeMap<St
             line
         })
 .collect();
-    Table { columns, lines, font, row_h }
+    let sheet = layout.columns.iter().position(|c| *c == ActivityColumn::Name).filter(|_| layout.table.task_list).and_then(|at| order.iter().position(|i| *i == at));
+    Table { columns, lines, font, row_h, sheet }
 }
 
 pub struct Job<'a> {
@@ -719,7 +750,7 @@ fn shrunk(text: &str, size: f32, bold: bool, room: f32) -> f32 {
 /// The sheet a job lays out, before it is cut.
 fn sheet_of(job: &Job, rows: &[&Row], setup: &PageSetup) -> (Geometry, Sheet, f32, f32) {
     let (columns, font, row_h) = table_look(job.report, setup.fields_after);
-    let look = Table { columns, lines: Vec::new(), font, row_h };
+    let look = Table { columns, lines: Vec::new(), font, row_h, sheet: None };
     let g = geometry(job, rows, setup, look.width());
     let chart = setup.part != Part::TableOnly;
     let tiers = if chart { scale_rows(&job.gantt.timescale) } else { 0 };
@@ -910,6 +941,18 @@ pub struct LegendBar {
 /// The bars a Gantt Chart Legend lists: the layout's drawn bars in its Bars list order, by name, colour and whether
 /// Level of Effort and a baseline bar its chart does not show.
 pub fn legend(gantt: &GanttSettings) -> Vec<LegendBar> {
+    if gantt.task_bars {
+        // Microsoft Project's own list, in its order, of what this chart draws. A summary is a line with its ends down.
+        use sam_domain::task_sheet as sheet;
+        let bar = |name: &str, color: &str, marker: bool, middle: u8, brackets: bool| {
+            let color = crate::compat_pickers::parse_hex(color).unwrap_or(INK);
+            LegendBar { name: tr(name).to_owned(), color, marker, middle, ends: if brackets { [Some((3, color)); 2] } else { [None, None] } }
+        };
+        return vec![
+            bar("Task", sheet::TASK, false, 1, false), bar("Milestone", sheet::MILESTONE, true, 1, false), bar("Summary", sheet::SUMMARY, false, 2, true),
+            bar("Project Summary", sheet::PROJECT_SUMMARY, false, 2, true), bar("Progress", sheet::PROGRESS, false, 5, false), LegendBar { middle: 0, ends: [Some((5, crate::compat_pickers::parse_hex(sheet::DEADLINE).unwrap_or(INK))), None], ..bar("Deadline", sheet::DEADLINE, false, 0, false) },
+        ];
+    }
     gantt
 .bar_list()
 .into_iter()
@@ -1201,6 +1244,8 @@ fn end_points(code: u8, cx: f32, cy: f32, w: f32, h: f32) -> Vec<[f32; 2]> {
         1 | 16 => vec![p(-1., 5. / 6.), p(0., -1.), p(1., 5. / 6.)],
         2 | 17 => vec![p(-1., -5. / 6.), p(1., -5. / 6.), p(0., 1.)],
         3 => vec![p(-0.3, -1.), p(0.3, -1.), p(0.3, 1.), p(-0.3, 1.)],
+        5 => vec![p(-0.4, -1.), p(0.4, -1.), p(0.4, 0.1), p(1., 0.1), p(0., 1.), p(-1., 0.1), p(-0.4, 0.1)],
+        6 => vec![p(-0.4, 1.), p(0.4, 1.), p(0.4, -0.1), p(1., -0.1), p(0., -1.), p(-1., -0.1), p(-0.4, -0.1)],
         10 | 19 => (0..12).map(|k| {
             let a = k as f32 * std::f32::consts::TAU / 12.;
             [cx + w * a.cos(), cy + w * a.sin()]
@@ -1219,6 +1264,11 @@ pub struct Laid {
     pub frame: Frame,
     pub pages: Vec<Vec<Mark>>,
     pub pictures: Vec<Picture>,
+}
+
+/// Where the project was made, when that was in a class (lang::sign_with): in small letters under the page, in its margin.
+fn sign(marks: &mut Vec<Mark>, x: f32, page_h: f32) {
+    if let Some(words) = crate::lang::signature() { marks.push(Mark::Text { x, y: page_h - 13., size: 6.5, bold: false, italic: false, color: [0x5b, 0x6b, 0x78], text: words }); }
 }
 
 /// Lay out every page of the printout as marks.
@@ -1247,7 +1297,7 @@ pub fn lay_out(job: &Job, setup: &PageSetup) -> Result<Laid, String> {
     let rows = visible_rows(job.rows, job.collapsed);
     let (g, sheet, _, _) = sheet_of(job, &rows, setup);
     let mut plan = plan_sheet(rows.len(), &sheet, setup)?;
-    let table = table(&rows, job.report, &job.rows.calendar_spans, setup.fields_after);
+    let table = table_numbered(&rows, job.report, &job.rows.calendar_spans, setup.fields_after, &job.rows.outline);
     let mut breaks: Vec<usize> = Vec::new();
     if setup.break_on_group {
         // Break Page Every Group: each heading of the first group level starts a new page.
@@ -1351,12 +1401,22 @@ pub fn lay_out(job: &Job, setup: &PageSetup) -> Result<Laid, String> {
         let head_ink = head_fill.filter(|[r, g, b]| 0.299 * f32::from(*r) + 0.587 * f32::from(*g) + 0.114 * f32::from(*b) < 140.).map_or(INK, |_| [255, 255, 255]);
         if draw_table {
             for ((column, lines), x) in table.columns.iter().zip(&titles).zip(&column_x) {
+                if table.sheet.is_some() && column.title.is_empty() && column.signs == Some(ActivityColumn::Indicators) {
+                    // Project's blue "i".
+                    let (disc, parts) = crate::task_sheet::information();
+                    let (r, cx) = ((font * 0.62).min(column.width / 2. - 1.), x + column.width / 2.);
+                    let cy = r + 2.5;
+                    pen.shape(&(0..24).map(|n| (n as f32 * std::f32::consts::TAU / 24.).sin_cos()).map(|(s, c)| [cx + c * r, cy + s * r]).collect::<Vec<_>>(), disc);
+                    for (points, color) in parts { pen.shape(&points.iter().map(|p| [cx + (p[0] - 0.5) * 2. * r, cy + (p[1] - 0.5) * 2. * r]).collect::<Vec<_>>(), color); }
+                    continue;
+                }
                 // The standard behaviour sets the heading's words from the top of the heading row.
                 let top = 1.;
                 // A word of the heading that is wider than its column prints smaller, not cut.
-                let longest = column.title.split(' ').max_by(|a, b| text_width(a, font, true).total_cmp(&text_width(b, font, true))).unwrap_or_default();
-                let small = shrunk(longest, font, true, column.width - 6.);
-                let smaller = (small < font).then(|| wrap_text(&column.title, small, true, column.width - 5.5, 3));
+                let heavy = head_fill.is_some() || table.sheet.is_none();
+                let longest = column.title.split(' ').max_by(|a, b| text_width(a, font, heavy).total_cmp(&text_width(b, font, heavy))).unwrap_or_default();
+                let small = shrunk(longest, font, heavy, column.width - 6.);
+                let smaller = (small < font || !heavy).then(|| wrap_text(&column.title, small, heavy, column.width - 5.5, 3));
                 let (font, lines) = (small, smaller.as_ref().unwrap_or(lines));
                 for (k, line) in lines.iter().enumerate() {
                     let y = top + (k + 1) as f32 * (font + 1.5) - 1.;
@@ -1430,7 +1490,7 @@ pub fn lay_out(job: &Job, setup: &PageSetup) -> Result<Laid, String> {
                 for (k, x) in column_x.iter().enumerate().skip(1) {
                     pen.line(&[[*x, 0.], [*x, head_h]], GRID, 0.3, false);
                     for (slot, line) in table.lines[first_row..last_row].iter().enumerate() {
-                        let titled = line.group && line.cells.iter().enumerate().skip(1).find(|(_, text)| !text.is_empty()).is_none_or(|(first, _)| k < first);
+                        let titled = table.sheet.is_none() && line.group && line.cells.iter().enumerate().skip(1).find(|(_, text)| !text.is_empty()).is_none_or(|(first, _)| k < first);
                         if titled { continue; }
                         let y = head_h + slot as f32 * row_h;
                         pen.line(&[[*x, y], [*x, y + row_h]], GRID, 0.3, false);
@@ -1450,18 +1510,27 @@ pub fn lay_out(job: &Job, setup: &PageSetup) -> Result<Laid, String> {
                 };
                 let size = line.font.as_ref().filter(|_| line.group).map_or(font, |f| (f32::from(f.size) * 0.75).clamp(5., row_h - 2.));
                 let baseline = head_h + slot as f32 * row_h + row_h / 2. + size * 0.35;
-                let indent = (line.depth.min(8) as f32) * 6.;
-                if line.group {
+                let indent = (line.depth.min(if table.sheet.is_some() { 12 } else { 8 }) as f32) * 6.;
+                if line.group && table.sheet.is_none() {
                     // The title runs from the first column across the empty cells after it.
                     let span_end = line.cells.iter().enumerate().skip(1).find(|(_, t)| !t.is_empty()).map_or(g.table, |(k, _)| column_x[k]);
                     pen.styled_text(3. + indent, baseline, size, (bold, italic), color, &clip_text(&line.title, size, bold, span_end - 6. - indent));
                 }
                 for (k, cell) in line.cells.iter().enumerate() {
-                    if cell.is_empty() || (line.group && k == 0) {
+                    if cell.is_empty() || (line.group && k == 0 && table.sheet.is_none()) {
                         continue;
                     }
                     let column = &table.columns[k];
-                    let pad = if k == 0 { indent } else { 0. };
+                    if let Some(signs) = column.signs.map(|c| crate::task_sheet::signs(c, cell)) {
+                        let side = (font + 1.).min(row_h - 2.);
+                        let mut x = column_x[k] + ((column.width - signs.len() as f32 * (side + 1.) + 1.) / 2.).max(1.);
+                        let y = head_h + slot as f32 * row_h + (row_h - side) / 2.;
+                        for (points, color) in signs.iter().flat_map(|sign| { let at = x; x += side + 1.; sign.iter().map(move |(points, color)| (points.iter().map(|p| [at + p[0] * side, y + p[1] * side]).collect::<Vec<_>>(), *color)) }).collect::<Vec<_>>() {
+                            pen.shape(&points, color);
+                        }
+                        continue;
+                    }
+                    let pad = if k == table.sheet.unwrap_or(0) { indent } else { 0. };
                     if !line.group && column.ids {
                         let (size, lines) = fit_ids(cell, font, column.width - 6., row_h - 1.5);
                         let step = size * 1.08;
@@ -1473,7 +1542,7 @@ pub fn lay_out(job: &Job, setup: &PageSetup) -> Result<Laid, String> {
                         continue;
                     }
                     let size = if column.whole { shrunk(cell, size, bold, column.width - 6. - pad) } else { size };
-                    let shown = clip_text(cell, size, bold, column.width - 6. - pad);
+                    let shown = if table.sheet.is_some() { fit_text(cell, size, bold, column.width - 6. - pad) } else { clip_text(cell, size, bold, column.width - 6. - pad) };
                     let w = text_width(&shown, size, bold);
                     let at = match column.align {
                         ColumnAlign::Right => column_x[k] + column.width - 3. - w,
@@ -1509,7 +1578,11 @@ pub fn lay_out(job: &Job, setup: &PageSetup) -> Result<Laid, String> {
                 }
             }
             // The data date line in Bar Chart Options' colour, width and style.
-            if let Some(x) = data_date_x {
+            if let Some(x) = g.first.filter(|_| job.gantt.task_bars).and_then(|_| rows.iter().filter(|r| !r.group && !r.start.is_empty()).map(|r| r.start.as_str()).min()).and_then(|start| g.x(start, px_day)) {
+                // Microsoft Project's line where the project starts, and none at the status date.
+                pen.line(&[[x, head_h], [x, bottom]], crate::compat_pickers::parse_hex(sam_domain::task_sheet::START_LINE).unwrap_or(SIGHT), 0.6, false);
+            }
+            if let Some(x) = data_date_x.filter(|_| !job.gantt.task_bars) {
                 pen.line(&[[x, head_h], [x, bottom]], data_date_color, f32::from(options.data_date_width).max(1.) * 0.75, options.data_date_style != LineStyle::Solid);
             }
             // Relationship lines, clipped below the heading.
@@ -1518,11 +1591,24 @@ pub fn lay_out(job: &Job, setup: &PageSetup) -> Result<Laid, String> {
                 pen.clip(g.table, head_h, sheet_w - g.table, bottom - head_h);
                 // The critical path's own links stand out in the critical bars' colour, as planners read them, and lie over the others.
                 let is_critical = |pred: &str, succ: &str| row_index.get(pred).zip(row_index.get(succ)).is_some_and(|(&p, &s)| rows[p].critical && rows[s].critical && !rows[p].actual_finish);
-                let (critical, plain): (Vec<_>, Vec<_>) = job.rows.links.iter().partition(|(pred, succ)| is_critical(pred, succ));
-                for (pred, succ) in plain.into_iter().chain(critical) {
+                let (critical, plain): (Vec<_>, Vec<_>) = job.rows.links.iter().enumerate().partition(|(_, (pred, succ))| is_critical(pred, succ));
+                for (k, (pred, succ)) in plain.into_iter().chain(critical) {
                     let (Some(&p), Some(&s)) = (row_index.get(pred.as_str()), row_index.get(succ.as_str())) else { continue };
                     let on_page = |i: usize| i >= first_row && i < last_row;
                     if !on_page(p) && !on_page(s) {
+                        continue;
+                    }
+                    if job.gantt.task_bars {
+                        let ends = job.rows.link_ends.get(k).copied().unwrap_or_default();
+                        let bar = |i: usize| shapes[i].iter().find(|s| matches!(s.kind, sam_domain::layouts::BarKind::Planned | sam_domain::layouts::BarKind::LevelOfEffort | sam_domain::layouts::BarKind::Milestone)).map(|s| (s.x0, s.x1, s.diamond));
+                        let (Some(before), Some(after)) = (bar(p), bar(s)) else { continue };
+                        let y = |i: usize| head_h + (i as f32 - first_row as f32) * row_h + row_h / 2.;
+                        let from = if ends.from_finish { before.1 } else { before.0 };
+                        let to = if !ends.to_start { after.1 } else if after.2 { after.0 - 3. } else { after.0 };
+                        let link = crate::task_sheet::drop_link([from, y(p)], [to, y(s)], ends, row_h, 6. * ys, 3.2);
+                        let blue = crate::compat_pickers::parse_hex(sam_domain::task_sheet::LINK).unwrap_or(INK);
+                        pen.line(&link.line, blue, 0.6, false);
+                        if on_page(s) { pen.shape(&link.head, blue); }
                         continue;
                     }
                     let Some(from) = shapes[p].iter().map(|s| s.x1).reduce(f32::max) else { continue };
@@ -1612,6 +1698,7 @@ pub fn lay_out(job: &Job, setup: &PageSetup) -> Result<Laid, String> {
         marks.append(&mut pen.marks);
         // The layout's frame, as the standard behaviour draws round its printed layout.
         marks.push(Mark::Line { points: vec![[bx, by], [bx + bw, by], [bx + bw, by + bh], [bx, by + bh], [bx, by]], color: FRAME, width: 0.6, dashed: false });
+        sign(&mut marks, bx, page_frame.page_h);
         out.push(marks);
     }
     Ok(Laid { plan, frame: page_frame, pages: out, pictures })
@@ -1782,6 +1869,7 @@ pub fn lay_out_table(sheet_in: &TableSheet, setup: &PageSetup) -> Result<Laid, S
         pen.marks.push(Mark::EndClip);
         marks.append(&mut pen.marks);
         marks.push(Mark::Line { points: vec![[bx, by], [bx + bw, by], [bx + bw, by + bh], [bx, by + bh], [bx, by]], color: FRAME, width: 0.6, dashed: false });
+        sign(&mut marks, bx, page_frame.page_h);
         out.push(marks);
     }
     Ok(Laid { plan, frame: page_frame, pages: out, pictures: Vec::new() })

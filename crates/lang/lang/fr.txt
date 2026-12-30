@@ -1095,9 +1095,6 @@ Ajouter une valeur de code
 Delete
 Supprimer
 
-Display: Current Project's Values
-Affichage : valeurs du projet actuel
-
 Current Project's Values
 Valeurs du projet actuel
 
@@ -2982,9 +2979,6 @@ La synthèse des données des projets sélectionnés a réussi.
 Summary stored. Commit (F10) saves it; Undo removes it.
 Synthèse enregistrée. Valider (F10) la conserve ; Annuler la retire.
 
-The online help location is not known yet. An administrator sets it in Admin Preferences under Options; it is picked up once those preferences have been opened. Local Help (F1) works now.
-L'emplacement de l'aide en ligne n'est pas encore connu. Un administrateur le définit dans les préférences d'administration, sous Options ; il est pris en compte après l'ouverture de ces préférences. L'aide locale (F1) fonctionne dès maintenant.
-
 Projects
 Projets
 
@@ -3264,35 +3258,17 @@ Type de code {} envoyé pour retrait de {} activités ; Vérifier les modificati
 Code type {} removed from the selected activities. Commit saves it; Undo and Redo are available.
 Type de code {} retiré des activités sélectionnées. Valider l'enregistre ; Annuler et Rétablir sont disponibles.
 
+Display: Current Project's Values
+Affichage : valeurs du projet actuel
+
 Display: All Values
 Affichage : toutes les valeurs
-
-Columns
-Colonnes
-
-SAM's Assign windows list these two columns.
-Les fenêtres Affecter de SAM affichent ces deux colonnes.
-
-Table Font and Row...
-Police et lignes du tableau...
-
-SAM's lists keep one font and row height.
-Les listes de SAM gardent une seule police et une seule hauteur de ligne.
 
 Filter By
 Filtrer par
 
 All Values
 Toutes les valeurs
-
-Group and Sort By
-Regrouper et trier par
-
-Default
-Par défaut
-
-SAM lists the code types and their values in their standard order.
-SAM affiche les types de codes et leurs valeurs dans leur ordre standard.
 
 Expand All
 Tout développer
@@ -3311,18 +3287,6 @@ Current Project's {}
 
 All {}
 Tous les éléments ({})
-
-SAM lists them by ID.
-SAM les classe par ID.
-
-SAM lists them in one level: nothing to expand or collapse
-SAM les affiche sur un seul niveau : rien à développer ni à réduire
-
-Ctrl+Num +
-Ctrl+Num +
-
-Ctrl+Num -
-Ctrl+Num -
 
 There are no {} to show here. Choose another view from the Display menu.
 Il n'y a aucun élément ({}) à afficher ici. Choisissez une autre vue dans le menu Affichage.
@@ -4194,6 +4158,9 @@ Valeurs des champs personnalisés de l'activité
 Notebooks
 Blocs-notes
 
+Default
+Par défaut
+
 Choose every activity option and data type
 Cochez toutes les options d'activité et tous les types de données
 
@@ -4776,6 +4743,9 @@ Suivant
 Print Preview
 Aperçu avant impression
 
+Table Font and Row...
+Police et lignes du tableau...
+
 Close Find
 Fermer la recherche
 
@@ -5016,20 +4986,8 @@ Décaler vers le haut
 Shift down
 Décaler vers le bas
 
-Shift Left
-Décaler à gauche
-
-SAM's risk categories are a flat list.
-Les catégories de risques de SAM forment une liste à plat.
-
-Shift Right
-Décaler à droite
-
 New
 Nouveau
-
-Notebook
-Bloc-notes
 
 Notebook Topic
 Sujet du bloc-notes
@@ -5523,33 +5481,6 @@ Valeur de code {}
 No {} codes are defined. Click Modify to add a code type.
 Aucun code {} n'est défini. Cliquez sur Modifier pour ajouter un type de code.
 
-Not in SAM's version of this window: the list keeps its own columns, font and order
-Absent de la version SAM de cette fenêtre : la liste garde ses colonnes, sa police et son ordre
-
-Chart View
-Vue graphique
-
-Arrange Children
-Disposer les enfants
-
-Align Children
-Aligner les enfants
-
-Columns...
-Colonnes...
-
-Chart Box Template
-Modèle de boîte
-
-Chart Font and Colors...
-Police et couleurs du graphique...
-
-Filters...
-Filtres...
-
-Zoom
-Zoom
-
 No code types yet
 Aucun type de code pour le moment
 
@@ -5672,6 +5603,9 @@ Rien n'a changé.
 
 Applied to the Activities layout. Layouts... saves it under a name.
 Appliqué à la présentation Activités. Présentations... l'enregistre sous un nom.
+
+Columns
+Colonnes
 
 Available Options
 Options disponibles
@@ -6620,9 +6554,6 @@ Nom de la courbe
 
 No curves yet. Add makes one; Add standard curves brings in the usual ones.
 Aucune courbe pour le moment. Ajouter en crée une ; Ajouter les courbes standard apporte les courbes habituelles.
-
-Display: Resource Curves
-Affichage : courbes de ressources
 
 Choose a curve in the list first.
 Choisissez d'abord une courbe dans la liste.
@@ -8805,20 +8736,11 @@ Dictionnaire des codes d'entreprise enregistré (révision {}).
 {} change ready for review.
 Modification {} à vérifier.
 
-{} (definition not available yet)
-{} (définition pas encore disponible)
-
-Display: Projects
-Affichage : projets
-
-Display - Project Gantt/Profile
-Affichage - Gantt / profil du projet
+Project Gantt/Profile
+Gantt/Profil du projet
 
 Project Gantt
 Gantt du projet
-
-Display - Project Gantt/Profile : Profile
-Affichage - Gantt / profil du projet : profil
 
 Layout Name
 Nom de la présentation
@@ -8850,8 +8772,8 @@ Impossible de créer {} : {}
 {} written to {} ({} records).
 {} écrit dans {} ({} enregistrements).
 
-Display: All Reports
-Affichage : tous les rapports
+All Reports
+Tous les rapports
 
 Report Name
 Nom du rapport
@@ -8874,14 +8796,11 @@ Rapport...
 Select a report to see its details.
 Sélectionnez un rapport pour voir ses détails.
 
-Run this report on the open project
-Exécuter ce rapport sur le projet ouvert
-
-This report's definition is not available yet
-La définition de ce rapport n'est pas encore disponible
-
 Run Report...
 Exécuter le rapport...
+
+Run this report on the open project
+Exécuter ce rapport sur le projet ouvert
 
 Report Group
 Groupe de rapports
@@ -9149,12 +9068,6 @@ La demande EPPM s'est terminée sans renvoyer de résultat
 
 Open a local workspace.
 Ouvrez un espace de travail local.
-
-Not offered in the EPS window, which is a table of the structure; add, cut, copy, paste and delete are on the rows and buttons.
-Non proposé dans la fenêtre EPS, qui est un tableau de la structure ; ajouter, couper, copier, coller et supprimer sont sur les lignes et les boutons.
-
-Fill Down
-Recopier vers le bas
 
 Ins
 Inser
@@ -9672,6 +9585,9 @@ Proposé par
 Yours
 Le vôtre
 
+Together with
+Avec
+
 Handed in
 Rendu
 
@@ -9680,6 +9596,24 @@ Student
 
 Different
 Différences
+
+In Group
+Dans le groupe
+
+Can Send Links
+Peut envoyer des liens
+
+Who
+Qui
+
+When
+Quand
+
+Saves
+Enregistrements
+
+Changes
+Modifications
 
 What
 Quoi
@@ -9695,6 +9629,9 @@ Non commencée
 
 Handed in {}
 Rendu {}
+
+The whole class
+Toute la classe
 
 not started
 non commencé
@@ -9771,8 +9708,14 @@ Il n'y a encore personne dans cette classe. Invitez-les sur la page Équipe de v
 Pick somebody who has started.
 Choisissez quelqu'un qui a commencé.
 
-Opens what this person works on, to look at it or to write a comment
-Ouvre le travail de cette personne, pour le consulter ou le commenter
+Opens what this person works on. You can look, comment, and work in it together
+Ouvre ce sur quoi cette personne travaille. Vous pouvez regarder, commenter et y travailler ensemble
+
+&Who Did What
+&Qui a fait quoi
+
+Each person's changes in this schedule, in the order they were saved
+Les modifications de chacun dans ce planning, dans l'ordre où elles ont été enregistrées
 
 &Export to Excel
 &Exporter vers Excel
@@ -9783,8 +9726,77 @@ Il n'y a encore rien à exporter.
 &Refresh
 A&ctualiser
 
+Group {}
+Groupe {}
+
 Export to Excel
 Exporter vers Excel
+
+Who works together?
+Qui travaille ensemble ?
+
+Somebody has started it, so this stays.
+Quelqu'un a déjà commencé, donc cela reste ainsi.
+
+The class could not be read.
+La classe n'a pas pu être lue.
+
+Reading the class…
+Lecture de la classe…
+
+Everybody
+Tout le monde
+
+Alone
+Seul
+
+Group of {}
+Groupe de {}
+
+{} can send links
+{} peut envoyer des liens
+
+&Mix
+&Mélanger
+
+Everybody has started already.
+Tout le monde a déjà commencé.
+
+Makes the groups by chance, from everybody who has not started
+Forme les groupes au hasard, avec tous ceux qui n'ont pas commencé
+
+People
+Personnes
+
+Links for &None
+Liens pour &personne
+
+Links for &All
+Liens pour &tous
+
+Who may share their work by link, by email or by phone. This is for every exercise
+Qui peut partager son travail par lien, par e-mail ou par téléphone. Cela vaut pour tous les exercices
+
+Students may make projects of their own, beside the exercises
+Les élèves peuvent créer leurs propres projets, en plus des exercices
+
+Changes by
+Modifications de
+
+The changes could not be read.
+Les modifications n'ont pas pu être lues.
+
+Reading who did what…
+Lecture de qui a fait quoi…
+
+Nothing is changed yet.
+Rien n'est encore modifié.
+
+nothing
+rien
+
+{} and {} more
+{} et {} autres
 
 Has worked on it since. What was handed in counts.
 A retravaillé depuis. C'est la version rendue qui compte.
@@ -9819,6 +9831,12 @@ Choisissez un exercice.
 This exercise is closed.
 Cet exercice est fermé.
 
+Opens the schedule the whole class works in
+Ouvre le planning dans lequel toute la classe travaille
+
+Opens the schedule your group works in
+Ouvre le planning dans lequel votre groupe travaille
+
 Makes your own copy and opens it
 Crée votre propre copie et l'ouvre
 
@@ -9843,6 +9861,12 @@ Votre formateur le voit tel qu'il est enregistré maintenant. Vous pourrez le re
 Who handed in, and what is different from your answer
 Qui a rendu, et ce qui diffère de votre corrigé
 
+&Groups...
+&Groupes...
+
+Alone, in groups or all together, and who may send links
+Seul, en groupes ou tous ensemble, et qui peut envoyer des liens
+
 &New...
 &Nouveau...
 
@@ -9866,6 +9890,9 @@ Re&tirer...
 
 Class
 Classe
+
+Last saved
+Dernier enregistrement
 
 Hand In
 Rendre
@@ -11466,9 +11493,6 @@ Inclure
 Item
 Élément
 
-Changes
-Modifications
-
 Include {} {}
 Inclure {} {}
 
@@ -11601,11 +11625,11 @@ Postes des ressources
 Activity Step Templates
 Modèles d'étapes d'activité
 
-Display: Global Resource Shifts
-Affichage : postes de ressources globaux
+Global Resource Shifts
+Postes de ressources globaux
 
-Display: Current Project's Roles
-Affichage : rôles du projet actuel
+Current Project's Roles
+Rôles du projet actuel
 
 Points (21 percentages, comma separated)
 Points (21 pourcentages, séparés par des virgules)
@@ -11786,6 +11810,9 @@ Ouvrez un projet pour voir ses propres codes.
 
 Subject area
 Domaine
+
+Display: Current Project's Roles
+Affichage : rôles du projet actuel
 
 Role Details
 Détails du rôle
@@ -12006,12 +12033,6 @@ Activez d'abord Afficher les totaux par groupe.
 Show Su&mmaries Only
 Afficher seulement les ré&capitulatifs
 
-Shrink vertical grouping bands
-Réduire les bandes de regroupement verticales
-
-SAM draws its bands across the rows; it has no vertical grouping bands to shrink.
-SAM trace ses bandes en travers des lignes ; il n'a pas de bandes verticales à réduire.
-
 Group level {}
 Niveau de groupe {}
 
@@ -12156,8 +12177,8 @@ Fichier > Importer intègre un fichier XER ou XML après avoir montré un résum
 Online Help
 Aide en ligne
 
-Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
-Aide > Aide en ligne ouvre l'emplacement d'aide que votre administrateur conserve dans les préférences d'administration, sous Options. Si cette option demande de toujours ouvrir l'aide en ligne, F1 l'ouvre à la place de cette fenêtre. Tant que ces préférences n'ont pas été lues dans la session, SAM ne connaît pas l'emplacement et utilise cette aide locale.
+Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
+Aide > Aide en ligne ouvre le guide de SAM sur le web. Une entreprise peut avoir ses propres pages d'aide : saisissez leur adresse dans les préférences d'administration, sous Options. L'aide en ligne ouvre alors ces pages, et F1 aussi si cette option le prévoit.
 
 Enterprise lists (EPS, OBS, codes, roles, accounts, curves, shifts)
 Listes d'entreprise (EPS, OBS, codes, rôles, comptes, courbes, postes)
@@ -12218,6 +12239,12 @@ Exercices pour une classe
 
 On a SAM server where people open only their own projects, an administrator is the teacher and everybody else with an editor place is the class. Exercises are in Open Project, and at the right end of the menu bar beside History.\n\nThe teacher chooses New, gives the exercise a name and picks the project the class starts from. The answer is a project the teacher finished; the class never sees it. Stop Handing In closes an exercise, and Remove takes it off the list. Either way the class keeps its projects.\n\nEach student chooses Start, which makes a copy of their own and opens it, works on it as on any project, and presses Hand In. The version saved at that moment counts. Working on and handing in again is possible while the exercise is open.\n\nResults lists the class: who handed in and when, when their project finishes, and what is different from the answer. An activity is matched by its name, or by its ID when the names differ, so it does not matter in what order somebody typed them. Compared are activities, relationships and lags, durations, constraints, calendars, activity types, resource assignments, progress, WBS places, names, and the project's start, data date and must finish date. Pick a student to see each difference. Open Copy opens their project. Export to Excel writes the class and every difference to a workbook.
 Sur un serveur SAM où chacun n'ouvre que ses propres projets, un administrateur est le formateur et tous les autres qui ont une place d'éditeur forment la classe. Les exercices se trouvent dans Ouvrir le projet et à l'extrémité droite de la barre de menus, à côté d'Historique.\n\nLe formateur choisit Nouveau, donne un nom à l'exercice et choisit le projet de départ de la classe. Le corrigé est un projet terminé par le formateur ; la classe ne le voit jamais. Arrêter les remises ferme un exercice et Retirer l'enlève de la liste. Dans les deux cas, la classe garde ses projets.\n\nChaque élève choisit Commencer, ce qui crée sa propre copie et l'ouvre, y travaille comme sur tout projet, puis clique sur Rendre. C'est la version enregistrée à ce moment-là qui compte. Tant que l'exercice est ouvert, on peut continuer à travailler et rendre à nouveau.\n\nRésultats affiche la classe : qui a rendu et quand, quand son projet se termine et ce qui diffère du corrigé. Une activité est appariée par son nom, ou par son ID quand les noms diffèrent : l'ordre de saisie n'a donc pas d'importance. Sont comparés les activités, les relations et les décalages, les durées, les contraintes, les calendriers, les types d'activité, les affectations de ressources, l'avancement, les emplacements WBS, les noms, ainsi que le début du projet, la date d'état et la date Doit finir le. Choisissez un élève pour voir chaque différence. Ouvrir la copie ouvre son projet. Exporter vers Excel écrit la classe et toutes les différences dans un classeur.
+
+Groups in a class
+Les groupes dans une classe
+
+Groups, in the Exercises window, decides how the class works on the exercise you picked. Alone: everybody gets a copy of their own. In groups: each group has one copy, which all of its people open and change at the same time; whoever is in no group works alone. Everybody: the whole class works in one copy. Once somebody has started, this stays, but you can still move people to another group; they leave the old copy at once.\n\nMix makes the groups by chance from everybody who has not started; People says how many are in one. One person hands in for the whole group, and Results shows it for each of them.\n\nCan Send Links says who may share their work with somebody outside the class, by link, by email or by phone. At first nobody may, and it holds for every exercise. Taking it back stops the links that were sent. The box at the bottom lets the students make projects of their own.\n\nWho Did What, in Results, lists each person's changes in a copy, in the order they were saved. What is made in the class says so, with the school and the course, on every print and in every file.
+Avec Groupes, dans la fenêtre Exercices, vous décidez comment la classe travaille sur l'exercice choisi. Seul : chacun reçoit sa propre copie. En groupes : chaque groupe a une copie, que tous ses membres ouvrent et modifient en même temps ; qui n'est dans aucun groupe travaille seul. Tout le monde : toute la classe travaille dans une copie. Dès que quelqu'un a commencé, cela reste ainsi, mais vous pouvez encore déplacer des personnes vers un autre groupe ; elles quittent aussitôt l'ancienne copie.\n\nMélanger forme les groupes au hasard avec tous ceux qui n'ont pas commencé ; Personnes indique combien il y en a dans chacun. Une personne rend pour tout le groupe, et Résultats le montre pour chacune.\n\nPeut envoyer des liens indique qui peut partager son travail avec quelqu'un d'extérieur à la classe, par lien, par e-mail ou par téléphone. Au début, personne ne le peut, et cela vaut pour tous les exercices. Si vous le retirez, les liens envoyés ne fonctionnent plus. La case du bas permet aux élèves de créer leurs propres projets.\n\nQui a fait quoi, dans Résultats, liste les modifications de chacun dans une copie, dans l'ordre où elles ont été enregistrées. Ce qui est fait en classe porte l'école et le cours sur chaque impression et dans chaque fichier.
 
 History of a shared project
 Historique d'un projet partagé
@@ -12756,6 +12783,9 @@ Aucun élément WBS à afficher dans le graphique.
 No resources to show in the chart.
 Aucune ressource à afficher dans le graphique.
 
+Chart Box Template
+Modèle de boîte
+
 Reusable chart box for the {} window.
 Boîte de graphique réutilisable pour la fenêtre {}.
 
@@ -12872,15 +12902,6 @@ Montre d'abord ce qui changerait
 
 Opens it to look at, print or export. Nothing in it can be changed
 L'ouvre pour la consulter, l'imprimer ou l'exporter. Rien ne peut y être modifié
-
-Everybody
-Tout le monde
-
-When
-Quand
-
-Who
-Qui
 
 Reading what changed…
 Lecture des modifications…
@@ -13319,12 +13340,6 @@ Avertir...
 
 Issue Notes
 Notes du problème
-
-Type in the Issue Notes box; SAM saves the notes when you leave it
-Saisissez dans la zone Notes du problème ; SAM enregistre les notes quand vous la quittez
-
-Printing a single note is not available in SAM; use Copy
-L'impression d'une seule note n'est pas disponible dans SAM ; utilisez Copier
 
 Tracking history
 Historique du suivi
@@ -14271,9 +14286,6 @@ Compléments
 Activity Network Options
 Options du réseau d'activités
 
-Classic Schedule Layout
-Présentation planning classique
-
 Curtains shade a span of dates on the Gantt chart; text attachments place a note at a date on an activity's row. OK or Apply shows them; Layout > Save keeps them with the layout.
 Les rideaux ombrent une plage de dates sur le diagramme de Gantt ; les textes joints placent une note à une date sur la ligne d'une activité. OK ou Appliquer les affiche ; Présentation > Enregistrer les conserve avec la présentation.
 
@@ -14406,6 +14418,9 @@ Début sans liaison
 Dangling Finish
 Fin sans liaison
 
+Classic Schedule Layout
+Présentation planning classique
+
 The last Schedule did not calculate the longest path, so the Longest Path filter and column show nothing. Choose Longest Path under Define critical activities as in Tools > Schedule > Options..., then Schedule.
 La dernière planification n'a pas calculé le chemin le plus long : le filtre et la colonne Chemin le plus long n'affichent donc rien. Choisissez Chemin le plus long sous Définir les activités critiques comme dans Outils > Planifier > Options..., puis planifiez.
 
@@ -14429,9 +14444,6 @@ Présentation :
 
 Opened from the server, not saved in the project
 Ouverte depuis le serveur, non enregistrée dans le projet
-
-Built-in: Classic schedule
-Intégrée : planning classique
 
 Discard preview
 Abandonner l'aperçu
@@ -14666,6 +14678,9 @@ Tableau des activités exporté vers {}.
 
 Activity report exported: {}
 Rapport d'activités exporté : {}
+
+Filters...
+Filtres...
 
 Keep a page setup with this layout
 Conserver une mise en page avec cette présentation
@@ -16119,9 +16134,6 @@ Une note illisible est conservée dans cette activité.
 Notebook Topic text
 Texte du sujet de bloc-notes
 
-Printing a single note is not available in SAM; use Copy.
-L'impression d'une seule note n'est pas disponible dans SAM ; utilisez Copier.
-
 Copied the note.
 Note copiée.
 
@@ -16659,6 +16671,24 @@ Aperçu : {} lignes seraient écrites ({}). Rien n'a encore été écrit.
 Enterprise database read ended before returning a result
 La lecture de la base d'entreprise s'est terminée sans renvoyer de résultat
 
+Chart View
+Vue graphique
+
+Arrange Children
+Disposer les enfants
+
+Align Children
+Aligner les enfants
+
+Chart Font and Colors...
+Police et couleurs du graphique...
+
+Zoom
+Zoom
+
+This list has nothing to expand or collapse.
+Cette liste n'a rien à développer ni à réduire.
+
 Could not write {}: {}
 Impossible d'écrire {} : {}
 
@@ -16853,15 +16883,6 @@ Application
 
 Choose a link first
 Choisissez d'abord un lien
-
-Choose an external application first; the project's name or identifier is typed in the box.
-Choisissez d'abord une application externe ; le nom ou l'identifiant du projet se saisit dans la zone.
-
-External Project Name/Identifier Browse
-Parcourir le nom / identifiant du projet externe
-
-SAM has no list of the external application's projects: type the project's name or identifier in the box.
-SAM n'a pas de liste des projets de l'application externe : saisissez le nom ou l'identifiant du projet dans la zone.
 
 Add a project to the workspace first.
 Ajoutez d'abord un projet à l'espace de travail.
@@ -17928,6 +17949,24 @@ Une page est trop courte pour une ligne à cette échelle ; réduisez l'échell
 The margins, header and footer leave less than one inch of paper to print on.
 Les marges, l'en-tête et le pied de page laissent moins d'un pouce de papier pour imprimer.
 
+Task
+Tâche
+
+Milestone
+Jalon
+
+Summary
+Synthèse
+
+Project Summary
+Récapitulatif du projet
+
+Progress
+Avancement
+
+Deadline
+Échéance
+
 Page [page_number] of [total_pages]
 Page [page_number] sur [total_pages]
 
@@ -18789,6 +18828,9 @@ Priorité de nivellement
 Default Duration (in whole hours)
 Durée par défaut (en heures entières)
 
+Notebook
+Bloc-notes
+
 Defaults
 Valeurs par défaut
 
@@ -19328,9 +19370,6 @@ Jalons WBS
 
 Select a WBS milestone first
 Sélectionnez d'abord un jalon WBS
-
-SAM keeps WBS milestones in the order they were added; their weights set the % complete
-SAM garde les jalons WBS dans l'ordre de leur ajout ; leurs poids fixent le % d'avancement
 
 Select a funding row first
 Sélectionnez d'abord une ligne de financement
@@ -19988,9 +20027,6 @@ Heures de 0 à 23, croissantes. Une période dure jusqu'au début de la suivante
 
 Save shift
 Enregistrer le poste
-
-Global Resource Shifts
-Postes de ressources globaux
 
 Shift {}
 Poste {}
@@ -20907,9 +20943,6 @@ Il n'y a aucun rôle au-dessus de lui à son niveau.
 Move the role under the role above it
 Placer le rôle sous celui qui le précède
 
-Current Project's Roles
-Rôles du projet actuel
-
 Role {} is already at the top level.
 Le rôle {} est déjà au niveau supérieur.
 
@@ -21167,9 +21200,6 @@ Tous les changements ({})
 
 Comparison chart (grey original, blue revised)
 Graphique de comparaison (origine en gris, révisé en bleu)
-
-Milestone
-Jalon
 
 Revised
 Révisé
@@ -21566,15 +21596,6 @@ Tous les projets utilisent leur propre date d'état
 
 Apply selected data date to all open projects
 Appliquer la date d'état choisie à tous les projets ouverts
-
-Project Forecast Start Date
-Date de début prévisionnel du projet
-
-Set Data Date and Planned Start to Project Forecast Start during scheduling
-Pendant la planification, mettre la date d'état et le début planifié au début prévisionnel du projet
-
-The project has no Project Forecast Start Date.
-Le projet n'a pas de date de début prévisionnel.
 
 Log file
 Fichier journal
@@ -22034,12 +22055,6 @@ Remplacer les mises à jour d'avancement
 
 Update {}, activity {}
 Mise à jour {}, activité {}
-
-Notify Team Member by Email
-Avertir le membre de l'équipe par e-mail
-
-SAM sends no email
-SAM n'envoie aucun e-mail
 
 No value changed, so there is nothing to override.
 Aucune valeur modifiée : il n'y a donc rien à remplacer.
@@ -22563,6 +22578,12 @@ Géré par le serveur partagé.
 Set by the Activity Critical Path view; not typed in.
 Défini par la vue Chemin critique des activités ; ne se saisit pas.
 
+Signs of what the activity holds: finished, a constraint, a note.
+Signes de ce que contient l'activité : terminée, une contrainte, une note.
+
+A Mandatory Start or Finish holds an activity's dates whatever its links say. Set it in Activity Details, Status.
+Un Début obligatoire ou une Fin obligatoire fixe les dates d'une activité, quoi que disent ses liens. À définir dans Détails de l'activité, Statut.
+
 Resource feedback: read it in the Feedback tab.
 Commentaires de ressource : lisez-les dans l'onglet Commentaires.
 
@@ -22706,6 +22727,9 @@ Recopier vers le bas copie à partir d'une cellule modifiable : {}
 
 Filled down to {} row(s). Undo is available.
 Recopié vers le bas sur {} ligne(s). Annuler est disponible.
+
+Fill Down
+Recopier vers le bas
 
 Confirm the first row's change, then Fill Down again for the other rows.
 Confirmez la modification de la première ligne, puis relancez Recopier vers le bas pour les autres lignes.
@@ -23442,17 +23466,17 @@ Impossible de lire ce que ce navigateur avait conservé pour SAM.
 What this browser kept for SAM was made by another version.
 Ce que ce navigateur avait conservé pour SAM a été créé par une autre version.
 
-Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
-Votre propre projet est ouvert. SAM le conserve dans ce navigateur au fil de votre travail. Enregistrer vous le donne sous forme de fichier XER.
-
-Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
-Votre propre projet est ouvert. SAM le conserve dans ce navigateur au fil de votre travail. Enregistrer vous le donne sous forme de fichier MPP.
+Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
+Votre propre projet est ouvert. SAM le conserve dans ce navigateur pendant que vous travaillez. Enregistrer le garde dans SAM Cloud ou sur votre ordinateur.
 
 Your changes are gone when you leave this page.
 Vos modifications sont perdues lorsque vous quittez cette page.
 
-Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
-Votre travail est conservé dans ce navigateur au fur et à mesure. Enregistrez-le dans SAM Cloud ou en fichier pour le garder ailleurs.
+Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
+Votre travail est conservé dans ce navigateur au fur et à mesure. Enregistrer le garde aussi dans SAM Cloud ou sur votre ordinateur.
+
+Your project stays in this browser until you save it.
+Votre projet reste dans ce navigateur jusqu'à ce que vous l'enregistriez.
 
 Opening a shared project
 Ouverture d'un projet partagé
@@ -23697,26 +23721,14 @@ Effacement de ce que ce navigateur avait conservé…
 Save your project
 Enregistrez votre projet
 
-Only this browser keeps it now.
-Pour l'instant, seul ce navigateur le conserve.
+It stays in this browser, and it comes along either way.
+Il reste dans ce navigateur et vous suit dans les deux cas.
 
 Save to SAM Cloud
 Enregistrer dans SAM Cloud
 
 Open it on any computer, backed up every night, alone or with your team. From {} a month.
 Ouvrez-le sur n'importe quel ordinateur, sauvegardé chaque nuit, seul ou avec votre équipe. À partir de {} par mois.
-
-Save as an MPP file
-Enregistrer en fichier MPP
-
-Opens in Microsoft Project and in SAM.
-S'ouvre dans Microsoft Project et dans SAM.
-
-Save as an XER file
-Enregistrer en fichier XER
-
-Opens in SAM and in other scheduling programs.
-S'ouvre dans SAM et dans d'autres logiciels de planification.
 
 Install for free
 Installer gratuitement
@@ -23733,14 +23745,11 @@ Ouvrir {} ?
 It takes the place of your project. This browser keeps one at a time.
 Il prend la place de votre projet. Ce navigateur n'en conserve qu'un à la fois.
 
-Save mine, then open it
-Enregistrer le mien, puis l'ouvrir
+Yours goes along. From {} a month.
+Le vôtre vient avec. À partir de {} par mois.
 
-Yours downloads as an MPP file.
-Le vôtre est téléchargé en fichier MPP.
-
-Yours downloads as an XER file.
-Le vôtre est téléchargé en fichier XER.
+Your project downloads with it, and the other one opens.
+Votre projet se télécharge avec, et l'autre s'ouvre.
 
 Open it
 L'ouvrir
@@ -23807,9 +23816,6 @@ Seul ce navigateur conserve votre projet.
 
 This is a sample schedule. Your own file stays on your computer.
 Ceci est un planning d'exemple. Votre propre fichier reste sur votre ordinateur.
-
-{} was downloaded.
-{} a été téléchargé.
 
 Your project could not be downloaded: {}
 Impossible de télécharger votre projet : {}
@@ -24498,9 +24504,6 @@ Désactivez cette fenêtre dans Édition > Préférences utilisateur > Applicati
 SAM could not find the address of the server this page came from. Reload the page.
 SAM n'a pas trouvé l'adresse du serveur d'où vient cette page. Rechargez la page.
 
-Progress
-Avancement
-
 Revisions
 Révisions
 
@@ -24555,11 +24558,8 @@ Fin à la clôture
 Driving activity
 Activité déterminante
 
-Display: All Windows
-Affichage : toutes les fenêtres
-
-Summary
-Synthèse
+All Windows
+Toutes les fenêtres
 
 The driving path stayed the same in every window.
 Le chemin déterminant est resté le même dans toutes les fenêtres.
@@ -24825,8 +24825,8 @@ Il n'y a pas encore d'analyses par fenêtres dans cet espace de travail. Nouveau
 There are no window analyses yet. New... compares a project's schedule updates one period at a time.
 Il n'y a pas encore d'analyses par fenêtres. Nouveau... compare les mises à jour du planning d'un projet, une période à la fois.
 
-Display: All Analyses
-Affichage : toutes les analyses
+All Analyses
+Toutes les analyses
 
 Choose an analysis in the list.
 Choisissez une analyse dans la liste.
@@ -25487,6 +25487,9 @@ Cette vue est en lecture seule.
 
 {} total
 Total : {}
+
+Auto Scheduled
+Planifiée automatiquement
 
 Expand group
 Développer le groupe
@@ -26223,6 +26226,9 @@ Successeurs...
 Step Templates...
 Modèles d'étapes...
 
+Columns...
+Colonnes...
+
 Group and Sort...
 Regrouper et trier...
 
@@ -26240,6 +26246,9 @@ Synthétiser le projet...
 
 Delete Project Summaries...
 Supprimer les synthèses du projet...
+
+Group and Sort By
+Regrouper et trier par
 
 WBS Details
 Détails du WBS
@@ -26327,6 +26336,18 @@ Barre d'outils > Menu principal
 
 Window tabs
 Onglets de fenêtre
+
+At the Beginning
+Au début
+
+At the End
+À la fin
+
+Before the Bar
+Avant la barre
+
+After the Bar
+Après la barre
 
 Finish Milestone
 Jalon de fin
@@ -26432,6 +26453,12 @@ Aucune activité ne correspond à la recherche.
 
 No activities to show.
 Aucune activité à afficher.
+
+1 day
+1 jour
+
+{} days
+{} jours
 
 Scroll tabs left
 Faire défiler les onglets vers la gauche
@@ -28953,6 +28980,12 @@ La référence de projet historique est manquante
 Unknown baseline snapshot ID {}: this project has no baseline with that ID. workspace baselines DB PROJECT_ID lists them.
 ID d'instantané de référence inconnu {} : ce projet n'a aucune référence avec cet ID. workspace baselines DB PROJECT_ID les liste.
 
+To {}
+À {}
+
+This report lists the people of a company's server and their rights. Open a shared project first.
+Ce rapport liste les personnes du serveur d'une entreprise et leurs droits. Ouvrez d'abord un projet partagé.
+
 Source project revision or identity changed. Preview the copy again.
 La révision ou l'identité du projet source a changé. Affichez de nouveau l'aperçu de la copie.
 
@@ -29694,9 +29727,6 @@ Aucune relation ne détermine {} : {}
 {} is driven by {} through {}
 {} est déterminée par {} via {}
 
-{} and {} more
-{} et {} autres
-
 {}, and it {}
 {}, et elle {}
 
@@ -30264,6 +30294,18 @@ Le catalogue de modèles dépasse 1 000 entrées ou 4 Mio.
 Template revisions exhausted.
 Les révisions de modèle sont épuisées.
 
+In groups
+En groupes
+
+Made in class at {}
+Fait en classe : {}
+
+Made in class at {}: {}
+Fait en classe : {}, {}
+
+Made in class
+Fait en classe
+
 1 relationship
 1 relation
 
@@ -30317,9 +30359,6 @@ noms : {}
 
 {} project dates
 dates de projet : {}
-
-nothing
-rien
 
 Physical % Complete
 % d'avancement physique
@@ -31022,6 +31061,9 @@ La recherche doit compter au plus 256 octets, sans caractères de contrôle
 
 Calculation is stale; reopen or schedule before reporting
 Le calcul est périmé ; rouvrez ou planifiez avant d'établir le rapport
+
+Manually Scheduled
+Planifiée manuellement
 
 Local Activities layout; inputs, explicit actuals and ordinary independent CPM. Accepted leveling and baseline comparison are excluded. No layout or calculation parity claim.
 Présentation Activités locale ; données, réel explicite et CPM indépendant ordinaire. Le nivellement accepté et la comparaison de références sont exclus. Aucune parité de présentation ou de calcul n'est revendiquée.
@@ -32144,9 +32186,6 @@ Avis donné le {}
 
 Calculated by SAM on a copy; the update was never changed
 Calculé par SAM sur une copie ; la mise à jour n'a jamais été modifiée
-
-{} days
-{} jours
 
 of {} days added
 sur {} jours ajoutés
@@ -36285,11 +36324,26 @@ Suivre la logique montre de 0 à {} niveaux dans chaque sens
 Total Float <= {} h
 Marge totale <= {} h
 
-Predecessors {}
-Prédécesseurs {}
+Trace Logic: {}
+Suivre la logique : {}
 
-Successors {}
-Successeurs {}
+{} predecessor levels, {} successor levels
+{} niveaux de prédécesseurs, {} niveaux de successeurs
+
+Critical: {}
+Critique : {}
+
+Results: {}
+Résultats : {}
+
+Predecessors, level {}
+Prédécesseurs, niveau {}
+
+Successors, level {}
+Successeurs, niveau {}
+
+Lag (h)
+Décalage (h)
 
 Trace Logic for {} in {} ({} predecessor and {} successor levels; critical: {}; results {})\n
 Suivre la logique pour {} dans {} ({} niveaux de prédécesseurs et {} de successeurs ; critiques : {} ; résultats {})\n
@@ -39951,6 +40005,12 @@ Coût total budgété
 Schedule % Complete
 % d'avancement du planning
 
+Indicators
+Indicateurs
+
+Task Mode
+Mode Tâche
+
 Remaining Duration (h)
 Durée restante (h)
 
@@ -40199,6 +40259,9 @@ Barre ajoutée 4
 
 No label
 Aucune étiquette
+
+Start, Day and Month
+Début, jour et mois
 
 Above
 Au-dessus
@@ -42359,6 +42422,12 @@ Les synthèses enregistrées n'entrent dans un projet que par la procédure de s
 
 Recovery would change the stored summary; use the reviewed summarization workflow. Nothing was changed
 La récupération modifierait la synthèse enregistrée ; utilisez la procédure de synthèse vérifiée. Rien n'a été modifié
+
+Task Name
+Nom de la tâche
+
+Resource Names
+Noms ressources
 
 The file is saved as UTF-16 but is cut off in the middle of a character. Save it again as UTF-8.
 Le fichier est enregistré en UTF-16 mais est coupé au milieu d'un caractère. Enregistrez-le de nouveau en UTF-8.
@@ -45591,6 +45660,9 @@ Le projet renvoyé a un ID différent.
 Schedule rules cannot change at offline check-in. Review the conversion on the shared project.
 Les règles de planification ne peuvent pas changer lors d'une réintégration hors ligne. Vérifiez la conversion sur le projet partagé.
 
+This is part of a company's plan, and this is a class.
+Ceci fait partie de l'offre pour les entreprises, et ceci est une classe.
+
 SAM_TRUSTED_PROXY must be {} (or not set), not {}.
 SAM_TRUSTED_PROXY doit valoir {} (ou ne pas être défini), et non {}.
 
@@ -45786,11 +45858,17 @@ Personnes de la classe pouvant ouvrir le corrigé : {}.
 This exercise is no longer there.
 Cet exercice n'existe plus.
 
+You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
+Vous avez ici une place de lecteur, et un exercice se fait en modifiant. Demandez à votre formateur une place d'éditeur.
+
 This is the copy you started.
 Voici la copie que vous avez commencée.
 
-You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
-Vous avez ici une place de lecteur, et un exercice se fait en modifiant. Demandez à votre formateur une place d'éditeur.
+This is the schedule the whole class works in.
+Voici le planning dans lequel toute la classe travaille.
+
+This is the schedule your group works in.
+Voici le planning dans lequel votre groupe travaille.
 
 No Project ID is free for this copy.
 Aucun ID de projet n'est libre pour cette copie.
@@ -45798,11 +45876,20 @@ Aucun ID de projet n'est libre pour cette copie.
 {} is yours to work on. Press Hand In when you are done.
 {} est à vous. Cliquez sur Rendre quand vous avez terminé.
 
+{} is there for the whole class to work in, together.
+{} est prêt : toute la classe y travaille ensemble.
+
+{} is there for your group to work in, together. One of you presses Hand In when you are done.
+{} est prêt : votre groupe y travaille ensemble. L'un de vous clique sur Rendre quand vous avez fini.
+
 This project is not an exercise of yours.
 Ce projet n'est pas un de vos exercices.
 
 {} is closed. Ask {} to open it again.
 {0} est fermé. Demandez à {1} de le rouvrir.
+
+This is handed in already, and nothing has changed since.
+C'est déjà rendu, et rien n'a changé depuis.
 
 You handed this in already, and nothing has changed since.
 Vous l'avez déjà rendu, et rien n'a changé depuis.
@@ -45810,11 +45897,74 @@ Vous l'avez déjà rendu, et rien n'a changé depuis.
 Handed in again. {} sees this version now.
 Rendu à nouveau. {} voit maintenant cette version.
 
+Handed in for all of you. {} can see it now.
+Rendu pour tout le groupe. {} peut le voir maintenant.
+
 Handed in. {} can see it now.
 Rendu. {} peut le voir maintenant.
 
 It has no dates: press F9 to schedule it, then hand it in again.
 Il n'a pas de dates : appuyez sur F9 pour le planifier, puis rendez-le à nouveau.
+
+Somebody has started {} already, so how the class works on it stays. Put it up as a new exercise to have it another way.
+Quelqu'un a déjà commencé {}, donc la façon de travailler reste la même. Proposez-le comme nouvel exercice pour faire autrement.
+
+Everybody gets a copy of their own.
+Chacun reçoit sa propre copie.
+
+Each group works in one schedule together. Whoever is in no group works alone.
+Chaque groupe travaille ensemble dans un planning. Qui n'est dans aucun groupe travaille seul.
+
+The whole class works in one schedule together.
+Toute la classe travaille ensemble dans un planning.
+
+Choose In groups first.
+Choisissez d'abord En groupes.
+
+A group has a number from 1 to {}.
+Un groupe porte un numéro de 1 à {}.
+
+That person is no longer in the class.
+Cette personne n'est plus dans la classe.
+
+{} works alone.
+{} travaille seul.
+
+{} is the only one in group {} so far.
+{} est pour l'instant seul dans le groupe {}.
+
+{} work in one schedule and hand in together.
+{} travaillent dans un planning et rendent ensemble.
+
+A group has 2 to {} people.
+Un groupe compte de 2 à {} personnes.
+
+Everybody has started already, so there is nobody left to mix.
+Tout le monde a déjà commencé, il ne reste donc personne à mélanger.
+
+An exercise has at most {} groups. Make them larger.
+Un exercice compte au plus {} groupes. Faites-les plus grands.
+
+One group, by chance.
+Un groupe, au hasard.
+
+{} groups, by chance.
+{} groupes, au hasard.
+
+This is for the server of a class.
+Ceci est réservé au serveur d'une classe.
+
+{} can send links now.
+{} peut maintenant envoyer des liens.
+
+{} can no longer send links, and the ones sent have stopped.
+{} ne peut plus envoyer de liens, et ceux déjà envoyés ne fonctionnent plus.
+
+The whole class can send links now.
+Toute la classe peut maintenant envoyer des liens.
+
+Nobody in the class can send links, and the ones sent have stopped.
+Personne dans la classe ne peut envoyer de liens, et ceux déjà envoyés ne fonctionnent plus.
 
 The project {} starts from was deleted. Choose Change and give it another one.
 Le projet de départ de {} a été supprimé. Choisissez Modifier et donnez-en un autre.
@@ -45827,6 +45977,12 @@ Le projet de départ de {} a été supprimé. Choisissez Modifier et donnez-en u
 
 {} is removed. The copies stay with the class as ordinary projects.
 {} est retiré. Les copies restent à la classe comme des projets ordinaires.
+
+The students can make projects of their own now.
+Les élèves peuvent maintenant créer leurs propres projets.
+
+The students work on the exercises you put up.
+Les élèves travaillent sur les exercices que vous proposez.
 
 Injected fault.
 Erreur injectée.
@@ -46581,6 +46737,9 @@ Un profil à supprimer a changé pendant sa suppression.
 This question is no longer there.
 Cette question n'existe plus.
 
+Your teacher decides who may send links. Ask for it if you need one.
+Votre formateur décide qui peut envoyer des liens. Demandez-le-lui si vous en avez besoin.
+
 Write who it is for, in at most {} letters.
 Indiquez à qui s'adresse la demande, en {} caractères au plus.
 
@@ -47003,6 +47162,9 @@ Pour l'utiliser : réglez SAM_TLS_CERT_PEM et SAM_TLS_KEY_PEM sur ces deux fich
 
 Each desktop must trust the certificate: install {} in the computer's Trusted Root Certification Authorities store (Windows: certutil -addstore -f Root FILE, from an administrator prompt).
 Chaque poste doit faire confiance au certificat : installez {} dans le magasin Autorités de certification racines de confiance de l'ordinateur (Windows : certutil -addstore -f Root FILE, depuis une invite administrateur).
+
+Your teacher decides who works together in this class. You can share with somebody outside it.
+Votre formateur décide qui travaille ensemble dans cette classe. Vous pouvez partager avec quelqu'un d'extérieur.
 
 SAM_SHARE_OUTSIDE must be on or off, not {}.
 SAM_SHARE_OUTSIDE doit valoir on ou off, et non {}.
@@ -51585,6 +51747,12 @@ Un abonnement donne à votre équipe un lieu unique et partagé pour ses plannin
 Bring it into your team's own server.
 Placez-le sur le serveur de votre équipe.
 
+Built-in: Classic schedule
+Intégrée : planning classique
+
+Choose an external application first; the project's name or identifier is typed in the box.
+Choisissez d'abord une application externe ; le nom ou l'identifiant du projet se saisit dans la zone.
+
 Compared with: nothing (the first submission)\n
 Comparé avec : rien (la première soumission)\n
 
@@ -51606,6 +51774,12 @@ Copié : {} {}. Cliquez sur l'élément WBS sous lequel les placer, puis choisis
 Could not start the SAM sign-in request.
 Impossible de lancer la demande de connexion SAM.
 
+Ctrl+Num +
+Ctrl+Num +
+
+Ctrl+Num -
+Ctrl+Num -
+
 Cut {} {}. Click the WBS group to put them under, then choose Edit > Paste.
 Coupé : {} {}. Cliquez sur l'élément WBS sous lequel les placer, puis choisissez Édition > Coller.
 
@@ -51614,6 +51788,30 @@ Date d'état : {}\n
 
 Delete Relationship...
 Supprimer la relation...
+
+Display - Project Gantt/Profile
+Affichage - Gantt / profil du projet
+
+Display - Project Gantt/Profile : Profile
+Affichage - Gantt / profil du projet : profil
+
+Display: All Analyses
+Affichage : toutes les analyses
+
+Display: All Reports
+Affichage : tous les rapports
+
+Display: All Windows
+Affichage : toutes les fenêtres
+
+Display: Global Resource Shifts
+Affichage : postes de ressources globaux
+
+Display: Projects
+Affichage : projets
+
+Display: Resource Curves
+Affichage : courbes de ressources
 
 Dissolve one activity at a time in a shared project. Nothing was changed.
 Dans un projet partagé, dissolvez une activité à la fois. Rien n'a été modifié.
@@ -51627,6 +51825,9 @@ Toutes les versions enregistrées de ce projet sur le serveur, les plus récente
 Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
 Microsoft Project {} exporté ({} activités, {} tâches récapitulatives, {} relations, {} calendriers, {} notes non reprises, {} octets) : {}. {}
 
+External Project Name/Identifier Browse
+Parcourir le nom / identifiant du projet externe
+
 Finishing later than the baseline finish
 Finissent après la fin de la référence
 
@@ -51638,6 +51839,9 @@ From CA$19 a month.
 
 Held by
 Détenu par
+
+Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
+Aide > Aide en ligne ouvre l'emplacement d'aide que votre administrateur conserve dans les préférences d'administration, sous Options. Si cette option demande de toujours ouvrir l'aide en ligne, F1 l'ouvre à la place de cette fenêtre. Tant que ces préférences n'ont pas été lues dans la session, SAM ne connaît pas l'emplacement et utilise cette aide locale.
 
 Hiding
 Masquage
@@ -51669,11 +51873,32 @@ Aucun {}
 Not imported: {} ({})
 Non importé : {} ({})
 
+Not in SAM's version of this window: the list keeps its own columns, font and order
+Absent de la version SAM de cette fenêtre : la liste garde ses colonnes, sa police et son ordre
+
+Not offered in the EPS window, which is a table of the structure; add, cut, copy, paste and delete are on the rows and buttons.
+Non proposé dans la fenêtre EPS, qui est un tableau de la structure ; ajouter, couper, copier, coller et supprimer sont sur les lignes et les boutons.
+
 Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
 Les notes de la feuille vont dans le bloc-notes de chaque activité. Appliquer envoie tous les changements dans Vérifier les modifications ; rien ne change avant votre confirmation. Planifiez ensuite (F9).
 
+Notify Team Member by Email
+Avertir le membre de l'équipe par e-mail
+
+Only this browser keeps it now.
+Pour l'instant, seul ce navigateur le conserve.
+
 Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
 Ouvrir un projet liste les projets de l'espace de travail ; choisissez un portefeuille pour n'afficher que ses projets. Ouvrir plusieurs projets en ouvre plusieurs ensemble pour voir d'emblée leurs liens et leurs ressources.
+
+Opens in Microsoft Project and in SAM.
+S'ouvre dans Microsoft Project et dans SAM.
+
+Opens in SAM and in other scheduling programs.
+S'ouvre dans SAM et dans d'autres logiciels de planification.
+
+Opens what this person works on, to look at it or to write a comment
+Ouvre le travail de cette personne, pour le consulter ou le commenter
 
 Packed: {}\n
 Préparé le : {}\n
@@ -51684,6 +51909,9 @@ Mot de passe changé. Connectez-vous avec le nouveau.
 Planned by
 Planifié par
 
+Predecessors {}
+Prédécesseurs {}
+
 Previews a Microsoft Project .mpp file (Project 98 to today) as one new project with its resources, assignments, calendars and notes. SAM reads the file on this computer and calculates the dates itself. Commit Changes (F10) saves it. Nothing is imported if the file is locked with a password or damaged. SAM does not write .mpp files: export Microsoft Project XML, which Microsoft Project opens.
 Affiche l'aperçu d'un fichier .mpp de Microsoft Project (de Project 98 à aujourd'hui) comme un nouveau projet avec ses ressources, ses affectations, ses calendriers et ses notes. SAM lit le fichier sur cet ordinateur et calcule lui-même les dates. Valider les modifications (F10) l'enregistre. Rien n'est importé si le fichier est protégé par un mot de passe ou endommagé. SAM n'écrit pas de fichiers .mpp : exportez en Microsoft Project XML, que Microsoft Project ouvre.
 
@@ -51692,6 +51920,15 @@ Affiche l'aperçu d'un nouveau projet avec ses ressources, ses choix de taux d'a
 
 Printed {} page{} to {}.
 {} page{} imprimée(s) vers {}.
+
+Printing a single note is not available in SAM; use Copy
+L'impression d'une seule note n'est pas disponible dans SAM ; utilisez Copier
+
+Printing a single note is not available in SAM; use Copy.
+L'impression d'une seule note n'est pas disponible dans SAM ; utilisez Copier.
+
+Project Forecast Start Date
+Date de début prévisionnel du projet
 
 Project: {} {}\n
 Projet : {} {}\n
@@ -51726,14 +51963,53 @@ Connexion SAM
 SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead.
 SAM n'écrit pas le format binaire Microsoft Project (.mpp). Exportez plutôt en Microsoft Project XML.
 
+SAM draws its bands across the rows; it has no vertical grouping bands to shrink.
+SAM trace ses bandes en travers des lignes ; il n'a pas de bandes verticales à réduire.
+
+SAM has no list of the external application's projects: type the project's name or identifier in the box.
+SAM n'a pas de liste des projets de l'application externe : saisissez le nom ou l'identifiant du projet dans la zone.
+
+SAM keeps WBS milestones in the order they were added; their weights set the % complete
+SAM garde les jalons WBS dans l'ordre de leur ajout ; leurs poids fixent le % d'avancement
+
+SAM lists the code types and their values in their standard order.
+SAM affiche les types de codes et leurs valeurs dans leur ordre standard.
+
+SAM lists them by ID.
+SAM les classe par ID.
+
+SAM lists them in one level: nothing to expand or collapse
+SAM les affiche sur un seul niveau : rien à développer ni à réduire
+
 SAM project (.schd): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.
 Projet SAM (.schd) : conserve tout le projet dans un seul fichier : toutes les données, ses références, ses présentations, le résultat nivelé et les dates planifiées. Utilisez-le pour transmettre un projet à quelqu'un qui a aussi SAM. Avec des références, des présentations ou un résultat nivelé, les deux côtés doivent avoir la version 0.4.8 ou ultérieure.
+
+SAM sends no email
+SAM n'envoie aucun e-mail
 
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 SAM s'est arrêté de façon inattendue la dernière fois. Un rapport d'incident a été enregistré dans {}. Rien n'a été envoyé nulle part.
 
+SAM's Assign windows list these two columns.
+Les fenêtres Affecter de SAM affichent ces deux colonnes.
+
+SAM's lists keep one font and row height.
+Les listes de SAM gardent une seule police et une seule hauteur de ligne.
+
+SAM's risk categories are a flat list.
+Les catégories de risques de SAM forment une liste à plat.
+
 Save Report...
 Enregistrer le rapport...
+
+Save as an MPP file
+Enregistrer en fichier MPP
+
+Save as an XER file
+Enregistrer en fichier XER
+
+Save mine, then open it
+Enregistrer le mien, puis l'ouvrir
 
 Saved (UTC)
 Enregistré (UTC)
@@ -51756,11 +52032,23 @@ Sélectionnez le nœud WBS : {}
 Sent {} page{} to the printer.
 {} page{} envoyée(s) à l'imprimante.
 
+Set Data Date and Planned Start to Project Forecast Start during scheduling
+Pendant la planification, mettre la date d'état et le début planifié au début prévisionnel du projet
+
+Shift Left
+Décaler à gauche
+
+Shift Right
+Décaler à droite
+
 Showing
 Affichage
 
 Showing the newest {} versions.
 Les {} versions les plus récentes sont affichées.
+
+Shrink vertical grouping bands
+Réduire les bandes de regroupement verticales
 
 Signed in to SAM as {}.
 Connecté à SAM en tant que {}.
@@ -51779,6 +52067,9 @@ Dossier de soumission {}\n
 
 Subscribe
 S'abonner
+
+Successors {}
+Successeurs {}
 
 Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
 Table {}, cellule {} : un caractère de contrôle ou plus de {} caractères ne peuvent pas tenir dans une cellule de feuille
@@ -51801,6 +52092,12 @@ Le fichier XER du projet {} est joint.\n\n
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 Le chemin le plus long n'est pas disponible : ce projet détermine les activités critiques par la marge totale. Réglez l'option de planification critical_method sur longest_path, planifiez de nouveau, puis lisez le chemin le plus long.
 
+The online help location is not known yet. An administrator sets it in Admin Preferences under Options; it is picked up once those preferences have been opened. Local Help (F1) works now.
+L'emplacement de l'aide en ligne n'est pas encore connu. Un administrateur le définit dans les préférences d'administration, sous Options ; il est pris en compte après l'ouverture de ces préférences. L'aide locale (F1) fonctionne dès maintenant.
+
+The project has no Project Forecast Start Date.
+Le projet n'a pas de date de début prévisionnel.
+
 The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
 Le projet est planifié depuis sa date de fin, ce que SAM n'importe pas. Rien n'a été importé.
 
@@ -51816,11 +52113,17 @@ Le projet prend une copie du type de code {} pour affecter la valeur {} : Vérif
 The request stopped before the server answered. Close this window and open it again.
 La demande s'est arrêtée avant la réponse du serveur. Fermez cette fenêtre et ouvrez-la de nouveau.
 
+This report's definition is not available yet
+La définition de ce rapport n'est pas encore disponible
+
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 Cette version : coûts restants datés des ressources dans Unités et prix des ressources et Activités Ressources Coûts ; aperçu, acceptation, export et récupération distincts de Niveler les ressources, projets, WBS, activités, relations FS/SS/FF/SF avec décalage signé en temps de travail, postes hebdomadaires et dérogations datées explicites, dates et marge, historique des révisions, sauvegardes locales, échange de projets SAM et CSV, importation XER avec conservation du fichier d'origine et export XER.
 
 Try-out · your work is kept in this browser
 Essai · votre travail est conservé dans ce navigateur
+
+Type in the Issue Notes box; SAM saves the notes when you leave it
+Saisissez dans la zone Notes du problème ; SAM enregistre les notes quand vous la quittez
 
 Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
 Saisissez le mot de passe du premier administrateur et appuyez sur Enter. Il sera affiché à l'écran pendant la saisie ; pour l'éviter, mettez-le dans un fichier et utilisez --password-file.
@@ -51846,6 +52149,12 @@ Sans les Types SAM, Fixed Units correspond à Fixed Units/Time, Fixed Duration �
 Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
 Écrit du XML Microsoft Project avec les ressources, les tables de taux A à E, les affectations et les exceptions récurrentes de calendrier. Rien n'est écrit si le projet a des liens avec d'autres projets, des calendriers qui héritent d'un calendrier global, des détails de ressource supplémentaires conservés du fichier source, une seconde devise, des activités de niveau d'effort ou récapitulatives WBS, un début obligatoire, une fin obligatoire ou une seconde contrainte, des dates de fin attendue, de reprise ou externes, une dérogation horaire sur une affectation, des références conservées seulement dans cet espace de travail, un nivellement accepté, un WBS sans racine unique ou un mois qui ne compte pas un nombre entier de jours.
 
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
+Votre propre projet est ouvert. SAM le conserve dans ce navigateur au fil de votre travail. Enregistrer vous le donne sous forme de fichier MPP.
+
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
+Votre propre projet est ouvert. SAM le conserve dans ce navigateur au fil de votre travail. Enregistrer vous le donne sous forme de fichier XER.
+
 Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
 Votre propre projet est ouvert. SAM le conserve dans ce navigateur pendant que vous travaillez. Pour le conserver ailleurs, installez SAM gratuitement ou abonnez-vous.
 
@@ -51854,6 +52163,15 @@ Toute votre équipe sur un seul planning.
 
 Your work is kept in this browser as you go. Save as an XER file to keep it anywhere else.
 Votre travail est conservé dans ce navigateur au fur et à mesure. Enregistrez-le en fichier XER pour le garder ailleurs.
+
+Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
+Votre travail est conservé dans ce navigateur au fur et à mesure. Enregistrez-le dans SAM Cloud ou en fichier pour le garder ailleurs.
+
+Yours downloads as an MPP file.
+Le vôtre est téléchargé en fichier MPP.
+
+Yours downloads as an XER file.
+Le vôtre est téléchargé en fichier XER.
 
 calendar days with hours of their own ({})
 jours de calendrier avec leurs propres heures ({})
@@ -51869,6 +52187,9 @@ dépenses ({})
 
 the published 14-point standard
 la norme publiée en 14 points
+
+{} (definition not available yet)
+{} (définition pas encore disponible)
 
 {} It is {} now.
 {} Elle est maintenant le {}.
@@ -51900,41 +52221,5 @@ la norme publiée en 14 points
 {} started, {} finished, {} moved on{}
 {} commencées, {} terminées, {} avancées{}
 
-It stays in this browser, and it comes along either way.
-Il reste dans ce navigateur et vous suit dans les deux cas.
-
-Yours goes along. From {} a month.
-Le vôtre vient avec. À partir de {} par mois.
-
-Your project downloads with it, and the other one opens.
-Votre projet se télécharge avec, et l'autre s'ouvre.
-
-Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
-Votre propre projet est ouvert. SAM le conserve dans ce navigateur pendant que vous travaillez. Enregistrer le garde dans SAM Cloud ou sur votre ordinateur.
-
-Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
-Votre travail est conservé dans ce navigateur au fur et à mesure. Enregistrer le garde aussi dans SAM Cloud ou sur votre ordinateur.
-
-Your project stays in this browser until you save it.
-Votre projet reste dans ce navigateur jusqu'à ce que vous l'enregistriez.
-
-This list has nothing to expand or collapse.
-Cette liste n'a rien à développer ni à réduire.
-
-All Analyses
-Toutes les analyses
-
-All Windows
-Toutes les fenêtres
-
-All Reports
-Tous les rapports
-
-Project Gantt/Profile
-Gantt/Profil du projet
-
-Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
-Aide > Aide en ligne ouvre le guide de SAM sur le web. Une entreprise peut avoir ses propres pages d'aide : saisissez leur adresse dans les préférences d'administration, sous Options. L'aide en ligne ouvre alors ces pages, et F1 aussi si cette option le prévoit.
-
-Opens what this person works on. You can look, comment, and work in it together
-Ouvre ce sur quoi cette personne travaille. Vous pouvez regarder, commenter et y travailler ensemble
+{} was downloaded.
+{} a été téléchargé.

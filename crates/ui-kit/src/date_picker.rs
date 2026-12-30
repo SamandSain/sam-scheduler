@@ -404,56 +404,9 @@ mod clock {
 
 #[cfg(not(target_arch = "wasm32"))]
 mod clock {
-    use chrono::{Duration, NaiveDateTime};
-    use std::sync::OnceLock;
-
-    static OFFSET_MINUTES: OnceLock<i64> = OnceLock::new();
-    #[cfg(not(any(test, feature = "test-state")))]
-    static ASKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-
-    fn utc_now() -> NaiveDateTime {
-        let secs = sam_domain::clock::system_time_now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-        chrono::DateTime::from_timestamp(secs as i64, 0).map(|t| t.naive_utc()).unwrap_or_default()
-    }
-
-    /// This computer's local time. The date library is built without a clock and the crate forbids unsafe code, so the
-    /// local offset is read once, in the background, through a hidden PowerShell child; until it arrives (and in
-    /// tests) the time is UTC.
-    pub fn local_now() -> NaiveDateTime {
-        if let Some(offset) = OFFSET_MINUTES.get() {
-            return utc_now() + Duration::minutes(*offset);
-        }
-        #[cfg(not(any(test, feature = "test-state")))]
-        if !ASKED.swap(true, std::sync::atomic::Ordering::Relaxed) {
-            let _ = std::thread::Builder::new().name("sam-local-offset".into()).spawn(|| {
-                #[cfg(not(windows))]
-                {
-                    // `date +%z` prints +hhmm or -hhmm.
-                    let minutes = std::process::Command::new("date").arg("+%z").output().ok().and_then(|o| {
-                        let text = String::from_utf8_lossy(&o.stdout).trim().to_owned();
-                        let (sign, digits) = (if text.starts_with('-') { -1 } else { 1 }, text.trim_start_matches(['+', '-']));
-                        if digits.len() != 4 { return None; }
-                        Some(sign * (digits[..2].parse::<i64>().ok()? * 60 + digits[2..].parse::<i64>().ok()?))
-                    });
-                    let _ = OFFSET_MINUTES.set(minutes.unwrap_or(0));
-                }
-                #[cfg(windows)]
-                {
-                use std::os::windows::process::CommandExt;
-                const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-                let minutes = std::process::Command::new("powershell.exe")
-.args(["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command",
-                        "[Console]::Out.Write([int][TimeZoneInfo]::Local.GetUtcOffset([DateTime]::Now).TotalMinutes)"])
-.creation_flags(CREATE_NO_WINDOW)
-.output()
-.ok()
-.and_then(|o| String::from_utf8_lossy(&o.stdout).trim().parse::<i64>().ok());
-                let _ = OFFSET_MINUTES.set(minutes.unwrap_or(0));
-                }
-            });
-        }
-        utc_now()
-    }
+    /// This computer's local time. Until 0.5.5 the time zone was asked of a hidden child process and every answer before it came back was
+    /// UTC: the first print after a start could carry another hour, in the evening another day.
+    pub fn local_now() -> chrono::NaiveDateTime { chrono::Local::now().naive_local() }
 }
 
 /// Today on this computer's clock (the Time Scale's CD, CW and CM; an empty date's calendar window).

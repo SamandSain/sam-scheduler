@@ -124,6 +124,7 @@ pub(crate) const MIGRATIONS: &[(&str, &str)] = migrations![
     "084-progress-links.sql",
     "085-project-facts.sql",
     "086-updates.sql",
+    "087-class-groups.sql",
 ];
 /// The EPS every server starts with when it has none: the namespace, and its one root node.
 pub(crate) const DEFAULT_EPS_NAMESPACE: &str = "Company";
@@ -985,7 +986,16 @@ async fn insert_initial_project(
     id: &str,
     bytes: &[u8],
 ) -> Result<bool, Failure> {
-    let incoming: ProjectState = serde_json::from_slice(bytes)?;
+    let mut incoming: ProjectState = serde_json::from_slice(bytes)?;
+    // What is made in a class says so wherever it goes.
+    let marked = match crate::class::mark() {
+        Some(mark) if sam_commands::exercises::mark_of(&incoming.document).as_deref() != Some(mark.as_str()) => {
+            sam_commands::exercises::put_mark(&mut incoming.document, &mark).map_err(Failure::Invalid)?;
+            Some(serde_json::to_vec(&incoming)?)
+        }
+        _ => None,
+    };
+    let bytes = marked.as_deref().unwrap_or(bytes);
     sam_domain::baselines::require_readable_admission(&incoming).map_err(Failure::Invalid)?;
     sam_commands::resource_distribution::require_unplanned_recovery(&incoming.document).map_err(Failure::Invalid)?;
     let inserted = tx.execute(

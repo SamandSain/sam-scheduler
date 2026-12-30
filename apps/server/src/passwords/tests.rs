@@ -350,7 +350,7 @@ async fn restore_keeps_passwords_audit_and_revision_authors_and_excludes_session
         "SELECT (to_jsonb(r) - ARRAY['via_app', 'restored_from'])::text FROM sam_project_revisions r ORDER BY project_id COLLATE \"C\", revision", &[],
 ).await.unwrap().iter().map(|row| row.get(0)).collect();
     // Before 083 there are no exercises, no progress links, no updates and no other links. The backups of 0.5.0 are like this, and restore whole.
-    for table in ["sam_exercises", "sam_exercise_copies", "sam_progress_links", "sam_updates", "sam_owner_links", "sam_table_links"] {
+    for table in ["sam_exercises", "sam_exercise_copies", "sam_progress_links", "sam_updates", "sam_owner_links", "sam_table_links", "sam_exercise_ways", "sam_exercise_members", "sam_group_copies", "sam_class_links", "sam_class_rules"] {
         std::fs::remove_file(path.join(format!("{table}.jsonl"))).unwrap();
         manifest["tables"].as_array_mut().unwrap().retain(|entry| entry["table"] != table);
     }

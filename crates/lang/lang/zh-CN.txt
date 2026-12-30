@@ -1095,9 +1095,6 @@ Add a code value
 Delete
 删除
 
-Display: Current Project's Values
-显示：当前项目的值
-
 Current Project's Values
 当前项目的值
 
@@ -2982,9 +2979,6 @@ Summarization of data for the selected project(s) was successful.
 Summary stored. Commit (F10) saves it; Undo removes it.
 摘要已存储。提交 (F10) 后保存；撤消可移除。
 
-The online help location is not known yet. An administrator sets it in Admin Preferences under Options; it is picked up once those preferences have been opened. Local Help (F1) works now.
-尚不知道联机帮助的位置。管理员在“管理首选项”的“选项”中设置；打开过这些首选项后即可读取。本地帮助 (F1) 现在可用。
-
 Projects
 项目
 
@@ -3264,35 +3258,17 @@ Code type {} sent for removal from {} activities; Review Changes shows the share
 Code type {} removed from the selected activities. Commit saves it; Undo and Redo are available.
 分类码类型 {} 已从所选作业移除。“提交”后保存；可撤消和重做。
 
+Display: Current Project's Values
+显示：当前项目的值
+
 Display: All Values
 显示：全部值
-
-Columns
-栏位
-
-SAM's Assign windows list these two columns.
-SAM 的“分配”窗口列出这两个栏位。
-
-Table Font and Row...
-表格字体和行...
-
-SAM's lists keep one font and row height.
-SAM 列表使用统一的字体和行高。
 
 Filter By
 过滤依据
 
 All Values
 全部值
-
-Group and Sort By
-分组和排序依据
-
-Default
-默认
-
-SAM lists the code types and their values in their standard order.
-SAM 按标准顺序列出分类码类型及其值。
 
 Expand All
 全部展开
@@ -3311,18 +3287,6 @@ Current Project's {}
 
 All {}
 全部{}
-
-SAM lists them by ID.
-SAM 按代码列出它们。
-
-SAM lists them in one level: nothing to expand or collapse
-SAM 将它们列为单层：没有可展开或折叠的内容
-
-Ctrl+Num +
-Ctrl+Num +
-
-Ctrl+Num -
-Ctrl+Num -
 
 There are no {} to show here. Choose another view from the Display menu.
 此处没有可显示的{}。请从“显示”菜单选择其他视图。
@@ -4194,6 +4158,9 @@ Activity user field values
 Notebooks
 记事本
 
+Default
+默认
+
 Choose every activity option and data type
 选中所有作业选项和数据类型
 
@@ -4776,6 +4743,9 @@ Find Next
 Print Preview
 打印预览
 
+Table Font and Row...
+表格字体和行...
+
 Close Find
 关闭查找
 
@@ -5016,20 +4986,8 @@ Shift up
 Shift down
 下移
 
-Shift Left
-左移
-
-SAM's risk categories are a flat list.
-SAM 的风险类别为单层列表。
-
-Shift Right
-右移
-
 New
 新建
-
-Notebook
-记事本
 
 Notebook Topic
 记事本主题
@@ -5523,33 +5481,6 @@ Activity Code Definitions - {}
 No {} codes are defined. Click Modify to add a code type.
 尚未定义任何{}分类码。请单击“修改”添加分类码类型。
 
-Not in SAM's version of this window: the list keeps its own columns, font and order
-SAM 版本的此窗口不提供：列表保留自身的栏位、字体和顺序
-
-Chart View
-图表视图
-
-Arrange Children
-排列子项
-
-Align Children
-对齐子项
-
-Columns...
-栏位...
-
-Chart Box Template
-框图模板
-
-Chart Font and Colors...
-图表字体和颜色...
-
-Filters...
-过滤器...
-
-Zoom
-缩放
-
 No code types yet
 尚无分类码类型
 
@@ -5672,6 +5603,9 @@ Nothing changed.
 
 Applied to the Activities layout. Layouts... saves it under a name.
 已应用到“作业”布局。“布局...”可将其另存为命名布局。
+
+Columns
+栏位
 
 Available Options
 可用选项
@@ -6620,9 +6554,6 @@ Curve Name
 
 No curves yet. Add makes one; Add standard curves brings in the usual ones.
 尚无曲线。“添加”可新建；“添加标准曲线”可引入常用曲线。
-
-Display: Resource Curves
-显示：资源曲线
 
 Choose a curve in the list first.
 请先在列表中选择曲线。
@@ -8805,20 +8736,11 @@ Enterprise code dictionary saved (revision {}).
 {} change ready for review.
 {}更改已可供审阅。
 
-{} (definition not available yet)
-{}（定义尚不可用）
-
-Display: Projects
-显示：项目
-
-Display - Project Gantt/Profile
-显示 - 项目横道图/直方图
+Project Gantt/Profile
+项目甘特图/剖析
 
 Project Gantt
 项目横道图
-
-Display - Project Gantt/Profile : Profile
-显示 - 项目横道图/直方图：直方图
 
 Layout Name
 布局名称
@@ -8850,8 +8772,8 @@ Cannot create {}: {}
 {} written to {} ({} records).
 已将 {} 写入 {}（{} 条记录）。
 
-Display: All Reports
-显示：所有报表
+All Reports
+所有报表
 
 Report Name
 报表名称
@@ -8874,14 +8796,11 @@ Report...
 Select a report to see its details.
 请选择报表以查看其详情。
 
-Run this report on the open project
-对打开的项目运行此报表
-
-This report's definition is not available yet
-此报表的定义暂不可用
-
 Run Report...
 运行报表...
+
+Run this report on the open project
+对打开的项目运行此报表
 
 Report Group
 报表组
@@ -9149,12 +9068,6 @@ EPPM 请求在返回结果前已结束
 
 Open a local workspace.
 请打开本地工作区。
-
-Not offered in the EPS window, which is a table of the structure; add, cut, copy, paste and delete are on the rows and buttons.
-EPS 窗口中不提供此功能，该窗口是结构表；添加、剪切、复制、粘贴和删除在行和按钮上进行。
-
-Fill Down
-向下填充
 
 Ins
 Ins
@@ -9672,6 +9585,9 @@ Put up by
 Yours
 我的状态
 
+Together with
+同组成员
+
 Handed in
 提交时间
 
@@ -9680,6 +9596,24 @@ Student
 
 Different
 差异
+
+In Group
+所在小组
+
+Can Send Links
+可发送链接
+
+Who
+更改人
+
+When
+时间
+
+Saves
+保存次数
+
+Changes
+更改
 
 What
 内容
@@ -9695,6 +9629,9 @@ Not started
 
 Handed in {}
 提交于 {}
+
+The whole class
+全班
 
 not started
 未开始
@@ -9771,8 +9708,14 @@ Nobody is in this class yet. Invite them on your company's Team page.
 Pick somebody who has started.
 请选择已经开始的人。
 
-Opens what this person works on, to look at it or to write a comment
-打开此人正在做的内容，以便查看或写评论
+Opens what this person works on. You can look, comment, and work in it together
+打开此人正在处理的内容。您可以查看、评论，也可以一起编辑
+
+&Who Did What
+谁做了什么
+
+Each person's changes in this schedule, in the order they were saved
+每个人在此进度计划中的更改，按保存顺序排列
 
 &Export to Excel
 导出到 Excel
@@ -9783,8 +9726,77 @@ There is nothing to export yet.
 &Refresh
 刷新
 
+Group {}
+第 {} 组
+
 Export to Excel
 导出到 Excel
+
+Who works together?
+谁一起工作？
+
+Somebody has started it, so this stays.
+已有人开始，因此保持不变。
+
+The class could not be read.
+无法读取班级。
+
+Reading the class…
+正在读取班级…
+
+Everybody
+所有人
+
+Alone
+单独
+
+Group of {}
+{} 的小组
+
+{} can send links
+{} 可以发送链接
+
+&Mix
+随机分组
+
+Everybody has started already.
+所有人都已开始。
+
+Makes the groups by chance, from everybody who has not started
+从所有尚未开始的人中随机分组
+
+People
+人数
+
+Links for &None
+不允许任何人发链接
+
+Links for &All
+允许所有人发链接
+
+Who may share their work by link, by email or by phone. This is for every exercise
+谁可以通过链接、电子邮件或电话分享自己的工作。适用于所有练习
+
+Students may make projects of their own, beside the exercises
+除练习外，学员可以创建自己的项目
+
+Changes by
+更改者
+
+The changes could not be read.
+无法读取更改。
+
+Reading who did what…
+正在读取谁做了什么…
+
+Nothing is changed yet.
+尚无任何更改。
+
+nothing
+无
+
+{} and {} more
+{} 以及另外 {} 个
 
 Has worked on it since. What was handed in counts.
 之后又做过修改。以提交的内容为准。
@@ -9819,6 +9831,12 @@ Pick an exercise.
 This exercise is closed.
 此练习已关闭。
 
+Opens the schedule the whole class works in
+打开全班一起工作的进度计划
+
+Opens the schedule your group works in
+打开您的小组工作的进度计划
+
 Makes your own copy and opens it
 生成您自己的副本并打开
 
@@ -9843,6 +9861,12 @@ Your teacher sees it as it is saved now. You can hand it in again later
 Who handed in, and what is different from your answer
 谁提交了，以及与您的答案有何不同
 
+&Groups...
+小组...
+
+Alone, in groups or all together, and who may send links
+单独、分组或全班一起完成，以及谁可以发送链接
+
 &New...
 新建...
 
@@ -9866,6 +9890,9 @@ Re&move...
 
 Class
 班级
+
+Last saved
+上次保存
 
 Hand In
 提交
@@ -11466,9 +11493,6 @@ Include
 Item
 项
 
-Changes
-更改
-
 Include {} {}
 包含 {} {}
 
@@ -11601,11 +11625,11 @@ Resource Shifts
 Activity Step Templates
 作业步骤模板
 
-Display: Global Resource Shifts
-显示：全局资源班次
+Global Resource Shifts
+全局资源班次
 
-Display: Current Project's Roles
-显示：当前项目的角色
+Current Project's Roles
+当前项目的角色
 
 Points (21 percentages, comma separated)
 点（21 个百分比，逗号分隔）
@@ -11786,6 +11810,9 @@ Open a project to see its own codes.
 
 Subject area
 主题区域
+
+Display: Current Project's Roles
+显示：当前项目的角色
 
 Role Details
 角色详情
@@ -12006,12 +12033,6 @@ Turn on Show Group Totals first.
 Show Su&mmaries Only
 仅显示汇总
 
-Shrink vertical grouping bands
-收缩垂直分组带
-
-SAM draws its bands across the rows; it has no vertical grouping bands to shrink.
-SAM 将分组带横跨行绘制；没有可收缩的垂直分组带。
-
 Group level {}
 分组层级 {}
 
@@ -12156,8 +12177,8 @@ File > Import brings in an XER or XML file after showing a summary of what it ho
 Online Help
 联机帮助
 
-Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
-“帮助 > 联机帮助”打开管理员在“管理首选项”的“选项”中设置的帮助位置。如果该选项设为始终启动联机帮助，F1 会打开它而不是本窗口。在本会话读取过这些首选项之前，SAM 不知道该位置，使用本地帮助。
+Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
+“帮助 > 联机帮助”会打开网上的 SAM 指南。公司也可以拥有自己的帮助页面：在“管理首选项”的“选项”中输入其地址。之后联机帮助会打开这些页面；如果该选项如此设置，F1 也会打开。
 
 Enterprise lists (EPS, OBS, codes, roles, accounts, curves, shifts)
 企业列表（EPS、OBS、分类码、角色、账户、曲线、班次）
@@ -12218,6 +12239,12 @@ Exercises for a class
 
 On a SAM server where people open only their own projects, an administrator is the teacher and everybody else with an editor place is the class. Exercises are in Open Project, and at the right end of the menu bar beside History.\n\nThe teacher chooses New, gives the exercise a name and picks the project the class starts from. The answer is a project the teacher finished; the class never sees it. Stop Handing In closes an exercise, and Remove takes it off the list. Either way the class keeps its projects.\n\nEach student chooses Start, which makes a copy of their own and opens it, works on it as on any project, and presses Hand In. The version saved at that moment counts. Working on and handing in again is possible while the exercise is open.\n\nResults lists the class: who handed in and when, when their project finishes, and what is different from the answer. An activity is matched by its name, or by its ID when the names differ, so it does not matter in what order somebody typed them. Compared are activities, relationships and lags, durations, constraints, calendars, activity types, resource assignments, progress, WBS places, names, and the project's start, data date and must finish date. Pick a student to see each difference. Open Copy opens their project. Export to Excel writes the class and every difference to a workbook.
 在每个人只能打开自己项目的 SAM 服务器上，管理员是老师，其他拥有编辑者席位的人组成班级。练习位于“打开项目”中，以及菜单栏右端“历史”旁边。\n\n老师选择“新建”，为练习命名并选择班级的起始项目。答案是老师完成的项目；班级永远看不到它。“停止提交”关闭练习，“移除”将其从列表中去掉。两种情况下班级都保留自己的项目。\n\n每位学员选择“开始”，生成并打开自己的副本，像处理任何项目一样进行编辑，然后按“提交”。以该时刻保存的版本为准。练习开放期间可以继续修改并再次提交。\n\n“结果”列出班级：谁在何时提交、其项目何时完成、与答案有何不同。作业按名称匹配，名称不同时按代码匹配，因此输入顺序无关紧要。比较内容包括作业、逻辑关系和延时、工期、限制条件、日历、作业类型、资源分配、进展、WBS 位置、名称，以及项目的开始日期、数据日期和必须完成时间。选择一位学员可查看每一处差异。“打开副本”打开其项目。“导出到 Excel”将班级和所有差异写入工作簿。
+
+Groups in a class
+班级中的小组
+
+Groups, in the Exercises window, decides how the class works on the exercise you picked. Alone: everybody gets a copy of their own. In groups: each group has one copy, which all of its people open and change at the same time; whoever is in no group works alone. Everybody: the whole class works in one copy. Once somebody has started, this stays, but you can still move people to another group; they leave the old copy at once.\n\nMix makes the groups by chance from everybody who has not started; People says how many are in one. One person hands in for the whole group, and Results shows it for each of them.\n\nCan Send Links says who may share their work with somebody outside the class, by link, by email or by phone. At first nobody may, and it holds for every exercise. Taking it back stops the links that were sent. The box at the bottom lets the students make projects of their own.\n\nWho Did What, in Results, lists each person's changes in a copy, in the order they were saved. What is made in the class says so, with the school and the course, on every print and in every file.
+在“练习”窗口中，“小组”决定班级如何完成所选练习。单独：每个人都有自己的副本。分组：每个小组有一个副本，组内所有人可同时打开和更改；不在小组中的人单独工作。所有人：全班在同一个副本中工作。一旦有人开始，此设置就保持不变，但您仍可将人移到其他小组；他们会立即离开原来的副本。\n\n“随机分组”从所有尚未开始的人中随机分组；“人数”指定每组人数。由一人为全组提交，“结果”中会在每个成员处显示。\n\n“可发送链接”指定谁可以通过链接、电子邮件或电话与班级以外的人分享自己的工作。最初任何人都不可以，此设置适用于所有练习。取消后，已发送的链接将失效。底部的复选框允许学员创建自己的项目。\n\n“结果”中的“谁做了什么”按保存顺序列出每个人在副本中的更改。在班级中完成的内容会在每份打印件和每个文件中注明学校和课程。
 
 History of a shared project
 共享项目的历史记录
@@ -12756,6 +12783,9 @@ No WBS elements to show in the chart.
 No resources to show in the chart.
 图表中没有可显示的资源。
 
+Chart Box Template
+框图模板
+
 Reusable chart box for the {} window.
 用于{}窗口的可复用框图。
 
@@ -12872,15 +12902,6 @@ Shows what would change first
 
 Opens it to look at, print or export. Nothing in it can be changed
 打开以供查看、打印或导出。其中的内容不能更改
-
-Everybody
-所有人
-
-When
-时间
-
-Who
-更改人
 
 Reading what changed…
 正在读取更改内容…
@@ -13319,12 +13340,6 @@ Notify...
 
 Issue Notes
 问题备注
-
-Type in the Issue Notes box; SAM saves the notes when you leave it
-在“问题备注”框中输入；离开时 SAM 保存备注
-
-Printing a single note is not available in SAM; use Copy
-SAM 不支持打印单条备注；请使用“复制”
 
 Tracking history
 跟踪历史
@@ -14271,9 +14286,6 @@ Attachments
 Activity Network Options
 网络图选项
 
-Classic Schedule Layout
-经典进度计划布局
-
 Curtains shade a span of dates on the Gantt chart; text attachments place a note at a date on an activity's row. OK or Apply shows them; Layout > Save keeps them with the layout.
 帷幕在横道图上对一段日期着色；文本附件在作业行的某日期处放置备注。“确定”或“应用”显示它们；“布局 > 保存”将其随布局保留。
 
@@ -14406,6 +14418,9 @@ Dangling Start
 Dangling Finish
 悬空完成
 
+Classic Schedule Layout
+经典进度计划布局
+
 The last Schedule did not calculate the longest path, so the Longest Path filter and column show nothing. Choose Longest Path under Define critical activities as in Tools > Schedule > Options..., then Schedule.
 上次进度计算未计算最长路径，因此“最长路径”过滤器和栏位不显示内容。请在“工具 > 进度计算 > 选项...”的“关键作业定义为”下选择“最长路径”，然后进度计算。
 
@@ -14429,9 +14444,6 @@ Layout:
 
 Opened from the server, not saved in the project
 从服务器打开，未保存到项目
-
-Built-in: Classic schedule
-内置：经典进度计划
 
 Discard preview
 放弃预览
@@ -14666,6 +14678,9 @@ Activity table exported to {}.
 
 Activity report exported: {}
 作业报表已导出：{}
+
+Filters...
+过滤器...
 
 Keep a page setup with this layout
 随此布局保留页面设置
@@ -16119,9 +16134,6 @@ An unreadable note is kept in this activity.
 Notebook Topic text
 记事本主题文本
 
-Printing a single note is not available in SAM; use Copy.
-SAM 不支持打印单条备注；请使用“复制”。
-
 Copied the note.
 已复制备注。
 
@@ -16659,6 +16671,24 @@ Preview: {} rows would be written ({}). Nothing has been written yet.
 Enterprise database read ended before returning a result
 企业数据库读取在返回结果前结束
 
+Chart View
+图表视图
+
+Arrange Children
+排列子项
+
+Align Children
+对齐子项
+
+Chart Font and Colors...
+图表字体和颜色...
+
+Zoom
+缩放
+
+This list has nothing to expand or collapse.
+此列表没有可展开或折叠的内容。
+
 Could not write {}: {}
 无法写入 {}：{}
 
@@ -16853,15 +16883,6 @@ Application
 
 Choose a link first
 请先选择链接
-
-Choose an external application first; the project's name or identifier is typed in the box.
-请先选择外部应用程序；在框中输入项目的名称或标识。
-
-External Project Name/Identifier Browse
-外部项目名称/标识浏览
-
-SAM has no list of the external application's projects: type the project's name or identifier in the box.
-SAM 没有外部应用程序的项目列表：请在框中输入项目的名称或标识。
 
 Add a project to the workspace first.
 请先向工作区添加项目。
@@ -17928,6 +17949,24 @@ A page is too short for one row at this scale; lower the scale or the margins.
 The margins, header and footer leave less than one inch of paper to print on.
 页边距、页眉和页脚留给打印的纸张不足一英寸。
 
+Task
+任务
+
+Milestone
+里程碑
+
+Summary
+摘要
+
+Project Summary
+项目摘要
+
+Progress
+进展
+
+Deadline
+最后期限
+
 Page [page_number] of [total_pages]
 第 [page_number] 页，共 [total_pages] 页
 
@@ -18789,6 +18828,9 @@ Leveling Priority
 Default Duration (in whole hours)
 默认工期（整小时）
 
+Notebook
+记事本
+
 Defaults
 默认值
 
@@ -19328,9 +19370,6 @@ WBS 里程碑
 
 Select a WBS milestone first
 请先选择 WBS 里程碑
-
-SAM keeps WBS milestones in the order they were added; their weights set the % complete
-SAM 按添加顺序保存 WBS 里程碑；其权重决定完成百分比
 
 Select a funding row first
 请先选择资金行
@@ -19988,9 +20027,6 @@ Hours 0 to 23, ascending. A period runs until the next one starts.
 
 Save shift
 保存班次
-
-Global Resource Shifts
-全局资源班次
 
 Shift {}
 班次 {}
@@ -20907,9 +20943,6 @@ There is no role above it at its level.
 Move the role under the role above it
 将角色移到其上方角色之下
 
-Current Project's Roles
-当前项目的角色
-
 Role {} is already at the top level.
 角色 {} 已在顶层。
 
@@ -21167,9 +21200,6 @@ Every change ({})
 
 Comparison chart (grey original, blue revised)
 对比图（灰色为原始版，蓝色为修订版）
-
-Milestone
-里程碑
 
 Revised
 修订版
@@ -21566,15 +21596,6 @@ All Projects use their own data date
 
 Apply selected data date to all open projects
 将所选数据日期应用到所有打开的项目
-
-Project Forecast Start Date
-项目预测开始日期
-
-Set Data Date and Planned Start to Project Forecast Start during scheduling
-进度计算时将数据日期和计划开始设为项目预测开始
-
-The project has no Project Forecast Start Date.
-项目没有项目预测开始日期。
 
 Log file
 日志文件
@@ -22034,12 +22055,6 @@ Override Status Updates
 
 Update {}, activity {}
 更新 {}，作业 {}
-
-Notify Team Member by Email
-通过电子邮件通知团队成员
-
-SAM sends no email
-SAM 不发送电子邮件
 
 No value changed, so there is nothing to override.
 没有值更改，因此无需覆盖。
@@ -22563,6 +22578,12 @@ Kept by the shared server.
 Set by the Activity Critical Path view; not typed in.
 由“作业关键路径”视图设置；不可手动输入。
 
+Signs of what the activity holds: finished, a constraint, a note.
+作业所含内容的标记：已完成、限制条件、备注。
+
+A Mandatory Start or Finish holds an activity's dates whatever its links say. Set it in Activity Details, Status.
+强制开始或强制完成会固定作业的日期，不受其逻辑关系影响。请在作业详情的状态中设置。
+
 Resource feedback: read it in the Feedback tab.
 资源反馈：请在“反馈”选项卡中阅读。
 
@@ -22706,6 +22727,9 @@ Fill Down copies from an editable cell: {}
 
 Filled down to {} row(s). Undo is available.
 已向下填充到 {} 行。可撤消。
+
+Fill Down
+向下填充
 
 Confirm the first row's change, then Fill Down again for the other rows.
 请确认第一行的更改，然后对其他行再次“向下填充”。
@@ -23442,17 +23466,17 @@ What this browser kept for SAM could not be read.
 What this browser kept for SAM was made by another version.
 此浏览器为 SAM 保留的内容由另一版本生成。
 
-Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
-您自己的项目已打开。您工作时，SAM 会将其保存在此浏览器中。点击保存即可得到 XER 文件。
-
-Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
-您自己的项目已打开。您工作时，SAM 会将其保存在此浏览器中。点击保存即可得到 MPP 文件。
+Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
+您自己的项目已打开。您工作时，SAM 会将其保存在此浏览器中。点击保存可将其保留在 SAM Cloud 或您的电脑上。
 
 Your changes are gone when you leave this page.
 离开此页面后，您的更改将会丢失。
 
-Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
-您的工作会随时保存在此浏览器中。要在其他地方保留，请保存到 SAM Cloud 或存为文件。
+Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
+您的工作会随时保存在此浏览器中。点击保存还可将其保留在 SAM Cloud 或您的电脑上。
+
+Your project stays in this browser until you save it.
+在您保存之前，项目会一直保留在此浏览器中。
 
 Opening a shared project
 打开共享项目
@@ -23697,26 +23721,14 @@ Clearing what this browser kept…
 Save your project
 保存您的项目
 
-Only this browser keeps it now.
-目前只保存在此浏览器中。
+It stays in this browser, and it comes along either way.
+项目会保留在此浏览器中，无论选择哪种方式都会一并带走。
 
 Save to SAM Cloud
 保存到 SAM Cloud
 
 Open it on any computer, backed up every night, alone or with your team. From {} a month.
 可在任何电脑上打开，每晚备份，个人或团队均可使用。每月 {} 起。
-
-Save as an MPP file
-另存为 MPP 文件
-
-Opens in Microsoft Project and in SAM.
-可在 Microsoft Project 和 SAM 中打开。
-
-Save as an XER file
-另存为 XER 文件
-
-Opens in SAM and in other scheduling programs.
-可在 SAM 和其他进度计划软件中打开。
 
 Install for free
 免费安装
@@ -23733,14 +23745,11 @@ Open {}?
 It takes the place of your project. This browser keeps one at a time.
 它将取代您的项目。此浏览器一次只保存一个项目。
 
-Save mine, then open it
-先保存我的，再打开
+Yours goes along. From {} a month.
+您的项目会一并带走。每月 {} 起。
 
-Yours downloads as an MPP file.
-您的项目将下载为 MPP 文件。
-
-Yours downloads as an XER file.
-您的项目将下载为 XER 文件。
+Your project downloads with it, and the other one opens.
+您的项目会随之下载，另一个项目将打开。
 
 Open it
 打开
@@ -23807,9 +23816,6 @@ Only this browser keeps your project.
 
 This is a sample schedule. Your own file stays on your computer.
 这是示例进度计划。您自己的文件会留在您的电脑上。
-
-{} was downloaded.
-{} 已下载。
 
 Your project could not be downloaded: {}
 无法下载您的项目：{}
@@ -24498,9 +24504,6 @@ Turn this window off in Edit > User Preferences > Application.
 SAM could not find the address of the server this page came from. Reload the page.
 SAM 找不到本页面来源服务器的地址。请重新加载页面。
 
-Progress
-进展
-
 Revisions
 修订版
 
@@ -24555,11 +24558,8 @@ Finish at end
 Driving activity
 驱动作业
 
-Display: All Windows
-显示：所有窗口
-
-Summary
-摘要
+All Windows
+所有窗口
 
 The driving path stayed the same in every window.
 每个窗口中驱动路径均未变化。
@@ -24825,8 +24825,8 @@ There are no window analyses in this workspace yet. New... compares a project's 
 There are no window analyses yet. New... compares a project's schedule updates one period at a time.
 尚无窗口分析。“新建...”可逐期对比项目的进度更新。
 
-Display: All Analyses
-显示：所有分析
+All Analyses
+所有分析
 
 Choose an analysis in the list.
 请在列表中选择分析。
@@ -25487,6 +25487,9 @@ This view is read-only.
 
 {} total
 合计 {}
+
+Auto Scheduled
+自动计划
 
 Expand group
 展开分组
@@ -26223,6 +26226,9 @@ Successors...
 Step Templates...
 步骤模板...
 
+Columns...
+栏位...
+
 Group and Sort...
 分组和排序...
 
@@ -26240,6 +26246,9 @@ Summarize Project...
 
 Delete Project Summaries...
 删除项目摘要...
+
+Group and Sort By
+分组和排序依据
 
 WBS Details
 WBS 详情
@@ -26327,6 +26336,18 @@ Toolbar > Main Menu
 
 Window tabs
 窗口选项卡
+
+At the Beginning
+开头对齐
+
+At the End
+末尾对齐
+
+Before the Bar
+横道之前
+
+After the Bar
+横道之后
 
 Finish Milestone
 完成里程碑
@@ -26432,6 +26453,12 @@ No activities match Find.
 
 No activities to show.
 没有可显示的作业。
+
+1 day
+1 天
+
+{} days
+{} 天
 
 Scroll tabs left
 向左滚动选项卡
@@ -28953,6 +28980,12 @@ The historical project baseline reference is missing
 Unknown baseline snapshot ID {}: this project has no baseline with that ID. workspace baselines DB PROJECT_ID lists them.
 未知基线快照代码 {}：本项目没有该标识的基线。可用 workspace baselines DB PROJECT_ID 列出基线。
 
+To {}
+致 {}
+
+This report lists the people of a company's server and their rights. Open a shared project first.
+此报表列出公司服务器上的人员及其权限。请先打开一个共享项目。
+
 Source project revision or identity changed. Preview the copy again.
 源项目版本或标识已更改。请重新预览复制。
 
@@ -29694,9 +29727,6 @@ No relationship drives {}: {}
 {} is driven by {} through {}
 {} 由 {} 通过 {} 驱动
 
-{} and {} more
-{} 以及另外 {} 个
-
 {}, and it {}
 {}，且它{}
 
@@ -30264,6 +30294,18 @@ The template catalog exceeds 1,000 entries or 4 MiB.
 Template revisions exhausted.
 模板版本号已用尽。
 
+In groups
+分组
+
+Made in class at {}
+课堂作品：{}
+
+Made in class at {}: {}
+课堂作品：{}，{}
+
+Made in class
+课堂作品
+
 1 relationship
 1 条逻辑关系
 
@@ -30317,9 +30359,6 @@ Template revisions exhausted.
 
 {} project dates
 {} 项项目日期
-
-nothing
-无
 
 Physical % Complete
 实际完成百分比
@@ -31022,6 +31061,9 @@ Find must be at most 256 bytes without control characters
 
 Calculation is stale; reopen or schedule before reporting
 计算结果已过时；生成报表前请重新打开或进行进度计算
+
+Manually Scheduled
+手动计划
 
 Local Activities layout; inputs, explicit actuals and ordinary independent CPM. Accepted leveling and baseline comparison are excluded. No layout or calculation parity claim.
 本地作业布局；输入、明确的实际值和常规独立 CPM。不含已接受的平衡和基线比较。不声明布局或计算对等。
@@ -32144,9 +32186,6 @@ Notice given {}
 
 Calculated by SAM on a copy; the update was never changed
 由 SAM 在副本上计算；更新数据从未更改
-
-{} days
-{} 天
 
 of {} days added
 （共新增 {} 天）
@@ -36285,11 +36324,26 @@ Trace Logic shows 0 to {} levels each way
 Total Float <= {} h
 总浮时 <= {} h
 
-Predecessors {}
-紧前作业 {}
+Trace Logic: {}
+跟踪逻辑：{}
 
-Successors {}
-后续作业 {}
+{} predecessor levels, {} successor levels
+紧前 {} 级，紧后 {} 级
+
+Critical: {}
+关键：{}
+
+Results: {}
+结果：{}
+
+Predecessors, level {}
+紧前作业，第 {} 级
+
+Successors, level {}
+紧后作业，第 {} 级
+
+Lag (h)
+延时（小时）
 
 Trace Logic for {} in {} ({} predecessor and {} successor levels; critical: {}; results {})\n
 跟踪逻辑：{1} 中的 {0}（{2} 层紧前作业和 {3} 层后续作业；关键：{4}；结果 {5}）\n
@@ -39951,6 +40005,12 @@ Budgeted Total Cost
 Schedule % Complete
 进度完成百分比
 
+Indicators
+标记
+
+Task Mode
+任务模式
+
 Remaining Duration (h)
 尚需工期 (h)
 
@@ -40199,6 +40259,9 @@ Added bar 4
 
 No label
 无标签
+
+Start, Day and Month
+开始（日和月）
 
 Above
 上方
@@ -42359,6 +42422,12 @@ Stored summaries enter a project only through the reviewed summarization workflo
 
 Recovery would change the stored summary; use the reviewed summarization workflow. Nothing was changed
 恢复将更改已存储汇总；请使用经审阅的汇总流程。未做任何更改
+
+Task Name
+任务名称
+
+Resource Names
+资源名称
 
 The file is saved as UTF-16 but is cut off in the middle of a character. Save it again as UTF-8.
 文件以 UTF-16 保存，但在某个字符中间被截断。请重新保存为 UTF-8。
@@ -45591,6 +45660,9 @@ The returned project has a different ID.
 Schedule rules cannot change at offline check-in. Review the conversion on the shared project.
 离线签入时不能更改进度计算规则。请在共享项目上审阅转换。
 
+This is part of a company's plan, and this is a class.
+这是企业方案的功能，而这里是班级。
+
 SAM_TRUSTED_PROXY must be {} (or not set), not {}.
 SAM_TRUSTED_PROXY 必须为 {}（或不设置），而非 {}。
 
@@ -45786,11 +45858,17 @@ A server holds at most {} exercises. Remove one first.
 This exercise is no longer there.
 此练习已不存在。
 
+You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
+您在这里是查看者席位，而完成练习需要编辑。请向老师申请编辑者席位。
+
 This is the copy you started.
 这是您已开始的副本。
 
-You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
-您在这里是查看者席位，而完成练习需要编辑。请向老师申请编辑者席位。
+This is the schedule the whole class works in.
+这是全班一起工作的进度计划。
+
+This is the schedule your group works in.
+这是您的小组工作的进度计划。
 
 No Project ID is free for this copy.
 没有可用于此副本的项目代码。
@@ -45798,11 +45876,20 @@ No Project ID is free for this copy.
 {} is yours to work on. Press Hand In when you are done.
 现在可以在 {} 上操作了。完成后请按“提交”。
 
+{} is there for the whole class to work in, together.
+{} 已就绪，供全班一起工作。
+
+{} is there for your group to work in, together. One of you presses Hand In when you are done.
+{} 已就绪，供您的小组一起工作。完成后由一人点击“提交”。
+
 This project is not an exercise of yours.
 此项目不是您的练习。
 
 {} is closed. Ask {} to open it again.
 {0} 已关闭。请让 {1} 重新开放。
+
+This is handed in already, and nothing has changed since.
+这已提交，之后没有任何更改。
 
 You handed this in already, and nothing has changed since.
 您已经提交过，之后没有任何更改。
@@ -45810,11 +45897,74 @@ You handed this in already, and nothing has changed since.
 Handed in again. {} sees this version now.
 已再次提交。{} 现在看到的是此版本。
 
+Handed in for all of you. {} can see it now.
+已为全组提交。{} 现在可以看到了。
+
 Handed in. {} can see it now.
 已提交。{} 现在可以看到了。
 
 It has no dates: press F9 to schedule it, then hand it in again.
 没有日期：请按 F9 进行进度计算，然后再次提交。
+
+Somebody has started {} already, so how the class works on it stays. Put it up as a new exercise to have it another way.
+已有人开始 {}，因此完成方式保持不变。要改用其他方式，请将其作为新练习布置。
+
+Everybody gets a copy of their own.
+每个人都有自己的副本。
+
+Each group works in one schedule together. Whoever is in no group works alone.
+每个小组在同一个进度计划中一起工作。不在小组中的人单独工作。
+
+The whole class works in one schedule together.
+全班在同一个进度计划中一起工作。
+
+Choose In groups first.
+请先选择“分组”。
+
+A group has a number from 1 to {}.
+小组编号从 1 到 {}。
+
+That person is no longer in the class.
+此人已不在班级中。
+
+{} works alone.
+{} 单独工作。
+
+{} is the only one in group {} so far.
+{} 目前是第 {} 组唯一的成员。
+
+{} work in one schedule and hand in together.
+{} 在同一个进度计划中工作并一起提交。
+
+A group has 2 to {} people.
+每组 2 到 {} 人。
+
+Everybody has started already, so there is nobody left to mix.
+所有人都已开始，没有可以分组的人了。
+
+An exercise has at most {} groups. Make them larger.
+一个练习最多有 {} 个小组。请增加每组人数。
+
+One group, by chance.
+随机分成 1 组。
+
+{} groups, by chance.
+随机分成 {} 组。
+
+This is for the server of a class.
+这仅适用于班级服务器。
+
+{} can send links now.
+{} 现在可以发送链接。
+
+{} can no longer send links, and the ones sent have stopped.
+{} 不能再发送链接，已发送的链接已失效。
+
+The whole class can send links now.
+全班现在都可以发送链接。
+
+Nobody in the class can send links, and the ones sent have stopped.
+班级中没有人可以发送链接，已发送的链接已失效。
 
 The project {} starts from was deleted. Choose Change and give it another one.
 {} 的起始项目已被删除。请选择“更改”并指定另一个。
@@ -45827,6 +45977,12 @@ The project {} starts from was deleted. Choose Change and give it another one.
 
 {} is removed. The copies stay with the class as ordinary projects.
 {} 已移除。副本作为普通项目保留给班级。
+
+The students can make projects of their own now.
+学员现在可以创建自己的项目。
+
+The students work on the exercises you put up.
+学员完成您布置的练习。
 
 Injected fault.
 注入的故障。
@@ -46581,6 +46737,9 @@ A profile that was to be deleted changed while it was being deleted.
 This question is no longer there.
 此问题已不存在。
 
+Your teacher decides who may send links. Ask for it if you need one.
+由您的老师决定谁可以发送链接。如有需要，请向老师提出。
+
 Write who it is for, in at most {} letters.
 请写明发给谁，最多 {} 个字符。
 
@@ -47003,6 +47162,9 @@ To use it: set SAM_TLS_CERT_PEM and SAM_TLS_KEY_PEM to these two files. The key 
 
 Each desktop must trust the certificate: install {} in the computer's Trusted Root Certification Authorities store (Windows: certutil -addstore -f Root FILE, from an administrator prompt).
 每台桌面计算机必须信任该证书：将 {} 安装到计算机的“受信任的根证书颁发机构”存储区（Windows：在管理员命令提示符中运行 certutil -addstore -f Root FILE）。
+
+Your teacher decides who works together in this class. You can share with somebody outside it.
+由您的老师决定本班谁一起工作。您可以与班级以外的人分享。
 
 SAM_SHARE_OUTSIDE must be on or off, not {}.
 SAM_SHARE_OUTSIDE 必须为 on 或 off，而非 {}。
@@ -51585,6 +51747,12 @@ A subscription gives your team one shared place for its schedules, lists and set
 Bring it into your team's own server.
 将其带入您团队自己的服务器。
 
+Built-in: Classic schedule
+内置：经典进度计划
+
+Choose an external application first; the project's name or identifier is typed in the box.
+请先选择外部应用程序；在框中输入项目的名称或标识。
+
 Compared with: nothing (the first submission)\n
 对比对象：无（首次报审）\n
 
@@ -51600,11 +51768,41 @@ Connecting an AI agent comes with the free app or your team's cloud.
 Constraints: set them in Activity Details > Status.
 限制条件：请在“作业详情 > 状态”中设置。
 
+Ctrl+Num +
+Ctrl+Num +
+
+Ctrl+Num -
+Ctrl+Num -
+
 Data date: {}\n
 数据日期：{}\n
 
 Delete Relationship...
 删除逻辑关系...
+
+Display - Project Gantt/Profile
+显示 - 项目横道图/直方图
+
+Display - Project Gantt/Profile : Profile
+显示 - 项目横道图/直方图：直方图
+
+Display: All Analyses
+显示：所有分析
+
+Display: All Reports
+显示：所有报表
+
+Display: All Windows
+显示：所有窗口
+
+Display: Global Resource Shifts
+显示：全局资源班次
+
+Display: Projects
+显示：项目
+
+Display: Resource Curves
+显示：资源曲线
 
 Dissolve one activity at a time in a shared project. Nothing was changed.
 共享项目中一次只能消解一个作业。未做任何更改。
@@ -51614,6 +51812,9 @@ Every saved version of this project on the server, newest first. This window onl
 
 Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
 已导出 Microsoft Project {}（{} 个作业，{} 个摘要任务，{} 条逻辑关系，{} 个日历，{} 条备注未携带，{} 字节）：{}。{}
+
+External Project Name/Identifier Browse
+外部项目名称/标识浏览
 
 Finishing later than the baseline finish
 完成晚于基线完成日期
@@ -51626,6 +51827,9 @@ From CA$19 a month.
 
 Held by
 限制来源
+
+Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
+“帮助 > 联机帮助”打开管理员在“管理首选项”的“选项”中设置的帮助位置。如果该选项设为始终启动联机帮助，F1 会打开它而不是本窗口。在本会话读取过这些首选项之前，SAM 不知道该位置，使用本地帮助。
 
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 在浏览器试用版中，您的工作随时保存在此浏览器中。若要另存为文件，请免费安装 SAM 或订阅。
@@ -51654,11 +51858,32 @@ No {}
 Not imported: {} ({})
 未导入：{}（{}）
 
+Not in SAM's version of this window: the list keeps its own columns, font and order
+SAM 版本的此窗口不提供：列表保留自身的栏位、字体和顺序
+
+Not offered in the EPS window, which is a table of the structure; add, cut, copy, paste and delete are on the rows and buttons.
+EPS 窗口中不提供此功能，该窗口是结构表；添加、剪切、复制、粘贴和删除在行和按钮上进行。
+
 Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
 表中的备注写入各作业的记事本。“应用”将所有更改送到“审阅更改”；在那里确认前不会做任何更改。然后进行进度计算（F9）。
 
+Notify Team Member by Email
+通过电子邮件通知团队成员
+
+Only this browser keeps it now.
+目前只保存在此浏览器中。
+
 Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
 “打开项目”列出工作区中的项目；选择项目组合可只列出其项目。“打开多个项目”一次打开若干项目，使它们的链接和资源同时显示。
+
+Opens in Microsoft Project and in SAM.
+可在 Microsoft Project 和 SAM 中打开。
+
+Opens in SAM and in other scheduling programs.
+可在 SAM 和其他进度计划软件中打开。
+
+Opens what this person works on, to look at it or to write a comment
+打开此人正在做的内容，以便查看或写评论
 
 Packed: {}\n
 打包时间：{}\n
@@ -51666,11 +51891,23 @@ Packed: {}\n
 Planned by
 计划者
 
+Predecessors {}
+紧前作业 {}
+
 Previews a Microsoft Project .mpp file (Project 98 to today) as one new project with its resources, assignments, calendars and notes. SAM reads the file on this computer and calculates the dates itself. Commit Changes (F10) saves it. Nothing is imported if the file is locked with a password or damaged. SAM does not write .mpp files: export Microsoft Project XML, which Microsoft Project opens.
 将 Microsoft Project 的 .mpp 文件（Project 98 至今）作为一个新项目预览，包含其资源、分配、日历和备注。SAM 在本机读取文件并自行计算日期。“提交更改”(F10) 会保存它。如果文件已用密码锁定或已损坏，则不会导入任何内容。SAM 不写入 .mpp 文件：请导出 Microsoft Project 可以打开的 Microsoft Project XML。
 
 Previews a new project with its resources, assignment rate choices and dated or recurring exceptions. Import Project loads the approved file and Commit Changes saves it. The preview rejects exactly what the import rejects, and nothing is imported: a project scheduled from its finish, a second project or a foreign element, a calendar based on another and alternate work weeks, inactive tasks, links to another project, elapsed-time and percent lags, repeated or empty activity IDs, seconds in dates or durations, an assignment on a summary task, or a resource assigned twice to one task.
 预览包含资源、分配费率选项和指定日期或重复例外的新项目。“导入项目”加载已批准的文件，“提交更改”保存。预览拒绝的内容与导入拒绝的完全一致，且不导入任何内容：从完成日期倒排的项目、第二个项目或外来元素、以另一日历为基准的日历和备用工作周、非活动任务、到其他项目的链接、日历时间和百分比延时、重复或空白的作业代码、日期或工期中的秒、摘要任务上的分配，或同一任务上重复分配的资源。
+
+Printing a single note is not available in SAM; use Copy
+SAM 不支持打印单条备注；请使用“复制”
+
+Printing a single note is not available in SAM; use Copy.
+SAM 不支持打印单条备注；请使用“复制”。
+
+Project Forecast Start Date
+项目预测开始日期
 
 Project: {} {}\n
 项目：{} {}\n
@@ -51699,14 +51936,53 @@ SAM Scheduler 因错误停止。请重新加载页面以再次打开。您保存
 SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead.
 SAM 不写出 Microsoft Project 二进制 (.mpp) 格式。请改为导出 Microsoft Project XML。
 
+SAM draws its bands across the rows; it has no vertical grouping bands to shrink.
+SAM 将分组带横跨行绘制；没有可收缩的垂直分组带。
+
+SAM has no list of the external application's projects: type the project's name or identifier in the box.
+SAM 没有外部应用程序的项目列表：请在框中输入项目的名称或标识。
+
+SAM keeps WBS milestones in the order they were added; their weights set the % complete
+SAM 按添加顺序保存 WBS 里程碑；其权重决定完成百分比
+
+SAM lists the code types and their values in their standard order.
+SAM 按标准顺序列出分类码类型及其值。
+
+SAM lists them by ID.
+SAM 按代码列出它们。
+
+SAM lists them in one level: nothing to expand or collapse
+SAM 将它们列为单层：没有可展开或折叠的内容
+
 SAM project (.schd): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.
 SAM 项目 (.schd)：将整个项目保存在一个文件中：全部输入、其基线、布局、资源平衡结果和进度计算日期。用于将项目交给同样使用 SAM 的人。包含基线、布局或资源平衡结果时，双方需为 0.4.8 或更高版本。
+
+SAM sends no email
+SAM 不发送电子邮件
 
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 SAM 上次意外停止。崩溃报告已保存到 {}。未向任何地方发送任何内容。
 
+SAM's Assign windows list these two columns.
+SAM 的“分配”窗口列出这两个栏位。
+
+SAM's lists keep one font and row height.
+SAM 列表使用统一的字体和行高。
+
+SAM's risk categories are a flat list.
+SAM 的风险类别为单层列表。
+
 Save Report...
 保存报告...
+
+Save as an MPP file
+另存为 MPP 文件
+
+Save as an XER file
+另存为 XER 文件
+
+Save mine, then open it
+先保存我的，再打开
 
 Saved (UTC)
 保存时间 (UTC)
@@ -51723,8 +51999,20 @@ See SAM Cloud
 See plans
 查看订阅计划
 
+Set Data Date and Planned Start to Project Forecast Start during scheduling
+进度计算时将数据日期和计划开始设为项目预测开始
+
+Shift Left
+左移
+
+Shift Right
+右移
+
 Showing the newest {} versions.
 显示最新的 {} 个版本。
+
+Shrink vertical grouping bands
+收缩垂直分组带
 
 Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link between two tasks, so a second link between the same two tasks (another type or lag) was left out; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
 源 Microsoft Project XML 2002/3 布局；Microsoft Project 在两个任务之间只保留一个链接，因此同样两个任务之间的第二个链接（另一种类型或延时）被略去；任务和资源的 UID 是 SAM 的（不写入数据库 id）；SAM 自己的 Microsoft Project 导入可读回此布局。
@@ -51737,6 +52025,9 @@ Submission Pack {}\n
 
 Subscribe
 订阅
+
+Successors {}
+后续作业 {}
 
 Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
 表 {} 单元格 {}：控制字符或超过 {} 个字符的内容无法放入工作表单元格
@@ -51756,6 +52047,12 @@ The XER file for project {} is attached.\n\n
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 最长路径不可用：本项目按总浮时确定关键作业。请将进度计算选项 critical_method 设为 longest_path 并重新进行进度计算，然后查看最长路径。
 
+The online help location is not known yet. An administrator sets it in Admin Preferences under Options; it is picked up once those preferences have been opened. Local Help (F1) works now.
+尚不知道联机帮助的位置。管理员在“管理首选项”的“选项”中设置；打开过这些首选项后即可读取。本地帮助 (F1) 现在可用。
+
+The project has no Project Forecast Start Date.
+项目没有项目预测开始日期。
+
 The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
 项目从完成日期开始排定，SAM 不导入此类项目。未导入任何内容。
 
@@ -51765,11 +52062,17 @@ The project is scheduled from its finish date; SAM imports forward-scheduled pro
 The request stopped before the server answered. Close this window and open it again.
 请求在服务器应答前已停止。请关闭此窗口后重新打开。
 
+This report's definition is not available yet
+此报表的定义暂不可用
+
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 此版本：“资源数量和价格”及“作业资源费用”中的分时段尚需资源费用；独立的资源平衡预览/接受/导出/恢复、项目、WBS、作业、带正负号工作时间延时的 FS/SS/FF/SF 逻辑关系、每周工作班次和显式按日期覆盖、日期和浮时、版本历史、本地备份、SAM 项目/CSV 交换、保留原文件的 XER 导入以及 XER 导出。
 
 Try-out · your work is kept in this browser
 试用版 · 您的工作保存在此浏览器中
+
+Type in the Issue Notes box; SAM saves the notes when you leave it
+在“问题备注”框中输入；离开时 SAM 保存备注
 
 Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
 请输入首个管理员的密码并按 Enter。输入时会显示在屏幕上；为避免此情况，请将其放入文件并使用 --password-file。
@@ -51792,6 +52095,12 @@ Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed
 Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
 写出含资源、费率表 A 至 E、分配和重复日历例外的 Microsoft Project XML。如果项目有与其他项目的链接、继承全局日历的日历、从源文件保留的额外资源详情、第二种货币、配合作业或 WBS 汇总作业、强制开始或强制完成或第二个限制条件、预计完成、复工或外部日期、分配上的逐小时覆盖、仅保存在本工作区的基线、已接受的资源平衡、没有单一根的 WBS，或不是整数天的月份，则不写入任何内容。
 
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
+您自己的项目已打开。您工作时，SAM 会将其保存在此浏览器中。点击保存即可得到 MPP 文件。
+
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
+您自己的项目已打开。您工作时，SAM 会将其保存在此浏览器中。点击保存即可得到 XER 文件。
+
 Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
 打开的是您自己的项目。您工作期间 SAM 将其保存在此浏览器中。若要保存到其他地方，请免费安装 SAM 或订阅。
 
@@ -51800,6 +52109,15 @@ Your whole team on one schedule.
 
 Your work is kept in this browser as you go. Save as an XER file to keep it anywhere else.
 您的工作会随时保存在此浏览器中。要保存到其他地方，请另存为 XER 文件。
+
+Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
+您的工作会随时保存在此浏览器中。要在其他地方保留，请保存到 SAM Cloud 或存为文件。
+
+Yours downloads as an MPP file.
+您的项目将下载为 MPP 文件。
+
+Yours downloads as an XER file.
+您的项目将下载为 XER 文件。
 
 calendar days with hours of their own ({})
 有单独工作时间的日历日 ({})
@@ -51815,6 +52133,9 @@ expenses ({})
 
 the published 14-point standard
 已发布的 14 项标准
+
+{} (definition not available yet)
+{}（定义尚不可用）
 
 {} It is {} now.
 {}现在为 {}。
@@ -51843,41 +52164,5 @@ the published 14-point standard
 {} started, {} finished, {} moved on{}
 {} 项开始，{} 项完成，{} 项有进展{}
 
-It stays in this browser, and it comes along either way.
-项目会保留在此浏览器中，无论选择哪种方式都会一并带走。
-
-Yours goes along. From {} a month.
-您的项目会一并带走。每月 {} 起。
-
-Your project downloads with it, and the other one opens.
-您的项目会随之下载，另一个项目将打开。
-
-Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
-您自己的项目已打开。您工作时，SAM 会将其保存在此浏览器中。点击保存可将其保留在 SAM Cloud 或您的电脑上。
-
-Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
-您的工作会随时保存在此浏览器中。点击保存还可将其保留在 SAM Cloud 或您的电脑上。
-
-Your project stays in this browser until you save it.
-在您保存之前，项目会一直保留在此浏览器中。
-
-This list has nothing to expand or collapse.
-此列表没有可展开或折叠的内容。
-
-All Analyses
-所有分析
-
-All Windows
-所有窗口
-
-All Reports
-所有报表
-
-Project Gantt/Profile
-项目甘特图/剖析
-
-Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
-“帮助 > 联机帮助”会打开网上的 SAM 指南。公司也可以拥有自己的帮助页面：在“管理首选项”的“选项”中输入其地址。之后联机帮助会打开这些页面；如果该选项如此设置，F1 也会打开。
-
-Opens what this person works on. You can look, comment, and work in it together
-打开此人正在处理的内容。您可以查看、评论，也可以一起编辑
+{} was downloaded.
+{} 已下载。

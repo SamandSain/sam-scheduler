@@ -492,9 +492,9 @@ fn edit_column_modal(ui: &egui::Ui, layout: &mut ActivityLayout, edit: &mut Opti
             ui.add(egui::DragValue::new(&mut e.width).range(MIN_COLUMN_WIDTH..=MAX_COLUMN_WIDTH)).labelled_by(caption.id);
             ui.end_row();
             let caption = ui.label(tr("Alignment"));
-            egui::ComboBox::from_id_salt("columns-edit-align").width(110.).selected_text(told(e.align.label())).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("columns-edit-align").width(110.).selected_text(told(crate::mirror::side(e.align.label()))).show_ui(ui, |ui| {
                 for a in ColumnAlign::ALL {
-                    ui.selectable_value(&mut e.align, a, told(a.label()));
+                    ui.selectable_value(&mut e.align, a, told(crate::mirror::side(a.label())));
                 }
             }).response.labelled_by(caption.id);
             ui.end_row();

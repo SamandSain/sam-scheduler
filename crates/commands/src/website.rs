@@ -187,8 +187,8 @@ fn paragraphs(text: &str) -> String {
 }
 const STYLE: &str = "body{font-family:Segoe UI,Arial,sans-serif;margin:0;color:#1d2733;background:#fff}\
 header{background:#1f3b5c;color:#fff;padding:12px 20px}header h1{margin:0;font-size:20px}\
-nav{background:#e8edf3;padding:8px 20px}nav a{margin-right:16px;color:#1f3b5c;text-decoration:none}nav a.here{font-weight:bold;text-decoration:underline}\
-main{padding:16px 20px}table{border-collapse:collapse;font-size:13px}th,td{border:1px solid #c5ced8;padding:3px 8px;text-align:left}\
+nav{background:#e8edf3;padding:8px 20px}nav a{margin-inline-end:16px;color:#1f3b5c;text-decoration:none}nav a.here{font-weight:bold;text-decoration:underline}\
+main{padding:16px 20px}table{border-collapse:collapse;font-size:13px}th,td{border:1px solid #c5ced8;padding:3px 8px;text-align:start}\
 th{background:#dde5ee}tr.group th,tr.group td{background:#eef2f7;font-weight:bold}.note{color:#6b4e00}.meta{color:#52606d}\n";
 
 fn page(title: &str, site: &str, here: &str, pages: &[(String, String)], body: &str) -> String {
@@ -198,8 +198,8 @@ fn page(title: &str, site: &str, here: &str, pages: &[(String, String)], body: &
         nav.push_str(&format!("<a href=\"{}\"{class}>{}</a>", escape(file), escape(label)));
     }
     format!(
-        "<!DOCTYPE html>\n<html lang=\"{lang}\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>{t} - {s}</title>\n<link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n<header><h1>{s}</h1></header>\n<nav>{nav}</nav>\n<main>\n<h2>{t}</h2>\n{body}</main>\n</body>\n</html>\n",
-        lang = sam_lang::spoken(),
+        "<!DOCTYPE html>\n<html {lang}>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>{t} - {s}</title>\n<link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n<header><h1>{s}</h1></header>\n<nav>{nav}</nav>\n<main>\n<h2>{t}</h2>\n{body}</main>\n</body>\n</html>\n",
+        lang = sam_lang::html_language(),
         t = escape(title),
         s = escape(site),
 )
@@ -274,7 +274,7 @@ pub fn sheet_html(sheet: &ReportSheet) -> String {
                 for (i, c) in cells.iter().enumerate() {
                     if i == 0 {
                         out.push_str(&format!(
-                            "<th style=\"padding-left:{}px\">{} ({count})</th>",
+                            "<th style=\"padding-inline-start:{}px\">{} ({count})</th>",
                             8 + 16 * level,
                             escape(label)
 ));

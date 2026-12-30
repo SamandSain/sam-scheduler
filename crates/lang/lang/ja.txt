@@ -1095,9 +1095,6 @@ Add a code value
 Delete
 削除
 
-Display: Current Project's Values
-表示: 現在のプロジェクトの値
-
 Current Project's Values
 現在のプロジェクトの値
 
@@ -2982,9 +2979,6 @@ Summarization of data for the selected project(s) was successful.
 Summary stored. Commit (F10) saves it; Undo removes it.
 サマリーを保存しました。コミット(F10)で保存されます。元に戻すで削除されます。
 
-The online help location is not known yet. An administrator sets it in Admin Preferences under Options; it is picked up once those preferences have been opened. Local Help (F1) works now.
-オンラインヘルプの場所はまだ不明です。管理者が管理者設定の「オプション」で設定し、その設定を一度開くと反映されます。ローカルヘルプ(F1)は今すぐ使えます。
-
 Projects
 プロジェクト
 
@@ -3264,35 +3258,17 @@ Code type {} sent for removal from {} activities; Review Changes shows the share
 Code type {} removed from the selected activities. Commit saves it; Undo and Redo are available.
 選択したアクティビティからコードタイプ {} を削除しました。コミットで保存されます。元に戻す、やり直しも使えます。
 
+Display: Current Project's Values
+表示: 現在のプロジェクトの値
+
 Display: All Values
 表示: すべての値
-
-Columns
-列
-
-SAM's Assign windows list these two columns.
-SAMの割り当てウィンドウには、この2列が表示されます。
-
-Table Font and Row...
-表のフォントと行...
-
-SAM's lists keep one font and row height.
-SAMの一覧は、フォントと行の高さが一定です。
 
 Filter By
 フィルター条件
 
 All Values
 すべての値
-
-Group and Sort By
-グループ化と並べ替え
-
-Default
-既定
-
-SAM lists the code types and their values in their standard order.
-SAMは、コードタイプとその値を標準の順序で表示します。
 
 Expand All
 すべて展開
@@ -3311,18 +3287,6 @@ Current Project's {}
 
 All {}
 すべての{}
-
-SAM lists them by ID.
-SAMはIDの順に表示します。
-
-SAM lists them in one level: nothing to expand or collapse
-SAMは1階層で表示するため、展開や折りたたみの対象はありません
-
-Ctrl+Num +
-Ctrl+Num +
-
-Ctrl+Num -
-Ctrl+Num -
 
 There are no {} to show here. Choose another view from the Display menu.
 ここに表示する{}はありません。「表示」メニューで別のビューを選んでください。
@@ -4194,6 +4158,9 @@ Activity user field values
 Notebooks
 ノートブック
 
+Default
+既定
+
 Choose every activity option and data type
 すべてのアクティビティオプションとデータ種類を選択
 
@@ -4776,6 +4743,9 @@ Find Next
 Print Preview
 印刷プレビュー
 
+Table Font and Row...
+表のフォントと行...
+
 Close Find
 検索を閉じる
 
@@ -5016,20 +4986,8 @@ Shift up
 Shift down
 下へ移動
 
-Shift Left
-左へ移動
-
-SAM's risk categories are a flat list.
-SAMのリスクカテゴリは階層のない一覧です。
-
-Shift Right
-右へ移動
-
 New
 新規
-
-Notebook
-ノートブック
 
 Notebook Topic
 ノートブックのトピック
@@ -5523,33 +5481,6 @@ Activity Code Definitions - {}
 No {} codes are defined. Click Modify to add a code type.
 {}コードは定義されていません。「変更」をクリックしてコードタイプを追加してください。
 
-Not in SAM's version of this window: the list keeps its own columns, font and order
-SAM版のこのウィンドウにはありません。一覧は固有の列、フォント、順序を保ちます
-
-Chart View
-チャート表示
-
-Arrange Children
-子を整列
-
-Align Children
-子の位置揃え
-
-Columns...
-列...
-
-Chart Box Template
-チャートボックステンプレート
-
-Chart Font and Colors...
-チャートのフォントと色...
-
-Filters...
-フィルター...
-
-Zoom
-ズーム
-
 No code types yet
 コードタイプはまだありません
 
@@ -5672,6 +5603,9 @@ Nothing changed.
 
 Applied to the Activities layout. Layouts... saves it under a name.
 「アクティビティ」レイアウトに適用しました。「レイアウト...」で名前を付けて保存できます。
+
+Columns
+列
 
 Available Options
 使用できる項目
@@ -6620,9 +6554,6 @@ Curve Name
 
 No curves yet. Add makes one; Add standard curves brings in the usual ones.
 カーブはまだありません。「追加」で作成するか、「標準カーブを追加」で一般的なカーブを取り込んでください。
-
-Display: Resource Curves
-表示: リソースカーブ
 
 Choose a curve in the list first.
 先に一覧でカーブを選択してください。
@@ -8805,20 +8736,11 @@ Enterprise code dictionary saved (revision {}).
 {} change ready for review.
 {}の変更を確認できます。
 
-{} (definition not available yet)
-{}(定義はまだ利用できません)
-
-Display: Projects
-表示: プロジェクト
-
-Display - Project Gantt/Profile
-表示 - プロジェクトのガント/プロファイル
+Project Gantt/Profile
+プロジェクトのガント/プロファイル
 
 Project Gantt
 プロジェクトガント
-
-Display - Project Gantt/Profile : Profile
-表示 - プロジェクトのガント/プロファイル : プロファイル
 
 Layout Name
 レイアウト名
@@ -8850,8 +8772,8 @@ Cannot create {}: {}
 {} written to {} ({} records).
 {} を {} に書き出しました({} 件)。
 
-Display: All Reports
-表示: すべてのレポート
+All Reports
+すべてのレポート
 
 Report Name
 レポート名
@@ -8874,14 +8796,11 @@ Report...
 Select a report to see its details.
 詳細を表示するレポートを選択してください。
 
-Run this report on the open project
-このレポートを開いているプロジェクトで実行
-
-This report's definition is not available yet
-このレポートの定義はまだ利用できません
-
 Run Report...
 レポートを実行...
+
+Run this report on the open project
+このレポートを開いているプロジェクトで実行
 
 Report Group
 レポートグループ
@@ -9149,12 +9068,6 @@ EPPMの要求は結果を返す前に終了しました
 
 Open a local workspace.
 ローカルワークスペースを開いてください。
-
-Not offered in the EPS window, which is a table of the structure; add, cut, copy, paste and delete are on the rows and buttons.
-EPSウィンドウは構造の表であるため、ここでは使えません。追加、切り取り、コピー、貼り付け、削除は行とボタンから行えます。
-
-Fill Down
-下方向にコピー
 
 Ins
 Ins
@@ -9672,6 +9585,9 @@ Put up by
 Yours
 自分の状況
 
+Together with
+一緒に作業する人
+
 Handed in
 提出日時
 
@@ -9680,6 +9596,24 @@ Student
 
 Different
 相違点
+
+In Group
+グループ番号
+
+Can Send Links
+リンクを送れる
+
+Who
+変更者
+
+When
+日時
+
+Saves
+保存回数
+
+Changes
+変更内容
 
 What
 対象
@@ -9695,6 +9629,9 @@ Not started
 
 Handed in {}
 提出 {}
+
+The whole class
+クラス全員
 
 not started
 未開始
@@ -9771,8 +9708,14 @@ Nobody is in this class yet. Invite them on your company's Team page.
 Pick somebody who has started.
 開始した人を選んでください。
 
-Opens what this person works on, to look at it or to write a comment
-この人の作業内容を開き、確認やコメントができます
+Opens what this person works on. You can look, comment, and work in it together
+この人が作業中のものを開きます。見る、コメントする、一緒に作業することができます
+
+&Who Did What
+だれが何をしたか
+
+Each person's changes in this schedule, in the order they were saved
+このスケジュールでの各自の変更を、保存した順に表示します
 
 &Export to Excel
 Excelにエクスポート
@@ -9783,8 +9726,77 @@ There is nothing to export yet.
 &Refresh
 更新
 
+Group {}
+グループ{}
+
 Export to Excel
 Excelにエクスポート
+
+Who works together?
+だれが一緒に作業しますか?
+
+Somebody has started it, so this stays.
+もう開始した人がいるため、変更できません。
+
+The class could not be read.
+クラスを読み込めませんでした。
+
+Reading the class…
+クラスを読み込んでいます…
+
+Everybody
+全員
+
+Alone
+1人で
+
+Group of {}
+{}のグループ
+
+{} can send links
+{} はリンクを送れる
+
+&Mix
+シャッフル
+
+Everybody has started already.
+全員がもう開始しています。
+
+Makes the groups by chance, from everybody who has not started
+まだ開始していない全員から、無作為にグループを作ります
+
+People
+人数
+
+Links for &None
+だれにも許可しない
+
+Links for &All
+全員にリンクを許可
+
+Who may share their work by link, by email or by phone. This is for every exercise
+リンク、メール、電話で自分の作業を共有できる人。すべての演習に適用されます
+
+Students may make projects of their own, beside the exercises
+受講者は、演習のほかに自分のプロジェクトを作成できる
+
+Changes by
+変更した人
+
+The changes could not be read.
+変更を読み込めませんでした。
+
+Reading who did what…
+だれが何をしたかを読み込んでいます…
+
+Nothing is changed yet.
+まだ何も変更されていません。
+
+nothing
+なし
+
+{} and {} more
+{} と他 {} 件
 
 Has worked on it since. What was handed in counts.
 その後も作業しています。評価されるのは提出した内容です。
@@ -9819,6 +9831,12 @@ Pick an exercise.
 This exercise is closed.
 この演習は締め切られています。
 
+Opens the schedule the whole class works in
+クラス全員が作業するスケジュールを開きます
+
+Opens the schedule your group works in
+あなたのグループが作業するスケジュールを開きます
+
 Makes your own copy and opens it
 自分用のコピーを作成して開きます
 
@@ -9843,6 +9861,12 @@ Your teacher sees it as it is saved now. You can hand it in again later
 Who handed in, and what is different from your answer
 誰が提出したか、解答と何が違うか
 
+&Groups...
+グループ...
+
+Alone, in groups or all together, and who may send links
+1人で、グループで、または全員一緒に。リンクを送れる人も決めます
+
 &New...
 新規...
 
@@ -9866,6 +9890,9 @@ Re&move...
 
 Class
 クラス
+
+Last saved
+最後の保存
 
 Hand In
 提出
@@ -11466,9 +11493,6 @@ Include
 Item
 項目
 
-Changes
-変更内容
-
 Include {} {}
 {} {} を含める
 
@@ -11601,11 +11625,11 @@ Resource Shifts
 Activity Step Templates
 アクティビティステップテンプレート
 
-Display: Global Resource Shifts
-表示: グローバルリソースシフト
+Global Resource Shifts
+グローバルリソースシフト
 
-Display: Current Project's Roles
-表示: 現在のプロジェクトのロール
+Current Project's Roles
+現在のプロジェクトのロール
 
 Points (21 percentages, comma separated)
 ポイント(21個の割合、カンマ区切り)
@@ -11786,6 +11810,9 @@ Open a project to see its own codes.
 
 Subject area
 対象分野
+
+Display: Current Project's Roles
+表示: 現在のプロジェクトのロール
 
 Role Details
 ロールの詳細
@@ -12006,12 +12033,6 @@ Turn on Show Group Totals first.
 Show Su&mmaries Only
 サマリーのみ表示
 
-Shrink vertical grouping bands
-縦のグループ帯を縮小
-
-SAM draws its bands across the rows; it has no vertical grouping bands to shrink.
-SAMは帯を行方向に描くため、縮小する縦のグループ帯はありません。
-
 Group level {}
 グループレベル {}
 
@@ -12156,8 +12177,8 @@ File > Import brings in an XER or XML file after showing a summary of what it ho
 Online Help
 オンラインヘルプ
 
-Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
-ヘルプ > オンラインヘルプ は、管理者が管理者設定の「オプション」に保持するヘルプの場所を開きます。そのオプションで常にオンラインヘルプを起動する設定の場合、F1はこのウィンドウの代わりにオンラインヘルプを開きます。このセッションでその設定を読み込むまで、SAMは場所を把握できないため、このローカルヘルプを使います。
+Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
+「ヘルプ > オンラインヘルプ」はWeb上のSAMのガイドを開きます。会社は独自のヘルプページを持つこともできます。管理設定の「オプション」にそのアドレスを入力すると、オンラインヘルプはそのページを開き、オプションで指定した場合はF1でも開きます。
 
 Enterprise lists (EPS, OBS, codes, roles, accounts, curves, shifts)
 エンタープライズの一覧(EPS、OBS、コード、ロール、アカウント、カーブ、シフト)
@@ -12218,6 +12239,12 @@ Exercises for a class
 
 On a SAM server where people open only their own projects, an administrator is the teacher and everybody else with an editor place is the class. Exercises are in Open Project, and at the right end of the menu bar beside History.\n\nThe teacher chooses New, gives the exercise a name and picks the project the class starts from. The answer is a project the teacher finished; the class never sees it. Stop Handing In closes an exercise, and Remove takes it off the list. Either way the class keeps its projects.\n\nEach student chooses Start, which makes a copy of their own and opens it, works on it as on any project, and presses Hand In. The version saved at that moment counts. Working on and handing in again is possible while the exercise is open.\n\nResults lists the class: who handed in and when, when their project finishes, and what is different from the answer. An activity is matched by its name, or by its ID when the names differ, so it does not matter in what order somebody typed them. Compared are activities, relationships and lags, durations, constraints, calendars, activity types, resource assignments, progress, WBS places, names, and the project's start, data date and must finish date. Pick a student to see each difference. Open Copy opens their project. Export to Excel writes the class and every difference to a workbook.
 各自が自分のプロジェクトだけを開ける SAM サーバーでは、管理者が講師、編集者の席を持つほかの全員がクラスになります。演習は「プロジェクトを開く」と、メニューバー右端の「履歴」の隣にあります。\n\n講師は「新規」を選び、演習に名前を付けて、クラスが開始に使うプロジェクトを選びます。解答は講師が完成させたプロジェクトで、クラスには表示されません。「提出を締め切る」で演習を終了し、「削除」で一覧から外します。どちらの場合もクラスのプロジェクトは残ります。\n\n受講者は「開始」を選ぶと自分用のコピーが作成されて開きます。通常のプロジェクトと同じように作業し、「提出」を押します。評価されるのはその時点で保存されている内容です。演習が受付中の間は、作業を続けて再提出できます。\n\n「結果」にはクラスが一覧表示されます。誰がいつ提出したか、そのプロジェクトがいつ終了するか、解答と何が違うかがわかります。アクティビティは名称で照合し、名称が違う場合は ID で照合するため、入力した順番は関係ありません。比較するのは、アクティビティ、リレーションシップとラグ、所要期間、制約、カレンダー、アクティビティタイプ、リソース割り当て、進捗、WBS の位置、名称、プロジェクトの開始日、データ日付、必達終了日です。受講者を選ぶと相違点がすべて表示されます。「コピーを開く」でその人のプロジェクトを開きます。「Excelにエクスポート」はクラスとすべての相違点をブックに書き出します。
+
+Groups in a class
+クラスのグループ
+
+Groups, in the Exercises window, decides how the class works on the exercise you picked. Alone: everybody gets a copy of their own. In groups: each group has one copy, which all of its people open and change at the same time; whoever is in no group works alone. Everybody: the whole class works in one copy. Once somebody has started, this stays, but you can still move people to another group; they leave the old copy at once.\n\nMix makes the groups by chance from everybody who has not started; People says how many are in one. One person hands in for the whole group, and Results shows it for each of them.\n\nCan Send Links says who may share their work with somebody outside the class, by link, by email or by phone. At first nobody may, and it holds for every exercise. Taking it back stops the links that were sent. The box at the bottom lets the students make projects of their own.\n\nWho Did What, in Results, lists each person's changes in a copy, in the order they were saved. What is made in the class says so, with the school and the course, on every print and in every file.
+「演習」ウィンドウの「グループ」で、選んだ演習にクラスがどう取り組むかを決めます。1人で: 全員が自分のコピーを受け取ります。グループで: 各グループに1つのコピーがあり、メンバー全員が同時に開いて変更します。グループに入っていない人は1人で作業します。全員: クラス全員が1つのコピーで作業します。だれかが開始すると、この設定は変更できませんが、人を別のグループに移すことはできます。移った人は、前のコピーからすぐに外れます。\n\n「シャッフル」は、まだ開始していない全員から無作為にグループを作ります。「人数」は1グループの人数です。1人がグループ全員分を提出し、「結果」には各メンバーの行に表示されます。\n\n「リンクを送れる」は、リンク、メール、電話で自分の作業をクラスの外の人と共有できる人を示します。最初はだれも送れず、設定はすべての演習に適用されます。取り消すと、送ったリンクは使えなくなります。下のチェックボックスで、受講者が自分のプロジェクトを作成できるようになります。\n\n「結果」の「だれが何をしたか」には、コピーでの各自の変更が保存した順に表示されます。クラスで作ったものには、すべての印刷物とファイルに学校名とコース名が入ります。
 
 History of a shared project
 共有プロジェクトの履歴
@@ -12756,6 +12783,9 @@ No WBS elements to show in the chart.
 No resources to show in the chart.
 チャートに表示するリソースはありません。
 
+Chart Box Template
+チャートボックステンプレート
+
 Reusable chart box for the {} window.
 {}ウィンドウ用の再利用できるチャートボックスです。
 
@@ -12850,10 +12880,10 @@ History: {}
 履歴: {}
 
 Version {}, saved {} by {}.
-バージョン {0}({2} が {1}に保存)
+バージョン {0}。{2} が {1}に保存。
 
 Version {}.
-バージョン {}
+バージョン {}。
 
 This is the project as it is now.
 これは現在のプロジェクトの状態です。
@@ -12872,15 +12902,6 @@ Shows what would change first
 
 Opens it to look at, print or export. Nothing in it can be changed
 表示、印刷、エクスポートのために開きます。内容は変更できません
-
-Everybody
-全員
-
-When
-日時
-
-Who
-変更者
 
 Reading what changed…
 変更内容を読み込んでいます…
@@ -13319,12 +13340,6 @@ Notify...
 
 Issue Notes
 課題メモ
-
-Type in the Issue Notes box; SAM saves the notes when you leave it
-「課題メモ」欄に入力してください。欄を離れるとSAMがメモを保存します
-
-Printing a single note is not available in SAM; use Copy
-SAMではメモ1件だけの印刷はできません。「コピー」を使ってください
 
 Tracking history
 トラッキング履歴
@@ -14271,9 +14286,6 @@ Attachments
 Activity Network Options
 アクティビティネットワークのオプション
 
-Classic Schedule Layout
-クラシックスケジュールレイアウト
-
 Curtains shade a span of dates on the Gantt chart; text attachments place a note at a date on an activity's row. OK or Apply shows them; Layout > Save keeps them with the layout.
 カーテンはガントチャート上の日付範囲に網掛けをし、テキストアタッチメントはアクティビティの行の指定した日付にメモを置きます。「OK」または「適用」で表示し、レイアウト > 保存 でレイアウトとともに保持します。
 
@@ -14406,6 +14418,9 @@ Dangling Start
 Dangling Finish
 終了が宙に浮いている
 
+Classic Schedule Layout
+クラシックスケジュールレイアウト
+
 The last Schedule did not calculate the longest path, so the Longest Path filter and column show nothing. Choose Longest Path under Define critical activities as in Tools > Schedule > Options..., then Schedule.
 前回のスケジュール計算では最長パスを計算していないため、最長パスのフィルターと列には何も表示されません。ツール > スケジュール計算 > オプション... の「クリティカルアクティビティの定義」で「最長パス」を選んでから、スケジュール計算してください。
 
@@ -14429,9 +14444,6 @@ Layout:
 
 Opened from the server, not saved in the project
 サーバーから開いたもの(プロジェクトには未保存)
-
-Built-in: Classic schedule
-組み込み: クラシックスケジュール
 
 Discard preview
 プレビューを破棄
@@ -14666,6 +14678,9 @@ Activity table exported to {}.
 
 Activity report exported: {}
 アクティビティレポートをエクスポートしました: {}
+
+Filters...
+フィルター...
 
 Keep a page setup with this layout
 ページ設定をこのレイアウトに保持
@@ -16119,9 +16134,6 @@ An unreadable note is kept in this activity.
 Notebook Topic text
 ノートブックのトピック本文
 
-Printing a single note is not available in SAM; use Copy.
-SAMではメモ1件だけの印刷はできません。「コピー」を使ってください。
-
 Copied the note.
 メモをコピーしました。
 
@@ -16659,6 +16671,24 @@ Preview: {} rows would be written ({}). Nothing has been written yet.
 Enterprise database read ended before returning a result
 エンタープライズデータベースの読み取りが、結果を返す前に終了しました
 
+Chart View
+チャート表示
+
+Arrange Children
+子を整列
+
+Align Children
+子の位置揃え
+
+Chart Font and Colors...
+チャートのフォントと色...
+
+Zoom
+ズーム
+
+This list has nothing to expand or collapse.
+このリストには展開または折りたたむ項目がありません。
+
 Could not write {}: {}
 {} を書き込めませんでした: {}
 
@@ -16853,15 +16883,6 @@ Application
 
 Choose a link first
 先にリンクを選んでください
-
-Choose an external application first; the project's name or identifier is typed in the box.
-先に外部アプリケーションを選んでください。プロジェクトの名称または識別子は入力欄に入力します。
-
-External Project Name/Identifier Browse
-外部プロジェクト名/識別子の参照
-
-SAM has no list of the external application's projects: type the project's name or identifier in the box.
-SAMには外部アプリケーションのプロジェクト一覧がありません。入力欄にプロジェクトの名称または識別子を入力してください。
 
 Add a project to the workspace first.
 先にワークスペースにプロジェクトを追加してください。
@@ -17928,6 +17949,24 @@ A page is too short for one row at this scale; lower the scale or the margins.
 The margins, header and footer leave less than one inch of paper to print on.
 余白、ヘッダー、フッターで、印刷できる用紙の範囲が1インチ未満になっています。
 
+Task
+タスク
+
+Milestone
+マイルストーン
+
+Summary
+サマリー
+
+Project Summary
+プロジェクトのサマリー
+
+Progress
+進捗
+
+Deadline
+期限
+
 Page [page_number] of [total_pages]
 ページ [page_number] / [total_pages]
 
@@ -18789,6 +18828,9 @@ Leveling Priority
 Default Duration (in whole hours)
 既定の所要期間(整数の時間)
 
+Notebook
+ノートブック
+
 Defaults
 既定値
 
@@ -19328,9 +19370,6 @@ WBSマイルストーン
 
 Select a WBS milestone first
 先にWBSマイルストーンを選んでください
-
-SAM keeps WBS milestones in the order they were added; their weights set the % complete
-SAMはWBSマイルストーンを追加順に保持します。その重みで進捗率が決まります
 
 Select a funding row first
 先に資金の行を選んでください
@@ -19988,9 +20027,6 @@ Hours 0 to 23, ascending. A period runs until the next one starts.
 
 Save shift
 シフトを保存
-
-Global Resource Shifts
-グローバルリソースシフト
 
 Shift {}
 シフト {}
@@ -20907,9 +20943,6 @@ There is no role above it at its level.
 Move the role under the role above it
 ロールを上のロールの下に移動
 
-Current Project's Roles
-現在のプロジェクトのロール
-
 Role {} is already at the top level.
 ロール {} はすでに最上位です。
 
@@ -21167,9 +21200,6 @@ Every change ({})
 
 Comparison chart (grey original, blue revised)
 比較チャート(灰色が当初版、青が改訂版)
-
-Milestone
-マイルストーン
 
 Revised
 改訂版
@@ -21566,15 +21596,6 @@ All Projects use their own data date
 
 Apply selected data date to all open projects
 選択したデータ日付を開いているすべてのプロジェクトに適用
-
-Project Forecast Start Date
-プロジェクト予測開始日
-
-Set Data Date and Planned Start to Project Forecast Start during scheduling
-スケジュール計算時にデータ日付と予定開始をプロジェクト予測開始日に設定
-
-The project has no Project Forecast Start Date.
-プロジェクトにプロジェクト予測開始日がありません。
 
 Log file
 ログファイル
@@ -22034,12 +22055,6 @@ Override Status Updates
 
 Update {}, activity {}
 更新 {}、アクティビティ {}
-
-Notify Team Member by Email
-チームメンバーにメールで通知
-
-SAM sends no email
-SAMはメールを送信しません
 
 No value changed, so there is nothing to override.
 値が変わっていないため、上書きするものはありません。
@@ -22563,6 +22578,12 @@ Kept by the shared server.
 Set by the Activity Critical Path view; not typed in.
 アクティビティのクリティカルパス表示で設定されます。入力はしません。
 
+Signs of what the activity holds: finished, a constraint, a note.
+アクティビティの内容を示す印: 完了、制約、メモ。
+
+A Mandatory Start or Finish holds an activity's dates whatever its links say. Set it in Activity Details, Status.
+必須開始または必須終了は、リンクに関係なくアクティビティの日付を固定します。アクティビティの詳細のステータスで設定します。
+
 Resource feedback: read it in the Feedback tab.
 リソースのフィードバックです。「フィードバック」タブで読んでください。
 
@@ -22706,6 +22727,9 @@ Fill Down copies from an editable cell: {}
 
 Filled down to {} row(s). Undo is available.
 {} 行に下方向コピーしました。元に戻すを使えます。
+
+Fill Down
+下方向にコピー
 
 Confirm the first row's change, then Fill Down again for the other rows.
 最初の行の変更を確定してから、他の行にもう一度「下方向にコピー」してください。
@@ -23442,17 +23466,17 @@ What this browser kept for SAM could not be read.
 What this browser kept for SAM was made by another version.
 このブラウザーがSAM用に保持していたものは、別のバージョンで作成されたものです。
 
-Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
-ご自分のプロジェクトを開いています。作業中はSAMがこのブラウザーに保存します。「保存」でXERファイルとして受け取れます。
-
-Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
-ご自分のプロジェクトを開いています。作業中はSAMがこのブラウザーに保存します。「保存」でMPPファイルとして受け取れます。
+Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
+ご自身のプロジェクトが開いています。作業中はSAMがこのブラウザーに保存します。「保存」でSAM Cloudまたはお使いのコンピューターに残せます。
 
 Your changes are gone when you leave this page.
 このページを離れると、変更内容は失われます。
 
-Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
-作業内容はこのブラウザーに随時保存されます。別の場所にも残すには、SAM Cloud またはファイルに保存してください。
+Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
+作業内容はこのブラウザーに随時保存されます。「保存」でSAM Cloudまたはお使いのコンピューターにも残せます。
+
+Your project stays in this browser until you save it.
+プロジェクトは保存するまでこのブラウザーに残ります。
 
 Opening a shared project
 共有プロジェクトを開く
@@ -23697,26 +23721,14 @@ Clearing what this browser kept…
 Save your project
 プロジェクトを保存
 
-Only this browser keeps it now.
-現在はこのブラウザーにのみ保存されています。
+It stays in this browser, and it comes along either way.
+プロジェクトはこのブラウザーに残り、どちらを選んでも引き継がれます。
 
 Save to SAM Cloud
 SAM Cloud に保存
 
 Open it on any computer, backed up every night, alone or with your team. From {} a month.
 どのコンピューターでも開けて、毎晩バックアップ。一人でもチームでも使えます。月額 {} から。
-
-Save as an MPP file
-MPPファイルとして保存
-
-Opens in Microsoft Project and in SAM.
-Microsoft Project と SAM で開けます。
-
-Save as an XER file
-XERファイルとして保存
-
-Opens in SAM and in other scheduling programs.
-SAMでも、ほかの工程管理ソフトでも開けます。
 
 Install for free
 無料でインストール
@@ -23733,14 +23745,11 @@ Open {}?
 It takes the place of your project. This browser keeps one at a time.
 現在のプロジェクトと入れ替わります。このブラウザーに保存できるのは一度に1つです。
 
-Save mine, then open it
-自分のを保存してから開く
+Yours goes along. From {} a month.
+プロジェクトも引き継がれます。月額 {} から。
 
-Yours downloads as an MPP file.
-現在のプロジェクトはMPPファイルとしてダウンロードされます。
-
-Yours downloads as an XER file.
-現在のプロジェクトはXERファイルとしてダウンロードされます。
+Your project downloads with it, and the other one opens.
+プロジェクトも一緒にダウンロードされ、もう一方が開きます。
 
 Open it
 開く
@@ -23807,9 +23816,6 @@ Only this browser keeps your project.
 
 This is a sample schedule. Your own file stays on your computer.
 これはサンプルの工程表です。ご自分のファイルはコンピューターから出ません。
-
-{} was downloaded.
-{}をダウンロードしました。
 
 Your project could not be downloaded: {}
 プロジェクトをダウンロードできませんでした: {}
@@ -24498,9 +24504,6 @@ Turn this window off in Edit > User Preferences > Application.
 SAM could not find the address of the server this page came from. Reload the page.
 SAMは、このページの送信元サーバーのアドレスを特定できませんでした。ページを再読み込みしてください。
 
-Progress
-進捗
-
 Revisions
 改訂
 
@@ -24555,11 +24558,8 @@ Finish at end
 Driving activity
 ドライビングアクティビティ
 
-Display: All Windows
-表示: すべてのウィンドウ
-
-Summary
-サマリー
+All Windows
+すべてのウィンドウ
 
 The driving path stayed the same in every window.
 ドライビングパスは、すべてのウィンドウで同じでした。
@@ -24825,8 +24825,8 @@ There are no window analyses in this workspace yet. New... compares a project's 
 There are no window analyses yet. New... compares a project's schedule updates one period at a time.
 ウィンドウ分析はまだありません。「新規...」で、プロジェクトのスケジュール更新を1期間ずつ比較できます。
 
-Display: All Analyses
-表示: すべての分析
+All Analyses
+すべての分析
 
 Choose an analysis in the list.
 一覧で分析を選んでください。
@@ -25487,6 +25487,9 @@ This view is read-only.
 
 {} total
 合計 {}
+
+Auto Scheduled
+自動スケジュール
 
 Expand group
 グループを展開
@@ -26223,6 +26226,9 @@ Successors...
 Step Templates...
 ステップテンプレート...
 
+Columns...
+列...
+
 Group and Sort...
 グループ化と並べ替え...
 
@@ -26240,6 +26246,9 @@ Summarize Project...
 
 Delete Project Summaries...
 プロジェクトサマリーを削除...
+
+Group and Sort By
+グループ化と並べ替え
 
 WBS Details
 WBSの詳細
@@ -26327,6 +26336,18 @@ Toolbar > Main Menu
 
 Window tabs
 ウィンドウタブ
+
+At the Beginning
+先頭に揃える
+
+At the End
+末尾に揃える
+
+Before the Bar
+バーの前
+
+After the Bar
+バーの後
 
 Finish Milestone
 終了マイルストーン
@@ -26432,6 +26453,12 @@ No activities match Find.
 
 No activities to show.
 表示するアクティビティはありません。
+
+1 day
+1日
+
+{} days
+{}日
 
 Scroll tabs left
 タブを左へスクロール
@@ -28953,6 +28980,12 @@ The historical project baseline reference is missing
 Unknown baseline snapshot ID {}: this project has no baseline with that ID. workspace baselines DB PROJECT_ID lists them.
 不明なベースラインスナップショットID {}: このプロジェクトにはそのIDのベースラインがありません。workspace baselines DB PROJECT_ID で一覧を表示できます。
 
+To {}
+{} 宛て
+
+This report lists the people of a company's server and their rights. Open a shared project first.
+このレポートは会社のサーバーのユーザーとその権限を一覧にします。先に共有プロジェクトを開いてください。
+
 Source project revision or identity changed. Preview the copy again.
 コピー元プロジェクトのリビジョンまたは識別情報が変更されました。コピーをもう一度プレビューしてください。
 
@@ -29694,9 +29727,6 @@ No relationship drives {}: {}
 {} is driven by {} through {}
 {} は {} を通じて {} にドライビングされています
 
-{} and {} more
-{} と他 {} 件
-
 {}, and it {}
 {}、そして {}
 
@@ -30264,6 +30294,18 @@ The template catalog exceeds 1,000 entries or 4 MiB.
 Template revisions exhausted.
 テンプレートのリビジョンを使い切りました。
 
+In groups
+グループで
+
+Made in class at {}
+授業で作成: {}
+
+Made in class at {}: {}
+授業で作成: {}、{}
+
+Made in class
+授業で作成
+
 1 relationship
 リレーションシップ 1 件
 
@@ -30317,9 +30359,6 @@ WBS の位置 {} 件
 
 {} project dates
 プロジェクト日付 {} 件
-
-nothing
-なし
 
 Physical % Complete
 出来高進捗率
@@ -31022,6 +31061,9 @@ Find must be at most 256 bytes without control characters
 
 Calculation is stale; reopen or schedule before reporting
 計算結果が古くなっています。レポートの前に開き直すかスケジュール計算してください
+
+Manually Scheduled
+手動スケジュール
 
 Local Activities layout; inputs, explicit actuals and ordinary independent CPM. Accepted leveling and baseline comparison are excluded. No layout or calculation parity claim.
 ローカルのアクティビティレイアウト。入力、明示した実績、通常の独立CPM。承認済みの平準化とベースライン比較は含みません。レイアウトや計算の一致は保証しません。
@@ -32144,9 +32186,6 @@ Notice given {}
 
 Calculated by SAM on a copy; the update was never changed
 SAMがコピー上で計算しました。更新版は変更していません
-
-{} days
-{}日
 
 of {} days added
 追加 {} 日のうち
@@ -36285,11 +36324,26 @@ Trace Logic shows 0 to {} levels each way
 Total Float <= {} h
 トータルフロート <= {} h
 
-Predecessors {}
-先行 {}
+Trace Logic: {}
+ロジックをトレース: {}
 
-Successors {}
-後続 {}
+{} predecessor levels, {} successor levels
+先行 {} レベル、後続 {} レベル
+
+Critical: {}
+クリティカル: {}
+
+Results: {}
+結果: {}
+
+Predecessors, level {}
+先行、レベル {}
+
+Successors, level {}
+後続、レベル {}
+
+Lag (h)
+ラグ (時間)
 
 Trace Logic for {} in {} ({} predecessor and {} successor levels; critical: {}; results {})\n
 {} のロジックのトレース({} 内、先行 {} 階層と後続 {} 階層。クリティカル: {}、結果 {})\n
@@ -39951,6 +40005,12 @@ Budgeted Total Cost
 Schedule % Complete
 スケジュール進捗率
 
+Indicators
+状況説明マーク
+
+Task Mode
+タスク モード
+
 Remaining Duration (h)
 残所要期間 (h)
 
@@ -40199,6 +40259,9 @@ Added bar 4
 
 No label
 ラベルなし
+
+Start, Day and Month
+開始 (日と月)
 
 Above
 上
@@ -42359,6 +42422,12 @@ Stored summaries enter a project only through the reviewed summarization workflo
 
 Recovery would change the stored summary; use the reviewed summarization workflow. Nothing was changed
 回復すると、保存されたサマリーが変わってしまいます。確認を伴う集計の手順を使ってください。何も変更されていません
+
+Task Name
+タスク名
+
+Resource Names
+リソース名
 
 The file is saved as UTF-16 but is cut off in the middle of a character. Save it again as UTF-8.
 ファイルはUTF-16で保存されていますが、文字の途中で切れています。UTF-8で保存し直してください。
@@ -45591,6 +45660,9 @@ The returned project has a different ID.
 Schedule rules cannot change at offline check-in. Review the conversion on the shared project.
 オフラインのチェックイン時にスケジュール計算ルールは変更できません。共有プロジェクトで変換を確認してください。
 
+This is part of a company's plan, and this is a class.
+これは企業向けプランの機能で、ここはクラスです。
+
 SAM_TRUSTED_PROXY must be {} (or not set), not {}.
 SAM_TRUSTED_PROXY は {1} ではなく {0} にしてください(または未設定)。
 
@@ -45786,11 +45858,17 @@ A server holds at most {} exercises. Remove one first.
 This exercise is no longer there.
 この演習はもうありません。
 
+You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
+ここでは閲覧者の席のため、演習はできません（演習には編集が必要です）。講師に編集者の席を依頼してください。
+
 This is the copy you started.
 これはあなたが開始したコピーです。
 
-You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
-ここでは閲覧者の席のため、演習はできません（演習には編集が必要です）。講師に編集者の席を依頼してください。
+This is the schedule the whole class works in.
+これはクラス全員が作業するスケジュールです。
+
+This is the schedule your group works in.
+これはあなたのグループが作業するスケジュールです。
 
 No Project ID is free for this copy.
 このコピーに使えるプロジェクトIDがありません。
@@ -45798,11 +45876,20 @@ No Project ID is free for this copy.
 {} is yours to work on. Press Hand In when you are done.
 {} で作業できます。終わったら「提出」を押してください。
 
+{} is there for the whole class to work in, together.
+{} の準備ができました。クラス全員で一緒に作業します。
+
+{} is there for your group to work in, together. One of you presses Hand In when you are done.
+{} の準備ができました。グループで一緒に作業し、終わったら1人が「提出」を押します。
+
 This project is not an exercise of yours.
 このプロジェクトはあなたの演習ではありません。
 
 {} is closed. Ask {} to open it again.
 {0} は締め切られています。{1} に再開を依頼してください。
+
+This is handed in already, and nothing has changed since.
+提出済みで、その後の変更はありません。
 
 You handed this in already, and nothing has changed since.
 すでに提出済みで、その後の変更はありません。
@@ -45810,11 +45897,74 @@ You handed this in already, and nothing has changed since.
 Handed in again. {} sees this version now.
 再提出しました。{} にはこの版が表示されます。
 
+Handed in for all of you. {} can see it now.
+グループ全員分を提出しました。{} が確認できます。
+
 Handed in. {} can see it now.
 提出しました。{} が確認できます。
 
 It has no dates: press F9 to schedule it, then hand it in again.
 日付がありません。F9 を押してスケジュールしてから、もう一度提出してください。
+
+Somebody has started {} already, so how the class works on it stays. Put it up as a new exercise to have it another way.
+{} をもう開始した人がいるため、進め方は変更できません。別の進め方にするには、新しい演習として出題してください。
+
+Everybody gets a copy of their own.
+全員が自分のコピーを受け取ります。
+
+Each group works in one schedule together. Whoever is in no group works alone.
+各グループは1つのスケジュールで一緒に作業します。グループに入っていない人は1人で作業します。
+
+The whole class works in one schedule together.
+クラス全員が1つのスケジュールで一緒に作業します。
+
+Choose In groups first.
+先に「グループで」を選んでください。
+
+A group has a number from 1 to {}.
+グループの番号は1～{}です。
+
+That person is no longer in the class.
+その人はもうクラスにいません。
+
+{} works alone.
+{} は1人で作業します。
+
+{} is the only one in group {} so far.
+{} は今のところグループ{}でただ1人です。
+
+{} work in one schedule and hand in together.
+{} は1つのスケジュールで作業し、一緒に提出します。
+
+A group has 2 to {} people.
+1グループは2～{}人です。
+
+Everybody has started already, so there is nobody left to mix.
+全員がもう開始しているため、シャッフルする人がいません。
+
+An exercise has at most {} groups. Make them larger.
+1つの演習のグループは{}個までです。人数を増やしてください。
+
+One group, by chance.
+無作為に1グループ。
+
+{} groups, by chance.
+無作為に{}グループ。
+
+This is for the server of a class.
+これはクラス用サーバーの機能です。
+
+{} can send links now.
+{} はリンクを送れるようになりました。
+
+{} can no longer send links, and the ones sent have stopped.
+{} はリンクを送れなくなりました。送ったリンクは使えません。
+
+The whole class can send links now.
+クラス全員がリンクを送れるようになりました。
+
+Nobody in the class can send links, and the ones sent have stopped.
+クラスのだれもリンクを送れません。送ったリンクは使えなくなりました。
 
 The project {} starts from was deleted. Choose Change and give it another one.
 {} の開始プロジェクトは削除されました。「変更」を選んで別のプロジェクトを指定してください。
@@ -45827,6 +45977,12 @@ The project {} starts from was deleted. Choose Change and give it another one.
 
 {} is removed. The copies stay with the class as ordinary projects.
 {} を削除しました。コピーは通常のプロジェクトとしてクラスに残ります。
+
+The students can make projects of their own now.
+受講者は自分のプロジェクトを作成できるようになりました。
+
+The students work on the exercises you put up.
+受講者は、あなたが出題した演習に取り組みます。
 
 Injected fault.
 注入した障害。
@@ -46581,6 +46737,9 @@ A profile that was to be deleted changed while it was being deleted.
 This question is no longer there.
 この質問はもうありません。
 
+Your teacher decides who may send links. Ask for it if you need one.
+リンクを送れる人は講師が決めます。必要なときは講師に頼んでください。
+
 Write who it is for, in at most {} letters.
 宛先を{}文字以内で入力してください。
 
@@ -47003,6 +47162,9 @@ To use it: set SAM_TLS_CERT_PEM and SAM_TLS_KEY_PEM to these two files. The key 
 
 Each desktop must trust the certificate: install {} in the computer's Trusted Root Certification Authorities store (Windows: certutil -addstore -f Root FILE, from an administrator prompt).
 各デスクトップは証明書を信頼する必要があります。{} をコンピューターの「信頼されたルート証明機関」ストアにインストールしてください(Windows: 管理者のコマンドプロンプトから certutil -addstore -f Root FILE)。
+
+Your teacher decides who works together in this class. You can share with somebody outside it.
+このクラスでだれが一緒に作業するかは講師が決めます。クラスの外の人とは共有できます。
 
 SAM_SHARE_OUTSIDE must be on or off, not {}.
 SAM_SHARE_OUTSIDE は {} ではなく、on か off にしてください。
@@ -51585,6 +51747,12 @@ A subscription gives your team one shared place for its schedules, lists and set
 Bring it into your team's own server.
 チーム独自のサーバーに取り込みます。
 
+Built-in: Classic schedule
+組み込み: クラシックスケジュール
+
+Choose an external application first; the project's name or identifier is typed in the box.
+先に外部アプリケーションを選んでください。プロジェクトの名称または識別子は入力欄に入力します。
+
 Compared with: nothing (the first submission)\n
 比較対象: なし(最初の提出)\n
 
@@ -51600,11 +51768,41 @@ AIエージェントの接続は、無料アプリかチームのクラウドで
 Constraints: set them in Activity Details > Status.
 制約は「アクティビティの詳細」>「ステータス」で設定してください。
 
+Ctrl+Num +
+Ctrl+Num +
+
+Ctrl+Num -
+Ctrl+Num -
+
 Data date: {}\n
 データ日付: {}\n
 
 Delete Relationship...
 リレーションシップを削除...
+
+Display - Project Gantt/Profile
+表示 - プロジェクトのガント/プロファイル
+
+Display - Project Gantt/Profile : Profile
+表示 - プロジェクトのガント/プロファイル : プロファイル
+
+Display: All Analyses
+表示: すべての分析
+
+Display: All Reports
+表示: すべてのレポート
+
+Display: All Windows
+表示: すべてのウィンドウ
+
+Display: Global Resource Shifts
+表示: グローバルリソースシフト
+
+Display: Projects
+表示: プロジェクト
+
+Display: Resource Curves
+表示: リソースカーブ
 
 Dissolve one activity at a time in a shared project. Nothing was changed.
 共有プロジェクトでは、アクティビティは1件ずつ解消してください。何も変更されていません。
@@ -51614,6 +51812,9 @@ Every saved version of this project on the server, newest first. This window onl
 
 Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
 Microsoft Project {}(アクティビティ {} 件、サマリータスク {} 件、リレーションシップ {} 件、カレンダー {} 件、引き継がないメモ {} 件、{} バイト)をエクスポートしました: {}。{}
+
+External Project Name/Identifier Browse
+外部プロジェクト名/識別子の参照
 
 Finishing later than the baseline finish
 ベースライン終了より遅い終了
@@ -51626,6 +51827,9 @@ From CA$19 a month.
 
 Held by
 保持の根拠
+
+Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
+ヘルプ > オンラインヘルプ は、管理者が管理者設定の「オプション」に保持するヘルプの場所を開きます。そのオプションで常にオンラインヘルプを起動する設定の場合、F1はこのウィンドウの代わりにオンラインヘルプを開きます。このセッションでその設定を読み込むまで、SAMは場所を把握できないため、このローカルヘルプを使います。
 
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 ブラウザー体験版では、作業は進めるごとにこのブラウザーに保持されます。ファイルとして保存するには、無料のSAMをインストールするか、サブスクリプションに申し込んでください。
@@ -51654,11 +51858,32 @@ No {}
 Not imported: {} ({})
 インポートしませんでした: {}({})
 
+Not in SAM's version of this window: the list keeps its own columns, font and order
+SAM版のこのウィンドウにはありません。一覧は固有の列、フォント、順序を保ちます
+
+Not offered in the EPS window, which is a table of the structure; add, cut, copy, paste and delete are on the rows and buttons.
+EPSウィンドウは構造の表であるため、ここでは使えません。追加、切り取り、コピー、貼り付け、削除は行とボタンから行えます。
+
 Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
 シートのメモは、各アクティビティのノートブックに入ります。「適用」するとすべての変更が「変更の確認」に送られ、そこで確定するまで何も変わりません。その後、「スケジュール」(F9)を実行してください。
 
+Notify Team Member by Email
+チームメンバーにメールで通知
+
+Only this browser keeps it now.
+現在はこのブラウザーにのみ保存されています。
+
 Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
 「プロジェクトを開く」はワークスペースのプロジェクトを一覧表示します。ポートフォリオを選ぶと、そのプロジェクトのみを表示します。「複数のプロジェクトを開く」は複数をまとめて開き、リンクとリソースを一度に表示します。
+
+Opens in Microsoft Project and in SAM.
+Microsoft Project と SAM で開けます。
+
+Opens in SAM and in other scheduling programs.
+SAMでも、ほかの工程管理ソフトでも開けます。
+
+Opens what this person works on, to look at it or to write a comment
+この人の作業内容を開き、確認やコメントができます
 
 Packed: {}\n
 作成日時: {}\n
@@ -51666,11 +51891,23 @@ Packed: {}\n
 Planned by
 予定
 
+Predecessors {}
+先行 {}
+
 Previews a Microsoft Project .mpp file (Project 98 to today) as one new project with its resources, assignments, calendars and notes. SAM reads the file on this computer and calculates the dates itself. Commit Changes (F10) saves it. Nothing is imported if the file is locked with a password or damaged. SAM does not write .mpp files: export Microsoft Project XML, which Microsoft Project opens.
 Microsoft Project の .mpp ファイル（Project 98 から現在まで）を、リソース、割り当て、カレンダー、メモを含む 1 つの新しいプロジェクトとしてプレビューします。SAM はこのコンピューターでファイルを読み取り、日付を自分で計算します。「変更をコミット」(F10) で保存します。ファイルがパスワードで保護されているか破損している場合は、何もインポートされません。SAM は .mpp ファイルを書き出しません。Microsoft Project で開ける Microsoft Project XML をエクスポートしてください。
 
 Previews a new project with its resources, assignment rate choices and dated or recurring exceptions. Import Project loads the approved file and Commit Changes saves it. The preview rejects exactly what the import rejects, and nothing is imported: a project scheduled from its finish, a second project or a foreign element, a calendar based on another and alternate work weeks, inactive tasks, links to another project, elapsed-time and percent lags, repeated or empty activity IDs, seconds in dates or durations, an assignment on a summary task, or a resource assigned twice to one task.
 リソース、割り当て単価の選択、日付指定または繰り返しの例外を含む新しいプロジェクトをプレビューします。「プロジェクトをインポート」で承認したファイルを読み込み、「変更をコミット」で保存します。プレビューはインポートとまったく同じものを拒否し、何もインポートしません: 終了日基準でスケジュールするプロジェクト、2つ目のプロジェクトや外部の要素、別のカレンダーを基にするカレンダーと代替週、非アクティブなタスク、他のプロジェクトへのリンク、経過時間や割合のラグ、重複または空のアクティビティID、日付や所要期間の秒、サマリータスクへの割り当て、1つのタスクに2回割り当てたリソース。
+
+Printing a single note is not available in SAM; use Copy
+SAMではメモ1件だけの印刷はできません。「コピー」を使ってください
+
+Printing a single note is not available in SAM; use Copy.
+SAMではメモ1件だけの印刷はできません。「コピー」を使ってください。
+
+Project Forecast Start Date
+プロジェクト予測開始日
 
 Project: {} {}\n
 プロジェクト: {} {}\n
@@ -51699,14 +51936,53 @@ SAM Schedulerはエラーのため停止しました。ページを再読み込�
 SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead.
 SAMはMicrosoft Projectのバイナリ形式 (.mpp) を書き出せません。代わりにMicrosoft Project XMLをエクスポートしてください。
 
+SAM draws its bands across the rows; it has no vertical grouping bands to shrink.
+SAMは帯を行方向に描くため、縮小する縦のグループ帯はありません。
+
+SAM has no list of the external application's projects: type the project's name or identifier in the box.
+SAMには外部アプリケーションのプロジェクト一覧がありません。入力欄にプロジェクトの名称または識別子を入力してください。
+
+SAM keeps WBS milestones in the order they were added; their weights set the % complete
+SAMはWBSマイルストーンを追加順に保持します。その重みで進捗率が決まります
+
+SAM lists the code types and their values in their standard order.
+SAMは、コードタイプとその値を標準の順序で表示します。
+
+SAM lists them by ID.
+SAMはIDの順に表示します。
+
+SAM lists them in one level: nothing to expand or collapse
+SAMは1階層で表示するため、展開や折りたたみの対象はありません
+
 SAM project (.schd): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.
 SAMプロジェクト (.schd): すべての入力値、ベースライン、レイアウト、平準化結果、スケジュール計算の日付を含め、プロジェクト全体を1つのファイルに保存します。SAMを使う相手にプロジェクトを渡すときに使います。ベースライン、レイアウト、平準化結果がある場合は、双方でバージョン0.4.8以降が必要です。
+
+SAM sends no email
+SAMはメールを送信しません
 
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 前回、SAMは予期せず停止しました。クラッシュレポートを {} に保存しました。どこにも送信していません。
 
+SAM's Assign windows list these two columns.
+SAMの割り当てウィンドウには、この2列が表示されます。
+
+SAM's lists keep one font and row height.
+SAMの一覧は、フォントと行の高さが一定です。
+
+SAM's risk categories are a flat list.
+SAMのリスクカテゴリは階層のない一覧です。
+
 Save Report...
 レポートを保存...
+
+Save as an MPP file
+MPPファイルとして保存
+
+Save as an XER file
+XERファイルとして保存
+
+Save mine, then open it
+自分のを保存してから開く
 
 Saved (UTC)
 保存日時 (UTC)
@@ -51723,8 +51999,20 @@ SAM Cloud を見る
 See plans
 プランを見る
 
+Set Data Date and Planned Start to Project Forecast Start during scheduling
+スケジュール計算時にデータ日付と予定開始をプロジェクト予測開始日に設定
+
+Shift Left
+左へ移動
+
+Shift Right
+右へ移動
+
 Showing the newest {} versions.
 最新の {} バージョンを表示しています。
+
+Shrink vertical grouping bands
+縦のグループ帯を縮小
 
 Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link between two tasks, so a second link between the same two tasks (another type or lag) was left out; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
 出力元はMicrosoft Project XML 2002/3のレイアウトです。Microsoft Projectは2つのタスク間に1つのリンクしか持てないため、同じ2つのタスク間の2つ目のリンク(別のタイプまたはラグ)は除外しました。タスクとリソースのUIDはSAMのものです(データベースのIDは書き込みません)。このレイアウトはSAM自身のMicrosoft Projectインポートで読み戻せます。
@@ -51737,6 +52025,9 @@ Submission Pack {}\n
 
 Subscribe
 サブスクリプションに申し込む
+
+Successors {}
+後続 {}
 
 Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
 テーブル {} のセル {}: 制御文字、または {} 文字を超える内容はワークシートのセルに保持できません
@@ -51756,6 +52047,12 @@ The XER file for project {} is attached.\n\n
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 最長パスは利用できません。このプロジェクトはトータルフロートでクリティカルアクティビティを判定します。スケジュール計算オプション critical_method を longest_path にしてもう一度スケジュール計算してから、最長パスを参照してください。
 
+The online help location is not known yet. An administrator sets it in Admin Preferences under Options; it is picked up once those preferences have been opened. Local Help (F1) works now.
+オンラインヘルプの場所はまだ不明です。管理者が管理者設定の「オプション」で設定し、その設定を一度開くと反映されます。ローカルヘルプ(F1)は今すぐ使えます。
+
+The project has no Project Forecast Start Date.
+プロジェクトにプロジェクト予測開始日がありません。
+
 The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
 このプロジェクトは終了日からスケジュールされており、SAMはインポートしません。何もインポートされませんでした。
 
@@ -51765,11 +52062,17 @@ The project is scheduled from its finish date; SAM imports forward-scheduled pro
 The request stopped before the server answered. Close this window and open it again.
 サーバーが応答する前に要求が中断しました。このウィンドウを閉じて開き直してください。
 
+This report's definition is not available yet
+このレポートの定義はまだ利用できません
+
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 このバージョン: 「リソースの数量と単価」と「アクティビティ」「リソース」「コスト」の日付別残リソースコスト、独立したリソース平準化のプレビュー/承認/エクスポート/復元、プロジェクト、WBS、アクティビティ、符号付き稼働時間ラグを持つFS/SS/FF/SFリレーションシップ、週の稼働シフトと明示的な日付指定の上書き、日付とフロート、リビジョン履歴、ローカルバックアップ、SAMプロジェクト/CSVのやり取り、元ファイルを保持するXERインポート、XERエクスポート。
 
 Try-out · your work is kept in this browser
 体験版 · 作業はこのブラウザーに保持されます
+
+Type in the Issue Notes box; SAM saves the notes when you leave it
+「課題メモ」欄に入力してください。欄を離れるとSAMがメモを保存します
 
 Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
 最初の管理者のパスワードを入力して Enter を押してください。入力中は画面に表示されます。避けるにはファイルに入れて --password-file を使ってください。
@@ -51792,6 +52095,12 @@ SAMタイプがない場合、Fixed Units は「固定数量/時間」に、Fixe
 Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
 リソース、単価テーブルA～E、割り当て、繰り返しのカレンダー例外を含むMicrosoft Project XMLを書き出します。次の場合は何も書き出しません: 他のプロジェクトへのリンク、グローバルカレンダーを継承するカレンダー、元ファイルから保持した追加のリソース詳細、2つ目の通貨、レベルオブエフォートやWBSサマリーのアクティビティ、「必須開始」「必須終了」や第2制約、見込終了、再開または外部の日付、割り当ての時間単位の上書き、このワークスペースにのみ保持するベースライン、確定した平準化、単一のルートがないWBS、整数日でない月。
 
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
+ご自分のプロジェクトを開いています。作業中はSAMがこのブラウザーに保存します。「保存」でMPPファイルとして受け取れます。
+
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
+ご自分のプロジェクトを開いています。作業中はSAMがこのブラウザーに保存します。「保存」でXERファイルとして受け取れます。
+
 Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
 ご自身のプロジェクトが開いています。作業中はSAMがこのブラウザーに保持します。他の場所に保持するには、無料のSAMをインストールするか、サブスクリプションに申し込んでください。
 
@@ -51800,6 +52109,15 @@ Your whole team on one schedule.
 
 Your work is kept in this browser as you go. Save as an XER file to keep it anywhere else.
 作業内容は随時このブラウザーに保存されます。別の場所に残すには、XERファイルとして保存してください。
+
+Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
+作業内容はこのブラウザーに随時保存されます。別の場所にも残すには、SAM Cloud またはファイルに保存してください。
+
+Yours downloads as an MPP file.
+現在のプロジェクトはMPPファイルとしてダウンロードされます。
+
+Yours downloads as an XER file.
+現在のプロジェクトはXERファイルとしてダウンロードされます。
 
 calendar days with hours of their own ({})
 独自の稼働時間を持つカレンダー日 ({})
@@ -51815,6 +52133,9 @@ expenses ({})
 
 the published 14-point standard
 公開されている14項目の標準
+
+{} (definition not available yet)
+{}(定義はまだ利用できません)
 
 {} It is {} now.
 {} 現在は {} です。
@@ -51843,41 +52164,5 @@ the published 14-point standard
 {} started, {} finished, {} moved on{}
 開始 {}、終了 {}、前進 {}{}
 
-It stays in this browser, and it comes along either way.
-プロジェクトはこのブラウザーに残り、どちらを選んでも引き継がれます。
-
-Yours goes along. From {} a month.
-プロジェクトも引き継がれます。月額 {} から。
-
-Your project downloads with it, and the other one opens.
-プロジェクトも一緒にダウンロードされ、もう一方が開きます。
-
-Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
-ご自身のプロジェクトが開いています。作業中はSAMがこのブラウザーに保存します。「保存」でSAM Cloudまたはお使いのコンピューターに残せます。
-
-Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
-作業内容はこのブラウザーに随時保存されます。「保存」でSAM Cloudまたはお使いのコンピューターにも残せます。
-
-Your project stays in this browser until you save it.
-プロジェクトは保存するまでこのブラウザーに残ります。
-
-This list has nothing to expand or collapse.
-このリストには展開または折りたたむ項目がありません。
-
-All Analyses
-すべての分析
-
-All Windows
-すべてのウィンドウ
-
-All Reports
-すべてのレポート
-
-Project Gantt/Profile
-プロジェクトのガント/プロファイル
-
-Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
-「ヘルプ > オンラインヘルプ」はWeb上のSAMのガイドを開きます。会社は独自のヘルプページを持つこともできます。管理設定の「オプション」にそのアドレスを入力すると、オンラインヘルプはそのページを開き、オプションで指定した場合はF1でも開きます。
-
-Opens what this person works on. You can look, comment, and work in it together
-この人が作業中のものを開きます。見る、コメントする、一緒に作業することができます
+{} was downloaded.
+{}をダウンロードしました。

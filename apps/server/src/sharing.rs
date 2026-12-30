@@ -8,6 +8,7 @@
 use crate::{
     accounts::ACCOUNT_LOCK,
     authz::{self, Held, Need, Privilege, authorize_admin, authorize_project},
+    class,
     error::Failure,
     identity::record_audit,
     passwords, seats, settings,
@@ -27,6 +28,7 @@ const MOST_SHARES: i64 = 500;
 /// The most sign-ins through one project's link that can be open at once (each lasts twelve hours).
 const MOST_LINK_SESSIONS: i64 = 5000;
 const COMMENTER: &str = "Viewer who comments";
+const TOGETHER: &str = "Your teacher decides who works together in this class. You can share with somebody outside it.";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Guest {
@@ -162,8 +164,30 @@ pub(crate) async fn give_editor(tx: &Transaction<'_>, project: &str, account: &s
     settle(tx, Some(project), None).await
 }
 
+/// The link of a project no longer works, and whoever came by it no longer has the project.
+async fn close_link(tx: &Transaction<'_>, project: &str, link_account: Option<&str>) -> Result<(), Failure> {
+    tx.execute("UPDATE sam_project_sharing SET link_role = NULL, link_token = NULL WHERE project_id = $1", &[&project]).await?;
+    let came: Vec<String> = tx.query("SELECT account_id FROM sam_project_shares WHERE project_id = $1 AND by_link", &[&project]).await?.iter().map(|row| row.get(0)).collect();
+    for account in came.iter().map(String::as_str).chain(link_account) { take(tx, project, account).await?; }
+    if let Some(account) = link_account { passwords::revoke_sessions(tx, account).await?; }
+    Ok(())
+}
+
+/// A student may no longer send links: the links on what they started stop, and whoever they let in from outside the class no longer has
+/// it. Their questions by phone stop too.
+pub(crate) async fn stop_links_of(tx: &Transaction<'_>, account: &str) -> Result<(), Failure> {
+    let open = tx.query(
+        "SELECT p.project_id, p.link_account FROM sam_project_sharing p JOIN sam_project_revisions r ON r.project_id = p.project_id AND r.revision = 1
+         WHERE p.link_token IS NOT NULL AND r.editor_account_id = $1", &[&account]).await?;
+    for row in &open { close_link(tx, row.get(0), row.get(1)).await?; }
+    let guests = tx.query("SELECT s.project_id, s.account_id FROM sam_project_shares s JOIN sam_guests g ON g.account_id = s.account_id WHERE s.shared_by = $1", &[&account]).await?;
+    for row in &guests { take(tx, row.get(0), row.get(1)).await?; }
+    tx.execute("UPDATE sam_progress_links SET token = NULL WHERE made_by = $1", &[&account]).await?;
+    Ok(())
+}
+
 /// Takes the project away from an account again. A person on the team keeps what the whole team has.
-async fn take(tx: &Transaction<'_>, project: &str, account: &str) -> Result<(), Failure> {
+pub(crate) async fn take(tx: &Transaction<'_>, project: &str, account: &str) -> Result<(), Failure> {
     tx.execute("DELETE FROM sam_project_shares WHERE project_id = $1 AND account_id = $2", &[&project, &account]).await?;
     tx.execute("DELETE FROM sam_project_memberships WHERE project_id = $1 AND account_id = $2 AND granted_by_obs IS NULL", &[&project, &account]).await?;
     team_access::project(tx, Some(project)).await
@@ -186,6 +210,11 @@ async fn standing(tx: &Transaction<'_>, account: &Account, held: &Held, project:
     let edits = held.has(Privilege::EditActivities);
     let admin = match authorize_admin(tx, account, lock).await { Ok(()) => true, Err(Failure::AdminRequired) => false, Err(error) => return Err(error) };
     let decides = admin || (edits && owner.as_deref() == Some(account.id.as_str()));
+    // In a class the teacher says who may send links. Whoever may shares what they work on, alone or with their group.
+    if class::on() && !admin {
+        let may = class::sends_links(tx, &account.id).await?;
+        return Ok(Standing { decides: decides && may, shares: edits && may, owner });
+    }
     Ok(Standing { decides, shares: decides || (edits && rules.editors), owner })
 }
 
@@ -321,7 +350,9 @@ async fn change(tx: &Transaction<'_>, actor: &Account, project: &str, change: &C
     let held = authorize_project(tx, actor, project, Privilege::View, true).await?;
     let now = rules(tx, project).await?;
     let standing = standing(tx, actor, &held, project, &now, true).await?;
+    if !standing.shares && class::on() { return Err(invalid("Your teacher decides who may send links. Ask for it if you need one.")); }
     if !standing.shares { return Err(invalid("Only the owner of this project and administrators can share it.")); }
+    let of_the_class = class::on() && match authorize_admin(tx, actor, true).await { Ok(()) => false, Err(Failure::AdminRequired) => true, Err(error) => return Err(error) };
     if !standing.decides && matches!(change, Change::Costs { .. } | Change::EditorsShare { .. }) {
         return Err(invalid("Only the owner of this project and administrators decide this."));
     }
@@ -343,6 +374,7 @@ async fn change(tx: &Transaction<'_>, actor: &Account, project: &str, change: &C
                 None => make_guest(tx, typed, None, &actor.id).await?,
             };
             if person.id == actor.id { return Err(invalid("You have this project already.")); }
+            if of_the_class && !person.guest { return Err(invalid(TOGETHER)); }
             if standing.owner.as_ref() == Some(&person.id) { return Err(invalid(format!("{} owns this project.", person.name))); }
             let has = tx.query_opt(
                 "SELECT sp.profile_name, sp.privileges, coalesce(m.granted_by_obs, '') <> '', s.role FROM sam_project_memberships m
@@ -366,6 +398,7 @@ async fn change(tx: &Transaction<'_>, actor: &Account, project: &str, change: &C
         Change::Role { account, role } => {
             not_these(account)?;
             let person = listed(tx, project, account).await?;
+            if of_the_class && !person.guest { return Err(invalid(TOGETHER)); }
             require_seat(tx, &person, *role).await?;
             give(tx, project, account, *role, false, &actor.id).await?;
             (person.id, format!("{} {} this project now.", person.name, does(*role)))
@@ -373,6 +406,7 @@ async fn change(tx: &Transaction<'_>, actor: &Account, project: &str, change: &C
         Change::Remove { account } => {
             not_these(account)?;
             let person = listed(tx, project, account).await?;
+            if of_the_class && !person.guest { return Err(invalid(TOGETHER)); }
             take(tx, project, account).await?;
             let still = tx.query_opt("SELECT 1 FROM sam_project_memberships WHERE project_id = $1 AND account_id = $2", &[&project, account]).await?.is_some();
             let words = if still { format!("{} has this project only as part of the team now.", person.name) } else { format!("{} can no longer open this project.", person.name) };
@@ -394,10 +428,7 @@ async fn change(tx: &Transaction<'_>, actor: &Account, project: &str, change: &C
             })
         }
         Change::Link { role: None } => {
-            tx.execute("UPDATE sam_project_sharing SET link_role = NULL, link_token = NULL WHERE project_id = $1", &[&project]).await?;
-            let came: Vec<String> = tx.query("SELECT account_id FROM sam_project_shares WHERE project_id = $1 AND by_link", &[&project]).await?.iter().map(|row| row.get(0)).collect();
-            for account in came.iter().chain(&now.link_account) { take(tx, project, account).await?; }
-            if let Some(account) = &now.link_account { passwords::revoke_sessions(tx, account).await?; }
+            close_link(tx, project, now.link_account.as_deref()).await?;
             (now.link_account.clone().unwrap_or_else(|| actor.id.clone()), "The link no longer works. Only the people listed can open this project.".into())
         }
         Change::Costs { shown } => {
@@ -507,7 +538,9 @@ pub(crate) struct LinkSession { account_id: String, token: String, project: Stri
 /// Gives `account` the project of an open link, unless they can do as much in it already.
 async fn follow(tx: &Transaction<'_>, account: &str, token: &str) -> Result<Opened, Failure> {
     let row = tx.query_opt("SELECT project_id, link_role FROM sam_project_sharing WHERE link_token = $1 FOR SHARE", &[&token]).await?.ok_or(Failure::LinkClosed)?;
-    let (project, wanted): (String, Role) = (row.get(0), role(row.get(1)));
+    let (project, mut wanted): (String, Role) = (row.get(0), role(row.get(1)));
+    // Who works together in a class is the teacher's to say, not a link's: one student looks at another's work with it, and comments.
+    if class::on() && guest_of(tx, account).await?.is_none() { wanted = wanted.min(Role::Commenter); }
     let holds = |row: &tokio_postgres::Row| Ok::<_, Failure>(role_of(&Held::from_row_with_roots(row.get(0), row.get(1), None)?));
     const HELD: &str = "SELECT sp.profile_name, sp.privileges, s.role FROM sam_project_memberships m JOIN sam_security_profiles sp ON sp.profile_name = m.profile
          LEFT JOIN sam_project_shares s ON s.project_id = m.project_id AND s.account_id = m.account_id WHERE m.project_id = $1 AND m.account_id = $2";

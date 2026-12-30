@@ -153,7 +153,7 @@ pub(crate) fn route_need(pattern: &str) -> Option<Need> {
         // Exercises of a class: everybody reads what is there for them, starts and hands in; the handler asks for an
         // administrator to put one up, and what the class handed in is for administrators.
         "/api/v1/exercises" => Some(Need::Authenticated),
-        "/api/v1/admin/exercises/{id}" => Some(Need::Administrator),
+        "/api/v1/admin/exercises/{id}" | "/api/v1/admin/exercises/{id}/groups" | "/api/v1/admin/exercises/{id}/work/{project}" => Some(Need::Administrator),
         "/api/v1/admin/shares" | "/api/v1/admin/week" | "/api/v1/admin/night" | "/api/v1/admin/update-news" => Some(Need::Administrator),
         "/api/v1/session/logout" | "/api/v1/me/password" | "/api/v1/me/password-preview" => Some(Need::Authenticated),
         // Portfolios (STRUCTURE-002): each account reads and changes its own; the handler decides ownership.

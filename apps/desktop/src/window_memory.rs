@@ -78,6 +78,12 @@ struct Watch {
 
 static WATCH: Mutex<Option<Watch>> = Mutex::new(None);
 
+/// The window as the next start opens it. View > Text Size makes a point bigger, and a window is opened before any text size is known: its
+/// place and size are kept in points of the standard size, or at 125 % it came back 1.25 times smaller at every other start.
+fn seen(place: egui::Pos2, size: egui::Vec2, text_size: f32, scale: f32) -> Saved {
+    Saved { x: place.x * text_size, y: place.y * text_size, width: size.x * text_size, height: size.y * text_size, maximized: false, scale }
+}
+
 /// Called every frame: notes the window's size, place and maximised state and writes them when they changed (at most
 /// once a second, and at once when the window is closing).
 pub(crate) fn observe(ctx: &egui::Context) {
@@ -88,7 +94,7 @@ pub(crate) fn observe(ctx: &egui::Context) {
     let Ok(mut guard) = WATCH.lock() else { return };
     let watch = guard.get_or_insert_with(|| Watch { normal: None, written: None, last_write: Instant::now() - Duration::from_secs(5) });
     if !maximized && !info.minimized.unwrap_or(false) && !info.fullscreen.unwrap_or(false) {
-        watch.normal = Some(Saved { x: outer.min.x, y: outer.min.y, width: inner.width(), height: inner.height(), maximized: false, scale });
+        watch.normal = Some(seen(outer.min, inner.size(), ctx.zoom_factor(), scale));
     }
     let Some(normal) = watch.normal else { return };
     let now = Saved { maximized, ..normal };
@@ -109,6 +115,14 @@ mod tests {
         let place = (egui::Vec2::from(screen) - egui::Vec2::from(size)) / 2.;
         let b = on_screen(egui::ViewportBuilder::default().with_inner_size(size).with_min_inner_size(MIN).with_position(place.to_pos2()));
         (b.position.unwrap().into(), b.inner_size.unwrap().into())
+    }
+
+    #[test]
+    fn a_bigger_text_size_does_not_change_the_window_at_the_next_start() {
+        // 1440 x 900 pixels at 125 % are 1152 x 720 of the bigger points.
+        let kept = seen(egui::pos2(80., 40.), egui::vec2(1152., 720.), 1.25, 1.25);
+        assert_eq!((kept.x, kept.y, kept.width, kept.height), (100., 50., 1440., 900.));
+        assert_eq!(seen(egui::pos2(80., 40.), egui::vec2(1440., 900.), 1., 1.).width, 1440.);
     }
 
     #[test]

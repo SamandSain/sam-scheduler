@@ -166,7 +166,9 @@ impl Engine {
         if text.is_empty() {
             return shaped;
         }
-        let info = ParagraphBidiInfo::new(text, None);
+        // In a report in Persian a sentence that begins with a Latin word ("XER...") is a Persian sentence too.
+        let persian = sam_lang::from_the_right() && text.chars().any(|c| matches!(unicode_bidi::bidi_class(c), unicode_bidi::BidiClass::R | unicode_bidi::BidiClass::AL));
+        let info = ParagraphBidiInfo::new(text, persian.then(unicode_bidi::Level::rtl));
         let (levels, runs) = info.visual_runs(0..text.len());
         for run in runs {
             let rtl = levels.get(run.start).is_some_and(|l| l.is_rtl());

@@ -363,8 +363,9 @@ pub fn create_staged(path: &Path) -> Result<(PathBuf, File), String> {
 /// A program killed while writing leaves its hidden temporary file: `.<name>.<process>-<n>.partial` (SAM's writers) or
 /// `.sam-xer-<process>-<n>.partial` (the XER export), with a `-journal`, `-shm` or `-wal` file beside it when it was a
 /// database. At the next write into a folder, and when a workspace is opened for writing, every such leftover of SAM's own
-/// backups, imports and exports left files nothing removed). On Windows a file is tried with no sharing allowed: a program
-/// still writing holds it open, so the try fails and the file is left alone; a leftover nobody holds opens and is removed.
+/// backups, imports and exports left files nothing removed). On Windows a file nobody has written to for a minute is
+/// tried with no sharing allowed: a program still writing holds it open, so the try fails and the file is left alone; a leftover nobody
+/// holds opens and is removed.
 /// Elsewhere nothing is removed. This never touches a file under a final name.
 pub fn remove_stale_leftovers(parent: &Path) {
     #[cfg(windows)]
@@ -398,6 +399,12 @@ pub fn remove_stale_leftovers(parent: &Path) {
             }
             let path = entry.path();
             if !path.is_file() {
+                continue;
+            }
+            // Another SAM at work lets go of its file for a moment between two steps (30 Dec 2026: of three workspaces made at
+            // the same time in one folder, one lost its file so): only what nobody has written to for a minute is left over.
+            let still = entry.metadata().and_then(|m| m.modified()).ok().and_then(|at| at.elapsed().ok()).is_some_and(|age| age.as_secs() >= 60);
+            if !still {
                 continue;
             }
             if let Ok(held) = OpenOptions::new().read(true).write(true).share_mode(0).open(&path) {
@@ -680,7 +687,11 @@ mod tests {
         ];
         for name in names {
             fs::write(dir.join(name), b"half").unwrap();
+            OpenOptions::new().write(true).open(dir.join(name)).unwrap().set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(120)).unwrap();
         }
+        // Another program's, written a moment ago: it is at work.
+        let fresh = dir.join(".out.json.4000003-0.partial");
+        fs::write(&fresh, b"half").unwrap();
         // Not SAM's naming: never touched.
         let mine = dir.join(".notes.partial");
         fs::write(&mine, b"keep").unwrap();
@@ -689,6 +700,7 @@ mod tests {
             assert!(!dir.join(name).exists(), "{name} is cleaned");
         }
         assert!(mine.exists(), "a file that is not SAM's naming is not touched");
+        assert!(fresh.exists(), "a file somebody is writing is not a leftover");
         let _ = fs::remove_dir_all(&dir);
     }
 

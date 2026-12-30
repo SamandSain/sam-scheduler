@@ -95,7 +95,7 @@ pub fn export_version(doc: &ProjectDocument, version: MspVersion) -> Result<MspE
     if doc.input.activities.is_empty() {
         return Err("A project with no activities cannot be written into Microsoft Project XML. Nothing was written.".into());
     }
-    let now = chrono::Utc::now().format("%Y-%m-%d %H:%M").to_string();
+    let now = chrono::Local::now().format("%Y-%m-%d %H:%M").to_string();
     let xer = crate::project_export::export(doc, &now[..10], "USD")?;
     let records = super::assignment_records(&doc.input);
     super::super::msp_compat::export_typed(&xer.bytes, &now, version, &records, None, crate::msp_xml::is_xml_origin(doc))

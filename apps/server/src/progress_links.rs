@@ -59,6 +59,12 @@ impl Store {
         let gone = || invalid("This question is no longer there.");
         let (message, made) = match change {
             ProgressLinkChange::Ask { person, activities } => {
+                if crate::class::on() && !crate::class::sends_links(&tx, &account.id).await? {
+                    match crate::authz::authorize_admin(&tx, account, true).await {
+                        Err(Failure::AdminRequired) => return Err(invalid("Your teacher decides who may send links. Ask for it if you need one.")),
+                        other => other?,
+                    }
+                }
                 let person = person.trim().to_owned();
                 if person.is_empty() || person.chars().count() > MOST_PERSON || person.chars().any(char::is_control) { return Err(invalid(format!("Write who it is for, in at most {MOST_PERSON} letters."))); }
                 let count = tx.query_one("SELECT count(*) FILTER (WHERE project_id = $1 AND token IS NOT NULL AND ends_at > statement_timestamp()), coalesce(max(link_id), 0) + 1 FROM sam_progress_links", &[&project]).await?;

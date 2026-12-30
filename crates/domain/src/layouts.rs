@@ -121,10 +121,16 @@ pub enum ActivityColumn {
     Predecessors,
     /// Successors (succ_list), as Predecessors.
     Successors,
+    /// The signs in front of a task as Microsoft Project shows them (29 Dec 2026): finished, tied to a date, has a note. The cell says
+    /// them in words ("Finished, Finish On or Before, Note"); the table draws a small picture for each.
+    Indicators,
+    /// Microsoft Project's Task Mode: "Auto Scheduled", or "Manually Scheduled" where a Mandatory Start or Finish holds the dates
+    /// whatever the links say.
+    TaskMode,
 }
 impl ActivityColumn {
     /// Every column of the version 2 catalog, in the order the chooser offers them.
-    pub const ALL: [ActivityColumn; 49] = [
+    pub const ALL: [ActivityColumn; 51] = [
         Self::Id,
         Self::Name,
         Self::Wbs,
@@ -174,6 +180,8 @@ impl ActivityColumn {
         Self::SchedulePercentComplete,
         Self::Predecessors,
         Self::Successors,
+        Self::Indicators,
+        Self::TaskMode,
     ];
     /// The eight columns a version 1 layout may name.
     pub fn in_version_1(self) -> bool {
@@ -219,6 +227,8 @@ impl ActivityColumn {
             Self::SchedulePercentComplete => "Schedule % Complete",
             Self::Predecessors => "Predecessors",
             Self::Successors => "Successors",
+            Self::Indicators => "Indicators",
+            Self::TaskMode => "Task Mode",
             Self::RemainingDurationHours => "Remaining Duration (h)",
             Self::ActualStart => "Actual Start",
             Self::ActualFinish => "Actual Finish",
@@ -276,6 +286,8 @@ impl ActivityColumn {
             Self::BudgetedTotalCost => 130,
             Self::SchedulePercentComplete => 110,
             Self::Predecessors | Self::Successors => 160,
+            Self::Indicators => 90,
+            Self::TaskMode => 130,
             Self::Owner => 140,
             Self::UnreadComments => 130,
             Self::PrimaryResource => 140,
@@ -723,6 +735,7 @@ impl ActivityLayout {
             || !self.custom_columns.is_empty()
             || !self.table.is_default()
             || self.gantt.uses_attachments()
+            || self.gantt.task_bars
             || self.page.is_some()
             || !self.band_fonts.is_empty()
             || !self.group_display.is_default()
@@ -2192,16 +2205,21 @@ pub enum BarLabel {
     Duration,
     EstimateTimeToComplete,
     EtcLaborUnits,
+    /// The names of the activity's resources, with how much of each where it is not the whole: "Crew[50%],Architect".
+    Resources,
+    /// The start as day and month alone, in the computer's own order: "09-25", "9/25".
+    StartDay,
 }
 impl BarLabel {
     fn uses_estimate(self) -> bool {
         matches!(self, Self::EstimateTimeToComplete | Self::EtcLaborUnits)
     }
 
-    pub const ALL: [(Self, &'static str); 8] = [
+    pub const ALL: [(Self, &'static str); 10] = [
         (Self::None, "No label"), (Self::Id, "Activity ID"), (Self::Name, "Activity Name"),
         (Self::Start, "Start"), (Self::Finish, "Finish"), (Self::Duration, "Duration"),
         (Self::EstimateTimeToComplete, "Estimate Time to Complete"), (Self::EtcLaborUnits, "ETC Labor Units"),
+        (Self::Resources, "Resources"), (Self::StartDay, "Start, Day and Month"),
     ];
     pub fn label(self) -> &'static str {
         Self::ALL.iter().find(|(value, _)| *value == self).map_or("", |(_, label)| label)
@@ -2972,6 +2990,10 @@ pub struct GanttSettings {
     /// drawn. Omitted: every bar in DEFAULT_BAR_ORDER.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub order: Vec<BarKind>,
+    /// The chart as Microsoft Project draws it (29 Dec 2026; version 5): one bar from start to finish with the work done as a line
+    /// inside it, each link an arrow down onto the next bar, a line where the project starts and none at the data date.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub task_bars: bool,
 }
 /// SAM's bars in the order the chart has always painted them: baselines, early, late and float under the activity's
 /// own bars.
@@ -3756,6 +3778,11 @@ pub struct TableLook {
     pub optimize_rows: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_lines: Option<u8>,
+    /// The table as Microsoft Project shows it (29 Dec 2026; version 5): summaries are bold white rows of the outline with their own
+    /// numbers and their names in the Name column, durations say their unit ("20 days"), dates their weekday, and thin lines part the
+    /// columns.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub task_list: bool,
 }
 /// The most lines Table Font and Row's Do not exceed allows.
 pub const MAX_ROW_LINES: u8 = 20;

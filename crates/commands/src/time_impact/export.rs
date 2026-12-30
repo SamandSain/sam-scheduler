@@ -111,8 +111,8 @@ pub fn to_html(r: &Report) -> String {
     let title = trs(format!("Time Impact Analysis: {}", r.event));
     let _ = write!(
         o,
-        "<!doctype html><html lang=\"{}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{}</title><style>body{{font-family:Segoe UI,Arial,sans-serif;margin:24px;color:#1b1b1b}}table{{border-collapse:collapse;margin:8px 0 18px;font-size:13px}}th,td{{border:1px solid #bbb;padding:3px 7px;text-align:left}}th{{background:#e8ecf1}}h1{{font-size:22px}}h2{{font-size:17px;margin-top:26px}}.note{{color:#444;font-size:13px}}.figs{{display:flex;gap:14px;flex-wrap:wrap}}.fig{{border:1px solid #bbb;padding:8px 14px;min-width:180px}}.fig b{{display:block;font-size:20px}}.bad{{color:#b3261e}}.frag{{font-weight:bold}}</style></head><body><h1>{}</h1><p class=\"note\">{}</p>",
-        sam_lang::spoken(),
+        "<!doctype html><html {}><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{}</title><style>body{{font-family:Segoe UI,Arial,sans-serif;margin:24px;color:#1b1b1b}}table{{border-collapse:collapse;margin:8px 0 18px;font-size:13px}}th,td{{border:1px solid #bbb;padding:3px 7px;text-align:start}}th{{background:#e8ecf1}}h1{{font-size:22px}}h2{{font-size:17px;margin-top:26px}}.note{{color:#444;font-size:13px}}.figs{{display:flex;gap:14px;flex-wrap:wrap}}.fig{{border:1px solid #bbb;padding:8px 14px;min-width:180px}}.fig b{{display:block;font-size:20px}}.bad{{color:#b3261e}}.frag{{font-weight:bold}}</style></head><body><h1>{}</h1><p class=\"note\">{}</p>",
+        sam_lang::html_language(),
         esc(&title),
         esc(&title),
         esc(&subtitle(r))
@@ -186,7 +186,7 @@ pub fn to_html(r: &Report) -> String {
         tr("Calculated by SAM Scheduler on a copy; the update was not changed.").into(),
     ];
     let _ = write!(o, "<p class=\"note\">{}</p></body></html>", esc(&about.join(" ")));
-    o
+    sam_lang::signed_html(o)
 }
 
 pub fn to_xlsx(r: &Report) -> Result<Vec<u8>> {

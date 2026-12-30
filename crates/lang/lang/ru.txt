@@ -1095,9 +1095,6 @@ Add a code value
 Delete
 Удалить
 
-Display: Current Project's Values
-Показ: значения текущего проекта
-
 Current Project's Values
 Значения текущего проекта
 
@@ -2982,9 +2979,6 @@ Summarization of data for the selected project(s) was successful.
 Summary stored. Commit (F10) saves it; Undo removes it.
 Сводка сохранена. Фиксация (F10) сохраняет её; отмена удаляет.
 
-The online help location is not known yet. An administrator sets it in Admin Preferences under Options; it is picked up once those preferences have been opened. Local Help (F1) works now.
-Адрес онлайн-справки пока неизвестен. Администратор задаёт его в настройках администратора в разделе «Параметры»; он будет получен после открытия этих настроек. Локальная справка (F1) работает уже сейчас.
-
 Projects
 Проекты
 
@@ -3264,35 +3258,17 @@ Code type {} sent for removal from {} activities; Review Changes shows the share
 Code type {} removed from the selected activities. Commit saves it; Undo and Redo are available.
 Тип кода {} снят с выбранных работ. Фиксация сохранит это; доступны отмена и повтор.
 
+Display: Current Project's Values
+Показ: значения текущего проекта
+
 Display: All Values
 Показ: все значения
-
-Columns
-Столбцы
-
-SAM's Assign windows list these two columns.
-В окнах назначения SAM показаны эти два столбца.
-
-Table Font and Row...
-Шрифт и строки таблицы...
-
-SAM's lists keep one font and row height.
-В списках SAM используется один шрифт и одна высота строки.
 
 Filter By
 Фильтровать по
 
 All Values
 Все значения
-
-Group and Sort By
-Группировать и сортировать по
-
-Default
-По умолчанию
-
-SAM lists the code types and their values in their standard order.
-SAM показывает типы кодов и их значения в стандартном порядке.
 
 Expand All
 Развернуть все
@@ -3311,18 +3287,6 @@ Current Project's {}
 
 All {}
 Все {}
-
-SAM lists them by ID.
-SAM показывает их по ID.
-
-SAM lists them in one level: nothing to expand or collapse
-SAM показывает их одним уровнем: разворачивать и сворачивать нечего
-
-Ctrl+Num +
-Ctrl+Num +
-
-Ctrl+Num -
-Ctrl+Num -
 
 There are no {} to show here. Choose another view from the Display menu.
 Здесь нет {} для показа. Выберите другой вид в меню «Показ».
@@ -4194,6 +4158,9 @@ Activity user field values
 Notebooks
 Блокноты
 
+Default
+По умолчанию
+
 Choose every activity option and data type
 Выберите все параметры работ и типы данных
 
@@ -4776,6 +4743,9 @@ Find Next
 Print Preview
 Предварительный просмотр печати
 
+Table Font and Row...
+Шрифт и строки таблицы...
+
 Close Find
 Закрыть поиск
 
@@ -5016,20 +4986,8 @@ Shift up
 Shift down
 Сдвинуть вниз
 
-Shift Left
-Сдвинуть влево
-
-SAM's risk categories are a flat list.
-Категории рисков в SAM — плоский список.
-
-Shift Right
-Сдвинуть вправо
-
 New
 Создать
-
-Notebook
-Блокнот
 
 Notebook Topic
 Тема блокнота
@@ -5523,33 +5481,6 @@ Activity Code Definitions - {}
 No {} codes are defined. Click Modify to add a code type.
 Коды «{}» не заданы. Нажмите «Изменить», чтобы добавить тип кода.
 
-Not in SAM's version of this window: the list keeps its own columns, font and order
-Нет в версии этого окна в SAM: список сохраняет свои столбцы, шрифт и порядок
-
-Chart View
-Вид диаграммы
-
-Arrange Children
-Расположить дочерние
-
-Align Children
-Выровнять дочерние
-
-Columns...
-Столбцы...
-
-Chart Box Template
-Шаблон блока диаграммы
-
-Chart Font and Colors...
-Шрифт и цвета диаграммы...
-
-Filters...
-Фильтры...
-
-Zoom
-Масштаб
-
 No code types yet
 Типов кодов пока нет
 
@@ -5672,6 +5603,9 @@ Nothing changed.
 
 Applied to the Activities layout. Layouts... saves it under a name.
 Применено к макету работ. «Макеты...» сохраняет его под названием.
+
+Columns
+Столбцы
 
 Available Options
 Доступные
@@ -6620,9 +6554,6 @@ Curve Name
 
 No curves yet. Add makes one; Add standard curves brings in the usual ones.
 Кривых пока нет. «Добавить» создаёт кривую; «Добавить стандартные кривые» вносит обычные.
-
-Display: Resource Curves
-Показ: кривые распределения ресурсов
 
 Choose a curve in the list first.
 Сначала выберите кривую в списке.
@@ -8805,20 +8736,11 @@ Enterprise code dictionary saved (revision {}).
 {} change ready for review.
 Изменение «{}» готово к проверке.
 
-{} (definition not available yet)
-{} (определение пока недоступно)
-
-Display: Projects
-Показ: проекты
-
-Display - Project Gantt/Profile
-Показ - Гант/профиль проекта
+Project Gantt/Profile
+Гант/профиль проекта
 
 Project Gantt
 Диаграмма Ганта проекта
-
-Display - Project Gantt/Profile : Profile
-Показ - Гант/профиль проекта: профиль
 
 Layout Name
 Название макета
@@ -8850,8 +8772,8 @@ Cannot create {}: {}
 {} written to {} ({} records).
 {} записан в {} (записей: {}).
 
-Display: All Reports
-Показ: все отчёты
+All Reports
+Все отчёты
 
 Report Name
 Название отчёта
@@ -8874,14 +8796,11 @@ Report...
 Select a report to see its details.
 Выберите отчёт, чтобы увидеть сведения о нём.
 
-Run this report on the open project
-Сформировать этот отчёт по открытому проекту
-
-This report's definition is not available yet
-Определение этого отчёта пока недоступно
-
 Run Report...
 Сформировать отчёт...
+
+Run this report on the open project
+Сформировать этот отчёт по открытому проекту
 
 Report Group
 Группа отчётов
@@ -9149,12 +9068,6 @@ The EPPM request ended before returning a result
 
 Open a local workspace.
 Откройте локальное рабочее пространство.
-
-Not offered in the EPS window, which is a table of the structure; add, cut, copy, paste and delete are on the rows and buttons.
-В окне EPS (это таблица структуры) не предлагается; добавление, вырезание, копирование, вставка и удаление — на строках и кнопках.
-
-Fill Down
-Заполнить вниз
 
 Ins
 Ins
@@ -9672,6 +9585,9 @@ Put up by
 Yours
 Ваше состояние
 
+Together with
+Вместе с
+
 Handed in
 Сдано
 
@@ -9680,6 +9596,24 @@ Student
 
 Different
 Отличия
+
+In Group
+В подгруппе
+
+Can Send Links
+Может отправлять ссылки
+
+Who
+Кто
+
+When
+Когда
+
+Saves
+Сохранений
+
+Changes
+Изменения
 
 What
 Что
@@ -9695,6 +9629,9 @@ Not started
 
 Handed in {}
 Сдано {}
+
+The whole class
+Вся группа
 
 not started
 не начато
@@ -9771,8 +9708,14 @@ Nobody is in this class yet. Invite them on your company's Team page.
 Pick somebody who has started.
 Выберите того, кто уже начал.
 
-Opens what this person works on, to look at it or to write a comment
-Открывает работу этого человека, чтобы посмотреть или прокомментировать
+Opens what this person works on. You can look, comment, and work in it together
+Открывает то, над чем работает этот человек. Можно смотреть, комментировать и работать над этим вместе
+
+&Who Did What
+&Кто что сделал
+
+Each person's changes in this schedule, in the order they were saved
+Изменения каждого в этом графике в том порядке, в котором их сохраняли
 
 &Export to Excel
 &Экспорт в Excel
@@ -9783,8 +9726,77 @@ There is nothing to export yet.
 &Refresh
 О&бновить
 
+Group {}
+Подгруппа {}
+
 Export to Excel
 Экспорт в Excel
+
+Who works together?
+Кто работает вместе?
+
+Somebody has started it, so this stays.
+Кто-то уже начал, поэтому это остаётся так.
+
+The class could not be read.
+Не удалось прочитать группу.
+
+Reading the class…
+Чтение группы…
+
+Everybody
+Все
+
+Alone
+Самостоятельно
+
+Group of {}
+Подгруппа: {}
+
+{} can send links
+{} может отправлять ссылки
+
+&Mix
+Пере&мешать
+
+Everybody has started already.
+Все уже начали.
+
+Makes the groups by chance, from everybody who has not started
+Составляет подгруппы случайно из всех, кто ещё не начал
+
+People
+Человек
+
+Links for &None
+Ссылки &никому
+
+Links for &All
+Ссылки &всем
+
+Who may share their work by link, by email or by phone. This is for every exercise
+Кто может делиться своей работой по ссылке, по почте или по телефону. Действует для всех упражнений
+
+Students may make projects of their own, beside the exercises
+Учащиеся могут создавать свои проекты помимо упражнений
+
+Changes by
+Чьи изменения
+
+The changes could not be read.
+Не удалось прочитать изменения.
+
+Reading who did what…
+Чтение, кто что сделал…
+
+Nothing is changed yet.
+Пока ничего не изменено.
+
+nothing
+ничего
+
+{} and {} more
+{} и ещё {}
 
 Has worked on it since. What was handed in counts.
 После сдачи работа продолжалась. Засчитывается сданное.
@@ -9819,6 +9831,12 @@ Pick an exercise.
 This exercise is closed.
 Это упражнение закрыто.
 
+Opens the schedule the whole class works in
+Открывает график, в котором работает вся группа
+
+Opens the schedule your group works in
+Открывает график, в котором работает ваша подгруппа
+
 Makes your own copy and opens it
 Создаёт вашу копию и открывает её
 
@@ -9843,6 +9861,12 @@ Your teacher sees it as it is saved now. You can hand it in again later
 Who handed in, and what is different from your answer
 Кто сдал и что отличается от вашего решения
 
+&Groups...
+&Подгруппы...
+
+Alone, in groups or all together, and who may send links
+Самостоятельно, в подгруппах или все вместе, и кто может отправлять ссылки
+
 &New...
 &Создать...
 
@@ -9866,6 +9890,9 @@ Re&move...
 
 Class
 Группа
+
+Last saved
+Последнее сохранение
 
 Hand In
 Сдать
@@ -11466,9 +11493,6 @@ Include
 Item
 Элемент
 
-Changes
-Изменения
-
 Include {} {}
 Включить {} {}
 
@@ -11601,11 +11625,11 @@ Resource Shifts
 Activity Step Templates
 Шаблоны шагов работ
 
-Display: Global Resource Shifts
-Показ: глобальные смены ресурсов
+Global Resource Shifts
+Глобальные смены ресурсов
 
-Display: Current Project's Roles
-Показ: роли текущего проекта
+Current Project's Roles
+Роли текущего проекта
 
 Points (21 percentages, comma separated)
 Точки (21 значение в процентах через запятую)
@@ -11786,6 +11810,9 @@ Open a project to see its own codes.
 
 Subject area
 Предметная область
+
+Display: Current Project's Roles
+Показ: роли текущего проекта
 
 Role Details
 Сведения о роли
@@ -12006,12 +12033,6 @@ Turn on Show Group Totals first.
 Show Su&mmaries Only
 Показывать только с&водки
 
-Shrink vertical grouping bands
-Сужать вертикальные полосы группировки
-
-SAM draws its bands across the rows; it has no vertical grouping bands to shrink.
-SAM рисует полосы поперёк строк; вертикальных полос группировки, которые можно сузить, нет.
-
 Group level {}
 Уровень группировки {}
 
@@ -12156,8 +12177,8 @@ File > Import brings in an XER or XML file after showing a summary of what it ho
 Online Help
 Онлайн-справка
 
-Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
-Справка > Онлайн-справка открывает адрес справки, который ваш администратор хранит в настройках администратора в разделе «Параметры». Если там указано всегда открывать онлайн-справку, F1 открывает её вместо этого окна. Пока эти настройки не прочитаны в этом сеансе, SAM не знает адреса и использует эту локальную справку.
+Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
+«Справка > Онлайн-справка» открывает руководство SAM в интернете. У компании могут быть собственные страницы справки: введите их адрес в настройках администратора, в разделе «Параметры». Тогда онлайн-справка откроет эти страницы, а также F1, если это указано в параметре.
 
 Enterprise lists (EPS, OBS, codes, roles, accounts, curves, shifts)
 Списки предприятия (EPS, OBS, коды, роли, учётные записи, кривые, смены)
@@ -12218,6 +12239,12 @@ Exercises for a class
 
 On a SAM server where people open only their own projects, an administrator is the teacher and everybody else with an editor place is the class. Exercises are in Open Project, and at the right end of the menu bar beside History.\n\nThe teacher chooses New, gives the exercise a name and picks the project the class starts from. The answer is a project the teacher finished; the class never sees it. Stop Handing In closes an exercise, and Remove takes it off the list. Either way the class keeps its projects.\n\nEach student chooses Start, which makes a copy of their own and opens it, works on it as on any project, and presses Hand In. The version saved at that moment counts. Working on and handing in again is possible while the exercise is open.\n\nResults lists the class: who handed in and when, when their project finishes, and what is different from the answer. An activity is matched by its name, or by its ID when the names differ, so it does not matter in what order somebody typed them. Compared are activities, relationships and lags, durations, constraints, calendars, activity types, resource assignments, progress, WBS places, names, and the project's start, data date and must finish date. Pick a student to see each difference. Open Copy opens their project. Export to Excel writes the class and every difference to a workbook.
 На сервере SAM, где каждый открывает только свои проекты, администратор — это преподаватель, а все остальные с местом редактора — группа. Упражнения находятся в окне «Открыть проект» и у правого края строки меню рядом с кнопкой «История».\n\nПреподаватель нажимает «Создать», даёт упражнению название и выбирает проект, с которого начинает группа. Решение — это проект, доделанный преподавателем; группа его не видит. «Прекратить приём» закрывает упражнение, а «Удалить» убирает его из списка. В обоих случаях проекты остаются у группы.\n\nКаждый учащийся нажимает «Начать» — создаётся и открывается его копия, — работает над ней как над любым проектом и нажимает «Сдать». Засчитывается версия, сохранённая в этот момент. Пока упражнение открыто, можно продолжать работу и сдавать снова.\n\nВ окне «Результаты» перечислена группа: кто и когда сдал, когда заканчивается его проект и что отличается от решения. Работы сопоставляются по названию, а если названия различаются — по ID, поэтому порядок ввода не важен. Сравниваются работы, связи и задержки, длительности, ограничения, календари, типы работ, назначения ресурсов, прогресс, места в ИСР, названия, а также начало проекта, дата данных и дата «Должен завершиться к». Выберите учащегося, чтобы увидеть каждое отличие. «Открыть копию» открывает его проект. «Экспорт в Excel» записывает группу и все отличия в книгу.
+
+Groups in a class
+Подгруппы в учебной группе
+
+Groups, in the Exercises window, decides how the class works on the exercise you picked. Alone: everybody gets a copy of their own. In groups: each group has one copy, which all of its people open and change at the same time; whoever is in no group works alone. Everybody: the whole class works in one copy. Once somebody has started, this stays, but you can still move people to another group; they leave the old copy at once.\n\nMix makes the groups by chance from everybody who has not started; People says how many are in one. One person hands in for the whole group, and Results shows it for each of them.\n\nCan Send Links says who may share their work with somebody outside the class, by link, by email or by phone. At first nobody may, and it holds for every exercise. Taking it back stops the links that were sent. The box at the bottom lets the students make projects of their own.\n\nWho Did What, in Results, lists each person's changes in a copy, in the order they were saved. What is made in the class says so, with the school and the course, on every print and in every file.
+Кнопка «Подгруппы» в окне «Упражнения» определяет, как группа работает над выбранным упражнением. Самостоятельно: каждый получает свою копию. В подгруппах: у каждой подгруппы одна копия, которую все её участники открывают и меняют одновременно; кто не входит в подгруппу, работает самостоятельно. Все: вся группа работает в одной копии. Когда кто-то начал, это уже не меняется, но людей по-прежнему можно переводить в другую подгруппу; из старой копии они сразу выходят.\n\n«Перемешать» составляет подгруппы случайно из всех, кто ещё не начал; «Человек» задаёт, сколько их в одной. Один человек сдаёт за всю подгруппу, и в «Результатах» это видно у каждого.\n\n«Может отправлять ссылки» указывает, кто может делиться своей работой с кем-то вне группы: по ссылке, по почте или по телефону. Сначала этого не может никто, и это действует для всех упражнений. Если отменить разрешение, отправленные ссылки перестанут работать. Флажок внизу разрешает учащимся создавать свои проекты.\n\n«Кто что сделал» в «Результатах» показывает изменения каждого в копии в том порядке, в котором их сохраняли. Всё, что сделано на занятиях, несёт название школы и курса на каждой распечатке и в каждом файле.
 
 History of a shared project
 История общего проекта
@@ -12756,6 +12783,9 @@ No WBS elements to show in the chart.
 No resources to show in the chart.
 Нет ресурсов для показа на диаграмме.
 
+Chart Box Template
+Шаблон блока диаграммы
+
 Reusable chart box for the {} window.
 Многоразовый блок диаграммы для окна «{}».
 
@@ -12872,15 +12902,6 @@ Shows what would change first
 
 Opens it to look at, print or export. Nothing in it can be changed
 Открывает её для просмотра, печати или экспорта. Изменить в ней ничего нельзя
-
-Everybody
-Все
-
-When
-Когда
-
-Who
-Кто
 
 Reading what changed…
 Чтение изменений…
@@ -13319,12 +13340,6 @@ Notify...
 
 Issue Notes
 Заметки о проблеме
-
-Type in the Issue Notes box; SAM saves the notes when you leave it
-Введите текст в поле заметок о проблеме; SAM сохраняет их, когда вы покидаете поле
-
-Printing a single note is not available in SAM; use Copy
-Печать отдельной заметки в SAM недоступна; используйте копирование
 
 Tracking history
 История отслеживания
@@ -14271,9 +14286,6 @@ Attachments
 Activity Network Options
 Параметры сетевого графика
 
-Classic Schedule Layout
-Классический макет графика
-
 Curtains shade a span of dates on the Gantt chart; text attachments place a note at a date on an activity's row. OK or Apply shows them; Layout > Save keeps them with the layout.
 Шторки затеняют интервал дат на диаграмме Ганта; текстовые вложения помещают примечание на дате в строке работы. «ОК» или «Применить» показывает их; Макет > Сохранить сохраняет их вместе с макетом.
 
@@ -14406,6 +14418,9 @@ Dangling Start
 Dangling Finish
 Висячее окончание
 
+Classic Schedule Layout
+Классический макет графика
+
 The last Schedule did not calculate the longest path, so the Longest Path filter and column show nothing. Choose Longest Path under Define critical activities as in Tools > Schedule > Options..., then Schedule.
 Последний расчёт не определил самый длинный путь, поэтому фильтр и столбец самого длинного пути ничего не показывают. Выберите «Самый длинный путь» в разделе «Считать критическими работы» в Сервис > Рассчитать график > Параметры..., затем рассчитайте график.
 
@@ -14429,9 +14444,6 @@ Layout:
 
 Opened from the server, not saved in the project
 Открыт с сервера, не сохранён в проекте
-
-Built-in: Classic schedule
-Встроенный: классический график
 
 Discard preview
 Отклонить просмотр
@@ -14666,6 +14678,9 @@ Activity table exported to {}.
 
 Activity report exported: {}
 Отчёт по работам экспортирован: {}
+
+Filters...
+Фильтры...
 
 Keep a page setup with this layout
 Хранить параметры страницы вместе с этим макетом
@@ -16119,9 +16134,6 @@ An unreadable note is kept in this activity.
 Notebook Topic text
 Текст темы блокнота
 
-Printing a single note is not available in SAM; use Copy.
-Печать отдельной заметки в SAM недоступна; используйте копирование.
-
 Copied the note.
 Заметка скопирована.
 
@@ -16659,6 +16671,24 @@ Preview: {} rows would be written ({}). Nothing has been written yet.
 Enterprise database read ended before returning a result
 Чтение базы данных предприятия завершилось без результата
 
+Chart View
+Вид диаграммы
+
+Arrange Children
+Расположить дочерние
+
+Align Children
+Выровнять дочерние
+
+Chart Font and Colors...
+Шрифт и цвета диаграммы...
+
+Zoom
+Масштаб
+
+This list has nothing to expand or collapse.
+В этом списке нечего разворачивать или сворачивать.
+
 Could not write {}: {}
 Не удалось записать {}: {}
 
@@ -16853,15 +16883,6 @@ Application
 
 Choose a link first
 Сначала выберите связь
-
-Choose an external application first; the project's name or identifier is typed in the box.
-Сначала выберите внешнее приложение; название или идентификатор проекта вводится в поле.
-
-External Project Name/Identifier Browse
-Обзор названия или идентификатора внешнего проекта
-
-SAM has no list of the external application's projects: type the project's name or identifier in the box.
-В SAM нет списка проектов внешнего приложения: введите название или идентификатор проекта в поле.
 
 Add a project to the workspace first.
 Сначала добавьте проект в рабочее пространство.
@@ -17928,6 +17949,24 @@ A page is too short for one row at this scale; lower the scale or the margins.
 The margins, header and footer leave less than one inch of paper to print on.
 Поля и колонтитулы оставляют для печати меньше одного дюйма бумаги.
 
+Task
+Задача
+
+Milestone
+Веха
+
+Summary
+Сводка
+
+Project Summary
+Сводка по проекту
+
+Progress
+Прогресс
+
+Deadline
+Крайний срок
+
 Page [page_number] of [total_pages]
 Страница [page_number] из [total_pages]
 
@@ -18789,6 +18828,9 @@ Leveling Priority
 Default Duration (in whole hours)
 Длительность по умолчанию (в целых часах)
 
+Notebook
+Блокнот
+
 Defaults
 Значения по умолчанию
 
@@ -19328,9 +19370,6 @@ WBS Milestones
 
 Select a WBS milestone first
 Сначала выберите веху ИСР
-
-SAM keeps WBS milestones in the order they were added; their weights set the % complete
-SAM хранит вехи ИСР в порядке добавления; их веса задают % выполнения
 
 Select a funding row first
 Сначала выберите строку финансирования
@@ -19988,9 +20027,6 @@ Hours 0 to 23, ascending. A period runs until the next one starts.
 
 Save shift
 Сохранить смену
-
-Global Resource Shifts
-Глобальные смены ресурсов
 
 Shift {}
 Смена {}
@@ -20907,9 +20943,6 @@ There is no role above it at its level.
 Move the role under the role above it
 Переместить роль под роль над ней
 
-Current Project's Roles
-Роли текущего проекта
-
 Role {} is already at the top level.
 Роль {} уже на верхнем уровне.
 
@@ -21167,9 +21200,6 @@ Every change ({})
 
 Comparison chart (grey original, blue revised)
 Диаграмма сравнения (серый — исходный, синий — пересмотренный)
-
-Milestone
-Веха
 
 Revised
 Пересмотренный
@@ -21566,15 +21596,6 @@ All Projects use their own data date
 
 Apply selected data date to all open projects
 Применить выбранную дату данных ко всем открытым проектам
-
-Project Forecast Start Date
-Прогнозная дата начала проекта
-
-Set Data Date and Planned Start to Project Forecast Start during scheduling
-При расчёте графика задавать дату данных и плановое начало по прогнозному началу проекта
-
-The project has no Project Forecast Start Date.
-У проекта нет прогнозной даты начала.
 
 Log file
 Файл журнала
@@ -22034,12 +22055,6 @@ Override Status Updates
 
 Update {}, activity {}
 Обновление {}, работа {}
-
-Notify Team Member by Email
-Уведомить участника команды по эл. почте
-
-SAM sends no email
-SAM не отправляет электронную почту
 
 No value changed, so there is nothing to override.
 Ни одно значение не изменено, поэтому переопределять нечего.
@@ -22563,6 +22578,12 @@ Kept by the shared server.
 Set by the Activity Critical Path view; not typed in.
 Задаётся видом «Критический путь работы»; вручную не вводится.
 
+Signs of what the activity holds: finished, a constraint, a note.
+Знаки того, что есть у работы: завершена, ограничение, заметка.
+
+A Mandatory Start or Finish holds an activity's dates whatever its links say. Set it in Activity Details, Status.
+Обязательное начало или Обязательное окончание удерживает даты работы независимо от её связей. Задаётся в окне «Сведения о работе», «Состояние».
+
 Resource feedback: read it in the Feedback tab.
 Отзыв ресурса: читайте на вкладке «Отзывы».
 
@@ -22706,6 +22727,9 @@ Fill Down copies from an editable cell: {}
 
 Filled down to {} row(s). Undo is available.
 Заполнено вниз строк: {}. Доступна отмена.
+
+Fill Down
+Заполнить вниз
 
 Confirm the first row's change, then Fill Down again for the other rows.
 Подтвердите изменение первой строки, затем снова «Заполнить вниз» для остальных.
@@ -23442,17 +23466,17 @@ What this browser kept for SAM could not be read.
 What this browser kept for SAM was made by another version.
 То, что этот браузер сохранил для SAM, создано другой версией.
 
-Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
-Ваш собственный проект открыт. SAM хранит его в этом браузере, пока вы работаете. Команда «Сохранить» отдаёт его в виде файла XER.
-
-Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
-Ваш собственный проект открыт. SAM хранит его в этом браузере, пока вы работаете. Команда «Сохранить» отдаёт его в виде файла MPP.
+Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
+Ваш проект открыт. SAM хранит его в этом браузере, пока вы работаете. Кнопка «Сохранить» сохраняет его в SAM Cloud или на вашем компьютере.
 
 Your changes are gone when you leave this page.
 Ваши изменения пропадут, когда вы покинете эту страницу.
 
-Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
-Ваша работа сохраняется в этом браузере по ходу дела. Сохраните её в SAM Cloud или как файл, чтобы иметь её и в другом месте.
+Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
+Ваша работа сохраняется в этом браузере по ходу дела. Кнопка «Сохранить» сохраняет её также в SAM Cloud или на вашем компьютере.
+
+Your project stays in this browser until you save it.
+Ваш проект остаётся в этом браузере, пока вы его не сохраните.
 
 Opening a shared project
 Открытие общего проекта
@@ -23697,26 +23721,14 @@ Clearing what this browser kept…
 Save your project
 Сохраните свой проект
 
-Only this browser keeps it now.
-Пока он хранится только в этом браузере.
+It stays in this browser, and it comes along either way.
+Он остаётся в этом браузере и переходит с вами в обоих случаях.
 
 Save to SAM Cloud
 Сохранить в SAM Cloud
 
 Open it on any computer, backed up every night, alone or with your team. From {} a month.
 Открывайте на любом компьютере, с резервной копией каждую ночь, в одиночку или с командой. От {} в месяц.
-
-Save as an MPP file
-Сохранить в файл MPP
-
-Opens in Microsoft Project and in SAM.
-Открывается в Microsoft Project и в SAM.
-
-Save as an XER file
-Сохранить в файл XER
-
-Opens in SAM and in other scheduling programs.
-Открывается в SAM и в других программах планирования.
 
 Install for free
 Установить бесплатно
@@ -23733,14 +23745,11 @@ Open {}?
 It takes the place of your project. This browser keeps one at a time.
 Он займёт место вашего проекта. Этот браузер хранит только один.
 
-Save mine, then open it
-Сохранить мой и открыть
+Yours goes along. From {} a month.
+Ваш проект переходит с вами. От {} в месяц.
 
-Yours downloads as an MPP file.
-Ваш проект загрузится в виде файла MPP.
-
-Yours downloads as an XER file.
-Ваш проект загрузится в виде файла XER.
+Your project downloads with it, and the other one opens.
+Ваш проект скачается вместе с программой, а другой откроется.
 
 Open it
 Открыть
@@ -23807,9 +23816,6 @@ Only this browser keeps your project.
 
 This is a sample schedule. Your own file stays on your computer.
 Это пример графика. Ваш собственный файл остаётся на вашем компьютере.
-
-{} was downloaded.
-{}: файл загружен.
 
 Your project could not be downloaded: {}
 Не удалось скачать ваш проект: {}
@@ -24498,9 +24504,6 @@ Turn this window off in Edit > User Preferences > Application.
 SAM could not find the address of the server this page came from. Reload the page.
 SAM не нашёл адрес сервера, с которого пришла эта страница. Перезагрузите страницу.
 
-Progress
-Прогресс
-
 Revisions
 Изменения графика
 
@@ -24555,11 +24558,8 @@ Finish at end
 Driving activity
 Определяющая работа
 
-Display: All Windows
-Показ: все окна
-
-Summary
-Сводка
+All Windows
+Все окна
 
 The driving path stayed the same in every window.
 Определяющий путь во всех окнах оставался тем же.
@@ -24825,8 +24825,8 @@ There are no window analyses in this workspace yet. New... compares a project's 
 There are no window analyses yet. New... compares a project's schedule updates one period at a time.
 Оконных анализов пока нет. «Создать...» сравнивает актуализации графика проекта по одному периоду.
 
-Display: All Analyses
-Показ: все анализы
+All Analyses
+Все анализы
 
 Choose an analysis in the list.
 Выберите анализ в списке.
@@ -25487,6 +25487,9 @@ This view is read-only.
 
 {} total
 Всего: {}
+
+Auto Scheduled
+Автоматическое планирование
 
 Expand group
 Развернуть группу
@@ -26223,6 +26226,9 @@ Successors...
 Step Templates...
 Шаблоны шагов...
 
+Columns...
+Столбцы...
+
 Group and Sort...
 Группировка и сортировка...
 
@@ -26240,6 +26246,9 @@ Summarize Project...
 
 Delete Project Summaries...
 Удалить сводки проектов...
+
+Group and Sort By
+Группировать и сортировать по
 
 WBS Details
 Сведения об ИСР
@@ -26327,6 +26336,18 @@ Toolbar > Main Menu
 
 Window tabs
 Вкладки окон
+
+At the Beginning
+По началу
+
+At the End
+По концу
+
+Before the Bar
+Перед полосой
+
+After the Bar
+После полосы
 
 Finish Milestone
 Веха окончания
@@ -26432,6 +26453,12 @@ No activities match Find.
 
 No activities to show.
 Нет работ для показа.
+
+1 day
+1 день
+
+{} days
+{} дн.
 
 Scroll tabs left
 Прокрутить вкладки влево
@@ -28953,6 +28980,12 @@ The historical project baseline reference is missing
 Unknown baseline snapshot ID {}: this project has no baseline with that ID. workspace baselines DB PROJECT_ID lists them.
 Неизвестный ID снимка базового плана {}: в этом проекте нет базового плана с таким ID. Их список: workspace baselines DB PROJECT_ID.
 
+To {}
+Кому: {}
+
+This report lists the people of a company's server and their rights. Open a shared project first.
+В этом отчёте перечислены люди на сервере компании и их права. Сначала откройте общий проект.
+
 Source project revision or identity changed. Preview the copy again.
 Ревизия или идентичность проекта-источника изменились. Выполните «Просмотр» копии снова.
 
@@ -29694,9 +29727,6 @@ No relationship drives {}: {}
 {} is driven by {} through {}
 {} определяется: {} через {}
 
-{} and {} more
-{} и ещё {}
-
 {}, and it {}
 {}, при этом {}
 
@@ -30264,6 +30294,18 @@ The template catalog exceeds 1,000 entries or 4 MiB.
 Template revisions exhausted.
 Ревизии шаблонов исчерпаны.
 
+In groups
+В подгруппах
+
+Made in class at {}
+Сделано на занятиях: {}
+
+Made in class at {}: {}
+Сделано на занятиях: {}, {}
+
+Made in class
+Сделано на занятиях
+
 1 relationship
 1 связь
 
@@ -30317,9 +30359,6 @@ Template revisions exhausted.
 
 {} project dates
 даты проекта: {}
-
-nothing
-ничего
 
 Physical % Complete
 Физический % выполнения
@@ -31022,6 +31061,9 @@ Find must be at most 256 bytes without control characters
 
 Calculation is stale; reopen or schedule before reporting
 Расчёт устарел; перед отчётом откройте проект снова или рассчитайте график
+
+Manually Scheduled
+Ручное планирование
 
 Local Activities layout; inputs, explicit actuals and ordinary independent CPM. Accepted leveling and baseline comparison are excluded. No layout or calculation parity claim.
 Локальный макет работ; входные данные, явные фактические данные и обычный независимый CPM. Принятое выравнивание и сравнение с базовым планом исключены. Соответствие макета и расчёта не заявляется.
@@ -32144,9 +32186,6 @@ Notice given {}
 
 Calculated by SAM on a copy; the update was never changed
 Рассчитано SAM на копии; сама актуализация не менялась
-
-{} days
-{} дн.
 
 of {} days added
 из {} добавленных дн.
@@ -36285,11 +36324,26 @@ Trace Logic shows 0 to {} levels each way
 Total Float <= {} h
 Полный резерв <= {} ч
 
-Predecessors {}
-Предшественники {}
+Trace Logic: {}
+Трассировка логики: {}
 
-Successors {}
-Последователи {}
+{} predecessor levels, {} successor levels
+Уровней предшественников: {}, уровней последователей: {}
+
+Critical: {}
+Критические: {}
+
+Results: {}
+Результаты: {}
+
+Predecessors, level {}
+Предшественники, уровень {}
+
+Successors, level {}
+Последователи, уровень {}
+
+Lag (h)
+Задержка (ч)
 
 Trace Logic for {} in {} ({} predecessor and {} successor levels; critical: {}; results {})\n
 Трассировка логики для {} в {} (уровней предшественников: {}, последователей: {}; критические: {}; результаты {})\n
@@ -39951,6 +40005,12 @@ Budgeted Total Cost
 Schedule % Complete
 % выполнения графика
 
+Indicators
+Индикаторы
+
+Task Mode
+Режим задачи
+
 Remaining Duration (h)
 Оставшаяся длительность (ч)
 
@@ -40199,6 +40259,9 @@ Added bar 4
 
 No label
 Без надписи
+
+Start, Day and Month
+Начало, день и месяц
 
 Above
 Сверху
@@ -42359,6 +42422,12 @@ Stored summaries enter a project only through the reviewed summarization workflo
 
 Recovery would change the stored summary; use the reviewed summarization workflow. Nothing was changed
 Восстановление изменило бы сохранённую сводку; используйте проверяемый порядок сведения. Ничего не изменено
+
+Task Name
+Название задачи
+
+Resource Names
+Названия ресурсов
 
 The file is saved as UTF-16 but is cut off in the middle of a character. Save it again as UTF-8.
 Файл сохранён в UTF-16, но обрезан посреди символа. Сохраните его снова в UTF-8.
@@ -45591,6 +45660,9 @@ The returned project has a different ID.
 Schedule rules cannot change at offline check-in. Review the conversion on the shared project.
 Правила расчёта графика нельзя менять при автономной сдаче. Проверьте преобразование в общем проекте.
 
+This is part of a company's plan, and this is a class.
+Это часть плана для компаний, а здесь учебная группа.
+
 SAM_TRUSTED_PROXY must be {} (or not set), not {}.
 SAM_TRUSTED_PROXY должен быть {} (или не задан), а не {}.
 
@@ -45786,11 +45858,17 @@ A server holds at most {} exercises. Remove one first.
 This exercise is no longer there.
 Этого упражнения больше нет.
 
+You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
+У вас здесь место наблюдателя, а упражнение выполняется редактированием. Попросите у преподавателя место редактора.
+
 This is the copy you started.
 Это копия, которую вы начали.
 
-You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
-У вас здесь место наблюдателя, а упражнение выполняется редактированием. Попросите у преподавателя место редактора.
+This is the schedule the whole class works in.
+Это график, в котором работает вся группа.
+
+This is the schedule your group works in.
+Это график, в котором работает ваша подгруппа.
 
 No Project ID is free for this copy.
 Для этой копии нет свободного ID проекта.
@@ -45798,11 +45876,20 @@ No Project ID is free for this copy.
 {} is yours to work on. Press Hand In when you are done.
 {} готово к работе. Когда закончите, нажмите «Сдать».
 
+{} is there for the whole class to work in, together.
+{} готово: вся группа работает в нём вместе.
+
+{} is there for your group to work in, together. One of you presses Hand In when you are done.
+{} готово: ваша подгруппа работает в нём вместе. Когда закончите, один из вас нажимает «Сдать».
+
 This project is not an exercise of yours.
 Этот проект не является вашим упражнением.
 
 {} is closed. Ask {} to open it again.
 {0} закрыто. Попросите {1} открыть его снова.
+
+This is handed in already, and nothing has changed since.
+Это уже сдано, и с тех пор ничего не изменилось.
 
 You handed this in already, and nothing has changed since.
 Вы уже сдали это, и с тех пор ничего не изменилось.
@@ -45810,11 +45897,74 @@ You handed this in already, and nothing has changed since.
 Handed in again. {} sees this version now.
 Сдано повторно. {} теперь видит эту версию.
 
+Handed in for all of you. {} can see it now.
+Сдано за всю подгруппу. {} теперь может это видеть.
+
 Handed in. {} can see it now.
 Сдано. {} теперь может это видеть.
 
 It has no dates: press F9 to schedule it, then hand it in again.
 Нет дат: нажмите F9, чтобы рассчитать график, и сдайте снова.
+
+Somebody has started {} already, so how the class works on it stays. Put it up as a new exercise to have it another way.
+Кто-то уже начал {}, поэтому порядок работы остаётся прежним. Задайте это как новое упражнение, чтобы сделать иначе.
+
+Everybody gets a copy of their own.
+Каждый получает свою копию.
+
+Each group works in one schedule together. Whoever is in no group works alone.
+Каждая подгруппа вместе работает в одном графике. Кто не входит в подгруппу, работает самостоятельно.
+
+The whole class works in one schedule together.
+Вся группа вместе работает в одном графике.
+
+Choose In groups first.
+Сначала выберите «В подгруппах».
+
+A group has a number from 1 to {}.
+Номер подгруппы от 1 до {}.
+
+That person is no longer in the class.
+Этого человека больше нет в группе.
+
+{} works alone.
+{} работает самостоятельно.
+
+{} is the only one in group {} so far.
+{} пока единственный участник подгруппы {}.
+
+{} work in one schedule and hand in together.
+{}: работают в одном графике и сдают вместе.
+
+A group has 2 to {} people.
+В подгруппе от 2 до {} человек.
+
+Everybody has started already, so there is nobody left to mix.
+Все уже начали, перемешивать больше некого.
+
+An exercise has at most {} groups. Make them larger.
+В упражнении не больше {} подгрупп. Сделайте их крупнее.
+
+One group, by chance.
+Одна подгруппа, случайно.
+
+{} groups, by chance.
+Подгрупп, составленных случайно: {}.
+
+This is for the server of a class.
+Это для сервера учебной группы.
+
+{} can send links now.
+{} теперь может отправлять ссылки.
+
+{} can no longer send links, and the ones sent have stopped.
+{} больше не может отправлять ссылки, а отправленные больше не работают.
+
+The whole class can send links now.
+Вся группа теперь может отправлять ссылки.
+
+Nobody in the class can send links, and the ones sent have stopped.
+Никто в группе не может отправлять ссылки, а отправленные больше не работают.
 
 The project {} starts from was deleted. Choose Change and give it another one.
 Начальный проект для {} удалён. Нажмите «Изменить» и укажите другой.
@@ -45827,6 +45977,12 @@ The project {} starts from was deleted. Choose Change and give it another one.
 
 {} is removed. The copies stay with the class as ordinary projects.
 {} удалено. Копии остаются у группы как обычные проекты.
+
+The students can make projects of their own now.
+Учащиеся теперь могут создавать свои проекты.
+
+The students work on the exercises you put up.
+Учащиеся работают над упражнениями, которые вы задаёте.
 
 Injected fault.
 Внедрённый сбой.
@@ -46581,6 +46737,9 @@ A profile that was to be deleted changed while it was being deleted.
 This question is no longer there.
 Этого вопроса здесь больше нет.
 
+Your teacher decides who may send links. Ask for it if you need one.
+Преподаватель решает, кто может отправлять ссылки. Попросите его, если вам нужна ссылка.
+
 Write who it is for, in at most {} letters.
 Напишите, для кого это; не более {} знаков.
 
@@ -47003,6 +47162,9 @@ To use it: set SAM_TLS_CERT_PEM and SAM_TLS_KEY_PEM to these two files. The key 
 
 Each desktop must trust the certificate: install {} in the computer's Trusted Root Certification Authorities store (Windows: certutil -addstore -f Root FILE, from an administrator prompt).
 Каждая настольная программа должна доверять сертификату: установите {} в хранилище «Доверенные корневые центры сертификации» компьютера (Windows: certutil -addstore -f Root FILE, из командной строки администратора).
+
+Your teacher decides who works together in this class. You can share with somebody outside it.
+Преподаватель решает, кто в этой группе работает вместе. Вы можете поделиться с кем-то вне её.
 
 SAM_SHARE_OUTSIDE must be on or off, not {}.
 SAM_SHARE_OUTSIDE должен быть on или off, а не {}.
@@ -51585,6 +51747,12 @@ A subscription gives your team one shared place for its schedules, lists and set
 Bring it into your team's own server.
 Перенесите его на собственный сервер вашей команды.
 
+Built-in: Classic schedule
+Встроенный: классический график
+
+Choose an external application first; the project's name or identifier is typed in the box.
+Сначала выберите внешнее приложение; название или идентификатор проекта вводится в поле.
+
 Compared with: nothing (the first submission)\n
 Сравнивается с: ничем (первая подача)\n
 
@@ -51600,11 +51768,41 @@ Connecting an AI agent comes with the free app or your team's cloud.
 Constraints: set them in Activity Details > Status.
 Ограничения задаются в Сведения о работе > Состояние.
 
+Ctrl+Num +
+Ctrl+Num +
+
+Ctrl+Num -
+Ctrl+Num -
+
 Data date: {}\n
 Дата данных: {}\n
 
 Delete Relationship...
 Удалить связь...
+
+Display - Project Gantt/Profile
+Показ - Гант/профиль проекта
+
+Display - Project Gantt/Profile : Profile
+Показ - Гант/профиль проекта: профиль
+
+Display: All Analyses
+Показ: все анализы
+
+Display: All Reports
+Показ: все отчёты
+
+Display: All Windows
+Показ: все окна
+
+Display: Global Resource Shifts
+Показ: глобальные смены ресурсов
+
+Display: Projects
+Показ: проекты
+
+Display: Resource Curves
+Показ: кривые распределения ресурсов
 
 Dissolve one activity at a time in a shared project. Nothing was changed.
 В общем проекте растворяйте по одной работе. Ничего не изменено.
@@ -51614,6 +51812,9 @@ Every saved version of this project on the server, newest first. This window onl
 
 Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
 Экспортирован Microsoft Project {} (работ: {}, сводных задач: {}, связей: {}, календарей: {}, заметок не перенесено: {}, байт: {}): {}. {}
+
+External Project Name/Identifier Browse
+Обзор названия или идентификатора внешнего проекта
 
 Finishing later than the baseline finish
 Окончание позже окончания базового плана
@@ -51626,6 +51827,9 @@ From CA$19 a month.
 
 Held by
 Чем удерживается
+
+Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
+Справка > Онлайн-справка открывает адрес справки, который ваш администратор хранит в настройках администратора в разделе «Параметры». Если там указано всегда открывать онлайн-справку, F1 открывает её вместо этого окна. Пока эти настройки не прочитаны в этом сеансе, SAM не знает адреса и использует эту локальную справку.
 
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 В пробной версии в браузере ваша работа сохраняется в этом браузере по ходу. Чтобы сохранить её в файл, установите SAM бесплатно или оформите подписку.
@@ -51654,11 +51858,32 @@ No {}
 Not imported: {} ({})
 Не импортировано: {} ({})
 
+Not in SAM's version of this window: the list keeps its own columns, font and order
+Нет в версии этого окна в SAM: список сохраняет свои столбцы, шрифт и порядок
+
+Not offered in the EPS window, which is a table of the structure; add, cut, copy, paste and delete are on the rows and buttons.
+В окне EPS (это таблица структуры) не предлагается; добавление, вырезание, копирование, вставка и удаление — на строках и кнопках.
+
 Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
 Примечания с листа попадают в блокнот каждой работы. «Применить» отправляет все изменения в «Просмотр изменений»; ничего не меняется, пока вы там не подтвердите. Затем рассчитайте график (F9).
 
+Notify Team Member by Email
+Уведомить участника команды по эл. почте
+
+Only this browser keeps it now.
+Пока он хранится только в этом браузере.
+
 Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
 «Открыть проект» перечисляет проекты рабочего пространства; выберите портфель, чтобы увидеть только его проекты. «Открыть несколько проектов» открывает несколько вместе, чтобы их связи и ресурсы были видны сразу.
+
+Opens in Microsoft Project and in SAM.
+Открывается в Microsoft Project и в SAM.
+
+Opens in SAM and in other scheduling programs.
+Открывается в SAM и в других программах планирования.
+
+Opens what this person works on, to look at it or to write a comment
+Открывает работу этого человека, чтобы посмотреть или прокомментировать
 
 Packed: {}\n
 Упаковано: {}\n
@@ -51666,11 +51891,23 @@ Packed: {}\n
 Planned by
 Запланировано по
 
+Predecessors {}
+Предшественники {}
+
 Previews a Microsoft Project .mpp file (Project 98 to today) as one new project with its resources, assignments, calendars and notes. SAM reads the file on this computer and calculates the dates itself. Commit Changes (F10) saves it. Nothing is imported if the file is locked with a password or damaged. SAM does not write .mpp files: export Microsoft Project XML, which Microsoft Project opens.
 Показывает предварительный просмотр файла .mpp программы Microsoft Project (от Project 98 до сегодняшних версий) как один новый проект с ресурсами, назначениями, календарями и заметками. SAM читает файл на этом компьютере и сам рассчитывает даты. «Зафиксировать изменения» (F10) сохраняет его. Ничего не импортируется, если файл защищён паролем или повреждён. SAM не записывает файлы .mpp: экспортируйте Microsoft Project XML, который открывает Microsoft Project.
 
 Previews a new project with its resources, assignment rate choices and dated or recurring exceptions. Import Project loads the approved file and Commit Changes saves it. The preview rejects exactly what the import rejects, and nothing is imported: a project scheduled from its finish, a second project or a foreign element, a calendar based on another and alternate work weeks, inactive tasks, links to another project, elapsed-time and percent lags, repeated or empty activity IDs, seconds in dates or durations, an assignment on a summary task, or a resource assigned twice to one task.
 Показывает новый проект с ресурсами, выбранными ставками назначений и исключениями на даты или повторяющимися. «Импортировать проект» загружает одобренный файл, а «Зафиксировать изменения» сохраняет его. Предварительный просмотр отклоняет ровно то же, что и импорт, и ничего не импортируется: проект, рассчитанный от окончания, второй проект или посторонний элемент, календарь на основе другого и чередующиеся рабочие недели, неактивные задачи, связи с другим проектом, задержки в календарном времени и процентах, повторяющиеся или пустые ID работ, секунды в датах или длительностях, назначение на сводную задачу или ресурс, назначенный дважды на одну задачу.
+
+Printing a single note is not available in SAM; use Copy
+Печать отдельной заметки в SAM недоступна; используйте копирование
+
+Printing a single note is not available in SAM; use Copy.
+Печать отдельной заметки в SAM недоступна; используйте копирование.
+
+Project Forecast Start Date
+Прогнозная дата начала проекта
 
 Project: {} {}\n
 Проект: {} {}\n
@@ -51699,14 +51936,53 @@ SAM Scheduler остановлен из-за ошибки. Перезагруз�
 SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead.
 SAM не записывает двоичный формат Microsoft Project (.mpp). Вместо него экспортируйте Microsoft Project XML.
 
+SAM draws its bands across the rows; it has no vertical grouping bands to shrink.
+SAM рисует полосы поперёк строк; вертикальных полос группировки, которые можно сузить, нет.
+
+SAM has no list of the external application's projects: type the project's name or identifier in the box.
+В SAM нет списка проектов внешнего приложения: введите название или идентификатор проекта в поле.
+
+SAM keeps WBS milestones in the order they were added; their weights set the % complete
+SAM хранит вехи ИСР в порядке добавления; их веса задают % выполнения
+
+SAM lists the code types and their values in their standard order.
+SAM показывает типы кодов и их значения в стандартном порядке.
+
+SAM lists them by ID.
+SAM показывает их по ID.
+
+SAM lists them in one level: nothing to expand or collapse
+SAM показывает их одним уровнем: разворачивать и сворачивать нечего
+
 SAM project (.schd): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.
 Проект SAM (.schd): хранит весь проект в одном файле: все исходные данные, базовые планы, макеты, результат выравнивания и даты расчёта. Используйте его, чтобы передать проект тому, у кого тоже есть SAM. С базовыми планами, макетами или результатом выравнивания обеим сторонам нужна версия 0.4.8 или новее.
+
+SAM sends no email
+SAM не отправляет электронную почту
 
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 В прошлый раз SAM неожиданно остановился. Отчёт о сбое сохранён в {}. Никуда ничего не отправлялось.
 
+SAM's Assign windows list these two columns.
+В окнах назначения SAM показаны эти два столбца.
+
+SAM's lists keep one font and row height.
+В списках SAM используется один шрифт и одна высота строки.
+
+SAM's risk categories are a flat list.
+Категории рисков в SAM — плоский список.
+
 Save Report...
 Сохранить отчёт...
+
+Save as an MPP file
+Сохранить в файл MPP
+
+Save as an XER file
+Сохранить в файл XER
+
+Save mine, then open it
+Сохранить мой и открыть
 
 Saved (UTC)
 Сохранено (UTC)
@@ -51723,8 +51999,20 @@ See SAM Cloud
 See plans
 Посмотреть тарифы
 
+Set Data Date and Planned Start to Project Forecast Start during scheduling
+При расчёте графика задавать дату данных и плановое начало по прогнозному началу проекта
+
+Shift Left
+Сдвинуть влево
+
+Shift Right
+Сдвинуть вправо
+
 Showing the newest {} versions.
 Показаны новейшие версии: {}.
+
+Shrink vertical grouping bands
+Сужать вертикальные полосы группировки
 
 Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link between two tasks, so a second link between the same two tasks (another type or lag) was left out; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
 Структура Microsoft Project XML 2002/3 по источнику; Microsoft Project хранит одну связь между двумя задачами, поэтому вторая связь между теми же двумя задачами (другой тип или задержка) пропущена; UID задач и ресурсов принадлежат SAM (идентификаторы базы данных не записываются); собственный импорт Microsoft Project в SAM читает эту структуру обратно.
@@ -51737,6 +52025,9 @@ Submission Pack {}\n
 
 Subscribe
 Оформить подписку
+
+Successors {}
+Последователи {}
 
 Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
 Таблица {}, ячейка {}: управляющий символ или более {} символов в ячейку листа не поместить
@@ -51756,6 +52047,12 @@ The XER file for project {} is attached.\n\n
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 Самый длинный путь недоступен: в этом проекте критические работы определяются по полному резерву. Задайте для параметра расчёта графика critical_method значение longest_path, рассчитайте график снова, затем посмотрите самый длинный путь.
 
+The online help location is not known yet. An administrator sets it in Admin Preferences under Options; it is picked up once those preferences have been opened. Local Help (F1) works now.
+Адрес онлайн-справки пока неизвестен. Администратор задаёт его в настройках администратора в разделе «Параметры»; он будет получен после открытия этих настроек. Локальная справка (F1) работает уже сейчас.
+
+The project has no Project Forecast Start Date.
+У проекта нет прогнозной даты начала.
+
 The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
 Проект рассчитывается от даты окончания, что SAM не импортирует. Ничего не импортировано.
 
@@ -51765,11 +52062,17 @@ The project is scheduled from its finish date; SAM imports forward-scheduled pro
 The request stopped before the server answered. Close this window and open it again.
 Запрос прерван до ответа сервера. Закройте это окно и откройте его снова.
 
+This report's definition is not available yet
+Определение этого отчёта пока недоступно
+
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 В этой версии: оставшаяся стоимость ресурсов по датам в «Объёме и ценах ресурсов» и «Стоимости ресурсов работ»; отдельное выравнивание ресурсов с просмотром, принятием, экспортом и восстановлением; проекты, ИСР, работы, связи FS/SS/FF/SF с задержкой в рабочем времени со знаком, недельные рабочие смены и явные замены на даты, даты и резерв, история ревизий, локальные резервные копии, обмен проектами SAM и CSV, импорт XER с сохранением исходного файла и экспорт XER.
 
 Try-out · your work is kept in this browser
 Пробная версия · ваша работа хранится в этом браузере
+
+Type in the Issue Notes box; SAM saves the notes when you leave it
+Введите текст в поле заметок о проблеме; SAM сохраняет их, когда вы покидаете поле
 
 Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
 Введите пароль первого администратора и нажмите Enter. Он будет виден на экране при вводе; чтобы этого избежать, положите его в файл и используйте --password-file.
@@ -51792,6 +52095,12 @@ Without SAM Types, Fixed Units maps to Fixed Units/Time, Fixed Duration to Fixed
 Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
 Записывает Microsoft Project XML с ресурсами, таблицами ставок A–E, назначениями и повторяющимися исключениями календарей. Ничего не записывается, если в проекте есть связи с другими проектами, календари, наследующие глобальный, дополнительные сведения о ресурсах из исходного файла, вторая валюта, работы типа «уровень усилий» или «сводка ИСР», «Обязательное начало» или «Обязательное окончание» или второе ограничение, ожидаемое окончание, дата возобновления или внешние даты, почасовая замена в назначении, базовые планы только в этом рабочем пространстве, принятое выравнивание, ИСР без единого корня или месяц не из целого числа дней.
 
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
+Ваш собственный проект открыт. SAM хранит его в этом браузере, пока вы работаете. Команда «Сохранить» отдаёт его в виде файла MPP.
+
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
+Ваш собственный проект открыт. SAM хранит его в этом браузере, пока вы работаете. Команда «Сохранить» отдаёт его в виде файла XER.
+
 Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
 Открыт ваш собственный проект. SAM хранит его в этом браузере, пока вы работаете. Чтобы хранить его где-то ещё, установите SAM бесплатно или оформите подписку.
 
@@ -51800,6 +52109,15 @@ Your whole team on one schedule.
 
 Your work is kept in this browser as you go. Save as an XER file to keep it anywhere else.
 Ваша работа постоянно сохраняется в этом браузере. Сохраните её в файл XER, чтобы хранить в другом месте.
+
+Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
+Ваша работа сохраняется в этом браузере по ходу дела. Сохраните её в SAM Cloud или как файл, чтобы иметь её и в другом месте.
+
+Yours downloads as an MPP file.
+Ваш проект загрузится в виде файла MPP.
+
+Yours downloads as an XER file.
+Ваш проект загрузится в виде файла XER.
 
 calendar days with hours of their own ({})
 дни календаря со своими часами работы ({})
@@ -51815,6 +52133,9 @@ expenses ({})
 
 the published 14-point standard
 опубликованного стандарта из 14 пунктов
+
+{} (definition not available yet)
+{} (определение пока недоступно)
 
 {} It is {} now.
 {} Сейчас {}.
@@ -51843,41 +52164,5 @@ the published 14-point standard
 {} started, {} finished, {} moved on{}
 Начато: {}, завершено: {}, продвинуто: {}{}
 
-It stays in this browser, and it comes along either way.
-Он остаётся в этом браузере и переходит с вами в обоих случаях.
-
-Yours goes along. From {} a month.
-Ваш проект переходит с вами. От {} в месяц.
-
-Your project downloads with it, and the other one opens.
-Ваш проект скачается вместе с программой, а другой откроется.
-
-Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
-Ваш проект открыт. SAM хранит его в этом браузере, пока вы работаете. Кнопка «Сохранить» сохраняет его в SAM Cloud или на вашем компьютере.
-
-Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
-Ваша работа сохраняется в этом браузере по ходу дела. Кнопка «Сохранить» сохраняет её также в SAM Cloud или на вашем компьютере.
-
-Your project stays in this browser until you save it.
-Ваш проект остаётся в этом браузере, пока вы его не сохраните.
-
-This list has nothing to expand or collapse.
-В этом списке нечего разворачивать или сворачивать.
-
-All Analyses
-Все анализы
-
-All Windows
-Все окна
-
-All Reports
-Все отчёты
-
-Project Gantt/Profile
-Гант/профиль проекта
-
-Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
-«Справка > Онлайн-справка» открывает руководство SAM в интернете. У компании могут быть собственные страницы справки: введите их адрес в настройках администратора, в разделе «Параметры». Тогда онлайн-справка откроет эти страницы, а также F1, если это указано в параметре.
-
-Opens what this person works on. You can look, comment, and work in it together
-Открывает то, над чем работает этот человек. Можно смотреть, комментировать и работать над этим вместе
+{} was downloaded.
+{}: файл загружен.

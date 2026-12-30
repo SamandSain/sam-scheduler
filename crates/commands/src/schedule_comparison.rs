@@ -679,8 +679,8 @@ fn html(report: &Report) -> String {
     let e = crate::website::escape;
     let (head, rows) = table(report);
     let title = e(tr("Schedule Comparison"));
-    let mut out = format!("<!doctype html><html lang=\"{}\"><head><meta charset=\"utf-8\"><title>{title}</title>", sam_lang::spoken());
-    out.push_str("<style>body{font-family:Arial,sans-serif;font-size:13px}table{border-collapse:collapse}td,th{border:1px solid #999;padding:3px 6px;vertical-align:top}th{background:#dde6ee}h2{margin-top:18px}.finish{font-size:16px;font-weight:bold}thead{display:table-header-group}tr{break-inside:avoid}svg{max-width:100%;height:auto}@page{size:landscape;margin:12mm}@media print{body{font-size:11px}h2{break-after:avoid}th{print-color-adjust:exact;-webkit-print-color-adjust:exact}svg{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body>");
+    let mut out = format!("<!doctype html><html {}><head><meta charset=\"utf-8\"><title>{title}</title>", sam_lang::html_language());
+    out.push_str("<style>body{font-family:Arial,sans-serif;font-size:13px}table{border-collapse:collapse}td,th{border:1px solid #999;padding:3px 6px;vertical-align:top}th{background:#dde6ee}h2{margin-top:18px}.finish{font-size:16px;font-weight:bold}thead{display:table-header-group}tr{break-inside:avoid}svg{direction:ltr;max-width:100%;height:auto}@page{size:landscape;margin:12mm}@media print{body{font-size:11px}h2{break-after:avoid}th{print-color-adjust:exact;-webkit-print-color-adjust:exact}svg{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body>");
     out.push_str(&format!("<h1>{title}</h1>"));
     out.push_str(&format!(
         "<p>{}<br>{}<br>{}</p>",
@@ -716,7 +716,7 @@ fn html(report: &Report) -> String {
     }
     out.push_str("</table>");
     out.push_str("</body></html>\n");
-    out
+    sam_lang::signed_html(out)
 }
 
 /// The project finish in one sentence and the milestones that moved, for the HTML report.

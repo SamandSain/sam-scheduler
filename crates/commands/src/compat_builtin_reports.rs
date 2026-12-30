@@ -3,12 +3,14 @@
 //! The reports are data (`sam_exchange::compat_reports`, one definition per report, one writer for all). Their input is
 //! the project as the standard report writer reads it: the tables of SAM's XER export of the project (the retained file
 //! with the current schedule when the project came from the standard behaviour, SAM's own tables otherwise). A stale or missing schedule
-//! leaves the stored dates, as reports a project it has not rescheduled.
+//! leaves the stored dates, as reports a project it has not rescheduled. What no table holds comes from
+//! `builtin_report_tables`.
 use crate::{Result, Session, current, write_new};
 use chrono::NaiveDate;
 use std::path::Path;
 
 pub use sam_exchange::compat_reports::{BuiltinReport, Output as BuiltinReportOutput};
+pub use crate::builtin_report_tables::lists_people;
 
 /// The standard Admin Preferences Hours per Time Period (day) as installed, which its reports convert hours by.
 pub const HOURS_PER_DAY: f64 = 8.0;
@@ -80,8 +82,14 @@ impl Session {
 
     /// Run built-in report `id` as of `run_date` (This Week and Next Week count from it).
     pub fn run_builtin_report(&self, id: &str, run_date: NaiveDate) -> Result<BuiltinReportOutput> {
+        self.run_builtin_report_for(id, run_date, None)
+    }
+
+    /// The same, with the profiles and people of the company's server for the reports that list them (`lists_people`).
+    pub fn run_builtin_report_for(&self, id: &str, run_date: NaiveDate, company: Option<&sam_domain::global_security::Settings>) -> Result<BuiltinReportOutput> {
         let xer = self.builtin_report_tables(&run_date.format("%Y-%m-%d").to_string())?;
-        let context = sam_exchange::compat_reports::RunContext { run_date, hours_per_day: HOURS_PER_DAY, notes: String::new() };
+        let tables = crate::builtin_report_tables::of(self, &sam_exchange::compat_reports::needs(id)?, company)?;
+        let context = sam_exchange::compat_reports::RunContext { run_date, hours_per_day: HOURS_PER_DAY, notes: String::new(), tables };
         sam_exchange::compat_reports::run(id, &xer, &context)
     }
 

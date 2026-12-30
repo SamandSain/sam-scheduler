@@ -33,6 +33,8 @@ struct IndexedAssignment {
 struct Assignments {
     rows: BTreeMap<String, IndexedAssignment>,
     roles: BTreeMap<String, (String, String)>,
+    /// Hours of the file that no row stands for: a role nobody is assigned to, or an assignment SAM cannot type.
+    beside: Vec<(Kind, ResourceAssignment)>,
     unavailable: bool,
 }
 
@@ -150,6 +152,14 @@ impl<'a> Side<'a> {
             projected.unavailable |= doc.source_xer.is_some() && view.is_none() && !crate::resource_copy::typed_in_place(doc);
             assignments.insert(id, projected);
         }
+        let rest = if view.is_none() { crate::resource_copy::file_rest(doc) } else { None };
+        if let Some(hours) = view.as_ref().map(|v| &v.hours).or_else(|| rest.as_ref().map(|r| &r.hours)) {
+            for ((activity, key), (labor, [planned, worked, left])) in hours {
+                let Some(projected) = assignments.get_mut(activity.as_str()).filter(|p| !p.rows.contains_key(key)) else { continue };
+                let row = serde_json::json!({"kind": "sam_resource_assignment_v1", "resource_id": key, "planned_units_hours": planned, "remaining_units_hours": left, "actual_units_hours": worked});
+                if let Ok(row) = ResourceAssignment::read(&row) { projected.beside.push((if *labor { Kind::Labor } else { Kind::Nonlabor }, row)); }
+            }
+        }
         let material_report = sam_domain::resource_details::report(doc);
         let materials_available = material_report.is_ok();
         if let Ok(details) = material_report {
@@ -203,11 +213,12 @@ impl<'a> Side<'a> {
                 let kind = if charge.source.starts_with("material:") {
                     Kind::Material
                 } else if let Some(resource) = charged_resource(charge) {
-                    Kind::resource(resources.get(resource)?.resource_type)
+                    resources.get(resource).map_or(Kind::Labor, |r| Kind::resource(r.resource_type))
                 } else if charge.source.starts_with("expense:") {
                     Kind::Expense
                 } else {
-                    return None;
+                    // A role nobody is assigned to yet: people's work. It used to leave every cost of the project blank.
+                    Kind::Labor
                 };
                 costs
 .entry(&charge.activity_id)
@@ -336,6 +347,7 @@ impl<'a> Side<'a> {
 .iter()
 .flat_map(|id| self.assignments[id].rows.values())
 .filter_map(|a| Some((a.kind, a.assignment.as_ref()?)))
+.chain(ids.iter().flat_map(|id| &self.assignments[id].beside).map(|(kind, row)| (*kind, row)))
 .collect::<Vec<_>>();
             amounts::add_units(out, &units);
             cost_unit_fields::add_unit_percents(out);
@@ -801,8 +813,8 @@ pub(crate) fn summary_values(s: &Session, calc: &CalculatedSchedule) -> BTreeMap
 /// measures against the project baseline, and a project with none assigned is its own baseline, so its planned
 /// dates count: The standard scheduler keeps a not-started activity's planned dates on its current dates, a started one keeps
 /// the planned dates its file stores (TASK target_start_date / target_end_date) or SAM stamped (planned finish), else
-/// its actual start and current finish. A baseline activity counts while it was not started in that baseline
-/// (performance_basis's rule: remaining CPM dates after progress do not establish a planned span).
+/// its actual start and current finish. In a baseline it goes from its start to its finish there, actual where
+/// the work had started or was done (performance_basis's rule).
 pub(crate) fn schedule_percents(s: &Session) -> BTreeMap<String, f64> {
     let current = s.document();
     let Some(cutoff) = valid_date(&current.input.project.data_date) else { return BTreeMap::new() };
@@ -830,7 +842,7 @@ pub(crate) fn schedule_percents(s: &Session) -> BTreeMap<String, f64> {
 .activities
 .keys()
 .filter_map(|&id| {
-                let activity = frozen.activities.get(id).filter(|a| a.status == "not_started")?;
+                let activity = frozen.activities.get(id)?;
                 let (start, finish) = frozen.dates(id);
                 let cal = frozen.calendars.get(activity.calendar.as_str())?;
                 Some((id.to_owned(), share(cal, start?, finish?)?))
@@ -841,19 +853,68 @@ pub(crate) fn schedule_percents(s: &Session) -> BTreeMap<String, f64> {
     live.activities
 .iter()
 .filter_map(|(&id, activity)| {
-            let source_code = current.activity_source_codes.get(id).map_or(id, String::as_str);
-            let stored = retained.get(source_code);
-            let stored_start = stored.and_then(|d| d.0.as_deref()).and_then(valid_date);
-            let stored_finish = current.activity_planned_finishes.get(id).map(String::as_str).and_then(valid_date)
-.or_else(|| stored.and_then(|d| d.1.as_deref()).and_then(valid_date));
-            let (start, finish) = if activity.status == "not_started" && calc.is_some() {
-                (live.date(id, "early_start_date"), live.date(id, "early_end_date"))
-            } else {
-                let (now_start, now_finish) = live.dates(id);
-                (stored_start.or(now_start), stored_finish.or(now_finish))
-            };
+            let (start, finish) = planned_span(&live, &retained, id, calc.is_some());
             let cal = live.calendars.get(activity.calendar.as_str())?;
             Some((id.to_owned(), share(cal, start?, finish?)?))
+        })
+.collect()
+}
+
+/// When an activity was planned to run: its dates by the calculation while it has not started; after that the planned dates its file
+/// stores or SAM stamped, else its actual start and present finish.
+fn planned_span<'b>(live: &'b Side<'_>, retained: &'b BTreeMap<String, (Option<String>, Option<String>)>, id: &str, calculated: bool) -> (Option<&'b str>, Option<&'b str>) {
+    let current = live.doc;
+    let Some(activity) = live.activities.get(id) else { return (None, None) };
+    if activity.status == "not_started" && calculated {
+        return (live.date(id, "early_start_date"), live.date(id, "early_end_date"));
+    }
+    let stored = retained.get(current.activity_source_codes.get(id).map_or(id, String::as_str));
+    let stored_start = stored.and_then(|d| d.0.as_deref()).and_then(valid_date);
+    let stored_finish = current.activity_planned_finishes.get(id).map(String::as_str).and_then(valid_date)
+.or_else(|| stored.and_then(|d| d.1.as_deref()).and_then(valid_date));
+    let (now_start, now_finish) = live.dates(id);
+    (stored_start.or(now_start), stored_finish.or(now_finish))
+}
+
+/// How the budget of each started or finished activity lies in time: the share of its planned working time in each day, week (from
+/// Monday) or month, by the date that period begins on. The usage spreadsheet has the hours still to come only.
+pub(crate) fn planned_shares(s: &Session, scale: sam_domain::usage_grid::Timescale) -> BTreeMap<String, Vec<(String, f64)>> {
+    use chrono::{Datelike, Days, Months, NaiveDate};
+    use sam_domain::usage_grid::Timescale;
+    let current = s.document();
+    let calc = s.state().calculation.as_ref().filter(|c| calculation(current, c));
+    let live = Side::new(current, calc, None, None);
+    let retained = sam_exchange::project_import::retained_planned_dates(current).unwrap_or_default();
+    let day = |text: &str| NaiveDate::parse_from_str(text.get(..10)?, "%Y-%m-%d").ok();
+    let first = |date: NaiveDate| match scale {
+        Timescale::Day => Some(date),
+        Timescale::Month => date.with_day(1),
+        _ => date.checked_sub_days(Days::new(u64::from(date.weekday().num_days_from_monday()))),
+    };
+    let next = |date: NaiveDate| match scale {
+        Timescale::Day => date.checked_add_days(Days::new(1)),
+        Timescale::Month => date.checked_add_months(Months::new(1)),
+        _ => date.checked_add_days(Days::new(7)),
+    };
+    live.activities
+.iter()
+.filter(|(_, activity)| activity.status != "not_started")
+.filter_map(|(&id, activity)| {
+            let (start, finish) = planned_span(&live, &retained, id, calc.is_some());
+            let (start, finish) = (start?, finish?);
+            let cal = live.calendars.get(activity.calendar.as_str())?;
+            let minutes = |a: &str, b: &str| if a >= b { 0. } else { sam_engine::compat::actual_duration_minutes(cal, a, b).unwrap_or(0) as f64 };
+            let (whole, mut at) = (minutes(start, finish), first(day(start)?)?);
+            if whole <= 0. { return Some((id.to_owned(), vec![(at.to_string(), 1.)])); }
+            let mut shares = Vec::new();
+            while at <= day(finish)? {
+                let end = next(at)?;
+                let (from, to) = (format!("{at} 00:00"), format!("{end} 00:00"));
+                let part = minutes(start.max(from.as_str()), finish.min(to.as_str()));
+                if part > 0. { shares.push((at.to_string(), part / whole)); }
+                at = end;
+            }
+            Some((id.to_owned(), shares))
         })
 .collect()
 }
@@ -969,10 +1030,48 @@ fn independent_etc(
     }
 }
 
+/// How a WBS element counts work as earned, for the activities nobody typed a performance percent for.
+struct Earning<'a> {
+    techniques: BTreeMap<&'a str, &'a sam_domain::finance::Technique>,
+    /// The weighted percent of each element that goes by its milestones.
+    milestones: BTreeMap<&'a str, String>,
+}
+
+impl Earning<'_> {
+    /// The performance percent complete of an activity: its own percent complete, or what its WBS element's technique says.
+    fn percent(&self, current: &Side<'_>, id: &str) -> Option<String> {
+        use sam_domain::finance::Technique;
+        let activity = *current.activities.get(id)?;
+        let own = || match activity.percent_complete_type.as_str() {
+            "units" => {
+                let mut values = Values::default();
+                current.amounts(&mut values, &BTreeSet::from([id]));
+                values.exact(Metric::UnitsPercent).map(str::to_owned)
+            }
+            _ => percent_complete::activity_percent(activity).ok().flatten(),
+        };
+        let started = |percent: &str| match activity.status.as_str() {
+            "not_started" => Some("0".to_owned()),
+            "completed" => Some("100".to_owned()),
+            "in_progress" => Some(percent.to_owned()),
+            _ => None,
+        };
+        match self.techniques.get(activity.wbs.as_str()) {
+            None | Some(Technique::Manual) => own(),
+            Some(Technique::ResourceCurves) => sam_domain::earned_value::curve_percent(activity).ok().flatten().or_else(own),
+            Some(Technique::ZeroHundred) => started("0"),
+            Some(Technique::FiftyFifty) => started("50"),
+            Some(Technique::CustomStart { percent }) => started(percent),
+            Some(Technique::WbsMilestones) => self.milestones.get(activity.wbs.as_str()).cloned(),
+        }
+    }
+}
+
 fn performance_basis(
     frozen: &Side<'_>,
     current: &Side<'_>,
     earned: Option<&sam_domain::earned_value::EarnedValueReport>,
+    usual: Option<&Earning<'_>>,
     dates_pinned: bool,
 ) -> Basis {
     let percentages: BTreeMap<_, _> = earned
@@ -990,8 +1089,9 @@ fn performance_basis(
             if live.wbs != activity.wbs {
                 return None;
             }
-            // Remaining CPM dates after progress cannot establish a frozen planned span.
-            let dates = (dates_pinned && activity.status == "not_started")
+            // The baseline's own start and finish: actual where the work had started or was done when it was taken (30 Dec 2026: only
+            // work not started in the baseline had a planned value, so a baseline taken under way had none in its totals).
+            let dates = (dates_pinned || activity.status == "completed")
 .then(|| {
                     let (start, finish) = frozen.dates(id);
                     start.zip(finish).filter(|(start, finish)| start <= finish)
@@ -1012,9 +1112,10 @@ fn performance_basis(
             });
             let mut values = Values::default();
             frozen.amounts(&mut values, &BTreeSet::from([id]));
+            let by_rule = usual.and_then(|usual| usual.percent(current, id));
             Some((
                 id.into(),
-                BasisRow::new(&values, schedule, percentages.get(id).copied(), dates),
+                BasisRow::new(&values, schedule, percentages.get(id).copied().or(by_rule.as_deref()), dates),
 ))
         })
 .collect()
@@ -1178,7 +1279,7 @@ pub(super) fn report(
     let cost_view = |doc: &ProjectDocument, calc: Option<&CalculatedSchedule>| {
         // An imported project's costs are read on the assignments its file holds (cost_network::report), so the
         // retained-source refusal of the cost hub is not applied to this read.
-        let readable = crate::resource_copy::file_view(doc).is_some() || crate::costs::require_edit(doc).is_ok();
+        let readable = crate::resource_copy::file_view(doc).is_some() || crate::resource_copy::typed_in_place(doc) || crate::costs::require_edit(doc).is_ok();
         if !readable { return crate::costs::require_edit(doc).and_then(|()| baseline_controls::cost_view(doc, calc)); }
         baseline_controls::cost_view(doc, calc)
     };
@@ -1279,6 +1380,17 @@ pub(super) fn report(
     let project_baseline = s.state().baseline_assignments.get(&BaselineSlot::Project);
     let primary_baseline = s.state().baseline_assignments.get(&BaselineSlot::Primary);
     let saved = s.saved_earned_value();
+    // Percentages somebody typed are used as they are, also while they are out of date; without any, the usual rule.
+    let records = sam_domain::finance::read(current).unwrap_or_default();
+    let usual = s.state().performance_inputs.is_none().then(|| {
+        let techniques: BTreeMap<_, _> = records.iter().filter_map(|r| match r {
+            FinanceRecord::WbsTechnique { wbs_id, technique, .. } => Some((wbs_id.as_str(), technique)),
+            _ => None,
+        }).collect();
+        let milestones = techniques.iter().filter(|(_, t)| matches!(t, sam_domain::finance::Technique::WbsMilestones))
+.filter_map(|(wbs, _)| Some((*wbs, crate::finance_network::milestone_percent(&records, wbs, s).ok()?))).collect();
+        Earning { techniques, milestones }
+    });
     let basis = |id: Option<&String>| -> crate::Result<Basis> {
         let Some(id) = id else {
             return Ok(Basis::new());
@@ -1286,7 +1398,7 @@ pub(super) fn report(
         let earned = saved.as_ref().ok().filter(|r| r.baseline_id == *id);
         if let Some(side) = old.as_ref().filter(|_| baseline_id == Some(id)) {
             let pinned = old_calc.is_some_and(|c| calculation(side.doc, c));
-            return Ok(performance_basis(side, &live, earned, pinned));
+            return Ok(performance_basis(side, &live, earned, usual.as_ref(), pinned));
         }
         let snapshot = s.baseline(id)?;
         let calc = snapshot
@@ -1295,7 +1407,7 @@ pub(super) fn report(
 .filter(|c| calculation(&snapshot.document, c));
         let costs = cost_view(&snapshot.document, calc).ok();
         let side = Side::new(&snapshot.document, calc, costs.as_ref(), visible);
-        Ok(performance_basis(&side, &live, earned, calc.is_some()))
+        Ok(performance_basis(&side, &live, earned, usual.as_ref(), calc.is_some()))
     };
     let project_basis = basis(project_baseline)?;
     let distinct_primary = (primary_baseline != project_baseline)

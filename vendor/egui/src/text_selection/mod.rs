@@ -20,6 +20,7 @@ std::thread_local! {
 /// SAM: the pass that now begins on this thread will be turned (or not).
 pub fn set_mirrored(on: bool) {
     MIRRORED.with(|m| m.set(on));
+    epaint::text::set_from_the_right(on);
 }
 
 /// SAM: will the pass being drawn on this thread be turned?

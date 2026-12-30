@@ -1095,9 +1095,6 @@ Tambah nilai kode
 Delete
 Hapus
 
-Display: Current Project's Values
-Tampilan: Nilai Proyek Saat Ini
-
 Current Project's Values
 Nilai Proyek Saat Ini
 
@@ -2982,9 +2979,6 @@ Peringkasan data untuk proyek terpilih berhasil.
 Summary stored. Commit (F10) saves it; Undo removes it.
 Ringkasan disimpan. Commit (F10) menyimpannya; Urungkan menghapusnya.
 
-The online help location is not known yet. An administrator sets it in Admin Preferences under Options; it is picked up once those preferences have been opened. Local Help (F1) works now.
-Lokasi bantuan online belum diketahui. Administrator mengaturnya di Preferensi Admin pada Opsi; lokasi itu dipakai setelah preferensi tersebut pernah dibuka. Bantuan Lokal (F1) sudah berfungsi sekarang.
-
 Projects
 Proyek
 
@@ -3264,35 +3258,17 @@ Tipe kode {} dikirim untuk dihapus dari {} aktivitas; Tinjau Perubahan menampilk
 Code type {} removed from the selected activities. Commit saves it; Undo and Redo are available.
 Tipe kode {} dihapus dari aktivitas terpilih. Commit menyimpannya; Urungkan dan Ulangi tersedia.
 
+Display: Current Project's Values
+Tampilan: Nilai Proyek Saat Ini
+
 Display: All Values
 Tampilan: Semua Nilai
-
-Columns
-Kolom
-
-SAM's Assign windows list these two columns.
-Jendela Tugaskan di SAM menampilkan dua kolom ini.
-
-Table Font and Row...
-Font dan Baris Tabel...
-
-SAM's lists keep one font and row height.
-Daftar SAM memakai satu font dan tinggi baris.
 
 Filter By
 Filter Menurut
 
 All Values
 Semua Nilai
-
-Group and Sort By
-Kelompokkan dan Urutkan Menurut
-
-Default
-Default
-
-SAM lists the code types and their values in their standard order.
-SAM menampilkan tipe kode dan nilainya dalam urutan standar.
 
 Expand All
 Bentangkan Semua
@@ -3311,18 +3287,6 @@ Current Project's {}
 
 All {}
 Semua {}
-
-SAM lists them by ID.
-SAM menampilkannya menurut ID.
-
-SAM lists them in one level: nothing to expand or collapse
-SAM menampilkannya dalam satu level: tidak ada yang dibentangkan atau diciutkan
-
-Ctrl+Num +
-Ctrl+Num +
-
-Ctrl+Num -
-Ctrl+Num -
 
 There are no {} to show here. Choose another view from the Display menu.
 Tidak ada {} untuk ditampilkan di sini. Pilih tampilan lain dari menu Tampilan.
@@ -4194,6 +4158,9 @@ Nilai field pengguna aktivitas
 Notebooks
 Notebook
 
+Default
+Default
+
 Choose every activity option and data type
 Pilih setiap opsi aktivitas dan tipe data
 
@@ -4776,6 +4743,9 @@ Cari Berikutnya
 Print Preview
 Pratinjau Cetak
 
+Table Font and Row...
+Font dan Baris Tabel...
+
 Close Find
 Tutup Cari
 
@@ -5016,20 +4986,8 @@ Geser ke atas
 Shift down
 Geser ke bawah
 
-Shift Left
-Geser ke Kiri
-
-SAM's risk categories are a flat list.
-Kategori risiko SAM berupa daftar datar.
-
-Shift Right
-Geser ke Kanan
-
 New
 Baru
-
-Notebook
-Notebook
 
 Notebook Topic
 Topik Notebook
@@ -5523,33 +5481,6 @@ Nilai Kode {}
 No {} codes are defined. Click Modify to add a code type.
 Belum ada kode {}. Klik Ubah untuk menambahkan tipe kode.
 
-Not in SAM's version of this window: the list keeps its own columns, font and order
-Tidak ada di jendela versi SAM ini: daftar memakai kolom, font, dan urutannya sendiri
-
-Chart View
-Tampilan Bagan
-
-Arrange Children
-Susun Turunan
-
-Align Children
-Ratakan Turunan
-
-Columns...
-Kolom...
-
-Chart Box Template
-Templat Kotak Bagan
-
-Chart Font and Colors...
-Font dan Warna Bagan...
-
-Filters...
-Filter...
-
-Zoom
-Zoom
-
 No code types yet
 Belum ada tipe kode
 
@@ -5672,6 +5603,9 @@ Tidak ada yang berubah.
 
 Applied to the Activities layout. Layouts... saves it under a name.
 Diterapkan ke layout Aktivitas. Layout... menyimpannya dengan sebuah nama.
+
+Columns
+Kolom
 
 Available Options
 Opsi Tersedia
@@ -6620,9 +6554,6 @@ Nama Kurva
 
 No curves yet. Add makes one; Add standard curves brings in the usual ones.
 Belum ada kurva. Tambah membuat satu; Tambah kurva standar memasukkan kurva yang umum.
-
-Display: Resource Curves
-Tampilan: Kurva Sumber Daya
 
 Choose a curve in the list first.
 Pilih dahulu kurva di daftar.
@@ -8805,20 +8736,11 @@ Kamus kode enterprise disimpan (revisi {}).
 {} change ready for review.
 Perubahan {} siap ditinjau.
 
-{} (definition not available yet)
-{} (definisi belum tersedia)
-
-Display: Projects
-Tampilan: Proyek
-
-Display - Project Gantt/Profile
-Tampilan - Gantt/Profil Proyek
+Project Gantt/Profile
+Gantt/Profil Proyek
 
 Project Gantt
 Gantt Proyek
-
-Display - Project Gantt/Profile : Profile
-Tampilan - Gantt/Profil Proyek : Profil
 
 Layout Name
 Nama Layout
@@ -8850,8 +8772,8 @@ Cannot create {}: {}
 {} written to {} ({} records).
 {} ditulis ke {} ({} record).
 
-Display: All Reports
-Tampilan: Semua Laporan
+All Reports
+Semua Laporan
 
 Report Name
 Nama Laporan
@@ -8874,14 +8796,11 @@ Laporan...
 Select a report to see its details.
 Pilih laporan untuk melihat detailnya.
 
-Run this report on the open project
-Jalankan laporan ini pada proyek terbuka
-
-This report's definition is not available yet
-Definisi laporan ini belum tersedia
-
 Run Report...
 Jalankan Laporan...
+
+Run this report on the open project
+Jalankan laporan ini pada proyek terbuka
 
 Report Group
 Grup Laporan
@@ -9149,12 +9068,6 @@ Permintaan EPPM berakhir sebelum memberi hasil
 
 Open a local workspace.
 Buka ruang kerja lokal.
-
-Not offered in the EPS window, which is a table of the structure; add, cut, copy, paste and delete are on the rows and buttons.
-Tidak ditawarkan di jendela EPS, yang merupakan tabel struktur; tambah, potong, salin, tempel, dan hapus ada pada baris dan tombol.
-
-Fill Down
-Isi ke Bawah
 
 Ins
 Ins
@@ -9672,6 +9585,9 @@ Diberikan oleh
 Yours
 Milik Anda
 
+Together with
+Bersama
+
 Handed in
 Dikumpulkan
 
@@ -9680,6 +9596,24 @@ Siswa
 
 Different
 Perbedaan
+
+In Group
+Dalam Grup
+
+Can Send Links
+Dapat Mengirim Tautan
+
+Who
+Siapa
+
+When
+Kapan
+
+Saves
+Penyimpanan
+
+Changes
+Perubahan
 
 What
 Apa
@@ -9695,6 +9629,9 @@ Belum dimulai
 
 Handed in {}
 Dikumpulkan {}
+
+The whole class
+Seluruh kelas
 
 not started
 belum dimulai
@@ -9771,8 +9708,14 @@ Belum ada siapa pun di kelas ini. Undang mereka di halaman Tim perusahaan Anda.
 Pick somebody who has started.
 Pilih orang yang sudah mulai.
 
-Opens what this person works on, to look at it or to write a comment
-Membuka pekerjaan orang ini, untuk dilihat atau diberi komentar
+Opens what this person works on. You can look, comment, and work in it together
+Membuka yang sedang dikerjakan orang ini. Anda dapat melihat, memberi komentar, dan mengerjakannya bersama
+
+&Who Did What
+&Siapa Mengerjakan Apa
+
+Each person's changes in this schedule, in the order they were saved
+Perubahan setiap orang dalam jadwal ini, sesuai urutan penyimpanannya
 
 &Export to Excel
 &Ekspor ke Excel
@@ -9783,8 +9726,77 @@ Belum ada yang dapat diekspor.
 &Refresh
 &Segarkan
 
+Group {}
+Grup {}
+
 Export to Excel
 Ekspor ke Excel
+
+Who works together?
+Siapa bekerja bersama?
+
+Somebody has started it, so this stays.
+Sudah ada yang mulai, jadi ini tetap begini.
+
+The class could not be read.
+Kelas tidak dapat dibaca.
+
+Reading the class…
+Membaca kelas…
+
+Everybody
+Semua Orang
+
+Alone
+Sendiri
+
+Group of {}
+Grup dari {}
+
+{} can send links
+{} dapat mengirim tautan
+
+&Mix
+&Acak
+
+Everybody has started already.
+Semua orang sudah mulai.
+
+Makes the groups by chance, from everybody who has not started
+Membentuk grup secara acak dari semua yang belum mulai
+
+People
+Orang
+
+Links for &None
+Tautan &Tidak untuk Siapa Pun
+
+Links for &All
+Tautan untuk &Semua
+
+Who may share their work by link, by email or by phone. This is for every exercise
+Siapa yang boleh membagikan pekerjaannya lewat tautan, email, atau telepon. Ini berlaku untuk semua latihan
+
+Students may make projects of their own, beside the exercises
+Siswa boleh membuat proyek sendiri, di samping latihan
+
+Changes by
+Perubahan oleh
+
+The changes could not be read.
+Perubahan tidak dapat dibaca.
+
+Reading who did what…
+Membaca siapa mengerjakan apa…
+
+Nothing is changed yet.
+Belum ada yang berubah.
+
+nothing
+tidak ada
+
+{} and {} more
+{} dan {} lainnya
 
 Has worked on it since. What was handed in counts.
 Sudah mengerjakannya lagi sejak itu. Yang dikumpulkan yang dihitung.
@@ -9819,6 +9831,12 @@ Pilih latihan.
 This exercise is closed.
 Latihan ini ditutup.
 
+Opens the schedule the whole class works in
+Membuka jadwal tempat seluruh kelas bekerja
+
+Opens the schedule your group works in
+Membuka jadwal tempat grup Anda bekerja
+
 Makes your own copy and opens it
 Membuat salinan Anda sendiri dan membukanya
 
@@ -9843,6 +9861,12 @@ Pengajar Anda melihatnya seperti tersimpan sekarang. Anda dapat mengumpulkannya 
 Who handed in, and what is different from your answer
 Siapa yang sudah mengumpulkan, dan apa yang berbeda dari jawaban Anda
 
+&Groups...
+&Grup...
+
+Alone, in groups or all together, and who may send links
+Sendiri, dalam grup, atau semua bersama, dan siapa yang boleh mengirim tautan
+
 &New...
 &Baru...
 
@@ -9866,6 +9890,9 @@ Ha&pus...
 
 Class
 Kelas
+
+Last saved
+Terakhir disimpan
 
 Hand In
 Kumpulkan
@@ -11466,9 +11493,6 @@ Sertakan
 Item
 Item
 
-Changes
-Perubahan
-
 Include {} {}
 Sertakan {} {}
 
@@ -11601,11 +11625,11 @@ Shift Sumber Daya
 Activity Step Templates
 Templat Langkah Aktivitas
 
-Display: Global Resource Shifts
-Tampilan: Shift Sumber Daya Global
+Global Resource Shifts
+Shift Sumber Daya Global
 
-Display: Current Project's Roles
-Tampilan: Peran Proyek Saat Ini
+Current Project's Roles
+Peran Proyek Saat Ini
 
 Points (21 percentages, comma separated)
 Titik (21 persentase, dipisahkan koma)
@@ -11786,6 +11810,9 @@ Buka proyek untuk melihat kodenya sendiri.
 
 Subject area
 Area subjek
+
+Display: Current Project's Roles
+Tampilan: Peran Proyek Saat Ini
 
 Role Details
 Detail Peran
@@ -12006,12 +12033,6 @@ Aktifkan dahulu Tampilkan Total Grup.
 Show Su&mmaries Only
 Tampilkan Ringkasan &Saja
 
-Shrink vertical grouping bands
-Persempit pita pengelompokan vertikal
-
-SAM draws its bands across the rows; it has no vertical grouping bands to shrink.
-SAM menggambar pitanya melintang baris; tidak ada pita pengelompokan vertikal untuk dipersempit.
-
 Group level {}
 Level grup {}
 
@@ -12156,8 +12177,8 @@ File > Impor memasukkan file XER atau XML setelah menampilkan ringkasan isinya d
 Online Help
 Bantuan Online
 
-Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
-Bantuan > Bantuan Online membuka lokasi bantuan yang disimpan administrator Anda di Preferensi Administrasi, pada Opsi. Jika opsi itu menyatakan selalu membuka bantuan online, F1 membukanya sebagai ganti jendela ini. Sebelum preferensi itu dibaca di sesi ini, SAM tidak mengetahui lokasinya dan memakai bantuan lokal ini.
+Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
+Bantuan > Bantuan Online membuka panduan SAM di web. Perusahaan dapat memiliki halaman bantuan sendiri: ketik alamatnya di Preferensi Admin, pada Opsi. Bantuan Online lalu membuka halaman itu, begitu juga F1 bila opsi itu menentukannya.
 
 Enterprise lists (EPS, OBS, codes, roles, accounts, curves, shifts)
 Daftar enterprise (EPS, OBS, kode, peran, akun, kurva, shift)
@@ -12218,6 +12239,12 @@ Latihan untuk kelas
 
 On a SAM server where people open only their own projects, an administrator is the teacher and everybody else with an editor place is the class. Exercises are in Open Project, and at the right end of the menu bar beside History.\n\nThe teacher chooses New, gives the exercise a name and picks the project the class starts from. The answer is a project the teacher finished; the class never sees it. Stop Handing In closes an exercise, and Remove takes it off the list. Either way the class keeps its projects.\n\nEach student chooses Start, which makes a copy of their own and opens it, works on it as on any project, and presses Hand In. The version saved at that moment counts. Working on and handing in again is possible while the exercise is open.\n\nResults lists the class: who handed in and when, when their project finishes, and what is different from the answer. An activity is matched by its name, or by its ID when the names differ, so it does not matter in what order somebody typed them. Compared are activities, relationships and lags, durations, constraints, calendars, activity types, resource assignments, progress, WBS places, names, and the project's start, data date and must finish date. Pick a student to see each difference. Open Copy opens their project. Export to Excel writes the class and every difference to a workbook.
 Di server SAM yang setiap orangnya hanya membuka proyek sendiri, administrator adalah pengajar dan semua orang lain yang memiliki tempat editor adalah kelas. Latihan ada di Buka Proyek, dan di ujung kanan bilah menu di samping Riwayat.\n\nPengajar memilih Baru, memberi nama latihan dan memilih proyek awal untuk kelas. Jawaban adalah proyek yang diselesaikan pengajar; kelas tidak pernah melihatnya. Hentikan Pengumpulan menutup latihan, dan Hapus mengeluarkannya dari daftar. Dalam kedua kasus kelas tetap memiliki proyeknya.\n\nSetiap siswa memilih Mulai, yang membuat salinan miliknya dan membukanya, mengerjakannya seperti proyek lain, lalu menekan Kumpulkan. Versi yang tersimpan saat itu yang dihitung. Selama latihan masih terbuka, siswa dapat terus mengerjakan dan mengumpulkan lagi.\n\nHasil menampilkan kelas: siapa yang sudah mengumpulkan dan kapan, kapan proyeknya selesai, dan apa yang berbeda dari jawaban. Aktivitas dicocokkan berdasarkan namanya, atau berdasarkan ID jika namanya berbeda, sehingga urutan pengetikan tidak berpengaruh. Yang dibandingkan adalah aktivitas, hubungan dan lag, durasi, constraint, kalender, tipe aktivitas, penugasan sumber daya, progres, posisi WBS, nama, serta tanggal mulai proyek, data date, dan tanggal Harus Selesai Pada. Pilih siswa untuk melihat setiap perbedaan. Buka Salinan membuka proyeknya. Ekspor ke Excel menulis kelas dan semua perbedaan ke buku kerja.
+
+Groups in a class
+Grup di kelas
+
+Groups, in the Exercises window, decides how the class works on the exercise you picked. Alone: everybody gets a copy of their own. In groups: each group has one copy, which all of its people open and change at the same time; whoever is in no group works alone. Everybody: the whole class works in one copy. Once somebody has started, this stays, but you can still move people to another group; they leave the old copy at once.\n\nMix makes the groups by chance from everybody who has not started; People says how many are in one. One person hands in for the whole group, and Results shows it for each of them.\n\nCan Send Links says who may share their work with somebody outside the class, by link, by email or by phone. At first nobody may, and it holds for every exercise. Taking it back stops the links that were sent. The box at the bottom lets the students make projects of their own.\n\nWho Did What, in Results, lists each person's changes in a copy, in the order they were saved. What is made in the class says so, with the school and the course, on every print and in every file.
+Grup, di jendela Latihan, menentukan bagaimana kelas mengerjakan latihan yang Anda pilih. Sendiri: setiap orang mendapat salinannya sendiri. Dalam grup: setiap grup memiliki satu salinan yang dibuka dan diubah bersama oleh semua anggotanya; yang tidak masuk grup bekerja sendiri. Semua Orang: seluruh kelas bekerja dalam satu salinan. Setelah ada yang mulai, ini tetap begini, tetapi Anda masih dapat memindahkan orang ke grup lain; mereka langsung keluar dari salinan lama.\n\nAcak membentuk grup secara acak dari semua yang belum mulai; Orang menentukan jumlah anggota satu grup. Satu orang mengumpulkan untuk seluruh grup, dan Hasil menampilkannya untuk masing-masing.\n\nDapat Mengirim Tautan menentukan siapa yang boleh membagikan pekerjaannya kepada orang di luar kelas lewat tautan, email, atau telepon. Awalnya tidak ada yang boleh, dan ini berlaku untuk semua latihan. Jika dicabut, tautan yang sudah dikirim tidak berfungsi lagi. Kotak di bawah mengizinkan siswa membuat proyek sendiri.\n\nSiapa Mengerjakan Apa, di Hasil, menampilkan perubahan setiap orang dalam satu salinan sesuai urutan penyimpanannya. Yang dibuat di kelas mencantumkan sekolah dan mata kuliahnya pada setiap cetakan dan di setiap berkas.
 
 History of a shared project
 Riwayat proyek bersama
@@ -12756,6 +12783,9 @@ Tidak ada elemen WBS untuk ditampilkan di bagan.
 No resources to show in the chart.
 Tidak ada sumber daya untuk ditampilkan di bagan.
 
+Chart Box Template
+Templat Kotak Bagan
+
 Reusable chart box for the {} window.
 Kotak bagan yang dapat dipakai ulang untuk jendela {}.
 
@@ -12872,15 +12902,6 @@ Menunjukkan dahulu apa yang akan berubah
 
 Opens it to look at, print or export. Nothing in it can be changed
 Membukanya untuk dilihat, dicetak, atau diekspor. Tidak ada yang dapat diubah di dalamnya
-
-Everybody
-Semua Orang
-
-When
-Kapan
-
-Who
-Siapa
 
 Reading what changed…
 Membaca apa yang berubah…
@@ -13319,12 +13340,6 @@ Beri Tahu...
 
 Issue Notes
 Catatan Isu
-
-Type in the Issue Notes box; SAM saves the notes when you leave it
-Ketik di kotak Catatan Isu; SAM menyimpan catatan saat Anda meninggalkannya
-
-Printing a single note is not available in SAM; use Copy
-Mencetak satu catatan tidak tersedia di SAM; gunakan Salin
 
 Tracking history
 Riwayat pelacakan
@@ -14271,9 +14286,6 @@ Lampiran
 Activity Network Options
 Opsi Jaringan Aktivitas
 
-Classic Schedule Layout
-Layout Jadwal Klasik
-
 Curtains shade a span of dates on the Gantt chart; text attachments place a note at a date on an activity's row. OK or Apply shows them; Layout > Save keeps them with the layout.
 Tirai mengarsir rentang tanggal di Gantt chart; lampiran teks menaruh catatan pada sebuah tanggal di baris aktivitas. OK atau Terapkan menampilkannya; Layout > Simpan menyimpannya bersama layout.
 
@@ -14406,6 +14418,9 @@ Awal Menggantung
 Dangling Finish
 Akhir Menggantung
 
+Classic Schedule Layout
+Layout Jadwal Klasik
+
 The last Schedule did not calculate the longest path, so the Longest Path filter and column show nothing. Choose Longest Path under Define critical activities as in Tools > Schedule > Options..., then Schedule.
 Schedule terakhir tidak menghitung jalur terpanjang, sehingga filter dan kolom Jalur Terpanjang tidak menampilkan apa pun. Pilih Jalur Terpanjang pada Tentukan aktivitas kritis sebagai di Alat > Jadwalkan > Opsi..., lalu Jadwalkan.
 
@@ -14429,9 +14444,6 @@ Layout:
 
 Opened from the server, not saved in the project
 Dibuka dari server, belum disimpan di proyek
-
-Built-in: Classic schedule
-Bawaan: Jadwal klasik
 
 Discard preview
 Buang pratinjau
@@ -14666,6 +14678,9 @@ Tabel aktivitas diekspor ke {}.
 
 Activity report exported: {}
 Laporan aktivitas diekspor: {}
+
+Filters...
+Filter...
 
 Keep a page setup with this layout
 Simpan pengaturan halaman bersama layout ini
@@ -16119,9 +16134,6 @@ Sebuah catatan yang tidak dapat dibaca dipertahankan di aktivitas ini.
 Notebook Topic text
 Teks Topik Notebook
 
-Printing a single note is not available in SAM; use Copy.
-Mencetak satu catatan tidak tersedia di SAM; gunakan Salin.
-
 Copied the note.
 Catatan disalin.
 
@@ -16659,6 +16671,24 @@ Pratinjau: {} baris akan ditulis ({}). Belum ada yang ditulis.
 Enterprise database read ended before returning a result
 Pembacaan database enterprise berakhir sebelum memberi hasil
 
+Chart View
+Tampilan Bagan
+
+Arrange Children
+Susun Turunan
+
+Align Children
+Ratakan Turunan
+
+Chart Font and Colors...
+Font dan Warna Bagan...
+
+Zoom
+Zoom
+
+This list has nothing to expand or collapse.
+Daftar ini tidak memiliki apa pun untuk dibentangkan atau diciutkan.
+
 Could not write {}: {}
 {} tidak dapat ditulis: {}
 
@@ -16853,15 +16883,6 @@ Aplikasi
 
 Choose a link first
 Pilih tautan terlebih dahulu
-
-Choose an external application first; the project's name or identifier is typed in the box.
-Pilih aplikasi eksternal terlebih dahulu; nama atau pengenal proyek diketik di kotak.
-
-External Project Name/Identifier Browse
-Telusuri Nama/Pengenal Proyek Eksternal
-
-SAM has no list of the external application's projects: type the project's name or identifier in the box.
-SAM tidak memiliki daftar proyek aplikasi eksternal: ketik nama atau pengenal proyek di kotak.
 
 Add a project to the workspace first.
 Tambahkan dahulu proyek ke ruang kerja.
@@ -17928,6 +17949,24 @@ Halaman terlalu pendek untuk satu baris pada skala ini; perkecil skala atau marg
 The margins, header and footer leave less than one inch of paper to print on.
 Margin, header, dan footer menyisakan kurang dari satu inci kertas untuk dicetak.
 
+Task
+Tugas
+
+Milestone
+Milestone
+
+Summary
+Ringkasan
+
+Project Summary
+Ringkasan proyek
+
+Progress
+Progres
+
+Deadline
+Tenggat
+
 Page [page_number] of [total_pages]
 Halaman [page_number] dari [total_pages]
 
@@ -18789,6 +18828,9 @@ Prioritas Leveling
 Default Duration (in whole hours)
 Durasi Default (dalam jam penuh)
 
+Notebook
+Notebook
+
 Defaults
 Default
 
@@ -19328,9 +19370,6 @@ Milestone WBS
 
 Select a WBS milestone first
 Pilih dahulu milestone WBS
-
-SAM keeps WBS milestones in the order they were added; their weights set the % complete
-SAM menyimpan milestone WBS dalam urutan penambahannya; bobotnya menentukan % selesai
 
 Select a funding row first
 Pilih dahulu baris pendanaan
@@ -19988,9 +20027,6 @@ Jam 0 sampai 23, menaik. Periode berjalan sampai periode berikutnya mulai.
 
 Save shift
 Simpan shift
-
-Global Resource Shifts
-Shift Sumber Daya Global
 
 Shift {}
 Shift {}
@@ -20907,9 +20943,6 @@ Tidak ada peran di atasnya pada levelnya.
 Move the role under the role above it
 Pindahkan peran ke bawah peran di atasnya
 
-Current Project's Roles
-Peran Proyek Saat Ini
-
 Role {} is already at the top level.
 Peran {} sudah berada di level teratas.
 
@@ -21167,9 +21200,6 @@ Setiap perubahan ({})
 
 Comparison chart (grey original, blue revised)
 Bagan perbandingan (abu-abu asli, biru revisi)
-
-Milestone
-Milestone
 
 Revised
 Revisi
@@ -21566,15 +21596,6 @@ Semua Proyek memakai data date masing-masing
 
 Apply selected data date to all open projects
 Terapkan data date terpilih ke semua proyek terbuka
-
-Project Forecast Start Date
-Tanggal Mulai Prakiraan Proyek
-
-Set Data Date and Planned Start to Project Forecast Start during scheduling
-Atur Data Date dan Mulai Rencana ke Mulai Prakiraan Proyek saat penjadwalan
-
-The project has no Project Forecast Start Date.
-Proyek tidak memiliki Tanggal Mulai Prakiraan Proyek.
 
 Log file
 File log
@@ -22034,12 +22055,6 @@ Timpa Pembaruan Status
 
 Update {}, activity {}
 Pembaruan {}, aktivitas {}
-
-Notify Team Member by Email
-Beri Tahu Anggota Tim lewat Email
-
-SAM sends no email
-SAM tidak mengirim email
 
 No value changed, so there is nothing to override.
 Tidak ada nilai yang berubah, jadi tidak ada yang perlu ditimpa.
@@ -22563,6 +22578,12 @@ Disimpan oleh server bersama.
 Set by the Activity Critical Path view; not typed in.
 Ditetapkan oleh tampilan Jalur Kritis Aktivitas; tidak diketik.
 
+Signs of what the activity holds: finished, a constraint, a note.
+Tanda dari isi aktivitas: selesai, sebuah batasan, sebuah catatan.
+
+A Mandatory Start or Finish holds an activity's dates whatever its links say. Set it in Activity Details, Status.
+Mandatory Start atau Mandatory Finish menahan tanggal aktivitas apa pun hubungannya. Atur di Detail Aktivitas, Status.
+
 Resource feedback: read it in the Feedback tab.
 Umpan balik sumber daya: baca di tab Umpan Balik.
 
@@ -22706,6 +22727,9 @@ Isi ke Bawah menyalin dari sel yang dapat diedit: {}
 
 Filled down to {} row(s). Undo is available.
 Diisi ke bawah pada {} baris. Urungkan tersedia.
+
+Fill Down
+Isi ke Bawah
 
 Confirm the first row's change, then Fill Down again for the other rows.
 Konfirmasi perubahan baris pertama, lalu Isi ke Bawah lagi untuk baris lainnya.
@@ -23442,17 +23466,17 @@ Yang disimpan browser ini untuk SAM tidak dapat dibaca.
 What this browser kept for SAM was made by another version.
 Yang disimpan browser ini untuk SAM dibuat oleh versi lain.
 
-Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
-Proyek Anda sendiri terbuka. SAM menyimpannya di browser ini selama Anda bekerja. Simpan memberikannya kepada Anda sebagai file XER.
-
-Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
-Proyek Anda sendiri terbuka. SAM menyimpannya di browser ini selama Anda bekerja. Simpan memberikannya kepada Anda sebagai file MPP.
+Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
+Proyek Anda sendiri terbuka. SAM menyimpannya di browser ini selagi Anda bekerja. Simpan menyimpannya di SAM Cloud atau di komputer Anda.
 
 Your changes are gone when you leave this page.
 Perubahan Anda hilang saat Anda meninggalkan halaman ini.
 
-Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
-Pekerjaan Anda disimpan di browser ini selagi Anda bekerja. Simpan ke SAM Cloud atau sebagai file untuk menyimpannya di tempat lain.
+Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
+Pekerjaan Anda disimpan di browser ini selagi Anda bekerja. Simpan juga menyimpannya di SAM Cloud atau di komputer Anda.
+
+Your project stays in this browser until you save it.
+Proyek Anda tetap di browser ini sampai Anda menyimpannya.
 
 Opening a shared project
 Membuka proyek bersama
@@ -23697,26 +23721,14 @@ Menghapus yang disimpan browser ini…
 Save your project
 Simpan proyek Anda
 
-Only this browser keeps it now.
-Saat ini hanya browser ini yang menyimpannya.
+It stays in this browser, and it comes along either way.
+Proyek tetap di browser ini dan ikut serta di kedua pilihan.
 
 Save to SAM Cloud
 Simpan ke SAM Cloud
 
 Open it on any computer, backed up every night, alone or with your team. From {} a month.
 Buka di komputer mana pun, dicadangkan setiap malam, sendiri atau bersama tim Anda. Mulai {} per bulan.
-
-Save as an MPP file
-Simpan sebagai file MPP
-
-Opens in Microsoft Project and in SAM.
-Terbuka di Microsoft Project dan di SAM.
-
-Save as an XER file
-Simpan sebagai file XER
-
-Opens in SAM and in other scheduling programs.
-Terbuka di SAM dan di program penjadwalan lain.
 
 Install for free
 Pasang gratis
@@ -23733,14 +23745,11 @@ Buka {}?
 It takes the place of your project. This browser keeps one at a time.
 Proyek ini menggantikan proyek Anda. Browser ini menyimpan satu proyek dalam satu waktu.
 
-Save mine, then open it
-Simpan milik saya, lalu buka
+Yours goes along. From {} a month.
+Proyek Anda ikut serta. Mulai {} per bulan.
 
-Yours downloads as an MPP file.
-Milik Anda diunduh sebagai file MPP.
-
-Yours downloads as an XER file.
-Milik Anda diunduh sebagai file XER.
+Your project downloads with it, and the other one opens.
+Proyek Anda terunduh bersamanya, lalu yang lain dibuka.
 
 Open it
 Buka
@@ -23807,9 +23816,6 @@ Hanya browser ini yang menyimpan proyek Anda.
 
 This is a sample schedule. Your own file stays on your computer.
 Ini jadwal contoh. File Anda sendiri tetap di komputer Anda.
-
-{} was downloaded.
-{} telah diunduh.
 
 Your project could not be downloaded: {}
 Proyek Anda tidak dapat diunduh: {}
@@ -24498,9 +24504,6 @@ Nonaktifkan jendela ini di Edit > Preferensi Pengguna > Aplikasi.
 SAM could not find the address of the server this page came from. Reload the page.
 SAM tidak dapat menemukan alamat server asal halaman ini. Muat ulang halaman.
 
-Progress
-Progres
-
 Revisions
 Revisi
 
@@ -24555,11 +24558,8 @@ Selesai di akhir
 Driving activity
 Aktivitas driving
 
-Display: All Windows
-Tampilan: Semua Window
-
-Summary
-Ringkasan
+All Windows
+Semua Jendela
 
 The driving path stayed the same in every window.
 Jalur driving tetap sama di setiap window.
@@ -24825,8 +24825,8 @@ Belum ada window analysis di ruang kerja ini. Baru... membandingkan pembaruan ja
 There are no window analyses yet. New... compares a project's schedule updates one period at a time.
 Belum ada window analysis. Baru... membandingkan pembaruan jadwal sebuah proyek satu periode sekaligus.
 
-Display: All Analyses
-Tampilan: Semua Analisis
+All Analyses
+Semua Analisis
 
 Choose an analysis in the list.
 Pilih analisis di daftar.
@@ -25487,6 +25487,9 @@ Tampilan ini hanya baca.
 
 {} total
 Total {}
+
+Auto Scheduled
+Dijadwalkan Otomatis
 
 Expand group
 Bentangkan grup
@@ -26223,6 +26226,9 @@ Successor...
 Step Templates...
 Templat Langkah...
 
+Columns...
+Kolom...
+
 Group and Sort...
 Kelompokkan dan Urutkan...
 
@@ -26240,6 +26246,9 @@ Ringkas Proyek...
 
 Delete Project Summaries...
 Hapus Ringkasan Proyek...
+
+Group and Sort By
+Kelompokkan dan Urutkan Menurut
 
 WBS Details
 Detail WBS
@@ -26327,6 +26336,18 @@ Toolbar > Menu Utama
 
 Window tabs
 Tab jendela
+
+At the Beginning
+Di awal
+
+At the End
+Di akhir
+
+Before the Bar
+Sebelum bar
+
+After the Bar
+Sesudah bar
 
 Finish Milestone
 Milestone Selesai
@@ -26432,6 +26453,12 @@ Tidak ada aktivitas yang cocok dengan Cari.
 
 No activities to show.
 Tidak ada aktivitas untuk ditampilkan.
+
+1 day
+1 hari
+
+{} days
+{} hari
 
 Scroll tabs left
 Gulir tab ke kiri
@@ -28953,6 +28980,12 @@ Referensi baseline proyek historis tidak ada
 Unknown baseline snapshot ID {}: this project has no baseline with that ID. workspace baselines DB PROJECT_ID lists them.
 ID snapshot baseline {} tidak dikenal: proyek ini tidak memiliki baseline dengan ID itu. workspace baselines DB PROJECT_ID mencantumkannya.
 
+To {}
+Kepada {}
+
+This report lists the people of a company's server and their rights. Open a shared project first.
+Laporan ini memuat orang-orang di server perusahaan beserta haknya. Buka proyek bersama terlebih dahulu.
+
 Source project revision or identity changed. Preview the copy again.
 Revisi atau identitas proyek sumber berubah. Pratinjau lagi salinannya.
 
@@ -29694,9 +29727,6 @@ Tidak ada hubungan yang men-drive {}: {}
 {} is driven by {} through {}
 {} di-drive oleh {} melalui {}
 
-{} and {} more
-{} dan {} lainnya
-
 {}, and it {}
 {}, dan ia {}
 
@@ -30264,6 +30294,18 @@ Katalog templat melebihi 1.000 entri atau 4 MiB.
 Template revisions exhausted.
 Revisi templat sudah habis.
 
+In groups
+Dalam grup
+
+Made in class at {}
+Dibuat di kelas: {}
+
+Made in class at {}: {}
+Dibuat di kelas: {}, {}
+
+Made in class
+Dibuat di kelas
+
 1 relationship
 1 hubungan
 
@@ -30317,9 +30359,6 @@ Revisi templat sudah habis.
 
 {} project dates
 {} tanggal proyek
-
-nothing
-tidak ada
 
 Physical % Complete
 % Selesai Fisik
@@ -31022,6 +31061,9 @@ Cari harus paling banyak 256 byte tanpa karakter kontrol
 
 Calculation is stale; reopen or schedule before reporting
 Perhitungan sudah usang; buka lagi atau jadwalkan sebelum melaporkan
+
+Manually Scheduled
+Dijadwalkan Manual
 
 Local Activities layout; inputs, explicit actuals and ordinary independent CPM. Accepted leveling and baseline comparison are excluded. No layout or calculation parity claim.
 Layout Aktivitas lokal; input, aktual eksplisit, dan CPM independen biasa. Leveling yang diterima dan perbandingan baseline tidak disertakan. Tidak ada klaim kesetaraan layout atau perhitungan.
@@ -32144,9 +32186,6 @@ Pemberitahuan diberikan {}
 
 Calculated by SAM on a copy; the update was never changed
 Dihitung SAM pada salinan; pembaruan tidak pernah diubah
-
-{} days
-{} hari
 
 of {} days added
 dari {} hari yang ditambahkan
@@ -36285,11 +36324,26 @@ Telusuri Logika menampilkan 0 sampai {} tingkat ke tiap arah
 Total Float <= {} h
 Total Float <= {} j
 
-Predecessors {}
-Predecessor {}
+Trace Logic: {}
+Telusuri Logika: {}
 
-Successors {}
-Successor {}
+{} predecessor levels, {} successor levels
+{} tingkat predecessor, {} tingkat successor
+
+Critical: {}
+Kritis: {}
+
+Results: {}
+Hasil: {}
+
+Predecessors, level {}
+Predecessor, tingkat {}
+
+Successors, level {}
+Successor, tingkat {}
+
+Lag (h)
+Lag (jam)
 
 Trace Logic for {} in {} ({} predecessor and {} successor levels; critical: {}; results {})\n
 Telusuri Logika untuk {} di {} ({} tingkat predecessor dan {} successor; kritis: {}; hasil {})\n
@@ -39951,6 +40005,12 @@ Total Biaya Dianggarkan
 Schedule % Complete
 % Selesai Jadwal
 
+Indicators
+Indikator
+
+Task Mode
+Mode Tugas
+
 Remaining Duration (h)
 Sisa Durasi (j)
 
@@ -40199,6 +40259,9 @@ Bar tambahan 4
 
 No label
 Tanpa label
+
+Start, Day and Month
+Mulai, Hari dan Bulan
 
 Above
 Atas
@@ -42359,6 +42422,12 @@ Ringkasan tersimpan masuk ke proyek hanya melalui alur kerja peringkasan yang di
 
 Recovery would change the stored summary; use the reviewed summarization workflow. Nothing was changed
 Pemulihan akan mengubah ringkasan tersimpan; gunakan alur kerja peringkasan yang ditinjau. Tidak ada yang diubah
+
+Task Name
+Nama Tugas
+
+Resource Names
+Nama Sumber Daya
 
 The file is saved as UTF-16 but is cut off in the middle of a character. Save it again as UTF-8.
 File disimpan sebagai UTF-16 tetapi terpotong di tengah karakter. Simpan lagi sebagai UTF-8.
@@ -45591,6 +45660,9 @@ Proyek yang dikembalikan memiliki ID berbeda.
 Schedule rules cannot change at offline check-in. Review the conversion on the shared project.
 Aturan Jadwalkan tidak dapat berubah saat check-in offline. Tinjau konversinya pada proyek bersama.
 
+This is part of a company's plan, and this is a class.
+Ini bagian dari paket perusahaan, dan ini adalah kelas.
+
 SAM_TRUSTED_PROXY must be {} (or not set), not {}.
 SAM_TRUSTED_PROXY harus {} (atau tidak diatur), bukan {}.
 
@@ -45786,11 +45858,17 @@ Satu server memuat paling banyak {} latihan. Hapus satu dulu.
 This exercise is no longer there.
 Latihan ini sudah tidak ada.
 
+You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
+Anda memiliki tempat peninjau di sini, dan latihan dikerjakan dengan mengedit. Mintalah tempat editor kepada pengajar Anda.
+
 This is the copy you started.
 Ini salinan yang Anda mulai.
 
-You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
-Anda memiliki tempat peninjau di sini, dan latihan dikerjakan dengan mengedit. Mintalah tempat editor kepada pengajar Anda.
+This is the schedule the whole class works in.
+Ini jadwal tempat seluruh kelas bekerja.
+
+This is the schedule your group works in.
+Ini jadwal tempat grup Anda bekerja.
 
 No Project ID is free for this copy.
 Tidak ada ID Proyek yang kosong untuk salinan ini.
@@ -45798,11 +45876,20 @@ Tidak ada ID Proyek yang kosong untuk salinan ini.
 {} is yours to work on. Press Hand In when you are done.
 {} siap Anda kerjakan. Tekan Kumpulkan setelah selesai.
 
+{} is there for the whole class to work in, together.
+{} siap dikerjakan bersama oleh seluruh kelas.
+
+{} is there for your group to work in, together. One of you presses Hand In when you are done.
+{} siap dikerjakan bersama oleh grup Anda. Salah satu dari Anda menekan Kumpulkan jika sudah selesai.
+
 This project is not an exercise of yours.
 Proyek ini bukan latihan Anda.
 
 {} is closed. Ask {} to open it again.
 {0} ditutup. Mintalah {1} untuk membukanya lagi.
+
+This is handed in already, and nothing has changed since.
+Ini sudah dikumpulkan, dan belum ada yang berubah sejak itu.
 
 You handed this in already, and nothing has changed since.
 Anda sudah mengumpulkan ini, dan belum ada yang berubah sejak itu.
@@ -45810,11 +45897,74 @@ Anda sudah mengumpulkan ini, dan belum ada yang berubah sejak itu.
 Handed in again. {} sees this version now.
 Dikumpulkan lagi. {} sekarang melihat versi ini.
 
+Handed in for all of you. {} can see it now.
+Dikumpulkan untuk seluruh grup. {} dapat melihatnya sekarang.
+
 Handed in. {} can see it now.
 Sudah dikumpulkan. {} dapat melihatnya sekarang.
 
 It has no dates: press F9 to schedule it, then hand it in again.
 Belum ada tanggalnya: tekan F9 untuk menjadwalkan, lalu kumpulkan lagi.
+
+Somebody has started {} already, so how the class works on it stays. Put it up as a new exercise to have it another way.
+Sudah ada yang memulai {}, jadi cara kelas mengerjakannya tetap. Berikan sebagai latihan baru untuk cara lain.
+
+Everybody gets a copy of their own.
+Setiap orang mendapat salinannya sendiri.
+
+Each group works in one schedule together. Whoever is in no group works alone.
+Setiap grup bekerja bersama dalam satu jadwal. Yang tidak masuk grup bekerja sendiri.
+
+The whole class works in one schedule together.
+Seluruh kelas bekerja bersama dalam satu jadwal.
+
+Choose In groups first.
+Pilih Dalam grup terlebih dahulu.
+
+A group has a number from 1 to {}.
+Grup memiliki nomor dari 1 sampai {}.
+
+That person is no longer in the class.
+Orang itu tidak lagi berada di kelas ini.
+
+{} works alone.
+{} bekerja sendiri.
+
+{} is the only one in group {} so far.
+{} sejauh ini satu-satunya di grup {}.
+
+{} work in one schedule and hand in together.
+{} bekerja dalam satu jadwal dan mengumpulkan bersama.
+
+A group has 2 to {} people.
+Satu grup terdiri dari 2 sampai {} orang.
+
+Everybody has started already, so there is nobody left to mix.
+Semua orang sudah mulai, jadi tidak ada lagi yang dapat diacak.
+
+An exercise has at most {} groups. Make them larger.
+Satu latihan memiliki paling banyak {} grup. Buat grup yang lebih besar.
+
+One group, by chance.
+Satu grup, secara acak.
+
+{} groups, by chance.
+{} grup, secara acak.
+
+This is for the server of a class.
+Ini untuk server sebuah kelas.
+
+{} can send links now.
+{} sekarang dapat mengirim tautan.
+
+{} can no longer send links, and the ones sent have stopped.
+{} tidak dapat lagi mengirim tautan, dan yang sudah dikirim tidak berfungsi lagi.
+
+The whole class can send links now.
+Seluruh kelas sekarang dapat mengirim tautan.
+
+Nobody in the class can send links, and the ones sent have stopped.
+Tidak ada yang dapat mengirim tautan di kelas ini, dan yang sudah dikirim tidak berfungsi lagi.
 
 The project {} starts from was deleted. Choose Change and give it another one.
 Proyek awal untuk {} sudah dihapus. Pilih Ubah dan tentukan yang lain.
@@ -45827,6 +45977,12 @@ Proyek awal untuk {} sudah dihapus. Pilih Ubah dan tentukan yang lain.
 
 {} is removed. The copies stay with the class as ordinary projects.
 {} dihapus. Salinannya tetap pada kelas sebagai proyek biasa.
+
+The students can make projects of their own now.
+Siswa sekarang dapat membuat proyek sendiri.
+
+The students work on the exercises you put up.
+Siswa mengerjakan latihan yang Anda berikan.
 
 Injected fault.
 Kesalahan yang disuntikkan.
@@ -46581,6 +46737,9 @@ Profil yang akan dihapus berubah saat sedang dihapus.
 This question is no longer there.
 Pertanyaan ini sudah tidak ada.
 
+Your teacher decides who may send links. Ask for it if you need one.
+Pengajar Anda menentukan siapa yang boleh mengirim tautan. Mintalah jika Anda memerlukannya.
+
 Write who it is for, in at most {} letters.
 Tulis untuk siapa, paling banyak {} huruf.
 
@@ -47003,6 +47162,9 @@ Untuk memakainya: atur SAM_TLS_CERT_PEM dan SAM_TLS_KEY_PEM ke kedua file ini. F
 
 Each desktop must trust the certificate: install {} in the computer's Trusted Root Certification Authorities store (Windows: certutil -addstore -f Root FILE, from an administrator prompt).
 Setiap desktop harus memercayai sertifikat: pasang {} di penyimpanan Trusted Root Certification Authorities komputer (Windows: certutil -addstore -f Root FILE, dari prompt administrator).
+
+Your teacher decides who works together in this class. You can share with somebody outside it.
+Pengajar Anda menentukan siapa yang bekerja bersama di kelas ini. Anda dapat berbagi dengan orang di luar kelas.
 
 SAM_SHARE_OUTSIDE must be on or off, not {}.
 SAM_SHARE_OUTSIDE harus on atau off, bukan {}.
@@ -51585,6 +51747,12 @@ Langganan memberi tim Anda satu tempat bersama untuk jadwal, daftar, dan pengatu
 Bring it into your team's own server.
 Masukkan ke server milik tim Anda sendiri.
 
+Built-in: Classic schedule
+Bawaan: Jadwal klasik
+
+Choose an external application first; the project's name or identifier is typed in the box.
+Pilih aplikasi eksternal terlebih dahulu; nama atau pengenal proyek diketik di kotak.
+
 Compared with: nothing (the first submission)\n
 Dibandingkan dengan: tidak ada (pengajuan pertama)\n
 
@@ -51600,11 +51768,41 @@ Menghubungkan agen AI tersedia dengan aplikasi gratis atau cloud tim Anda.
 Constraints: set them in Activity Details > Status.
 Constraint: atur di Detail Aktivitas > Status.
 
+Ctrl+Num +
+Ctrl+Num +
+
+Ctrl+Num -
+Ctrl+Num -
+
 Data date: {}\n
 Data date: {}\n
 
 Delete Relationship...
 Hapus Hubungan...
+
+Display - Project Gantt/Profile
+Tampilan - Gantt/Profil Proyek
+
+Display - Project Gantt/Profile : Profile
+Tampilan - Gantt/Profil Proyek : Profil
+
+Display: All Analyses
+Tampilan: Semua Analisis
+
+Display: All Reports
+Tampilan: Semua Laporan
+
+Display: All Windows
+Tampilan: Semua Window
+
+Display: Global Resource Shifts
+Tampilan: Shift Sumber Daya Global
+
+Display: Projects
+Tampilan: Proyek
+
+Display: Resource Curves
+Tampilan: Kurva Sumber Daya
 
 Dissolve one activity at a time in a shared project. Nothing was changed.
 Leburkan satu aktivitas sekaligus di proyek bersama. Tidak ada yang diubah.
@@ -51614,6 +51812,9 @@ Setiap versi tersimpan proyek ini di server, terbaru lebih dulu. Jendela ini han
 
 Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
 Microsoft Project {} diekspor ({} aktivitas, {} tugas ringkasan, {} hubungan, {} kalender, {} catatan tidak dibawa, {} byte): {}. {}
+
+External Project Name/Identifier Browse
+Telusuri Nama/Pengenal Proyek Eksternal
 
 Finishing later than the baseline finish
 Selesai lebih lambat dari selesai baseline
@@ -51626,6 +51827,9 @@ Mulai CA$19 per bulan.
 
 Held by
 Ditahan oleh
+
+Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
+Bantuan > Bantuan Online membuka lokasi bantuan yang disimpan administrator Anda di Preferensi Administrasi, pada Opsi. Jika opsi itu menyatakan selalu membuka bantuan online, F1 membukanya sebagai ganti jendela ini. Sebelum preferensi itu dibaca di sesi ini, SAM tidak mengetahui lokasinya dan memakai bantuan lokal ini.
 
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 Pada uji coba di browser, pekerjaan Anda disimpan di browser ini selama berjalan. Untuk menyimpannya sebagai file, pasang SAM gratis atau berlangganan.
@@ -51654,11 +51858,32 @@ Tidak ada {}
 Not imported: {} ({})
 Tidak diimpor: {} ({})
 
+Not in SAM's version of this window: the list keeps its own columns, font and order
+Tidak ada di jendela versi SAM ini: daftar memakai kolom, font, dan urutannya sendiri
+
+Not offered in the EPS window, which is a table of the structure; add, cut, copy, paste and delete are on the rows and buttons.
+Tidak ditawarkan di jendela EPS, yang merupakan tabel struktur; tambah, potong, salin, tempel, dan hapus ada pada baris dan tombol.
+
 Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
 Catatan dari lembar masuk ke Notebook tiap aktivitas. Terapkan mengirim setiap perubahan ke Tinjau Perubahan; tidak ada yang berubah sampai Anda mengonfirmasi di sana. Lalu Jadwalkan (F9).
 
+Notify Team Member by Email
+Beri Tahu Anggota Tim lewat Email
+
+Only this browser keeps it now.
+Saat ini hanya browser ini yang menyimpannya.
+
 Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
 Buka Proyek mencantumkan proyek di ruang kerja; pilih portofolio untuk menampilkan proyeknya saja. Buka Beberapa Proyek membuka beberapa sekaligus agar tautan dan sumber dayanya terlihat bersamaan.
+
+Opens in Microsoft Project and in SAM.
+Terbuka di Microsoft Project dan di SAM.
+
+Opens in SAM and in other scheduling programs.
+Terbuka di SAM dan di program penjadwalan lain.
+
+Opens what this person works on, to look at it or to write a comment
+Membuka pekerjaan orang ini, untuk dilihat atau diberi komentar
 
 Packed: {}\n
 Dikemas: {}\n
@@ -51666,11 +51891,23 @@ Dikemas: {}\n
 Planned by
 Direncanakan paling lambat
 
+Predecessors {}
+Predecessor {}
+
 Previews a Microsoft Project .mpp file (Project 98 to today) as one new project with its resources, assignments, calendars and notes. SAM reads the file on this computer and calculates the dates itself. Commit Changes (F10) saves it. Nothing is imported if the file is locked with a password or damaged. SAM does not write .mpp files: export Microsoft Project XML, which Microsoft Project opens.
 Menampilkan pratinjau berkas .mpp Microsoft Project (Project 98 sampai sekarang) sebagai satu proyek baru dengan sumber daya, penugasan, kalender, dan catatannya. SAM membaca berkas di komputer ini dan menghitung sendiri tanggalnya. Komit Perubahan (F10) menyimpannya. Tidak ada yang diimpor jika berkas dikunci dengan kata sandi atau rusak. SAM tidak menulis berkas .mpp: ekspor Microsoft Project XML, yang dapat dibuka Microsoft Project.
 
 Previews a new project with its resources, assignment rate choices and dated or recurring exceptions. Import Project loads the approved file and Commit Changes saves it. The preview rejects exactly what the import rejects, and nothing is imported: a project scheduled from its finish, a second project or a foreign element, a calendar based on another and alternate work weeks, inactive tasks, links to another project, elapsed-time and percent lags, repeated or empty activity IDs, seconds in dates or durations, an assignment on a summary task, or a resource assigned twice to one task.
 Menampilkan pratinjau proyek baru dengan sumber daya, pilihan tarif penugasan, dan pengecualian bertanggal atau berulang. Impor Proyek memuat file yang disetujui dan Commit Perubahan menyimpannya. Pratinjau menolak persis apa yang ditolak impor, dan tidak ada yang diimpor: proyek yang dijadwalkan dari tanggal selesainya, proyek kedua atau elemen asing, kalender yang berbasis pada kalender lain dan minggu kerja alternatif, tugas tidak aktif, tautan ke proyek lain, lag waktu berlalu dan persen, ID aktivitas berulang atau kosong, detik dalam tanggal atau durasi, penugasan pada tugas ringkasan, atau sumber daya yang ditugaskan dua kali pada satu tugas.
+
+Printing a single note is not available in SAM; use Copy
+Mencetak satu catatan tidak tersedia di SAM; gunakan Salin
+
+Printing a single note is not available in SAM; use Copy.
+Mencetak satu catatan tidak tersedia di SAM; gunakan Salin.
+
+Project Forecast Start Date
+Tanggal Mulai Prakiraan Proyek
 
 Project: {} {}\n
 Proyek: {} {}\n
@@ -51699,14 +51936,53 @@ SAM Scheduler berhenti karena kesalahan. Muat ulang halaman untuk membukanya lag
 SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead.
 SAM tidak menulis format biner Microsoft Project (.mpp). Ekspor Microsoft Project XML saja.
 
+SAM draws its bands across the rows; it has no vertical grouping bands to shrink.
+SAM menggambar pitanya melintang baris; tidak ada pita pengelompokan vertikal untuk dipersempit.
+
+SAM has no list of the external application's projects: type the project's name or identifier in the box.
+SAM tidak memiliki daftar proyek aplikasi eksternal: ketik nama atau pengenal proyek di kotak.
+
+SAM keeps WBS milestones in the order they were added; their weights set the % complete
+SAM menyimpan milestone WBS dalam urutan penambahannya; bobotnya menentukan % selesai
+
+SAM lists the code types and their values in their standard order.
+SAM menampilkan tipe kode dan nilainya dalam urutan standar.
+
+SAM lists them by ID.
+SAM menampilkannya menurut ID.
+
+SAM lists them in one level: nothing to expand or collapse
+SAM menampilkannya dalam satu level: tidak ada yang dibentangkan atau diciutkan
+
 SAM project (.schd): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.
 Proyek SAM (.schd): menyimpan seluruh proyek dalam satu file: setiap input, baseline, layout, hasil leveling, dan tanggal terjadwalnya. Gunakan untuk menyerahkan proyek kepada orang yang juga memiliki SAM. Dengan baseline, layout, atau hasil leveling, kedua pihak memerlukan versi 0.4.8 atau lebih baru.
+
+SAM sends no email
+SAM tidak mengirim email
 
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 SAM terhenti tak terduga terakhir kali. Laporan crash disimpan di {}. Tidak ada yang dikirim ke mana pun.
 
+SAM's Assign windows list these two columns.
+Jendela Tugaskan di SAM menampilkan dua kolom ini.
+
+SAM's lists keep one font and row height.
+Daftar SAM memakai satu font dan tinggi baris.
+
+SAM's risk categories are a flat list.
+Kategori risiko SAM berupa daftar datar.
+
 Save Report...
 Simpan Laporan...
+
+Save as an MPP file
+Simpan sebagai file MPP
+
+Save as an XER file
+Simpan sebagai file XER
+
+Save mine, then open it
+Simpan milik saya, lalu buka
 
 Saved (UTC)
 Disimpan (UTC)
@@ -51723,8 +51999,20 @@ Lihat SAM Cloud
 See plans
 Lihat paket
 
+Set Data Date and Planned Start to Project Forecast Start during scheduling
+Atur Data Date dan Mulai Rencana ke Mulai Prakiraan Proyek saat penjadwalan
+
+Shift Left
+Geser ke Kiri
+
+Shift Right
+Geser ke Kanan
+
 Showing the newest {} versions.
 Menampilkan {} versi terbaru.
+
+Shrink vertical grouping bands
+Persempit pita pengelompokan vertikal
 
 Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link between two tasks, so a second link between the same two tasks (another type or lag) was left out; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
 Tata letak Microsoft Project XML 2002/3 sumber; Microsoft Project menyimpan satu hubungan antara dua tugas, jadi hubungan kedua antara dua tugas yang sama (tipe atau lag lain) tidak disertakan; UID tugas dan sumber daya adalah milik SAM (id database tidak ditulis); impor Microsoft Project milik SAM sendiri dapat membaca kembali tata letak ini.
@@ -51737,6 +52025,9 @@ Paket Pengajuan {}\n
 
 Subscribe
 Berlangganan
+
+Successors {}
+Successor {}
 
 Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
 Sel {} tabel {}: karakter kontrol atau lebih dari {} karakter tidak dapat dimuat dalam sel worksheet
@@ -51756,6 +52047,12 @@ File XER untuk proyek {} terlampir.\n\n
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 Jalur terpanjang tidak tersedia: proyek ini menentukan aktivitas kritis menurut total float. Atur opsi jadwal critical_method ke longest_path dan jadwalkan lagi, lalu baca jalur terpanjang.
 
+The online help location is not known yet. An administrator sets it in Admin Preferences under Options; it is picked up once those preferences have been opened. Local Help (F1) works now.
+Lokasi bantuan online belum diketahui. Administrator mengaturnya di Preferensi Admin pada Opsi; lokasi itu dipakai setelah preferensi tersebut pernah dibuka. Bantuan Lokal (F1) sudah berfungsi sekarang.
+
+The project has no Project Forecast Start Date.
+Proyek tidak memiliki Tanggal Mulai Prakiraan Proyek.
+
 The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
 Proyek dijadwalkan dari tanggal selesainya, yang tidak diimpor SAM. Tidak ada yang diimpor.
 
@@ -51765,11 +52062,17 @@ Proyek dijadwalkan dari tanggal selesainya; SAM hanya mengimpor proyek yang dija
 The request stopped before the server answered. Close this window and open it again.
 Permintaan terhenti sebelum server menjawab. Tutup jendela ini dan buka lagi.
 
+This report's definition is not available yet
+Definisi laporan ini belum tersedia
+
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 Versi ini: sisa biaya sumber daya bertanggal di Unit & Harga Sumber Daya dan Biaya Sumber Daya Aktivitas; pratinjau/terima/ekspor/pemulihan Level Sumber Daya terpisah, proyek, WBS, aktivitas, hubungan FS/SS/FF/SF dengan lag waktu kerja bertanda, shift kerja mingguan dan override bertanggal eksplisit, tanggal dan float, riwayat revisi, cadangan lokal, pertukaran proyek SAM/CSV, impor XER dengan file asli dipertahankan, dan ekspor XER.
 
 Try-out · your work is kept in this browser
 Uji coba · pekerjaan Anda disimpan di browser ini
+
+Type in the Issue Notes box; SAM saves the notes when you leave it
+Ketik di kotak Catatan Isu; SAM menyimpan catatan saat Anda meninggalkannya
 
 Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
 Ketik kata sandi administrator pertama dan tekan Enter. Kata sandi akan terlihat di layar saat diketik; untuk menghindarinya, masukkan ke file dan gunakan --password-file.
@@ -51792,6 +52095,12 @@ Tanpa Tipe SAM, Fixed Units dipetakan ke Fixed Units/Time, Fixed Duration ke Fix
 Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
 Menulis Microsoft Project XML dengan sumber daya, tabel tarif A sampai E, penugasan, dan pengecualian kalender berulang. Tidak ada yang ditulis jika proyek memiliki tautan ke proyek lain, kalender yang mewarisi dari kalender global, detail sumber daya tambahan yang dipertahankan dari file sumber, mata uang kedua, aktivitas Level of Effort atau Ringkasan WBS, Mandatory Start atau Mandatory Finish atau constraint kedua, perkiraan selesai, tanggal lanjut atau eksternal, override per jam pada penugasan, baseline hanya disimpan di ruang kerja ini, leveling yang diterima, WBS tanpa satu akar tunggal, atau bulan yang bukan jumlah hari penuh.
 
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
+Proyek Anda sendiri terbuka. SAM menyimpannya di browser ini selama Anda bekerja. Simpan memberikannya kepada Anda sebagai file MPP.
+
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
+Proyek Anda sendiri terbuka. SAM menyimpannya di browser ini selama Anda bekerja. Simpan memberikannya kepada Anda sebagai file XER.
+
 Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
 Proyek Anda sendiri terbuka. SAM menyimpannya di browser ini selama Anda bekerja. Untuk menyimpannya di tempat lain, pasang SAM gratis atau berlangganan.
 
@@ -51800,6 +52109,15 @@ Seluruh tim Anda pada satu jadwal.
 
 Your work is kept in this browser as you go. Save as an XER file to keep it anywhere else.
 Pekerjaan Anda disimpan di browser ini sambil berjalan. Simpan sebagai file XER untuk menyimpannya di tempat lain.
+
+Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
+Pekerjaan Anda disimpan di browser ini selagi Anda bekerja. Simpan ke SAM Cloud atau sebagai file untuk menyimpannya di tempat lain.
+
+Yours downloads as an MPP file.
+Milik Anda diunduh sebagai file MPP.
+
+Yours downloads as an XER file.
+Milik Anda diunduh sebagai file XER.
 
 calendar days with hours of their own ({})
 hari kalender dengan jam kerja sendiri ({})
@@ -51815,6 +52133,9 @@ pengeluaran ({})
 
 the published 14-point standard
 standar 14 poin yang dipublikasikan
+
+{} (definition not available yet)
+{} (definisi belum tersedia)
 
 {} It is {} now.
 {} Sekarang {}.
@@ -51843,41 +52164,5 @@ standar 14 poin yang dipublikasikan
 {} started, {} finished, {} moved on{}
 {} dimulai, {} selesai, {} berlanjut{}
 
-It stays in this browser, and it comes along either way.
-Proyek tetap di browser ini dan ikut serta di kedua pilihan.
-
-Yours goes along. From {} a month.
-Proyek Anda ikut serta. Mulai {} per bulan.
-
-Your project downloads with it, and the other one opens.
-Proyek Anda terunduh bersamanya, lalu yang lain dibuka.
-
-Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
-Proyek Anda sendiri terbuka. SAM menyimpannya di browser ini selagi Anda bekerja. Simpan menyimpannya di SAM Cloud atau di komputer Anda.
-
-Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
-Pekerjaan Anda disimpan di browser ini selagi Anda bekerja. Simpan juga menyimpannya di SAM Cloud atau di komputer Anda.
-
-Your project stays in this browser until you save it.
-Proyek Anda tetap di browser ini sampai Anda menyimpannya.
-
-This list has nothing to expand or collapse.
-Daftar ini tidak memiliki apa pun untuk dibentangkan atau diciutkan.
-
-All Analyses
-Semua Analisis
-
-All Windows
-Semua Jendela
-
-All Reports
-Semua Laporan
-
-Project Gantt/Profile
-Gantt/Profil Proyek
-
-Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
-Bantuan > Bantuan Online membuka panduan SAM di web. Perusahaan dapat memiliki halaman bantuan sendiri: ketik alamatnya di Preferensi Admin, pada Opsi. Bantuan Online lalu membuka halaman itu, begitu juga F1 bila opsi itu menentukannya.
-
-Opens what this person works on. You can look, comment, and work in it together
-Membuka yang sedang dikerjakan orang ini. Anda dapat melihat, memberi komentar, dan mengerjakannya bersama
+{} was downloaded.
+{} telah diunduh.

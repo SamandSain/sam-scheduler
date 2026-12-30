@@ -11,6 +11,7 @@ static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 mod agent;
 mod mcp;
 mod batch;
+mod convert;
 mod checkout;
 mod direct_review;
 mod connection_settings;
@@ -79,6 +80,7 @@ Everyday work
   workspace criticality-report, longest-path-report, costs-report, resources-report, check-schedule
   workspace export-xer, export-xml, export-msp, export-mpx, export-sdef, export-xlsx   write the project to a new file
   batch CONFIG.json LOG.json                     run a list of imports and exports unattended
+  convert FILE_OR_FOLDER --to mpp|xml|xer        turn files of one program into another's, a whole folder at once
 
 For AI agents
   call OPERATION REQUEST.json                    one operation as JSON in, JSON out (help --json lists them)
@@ -133,6 +135,7 @@ fn full_help() -> String {
 );
             println!("{}", xml::HELP);
             println!("{}", batch::HELP);
+            println!("{}", convert::HELP);
             println!("{}", xml_exchange::HELP);
             println!("{}", msp_exchange::HELP);
             println!("{}", sdef_exchange::HELP);
@@ -418,6 +421,7 @@ fn run(args: &[String]) -> Result<u8, String> {
         ["workspace", rest @ ..] => workspace::run(rest),
         ["lan", rest @ ..] => lan::run(rest),
         ["batch", rest @ ..] => batch::run(rest),
+        ["convert", rest @ ..] => convert::run(rest),
         ["connection-settings", rest @ ..] => connection_settings::run(rest),
         ["access", rest @ ..] => checkout::run(rest),
         ["project-copy", rest @ ..] => project_copy::run(rest),

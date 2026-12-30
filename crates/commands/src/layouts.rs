@@ -632,7 +632,13 @@ impl Session {
 .any(|c| layout.columns.contains(c) || layout.sort.iter().chain(&layout.sort_then).any(|s| s.field == *c));
         // A project from Microsoft Project shows them as they stand there: "Crew[50%], Concrete[20 m3]".
         let resource_view = uses_resources.then_some(std::borrow::Cow::Borrowed(&*shown));
-        let with_units = resource_view.as_deref().filter(|_| crate::msp_exchange::came_from_project(self)).map(crate::typed_resources::Resources::of);
+        let with_units = resource_view.as_deref().filter(|_| layout.table.task_list || crate::msp_exchange::came_from_project(self)).map(crate::typed_resources::Resources::of);
+        // The activities with a note, for the Indicators column.
+        let noted: std::collections::BTreeSet<String> = if layout.columns.contains(&ActivityColumn::Indicators) {
+            d.activity_notes.iter().filter_map(|v| sam_domain::activity_notebook::read_record(v).ok()).filter(|n| !n.text.trim().is_empty()).map(|n| n.activity_id).collect()
+        } else {
+            Default::default()
+        };
         let viewed: BTreeMap<&str, &sam_domain::schedule::Activity> = resource_view.as_deref()
 .map(|v| v.input.activities.iter().map(|a| (a.id.as_str(), a)).collect())
 .unwrap_or_default();
@@ -800,6 +806,18 @@ impl Session {
                 ActivityColumn::DurationPercentComplete => input(duration_percent(a)),
                 ActivityColumn::Predecessors => input(ids_of(&a.id, 0)),
                 ActivityColumn::Successors => input(ids_of(&a.id, 1)),
+                // Microsoft Project's signs, in words: finished, each constraint, a note.
+                ActivityColumn::Indicators => {
+                    let mut signs: Vec<String> = Vec::new();
+                    if a.status == "completed" { signs.push("Finished".into()); }
+                    signs.extend(constraint_kinds(a).map(words));
+                    if noted.contains(&a.id) { signs.push("Note".into()); }
+                    input(signs.join(", "))
+                }
+                ActivityColumn::TaskMode => {
+                    let held = constraint_kinds(a).any(|kind| matches!(kind, "mandatory_start" | "mandatory_finish"));
+                    input(if held { "Manually Scheduled" } else { "Auto Scheduled" }.to_owned())
+                }
                 // Blank while the activity has no planned span or the project no valid data date.
                 ActivityColumn::SchedulePercentComplete => match schedule_percents.get(&a.id) {
                     Some(share) => ReportCell {
@@ -1443,6 +1461,16 @@ mod external_relationship_field_tests {
         layout.active_filter = Some(EXTERNAL_RELATIONSHIPS_FILTER_NAME.into());
         assert_eq!(session.activity_report_for_layout(Some(&layout)).unwrap().rows[0].activity_id, "Internal");
     }
+}
+
+/// The kinds of an activity's constraints, first and second ("start_on_or_after").
+fn constraint_kinds(a: &sam_domain::schedule::Activity) -> impl Iterator<Item = &str> {
+    a.constraints.iter().filter_map(|v| v.get("kind")?.as_str()?.strip_prefix("sam_")?.strip_suffix("_v1"))
+}
+
+/// The share of an activity's own duration that is done, 0 to 1 (Duration % Complete as a number).
+pub fn duration_done(a: &sam_domain::schedule::Activity) -> f64 {
+    duration_percent(a).trim_end_matches('%').parse::<f64>().map_or(0., |p| p / 100.)
 }
 
 /// The standard Duration % Complete of an activity as the standard behaviour writes it ("83.33%", "100%", "0%"): (Original - Remaining) / Original,

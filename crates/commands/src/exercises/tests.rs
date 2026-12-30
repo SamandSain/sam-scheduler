@@ -33,6 +33,28 @@ fn the_same_work_with_other_numbers_is_the_same() {
 }
 
 #[test]
+fn nobody_is_left_alone_when_the_groups_are_mixed() {
+    let sizes = |people: usize, size: u32| { let mut n = std::collections::BTreeMap::new(); for g in mixed(people, size) { *n.entry(g).or_insert(0) += 1; } n.into_values().collect::<Vec<usize>>() };
+    assert_eq!((sizes(9, 4), sizes(12, 3), sizes(3, 4), sizes(5, 2), sizes(1, 3)), (vec![5, 4], vec![3, 3, 3, 3], vec![3], vec![3, 2], vec![1]));
+    for people in 2..60 { for size in 2..8 { assert!(sizes(people, size).iter().all(|n| *n >= 2), "{people} people in groups of {size}: {:?}", sizes(people, size)); } }
+    assert!(mixed(0, 3).is_empty());
+}
+
+#[test]
+fn a_copy_made_in_a_class_says_so_in_its_notebook() {
+    let start = project("BRIDGE", &WORK, &LINKS);
+    let mark = Class { school: "Riverside College".into(), course: String::new(), links: false, own_projects: false }.mark();
+    let copy = own_copy(start.state(), "EX1-DANA", "Exercise 1: Dana", Some(&mark)).unwrap();
+    assert_eq!((mark_of(&copy.document).as_deref(), mark_of(&start.state().document)), (Some("Made in class at Riverside College"), None));
+    // And it goes along in the file other programs read.
+    let xer = String::from_utf8_lossy(&sam_exchange::project_export::export(&copy.document, "2027-01-04", "USD").unwrap().bytes).into_owned();
+    assert!(xer.contains("Made in class at Riverside College"), "in the notebook of the XER");
+    // How the class works on it is not said while everybody works alone, so servers and programs of before read it as they did.
+    let alone = Exercise { id: 1, name: "Exercise 1".into(), by: "rana".into(), open: true, way: Way::Alone, with: vec![], yours: None, teaching: None };
+    assert_eq!(serde_json::to_value(&alone).unwrap(), json!({"id": 1, "name": "Exercise 1", "by": "rana", "open": true}));
+}
+
+#[test]
 fn what_differs_is_counted_by_kind_and_named() {
     let answer = project("ANSWER", &WORK, &LINKS);
     // A name with a mistake in it is known by its ID; one relationship leads elsewhere, one has a lag.
@@ -85,7 +107,7 @@ fn a_copy_of_an_imported_project_belongs_to_nobody_else() {
     let context = sam_exchange::project_import::ImportContext { automatic_scheduling: false, level_during_scheduling: false, recalculate_assignment_costs: false, admin_use_assigned_calendar_conversions: true };
     let mut start = Session::new(crate::preview_workspace_xer(&xer, sam_exchange::TextEncoding::Windows1252, context).unwrap().remove(0).document).unwrap();
     start.schedule().unwrap();
-    let copy = own_copy(start.state(), "EX1-DANA", "Exercise 1: Dana").unwrap();
+    let copy = own_copy(start.state(), "EX1-DANA", "Exercise 1: Dana", None).unwrap();
     assert_eq!((copy.document.input.project.id.as_str(), copy.document.name.as_str()), ("EX1-DANA", "Exercise 1: Dana"));
     assert!(crate::lan::project_read_scope(&copy).unwrap().is_empty(), "a student who has only this project can open it");
     // It is the same work, with its dates, and can be scheduled and copied again.
@@ -93,5 +115,5 @@ fn a_copy_of_an_imported_project_belongs_to_nobody_else() {
     let mut own = Session::from_persisted_state(copy, 1).unwrap();
     own.schedule().unwrap();
     assert_eq!(finish(own.state()), finish(start.state()));
-    assert!(crate::lan::project_read_scope(&own_copy(own.state(), "EX2-DANA", "Again").unwrap()).unwrap().is_empty());
+    assert!(crate::lan::project_read_scope(&own_copy(own.state(), "EX2-DANA", "Again", None).unwrap()).unwrap().is_empty());
 }

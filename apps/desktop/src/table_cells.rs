@@ -221,6 +221,8 @@ impl App {
             A::CriticalPathNumber => Err("Set by the Activity Critical Path view; not typed in.".into()),
             A::EstWeight if doc.source_xer.is_some() => Err(EST_WEIGHT_RETAINED.into()),
             A::EstWeight => Ok(Spec { editor: Editor::Number, value: est_weight(doc, &a.id, false) }),
+            A::Indicators => Err("Signs of what the activity holds: finished, a constraint, a note.".into()),
+            A::TaskMode => Err("A Mandatory Start or Finish holds an activity's dates whatever its links say. Set it in Activity Details, Status.".into()),
             A::NewFeedback => Err("Resource feedback: read it in the Feedback tab.".into()),
             A::HasExternalRelationships | A::BlProjectMatch | A::Bl1Match | A::Bl2Match | A::Bl3Match => Err("Compared or derived; not typed in.".into()),
             A::EarlyStart | A::EarlyFinish | A::LateStart | A::LateFinish | A::TotalFloatHours | A::FreeFloatHours

@@ -28,8 +28,9 @@ pub(crate) fn set(
     Ok(())
 }
 pub fn resource_usage(doc: &ProjectDocument) -> Result<ResourceUsageReport, String> {
-    let shown = crate::resource_copy::view_document(doc);
-    let doc = shown.as_ref();
+    crate::resource_copy::calculate(doc, usage_on)
+}
+fn usage_on(doc: &ProjectDocument) -> Result<ResourceUsageReport, String> {
     crate::validate(doc)?;
     require_capacity_edit(doc)?;
     crate::require_local_assignment_calculation(doc)?;

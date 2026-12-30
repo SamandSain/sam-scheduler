@@ -16,6 +16,12 @@
 //!   lines, blank rows and spacers left out.
 //!
 //! lays every row out from the definition alone; nothing here depends on one report.
+//!
+//! The reports whose output was never seen have a layout of SAM's own (`tools/builtin_reports.py` writes them; 29 Dec 2026,
+//! float, the baseline, earned value, loading by day, week and month) from tables the caller works out: `RunContext::tables`. Besides
+//! field paths they use totals of other tables, `sum:TASKRSRC[rsrc_type=RT_Labor].task_id.target_cost` (all the rows of TASKRSRC with
+//! this row's task_id; also `count:`, `first:` and `last:`, and with `all` before it for a whole branch of a tree,
+//! `allcount:TASK.wbs_id`), the definition's own figures (`=bac`), and lists of another table's rows (`each`).
 use crate::{TextEncoding, XerDocument};
 use chrono::{Datelike, NaiveDate};
 use serde::Deserialize;
@@ -64,6 +70,10 @@ struct CatalogEntry {
     /// The title the standard output prints when it differs from the Reports window's name.
     #[serde(default)]
     title: Option<String>,
+    /// SAM's own layout (tools/builtin_reports.py), where no output was captured.
+    #[serde(default)]
+    #[allow(dead_code)]
+    own: bool,
     #[serde(default)]
     definition: Option<Value>,
 }
@@ -77,7 +87,19 @@ struct Definition {
     subject: String,
     #[serde(default)]
     filter: Option<Filter>,
-    /// Detail order: field paths, compared as text (`@order` is zero-padded).
+    /// Further conditions, all of which a record meets.
+    #[serde(default)]
+    filters: Vec<Filter>,
+    /// Numbers worked out from fields, by name; a cell, a total or a filter reads one as `=name`.
+    #[serde(default)]
+    figures: BTreeMap<String, Figure>,
+    /// The loading this report lists: day, week or month (`loading`).
+    #[serde(default)]
+    loading: Option<String>,
+    /// A last line for what belongs to no row of the subject: expenses without a category, costs without an account.
+    #[serde(default)]
+    rest: Option<Rest>,
+    /// Detail order: field paths, compared as text (`@order` is zero-padded); `n:` before a path compares numbers.
     #[serde(default)]
     sort: Vec<String>,
     /// A field path giving each record's tree depth, for cells marked `i` (the standard ShowIndent).
@@ -94,12 +116,75 @@ struct Definition {
     footer: Vec<Row>,
 }
 
+/// The line of a report by category (or account, or resource) for the rows of other tables that have none.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Rest {
+    /// The tables whose rows are added up.
+    of: Vec<String>,
+    /// The field they share with the subject.
+    key: String,
+    /// The subject's field that says what the line is, and the words in it.
+    name: String,
+    words: String,
+}
+
+/// The key of that line: no XER holds it.
+const NONE: &str = "\u{1}none";
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Filter {
     field: String,
     /// The week holding the run date (0) or a later one (1 = next week); weeks start on Sunday.
-    week: i64,
+    #[serde(default)]
+    week: Option<i64>,
+    /// One of these values, none of these, at least this number, at most this number.
+    #[serde(default)]
+    is: Vec<String>,
+    #[serde(default)]
+    not: Vec<String>,
+    #[serde(default)]
+    least: Option<f64>,
+    #[serde(default)]
+    most: Option<f64>,
+}
+
+/// A number from several fields: `add` less `less`, or, when `per` names something, `of` divided by `per`. A total of a quotient is the
+/// quotient of the totals.
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Figure {
+    #[serde(default)]
+    add: Vec<String>,
+    #[serde(default)]
+    less: Vec<String>,
+    #[serde(default)]
+    of: Vec<String>,
+    #[serde(default)]
+    per: Vec<String>,
+}
+
+/// The rows of another table that belong to a record, one after the other.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Each {
+    table: String,
+    /// The field both tables share, or `mine=theirs`; empty: every row of the table.
+    #[serde(default)]
+    key: String,
+    #[serde(default)]
+    sort: Vec<String>,
+    #[serde(default)]
+    filters: Vec<Filter>,
+    /// Written once before the first row, for every row, and once after the last; `none` where there is no row.
+    #[serde(default)]
+    head: Vec<Row>,
+    rows: Vec<Row>,
+    #[serde(default)]
+    foot: Vec<Row>,
+    #[serde(default)]
+    none: Vec<Row>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -144,6 +229,8 @@ struct Row {
     h: u32,
     #[serde(default)]
     cells: Vec<Cell>,
+    #[serde(default)]
+    each: Option<Box<Each>>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -180,23 +267,27 @@ struct Cell {
     memo: bool,
 }
 
-fn entries() -> Result<Vec<CatalogEntry>> {
-    let file: CatalogFile = serde_json::from_str(CATALOG).map_err(|e| format!("Built-in report catalog: {e}"))?;
-    Ok(file.reports)
+/// The catalogue, read once: the Reports window asks for it with every picture it draws.
+fn file() -> Result<&'static CatalogFile> {
+    static READ: std::sync::OnceLock<Result<CatalogFile>> = std::sync::OnceLock::new();
+    READ.get_or_init(|| serde_json::from_str(CATALOG).map_err(|e| format!("Built-in report catalog: {e}"))).as_ref().map_err(Clone::clone)
+}
+
+fn entries() -> Result<&'static [CatalogEntry]> {
+    Ok(&file()?.reports)
 }
 
 /// The standard built-in reports in the Reports window's order.
 pub fn catalog() -> Result<Vec<BuiltinReport>> {
     Ok(entries()?
-.into_iter()
-.map(|e| BuiltinReport { runnable: e.definition.is_some(), id: e.id, name: e.name, group: e.group, scope: e.scope })
+.iter()
+.map(|e| BuiltinReport { runnable: e.definition.is_some(), id: e.id.clone(), name: e.name.clone(), group: e.group.clone(), scope: e.scope.clone() })
 .collect())
 }
 
 /// The report groups of the standard Reports window in the standard order, including those that list no report yet.
 pub fn catalog_groups() -> Result<Vec<Vec<String>>> {
-    let file: CatalogFile = serde_json::from_str(CATALOG).map_err(|e| format!("Built-in report catalog: {e}"))?;
-    Ok(file.groups)
+    Ok(file()?.groups.clone())
 }
 
 /// A definition, with `like` (another report's definition) and its `set` changes (JSON pointer -> value) applied.
@@ -235,6 +326,38 @@ pub struct RunContext {
     pub run_date: NaiveDate,
     pub hours_per_day: f64,
     pub notes: String,
+    /// Tables beside the XER's, worked out by the caller for `needs` of the report.
+    pub tables: Vec<Derived>,
+}
+
+/// A table the project's XER does not hold.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Derived {
+    pub name: String,
+    pub fields: Vec<String>,
+    pub rows: Vec<Vec<String>>,
+}
+
+/// What a report reads beside the project's own tables.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Needs {
+    /// The names of the tables SAM works out ("SAMACT").
+    pub tables: std::collections::BTreeSet<String>,
+    /// day, week or month for "SAMLOAD".
+    pub loading: Option<String>,
+}
+
+/// The tables a definition names that no XER has: those whose name begins with SAM.
+pub fn needs(id: &str) -> Result<Needs> {
+    let entries = entries()?;
+    let (_, def) = definition(entries, id)?;
+    let text = entries.iter().find(|e| e.id == id).and_then(|e| e.definition.as_ref()).map(Value::to_string).unwrap_or_default();
+    let mut tables = std::collections::BTreeSet::new();
+    for (at, _) in text.match_indices("SAM") {
+        let name: String = text[at..].chars().take_while(char::is_ascii_uppercase).collect();
+        if name.len() > 3 && !text[..at].ends_with(|c: char| c.is_ascii_alphanumeric()) { tables.insert(name); }
+    }
+    Ok(Needs { tables, loading: def.loading })
 }
 
 /// A report as the standard Run Report writes it: the HTML File and the Delimited Text File (comma-delimited).
@@ -250,27 +373,22 @@ pub struct Output {
 /// Run built-in report `id` on a standard-form XER.
 pub fn run(id: &str, xer: &[u8], context: &RunContext) -> Result<Output> {
     let entries = entries()?;
-    let (name, def) = definition(&entries, id)?;
+    let (name, def) = definition(entries, id)?;
     let doc = match XerDocument::parse(xer.to_vec(), TextEncoding::Utf8) {
         Ok(d) => d,
         Err(_) => XerDocument::parse(xer.to_vec(), TextEncoding::Windows1252)?,
     };
-    let db = Db::new(&doc);
-    let mut records: Vec<usize> = (0..db.rows(&def.subject)).collect();
-    if let Some(filter) = &def.filter {
-        let sunday = context.run_date - chrono::Duration::days(i64::from(context.run_date.weekday().num_days_from_sunday()));
-        let from = sunday + chrono::Duration::days(7 * filter.week);
-        let to = from + chrono::Duration::days(7);
-        records.retain(|&r| day(&db.value(&def.subject, r, &filter.field)).is_some_and(|d| d >= from && d < to));
-    }
-    let keys: Vec<Vec<String>> = records.iter().map(|&r| def.sort.iter().map(|p| db.value(&def.subject, r, p)).collect()).collect();
-    let mut order: Vec<usize> = (0..records.len()).collect();
-    order.sort_by(|&a, &b| keys[a].cmp(&keys[b]));
-    let records: Vec<usize> = order.into_iter().map(|i| records[i]).collect();
+    let mut tables = context.tables.clone();
+    if let Some(rest) = &def.rest { tables.extend(Db::new(&doc, &context.tables).with_rest(&def.subject, rest)); }
+    let db = Db::new(&doc, &tables);
     let mut w = Writer { db: &db, def: &def, name: &name, context, tables: Vec::new(), lines: Vec::new() };
-    w.rows(&def.header, &[]);
+    let mut records: Vec<usize> = (0..db.rows(&def.subject)).collect();
+    records.retain(|&r| def.filter.iter().chain(&def.filters).all(|f| w.passes(&def.subject, r, f)));
+    let records = w.sorted(&def.subject, records, &def.sort);
+    let subject = def.subject.as_str();
+    w.rows(subject, &def.header, &[]);
     w.level(0, &records);
-    w.rows(&def.footer, &records);
+    w.rows(subject, &def.footer, &records);
     let mut html = String::from("\u{feff}<HTML>\r\n");
     html.push_str(&format!("<TITLE>{}</TITLE>\r\n", name.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")));
     html.push_str("<meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" >\r\n<BODY BGCOLOR=#FFFFFF>\r\n");
@@ -304,27 +422,129 @@ const TREES: &[(&str, &str, &str, &str, &str)] = &[
     // Flat tables kept in sequence order: no parent field, so every row is a root and @order is the sequence.
     ("PCATTYPE", "proj_catg_type_id", "", "seq_num", "proj_catg_type"),
     ("RCATTYPE", "rsrc_catg_type_id", "", "seq_num", "rsrc_catg_type"),
+    ("ACTVTYPE", "actv_code_type_id", "", "seq_num", "actv_code_type"),
+    ("ACTVCODE", "actv_code_id", "parent_actv_code_id", "seq_num", "short_name"),
+    ("ACCOUNT", "acct_id", "parent_acct_id", "acct_seq_num", "acct_short_name"),
+    ("MEMOTYPE", "memo_type_id", "", "seq_num", "memo_type"),
+    ("PHASE", "phase_id", "", "seq_num", "phase_name"),
+    ("COSTTYPE", "cost_type_id", "", "seq_num", "cost_type"),
 ];
+
+/// Rows of one table by the value of a field.
+type ByKey = std::rc::Rc<HashMap<String, Vec<usize>>>;
 
 /// The XER's tables with lookups by key and each hierarchical table's tree order.
 struct Db<'a> {
     doc: &'a XerDocument,
+    /// Tables the XER does not hold.
+    derived: &'a [Derived],
+    by_key: RefCell<HashMap<String, ByKey>>,
     index: RefCell<HashMap<(String, String), HashMap<String, usize>>>,
     trees: RefCell<HashMap<String, Vec<(usize, usize, String)>>>,
 }
 
 impl<'a> Db<'a> {
-    fn new(doc: &'a XerDocument) -> Self {
-        Db { doc, index: RefCell::new(HashMap::new()), trees: RefCell::new(HashMap::new()) }
+    fn new(doc: &'a XerDocument, derived: &'a [Derived]) -> Self {
+        Db { doc, derived, by_key: RefCell::new(HashMap::new()), index: RefCell::new(HashMap::new()), trees: RefCell::new(HashMap::new()) }
+    }
+
+    /// A table's fields and rows, of the XER or worked out.
+    fn table(&self, name: &str) -> Option<(&'a [String], &'a [Vec<String>])> {
+        if let Some(t) = self.derived.iter().find(|t| t.name == name) { return Some((&t.fields, &t.rows)); }
+        self.doc.table(name).ok().map(|t| (t.fields.as_slice(), t.rows.as_slice()))
+    }
+
+    /// The subject's table with one more line, last in its order, when rows of the other tables belong to none of its lines.
+    fn with_rest(&self, subject: &str, rest: &Rest) -> Option<Derived> {
+        let without = |t: &String| (0..self.rows(t)).any(|r| self.find(subject, &rest.key, &self.cell(t, r, &rest.key)).is_none());
+        if !rest.of.iter().any(without) { return None; }
+        let order = TREES.iter().find(|t| t.0 == subject).map_or("", |t| t.3);
+        let (mut fields, mut rows) = self.table(subject).map(|(f, r)| (f.to_vec(), r.to_vec())).unwrap_or_default();
+        for field in [rest.key.as_str(), rest.name.as_str(), order] {
+            if !field.is_empty() && !fields.iter().any(|f| f == field) { fields.push(field.to_owned()); }
+        }
+        rows.push(fields.iter().map(|f| match f.as_str() {
+            f if f == rest.key => NONE.to_owned(),
+            f if f == rest.name => rest.words.clone(),
+            f if f == order => "1e18".to_owned(),
+            _ => String::new(),
+        }).collect());
+        Some(Derived { name: subject.to_owned(), fields, rows })
     }
 
     fn rows(&self, table: &str) -> usize {
-        self.doc.table(table).map_or(0, |t| t.rows.len())
+        self.table(table).map_or(0, |t| t.1.len())
     }
 
     fn cell(&self, table: &str, row: usize, field: &str) -> String {
-        let Ok(t) = self.doc.table(table) else { return String::new() };
-        t.fields.iter().position(|f| f == field).and_then(|i| t.rows.get(row).and_then(|r| r.get(i))).cloned().unwrap_or_default()
+        let Some((fields, rows)) = self.table(table) else { return String::new() };
+        fields.iter().position(|f| f == field).and_then(|i| rows.get(row).and_then(|r| r.get(i))).cloned().unwrap_or_default()
+    }
+
+    /// The rows of `table` that belong to `row` of `mine`: those whose field has this row's value, or with `branch` the value of any row
+    /// of the tree at or under it. `key` is the field both share, or `mine=theirs`; an empty key means every row.
+    fn belonging(&self, mine: &str, row: usize, table: &str, key: &str, branch: bool) -> Vec<usize> {
+        if key.is_empty() { return (0..self.rows(table)).collect(); }
+        let (own, theirs) = key.split_once('=').unwrap_or((key, key));
+        let id = format!("{table}.{theirs}");
+        if !self.by_key.borrow().contains_key(&id) {
+            let mut map: HashMap<String, Vec<usize>> = HashMap::new();
+            for r in 0..self.rows(table) { map.entry(self.cell(table, r, theirs)).or_default().push(r); }
+            self.by_key.borrow_mut().insert(id.clone(), std::rc::Rc::new(map));
+        }
+        let map = self.by_key.borrow()[&id].clone();
+        let mut out = Vec::new();
+        let mut take = |r: usize| {
+            let value = self.cell(mine, r, own);
+            if value == NONE {
+                // Theirs is empty, or names a row this project does not hold.
+                out.extend(map.iter().filter(|(k, _)| self.find(mine, own, k).is_none()).flat_map(|(_, r)| r.iter().copied()));
+                out.sort_unstable();
+            } else if !value.is_empty() { out.extend(map.get(&value).into_iter().flatten().copied()); }
+        };
+        match self.tree(mine, row).filter(|_| branch) {
+            None => take(row),
+            Some((at, depth, _)) => {
+                // The rows right after this one in the tree's order, as long as they are deeper.
+                let mut order: Vec<(usize, usize, usize)> = (0..self.rows(mine)).filter_map(|r| self.tree(mine, r).map(|t| (t.0, t.1, r))).filter(|t| t.0 >= at).collect();
+                order.sort_unstable();
+                for (_, _, r) in order.into_iter().enumerate().take_while(|(i, t)| *i == 0 || t.1 > depth).map(|(_, t)| t) { take(r); }
+            }
+        }
+        out
+    }
+
+    /// `sum:TABLE[field=value].key.path` and its kin; None when `path` is not one of them.
+    fn total(&self, table: &str, row: usize, path: &str) -> Option<String> {
+        let (kind, rest) = path.split_once(':')?;
+        let (branch, kind) = kind.strip_prefix("all").map_or((false, kind), |k| (true, k));
+        if !matches!(kind, "sum" | "count" | "first" | "last") { return None; }
+        let at = rest.find(['.', '['])?;
+        let (from, rest) = rest.split_at(at);
+        let (only, rest) = match rest.strip_prefix('[') {
+            Some(r) => r.split_once(']').map(|(c, r)| (Some(c), r))?,
+            None => (None, rest),
+        };
+        let (key, field) = rest.strip_prefix('.')?.split_once('.').unwrap_or((rest.strip_prefix('.')?, ""));
+        let mut rows = self.belonging(table, row, from, key, branch);
+        if let Some((field, wanted)) = only.and_then(|c| c.split_once('=')) {
+            // `field!=value` takes all the others.
+            let (field, same) = field.strip_suffix('!').map_or((field, true), |f| (f, false));
+            rows.retain(|&r| (self.value(from, r, field) == wanted) == same);
+        }
+        Some(match kind {
+            "count" => rows.len().to_string(),
+            "sum" => {
+                let known: Vec<f64> = rows.iter().filter_map(|&r| self.value(from, r, field).parse().ok()).collect();
+                // Rows of which none has a number add up to nothing known, not to 0.
+                if known.is_empty() && !rows.is_empty() { String::new() } else { known.iter().sum::<f64>().to_string() }
+            }
+            _ => {
+                let mut found: Vec<String> = rows.iter().map(|&r| self.value(from, r, field)).filter(|v| !v.is_empty()).collect();
+                found.sort_unstable();
+                (if kind == "first" { found.first() } else { found.last() }).cloned().unwrap_or_default()
+            }
+        })
     }
 
     /// The row of `table` whose `key` field holds `value`.
@@ -335,10 +555,10 @@ impl<'a> Db<'a> {
         let id = (table.to_owned(), key.to_owned());
         if !self.index.borrow().contains_key(&id) {
             let mut map = HashMap::new();
-            if let Ok(t) = self.doc.table(table)
-                && let Some(i) = t.fields.iter().position(|f| f == key)
+            if let Some((fields, rows)) = self.table(table)
+                && let Some(i) = fields.iter().position(|f| f == key)
             {
-                for (n, r) in t.rows.iter().enumerate() {
+                for (n, r) in rows.iter().enumerate() {
                     if let Some(v) = r.get(i) {
                         map.entry(v.clone()).or_insert(n);
                     }
@@ -389,6 +609,7 @@ impl<'a> Db<'a> {
 
     /// A field path's raw value for a row of `table`: `field`, `@order` / `@depth` / `@code`, or `key>TABLE.rest`.
     fn value(&self, table: &str, row: usize, path: &str) -> String {
+        if let Some(total) = self.total(table, row, path) { return total; }
         let (head, rest) = match path.split_once('>') {
             Some((h, r)) => (h, Some(r)),
             None => (path, None),
@@ -397,11 +618,12 @@ impl<'a> Db<'a> {
             "@order" => self.tree(table, row).map(|t| format!("{:09}", t.0)).unwrap_or_default(),
             "@depth" => self.tree(table, row).map(|t| t.1.to_string()).unwrap_or_default(),
             "@code" => self.tree(table, row).map(|t| t.2).unwrap_or_default(),
-            field => self.cell(table, row, field),
+            // `mine=theirs`: the other table knows it by another name (`pred_task_id=task_id>TASK.task_code`).
+            field => self.cell(table, row, field.split_once('=').map_or(field, |(own, _)| own)),
         };
         let Some(rest) = rest else { return here };
         let Some((next, tail)) = rest.split_once('.') else { return String::new() };
-        match self.find(next, head, &here) {
+        match self.find(next, head.split_once('=').map_or(head, |(_, theirs)| theirs), &here) {
             Some(r) => self.value(next, r, tail),
             None => String::new(),
         }
@@ -423,6 +645,18 @@ fn number(value: f64) -> String {
     if s == "-0" { "0".into() } else { s }
 }
 
+/// An amount as a report writes it: "12,345.60", a negative one in the same way with its sign.
+fn money(value: f64) -> String {
+    let text = format!("{:.2}", value.abs());
+    let (whole, cents) = text.split_once('.').unwrap_or((&text, "00"));
+    let mut out = String::new();
+    for (i, c) in whole.chars().enumerate() {
+        if i > 0 && (whole.len() - i) % 3 == 0 { out.push(','); }
+        out.push(c);
+    }
+    format!("{}{out}.{cents}", if value < 0. && text != "0.00" { "-" } else { "" })
+}
+
 struct Writer<'a> {
     db: &'a Db<'a>,
     def: &'a Definition,
@@ -441,6 +675,11 @@ impl Writer<'_> {
                 "date" => day(raw).map(|d| d.format("%d-%b-%y").to_string()).unwrap_or_default(),
                 "number" => raw.parse::<f64>().map(number).unwrap_or_else(|_| raw.to_owned()),
                 "days" => raw.parse::<f64>().map(|h| number(h / self.context.hours_per_day)).unwrap_or_default(),
+                "money" => raw.parse::<f64>().map(money).unwrap_or_default(),
+                "percent" => raw.parse::<f64>().map(|p| format!("{}%", number(p))).unwrap_or_default(),
+                "share" => raw.parse::<f64>().map(|p| format!("{}%", number(p * 100.))).unwrap_or_default(),
+                "ratio" => raw.parse::<f64>().map(|p| format!("{p:.2}")).unwrap_or_default(),
+                "yes" => match raw { "Y" => "Yes".to_owned(), "N" => "No".to_owned(), other => other.to_owned() },
                 "per_day" => raw.parse::<f64>().map(|u| format!("{}/d", number(u * self.context.hours_per_day))).unwrap_or_default(),
                 _ => raw.to_owned(),
             },
@@ -453,36 +692,109 @@ impl Writer<'_> {
         let subject = def.subject.as_str();
         let Some(group) = def.groups.get(level) else {
             for &r in records {
-                self.rows(&def.detail, &[r]);
+                self.rows(subject, &def.detail, &[r]);
             }
             return;
         };
         let mut groups: Vec<(String, Vec<usize>)> = Vec::new();
+        let mut place: HashMap<String, usize> = HashMap::new();
         for &r in records {
             let key = db.value(subject, r, &group.by);
-            match groups.iter_mut().find(|g| g.0 == key) {
-                Some(g) => g.1.push(r),
-                None => groups.push((key, vec![r])),
+            match place.get(&key) {
+                Some(&at) => groups[at].1.push(r),
+                None => {
+                    place.insert(key.clone(), groups.len());
+                    groups.push((key, vec![r]));
+                }
             }
         }
         if !group.sort.is_empty() {
             groups.sort_by_cached_key(|g| group.sort.iter().map(|p| db.value(subject, g.1[0], p)).collect::<Vec<_>>());
         }
         for (_, members) in groups {
-            self.rows(&group.header, &members);
+            self.rows(subject, &group.header, &members);
             self.level(level + 1, &members);
-            self.rows(&group.footer, &members);
+            self.rows(subject, &group.footer, &members);
         }
     }
 
     /// Write rows whose fields read the first of `records` and whose totals add all of them.
-    fn rows(&mut self, rows: &[Row], records: &[usize]) {
+    fn rows(&mut self, subject: &str, rows: &[Row], records: &[usize]) {
         for row in rows {
-            self.row(row, records);
+            match &row.each {
+                Some(each) => self.each(subject, each, records),
+                None => self.row(subject, row, records),
+            }
         }
     }
 
-    fn row(&mut self, row: &Row, records: &[usize]) {
+    /// The rows of another table that belong to the first of `records`.
+    fn each(&mut self, subject: &str, each: &Each, records: &[usize]) {
+        let Some(&first) = records.first() else { return };
+        let mut found = self.db.belonging(subject, first, &each.table, &each.key, false);
+        found.retain(|&r| each.filters.iter().all(|f| self.passes(&each.table, r, f)));
+        let found = self.sorted(&each.table, found, &each.sort);
+        if found.is_empty() { return self.rows(subject, &each.none, records); }
+        self.rows(&each.table, &each.head, &found);
+        for &r in &found { self.rows(&each.table, &each.rows, &[r]); }
+        self.rows(&each.table, &each.foot, &found);
+    }
+
+    fn passes(&self, subject: &str, row: usize, filter: &Filter) -> bool {
+        let value = self.value(subject, row, &filter.field);
+        let number = || value.parse::<f64>().ok();
+        if let Some(week) = filter.week {
+            let sunday = self.context.run_date - chrono::Duration::days(i64::from(self.context.run_date.weekday().num_days_from_sunday()));
+            let from = sunday + chrono::Duration::days(7 * week);
+            if !day(&value).is_some_and(|d| d >= from && d < from + chrono::Duration::days(7)) { return false; }
+        }
+        (filter.is.is_empty() || filter.is.contains(&value))
+            && !filter.not.contains(&value)
+            && filter.least.is_none_or(|n| number().is_some_and(|v| v >= n))
+            && filter.most.is_none_or(|n| number().is_some_and(|v| v <= n))
+    }
+
+    fn sorted(&self, subject: &str, rows: Vec<usize>, by: &[String]) -> Vec<usize> {
+        let key = |r: usize| by.iter().map(|path| match path.strip_prefix("n:") {
+            // Numbers first by their size, what is none last.
+            Some(path) => (self.value(subject, r, path).parse::<f64>().unwrap_or(f64::INFINITY), String::new()),
+            None => (0., self.value(subject, r, path)),
+        }).collect::<Vec<_>>();
+        let mut keyed: Vec<(Vec<(f64, String)>, usize)> = rows.into_iter().map(|r| (key(r), r)).collect();
+        keyed.sort_by(|a, b| a.0.iter().zip(&b.0).map(|(x, y)| x.0.total_cmp(&y.0).then_with(|| x.1.cmp(&y.1))).find(|o| o.is_ne()).unwrap_or(std::cmp::Ordering::Equal));
+        keyed.into_iter().map(|(_, r)| r).collect()
+    }
+
+    /// A field path's value, or a figure of the definition (`=bac`) for one row.
+    fn value(&self, subject: &str, row: usize, path: &str) -> String {
+        match path.strip_prefix('=') {
+            Some(_) => self.figure(subject, &[row], path).map(|v| v.to_string()).unwrap_or_default(),
+            None => self.db.value(subject, row, path),
+        }
+    }
+
+    /// What a path comes to over `rows`: the sum of its numbers, or a figure worked out from such sums. None where nothing has a number.
+    fn figure(&self, subject: &str, rows: &[usize], path: &str) -> Option<f64> {
+        let Some(name) = path.strip_prefix('=') else {
+            let mut numbers = rows.iter().filter_map(|&r| self.db.value(subject, r, path).parse::<f64>().ok()).peekable();
+            numbers.peek()?;
+            return Some(numbers.sum());
+        };
+        let figure = self.def.figures.get(name)?;
+        let all = |paths: &[String]| {
+            let found: Vec<f64> = paths.iter().filter_map(|p| self.figure(subject, rows, p)).collect();
+            (!found.is_empty()).then(|| found.iter().sum::<f64>())
+        };
+        if figure.per.is_empty() {
+            let (more, less) = (all(&figure.add), all(&figure.less));
+            // What is taken away from something unknown, or is unknown itself, leaves no difference to print.
+            return if figure.less.is_empty() { more } else { Some(more? - less?) };
+        }
+        let (of, per) = (all(&figure.of)?, all(&figure.per)?);
+        (per != 0.).then(|| of / per)
+    }
+
+    fn row(&mut self, subject: &str, row: &Row, records: &[usize]) {
         let (def, db) = (self.def, self.db);
         let page = def.width;
         if let Some(h) = row.blank {
@@ -504,10 +816,9 @@ impl Writer<'_> {
             self.tables.push(format!("{}{body}   </TR>\r\n", open(row.g + w)));
             return;
         }
-        let subject = def.subject.as_str();
         let first = records.first().copied();
         let depth = match (&def.indent, first) {
-            (Some(path), Some(r)) => db.value(subject, r, path).parse::<u32>().unwrap_or(0),
+            (Some(path), Some(r)) if subject == def.subject => db.value(subject, r, path).parse::<u32>().unwrap_or(0),
             _ => 0,
         };
         let mut body = String::new();
@@ -523,13 +834,16 @@ impl Writer<'_> {
                     _ => String::new(),
                 }
             } else if let Some(path) = &cell.f {
-                first.map(|r| self.format(path, &db.value(subject, r, path))).unwrap_or_default()
+                first.map(|r| self.format(path, &self.value(subject, r, path))).unwrap_or_default()
             } else if let Some(path) = &cell.sum {
                 if matches!(def.formats.get(leaf(path)), Some(Format::Named(k)) if k == "per_day") {
                     "---".to_owned()
                 } else {
-                    let total: f64 = records.iter().filter_map(|&r| db.value(subject, r, path).parse::<f64>().ok()).sum();
-                    self.format(path, &total.to_string())
+                    match self.figure(subject, records, path) {
+                        Some(total) => self.format(path, &total.to_string()),
+                        None if path.starts_with('=') => String::new(),
+                        None => self.format(path, "0"),
+                    }
                 }
             } else {
                 String::new()
@@ -626,14 +940,19 @@ mod tests {
     #[test]
     fn every_definition_in_the_catalog_reads() {
         let entries = entries().unwrap();
-        let mut runnable = 0;
-        for e in &entries {
-            if e.definition.is_some() {
-                definition(&entries, &e.id).unwrap();
-                runnable += 1;
+        for e in entries.iter().filter(|e| e.definition.is_some()) {
+            let (_, def) = definition(entries, &e.id).unwrap();
+            // A figure a cell names is one the definition has.
+            let text = e.definition.as_ref().unwrap().to_string();
+            for (at, _) in text.match_indices("\"=") {
+                let name: String = text[at + 2..].chars().take_while(|c| *c != '"').collect();
+                assert!(def.figures.contains_key(&name), "{}: no figure {name}", e.id);
             }
         }
-        assert_eq!(runnable, 13, "the reports the standard outputs were captured for (and RA-03, built from RA-02's change)");
+        let count = |own| entries.iter().filter(|e| e.definition.is_some() && e.own == own).count();
+        assert_eq!((count(true), count(false)), (84, 13), "13 follow the standard outputs (RA-03 from RA-02's change), the rest are SAM's");
+        assert_eq!(needs("RL-01").unwrap(), Needs { tables: ["SAMLOAD".to_owned()].into(), loading: Some("day".into()) });
+        assert_eq!(needs("RS-01").unwrap(), Needs::default());
         assert!(catalog().unwrap().iter().any(|r| r.id == "RS-01" && r.group == ["Project Office", "Resources"] && r.runnable));
     }
 

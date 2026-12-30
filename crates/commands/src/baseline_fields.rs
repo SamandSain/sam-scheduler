@@ -23,7 +23,7 @@ pub use count_summary_fields::{ActivityCountPopulation, ActivityCountScope};
 pub use finance_detail_fields::currency_rows;
 pub use report_service_detail_fields::{service_definition_row, service_run_row, shared_view_row};
 pub use risk_issue_fields::IssueOrigin;
-pub(crate) use projection::{activity_estimates, schedule_percents, summary_values};
+pub(crate) use projection::{activity_estimates, planned_shares, schedule_percents, summary_values};
 use sam_domain::{
     baselines::BaselineSlot,
     dated_costs::ExactMoney,

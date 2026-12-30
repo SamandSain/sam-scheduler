@@ -330,6 +330,8 @@ pub struct App {
     pub(crate) following_link: Option<crate::share_ui::Following>,
     pub(crate) visited: Option<String>,
     pub layout_preview: Option<sam_domain::layouts::ActivityLayout>,
+    /// Whether the open project came from a file of Microsoft Project, by the fingerprint of the file it keeps (layouts.rs).
+    pub(crate) project_origin: std::cell::RefCell<Option<(String, bool)>>,
     /// The Projects window's chart as View > Bars or Time Scale last applied it there; None: the shown
     /// Projects layout's chart, else the standard.
     pub projects_chart_preview: Option<sam_domain::projects_chart::ProjectsChart>,
@@ -527,6 +529,7 @@ impl App {
             exercises: Default::default(),
             progress_links: Default::default(),
             layout_preview: None,
+            project_origin: Default::default(),
             projects_chart_preview: None,
             quick_find: String::new(),
             schedule_view: Default::default(),
@@ -828,6 +831,7 @@ impl App {
         }
     }
     pub fn refresh_rows(&mut self) {
+        self.sign_prints();
         let probe = crate::probe::span("refresh: selection check");
         if let Some(session) = &self.session {
             if !self.selected_activities.is_empty() {

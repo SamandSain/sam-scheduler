@@ -9582,6 +9582,9 @@ Put up by
 Yours
 مال شما
 
+Together with
+همراه با
+
 Handed in
 تحویل‌شده
 
@@ -9590,6 +9593,24 @@ Student
 
 Different
 متفاوت
+
+In Group
+در گروه
+
+Can Send Links
+اجازهٔ فرستادن پیوند
+
+Who
+چه کسی
+
+When
+چه زمانی
+
+Saves
+ذخیره‌ها
+
+Changes
+تغییرات
 
 What
 چه چیزی
@@ -9605,6 +9626,9 @@ Not started
 
 Handed in {}
 تحویل داده شد {}
+
+The whole class
+همهٔ کلاس
 
 not started
 شروع‌نشده
@@ -9684,6 +9708,12 @@ Pick somebody who has started.
 Opens what this person works on. You can look, comment, and work in it together
 آنچه این فرد روی آن کار می‌کند باز می‌شود. می‌توانید نگاه کنید، نظر بدهید و با هم روی آن کار کنید
 
+&Who Did What
+چه کسی چه کرد
+
+Each person's changes in this schedule, in the order they were saved
+تغییرات هر شخص در این برنامهٔ زمان‌بندی، به ترتیب ذخیره شدن
+
 &Export to Excel
 خروجی Excel
 
@@ -9693,8 +9723,77 @@ There is nothing to export yet.
 &Refresh
 تازه‌سازی
 
+Group {}
+گروه شمارهٔ {}
+
 Export to Excel
 خروجی Excel
+
+Who works together?
+چه کسانی با هم کار می‌کنند؟
+
+Somebody has started it, so this stays.
+کسی شروع کرده است، پس این همین‌طور می‌ماند.
+
+The class could not be read.
+کلاس خوانده نشد.
+
+Reading the class…
+در حال خواندن کلاس…
+
+Everybody
+همه
+
+Alone
+تنها
+
+Group of {}
+گروه {}
+
+{} can send links
+{} می‌تواند پیوند بفرستد
+
+&Mix
+درهم‌آمیختن
+
+Everybody has started already.
+همه شروع کرده‌اند.
+
+Makes the groups by chance, from everybody who has not started
+از میان همهٔ کسانی که شروع نکرده‌اند گروه‌ها را تصادفی می‌سازد
+
+People
+نفر
+
+Links for &None
+پیوند برای هیچ‌کس
+
+Links for &All
+پیوند برای همه
+
+Who may share their work by link, by email or by phone. This is for every exercise
+چه کسی می‌تواند کارش را با پیوند، ایمیل یا تلفن هم‌رسانی کند. این برای همهٔ تمرین‌هاست
+
+Students may make projects of their own, beside the exercises
+دانشجویان می‌توانند در کنار تمرین‌ها پروژه‌های خودشان را بسازند
+
+Changes by
+تغییرات از
+
+The changes could not be read.
+تغییرات خوانده نشد.
+
+Reading who did what…
+در حال خواندن این‌که چه کسی چه کرد…
+
+Nothing is changed yet.
+هنوز چیزی تغییر نکرده است.
+
+nothing
+هیچ
+
+{} and {} more
+{} و {} مورد دیگر
 
 Has worked on it since. What was handed in counts.
 پس از آن هم روی آن کار کرده است. آنچه تحویل داده شده حساب می‌شود.
@@ -9729,6 +9828,12 @@ Pick an exercise.
 This exercise is closed.
 این تمرین بسته شده است.
 
+Opens the schedule the whole class works in
+برنامه‌ای را که همهٔ کلاس در آن کار می‌کند باز می‌کند
+
+Opens the schedule your group works in
+برنامه‌ای را که گروه شما در آن کار می‌کند باز می‌کند
+
 Makes your own copy and opens it
 کپی خودتان را می‌سازد و باز می‌کند
 
@@ -9753,6 +9858,12 @@ Your teacher sees it as it is saved now. You can hand it in again later
 Who handed in, and what is different from your answer
 چه کسی تحویل داده و چه چیزی با پاسخ شما متفاوت است
 
+&Groups...
+گروه‌ها...
+
+Alone, in groups or all together, and who may send links
+تنها، گروهی یا همه با هم، و این‌که چه کسی پیوند بفرستد
+
 &New...
 جدید...
 
@@ -9776,6 +9887,9 @@ Re&move...
 
 Class
 کلاس
+
+Last saved
+آخرین ذخیره
 
 Hand In
 تحویل
@@ -11376,9 +11490,6 @@ Include
 Item
 مورد
 
-Changes
-تغییرات
-
 Include {} {}
 شامل شدن {} {}
 
@@ -12126,6 +12237,12 @@ Exercises for a class
 On a SAM server where people open only their own projects, an administrator is the teacher and everybody else with an editor place is the class. Exercises are in Open Project, and at the right end of the menu bar beside History.\n\nThe teacher chooses New, gives the exercise a name and picks the project the class starts from. The answer is a project the teacher finished; the class never sees it. Stop Handing In closes an exercise, and Remove takes it off the list. Either way the class keeps its projects.\n\nEach student chooses Start, which makes a copy of their own and opens it, works on it as on any project, and presses Hand In. The version saved at that moment counts. Working on and handing in again is possible while the exercise is open.\n\nResults lists the class: who handed in and when, when their project finishes, and what is different from the answer. An activity is matched by its name, or by its ID when the names differ, so it does not matter in what order somebody typed them. Compared are activities, relationships and lags, durations, constraints, calendars, activity types, resource assignments, progress, WBS places, names, and the project's start, data date and must finish date. Pick a student to see each difference. Open Copy opens their project. Export to Excel writes the class and every difference to a workbook.
 روی سرور SAM که افراد فقط پروژه‌های خودشان را باز می‌کنند، مدیر مدرس است و هر کس دیگری با جایگاه ویرایشگر، کلاس است. تمرین‌ها در باز کردن پروژه و در انتهای راست نوار منو کنار تاریخچه هستند.\n\nمدرس جدید را انتخاب می‌کند، برای تمرین نامی می‌گذارد و پروژه‌ای را که کلاس از آن شروع می‌کند برمی‌گزیند. پاسخ، پروژه‌ای است که مدرس تمام کرده است؛ کلاس هرگز آن را نمی‌بیند. توقف تحویل گرفتن تمرین را می‌بندد و برداشتن آن را از فهرست خارج می‌کند. در هر دو حالت کلاس پروژه‌های خود را نگه می‌دارد.\n\nهر دانشجو شروع را انتخاب می‌کند که کپی خودش را می‌سازد و باز می‌کند، مانند هر پروژه‌ای روی آن کار می‌کند و تحویل را می‌زند. نسخه ذخیره‌شده در همان لحظه حساب می‌شود. تا وقتی تمرین باز است می‌توان ادامه داد و دوباره تحویل داد.\n\nنتایج، کلاس را فهرست می‌کند: چه کسی و چه زمانی تحویل داده، پروژه‌اش کی تمام می‌شود و چه چیزی با پاسخ متفاوت است. فعالیت بر اساس نامش، یا وقتی نام‌ها متفاوت‌اند بر اساس شناسه‌اش، تطبیق داده می‌شود، پس ترتیبی که کسی آن‌ها را تایپ کرده مهم نیست. فعالیت‌ها، روابط و لگ‌ها، مدت‌ها، قیدها، تقویم‌ها، نوع فعالیت‌ها، تخصیص منابع، پیشرفت، جایگاه‌ها در WBS، نام‌ها، و شروع پروژه، تاریخ داده‌ها و تاریخ «باید پایان یابد تا» مقایسه می‌شوند. برای دیدن هر تفاوت، دانشجویی را انتخاب کنید. باز کردن کپی پروژه او را باز می‌کند. خروجی Excel کلاس و همه تفاوت‌ها را در کارپوشه‌ای می‌نویسد.
 
+Groups in a class
+گروه‌ها در یک کلاس
+
+Groups, in the Exercises window, decides how the class works on the exercise you picked. Alone: everybody gets a copy of their own. In groups: each group has one copy, which all of its people open and change at the same time; whoever is in no group works alone. Everybody: the whole class works in one copy. Once somebody has started, this stays, but you can still move people to another group; they leave the old copy at once.\n\nMix makes the groups by chance from everybody who has not started; People says how many are in one. One person hands in for the whole group, and Results shows it for each of them.\n\nCan Send Links says who may share their work with somebody outside the class, by link, by email or by phone. At first nobody may, and it holds for every exercise. Taking it back stops the links that were sent. The box at the bottom lets the students make projects of their own.\n\nWho Did What, in Results, lists each person's changes in a copy, in the order they were saved. What is made in the class says so, with the school and the course, on every print and in every file.
+«گروه‌ها» در پنجرهٔ تمرین‌ها تعیین می‌کند کلاس چگونه روی تمرین انتخاب‌شده کار کند. تنها: هر کس نسخهٔ خودش را می‌گیرد. گروهی: هر گروه یک نسخه دارد که همهٔ اعضایش هم‌زمان آن را باز می‌کنند و تغییر می‌دهند؛ هر کس در گروهی نباشد تنها کار می‌کند. همه: همهٔ کلاس در یک نسخه کار می‌کند. وقتی کسی شروع کرد، این همین‌طور می‌ماند، ولی هنوز می‌توانید افراد را به گروه دیگری ببرید؛ آن‌ها بی‌درنگ از نسخهٔ پیشین بیرون می‌آیند.\n\n«درهم‌آمیختن» از میان همهٔ کسانی که شروع نکرده‌اند گروه‌ها را تصادفی می‌سازد؛ «نفر» می‌گوید در هر گروه چند نفر باشند. یک نفر از طرف همهٔ گروه تحویل می‌دهد و «نتایج» آن را برای هر یک نشان می‌دهد.\n\n«اجازهٔ فرستادن پیوند» می‌گوید چه کسی می‌تواند کارش را با پیوند، ایمیل یا تلفن با کسی بیرون از کلاس هم‌رسانی کند. در آغاز هیچ‌کس نمی‌تواند و این برای همهٔ تمرین‌هاست. اگر آن را پس بگیرید، پیوندهای فرستاده‌شده از کار می‌افتند. کادر پایین به دانشجویان اجازه می‌دهد پروژه‌های خودشان را بسازند.\n\n«چه کسی چه کرد» در نتایج، تغییرات هر شخص را در یک نسخه به ترتیب ذخیره شدن فهرست می‌کند. آنچه در کلاس ساخته می‌شود، نام مدرسه و درس را در هر چاپ و هر فایل با خود دارد.
+
 History of a shared project
 تاریخچه پروژه مشترک
 
@@ -12782,15 +12899,6 @@ Shows what would change first
 
 Opens it to look at, print or export. Nothing in it can be changed
 آن را برای مشاهده، چاپ یا خروجی گرفتن باز می‌کند. چیزی در آن قابل تغییر نیست
-
-Everybody
-همه
-
-When
-چه زمانی
-
-Who
-چه کسی
 
 Reading what changed…
 در حال خواندن تغییرات…
@@ -14175,9 +14283,6 @@ Attachments
 Activity Network Options
 گزینه‌های شبکه فعالیت‌ها
 
-Classic Schedule Layout
-چیدمان زمان‌بندی کلاسیک
-
 Curtains shade a span of dates on the Gantt chart; text attachments place a note at a date on an activity's row. OK or Apply shows them; Layout > Save keeps them with the layout.
 پرده‌ها بازه‌ای از تاریخ‌ها را روی نمودار گانت سایه می‌زنند؛ پیوست‌های متنی یادداشتی را در یک تاریخ روی ردیف فعالیت می‌گذارند. «تأیید» یا «اعمال» آن‌ها را نشان می‌دهد؛ چیدمان > ذخیره آن‌ها را همراه چیدمان نگه می‌دارد.
 
@@ -14310,6 +14415,9 @@ Dangling Start
 Dangling Finish
 پایان آویزان
 
+Classic Schedule Layout
+چیدمان زمان‌بندی کلاسیک
+
 The last Schedule did not calculate the longest path, so the Longest Path filter and column show nothing. Choose Longest Path under Define critical activities as in Tools > Schedule > Options..., then Schedule.
 آخرین زمان‌بندی طولانی‌ترین مسیر را محاسبه نکرد، پس فیلتر و ستون «طولانی‌ترین مسیر» چیزی نشان نمی‌دهند. در ابزارها > زمان‌بندی > گزینه‌ها... زیر «تعریف فعالیت‌های بحرانی به‌صورت»، «طولانی‌ترین مسیر» را انتخاب و سپس زمان‌بندی کنید.
 
@@ -14333,9 +14441,6 @@ Layout:
 
 Opened from the server, not saved in the project
 باز شده از سرور، ذخیره‌نشده در پروژه
-
-Built-in: Classic schedule
-داخلی: زمان‌بندی کلاسیک
 
 Discard preview
 کنار گذاشتن پیش‌نمایش
@@ -17841,6 +17946,24 @@ A page is too short for one row at this scale; lower the scale or the margins.
 The margins, header and footer leave less than one inch of paper to print on.
 حاشیه‌ها، سرصفحه و پاصفحه کمتر از یک اینچ کاغذ برای چاپ باقی می‌گذارند.
 
+Task
+کار
+
+Milestone
+مایلستون
+
+Summary
+خلاصه
+
+Project Summary
+خلاصه پروژه
+
+Progress
+پیشرفت
+
+Deadline
+مهلت
+
 Page [page_number] of [total_pages]
 صفحه [page_number] از [total_pages]
 
@@ -21075,9 +21198,6 @@ Every change ({})
 Comparison chart (grey original, blue revised)
 نمودار مقایسه (خاکستری اصلی، آبی بازنگری‌شده)
 
-Milestone
-مایلستون
-
 Revised
 بازنگری‌شده
 
@@ -22454,6 +22574,12 @@ Kept by the shared server.
 
 Set by the Activity Critical Path view; not typed in.
 نمای «مسیر بحرانی فعالیت» آن را تعیین می‌کند؛ دستی وارد نمی‌شود.
+
+Signs of what the activity holds: finished, a constraint, a note.
+نشانه‌های آنچه فعالیت دارد: پایان‌یافته، قید، یادداشت.
+
+A Mandatory Start or Finish holds an activity's dates whatever its links say. Set it in Activity Details, Status.
+شروع الزامی یا پایان الزامی تاریخ‌های فعالیت را، هرچه پیوندهایش بگویند، ثابت نگه می‌دارد. آن را در جزئیات فعالیت، وضعیت تعیین کنید.
 
 Resource feedback: read it in the Feedback tab.
 بازخورد منبع: آن را در برگه «بازخورد» بخوانید.
@@ -24375,9 +24501,6 @@ Turn this window off in Edit > User Preferences > Application.
 SAM could not find the address of the server this page came from. Reload the page.
 SAM نشانی سروری را که این صفحه از آن آمده پیدا نکرد. صفحه را دوباره بارگذاری کنید.
 
-Progress
-پیشرفت
-
 Revisions
 بازنگری‌ها
 
@@ -24434,9 +24557,6 @@ Driving activity
 
 All Windows
 همه پنجره‌ها
-
-Summary
-خلاصه
 
 The driving path stayed the same in every window.
 مسیر محرک در همه پنجره‌ها یکسان ماند.
@@ -25365,6 +25485,9 @@ This view is read-only.
 {} total
 جمع {}
 
+Auto Scheduled
+زمان‌بندی خودکار
+
 Expand group
 باز کردن گروه
 
@@ -25393,7 +25516,7 @@ The started activity has no actual start. Nothing was changed.
 فعالیت شروع‌شده شروع واقعی ندارد. چیزی تغییر نکرد.
 
 Only a Task Dependent activity or a milestone can be dragged on the Gantt. Nothing was changed.
-روی گانت فقط فعالیت Task Dependent یا مایلستون را می‌توان کشید. چیزی تغییر نکرد.
+روی گانت فقط فعالیت وابسته به کار یا مایلستون را می‌توان کشید. چیزی تغییر نکرد.
 
 The activity's calendar is unavailable. Nothing was changed.
 تقویم فعالیت در دسترس نیست. چیزی تغییر نکرد.
@@ -26211,6 +26334,18 @@ Toolbar > Main Menu
 Window tabs
 برگه‌های پنجره
 
+At the Beginning
+در ابتدا
+
+At the End
+در انتها
+
+Before the Bar
+پیش از میله
+
+After the Bar
+پس از میله
+
 Finish Milestone
 مایلستون پایان
 
@@ -26315,6 +26450,12 @@ No activities match Find.
 
 No activities to show.
 فعالیتی برای نمایش نیست.
+
+1 day
+1 روز
+
+{} days
+{} روز
 
 Scroll tabs left
 پیمایش برگه‌ها به چپ
@@ -26458,7 +26599,7 @@ Activity/duration type changes require Preview and Commit: use workspace preview
 تغییر نوع فعالیت/مدت به پیش‌نمایش و ثبت نیاز دارد: از workspace preview-resources / commit-resources (یا lan preview-resources / commit-resources) استفاده کنید
 
 Choose Task Dependent or Resource Dependent with Fixed Duration and Units, Fixed Units, Fixed Duration and Units/Time or Fixed Units/Time
-Task Dependent یا Resource Dependent را با «مدت و واحدهای ثابت»، «واحدهای ثابت»، «مدت و واحد در زمان ثابت» یا «واحد در زمان ثابت» انتخاب کنید
+وابسته به کار یا وابسته به منبع را با «مدت و واحدهای ثابت»، «واحدهای ثابت»، «مدت و واحد در زمان ثابت» یا «واحد در زمان ثابت» انتخاب کنید
 
 Units exceed exact arithmetic range
 واحدها از محدوده حساب دقیق فراتر رفته‌اند
@@ -26836,7 +26977,7 @@ Date identified
 تاریخ شناسایی
 
 Apply Actuals does not progress a milestone unless it is set to Auto Compute Actuals (source leaves it Not Started otherwise; Update Progress finishes any due milestone). Apply Actuals sets progress from the last calculated dates up to the new Data Date: an activity due before it is Started (or Advanced, if already started) with the working time left after the date as Remaining Duration, or Finished at its planned finish; assignment hours move from remaining to actual by the same share, and expenses accrue by their accrual type (all at the start, nothing until the finish, or the same share when uniform). It does not read timesheets, costs or units by percent, leaves Level of Effort and WBS Summary activities to the Schedule that follows (on the source rules it sets their progress, dates and summary durations from their links and members; SAM's own rules do not calculate them, so they are skipped there), skips Resource Dependent activities, and refuses (naming the activity, writing nothing) anything the progress route refuses.
-«اعمال مقادیر واقعی» برای مایلستون پیشرفت ثبت نمی‌کند مگر اینکه روی «محاسبه خودکار مقادیر واقعی» تنظیم شده باشد (در غیر این صورت مبدأ آن را «شروع‌نشده» می‌گذارد؛ «به‌روزرسانی پیشرفت» هر مایلستون موعدرسیده را تمام می‌کند). «اعمال مقادیر واقعی» پیشرفت را از آخرین تاریخ‌های محاسبه‌شده تا تاریخ داده‌های جدید تعیین می‌کند: فعالیتی که موعدش پیش از آن است «شروع‌شده» (یا اگر از قبل شروع شده، «پیشرفته») می‌شود و زمان کاری باقی‌مانده پس از آن تاریخ به عنوان مدت باقی‌مانده در نظر گرفته می‌شود، یا در پایان برنامه‌ریزی‌شده «پایان‌یافته» می‌شود؛ ساعت‌های تخصیص به همان نسبت از باقی‌مانده به واقعی منتقل می‌شوند و هزینه‌های جانبی بر اساس نوع تعلق خود تحقق می‌یابند (همه در شروع، هیچ تا پایان، یا در حالت یکنواخت به همان نسبت). برگه‌های ساعت کار، هزینه‌ها یا واحدها را بر اساس درصد نمی‌خواند، فعالیت‌های سطح تلاش و خلاصه WBS را به زمان‌بندی بعدی می‌سپارد (در قواعد مبدأ، پیشرفت، تاریخ‌ها و مدت‌های خلاصه آن‌ها را از روابط و اعضایشان تعیین می‌کند؛ قواعد داخلی SAM آن‌ها را محاسبه نمی‌کند، بنابراین آنجا رد می‌شوند)، فعالیت‌های Resource Dependent را رد می‌کند و هر آنچه مسیر پیشرفت نپذیرد، نمی‌پذیرد (نام فعالیت را می‌گوید و چیزی نمی‌نویسد).
+«اعمال مقادیر واقعی» برای مایلستون پیشرفت ثبت نمی‌کند مگر اینکه روی «محاسبه خودکار مقادیر واقعی» تنظیم شده باشد (در غیر این صورت مبدأ آن را «شروع‌نشده» می‌گذارد؛ «به‌روزرسانی پیشرفت» هر مایلستون موعدرسیده را تمام می‌کند). «اعمال مقادیر واقعی» پیشرفت را از آخرین تاریخ‌های محاسبه‌شده تا تاریخ داده‌های جدید تعیین می‌کند: فعالیتی که موعدش پیش از آن است «شروع‌شده» (یا اگر از قبل شروع شده، «پیشرفته») می‌شود و زمان کاری باقی‌مانده پس از آن تاریخ به عنوان مدت باقی‌مانده در نظر گرفته می‌شود، یا در پایان برنامه‌ریزی‌شده «پایان‌یافته» می‌شود؛ ساعت‌های تخصیص به همان نسبت از باقی‌مانده به واقعی منتقل می‌شوند و هزینه‌های جانبی بر اساس نوع تعلق خود تحقق می‌یابند (همه در شروع، هیچ تا پایان، یا در حالت یکنواخت به همان نسبت). برگه‌های ساعت کار، هزینه‌ها یا واحدها را بر اساس درصد نمی‌خواند، فعالیت‌های سطح تلاش و خلاصه WBS را به زمان‌بندی بعدی می‌سپارد (در قواعد مبدأ، پیشرفت، تاریخ‌ها و مدت‌های خلاصه آن‌ها را از روابط و اعضایشان تعیین می‌کند؛ قواعد داخلی SAM آن‌ها را محاسبه نمی‌کند، بنابراین آنجا رد می‌شوند)، فعالیت‌های وابسته به منبع را رد می‌کند و هر آنچه مسیر پیشرفت نپذیرد، نمی‌پذیرد (نام فعالیت را می‌گوید و چیزی نمی‌نویسد).
 
 Invalid date {}; use YYYY-MM-DD HH:MM
 تاریخ نامعتبر {}؛ از YYYY-MM-DD HH:MM استفاده کنید
@@ -26878,10 +27019,10 @@ WBS Summary: not written here; scheduling at the new Data Date recalculates its 
 خلاصه WBS: اینجا نوشته نمی‌شود؛ زمان‌بندی در تاریخ داده‌های جدید وضعیت، تاریخ‌ها و مدت آن را از اعضایش دوباره محاسبه می‌کند
 
 Resource Dependent: enter its assignments' actual and remaining units with assignment progress; scheduling at the new Data Date then places their remaining work from the Data Date on each resource calendar
-Resource Dependent: واحدهای واقعی و باقی‌مانده تخصیص‌های آن را با پیشرفت تخصیص وارد کنید؛ سپس زمان‌بندی در تاریخ داده‌های جدید کار باقی‌مانده آن‌ها را از تاریخ داده‌ها روی تقویم هر منبع قرار می‌دهد
+وابسته به منبع: واحدهای واقعی و باقی‌مانده تخصیص‌های آن را با پیشرفت تخصیص وارد کنید؛ سپس زمان‌بندی در تاریخ داده‌های جدید کار باقی‌مانده آن‌ها را از تاریخ داده‌ها روی تقویم هر منبع قرار می‌دهد
 
 Resource Dependent: its dates follow its assignments; Apply Actuals does not progress it
-Resource Dependent: تاریخ‌هایش تابع تخصیص‌هایش است؛ «اعمال مقادیر واقعی» برای آن پیشرفت ثبت نمی‌کند
+وابسته به منبع: تاریخ‌هایش تابع تخصیص‌هایش است؛ «اعمال مقادیر واقعی» برای آن پیشرفت ثبت نمی‌کند
 
 Milestone: Apply Actuals does not progress it unless it is set to Auto Compute Actuals (Update Progress finishes a due milestone)
 مایلستون: «اعمال مقادیر واقعی» برای آن پیشرفت ثبت نمی‌کند مگر روی «محاسبه خودکار مقادیر واقعی» تنظیم شده باشد («به‌روزرسانی پیشرفت» مایلستون موعدرسیده را تمام می‌کند)
@@ -26998,13 +27139,13 @@ Invalid assignment
 تخصیص نامعتبر
 
 Resource Dependent Schedule accepts local documents only; retained source schedule is unchanged. The assignments and resource calendars that set a Resource Dependent activity's dates stay untyped in the retained source file. Copy them into an editable project with the reviewed resource copy (workspace prepare-resource-copy, then apply-resource-copy) and schedule that project
-زمان‌بندی Resource Dependent فقط سندهای محلی را می‌پذیرد؛ برنامه زمان‌بندی مبدأ نگه‌داشته‌شده تغییر نمی‌کند. تخصیص‌ها و تقویم‌های منبعی که تاریخ‌های فعالیت Resource Dependent را تعیین می‌کنند، در فایل مبدأ نگه‌داشته‌شده بدون نوع می‌مانند. آن‌ها را با کپی منبع بازبینی‌شده (workspace prepare-resource-copy، سپس apply-resource-copy) در یک پروژه قابل ویرایش کپی و آن پروژه را زمان‌بندی کنید
+زمان‌بندی وابسته به منبع فقط سندهای محلی را می‌پذیرد؛ برنامه زمان‌بندی مبدأ نگه‌داشته‌شده تغییر نمی‌کند. تخصیص‌ها و تقویم‌های منبعی که تاریخ‌های فعالیت وابسته به منبع را تعیین می‌کنند، در فایل مبدأ نگه‌داشته‌شده بدون نوع می‌مانند. آن‌ها را با کپی منبع بازبینی‌شده (workspace prepare-resource-copy، سپس apply-resource-copy) در یک پروژه قابل ویرایش کپی و آن پروژه را زمان‌بندی کنید
 
 Clear manual assignment distributions explicitly before editing assignment inputs; no automatic respread or plan removal
 پیش از ویرایش ورودی‌های تخصیص، توزیع‌های دستی تخصیص را صریحاً پاک کنید؛ توزیع مجدد یا حذف برنامه خودکار انجام نمی‌شود
 
 Local hour assignments support Task Dependent or Resource Dependent Fixed Units/Time inputs only; Schedule support is separate
-تخصیص‌های ساعتی محلی فقط ورودی Task Dependent یا Resource Dependent با واحد در زمان ثابت را پشتیبانی می‌کنند؛ پشتیبانی زمان‌بندی جداست
+تخصیص‌های ساعتی محلی فقط ورودی وابسته به کار یا وابسته به منبع با واحد در زمان ثابت را پشتیبانی می‌کنند؛ پشتیبانی زمان‌بندی جداست
 
 Activity {} has duplicate local resource assignments
 فعالیت {} تخصیص‌های منبع محلی تکراری دارد
@@ -27016,7 +27157,7 @@ Material quantities require a unit of measure; local assignments support Labor a
 مقادیر مصالح به واحد اندازه‌گیری نیاز دارند؛ تخصیص‌های محلی فقط ساعت نیروی انسانی و غیرانسانی را پشتیبانی می‌کنند
 
 Local hour assignments support Task Dependent or Resource Dependent inputs only; Schedule support is separate
-تخصیص‌های ساعتی محلی فقط ورودی Task Dependent یا Resource Dependent را پشتیبانی می‌کنند؛ پشتیبانی زمان‌بندی جداست
+تخصیص‌های ساعتی محلی فقط ورودی وابسته به کار یا وابسته به منبع را پشتیبانی می‌کنند؛ پشتیبانی زمان‌بندی جداست
 
 Use Edit progress to enter all assignment actual and remaining hours together; estimate editing requires Not Started
 برای وارد کردن هم‌زمان همه ساعت‌های واقعی و باقی‌مانده تخصیص‌ها «ویرایش پیشرفت» را به کار ببرید؛ ویرایش برآورد به «شروع‌نشده» نیاز دارد
@@ -27040,7 +27181,7 @@ Resource is already assigned to this activity
 منبع از قبل به این فعالیت تخصیص یافته است
 
 A Resource Dependent activity needs at least one driving assignment; make another assignment drive first
-فعالیت Resource Dependent دست‌کم به یک تخصیص محرک نیاز دارد؛ ابتدا تخصیص دیگری را محرک کنید
+فعالیت وابسته به منبع دست‌کم به یک تخصیص محرک نیاز دارد؛ ابتدا تخصیص دیگری را محرک کنید
 
 This duration type recalculates the activity Duration when Units/Time change; with several assignments change Original Duration instead
 این نوع مدت با تغییر واحد در زمان، مدت فعالیت را دوباره محاسبه می‌کند؛ در صورت چند تخصیص، به جای آن مدت اولیه را تغییر دهید
@@ -28836,6 +28977,12 @@ The historical project baseline reference is missing
 Unknown baseline snapshot ID {}: this project has no baseline with that ID. workspace baselines DB PROJECT_ID lists them.
 شناسه اسنپ‌شات خط مبنای ناشناخته {}: این پروژه خط مبنایی با این شناسه ندارد. فرمان workspace baselines DB PROJECT_ID آن‌ها را فهرست می‌کند.
 
+To {}
+به {}
+
+This report lists the people of a company's server and their rights. Open a shared project first.
+این گزارش افراد سرور یک شرکت و دسترسی‌های آن‌ها را فهرست می‌کند. ابتدا یک پروژه مشترک را باز کنید.
+
 Source project revision or identity changed. Preview the copy again.
 بازنگری یا هویت پروژه مبدأ تغییر کرده است. دوباره کپی را پیش‌نمایش کنید.
 
@@ -29574,9 +29721,6 @@ No relationship drives {}: {}
 {} is driven by {} through {}
 محرک {}، {} از مسیر {} است
 
-{} and {} more
-{} و {} مورد دیگر
-
 {}, and it {}
 {}، و آن {}
 
@@ -30144,6 +30288,18 @@ The template catalog exceeds 1,000 entries or 4 MiB.
 Template revisions exhausted.
 شماره‌های بازنگری الگو تمام شده است.
 
+In groups
+گروهی
+
+Made in class at {}
+ساخته‌شده در کلاس: {}
+
+Made in class at {}: {}
+ساخته‌شده در کلاس: {}، {}
+
+Made in class
+ساخته‌شده در کلاس
+
 1 relationship
 1 رابطه
 
@@ -30197,9 +30353,6 @@ Template revisions exhausted.
 
 {} project dates
 {} تاریخ پروژه
-
-nothing
-هیچ
 
 Physical % Complete
 درصد پیشرفت فیزیکی
@@ -30902,6 +31055,9 @@ Find must be at most 256 bytes without control characters
 
 Calculation is stale; reopen or schedule before reporting
 محاسبه قدیمی است؛ پیش از گزارش دوباره باز کنید یا زمان‌بندی کنید
+
+Manually Scheduled
+زمان‌بندی دستی
 
 Local Activities layout; inputs, explicit actuals and ordinary independent CPM. Accepted leveling and baseline comparison are excluded. No layout or calculation parity claim.
 چیدمان محلی فعالیت‌ها؛ ورودی‌ها، مقادیر واقعی صریح و CPM معمولی مستقل. تسطیح پذیرفته‌شده و مقایسه با خط مبنا کنار گذاشته شده‌اند. ادعایی درباره همسانی چیدمان یا محاسبه نیست.
@@ -32024,9 +32180,6 @@ Notice given {}
 
 Calculated by SAM on a copy; the update was never changed
 محاسبه‌شده توسط SAM روی یک کپی؛ به‌روزرسانی هرگز تغییر نکرد
-
-{} days
-{} روز
 
 of {} days added
 از {} روز افزوده‌شده
@@ -36165,11 +36318,26 @@ Trace Logic shows 0 to {} levels each way
 Total Float <= {} h
 شناوری کل <= {} ساعت
 
-Predecessors {}
-پیش‌نیازها {}
+Trace Logic: {}
+ردیابی منطق: {}
 
-Successors {}
-پس‌نیازها {}
+{} predecessor levels, {} successor levels
+{} سطح پیش‌نیاز، {} سطح پس‌نیاز
+
+Critical: {}
+بحرانی: {}
+
+Results: {}
+نتایج: {}
+
+Predecessors, level {}
+پیش‌نیازها، سطح {}
+
+Successors, level {}
+پس‌نیازها، سطح {}
+
+Lag (h)
+لگ (ساعت)
 
 Trace Logic for {} in {} ({} predecessor and {} successor levels; critical: {}; results {})\n
 ردیابی منطق برای {} در {} ({} سطح پیش‌نیاز و {} سطح پس‌نیاز؛ بحرانی: {}؛ نتایج {})\n
@@ -39834,6 +40002,12 @@ Budgeted Total Cost
 Schedule % Complete
 درصد پیشرفت برنامه زمان‌بندی
 
+Indicators
+نشانگرها
+
+Task Mode
+حالت فعالیت
+
 Remaining Duration (h)
 مدت باقی‌مانده (ساعت)
 
@@ -40082,6 +40256,9 @@ Added bar 4
 
 No label
 بدون برچسب
+
+Start, Day and Month
+شروع، روز و ماه
 
 Above
 بالا
@@ -42242,6 +42419,12 @@ Stored summaries enter a project only through the reviewed summarization workflo
 
 Recovery would change the stored summary; use the reviewed summarization workflow. Nothing was changed
 بازیابی خلاصه ذخیره‌شده را تغییر می‌دهد؛ از روند بررسی‌شده خلاصه‌سازی استفاده کنید. چیزی تغییر نکرد
+
+Task Name
+نام فعالیت
+
+Resource Names
+نام منابع
 
 The file is saved as UTF-16 but is cut off in the middle of a character. Save it again as UTF-8.
 فایل به‌صورت UTF-16 ذخیره شده ولی در میانه یک نویسه بریده شده است. آن را دوباره به‌صورت UTF-8 ذخیره کنید.
@@ -45474,6 +45657,9 @@ The returned project has a different ID.
 Schedule rules cannot change at offline check-in. Review the conversion on the shared project.
 قواعد زمان‌بندی هنگام تحویل دادن نسخه آفلاین نمی‌توانند تغییر کنند. تبدیل را روی پروژه مشترک بررسی کنید.
 
+This is part of a company's plan, and this is a class.
+این بخشی از طرح شرکت‌هاست و اینجا یک کلاس است.
+
 SAM_TRUSTED_PROXY must be {} (or not set), not {}.
 SAM_TRUSTED_PROXY باید {} باشد (یا تنظیم نشود)، نه {}.
 
@@ -45669,11 +45855,17 @@ A server holds at most {} exercises. Remove one first.
 This exercise is no longer there.
 این تمرین دیگر وجود ندارد.
 
+You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
+شما اینجا جایگاه بیننده دارید و تمرین با ویرایش انجام می‌شود. از استاد خود جایگاه ویرایشگر بخواهید.
+
 This is the copy you started.
 این نسخه‌ای است که شروع کرده‌اید.
 
-You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
-شما اینجا جایگاه بیننده دارید و تمرین با ویرایش انجام می‌شود. از استاد خود جایگاه ویرایشگر بخواهید.
+This is the schedule the whole class works in.
+این برنامه‌ای است که همهٔ کلاس در آن کار می‌کند.
+
+This is the schedule your group works in.
+این برنامه‌ای است که گروه شما در آن کار می‌کند.
 
 No Project ID is free for this copy.
 شناسه پروژه آزادی برای این نسخه وجود ندارد.
@@ -45681,11 +45873,20 @@ No Project ID is free for this copy.
 {} is yours to work on. Press Hand In when you are done.
 {} برای کار شماست. وقتی تمام شد «تحویل» را بزنید.
 
+{} is there for the whole class to work in, together.
+{} آماده است تا همهٔ کلاس با هم در آن کار کند.
+
+{} is there for your group to work in, together. One of you presses Hand In when you are done.
+{} آماده است تا گروه شما با هم در آن کار کند. وقتی تمام شد یکی از شما «تحویل» را می‌زند.
+
 This project is not an exercise of yours.
 این پروژه تمرین شما نیست.
 
 {} is closed. Ask {} to open it again.
 {} بسته است. از {} بخواهید دوباره آن را باز کند.
+
+This is handed in already, and nothing has changed since.
+این پیش‌تر تحویل شده و از آن زمان چیزی تغییر نکرده است.
 
 You handed this in already, and nothing has changed since.
 این را قبلاً تحویل داده‌اید و از آن زمان چیزی تغییر نکرده است.
@@ -45693,11 +45894,74 @@ You handed this in already, and nothing has changed since.
 Handed in again. {} sees this version now.
 دوباره تحویل شد. {} اکنون این نسخه را می‌بیند.
 
+Handed in for all of you. {} can see it now.
+از طرف همهٔ گروه تحویل شد. {} اکنون می‌تواند آن را ببیند.
+
 Handed in. {} can see it now.
 تحویل شد. {} اکنون می‌تواند آن را ببیند.
 
 It has no dates: press F9 to schedule it, then hand it in again.
 تاریخ ندارد: برای زمان‌بندی آن F9 را بزنید، سپس دوباره تحویلش دهید.
+
+Somebody has started {} already, so how the class works on it stays. Put it up as a new exercise to have it another way.
+کسی {} را شروع کرده است، پس شیوهٔ کار کلاس همین می‌ماند. برای شیوه‌ای دیگر، آن را به‌عنوان تمرین تازه بگذارید.
+
+Everybody gets a copy of their own.
+هر کس نسخهٔ خودش را می‌گیرد.
+
+Each group works in one schedule together. Whoever is in no group works alone.
+هر گروه با هم در یک برنامهٔ زمان‌بندی کار می‌کند. هر کس در گروهی نباشد تنها کار می‌کند.
+
+The whole class works in one schedule together.
+همهٔ کلاس با هم در یک برنامهٔ زمان‌بندی کار می‌کند.
+
+Choose In groups first.
+نخست «گروهی» را انتخاب کنید.
+
+A group has a number from 1 to {}.
+شمارهٔ گروه از ۱ تا {} است.
+
+That person is no longer in the class.
+این شخص دیگر در کلاس نیست.
+
+{} works alone.
+{} تنها کار می‌کند.
+
+{} is the only one in group {} so far.
+{} تاکنون تنها عضو گروه {} است.
+
+{} work in one schedule and hand in together.
+{} در یک برنامهٔ زمان‌بندی کار می‌کنند و با هم تحویل می‌دهند.
+
+A group has 2 to {} people.
+هر گروه ۲ تا {} نفر دارد.
+
+Everybody has started already, so there is nobody left to mix.
+همه شروع کرده‌اند و کسی برای درهم‌آمیختن نمانده است.
+
+An exercise has at most {} groups. Make them larger.
+هر تمرین حداکثر {} گروه دارد. گروه‌ها را بزرگ‌تر کنید.
+
+One group, by chance.
+یک گروه، تصادفی.
+
+{} groups, by chance.
+{} گروه، تصادفی.
+
+This is for the server of a class.
+این برای سرور یک کلاس است.
+
+{} can send links now.
+{} اکنون می‌تواند پیوند بفرستد.
+
+{} can no longer send links, and the ones sent have stopped.
+{} دیگر نمی‌تواند پیوند بفرستد و پیوندهای فرستاده‌شده از کار افتاده‌اند.
+
+The whole class can send links now.
+همهٔ کلاس اکنون می‌تواند پیوند بفرستد.
+
+Nobody in the class can send links, and the ones sent have stopped.
+هیچ‌کس در کلاس نمی‌تواند پیوند بفرستد و پیوندهای فرستاده‌شده از کار افتاده‌اند.
 
 The project {} starts from was deleted. Choose Change and give it another one.
 پروژه‌ای که {} از آن شروع می‌شود حذف شده است. «تغییر» را انتخاب کنید و پروژه دیگری به آن بدهید.
@@ -45710,6 +45974,12 @@ The project {} starts from was deleted. Choose Change and give it another one.
 
 {} is removed. The copies stay with the class as ordinary projects.
 {} برداشته شد. نسخه‌ها به‌صورت پروژه‌های معمولی نزد کلاس می‌مانند.
+
+The students can make projects of their own now.
+دانشجویان اکنون می‌توانند پروژه‌های خودشان را بسازند.
+
+The students work on the exercises you put up.
+دانشجویان روی تمرین‌هایی کار می‌کنند که شما می‌گذارید.
 
 Injected fault.
 خطای تزریق‌شده.
@@ -46464,6 +46734,9 @@ A profile that was to be deleted changed while it was being deleted.
 This question is no longer there.
 این پرسش دیگر وجود ندارد.
 
+Your teacher decides who may send links. Ask for it if you need one.
+مدرس شما تصمیم می‌گیرد چه کسی پیوند بفرستد. اگر لازم دارید، از او بخواهید.
+
 Write who it is for, in at most {} letters.
 بنویسید برای چه کسی است، حداکثر در {} حرف.
 
@@ -46886,6 +47159,9 @@ To use it: set SAM_TLS_CERT_PEM and SAM_TLS_KEY_PEM to these two files. The key 
 
 Each desktop must trust the certificate: install {} in the computer's Trusted Root Certification Authorities store (Windows: certutil -addstore -f Root FILE, from an administrator prompt).
 هر رایانه باید به گواهی اعتماد کند: {} را در مخزن Trusted Root Certification Authorities رایانه نصب کنید (Windows: certutil -addstore -f Root FILE، از خط فرمان مدیر).
+
+Your teacher decides who works together in this class. You can share with somebody outside it.
+مدرس شما تصمیم می‌گیرد در این کلاس چه کسانی با هم کار کنند. می‌توانید با کسی بیرون از کلاس هم‌رسانی کنید.
 
 SAM_SHARE_OUTSIDE must be on or off, not {}.
 SAM_SHARE_OUTSIDE باید on یا off باشد، نه {}.
@@ -47735,9 +48011,6 @@ Mask
 
 Length
 طول
-
-Deadline
-مهلت
 
 Activity {} has an unreadable assignment: {}
 فعالیت {} تخصیصی ناخوانا دارد: {}
@@ -51456,6 +51729,9 @@ The {} record is too large.
 1 WBS place
 1 جایگاه WBS
 
+Built-in: Classic schedule
+داخلی: زمان‌بندی کلاسیک
+
 Compared with: nothing (the first submission)\n
 در مقایسه با: هیچ (نخستین ارائه)\n
 
@@ -51519,6 +51795,9 @@ Password changed. Sign in with your new password.
 Planned by
 برنامه‌ریز
 
+Predecessors {}
+پیش‌نیازها {}
+
 Project Forecast Start Date
 تاریخ شروع پیش‌بینی پروژه
 
@@ -51551,6 +51830,9 @@ Signed out of SAM.
 
 Submission Pack {}\n
 بسته ارائه {}\n
+
+Successors {}
+پس‌نیازها {}
 
 The SAM sign-in request stopped.
 درخواست ورود به SAM متوقف شد.

@@ -19,9 +19,9 @@ sudo apt-get update && sudo apt-get install -y postgresql curl zstd openssl
 2. Download SAM's server, check it and unpack it. The check must say `OK`:
 
 ```bash
-cd ~ && P=sam-server-0.5.5-linux-x86_64
-curl -fLO https://github.com/SamandSain/sam-scheduler/releases/download/v0.5.5/$P.tar.zst
-curl -fLO https://github.com/SamandSain/sam-scheduler/releases/download/v0.5.5/SHA256SUMS.txt
+cd ~ && P=sam-server-0.5.6-linux-x86_64
+curl -fLO https://github.com/SamandSain/sam-scheduler/releases/download/v0.5.6/$P.tar.zst
+curl -fLO https://github.com/SamandSain/sam-scheduler/releases/download/v0.5.6/SHA256SUMS.txt
 sha256sum -c --ignore-missing SHA256SUMS.txt && tar --zstd -xf $P.tar.zst && cd $P
 ```
 
@@ -189,9 +189,9 @@ Reload PostgreSQL. Make sure PostgreSQL is not reachable beyond this computer: i
 
 Unpack the server zip into `C:\Program Files\SAM Scheduler Server`:
 
-    Expand-Archive -Path .\SAM-Scheduler-Server-0.5.5-windows.zip -DestinationPath "C:\Program Files\SAM Scheduler Server"
+    Expand-Archive -Path .\SAM-Scheduler-Server-0.5.6-windows.zip -DestinationPath "C:\Program Files\SAM Scheduler Server"
 
-The folder holds `sam-server.exe` and `vcruntime140.dll` (keep the two side by side), `server.conf.example`, this guide (`SERVER-SETUP.md`), the Linux unit file `sam-server.service`, `MANIFEST.json` (the list of the files and their checksums), `LICENSE` and `THIRD-PARTY-NOTICES.md`. Check the file first: compare the SHA-256 of the zip (`Get-FileHash .\SAM-Scheduler-Server-0.5.5-windows.zip`) with the line for it in `SHA256SUMS.txt` from the same download. Once Sam&Sain's code signing is set up, `sam-server.exe` carries a signature too (right-click, Properties, Digital Signatures) and you check that before you run it; until then the program shows as not signed (`Get-AuthenticodeSignature` says NotSigned) and that is expected.
+The folder holds `sam-server.exe` and `vcruntime140.dll` (keep the two side by side), `server.conf.example`, this guide (`SERVER-SETUP.md`), the Linux unit file `sam-server.service`, `MANIFEST.json` (the list of the files and their checksums), `LICENSE` and `THIRD-PARTY-NOTICES.md`. Check the file first: compare the SHA-256 of the zip (`Get-FileHash .\SAM-Scheduler-Server-0.5.6-windows.zip`) with the line for it in `SHA256SUMS.txt` from the same download. Once Sam&Sain's code signing is set up, `sam-server.exe` carries a signature too (right-click, Properties, Digital Signatures) and you check that before you run it; until then the program shows as not signed (`Get-AuthenticodeSignature` says NotSigned) and that is expected.
 
 The folder is not on the command path, so every `sam-server` command in this guide is run from inside it: in the administrator prompt `cd "C:\Program Files\SAM Scheduler Server"` and type `.\sam-server.exe` where the guide says `sam-server` (or add the folder to the system `PATH`).
 
@@ -387,6 +387,7 @@ Every account has a seat, `editor` (the default) or `viewer`. A viewer seat can 
 - `SAM_SEAT_EXEMPT` lists account names, separated by commas, that are not counted (for example an account used only to manage accounts). The names are compared ignoring letter case.
 - `SAM_TEAM_ACCESS=on` lets every account open every project, new ones included: an editor seat gets the built-in Editor profile on each, a viewer seat Viewer. A role you give on purpose wins, so you can still limit one person on one project. Turning it off and restarting takes those roles away again and leaves the ones you gave. Accounts in `SAM_SEAT_EXEMPT` get nothing from it. The default is off.
 - `SAM_EDITORS_ADD_PROJECTS=on` lets every editor seat make a project (File > New) and bring one in from a file as a new project. Without it only an administrator does, and an EPS manager in its own EPS. Replacing or deleting a project, and changing the EPS or the OBS, stay with the administrators. The default is off.
+- `SAM_CLASS=Riverside College | Project Planning` makes this the server of one class: the school, then the course, with `|` between them. The administrators are the teacher and the assistants and open every project ([Exercises for a class](CLASS-EXERCISES.md)). Leave it out on a company's server.
 - `GET /api/v1/admin/seats` (administrators) answers how many editors are in use, the limit, how many are free, how many viewers there are and the exempt names.
 
 Accounts that existed before seats were added are editors. The server-machine commands `sam-server role`, `profile` and `admin` follow the same rules.

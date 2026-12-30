@@ -223,16 +223,16 @@ fn bar_labels(ui: &mut egui::Ui, i: usize, bar: &mut ProjectBar) {
             ui.end_row();
             if bar.label != BarLabel::None {
                 egui::ComboBox::from_id_salt(("projects-label-side", i))
-.selected_text(LabelSide::ALL.iter().find(|(s, _)| *s == bar.label_side).map_or("Right", |(_, t)| *t))
+.selected_text(told(crate::mirror::beside(bar.label_side.label())))
 .show_ui(ui, |ui| {
                         for (v, t) in LabelSide::ALL {
-                            ui.selectable_value(&mut bar.label_side, v, told(t));
+                            ui.selectable_value(&mut bar.label_side, v, told(crate::mirror::beside(t)));
                         }
                     })
 .response
 .accessible_name(trs(format!("Position of the {} bar's label", bar.name)));
                 egui::ComboBox::from_id_salt(("projects-label-field", i))
-.selected_text(ProjectBar::LABELS.iter().find(|(l, _)| *l == bar.label).map_or("", |(_, t)| *t))
+.selected_text(told(ProjectBar::LABELS.iter().find(|(l, _)| *l == bar.label).map_or("", |(_, t)| *t)))
 .show_ui(ui, |ui| {
                         for (v, t) in ProjectBar::LABELS.into_iter().filter(|(v, _)| *v != BarLabel::None) {
                             ui.selectable_value(&mut bar.label, v, told(t));
@@ -245,16 +245,16 @@ fn bar_labels(ui: &mut egui::Ui, i: usize, bar: &mut ProjectBar) {
             // The standard Add makes any number of labels: the further ones, each with its position and field.
             for (n, entry) in bar.extra_labels.iter_mut().enumerate() {
                 egui::ComboBox::from_id_salt(("projects-extra-side", i, n))
-.selected_text(LabelSide::ALL.iter().find(|(s, _)| *s == entry.position).map_or("Right", |(_, t)| *t))
+.selected_text(told(crate::mirror::beside(entry.position.label())))
 .show_ui(ui, |ui| {
                         for (v, t) in LabelSide::ALL {
-                            ui.selectable_value(&mut entry.position, v, told(t));
+                            ui.selectable_value(&mut entry.position, v, told(crate::mirror::beside(t)));
                         }
                     })
 .response
 .accessible_name(trs(format!("Position of label {} of the {} bar", n + 2, bar.name)));
                 egui::ComboBox::from_id_salt(("projects-extra-field", i, n))
-.selected_text(ProjectBar::LABELS.iter().find(|(l, _)| *l == entry.field).map_or("", |(_, t)| *t))
+.selected_text(told(ProjectBar::LABELS.iter().find(|(l, _)| *l == entry.field).map_or("", |(_, t)| *t)))
 .show_ui(ui, |ui| {
                         for (v, t) in ProjectBar::LABELS.into_iter().filter(|(v, _)| *v != BarLabel::None) {
                             ui.selectable_value(&mut entry.field, v, told(t));

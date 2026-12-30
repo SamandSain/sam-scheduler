@@ -78,6 +78,9 @@ fn label_of(kind: BarLabel, row: &Row) -> String {
         BarLabel::Duration => row.duration.clone(),
         BarLabel::EstimateTimeToComplete => row.estimate_text(sam_domain::layouts::ActivityColumn::EstimateTimeToComplete).unwrap_or_default(),
         BarLabel::EtcLaborUnits => row.estimate_text(sam_domain::layouts::ActivityColumn::EtcLaborUnits).unwrap_or_default(),
+        BarLabel::StartDay => crate::task_sheet::month_day(&row.start),
+        // Offered for the Gantt chart's bars alone.
+        BarLabel::Resources => String::new(),
     }
 }
 fn order(sort: VisualizerSort, a: &Bar, b: &Bar) -> std::cmp::Ordering {

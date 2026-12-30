@@ -3,8 +3,9 @@ pub mod role_limits;
 use sam_domain::{usage_grid::{Request, UsageGrid}, workspace::ProjectDocument};
 pub fn report(doc: &ProjectDocument, request: &Request) -> Result<UsageGrid, String> {
     // An imported project shows its file's resources and assignments (resource_copy::file_view).
-    let shown = crate::resource_copy::view_document(doc);
-    let doc = shown.as_ref();
+    crate::resource_copy::calculate(doc, |doc| report_on(doc, request))
+}
+fn report_on(doc: &ProjectDocument, request: &Request) -> Result<UsageGrid, String> {
     crate::validate(doc)?;
     crate::require_capacity_edit(doc)?;
     if !sam_domain::resource_distribution::present(&doc.input) {

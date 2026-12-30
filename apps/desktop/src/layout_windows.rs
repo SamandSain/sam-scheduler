@@ -75,15 +75,15 @@ fn save_as_width() -> f32 {
 impl App {
     /// View > Layout > Save As...: the Save Layout As window, its name the layout shown now (the reference's).
     pub(crate) fn open_save_layout_as(&mut self) {
-        let Some(s) = &self.session else { return };
-        let name = s.state().activity_layouts.active.clone().unwrap_or_else(|| "Classic Schedule Layout".into());
+        if self.session.is_none() { return }
+        let name = self.standing_layout_name();
         self.layout_window = Some(LayoutWindow::SaveAs { name, message: None, replace_asked: None });
     }
 
     /// View > Layout > Open...: the Open Layout window, the layout shown now chosen.
     pub(crate) fn open_open_layout(&mut self) {
         let Some(s) = &self.session else { return };
-        let chosen = s.state().activity_layouts.active.clone().map(Pick::Saved);
+        let chosen = s.state().activity_layouts.active.clone().map(Pick::Saved).or_else(|| (self.standing_layout_name() == sam_domain::task_sheet::NAME).then(|| Pick::Builtin(sam_domain::task_sheet::NAME.into())));
         self.layout_window = Some(LayoutWindow::Open { chosen, closed: [false; 2], message: None, ask: None });
     }
 
@@ -288,7 +288,9 @@ impl App {
     fn open_layout_window(&mut self, ctx: &egui::Context, chosen: &mut Option<Pick>, closed: &mut [bool; 2], message: &mut Option<String>, ask: &mut Option<(Pick, bool)>) -> bool {
         let Some(session) = &self.session else { return false };
         let saved: Vec<String> = session.state().activity_layouts.saved.keys().cloned().collect();
-        let builtin: Vec<String> = sam_domain::compat_layout::builtin().into_iter().map(|(n, _, _)| n).filter(|n| !saved.contains(n)).collect();
+        let mut builtin: Vec<String> = sam_domain::compat_layout::builtin().into_iter().map(|(n, _, _)| n).filter(|n| !saved.contains(n)).collect();
+        // The two looks of the table people choose between stand first.
+        builtin.sort_by_key(|n| (n != crate::layouts::CLASSIC, n != sam_domain::task_sheet::NAME));
         let active = session.state().activity_layouts.active.clone();
         // The reference first asks about unsaved changes to the layout shown.
         if let Some((pick, close)) = ask.clone() {

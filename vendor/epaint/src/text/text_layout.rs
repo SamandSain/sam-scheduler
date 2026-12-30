@@ -1884,10 +1884,12 @@ impl BidiLevels {
         for paragraph in &info.paragraphs {
             let range = paragraph.range.clone();
             let mut rtl = paragraph.level.is_rtl();
-            if direction == TextDirection::Auto && is_neutral(&text[range.clone()]) {
+            // SAM: a Persian sentence that begins with a Latin word ("XER ...") is a Persian sentence.
+            let leans = !rtl && leans_right(&text[range.clone()]);
+            if direction == TextDirection::Auto && (leans || is_neutral(&text[range.clone()])) {
                 // No strong character: take the direction of the paragraph before,
                 // so that a new line in right-to-left text starts on the right.
-                rtl = bidi.last_rtl;
+                rtl = leans || bidi.last_rtl;
                 if rtl {
                     let paragraph_info = unicode_bidi::BidiInfo::new(
                         &text[range.clone()],
@@ -1931,6 +1933,28 @@ impl BidiLevels {
             }
         }
     }
+}
+
+// SAM: while the program speaks a language that runs from right to left, a paragraph with any letter of such a language is one of its
+// sentences, whatever word it begins with. The first letter alone decides otherwise, as UAX #9 says.
+std::thread_local! {
+    static FROM_THE_RIGHT: core::cell::Cell<bool> = const { core::cell::Cell::new(false) };
+}
+
+/// SAM: the texts laid out from now on on this thread are those of a program that reads from right to left (or not).
+pub fn set_from_the_right(on: bool) {
+    FROM_THE_RIGHT.with(|f| f.set(on));
+}
+
+/// SAM: see [`set_from_the_right`].
+pub(crate) fn from_the_right() -> bool {
+    FROM_THE_RIGHT.with(core::cell::Cell::get)
+}
+
+/// SAM: is `paragraph` a right-to-left sentence for a program that reads from right to left?
+pub(crate) fn leans_right(paragraph: &str) -> bool {
+    use unicode_bidi::BidiClass::{AL, R};
+    from_the_right() && paragraph.chars().any(|c| matches!(unicode_bidi::bidi_class(c), R | AL))
 }
 
 /// Does `paragraph` lack a strong character (UAX #9 rule P2), e.g. an empty line or only digits?

@@ -25,6 +25,17 @@ pub fn pointing(arrow: &'static str) -> &'static str {
     match arrow { "|\u{25C0}" if is_on() => "\u{25B6}|", "\u{25C0}" if is_on() => "\u{25B6}", "\u{25B6}" if is_on() => "\u{25C0}", "\u{25B6}|" if is_on() => "|\u{25C0}", _ => arrow }
 }
 
+/// "Left" and "Right" as they name how a text or a box is aligned. In a turned picture the left of the layout is seen at the right, and on
+/// paper it is still the left: the words for both are its beginning and its end.
+pub fn side(word: &'static str) -> &'static str {
+    match word { "Left" if is_on() => "At the Beginning", "Right" if is_on() => "At the End", _ => word }
+}
+
+/// "Left" and "Right" as they say where a label stands beside its bar.
+pub fn beside(word: &'static str) -> &'static str {
+    match word { "Left" if is_on() => "Before the Bar", "Right" if is_on() => "After the Bar", _ => word }
+}
+
 fn upright_id() -> egui::Id { egui::Id::unique("sam-upright-areas") }
 
 /// What is drawn into `area` in this pass (with a clip inside it) is a picture of something printed: it moves as a whole and is not turned.
@@ -177,9 +188,9 @@ fn is_check_mark(points: &[Pos2]) -> bool {
     matches!(points, [a, b, c] if a.x < b.x && b.x < c.x && b.y > a.y && b.y > c.y && (c.x - a.x) < 24. && (a.y - c.y).abs() > 0.5)
 }
 
-/// The first letter decides, as in a paragraph.
+/// A text with any letter of a language read from the right is one of its sentences (epaint `leans_right`), whatever word it begins with.
 fn from_right_to_left(text: &str) -> bool {
-    text.chars().find(|c| c.is_alphabetic()).is_some_and(|c| matches!(c, '\u{0590}'..='\u{08FF}' | '\u{FB1D}'..='\u{FDFF}' | '\u{FE70}'..='\u{FEFC}'))
+    text.chars().any(|c| matches!(c, '\u{0590}'..='\u{08FF}' | '\u{FB1D}'..='\u{FDFF}' | '\u{FE70}'..='\u{FEFC}'))
 }
 
 #[cfg(test)]

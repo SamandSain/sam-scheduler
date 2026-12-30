@@ -1095,9 +1095,6 @@ Add a code value
 Delete
 삭제
 
-Display: Current Project's Values
-표시: 현재 프로젝트의 값
-
 Current Project's Values
 현재 프로젝트의 값
 
@@ -2982,9 +2979,6 @@ Summarization of data for the selected project(s) was successful.
 Summary stored. Commit (F10) saves it; Undo removes it.
 요약을 저장했습니다. 반영(F10)하면 저장되며, 실행 취소하면 제거됩니다.
 
-The online help location is not known yet. An administrator sets it in Admin Preferences under Options; it is picked up once those preferences have been opened. Local Help (F1) works now.
-온라인 도움말 위치가 아직 지정되지 않았습니다. 관리자가 관리자 환경 설정의 옵션에서 지정하며, 해당 환경 설정을 연 후에 적용됩니다. 로컬 도움말(F1)은 지금 사용할 수 있습니다.
-
 Projects
 프로젝트
 
@@ -3264,35 +3258,17 @@ Code type {} sent for removal from {} activities; Review Changes shows the share
 Code type {} removed from the selected activities. Commit saves it; Undo and Redo are available.
 선택한 액티비티에서 코드 유형 {}을(를) 제거했습니다. 반영하면 저장되며, 실행 취소와 다시 실행을 사용할 수 있습니다.
 
+Display: Current Project's Values
+표시: 현재 프로젝트의 값
+
 Display: All Values
 표시: 모든 값
-
-Columns
-열
-
-SAM's Assign windows list these two columns.
-SAM의 배정 창에는 이 두 열이 표시됩니다.
-
-Table Font and Row...
-표 글꼴 및 행...
-
-SAM's lists keep one font and row height.
-SAM의 목록은 하나의 글꼴과 행 높이를 사용합니다.
 
 Filter By
 필터 기준
 
 All Values
 모든 값
-
-Group and Sort By
-그룹 및 정렬 기준
-
-Default
-기본값
-
-SAM lists the code types and their values in their standard order.
-SAM은 코드 유형과 값을 표준 순서로 나열합니다.
 
 Expand All
 모두 펼치기
@@ -3311,18 +3287,6 @@ Current Project's {}
 
 All {}
 모든 {}
-
-SAM lists them by ID.
-SAM은 ID순으로 나열합니다.
-
-SAM lists them in one level: nothing to expand or collapse
-SAM은 한 수준으로 나열하므로 펼치거나 접을 항목이 없습니다
-
-Ctrl+Num +
-Ctrl+Num +
-
-Ctrl+Num -
-Ctrl+Num -
 
 There are no {} to show here. Choose another view from the Display menu.
 여기에 표시할 {}이(가) 없습니다. 표시 메뉴에서 다른 보기를 선택하십시오.
@@ -4194,6 +4158,9 @@ Activity user field values
 Notebooks
 노트
 
+Default
+기본값
+
 Choose every activity option and data type
 모든 액티비티 옵션과 데이터 유형 선택
 
@@ -4776,6 +4743,9 @@ Find Next
 Print Preview
 인쇄 미리 보기
 
+Table Font and Row...
+표 글꼴 및 행...
+
 Close Find
 찾기 닫기
 
@@ -5016,20 +4986,8 @@ Shift up
 Shift down
 아래로 이동
 
-Shift Left
-왼쪽으로 이동
-
-SAM's risk categories are a flat list.
-SAM의 리스크 범주는 단순 목록입니다.
-
-Shift Right
-오른쪽으로 이동
-
 New
 새로 만들기
-
-Notebook
-노트
 
 Notebook Topic
 노트 주제
@@ -5523,33 +5481,6 @@ Activity Code Definitions - {}
 No {} codes are defined. Click Modify to add a code type.
 정의된 {} 코드가 없습니다. 수정을 클릭하여 코드 유형을 추가하십시오.
 
-Not in SAM's version of this window: the list keeps its own columns, font and order
-SAM의 이 창에는 없는 기능입니다. 목록은 고유한 열, 글꼴, 순서를 유지합니다
-
-Chart View
-차트 보기
-
-Arrange Children
-하위 항목 배열
-
-Align Children
-하위 항목 정렬
-
-Columns...
-열...
-
-Chart Box Template
-차트 상자 템플릿
-
-Chart Font and Colors...
-차트 글꼴 및 색상...
-
-Filters...
-필터...
-
-Zoom
-확대/축소
-
 No code types yet
 아직 코드 유형이 없습니다
 
@@ -5672,6 +5603,9 @@ Nothing changed.
 
 Applied to the Activities layout. Layouts... saves it under a name.
 액티비티 레이아웃에 적용했습니다. 레이아웃...에서 이름을 지정해 저장합니다.
+
+Columns
+열
 
 Available Options
 사용 가능한 옵션
@@ -6620,9 +6554,6 @@ Curve Name
 
 No curves yet. Add makes one; Add standard curves brings in the usual ones.
 아직 곡선이 없습니다. 추가를 누르면 만들고, 표준 곡선 추가를 누르면 일반적인 곡선을 가져옵니다.
-
-Display: Resource Curves
-표시: 자원 분포곡선
 
 Choose a curve in the list first.
 먼저 목록에서 곡선을 선택하십시오.
@@ -8805,20 +8736,11 @@ Enterprise code dictionary saved (revision {}).
 {} change ready for review.
 {} 변경을 검토할 수 있습니다.
 
-{} (definition not available yet)
-{}(정의는 아직 제공되지 않음)
-
-Display: Projects
-표시: 프로젝트
-
-Display - Project Gantt/Profile
-표시 - 프로젝트 간트/프로필
+Project Gantt/Profile
+프로젝트 간트/프로파일
 
 Project Gantt
 프로젝트 간트
-
-Display - Project Gantt/Profile : Profile
-표시 - 프로젝트 간트/프로필 : 프로필
 
 Layout Name
 레이아웃 이름
@@ -8850,8 +8772,8 @@ Cannot create {}: {}
 {} written to {} ({} records).
 {}을(를) {}에 썼습니다(레코드 {}개).
 
-Display: All Reports
-표시: 모든 보고서
+All Reports
+모든 보고서
 
 Report Name
 보고서 이름
@@ -8874,14 +8796,11 @@ Report...
 Select a report to see its details.
 상세 정보를 보려면 보고서를 선택하십시오.
 
-Run this report on the open project
-열린 프로젝트에 이 보고서 실행
-
-This report's definition is not available yet
-이 보고서의 정의는 아직 제공되지 않습니다
-
 Run Report...
 보고서 실행...
+
+Run this report on the open project
+열린 프로젝트에 이 보고서 실행
 
 Report Group
 보고서 그룹
@@ -9149,12 +9068,6 @@ EPPM 요청이 결과를 반환하기 전에 종료되었습니다
 
 Open a local workspace.
 로컬 작업공간을 여십시오.
-
-Not offered in the EPS window, which is a table of the structure; add, cut, copy, paste and delete are on the rows and buttons.
-EPS 창은 구조 표이므로 여기서는 제공되지 않습니다. 추가, 잘라내기, 복사, 붙여넣기, 삭제는 행과 버튼에 있습니다.
-
-Fill Down
-아래로 채우기
 
 Ins
 Ins
@@ -9672,6 +9585,9 @@ Put up by
 Yours
 내 상태
 
+Together with
+함께하는 사람
+
 Handed in
 제출 일시
 
@@ -9680,6 +9596,24 @@ Student
 
 Different
 차이점
+
+In Group
+소속 그룹
+
+Can Send Links
+링크 보내기 가능
+
+Who
+변경한 사람
+
+When
+시간
+
+Saves
+저장 횟수
+
+Changes
+변경 사항
 
 What
 항목
@@ -9695,6 +9629,9 @@ Not started
 
 Handed in {}
 제출 {}
+
+The whole class
+수업 전체
 
 not started
 시작 전
@@ -9771,8 +9708,14 @@ Nobody is in this class yet. Invite them on your company's Team page.
 Pick somebody who has started.
 시작한 사람을 선택하십시오.
 
-Opens what this person works on, to look at it or to write a comment
-이 사람의 작업을 열어 보거나 댓글을 남깁니다
+Opens what this person works on. You can look, comment, and work in it together
+이 사람이 작업 중인 것을 엽니다. 보고, 댓글을 달고, 함께 작업할 수 있습니다
+
+&Who Did What
+누가 무엇을 했는지
+
+Each person's changes in this schedule, in the order they were saved
+이 일정에서 각자 변경한 내용을 저장한 순서대로 표시합니다
 
 &Export to Excel
 Excel로 내보내기
@@ -9783,8 +9726,77 @@ There is nothing to export yet.
 &Refresh
 새로 고침
 
+Group {}
+그룹 {}
+
 Export to Excel
 Excel로 내보내기
+
+Who works together?
+누가 함께 작업하나요?
+
+Somebody has started it, so this stays.
+이미 시작한 사람이 있어 그대로 유지됩니다.
+
+The class could not be read.
+수업을 읽을 수 없습니다.
+
+Reading the class…
+수업을 읽는 중…
+
+Everybody
+모든 사람
+
+Alone
+혼자
+
+Group of {}
+{}의 그룹
+
+{} can send links
+{}은(는) 링크를 보낼 수 있음
+
+&Mix
+섞기
+
+Everybody has started already.
+모두 이미 시작했습니다.
+
+Makes the groups by chance, from everybody who has not started
+아직 시작하지 않은 모든 사람으로 그룹을 무작위로 만듭니다
+
+People
+인원
+
+Links for &None
+링크 허용 안 함
+
+Links for &All
+모두에게 링크 허용
+
+Who may share their work by link, by email or by phone. This is for every exercise
+링크, 이메일, 전화로 자기 작업을 공유할 수 있는 사람. 모든 과제에 적용됩니다
+
+Students may make projects of their own, beside the exercises
+수강생이 과제 외에 자기 프로젝트를 만들 수 있음
+
+Changes by
+변경한 사람
+
+The changes could not be read.
+변경 내용을 읽을 수 없습니다.
+
+Reading who did what…
+누가 무엇을 했는지 읽는 중…
+
+Nothing is changed yet.
+아직 변경된 내용이 없습니다.
+
+nothing
+없음
+
+{} and {} more
+{} 외 {}개
 
 Has worked on it since. What was handed in counts.
 제출 후에도 작업했습니다. 제출한 내용이 인정됩니다.
@@ -9819,6 +9831,12 @@ Pick an exercise.
 This exercise is closed.
 마감된 과제입니다.
 
+Opens the schedule the whole class works in
+수업 전체가 작업하는 일정을 엽니다
+
+Opens the schedule your group works in
+내 그룹이 작업하는 일정을 엽니다
+
 Makes your own copy and opens it
 내 복사본을 만들어 엽니다
 
@@ -9843,6 +9861,12 @@ Your teacher sees it as it is saved now. You can hand it in again later
 Who handed in, and what is different from your answer
 누가 제출했는지, 정답과 무엇이 다른지
 
+&Groups...
+그룹...
+
+Alone, in groups or all together, and who may send links
+혼자, 그룹으로 또는 모두 함께, 그리고 링크를 보낼 수 있는 사람
+
 &New...
 새로 만들기...
 
@@ -9866,6 +9890,9 @@ Re&move...
 
 Class
 수업
+
+Last saved
+마지막 저장
 
 Hand In
 제출
@@ -11466,9 +11493,6 @@ Include
 Item
 항목
 
-Changes
-변경 사항
-
 Include {} {}
 {} {} 포함
 
@@ -11601,11 +11625,11 @@ Resource Shifts
 Activity Step Templates
 액티비티 단계 템플릿
 
-Display: Global Resource Shifts
-표시: 전역 자원 교대조
+Global Resource Shifts
+전역 자원 교대조
 
-Display: Current Project's Roles
-표시: 현재 프로젝트의 역할
+Current Project's Roles
+현재 프로젝트의 역할
 
 Points (21 percentages, comma separated)
 지점(백분율 21개, 쉼표로 구분)
@@ -11786,6 +11810,9 @@ Open a project to see its own codes.
 
 Subject area
 대상 영역
+
+Display: Current Project's Roles
+표시: 현재 프로젝트의 역할
 
 Role Details
 역할 상세
@@ -12006,12 +12033,6 @@ Turn on Show Group Totals first.
 Show Su&mmaries Only
 요약만 표시
 
-Shrink vertical grouping bands
-세로 그룹 띠 축소
-
-SAM draws its bands across the rows; it has no vertical grouping bands to shrink.
-SAM은 행을 가로질러 띠를 그리며, 축소할 세로 그룹 띠가 없습니다.
-
 Group level {}
 그룹 수준 {}
 
@@ -12156,8 +12177,8 @@ File > Import brings in an XER or XML file after showing a summary of what it ho
 Online Help
 온라인 도움말
 
-Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
-도움말 > 온라인 도움말은 관리자가 관리자 환경 설정의 옵션에 지정한 도움말 위치를 엽니다. 해당 옵션이 항상 온라인 도움말을 실행하도록 설정되어 있으면 F1이 이 창 대신 온라인 도움말을 엽니다. 이번 세션에서 환경 설정을 읽기 전까지 SAM은 위치를 알 수 없어 이 로컬 도움말을 사용합니다.
+Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
+도움말 > 온라인 도움말은 웹에 있는 SAM 안내서를 엽니다. 회사는 자체 도움말 페이지를 둘 수 있습니다. 관리자 환경설정의 옵션에 주소를 입력하면 온라인 도움말이 그 페이지를 열고, 해당 옵션을 선택하면 F1으로도 열립니다.
 
 Enterprise lists (EPS, OBS, codes, roles, accounts, curves, shifts)
 전사 목록(EPS, OBS, 코드, 역할, 계정, 곡선, 교대조)
@@ -12218,6 +12239,12 @@ Exercises for a class
 
 On a SAM server where people open only their own projects, an administrator is the teacher and everybody else with an editor place is the class. Exercises are in Open Project, and at the right end of the menu bar beside History.\n\nThe teacher chooses New, gives the exercise a name and picks the project the class starts from. The answer is a project the teacher finished; the class never sees it. Stop Handing In closes an exercise, and Remove takes it off the list. Either way the class keeps its projects.\n\nEach student chooses Start, which makes a copy of their own and opens it, works on it as on any project, and presses Hand In. The version saved at that moment counts. Working on and handing in again is possible while the exercise is open.\n\nResults lists the class: who handed in and when, when their project finishes, and what is different from the answer. An activity is matched by its name, or by its ID when the names differ, so it does not matter in what order somebody typed them. Compared are activities, relationships and lags, durations, constraints, calendars, activity types, resource assignments, progress, WBS places, names, and the project's start, data date and must finish date. Pick a student to see each difference. Open Copy opens their project. Export to Excel writes the class and every difference to a workbook.
 각자 자기 프로젝트만 여는 SAM 서버에서는 관리자가 강사이고, 편집자 좌석을 가진 나머지 모두가 수강생입니다. 과제는 프로젝트 열기와 메뉴 모음 오른쪽 끝의 이력 옆에 있습니다.\n\n강사는 새로 만들기를 선택해 과제 이름을 지정하고 수강생이 시작할 프로젝트를 고릅니다. 정답은 강사가 완성한 프로젝트이며 수강생에게는 보이지 않습니다. 제출 마감은 과제를 닫고, 제거는 목록에서 뺍니다. 어느 경우든 수강생의 프로젝트는 남습니다.\n\n수강생이 시작을 선택하면 자신의 복사본이 만들어져 열립니다. 여느 프로젝트처럼 작업한 뒤 제출을 누릅니다. 그 순간 저장된 버전이 인정됩니다. 과제가 열려 있는 동안에는 계속 작업하고 다시 제출할 수 있습니다.\n\n결과에는 수강생 목록이 표시됩니다. 누가 언제 제출했는지, 그 프로젝트가 언제 끝나는지, 정답과 무엇이 다른지 볼 수 있습니다. 액티비티는 이름으로 짝을 짓고, 이름이 다르면 ID로 짝을 지으므로 입력한 순서는 상관없습니다. 비교 항목은 액티비티, 연관관계와 래그, 기간, 제약조건, 달력, 액티비티 유형, 자원 배정, 진도, WBS 위치, 이름, 프로젝트의 시작일, 데이터 기준일, 완료 기한입니다. 수강생을 선택하면 모든 차이점을 볼 수 있습니다. 복사본 열기는 그 사람의 프로젝트를 엽니다. Excel로 내보내기는 수강생 목록과 모든 차이점을 통합 문서에 기록합니다.
+
+Groups in a class
+수업의 그룹
+
+Groups, in the Exercises window, decides how the class works on the exercise you picked. Alone: everybody gets a copy of their own. In groups: each group has one copy, which all of its people open and change at the same time; whoever is in no group works alone. Everybody: the whole class works in one copy. Once somebody has started, this stays, but you can still move people to another group; they leave the old copy at once.\n\nMix makes the groups by chance from everybody who has not started; People says how many are in one. One person hands in for the whole group, and Results shows it for each of them.\n\nCan Send Links says who may share their work with somebody outside the class, by link, by email or by phone. At first nobody may, and it holds for every exercise. Taking it back stops the links that were sent. The box at the bottom lets the students make projects of their own.\n\nWho Did What, in Results, lists each person's changes in a copy, in the order they were saved. What is made in the class says so, with the school and the course, on every print and in every file.
+과제 창의 그룹에서 선택한 과제를 수업이 어떻게 작업할지 정합니다. 혼자: 모두 자기 복사본을 받습니다. 그룹으로: 그룹마다 복사본이 하나 있고 모든 구성원이 동시에 열어 변경합니다. 그룹에 없는 사람은 혼자 작업합니다. 모든 사람: 수업 전체가 하나의 복사본에서 작업합니다. 누군가 시작하면 이 설정은 그대로 유지되지만, 사람을 다른 그룹으로 옮길 수는 있습니다. 옮긴 사람은 이전 복사본에서 바로 나갑니다.\n\n섞기는 아직 시작하지 않은 모든 사람으로 그룹을 무작위로 만듭니다. 인원은 한 그룹의 사람 수입니다. 한 사람이 그룹 전체를 대신해 제출하며, 결과에는 각 구성원에게 표시됩니다.\n\n링크 보내기 가능은 링크, 이메일, 전화로 자기 작업을 수업 밖의 사람과 공유할 수 있는 사람을 나타냅니다. 처음에는 아무도 보낼 수 없으며 모든 과제에 적용됩니다. 허용을 취소하면 보낸 링크가 작동하지 않습니다. 아래 확인란을 선택하면 수강생이 자기 프로젝트를 만들 수 있습니다.\n\n결과의 누가 무엇을 했는지에는 복사본에서 각자 변경한 내용이 저장한 순서대로 나옵니다. 수업에서 만든 것에는 모든 인쇄물과 파일에 학교와 강좌 이름이 표시됩니다.
 
 History of a shared project
 공유 프로젝트의 이력
@@ -12756,6 +12783,9 @@ No WBS elements to show in the chart.
 No resources to show in the chart.
 차트에 표시할 자원이 없습니다.
 
+Chart Box Template
+차트 상자 템플릿
+
 Reusable chart box for the {} window.
 {} 창에서 재사용할 수 있는 차트 상자입니다.
 
@@ -12872,15 +12902,6 @@ Shows what would change first
 
 Opens it to look at, print or export. Nothing in it can be changed
 보고 인쇄하거나 내보낼 수 있도록 엽니다. 내용은 변경할 수 없습니다
-
-Everybody
-모든 사람
-
-When
-시간
-
-Who
-변경한 사람
 
 Reading what changed…
 변경 내용을 읽는 중…
@@ -13319,12 +13340,6 @@ Notify...
 
 Issue Notes
 이슈 메모
-
-Type in the Issue Notes box; SAM saves the notes when you leave it
-이슈 메모 상자에 입력하십시오. 상자를 벗어나면 SAM이 메모를 저장합니다
-
-Printing a single note is not available in SAM; use Copy
-SAM에서는 메모 하나만 인쇄할 수 없습니다. 복사를 사용하십시오
 
 Tracking history
 추적 이력
@@ -14271,9 +14286,6 @@ Attachments
 Activity Network Options
 액티비티 네트워크 옵션
 
-Classic Schedule Layout
-기본 공정표 레이아웃
-
 Curtains shade a span of dates on the Gantt chart; text attachments place a note at a date on an activity's row. OK or Apply shows them; Layout > Save keeps them with the layout.
 커튼은 간트 차트에서 날짜 구간에 음영을 주고, 텍스트 첨부는 액티비티 행의 날짜 위치에 메모를 배치합니다. 확인 또는 적용하면 표시되며, 레이아웃 > 저장하면 레이아웃과 함께 보관됩니다.
 
@@ -14406,6 +14418,9 @@ Dangling Start
 Dangling Finish
 종료 미연결
 
+Classic Schedule Layout
+기본 공정표 레이아웃
+
 The last Schedule did not calculate the longest path, so the Longest Path filter and column show nothing. Choose Longest Path under Define critical activities as in Tools > Schedule > Options..., then Schedule.
 마지막 일정 계산에서 최장 경로를 계산하지 않아 최장 경로 필터와 열에 표시할 내용이 없습니다. 도구 > 일정 계산 > 옵션...의 주공정 액티비티 정의 기준에서 최장 경로를 선택한 다음 일정 계산을 실행하십시오.
 
@@ -14429,9 +14444,6 @@ Layout:
 
 Opened from the server, not saved in the project
 서버에서 열었으며 프로젝트에 저장되지 않음
-
-Built-in: Classic schedule
-기본 제공: 기본 공정표
 
 Discard preview
 미리 보기 버리기
@@ -14666,6 +14678,9 @@ Activity table exported to {}.
 
 Activity report exported: {}
 액티비티 보고서를 내보냈습니다: {}
+
+Filters...
+필터...
 
 Keep a page setup with this layout
 이 레이아웃과 함께 페이지 설정 보관
@@ -16119,9 +16134,6 @@ An unreadable note is kept in this activity.
 Notebook Topic text
 노트 주제 텍스트
 
-Printing a single note is not available in SAM; use Copy.
-SAM에서는 메모 하나만 인쇄할 수 없습니다. 복사를 사용하십시오.
-
 Copied the note.
 메모를 복사했습니다.
 
@@ -16659,6 +16671,24 @@ Preview: {} rows would be written ({}). Nothing has been written yet.
 Enterprise database read ended before returning a result
 전사 데이터베이스 읽기가 결과를 반환하기 전에 종료되었습니다
 
+Chart View
+차트 보기
+
+Arrange Children
+하위 항목 배열
+
+Align Children
+하위 항목 정렬
+
+Chart Font and Colors...
+차트 글꼴 및 색상...
+
+Zoom
+확대/축소
+
+This list has nothing to expand or collapse.
+이 목록에는 펼치거나 접을 항목이 없습니다.
+
 Could not write {}: {}
 {}을(를) 쓸 수 없습니다: {}
 
@@ -16853,15 +16883,6 @@ Application
 
 Choose a link first
 먼저 연결을 선택하십시오
-
-Choose an external application first; the project's name or identifier is typed in the box.
-먼저 외부 애플리케이션을 선택하십시오. 프로젝트 이름이나 식별자는 상자에 입력합니다.
-
-External Project Name/Identifier Browse
-외부 프로젝트 이름/식별자 찾아보기
-
-SAM has no list of the external application's projects: type the project's name or identifier in the box.
-SAM에는 외부 애플리케이션의 프로젝트 목록이 없습니다. 상자에 프로젝트 이름이나 식별자를 입력하십시오.
 
 Add a project to the workspace first.
 먼저 작업공간에 프로젝트를 추가하십시오.
@@ -17928,6 +17949,24 @@ A page is too short for one row at this scale; lower the scale or the margins.
 The margins, header and footer leave less than one inch of paper to print on.
 여백, 머리글, 바닥글을 빼면 인쇄할 용지가 1인치 미만입니다.
 
+Task
+작업
+
+Milestone
+마일스톤
+
+Summary
+요약
+
+Project Summary
+프로젝트 요약
+
+Progress
+진도
+
+Deadline
+최종 기한
+
 Page [page_number] of [total_pages]
 [page_number] / [total_pages]페이지
 
@@ -18789,6 +18828,9 @@ Leveling Priority
 Default Duration (in whole hours)
 기본 기간(정수 시간)
 
+Notebook
+노트
+
 Defaults
 기본값
 
@@ -19328,9 +19370,6 @@ WBS 마일스톤
 
 Select a WBS milestone first
 먼저 WBS 마일스톤을 선택하십시오
-
-SAM keeps WBS milestones in the order they were added; their weights set the % complete
-SAM은 WBS 마일스톤을 추가한 순서대로 유지하며, 가중치가 % 완료를 결정합니다
 
 Select a funding row first
 먼저 재원 배분 행을 선택하십시오
@@ -19988,9 +20027,6 @@ Hours 0 to 23, ascending. A period runs until the next one starts.
 
 Save shift
 교대조 저장
-
-Global Resource Shifts
-전역 자원 교대조
 
 Shift {}
 교대조 {}
@@ -20907,9 +20943,6 @@ There is no role above it at its level.
 Move the role under the role above it
 역할을 위의 역할 아래로 이동
 
-Current Project's Roles
-현재 프로젝트의 역할
-
 Role {} is already at the top level.
 역할 {}은(는) 이미 최상위 수준입니다.
 
@@ -21167,9 +21200,6 @@ Every change ({})
 
 Comparison chart (grey original, blue revised)
 비교 차트(회색 당초, 파란색 수정)
-
-Milestone
-마일스톤
 
 Revised
 수정
@@ -21566,15 +21596,6 @@ All Projects use their own data date
 
 Apply selected data date to all open projects
 선택한 데이터 기준일을 열린 모든 프로젝트에 적용
-
-Project Forecast Start Date
-프로젝트 예측 시작일
-
-Set Data Date and Planned Start to Project Forecast Start during scheduling
-일정 계산 시 데이터 기준일과 계획 시작을 프로젝트 예측 시작으로 설정
-
-The project has no Project Forecast Start Date.
-프로젝트에 프로젝트 예측 시작일이 없습니다.
 
 Log file
 로그 파일
@@ -22034,12 +22055,6 @@ Override Status Updates
 
 Update {}, activity {}
 업데이트 {}, 액티비티 {}
-
-Notify Team Member by Email
-팀원에게 전자 메일 알림
-
-SAM sends no email
-SAM은 전자 메일을 보내지 않습니다
 
 No value changed, so there is nothing to override.
 변경한 값이 없어 재정의할 항목이 없습니다.
@@ -22563,6 +22578,12 @@ Kept by the shared server.
 Set by the Activity Critical Path view; not typed in.
 액티비티 주공정선 보기에서 설정하며 입력하지 않습니다.
 
+Signs of what the activity holds: finished, a constraint, a note.
+액티비티에 담긴 내용을 나타내는 표시: 완료, 제약 조건, 메모.
+
+A Mandatory Start or Finish holds an activity's dates whatever its links say. Set it in Activity Details, Status.
+강제 시작 또는 강제 종료는 링크와 관계없이 액티비티의 날짜를 고정합니다. 액티비티 상세의 상태에서 설정합니다.
+
 Resource feedback: read it in the Feedback tab.
 자원 피드백입니다. 피드백 탭에서 읽으십시오.
 
@@ -22706,6 +22727,9 @@ Fill Down copies from an editable cell: {}
 
 Filled down to {} row(s). Undo is available.
 {}개 행에 아래로 채웠습니다. 실행 취소할 수 있습니다.
+
+Fill Down
+아래로 채우기
 
 Confirm the first row's change, then Fill Down again for the other rows.
 첫 행의 변경을 확인한 다음 나머지 행에 대해 아래로 채우기를 다시 실행하십시오.
@@ -23442,17 +23466,17 @@ What this browser kept for SAM could not be read.
 What this browser kept for SAM was made by another version.
 이 브라우저가 SAM용으로 보관한 내용은 다른 버전에서 만든 것입니다.
 
-Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
-내 프로젝트가 열려 있습니다. 작업하는 동안 SAM이 이 브라우저에 보관합니다. 저장을 누르면 XER 파일로 받습니다.
-
-Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
-내 프로젝트가 열려 있습니다. 작업하는 동안 SAM이 이 브라우저에 보관합니다. 저장을 누르면 MPP 파일로 받습니다.
+Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
+내 프로젝트가 열려 있습니다. 작업하는 동안 SAM이 이 브라우저에 보관합니다. 저장을 누르면 SAM Cloud나 내 컴퓨터에 보관됩니다.
 
 Your changes are gone when you leave this page.
 이 페이지를 떠나면 변경 내용이 사라집니다.
 
-Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
-작업 내용은 진행하는 대로 이 브라우저에 보관됩니다. 다른 곳에도 보관하려면 SAM Cloud 또는 파일로 저장하세요.
+Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
+작업 내용은 진행하는 대로 이 브라우저에 보관됩니다. 저장을 누르면 SAM Cloud나 내 컴퓨터에도 보관됩니다.
+
+Your project stays in this browser until you save it.
+프로젝트는 저장할 때까지 이 브라우저에 남아 있습니다.
 
 Opening a shared project
 공유 프로젝트 열기
@@ -23697,26 +23721,14 @@ Clearing what this browser kept…
 Save your project
 프로젝트 저장
 
-Only this browser keeps it now.
-지금은 이 브라우저에만 보관되어 있습니다.
+It stays in this browser, and it comes along either way.
+이 브라우저에 그대로 남아 있으며, 어느 쪽을 선택해도 함께 옮겨집니다.
 
 Save to SAM Cloud
 SAM Cloud에 저장
 
 Open it on any computer, backed up every night, alone or with your team. From {} a month.
 어느 컴퓨터에서나 열고, 매일 밤 백업되며, 혼자서도 팀과도 쓸 수 있습니다. 월 {}부터.
-
-Save as an MPP file
-MPP 파일로 저장
-
-Opens in Microsoft Project and in SAM.
-Microsoft Project와 SAM에서 열립니다.
-
-Save as an XER file
-XER 파일로 저장
-
-Opens in SAM and in other scheduling programs.
-SAM과 다른 공정 관리 프로그램에서 열립니다.
 
 Install for free
 무료 설치
@@ -23733,14 +23745,11 @@ Open {}?
 It takes the place of your project. This browser keeps one at a time.
 현재 프로젝트를 대신합니다. 이 브라우저는 한 번에 하나만 보관합니다.
 
-Save mine, then open it
-내 프로젝트를 저장한 뒤 열기
+Yours goes along. From {} a month.
+내 프로젝트도 함께 옮겨집니다. 월 {}부터.
 
-Yours downloads as an MPP file.
-내 프로젝트는 MPP 파일로 다운로드됩니다.
-
-Yours downloads as an XER file.
-내 프로젝트는 XER 파일로 다운로드됩니다.
+Your project downloads with it, and the other one opens.
+프로젝트가 함께 다운로드되고 다른 프로젝트가 열립니다.
 
 Open it
 열기
@@ -23807,9 +23816,6 @@ Only this browser keeps your project.
 
 This is a sample schedule. Your own file stays on your computer.
 샘플 일정입니다. 내 파일은 내 컴퓨터에 그대로 있습니다.
-
-{} was downloaded.
-{} 파일을 다운로드했습니다.
 
 Your project could not be downloaded: {}
 프로젝트를 다운로드할 수 없습니다: {}
@@ -24498,9 +24504,6 @@ Turn this window off in Edit > User Preferences > Application.
 SAM could not find the address of the server this page came from. Reload the page.
 SAM이 이 페이지를 제공한 서버의 주소를 찾을 수 없습니다. 페이지를 다시 불러오십시오.
 
-Progress
-진도
-
 Revisions
 리비전
 
@@ -24555,11 +24558,8 @@ Finish at end
 Driving activity
 주도 액티비티
 
-Display: All Windows
-표시: 모든 윈도우
-
-Summary
-요약
+All Windows
+모든 기간
 
 The driving path stayed the same in every window.
 모든 윈도우에서 주도 경로가 동일했습니다.
@@ -24825,8 +24825,8 @@ There are no window analyses in this workspace yet. New... compares a project's 
 There are no window analyses yet. New... compares a project's schedule updates one period at a time.
 아직 윈도우 분석이 없습니다. 새로 만들기...는 프로젝트의 공정표 업데이트를 한 기간씩 비교합니다.
 
-Display: All Analyses
-표시: 모든 분석
+All Analyses
+모든 분석
 
 Choose an analysis in the list.
 목록에서 분석을 선택하십시오.
@@ -25487,6 +25487,9 @@ This view is read-only.
 
 {} total
 합계 {}
+
+Auto Scheduled
+자동 일정
 
 Expand group
 그룹 펼치기
@@ -26223,6 +26226,9 @@ Successors...
 Step Templates...
 단계 템플릿...
 
+Columns...
+열...
+
 Group and Sort...
 그룹 및 정렬...
 
@@ -26240,6 +26246,9 @@ Summarize Project...
 
 Delete Project Summaries...
 프로젝트 요약 삭제...
+
+Group and Sort By
+그룹 및 정렬 기준
 
 WBS Details
 WBS 상세
@@ -26327,6 +26336,18 @@ Toolbar > Main Menu
 
 Window tabs
 창 탭
+
+At the Beginning
+앞쪽 맞춤
+
+At the End
+뒤쪽 맞춤
+
+Before the Bar
+막대 앞
+
+After the Bar
+막대 뒤
 
 Finish Milestone
 종료 마일스톤
@@ -26432,6 +26453,12 @@ No activities match Find.
 
 No activities to show.
 표시할 액티비티가 없습니다.
+
+1 day
+1일
+
+{} days
+{}일
 
 Scroll tabs left
 탭 왼쪽으로 스크롤
@@ -28953,6 +28980,12 @@ The historical project baseline reference is missing
 Unknown baseline snapshot ID {}: this project has no baseline with that ID. workspace baselines DB PROJECT_ID lists them.
 알 수 없는 기준공정 스냅샷 ID {}: 이 프로젝트에는 해당 ID의 기준공정이 없습니다. workspace baselines DB PROJECT_ID로 목록을 볼 수 있습니다.
 
+To {}
+{}에게
+
+This report lists the people of a company's server and their rights. Open a shared project first.
+이 보고서는 회사 서버의 사용자와 권한을 보여 줍니다. 먼저 공유 프로젝트를 여십시오.
+
 Source project revision or identity changed. Preview the copy again.
 원본 프로젝트의 리비전 또는 식별자가 변경되었습니다. 복사를 다시 미리 보십시오.
 
@@ -29694,9 +29727,6 @@ No relationship drives {}: {}
 {} is driven by {} through {}
 {}은(는) {}에 의해 {}을(를) 통해 주도됩니다
 
-{} and {} more
-{} 외 {}개
-
 {}, and it {}
 {}, 그리고 {}
 
@@ -30264,6 +30294,18 @@ The template catalog exceeds 1,000 entries or 4 MiB.
 Template revisions exhausted.
 템플릿 리비전이 모두 사용되었습니다.
 
+In groups
+그룹으로
+
+Made in class at {}
+수업에서 만듦: {}
+
+Made in class at {}: {}
+수업에서 만듦: {}, {}
+
+Made in class
+수업에서 만듦
+
 1 relationship
 연관관계 1개
 
@@ -30317,9 +30359,6 @@ WBS 위치 {}개
 
 {} project dates
 프로젝트 날짜 {}개
-
-nothing
-없음
 
 Physical % Complete
 물리적 % 완료
@@ -31022,6 +31061,9 @@ Find must be at most 256 bytes without control characters
 
 Calculation is stale; reopen or schedule before reporting
 계산이 최신이 아닙니다. 보고하기 전에 다시 열거나 일정을 계산하십시오
+
+Manually Scheduled
+수동 일정
 
 Local Activities layout; inputs, explicit actuals and ordinary independent CPM. Accepted leveling and baseline comparison are excluded. No layout or calculation parity claim.
 로컬 액티비티 레이아웃입니다. 입력, 명시한 실적 및 일반 독립 CPM을 사용합니다. 확정한 평준화와 기준공정 비교는 제외합니다. 레이아웃이나 계산의 동등성을 주장하지 않습니다.
@@ -32144,9 +32186,6 @@ Notice given {}
 
 Calculated by SAM on a copy; the update was never changed
 SAM이 사본에서 계산했습니다. 업데이트는 변경되지 않았습니다
-
-{} days
-{}일
 
 of {} days added
 추가한 {}일 중
@@ -36285,11 +36324,26 @@ Trace Logic shows 0 to {} levels each way
 Total Float <= {} h
 총여유 <= {} h
 
-Predecessors {}
-선행 {}
+Trace Logic: {}
+로직 추적: {}
 
-Successors {}
-후속 {}
+{} predecessor levels, {} successor levels
+선행 {}단계, 후행 {}단계
+
+Critical: {}
+주공정: {}
+
+Results: {}
+결과: {}
+
+Predecessors, level {}
+선행, {}단계
+
+Successors, level {}
+후행, {}단계
+
+Lag (h)
+래그 (시간)
 
 Trace Logic for {} in {} ({} predecessor and {} successor levels; critical: {}; results {})\n
 {1}의 {0} 로직 추적(선행 {2}단계, 후속 {3}단계. 주공정: {4}. 결과 {5})\n
@@ -39951,6 +40005,12 @@ Budgeted Total Cost
 Schedule % Complete
 일정 % 완료
 
+Indicators
+표시기
+
+Task Mode
+작업 모드
+
 Remaining Duration (h)
 잔여 기간(h)
 
@@ -40199,6 +40259,9 @@ Added bar 4
 
 No label
 레이블 없음
+
+Start, Day and Month
+시작, 일과 월
 
 Above
 위
@@ -42359,6 +42422,12 @@ Stored summaries enter a project only through the reviewed summarization workflo
 
 Recovery would change the stored summary; use the reviewed summarization workflow. Nothing was changed
 복구하면 저장된 요약이 변경됩니다. 검토를 거치는 요약 절차를 사용하십시오. 변경된 내용이 없습니다
+
+Task Name
+작업 이름
+
+Resource Names
+자원 이름
 
 The file is saved as UTF-16 but is cut off in the middle of a character. Save it again as UTF-8.
 파일이 UTF-16으로 저장되었지만 문자 중간에서 잘렸습니다. UTF-8로 다시 저장하십시오.
@@ -45591,6 +45660,9 @@ The returned project has a different ID.
 Schedule rules cannot change at offline check-in. Review the conversion on the shared project.
 일정 계산 규칙은 오프라인 체크인에서 변경할 수 없습니다. 공유 프로젝트에서 변환을 검토하십시오.
 
+This is part of a company's plan, and this is a class.
+이것은 회사 요금제의 기능이며, 여기는 수업입니다.
+
 SAM_TRUSTED_PROXY must be {} (or not set), not {}.
 SAM_TRUSTED_PROXY는 {}이(가) 아니라 {}이거나 설정하지 않아야 합니다.
 
@@ -45786,11 +45858,17 @@ A server holds at most {} exercises. Remove one first.
 This exercise is no longer there.
 이 과제는 더 이상 없습니다.
 
+You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
+여기서는 뷰어 좌석인데, 과제는 편집해서 수행합니다. 강사에게 편집자 좌석을 요청하십시오.
+
 This is the copy you started.
 내가 시작한 복사본입니다.
 
-You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
-여기서는 뷰어 좌석인데, 과제는 편집해서 수행합니다. 강사에게 편집자 좌석을 요청하십시오.
+This is the schedule the whole class works in.
+수업 전체가 작업하는 일정입니다.
+
+This is the schedule your group works in.
+내 그룹이 작업하는 일정입니다.
 
 No Project ID is free for this copy.
 이 복사본에 쓸 수 있는 프로젝트 ID가 없습니다.
@@ -45798,11 +45876,20 @@ No Project ID is free for this copy.
 {} is yours to work on. Press Hand In when you are done.
 이제 {}에서 작업하십시오. 끝나면 제출을 누르십시오.
 
+{} is there for the whole class to work in, together.
+{} 준비 완료: 수업 전체가 함께 작업합니다.
+
+{} is there for your group to work in, together. One of you presses Hand In when you are done.
+{} 준비 완료: 내 그룹이 함께 작업합니다. 끝나면 한 사람이 제출을 누르세요.
+
 This project is not an exercise of yours.
 이 프로젝트는 내 과제가 아닙니다.
 
 {} is closed. Ask {} to open it again.
 {0}은(는) 마감되었습니다. {1}에게 다시 열어 달라고 요청하십시오.
+
+This is handed in already, and nothing has changed since.
+이미 제출했으며 그 후 변경된 내용이 없습니다.
 
 You handed this in already, and nothing has changed since.
 이미 제출했으며 그 후 변경된 내용이 없습니다.
@@ -45810,11 +45897,74 @@ You handed this in already, and nothing has changed since.
 Handed in again. {} sees this version now.
 다시 제출했습니다. 이제 {}에게 이 버전이 보입니다.
 
+Handed in for all of you. {} can see it now.
+그룹 전체를 대신해 제출했습니다. 이제 {}이(가) 볼 수 있습니다.
+
 Handed in. {} can see it now.
 제출했습니다. 이제 {}이(가) 볼 수 있습니다.
 
 It has no dates: press F9 to schedule it, then hand it in again.
 날짜가 없습니다. F9를 눌러 일정을 계산한 뒤 다시 제출하십시오.
+
+Somebody has started {} already, so how the class works on it stays. Put it up as a new exercise to have it another way.
+이미 {}을(를) 시작한 사람이 있어 작업 방식이 그대로 유지됩니다. 다르게 하려면 새 과제로 내세요.
+
+Everybody gets a copy of their own.
+모두 자기 복사본을 받습니다.
+
+Each group works in one schedule together. Whoever is in no group works alone.
+각 그룹은 하나의 일정에서 함께 작업합니다. 그룹에 없는 사람은 혼자 작업합니다.
+
+The whole class works in one schedule together.
+수업 전체가 하나의 일정에서 함께 작업합니다.
+
+Choose In groups first.
+먼저 그룹으로를 선택하세요.
+
+A group has a number from 1 to {}.
+그룹 번호는 1~{}입니다.
+
+That person is no longer in the class.
+그 사람은 더 이상 수업에 없습니다.
+
+{} works alone.
+{}은(는) 혼자 작업합니다.
+
+{} is the only one in group {} so far.
+{}은(는) 아직 그룹 {}의 유일한 사람입니다.
+
+{} work in one schedule and hand in together.
+{}이(가) 하나의 일정에서 작업하고 함께 제출합니다.
+
+A group has 2 to {} people.
+한 그룹은 2~{}명입니다.
+
+Everybody has started already, so there is nobody left to mix.
+모두 이미 시작해서 섞을 사람이 없습니다.
+
+An exercise has at most {} groups. Make them larger.
+과제 하나에 그룹은 최대 {}개입니다. 그룹을 더 크게 만드세요.
+
+One group, by chance.
+무작위로 한 그룹.
+
+{} groups, by chance.
+무작위로 {}개 그룹.
+
+This is for the server of a class.
+이것은 수업용 서버에 해당합니다.
+
+{} can send links now.
+이제 {}이(가) 링크를 보낼 수 있습니다.
+
+{} can no longer send links, and the ones sent have stopped.
+{}은(는) 더 이상 링크를 보낼 수 없으며, 보낸 링크는 작동하지 않습니다.
+
+The whole class can send links now.
+이제 수업 전체가 링크를 보낼 수 있습니다.
+
+Nobody in the class can send links, and the ones sent have stopped.
+수업의 누구도 링크를 보낼 수 없으며, 보낸 링크는 더 이상 작동하지 않습니다.
 
 The project {} starts from was deleted. Choose Change and give it another one.
 {}의 시작 프로젝트가 삭제되었습니다. 변경을 선택해 다른 프로젝트를 지정하십시오.
@@ -45827,6 +45977,12 @@ The project {} starts from was deleted. Choose Change and give it another one.
 
 {} is removed. The copies stay with the class as ordinary projects.
 {}을(를) 제거했습니다. 복사본은 일반 프로젝트로 수강생에게 남습니다.
+
+The students can make projects of their own now.
+이제 수강생이 자기 프로젝트를 만들 수 있습니다.
+
+The students work on the exercises you put up.
+수강생은 내가 낸 과제를 작업합니다.
 
 Injected fault.
 주입한 오류.
@@ -46581,6 +46737,9 @@ A profile that was to be deleted changed while it was being deleted.
 This question is no longer there.
 이 질문은 더 이상 없습니다.
 
+Your teacher decides who may send links. Ask for it if you need one.
+링크를 보낼 수 있는 사람은 강사가 정합니다. 필요하면 강사에게 요청하세요.
+
 Write who it is for, in at most {} letters.
 받는 사람을 {}자 이내로 입력하십시오.
 
@@ -47003,6 +47162,9 @@ To use it: set SAM_TLS_CERT_PEM and SAM_TLS_KEY_PEM to these two files. The key 
 
 Each desktop must trust the certificate: install {} in the computer's Trusted Root Certification Authorities store (Windows: certutil -addstore -f Root FILE, from an administrator prompt).
 각 데스크톱이 인증서를 신뢰해야 합니다. 컴퓨터의 신뢰할 수 있는 루트 인증 기관 저장소에 {}을(를) 설치하십시오(Windows: 관리자 프롬프트에서 certutil -addstore -f Root FILE).
+
+Your teacher decides who works together in this class. You can share with somebody outside it.
+이 수업에서 누가 함께 작업할지는 강사가 정합니다. 수업 밖의 사람과는 공유할 수 있습니다.
 
 SAM_SHARE_OUTSIDE must be on or off, not {}.
 SAM_SHARE_OUTSIDE는 {}이(가) 아니라 on 또는 off여야 합니다.
@@ -51585,6 +51747,12 @@ A subscription gives your team one shared place for its schedules, lists and set
 Bring it into your team's own server.
 팀 자체 서버로 가져가십시오.
 
+Built-in: Classic schedule
+기본 제공: 기본 공정표
+
+Choose an external application first; the project's name or identifier is typed in the box.
+먼저 외부 애플리케이션을 선택하십시오. 프로젝트 이름이나 식별자는 상자에 입력합니다.
+
 Compared with: nothing (the first submission)\n
 비교 대상: 없음(첫 제출)\n
 
@@ -51600,11 +51768,41 @@ AI 에이전트 연결은 무료 앱이나 팀 클라우드에서 제공됩니�
 Constraints: set them in Activity Details > Status.
 제약조건: 액티비티 상세 > 상태에서 설정하십시오.
 
+Ctrl+Num +
+Ctrl+Num +
+
+Ctrl+Num -
+Ctrl+Num -
+
 Data date: {}\n
 데이터 기준일: {}\n
 
 Delete Relationship...
 연관관계 삭제...
+
+Display - Project Gantt/Profile
+표시 - 프로젝트 간트/프로필
+
+Display - Project Gantt/Profile : Profile
+표시 - 프로젝트 간트/프로필 : 프로필
+
+Display: All Analyses
+표시: 모든 분석
+
+Display: All Reports
+표시: 모든 보고서
+
+Display: All Windows
+표시: 모든 윈도우
+
+Display: Global Resource Shifts
+표시: 전역 자원 교대조
+
+Display: Projects
+표시: 프로젝트
+
+Display: Resource Curves
+표시: 자원 분포곡선
 
 Dissolve one activity at a time in a shared project. Nothing was changed.
 공유 프로젝트에서는 액티비티를 한 번에 하나씩 해체하십시오. 변경된 내용은 없습니다.
@@ -51614,6 +51812,9 @@ Every saved version of this project on the server, newest first. This window onl
 
 Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
 Microsoft Project {}을(를) 내보냈습니다(액티비티 {}개, 요약 작업 {}개, 연관관계 {}개, 달력 {}개, 옮기지 않은 메모 {}개, {}바이트): {}. {}
+
+External Project Name/Identifier Browse
+외부 프로젝트 이름/식별자 찾아보기
 
 Finishing later than the baseline finish
 기준공정 종료일보다 늦게 종료
@@ -51626,6 +51827,9 @@ From CA$19 a month.
 
 Held by
 보유자
+
+Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
+도움말 > 온라인 도움말은 관리자가 관리자 환경 설정의 옵션에 지정한 도움말 위치를 엽니다. 해당 옵션이 항상 온라인 도움말을 실행하도록 설정되어 있으면 F1이 이 창 대신 온라인 도움말을 엽니다. 이번 세션에서 환경 설정을 읽기 전까지 SAM은 위치를 알 수 없어 이 로컬 도움말을 사용합니다.
 
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 브라우저 체험판에서는 작업이 진행되는 대로 이 브라우저에 보관됩니다. 파일로 저장하려면 무료 SAM을 설치하거나 구독하십시오.
@@ -51654,11 +51858,32 @@ No {}
 Not imported: {} ({})
 가져오지 않음: {} ({})
 
+Not in SAM's version of this window: the list keeps its own columns, font and order
+SAM의 이 창에는 없는 기능입니다. 목록은 고유한 열, 글꼴, 순서를 유지합니다
+
+Not offered in the EPS window, which is a table of the structure; add, cut, copy, paste and delete are on the rows and buttons.
+EPS 창은 구조 표이므로 여기서는 제공되지 않습니다. 추가, 잘라내기, 복사, 붙여넣기, 삭제는 행과 버튼에 있습니다.
+
 Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
 시트의 메모는 각 액티비티의 노트에 들어갑니다. 적용하면 모든 변경을 변경 검토로 보내며, 거기에서 확인하기 전까지 아무것도 바뀌지 않습니다. 그런 다음 일정 계산(F9)을 실행하십시오.
 
+Notify Team Member by Email
+팀원에게 전자 메일 알림
+
+Only this browser keeps it now.
+지금은 이 브라우저에만 보관되어 있습니다.
+
 Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
 프로젝트 열기는 작업공간의 프로젝트를 나열합니다. 포트폴리오를 선택하면 해당 프로젝트만 나열합니다. 여러 프로젝트 열기는 여러 개를 함께 열어 연결과 자원을 한 번에 표시합니다.
+
+Opens in Microsoft Project and in SAM.
+Microsoft Project와 SAM에서 열립니다.
+
+Opens in SAM and in other scheduling programs.
+SAM과 다른 공정 관리 프로그램에서 열립니다.
+
+Opens what this person works on, to look at it or to write a comment
+이 사람의 작업을 열어 보거나 댓글을 남깁니다
 
 Packed: {}\n
 패키지 생성: {}\n
@@ -51666,11 +51891,23 @@ Packed: {}\n
 Planned by
 계획 기준
 
+Predecessors {}
+선행 {}
+
 Previews a Microsoft Project .mpp file (Project 98 to today) as one new project with its resources, assignments, calendars and notes. SAM reads the file on this computer and calculates the dates itself. Commit Changes (F10) saves it. Nothing is imported if the file is locked with a password or damaged. SAM does not write .mpp files: export Microsoft Project XML, which Microsoft Project opens.
 Microsoft Project .mpp 파일(Project 98부터 현재까지)을 리소스, 할당, 달력, 메모가 있는 새 프로젝트 하나로 미리 봅니다. SAM은 이 컴퓨터에서 파일을 읽고 날짜를 직접 계산합니다. 변경 사항 반영(F10)으로 저장합니다. 파일이 암호로 잠겨 있거나 손상된 경우 아무것도 가져오지 않습니다. SAM은 .mpp 파일을 쓰지 않습니다. Microsoft Project에서 열리는 Microsoft Project XML을 내보내십시오.
 
 Previews a new project with its resources, assignment rate choices and dated or recurring exceptions. Import Project loads the approved file and Commit Changes saves it. The preview rejects exactly what the import rejects, and nothing is imported: a project scheduled from its finish, a second project or a foreign element, a calendar based on another and alternate work weeks, inactive tasks, links to another project, elapsed-time and percent lags, repeated or empty activity IDs, seconds in dates or durations, an assignment on a summary task, or a resource assigned twice to one task.
 자원, 배정 단가 선택, 날짜별 또는 반복 예외를 가진 새 프로젝트를 미리 봅니다. 프로젝트 가져오기는 승인한 파일을 불러오고 변경 사항 반영으로 저장합니다. 미리 보기는 가져오기가 거부하는 것과 똑같이 거부하며 아무것도 가져오지 않습니다: 종료일 기준으로 계산한 프로젝트, 두 번째 프로젝트나 외부 요소, 다른 달력에 기반한 달력과 대체 작업 주, 비활성 작업, 다른 프로젝트와의 연결, 경과 시간 및 백분율 래그, 중복되거나 빈 액티비티 ID, 날짜나 기간의 초 단위, 요약 작업의 배정, 한 작업에 두 번 배정된 자원.
+
+Printing a single note is not available in SAM; use Copy
+SAM에서는 메모 하나만 인쇄할 수 없습니다. 복사를 사용하십시오
+
+Printing a single note is not available in SAM; use Copy.
+SAM에서는 메모 하나만 인쇄할 수 없습니다. 복사를 사용하십시오.
+
+Project Forecast Start Date
+프로젝트 예측 시작일
 
 Project: {} {}\n
 프로젝트: {} {}\n
@@ -51699,14 +51936,53 @@ SAM Scheduler가 오류로 중단되었습니다. 다시 열려면 페이지를 
 SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead.
 SAM은 Microsoft Project 바이너리(.mpp) 형식을 쓰지 않습니다. 대신 Microsoft Project XML로 내보내십시오.
 
+SAM draws its bands across the rows; it has no vertical grouping bands to shrink.
+SAM은 행을 가로질러 띠를 그리며, 축소할 세로 그룹 띠가 없습니다.
+
+SAM has no list of the external application's projects: type the project's name or identifier in the box.
+SAM에는 외부 애플리케이션의 프로젝트 목록이 없습니다. 상자에 프로젝트 이름이나 식별자를 입력하십시오.
+
+SAM keeps WBS milestones in the order they were added; their weights set the % complete
+SAM은 WBS 마일스톤을 추가한 순서대로 유지하며, 가중치가 % 완료를 결정합니다
+
+SAM lists the code types and their values in their standard order.
+SAM은 코드 유형과 값을 표준 순서로 나열합니다.
+
+SAM lists them by ID.
+SAM은 ID순으로 나열합니다.
+
+SAM lists them in one level: nothing to expand or collapse
+SAM은 한 수준으로 나열하므로 펼치거나 접을 항목이 없습니다
+
 SAM project (.schd): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.
 SAM 프로젝트(.schd): 모든 입력, 기준공정, 레이아웃, 평준화 결과, 계산된 날짜 등 프로젝트 전체를 한 파일에 보관합니다. SAM을 사용하는 사람에게 프로젝트를 넘길 때 사용하십시오. 기준공정, 레이아웃 또는 평준화 결과가 있으면 양쪽 모두 버전 0.4.8 이상이 필요합니다.
+
+SAM sends no email
+SAM은 전자 메일을 보내지 않습니다
 
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 지난번에 SAM이 예기치 않게 종료되었습니다. 충돌 보고서를 {}에 저장했습니다. 어디에도 전송하지 않았습니다.
 
+SAM's Assign windows list these two columns.
+SAM의 배정 창에는 이 두 열이 표시됩니다.
+
+SAM's lists keep one font and row height.
+SAM의 목록은 하나의 글꼴과 행 높이를 사용합니다.
+
+SAM's risk categories are a flat list.
+SAM의 리스크 범주는 단순 목록입니다.
+
 Save Report...
 보고서 저장...
+
+Save as an MPP file
+MPP 파일로 저장
+
+Save as an XER file
+XER 파일로 저장
+
+Save mine, then open it
+내 프로젝트를 저장한 뒤 열기
 
 Saved (UTC)
 저장 시각(UTC)
@@ -51723,8 +51999,20 @@ SAM Cloud 보기
 See plans
 요금제 보기
 
+Set Data Date and Planned Start to Project Forecast Start during scheduling
+일정 계산 시 데이터 기준일과 계획 시작을 프로젝트 예측 시작으로 설정
+
+Shift Left
+왼쪽으로 이동
+
+Shift Right
+오른쪽으로 이동
+
 Showing the newest {} versions.
 최신 버전 {}개를 표시합니다.
+
+Shrink vertical grouping bands
+세로 그룹 띠 축소
 
 Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link between two tasks, so a second link between the same two tasks (another type or lag) was left out; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
 원본 Microsoft Project XML 2002/3 레이아웃입니다. Microsoft Project는 두 작업 사이에 연결을 하나만 가지므로, 같은 두 작업 사이의 두 번째 연결(다른 유형 또는 래그)은 제외했습니다. 작업과 자원 UID는 SAM의 것입니다(데이터베이스 ID는 기록하지 않음). SAM의 Microsoft Project 가져오기가 이 레이아웃을 다시 읽습니다.
@@ -51737,6 +52025,9 @@ Submission Pack {}\n
 
 Subscribe
 구독
+
+Successors {}
+후속 {}
 
 Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
 테이블 {} 셀 {}: 제어 문자 또는 {}자를 넘는 내용은 워크시트 셀에 담을 수 없습니다
@@ -51756,6 +52047,12 @@ The XER file for project {} is attached.\n\n
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 최장 경로를 사용할 수 없습니다. 이 프로젝트는 총여유로 주공정 액티비티를 찾습니다. 일정 계산 옵션 critical_method를 longest_path로 설정하고 일정을 다시 계산한 후 최장 경로를 읽으십시오.
 
+The online help location is not known yet. An administrator sets it in Admin Preferences under Options; it is picked up once those preferences have been opened. Local Help (F1) works now.
+온라인 도움말 위치가 아직 지정되지 않았습니다. 관리자가 관리자 환경 설정의 옵션에서 지정하며, 해당 환경 설정을 연 후에 적용됩니다. 로컬 도움말(F1)은 지금 사용할 수 있습니다.
+
+The project has no Project Forecast Start Date.
+프로젝트에 프로젝트 예측 시작일이 없습니다.
+
 The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
 프로젝트가 종료일 기준으로 일정 계산되며 SAM은 이를 가져오지 않습니다. 가져온 내용이 없습니다.
 
@@ -51765,11 +52062,17 @@ The project is scheduled from its finish date; SAM imports forward-scheduled pro
 The request stopped before the server answered. Close this window and open it again.
 서버가 응답하기 전에 요청이 중단되었습니다. 이 창을 닫고 다시 여십시오.
 
+This report's definition is not available yet
+이 보고서의 정의는 아직 제공되지 않습니다
+
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 이 버전: 자원 투입량 및 단가와 액티비티 자원 비용의 기간별 잔여 자원 비용, 별도의 자원 평준화 미리 보기/확정/내보내기/복구, 프로젝트, WBS, 액티비티, 부호 있는 작업 시간 래그를 가진 FS/SS/FF/SF 연관관계, 주간 근무 교대조와 명시적 날짜별 재정의, 날짜와 여유, 리비전 이력, 로컬 백업, SAM 프로젝트/CSV 교환, 원본 파일을 보관하는 XER 가져오기, XER 내보내기.
 
 Try-out · your work is kept in this browser
 체험판 · 작업은 이 브라우저에 보관됩니다
+
+Type in the Issue Notes box; SAM saves the notes when you leave it
+이슈 메모 상자에 입력하십시오. 상자를 벗어나면 SAM이 메모를 저장합니다
 
 Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
 첫 관리자의 암호를 입력하고 Enter를 누르십시오. 입력하는 동안 화면에 표시됩니다. 피하려면 파일에 넣고 --password-file을 사용하십시오.
@@ -51792,6 +52095,12 @@ SAM 유형이 없으면 Fixed Units는 고정 시간당 투입량으로, Fixed D
 Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
 자원, 단가 표 A~E, 배정, 반복 달력 예외를 포함한 Microsoft Project XML을 씁니다. 프로젝트에 다른 프로젝트와의 연결, 전역 달력에서 상속하는 달력, 원본 파일에서 유지한 추가 자원 상세, 두 번째 통화, LOE 또는 WBS 요약 액티비티, 강제 시작, 강제 종료 또는 2차 제약, 예상 종료·재개·외부 날짜, 배정의 시간별 재정의, 이 작업공간에만 있는 기준공정, 확정한 평준화, 단일 루트가 없는 WBS, 일수가 정수가 아닌 월이 있으면 아무것도 쓰지 않습니다.
 
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
+내 프로젝트가 열려 있습니다. 작업하는 동안 SAM이 이 브라우저에 보관합니다. 저장을 누르면 MPP 파일로 받습니다.
+
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
+내 프로젝트가 열려 있습니다. 작업하는 동안 SAM이 이 브라우저에 보관합니다. 저장을 누르면 XER 파일로 받습니다.
+
 Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
 내 프로젝트가 열려 있습니다. 작업하는 동안 SAM이 이 브라우저에 보관합니다. 다른 곳에 보관하려면 무료 SAM을 설치하거나 구독하십시오.
 
@@ -51800,6 +52109,15 @@ Your whole team on one schedule.
 
 Your work is kept in this browser as you go. Save as an XER file to keep it anywhere else.
 작업 내용은 이 브라우저에 계속 보관됩니다. 다른 곳에 두려면 XER 파일로 저장하세요.
+
+Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
+작업 내용은 진행하는 대로 이 브라우저에 보관됩니다. 다른 곳에도 보관하려면 SAM Cloud 또는 파일로 저장하세요.
+
+Yours downloads as an MPP file.
+내 프로젝트는 MPP 파일로 다운로드됩니다.
+
+Yours downloads as an XER file.
+내 프로젝트는 XER 파일로 다운로드됩니다.
 
 calendar days with hours of their own ({})
 별도 근무시간이 있는 달력 날짜 ({})
@@ -51815,6 +52133,9 @@ expenses ({})
 
 the published 14-point standard
 공표된 14개 항목 표준
+
+{} (definition not available yet)
+{}(정의는 아직 제공되지 않음)
 
 {} It is {} now.
 {} 현재는 {}입니다.
@@ -51843,41 +52164,5 @@ the published 14-point standard
 {} started, {} finished, {} moved on{}
 착수 {}, 완료 {}, 진행 {}{}
 
-It stays in this browser, and it comes along either way.
-이 브라우저에 그대로 남아 있으며, 어느 쪽을 선택해도 함께 옮겨집니다.
-
-Yours goes along. From {} a month.
-내 프로젝트도 함께 옮겨집니다. 월 {}부터.
-
-Your project downloads with it, and the other one opens.
-프로젝트가 함께 다운로드되고 다른 프로젝트가 열립니다.
-
-Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
-내 프로젝트가 열려 있습니다. 작업하는 동안 SAM이 이 브라우저에 보관합니다. 저장을 누르면 SAM Cloud나 내 컴퓨터에 보관됩니다.
-
-Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
-작업 내용은 진행하는 대로 이 브라우저에 보관됩니다. 저장을 누르면 SAM Cloud나 내 컴퓨터에도 보관됩니다.
-
-Your project stays in this browser until you save it.
-프로젝트는 저장할 때까지 이 브라우저에 남아 있습니다.
-
-This list has nothing to expand or collapse.
-이 목록에는 펼치거나 접을 항목이 없습니다.
-
-All Analyses
-모든 분석
-
-All Windows
-모든 기간
-
-All Reports
-모든 보고서
-
-Project Gantt/Profile
-프로젝트 간트/프로파일
-
-Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
-도움말 > 온라인 도움말은 웹에 있는 SAM 안내서를 엽니다. 회사는 자체 도움말 페이지를 둘 수 있습니다. 관리자 환경설정의 옵션에 주소를 입력하면 온라인 도움말이 그 페이지를 열고, 해당 옵션을 선택하면 F1으로도 열립니다.
-
-Opens what this person works on. You can look, comment, and work in it together
-이 사람이 작업 중인 것을 엽니다. 보고, 댓글을 달고, 함께 작업할 수 있습니다
+{} was downloaded.
+{} 파일을 다운로드했습니다.

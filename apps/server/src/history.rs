@@ -87,7 +87,7 @@ impl Store {
         Ok(RevisionChanges { project_id: project_id.to_owned(), revision, changes })
     }
 
-    async fn kept_changes(&self, project_id: &str, before: i64, revision: i64) -> Result<Option<VersionChanges>, Failure> {
+    pub(crate) async fn kept_changes(&self, project_id: &str, before: i64, revision: i64) -> Result<Option<VersionChanges>, Failure> {
         let row = self.pool().get().await?.query_opt(
             "SELECT changes FROM sam_revision_changes WHERE project_id = $1 AND revision = $2 AND since = $3 AND format = $4",
             &[&project_id, &revision, &before, &version_changes::FORMAT],
@@ -96,7 +96,7 @@ impl Store {
     }
 
     /// Compares two saved versions, which never change, and keeps the answer.
-    async fn work_out_changes(&self, project_id: &str, before: i64, revision: i64) -> Result<VersionChanges, Failure> {
+    pub(crate) async fn work_out_changes(&self, project_id: &str, before: i64, revision: i64) -> Result<VersionChanges, Failure> {
         let _turn = ONE_AT_A_TIME.acquire().await.map_err(Failure::internal)?;
         // Whoever asked at the same time may have had it worked out while this one waited.
         if let Some(kept) = self.kept_changes(project_id, before, revision).await? { return Ok(kept); }

@@ -152,7 +152,7 @@ impl Page {
     /// The title is SAM's own ("Milestones", "Time Impact Analysis: {}") and is said in the language SAM speaks. Everything else a
     /// page holds is put in ready to print: SAM's words through sam_lang where the page is made, names as people typed them.
     pub fn new(title: &str, project_line: &str, printed: &str) -> Self {
-        Self { title: sam_lang::trs(title.to_owned()), project_line: project_line.into(), meta: vec![], figures: vec![], notes: vec![], table: Table::default(), footer: sam_lang::tr(FOOTER).into(), printed: printed.into() }
+        Self { title: sam_lang::trs(title.to_owned()), project_line: project_line.into(), meta: vec![], figures: vec![], notes: vec![], table: Table::default(), footer: sam_lang::signature().map_or_else(|| sam_lang::tr(FOOTER).to_owned(), |mark| format!("{mark} \u{00B7} {}", sam_lang::tr(FOOTER))), printed: printed.into() }
     }
 }
 

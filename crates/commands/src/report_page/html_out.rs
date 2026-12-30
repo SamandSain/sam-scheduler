@@ -2,10 +2,10 @@
 use super::{Align, Bar, Cell, Page, Row, Tone};
 
 const STYLE: &str = "body{font-family:\"Segoe UI\",\"Helvetica Neue\",Arial,sans-serif;font-size:12px;color:#1d2b36;margin:24px}\
-.tb{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}h1{margin:0 0 2px;font-size:20px}.sub,.meta{color:#5b6b78}.meta{text-align:right;font-size:11px}\
+.tb{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}h1{margin:0 0 2px;font-size:20px}.sub,.meta{color:#5b6b78}.meta{text-align:end;font-size:11px}\
 .figs{display:flex;gap:10px;margin:10px 0}.fig{border:1px solid #c9d6df;border-radius:3px;padding:6px 10px;min-width:120px}.fig span{color:#5b6b78;font-size:11px}.fig b{display:block;font-size:18px;margin-top:2px}.fig i{display:block;color:#5b6b78;font-size:10px;font-style:normal}\
-table{border-collapse:collapse;width:100%;margin-top:8px}th{background:#eef3f7;text-align:left;padding:4px 6px;border-bottom:1px solid #5b6b78;font-size:11px}td{padding:3px 6px;border-bottom:1px solid #e1e8ee;white-space:nowrap}\
-td.r,th.r{text-align:right}td.c,th.c{text-align:center}tr.band td{background:#dfeaf2;font-weight:600}.bad{color:#a8392f;font-weight:600}.good{color:#2e6e4f}.note{color:#5b6b78;font-size:10px}\
+table{border-collapse:collapse;width:100%;margin-top:8px}th{background:#eef3f7;text-align:start;padding:4px 6px;border-bottom:1px solid #5b6b78;font-size:11px}td{padding:3px 6px;border-bottom:1px solid #e1e8ee;white-space:nowrap}\
+td.r,th.r{text-align:end}td.c,th.c{text-align:center}tr.band td{background:#dfeaf2;font-weight:600}.bad{color:#a8392f;font-weight:600}.good{color:#2e6e4f}.note{color:#5b6b78;font-size:10px}\
 .bars{display:grid;align-items:center;min-width:240px}.ticks{font-size:9px;text-align:center;font-weight:400}.bars span{display:block}.foot{display:flex;justify-content:space-between;margin-top:14px;color:#5b6b78;font-size:11px;border-top:1px solid #e1e8ee;padding-top:6px}";
 
 fn esc(text: &str) -> String {
@@ -58,7 +58,7 @@ pub fn html(page: &Page) -> String {
 /// Several pages as one standalone HTML file, each starting a new printed page.
 pub fn html_document(pages: &[Page]) -> String {
     let title = pages.first().map(|p| p.title.as_str()).unwrap_or_else(|| sam_lang::tr("Report"));
-    let mut out = format!("<!doctype html><html lang=\"{}\"><head><meta charset=\"utf-8\"><title>{}</title><style>{STYLE}</style></head><body>", sam_lang::spoken(), esc(title));
+    let mut out = format!("<!doctype html><html {}><head><meta charset=\"utf-8\"><title>{}</title><style>{STYLE}</style></head><body>", sam_lang::html_language(), esc(title));
     for (i, page) in pages.iter().enumerate() {
         if i > 0 {
             out.push_str("<div style=\"break-before:page;margin-top:40px\"></div>");

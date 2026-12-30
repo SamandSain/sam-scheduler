@@ -3,8 +3,10 @@ use crate::{Session, lan::ProjectRevision, resource_network};
 pub use resource_network::{Request, stage};
 use sam_domain::{
     cost_accounts::{AccountAssignment, CostAccount},
-    costs::{AssignmentCosts, Money},
+    assignments::ResourceAssignment,
+    costs::{self, AssignmentCosts, Money},
     dated_costs::{DatedCostReport, ExactMoney},
+    workspace::LocalResource,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -17,6 +19,14 @@ pub struct CostLine {
     pub actual: Option<ExactMoney>,
     pub remaining: Option<ExactMoney>,
     pub at_completion: Option<ExactMoney>,
+}
+impl CostLine {
+    /// The planned, spent and remaining amounts a file states.
+    fn set(&mut self, currency: &str, amounts: [String; 3]) -> Result<(), String> {
+        [self.planned, self.actual, self.remaining] = amounts.map(|amount| Some(ExactMoney { currency: currency.to_owned(), amount }));
+        self.at_completion = together(&self.actual, &self.remaining)?;
+        Ok(())
+    }
 }
 #[derive(Clone, Serialize, Deserialize)]
 pub struct AmountSummary {
@@ -61,6 +71,52 @@ fn exact(m: &Money) -> ExactMoney {
         amount: m.amount.clone(),
     }
 }
+/// The price an assignment's work is paid at: its own, else its role's or its resource's in effect at the Data Date, as the XER
+/// export writes it. `Some(None)` where there is no price at all, None where the hours would have to be placed in time.
+fn price(resource: &LocalResource, assignment: &ResourceAssignment, data_date: &str) -> Option<Option<Money>> {
+    let pricing = assignment.pricing.clone().unwrap_or_default();
+    let kind = pricing.price_type;
+    if let Some(own) = pricing.override_price_per_hour { return Some(Some(own)); }
+    let rows = if pricing.rate_role.is_some() { &pricing.role_prices } else {
+        if let Some(flat) = &resource.flat_price_per_hour { return (kind == 1).then(|| Some(flat.clone())); }
+        if let Some(shift) = &resource.shift { return sam_domain::shifts::uniform_price(shift, kind).cloned().map(Some); }
+        &resource.dated_prices
+    };
+    if rows.is_empty() { return Some(None); }
+    rows.iter().filter(|p| p.effective.as_str() <= data_date).next_back()?.price_of_type(kind).cloned().map(Some)
+}
+
+/// What the work done so far has cost. An import keeps an assignment's actual cost only where it is not its actual units at its price, so
+/// no actual cost of its own means those units at that price; overtime comes on top at its factor. Work that has not started has cost
+/// nothing. None where work has started and nobody said how much is done, or no single price holds.
+fn spent(assignment: &ResourceAssignment, resource: &LocalResource, started: bool, data_date: &str) -> Result<Option<Money>, String> {
+    let price = price(resource, assignment, data_date).flatten();
+    let regular = match (&assignment.actual_cost, &price) {
+        (Some(own), _) => own.clone(),
+        (None, Some(price)) => match assignment.actual_units_hours.as_deref().or((!started).then_some("0")) {
+            Some(units) => Money { currency: price.currency.clone(), amount: costs::product(units, &price.amount)? },
+            None => return Ok(None),
+        },
+        (None, None) => return Ok(None),
+    };
+    let overtime = assignment.actual_overtime_units_hours.as_deref().filter(|h| !sam_domain::assignments::zero_hours(h));
+    let (Some(overtime), Some(price)) = (overtime, price.filter(|p| p.currency == regular.currency)) else { return Ok(Some(regular)) };
+    let factor = assignment.overtime_factor.as_deref().or(resource.overtime_factor.as_deref()).unwrap_or("1");
+    let more = costs::product(&costs::product(overtime, factor)?, &price.amount)?;
+    Ok(Some(Money { amount: costs::sum(&regular.amount, &more)?, currency: regular.currency }))
+}
+
+/// Two amounts of one currency together.
+fn together(a: &Option<ExactMoney>, b: &Option<ExactMoney>) -> Result<Option<ExactMoney>, String> {
+    match (a, b) {
+        (Some(a), Some(b)) if a.currency == b.currency => Ok(Some(ExactMoney {
+            currency: a.currency.clone(),
+            amount: sam_engine::sum_exact_cost_amounts(&[a.amount.clone(), b.amount.clone()])?,
+        })),
+        _ => Ok(None),
+    }
+}
+
 fn summarize(values: Vec<Option<ExactMoney>>) -> Result<AmountSummary, String> {
     let item_count = values.len();
     let unknown_items = values.iter().filter(|v| v.is_none()).count();
@@ -123,7 +179,11 @@ pub fn report(s: &Session) -> Result<Report, String> {
     // An imported project reads the assignments and resources its file holds (resource_copy::view_document) until SAM
     // types them: the same cost lines from the same rates, with no calculation to read them from (the file's assignments
     // are not in the schedule SAM calculated), so each activity's costs are made from the viewed assignments here.
-    let viewed = crate::resource_copy::file_view(s.document()).is_some();
+    let view = crate::resource_copy::file_view(s.document());
+    // The same for one that has been edited since: its assignments are SAM's own records then, still beside the file they came with.
+    let viewed = view.is_some() || crate::resource_copy::typed_in_place(s.document());
+    // Shown from its file, a project costs what the file says.
+    let mut said = view.as_ref().map(|v| v.costs.clone()).or_else(|| crate::resource_copy::file_rest(s.document()).map(|rest| rest.costs.clone())).unwrap_or_default();
     let shown = crate::resource_copy::view_document(s.document());
     let dated_costs = if viewed {
         let assignments = sam_engine::dated_resource_costs(&shown.input, &shown.settings, &shown.resource_directory).unwrap_or_default();
@@ -155,9 +215,13 @@ pub fn report(s: &Session) -> Result<Report, String> {
     } else {
         BTreeMap::new()
     };
+    // A project from a file: what has no price at all costs nothing there, so it leaves no total unknown.
+    let data_date = shown.input.project.data_date.as_str();
+    let currency = crate::msp_exchange::project_currency_of(&shown);
+    let nothing = s.document().has_compat_source().then(|| ExactMoney { currency: currency.clone(), amount: "0".into() });
     for activity in &shown.input.activities {
         for assignment in &activity.resources {
-            let assignment = sam_domain::assignments::ResourceAssignment::read(assignment)?;
+            let assignment = ResourceAssignment::read(assignment)?;
             let resource = shown
 .resource_directory
 .iter()
@@ -167,33 +231,35 @@ pub fn report(s: &Session) -> Result<Report, String> {
 .iter()
 .find(|r| r.activity_id == activity.id && r.resource_id == resource.id)
 .map(|r| r.account_id.clone());
-            let (planned, actual, remaining, at_completion) = if !resource.dated_prices.is_empty() {
+            let paid = spent(&assignment, resource, activity.status != "not_started", data_date)?.as_ref().map(exact);
+            let (mut planned, mut actual, mut remaining, mut at_completion) = if !resource.dated_prices.is_empty() {
                 let dated = dated_costs
 .assignments
 .iter()
 .find(|r| r.activity_id == activity.id && r.resource_id == resource.id);
                 let dated = match dated {
-                    Some(dated) => dated,
+                    Some(dated) => Some(dated),
                     // A viewed file whose dated prices the engine cannot place: unknown, as the review leaves it.
-                    None if viewed => {
+                    None if viewed && !said.contains_key(&(activity.id.clone(), resource.id.clone())) => {
                         lines.push(CostLine {
                             source: format!("resource:{}:{}", activity.id, resource.id),
                             activity_id: activity.id.clone(),
                             account_id,
                             planned: None,
-                            actual: assignment.actual_cost.as_ref().map(exact),
+                            actual: paid,
                             remaining: None,
                             at_completion: None,
                         });
                         continue;
                     }
+                    None if viewed => None,
                     None => return Err("Missing dated assignment cost".into()),
                 };
                 (
                     None,
-                    dated.actual.as_ref().map(exact),
-                    dated.remaining.clone(),
-                    dated.at_completion.clone(),
+                    dated.and_then(|d| d.actual.as_ref()).map(exact),
+                    dated.and_then(|d| d.remaining.clone()),
+                    dated.and_then(|d| d.at_completion.clone()),
 )
             } else if viewed {
                 let row = viewed_costs.get(&activity.id).and_then(|rows| rows.iter().find(|r| r.resource_id == resource.id));
@@ -239,6 +305,18 @@ pub fn report(s: &Session) -> Result<Report, String> {
                     row.at_completion.as_ref().map(exact),
 )
             };
+            // A resource twice on the activity is added up in the file's amounts: the first line has them all.
+            let from_file = said.get_mut(&(activity.id.clone(), resource.id.clone())).map(|held| std::mem::replace(held, std::array::from_fn(|_| "0".to_owned())));
+            if let Some(amounts) = &from_file {
+                [planned, actual, remaining] = amounts.clone().map(|amount| Some(ExactMoney { currency: currency.clone(), amount }));
+                at_completion = together(&actual, &remaining)?;
+            } else if paid.is_some() && paid != actual {
+                at_completion = together(&paid, &remaining)?;
+                actual = paid;
+            }
+            if from_file.is_none() && nothing.is_some() && assignment.actual_cost.is_none() && price(resource, &assignment, data_date) == Some(None) {
+                for amount in [&mut planned, &mut actual, &mut remaining, &mut at_completion] { if amount.is_none() { *amount = nothing.clone(); } }
+            }
             lines.push(CostLine {
                 source: format!("resource:{}:{}", activity.id, resource.id),
                 activity_id:activity.id.clone(),
@@ -255,7 +333,7 @@ pub fn report(s: &Session) -> Result<Report, String> {
 .iter()
 .find(|r| r.activity_id == row.activity_id && r.resource_id == row.resource_id)
 .map(|r| r.account_id.clone());
-        lines.push(CostLine {
+        let mut line = CostLine {
             source: format!("material:{}:{}", row.activity_id, row.resource_id),
             activity_id:row.activity_id.clone(),
             account_id,
@@ -263,29 +341,49 @@ pub fn report(s: &Session) -> Result<Report, String> {
             actual: row.actual_cost.as_ref().map(exact),
             remaining: row.remaining_cost.as_ref().map(exact),
             at_completion: row.at_completion_cost.as_ref().map(exact),
-        });
+        };
+        if let Some(amounts) = said.remove(&(row.activity_id.clone(), row.resource_id.clone())) { line.set(&currency, amounts)?; }
+        lines.push(line);
     }
     use sam_domain::resource_details::Record;
     let role_rates: BTreeMap<_, _> = resources.details.records.iter().filter_map(|record| match record {
         Record::RoleRates { role_id, rates } => Some((role_id.as_str(), rates.as_slice())),
         _ => None,
     }).collect();
-    let data_date = &s.document().input.project.data_date;
     for record in &resources.details.records {
-        if let Record::RoleDemand { activity_id, role_id, planned_hours, remaining_hours, .. } = record {
+        if let Record::RoleDemand { activity_id, role_id, planned_hours, remaining_hours, actual_hours, actual_cost, .. } = record {
             let rates = role_rates.get(role_id.as_str()).copied().unwrap_or_default();
-            let estimate = |hours| crate::role_demand_cost(rates, data_date, hours).map(|cost| cost.as_ref().map(exact));
+            // A role without a rate costs nothing in a project from a file.
+            let free = nothing.as_ref().filter(|_| rates.is_empty());
+            let estimate = |hours: &str| crate::role_demand_cost(rates, data_date, hours).map(|cost| cost.as_ref().map(exact).or_else(|| free.cloned()));
             let remaining = estimate(remaining_hours)?;
-            lines.push(CostLine {
+            // Its actual cost is kept only where it is not the actual hours at the role's rate.
+            let mut actual = estimate(actual_hours.as_deref().unwrap_or("0"))?;
+            if let (Some(own), Some(money)) = (actual_cost, &mut actual) { money.amount = own.clone(); }
+            let mut line = CostLine {
                 source: format!("role-demand:{activity_id}:{role_id}"),
                 activity_id: activity_id.clone(),
                 account_id: None,
                 planned: estimate(planned_hours)?,
-                actual: None,
-                at_completion: None,
+                at_completion: together(&actual, &remaining)?,
+                actual,
                 remaining,
-            });
+            };
+            if let Some(amounts) = said.remove(&(activity_id.clone(), format!("role:{role_id}"))) { line.set(&currency, amounts)?; }
+            lines.push(line);
         }
+    }
+    // An assignment of the file that SAM's view leaves out still costs what the file says.
+    for ((activity_id, key), amounts) in said {
+        if amounts.iter().all(|amount| costs::decimal(amount).is_ok_and(|(n, _)| n == 0)) || !shown.input.activities.iter().any(|a| a.id == activity_id) { continue; }
+        let material = shown.resource_directory.iter().any(|r| r.id == key && r.resource_type == sam_domain::workspace::ResourceType::Material);
+        let source = match key.strip_prefix("role:") {
+            Some(role) => format!("role-demand:{activity_id}:{role}"),
+            None => format!("{}:{activity_id}:{key}", if material { "material" } else { "resource" }),
+        };
+        let mut line = CostLine { source, activity_id, account_id: None, planned: None, actual: None, remaining: None, at_completion: None };
+        line.set(&currency, amounts)?;
+        lines.push(line);
     }
     let parents: BTreeMap<_, _> = expense_report
 .cost_accounts

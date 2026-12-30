@@ -47,6 +47,11 @@ fn client(app: &App) -> Result<sam_lan_client::Client, String> {
     sam_lan_client::Client::from_env(&origin).map_err(|e| e.to_string())
 }
 
+/// The profiles, the people and their places as the server has them now, for the built-in reports.
+pub(crate) fn saved(app: &App) -> Result<Settings, String> {
+    client(app).and_then(|c| ui_blocking!([sam_lan_client::global_security::GlobalSecurity] c.global_security().map_err(|e| e.to_string()))).map(|s| s.settings)
+}
+
 impl GlobalSecurity {
     fn reload(&mut self, app: &App) {
         self.loaded = true;

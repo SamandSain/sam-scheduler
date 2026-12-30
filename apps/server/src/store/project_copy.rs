@@ -261,7 +261,8 @@ impl Store {
         let revision: i64 = row.get(0);
         let state: ProjectState = serde_json::from_slice(&super::xer_sources::materialize(tx, row.get(1)).await?)?;
         let (id, name) = (new_id.to_owned(), new_name.to_owned());
-        let copy = tokio::task::spawn_blocking(move || sam_commands::exercises::own_copy(&state, &id, &name))
+        let mark = crate::class::mark();
+        let copy = tokio::task::spawn_blocking(move || sam_commands::exercises::own_copy(&state, &id, &name, mark.as_deref()))
 .await.map_err(Failure::internal)?.map_err(Failure::Invalid)?;
         admit(&copy)?;
         if !insert_initial_project(tx, new_id, &serde_json::to_vec(&copy)?).await? { return Err(Failure::ProjectIdTaken(new_id.into())); }

@@ -124,7 +124,7 @@ pub struct Shape {
     /// row's left edge, inside the bar, where it is drawn thin (nonwork time). Empty: a plain bar.
     pub neck: Vec<(f32, f32)>,
 }
-fn label_text(kind: BarLabel, row: &Row) -> Option<String> {
+fn label_text(kind: BarLabel, row: &Row, rows: &Rows) -> Option<String> {
     let text = match kind {
         BarLabel::None => return None,
         BarLabel::Id => row.id.clone(),
@@ -134,6 +134,8 @@ fn label_text(kind: BarLabel, row: &Row) -> Option<String> {
         BarLabel::Duration => row.duration.clone(),
         BarLabel::EstimateTimeToComplete => return row.estimate_text(sam_domain::layouts::ActivityColumn::EstimateTimeToComplete),
         BarLabel::EtcLaborUnits => return row.estimate_text(sam_domain::layouts::ActivityColumn::EtcLaborUnits),
+        BarLabel::Resources => crate::task_sheet::names_text(rows.resources.get(&row.id)?),
+        BarLabel::StartDay => crate::task_sheet::month_day(&row.start),
     };
     Some(text).filter(|t| !t.is_empty())
 }
@@ -170,8 +172,8 @@ pub fn plan_row(row: &Row, rows: &Rows, gantt: &GanttSettings, x: &dyn Fn(&str) 
             diamond: marker,
             shape: set.shape,
             rounded: rounded && !marker,
-            label: label_text(set.label, row).map(|t| (t, set.label_side)),
-            extra_labels: set.extra_labels.iter().filter_map(|e| label_text(e.field, row).map(|t| (t, e.position))).collect(),
+            label: label_text(set.label, row, rows).map(|t| (t, set.label_side)),
+            extra_labels: set.extra_labels.iter().filter_map(|e| label_text(e.field, row, rows).map(|t| (t, e.position))).collect(),
             tip: tip_text(kind, row, from, to, marker),
             styled,
             middle_shape: set.middle_shape,
@@ -207,6 +209,11 @@ pub fn plan_row(row: &Row, rows: &Rows, gantt: &GanttSettings, x: &dyn Fn(&str) 
         // A group heading's bar needs the span of the activities under it.
         let (from, to) = rows.summaries.get(&row.id).cloned().unwrap_or_else(|| (row.start.clone(), row.finish.clone()));
         if !from.is_empty() && !to.is_empty() {
+            // Microsoft Project draws a summary of no length as a milestone, with its date.
+            if gantt.task_bars && from == to {
+                let mark = Row { milestone: true, group: false, start: from, finish: to, ..row.clone() };
+                return plan_row(&mark, rows, gantt, x);
+            }
             // The standard Bar Settings > Show bar for grouping bands: every bar marked for the bands
             // spans the band's activities; by default only the summary bar is (the standard Classic layouts: Summary summary|Y).
             for kind in gantt.bar_list().into_iter().filter(|k| gantt.resolved(*k).group_band) {
@@ -229,6 +236,9 @@ pub fn plan_row(row: &Row, rows: &Rows, gantt: &GanttSettings, x: &dyn Fn(&str) 
         }
     } else if row.milestone {
         push(BarKind::Milestone, &row.start, &row.start, false);
+    } else if gantt.task_bars {
+        // Microsoft Project's: one bar from start to finish, and what is done drawn into it below.
+        push(if rows.loe.contains(&row.id) { BarKind::LevelOfEffort } else { BarKind::Planned }, &row.start, &row.finish, false);
     } else {
         let data_date = rows.data_date.as_str();
         if row.actual_start {
@@ -250,6 +260,9 @@ pub fn plan_row(row: &Row, rows: &Rows, gantt: &GanttSettings, x: &dyn Fn(&str) 
             };
             push(kind, from, &row.finish, true);
         }
+    }
+    if gantt.task_bars {
+        task_parts(&mut out, row, rows, gantt, x);
     }
     // A layout with its own Bars list paints in that order, a later bar over an earlier one; without one
     // the order above is SAM's own (DEFAULT_BAR_ORDER).
@@ -332,6 +345,53 @@ fn neck_spans(row: &Row, rows: &Rows, _gantt: &GanttSettings, set: &sam_domain::
     out.sort();
     out
 }
+/// What the bars of Microsoft Project have besides: the summary's bracket (a bar along the top with its two ends turned down; the whole
+/// project's in a lighter grey), the line of what is done inside the bar, and the arrow at a deadline.
+fn task_parts(out: &mut Vec<Shape>, row: &Row, rows: &Rows, gantt: &GanttSettings, x: &dyn Fn(&str) -> Option<f32>) {
+    if row.group {
+        let Some(at) = out.iter().position(|s| s.kind == BarKind::WbsSummary && !s.styled && !s.diamond) else { return };
+        let bar = &mut out[at];
+        if row.depth == 0 && gantt.bars.get(&BarKind::WbsSummary).and_then(|s| s.color.as_deref()) == Some(sam_domain::task_sheet::SUMMARY) {
+            bar.color = parse_color(sam_domain::task_sheet::PROJECT_SUMMARY);
+        }
+        let (top, bottom) = (bar.y0, bar.y1);
+        bar.y1 = top + 4.;
+        let end = |x0: f32| Shape { x0, x1: x0 + 2., y0: top, y1: bottom, label: None, extra_labels: Vec::new(), note: None, neck: Vec::new(), ..bar.clone() };
+        let ends = [end(bar.x0), end(bar.x1 - 2.)];
+        out.extend(ends);
+        return;
+    }
+    let done = rows.done.get(&row.id).copied().unwrap_or(0.).clamp(0., 1.) as f32;
+    let set = gantt.resolved(BarKind::Actual);
+    if done > 0.
+        && set.show
+        && gantt.listed(BarKind::Actual)
+        && let Some(bar) = out.iter().find(|s| matches!(s.kind, BarKind::Planned | BarKind::LevelOfEffort) && !s.diamond).cloned()
+    {
+        out.push(Shape {
+            kind: BarKind::Actual,
+            x1: bar.x0 + (bar.x1 - bar.x0) * done,
+            y0: -2.,
+            y1: 2.,
+            color: parse_color(&set.color),
+            label: None,
+            extra_labels: Vec::new(),
+            note: None,
+            neck: Vec::new(),
+            styled: false,
+..bar
+        });
+    }
+    if let Some((date, at)) = rows.deadlines.get(&row.id).and_then(|date| Some((date, x(date)?))) {
+        let green = parse_color(sam_domain::task_sheet::DEADLINE);
+        out.push(Shape {
+            kind: BarKind::Late, x0: at, x1: at, y0: -5., y1: 5., color: green, diamond: false, shape: BarShape::Bar, rounded: false, label: None, extra_labels: Vec::new(),
+            tip: format!("{} {}\n{}: {}", row.id, row.name, crate::lang::tr("Deadline"), crate::task_sheet::weekday_date(date)),
+            styled: true, middle_shape: 0, pattern: 0, start: Some((5, green, 0)), end: None, note: None, neck: Vec::new(),
+        });
+    }
+}
+
 /// The dates an added bar spans on `row` when its timescale is the one `source` names (None when the row has none).
 fn extra_span(source: BarKind, row: &Row, rows: &Rows) -> Option<(String, String)> {
     let pair = |m: Option<&(String, String)>| m.cloned();

@@ -13,6 +13,7 @@ mod accounts;
 mod seats;
 mod sharing;
 mod exercises;
+mod class;
 mod week;
 mod progress_links;
 mod live;
@@ -346,7 +347,7 @@ impl Listen {
 .unwrap_or_else(|| "127.0.0.1:8080".into())
 .parse::<SocketAddr>()
 .map_err(|_| Failure::Invalid("SAM_LISTEN must be an IP address and port.".into()))?;
-        if let Some(problem) = client_address::settings_problem().or_else(seats::settings_problem).or_else(team_access::settings_problem).or_else(sharing::settings_problem).or_else(web::settings_problem).or_else(cloud_sign_in::settings_problem) {
+        if let Some(problem) = client_address::settings_problem().or_else(seats::settings_problem).or_else(team_access::settings_problem).or_else(sharing::settings_problem).or_else(class::settings_problem).or_else(web::settings_problem).or_else(cloud_sign_in::settings_problem) {
             return Err(Failure::Invalid(problem));
         }
         let certificate = settings::var_os("SAM_TLS_CERT_PEM");

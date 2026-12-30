@@ -166,7 +166,7 @@ pub fn paths(state: &ProjectState, activity_id: &str, direction: Direction, coun
         net.driving = Some(d);
     }
     // An imported project's resource sharing is read from the assignments its file holds (resource_copy::view_document).
-    let viewed = crate::resource_copy::view_document(doc);
+    let viewed = crate::resource_copy::view_calculated(doc);
     let viewed_acts: BTreeMap<&str, &sam_domain::schedule::Activity> = viewed.input.activities.iter().map(|a| (a.id.as_str(), a)).collect();
     for (&id, a) in &acts {
         let start = a.actual_start.clone().or_else(|| value(id, "early_start_date")).unwrap_or_default();

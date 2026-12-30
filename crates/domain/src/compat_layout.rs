@@ -853,7 +853,7 @@ fn bar_style_from_compat(kind: BarKind, b: &BarFact, set: &mut BarSetting, notes
 
 /// The standard Bar Labels source fields SAM draws, and the field names SAM writes for them (Labels > <field>(position|..)).
 /// Seen in the 22.12 release's layouts: task_name, start_date, act_start_date, end_date, reend_date, resource_list, caption.
-const LABEL_FIELDS: [(crate::layouts::BarLabel, &str, &[&str]); 7] = {
+const LABEL_FIELDS: [(crate::layouts::BarLabel, &str, &[&str]); 8] = {
     use crate::layouts::BarLabel as L;
     [
         (L::Id, "task_code", &["task_code"]),
@@ -863,6 +863,7 @@ const LABEL_FIELDS: [(crate::layouts::BarLabel, &str, &[&str]); 7] = {
         (L::Duration, "target_drtn_hr_cnt", &["target_drtn_hr_cnt", "duration"]),
         (L::EstimateTimeToComplete, "remain_drtn_hr_cnt", &["remain_drtn_hr_cnt"]),
         (L::EtcLaborUnits, "remain_work_qty", &["remain_work_qty"]),
+        (L::Resources, "resource_list", &["resource_list"]),
     ]
 };
 /// Position codes: L and R are read from the standard layouts; A, B, IS and IE for the other four positions are SAM's reading
@@ -872,7 +873,7 @@ const LABEL_POSITIONS: [(crate::layouts::LabelSide, &str); 6] = {
     [(S::Left, "L"), (S::Right, "R"), (S::Above, "A"), (S::Below, "B"), (S::InsideStart, "IS"), (S::InsideEnd, "IE")]
 };
 /// The standard Bar Labels onto a SAM bar: the first is the bar's label, the rest its further labels (up to the limit); a field
-/// SAM has no label for (resource_list, caption,...) is named in `notes`.
+/// SAM has no label for (caption,...) is named in `notes`.
 fn bar_labels_from_compat(b: &BarFact, set: &mut BarSetting, notes: &mut Vec<String>) {
     use crate::layouts::{BarLabelEntry, MAX_EXTRA_LABELS};
     let mut entries: Vec<BarLabelEntry> = Vec::new();
@@ -1094,6 +1095,8 @@ pub fn builtin() -> Vec<(String, ActivityLayout, Vec<String>)> {
             let (layout, notes) = to_layout(f);
             (f.name.clone(), layout, notes)
         })
+        // SAM's own, beside them: the table and chart as Microsoft Project shows them.
+.chain(std::iter::once((crate::task_sheet::NAME.to_owned(), crate::task_sheet::layout(), Vec::new())))
 .collect()
 }
 

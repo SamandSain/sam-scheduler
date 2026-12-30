@@ -34,7 +34,7 @@ use std::collections::{BTreeMap, BTreeSet};
 /// The file's cost accounts and every acct_id link (xchgacct).
 pub(crate) mod accounts;
 
-#[derive(Deserialize, Serialize)]
+#[derive(Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Mapping {
     source_revision: i64,
@@ -52,7 +52,7 @@ pub struct Mapping {
     curves: BTreeMap<String, CurveMapping>,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct CurveMapping {
     /// The SAM curve ID the curve becomes.
@@ -68,7 +68,7 @@ struct ReviewedCurve {
     weights: Vec<u32>,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct RoleMapping {
     target_role_id: String,
@@ -77,7 +77,7 @@ struct RoleMapping {
     rate_ids: Vec<String>,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct ResourceMapping {
     /// The earliest effective rate; any later rates are named in `later_rate_ids`.
@@ -96,7 +96,7 @@ struct ResourceMapping {
     target_shift_id: Option<String>,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct AssignmentMapping {
     source_task_id: String,
@@ -264,6 +264,9 @@ struct ReviewedAssignment {
     /// Units/Time and its own durations, for its TASKRSRC results (`sam_engine::attach_extra_assignments`).
     #[serde(skip)]
     schedule_material: Option<ResourceAssignment>,
+    /// Only shown (`build`'s `show`): Schedule types no such assignment.
+    #[serde(skip)]
+    beyond: bool,
 }
 
 #[derive(Serialize)]
@@ -277,7 +280,7 @@ pub struct Receipt {
 #[cfg(feature = "local-store")]
 pub fn prepare(store: &Workspace, project: &str, mapping: Mapping) -> Result<Plan> {
     let source = Session::open(store, project)?;
-    build(Some(store), &source, mapping).map(|(plan, _)| plan)
+    build(Some(store), &source, mapping, false).map(|(plan, _)| plan)
 }
 
 /// What `schedule_projection` types for one Schedule: the schedule input with the hour assignments, the resource
@@ -427,7 +430,17 @@ struct Typed {
     details: Vec<serde_json::Value>,
     /// The activities as imported, for the progress an edit made after the import (`progress_to_assignments`).
     sources: BTreeMap<String, sam_domain::schedule::Activity>,
+    costs: FileCosts,
+    hours: FileHours,
+    beyond: BTreeSet<(String, String)>,
 }
+
+/// What the file says its assignments cost, by Activity ID and resource ID (`role:` and the role ID where no resource is named):
+/// planned, spent so far (overtime included) and remaining. A resource twice on an activity is added up.
+pub type FileCosts = BTreeMap<(String, String), [String; 3]>;
+
+/// The hours of the file's assignments, by the same keys: whether they are labour, and planned, worked (overtime included) and left.
+pub type FileHours = BTreeMap<(String, String), (bool, [String; 3])>;
 
 /// Everything `type_assignments` reads from the document: the retained and original XER (bytes and recorded digest),
 /// the settings they are read with, the project ID and the Data Date the copy is typed at; a project with a Resource
@@ -568,6 +581,28 @@ fn type_assignments(doc: &sam_domain::workspace::ProjectDocument, wanted: Option
             curves.insert(id.clone(), CurveMapping { target_curve_id: format!("CURVE-{id}") });
         }
     }
+    let mut said: FileCosts = BTreeMap::new();
+    let mut worked: FileHours = BTreeMap::new();
+    for row in &projection.assignments {
+        let (resource, role) = (cell(&row.rsrc_id), cell(&row.role_id));
+        let key = match (resources.get(&resource), roles.get(&role)) {
+            (Some(resource), _) => resource.target_resource_id.clone(),
+            (None, Some(role)) if resource.is_empty() => format!("role:{}", role.target_role_id),
+            _ => continue,
+        };
+        let Some(activity) = tasks.get(&cell(&row.task_id)) else { continue };
+        let of = |cells: [&Cell<DecimalText>; 2]| cells.into_iter().filter(|c| !blank(c)).try_fold("0".to_owned(), |sum, c| costs::sum(&sum, decimal(c, "Cost")?));
+        let kind = cell(&row.rsrc_type);
+        if kind != "RT_Mat" && let (Ok(planned), Ok(done), Ok(left)) = (of([&row.target_qty, &Cell::Empty]), of([&row.act_reg_qty, &row.act_ot_qty]), of([&row.remain_qty, &Cell::Empty])) {
+            let held = worked.entry((activity.clone(), key.clone())).or_insert_with(|| (kind != "RT_Equip", std::array::from_fn(|_| "0".to_owned())));
+            for (sum, more) in held.1.iter_mut().zip([planned, done, left]) { *sum = costs::sum(sum, &more)?; }
+        }
+        // A file without these columns, or with an amount SAM does not hold, says nothing here.
+        if blank(&row.target_cost) || blank(&row.remain_cost) { continue; }
+        let (Ok(planned), Ok(spent), Ok(left)) = (of([&row.target_cost, &Cell::Empty]), of([&row.act_reg_cost, &row.act_ot_cost]), of([&row.remain_cost, &Cell::Empty])) else { continue };
+        let held = said.entry((activity.clone(), key)).or_insert_with(|| std::array::from_fn(|_| "0".to_owned()));
+        for (sum, more) in held.iter_mut().zip([planned, spent, left]) { *sum = costs::sum(sum, &more)?; }
+    }
     let destination_id = if project.eq_ignore_ascii_case("SAM-RD-SCHEDULE") { "SAM-RD-SCHEDULE-2" } else { "SAM-RD-SCHEDULE" };
     let map = Mapping {
         source_revision: 0, xer_sha256: archive.sha256.clone(), source_project_id,
@@ -595,9 +630,21 @@ fn type_assignments(doc: &sam_domain::workspace::ProjectDocument, wanted: Option
         read.input.project.data_date.clone_from(&doc.input.project.data_date);
         read
     };
-    let (plan, typed) = build(None, &Session::new(basis)?, map)?;
+    let basis = Session::new(basis)?;
+    // Shown whole first; where SAM's own document refuses that, as Schedule types it.
+    let whole = every.then(|| build(None, &basis, map.clone(), true).ok()).flatten();
+    let (plan, typed) = match whole.map_or_else(|| build(None, &basis, map, false), Ok) {
+        Ok(built) => built,
+        // To show the project, what its file says it costs stands also where its resources cannot be typed.
+        Err(error) if every && !said.is_empty() => {
+            return Ok(Typed { resources: BTreeMap::new(), directory: Vec::new(), materials: Vec::new(), skipped: vec![error], details: Vec::new(), sources: BTreeMap::new(), costs: said, hours: worked, beyond: BTreeSet::new() });
+        }
+        Err(error) => return Err(error),
+    };
     let typed = typed.document();
+    let beyond = plan.assignments.iter().filter(|a| a.beyond).filter_map(|a| Some((a.target_activity_id.clone(), a.target.as_ref()?.resource_id.clone()))).collect();
     Ok(Typed {
+        beyond,
         resources: typed.input.activities.iter().map(|a| (a.id.clone(), a.resources.clone())).collect(),
         directory: typed.resource_directory.clone(),
         materials: plan.assignments.into_iter()
@@ -606,6 +653,8 @@ fn type_assignments(doc: &sam_domain::workspace::ProjectDocument, wanted: Option
         skipped: plan.skipped,
         details: typed.resource_details.clone(),
         sources: typed.input.activities.iter().map(|a| (a.id.clone(), a.clone())).collect(),
+        costs: said,
+        hours: worked,
     })
 }
 
@@ -618,7 +667,7 @@ pub fn apply(store: &mut Workspace, project: &str, reviewed: &[u8], expected_has
     let mapping = serde_json::from_value(original.get("map").ok_or("Missing resource-copy mapping.")?.clone())
 .map_err(crate::error)?;
     let source = Session::open(store, project)?;
-    let (plan, destination) = build(Some(store), &source, mapping)?;
+    let (plan, destination) = build(Some(store), &source, mapping, false)?;
     if serde_json::to_value(&plan).map_err(crate::error)? != original {
         return Err("The resource-copy report differs from the current source and mapping. Prepare again.".into());
     }
@@ -647,7 +696,10 @@ pub fn apply(store: &mut Workspace, project: &str, reviewed: &[u8], expected_has
 
 /// `store` is None for `schedule_projection`: nothing is saved, the revision is the open session's, and Schedule's own
 /// data date is not an edit.
-fn build(store: Option<&Workspace>, source: &Session, map: Mapping) -> Result<(Plan, Session)> {
+///
+/// `show` types what a project is only shown by (`file_view`): an assignment on an activity of any type and any duration type, and a
+/// resource twice on an activity as one with the units of both. No date is calculated from it.
+fn build(store: Option<&Workspace>, source: &Session, map: Mapping, show: bool) -> Result<(Plan, Session)> {
     let doc = source.document();
     let project = &doc.input.project.id;
     // The Schedule of a project of Task Dependent activities only: its assignments move no date, so
@@ -980,6 +1032,19 @@ fn build(store: Option<&Workspace>, source: &Session, map: Mapping) -> Result<(P
             return Err(format!("Assignment {id}: reviewed project, task or resource identity differs from XER."));
         }
         if !used.insert((task, resource_id)) {
+            let twice = show.then(|| {
+                let target = map.resources.get(resource_id).map(|m| m.target_resource_id.as_str());
+                assignments.iter_mut().find(|a: &&mut ReviewedAssignment| a.source_task_id == *task && a.target.as_ref().map(|t| t.resource_id.as_str()) == target)
+            }).flatten();
+            if let Some(first) = twice.and_then(|a| a.target.as_mut()) {
+                let more = |cell: &Cell<DecimalText>| if blank(cell) { Ok("0".to_owned()) } else { decimal(cell, "Units").map(str::to_owned) };
+                let (Ok(planned), Ok(remaining), Ok(regular)) = (more(&row.target_qty), more(&row.remain_qty), more(&row.act_reg_qty)) else { continue };
+                first.planned_units_hours = costs::sum(&first.planned_units_hours, &planned)?;
+                first.remaining_units_hours = costs::sum(&first.remaining_units_hours, &remaining)?;
+                if let Some(actual) = &mut first.actual_units_hours { *actual = costs::sum(actual, &regular)?; }
+                (first.fixed_units_per_hour, first.remaining_units_per_hour) = (None, None);
+                continue;
+            }
             return Err(format!("Assignment {id}: multiple rows for the same task and resource."));
         }
         let activity = activities.get(mapping.target_activity_id.as_str()).ok_or("Destination Activity ID is missing.")?;
@@ -996,7 +1061,7 @@ fn build(store: Option<&Workspace>, source: &Session, map: Mapping) -> Result<(P
         };
         let rd_window = rd_import_window(doc, &import_data_date, activity, resource.target.calendar_id.as_deref(), row);
         let base_kept = rd_base_kept(doc, activity, resource.target.calendar_id.as_deref());
-        let mut reviewed = match review_assignment(id, row, resource, activity, role, store.is_none(), lenient, rd_window, link_budget, base_kept) {
+        let mut reviewed = match review_assignment(id, row, resource, activity, role, store.is_none(), lenient, rd_window, link_budget, base_kept, show) {
             Ok(reviewed) => reviewed,
             Err(error) if lenient => {
                 skipped.push(error);
@@ -1005,7 +1070,7 @@ fn build(store: Option<&Workspace>, source: &Session, map: Mapping) -> Result<(P
             // Schedule: an assignment of a Task Dependent activity moves no date; one the copy would refuse is typed as in a
             // Task Dependent project, or skipped.
             Err(_) if store.is_none() && activity.activity_type != "resource_dependent" => {
-                match review_assignment(id, row, resource, activity, None, true, true, None, link_budget, false) {
+                match review_assignment(id, row, resource, activity, None, true, true, None, link_budget, false, show) {
                     Ok(reviewed) => assignments.push(reviewed),
                     Err(error) => skipped.push(error),
                 }
@@ -1780,7 +1845,7 @@ fn rd_import_window(
 #[allow(clippy::too_many_arguments)]
 fn review_assignment(
     id: &str, row: &ResourceAssignmentRecord, resource: &ReviewedResource, activity: &sam_domain::schedule::Activity,
-    role: Option<RoleLink>, schedule: bool, lenient: bool, rd_window: Option<i64>, link_budget: bool, base_kept: bool,
+    role: Option<RoleLink>, schedule: bool, lenient: bool, rd_window: Option<i64>, link_budget: bool, base_kept: bool, show: bool,
 ) -> Result<ReviewedAssignment> {
     let kind = resource.target.resource_type;
     let expected_type = match kind {
@@ -1908,7 +1973,18 @@ fn review_assignment(
 .or_else(|| (lenient || schedule).then(String::new))
 .ok_or("Reviewed price currency is missing.")?;
     let factor = assignment_factor.clone().or_else(|| resource.target.overtime_factor.clone()).unwrap_or_else(|| "1".into());
-    let progress = review_progress(id, row, activity, price_text, &currency, &factor)?;
+    let mut progress = review_progress(id, row, activity, price_text, &currency, &factor)?;
+    // The project's own import keeps the file's price where it is not the resource's (above). SAM prices the work done at the price it
+    // holds (`cost_network::spent`), so there, and where the price changes with the date, the file's actual cost is kept as it is.
+    if (lenient || schedule) && progress.cost.is_none() && progress.actual.is_some() && !currency.is_empty() && kind != ResourceType::Material {
+        let only = |rows: &[sam_domain::dated_costs::DatedPrice]| match rows { [one] => one.price_of_type(price_type).cloned(), _ => None };
+        let held = if role_priced { role.as_ref().and_then(|link| only(&link.rates)) }
+            else { resource.target.flat_price_per_hour.clone().filter(|_| price_type == 1).or_else(|| only(&resource.target.dated_prices)) };
+        if !held.map_or(Ok(false), |price| same_amount(&price.amount, price_text))? {
+            let regular = if blank(&row.act_reg_cost) { costs::product(progress.actual.as_deref().unwrap_or("0"), price_text)? } else { decimal(&row.act_reg_cost, "Actual regular cost")?.to_owned() };
+            progress.cost = Some(Money { currency: currency.clone(), amount: regular });
+        }
+    }
     if kind == ResourceType::Material {
         if progress.start.is_some() || progress.finish.is_some() || progress.overtime.is_some() || progress.cost.is_some() {
             return Err(format!("Assignment {id}: a Material assignment's actual dates, overtime or entered actual cost have no SAM destination (SAM keeps its actual quantity)."));
@@ -1969,6 +2045,7 @@ fn review_assignment(
             source_costs_not_compared: false,
             target_role: None,
             source_curve_id: None,
+            beyond: false,
             schedule_material,
         });
     }
@@ -1978,7 +2055,9 @@ fn review_assignment(
         && matches!(activity.duration_type.as_str(), "fixed_units" | "fixed_duration_and_units" | "fixed_duration" | "fixed_units_per_time");
     // Fixed Duration and Units (the standard DT_FixedDUR2, which SAM schedules and edits locally): The 25.12 release kept and placed them
     // as imported. Both keep Duration, so units = rate x duration is checked below.
-    if !resource_dependent && (activity.activity_type != "task_dependent"
+    let shown_only = !resource_dependent && (activity.activity_type != "task_dependent"
+        || !matches!(activity.duration_type.as_str(), "fixed_duration" | "fixed_duration_and_units"));
+    if !show && !resource_dependent && (activity.activity_type != "task_dependent"
         || !matches!(activity.duration_type.as_str(), "fixed_duration" | "fixed_duration_and_units"))
     {
         return Err(format!("Assignment {id}: unsupported work type, progress, assignment dates or pricing."));
@@ -2066,7 +2145,7 @@ fn review_assignment(
     // 5x8 with its own 16 / 20 Sep holidays, crews on Global 5x8: RES5 160 units at 2, RES1 20 at 0.25, 80 h each) early finish
     // Mon 25 Oct 12:00, where the import window's crew hours put SAM a day later; A1360 (30 at 0.25 = 120 h) 16 Dec 08:30.
     let hold_remaining = separate || (resource_dependent && activity.status == "not_started" && !own_dates && (!link_budget || base_kept));
-    let (planned_own, remaining_own) = if resource_dependent {
+    let (planned_own, remaining_own) = if resource_dependent || shown_only {
         (None, None)
     } else {
         let activity_remaining = activity.remaining_duration_hours.unwrap_or(activity.duration_hours);
@@ -2109,8 +2188,11 @@ fn review_assignment(
         planned_start: planned_start.filter(|_| resource_dependent_activity),
         planned_finish: planned_finish.filter(|_| resource_dependent_activity),
     };
+    let mut target = target;
+    // Its units are what the file says, whatever rate and duration it holds beside them.
+    if shown_only { (target.fixed_units_per_hour, target.remaining_units_per_hour) = (None, None); }
     target.validate_units()?;
-    if !resource_dependent {
+    if !resource_dependent && !shown_only {
         sam_engine::validate_fixed_duration_assignment(activity, &target)
 .map_err(|error| format!("Assignment {id}: {error}"))?;
     }
@@ -2126,6 +2208,7 @@ fn review_assignment(
         }),
         source_costs_not_compared: !compare_costs || role_priced,
         source_curve_id: None,
+        beyond: shown_only,
         schedule_material: None,
     })
 }
@@ -2288,6 +2371,7 @@ fn review_role_demand(
         target_role: Some(target),
         source_costs_not_compared: false,
         source_curve_id: None,
+        beyond: false,
         schedule_material: None,
     })
 }
@@ -2678,6 +2762,14 @@ pub struct FileView {
     pub details: Vec<serde_json::Value>,
     /// Each activity's assignments as the file types them, by current Activity ID.
     pub assignments: BTreeMap<String, Vec<serde_json::Value>>,
+    /// What the file says those assignments cost.
+    pub costs: FileCosts,
+    /// The hours the file gives them.
+    pub hours: FileHours,
+    /// The assignments (activity, resource) that are only shown: on activities whose type or duration type Schedule places none for.
+    pub beyond: BTreeSet<(String, String)>,
+    /// Why an assignment of the file is not among them.
+    pub skipped: Vec<String>,
     /// What every other family typed from the file sets into a shown document (`crate::adopt`).
     pub patches: Vec<crate::adopt::Patch>,
 }
@@ -2685,8 +2777,69 @@ pub struct FileView {
 /// The file's resources for display, kept for the projects worked on last (reading parses the retained file).
 /// None when the project is not an imported project, already holds its own typed records, or the file types none.
 pub fn file_view(doc: &sam_domain::workspace::ProjectDocument) -> Option<std::sync::Arc<FileView>> {
+    if typed_in_place(doc) { return None; }
+    read_view(doc)
+}
+
+/// What the file has beside the records a project holds since its first edit: the assignments Schedule types none for, so SAM's own
+/// records are without them. They stay in the file and in every export; here with their hours and costs. None for any other project.
+pub fn file_rest(doc: &sam_domain::workspace::ProjectDocument) -> Option<std::sync::Arc<Rest>> {
+    use std::hash::{Hash, Hasher};
+    static REST: sam_domain::recent::Recent<Option<std::sync::Arc<Rest>>> = sam_domain::recent::Recent::new();
+    if !typed_in_place(doc) { return None; }
+    // The windows ask with every picture they draw: worked out again only when an activity, an assignment or a record of them changed.
+    let mut now = std::hash::DefaultHasher::new();
+    for activity in &doc.input.activities {
+        activity.id.hash(&mut now);
+        for row in &activity.resources { row["resource_id"].as_str().hash(&mut now); }
+    }
+    for record in &doc.resource_details {
+        for field in ["kind", "activity_id", "resource_id", "role_id"] { record[field].as_str().hash(&mut now); }
+    }
+    let key = format!("{}|{:?}|{}|{}", doc.source_xer.as_ref()?.sha256, doc.settings, doc.resource_directory.is_empty(), now.finish());
+    let project = doc.input.project.id.as_str();
+    if let Some(rest) = REST.get(project, &key) { return rest; }
+    let rest = read_rest(doc).map(std::sync::Arc::new);
+    REST.put(project, key, rest.as_ref().map_or(0, |r| (r.costs.len() + r.hours.len()) * 200), rest.clone());
+    rest
+}
+
+fn read_rest(doc: &sam_domain::workspace::ProjectDocument) -> Option<Rest> {
+    use std::collections::{HashMap, HashSet};
+    let view = read_view(doc)?;
+    // Records of roles and materials, by the keys of the file's amounts.
+    let keys = |records: Vec<Record>| records.into_iter().filter_map(|r| match r {
+        Record::RoleDemand { activity_id, role_id, .. } => Some((activity_id, format!("role:{role_id}"))),
+        Record::MaterialAssignment { activity_id, resource_id, .. } => Some((activity_id, resource_id)),
+        _ => None,
+    }).collect::<HashSet<(String, String)>>();
+    fn rows<'r>(activity: &'r str, resources: &'r [serde_json::Value]) -> impl Iterator<Item = (&'r str, &'r str)> { resources.iter().filter_map(move |r| Some((activity, r["resource_id"].as_str()?))) }
+    let now: HashMap<&str, ()> = doc.input.activities.iter().map(|a| (a.id.as_str(), ())).collect();
+    let held: HashSet<(&str, &str)> = doc.input.activities.iter().flat_map(|a| rows(&a.id, &a.resources)).collect();
+    // What the first edit typed. Whoever took one of these out since did so on purpose. Where the resources could not be typed at all, nothing was.
+    let typed: HashSet<(&str, &str)> = if adopted(doc) { view.assignments.iter().flat_map(|(a, r)| rows(a, r)).collect() } else { HashSet::new() };
+    let mut records = keys(sam_domain::resource_details::read(doc).unwrap_or_default());
+    if adopted(doc) { records.extend(keys(view.details.iter().filter_map(|v| serde_json::from_value(v.clone()).ok()).collect())); }
+    let missing = |key: &(String, String)| {
+        let at = (key.0.as_str(), key.1.as_str());
+        now.contains_key(at.0) && !held.contains(&at) && !records.contains(key) && (view.beyond.contains(key) || !typed.contains(&at))
+    };
+    let costs: FileCosts = view.costs.iter().filter(|(k, _)| missing(k)).map(|(k, v)| (k.clone(), v.clone())).collect();
+    let hours: FileHours = view.hours.iter().filter(|(k, _)| missing(k)).map(|(k, v)| (k.clone(), v.clone())).collect();
+    drop(typed);
+    (!costs.is_empty() || !hours.is_empty()).then_some(Rest { view, costs, hours })
+}
+
+/// See `file_rest`.
+pub struct Rest {
+    view: std::sync::Arc<FileView>,
+    pub costs: FileCosts,
+    pub hours: FileHours,
+}
+
+fn read_view(doc: &sam_domain::workspace::ProjectDocument) -> Option<std::sync::Arc<FileView>> {
     static VIEW: sam_domain::recent::Recent<Option<std::sync::Arc<FileView>>> = sam_domain::recent::Recent::new();
-    if !doc.has_compat_source() || sam_exchange::msp_xml::is_xml_origin(doc) || typed_in_place(doc) {
+    if !doc.has_compat_source() || sam_exchange::msp_xml::is_xml_origin(doc) {
         return None;
     }
     let source = doc.source_xer.as_ref()?;
@@ -2696,9 +2849,9 @@ pub fn file_view(doc: &sam_domain::workspace::ProjectDocument) -> Option<std::sy
     let typed = type_assignments(doc, None, true).ok();
     let patches = crate::adopt::patches(doc);
     let view = {
-        let (directory, details, assignments) = typed.map_or_else(Default::default, |t| (t.directory, t.details, t.resources));
-        let empty = directory.is_empty() && details.is_empty() && patches.is_empty();
-        (!empty).then(|| std::sync::Arc::new(FileView { directory, details, assignments, patches }))
+        let (directory, details, assignments, costs, hours, beyond, skipped) = typed.map_or_else(Default::default, |t| (t.directory, t.details, t.resources, t.costs, t.hours, t.beyond, t.skipped));
+        let empty = directory.is_empty() && details.is_empty() && patches.is_empty() && costs.is_empty();
+        (!empty).then(|| std::sync::Arc::new(FileView { directory, details, assignments, costs, hours, beyond, skipped, patches }))
     };
     VIEW.put(project, key, source.bytes.len(), view.clone());
     view
@@ -2751,11 +2904,35 @@ pub fn viewed_planned_costs(doc: &sam_domain::workspace::ProjectDocument) -> BTr
 /// `costs::require_edit`): an imported project's assignments and resources as its file holds them, with the retained
 /// source detached from the copy, which is only read. A document with no source is returned as it is.
 pub fn view_detached(doc: &sam_domain::workspace::ProjectDocument) -> sam_domain::workspace::ProjectDocument {
-    let mut shown = view_document(doc).into_owned();
+    let mut shown = view_calculated(doc).into_owned();
     if shown.has_compat_source() && !sam_exchange::msp_xml::is_xml_origin(&shown) {
         shown.source_xer = None;
     }
     shown
+}
+
+/// `view_document` for what is calculated from it: with the assignments Schedule types, no more.
+pub fn view_calculated(doc: &sam_domain::workspace::ProjectDocument) -> std::borrow::Cow<'_, sam_domain::workspace::ProjectDocument> {
+    if typed_in_place(doc) { return std::borrow::Cow::Borrowed(doc); }
+    let shown = view_document(doc);
+    let Some(view) = file_view(doc).filter(|v| !v.beyond.is_empty()) else { return shown };
+    let mut shown = shown.into_owned();
+    for activity in &mut shown.input.activities {
+        let id = activity.id.clone();
+        activity.resources.retain(|v| !view.beyond.contains(&(id.clone(), v["resource_id"].as_str().unwrap_or_default().to_owned())));
+    }
+    std::borrow::Cow::Owned(shown)
+}
+
+/// Something calculated from all assignments the file holds; where that cannot be placed in time, from those Schedule types.
+pub fn calculate<T>(doc: &sam_domain::workspace::ProjectDocument, work: impl Fn(&sam_domain::workspace::ProjectDocument) -> std::result::Result<T, String>) -> std::result::Result<T, String> {
+    let shown = view_document(doc);
+    let whole = work(&shown);
+    if whole.is_ok() { return whole; }
+    match view_calculated(doc) {
+        std::borrow::Cow::Borrowed(_) if matches!(shown, std::borrow::Cow::Borrowed(_)) => whole,
+        less => work(&less),
+    }
 }
 
 /// The document with the file's resources and roles filled in for a report: the document itself when it holds its own.
@@ -2775,6 +2952,20 @@ pub fn view_document(doc: &sam_domain::workspace::ProjectDocument) -> std::borro
             }
             std::borrow::Cow::Owned(shown)
         }
-        None => std::borrow::Cow::Borrowed(doc),
+        None => {
+            let Some(rest) = file_rest(doc) else { return std::borrow::Cow::Borrowed(doc) };
+            let known: BTreeSet<&str> = doc.resource_directory.iter().map(|r| r.id.as_str()).collect();
+            let mut more: BTreeMap<&str, Vec<&serde_json::Value>> = BTreeMap::new();
+            for key in rest.view.beyond.iter().filter(|k| known.contains(k.1.as_str()) && rest.hours.contains_key(k)) {
+                let row = rest.view.assignments.get(&key.0).and_then(|rows| rows.iter().find(|r| r["resource_id"].as_str() == Some(key.1.as_str())));
+                more.entry(key.0.as_str()).or_default().extend(row);
+            }
+            if more.is_empty() { return std::borrow::Cow::Borrowed(doc); }
+            let mut shown = doc.clone();
+            for activity in &mut shown.input.activities {
+                if let Some(rows) = more.get(activity.id.as_str()) { activity.resources.extend(rows.iter().map(|r| (*r).clone())); }
+            }
+            std::borrow::Cow::Owned(shown)
+        }
     }
 }

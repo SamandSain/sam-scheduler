@@ -33,6 +33,7 @@ pub use {
         has_emoji_presentation,
     },
     index::{ByteIndex, ByteRange, ByteRangeExt, CharIndex, CharRange, CharRangeExt},
+    text_layout::set_from_the_right,
     text_layout_types::*,
 };
 

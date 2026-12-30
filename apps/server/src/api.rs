@@ -28,7 +28,13 @@ use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, sync::Arc, time::Duration};
 use sam_commands::project_payload::PROJECT_DEFERRED_MEDIA_TYPE;
 use tokio::sync::Semaphore;
-const MAX_BUFFERED_REQUEST_BODIES: usize = 2;
+/// How many requests with a body (a save, a preview, a sign-in) are worked on at once: as many as the computer has cores, at least two.
+/// More than eight would only fill the memory with projects. It was two everywhere, so a computer of eight cores served a class of 300 no faster than one of two (tried 29 Dec 2026).
+fn requests_at_once() -> usize {
+    std::thread::available_parallelism().map_or(2, |cores| cores.get().clamp(2, 8))
+}
+/// How often the time for one body a request may wait for its turn. Everybody in a class presses at the same moment.
+const TURNS_TO_WAIT: u32 = 3;
 const REQUEST_BODY_TIMEOUT: Duration = Duration::from_secs(10);
 
 #[derive(Serialize)]
@@ -129,6 +135,7 @@ impl FromRequestParts<Store> for Account {
         let need = parts.extensions.get::<axum::extract::MatchedPath>()
 .and_then(|matched| crate::authz::route_need(matched.as_str()))
 .ok_or(Failure::UnmappedRoute)?;
+        if let Some(matched) = parts.extensions.get::<axum::extract::MatchedPath>() { crate::class::admit(matched.as_str())?; }
         if let (Some(guest), Some(matched)) = (account.guest, parts.extensions.get::<axum::extract::MatchedPath>()) {
             crate::sharing::admit(guest, need, matched.as_str(), &parts.method)?;
         }
@@ -160,8 +167,8 @@ pub(crate) fn router(store: Store) -> Router {
 }
 
 fn application_api(store: Store) -> Router {
-    let uploads = Arc::new(Semaphore::new(MAX_BUFFERED_REQUEST_BODIES));
-    let login_uploads = Arc::new(Semaphore::new(MAX_BUFFERED_REQUEST_BODIES));
+    let uploads = Arc::new(Semaphore::new(requests_at_once()));
+    let login_uploads = Arc::new(Semaphore::new(requests_at_once()));
     Router::new()
 .route("/api/v1/projects", get(project_catalog))
 .route("/api/v1/admin/jobs", get(admin_jobs).post(admin_job_commit))
@@ -202,6 +209,8 @@ fn application_api(store: Store) -> Router {
 .route("/api/v1/projects/{id}/progress-links/{link}", get(progress_link_answers))
 .route("/api/v1/exercises", get(exercises_read).post(exercises_change))
 .route("/api/v1/admin/exercises/{id}", get(exercise_results))
+.route("/api/v1/admin/exercises/{id}/groups", get(exercise_groups))
+.route("/api/v1/admin/exercises/{id}/work/{project}", get(exercise_work))
 .route("/api/v1/admin/ldap", get(ldap_read).post(ldap_commit))
 .route("/api/v1/admin/ldap-preview", post(ldap_preview))
 .route("/api/v1/session/logout", post(password_logout))
@@ -484,9 +493,9 @@ async fn authenticated_body_policy(request: Request, next: Next, slots: Arc<Sema
     if axum::body::HttpBody::size_hint(request.body()).exact() == Some(0) {
         return next.run(request).await;
     }
-    // Two requests with a body are worked on at once; the others wait their turn with the body still unread, so a class or a
+    // A few requests with a body are worked on at once (requests_at_once); the others wait their turn with the body still unread, so a class or a
     // team that signs in or saves at the same moment is served one after the other instead of being told to try again.
-    let Ok(Ok(_permit)) = tokio::time::timeout(timeout, slots.acquire_owned()).await else {
+    let Ok(Ok(_permit)) = tokio::time::timeout(timeout * TURNS_TO_WAIT, slots.acquire_owned()).await else {
         let busy = body_refusal(StatusCode::SERVICE_UNAVAILABLE, "request_body_busy",
             "SAM is busy with other people's requests. Wait a moment, then send the same request again; nothing was changed by this one.".into(), version);
         return refuse_small_body(request, busy).await;
@@ -2542,6 +2551,14 @@ async fn exercises_change(State(store): State<Store>, account: Account, body: By
 
 async fn exercise_results(State(store): State<Store>, account: Account, Path(id): Path<i64>) -> Result<Response, Failure> {
     Ok(project_response(store.exercise_results(&account, id).await?))
+}
+
+async fn exercise_groups(State(store): State<Store>, account: Account, Path(id): Path<i64>) -> Result<Response, Failure> {
+    Ok(project_response(store.exercise_groups(&account, id).await?))
+}
+
+async fn exercise_work(State(store): State<Store>, account: Account, Path((id, project)): Path<(i64, String)>) -> Result<Response, Failure> {
+    Ok(project_response(store.exercise_work(&account, id, &project).await?))
 }
 
 async fn admin_shares(State(store): State<Store>, account: Account) -> Result<Response, Failure> {

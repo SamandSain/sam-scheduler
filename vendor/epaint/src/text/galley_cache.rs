@@ -6,7 +6,7 @@ use nohash_hasher::IntMap;
 use crate::text::{
     ByteIndex, Galley, LayoutJob, LayoutSection, TextDirection,
     fonts::FontsImpl,
-    text_layout::{is_neutral, layout},
+    text_layout::{from_the_right, is_neutral, layout, leans_right},
 };
 
 /// A laid-out [`Galley`], and what we need to know to evict it.
@@ -30,6 +30,9 @@ pub(super) struct GalleyCache {
     /// Frame counter used to do garbage collection on the cache
     generation: u32,
     cache: IntMap<u64, CachedGalley>,
+
+    /// SAM: how the texts in the cache were laid out ([`crate::text::set_from_the_right`]).
+    from_the_right: bool,
 }
 
 impl GalleyCache {
@@ -133,6 +136,11 @@ impl GalleyCache {
         job: LayoutJob,
         allow_split_paragraphs: bool,
     ) -> Arc<Galley> {
+        // SAM: another language, another direction: nothing laid out before is right any more.
+        if self.from_the_right != from_the_right() {
+            self.from_the_right = from_the_right();
+            self.cache.clear();
+        }
         self.layout_internal(fonts, job, pixels_per_point, allow_split_paragraphs)
             .1
     }
@@ -177,8 +185,9 @@ impl GalleyCache {
                         direction = TextDirection::RightToLeft;
                     }
                 } else {
-                    previous_rtl =
-                        unicode_bidi::get_base_direction(paragraph) == unicode_bidi::Direction::Rtl;
+                    previous_rtl = leans_right(paragraph)
+                        || unicode_bidi::get_base_direction(paragraph)
+                            == unicode_bidi::Direction::Rtl;
                 }
             }
 

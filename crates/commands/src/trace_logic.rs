@@ -230,30 +230,34 @@ pub fn trace(state: &ProjectState, activity_id: &str, options: &Options) -> Resu
 /// red border, then the relationships with type, lag and driving.
 pub fn html(report: &Report) -> String {
     let e = crate::website::escape;
-    let mut out = String::from("<!doctype html><html><head><meta charset=\"utf-8\"><title>Trace Logic</title><style>body{font-family:Arial,sans-serif;font-size:12px}.lv{display:inline-block;vertical-align:top;margin-right:18px}.b{border:1px solid #1e6382;border-radius:3px;padding:4px 6px;margin:6px 0;width:190px}.c{border:2px solid #b84237}.s{background:#dde6ee}table{border-collapse:collapse;margin-top:12px}td,th{border:1px solid #999;padding:2px 6px}</style></head><body>");
-    out.push_str(&format!("<h1>Trace Logic: {}</h1><p>Project {} · {} predecessor and {} successor levels · critical: {} · results {}</p>",
-        e(&report.activity_id), e(&report.project_id), report.options.predecessor_levels, report.options.successor_levels, e(&report.critical_rule), e(&report.results.replace('_', " "))));
+    let (tr, trs) = (|text: &'static str| e(sam_lang::tr(text)), |text: String| e(&sam_lang::trs(text)));
+    let mut out = format!("<!doctype html><html {}><head><meta charset=\"utf-8\"><title>{}</title>", sam_lang::html_language(), tr("Trace Logic"));
+    out.push_str("<style>body{font-family:Arial,sans-serif;font-size:12px}.lv{display:inline-block;vertical-align:top;margin-inline-end:18px}.b{border:1px solid #1e6382;border-radius:3px;padding:4px 6px;margin:6px 0;width:190px}.c{border:2px solid #b84237}.s{background:#dde6ee}table{border-collapse:collapse;margin-top:12px}td,th{border:1px solid #999;padding:2px 6px}</style></head><body>");
+    out.push_str(&format!("<h1>{}</h1><p>{} \u{00B7} {} \u{00B7} {} \u{00B7} {}</p>", trs(format!("Trace Logic: {}", report.activity_id)), trs(format!("Project: {}", report.project_id)),
+        trs(format!("{} predecessor levels, {} successor levels", report.options.predecessor_levels, report.options.successor_levels)),
+        trs(format!("Critical: {}", sam_lang::told(report.critical_rule.as_str()))), trs(format!("Results: {}", sam_lang::told(report.results.replace('_', " "))))));
     let mut levels: std::collections::BTreeMap<i32, Vec<&Node>> = Default::default();
     for n in &report.nodes {
         levels.entry(n.level).or_default().push(n);
     }
     for (level, nodes) in levels {
-        out.push_str(&format!("<div class=\"lv\"><b>{}</b>", if level < 0 { format!("Predecessors {}", -level) } else if level > 0 { format!("Successors {level}") } else { "Selected".into() }));
+        out.push_str(&format!("<div class=\"lv\"><b>{}</b>", if level < 0 { trs(format!("Predecessors, level {}", -level)) } else if level > 0 { trs(format!("Successors, level {level}")) } else { tr("Selected") }));
         for n in nodes {
             let class = format!("b{}{}", if n.critical == Some(true) { " c" } else { "" }, if n.level == 0 { " s" } else { "" });
+            let day = |date: &Option<String>| date.as_deref().map_or_else(|| "-".to_owned(), |date| e(&sam_lang::stored(date)));
             out.push_str(&format!("<div class=\"{class}\"><b>{}</b> {}<br>{} – {}<br>OD {} h · RD {} · TF {}</div>",
-                e(&n.id), e(&n.name), e(n.start.as_deref().unwrap_or("-")), e(n.finish.as_deref().unwrap_or("-")),
+                e(&n.id), e(&n.name), day(&n.start), day(&n.finish),
                 e(&n.original_duration_hours), e(n.remaining_duration_hours.as_deref().unwrap_or("-")), e(n.total_float_hours.as_deref().unwrap_or("-"))));
         }
         out.push_str("</div>");
     }
-    out.push_str("<table><tr><th>Predecessor</th><th>Successor</th><th>Type</th><th>Lag (h)</th><th>Driving</th></tr>");
+    out.push_str(&format!("<table><tr><th>{}</th><th>{}</th><th>{}</th><th>{}</th><th>{}</th></tr>", tr("Predecessor"), tr("Successor"), tr("Type"), tr("Lag (h)"), tr("Driving")));
     for l in &report.links {
         out.push_str(&format!("<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>", e(&l.predecessor), e(&l.successor), e(&l.relationship_type), e(&l.lag_hours),
-            match l.driving { Some(true) => "Yes", Some(false) => "No", None => "-" }));
+            match l.driving { Some(true) => tr("Yes"), Some(false) => tr("No"), None => "-".into() }));
     }
     out.push_str("</table></body></html>\n");
-    out
+    sam_lang::signed_html(out)
 }
 
 /// The report as plain text lines (CLI and printing): one line per box by level, then the links.

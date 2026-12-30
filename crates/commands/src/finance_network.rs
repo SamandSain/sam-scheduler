@@ -18,6 +18,7 @@ pub(crate) mod period_admission;
 pub(crate) mod budget_admission;
 pub use budget::BudgetRow;
 pub use budget_log::{LogCurrency, LogRow, SpreadPart, SpreadRow};
+pub(crate) use earned_value::milestone_percent;
 pub use earned_value::{ForecastRow, PerformanceEdit};
 pub use funding::FundingRow;
 pub use periods::{DatedTotal, ExpensePeriod, PeriodTotal, StoredPeriod};

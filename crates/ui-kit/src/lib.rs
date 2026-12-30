@@ -27,4 +27,5 @@ pub mod probe;
 pub mod rate_display;
 pub mod report_rows;
 pub mod table;
+pub mod task_sheet;
 pub mod theme;

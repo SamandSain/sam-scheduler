@@ -140,8 +140,10 @@ pub fn entry_hidden(entry: &Entry) -> bool {
 
 /// The caption a command carries in the browser, when it differs from the desktop's ("Open Shared Project..." is
 /// "Open Project..." on the cloud: every project there is the company's).
-pub fn caption_for<'a>(cmd: Cmd, caption: &'a str) -> &'a str {
-    if browser() {
+pub fn caption_for(cmd: Cmd, caption: &'static str) -> &'static str {
+    if matches!(cmd, Cmd::ChartAlign(_)) {
+        crate::mirror::side(caption)
+    } else if browser() {
         match cmd {
             Cmd::OpenShared => "Open Project...",
             Cmd::Commit => "Save Changes",

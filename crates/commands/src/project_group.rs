@@ -196,7 +196,7 @@ fn retained_group(sessions: &[Session]) -> Result<source_group::Export> {
 #[cfg(feature = "local-store")]
 fn joined_group(store: &Workspace, projects: &[ExpectedProject]) -> Result<source_group::Export> {
     use crate::xer_export::Mode;
-    let date = chrono::Utc::now().date_naive().format("%Y-%m-%d").to_string();
+    let date = chrono::Local::now().format("%Y-%m-%d").to_string();
     let currency = store.currency_dictionary().ok().map(|saved| saved.dictionary.base)
 .filter(|code| code.len() == 3 && code.bytes().all(|b| b.is_ascii_uppercase()))
 .unwrap_or_else(|| "USD".into());

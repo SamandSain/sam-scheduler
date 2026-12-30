@@ -18,11 +18,14 @@ pub struct Settings {
     pub high_contrast: bool,
     /// View > Language; none until one is chosen, and SAM then speaks the computer's own language if it can.
     pub language: Option<&'static str>,
+    /// The table's look this person chose for shared projects, whose layouts are not their own: Microsoft Project's (true) or the
+    /// classic one. None until they choose, and a project then opens as the program did that it came from.
+    pub task_sheet: Option<bool>,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { percent: STANDARD, high_contrast: false, language: None }
+        Self { percent: STANDARD, high_contrast: false, language: None, task_sheet: None }
     }
 }
 
@@ -49,6 +52,7 @@ pub fn load(dir: &Path) -> Settings {
         percent: value.get("text_size_percent").and_then(serde_json::Value::as_i64).map(nearest).unwrap_or(STANDARD),
         high_contrast: value.get("high_contrast").and_then(serde_json::Value::as_bool).unwrap_or(false),
         language: value.get("language").and_then(serde_json::Value::as_str).and_then(known),
+        task_sheet: value.get("task_sheet").and_then(serde_json::Value::as_bool),
     }
 }
 
@@ -62,6 +66,8 @@ pub fn start_language(ctx: Option<&egui::Context>) {
     let chosen = crate::kept_choices::of_the_person(FILE).and_then(|v| v.get("language").and_then(serde_json::Value::as_str).and_then(known));
     let code = chosen.unwrap_or_else(|| sys_locale::get_locale().map_or(crate::lang::ENGLISH, |l| crate::lang::for_locale(&l)).code);
     speak(ctx, code);
+    // The short dates of a layout that shows them as the computer writes them.
+    crate::task_sheet::set_region(&sys_locale::get_locale().unwrap_or_default());
 }
 
 /// SAM speaks `code` from the next frame on. In the browser its words come from the server first: a page holds one language, not all.
@@ -95,6 +101,7 @@ pub fn save(dir: &Path, settings: Settings) -> Result<(), String> {
     if let Some(code) = settings.language { crate::browser_storage::set("language", code)?; }
     let mut value = serde_json::json!({ "text_size_percent": settings.percent, "high_contrast": settings.high_contrast });
     if let Some(code) = settings.language { value["language"] = code.into(); }
+    if let Some(on) = settings.task_sheet { value["task_sheet"] = on.into(); }
     crate::kept_choices::write(dir, FILE, &value).map_err(|e| format!("Could not save the display settings: {e}"))
 }
 
@@ -109,7 +116,7 @@ pub fn apply(ctx: &egui::Context, settings: Settings) {
         ctx.request_repaint();
     }
     // Persian is read from the right, and so is the program.
-    crate::mirror::set(ctx, crate::lang::spoken() == "fa");
+    crate::mirror::set(ctx, crate::lang::from_the_right());
     let id = egui::Id::unique(APPLIED);
     let before: Option<(u16, bool)> = ctx.data(|d| d.get_temp(id));
     if before == Some((settings.percent, settings.high_contrast)) { return; }
@@ -188,8 +195,8 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("sam-a11y-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         assert_eq!(load(&dir), Settings::default());
-        save(&dir, Settings { percent: 150, high_contrast: true, language: Some("en") }).unwrap();
-        assert_eq!(load(&dir), Settings { percent: 150, high_contrast: true, language: Some("en") });
+        save(&dir, Settings { percent: 150, high_contrast: true, language: Some("en"), task_sheet: Some(true) }).unwrap();
+        assert_eq!(load(&dir), Settings { percent: 150, high_contrast: true, language: Some("en"), task_sheet: Some(true) });
         std::fs::write(dir.join(FILE), "not json").unwrap();
         assert_eq!(load(&dir), Settings::default());
         std::fs::write(dir.join(FILE), r#"{"text_size_percent":123}"#).unwrap();
@@ -206,7 +213,7 @@ mod tests {
         std::fs::write(&database, "a file").unwrap();
         crate::kept_choices::TEST_FOLDER.with(|f| *f.borrow_mut() = Some(settings.clone()));
         assert_eq!(load(&database), Settings::default());
-        let chosen = Settings { percent: 125, high_contrast: true, language: Some("fa") };
+        let chosen = Settings { percent: 125, high_contrast: true, language: Some("fa"), task_sheet: None };
         save(&database, chosen).unwrap();
         assert!(settings.join(FILE).is_file(), "the settings folder is made when it is missing");
         // The next start: the language before any database is open, then all three with the same database and with another one.

@@ -1095,9 +1095,6 @@ Een codewaarde toevoegen
 Delete
 Verwijderen
 
-Display: Current Project's Values
-Weergave: waarden van het huidige project
-
 Current Project's Values
 Waarden van het huidige project
 
@@ -2982,9 +2979,6 @@ De gegevens van de geselecteerde project(en) zijn samengevat.
 Summary stored. Commit (F10) saves it; Undo removes it.
 Samenvatting opgeslagen. Vastleggen (F10) slaat deze op; Ongedaan maken verwijdert deze.
 
-The online help location is not known yet. An administrator sets it in Admin Preferences under Options; it is picked up once those preferences have been opened. Local Help (F1) works now.
-De locatie van de online help is nog niet bekend. Een beheerder stelt deze in bij Beheervoorkeuren onder Opties; ze wordt overgenomen zodra die voorkeuren zijn geopend. Lokale help (F1) werkt nu.
-
 Projects
 Projecten
 
@@ -3264,35 +3258,17 @@ Codetype {} verzonden voor verwijdering bij {} activiteiten; Wijzigingen control
 Code type {} removed from the selected activities. Commit saves it; Undo and Redo are available.
 Codetype {} verwijderd bij de geselecteerde activiteiten. Vastleggen slaat dit op; Ongedaan maken en Opnieuw zijn beschikbaar.
 
+Display: Current Project's Values
+Weergave: waarden van het huidige project
+
 Display: All Values
 Weergave: alle waarden
-
-Columns
-Kolommen
-
-SAM's Assign windows list these two columns.
-De toewijsvensters van SAM tonen deze twee kolommen.
-
-Table Font and Row...
-Tabellettertype en -rij...
-
-SAM's lists keep one font and row height.
-De lijsten van SAM gebruiken één lettertype en rijhoogte.
 
 Filter By
 Filteren op
 
 All Values
 Alle waarden
-
-Group and Sort By
-Groeperen en sorteren op
-
-Default
-Standaard
-
-SAM lists the code types and their values in their standard order.
-SAM toont de codetypen en hun waarden in de standaardvolgorde.
 
 Expand All
 Alles uitvouwen
@@ -3311,18 +3287,6 @@ Current Project's {}
 
 All {}
 Alle {}
-
-SAM lists them by ID.
-SAM toont ze op ID.
-
-SAM lists them in one level: nothing to expand or collapse
-SAM toont ze op één niveau: er is niets uit of samen te vouwen
-
-Ctrl+Num +
-Ctrl+Num +
-
-Ctrl+Num -
-Ctrl+Num -
 
 There are no {} to show here. Choose another view from the Display menu.
 Er zijn hier geen {} om te tonen. Kies een andere weergave in het menu Weergave.
@@ -4194,6 +4158,9 @@ Waarden van gebruikersvelden van activiteiten
 Notebooks
 Notitieblokken
 
+Default
+Standaard
+
 Choose every activity option and data type
 Kies elke activiteitsoptie en elk gegevenstype
 
@@ -4776,6 +4743,9 @@ Volgende zoeken
 Print Preview
 Afdrukvoorbeeld
 
+Table Font and Row...
+Tabellettertype en -rij...
+
 Close Find
 Zoeken sluiten
 
@@ -5016,20 +4986,8 @@ Omhoog verschuiven
 Shift down
 Omlaag verschuiven
 
-Shift Left
-Naar links verschuiven
-
-SAM's risk categories are a flat list.
-De risicocategorieën van SAM vormen een platte lijst.
-
-Shift Right
-Naar rechts verschuiven
-
 New
 Nieuw
-
-Notebook
-Notitieblok
 
 Notebook Topic
 Onderwerp van notitieblok
@@ -5523,33 +5481,6 @@ Definities van activiteitscodes - {}
 No {} codes are defined. Click Modify to add a code type.
 Er zijn geen {}-codes gedefinieerd. Klik op Wijzigen om een codetype toe te voegen.
 
-Not in SAM's version of this window: the list keeps its own columns, font and order
-Niet in de SAM-versie van dit venster: de lijst houdt eigen kolommen, lettertype en volgorde
-
-Chart View
-Diagramweergave
-
-Arrange Children
-Onderliggende items rangschikken
-
-Align Children
-Onderliggende items uitlijnen
-
-Columns...
-Kolommen...
-
-Chart Box Template
-Sjabloon voor diagramvak
-
-Chart Font and Colors...
-Lettertype en kleuren van diagram...
-
-Filters...
-Filters...
-
-Zoom
-Zoomen
-
 No code types yet
 Nog geen codetypen
 
@@ -5672,6 +5603,9 @@ Niets gewijzigd.
 
 Applied to the Activities layout. Layouts... saves it under a name.
 Toegepast op de lay-out van Activiteiten. Met Lay-outs... slaat u deze onder een naam op.
+
+Columns
+Kolommen
 
 Available Options
 Beschikbare opties
@@ -6620,9 +6554,6 @@ Naam van curve
 
 No curves yet. Add makes one; Add standard curves brings in the usual ones.
 Nog geen curves. Toevoegen maakt er een; Standaardcurves toevoegen haalt de gebruikelijke binnen.
-
-Display: Resource Curves
-Weergave: resourcecurves
 
 Choose a curve in the list first.
 Kies eerst een curve in de lijst.
@@ -8805,20 +8736,11 @@ Codewoordenboek van de organisatie opgeslagen (revisie {}).
 {} change ready for review.
 Wijziging van {} klaar om te controleren.
 
-{} (definition not available yet)
-{} (definitie nog niet beschikbaar)
-
-Display: Projects
-Weergave: projecten
-
-Display - Project Gantt/Profile
-Weergave - Gantt-diagram/profiel van project
+Project Gantt/Profile
+Project-Gantt/Profiel
 
 Project Gantt
 Gantt-diagram van project
-
-Display - Project Gantt/Profile : Profile
-Weergave - Gantt-diagram/profiel van project : profiel
 
 Layout Name
 Naam van lay-out
@@ -8850,8 +8772,8 @@ Kan {} niet maken: {}
 {} written to {} ({} records).
 {} naar {} geschreven ({} records).
 
-Display: All Reports
-Weergave: alle rapporten
+All Reports
+Alle rapporten
 
 Report Name
 Rapportnaam
@@ -8874,14 +8796,11 @@ Rapport...
 Select a report to see its details.
 Selecteer een rapport om de details te zien.
 
-Run this report on the open project
-Dit rapport op het geopende project uitvoeren
-
-This report's definition is not available yet
-De definitie van dit rapport is nog niet beschikbaar
-
 Run Report...
 Rapport uitvoeren...
+
+Run this report on the open project
+Dit rapport op het geopende project uitvoeren
 
 Report Group
 Rapportgroep
@@ -9149,12 +9068,6 @@ Het EPPM-verzoek is beëindigd voordat er een resultaat was
 
 Open a local workspace.
 Open een lokale werkruimte.
-
-Not offered in the EPS window, which is a table of the structure; add, cut, copy, paste and delete are on the rows and buttons.
-Niet aangeboden in het EPS-venster, dat een tabel van de structuur is; toevoegen, knippen, kopiëren, plakken en verwijderen staan op de rijen en knoppen.
-
-Fill Down
-Omlaag doorvoeren
 
 Ins
 Ins
@@ -9672,6 +9585,9 @@ Opgegeven door
 Yours
 Uw status
 
+Together with
+Samen met
+
 Handed in
 Ingeleverd
 
@@ -9680,6 +9596,24 @@ Cursist
 
 Different
 Verschillen
+
+In Group
+In groep
+
+Can Send Links
+Kan links sturen
+
+Who
+Wie
+
+When
+Wanneer
+
+Saves
+Keer opgeslagen
+
+Changes
+Wijzigingen
 
 What
 Wat
@@ -9695,6 +9629,9 @@ Niet gestart
 
 Handed in {}
 Ingeleverd {}
+
+The whole class
+De hele klas
 
 not started
 niet gestart
@@ -9771,8 +9708,14 @@ Er zit nog niemand in deze klas. Nodig ze uit op de pagina Team van uw bedrijf.
 Pick somebody who has started.
 Kies iemand die is begonnen.
 
-Opens what this person works on, to look at it or to write a comment
-Opent waar deze persoon aan werkt, om te bekijken of commentaar te schrijven
+Opens what this person works on. You can look, comment, and work in it together
+Opent waaraan deze persoon werkt. U kunt kijken, reageren en er samen aan werken
+
+&Who Did What
+&Wie deed wat
+
+Each person's changes in this schedule, in the order they were saved
+De wijzigingen van iedereen in deze planning, in de volgorde waarin ze zijn opgeslagen
 
 &Export to Excel
 &Exporteren naar Excel
@@ -9783,8 +9726,77 @@ Er is nog niets om te exporteren.
 &Refresh
 &Vernieuwen
 
+Group {}
+Groep {}
+
 Export to Excel
 Exporteren naar Excel
+
+Who works together?
+Wie werkt samen?
+
+Somebody has started it, so this stays.
+Iemand is al begonnen, dus dit blijft zo.
+
+The class could not be read.
+De klas kon niet worden gelezen.
+
+Reading the class…
+De klas wordt gelezen…
+
+Everybody
+Iedereen
+
+Alone
+Alleen
+
+Group of {}
+Groep van {}
+
+{} can send links
+{} kan links sturen
+
+&Mix
+&Mengen
+
+Everybody has started already.
+Iedereen is al begonnen.
+
+Makes the groups by chance, from everybody who has not started
+Maakt de groepen willekeurig, van iedereen die nog niet is begonnen
+
+People
+Personen
+
+Links for &None
+Links voor &niemand
+
+Links for &All
+Links voor &iedereen
+
+Who may share their work by link, by email or by phone. This is for every exercise
+Wie het eigen werk mag delen via een link, per e-mail of per telefoon. Dit geldt voor elke oefening
+
+Students may make projects of their own, beside the exercises
+Cursisten mogen naast de oefeningen eigen projecten maken
+
+Changes by
+Wijzigingen van
+
+The changes could not be read.
+De wijzigingen konden niet worden gelezen.
+
+Reading who did what…
+Er wordt gelezen wie wat deed…
+
+Nothing is changed yet.
+Er is nog niets gewijzigd.
+
+nothing
+niets
+
+{} and {} more
+{} en nog {}
 
 Has worked on it since. What was handed in counts.
 Heeft er sindsdien aan gewerkt. Wat is ingeleverd telt.
@@ -9819,6 +9831,12 @@ Kies een oefening.
 This exercise is closed.
 Deze oefening is gesloten.
 
+Opens the schedule the whole class works in
+Opent de planning waarin de hele klas werkt
+
+Opens the schedule your group works in
+Opent de planning waarin uw groep werkt
+
 Makes your own copy and opens it
 Maakt uw eigen kopie en opent die
 
@@ -9843,6 +9861,12 @@ Uw docent ziet het zoals het nu is opgeslagen. U kunt later opnieuw inleveren
 Who handed in, and what is different from your answer
 Wie heeft ingeleverd en wat verschilt van uw uitwerking
 
+&Groups...
+&Groepen...
+
+Alone, in groups or all together, and who may send links
+Alleen, in groepen of allemaal samen, en wie links mag sturen
+
 &New...
 &Nieuw...
 
@@ -9866,6 +9890,9 @@ Ver&wijderen...
 
 Class
 Klas
+
+Last saved
+Laatst opgeslagen
 
 Hand In
 Inleveren
@@ -11466,9 +11493,6 @@ Opnemen
 Item
 Item
 
-Changes
-Wijzigingen
-
 Include {} {}
 {} {} opnemen
 
@@ -11601,11 +11625,11 @@ Ploegendiensten van resources
 Activity Step Templates
 Activiteitsstapsjablonen
 
-Display: Global Resource Shifts
-Weergave: globale ploegendiensten van resources
+Global Resource Shifts
+Globale ploegendiensten van resources
 
-Display: Current Project's Roles
-Weergave: rollen van huidig project
+Current Project's Roles
+Rollen van huidig project
 
 Points (21 percentages, comma separated)
 Punten (21 percentages, gescheiden door komma's)
@@ -11786,6 +11810,9 @@ Open een project om de eigen codes ervan te zien.
 
 Subject area
 Onderwerpgebied
+
+Display: Current Project's Roles
+Weergave: rollen van huidig project
 
 Role Details
 Roldetails
@@ -12006,12 +12033,6 @@ Schakel eerst Groepstotalen tonen in.
 Show Su&mmaries Only
 Alleen samen&vattingen tonen
 
-Shrink vertical grouping bands
-Verticale groeperingsbanden smaller maken
-
-SAM draws its bands across the rows; it has no vertical grouping bands to shrink.
-SAM tekent de banden over de rijen; er zijn geen verticale groeperingsbanden om smaller te maken.
-
 Group level {}
 Groepsniveau {}
 
@@ -12156,8 +12177,8 @@ Bestand > Importeren haalt een XER- of XML-bestand binnen na een samenvatting va
 Online Help
 Online help
 
-Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
-Help > Online help opent de helplocatie die uw beheerder in de beheervoorkeuren onder Opties bewaart. Als die optie bepaalt dat altijd de online help wordt geopend, opent F1 die in plaats van dit venster. Zolang die voorkeuren in deze sessie niet zijn gelezen, kent SAM de locatie niet en gebruikt het deze lokale help.
+Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
+Help > Online help opent de gids van SAM op het web. Een bedrijf kan eigen helppagina's hebben: typ het adres in de Beheervoorkeuren, onder Opties. Online help opent dan die pagina's, en F1 ook als die optie dat aangeeft.
 
 Enterprise lists (EPS, OBS, codes, roles, accounts, curves, shifts)
 Organisatielijsten (EPS, OBS, codes, rollen, rekeningen, curves, ploegendiensten)
@@ -12218,6 +12239,12 @@ Oefeningen voor een klas
 
 On a SAM server where people open only their own projects, an administrator is the teacher and everybody else with an editor place is the class. Exercises are in Open Project, and at the right end of the menu bar beside History.\n\nThe teacher chooses New, gives the exercise a name and picks the project the class starts from. The answer is a project the teacher finished; the class never sees it. Stop Handing In closes an exercise, and Remove takes it off the list. Either way the class keeps its projects.\n\nEach student chooses Start, which makes a copy of their own and opens it, works on it as on any project, and presses Hand In. The version saved at that moment counts. Working on and handing in again is possible while the exercise is open.\n\nResults lists the class: who handed in and when, when their project finishes, and what is different from the answer. An activity is matched by its name, or by its ID when the names differ, so it does not matter in what order somebody typed them. Compared are activities, relationships and lags, durations, constraints, calendars, activity types, resource assignments, progress, WBS places, names, and the project's start, data date and must finish date. Pick a student to see each difference. Open Copy opens their project. Export to Excel writes the class and every difference to a workbook.
 Op een SAM-server waar iedereen alleen de eigen projecten opent, is een beheerder de docent en is iedereen met een bewerkersplaats de klas. Oefeningen staan in Project openen en aan de rechterkant van de menubalk naast Geschiedenis.\n\nDe docent kiest Nieuw, geeft de oefening een naam en kiest het project waarmee de klas begint. De uitwerking is een project dat de docent heeft afgemaakt; de klas ziet die nooit. Inleveren stoppen sluit een oefening en Verwijderen haalt haar van de lijst. In beide gevallen houdt de klas haar projecten.\n\nElke cursist kiest Starten, waarmee een eigen kopie wordt gemaakt en geopend, werkt eraan zoals aan elk project en klikt op Inleveren. De versie die op dat moment is opgeslagen telt. Zolang de oefening open is, kunt u doorwerken en opnieuw inleveren.\n\nResultaten toont de klas: wie wanneer heeft ingeleverd, wanneer diens project eindigt en wat verschilt van de uitwerking. Een activiteit wordt gekoppeld op naam, of op ID als de namen verschillen, dus de volgorde van invoeren maakt niet uit. Vergeleken worden activiteiten, relaties en wachttijden, duren, beperkingen, kalenders, activiteitstypen, resourcetoewijzingen, voortgang, WBS-plaatsen, namen en de start, peildatum en datum Moet gereed zijn op van het project. Kies een cursist om elk verschil te zien. Kopie openen opent diens project. Exporteren naar Excel schrijft de klas en alle verschillen naar een werkmap.
+
+Groups in a class
+Groepen in een klas
+
+Groups, in the Exercises window, decides how the class works on the exercise you picked. Alone: everybody gets a copy of their own. In groups: each group has one copy, which all of its people open and change at the same time; whoever is in no group works alone. Everybody: the whole class works in one copy. Once somebody has started, this stays, but you can still move people to another group; they leave the old copy at once.\n\nMix makes the groups by chance from everybody who has not started; People says how many are in one. One person hands in for the whole group, and Results shows it for each of them.\n\nCan Send Links says who may share their work with somebody outside the class, by link, by email or by phone. At first nobody may, and it holds for every exercise. Taking it back stops the links that were sent. The box at the bottom lets the students make projects of their own.\n\nWho Did What, in Results, lists each person's changes in a copy, in the order they were saved. What is made in the class says so, with the school and the course, on every print and in every file.
+Met Groepen, in het venster Oefeningen, bepaalt u hoe de klas aan de gekozen oefening werkt. Alleen: iedereen krijgt een eigen kopie. In groepen: elke groep heeft één kopie, die iedereen in de groep tegelijk opent en wijzigt; wie in geen groep zit, werkt alleen. Iedereen: de hele klas werkt in één kopie. Zodra iemand is begonnen, blijft dit zo, maar u kunt mensen nog wel naar een andere groep verplaatsen; ze verlaten de oude kopie meteen.\n\nMengen maakt de groepen willekeurig, van iedereen die nog niet is begonnen; Personen geeft aan hoeveel er in één zitten. Eén persoon levert in voor de hele groep, en Resultaten toont het bij ieder van hen.\n\nKan links sturen geeft aan wie het eigen werk mag delen met iemand buiten de klas, via een link, per e-mail of per telefoon. In het begin mag niemand het, en het geldt voor elke oefening. Trekt u het in, dan werken de verstuurde links niet meer. Met het vakje onderaan mogen de cursisten eigen projecten maken.\n\nWie deed wat, bij Resultaten, toont de wijzigingen van iedereen in een kopie, in de volgorde waarin ze zijn opgeslagen. Wat in de klas wordt gemaakt, vermeldt de school en de cursus op elke afdruk en in elk bestand.
 
 History of a shared project
 Geschiedenis van een gedeeld project
@@ -12756,6 +12783,9 @@ Geen WBS-elementen om in het diagram te tonen.
 No resources to show in the chart.
 Geen resources om in het diagram te tonen.
 
+Chart Box Template
+Sjabloon voor diagramvak
+
 Reusable chart box for the {} window.
 Herbruikbaar diagramvak voor het venster {}.
 
@@ -12872,15 +12902,6 @@ Deze versie &openen
 
 Opens it to look at, print or export. Nothing in it can be changed
 Opent de versie om te bekijken, af te drukken of te exporteren. Er kan niets in worden gewijzigd
-
-Everybody
-Iedereen
-
-When
-Wanneer
-
-Who
-Wie
 
 Reading what changed…
 Wijzigingen worden gelezen…
@@ -13319,12 +13340,6 @@ Melden...
 
 Issue Notes
 Notities van knelpunt
-
-Type in the Issue Notes box; SAM saves the notes when you leave it
-Typ in het vak met knelpuntnotities; SAM slaat de notities op wanneer u het vak verlaat
-
-Printing a single note is not available in SAM; use Copy
-Eén notitie afdrukken is in SAM niet beschikbaar; gebruik Kopiëren
 
 Tracking history
 Geschiedenis van voortgangsbewaking
@@ -14271,9 +14286,6 @@ Bijlagen
 Activity Network Options
 Opties voor activiteitennetwerk
 
-Classic Schedule Layout
-Klassieke planningslay-out
-
 Curtains shade a span of dates on the Gantt chart; text attachments place a note at a date on an activity's row. OK or Apply shows them; Layout > Save keeps them with the layout.
 Gordijnen arceren een periode in het Gantt-diagram; tekstbijlagen plaatsen een notitie op een datum in de rij van een activiteit. OK of Toepassen toont ze; Lay-out > Opslaan bewaart ze bij de lay-out.
 
@@ -14406,6 +14418,9 @@ Hangende start
 Dangling Finish
 Hangend einde
 
+Classic Schedule Layout
+Klassieke planningslay-out
+
 The last Schedule did not calculate the longest path, so the Longest Path filter and column show nothing. Choose Longest Path under Define critical activities as in Tools > Schedule > Options..., then Schedule.
 De laatste doorrekening heeft het langste pad niet berekend, dus het filter en de kolom Langste pad tonen niets. Kies Langste pad onder Kritieke activiteiten definiëren als in Extra > Doorrekenen > Opties... en reken dan door.
 
@@ -14429,9 +14444,6 @@ Lay-out:
 
 Opened from the server, not saved in the project
 Van de server geopend, niet in het project opgeslagen
-
-Built-in: Classic schedule
-Ingebouwd: Klassieke planning
 
 Discard preview
 Voorbeeld verwerpen
@@ -14666,6 +14678,9 @@ Activiteitentabel geëxporteerd naar {}.
 
 Activity report exported: {}
 Activiteitenrapport geëxporteerd: {}
+
+Filters...
+Filters...
 
 Keep a page setup with this layout
 Een pagina-instelling bij deze lay-out bewaren
@@ -16119,9 +16134,6 @@ Een onleesbare notitie blijft in deze activiteit bewaard.
 Notebook Topic text
 Tekst van onderwerp in notitieblok
 
-Printing a single note is not available in SAM; use Copy.
-Eén notitie afdrukken is in SAM niet beschikbaar; gebruik Kopiëren.
-
 Copied the note.
 De notitie is gekopieerd.
 
@@ -16659,6 +16671,24 @@ Voorbeeld: {} rijen zouden worden geschreven ({}). Er is nog niets geschreven.
 Enterprise database read ended before returning a result
 Het lezen uit de organisatiedatabase is beëindigd voordat er een resultaat was
 
+Chart View
+Diagramweergave
+
+Arrange Children
+Onderliggende items rangschikken
+
+Align Children
+Onderliggende items uitlijnen
+
+Chart Font and Colors...
+Lettertype en kleuren van diagram...
+
+Zoom
+Zoomen
+
+This list has nothing to expand or collapse.
+Deze lijst heeft niets om uit of samen te vouwen.
+
 Could not write {}: {}
 Kan {} niet schrijven: {}
 
@@ -16853,15 +16883,6 @@ Toepassing
 
 Choose a link first
 Kies eerst een koppeling
-
-Choose an external application first; the project's name or identifier is typed in the box.
-Kies eerst een externe toepassing; de naam of het ID van het project typt u in het vak.
-
-External Project Name/Identifier Browse
-Naam/ID van extern project zoeken
-
-SAM has no list of the external application's projects: type the project's name or identifier in the box.
-SAM heeft geen lijst van de projecten van de externe toepassing: typ de naam of het ID van het project in het vak.
 
 Add a project to the workspace first.
 Voeg eerst een project aan de werkruimte toe.
@@ -17928,6 +17949,24 @@ Een pagina is bij deze schaal te kort voor één rij; verlaag de schaal of de ma
 The margins, header and footer leave less than one inch of paper to print on.
 De marges, koptekst en voettekst laten minder dan een inch papier over om op af te drukken.
 
+Task
+Taak
+
+Milestone
+Mijlpaal
+
+Summary
+Samenvatting
+
+Project Summary
+Projectsamenvatting
+
+Progress
+Voortgang
+
+Deadline
+Deadline
+
 Page [page_number] of [total_pages]
 Pagina [page_number] van [total_pages]
 
@@ -18789,6 +18828,9 @@ Nivelleringsprioriteit
 Default Duration (in whole hours)
 Standaardduur (in hele uren)
 
+Notebook
+Notitieblok
+
 Defaults
 Standaardwaarden
 
@@ -19328,9 +19370,6 @@ WBS-mijlpalen
 
 Select a WBS milestone first
 Selecteer eerst een WBS-mijlpaal
-
-SAM keeps WBS milestones in the order they were added; their weights set the % complete
-SAM bewaart WBS-mijlpalen in de volgorde waarin ze zijn toegevoegd; hun gewichten bepalen het % gereed
 
 Select a funding row first
 Selecteer eerst een financieringsrij
@@ -19988,9 +20027,6 @@ Uren 0 tot 23, oplopend. Een periode loopt tot de volgende begint.
 
 Save shift
 Ploegendienst opslaan
-
-Global Resource Shifts
-Globale ploegendiensten van resources
 
 Shift {}
 Ploegendienst {}
@@ -20907,9 +20943,6 @@ Er staat op dit niveau geen rol boven.
 Move the role under the role above it
 De rol onder de rol erboven plaatsen
 
-Current Project's Roles
-Rollen van huidig project
-
 Role {} is already at the top level.
 Rol {} staat al op het hoogste niveau.
 
@@ -21167,9 +21200,6 @@ Elke wijziging ({})
 
 Comparison chart (grey original, blue revised)
 Vergelijkingsdiagram (grijs oorspronkelijk, blauw herzien)
-
-Milestone
-Mijlpaal
 
 Revised
 Herzien
@@ -21566,15 +21596,6 @@ Alle projecten gebruiken hun eigen peildatum
 
 Apply selected data date to all open projects
 Geselecteerde peildatum op alle geopende projecten toepassen
-
-Project Forecast Start Date
-Prognose start van project
-
-Set Data Date and Planned Start to Project Forecast Start during scheduling
-Peildatum en geplande start bij het doorrekenen op de prognose start van het project instellen
-
-The project has no Project Forecast Start Date.
-Het project heeft geen prognose start.
 
 Log file
 Logbestand
@@ -22034,12 +22055,6 @@ Statusupdates overschrijven
 
 Update {}, activity {}
 Update {}, activiteit {}
-
-Notify Team Member by Email
-Teamlid per e-mail melden
-
-SAM sends no email
-SAM verzendt geen e-mail
 
 No value changed, so there is nothing to override.
 Geen waarde gewijzigd, dus er is niets te overschrijven.
@@ -22563,6 +22578,12 @@ Door de gedeelde server bewaard.
 Set by the Activity Critical Path view; not typed in.
 Door de weergave Kritieke pad van activiteit ingesteld; wordt niet getypt.
 
+Signs of what the activity holds: finished, a constraint, a note.
+Tekens van wat de activiteit bevat: voltooid, een beperking, een notitie.
+
+A Mandatory Start or Finish holds an activity's dates whatever its links say. Set it in Activity Details, Status.
+Een Verplichte start of Verplicht einde houdt de datums van een activiteit vast, wat de koppelingen ook zeggen. In te stellen bij Activiteitsdetails, Status.
+
 Resource feedback: read it in the Feedback tab.
 Feedback van resources: lees deze op het tabblad Feedback.
 
@@ -22706,6 +22727,9 @@ Omlaag doorvoeren kopieert vanuit een bewerkbare cel: {}
 
 Filled down to {} row(s). Undo is available.
 Doorgevoerd naar {} rij(en). Ongedaan maken is beschikbaar.
+
+Fill Down
+Omlaag doorvoeren
 
 Confirm the first row's change, then Fill Down again for the other rows.
 Bevestig de wijziging van de eerste rij en voer dan opnieuw Omlaag doorvoeren uit voor de andere rijen.
@@ -23442,17 +23466,17 @@ Wat deze browser voor SAM had bewaard, kon niet worden gelezen.
 What this browser kept for SAM was made by another version.
 Wat deze browser voor SAM had bewaard, is door een andere versie gemaakt.
 
-Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
-Uw eigen project is geopend. SAM bewaart het in deze browser terwijl u werkt. Met Opslaan krijgt u het als XER-bestand.
-
-Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
-Uw eigen project is geopend. SAM bewaart het in deze browser terwijl u werkt. Met Opslaan krijgt u het als MPP-bestand.
+Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
+Uw eigen project is geopend. SAM bewaart het in deze browser terwijl u werkt. Met Opslaan houdt u het in SAM Cloud of op uw computer.
 
 Your changes are gone when you leave this page.
 Uw wijzigingen zijn weg zodra u deze pagina verlaat.
 
-Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
-Uw werk wordt gaandeweg in deze browser bewaard. Sla het op in SAM Cloud of als bestand om het ook ergens anders te hebben.
+Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
+Uw werk wordt gaandeweg in deze browser bewaard. Met Opslaan houdt u het ook in SAM Cloud of op uw computer.
+
+Your project stays in this browser until you save it.
+Uw project blijft in deze browser totdat u het opslaat.
 
 Opening a shared project
 Een gedeeld project openen
@@ -23697,26 +23721,14 @@ Wat deze browser had bewaard, wordt gewist…
 Save your project
 Uw project opslaan
 
-Only this browser keeps it now.
-Het staat nu alleen in deze browser.
+It stays in this browser, and it comes along either way.
+Het blijft in deze browser en gaat in beide gevallen mee.
 
 Save to SAM Cloud
 Opslaan in SAM Cloud
 
 Open it on any computer, backed up every night, alone or with your team. From {} a month.
 Open het op elke computer, elke nacht een back-up, alleen of met uw team. Vanaf {} per maand.
-
-Save as an MPP file
-Opslaan als MPP-bestand
-
-Opens in Microsoft Project and in SAM.
-Opent in Microsoft Project en in SAM.
-
-Save as an XER file
-Opslaan als XER-bestand
-
-Opens in SAM and in other scheduling programs.
-Opent in SAM en in andere planningsprogramma's.
 
 Install for free
 Gratis installeren
@@ -23733,14 +23745,11 @@ Open {}?
 It takes the place of your project. This browser keeps one at a time.
 Het komt in de plaats van uw project. Deze browser bewaart er één tegelijk.
 
-Save mine, then open it
-Het mijne opslaan en dan openen
+Yours goes along. From {} a month.
+Het uwe gaat mee. Vanaf {} per maand.
 
-Yours downloads as an MPP file.
-Het uwe wordt gedownload als MPP-bestand.
-
-Yours downloads as an XER file.
-Het uwe wordt gedownload als XER-bestand.
+Your project downloads with it, and the other one opens.
+Uw project wordt mee gedownload en het andere wordt geopend.
 
 Open it
 Openen
@@ -23807,9 +23816,6 @@ Uw project staat alleen in deze browser.
 
 This is a sample schedule. Your own file stays on your computer.
 Dit is een voorbeeldplanning. Uw eigen bestand blijft op uw computer.
-
-{} was downloaded.
-{} is gedownload.
 
 Your project could not be downloaded: {}
 Uw project kon niet worden gedownload: {}
@@ -24498,9 +24504,6 @@ Schakel dit venster uit in Bewerken > Gebruikersvoorkeuren > Toepassing.
 SAM could not find the address of the server this page came from. Reload the page.
 SAM kon het adres van de server waarvan deze pagina komt niet vinden. Laad de pagina opnieuw.
 
-Progress
-Voortgang
-
 Revisions
 Revisies
 
@@ -24555,11 +24558,8 @@ Einde aan het eind
 Driving activity
 Sturende activiteit
 
-Display: All Windows
-Weergave: alle windows
-
-Summary
-Samenvatting
+All Windows
+Alle vensters
 
 The driving path stayed the same in every window.
 Het sturende pad is in elk window gelijk gebleven.
@@ -24825,8 +24825,8 @@ Er zijn nog geen window-analyses in deze werkruimte. Nieuw... vergelijkt de plan
 There are no window analyses yet. New... compares a project's schedule updates one period at a time.
 Er zijn nog geen window-analyses. Nieuw... vergelijkt de planningsupdates van een project periode voor periode.
 
-Display: All Analyses
-Weergave: alle analyses
+All Analyses
+Alle analyses
 
 Choose an analysis in the list.
 Kies een analyse in de lijst.
@@ -25487,6 +25487,9 @@ Deze weergave is alleen-lezen.
 
 {} total
 Totaal: {}
+
+Auto Scheduled
+Automatisch gepland
 
 Expand group
 Groep uitvouwen
@@ -26223,6 +26226,9 @@ Opvolgers...
 Step Templates...
 Stapsjablonen...
 
+Columns...
+Kolommen...
+
 Group and Sort...
 Groeperen en sorteren...
 
@@ -26240,6 +26246,9 @@ Project samenvatten...
 
 Delete Project Summaries...
 Projectsamenvattingen verwijderen...
+
+Group and Sort By
+Groeperen en sorteren op
 
 WBS Details
 WBS-details
@@ -26327,6 +26336,18 @@ Werkbalk > Hoofdmenu
 
 Window tabs
 Venstertabbladen
+
+At the Beginning
+Aan het begin
+
+At the End
+Aan het einde
+
+Before the Bar
+Voor de balk
+
+After the Bar
+Na de balk
 
 Finish Milestone
 Eindmijlpaal
@@ -26432,6 +26453,12 @@ Geen activiteiten voldoen aan Zoeken.
 
 No activities to show.
 Geen activiteiten om te tonen.
+
+1 day
+1 dag
+
+{} days
+{} dagen
 
 Scroll tabs left
 Tabbladen naar links schuiven
@@ -28953,6 +28980,12 @@ De historische verwijzing naar de basisplanning van het project ontbreekt
 Unknown baseline snapshot ID {}: this project has no baseline with that ID. workspace baselines DB PROJECT_ID lists them.
 Onbekend ID van momentopname {}: dit project heeft geen basisplanning met dat ID. workspace baselines DB PROJECT_ID geeft ze weer.
 
+To {}
+Aan {}
+
+This report lists the people of a company's server and their rights. Open a shared project first.
+Dit rapport toont de mensen op de server van een bedrijf en hun rechten. Open eerst een gedeeld project.
+
 Source project revision or identity changed. Preview the copy again.
 De revisie of identiteit van het bronproject is gewijzigd. Bekijk opnieuw een voorbeeld van de kopie.
 
@@ -29694,9 +29727,6 @@ Geen relatie stuurt {}: {}
 {} is driven by {} through {}
 {} wordt gestuurd door {} via {}
 
-{} and {} more
-{} en nog {}
-
 {}, and it {}
 {}, en deze {}
 
@@ -30264,6 +30294,18 @@ De sjablooncatalogus is groter dan 1.000 vermeldingen of 4 MiB.
 Template revisions exhausted.
 Sjabloonrevisies zijn op.
 
+In groups
+In groepen
+
+Made in class at {}
+Gemaakt in de klas: {}
+
+Made in class at {}: {}
+Gemaakt in de klas: {}, {}
+
+Made in class
+Gemaakt in de klas
+
 1 relationship
 1 relatie
 
@@ -30317,9 +30359,6 @@ namen: {}
 
 {} project dates
 projectdata: {}
-
-nothing
-niets
 
 Physical % Complete
 Fysiek % gereed
@@ -31022,6 +31061,9 @@ Zoeken mag hoogstens 256 bytes zijn, zonder stuurtekens
 
 Calculation is stale; reopen or schedule before reporting
 De berekening is verouderd; open opnieuw of reken door voordat u rapporteert
+
+Manually Scheduled
+Handmatig gepland
 
 Local Activities layout; inputs, explicit actuals and ordinary independent CPM. Accepted leveling and baseline comparison are excluded. No layout or calculation parity claim.
 Lokale lay-out van Activiteiten; invoer, uitdrukkelijke werkelijke waarden en gewone onafhankelijke CPM. Geaccepteerde nivellering en vergelijking met basisplanningen zijn uitgesloten. Geen claim van gelijkheid van lay-out of berekening.
@@ -32144,9 +32186,6 @@ Kennisgeving gedaan op {}
 
 Calculated by SAM on a copy; the update was never changed
 Door SAM berekend op een kopie; de update is nooit gewijzigd
-
-{} days
-{} dagen
 
 of {} days added
 van {} toegevoegde dagen
@@ -36285,11 +36324,26 @@ Logica traceren toont 0 tot {} niveaus in elke richting
 Total Float <= {} h
 Totale speling <= {} u
 
-Predecessors {}
-Voorgangers {}
+Trace Logic: {}
+Logica traceren: {}
 
-Successors {}
-Opvolgers {}
+{} predecessor levels, {} successor levels
+{} niveaus voorgangers, {} niveaus opvolgers
+
+Critical: {}
+Kritiek: {}
+
+Results: {}
+Resultaten: {}
+
+Predecessors, level {}
+Voorgangers, niveau {}
+
+Successors, level {}
+Opvolgers, niveau {}
+
+Lag (h)
+Wachttijd (u)
 
 Trace Logic for {} in {} ({} predecessor and {} successor levels; critical: {}; results {})\n
 Logica traceren voor {} in {} ({} niveaus voorgangers en {} niveaus opvolgers; kritiek: {}; resultaten {})\n
@@ -39951,6 +40005,12 @@ Begrote totale kosten
 Schedule % Complete
 Planning % gereed
 
+Indicators
+Indicatoren
+
+Task Mode
+Taakmodus
+
 Remaining Duration (h)
 Resterende duur (u)
 
@@ -40199,6 +40259,9 @@ Toegevoegde balk 4
 
 No label
 Geen label
+
+Start, Day and Month
+Start, dag en maand
 
 Above
 Boven
@@ -42359,6 +42422,12 @@ Opgeslagen samenvattingen komen alleen via de gecontroleerde samenvattingswerkst
 
 Recovery would change the stored summary; use the reviewed summarization workflow. Nothing was changed
 Herstel zou de opgeslagen samenvatting wijzigen; gebruik de gecontroleerde samenvattingswerkstroom. Er is niets gewijzigd
+
+Task Name
+Taaknaam
+
+Resource Names
+Resourcenamen
 
 The file is saved as UTF-16 but is cut off in the middle of a character. Save it again as UTF-8.
 Het bestand is als UTF-16 opgeslagen, maar is midden in een teken afgebroken. Sla het opnieuw op als UTF-8.
@@ -45591,6 +45660,9 @@ Het teruggestuurde project heeft een ander ID.
 Schedule rules cannot change at offline check-in. Review the conversion on the shared project.
 De regels voor doorrekenen kunnen niet bij het offline inchecken veranderen. Controleer de conversie op het gedeelde project.
 
+This is part of a company's plan, and this is a class.
+Dit hoort bij het abonnement voor bedrijven, en dit is een klas.
+
 SAM_TRUSTED_PROXY must be {} (or not set), not {}.
 SAM_TRUSTED_PROXY moet {} zijn (of niet ingesteld), niet {}.
 
@@ -45786,11 +45858,17 @@ Aantal mensen in de klas dat de uitwerking kan openen: {}.
 This exercise is no longer there.
 Deze oefening bestaat niet meer.
 
+You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
+U hebt hier een lezersplaats, en een oefening maakt u door te bewerken. Vraag uw docent om een bewerkersplaats.
+
 This is the copy you started.
 Dit is de kopie die u hebt gestart.
 
-You have a viewer place here, and an exercise is done by editing. Ask your teacher for an editor place.
-U hebt hier een lezersplaats, en een oefening maakt u door te bewerken. Vraag uw docent om een bewerkersplaats.
+This is the schedule the whole class works in.
+Dit is de planning waarin de hele klas werkt.
+
+This is the schedule your group works in.
+Dit is de planning waarin uw groep werkt.
 
 No Project ID is free for this copy.
 Er is geen Project-ID vrij voor deze kopie.
@@ -45798,11 +45876,20 @@ Er is geen Project-ID vrij voor deze kopie.
 {} is yours to work on. Press Hand In when you are done.
 U kunt nu aan {} werken. Klik op Inleveren als u klaar bent.
 
+{} is there for the whole class to work in, together.
+{} staat klaar: de hele klas werkt er samen in.
+
+{} is there for your group to work in, together. One of you presses Hand In when you are done.
+{} staat klaar: uw groep werkt er samen in. Een van u klikt op Inleveren als u klaar bent.
+
 This project is not an exercise of yours.
 Dit project is geen oefening van u.
 
 {} is closed. Ask {} to open it again.
 {0} is gesloten. Vraag {1} om de oefening te heropenen.
+
+This is handed in already, and nothing has changed since.
+Dit is al ingeleverd en sindsdien is er niets gewijzigd.
 
 You handed this in already, and nothing has changed since.
 U hebt dit al ingeleverd en sindsdien is er niets gewijzigd.
@@ -45810,11 +45897,74 @@ U hebt dit al ingeleverd en sindsdien is er niets gewijzigd.
 Handed in again. {} sees this version now.
 Opnieuw ingeleverd. {} ziet nu deze versie.
 
+Handed in for all of you. {} can see it now.
+Ingeleverd voor de hele groep. {} kan het nu zien.
+
 Handed in. {} can see it now.
 Ingeleverd. {} kan het nu zien.
 
 It has no dates: press F9 to schedule it, then hand it in again.
 Er zijn geen datums: druk op F9 om door te rekenen en lever opnieuw in.
+
+Somebody has started {} already, so how the class works on it stays. Put it up as a new exercise to have it another way.
+Iemand is al begonnen met {}, dus de manier van werken blijft zo. Geef het op als nieuwe oefening om het anders te doen.
+
+Everybody gets a copy of their own.
+Iedereen krijgt een eigen kopie.
+
+Each group works in one schedule together. Whoever is in no group works alone.
+Elke groep werkt samen in één planning. Wie in geen groep zit, werkt alleen.
+
+The whole class works in one schedule together.
+De hele klas werkt samen in één planning.
+
+Choose In groups first.
+Kies eerst In groepen.
+
+A group has a number from 1 to {}.
+Een groep heeft een nummer van 1 tot {}.
+
+That person is no longer in the class.
+Die persoon zit niet meer in de klas.
+
+{} works alone.
+{} werkt alleen.
+
+{} is the only one in group {} so far.
+{} is tot nu toe de enige in groep {}.
+
+{} work in one schedule and hand in together.
+{} werken in één planning en leveren samen in.
+
+A group has 2 to {} people.
+Een groep heeft 2 tot {} personen.
+
+Everybody has started already, so there is nobody left to mix.
+Iedereen is al begonnen, dus er is niemand meer om te mengen.
+
+An exercise has at most {} groups. Make them larger.
+Een oefening heeft hoogstens {} groepen. Maak ze groter.
+
+One group, by chance.
+Eén groep, willekeurig.
+
+{} groups, by chance.
+{} groepen, willekeurig.
+
+This is for the server of a class.
+Dit is voor de server van een klas.
+
+{} can send links now.
+{} kan nu links sturen.
+
+{} can no longer send links, and the ones sent have stopped.
+{} kan geen links meer sturen, en de verstuurde links werken niet meer.
+
+The whole class can send links now.
+De hele klas kan nu links sturen.
+
+Nobody in the class can send links, and the ones sent have stopped.
+Niemand in de klas kan links sturen, en de verstuurde links werken niet meer.
 
 The project {} starts from was deleted. Choose Change and give it another one.
 Het beginproject van {} is verwijderd. Kies Wijzigen en geef een ander project op.
@@ -45827,6 +45977,12 @@ Het beginproject van {} is verwijderd. Kies Wijzigen en geef een ander project o
 
 {} is removed. The copies stay with the class as ordinary projects.
 {} is verwijderd. De kopieën blijven bij de klas als gewone projecten.
+
+The students can make projects of their own now.
+De cursisten kunnen nu eigen projecten maken.
+
+The students work on the exercises you put up.
+De cursisten werken aan de oefeningen die u opgeeft.
 
 Injected fault.
 Geïnjecteerde fout.
@@ -46581,6 +46737,9 @@ Een te verwijderen profiel is gewijzigd terwijl het werd verwijderd.
 This question is no longer there.
 Deze vraag bestaat niet meer.
 
+Your teacher decides who may send links. Ask for it if you need one.
+Uw docent bepaalt wie links mag sturen. Vraag erom als u er een nodig hebt.
+
 Write who it is for, in at most {} letters.
 Schrijf voor wie het is, in hoogstens {} tekens.
 
@@ -47003,6 +47162,9 @@ Om het te gebruiken: stel SAM_TLS_CERT_PEM en SAM_TLS_KEY_PEM op deze twee besta
 
 Each desktop must trust the certificate: install {} in the computer's Trusted Root Certification Authorities store (Windows: certutil -addstore -f Root FILE, from an administrator prompt).
 Elke desktop moet het certificaat vertrouwen: installeer {} in het certificaatarchief Vertrouwde basiscertificeringsinstanties van de computer (Windows: certutil -addstore -f Root FILE, vanaf een beheerdersprompt).
+
+Your teacher decides who works together in this class. You can share with somebody outside it.
+Uw docent bepaalt wie in deze klas samenwerkt. U kunt delen met iemand daarbuiten.
 
 SAM_SHARE_OUTSIDE must be on or off, not {}.
 SAM_SHARE_OUTSIDE moet on of off zijn, niet {}.
@@ -51585,6 +51747,12 @@ Met een abonnement krijgt uw team één gedeelde plek voor zijn planningen, lijs
 Bring it into your team's own server.
 Breng het naar de eigen server van uw team.
 
+Built-in: Classic schedule
+Ingebouwd: Klassieke planning
+
+Choose an external application first; the project's name or identifier is typed in the box.
+Kies eerst een externe toepassing; de naam of het ID van het project typt u in het vak.
+
 Compared with: nothing (the first submission)\n
 Vergeleken met: niets (de eerste indiening)\n
 
@@ -51600,11 +51768,41 @@ Een AI-agent verbinden hoort bij de gratis app of de cloud van uw team.
 Constraints: set them in Activity Details > Status.
 Beperkingen: stel deze in bij Activiteitsdetails > Status.
 
+Ctrl+Num +
+Ctrl+Num +
+
+Ctrl+Num -
+Ctrl+Num -
+
 Data date: {}\n
 Peildatum: {}\n
 
 Delete Relationship...
 Relatie verwijderen...
+
+Display - Project Gantt/Profile
+Weergave - Gantt-diagram/profiel van project
+
+Display - Project Gantt/Profile : Profile
+Weergave - Gantt-diagram/profiel van project : profiel
+
+Display: All Analyses
+Weergave: alle analyses
+
+Display: All Reports
+Weergave: alle rapporten
+
+Display: All Windows
+Weergave: alle windows
+
+Display: Global Resource Shifts
+Weergave: globale ploegendiensten van resources
+
+Display: Projects
+Weergave: projecten
+
+Display: Resource Curves
+Weergave: resourcecurves
 
 Dissolve one activity at a time in a shared project. Nothing was changed.
 Ontbind in een gedeeld project één activiteit tegelijk. Er is niets gewijzigd.
@@ -51614,6 +51812,9 @@ Elke opgeslagen versie van dit project op de server, nieuwste eerst. Dit venster
 
 Exported Microsoft Project {} ({} activities, {} summary tasks, {} relationships, {} calendars, {} notes not carried, {} bytes): {}. {}
 Microsoft Project {} geëxporteerd ({} activiteiten, {} verzameltaken, {} relaties, {} kalenders, {} notities niet overgenomen, {} bytes): {}. {}
+
+External Project Name/Identifier Browse
+Naam/ID van extern project zoeken
 
 Finishing later than the baseline finish
 Later gereed dan het einde in de basisplanning
@@ -51626,6 +51827,9 @@ Vanaf CA$19 per maand.
 
 Held by
 Vastgehouden door
+
+Help > Online Help opens the help location your administrator keeps in Administration Preferences, under Options. If that option says to always launch online help, F1 opens it instead of this window. Until those preferences have been read in this session, SAM does not know the location and uses this local help.
+Help > Online help opent de helplocatie die uw beheerder in de beheervoorkeuren onder Opties bewaart. Als die optie bepaalt dat altijd de online help wordt geopend, opent F1 die in plaats van dit venster. Zolang die voorkeuren in deze sessie niet zijn gelezen, kent SAM de locatie niet en gebruikt het deze lokale help.
 
 In the browser try-out your work is kept in this browser as you go. To save it as a file, install SAM free or subscribe.
 In de browserproefversie wordt uw werk tijdens het werken in deze browser bewaard. Installeer SAM gratis of neem een abonnement om het als bestand op te slaan.
@@ -51654,11 +51858,32 @@ Geen {}
 Not imported: {} ({})
 Niet geïmporteerd: {} ({})
 
+Not in SAM's version of this window: the list keeps its own columns, font and order
+Niet in de SAM-versie van dit venster: de lijst houdt eigen kolommen, lettertype en volgorde
+
+Not offered in the EPS window, which is a table of the structure; add, cut, copy, paste and delete are on the rows and buttons.
+Niet aangeboden in het EPS-venster, dat een tabel van de structuur is; toevoegen, knippen, kopiëren, plakken en verwijderen staan op de rijen en knoppen.
+
 Notes from the sheet go into each activity's Notebook. Apply sends every change to Review Changes; nothing changes until you confirm there. Then Schedule (F9).
 Notities uit het blad gaan naar het Notitieblok van elke activiteit. Toepassen stuurt elke wijziging naar Wijzigingen controleren; er verandert niets tot u daar bevestigt. Daarna Doorrekenen (F9).
 
+Notify Team Member by Email
+Teamlid per e-mail melden
+
+Only this browser keeps it now.
+Het staat nu alleen in deze browser.
+
 Open Project lists the workspace's projects; choose a portfolio to list only its projects. Open Multiple Projects opens several together so their links and resources show at once.
 Project openen toont de projecten van de werkruimte; kies een portfolio om alleen de projecten daarvan te tonen. Meerdere projecten openen opent er meerdere samen, zodat hun koppelingen en resources tegelijk zichtbaar zijn.
+
+Opens in Microsoft Project and in SAM.
+Opent in Microsoft Project en in SAM.
+
+Opens in SAM and in other scheduling programs.
+Opent in SAM en in andere planningsprogramma's.
+
+Opens what this person works on, to look at it or to write a comment
+Opent waar deze persoon aan werkt, om te bekijken of commentaar te schrijven
 
 Packed: {}\n
 Ingepakt: {}\n
@@ -51666,11 +51891,23 @@ Ingepakt: {}\n
 Planned by
 Gepland vóór
 
+Predecessors {}
+Voorgangers {}
+
 Previews a Microsoft Project .mpp file (Project 98 to today) as one new project with its resources, assignments, calendars and notes. SAM reads the file on this computer and calculates the dates itself. Commit Changes (F10) saves it. Nothing is imported if the file is locked with a password or damaged. SAM does not write .mpp files: export Microsoft Project XML, which Microsoft Project opens.
 Toont een voorbeeld van een .mpp-bestand van Microsoft Project (Project 98 tot nu) als één nieuw project met resources, toewijzingen, kalenders en notities. SAM leest het bestand op deze computer en berekent de datums zelf. Wijzigingen vastleggen (F10) slaat het op. Er wordt niets geïmporteerd als het bestand met een wachtwoord is vergrendeld of beschadigd is. SAM schrijft geen .mpp-bestanden: exporteer Microsoft Project XML, dat Microsoft Project opent.
 
 Previews a new project with its resources, assignment rate choices and dated or recurring exceptions. Import Project loads the approved file and Commit Changes saves it. The preview rejects exactly what the import rejects, and nothing is imported: a project scheduled from its finish, a second project or a foreign element, a calendar based on another and alternate work weeks, inactive tasks, links to another project, elapsed-time and percent lags, repeated or empty activity IDs, seconds in dates or durations, an assignment on a summary task, or a resource assigned twice to one task.
 Toont een voorbeeld van een nieuw project met zijn resources, tariefkeuzes van toewijzingen en gedateerde of terugkerende uitzonderingen. Project importeren laadt het goedgekeurde bestand en Wijzigingen vastleggen slaat het op. Het voorbeeld weigert precies wat de import weigert, en er wordt niets geïmporteerd: een project dat vanaf het einde is gepland, een tweede project of een vreemd element, een kalender op basis van een andere en alternatieve werkweken, inactieve taken, koppelingen met een ander project, wachttijden in kalendertijd of procenten, herhaalde of lege activiteit-ID's, seconden in datums of duren, een toewijzing op een verzameltaak of een resource die twee keer aan één taak is toegewezen.
+
+Printing a single note is not available in SAM; use Copy
+Eén notitie afdrukken is in SAM niet beschikbaar; gebruik Kopiëren
+
+Printing a single note is not available in SAM; use Copy.
+Eén notitie afdrukken is in SAM niet beschikbaar; gebruik Kopiëren.
+
+Project Forecast Start Date
+Prognose start van project
 
 Project: {} {}\n
 Project: {} {}\n
@@ -51699,14 +51936,53 @@ SAM Scheduler is door een fout gestopt. Laad de pagina opnieuw om het weer te op
 SAM does not write the Microsoft Project binary (.mpp) format. Export Microsoft Project XML instead.
 SAM schrijft het binaire formaat van Microsoft Project (.mpp) niet. Exporteer in plaats daarvan Microsoft Project XML.
 
+SAM draws its bands across the rows; it has no vertical grouping bands to shrink.
+SAM tekent de banden over de rijen; er zijn geen verticale groeperingsbanden om smaller te maken.
+
+SAM has no list of the external application's projects: type the project's name or identifier in the box.
+SAM heeft geen lijst van de projecten van de externe toepassing: typ de naam of het ID van het project in het vak.
+
+SAM keeps WBS milestones in the order they were added; their weights set the % complete
+SAM bewaart WBS-mijlpalen in de volgorde waarin ze zijn toegevoegd; hun gewichten bepalen het % gereed
+
+SAM lists the code types and their values in their standard order.
+SAM toont de codetypen en hun waarden in de standaardvolgorde.
+
+SAM lists them by ID.
+SAM toont ze op ID.
+
+SAM lists them in one level: nothing to expand or collapse
+SAM toont ze op één niveau: er is niets uit of samen te vouwen
+
 SAM project (.schd): keeps the whole project in one file: every input, its baselines, layouts, leveled result and scheduled dates. Use it to hand a project to someone who also has SAM. With baselines, layouts or a leveled result, both sides need version 0.4.8 or later.
 SAM-project (.schd): bewaart het hele project in één bestand: alle invoer, de basisplanningen, lay-outs, het genivelleerde resultaat en de doorgerekende datums. Gebruik dit om een project over te dragen aan iemand die ook SAM heeft. Met basisplanningen, lay-outs of een genivelleerd resultaat hebben beide kanten versie 0.4.8 of later nodig.
+
+SAM sends no email
+SAM verzendt geen e-mail
 
 SAM stopped unexpectedly last time. A crash report was saved at {}. Nothing was sent anywhere.
 SAM is de vorige keer onverwacht gestopt. Een crashrapport is opgeslagen in {}. Er is niets verzonden.
 
+SAM's Assign windows list these two columns.
+De toewijsvensters van SAM tonen deze twee kolommen.
+
+SAM's lists keep one font and row height.
+De lijsten van SAM gebruiken één lettertype en rijhoogte.
+
+SAM's risk categories are a flat list.
+De risicocategorieën van SAM vormen een platte lijst.
+
 Save Report...
 Rapport opslaan...
+
+Save as an MPP file
+Opslaan als MPP-bestand
+
+Save as an XER file
+Opslaan als XER-bestand
+
+Save mine, then open it
+Het mijne opslaan en dan openen
 
 Saved (UTC)
 Opgeslagen (UTC)
@@ -51723,8 +51999,20 @@ SAM Cloud bekijken
 See plans
 Abonnementen bekijken
 
+Set Data Date and Planned Start to Project Forecast Start during scheduling
+Peildatum en geplande start bij het doorrekenen op de prognose start van het project instellen
+
+Shift Left
+Naar links verschuiven
+
+Shift Right
+Naar rechts verschuiven
+
 Showing the newest {} versions.
 De nieuwste {} versies worden getoond.
+
+Shrink vertical grouping bands
+Verticale groeperingsbanden smaller maken
 
 Source Microsoft Project XML 2002/3 layout; Microsoft Project holds one link between two tasks, so a second link between the same two tasks (another type or lag) was left out; task and resource UIDs are SAM's (database ids are not written); SAM's own Microsoft Project import reads this layout back.
 Bronindeling van Microsoft Project XML 2002/3; Microsoft Project houdt één koppeling tussen twee taken aan, dus een tweede koppeling tussen dezelfde twee taken (een ander type of andere wachttijd) is weggelaten; de UID's van taken en resources zijn die van SAM (database-id's worden niet geschreven); de eigen Microsoft Project-import van SAM leest deze indeling terug.
@@ -51737,6 +52025,9 @@ Indieningspakket {}\n
 
 Subscribe
 Abonneren
+
+Successors {}
+Opvolgers {}
 
 Table {} cell {}: a control character or more than {} characters cannot be held in a worksheet cell
 Tabel {} cel {}: een stuurteken of meer dan {} tekens past niet in een werkbladcel
@@ -51756,6 +52047,12 @@ Het XER-bestand van project {} is bijgevoegd.\n\n
 The longest path is not available: this project finds critical activities by total float. Set the schedule option critical_method to longest_path and schedule again, then read the longest path.
 Het langste pad is niet beschikbaar: dit project bepaalt kritieke activiteiten op totale speling. Zet de doorrekenoptie critical_method op longest_path, reken opnieuw door en lees dan het langste pad.
 
+The online help location is not known yet. An administrator sets it in Admin Preferences under Options; it is picked up once those preferences have been opened. Local Help (F1) works now.
+De locatie van de online help is nog niet bekend. Een beheerder stelt deze in bij Beheervoorkeuren onder Opties; ze wordt overgenomen zodra die voorkeuren zijn geopend. Lokale help (F1) werkt nu.
+
+The project has no Project Forecast Start Date.
+Het project heeft geen prognose start.
+
 The project is scheduled from its finish date, which SAM does not import. Nothing was imported.
 Het project is vanaf de einddatum gepland, wat SAM niet importeert. Er is niets geïmporteerd.
 
@@ -51765,11 +52062,17 @@ Het project is vanaf de einddatum gepland; SAM importeert alleen vooruit gepland
 The request stopped before the server answered. Close this window and open it again.
 Het verzoek is gestopt voordat de server antwoordde. Sluit dit venster en open het opnieuw.
 
+This report's definition is not available yet
+De definitie van dit rapport is nog niet beschikbaar
+
 This version: dated remaining resource costs in Resources Units & Prices and Activities Resources Costs; separate Level Resources preview/accept/export/recovery, projects, WBS, activities, FS/SS/FF/SF relationships with signed working-time lag, weekly working shifts and explicit dated overrides, dates and float, revision history, local backups, SAM project/CSV exchange, XER import with the original file retained, and XER export.
 Deze versie: gedateerde resterende resourcekosten in Eenheden en prijzen van resources en Activiteiten Resources Kosten; apart voorbeeld, accepteren, exporteren en herstellen voor Resources nivelleren, projecten, WBS, activiteiten, FS/SS/FF/SF-relaties met wachttijd in werktijd met plus- of minteken, wekelijkse werkploegendiensten en expliciete afwijkingen per datum, datums en speling, revisiegeschiedenis, lokale back-ups, SAM-project- en CSV-uitwisseling, XER-import met behoud van het oorspronkelijke bestand en XER-export.
 
 Try-out · your work is kept in this browser
 Proefversie · uw werk wordt in deze browser bewaard
+
+Type in the Issue Notes box; SAM saves the notes when you leave it
+Typ in het vak met knelpuntnotities; SAM slaat de notities op wanneer u het vak verlaat
 
 Type the password for the first administrator and press Enter. It will be shown on the screen as you type; to avoid that, put it in a file and use --password-file.
 Typ het wachtwoord voor de eerste beheerder en druk op Enter. Het wordt tijdens het typen op het scherm getoond; om dat te voorkomen zet u het in een bestand en gebruikt u --password-file.
@@ -51792,6 +52095,12 @@ Zonder SAM-typen wordt Vaste eenheden omgezet in Vaste eenheden/tijd, Vaste duur
 Writes Microsoft Project XML with resources, rate tables A to E, assignments and recurring calendar exceptions. Nothing is written if the project has links to other projects, calendars that inherit from a global calendar, extra resource details kept from the source file, a second currency, Level of Effort or WBS Summary activities, Mandatory Start or Mandatory Finish or a second constraint, expected finish, resume or external dates, an hourly override on an assignment, baselines kept only in this workspace, accepted leveling, a WBS with no single root, or a month that is not a whole number of days.
 Schrijft Microsoft Project XML met resources, tarieftabellen A tot E, toewijzingen en terugkerende kalenderuitzonderingen. Er wordt niets geschreven als het project koppelingen met andere projecten heeft, kalenders die van een globale kalender overnemen, extra resourcegegevens uit het bronbestand, een tweede valuta, activiteiten Level of Effort of WBS-verzameling, Verplichte start of Verplicht einde of een tweede beperking, verwacht einde, hervatdatums of externe datums, een afwijking per uur op een toewijzing, basisplanningen die alleen in deze werkruimte worden bewaard, geaccepteerde nivellering, een WBS zonder één enkele wortel, of een maand die geen geheel aantal dagen is.
 
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an MPP file.
+Uw eigen project is geopend. SAM bewaart het in deze browser terwijl u werkt. Met Opslaan krijgt u het als MPP-bestand.
+
+Your own project is open. SAM keeps it in this browser as you work. Save gives it to you as an XER file.
+Uw eigen project is geopend. SAM bewaart het in deze browser terwijl u werkt. Met Opslaan krijgt u het als XER-bestand.
+
 Your own project is open. SAM keeps it in this browser as you work. To keep it anywhere else, install SAM free or subscribe.
 Uw eigen project is geopend. SAM bewaart het tijdens uw werk in deze browser. Installeer SAM gratis of neem een abonnement om het elders te bewaren.
 
@@ -51800,6 +52109,15 @@ Uw hele team op één planning.
 
 Your work is kept in this browser as you go. Save as an XER file to keep it anywhere else.
 Uw werk wordt doorlopend in deze browser bewaard. Sla het op als XER-bestand om het ergens anders te bewaren.
+
+Your work is kept in this browser as you go. Save it to SAM Cloud or as a file to keep it anywhere else.
+Uw werk wordt gaandeweg in deze browser bewaard. Sla het op in SAM Cloud of als bestand om het ook ergens anders te hebben.
+
+Yours downloads as an MPP file.
+Het uwe wordt gedownload als MPP-bestand.
+
+Yours downloads as an XER file.
+Het uwe wordt gedownload als XER-bestand.
 
 calendar days with hours of their own ({})
 kalenderdagen met eigen werktijden ({})
@@ -51815,6 +52133,9 @@ onkosten ({})
 
 the published 14-point standard
 de gepubliceerde 14-puntenstandaard
+
+{} (definition not available yet)
+{} (definitie nog niet beschikbaar)
 
 {} It is {} now.
 {} Het is nu {}.
@@ -51843,41 +52164,5 @@ de gepubliceerde 14-puntenstandaard
 {} started, {} finished, {} moved on{}
 {} gestart, {} gereed, {} verder gevorderd{}
 
-It stays in this browser, and it comes along either way.
-Het blijft in deze browser en gaat in beide gevallen mee.
-
-Yours goes along. From {} a month.
-Het uwe gaat mee. Vanaf {} per maand.
-
-Your project downloads with it, and the other one opens.
-Uw project wordt mee gedownload en het andere wordt geopend.
-
-Your own project is open. SAM keeps it in this browser as you work. Save keeps it in SAM Cloud or on your computer.
-Uw eigen project is geopend. SAM bewaart het in deze browser terwijl u werkt. Met Opslaan houdt u het in SAM Cloud of op uw computer.
-
-Your work is kept in this browser as you go. Save keeps it in SAM Cloud or on your computer too.
-Uw werk wordt gaandeweg in deze browser bewaard. Met Opslaan houdt u het ook in SAM Cloud of op uw computer.
-
-Your project stays in this browser until you save it.
-Uw project blijft in deze browser totdat u het opslaat.
-
-This list has nothing to expand or collapse.
-Deze lijst heeft niets om uit of samen te vouwen.
-
-All Analyses
-Alle analyses
-
-All Windows
-Alle vensters
-
-All Reports
-Alle rapporten
-
-Project Gantt/Profile
-Project-Gantt/Profiel
-
-Help > Online Help opens SAM's guide on the web. A company can keep help pages of its own: type their address in Admin Preferences, under Options. Online Help then opens those, and F1 does too while that option is on.
-Help > Online help opent de gids van SAM op het web. Een bedrijf kan eigen helppagina's hebben: typ het adres in de Beheervoorkeuren, onder Opties. Online help opent dan die pagina's, en F1 ook als die optie dat aangeeft.
-
-Opens what this person works on. You can look, comment, and work in it together
-Opent waaraan deze persoon werkt. U kunt kijken, reageren en er samen aan werken
+{} was downloaded.
+{} is gedownload.

@@ -27,14 +27,15 @@ tokio::task_local! { pub(crate) static TEST_ON: bool; pub(crate) static TEST_ADD
 pub(crate) fn on() -> bool {
     #[cfg(test)]
     if let Ok(on) = TEST_ON.try_with(|on| *on) { return on; }
-    setting("SAM_TEAM_ACCESS")
+    setting("SAM_TEAM_ACCESS") && !crate::class::on()
 }
 
 /// `SAM_ADMINISTRATORS_OPEN_ALL`: whether every administrator opens every project when the whole team does not.
 fn administrators() -> bool {
     #[cfg(test)]
     if let Ok(on) = TEST_ADMINISTRATORS.try_with(|on| *on) { return on; }
-    setting("SAM_ADMINISTRATORS_OPEN_ALL")
+    // The teacher and the assistants of a class work in every student's schedule.
+    setting("SAM_ADMINISTRATORS_OPEN_ALL") || crate::class::on()
 }
 
 /// Whether this rule gives an account its role on every project.
@@ -53,7 +54,8 @@ pub(crate) fn editors_add_projects() -> bool {
 /// An editor of a server where editors add projects. The caller has checked the account's credential (and, before a
 /// write, locked its row, which a seat change also takes).
 pub(crate) async fn is_adding_editor(tx: &Transaction<'_>, id: &str) -> Result<bool, Failure> {
-    Ok(editors_add_projects() && !seats::exempt().contains(&id.to_lowercase()) && seats::seat_of(tx, id).await? == seats::EDITOR)
+    let allowed = if crate::class::on() { crate::class::own_projects(tx).await? } else { editors_add_projects() };
+    Ok(allowed && !seats::exempt().contains(&id.to_lowercase()) && seats::seat_of(tx, id).await? == seats::EDITOR)
 }
 
 /// A plain-words problem with one of the settings; `None` when they are fine.

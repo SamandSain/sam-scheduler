@@ -107,19 +107,19 @@ pub fn to_html(report: &Report, contents: &Contents) -> String {
     let title = trs(format!("Schedule Health: {} {}", r.project.id, r.project.name));
     let _ = write!(
         h,
-        "<!doctype html>\n<html lang=\"{lang}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>{title}</title>\n<style>\
+        "<!doctype html>\n<html {lang}><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>{title}</title>\n<style>\
 :root{{--ink:#17252f;--muted:#5a6d7b;--line:#d5e0e7;--pass:#1b7a43;--fail:#b3261e;--na:#6b7a86;--rev:#8a5a00;--bg:#ffffff;--band:#f6f9fb}}\
 @media (prefers-color-scheme: dark){{:root{{--ink:#e6eef3;--muted:#9fb0bc;--line:#34444f;--pass:#58c27d;--fail:#ff8a80;--na:#9fb0bc;--rev:#e5b45c;--bg:#14202a;--band:#1b2a35}}}}\
 body{{font:14px/1.5 system-ui,Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg);margin:0;padding:24px 16px}}\
 main{{max-width:1100px;margin:0 auto}}h1{{font-size:22px;margin:0 0 4px}}h2{{font-size:17px;margin:28px 0 8px}}h3{{font-size:15px;margin:20px 0 6px}}\
-.muted{{color:var(--muted)}}table{{border-collapse:collapse;width:100%;margin:8px 0}}th,td{{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}}\
-th{{font-weight:600}}td.num,th.num{{text-align:right;white-space:nowrap}}tr:nth-child(even) td{{background:var(--band)}}\
+.muted{{color:var(--muted)}}table{{border-collapse:collapse;width:100%;margin:8px 0}}th,td{{border-bottom:1px solid var(--line);padding:5px 8px;text-align:start;vertical-align:top}}\
+th{{font-weight:600}}td.num,th.num{{text-align:end;white-space:nowrap}}tr:nth-child(even) td{{background:var(--band)}}\
 .chip{{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:600;border:1px solid currentColor}}\
 .chip.pass{{color:var(--pass)}}.chip.fail{{color:var(--fail)}}.chip.na{{color:var(--na)}}.chip.rvw{{color:var(--rev)}}\
-.deliberate{{color:var(--rev);font-size:12px}}.bad{{color:var(--fail);font-weight:600}}.sum span{{margin-right:10px}}\
+.deliberate{{color:var(--rev);font-size:12px}}.bad{{color:var(--fail);font-weight:600}}.sum span{{margin-inline-end:10px}}\
 @media (max-width:640px){{table{{font-size:12px}}}}\
 </style></head><body><main>\n",
-        lang = sam_lang::spoken(),
+        lang = sam_lang::html_language(),
         title = esc(&title)
 );
     let _ = write!(h, "<h1>{}</h1>\n", esc(&title));
@@ -262,7 +262,7 @@ th{{font-weight:600}}td.num,th.num{{text-align:right;white-space:nowrap}}tr:nth-
     ];
     let _ = write!(h, "<p class=\"muted\">{}</p>\n", esc(&used.join(" ")));
     let _ = write!(h, "<p class=\"muted\">{} · SAM Scheduler {}</p>\n</main></body></html>\n", esc(&told(&r.footer)), esc(&r.calculated.sam_version));
-    h
+    sam_lang::signed_html(h)
 }
 
 /// The start of a table with SAM's headings; `numbers` are the columns that hold numbers.
